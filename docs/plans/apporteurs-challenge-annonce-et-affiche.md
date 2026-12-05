@@ -54,21 +54,21 @@ Abréviations : `AR/` = `src/features/apporteurs-reseau/` ; `ESP/` =
 
 ## 2. État des lieux (vérifié dans le code)
 
-| Sujet | Constat | Où |
-| --- | --- | --- |
-| Annonce par e-mail | Rien n'existe : ni gabarit, ni table, ni colonne. | `prisma/schema.prisma:19518-19578` (deux modèles seulement) |
-| Verrou « aucun e-mail de challenge » | Le mot « challenge » est interdit dans `AR/envois*.ts`, `AR/passage-quotidien*.ts`, `AR/retrait*.ts`… ; `AR/challenge-*.ts` ne peut ni importer `./envois` ni appeler `enqueueEmail`. | `AR/__tests__/challenges-invitation-libre.spec.ts:19-32` |
-| Encart du mois suivant | En ligne. Visible dès le 20, sur l'accueil seulement (pas sur l'onglet Challenge). | `AR/challenge-regles.ts:226-252`, `ESP/_vues/VueAccueil.tsx:467-483` |
-| Règlement d'un challenge à venir | **Introuvable (404)** avant le premier jour : `debutLe <= aujourdhui` exigé. | `AR/challenge-donnees.ts:216`, `ESP/challenge/EncartChallenge.tsx:108` |
-| E-mail de démarrage | Le gabarit `apporteur-dossier-lien` porte un bloc « Le challenge du mois » (titre, période, règlement entier). Il va à des personnes **pas encore sous contrat**. | `AR/verification.ts:1160`, `T/apporteur-demarrage.tsx:858-921` |
-| Passage quotidien | `0 7 * * *` UTC, sans fuseau. Chaque étape est isolée ; une étape en erreur alerte. | `src/server/queue/queues.ts:307`, `AR/passage-quotidien.ts:427-541` |
-| Plafond d'envoi | **40 e-mails par heure**, tous gabarits confondus, 2 en parallèle. Une alarme « e-mails bloqués » sonne dès qu'un e-mail attend plus de 15 min sans délai déclaré. | `src/server/queue/workers/email-worker.ts:224,614`, `src/server/email/health.ts:209,772-780` |
-| Clé d'envoi | BullMQ oublie une clé au bout de 7 jours (30 si échec). Au-delà, seule la lecture du journal (`dejaEnvoye`) tient. | `src/server/queue/queues.ts:115-120`, `AR/commissions.ts:320` |
-| Historique de la fiche | Lu **par adresse** : tout e-mail passé par `enqueueEmail` y apparaît seul. | `AR/requetes-console.ts:712-724` |
-| Poids de l'espace | Somme des pages : 50,05 kB mesurés pour 51 KB. Marge : moins de 1 kB. Plus un plafond par page (132,7 mesurés, 137,7 autorisés), avec une ligne obligatoire par `page.tsx`. | `package.json` (clé `size-limit`), `scripts/ci/plafonds-poids-apporteur.json` |
-| Page A4 existante | La charte de marque : HTML autonome servi par `route.ts`, `@page { size: A4 }`, aucun JavaScript, hors compartiments de poids. | `ESP/charte/route.ts`, `AR/charte-de-marque-html.ts` |
-| Aperçu console | `EncartApercu.tsx`, texte seul, sur la fiche d'un brouillon uniquement. | `src/components/admin/apporteurs/challenges/EncartApercu.tsx` |
-| Interrupteur des primes | `APPORTEUR_CHALLENGES_PRIMES_ENABLED` **n'est pas posable** : absent de la liste du workflow. | `.github/workflows/coolify-drapeau.yml:116-118` |
+| Sujet                                | Constat                                                                                                                                                                               | Où                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Annonce par e-mail                   | Rien n'existe : ni gabarit, ni table, ni colonne.                                                                                                                                     | `prisma/schema.prisma:19518-19578` (deux modèles seulement)                                  |
+| Verrou « aucun e-mail de challenge » | Le mot « challenge » est interdit dans `AR/envois*.ts`, `AR/passage-quotidien*.ts`, `AR/retrait*.ts`… ; `AR/challenge-*.ts` ne peut ni importer `./envois` ni appeler `enqueueEmail`. | `AR/__tests__/challenges-invitation-libre.spec.ts:19-32`                                     |
+| Encart du mois suivant               | En ligne. Visible dès le 20, sur l'accueil seulement (pas sur l'onglet Challenge).                                                                                                    | `AR/challenge-regles.ts:226-252`, `ESP/_vues/VueAccueil.tsx:467-483`                         |
+| Règlement d'un challenge à venir     | **Introuvable (404)** avant le premier jour : `debutLe <= aujourdhui` exigé.                                                                                                          | `AR/challenge-donnees.ts:216`, `ESP/challenge/EncartChallenge.tsx:108`                       |
+| E-mail de démarrage                  | Le gabarit `apporteur-dossier-lien` porte un bloc « Le challenge du mois » (titre, période, règlement entier). Il va à des personnes **pas encore sous contrat**.                     | `AR/verification.ts:1160`, `T/apporteur-demarrage.tsx:858-921`                               |
+| Passage quotidien                    | `0 7 * * *` UTC, sans fuseau. Chaque étape est isolée ; une étape en erreur alerte.                                                                                                   | `src/server/queue/queues.ts:307`, `AR/passage-quotidien.ts:427-541`                          |
+| Plafond d'envoi                      | **40 e-mails par heure**, tous gabarits confondus, 2 en parallèle. Une alarme « e-mails bloqués » sonne dès qu'un e-mail attend plus de 15 min sans délai déclaré.                    | `src/server/queue/workers/email-worker.ts:224,614`, `src/server/email/health.ts:209,772-780` |
+| Clé d'envoi                          | BullMQ oublie une clé au bout de 7 jours (30 si échec). Au-delà, seule la lecture du journal (`dejaEnvoye`) tient.                                                                    | `src/server/queue/queues.ts:115-120`, `AR/commissions.ts:320`                                |
+| Historique de la fiche               | Lu **par adresse** : tout e-mail passé par `enqueueEmail` y apparaît seul.                                                                                                            | `AR/requetes-console.ts:712-724`                                                             |
+| Poids de l'espace                    | Somme des pages : 50,05 kB mesurés pour 51 KB. Marge : moins de 1 kB. Plus un plafond par page (132,7 mesurés, 137,7 autorisés), avec une ligne obligatoire par `page.tsx`.           | `package.json` (clé `size-limit`), `scripts/ci/plafonds-poids-apporteur.json`                |
+| Page A4 existante                    | La charte de marque : HTML autonome servi par `route.ts`, `@page { size: A4 }`, aucun JavaScript, hors compartiments de poids.                                                        | `ESP/charte/route.ts`, `AR/charte-de-marque-html.ts`                                         |
+| Aperçu console                       | `EncartApercu.tsx`, texte seul, sur la fiche d'un brouillon uniquement.                                                                                                               | `src/components/admin/apporteurs/challenges/EncartApercu.tsx`                                |
+| Interrupteur des primes              | `APPORTEUR_CHALLENGES_PRIMES_ENABLED` **n'est pas posable** : absent de la liste du workflow.                                                                                         | `.github/workflows/coolify-drapeau.yml:116-118`                                              |
 
 ---
 
@@ -84,13 +84,13 @@ jourAnnonce(c) = max( jourParis(c.annonceDecideeAt), « AAAA-MM-20 » du mois qu
 (`annonceDecideeAt` est l'instant de la publication, sauf pour le geste de la fiche A6.)
 ```
 
-| Cas | Publication | Premier jour | Jour d'annonce | Départ réel |
-| --- | --- | --- | --- | --- |
-| Avant le 20 | 10 déc. | 1er janv. | 20 déc. | passage du 20 déc. au matin |
-| Après le 20 | 24 déc. | 1er janv. | 24 déc. | passage du 25 déc. (ou du 24 si publié avant le passage) |
-| Le 1er du mois | 1er janv. | 1er janv. | 1er janv. | passage du 1er ou du 2 janv. |
-| En cours de mois | 9 janv. | 1er janv. | 9 janv. | passage du 9 ou du 10 janv. |
-| Très en avance | 25 nov. | 1er janv. | 20 déc. | passage du 20 déc. |
+| Cas              | Publication | Premier jour | Jour d'annonce | Départ réel                                              |
+| ---------------- | ----------- | ------------ | -------------- | -------------------------------------------------------- |
+| Avant le 20      | 10 déc.     | 1er janv.    | 20 déc.        | passage du 20 déc. au matin                              |
+| Après le 20      | 24 déc.     | 1er janv.    | 24 déc.        | passage du 25 déc. (ou du 24 si publié avant le passage) |
+| Le 1er du mois   | 1er janv.   | 1er janv.    | 1er janv.      | passage du 1er ou du 2 janv.                             |
+| En cours de mois | 9 janv.     | 1er janv.    | 9 janv.        | passage du 9 ou du 10 janv.                              |
+| Très en avance   | 25 nov.     | 1er janv.    | 20 déc.        | passage du 20 déc.                                       |
 
 Cette règle est la même que celle de l'encart « À venir » (`fenetreAnnonce`) : l'e-mail et l'encart
 apparaissent le même jour. Test : pour tout challenge, `annonceVisible(c, jourAnnonce(c))` est vrai
@@ -105,15 +105,15 @@ une surprise : il redevient un geste humain (fiche A6).
 
 Un apporteur reçoit l'annonce si **tout** ce qui suit est vrai au moment du passage :
 
-| Condition | Lecture |
-| --- | --- |
-| Contrat en cours | `statut = "signe"`, `signeParSocieteAt` non nul, `resilieAt` nul |
-| Sous contrat **avant** le jour d'annonce | `signeParSocieteAt` < 0 h (Paris) du `jourAnnonce` |
-| Non retiré du réseau | absent de `idsRetires()` (`AR/retrait.ts:43`) |
-| Non restreint | découle des deux lignes précédentes : le mode restreint n'existe que pour un retiré ou un résilié |
-| Fiche non effacée | `effaceLe` nul |
-| Entreprise active | pas de ligne `ApporteurControleRegistre` avec `etat` différent de `active` |
-| Pas le dossier d'essai | SIREN différent de `SIREN_SOCIETE` (même règle que l'avenant, `AR/avenant/console.ts:68-77`) |
+| Condition                                | Lecture                                                                                           |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Contrat en cours                         | `statut = "signe"`, `signeParSocieteAt` non nul, `resilieAt` nul                                  |
+| Sous contrat **avant** le jour d'annonce | `signeParSocieteAt` < 0 h (Paris) du `jourAnnonce`                                                |
+| Non retiré du réseau                     | absent de `idsRetires()` (`AR/retrait.ts:43`)                                                     |
+| Non restreint                            | découle des deux lignes précédentes : le mode restreint n'existe que pour un retiré ou un résilié |
+| Fiche non effacée                        | `effaceLe` nul                                                                                    |
+| Entreprise active                        | pas de ligne `ApporteurControleRegistre` avec `etat` différent de `active`                        |
+| Pas le dossier d'essai                   | SIREN différent de `SIREN_SOCIETE` (même règle que l'avenant, `AR/avenant/console.ts:68-77`)      |
 
 Précisions :
 
@@ -197,41 +197,41 @@ la page A4, l'aperçu de la console. Un test de parité compare les textes des t
 
 **Zone 1 — les chiffres du formulaire (toujours justes, figés à la publication).**
 
-| Élément de la maquette | Source |
-| --- | --- |
-| En-tête mocha | fixe : « Prime exceptionnelle » + nom de la maison |
-| Héro terracotta : montant HT très grand | `primeHtCents` |
-| Titre | `titre` |
-| Dates | `debutLe`, `finLe` |
-| Rangée de N cases | `seuil` (illustration fixe, voir plus bas) |
-| Calendrier, étape 1 « Période » | `debutLe`, `finLe`, `produit` |
-| Calendrier, étape 2 « Paiement du client » | `paiementJusquAu` |
+| Élément de la maquette                     | Source                                             |
+| ------------------------------------------ | -------------------------------------------------- |
+| En-tête mocha                              | fixe : « Prime exceptionnelle » + nom de la maison |
+| Héro terracotta : montant HT très grand    | `primeHtCents`                                     |
+| Titre                                      | `titre`                                            |
+| Dates                                      | `debutLe`, `finLe`                                 |
+| Rangée de N cases                          | `seuil` (illustration fixe, voir plus bas)         |
+| Calendrier, étape 1 « Période »            | `debutLe`, `finLe`, `produit`                      |
+| Calendrier, étape 2 « Paiement du client » | `paiementJusquAu`                                  |
 
 **Zone 2 — phrases vraies pour tout challenge, parce que le code les applique toujours.** Chacune
 est liée, dans le même fichier de test, à l'assertion sur le code qui la rend vraie. Si quelqu'un
 change la règle dans le code, le test de la phrase rougit.
 
-| Clé | Phrase proposée | Ce qui la rend vraie |
-| --- | --- | --- |
-| `rien-attendu` | « Rien n'est attendu de vous. Aucune inscription. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions. » | aucun module de manquement, résiliation, retrait n'importe les challenges (`challenges-invitation-libre.spec.ts`) |
-| `memes-conditions` | « Les conditions sont les mêmes pour tous les apporteurs. » | le schéma n'a ni seuil individuel ni liste de personnes (même test) |
-| `payees-en-entier` | « Seules comptent les Journées IA facturées dans la période et payées en entier par le client. » | `journeeCompte` (`AR/challenge-regles.ts:375-388`) |
-| `complement` | « La prime est un complément de commission : autofacture, TVA selon votre régime. » | la prime validée est une `CommissionApporteur` (`prime-validee-entre-dans-l-autofacture-et-le-releve.spec.ts`) |
-| `non-cumul` | « Cette prime ne se cumule pas avec une autre prime de challenge sur la même période. » | publication refusée en cas de chevauchement (`AR/challenge-donnees.ts:396-409`) |
-| `verification` | étape 3 du calendrier : « Après la période, Axion-IA vérifie puis établit l'autofacture. » | le constat n'a lieu qu'après `finLe` ; validation par le rôle le plus élevé |
-| `fait-foi` | pied : « Seul le règlement fait foi. » | fixe |
+| Clé                | Phrase proposée                                                                                                                     | Ce qui la rend vraie                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `rien-attendu`     | « Rien n'est attendu de vous. Aucune inscription. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions. » | aucun module de manquement, résiliation, retrait n'importe les challenges (`challenges-invitation-libre.spec.ts`) |
+| `memes-conditions` | « Les conditions sont les mêmes pour tous les apporteurs. »                                                                         | le schéma n'a ni seuil individuel ni liste de personnes (même test)                                               |
+| `payees-en-entier` | « Seules comptent les Journées IA facturées dans la période et payées en entier par le client. »                                    | `journeeCompte` (`AR/challenge-regles.ts:375-388`)                                                                |
+| `complement`       | « La prime est un complément de commission : autofacture, TVA selon votre régime. »                                                 | la prime validée est une `CommissionApporteur` (`prime-validee-entre-dans-l-autofacture-et-le-releve.spec.ts`)    |
+| `non-cumul`        | « Cette prime ne se cumule pas avec une autre prime de challenge sur la même période. »                                             | publication refusée en cas de chevauchement (`AR/challenge-donnees.ts:396-409`)                                   |
+| `verification`     | étape 3 du calendrier : « Après la période, Axion-IA vérifie puis établit l'autofacture. »                                          | le constat n'a lieu qu'après `finLe` ; validation par le rôle le plus élevé                                       |
+| `fait-foi`         | pied : « Seul le règlement fait foi. »                                                                                              | fixe                                                                                                              |
 
 **Zone 3 — cartes « propres à ce challenge ».** Liste **fermée** dans le code, avec paramètres.
 L'administrateur coche les cartes dans le formulaire ; elles sont figées à la publication. Aucun
 champ de texte libre.
 
-| Clé | Texte (avec ses paramètres) | Le règlement doit contenir |
-| --- | --- | --- |
-| `virement` | étape 4 du calendrier : « Virement sous `N` jours après `repère` » ; `repère` dans une liste fermée : « le paiement en entier de la Journée qui atteint le seuil », « la vérification », « l'autofacture » | `N jours` |
-| `registre` | « Aucune prime si votre entreprise n'est pas active au registre public au moment de la vérification. » | `registre` |
-| `fin-contrat` | « La prime reste due si votre contrat était en cours le jour où le seuil a été atteint. » | `contrat` et `en cours` |
-| `reprise` | « Si une Journée est remboursée après le versement et que le nombre retombe sous le seuil, la prime est reprise (article 4.5 du contrat). » | `repris` |
-| `une-fois` | « Une seule prime par apporteur. » | `une seule` |
+| Clé           | Texte (avec ses paramètres)                                                                                                                                                                                | Le règlement doit contenir |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `virement`    | étape 4 du calendrier : « Virement sous `N` jours après `repère` » ; `repère` dans une liste fermée : « le paiement en entier de la Journée qui atteint le seuil », « la vérification », « l'autofacture » | `N jours`                  |
+| `registre`    | « Aucune prime si votre entreprise n'est pas active au registre public au moment de la vérification. »                                                                                                     | `registre`                 |
+| `fin-contrat` | « La prime reste due si votre contrat était en cours le jour où le seuil a été atteint. »                                                                                                                  | `contrat` et `en cours`    |
+| `reprise`     | « Si une Journée est remboursée après le versement et que le nombre retombe sous le seuil, la prime est reprise (article 4.5 du contrat). »                                                                | `repris`                   |
+| `une-fois`    | « Une seule prime par apporteur. »                                                                                                                                                                         | `une seule`                |
 
 Garde-fous de la zone 3 :
 
@@ -270,12 +270,12 @@ l'apporteur (question Q5).
 
 ### 3.8 Poids de l'espace : rien n'est relevé
 
-| Limite | Valeur | Effet du plan |
-| --- | --- | --- |
-| Somme des pages `/apporteur` | 51 KB (50,05 mesurés) | **inchangée**. Aucune nouvelle `page.tsx`. L'affiche est un composant serveur ajouté à une page existante : aucun octet de JavaScript de page. |
-| Plafond par page | 137,7 Ko (132,7 mesurés) | **inchangé**. Aucune ligne ajoutée à `plafonds-poids-apporteur.json`. |
-| Page A4 de l'espace | — | `route.ts` (HTML autonome) : hors des deux compartiments, comme la charte. |
-| Console | 639 KB | l'aperçu est un composant serveur dans une page existante ; la page A4 de la console est un `route.ts`. Mesurer en CI ; si le compartiment de la console dépasse, c'est une décision à part, jamais un relèvement fait « au passage ». |
+| Limite                       | Valeur                   | Effet du plan                                                                                                                                                                                                                          |
+| ---------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Somme des pages `/apporteur` | 51 KB (50,05 mesurés)    | **inchangée**. Aucune nouvelle `page.tsx`. L'affiche est un composant serveur ajouté à une page existante : aucun octet de JavaScript de page.                                                                                         |
+| Plafond par page             | 137,7 Ko (132,7 mesurés) | **inchangé**. Aucune ligne ajoutée à `plafonds-poids-apporteur.json`.                                                                                                                                                                  |
+| Page A4 de l'espace          | —                        | `route.ts` (HTML autonome) : hors des deux compartiments, comme la charte.                                                                                                                                                             |
+| Console                      | 639 KB                   | l'aperçu est un composant serveur dans une page existante ; la page A4 de la console est un `route.ts`. Mesurer en CI ; si le compartiment de la console dépasse, c'est une décision à part, jamais un relèvement fait « au passage ». |
 
 Interdits dans ce chantier : `"use client"`, `useState`, `useEffect`, `window.print`, toute
 bibliothèque. Le bouton « Imprimer » n'existe pas : un lien ouvre la page A4, qui dit en haut
@@ -293,25 +293,25 @@ de challenges existantes).
 
 **Colonnes ajoutées à `challenges_apporteur`** (toutes nullables, aucune valeur par défaut) :
 
-| Colonne | Type | Sens |
-| --- | --- | --- |
-| `annonce_decision` | `VARCHAR(20)` + `CHECK` | vide = **jamais d'annonce** ; `a_envoyer` ; `envoyee` ; `expiree` ; `annulee` |
-| `annonce_decidee_par` | `VARCHAR(64)` | identifiant de l'administrateur (publication ou geste A6) |
-| `annonce_decidee_at` | `TIMESTAMPTZ(3)` | instant de la décision : celui de la publication, ou celui du geste A6 |
-| `annonce_terminee_at` | `TIMESTAMPTZ(3)` | fin de la vague |
-| `affiche` | `JSONB` | cartes de la zone 3 : `{ cartes: [{ cle, params }] }` ; vide = aucune carte |
+| Colonne               | Type                    | Sens                                                                          |
+| --------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| `annonce_decision`    | `VARCHAR(20)` + `CHECK` | vide = **jamais d'annonce** ; `a_envoyer` ; `envoyee` ; `expiree` ; `annulee` |
+| `annonce_decidee_par` | `VARCHAR(64)`           | identifiant de l'administrateur (publication ou geste A6)                     |
+| `annonce_decidee_at`  | `TIMESTAMPTZ(3)`        | instant de la décision : celui de la publication, ou celui du geste A6        |
+| `annonce_terminee_at` | `TIMESTAMPTZ(3)`        | fin de la vague                                                               |
+| `affiche`             | `JSONB`                 | cartes de la zone 3 : `{ cartes: [{ cle, params }] }` ; vide = aucune carte   |
 
 La migration **n'écrit aucune ligne**. Tout challenge existant garde `annonce_decision` vide.
 
 **Table `challenges_annonces`** (modèle `ChallengeAnnonce`, sans clé étrangère, comme
 `ChallengePrime`) :
 
-| Colonne | Type |
-| --- | --- |
-| `challenge_id` | `UUID` |
-| `apporteur_id` | `UUID` |
-| `issue` | `VARCHAR(20)` + `CHECK` : `envoye`, `en_validation`, `retenu`, `fiche_retiree`, `deja_au_journal` |
-| `cree_at` | `TIMESTAMPTZ(3)` défaut `now()` |
+| Colonne        | Type                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------- |
+| `challenge_id` | `UUID`                                                                                            |
+| `apporteur_id` | `UUID`                                                                                            |
+| `issue`        | `VARCHAR(20)` + `CHECK` : `envoye`, `en_validation`, `retenu`, `fiche_retiree`, `deja_au_journal` |
+| `cree_at`      | `TIMESTAMPTZ(3)` défaut `now()`                                                                   |
 
 Clé primaire `(challenge_id, apporteur_id)`. Commentaire du modèle : `/// rgpd: dossier-client`.
 La table porte un identifiant d'apporteur : l'inscrire dans l'export et l'effacement RGPD, comme
@@ -339,9 +339,9 @@ Corps (exemple avec un challenge de janvier ; les passages entre crochets vienne
 > Axion-IA annonce une prime exceptionnelle : [Prime exceptionnelle de janvier 2027].
 >
 > [Une prime de 2 000 € HT est versée à tout apporteur pour qui au moins dix Journées IA ont été
-> facturées entre le 1er et le 31 janvier 2027 et payées en entier, paiement reçu au plus tard le
-> 31 mars 2027, à des entreprises qui lui sont attribuées selon son contrat. Cette prime ne se
-> cumule pas avec une autre prime de challenge sur la même période.]
+> > facturées entre le 1er et le 31 janvier 2027 et payées en entier, paiement reçu au plus tard le
+> > 31 mars 2027, à des entreprises qui lui sont attribuées selon son contrat. Cette prime ne se
+> > cumule pas avec une autre prime de challenge sur la même période.]
 >
 > Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos
 > commissions. Aucune inscription n'est demandée.
@@ -467,20 +467,20 @@ change.
 
 **Fichiers à modifier** (les douze inscriptions) :
 
-| # | Fichier | Quoi |
-| --- | --- | --- |
-| 1 | `T/index.tsx` | import + entrée de `TEMPLATES` |
-| 2 | `src/server/queue/types.ts` | `EmailJobName` |
-| 3 | `src/server/email/apercu/catalogue.ts` | fiche : catégorie apporteurs, `quand` : « Une fois, au passage du matin, le jour d'annonce d'un challenge publié », `source` : `src/features/apporteurs-reseau/etape-annonce-challenge.ts` (tant que A3 n'est pas fusionnée : `source: null` et ajout à la liste des dormants du `catalogue.spec.ts`, retirés en A3) |
-| 4 | `src/server/email/apercu/payloads-exemple.ts` | charge d'exemple (un challenge fictif de janvier 2027) |
-| 5 | `src/server/email/apercu/payloads-exemple.spec.ts` | compteur de fichiers 104 → 105 |
-| 6 | `src/server/email/outbox-policy.ts` | `LIBELLE_TEMPLATE_EMAIL` : « Annonce d'une prime exceptionnelle » |
-| 7 | `T/__tests__/cliquets/g7.ts` | groupe G7, **aucune** ligne de dette |
-| 8 | `AR/envois.ts` | `GabaritApporteur`, `GABARITS_APPORTEUR`, `GABARITS_VERS_L_APPORTEUR` ; champ facultatif `delaiMs` de `EnvoiApporteur`, passé en `delayMs` à `enqueueEmail` |
-| 9 | `AR/libelle-gabarit.ts` | `LIBELLES_CONNUS` + préfixe `apporteur-challenge-annonce-` dans `PREFIXES_JOB_AUTOMATIQUE` |
-| 10 | `T/__tests__/e-mails-prospects-sans-montant.spec.ts` | `HORS_PROSPECTS` |
-| 11 | `AR/__tests__/challenges-invitation-libre.spec.ts` | verrous réécrits, voir plus bas |
-| 12 | `T/__tests__/champs-vides/g7.ts` | rien à ajouter : vérifier que la liste reste vide pour ce gabarit |
+| #   | Fichier                                              | Quoi                                                                                                                                                                                                                                                                                                                 |
+| --- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | `T/index.tsx`                                        | import + entrée de `TEMPLATES`                                                                                                                                                                                                                                                                                       |
+| 2   | `src/server/queue/types.ts`                          | `EmailJobName`                                                                                                                                                                                                                                                                                                       |
+| 3   | `src/server/email/apercu/catalogue.ts`               | fiche : catégorie apporteurs, `quand` : « Une fois, au passage du matin, le jour d'annonce d'un challenge publié », `source` : `src/features/apporteurs-reseau/etape-annonce-challenge.ts` (tant que A3 n'est pas fusionnée : `source: null` et ajout à la liste des dormants du `catalogue.spec.ts`, retirés en A3) |
+| 4   | `src/server/email/apercu/payloads-exemple.ts`        | charge d'exemple (un challenge fictif de janvier 2027)                                                                                                                                                                                                                                                               |
+| 5   | `src/server/email/apercu/payloads-exemple.spec.ts`   | compteur de fichiers 104 → 105                                                                                                                                                                                                                                                                                       |
+| 6   | `src/server/email/outbox-policy.ts`                  | `LIBELLE_TEMPLATE_EMAIL` : « Annonce d'une prime exceptionnelle »                                                                                                                                                                                                                                                    |
+| 7   | `T/__tests__/cliquets/g7.ts`                         | groupe G7, **aucune** ligne de dette                                                                                                                                                                                                                                                                                 |
+| 8   | `AR/envois.ts`                                       | `GabaritApporteur`, `GABARITS_APPORTEUR`, `GABARITS_VERS_L_APPORTEUR` ; champ facultatif `delaiMs` de `EnvoiApporteur`, passé en `delayMs` à `enqueueEmail`                                                                                                                                                          |
+| 9   | `AR/libelle-gabarit.ts`                              | `LIBELLES_CONNUS` + préfixe `apporteur-challenge-annonce-` dans `PREFIXES_JOB_AUTOMATIQUE`                                                                                                                                                                                                                           |
+| 10  | `T/__tests__/e-mails-prospects-sans-montant.spec.ts` | `HORS_PROSPECTS`                                                                                                                                                                                                                                                                                                     |
+| 11  | `AR/__tests__/challenges-invitation-libre.spec.ts`   | verrous réécrits, voir plus bas                                                                                                                                                                                                                                                                                      |
+| 12  | `T/__tests__/champs-vides/g7.ts`                     | rien à ajouter : vérifier que la liste reste vide pour ce gabarit                                                                                                                                                                                                                                                    |
 
 **Ne pas** l'inscrire dans : `GABARITS_ARGENT` (`AR/retrait.ts`), `GABARITS_TEXTE_MODIFIABLE`,
 `GABARITS_SANS_LIEN_ESPACE`.
@@ -536,7 +536,7 @@ elle ne dépend d'aucune autre étape) ; `src/env.ts` ; `catalogue.ts` (source r
    refusés par `formulesInterdites` → alerte interne `challenge_annonce_texte_refuse`, rien d'autre.
 4. Lister les destinataires (§ 3.2), triés par `id`. Retirer ceux qui ont déjà une ligne.
 5. Pour les 300 premiers, rang `i` : barrières du § 3.3, puis `envoyer({ gabarit, destinataire,
-   entityType: "ApporteurReseau", entityId, jobId, delaiMs: i * 120_000, payload })`.
+entityType: "ApporteurReseau", entityId, jobId, delaiMs: i * 120_000, payload })`.
 6. S'il ne reste personne à traiter et qu'aucun envoi n'a rendu `indisponible` :
    `annonce_decision = "envoyee"`, `annonce_terminee_at = maintenant`, par une écriture
    conditionnelle (`where: { id, annonce_decision: "a_envoyer" }`).
@@ -646,7 +646,7 @@ Double clic → une seule écriture.
 - `validerAffiche(brut, reglement)` : clés connues seulement, paramètres valides, motif présent dans
   le règlement ; sinon liste d'erreurs en clair.
 - `modeleAffiche(c)` → `{ entete, hero: { montant, titre, periode }, seuil: { nombre, texte,
-  dessiner }, etapes: [4], cartes: [≤ 4], rassurance, pied }`. Entrée : la règle publiée **et rien
+dessiner }, etapes: [4], cartes: [≤ 4], rassurance, pied }`. Entrée : la règle publiée **et rien
   d'autre** (type sans aucun champ d'apporteur).
 
 **Tests d'abord.**
@@ -806,31 +806,31 @@ C4 (litige et avoir partiel). Chaque point demande sa propre fiche et sa décisi
 
 ## 7. Cohérence de bout en bout : contradictions trouvées
 
-| # | Contradiction | Où | Proposition |
-| --- | --- | --- | --- |
-| K1 | **Délai de virement.** Le règlement type dit « 30 jours après le paiement intégral de la dixième Journée ». La maquette dit « virement sous 30 jours » après la vérification. Le code calcule une échéance à partir de l'autofacture et ne suit aucun délai. Trois points de départ différents. | plan du 25/11 § 9.1 art. 5 ; `AR/facturation.ts:281-282` | La carte `virement` oblige à **choisir le repère** dans une liste. Question Q6. |
-| K2 | **Délai impossible à tenir.** Dixième Journée payée le 20 décembre : les 30 jours finissent le 19 janvier, alors que la prime n'existe qu'à partir du 1er janvier et attend une validation manuelle sans alerte. | `AR/challenge-constat.ts:297-300` | Défaut C5 (§ 9). |
-| K3 | **Non-cumul.** L'encart l'affirme ; le règlement type n'a aucun article qui le dit. | `AR/challenge-regles.ts:347` | Ajouter l'article au règlement type des prochains challenges. Pour décembre : le règlement publié fait foi ; vérifier son texte réel en base (question Q7). |
-| K4 | **Date limite de paiement.** Le plan du 25/11 (D-3) la voulait « dans le règlement seulement » ; l'encart l'affiche déjà ; la maquette la met en étape 2. | `AR/challenge-regles.ts:343-345` | L'usage a tranché : elle est affichée. Acter D-3 comme levée. |
-| K5 | **« Dernier jour »** dans la maquette, interdit par un test de l'espace. | `ESP/challenge/annonce-challenge.spec.tsx:91` | Reformulation du § 3.7 (question Q5). |
-| K6 | **« Une Journée remboursée ne compte plus »** (règlement art. 3) : faux dans le code pour un devis de plusieurs Journées dont une seule est remboursée. | `AR/challenge-constat.ts:167` | Défaut C4. Tant qu'il existe, ne pas mettre cette phrase sur l'affiche (elle n'est pas dans la zone 2). |
-| K7 | **« Au moins dix »** dans l'encart, « Dix Journées » dans le règlement type. Même sens (le code teste `>=`), mots différents. | `AR/challenge-regles.ts:340` | L'affiche et l'e-mail reprennent la phrase de l'encart. Aligner le règlement type des prochains challenges. |
-| K8 | **E-mail de démarrage** : montre le règlement entier, sans la phrase de l'encart, sans interrupteur. | `T/apporteur-demarrage.tsx:914-921` | Fiche P3. |
-| K9 | **Runbook** : « ne pas allumer les challenges dans l'espace tant qu'aucun chemin ne verse la prime ». Un challenge de décembre est publié ; l'état réel des interrupteurs en production n'est pas lisible depuis le dépôt. | `docs/runbooks/allumer-le-reseau-d-apporteurs.md:24` | Question Q7. |
+| #   | Contradiction                                                                                                                                                                                                                                                                                   | Où                                                       | Proposition                                                                                                                                                 |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | **Délai de virement.** Le règlement type dit « 30 jours après le paiement intégral de la dixième Journée ». La maquette dit « virement sous 30 jours » après la vérification. Le code calcule une échéance à partir de l'autofacture et ne suit aucun délai. Trois points de départ différents. | plan du 25/11 § 9.1 art. 5 ; `AR/facturation.ts:281-282` | La carte `virement` oblige à **choisir le repère** dans une liste. Question Q6.                                                                             |
+| K2  | **Délai impossible à tenir.** Dixième Journée payée le 20 décembre : les 30 jours finissent le 19 janvier, alors que la prime n'existe qu'à partir du 1er janvier et attend une validation manuelle sans alerte.                                                                                | `AR/challenge-constat.ts:297-300`                        | Défaut C5 (§ 9).                                                                                                                                            |
+| K3  | **Non-cumul.** L'encart l'affirme ; le règlement type n'a aucun article qui le dit.                                                                                                                                                                                                             | `AR/challenge-regles.ts:347`                             | Ajouter l'article au règlement type des prochains challenges. Pour décembre : le règlement publié fait foi ; vérifier son texte réel en base (question Q7). |
+| K4  | **Date limite de paiement.** Le plan du 25/11 (D-3) la voulait « dans le règlement seulement » ; l'encart l'affiche déjà ; la maquette la met en étape 2.                                                                                                                                       | `AR/challenge-regles.ts:343-345`                         | L'usage a tranché : elle est affichée. Acter D-3 comme levée.                                                                                               |
+| K5  | **« Dernier jour »** dans la maquette, interdit par un test de l'espace.                                                                                                                                                                                                                        | `ESP/challenge/annonce-challenge.spec.tsx:91`            | Reformulation du § 3.7 (question Q5).                                                                                                                       |
+| K6  | **« Une Journée remboursée ne compte plus »** (règlement art. 3) : faux dans le code pour un devis de plusieurs Journées dont une seule est remboursée.                                                                                                                                         | `AR/challenge-constat.ts:167`                            | Défaut C4. Tant qu'il existe, ne pas mettre cette phrase sur l'affiche (elle n'est pas dans la zone 2).                                                     |
+| K7  | **« Au moins dix »** dans l'encart, « Dix Journées » dans le règlement type. Même sens (le code teste `>=`), mots différents.                                                                                                                                                                   | `AR/challenge-regles.ts:340`                             | L'affiche et l'e-mail reprennent la phrase de l'encart. Aligner le règlement type des prochains challenges.                                                 |
+| K8  | **E-mail de démarrage** : montre le règlement entier, sans la phrase de l'encart, sans interrupteur.                                                                                                                                                                                            | `T/apporteur-demarrage.tsx:914-921`                      | Fiche P3.                                                                                                                                                   |
+| K9  | **Runbook** : « ne pas allumer les challenges dans l'espace tant qu'aucun chemin ne verse la prime ». Un challenge de décembre est publié ; l'état réel des interrupteurs en production n'est pas lisible depuis le dépôt.                                                                      | `docs/runbooks/allumer-le-reseau-d-apporteurs.md:24`     | Question Q7.                                                                                                                                                |
 
 ---
 
 ## 8. Ordre des PR et mise en ligne
 
-| PR | Contenu | Condition |
-| --- | --- | --- |
-| 0 | P1, P2, P3 | aucune |
-| 1 | A1 + A2 (migration, gabarit, verrous réécrits) | inerte : rien n'émet |
-| 2 | A3 + A4 (étape du worker, interrupteur éteint) | **après l'atterrissage de la PR 1** (créneau suivant), pour que la migration soit passée avant que le worker lise les colonnes |
-| 3 | A5 (et A6 si Q2 = oui) | **après l'atterrissage de la PR 2** : le worker sait lire la décision avant que le site ne l'écrive |
-| 4 | B1 + B2 | indépendante des PR 1 à 3 ; touche la même migration que A1 (colonne `affiche`) : la PR 1 doit être fusionnée avant |
-| 5 | B3 + B4 | après PR 0 (P1) et PR 4 |
-| 6 | B5 (et B6 si Q3 = oui) | après PR 5 |
+| PR  | Contenu                                        | Condition                                                                                                                      |
+| --- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 0   | P1, P2, P3                                     | aucune                                                                                                                         |
+| 1   | A1 + A2 (migration, gabarit, verrous réécrits) | inerte : rien n'émet                                                                                                           |
+| 2   | A3 + A4 (étape du worker, interrupteur éteint) | **après l'atterrissage de la PR 1** (créneau suivant), pour que la migration soit passée avant que le worker lise les colonnes |
+| 3   | A5 (et A6 si Q2 = oui)                         | **après l'atterrissage de la PR 2** : le worker sait lire la décision avant que le site ne l'écrive                            |
+| 4   | B1 + B2                                        | indépendante des PR 1 à 3 ; touche la même migration que A1 (colonne `affiche`) : la PR 1 doit être fusionnée avant            |
+| 5   | B3 + B4                                        | après PR 0 (P1) et PR 4                                                                                                        |
+| 6   | B5 (et B6 si Q3 = oui)                         | après PR 5                                                                                                                     |
 
 Après la PR 1 : vérifier que la migration est passée (`prisma migrate status`, cf. `AGENTS.md`,
 « Un déploiement vert ne prouve pas que le schéma a bougé »).
@@ -853,35 +853,35 @@ dépend d'une donnée de production.
 
 **Bloquant**
 
-| # | Défaut | Où | Certitude |
-| --- | --- | --- | --- |
-| C1 | **Aucune reprise n'existe.** Rien n'écrit le statut `reprise` ; aucun écran n'agit sur une prime `a_reprendre` ; le passage à `a_reprendre` ne touche pas la commission, qui est autofacturée et virée si elle ne l'est pas déjà. | `AR/challenge-constat.ts:346-349`, `ADM/challenges/[id]/primes/page.tsx:160` | confirmé |
+| #   | Défaut                                                                                                                                                                                                                            | Où                                                                           | Certitude |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------- |
+| C1  | **Aucune reprise n'existe.** Rien n'écrit le statut `reprise` ; aucun écran n'agit sur une prime `a_reprendre` ; le passage à `a_reprendre` ne touche pas la commission, qui est autofacturée et virée si elle ne l'est pas déjà. | `AR/challenge-constat.ts:346-349`, `ADM/challenges/[id]/primes/page.tsx:160` | confirmé  |
 
 **Important**
 
-| # | Défaut | Où | Certitude |
-| --- | --- | --- | --- |
-| C2 | **Challenge archivé** : plus de constat, plus de recompte, plus de validation possible (« Prime introuvable »), alors que l'écran dit « les droits déjà nés restent acquis ». Aucun désarchivage. | `AR/challenge-constat.ts:222`, `AR/actions-primes-console.ts:166` | confirmé |
-| C3 | **Aucun rattrapage du constat.** Les primes ne se créent que du lendemain de la fin au lendemain de la date limite de paiement. Interrupteur allumé plus tard, ou paiement du dernier jour saisi le lendemain après 8 h : la prime n'est jamais créée, sans alerte. L'alerte dit « relancer le passage à la main » : aucun outil ne le permet. | `AR/challenge-regles.ts:392-397`, `AR/challenge-constat.ts:286,252` | confirmé |
-| C4 | **Journées mal comptées.** (a) Avoir partiel : un devis de 3 Journées dont une remboursée compte 3. (b) La case « Journée IA » du devis doit être cochée à la main, sinon la Journée ne compte pas. (c) Une facture sans devis ne compte jamais. | `AR/challenge-constat.ts:113,150,167` | confirmé |
-| C5 | **Aucune alerte à la création d'une prime, délai de versement non suivi.** | `AR/challenge-constat.ts:297-300` | confirmé |
-| C6 | **Contrôle de litige inopérant** pour une commande en plusieurs factures : la preuve porte la première facture, la commission la dernière. Une prime se valide malgré une contestation. | `AR/challenge-constat.ts:172`, `AR/actions-primes-console.ts:204-214` | confirmé |
-| C7 | **Refus automatique sans retour** : une prime refusée parce que le compte est passé sous le seuil n'est jamais rouverte si le compte remonte. | `AR/challenge-constat.ts:296-332` | confirmé |
-| C8 | **Contrat vérifié sur un jour périmé** : la validation lit le jour d'atteinte enregistré, pas celui du recompte. | `AR/actions-primes-console.ts:180` | confirmé |
-| C9 | **Règlement d'un challenge à venir introuvable.** Corrigé par P1. | `AR/challenge-donnees.ts:216` | confirmé |
-| C10 | **Publication possible sans date limite de paiement.** Corrigé par P2 pour les nouveaux. | `AR/challenge-regles.ts:78-82` | confirmé |
-| C11 | **Interrupteur des primes non posable** par le workflow. Corrigé par A4. | `.github/workflows/coolify-drapeau.yml` | confirmé |
-| C12 | Une commission dont la facture aurait disparu bloquerait tous les constats et toutes les validations. | `AR/challenge-constat.ts:144-145` | plausible |
+| #   | Défaut                                                                                                                                                                                                                                                                                                                                         | Où                                                                    | Certitude |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- | --------- |
+| C2  | **Challenge archivé** : plus de constat, plus de recompte, plus de validation possible (« Prime introuvable »), alors que l'écran dit « les droits déjà nés restent acquis ». Aucun désarchivage.                                                                                                                                              | `AR/challenge-constat.ts:222`, `AR/actions-primes-console.ts:166`     | confirmé  |
+| C3  | **Aucun rattrapage du constat.** Les primes ne se créent que du lendemain de la fin au lendemain de la date limite de paiement. Interrupteur allumé plus tard, ou paiement du dernier jour saisi le lendemain après 8 h : la prime n'est jamais créée, sans alerte. L'alerte dit « relancer le passage à la main » : aucun outil ne le permet. | `AR/challenge-regles.ts:392-397`, `AR/challenge-constat.ts:286,252`   | confirmé  |
+| C4  | **Journées mal comptées.** (a) Avoir partiel : un devis de 3 Journées dont une remboursée compte 3. (b) La case « Journée IA » du devis doit être cochée à la main, sinon la Journée ne compte pas. (c) Une facture sans devis ne compte jamais.                                                                                               | `AR/challenge-constat.ts:113,150,167`                                 | confirmé  |
+| C5  | **Aucune alerte à la création d'une prime, délai de versement non suivi.**                                                                                                                                                                                                                                                                     | `AR/challenge-constat.ts:297-300`                                     | confirmé  |
+| C6  | **Contrôle de litige inopérant** pour une commande en plusieurs factures : la preuve porte la première facture, la commission la dernière. Une prime se valide malgré une contestation.                                                                                                                                                        | `AR/challenge-constat.ts:172`, `AR/actions-primes-console.ts:204-214` | confirmé  |
+| C7  | **Refus automatique sans retour** : une prime refusée parce que le compte est passé sous le seuil n'est jamais rouverte si le compte remonte.                                                                                                                                                                                                  | `AR/challenge-constat.ts:296-332`                                     | confirmé  |
+| C8  | **Contrat vérifié sur un jour périmé** : la validation lit le jour d'atteinte enregistré, pas celui du recompte.                                                                                                                                                                                                                               | `AR/actions-primes-console.ts:180`                                    | confirmé  |
+| C9  | **Règlement d'un challenge à venir introuvable.** Corrigé par P1.                                                                                                                                                                                                                                                                              | `AR/challenge-donnees.ts:216`                                         | confirmé  |
+| C10 | **Publication possible sans date limite de paiement.** Corrigé par P2 pour les nouveaux.                                                                                                                                                                                                                                                       | `AR/challenge-regles.ts:78-82`                                        | confirmé  |
+| C11 | **Interrupteur des primes non posable** par le workflow. Corrigé par A4.                                                                                                                                                                                                                                                                       | `.github/workflows/coolify-drapeau.yml`                               | confirmé  |
+| C12 | Une commission dont la facture aurait disparu bloquerait tous les constats et toutes les validations.                                                                                                                                                                                                                                          | `AR/challenge-constat.ts:144-145`                                     | plausible |
 
 **Mineur**
 
-| # | Défaut | Où |
-| --- | --- | --- |
-| C13 | Les erreurs du constat sont avalées : le passage est noté réussi. | `AR/challenge-constat.ts:363-366` |
-| C14 | Le message d'une source manquante à la validation est « Validation impossible. Réessayez. » | `AR/actions-primes-console.ts:283-289` |
-| C15 | L'empreinte de la règle n'est vérifiée nulle part ; aucun déclencheur en base n'interdit de modifier un challenge publié. | `AR/challenge-regles.ts:167` |
-| C16 | La page des primes n'affiche ni les preuves ni les contrôles. | `ADM/challenges/[id]/primes/page.tsx` |
-| C17 | Le constat tourne avant l'étape des avoirs : un jour de retard sur une annulation du jour. | `AR/passage-quotidien.ts:459-465` |
+| #   | Défaut                                                                                                                    | Où                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| C13 | Les erreurs du constat sont avalées : le passage est noté réussi.                                                         | `AR/challenge-constat.ts:363-366`      |
+| C14 | Le message d'une source manquante à la validation est « Validation impossible. Réessayez. »                               | `AR/actions-primes-console.ts:283-289` |
+| C15 | L'empreinte de la règle n'est vérifiée nulle part ; aucun déclencheur en base n'interdit de modifier un challenge publié. | `AR/challenge-regles.ts:167`           |
+| C16 | La page des primes n'affiche ni les preuves ni les contrôles.                                                             | `ADM/challenges/[id]/primes/page.tsx`  |
+| C17 | Le constat tourne avant l'étape des avoirs : un jour de retard sur une annulation du jour.                                | `AR/passage-quotidien.ts:459-465`      |
 
 **Conséquence pour décembre 2026.** Le challenge publié sera constaté à partir du 1er janvier si
 l'interrupteur des primes est allumé. Avant cette date : traiter au moins C1, C2, C3 et C4, ou
@@ -894,18 +894,18 @@ décider par écrit de faire le constat et la reprise à la main.
 Chaque question a une réponse recommandée. Sans réponse, le code suit la recommandation, sauf Q2 et
 Q3 (rien n'est fait).
 
-| # | Question | Recommandation |
-| --- | --- | --- |
-| Q1 | L'e-mail part au passage du matin (vers 8 h ou 9 h). Un challenge publié à 15 h est donc annoncé **le lendemain matin**. Est-ce bon ? Ce délai laisse une nuit pour archiver un challenge publié par erreur avant que l'e-mail ne parte. | Oui. |
-| Q2 | Le challenge de décembre 2026 a été publié avant cette fonction. **Rien ne partira pour lui.** Voulez-vous quand même l'annoncer par e-mail, en cours de mois ? | Non. Il est déjà visible dans l'espace, et le mois est entamé. |
-| Q3 | Voulez-vous ajouter à l'affiche de décembre ses cartes propres (dont « virement sous 30 jours ») ? Sinon son affiche montre le montant, les dates, le seuil et les règles communes, sans délai de virement. | Oui, après réponse à Q6. |
-| Q4 | Un apporteur en préavis de résiliation reçoit-il l'annonce ? Son contrat est encore en cours. | Oui : mêmes conditions pour tous. |
-| Q5 | Étape 2 du calendrier : acceptez-vous « Paiement du client reçu en entier au plus tard le… » à la place de « dernier jour de paiement client » ? | Oui. |
-| Q6 | « Virement sous 30 jours » : à partir de quoi ? (a) du paiement en entier de la Journée qui atteint le seuil, comme le dit le règlement ; (b) de la vérification ; (c) de l'autofacture. Aujourd'hui, (a) ne peut pas toujours être tenu. | (c) pour les prochains challenges. Pour décembre, le règlement publié fait foi. |
-| Q7 | Pouvez-vous confirmer le texte exact du règlement de décembre tel qu'il est publié, et l'état des interrupteurs des challenges en production ? Ils ne sont pas lisibles depuis le dépôt. | — |
-| Q8 | Quelles sont les quatre cartes « Bon à savoir » de la maquette ? Le § 3.7 propose une liste ; dites lesquelles garder et s'il en manque une. | Liste du § 3.7. |
-| Q9 | Le texte de l'e-mail (§ 5) vous convient-il mot pour mot ? | — |
-| Q10 | Un apporteur qui signe son contrat après l'envoi ne reçoit pas l'e-mail : il voit le challenge dans son espace. Est-ce bon ? | Oui : un envoi tardif à une seule personne ressemblerait à une relance. |
+| #   | Question                                                                                                                                                                                                                                  | Recommandation                                                                  |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Q1  | L'e-mail part au passage du matin (vers 8 h ou 9 h). Un challenge publié à 15 h est donc annoncé **le lendemain matin**. Est-ce bon ? Ce délai laisse une nuit pour archiver un challenge publié par erreur avant que l'e-mail ne parte.  | Oui.                                                                            |
+| Q2  | Le challenge de décembre 2026 a été publié avant cette fonction. **Rien ne partira pour lui.** Voulez-vous quand même l'annoncer par e-mail, en cours de mois ?                                                                           | Non. Il est déjà visible dans l'espace, et le mois est entamé.                  |
+| Q3  | Voulez-vous ajouter à l'affiche de décembre ses cartes propres (dont « virement sous 30 jours ») ? Sinon son affiche montre le montant, les dates, le seuil et les règles communes, sans délai de virement.                               | Oui, après réponse à Q6.                                                        |
+| Q4  | Un apporteur en préavis de résiliation reçoit-il l'annonce ? Son contrat est encore en cours.                                                                                                                                             | Oui : mêmes conditions pour tous.                                               |
+| Q5  | Étape 2 du calendrier : acceptez-vous « Paiement du client reçu en entier au plus tard le… » à la place de « dernier jour de paiement client » ?                                                                                          | Oui.                                                                            |
+| Q6  | « Virement sous 30 jours » : à partir de quoi ? (a) du paiement en entier de la Journée qui atteint le seuil, comme le dit le règlement ; (b) de la vérification ; (c) de l'autofacture. Aujourd'hui, (a) ne peut pas toujours être tenu. | (c) pour les prochains challenges. Pour décembre, le règlement publié fait foi. |
+| Q7  | Pouvez-vous confirmer le texte exact du règlement de décembre tel qu'il est publié, et l'état des interrupteurs des challenges en production ? Ils ne sont pas lisibles depuis le dépôt.                                                  | —                                                                               |
+| Q8  | Quelles sont les quatre cartes « Bon à savoir » de la maquette ? Le § 3.7 propose une liste ; dites lesquelles garder et s'il en manque une.                                                                                              | Liste du § 3.7.                                                                 |
+| Q9  | Le texte de l'e-mail (§ 5) vous convient-il mot pour mot ?                                                                                                                                                                                | —                                                                               |
+| Q10 | Un apporteur qui signe son contrat après l'envoi ne reçoit pas l'e-mail : il voit le challenge dans son espace. Est-ce bon ?                                                                                                              | Oui : un envoi tardif à une seule personne ressemblerait à une relance.         |
 
 ---
 
