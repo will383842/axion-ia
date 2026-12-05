@@ -106,4 +106,16 @@ describe("LIEU-1 : la ville n'apparaît que si la personne l'a choisie", () => {
     expect(fiche.ville).toBeUndefined();
     expect(fiche.departement).toBe("69");
   });
+
+  it("(7) apporteur avec ville reconnue mais sans choix : ville masquée partout", () => {
+    const m = membre({ afficherVille: false, citySlug: "lyon" });
+    expect(villePublique(m)).toBeNull();
+    const { fiche, contenu, g } = graphe(m);
+    expect(fiche.ville).toBeUndefined();
+    expect(fiche.departement).toBe("69");
+    expect(JSON.stringify({ contenu, g })).not.toContain("Lyon");
+    const [carte] = fichesCarteDepuisPoints([point({ afficherVille: false, citySlug: "lyon" })]);
+    expect(carte?.ville).toBeUndefined();
+    expect(carte?.departement).toBe("69");
+  });
 });
