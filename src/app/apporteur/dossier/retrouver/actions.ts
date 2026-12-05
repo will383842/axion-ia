@@ -14,6 +14,7 @@ import { argentEnJeu } from "@/features/apporteurs-reseau/retrait";
 import { z } from "zod";
 
 import { envoyer } from "@/features/apporteurs-reseau/envois";
+import { noterConnexionDeLaRequete } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { getClientIp } from "@/lib/client-ip";
@@ -81,13 +82,18 @@ export async function demanderLienEspace(
     // celle tapée dans le formulaire (même empreinte ne vaut pas même adresse).
     const enregistree = adresseEnregistree(fiche.email);
     if (lien && enregistree) {
-      await envoyer({
+      const resultat = await envoyer({
         gabarit: "apporteur-lien-espace",
         destinataire: enregistree,
         payload: { prenom: fiche.prenom, lien },
         entityType: "ApporteurReseau",
         entityId: fiche.id,
       });
+      // Noté SEULEMENT quand un lien est réellement parti. La réponse à la personne ne change pas
+      // (anti-énumération) ; `noterConnexionDeLaRequete` ne lève jamais.
+      if (resultat === "envoye") {
+        await noterConnexionDeLaRequete(fiche.id, "lien_demande", fiche.versionLien);
+      }
     }
   }
   return { envoye: true, message: MESSAGE_RETROUVER };

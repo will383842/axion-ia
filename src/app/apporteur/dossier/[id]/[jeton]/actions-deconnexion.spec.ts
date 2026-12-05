@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   lire: vi.fn(),
   deconnecter: vi.fn(),
+  noter: vi.fn(async (..._a: unknown[]) => undefined),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
   }),
@@ -16,6 +17,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/deconnexion", () => ({
   deconnecterApporteur: (...a: unknown[]) => h.deconnecter(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/journal-connexions-requete", () => ({
+  noterConnexionDeLaRequete: (...a: unknown[]) => h.noter(...a),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => h.redirect(url),
@@ -63,16 +67,27 @@ describe("déconnexion par le lien personnel", () => {
     expect(h.deconnecter).toHaveBeenCalledWith(ID_RENVOYE, 4);
     expect(h.deconnecter).not.toHaveBeenCalledWith(ID_FORMULAIRE, expect.anything());
     expect(h.redirect).toHaveBeenCalledWith(REDIRECTION);
+    // Historique : la déconnexion est notée sur l'id RENVOYÉ, avec la version du lien coupé.
+    expect(h.noter).toHaveBeenCalledTimes(1);
+    expect(h.noter).toHaveBeenCalledWith(ID_RENVOYE, "deconnexion", 4);
     // Le jeton du formulaire ne doit apparaître ni dans l'écriture ni dans l'URL.
     expect(JSON.stringify(h.deconnecter.mock.calls)).not.toContain(JETON);
     expect(JSON.stringify(h.redirect.mock.calls)).not.toContain(JETON);
     expect(JSON.stringify(h.redirect.mock.calls)).not.toContain(ID_FORMULAIRE);
   });
 
+  it("coupure non effectuée (déjà déconnecté) : rien n'est noté", async () => {
+    h.lire.mockResolvedValue({ id: ID_RENVOYE, versionLien: 4 });
+    h.deconnecter.mockResolvedValue(false);
+    await expect(seDeconnecterAction(formulaire(ID, JETON))).rejects.toThrow(/NEXT_REDIRECT/);
+    expect(h.noter).not.toHaveBeenCalled();
+  });
+
   it("lien faux ou révoqué : aucune écriture, même redirection", async () => {
     await expect(seDeconnecterAction(formulaire(ID, JETON))).rejects.toThrow(/NEXT_REDIRECT/);
     expect(h.lire).toHaveBeenCalledWith(ID, JETON);
     expect(h.deconnecter).not.toHaveBeenCalled();
+    expect(h.noter).not.toHaveBeenCalled();
     expect(h.redirect).toHaveBeenCalledWith(REDIRECTION);
   });
 
