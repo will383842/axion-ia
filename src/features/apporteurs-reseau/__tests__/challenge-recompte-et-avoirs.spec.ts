@@ -92,9 +92,9 @@ describe("B3 : le recompte des primes existantes continue après la fenêtre de 
     expect(h.e.primes[0]!["statut"]).toBe("a_reprendre");
     expect(h.e.alertes).toHaveLength(1);
   });
-  it("hors fenêtre, un apporteur au seuil sans prime n'en reçoit pas", async () => {
+  it("au-delà du délai de rattrapage (60 jours), un apporteur au seuil sans prime n'en reçoit pas", async () => {
     commande(h.e, { apporteurId: A1, journees: 10 });
-    await constaterChallenges(FIN_FENETRE);
+    await constaterChallenges(new Date("2027-06-15T08:00:00Z")); // > 01/04/2027 + 60 jours
     expect(h.e.primes).toHaveLength(0);
   });
 });

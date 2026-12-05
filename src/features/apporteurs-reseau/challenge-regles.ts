@@ -200,14 +200,16 @@ export function encartVisible(
 }
 
 /**
- * La page du règlement : publié (ou archivé après publication), à partir du premier jour. Reste
+ * La page du règlement : publié (ou archivé après publication), à partir du premier jour OU dès
+ * que le challenge est annoncé (`annonceVisible`, fenêtre ouverte le 20 du mois précédent). Reste
  * lisible après la fin et après l'archivage : c'est le texte qui fonde la prime.
  */
 export function reglementVisible(
   c: { statut: StatutChallenge; debutLe: string },
   aujourdhui: string,
 ): boolean {
-  return (c.statut === "publie" || c.statut === "archive") && c.debutLe <= aujourdhui;
+  if (c.statut !== "publie" && c.statut !== "archive") return false;
+  return c.debutLe <= aujourdhui || annonceVisible(c, aujourdhui);
 }
 
 const JOURS_DU_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -257,6 +259,50 @@ export function annonceVisible(
   const fenetre = fenetreAnnonce(aujourdhui);
   if (fenetre === null) return false;
   return fenetre.debutMin <= c.debutLe && c.debutLe <= fenetre.debutMax;
+}
+
+/** Jours de grâce après le jour d'annonce : au-delà, l'envoi en masse deviendrait une surprise (garde de fraîcheur). */
+export const JOURS_DE_GRACE_ANNONCE = 3;
+
+/** Jour civil + `n` jours (calcul en UTC pur : un jour civil n'a pas de fuseau). */
+function plusJours(jour: string, n: number): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
+ * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * « publié en cours de mois ».
+ *
+ * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
+ * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
+ * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ */
+export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
+  const [a, m] = c.debutLe.split("-").map(Number) as [number, number];
+  const precedent = m === 1 ? { annee: a - 1, mois: 12 } : { annee: a, mois: m - 1 };
+  const le20 = `${precedent.annee}-${deuxChiffres(precedent.mois)}-20`;
+  const decision = jourParisDe(c.annonceDecideeAt);
+  return decision > le20 ? decision : le20;
+}
+
+/**
+ * Garde de fraîcheur : l'annonce n'est due que du jour d'annonce à trois jours après, et jamais après la
+ * fin du challenge. Passé ce délai, l'envoi en masse n'est plus automatique (il redevient un geste humain).
+ */
+export function annonceDansSaFenetre(
+  c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
+  aujourdhui: string,
+): boolean {
+  const jour = jourAnnonce(c);
+  return (
+    jour <= aujourdhui &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= c.finLe
+  );
 }
 
 const MOIS = [
@@ -394,6 +440,61 @@ export function fenetreDeConstat(
   aujourdhui: string,
 ): boolean {
   return aujourdhui > c.finLe && aujourdhui <= lendemainDe(c.paiementJusquAu ?? c.finLe);
+}
+
+/** Jours après la date limite de paiement pendant lesquels une prime peut encore être créée (Q2). */
+export const DELAI_RATTRAPAGE_JOURS = 60;
+
+/** Début du `litigeMotif` posé par le constat sur la commission d'une prime à reprendre. */
+export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
+/** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
+export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
+
+/**
+ * Le dernier jour où une prime peut encore être CRÉÉE : le lendemain de la date limite de paiement
+ * (ou de la fin) + `DELAI_RATTRAPAGE_JOURS`. La règle de comptage ne bouge pas : seul le moment du
+ * constat change, pour qu'un passage manqué ne fasse jamais perdre une prime due.
+ */
+export function dernierJourDeCreation(c: {
+  finLe: string;
+  paiementJusquAu: string | null;
+}): string {
+  return plusJours(lendemainDe(c.paiementJusquAu ?? c.finLe), DELAI_RATTRAPAGE_JOURS);
+}
+
+/** Création permise : `finLe < aujourdhui <= dernierJourDeCreation`. */
+export function fenetreDeCreation(
+  c: { finLe: string; paiementJusquAu: string | null },
+  aujourdhui: string,
+): boolean {
+  return aujourdhui > c.finLe && aujourdhui <= dernierJourDeCreation(c);
+}
+
+/**
+ * Challenge archivé : le dernier jour qui compte est le plus petit de la fin publiée et du jour de
+ * l'archivage (jour de Paris). Un challenge publié compte jusqu'à sa fin.
+ */
+export function finEffective(c: {
+  debutLe: string;
+  finLe: string;
+  statut: string;
+  archiveJour: string | null;
+}): string {
+  if (c.statut === "archive" && c.archiveJour !== null && c.archiveJour < c.finLe)
+    return c.archiveJour;
+  return c.finLe;
+}
+
+/** Constatable : publié, ou archivé à partir de son premier jour (un archivé avant son début n'a rien fait naître). */
+export function challengeConstatable(c: {
+  debutLe: string;
+  finLe: string;
+  statut: string;
+  archiveJour: string | null;
+}): boolean {
+  if (c.statut === "publie") return true;
+  if (c.statut !== "archive") return false;
+  return c.archiveJour !== null && c.archiveJour >= c.debutLe;
 }
 
 /** Chaque apporteur qui atteint le seuil gagne : aucun palier, aucun classement. */

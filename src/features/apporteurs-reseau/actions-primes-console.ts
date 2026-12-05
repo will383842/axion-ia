@@ -25,8 +25,8 @@ import { peutEngager } from "@/server/auth/habilitations";
 
 import { lireEntrepriseParSiren, lireRegistre } from "./annuaire";
 import { jourParis } from "./autofacture-donnees";
-import { recompterPrime } from "./challenge-constat";
-import { seuilAtteint } from "./challenge-regles";
+import { constaterChallengesAvecEtat, recompterPrime } from "./challenge-constat";
+import { challengeConstatable, jourParisDe, seuilAtteint } from "./challenge-regles";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
@@ -48,6 +48,7 @@ export type CodeErreurPrime =
   | "registre"
   | "sous_seuil"
   | "litige"
+  | "challenge_annule"
   | "source"
   | "motif"
   | "technique";
@@ -65,6 +66,7 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
     "L'entreprise n'est pas active au registre public (indisponible, introuvable ou SIREN invalide).",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
   litige: "Une commission retenue est en litige : validation impossible.",
+  challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible (source manquante) : validation impossible.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   technique: "Validation impossible. Réessayez.",
@@ -162,8 +164,17 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     const challenge = await prisma.challengeApporteur.findUnique({
       where: { id: prime.challengeId },
     });
-    // Le constat ne traite que les challenges publiés : un challenge archivé (arrêté) ne paie plus.
-    if (!challenge || challenge.statut !== "publie") return refus("inconnu");
+    if (!challenge) return refus("inconnu");
+    // Archivé APRÈS son premier jour : les droits nés restent dus. Archivé avant : rien n'est dû.
+    if (
+      !challengeConstatable({
+        debutLe: challenge.debutLe.toISOString().slice(0, 10),
+        finLe: challenge.finLe.toISOString().slice(0, 10),
+        statut: challenge.statut,
+        archiveJour: challenge.archiveAt ? jourParisDe(challenge.archiveAt) : null,
+      })
+    )
+      return refus(challenge.statut === "archive" ? "challenge_annule" : "inconnu");
 
     const apporteur = await prisma.apporteurReseau.findUnique({
       where: { id: prime.apporteurId },
@@ -194,6 +205,8 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
         finLe: challenge.finLe,
         paiementJusquAu: challenge.paiementJusquAu,
         seuil: challenge.seuil,
+        statut: challenge.statut,
+        archiveAt: challenge.archiveAt,
       },
       prime.apporteurId,
     );
@@ -319,6 +332,34 @@ export async function validerPrimeAction(fd: FormData): Promise<void> {
   if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
   revalidatePath(primesListe(challengeId));
   redirect(`${primesListe(challengeId)}?retour=validee`);
+}
+
+/** Relance le constat d'UN challenge (passage manqué, interrupteur allumé en retard). Rôle le plus élevé seul. */
+export async function relancerConstat(
+  challengeId: string,
+): Promise<{ ok: true; creees: number } | { ok: false; code: CodeErreurPrime; message: string }> {
+  const s = await sessionPrime();
+  if (!s.ok) return { ok: false, code: s.code, message: MESSAGES[s.code] };
+  if (!UUID.test(challengeId)) return refus("inconnu");
+  try {
+    const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
+    if (interrompu) return refus(interrompu);
+    await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
+    return { ok: true, creees };
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-relancer-constat" },
+    });
+    return refus("technique");
+  }
+}
+
+export async function relancerConstatAction(fd: FormData): Promise<void> {
+  const challengeId = texte(fd, "challengeId");
+  const r = await relancerConstat(challengeId);
+  if (!r.ok) return redirect(`${primesListe(challengeId)}?erreur=${r.code}`);
+  revalidatePath(primesListe(challengeId));
+  redirect(`${primesListe(challengeId)}?retour=constat&n=${r.creees}`);
 }
 
 export async function refuserPrimeAction(fd: FormData): Promise<void> {
