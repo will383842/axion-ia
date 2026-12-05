@@ -1,5 +1,7 @@
-// Relevé mensuel : vérification d'une période avant tout envoi (lots 3e et 3c).
-// Tableau par apporteur, anomalies bloquantes, aperçu du PDF STOCKÉ ; boutons Préparer / Recalculer / Écarter (rien ne part).
+// Relevé mensuel : vérification d'une période, puis envoi.
+// Tableau par apporteur, anomalies bloquantes, aperçu du PDF STOCKÉ.
+// Préparer, recalculer, écarter, rétablir n'envoient rien ; « Envoyer à tout le monde »,
+// « Renvoyer les échecs » et « Envoyer ce rectificatif » font partir des e-mails (confirmation saisie).
 
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,18 +57,17 @@ export default async function VerificationRelevesPage({ params }: PageProps) {
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`${base}/apporteurs/releves`}
+        className="text-[length:var(--text-admin-sm)] underline"
+      >
+        ← Relevés mensuels
+      </Link>
       <AdminPageHeader
         title={`Relevés de ${moisLisible(periode)}`}
         description="Vérification avant envoi : le PDF affiché est celui qui sera envoyé. Préparer, recalculer ou écarter n'envoie rien."
         actions={
-          <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-            {peutAgir ? (
-              <BoutonPreparer periode={periode} libelleMois={moisLisible(periode)} />
-            ) : null}
-            <Link href={`${base}/apporteurs/releves`} className="underline">
-              Toutes les périodes
-            </Link>
-          </div>
+          peutAgir ? <BoutonPreparer periode={periode} libelleMois={moisLisible(periode)} /> : null
         }
       />
       <BandeauAnomalies anomalies={anomalies} />
