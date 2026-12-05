@@ -1,6 +1,6 @@
 # ADR 0002 — Pivot doctrine visuelle v3 « Editorial Premium Light »
 
-> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](../charte/CHARTE-AXION-IA-COM.md) sur les couleurs, la typographie, le logo et le nom (« Axion-IA.com »).** La charte fait foi. Ce document reste comme historique (décision d'architecture du pivot v3). Valeurs périmées ici : orange `#c24a1b` (aujourd'hui `#b23f16`) et bleu `#1a4dd9` (jamais une couleur de marque, à ne plus employer dans une page neuve).
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](../charte/CHARTE-AXION-IA-COM.md), seule source de vérité de la charte.** Cet ADR reste comme trace de la décision d'architecture du pivot v3 (cité par `src/app/[locale]/design/page.tsx`) ; ses sections couleurs sont retirées.
 
 - **Statut** : accepted
 - **Date** : 2026-05-06
@@ -29,45 +29,9 @@ Cette tension s'est confirmée pendant la phase polish post-Sprint 14. Will a co
 
 Pivot vers la doctrine **« Editorial Premium Light v3 »** :
 
-### Surfaces (4 tons éditoriaux, sans noir)
+### Couleurs
 
-- `--color-bg` `#faf8f3` — canvas ivoire chaud (était blanc froid `#ffffff`)
-- `--color-paper` `#ffffff` — papier blanc pur — cards, sections de contraste
-- `--color-sand` `#f0e9da` — sable — sections « intermissions »
-- `--color-sand-deep` `#e6dcc4` — sable saturé — bordures, badges
-- `--color-mocha` `#2a2520` — brun-aubergine — sections premium (PAS du noir)
-- `--color-mocha-soft` `#3d362f` — mocha plus doux — gradients
-- `--color-mocha-fg` `#f7f3ea` — texte sur mocha — ivoire
-
-### Foreground (texte)
-
-- `--color-fg` `#1a1815` — anthracite-brun (PAS du noir, était `#080808`)
-- `--color-fg-soft` `#524b41` — gris-brun moyen
-- `--color-fg-muted` `#80766a` — gris-sable
-
-### Accent identitaire — Webflow Blue **conservé mais densifié**
-
-- `--color-primary` `#1a4dd9` (était `#146ef5` — densifié pour rendu éditorial)
-- `--color-primary-hover` `#0f3aae`
-- `--color-primary-fg` `#ffffff`
-- `--color-primary-soft` `#e8efff` — halo bleu très doux pour fonds d'icônes
-
-### Accent éditorial — terracotta brique (NEW)
-
-- `--color-terracotta` `#c24a1b` — accents éditoriaux, italiques
-- `--color-terracotta-soft` `#f5e3d8` — halo terracotta doux
-- `--color-terracotta-deep` `#8c3010` — terracotta foncé — hover
-
-### Accent doux — vert sauge (NEW, pour proof/succès)
-
-- `--color-sage` `#7a8870`
-- `--color-sage-soft` `#e6ebe2`
-
-### Borders & dividers
-
-- `--color-border` `#e5ddc8` — sable doux pour bordures
-- `--color-border-strong` `#c8bda0` — sable saturé pour focus rings
-- `--color-border-on-mocha` `#4a4239`
+Retirées le 2026-12-05 : voir la charte (§ 4 à 6). Aucun bleu.
 
 ### Typographie
 
@@ -129,18 +93,6 @@ Classe utilitaire `em.editorial` :
 - `font-weight: 500`
 
 Utilisée pour mettre en évidence un mot-clé dans un titre serif (ex : « L'IA _qui produit_ du ROI »).
-
-### Selection — passage primary → terracotta
-
-`::selection { background: var(--color-terracotta); color: var(--color-mocha-fg); }`.
-
-### Module-color mapping (CONSERVÉ depuis ADR 0001)
-
-- Module 1 Interventions = primary `#1a4dd9` (Editorial Blue densifié).
-- Module 2 Audit = orange `#ff6b00` (accent secondaire).
-- Module 3 Implémentation = purple `#7a3dff` (accent secondaire).
-- Cas concrets = sage `#7a8870` (était green `#00d722`, repositionné en sage pour cohérence éditoriale).
-- Blog = neutral.
 
 ## Conséquences
 

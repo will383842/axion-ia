@@ -1,0 +1,2097 @@
+<!doctype html>
+<!-- Charte Axion-IA.com, version visuelle. Refaite depuis la maquette du hub /fr/equipe (05/12/2026).
+     Le texte qui fait foi est CHARTE-AXION-IA-COM.md, dans ce même dossier. Cette page montre les recettes en vrai.
+     Ouvrir depuis le dépôt (les polices sont lues dans src/fonts/). Remplace docs/design/charte-v4.html (PR #3054). -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Charte Axion-IA.com</title>
+    <meta
+      name="description"
+      content="La charte Axion-IA.com montrée en vrai : couleurs, polices et les détails modernes du hub, un par un, avec leur code."
+    />
+    <style>
+      @font-face {
+        font-family: "Manrope";
+        src: url(../../src/fonts/manrope-latin-var.woff2) format("woff2");
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Fraunces";
+        src: url(../../src/fonts/fraunces-latin-var-italic.woff2) format("woff2");
+        font-weight: 100 900;
+        font-style: italic;
+        font-display: swap;
+      }
+      :root {
+        --bg: #faf8f3;
+        --paper: #fff;
+        --sand: #f0e9da;
+        --peach: #f5e3d8;
+        --terra: #b23f16;
+        --terra-d: #8c3010;
+        --coral: #eb8560;
+        --mocha: #2a2520;
+        --ink: #14100e;
+        --fg: #1a1815;
+        --fg2: #524b41;
+        --ivory: #f7f3ea;
+        --braise: #ff5a1f;
+        --safran: #ffb000;
+        --fr: #b0174a;
+        --fr-vif: #ff4f7b;
+        --fr-doux: #ffe3ea;
+        --ma: #b34200;
+        --ma-vif: #ff7a1a;
+        --ma-doux: #ffe9d2;
+        --or: #e5a419;
+        --prune: #8c1d5e;
+        --vert: #1c5b38;
+        --anis: #bcc93c;
+        --r-spec: #7a2c96;
+        --r-dev: #14704e;
+        --r-rel: #9a5a00;
+        --r-part: #2a2520;
+        --sans:
+          "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        --serif: "Fraunces", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        --gut: 16px;
+        color-scheme: light;
+      }
+      @media (min-width: 768px) {
+        :root {
+          --gut: 32px;
+        }
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--sans);
+        font-size: clamp(1rem, 0.94rem + 0.25vw, 1.1875rem);
+        line-height: 1.5;
+        overflow-x: clip;
+      }
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+      p {
+        margin: 0;
+        text-wrap: pretty;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        text-wrap: balance;
+      }
+      a {
+        color: var(--terra-d);
+        text-underline-offset: 3px;
+      }
+      :focus-visible {
+        outline: 3px solid var(--mocha);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+      .w {
+        max-width: calc(1180px + 2 * var(--gut));
+        margin-inline: auto;
+        padding-inline: var(--gut);
+      }
+      .nw {
+        white-space: nowrap;
+      }
+      h2 {
+        font-size: clamp(1.85rem, 1rem + 4vw, 3.5rem);
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+      }
+      h3 {
+        font-size: clamp(1.2rem, 1.05rem + 0.7vw, 1.5rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+      }
+      .accent {
+        font-family: var(--serif);
+        font-style: italic;
+        font-weight: 400;
+        font-variation-settings:
+          "opsz" 144,
+          "SOFT" 100;
+        letter-spacing: -0.01em;
+        color: var(--terra);
+      }
+      .sombre .accent {
+        color: var(--coral);
+      }
+      .sou {
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='%23ff5a1f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E")
+          no-repeat 0 100%/100% 0.16em;
+        padding-bottom: 0.12em;
+      }
+      section {
+        padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem);
+      }
+      .sombre {
+        background: var(--mocha);
+        color: var(--ivory);
+      }
+      .sable {
+        background: var(--sand);
+      }
+      .chapeau {
+        margin-top: 1rem;
+        max-width: 52ch;
+        font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+      }
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      code {
+        font-size: 0.85em;
+        background: var(--sand);
+        padding: 0.05em 0.35em;
+        border-radius: 6px;
+      }
+
+      /* en-tête */
+      .tete {
+        padding-block: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .tete .marque {
+        font-weight: 800;
+        font-size: 1.125rem;
+        letter-spacing: -0.02em;
+      }
+      .tete nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem 1rem;
+        font-size: 0.9375rem;
+      }
+      .tete nav a {
+        color: var(--fg2);
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+      }
+      .heros {
+        position: relative;
+        overflow: clip;
+        isolation: isolate;
+        padding-block: clamp(2rem, 1rem + 5vw, 5rem);
+      }
+      .heros::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background:
+          radial-gradient(800px 480px at 10% 0, rgba(255, 176, 0, 0.16), transparent 62%),
+          radial-gradient(600px 420px at 0 105%, rgba(255, 79, 123, 0.1), transparent 62%);
+      }
+      .heros h1 {
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 0.96;
+        font-size: clamp(3rem, 1rem + 9vw, 7rem);
+      }
+      .heros h1 .accent {
+        letter-spacing: -0.03em;
+      }
+
+      /* palette */
+      .pal {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+        margin-top: 1.5rem;
+        list-style: none;
+        padding: 0;
+      }
+      .pal li {
+        border-radius: 20px;
+        padding: 0.9rem;
+        min-height: 7rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        font-size: 0.875rem;
+        line-height: 1.3;
+        box-shadow: inset 0 0 0 1px rgba(42, 37, 32, 0.08);
+      }
+      .pal b {
+        font-size: 1rem;
+      }
+
+      /* détails */
+      .liste-d {
+        display: grid;
+        gap: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+        margin-top: 2rem;
+      }
+      .spec {
+        margin: 0;
+        display: grid;
+        gap: 1rem;
+        background: var(--paper);
+        border-radius: 28px;
+        padding: clamp(1rem, 0.7rem + 1.5vw, 1.75rem);
+        box-shadow:
+          0 1px 2px rgba(42, 37, 32, 0.06),
+          0 14px 30px -18px rgba(42, 37, 32, 0.28);
+      }
+      @media (min-width: 900px) {
+        .spec {
+          grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+          align-items: start;
+        }
+      }
+      .demo {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        border-radius: 22px;
+        min-height: 260px;
+        display: grid;
+        place-items: center;
+        padding: 1.5rem;
+        background: var(--bg);
+      }
+      .spec figcaption h3 .n {
+        display: inline-grid;
+        place-items: center;
+        width: 2.2rem;
+        height: 2.2rem;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--safran);
+        font-size: 1rem;
+        margin-right: 0.5rem;
+        vertical-align: 0.15em;
+      }
+      .spec dl {
+        margin: 0.75rem 0 0;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.3rem 0.9rem;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+      }
+      .spec dt {
+        font-weight: 800;
+      }
+      .spec dd {
+        margin: 0;
+      }
+      .spec pre {
+        margin: 0.9rem 0 0;
+        max-height: 16rem;
+        overflow: auto;
+        background: var(--ink);
+        color: #f7f3ea;
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+        font-size: 0.78rem;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      /* d01-d04 */
+      .t-geant {
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 0.95;
+        font-size: clamp(2.6rem, 1.5rem + 4vw, 4.5rem);
+        text-align: center;
+      }
+      .souligne {
+        display: block;
+        width: min(100%, 300px);
+        height: auto;
+        margin: 0.35rem auto 0;
+        color: var(--braise);
+      }
+      .meth {
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 0.95;
+        font-size: clamp(2.2rem, 1rem + 4vw, 3.6rem);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.3em;
+      }
+      .meth .m1 {
+        color: var(--ivory);
+      }
+      .meth .m2 {
+        color: var(--safran);
+      }
+      .meth .m3 {
+        color: var(--coral);
+      }
+
+      /* d05-d09 */
+      .ar {
+        position: relative;
+        overflow: hidden;
+        border-radius: 999px 999px 28px 28px;
+        aspect-ratio: 4/5;
+        border: 5px solid var(--ivory);
+        box-shadow: 0 26px 40px -22px rgba(30, 6, 0, 0.75);
+      }
+      .ar-f {
+        background: linear-gradient(170deg, #ffd3de 0%, #ff4f7b 100%);
+      }
+      .ar-m {
+        background: linear-gradient(170deg, #ffe2c2 0%, #ff7a1a 100%);
+      }
+      .ar-t {
+        background: linear-gradient(170deg, #f9c4a8 0%, #c24a1b 100%);
+      }
+      .ar-s {
+        background: linear-gradient(170deg, #fff0bd 0%, #ffb000 100%);
+      }
+      .sil {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        fill: var(--sil, #2a2520);
+      }
+      .mosa {
+        position: relative;
+        width: min(100%, 360px);
+        aspect-ratio: 1;
+      }
+      .mosa > * {
+        position: absolute;
+      }
+      .soleil2 {
+        left: 26%;
+        top: 6%;
+        width: 70%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 38% 36%,
+          #ffd27a 0%,
+          #ffb000 22%,
+          #ff5a1f 58%,
+          rgba(255, 90, 31, 0) 72%
+        );
+      }
+      .a1 {
+        left: 3%;
+        top: 20%;
+        width: 45%;
+        height: 64%;
+        rotate: -3deg;
+        aspect-ratio: auto;
+      }
+      .a2 {
+        left: 42%;
+        top: 2%;
+        width: 34%;
+        height: 46%;
+        rotate: 4deg;
+        aspect-ratio: auto;
+      }
+      .a3 {
+        left: 63%;
+        top: 34%;
+        width: 34%;
+        height: 46%;
+        rotate: -2deg;
+        aspect-ratio: auto;
+      }
+      .a4 {
+        left: 21%;
+        top: 68%;
+        width: 27%;
+        height: 27%;
+        border-radius: 50%;
+        aspect-ratio: auto;
+      }
+      .fm {
+        width: 11%;
+        height: 11%;
+        rotate: 12deg;
+      }
+      .fm svg {
+        width: 100%;
+        height: 100%;
+        fill: currentColor;
+        filter: drop-shadow(0 4px 6px rgba(30, 6, 0, 0.4));
+      }
+      .fm1 {
+        left: 0;
+        top: 6%;
+        color: var(--r-spec);
+      }
+      .fm2 {
+        left: 84%;
+        top: 14%;
+        color: var(--r-dev);
+        rotate: -10deg;
+      }
+      .fm3 {
+        left: 49%;
+        top: 54%;
+        color: var(--r-rel);
+        width: 9%;
+        height: 9%;
+      }
+      .fm4 {
+        left: 88%;
+        top: 84%;
+        color: var(--r-part);
+        rotate: 6deg;
+      }
+      .stk {
+        left: 60%;
+        top: 70%;
+        width: 34%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--safran);
+        color: var(--ink);
+        rotate: -11deg;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        line-height: 1.05;
+        font-weight: 800;
+        box-shadow:
+          0 16px 26px -14px rgba(30, 6, 0, 0.8),
+          inset 0 0 0 4px var(--safran),
+          inset 0 0 0 6px rgba(20, 16, 14, 0.55);
+        margin: 0;
+        font-size: 0.8rem;
+        padding: 0.4rem;
+      }
+      .stk b {
+        display: block;
+        font-size: 2.9em;
+        letter-spacing: -0.05em;
+        line-height: 0.9;
+      }
+      .demo-brique {
+        background: linear-gradient(160deg, #8c3010, #b23f16 55%, #c24a1b);
+      }
+      .trio {
+        display: flex;
+        gap: 14px;
+        align-items: flex-end;
+      }
+      .trio .ar {
+        width: 110px;
+      }
+      .trio .ar:nth-child(2) {
+        width: 130px;
+      }
+      .cf {
+        position: absolute;
+        display: block;
+      }
+      .cf.c1 {
+        width: 20px;
+        height: 20px;
+        background: var(--safran);
+        border-radius: 50%;
+        left: 8%;
+        top: 14%;
+      }
+      .cf.c2 {
+        width: 22px;
+        height: 22px;
+        background: var(--ivory);
+        left: 26%;
+        top: 8%;
+        rotate: 20deg;
+        border-radius: 5px;
+      }
+      .cf.c3 {
+        width: 26px;
+        height: 26px;
+        background: var(--fr-vif);
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        right: 8%;
+        top: 20%;
+      }
+      .cf.c4 {
+        width: 16px;
+        height: 16px;
+        border: 4px solid var(--safran);
+        border-radius: 50%;
+        right: 22%;
+        top: 8%;
+      }
+      .cf.c5 {
+        width: 24px;
+        height: 24px;
+        background: var(--fr);
+        rotate: 40deg;
+        border-radius: 6px;
+        left: 6%;
+        bottom: 18%;
+      }
+      .cf.c6 {
+        width: 30px;
+        height: 30px;
+        background: var(--ivory);
+        clip-path: polygon(
+          50% 0,
+          61% 35%,
+          98% 35%,
+          68% 57%,
+          79% 91%,
+          50% 70%,
+          21% 91%,
+          32% 57%,
+          2% 35%,
+          39% 35%
+        );
+        right: 6%;
+        bottom: 22%;
+      }
+      .cf.c7 {
+        width: 14px;
+        height: 14px;
+        background: var(--coral);
+        border-radius: 50%;
+        left: 34%;
+        bottom: 8%;
+      }
+      .cf.c8 {
+        width: 26px;
+        height: 10px;
+        background: var(--safran);
+        border-radius: 6px;
+        rotate: -30deg;
+        right: 30%;
+        bottom: 10%;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .anim .cf {
+          animation: flotte 6s ease-in-out infinite;
+        }
+        .anim .c2 {
+          animation-delay: -1s;
+        }
+        .anim .c3 {
+          animation-delay: -2s;
+        }
+        .anim .c4 {
+          animation-delay: -3s;
+        }
+        .anim .c5 {
+          animation-delay: -4s;
+        }
+        .anim .c6 {
+          animation-delay: -1.5s;
+        }
+        .anim .c7 {
+          animation-delay: -2.5s;
+        }
+        .anim .c8 {
+          animation-delay: -3.5s;
+        }
+      }
+      @keyframes flotte {
+        50% {
+          transform: translateY(-14px) rotate(25deg);
+        }
+      }
+
+      /* d10-d12 */
+      .cachets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 28px;
+        align-items: center;
+        justify-content: center;
+      }
+      .stk-a {
+        position: relative;
+        width: 8.4rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--safran);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.15;
+        rotate: 9deg;
+        box-shadow: 0 10px 24px -8px rgba(20, 16, 14, 0.45);
+        padding: 0.8rem;
+      }
+      .stk-a::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        border-radius: 50%;
+        border: 2px dashed var(--ink);
+      }
+      .stk-b {
+        position: relative;
+        width: 8.4rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--safran);
+        color: var(--ink);
+        rotate: -11deg;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        line-height: 1.05;
+        font-weight: 800;
+        font-size: 0.8rem;
+        box-shadow:
+          0 16px 26px -14px rgba(30, 6, 0, 0.8),
+          inset 0 0 0 4px var(--safran),
+          inset 0 0 0 6px rgba(20, 16, 14, 0.55);
+      }
+      .stk-b b {
+        display: block;
+        font-size: 2.9em;
+        letter-spacing: -0.05em;
+        line-height: 0.9;
+      }
+      .stk3 {
+        width: 8.4rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: var(--fr);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.15;
+        rotate: 12deg;
+        padding: 0.6rem;
+        border: 3px solid var(--ivory);
+        box-shadow: 0 14px 22px -12px rgba(60, 0, 20, 0.6);
+      }
+      .pilules {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+        align-items: center;
+      }
+      .vd {
+        background: var(--safran);
+        color: var(--ink);
+        font-weight: 800;
+        font-size: 0.9375rem;
+        border-radius: 999px;
+        padding: 0.2rem 0.85rem;
+        rotate: -3deg;
+      }
+      .stk2 {
+        background: var(--ink);
+        color: var(--ivory);
+        font-weight: 800;
+        font-size: 0.9375rem;
+        rotate: -8deg;
+        border-radius: 999px;
+        padding: 0.5rem 1.1rem;
+        box-shadow: 0 12px 18px -10px rgba(0, 0, 0, 0.6);
+        border: 2px solid var(--safran);
+      }
+      .etiq-or {
+        background: var(--or);
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+        line-height: 1.12;
+        border-radius: 999px;
+        padding: 0.35rem 1.1rem;
+        rotate: -2deg;
+      }
+
+      /* d13-d14 */
+      .demo-encre {
+        background: var(--ink);
+        color: var(--ivory);
+      }
+      .soleil {
+        width: 220px;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 38% 36%,
+          #ffd27a 0%,
+          #ffb000 24%,
+          #ff5a1f 62%,
+          rgba(255, 90, 31, 0) 74%
+        );
+      }
+      .halos::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        left: -10%;
+        top: -10%;
+        width: 70%;
+        aspect-ratio: 1;
+        background: radial-gradient(circle, rgba(255, 90, 31, 0.32), transparent 65%);
+      }
+      .halos::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        right: -12%;
+        bottom: -20%;
+        width: 70%;
+        aspect-ratio: 1;
+        background: radial-gradient(circle, rgba(176, 23, 74, 0.4), transparent 65%);
+      }
+      .halos p {
+        font-weight: 800;
+        font-size: 1.6rem;
+        letter-spacing: -0.03em;
+      }
+
+      /* d15-d17 */
+      .demo-ruban {
+        min-height: 240px;
+        padding: 0;
+        background: var(--bg);
+      }
+      .ruban-s {
+        position: absolute;
+        left: -6%;
+        right: -6%;
+        top: 50%;
+        height: 6rem;
+        background: var(--safran);
+        rotate: 2.2deg;
+        translate: 0 -42%;
+      }
+      .ruban-i {
+        position: relative;
+        margin-inline: -5%;
+        width: 110%;
+        background: var(--ink);
+        color: var(--ivory);
+        rotate: -2deg;
+        padding: 1.1rem 8%;
+        box-shadow: 0 24px 40px -24px rgba(20, 16, 14, 0.6);
+      }
+      .ruban-i .gros {
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+        font-size: clamp(2rem, 1.2rem + 3vw, 3.2rem);
+        color: var(--safran);
+      }
+      .ruban-i .gros .accent {
+        color: #fff;
+      }
+      .rej {
+        position: relative;
+        rotate: -2deg;
+        background: var(--safran);
+        color: var(--ink);
+        border-radius: 32px;
+        padding: 1.5rem 1.6rem;
+        box-shadow: 0 30px 50px -30px rgba(120, 60, 0, 0.55);
+        max-width: 360px;
+      }
+      .rej h3 {
+        font-size: 2rem;
+        letter-spacing: -0.04em;
+      }
+      .rej .accent {
+        color: var(--terra-d);
+      }
+      .ombres {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        justify-content: center;
+      }
+      .ombres div {
+        width: 120px;
+        height: 96px;
+        border-radius: 24px;
+        background: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 0.8125rem;
+        text-align: center;
+        padding: 0.5rem;
+      }
+      .o1 {
+        box-shadow:
+          0 2px 4px rgba(42, 37, 32, 0.06),
+          0 28px 50px -24px rgba(176, 23, 74, 0.45);
+      }
+      .o2 {
+        box-shadow: 0 30px 50px -30px rgba(120, 60, 0, 0.55);
+      }
+      .o3 {
+        box-shadow: 0 14px 26px -14px #b23f16;
+      }
+      .o4 {
+        box-shadow:
+          0 1px 2px rgba(42, 37, 32, 0.06),
+          0 14px 30px -18px rgba(42, 37, 32, 0.28);
+      }
+
+      /* d18-d20 */
+      .nums {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        justify-content: center;
+      }
+      .num {
+        position: relative;
+        width: 84px;
+        height: 84px;
+        display: grid;
+        place-items: center;
+      }
+      .num svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .num b {
+        position: relative;
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: -0.05em;
+        line-height: 1;
+        color: var(--ink);
+      }
+      .disque {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--ink);
+        color: var(--safran);
+        display: grid;
+        place-items: center;
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: -0.04em;
+      }
+      .demo-fr {
+        background: var(--fr);
+      }
+      .trame {
+        width: 100%;
+        min-height: 220px;
+        border-radius: 24px;
+        background:
+          radial-gradient(rgba(247, 243, 234, 0.17) 1.4px, transparent 1.6px) 0 0/22px 22px,
+          radial-gradient(70% 60% at 62% 45%, #3b312a, #241f1b);
+        border: 1px solid rgba(247, 243, 234, 0.14);
+        display: grid;
+        place-items: center;
+      }
+      .cadre-p {
+        width: 150px;
+        height: 110px;
+        border-radius: 24px;
+        border: 2px dashed rgba(247, 243, 234, 0.45);
+        background: rgba(247, 243, 234, 0.07);
+        display: grid;
+        place-items: center;
+        color: var(--ivory);
+        font-weight: 800;
+        font-size: 0.875rem;
+      }
+      .sep-p {
+        width: 80%;
+        border: 0;
+        border-top: 3px dotted #d9cdb9;
+        margin: 1.5rem auto;
+      }
+
+      /* d21-d22 */
+      .tuiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+      }
+      .role-t {
+        width: 150px;
+        min-height: 170px;
+        border-radius: 24px;
+        padding: 1rem;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        font-weight: 800;
+        font-size: 1.15rem;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+      }
+      .role-t svg {
+        width: 48px;
+        height: 48px;
+        fill: var(--ivory);
+      }
+      .role-t small {
+        margin-top: auto;
+        align-self: flex-start;
+        background: var(--safran);
+        color: var(--ink);
+        font-size: 0.95rem;
+        padding: 0.1rem 0.7rem;
+        border-radius: 999px;
+        letter-spacing: 0;
+      }
+      .rt-spec {
+        background: linear-gradient(160deg, #9a3bbd, #7a2c96 45%, #4e1a62);
+      }
+      .rt-dev {
+        background: linear-gradient(160deg, #14704e, #0f5c40 45%, #0a3f2c);
+      }
+      .rt-rel {
+        background: linear-gradient(160deg, #8a5000, #744300 45%, #4f2e00);
+      }
+      .micro {
+        display: grid;
+        gap: 16px;
+        justify-items: center;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        min-height: 56px;
+        padding: 0.85rem 1.75rem;
+        border-radius: 999px;
+        font-weight: 700;
+        font-size: 1.0625rem;
+        line-height: 1.2;
+        text-decoration: none;
+        border: 2px solid transparent;
+        transition: background-color 0.2s;
+        font-family: inherit;
+        cursor: pointer;
+      }
+      .btn svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        transition: translate 0.2s;
+      }
+      .btn:hover svg,
+      .btn.vu svg {
+        translate: 4px 0;
+      }
+      .btn-p {
+        background: var(--terra);
+        color: #fff;
+      }
+      .btn-p:hover {
+        background: var(--terra-d);
+      }
+      .btn-s {
+        border-color: var(--fg);
+        color: var(--fg);
+        background: none;
+      }
+      .plus {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--terra)
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E")
+          center/20px no-repeat;
+        transition: rotate 0.25s;
+      }
+      .plus.ouvert {
+        rotate: 45deg;
+      }
+      .fleche-b {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--braise);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 0 6px var(--bg);
+      }
+      .fleche-b svg {
+        width: 34px;
+        height: 34px;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .anim .fleche-b {
+          animation: saute 1.8s ease-in-out infinite;
+        }
+      }
+      @keyframes saute {
+        50% {
+          transform: translateY(8px);
+        }
+      }
+
+      /* supports */
+      .sup {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+        margin-top: 1.5rem;
+        list-style: none;
+        padding: 0;
+      }
+      .sup li {
+        background: #fff;
+        border-radius: 24px;
+        padding: 1.1rem 1.2rem;
+        font-size: 0.9375rem;
+        line-height: 1.4;
+      }
+      .sup b {
+        display: block;
+        font-size: 1.125rem;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25rem;
+      }
+      .pied {
+        background: var(--mocha);
+        color: var(--ivory);
+        padding-block: 2.5rem;
+        font-size: 0.9375rem;
+      }
+      .pied a {
+        color: var(--ivory);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="anim">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="fleche" viewBox="0 0 20 20">
+          <path
+            d="M4 10h11m-4-4 4 4-4 4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="bas" viewBox="0 0 24 24">
+          <path
+            d="M12 5v14m-6-6 6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="m-spec" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="18" rx="3" stroke="#f7f3ea" stroke-width="2" />
+        </symbol>
+        <symbol id="m-dev" viewBox="0 0 24 24">
+          <path d="M12 2.6 22 20.6H2Z" stroke="#f7f3ea" stroke-width="2" stroke-linejoin="round" />
+        </symbol>
+        <symbol id="m-rel" viewBox="0 0 24 24">
+          <path
+            d="M12 1.6 22.4 12 12 22.4 1.6 12Z"
+            stroke="#f7f3ea"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="m-part" viewBox="0 0 24 24">
+          <path
+            d="M12 1.8 21 6.9v10.2L12 22.2 3 17.1V6.9Z"
+            stroke="#f7f3ea"
+            stroke-width="2"
+            stroke-linejoin="round"
+          />
+        </symbol>
+        <symbol id="f2" viewBox="0 0 200 250">
+          <path
+            d="M56 100C50 50 76 38 100 38c26 0 50 14 44 62-2 30 6 56 14 80H42c8-24 16-50 14-80Z"
+          />
+          <ellipse cx="100" cy="98" rx="38" ry="46" />
+          <path d="M6 250C10 204 48 176 100 170c52 6 90 34 94 80Z" />
+        </symbol>
+        <symbol id="m1" viewBox="0 0 200 250">
+          <path d="M60 88C60 54 78 44 100 44c24 0 42 10 42 44-14-14-68-14-82 0Z" />
+          <ellipse cx="100" cy="100" rx="38" ry="46" />
+          <path d="M82 130h38v46H82z" />
+          <path d="M4 250C8 204 46 176 100 170c54 6 92 34 96 80Z" />
+        </symbol>
+        <symbol id="m2" viewBox="0 0 200 250">
+          <path d="M62 98c0 42 16 58 38 60 24-2 38-18 38-60Z" />
+          <path d="M60 88C60 54 78 44 100 44c24 0 42 10 42 44-14-14-68-14-82 0Z" />
+          <ellipse cx="100" cy="98" rx="38" ry="44" />
+          <path d="M82 140h38v36H82z" />
+          <path d="M4 250C8 204 46 176 100 170c54 6 92 34 96 80Z" />
+        </symbol>
+        <symbol id="f3" viewBox="0 0 200 250">
+          <path d="M54 112C46 54 76 40 100 40c26 0 54 14 46 72l-6 20H60Z" />
+          <ellipse cx="100" cy="98" rx="38" ry="46" />
+          <path d="M84 130h34v46H84z" />
+          <path d="M6 250C10 204 48 176 100 170c52 6 90 34 94 80Z" />
+        </symbol>
+        <symbol id="blob" viewBox="0 0 76 76">
+          <path
+            d="M38 4c14-1 29 6 33 20s-2 26-12 36-27 15-40 8S1 44 5 29 24 5 38 4Z"
+            fill="#ffb000"
+          />
+        </symbol>
+      </defs>
+    </svg>
+
+    <header class="w tete">
+      <span class="marque"><span class="nw">Axion-IA.com</span> · charte</span>
+      <nav aria-label="Sommaire">
+        <a href="#couleurs">Couleurs</a><a href="#details">Détails modernes</a
+        ><a href="#supports">Supports</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="heros">
+        <div class="w">
+          <h1>La charte <span class="accent sou">unique</span></h1>
+          <p class="chapeau">
+            Tout ce qui porte le nom <span class="nw">Axion-IA.com</span> suit cette page : site,
+            e-mails, PDF, réseaux, vidéos, console. Elle est refaite depuis la maquette du hub. Le
+            texte qui fait foi est <code>CHARTE-AXION-IA-COM.md</code>, dans le même dossier.
+          </p>
+        </div>
+      </section>
+
+      <section id="couleurs" class="sable">
+        <div class="w">
+          <h2>Le <span class="accent">socle</span></h2>
+          <ul class="pal">
+            <li style="background: #faf8f3"><b>Ivoire</b>#faf8f3 · fond</li>
+            <li style="background: #f0e9da"><b>Sable</b>#f0e9da</li>
+            <li style="background: #f5e3d8"><b>Pêche</b>#f5e3d8</li>
+            <li style="background: #b23f16; color: #fff">
+              <b>Orange brique</b>#b23f16 · LA marque
+            </li>
+            <li style="background: #8c3010; color: #fff"><b>Brique foncé</b>#8c3010</li>
+            <li style="background: #2a2520; color: #f7f3ea"><b>Mocha</b>#2a2520</li>
+            <li style="background: #14100e; color: #f7f3ea"><b>Encre</b>#14100e</li>
+            <li style="background: #14100e; color: #eb8560"><b>Corail</b>#eb8560 · sur sombre</li>
+          </ul>
+          <h2 style="margin-top: 2.5rem">Le <span class="accent">peps</span></h2>
+          <ul class="pal">
+            <li style="background: #e5a419"><b>Or ★</b>#e5a419</li>
+            <li style="background: #ffb000"><b>Safran</b>#ffb000 · décor</li>
+            <li style="background: #ff5a1f"><b>Braise</b>#ff5a1f · décor</li>
+            <li style="background: #b0174a; color: #fff"><b>Framboise</b>#b0174a</li>
+            <li style="background: #8c1d5e; color: #fff"><b>Prune</b>#8c1d5e · elle</li>
+            <li style="background: #1c5b38; color: #fff"><b>Vert profond</b>#1c5b38 · lui</li>
+            <li style="background: #bcc93c"><b>Anis</b>#bcc93c · lui</li>
+            <li style="background: #ffe9d2"><b>Mandarine douce</b>#ffe9d2</li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="details">
+        <div class="w">
+          <h2>Les détails qui font la <span class="accent sou">modernité</span></h2>
+          <p class="chapeau">
+            Chacun vient de la maquette du hub ou du contact. Un détail sert une idée ; on n'en
+            empile pas. Le maximum par écran est écrit sous chaque recette.
+          </p>
+          <div class="liste-d">
+            <figure class="spec" id="d01">
+              <div class="demo">
+                <p class="t-geant">L’<span class="accent sou">équipe</span></p>
+              </div>
+              <figcaption>
+                <h3><span class="n">1</span>Souligné à la main</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>Sous UN mot du H1 ou d’un H2, le plus souvent le mot en italique serif.</dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par écran ; 2 par page.</dd>
+                </dl>
+                <pre>
+.sou{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 14' preserveAspectRatio='none'%3E%3Cpath d='M3 9C25 2 40 13 62 7S100 3 120 8s48 5 77-3' fill='none' stroke='%23ff5a1f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 0 100%/100% .16em;padding-bottom:.12em}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d02">
+              <div class="demo">
+                <div>
+                  <p class="t-geant" style="color: var(--fr)">
+                    <span class="accent" style="color: var(--fr)">Camille</span>
+                  </p>
+                  <svg class="souligne" viewBox="0 0 360 28" aria-hidden="true" focusable="false">
+                    <path
+                      d="M6 18C70 6 140 4 200 10s110 8 154-2"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="7"
+                      stroke-linecap="round"
+                    />
+                  </svg>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">2</span>Trait de feutre sous un titre</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Sous le prénom ou le dernier mot d’un très grand titre (contact, pages de
+                    personne). Tracé SVG séparé, trait de 7.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par page ; jamais avec le souligné n° 1 dans le même écran.</dd>
+                </dl>
+                <pre>
+&lt;svg class="souligne" viewBox="0 0 360 28" aria-hidden="true" focusable="false"&gt;&lt;path d="M6 18C70 6 140 4 200 10s110 8 154-2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/&gt;&lt;/svg&gt;
+.souligne{display:block;width:min(100%,360px);height:auto;margin-top:.35rem;color:var(--braise)}
+/* sur fond foncé : color:#eb8560 */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d03">
+              <div
+                class="demo"
+                style="grid-template-columns: 1fr 1fr; gap: 0; padding: 0; place-items: stretch"
+              >
+                <p
+                  style="
+                    display: grid;
+                    align-content: center;
+                    padding: 1.5rem;
+                    font-weight: 800;
+                    font-size: 2.2rem;
+                    letter-spacing: -0.035em;
+                    line-height: 1;
+                  "
+                >
+                  Vos <span class="accent">questions</span>
+                </p>
+                <p
+                  class="sombre"
+                  style="
+                    height: 100%;
+                    display: grid;
+                    align-content: center;
+                    padding: 1.5rem;
+                    font-weight: 800;
+                    font-size: 2.2rem;
+                    letter-spacing: -0.035em;
+                    line-height: 1;
+                    background: var(--ink);
+                  "
+                >
+                  Passe <span class="accent" style="color: var(--safran)">ensuite</span>
+                </p>
+              </div>
+              <figcaption>
+                <h3><span class="n">3</span>Italique serif de couleur</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    UN mot par titre (H1, H2), en Fraunces italique, dans une couleur d’accent :
+                    brique ou framboise sur clair ; corail, safran ou or clair sur sombre ; jaune
+                    clair <code>#ffd27a</code> sur aplat brique (titre de 24 px et plus) ; blanc sur
+                    dégradé vedette.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 mot par titre ; jamais dans le corps de texte ni dans un bouton.</dd>
+                </dl>
+                <pre>
+.accent{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:400;
+ font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em;color:#b23f16}
+h1 .accent{font-size:1.02em;letter-spacing:-.03em}
+.sombre .accent{color:#eb8560} /* ou #ffb000 sur encre */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d04">
+              <div class="demo demo-encre" style="background: var(--mocha)">
+                <p class="meth">
+                  <span class="m1">Chiffrer,</span> <span class="m2">Essayer,</span>
+                  <span class="m3">Trancher.</span>
+                </p>
+              </div>
+              <figcaption>
+                <h3><span class="n">4</span>Mots en couleurs successives</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Une devise ou une méthode en trois mots, sur une bande mocha pleine largeur :
+                    ivoire, safran, corail. Le texte entier est lu une seule fois (<code
+                      >aria-label</code
+                    >
+                    sur le paragraphe).
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par page.</dd>
+                </dl>
+                <pre>
+.meth{background:#2a2520;font-weight:800;letter-spacing:-.055em;line-height:.95;font-size:clamp(2.9rem,1rem + 10vw,9rem)}
+.meth .m1{color:#f7f3ea}.meth .m2{color:#ffb000}.meth .m3{color:#eb8560}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d05">
+              <div class="demo">
+                <div class="trio">
+                  <div class="ar ar-f">
+                    <svg
+                      class="sil"
+                      viewBox="0 0 200 250"
+                      preserveAspectRatio="xMidYMax slice"
+                      aria-hidden="true"
+                    >
+                      <use href="#f2" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-s">
+                    <svg
+                      class="sil"
+                      viewBox="0 0 200 250"
+                      preserveAspectRatio="xMidYMax slice"
+                      aria-hidden="true"
+                    >
+                      <use href="#m1" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-m">
+                    <svg
+                      class="sil"
+                      viewBox="0 0 200 250"
+                      preserveAspectRatio="xMidYMax slice"
+                      aria-hidden="true"
+                    >
+                      <use href="#f3" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">5</span>Arches</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Cadre de tout portrait (photo ou silhouette) : dôme en haut, coins doux en bas,
+                    liseré ivoire de 4 à 6 px, fond en dégradé pastel vers vif.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>Pas de limite pour les portraits ; c’est LA forme des personnes.</dd>
+                </dl>
+                <pre>
+.ar{overflow:hidden;border-radius:999px 999px 28px 28px;aspect-ratio:4/5;
+ border:5px solid #f7f3ea;box-shadow:0 26px 40px -22px rgba(30,6,0,.75)}
+.ar-f{background:linear-gradient(170deg,#ffd3de,#ff4f7b)}
+.ar-m{background:linear-gradient(170deg,#ffe2c2,#ff7a1a)}
+.ar-s{background:linear-gradient(170deg,#fff0bd,#ffb000)}
+.ar-t{background:linear-gradient(170deg,#f9c4a8,#c24a1b)}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d06">
+              <div class="demo demo-brique">
+                <div class="mosa" aria-hidden="true">
+                  <span class="soleil2"></span>
+                  <div class="ar ar-f a1">
+                    <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+                      <use href="#f2" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-m a2">
+                    <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+                      <use href="#m1" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-s a3">
+                    <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+                      <use href="#f3" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-t a4">
+                    <svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice">
+                      <use href="#m2" />
+                    </svg>
+                  </div>
+                  <span class="fm fm1"
+                    ><svg viewBox="0 0 24 24"><use href="#m-spec" /></svg></span
+                  ><span class="fm fm2"
+                    ><svg viewBox="0 0 24 24"><use href="#m-dev" /></svg></span
+                  ><span class="fm fm3"
+                    ><svg viewBox="0 0 24 24"><use href="#m-rel" /></svg></span
+                  ><span class="fm fm4"
+                    ><svg viewBox="0 0 24 24"><use href="#m-part" /></svg
+                  ></span>
+                  <p class="stk">
+                    <span><b>12</b>collaborateurs<br />· 11 villes</span>
+                  </p>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">6</span>Mosaïque d’arches sur aplat débordant</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Visuel de héros : 3 arches inclinées (−3°, +4°, −2°) et un disque, qui se
+                    chevauchent sur un soleil, posées sur un aplat brique qui sort de la grille
+                    jusqu’au bord droit de l’écran (coin bas gauche arrondi de 56 px).
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par page, au héros.</dd>
+                </dl>
+                <pre>
+.mosa{position:relative;aspect-ratio:1}.mosa&gt;*{position:absolute}
+.a1{left:3%;top:20%;width:45%;height:64%;rotate:-3deg}
+.a2{left:42%;top:2%;width:34%;height:46%;rotate:4deg}
+.a3{left:63%;top:34%;width:34%;height:46%;rotate:-2deg}
+.a4{left:21%;top:68%;width:27%;height:27%;border-radius:50%}
+/* aplat débordant, dès 900 px */
+.hvis::before{content:"";position:absolute;z-index:-1;top:-400px;bottom:calc(-1*var(--hb));left:14%;
+ right:calc(-1*var(--ext));background:linear-gradient(160deg,#8c3010,#b23f16 55%,#c24a1b);border-bottom-left-radius:56px}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d07">
+              <div class="demo" style="background: var(--fr-doux)">
+                <div class="trio">
+                  <div class="ar ar-t" style="--sil: #2a2520">
+                    <svg
+                      class="sil"
+                      viewBox="0 0 200 250"
+                      preserveAspectRatio="xMidYMax slice"
+                      aria-hidden="true"
+                    >
+                      <use href="#m2" />
+                    </svg>
+                  </div>
+                  <div class="ar ar-f" style="--sil: #4a0f26">
+                    <svg
+                      class="sil"
+                      viewBox="0 0 200 250"
+                      preserveAspectRatio="xMidYMax slice"
+                      aria-hidden="true"
+                    >
+                      <use href="#f2" />
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">7</span>Silhouettes</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Personne sans photo, ou personne fictive d’une maquette : 6 silhouettes pleines
+                    (3 « elle », 3 « lui »), en symboles SVG, couleur mocha ou nuit de la famille.
+                    Toujours <code>aria-hidden</code> : le nom est écrit à côté.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>Jamais à côté d’une vraie photo dans la même grille.</dd>
+                </dl>
+                <pre>
+&lt;symbol id="f2" viewBox="0 0 200 250"&gt;&lt;path d="M56 100C50 50 76 38 100 38c26 0 50 14 44 62-2 30 6 56 14 80H42c8-24 16-50 14-80Z"/&gt;&lt;ellipse cx="100" cy="98" rx="38" ry="46"/&gt;&lt;path d="M6 250C10 204 48 176 100 170c52 6 90 34 94 80Z"/&gt;&lt;/symbol&gt;
+&lt;svg class="sil" viewBox="0 0 200 250" preserveAspectRatio="xMidYMax slice" aria-hidden="true"&gt;&lt;use href="#f2"/&gt;&lt;/svg&gt;
+.sil{position:absolute;inset:0;width:100%;height:100%;fill:var(--sil,#2a2520)}
+/* les 6 symboles f1 f2 f3 m1 m2 m3 sont dans maquette-hub.html */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d08">
+              <div class="demo demo-brique">
+                <div class="mosa" style="width: 300px" aria-hidden="true">
+                  <span class="fm fm1" style="width: 22%; height: 22%; left: 8%; top: 10%"
+                    ><svg viewBox="0 0 24 24"><use href="#m-spec" /></svg></span
+                  ><span class="fm fm2" style="width: 22%; height: 22%; left: 62%; top: 6%"
+                    ><svg viewBox="0 0 24 24"><use href="#m-dev" /></svg></span
+                  ><span class="fm fm3" style="width: 18%; height: 18%; left: 30%; top: 56%"
+                    ><svg viewBox="0 0 24 24"><use href="#m-rel" /></svg></span
+                  ><span class="fm fm4" style="width: 22%; height: 22%; left: 70%; top: 62%"
+                    ><svg viewBox="0 0 24 24"><use href="#m-part" /></svg
+                  ></span>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">8</span>Formes flottantes</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Les 4 formes de rôle (carré, triangle, losange, hexagone), pleines, contour
+                    ivoire 2 px, inclinées de −10° à +12°, petite ombre portée. Elles flottent
+                    autour d’un visuel ; leur couleur est celle du rôle.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>4 par composition ; 1 composition par écran.</dd>
+                </dl>
+                <pre>
+&lt;symbol id="m-rel" viewBox="0 0 24 24"&gt;&lt;path d="M12 1.6 22.4 12 12 22.4 1.6 12Z" stroke="#f7f3ea" stroke-width="2" stroke-linejoin="round"/&gt;&lt;/symbol&gt;
+.fm{position:absolute;width:11%;height:11%;rotate:12deg}
+.fm svg{width:100%;height:100%;fill:currentColor;filter:drop-shadow(0 4px 6px rgba(30,6,0,.4))}
+.fm1{color:#7a2c96}.fm2{color:#14704e;rotate:-10deg}.fm3{color:#9a5a00}.fm4{color:#2a2520;rotate:6deg}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d09">
+              <div class="demo demo-encre">
+                <span class="cf c1"></span><span class="cf c2"></span><span class="cf c3"></span
+                ><span class="cf c4"></span><span class="cf c5"></span><span class="cf c6"></span
+                ><span class="cf c7"></span><span class="cf c8"></span>
+                <p
+                  style="
+                    font-weight: 800;
+                    font-size: 2.4rem;
+                    letter-spacing: -0.05em;
+                    line-height: 0.95;
+                    text-align: center;
+                  "
+                >
+                  Message <span class="accent" style="color: var(--safran)">envoyé</span>
+                </p>
+              </div>
+              <figcaption>
+                <h3><span class="n">9</span>Confettis qui flottent</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Écran de réussite seulement (message envoyé, inscription faite) : 8 petites
+                    formes (rond, carré, triangle, étoile, anneau, trait) qui montent et tournent
+                    doucement, en 6 s.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>
+                    1 écran par parcours ; 8 formes ; immobiles si l’utilisateur coupe les
+                    animations.
+                  </dd>
+                </dl>
+                <pre>
+.cf{position:absolute;pointer-events:none;animation:flotte 6s ease-in-out infinite}
+.cf.c1{width:20px;height:20px;background:#ffb000;border-radius:50%}
+.cf.c3{width:26px;height:26px;background:#ff4f7b;clip-path:polygon(50% 0,100% 100%,0 100%);animation-delay:-2s}
+.cf.c4{width:16px;height:16px;border:4px solid #ffb000;border-radius:50%;animation-delay:-3s}
+@keyframes flotte{50%{transform:translateY(-14px) rotate(25deg)}}
+/* recette complète : .cf.c1 à .cf.c9 de maquette-contact.html */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d10">
+              <div class="demo">
+                <div class="cachets">
+                  <p class="stk-b">
+                    <span><b>12</b>collaborateurs<br />· 11 villes</span>
+                  </p>
+                  <p class="stk-a">
+                    <span><span class="nw">Axion-IA.com</span> vous répond</span>
+                  </p>
+                  <p class="stk3">Vous présentez, <span class="nw">Axion-IA.com</span> réalise</p>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">10</span>Cachets ronds</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Un chiffre clé ou une promesse courte (6 mots au plus) dans un disque incliné,
+                    posé à cheval sur un bord : safran à double liseré (−11°), safran à pointillé
+                    intérieur (+9°), framboise à liseré ivoire (+12°).
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par écran ; 3 par page.</dd>
+                </dl>
+                <pre>
+.stk{width:34%;aspect-ratio:1;border-radius:50%;background:#ffb000;color:#14100e;rotate:-11deg;display:grid;place-content:center;text-align:center;font-weight:800;line-height:1.05;
+ box-shadow:0 16px 26px -14px rgba(30,6,0,.8),inset 0 0 0 4px #ffb000,inset 0 0 0 6px rgba(20,16,14,.55)}
+.stk b{display:block;font-size:2.9em;letter-spacing:-.05em;line-height:.9}
+.autocollant{border-radius:50%;background:#ffb000;rotate:9deg;box-shadow:0 10px 24px -8px rgba(20,16,14,.45)}
+.autocollant::before{content:"";position:absolute;inset:6px;border-radius:50%;border:2px dashed #14100e}
+.stk3{border-radius:50%;background:#b0174a;color:#fff;rotate:12deg;border:3px solid #f7f3ea;box-shadow:0 14px 22px -12px rgba(60,0,20,.6)}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d11">
+              <div class="demo demo-fr">
+                <svg viewBox="-90 -90 180 180" width="190" height="190" aria-hidden="true">
+                  <g transform="rotate(-10)">
+                    <circle r="76" fill="#f7f3ea" />
+                    <circle
+                      r="66"
+                      fill="none"
+                      stroke="#b23f16"
+                      stroke-width="4"
+                      stroke-dasharray="3 8"
+                      stroke-linecap="round"
+                    />
+                    <circle r="56" fill="none" stroke="#14100e" stroke-width="3" />
+                    <rect
+                      x="-9"
+                      y="-40"
+                      width="18"
+                      height="18"
+                      rx="3"
+                      transform="rotate(45 0 -31)"
+                      fill="#9a5a00"
+                      stroke="#f7f3ea"
+                      stroke-width="3"
+                    />
+                    <text
+                      x="0"
+                      y="22"
+                      text-anchor="middle"
+                      font-family="Manrope,sans-serif"
+                      font-weight="800"
+                      font-size="34"
+                      letter-spacing="-1"
+                      fill="#14100e"
+                    >
+                      LYON
+                    </text>
+                    <path d="M-30 36h60" stroke="#b0174a" stroke-width="4" stroke-linecap="round" />
+                  </g>
+                </svg>
+              </div>
+              <figcaption>
+                <h3><span class="n">11</span>Tampon de lieu</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Dans une illustration : un tampon ivoire, trois cercles (pointillé brique, plein
+                    encre), une forme de rôle, le nom de la ville en capitales 800 et un trait
+                    framboise. Incliné de −10°.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par illustration.</dd>
+                </dl>
+                <pre>
+&lt;g transform="rotate(-10)"&gt;
+ &lt;circle r="76" fill="#f7f3ea"/&gt;
+ &lt;circle r="66" fill="none" stroke="#b23f16" stroke-width="4" stroke-dasharray="3 8" stroke-linecap="round"/&gt;
+ &lt;circle r="56" fill="none" stroke="#14100e" stroke-width="3"/&gt;
+ &lt;text y="22" text-anchor="middle" font-family="Manrope" font-weight="800" font-size="34"&gt;LYON&lt;/text&gt;
+ &lt;path d="M-30 36h60" stroke="#b0174a" stroke-width="4" stroke-linecap="round"/&gt;
+&lt;/g&gt;</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d12">
+              <div class="demo">
+                <div class="pilules">
+                  <span class="etiq-or"
+                    >collaboratrice <span class="nw">Axion-IA.com</span> à Lyon</span
+                  ><span class="vd">La porte d’entrée</span><span class="stk2">Fondateur</span>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">12</span>Pilules inclinées</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Étiquette de rôle (or, −2°), mention courte sur une tuile (safran, −3°),
+                    signature d’un portrait (encre à liseré safran, −8°).
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 étiquette de rôle par page ; 1 pilule par carte.</dd>
+                </dl>
+                <pre>
+.etiquette{background:#e5a419;color:#14100e;font-weight:700;border-radius:999px;padding:.35rem 1.1rem;rotate:-2deg}
+.vd{background:#ffb000;color:#14100e;font-weight:800;font-size:.9375rem;border-radius:999px;padding:.2rem .85rem;rotate:-3deg}
+.stk2{background:#14100e;color:#f7f3ea;font-weight:800;rotate:-8deg;border-radius:999px;padding:.5rem 1.1rem;border:2px solid #ffb000;box-shadow:0 12px 18px -10px rgba(0,0,0,.6)}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d13">
+              <div class="demo demo-brique"><span class="soleil" aria-hidden="true"></span></div>
+              <figcaption>
+                <h3><span class="n">13</span>Soleil</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Disque en dégradé jaune clair → safran → braise, qui s’efface au bord. Derrière
+                    un portrait, au coin d’une tuile brique, à moitié coupé par le bord.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par écran.</dd>
+                </dl>
+                <pre>
+.soleil{border-radius:50%;aspect-ratio:1;
+ background:radial-gradient(circle at 38% 36%,#ffd27a 0%,#ffb000 24%,#ff5a1f 62%,rgba(255,90,31,0) 74%)}
+/* variante douce, sur ivoire : radial-gradient(circle at 35% 35%,#f5b08f 0%,#eb8560 38%,#b23f16 72%) */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d14">
+              <div class="demo demo-encre halos">
+                <p>Halos de <span class="accent" style="color: var(--safran)">section</span></p>
+              </div>
+              <figcaption>
+                <h3><span class="n">14</span>Halos</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Deux taches de lumière floues aux coins d’une section sombre (braise en haut à
+                    gauche, framboise en bas à droite), ou très pâles sur le héros ivoire (safran 16
+                    %, framboise 10 %).
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>2 halos par section ; aucun texte de moins de 24 px dessus.</dd>
+                </dl>
+                <pre>
+.carte-sec::before{content:"";position:absolute;z-index:-1;left:-10%;top:-10%;width:60%;aspect-ratio:1;background:radial-gradient(circle,rgba(255,90,31,.22),transparent 65%)}
+.carte-sec::after{content:"";position:absolute;z-index:-1;right:-12%;bottom:8%;width:55%;aspect-ratio:1;background:radial-gradient(circle,rgba(176,23,74,.28),transparent 65%)}
+.hero::before{background:radial-gradient(800px 480px at 10% 0,rgba(255,176,0,.16),transparent 62%),radial-gradient(600px 420px at 0 105%,rgba(255,79,123,.10),transparent 62%)}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d15">
+              <div class="demo demo-ruban">
+                <div class="ruban-s"></div>
+                <div class="ruban-i">
+                  <p class="gros">Après <span class="accent">l’envoi</span></p>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">15</span>Bandeau incliné double</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Transition entre deux parties d’une page : bande safran (+2,2°) derrière une
+                    bande encre (−2°) qui porte un titre géant. Variante qui défile (métiers,
+                    villes) : copie <code>aria-hidden</code>, pause au survol et au focus.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par page.</dd>
+                </dl>
+                <pre>
+.ruban{position:relative;overflow:clip}
+.ruban-s{position:absolute;left:-6%;right:-6%;top:50%;height:clamp(5.5rem,4rem + 6vw,9rem);background:#ffb000;rotate:2.2deg;translate:0 -42%}
+.ruban-i{position:relative;margin-inline:-5%;background:#14100e;color:#f7f3ea;rotate:-2deg;padding:clamp(1.1rem,.6rem + 1.6vw,2rem) 5%;box-shadow:0 24px 40px -24px rgba(20,16,14,.6)}
+.ruban-i .gros{font-weight:800;letter-spacing:-.045em;line-height:.95;color:#ffb000}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d16">
+              <div class="demo">
+                <div class="rej">
+                  <h3>Rejoindre le <span class="accent">réseau</span></h3>
+                  <p style="margin-top: 0.6rem; font-weight: 600">
+                    Vous faites les présentations, <span class="nw">Axion-IA.com</span> réalise la
+                    mission.
+                  </p>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">16</span>Carte inclinée</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    UN appel fort par page (rejoindre, réserver) : grande carte safran inclinée de
+                    −2° (−1,5° sous 600 px), ombre ocre, bouton encre.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 par page.</dd>
+                </dl>
+                <pre>
+.rej{rotate:-2deg;background:#ffb000;color:#14100e;border-radius:40px;padding:clamp(1.5rem,1rem + 3vw,4rem);box-shadow:0 30px 50px -30px rgba(120,60,0,.55)}
+.rej .accent{color:#8c3010} /* titre de 24 px et plus seulement : 4,5:1 */
+.rej .btn{background:#14100e;color:#fff}
+@media(max-width:599px){.rej{rotate:-1.5deg}}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d17">
+              <div class="demo" style="background: var(--sand)">
+                <div class="ombres">
+                  <div class="o1">framboise (carte)</div>
+                  <div class="o2">ocre (safran)</div>
+                  <div class="o3">brique (bouton)</div>
+                  <div class="o4">neutre (défaut)</div>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">17</span>Ombres colorées</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    L’ombre prend la teinte de la couleur voisine : framboise sous une carte posée
+                    sur le rose, ocre sous le safran, brique sous le bouton d’envoi. Grande, floue,
+                    décalée vers le bas, jamais noire et dure.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 ombre colorée par écran ; les autres cartes gardent l’ombre neutre.</dd>
+                </dl>
+                <pre>
+.cm{box-shadow:0 2px 4px rgba(42,37,32,.06),0 28px 50px -24px rgba(176,23,74,.45)}
+.rej{box-shadow:0 30px 50px -30px rgba(120,60,0,.55)}
+.btn-env{box-shadow:0 14px 26px -14px #b23f16}
+.soft{box-shadow:0 1px 2px rgba(42,37,32,.06),0 14px 30px -18px rgba(42,37,32,.28)} /* neutre */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d18">
+              <div class="demo">
+                <div class="nums">
+                  <span class="num"
+                    ><svg viewBox="0 0 76 76" aria-hidden="true"><use href="#blob" /></svg
+                    ><b>1</b></span
+                  ><span class="num"
+                    ><svg viewBox="0 0 76 76" aria-hidden="true" style="rotate: 90deg">
+                      <use href="#blob" /></svg
+                    ><b>2</b></span
+                  ><span class="disque">3</span>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">18</span>Galets numérotés</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Étapes d’un parcours : chiffre géant 800 sur un galet safran dessiné à la main,
+                    ou dans un disque encre au chiffre safran.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>Une frise par écran ; 5 étapes au plus.</dd>
+                </dl>
+                <pre>
+&lt;symbol id="blob" viewBox="0 0 76 76"&gt;&lt;path d="M38 4c14-1 29 6 33 20s-2 26-12 36-27 15-40 8S1 44 5 29 24 5 38 4Z" fill="#ffb000"/&gt;&lt;/symbol&gt;
+.num{position:relative;width:64px;height:64px;display:grid;place-items:center}
+.num svg{position:absolute;inset:0;width:100%;height:100%}
+.num b{position:relative;font-size:2.4rem;font-weight:800;letter-spacing:-.05em;color:#14100e}
+.etapes b{width:52px;height:52px;border-radius:50%;background:#14100e;color:#ffb000;display:grid;place-items:center;font-size:1.6rem}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d19">
+              <div class="demo demo-fr">
+                <svg viewBox="40 50 300 260" width="320" height="250" aria-hidden="true">
+                  <path
+                    d="M52 298C96 140 206 290 252 128"
+                    fill="none"
+                    stroke="#ffb000"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    stroke-dasharray="1 15"
+                  />
+                  <path
+                    d="M70 70q15-12 30 0t30 0"
+                    fill="none"
+                    stroke="#f7f3ea"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M92 90q15-12 30 0t30 0"
+                    fill="none"
+                    stroke="#f7f3ea"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                    opacity=".6"
+                  />
+                  <circle cx="252" cy="128" r="10" fill="#f7f3ea" />
+                </svg>
+              </div>
+              <figcaption>
+                <h3><span class="n">19</span>Vagues et trajectoire</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Dans une illustration : deux petites vagues ivoire (trait de 4) pour dire le
+                    mouvement ou l’air, et une trajectoire en pointillés ronds safran pour dire le
+                    chemin parcouru.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>2 vagues et 1 trajectoire par illustration.</dd>
+                </dl>
+                <pre>
+&lt;path d="M70 70q15-12 30 0t30 0" fill="none" stroke="#f7f3ea" stroke-width="4" stroke-linecap="round"/&gt;
+&lt;path d="M92 90q15-12 30 0t30 0" fill="none" stroke="#f7f3ea" stroke-width="4" stroke-linecap="round" opacity=".6"/&gt;
+&lt;path d="M52 298C96 140 206 290 252 128" fill="none" stroke="#ffb000" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 15"/&gt;</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d20">
+              <div class="demo demo-encre" style="padding: 1rem">
+                <div class="trame"><span class="cadre-p">La Réunion</span></div>
+              </div>
+              <figcaption>
+                <h3><span class="n">20</span>Trame de points et cadre pointillé</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    Fond d’une carte ou d’un schéma sur sombre : points ivoire tous les 22 px sur un
+                    dégradé mocha. Cadre en pointillés pour un encart (outre-mer, « à venir »). Sur
+                    clair : séparateur en pointillés de 3 px.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 trame par écran.</dd>
+                </dl>
+                <pre>
+.carte{border-radius:36px;border:1px solid rgba(247,243,234,.14);
+ background:radial-gradient(rgba(247,243,234,.17) 1.4px,transparent 1.6px) 0 0/22px 22px,radial-gradient(70% 60% at 62% 45%,#3b312a,#241f1b)}
+.reu{border-radius:24px;border:2px dashed rgba(247,243,234,.45);background:rgba(247,243,234,.07)}
+.autre{border-top:3px dotted #d9cdb9} /* séparateur sur clair */</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d21">
+              <div class="demo">
+                <div class="tuiles">
+                  <div class="role-t rt-spec">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-spec" /></svg
+                    >Spécialistes IA<small>3</small>
+                  </div>
+                  <div class="role-t rt-dev">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-dev" /></svg
+                    >Développeurs<small>3</small>
+                  </div>
+                  <div class="role-t rt-rel">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#m-rel" /></svg>Mise en
+                    relation<small>4</small>
+                  </div>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">21</span>Tuiles de rôle</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    En-tête d’un groupe dans une grille : tuile en dégradé de la couleur du rôle
+                    vers son sombre, forme géante ivoire (64 px), nom du groupe en 800, compteur en
+                    pastille safran.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>1 tuile par groupe.</dd>
+                </dl>
+                <pre>
+.role-t{border-radius:28px;color:#fff;padding:clamp(1.25rem,2vw,1.75rem);min-height:14rem}
+.role-t.c-spec{background:linear-gradient(160deg,#9a3bbd,#7a2c96 45%,#4e1a62)}
+.role-t.c-dev{background:linear-gradient(160deg,#14704e,#0f5c40 45%,#0a3f2c)}
+.role-t.c-rel{background:linear-gradient(160deg,#8a5000,#744300 45%,#4f2e00)}
+.role-t.c-part{background:linear-gradient(160deg,#4a4038,#2a2520 50%,#14100e)}
+.role-t small{background:#ffb000;color:#14100e;border-radius:999px;padding:.2rem .85rem}</pre>
+              </figcaption>
+            </figure>
+
+            <figure class="spec" id="d22">
+              <div class="demo">
+                <div class="micro">
+                  <span class="btn btn-p vu"
+                    >Réserver un appel
+                    <svg viewBox="0 0 20 20" aria-hidden="true"><use href="#fleche" /></svg></span
+                  ><span style="display: flex; gap: 18px; align-items: center"
+                    ><span class="plus" aria-hidden="true"></span
+                    ><span class="plus ouvert" aria-hidden="true"></span
+                    ><span class="fleche-b" aria-hidden="true"
+                      ><svg viewBox="0 0 24 24"><use href="#bas" /></svg></span
+                  ></span>
+                </div>
+              </div>
+              <figcaption>
+                <h3><span class="n">22</span>Micro-mouvements</h3>
+                <dl>
+                  <dt>Usage</dt>
+                  <dd>
+                    La flèche d’un bouton avance de 4 px au survol ; une carte cliquable se lève de
+                    5 à 8 px ; le « + » rond d’une question tourne de 45° à l’ouverture ; une flèche
+                    ronde braise invite à descendre, en sautant de 8 px.
+                  </dd>
+                  <dt>Maximum</dt>
+                  <dd>
+                    1 flèche qui saute par page ; tous sous
+                    <code>prefers-reduced-motion: no-preference</code> ; zéro JavaScript.
+                  </dd>
+                </dl>
+                <pre>
+.btn svg{transition:translate .2s}.btn:hover svg{translate:4px 0}
+@media(prefers-reduced-motion:no-preference){.pc{transition:translate .25s}.pc:hover{translate:0 -8px}}
+.faq summary::after{width:36px;height:36px;border-radius:50%;background:#b23f16 url("…plus blanc…") center/20px no-repeat;transition:rotate .25s}
+.faq details[open] summary::after{rotate:45deg}
+.fleche-b{width:72px;height:72px;border-radius:50%;background:#ff5a1f;color:#14100e;box-shadow:0 0 0 6px #faf8f3;animation:saute 1.8s ease-in-out infinite}
+@keyframes saute{50%{transform:translateY(8px)}}</pre>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="supports" class="sable">
+        <div class="w">
+          <h2>Un seul style, <span class="accent">partout</span></h2>
+          <p class="chapeau">
+            Chaque support a sa déclinaison et sa mini-grille dans le texte de la charte (§ 13).
+          </p>
+          <ul class="sup">
+            <li>
+              <b>Pages du site</b>Visuelles d’abord, fonds qui alternent, 2 boutons par écran.
+            </li>
+            <li><b>E-mails</b>Ivoire, carte blanche, un bouton brique, logo en tête.</li>
+            <li>
+              <b>PDF</b>Couverture mocha à halo, pages ivoire, encadrés sable, version impression.
+            </li>
+            <li><b>Devis et présentations</b>Une idée par diapositive, chiffres géants.</li>
+            <li><b>Réseaux sociaux</b>Ivoire ou mocha, un aplat d’appoint, 25 mots au plus.</li>
+            <li><b>Vidéos</b>Ouverture et fermeture courtes, sous-titres Manrope 800.</li>
+            <li><b>Challenges apporteurs</b>Invitation libre, jamais de compte à rebours.</li>
+            <li><b>Console et espaces</b>Couleurs de la charte, design plus sobre.</li>
+            <li><b>Signature, cartes, kakémonos</b>Propositions à valider par Will.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="pied">
+      <div class="w">
+        <p>
+          <span class="nw">Axion-IA.com</span> · charte unique, version 2.0 du 05/12/2026. Texte qui
+          fait foi : <code style="background: #3d362f">docs/charte/CHARTE-AXION-IA-COM.md</code>.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
