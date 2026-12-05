@@ -57,21 +57,23 @@ export const QUOTA_HALT_THRESHOLD = 3;
 const PERMANENT_CODES = new Set(["quota_exhausted", "auth_failed"]);
 
 /**
- * Providers dont la panne justifie TOUJOURS de couper la production de contenu :
- * OpenAI seul (texte, décision Will 2026-07-09). Un incident Perplexity (rôle `data`) ou
- * Unsplash (illustrations) dégrade le contenu mais ne justifie pas d'arrêter la chaîne.
- * Anthropic n'est critique que si le blog passe par Claude : voir `estCritique`.
- */
-const CRITICAL_PROVIDERS = new Set<string>(["openai"]);
-
-/**
- * Critique ? Anthropic ne compte que si `CONTENT_GEN_BLOG_CLAUDE` vaut exactement `true`,
- * LU À L'EXÉCUTION (jamais au chargement du module) : éteint, une panne Anthropic
- * (Qualiopi, chatbot) ne doit pas arrêter la génération de contenu.
+ * Critique ? Un fournisseur n'arrête la production que s'il SERT RÉELLEMENT à produire avec
+ * la configuration en cours, `CONTENT_GEN_BLOG_CLAUDE` étant LU À L'EXÉCUTION (jamais au
+ * chargement du module) :
+ *  - interrupteur à exactement `true` : la rédaction passe par Claude → seul Anthropic est
+ *    critique (toutes clés épuisées, voir `PROVIDERS_A_ROTATION`) ; un quota OpenAI épuisé
+ *    n'arrête plus rien (décision Will 2026-12-05 : OpenAI n'est plus utilisé ; le 07/10, un
+ *    quota OpenAI à zéro a posé le coupe-circuit global et bloqué la publication des semaines) ;
+ *  - sinon : OpenAI seul (chaîne texte, décision Will 2026-07-09) ; une panne Anthropic
+ *    (Qualiopi, chatbot) ne doit pas arrêter la génération de contenu.
+ * Perplexity (rôle `data`) et Unsplash (illustrations) dégradent le contenu sans justifier
+ * d'arrêter la chaîne.
  */
 function estCritique(provider: string): boolean {
-  if (CRITICAL_PROVIDERS.has(provider)) return true;
-  return provider === "anthropic" && process.env["CONTENT_GEN_BLOG_CLAUDE"] === "true";
+  const viaClaude = process.env["CONTENT_GEN_BLOG_CLAUDE"] === "true";
+  if (provider === "anthropic") return viaClaude;
+  if (provider === "openai") return !viaClaude;
+  return false;
 }
 
 /**

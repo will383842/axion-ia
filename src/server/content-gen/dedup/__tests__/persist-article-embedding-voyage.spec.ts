@@ -42,6 +42,23 @@ describe("persistArticleEmbedding — fournisseur voyage", () => {
     expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("voyageai.com");
   });
 
+  it("`provider: voyage` explicite écrit embedding_voyage même si la variable d'environnement dit openai", async () => {
+    process.env["CONTENT_EMBEDDING_PROVIDER"] = "openai";
+    const fetchMock = vi.fn(async () =>
+      Response.json({ data: [{ index: 0, embedding: vec(1024) }] }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const exec = vi.fn(async () => 1);
+    const r = await persistArticleEmbedding({ $executeRaw: exec } as never, {
+      ...input,
+      provider: "voyage",
+    });
+    expect(r.persisted).toBe(true);
+    const sql = (exec.mock.calls[0] as unknown as [TemplateStringsArray])[0].join("?");
+    expect(sql).toContain("embedding_voyage");
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toContain("voyageai.com");
+  });
+
   it("bodyText vide + bodyHtml : même texte que le rattrapage (HTML nettoyé)", async () => {
     const fetchMock = vi.fn(async (..._a: unknown[]) =>
       Response.json({ data: [{ index: 0, embedding: vec(1024) }] }),

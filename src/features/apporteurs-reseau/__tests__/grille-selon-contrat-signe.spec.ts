@@ -39,7 +39,7 @@ describe("quelle grille pour quelle commande", () => {
     ).toBe(grille);
   });
 
-  it.each([["2.7"], ["2.2"], ["2.1"], ["2"], ["2.10"], [" 2.6"], [""], [2.6], [null]])(
+  it.each([["2.7"], ["2.2"], ["2.1"], ["2"], ["2.11"], [" 2.6"], [""], [2.6], [null]])(
     "version %j : inconnue (escalade, jamais une grille devinée)",
     (version) => {
       expect(
