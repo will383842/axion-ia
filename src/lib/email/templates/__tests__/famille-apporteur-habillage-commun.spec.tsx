@@ -177,7 +177,10 @@ describe("famille apporteur : les liens personnels", () => {
         expect(r.text, `${nom} : mention du lien personnel`).toContain(MENTION_LIEN_PERSONNEL);
       }
       // Le lien de l'espace (jeton) n'est jamais recopié hors de son href.
-      const hors = r.html.replaceAll(`href="${LIEN_ESPACE}"`, "");
+      // (un bouton peut viser un onglet de l'espace : `…/challenge` pour l'annonce d'une prime exceptionnelle).
+      const hors = r.html
+        .replaceAll(`href="${LIEN_ESPACE}"`, "")
+        .replaceAll(`href="${LIEN_ESPACE}/challenge"`, "");
       expect(hors.includes("jeton-secret-demo"), `${nom} : lien de l'espace recopié`).toBe(false);
     });
   }

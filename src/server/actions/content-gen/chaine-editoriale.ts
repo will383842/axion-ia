@@ -13,6 +13,12 @@ import { analyseHebdoActive } from "@/server/content-gen/chaine/analyse-hebdo/in
 import { lireVueChaine } from "@/server/content-gen/chaine/vue-console-io";
 import type { VueChaine } from "@/server/content-gen/chaine/vue-console";
 import {
+  lirePanneauJob,
+  lireSuiviChaine,
+  type PanneauJob,
+  type SuiviChaine,
+} from "@/server/content-gen/chaine/vue-job-io";
+import {
   appliquerPropositionPrisma,
   listerPropositions,
   refuserPropositionPrisma,
@@ -28,6 +34,21 @@ export async function getVueChaineEditoriale(periodeJours: number): Promise<VueC
     ? Math.min(Math.max(Math.trunc(periodeJours), 7), 180)
     : 30;
   return lireVueChaine(p);
+}
+
+/** Panneau « Chaîne » d'un job (lecture seule, aucune saisie). */
+export async function getPanneauChaineJob(jobId: string): Promise<PanneauJob> {
+  await requireAdmin();
+  return lirePanneauJob(jobId);
+}
+
+/** Contenus en cours et alarme de la porte (lecture seule). */
+export async function getSuiviChaine(periodeJours: number): Promise<SuiviChaine> {
+  await requireAdmin();
+  const p = Number.isFinite(periodeJours)
+    ? Math.min(Math.max(Math.trunc(periodeJours), 7), 180)
+    : 30;
+  return lireSuiviChaine(p);
 }
 
 export async function getPropositionsSemaine(): Promise<ReadonlyArray<PropositionVue>> {
