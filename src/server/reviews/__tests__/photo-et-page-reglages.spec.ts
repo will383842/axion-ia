@@ -37,6 +37,10 @@ vi.mock("@/app/[locale]/(admin)/[adminPrefix]/avis/reglages/ReglagesAvisForms", 
   BoutonGeneralForm: () => null,
   LienGoogleForm: () => null,
   NotificationRefusForm: () => null,
+  NotificationPublicationForm: () => null,
+}));
+vi.mock("@/server/reviews/publication", () => ({
+  lireReglagePublication: async () => ({ actif: false, depuis: null }),
 }));
 vi.mock("@/server/reviews/notification-refus", () => ({
   lireNotificationRefus: async () => false,

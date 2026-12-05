@@ -11,22 +11,27 @@
  * Jamais `exigerValidation`. Aucune donnée de personne au journal.
  */
 
-import { GABARIT_AVIS_REFUSE, type GabaritAvis } from "@/lib/reviews/demandes-avis";
+import {
+  GABARIT_AVIS_PUBLIE,
+  GABARIT_AVIS_REFUSE,
+  type GabaritAvis,
+} from "@/lib/reviews/demandes-avis";
 
 /**
- * Les SEULS gabarits que ce lot met en file : les deux demandes et `avis-refuse` (L11).
- * `avis-publie` en est absent : son émetteur n'est pas encore branché.
+ * Les SEULS gabarits que ce lot met en file : les deux demandes, `avis-refuse` (L11) et
+ * `avis-publie` (M23, L16 : émis seulement derrière l'interrupteur `avis.publication.notifier`).
  */
 const GABARITS_EMIS: ReadonlySet<string> = new Set([
   "apporteur-demande-avis",
   "avis-demande-client",
   "avis-refuse",
+  "avis-publie",
 ]);
 
 export type StatutEnvoiAvis = "envoye" | "retenu" | "gare" | "echec";
 
 export interface DemandeEnvoiAvis {
-  gabarit: GabaritAvis | typeof GABARIT_AVIS_REFUSE;
+  gabarit: GabaritAvis | typeof GABARIT_AVIS_REFUSE | typeof GABARIT_AVIS_PUBLIE;
   to: string;
   payload: Record<string, unknown>;
   jobId: string;
