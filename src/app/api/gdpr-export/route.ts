@@ -36,6 +36,7 @@ import { extractAnswersText } from "@/server/calendly/api";
 import { verifyGdprToken } from "@/lib/gdpr-token";
 import { propagateGdprToCrm } from "@/server/crm-sync/gdpr";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { consommerJtiExport } from "@/lib/gdpr-jti";
 import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
 import { exporterDossierClientPour, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
@@ -67,7 +68,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   const { email, token } = parsed.data;
 
-  // Rate limit 3/jour/email pour empêcher abus token re-use
+  const v = await verifyGdprToken(token);
+  if (!v.ok) {
+    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  }
+  if (v.email !== email) {
+    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  }
+
+  // Rate limit 3/jour/email — APRÈS le contrôle du jeton (comme gdpr-erase) : un faux jeton ne
+  // doit pas consommer les essais de la personne.
   const rl = await checkRateLimit(`gdpr:export:${email}`, {
     limit: 3,
     windowSec: 86_400,
@@ -77,12 +87,13 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ ok: false, error: "rate_limited" }, { status: 429 });
   }
 
-  const v = await verifyGdprToken(token);
-  if (!v.ok) {
-    return NextResponse.json({ ok: false, error: v.reason }, { status: 401 });
+  // Usage unique : le `jti` est consommé après la vérification et AVANT la collecte.
+  const usage = await consommerJtiExport(v.jti);
+  if (usage === "indisponible") {
+    return NextResponse.json({ ok: false, error: "service_indisponible" }, { status: 503 });
   }
-  if (v.email !== email) {
-    return NextResponse.json({ ok: false, error: "email_mismatch" }, { status: 401 });
+  if (usage === "deja_utilise") {
+    return NextResponse.json({ ok: false, error: "token_already_used" }, { status: 409 });
   }
 
   // 🔴 On interroge l'EMPREINTE, jamais `contactEmail`. Cette colonne est

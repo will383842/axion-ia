@@ -76,7 +76,8 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
         <p className="my-2 text-sm">
           Allumé, la personne dont l&apos;avis est refusé reçoit un e-mail avec le motif que vous
           avez choisi. Éteint, elle n&apos;est pas prévenue : l&apos;avis disparaît sans
-          explication.
+          explication. L&apos;allumage ne vaut que pour les prochains refus : les personnes déjà
+          refusées ne sont pas prévenues après coup.
         </p>
         <NotificationRefusForm actif={refusNotifie} />
       </AdminCard>
