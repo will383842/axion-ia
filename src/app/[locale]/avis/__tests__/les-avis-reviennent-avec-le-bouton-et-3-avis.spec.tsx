@@ -175,6 +175,11 @@ describe("page service (ServiceReviewsSection)", () => {
     expect(await ServiceReviewsSection({ serviceLine: "audits" })).toBeNull();
   });
 
+  it("2 avis publiés → toujours rien (seuil d'un bloc : 3 avis dans la portée, lot L3)", async () => {
+    poser(publies(2));
+    expect(await ServiceReviewsSection({ serviceLine: "audits" })).toBeNull();
+  });
+
   it("3 avis publiés → avis affichés sans étoiles de note globale", async () => {
     poser(publies(3));
     const section = await ServiceReviewsSection({ serviceLine: "audits" });
@@ -182,10 +187,17 @@ describe("page service (ServiceReviewsSection)", () => {
     expect(trouver(section, (e) => e.type === StarRating)).toHaveLength(0);
   });
 
-  it("5 avis publiés → note globale affichée", async () => {
-    poser(publies(5));
+  it("3 avis de la prestation → le bloc apparaît, sans note moyenne", async () => {
+    poser(publies(3));
     const section = await ServiceReviewsSection({ serviceLine: "audits" });
-    expect(trouver(section, (e) => e.type === StarRating)).toHaveLength(1);
+    expect(section).not.toBeNull();
+    // Étoiles par carte seulement : jamais d'étoiles de note globale (showValue) dans un bloc.
+    expect(
+      trouver(
+        section,
+        (e) => e.type === StarRating && (e.props as { showValue?: boolean }).showValue === true,
+      ),
+    ).toHaveLength(0);
   });
 });
 

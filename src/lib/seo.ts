@@ -2230,7 +2230,7 @@ interface ReviewJsonLdInput {
    * comme host d'avis (« Type d'objet non valide pour itemReviewed »). Cf. SSOT
    * `service-lines.ts` (types productisés).
    */
-  itemReviewed: { type: "Product" | "Course" | "Organization"; name: string };
+  itemReviewed: { type: "Organization"; name: string };
   /** Date in ISO format. */
   datePublished?: string;
 }
@@ -2258,6 +2258,7 @@ export function buildReviewJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": itemReviewed.type,
+    "@id": `${SITE_URL}/#organization`,
     name: itemReviewed.name,
     review: {
       "@type": "Review",

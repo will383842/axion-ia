@@ -47,6 +47,8 @@ import {
   PARAM_JETON_VSL,
 } from "@/features/commercial-application/identite-reservation-vsl";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 /**
  * 15 minutes — la fraîcheur des CRÉNEAUX, pas celle du texte. Aligné sur
  * `SLOTS_REVALIDATE_SECONDS` (`src/server/calendly/availability.ts`) ; la valeur
@@ -679,6 +681,8 @@ function Calendrier({
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES.appel} />
     </>
   );
 }

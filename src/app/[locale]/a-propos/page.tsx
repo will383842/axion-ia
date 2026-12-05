@@ -41,6 +41,8 @@ import { faqItems } from "@/content/questions-reference";
 // dès le passage du flag, sans retoucher le code). Doctrine financement respectée.
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -700,6 +702,8 @@ export default async function About({ params }: Props) {
         }
         items={aboutFaq}
       />
+
+      <BlocAvis portee={PORTEES["a-propos"]} />
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}

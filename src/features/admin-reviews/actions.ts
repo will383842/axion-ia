@@ -9,6 +9,7 @@
 
 "use server";
 
+import { donneesPublication } from "@/lib/reviews/dates";
 import { z } from "zod";
 import { revalidatePath, revalidateTag } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
@@ -242,13 +243,11 @@ export async function publishReviewAction(
     if (!current) return { ok: false, error: "Avis introuvable." };
 
     // Génère la photo publique optimisée si nécessaire (optionnelle → ne bloque pas)
-    // `premiere_publication_at` n'est posée QU'UNE FOIS (la date affichée ne bouge plus quand on
-    // republie) ; `published_at` devient la date de la dernière mise à jour de publication.
-    const maintenant = new Date();
-    const extra: Prisma.CustomerReviewUpdateManyMutationInput = {
-      publishedAt: maintenant,
-      premierePublicationAt: current.premierePublicationAt ?? maintenant,
-    };
+    // `publishedAt` = dernière mise à jour ; `premierePublicationAt` posée une seule fois.
+    const extra: Prisma.CustomerReviewUpdateManyMutationInput = donneesPublication(
+      current,
+      new Date(),
+    );
     if (current.photoStoragePath && !current.photoUrl) {
       try {
         const buf = await readCv(current.photoStoragePath);

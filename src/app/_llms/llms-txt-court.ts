@@ -68,7 +68,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   // Avis clients : même règle que les pages /avis (404 tant qu'aucun avis n'est publié).
   // Annoncer /fr/avis et son flux sans avis publié, c'était envoyer les moteurs sur des 404.
   const ligneAvis = avisEnLigne
-    ? `- [Avis clients](${SITE_URL}/fr/avis): chaque avis est déposé par un client puis contrôlé à la main avant publication ; les avis positifs comme négatifs sont publiés. Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n`
+    ? `- [Avis clients](${SITE_URL}/fr/avis): chaque avis est déposé par un client puis contrôlé à la main avant publication ; les avis positifs comme négatifs sont publiés. Règles de contrôle : [Comment nous contrôlons les avis](${SITE_URL}/fr/avis/charte). Flux RSS : ${SITE_URL}/fr/avis/feed.xml.\n`
     : "";
   // Les cas concrets sont éteints (retrait du 2026-11-08) : la ligne ne revient qu'avec l'interrupteur.
   const ligneCasConcrets = CAS_CONCRETS_AFFICHES

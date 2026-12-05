@@ -32,6 +32,8 @@ import {
 } from "./contenu";
 import { jsonLdPrixAuditIa } from "./jsonld";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 export const revalidate = 3600;
 
 interface Props {
@@ -197,6 +199,8 @@ export default async function PrixAuditIaPage({ params }: Props) {
           </p>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES["prix-audit"]} />
 
       <JsonLd data={serviceJsonLd} />
       <JsonLd data={webPageJsonLd} />

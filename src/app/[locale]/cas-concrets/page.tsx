@@ -38,6 +38,8 @@ import {
   type CaseDescriptor,
 } from "./CaseStudiesFilteredGrid";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 // ISR public — la page est purement statique côté serveur, le filtre joue
 // uniquement côté client (cf. CaseStudiesFilteredGrid). Cache CDN-friendly :
 // `Cache-Control: public, max-age=..., s-maxage=86400, must-revalidate`.
@@ -355,6 +357,8 @@ export default async function CaseStudiesListing({ params }: Props) {
           <EditorialPhotoCredit slot="cas-concrets-mid-1" />
         </Container>
       </Section>
+
+      <BlocAvis portee={PORTEES["cas-concrets"]} />
 
       <CtaBlock
         eyebrow={isFr ? "Démarrer" : "Start"}

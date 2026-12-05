@@ -7,7 +7,6 @@ import { hashSeed, avatarStyle } from "@/lib/reviews/avatar";
 import {
   SERVICE_LINES,
   SERVICE_LINE_VALUES,
-  getServiceLine,
   isServiceLine,
   serviceLineLabel,
 } from "@/lib/reviews/service-lines";
@@ -59,11 +58,6 @@ describe("service-lines SSOT", () => {
   it("expose les 5 services", () => {
     expect(SERVICE_LINES).toHaveLength(5);
     expect(SERVICE_LINE_VALUES).toContain("audits");
-  });
-
-  it("Course/Product pour les services éligibles aux étoiles Google", () => {
-    expect(getServiceLine("interventions_formations")?.itemType).toBe("Course");
-    expect(getServiceLine("sites_web_augmentes")?.itemType).toBe("Product");
   });
 
   it("isServiceLine + label", () => {
