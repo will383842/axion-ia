@@ -8,6 +8,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { LienVoirEspace } from "@/components/admin/apporteurs/espace/LienVoirEspace";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
@@ -92,6 +93,7 @@ import {
   peutEngager,
   peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
+  peutVoirEspaceApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
 
@@ -185,9 +187,11 @@ function actionPrincipale(statut: string, base: string): { libelle: string; href
 
 function Ligne({ libelle, valeur }: { libelle: string; valeur: React.ReactNode }) {
   return (
-    <div className="flex flex-wrap justify-between gap-[var(--space-admin-2)] border-b border-[color:var(--color-admin-border)] py-[var(--space-admin-2)] last:border-b-0">
+    <div className="flex min-w-0 flex-wrap justify-between gap-[var(--space-admin-2)] border-b border-[color:var(--color-admin-border)] py-[var(--space-admin-2)] last:border-b-0">
       <span className="text-[color:var(--color-admin-fg-muted)]">{libelle}</span>
-      <span className="text-right font-medium">{valeur ?? "—"}</span>
+      <span className="max-w-full min-w-0 text-right font-medium [overflow-wrap:anywhere]">
+        {valeur ?? "—"}
+      </span>
     </div>
   );
 }
@@ -223,6 +227,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
+  const voitEspace = peutVoirEspaceApporteur(acces.role);
   // Les gestes (juger, déposer, corriger, décider) : mêmes fonctions que les gardes serveur. Un
   // bouton qui échouerait au clic n'est pas affiché. LA LECTURE du contrat et des pièces, elle,
   // n'est jamais masquée ici (décision du 2026-12-04 : responsable qualité et secrétaire gardent
@@ -335,12 +340,22 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                 {d.siren ? <span>SIREN {d.siren}</span> : null}
               </span>
             }
-            {...(principale
+            {...(principale || voitEspace
               ? {
                   actions: (
-                    <Link href={principale.href} className="admin-button-cta">
-                      {principale.libelle}
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                      {/* Même garde que la route /espace : `peutVoirEspaceApporteur`, aucun rôle de plus. */}
+                      <LienVoirEspace
+                        role={acces.role}
+                        adminPrefix={adminPrefix}
+                        apporteurId={d.id}
+                      />
+                      {principale ? (
+                        <Link href={principale.href} className="admin-button-cta">
+                          {principale.libelle}
+                        </Link>
+                      ) : null}
+                    </div>
                   ),
                 }
               : {})}
@@ -490,8 +505,8 @@ async function OngletDossier({
           </AdminCard>
         ) : null}
 
-        <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
-          <AdminCard as="section">
+        <div className="grid grid-cols-1 gap-[var(--space-admin-4)] lg:grid-cols-2">
+          <AdminCard as="section" className="min-w-0">
             <h2 className="mb-[var(--space-admin-2)] font-semibold">Identité et activité</h2>
             <Ligne libelle="E-mail" valeur={voitPii ? d.email : MASQUE} />
             <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
