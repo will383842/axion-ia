@@ -131,6 +131,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 debutLe: c.debutLe,
                 finLe: c.finLe,
                 paiementJusquAu: c.paiementJusquAu,
+                affiche: null, // l'aperçu de l'affiche en console vient avec B5
               }}
             />
             <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">

@@ -57,6 +57,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
     });
     expect(a.orderBy).toEqual({ debutLe: "asc" });
     expect(Object.keys(a.select).sort()).toEqual([
+      "affiche",
       "debutLe",
       "finLe",
       "id",
@@ -76,6 +77,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
       debutLe: "2026-12-01",
       finLe: "2026-12-31",
       paiementJusquAu: null,
+      affiche: null,
     });
   });
   it("le 20 décembre : la fenêtre vise janvier de l'année suivante", async () => {

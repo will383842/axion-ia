@@ -6,6 +6,7 @@ vi.mock("server-only", () => ({}));
 const h = vi.hoisted(() => ({
   dossier: null as Record<string, unknown> | null,
   encart: null as Record<string, unknown> | null,
+  avenir: null as Record<string, unknown> | null,
   commissions: true,
   challenges: true,
   lire: vi.fn(),
@@ -27,13 +28,10 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
 }));
 vi.mock("../actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
 vi.mock("./EncartChallenge", () => ({
-  lireEncartPourEspace: async () => {
+  lireAffichePourEspace: async () => {
     h.lire();
-    return h.encart;
+    return { enCours: h.encart, aVenir: h.avenir };
   },
-  EncartChallenge: ({ vue }: { vue: { titre: string } | null }) => (
-    <div id="encart-mock">{vue?.titre ?? "sans titre"}</div>
-  ),
   LienReglementsPasses: ({ id, jeton }: { id: string; jeton: string }) => (
     <a id="reglements-mock" href={`/apporteur/dossier/${id}/${jeton}/challenge/reglements`}>
       Règlements des challenges passés →
@@ -61,7 +59,18 @@ beforeEach(() => {
   h.dossier = { id: ID, statut: "signe", prenom: "Marie", restreint: false };
   h.commissions = true;
   h.challenges = true;
-  h.encart = { id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d", titre: "Challenge de test" };
+  h.avenir = null;
+  h.encart = {
+    id: "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    titre: "Challenge de test",
+    produit: "journee-ia",
+    seuil: 10,
+    primeHtCents: 200000,
+    debutLe: "2026-12-01",
+    finLe: "2026-12-31",
+    paiementJusquAu: "2027-01-31",
+    affiche: null,
+  };
 });
 
 describe("accès", () => {
@@ -90,18 +99,30 @@ describe("accès", () => {
 });
 
 describe("rendu", () => {
-  it("un challenge publié : l'encart, puis les règlements passés", async () => {
+  it("un challenge publié : l'affiche, ses deux liens, puis les règlements passés", async () => {
     const html = await rendre();
-    expect(html).toContain('id="encart-mock"');
     expect(texte(html)).toContain("Challenge de test");
+    expect(texte(html)).toContain("2 000 € HT");
+    expect(html).toContain(`${BASE}/challenge/reglement/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d`);
+    expect(html).toContain(`${BASE}/challenge/affiche/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d`);
     expect(html).toContain(`${BASE}/challenge/reglements`);
+  });
+
+  it("le challenge à venir s'ajoute sous « À venir », jamais à la place", async () => {
+    h.avenir = {
+      ...(h.encart as object),
+      id: "1a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+      titre: "Suite",
+    };
+    const t = texte(await rendre());
+    expect(t).toContain("Challenge de test");
+    expect(t).toMatch(/À venir.*Suite/);
   });
 
   it("aucun challenge publié : une phrase neutre et les règlements passés", async () => {
     h.encart = null;
     const html = await rendre();
     expect(texte(html)).toContain("Aucun challenge en cours.");
-    expect(html).not.toContain('id="encart-mock"');
     expect(html).toContain('id="reglements-mock"');
   });
 
