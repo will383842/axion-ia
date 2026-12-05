@@ -6,8 +6,12 @@ import Link from "next/link";
 import { AdminCard } from "@/components/admin/ui";
 import type {
   EtatPageEquipe,
+  FicheEquipeALier,
   PageEquipeDeLApporteur,
 } from "@/features/apporteurs-reseau/page-equipe-console";
+
+import { PhotoPageEquipe } from "./PhotoPageEquipe";
+import { RelierFicheEquipe } from "./RelierFicheEquipe";
 
 const ETAT: Record<EtatPageEquipe, string> = {
   aucune: "Aucune page demandée",
@@ -36,12 +40,20 @@ export function BlocPageEquipe({
   page,
   base,
   peutOuvrir,
+  peutPhoto = false,
+  apporteurId,
+  candidats = [],
 }: {
   page: PageEquipeDeLApporteur;
   /** `/fr/<adminPrefix>` */
   base: string;
   /** Le lien vers la fiche collaborateur est réservé aux administrateurs. */
   peutOuvrir: boolean;
+  /** Même garde que la photo de l'en-tête (`peutVoirPhotoApporteur`) : voir la photo et la retirer. */
+  peutPhoto?: boolean;
+  apporteurId?: string;
+  /** Fiches équipe non reliées (administrateurs seulement), pour « Relier ». */
+  candidats?: readonly FicheEquipeALier[];
 }) {
   return (
     <AdminCard as="section">
@@ -58,6 +70,19 @@ export function BlocPageEquipe({
               <dd className="inline">{PHOTO[page.photo]}</dd>
               {page.motifPhoto ? (
                 <dd className="block">Motif du refus : {page.motifPhoto}</dd>
+              ) : null}
+              {peutPhoto &&
+              apporteurId &&
+              page.membreId &&
+              page.photoAffichee &&
+              page.photo !== "aucune" ? (
+                <dd className="block">
+                  <PhotoPageEquipe
+                    membreId={page.membreId}
+                    apporteurId={apporteurId}
+                    etat={page.photo}
+                  />
+                </dd>
               ) : null}
             </div>
             {page.accordLe ? (
@@ -81,6 +106,9 @@ export function BlocPageEquipe({
           </>
         ) : null}
       </dl>
+      {peutOuvrir && apporteurId && page.etat === "aucune" ? (
+        <RelierFicheEquipe apporteurId={apporteurId} candidats={candidats} />
+      ) : null}
       {peutOuvrir && page.membreId ? (
         <p className="mt-2">
           <Link className="underline" href={`${base}/collaborateurs/${page.membreId}`}>

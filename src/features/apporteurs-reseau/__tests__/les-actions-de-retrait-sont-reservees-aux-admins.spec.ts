@@ -27,6 +27,7 @@ import {
   supprimerDefinitivementFormAction,
   remettreDansLeReseauAction,
   retirerDuReseauAction,
+  retirerDuReseauFormAction,
   supprimerDefinitivementAction,
 } from "../actions-retrait";
 
@@ -102,5 +103,26 @@ describe("versions formulaire (sans JavaScript)", () => {
       ),
     ).rejects.toThrow(/retraitErreur=/);
     expect(h.supprimer).not.toHaveBeenCalled();
+  });
+});
+
+describe("retour visible et droit vérifié par le registre", () => {
+  it.each(["secretaire", "responsable_qualite", "editor"])(
+    "rôle %s : refusé, le métier n'est jamais appelé",
+    async (role) => {
+      h.session = { user: { id: "u", role } };
+      for (const g of gestes) expect((await g()).ok).toBe(false);
+      expect(h.retirer).not.toHaveBeenCalled();
+    },
+  );
+
+  it("le retour mène à l'onglet « fin » et à l'ancre du message", async () => {
+    h.session = { user: { id: "adm-1", role: "admin" } };
+    const fd = new FormData();
+    fd.set("apporteurId", ID);
+    fd.set("motif", "Sans suite.");
+    await expect(retirerDuReseauFormAction(fd)).rejects.toThrow(
+      new RegExp(`REDIRECT:/fr/adm/apporteurs/${ID}\\?onglet=fin&retrait=.*#retour-retrait$`),
+    );
   });
 });

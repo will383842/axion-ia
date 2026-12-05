@@ -20,6 +20,7 @@ import {
   revoquerEtRenvoyerLienAction,
   type CandidatTrouve,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 import { useConfirmation } from "@/components/admin/ui/useConfirmation";
 import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
@@ -183,7 +184,7 @@ export function EnvoiLienDossier({
     if (!apercuDirect || apercuDemande.current) return;
     apercuDemande.current = true;
     demarrer(async () => {
-      const r = await apercuLienAction({ apporteurId, mot: "" });
+      const r = await appelSur(() => apercuLienAction({ apporteurId, mot: "" }));
       if (r.ok) {
         setDejaEnvoyeLe(r.dejaEnvoyeLe ?? null);
         setEmail(r.email);
@@ -234,7 +235,7 @@ export function EnvoiLienDossier({
                   disabled={enCours}
                   onClick={() =>
                     demarrer(async () => {
-                      const r = await apercuLienAction({ apporteurId, mot });
+                      const r = await appelSur(() => apercuLienAction({ apporteurId, mot }));
                       if (r.ok) {
                         setTexte(null);
                         setDejaEnvoyeLe(r.dejaEnvoyeLe ?? null);
@@ -267,7 +268,9 @@ export function EnvoiLienDossier({
                 texte={texte}
                 onActualiserTexte={(t) =>
                   demarrer(async () => {
-                    const r = await apercuLienAction({ apporteurId, mot, texte: t });
+                    const r = await appelSur(() =>
+                      apercuLienAction({ apporteurId, mot, texte: t }),
+                    );
                     if (r.ok) {
                       setTexte(t);
                       setEmail(r.email);
@@ -276,12 +279,14 @@ export function EnvoiLienDossier({
                 }
                 onEnvoyer={() =>
                   demarrer(async () => {
-                    const r = await envoyerLienAction({
-                      apporteurId,
-                      mot,
-                      texte,
-                      confirmerRenvoi: dejaEnvoyeLe !== null,
-                    });
+                    const r = await appelSur(() =>
+                      envoyerLienAction({
+                        apporteurId,
+                        mot,
+                        texte,
+                        confirmerRenvoi: dejaEnvoyeLe !== null,
+                      }),
+                    );
                     setRetour(r);
                     if (r.ok) {
                       setEmail(null);
@@ -310,13 +315,15 @@ export function EnvoiLienDossier({
                     demarrer(async () => {
                       if (!piecesRenvoi) {
                         setRetour(null);
-                        const r = await apercuRenvoiContratSigneAction({ apporteurId });
+                        const r = await appelSur(() =>
+                          apercuRenvoiContratSigneAction({ apporteurId }),
+                        );
                         if (r.ok) setPiecesRenvoi(r.pieces);
                         else setRetour(r);
                         return;
                       }
                       setPiecesRenvoi(null);
-                      setRetour(await renvoyerContratSigneAction({ apporteurId }));
+                      setRetour(await appelSur(() => renvoyerContratSigneAction({ apporteurId })));
                     })
                   }
                 >
@@ -354,7 +361,9 @@ export function EnvoiLienDossier({
                     },
                     () =>
                       demarrer(async () => {
-                        setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
+                        setRetour(
+                          await appelSur(() => revoquerEtRenvoyerLienAction({ apporteurId })),
+                        );
                       }),
                   )
                 }
@@ -413,7 +422,9 @@ export function ParrainEtNote({
             onClick={() =>
               demarrer(async () =>
                 setRetour(
-                  await rattacherParrainAction({ apporteurId, parrainId: parrain || null }),
+                  await appelSur(() =>
+                    rattacherParrainAction({ apporteurId, parrainId: parrain || null }),
+                  ),
                 ),
               )
             }
@@ -439,7 +450,9 @@ export function ParrainEtNote({
             disabled={enCours}
             onClick={() =>
               demarrer(async () =>
-                setRetour(await enregistrerNoteAction({ apporteurId, note: texte })),
+                setRetour(
+                  await appelSur(() => enregistrerNoteAction({ apporteurId, note: texte })),
+                ),
               )
             }
           >
@@ -475,7 +488,7 @@ export function NouvelApporteurForm({ base }: { base: string }) {
     const numero = ++derniere.current;
     minuterie.current = setTimeout(() => {
       demarrerRecherche(async () => {
-        const r = await rechercherCandidatsApporteursAction(q);
+        const r = await appelSur(() => rechercherCandidatsApporteursAction(q));
         // Une réponse arrivée après une frappe plus récente est ignorée.
         if (numero === derniere.current) setTrouves(r.ok ? r.candidats : []);
       });
@@ -519,15 +532,17 @@ export function NouvelApporteurForm({ base }: { base: string }) {
         setExistant(null);
         setRetour(null);
         demarrer(async () => {
-          const r = await ouvrirDossierManuelAction({
-            ...v,
-            telephone: v.telephone || null,
-            submissionId: fiche?.submissionId ?? null,
-          });
+          const r = await appelSur(() =>
+            ouvrirDossierManuelAction({
+              ...v,
+              telephone: v.telephone || null,
+              submissionId: fiche?.submissionId ?? null,
+            }),
+          );
           if (r.ok) {
             if (envoyerLien) setCree(r.apporteurId);
             else router.push(`${base}/${r.apporteurId}`);
-          } else if (r.existant) {
+          } else if ("existant" in r && r.existant) {
             setExistant({ apporteurId: r.existant.apporteurId, message: r.message });
           } else setRetour(r);
         });

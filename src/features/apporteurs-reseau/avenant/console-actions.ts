@@ -14,12 +14,15 @@ import { auth } from "@/auth";
 import { peutEngager } from "@/server/auth/habilitations";
 
 import {
+  apercuAvenant,
   enregistrerAcceptationAvenant,
   lireEligiblesAvenant,
   proposerAvenant,
   proposerAvenantATous,
   relancerAvenant,
   retirerPropositionAvenant,
+  type ApercuAvenant,
+  type GesteAvenant,
   type RetourAvenant,
 } from "./console";
 import { erreurNeutre } from "../nom-erreur-neutre";
@@ -54,6 +57,26 @@ export async function proposerAvenantAction(input: {
       tags: { action: "apporteurs-avenant-proposer" },
     });
     return { ok: false, message: "La proposition n'a pas pu être enregistrée." };
+  }
+}
+
+/** Aperçu d'un geste de l'avenant (« Proposer », « Relancer », « Retirer ») : rien n'est écrit ni envoyé. */
+export async function apercuAvenantAction(input: {
+  apporteurId: string;
+  geste: GesteAvenant;
+}): Promise<ApercuAvenant> {
+  const a = await acteur();
+  if ("erreur" in a) return { ok: false, message: a.erreur };
+  if (!UUID.test(input.apporteurId)) return { ok: false, message: "Apporteur inconnu." };
+  if (!["proposer", "relancer", "retirer"].includes(input.geste))
+    return { ok: false, message: "Geste inconnu." };
+  try {
+    return await apercuAvenant(input.apporteurId.toLowerCase(), input.geste);
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-avenant-apercu-geste" },
+    });
+    return { ok: false, message: "L'aperçu n'a pas pu être préparé." };
   }
 }
 

@@ -125,6 +125,7 @@ describe("bloc « Page équipe » de la fiche apporteur", () => {
         "membreId",
         "motifPhoto",
         "photo",
+        "photoAffichee",
         "retireLe",
         "retirePar",
         "slug",
