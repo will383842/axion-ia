@@ -122,7 +122,9 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
     m.photoConsentAt !== null &&
     (m.photoUrl1024 ?? "").trim() !== "" &&
     (m.photoUrl256 ?? "").trim() !== "";
-  const linkedinOk = m.linkedinConsentAt !== null && estHttps(m.linkedinUrl);
+  // W4 : jamais le LinkedIn d'un collaborateur du réseau (ni lien visible, ni sameAs), quel que soit le consentement enregistré.
+  const linkedinOk =
+    m.category !== "apporteur" && m.linkedinConsentAt !== null && estHttps(m.linkedinUrl);
   const ville = (m.locationLabel ?? "").trim();
   const reponse = (m.headline ?? "").trim() || premierParagraphe(m.bioMd);
 

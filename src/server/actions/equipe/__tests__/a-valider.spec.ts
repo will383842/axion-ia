@@ -173,10 +173,14 @@ describe("publication", () => {
     expect(statuts).toContain("publie");
     const chemins = m.revalidatePath.mock.calls.map((c) => c[0]);
     expect(chemins).toEqual(
-      expect.arrayContaining(["/fr/equipe/julie", "/fr/equipe", "/sitemap.xml"]),
+      expect.arrayContaining(["/fr/equipe/julie", "/fr/equipe", "/sitemap/pages.xml"]),
     );
+    expect(chemins).not.toContain("/sitemap.xml");
+    // `clore` n'écrit jamais « validee »
+    const ecrits = m.sub.updateMany.mock.calls.map((c) => c[0].data.status);
+    expect(ecrits).not.toContain("validee");
     expect(m.sub.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ status: "validee" }) }),
+      expect.objectContaining({ data: expect.objectContaining({ status: "appliquee" }) }),
     );
   });
 
@@ -185,7 +189,7 @@ describe("publication", () => {
     const r = await validerEtPublier(ID, fiche(), VERSION);
     expect(r).toEqual({ ok: true, slug: "julie", lienRetrait: "echec_envoi" });
     expect(m.sub.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({ data: expect.objectContaining({ status: "validee" }) }),
+      expect.objectContaining({ data: expect.objectContaining({ status: "appliquee" }) }),
     );
   });
 });
