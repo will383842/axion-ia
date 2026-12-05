@@ -84,9 +84,7 @@ describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
   it("l'en-tête ne porte que le titre et la réponse directe, et laisse le corps intact", () => {
     const c = contenuDepuisSortie("blog_article", sortieReelle)!;
     expect(c.corpsHtml).toBe(corpsSansH1);
-    expect(c.enTetePage).toBe(
-      `<h1>${sortie.title}</h1>\n<p>${REPONSE_DIRECTE}</p>`,
-    );
+    expect(c.enTetePage).toBe(`<h1>${sortie.title}</h1>\n<p>${REPONSE_DIRECTE}</p>`);
   });
   it("ROUGIT si le corps contient un second H1 (B11a refuse, le H1 du gabarit s'ajoute)", () => {
     const v = verdictDe({ ...sortieReelle, bodyHtml: `<h1>Autre titre</h1>${corpsSansH1}` });
