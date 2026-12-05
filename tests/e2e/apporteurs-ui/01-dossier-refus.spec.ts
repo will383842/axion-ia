@@ -2,12 +2,10 @@
 // Le parcours nominal (inscription → signature → contresignature → « Mes documents ») est joué par
 // `../apporteur-parcours-complet.spec.ts`.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { capture, refuserCookies, semer } from "./outillage/aides";
 
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 test("1.x refus sans SIRET, puis refus d'un SIRET à clé fausse, sans quitter l'étape « Votre activité »", async ({

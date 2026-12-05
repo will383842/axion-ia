@@ -5,6 +5,9 @@
  * Rien ici n'appelle un fournisseur payant ni ne lit un jeton d'abonnement.
  */
 
+import { retirerMarqueursApport } from "../porte-qualite/apports";
+import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
+
 export interface FaqDepot {
   readonly question: string;
   readonly answer: string;
@@ -24,6 +27,8 @@ export interface ArticleDepose {
   readonly tags: ReadonlyArray<string>;
   readonly reponseDirecte: string;
   readonly pointCle: string | null;
+  /** Texte de l'avis d'expert ; la signature est celle de la marque (jamais une personne). */
+  readonly avisExpert: string | null;
   /** HTML du corps SANS la réponse directe, la FAQ ni les sources. */
   readonly corpsHtml: string;
   readonly faq: ReadonlyArray<FaqDepot>;
@@ -45,6 +50,7 @@ const CLES_CONNUES = new Set([
   "tags",
   "reponse_directe",
   "point_cle",
+  "avis_expert",
 ]);
 
 function normaliserCle(brut: string): string {
@@ -64,9 +70,24 @@ function urlAutorisee(u: string): boolean {
   return /^https?:\/\/[^\s"'<>]+$/i.test(u) || /^\/[^\s"'<>]*$/.test(u);
 }
 
+/**
+ * Marqueurs d'apport original (`<!--apport:B-->…<!--/apport-->`, critère B07 de la porte qualité).
+ * Même grammaire que `retirerMarqueursApport` (casse et espaces libres) : seuls ces commentaires
+ * traversent l'échappement, tout autre HTML brut reste échappé. Ils restent dans le HTML que lit la
+ * porte et sont retirés avant tout stockage ou rendu (cf. `depot.ts`).
+ */
+const RE_MARQUEUR_APPORT = /<!--\s*\/?\s*apport(?![a-z])[^>\n]*?--!?>/gi;
+const RE_LIGNE_MARQUEURS = /^\s*(?:<!--\s*\/?\s*apport(?![a-z])[^>\n]*?--!?>\s*)+$/i;
+const JETON = "\uE000";
+
 /** Inline : texte échappé d'abord, puis gras, italique, code, liens (http(s) et chemins `/…` seulement). */
 export function inlineVersHtml(t: string): string {
-  let s = echapper(t);
+  const marqueurs: string[] = [];
+  const protege = t.replace(RE_MARQUEUR_APPORT, (m) => {
+    marqueurs.push(m);
+    return `${JETON}${marqueurs.length - 1}${JETON}`;
+  });
+  let s = echapper(protege);
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, txt: string, url: string) => {
     const u = url.replace(/&amp;/g, "&");
     if (!urlAutorisee(u)) return txt;
@@ -76,7 +97,77 @@ export function inlineVersHtml(t: string): string {
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*])\*([^*\s][^*]*)\*(?!\*)/g, "$1<em>$2</em>");
   s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
-  return s;
+  return s.replace(
+    new RegExp(`${JETON}(\\d+)${JETON}`, "g"),
+    (_m, i: string) => marqueurs[+i] ?? "",
+  );
+}
+
+/** Cellules d'une ligne de tableau markdown (`| a | b |`) ; `\|` reste un caractère. */
+function cellulesDe(ligne: string): string[] {
+  const nu = ligne
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/(?<!\\)\|$/, "");
+  return nu.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
+}
+
+/** Ligne de séparation `| --- | :-: |` : lue cellule par cellule (aucune regex à `\s*` enchaînés). */
+const estSeparateurTableau = (l: string): boolean => {
+  if (l.length > 2000 || !l.includes("|") || !l.includes("-")) return false;
+  const cellules = cellulesDe(l);
+  return cellules.length > 0 && cellules.every((c) => /^:?-+:?$/.test(c));
+};
+
+const estEnTeteTableau = (l: string, suivante: string | undefined): boolean =>
+  suivante !== undefined &&
+  l.length <= 2000 &&
+  l.includes("|") &&
+  estSeparateurTableau(suivante) &&
+  cellulesDe(l).length === cellulesDe(suivante).length;
+
+/** Tableau markdown (en-tête, séparateur, lignes) → `<table>` ; l'alignement est ignoré (pas de style). */
+function tableauVersHtml(lignes: string[]): string {
+  const entete = cellulesDe(lignes[0]!);
+  const n = entete.length;
+  const corps = lignes.slice(2).map((l) => {
+    const c = cellulesDe(l).slice(0, n);
+    while (c.length < n) c.push("");
+    return c;
+  });
+  const th = entete.map((c) => `<th>${inlineVersHtml(c)}</th>`).join("");
+  const lignesHtml = corps
+    .map((c) => `<tr>${c.map((x) => `<td>${inlineVersHtml(x)}</td>`).join("")}</tr>`)
+    .join("");
+  return `<table><thead><tr>${th}</tr></thead>${lignesHtml ? `<tbody>${lignesHtml}</tbody>` : ""}</table>`;
+}
+
+/**
+ * Encadrés `> [!retenir]`, `> [!bref]`, `> [!exemple]` → même balisage qu'un article généré
+ * (`ENCADRES_LISIBILITE`, brand/consigne-lisibilite.ts) : `aside.callout.ax-encadre`, que lit la
+ * barrière de lisibilité (`mesurerLisibiliteV2`) et que l'assainissement laisse intact (aside,
+ * p, class). Le contenu de l'encadré (paragraphes, listes) suit les mêmes règles que le corps.
+ */
+export const ENCADRES_DEPOT = {
+  retenir: { classes: "callout callout-info ax-encadre ax-retenir", libelle: "À retenir" },
+  bref: { classes: "callout callout-note ax-encadre ax-bref", libelle: "En bref" },
+  exemple: {
+    classes: "callout callout-note ax-encadre ax-exemple",
+    libelle: "Exemple illustratif",
+  },
+} as const;
+
+const RE_ENCADRE = /^\s*>\s*\[!(retenir|bref|exemple)\][ \t]*(.*)$/i;
+
+function encadreVersHtml(bloc: string[]): string | null {
+  const m = RE_ENCADRE.exec(bloc[0]!);
+  if (!m || !bloc.every((l) => /^\s*>/.test(l))) return null;
+  const type = m[1]!.toLowerCase() as keyof typeof ENCADRES_DEPOT;
+  const reste = [m[2]!, ...bloc.slice(1).map((l) => l.replace(/^\s*>[ \t]?/, ""))];
+  const interieur = markdownVersHtml(reste.join("\n"));
+  if (!interieur.trim()) return null;
+  const { classes, libelle } = ENCADRES_DEPOT[type];
+  return `<aside class="${classes}"><p class="callout-label">${libelle}</p>${interieur}</aside>`;
 }
 
 function blocsDe(lignes: string[]): string[][] {
@@ -97,6 +188,21 @@ export function markdownVersHtml(md: string): string {
   const out: string[] = [];
   for (const bloc of blocsDe(md.replace(/\r\n?/g, "\n").split("\n"))) {
     const premiere = bloc[0]!;
+    // Bloc fait uniquement de marqueurs d'apport : posés tels quels, sans `<p>` vide autour.
+    if (bloc.every((l) => RE_LIGNE_MARQUEURS.test(l))) {
+      out.push(bloc.map((l) => l.trim()).join("\n"));
+      continue;
+    }
+    // Tableau (éventuellement précédé de lignes de texte dans le même bloc).
+    const debutTableau = bloc.findIndex((l, i) => estEnTeteTableau(l, bloc[i + 1]));
+    if (debutTableau >= 0) {
+      if (debutTableau > 0) out.push(markdownVersHtml(bloc.slice(0, debutTableau).join("\n")));
+      let fin = debutTableau + 2;
+      while (fin < bloc.length && bloc[fin]!.includes("|")) fin++;
+      out.push(tableauVersHtml(bloc.slice(debutTableau, fin)));
+      if (fin < bloc.length) out.push(markdownVersHtml(bloc.slice(fin).join("\n")));
+      continue;
+    }
     const titre = /^(#{2,4})\s+(.+?)\s*#*$/.exec(premiere);
     if (titre && bloc.length === 1) {
       const n = titre[1]!.length;
@@ -113,6 +219,11 @@ export function markdownVersHtml(md: string): string {
       out.push(
         `<ol>${bloc.map((l) => `<li>${inlineVersHtml(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>`).join("")}</ol>`,
       );
+      continue;
+    }
+    const encadre = encadreVersHtml(bloc);
+    if (encadre) {
+      out.push(encadre);
       continue;
     }
     if (bloc.every((l) => /^\s*>/.test(l))) {
@@ -274,13 +385,16 @@ export function lireDepotMarkdown(texte: string): LectureDepot {
 
   const parts = decouper(corps);
   // Réponse directe : en-tête, sinon premier paragraphe avant le premier `##`.
-  let reponse = entete.reponse_directe ?? "";
+  let reponse = retirerMarqueursApport(entete.reponse_directe ?? "");
   let introHtml = markdownVersHtml(parts.intro.join("\n"));
   if (!reponse) {
-    const m = /^<p>([\s\S]*?)<\/p>\n?([\s\S]*)$/.exec(introHtml);
-    if (m) {
+    // Premier paragraphe de l'intro ; des encadrés (`> [!bref]`) peuvent le précéder.
+    const blocs = blocsDe(parts.intro).map((b) => markdownVersHtml(b.join("\n")));
+    const i = blocs.findIndex((h) => !h.startsWith("<aside"));
+    const m = i >= 0 ? /^<p>([\s\S]*)<\/p>$/.exec(blocs[i]!) : null;
+    if (m && !m[1]!.includes("</p>")) {
       reponse = texteBrut(m[1]!);
-      introHtml = m[2]!;
+      introHtml = blocs.filter((_, k) => k !== i).join("\n");
     }
   }
   if (!reponse)
@@ -322,10 +436,27 @@ export function lireDepotMarkdown(texte: string): LectureDepot {
         .map((t) => t.trim())
         .filter(Boolean),
       reponseDirecte: reponse,
-      pointCle: entete.point_cle || null,
+      pointCle: retirerMarqueursApport(entete.point_cle ?? "") || null,
+      avisExpert: retirerMarqueursApport(entete.avis_expert ?? "") || null,
       corpsHtml,
       faq,
       sources,
     },
   };
+}
+
+/**
+ * Assainit comme toute sortie du générateur, mais garde les marqueurs d'apport (DOMPurify retire
+ * tous les commentaires) : ils sont mis à l'abri sous forme de jetons, puis rétablis.
+ */
+export function assainirEnGardantApports(html: string): string {
+  const marqueurs: string[] = [];
+  const protege = html.replace(RE_MARQUEUR_APPORT, (m) => {
+    marqueurs.push(m);
+    return `${JETON}${marqueurs.length - 1}${JETON}`;
+  });
+  return sanitizeContentGenHtml(protege).replace(
+    new RegExp(`${JETON}(\\d+)${JETON}`, "g"),
+    (_m, i: string) => marqueurs[+i] ?? "",
+  );
 }

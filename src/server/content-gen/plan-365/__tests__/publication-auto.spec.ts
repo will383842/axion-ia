@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DRAPEAU_PUBLICATION_AUTO_PLAN_365,
+  doubleConditionPlan365Verifiee,
   publicationAutoPlan365Allumee,
   verifierConditionsAvantPorte,
   verifierPorteSansTolerance,
@@ -175,5 +176,70 @@ describe("routage du verdict du juge", () => {
     expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, judgeRan: false })).toBe(
       "needs_review",
     );
+  });
+});
+
+describe("preuve de la double condition (naissance indexable, Q2)", () => {
+  const ok = verdict("publiable");
+  const arg = { ...base, porte: publier(ok) };
+
+  it("tout réuni : vraie", () => {
+    expect(doubleConditionPlan365Verifiee(arg)).toBe(true);
+  });
+  it("autre origine que le plan 365 : fausse", () => {
+    for (const inputPayload of [{ title: "T" }, null, { plan365: "oui" }, { plan365: [] }]) {
+      expect(doubleConditionPlan365Verifiee({ ...arg, inputPayload })).toBe(false);
+    }
+  });
+  it("un champ d'entrée qui prétend avoir tout vérifié ne suffit pas", () => {
+    const inputPayload = {
+      plan365: { id: "E01" },
+      factCheckClaudePasse: true,
+      doubleCondition: true,
+    };
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        inputPayload,
+        output: { bodyHtml: "<p>x 40 %.</p>" },
+      }),
+    ).toBe(false);
+  });
+  it("chaque contrôle manquant : fausse", () => {
+    expect(doubleConditionPlan365Verifiee({ ...arg, env: {} })).toBe(false);
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        env: { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" },
+      }),
+    ).toBe(false);
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        env: { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
+      }),
+    ).toBe(false);
+    expect(doubleConditionPlan365Verifiee({ ...arg, output: { bodyHtml: SORTIE.bodyHtml } })).toBe(
+      false,
+    );
+    expect(
+      doubleConditionPlan365Verifiee({
+        ...arg,
+        output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
+      }),
+    ).toBe(false);
+  });
+  it("porte : inerte, reportée, retenue, critère toléré ou motif : fausse", () => {
+    const portes: IssuePointFinal[] = [
+      { action: "inerte" } as never,
+      { action: "reporter", raison: "x" } as never,
+      { action: "retenir", code: "c", raison: "x" } as never,
+      publier(verdict("publiable", [], ["ok", "echec"] as never)),
+      publier(verdict("publiable", [{ code: "m" }])),
+      publier(verdict("a_corriger")),
+    ];
+    for (const porte of portes) {
+      expect(doubleConditionPlan365Verifiee({ ...arg, porte })).toBe(false);
+    }
   });
 });

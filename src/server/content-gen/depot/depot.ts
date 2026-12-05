@@ -24,7 +24,6 @@ import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { evaluerBarrieresRelecture } from "../quality/barrieres-publication";
 import { fautesDures, surfaceDepuisSortie } from "../quality/doctrine-surface";
 import type { DoctrineCheckResult } from "../quality/doctrine-check";
-import { sanitizeContentGenHtml } from "../shared/html-sanitizer";
 import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { extractMentionedCitiesFromText } from "@/lib/geo/extract-mentioned-cities";
 import {
@@ -37,7 +36,12 @@ import {
 import { evaluerPorte } from "../porte-qualite/porte";
 import { chargeUtilePlan365, cleIdempotencePlan365, preControleSujet } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
-import { lireDepotMarkdown, texteBrut } from "./format";
+import { retirerMarqueursApport } from "../porte-qualite/apports";
+import { injectInternalLinks } from "../links/internal-link-catalog";
+import { buildExpertQuote, pickInternalExpert } from "../brand/expert-bank";
+import { validateDataQuality } from "../quality/data-quality-gate";
+import { detectHallucinations } from "@/data/external-links/helpers";
+import { assainirEnGardantApports, lireDepotMarkdown, texteBrut } from "./format";
 
 export const CREATEUR_DEPOT = "depot-manuel";
 
@@ -65,8 +69,24 @@ export interface PortsDepot {
     titre: string,
     motCle: string,
   ) => Promise<{ passed: boolean; reason?: string }>;
-  /** Structure H2/H3 trop proche d'un article publié (SimHash, gratuit). */
-  readonly structureTropProche: (bodyHtml: string) => Promise<boolean>;
+  /**
+   * Structure H2/H3 contre les articles publiés (SimHash, gratuit). L'empreinte est gardée dans
+   * la sortie, comme à la génération : elle alimente l'anti-doublon des articles suivants.
+   */
+  readonly structure: (bodyHtml: string) => Promise<{
+    readonly tropProche: boolean;
+    readonly simhash: string | null;
+    readonly verdict: string | null;
+    readonly articleProcheId: string | null;
+  }>;
+  /**
+   * Après l'écriture seulement : choisit la photo de couverture (même sélection que la génération,
+   * Unsplash gratuit) et la pose dans la sortie du job. Ne lève jamais ; `null` = aucune photo.
+   */
+  readonly poserCouverture?: (
+    cle: string,
+    entree: { readonly motCle: string; readonly contentType: string },
+  ) => Promise<{ readonly source: string } | null>;
   readonly corpusPublie: () => Promise<ReadonlyMap<string, string>>;
   readonly doctrine: (texte: string) => Promise<DoctrineCheckResult>;
   readonly configPorte: () => Promise<unknown>;
@@ -86,6 +106,8 @@ export interface RapportDepot {
   /** Barrières de relecture : l'article est déposé, la relecture humaine les voit. */
   readonly barrieres: string[];
   readonly avertissements: string[];
+  /** Couverture posée après l'écriture (`null` = aucune photo trouvée, `undefined` = non tentée). */
+  readonly couverture?: string | null;
   readonly resume?: {
     readonly titre: string;
     readonly slug: string;
@@ -162,11 +184,25 @@ export async function deposerArticle(
   }
 
   // Corps : assaini comme toute sortie, puis section Sources posée comme à la génération.
-  let bodyHtml = sanitizeContentGenHtml(article.corpsHtml);
-  bodyHtml = appendSourcesSection(bodyHtml, article.sources);
+  //    Les marqueurs d'apport (B07) traversent l'assainissement pour la porte, puis sont retirés :
+  //    jamais stockés ni affichés (même règle que `retirerMarqueursApport` à la génération).
+  //    Liens internes : même injection que le générateur (catalogue des pages piliers, sur le titre
+  //    imposé), après l'assainissement et avant la section Sources. Les liens du fichier sont gardés.
+  const corpsAssaini = assainirEnGardantApports(article.corpsHtml);
+  const bodyHtmlPorte = appendSourcesSection(
+    injectInternalLinks(corpsAssaini, titre),
+    article.sources,
+  );
+  const bodyHtml = retirerMarqueursApport(bodyHtmlPorte);
   const bodyText = texteBrut(bodyHtml);
   const wordCount = bodyText.split(/\s+/).filter(Boolean).length;
   const metaTitre = clampTitle(article.metaTitre ?? titre, 49);
+
+  // Avis d'expert : signature de la marque posée par la banque, jamais une personne.
+  const expertQuote = buildExpertQuote(
+    pickInternalExpert({ contentType: "blog_from_title", topic: titre }),
+    article.avisExpert,
+  );
 
   const sortie = {
     title: titre,
@@ -179,6 +215,7 @@ export async function deposerArticle(
     faq: article.faq.map((f) => ({ question: f.question, answer: f.answer })),
     tags: [...article.tags],
     ...(article.pointCle ? { keyTakeaway: article.pointCle } : {}),
+    ...(expertQuote ? { expertQuote } : {}),
   };
 
   // 1. Interdits de publication sur TOUTE la surface + doctrine (fautes dures). Le texte n'est
@@ -225,7 +262,8 @@ export async function deposerArticle(
     corpus,
     ancreVille: false,
   }).map((b) => ({ code: b.code as string, libelle: b.libelle }));
-  if (await ports.structureTropProche(bodyHtml)) {
+  const structure = await ports.structure(bodyHtml);
+  if (structure.tropProche) {
     barrieresListe.push({
       code: "structure-proche",
       libelle: "Structure trop proche (plan H2/H3 d'un article existant)",
@@ -254,6 +292,21 @@ export async function deposerArticle(
     searchIntent: chargeUtilePlan365(sujet).targetSearchIntent,
     ...articlePageSeoDefaults(article.slug, "blog_from_title"),
   });
+  // Complétude (CONTENT_QUALITY_GATE_ENABLED à la publication) : signalée dès le dépôt.
+  const completude = validateDataQuality({
+    contentType: "blog_from_title",
+    keyTakeaway: article.pointCle,
+    expertQuote: expertQuote ? { name: expertQuote.name, text: expertQuote.text } : null,
+    faqJson: sortie.faq,
+    directAnswer: article.reponseDirecte,
+    citationCount: detectHallucinations(bodyHtml).valid.length,
+  });
+  for (const raison of completude.reasons) avertissements.push(`complétude : ${raison}`);
+  if (internalLinkCount < 3) {
+    avertissements.push(
+      `maillage : ${internalLinkCount} lien(s) interne(s) (3 distincts attendus par la porte, critère B13) : ajouter des liens \`[texte](/fr/…)\``,
+    );
+  }
   const quality = qualityFromScores(seo.score, readability.score, doctrine.passed);
   const soft404 = evaluateSoft404({
     wordCount,
@@ -290,6 +343,12 @@ export async function deposerArticle(
     heroImageFilePath: null,
     heroImageAlt: null,
     heroImageSource: null,
+    heroImagePhotographerName: null,
+    heroImagePhotographerUrl: null,
+    // Empreinte de structure (anti-doublon des articles suivants), comme à la génération.
+    outlineSimhash: structure.simhash,
+    outlineDedupVerdict: structure.verdict,
+    outlineDedupMatchedArticleId: structure.articleProcheId,
     doctrineHardFaults: [],
     ...(barrieresListe.length > 0 ? { barrieresRelecture: barrieresListe } : {}),
     // Trace de provenance : rédigé hors de l'application, déposé par le script.
@@ -302,7 +361,11 @@ export async function deposerArticle(
 
   // 5. Porte qualité : verdict calculé (gratuit) et consigné comme à la génération (mode ombre).
   let verdictPorte: LigneVerdictEcrite | null = null;
-  const contenu = contenuDepuisSortie("blog_from_title", sortieComplete, ports.maintenant());
+  const contenu = contenuDepuisSortie(
+    "blog_from_title",
+    { ...sortieComplete, bodyHtml: bodyHtmlPorte },
+    ports.maintenant(),
+  );
   if (contenu) {
     const v = evaluerPorte(
       contenu,
@@ -349,7 +412,19 @@ export async function deposerArticle(
       avertissements,
     );
   }
-  return { issue: "ecrit", ...base };
+  // Couverture : après l'écriture (la sélection a besoin de l'identifiant du job). Best-effort :
+  // sans photo, le job reste déposé et la console permet d'en poser une.
+  let couverture: string | null | undefined;
+  if (ports.poserCouverture) {
+    const c = await ports.poserCouverture(cle, {
+      motCle: sujet.question,
+      contentType: "blog_from_title",
+    });
+    couverture = c ? c.source : null;
+    if (!c)
+      base.avertissements.push("aucune photo de couverture trouvée : à poser depuis la console");
+  }
+  return { issue: "ecrit", ...base, ...(couverture !== undefined ? { couverture } : {}) };
 }
 
 export function formaterRapport(r: RapportDepot): string {
@@ -367,6 +442,7 @@ export function formaterRapport(r: RapportDepot): string {
       `« ${s.titre} » · /${s.slug} · ${s.mots} mots · qualité ${s.qualite} · SEO ${s.seo} · lisibilité ${s.lisibilite} · porte ${s.verdictPorte ?? "non évaluée"}`,
     );
   }
+  if (r.couverture) l.push(`🖼 couverture : ${r.couverture}`);
   for (const m of r.motifs) l.push(`✗ ${m}`);
   for (const b of r.barrieres) l.push(`⚠ barrière de relecture : ${b}`);
   for (const a of r.avertissements) l.push(`· ${a}`);

@@ -1337,9 +1337,33 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "content",
     },
     {
+      href: `${base}/avis/demandes/clients`,
+      label: "Demandes d'avis clients",
+      icon: "MailCheck",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/demandes/collaborateurs`,
+      label: "Demandes d'avis collaborateurs",
+      icon: "Send",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/sans-demande`,
+      label: "Prestations sans demande d'avis",
+      icon: "ClipboardList",
+      group: "content",
+    },
+    {
       href: `${base}/avis/reglages`,
       label: "Réglages des avis",
       icon: "Settings2",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/effacement`,
+      label: "Effacer les avis d'une personne",
+      icon: "ShieldCheck",
       group: "content",
     },
     { href: `${base}/faq`, label: "FAQ", icon: "HelpCircle", group: "content" },

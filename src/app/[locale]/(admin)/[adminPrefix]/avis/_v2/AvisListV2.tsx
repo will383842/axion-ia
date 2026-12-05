@@ -17,6 +17,7 @@ import type { AdminTableColumn } from "@/components/admin/ui";
 import type { AdminReview } from "@/features/admin-reviews/actions";
 import { clientSectorLabel } from "@/content/sectors";
 import { serviceLineLabel } from "@/lib/reviews/service-lines";
+import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { publishForm, hideForm } from "../actions-form";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -43,6 +44,7 @@ interface Props {
   page: number;
   totalPages: number;
   counts: Record<string, number>;
+  role: string;
 }
 
 export function AvisListV2({
@@ -53,6 +55,7 @@ export function AvisListV2({
   page,
   totalPages,
   counts,
+  role,
 }: Props): React.ReactElement {
   const base = `/fr/${adminPrefix}/avis`;
   // Défaut aligné sur le schéma serveur (`actions.ts`) : `all`, et non
@@ -129,9 +132,7 @@ export function AvisListV2({
         title="Avis clients"
         description={`${total} avis · page ${page}/${totalPages}`}
       />
-      <p className="mb-[var(--space-admin-4)] text-sm">
-        <Link href={`${base}/reglages`}>Réglages des avis (bouton marche/arrêt)</Link>
-      </p>
+      <AvisSousMenu adminPrefix={adminPrefix} role={role} />
 
       {/* Les boutons de modération rendaient `void` : un échec ne produisait
           rien à l'écran, exactement comme un succès. L'erreur revient

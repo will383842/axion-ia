@@ -1,6 +1,7 @@
 // Parcours 6 — résiliation en deux temps par la console, préavis de 30 jours (art. 11.1), jour de
 // notification non compté ; e-mails capturés (jamais envoyés).
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { aujourdhuiParis, capture, emailsCaptures, semer } from "./outillage/aides";
 
@@ -8,10 +9,7 @@ import { aujourdhuiParis, capture, emailsCaptures, semer } from "./outillage/aid
 // avant lui (cliquet delai-interne-sous-le-budget). Même valeur que outillage/playwright.config.ts.
 test.describe.configure({ timeout: 300_000 });
 
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 test("6.1 résiliation 11.1 : notification enregistrée, effet à 00 h le 31e jour (30 jours pleins, jour de notification non compté), e-mail du premier temps en file", async ({

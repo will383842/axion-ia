@@ -28,7 +28,7 @@ function Cadre({ niveau, children }: { niveau: NiveauNom | null; children: React
   return (
     <section
       aria-label="Le nom correspond-il à l'entreprise ?"
-      className={`admin-carte flex flex-col gap-[var(--space-admin-1)] ${niveau ? STYLE[niveau] : STYLE.impossible}`}
+      className={`admin-carte flex min-w-0 flex-col gap-[var(--space-admin-1)] [overflow-wrap:anywhere] ${niveau ? STYLE[niveau] : STYLE.impossible}`}
     >
       <h3 className="font-semibold">Le nom correspond-il à l&apos;entreprise ?</h3>
       {children}

@@ -31,7 +31,7 @@ vi.mock("@/auth", () => ({ auth: async () => sess.cur }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 
 import { exporterAvisPour, neutraliserAvisDe } from "@/lib/rgpd-avis";
-import { neutraliserAvisPersonneAction } from "../rgpd-actions";
+import { apercuAvisPersonneAction, neutraliserAvisPersonneAction } from "../rgpd-actions";
 import { purgerAvis, PURGE_AVIS_MAX_PAR_REGLE } from "../purge";
 import { aArchiverApresCinqAns, limiteEcheance, moinsMois } from "@/lib/reviews/durees";
 
@@ -151,22 +151,163 @@ describe("neutralisation", () => {
     }
   });
 
+  const VU = {
+    invitationIds: [] as string[],
+    clientIds: [] as string[],
+    collaborateurIds: [] as string[],
+  };
+
   it("l'action exige super_admin ET la confirmation mot pour mot", async () => {
     sess.cur = { user: { id: "u", email: "s@x.fr", role: "admin" } };
     expect(
-      (await neutraliserAvisPersonneAction({ email: "a@b.fr", confirmation: "EFFACER LES AVIS" }))
-        .ok,
+      (
+        await neutraliserAvisPersonneAction({
+          email: "a@b.fr",
+          ...VU,
+          confirmation: "EFFACER LES AVIS",
+        })
+      ).ok,
     ).toBe(false);
     sess.cur = { user: { id: "u", email: "s@x.fr", role: "super_admin" } };
     expect(
-      (await neutraliserAvisPersonneAction({ email: "a@b.fr", confirmation: "oui" as never })).ok,
+      (
+        await neutraliserAvisPersonneAction({
+          email: "a@b.fr",
+          ...VU,
+          confirmation: "oui" as never,
+        })
+      ).ok,
     ).toBe(false);
     expect(db.reviewInvitation.updateMany).not.toHaveBeenCalled();
     const ok = await neutraliserAvisPersonneAction({
       email: "a@b.fr",
+      ...VU,
       confirmation: "EFFACER LES AVIS",
+      motif: "demande_de_la_personne",
     });
     expect(ok.ok).toBe(true);
+    // la trace porte le motif et les décomptes, jamais l'adresse
+    const journal = JSON.stringify(db.activityLog.create.mock.calls);
+    expect(journal).toContain("demande_de_la_personne");
+    expect(journal).not.toContain("a@b.fr");
+  });
+
+  describe("aperçu puis confirmation sur les identifiants vus", () => {
+    const lignesClient = [
+      {
+        id: "c1",
+        status: "published",
+        authorFirstName: "Jeanne",
+        authorLastInitial: "D",
+        createdAt: new Date("2026-11-02T10:00:00Z"),
+      },
+    ];
+    function donnees(): void {
+      db.reviewInvitation.findMany.mockResolvedValue([
+        { id: "i1", avisClient: { id: "c1" }, avisCollaborateur: null },
+      ]);
+      db.customerReview.findMany.mockImplementation(async (a: { where: { id?: unknown } }) =>
+        a.where.id ? lignesClient : [],
+      );
+      db.reviewInvitation.updateMany.mockResolvedValue({ count: 1 });
+      db.customerReview.updateMany.mockResolvedValue({ count: 1 });
+    }
+    const confirmer = {
+      confirmation: "EFFACER LES AVIS" as const,
+      motif: "demande_de_la_personne" as const,
+    };
+
+    it("l'aperçu n'écrit RIEN et montre prénom, initiale, date — jamais l'adresse", async () => {
+      donnees();
+      const r = await apercuAvisPersonneAction({ email: "jeanne@exemple.fr" });
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      expect(r.lignes).toEqual([
+        {
+          id: "c1",
+          nature: "avis_client",
+          prenom: "Jeanne",
+          initiale: "D",
+          date: "2026-11-02",
+          publie: true,
+        },
+      ]);
+      expect(JSON.stringify(r)).not.toContain("jeanne@exemple.fr");
+      for (const t of [db.customerReview, db.collaboratorReview, db.reviewInvitation]) {
+        expect(t.updateMany).not.toHaveBeenCalled();
+        expect(t.deleteMany).not.toHaveBeenCalled();
+      }
+      expect(db.activityLog.create).not.toHaveBeenCalled();
+    });
+
+    it("l'aperçu est réservé au super_admin", async () => {
+      sess.cur = { user: { id: "u", email: "s@x.fr", role: "admin" } };
+      expect((await apercuAvisPersonneAction({ email: "a@b.fr" })).ok).toBe(false);
+      expect(db.reviewInvitation.findMany).not.toHaveBeenCalled();
+    });
+
+    it("n'efface QUE les identifiants vus à l'écran", async () => {
+      donnees();
+      const r = await neutraliserAvisPersonneAction({
+        email: "jeanne@exemple.fr",
+        invitationIds: ["i1"],
+        clientIds: ["c1"],
+        collaborateurIds: [],
+        ...confirmer,
+      });
+      expect(r.ok).toBe(true);
+      expect(
+        db.customerReview.updateMany.mock.calls.every((c) => c[0].where.id.in[0] === "c1"),
+      ).toBe(true);
+      expect(db.reviewInvitation.updateMany.mock.calls[0]![0].where).toEqual({ id: "i1" });
+    });
+
+    it("REFUSE si la liste a changé depuis l'aperçu (un avis de plus, ou de moins)", async () => {
+      donnees();
+      // l'écran avait vu c1 ; entre-temps un second avis est apparu
+      db.reviewInvitation.findMany.mockResolvedValue([
+        { id: "i1", avisClient: { id: "c1" }, avisCollaborateur: null },
+        { id: "i2", avisClient: { id: "c2" }, avisCollaborateur: null },
+      ]);
+      const r = await neutraliserAvisPersonneAction({
+        email: "jeanne@exemple.fr",
+        invitationIds: ["i1"],
+        clientIds: ["c1"],
+        collaborateurIds: [],
+        ...confirmer,
+      });
+      expect(r).toMatchObject({ ok: false });
+      expect(db.customerReview.updateMany).not.toHaveBeenCalled();
+      expect(db.reviewInvitation.updateMany).not.toHaveBeenCalled();
+      expect(db.activityLog.create).not.toHaveBeenCalled();
+    });
+
+    it("REFUSE une adresse mal saisie : les identifiants vus ne correspondent pas à ceux de l'adresse", async () => {
+      donnees();
+      // l'administrateur avait vu c1 (Jeanne) ; l'action reçoit une autre adresse, qui ne trouve rien
+      db.reviewInvitation.findMany.mockResolvedValue([]);
+      const r = await neutraliserAvisPersonneAction({
+        email: "jean@exemple.fr",
+        invitationIds: ["i1"],
+        clientIds: ["c1"],
+        collaborateurIds: [],
+        ...confirmer,
+      });
+      expect(r.ok).toBe(false);
+      expect(db.customerReview.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("l'écran n'envoie jamais l'adresse dans l'URL", async () => {
+      const { readFileSync } = await import("node:fs");
+      const path = await import("node:path");
+      const racine = path.resolve(__dirname, "../../../..");
+      const dir = "src/app/[locale]/(admin)/[adminPrefix]/avis/effacement";
+      const t =
+        readFileSync(path.join(racine, dir, "FormEffacement.tsx"), "utf8") +
+        readFileSync(path.join(racine, dir, "page.tsx"), "utf8");
+      expect(t).not.toMatch(/searchParams|useSearchParams|router\.(push|replace)/);
+      expect(t).not.toMatch(/method="get"/i);
+    });
   });
 });
 

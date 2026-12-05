@@ -4,14 +4,12 @@
 // chevauchement entre deux libellés voisins, aucun défilement horizontal, cibles de 44 px au moins.
 // Données 100 % fictives (bac à sable seulement).
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 
 let ap: ApporteurMonde;
 test.beforeAll(() => {

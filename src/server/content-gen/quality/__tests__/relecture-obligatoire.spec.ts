@@ -94,6 +94,19 @@ describe("tier de naissance", () => {
     expect(tierNaissancePublication({ reviewedBy: "" })).toBe("tier_2_noindex_follow");
     expect(tierNaissancePublication({ reviewedBy: "   " })).toBe("tier_2_noindex_follow");
   });
+  it("preuve de la double condition plan 365 : seul `true` exact libère l'indexation", () => {
+    expect(
+      tierNaissancePublication({ reviewedBy: null, doubleConditionPlan365Verifiee: true }),
+    ).toBe("tier_1_indexable");
+    for (const v of [false, undefined, "true", 1] as unknown[]) {
+      expect(
+        tierNaissancePublication({
+          reviewedBy: null,
+          doubleConditionPlan365Verifiee: v as boolean,
+        }),
+      ).toBe("tier_2_noindex_follow");
+    }
+  });
 });
 
 describe("plafond de génération", () => {

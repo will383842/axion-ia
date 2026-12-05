@@ -1,5 +1,6 @@
 // Parcours 7 — « Besoin d'aide », e-mails capturés, états vides, clavier, mobile 390 px.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import {
   capture,
   emailsCaptures,
@@ -12,10 +13,7 @@ import {
 // avant lui (cliquet delai-interne-sous-le-budget). Même valeur que outillage/playwright.config.ts.
 test.describe.configure({ timeout: 300_000 });
 
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 
 let a: ApporteurSeme;
 test.beforeAll(() => {

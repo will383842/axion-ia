@@ -3,14 +3,12 @@
 // les boutons qui engagent (confirmer, étendre, répondre…) sont couverts en composant
 // (`actions-reliees.spec.tsx`), jamais déclenchés ici.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { refuserCookies, siretDe } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const BASE = `/fr/${ADMIN_PREFIX}/apporteurs/entreprises`;

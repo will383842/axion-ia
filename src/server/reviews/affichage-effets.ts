@@ -4,6 +4,8 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { pingIndexNow } from "@/lib/indexnow";
+import { SITE_URL } from "@/lib/seo";
 import { purgerToutEdge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import {
@@ -23,7 +25,12 @@ export const CHEMINS_AVIS = [
   "/fr/avis/feed.xml",
 ] as const;
 
+/** Pages à signaler aux moteurs (IndexNow) quand les avis s'allument (M20). */
+export const CHEMINS_INDEXNOW_AVIS = ["/fr/avis", "/sitemap-avis.xml"] as const;
+
 export interface DepsAffichage {
+  /** Signalement IndexNow. Injectable : les tests ne font jamais d'appel réseau. */
+  signaler?: (urls: readonly string[]) => void;
   ecrire?: (actif: boolean, par: string) => Promise<void>;
   journaliser?: (action: string, adminUserId: string, actif: boolean) => Promise<void>;
   viderCaches?: () => void;
@@ -86,6 +93,16 @@ export async function appliquerAffichage(
     rev("/", "layout");
     for (const c of CHEMINS_AVIS) rev(c);
   });
+
+  // M20 — à l'ALLUMAGE seulement (jamais à l'extinction) : signaler les pages d'avis aux moteurs.
+  // Fire-and-forget (`pingIndexNow` ne lève pas) ; sans clé IndexNow c'est un no-op.
+  if (actif) {
+    await etape("indexNow", () =>
+      (deps.signaler ?? ((u) => pingIndexNow([...u], "avis-allumage")))(
+        CHEMINS_INDEXNOW_AVIS.map((c) => `${SITE_URL}${c}`),
+      ),
+    );
+  }
 
   // Purge large : même verrou de 60 s que le retrait d'une vidéo (une seule purge_everything
   // par fenêtre). Règle « couvert » : la purge qui tient le verrou a démarré après la bascule.

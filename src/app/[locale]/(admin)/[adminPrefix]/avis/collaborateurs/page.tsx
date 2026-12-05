@@ -5,6 +5,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminBadge } from "@/components/admin/ui";
+import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { listerAvisCollaborateurs } from "@/features/admin-avis-collaborateurs/actions";
 
 export const dynamic = "force-dynamic";
@@ -49,6 +50,7 @@ export default async function AvisCollaborateursPage({ params, searchParams }: P
           </Link>
         }
       />
+      <AvisSousMenu adminPrefix={adminPrefix} role={role} />
       <nav aria-label="Statut" className="mb-4 flex flex-wrap gap-2">
         {STATUTS.map(([code, libelle]) => (
           <Link

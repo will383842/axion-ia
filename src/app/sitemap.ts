@@ -621,7 +621,10 @@ function filterEnIfDisabled(entries: MetadataRoute.Sitemap): MetadataRoute.Sitem
  * `X-Robots-Tag`) ou qui est une action de téléchargement (`/telecharger`, `/download`), jamais
  * une page. Aucune page n'est supprimée ni modifiée : seule sa déclaration au plan disparaît.
  */
-export function estIndexableAuPlan(url: string): boolean {
+export function estIndexableAuPlan(
+  url: string,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): boolean {
   let chemin: string;
   try {
     chemin = new URL(url).pathname;
@@ -629,7 +632,10 @@ export function estIndexableAuPlan(url: string): boolean {
     return false;
   }
   if (/\/(telecharger|download)(\/|$)/.test(chemin)) return false;
-  return !isNoindexStubRoute(chemin);
+  // `env` : la porte de qualité des villes (drapeau `VILLES_PORTE_QUALITE_ACTIVE`) décide, comme
+  // l'en-tête Edge. Sans lui, une ville publiable listée par `buildServicesVillesSitemap` serait
+  // retirée à tort dès que le drapeau est allumé.
+  return !isNoindexStubRoute(chemin, env);
 }
 
 export default async function sitemap(props: {
