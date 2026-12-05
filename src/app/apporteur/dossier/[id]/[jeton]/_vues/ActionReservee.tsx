@@ -8,7 +8,7 @@ export function ActionReservee({ libelle }: { libelle: string }): React.JSX.Elem
   return (
     <div
       data-action-reservee=""
-      className="border-border text-fg-muted my-3 rounded-xl border-2 border-dashed p-4 text-[15px]"
+      className="border-border bg-paper text-fg my-3 rounded-xl border-2 border-dashed p-4 text-[15px]"
     >
       <p>{TEXTES_CONSOLE.actionReservee(libelle)}</p>
     </div>

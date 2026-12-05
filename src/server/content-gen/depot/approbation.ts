@@ -1,0 +1,161 @@
+/**
+ * Dépôt — approbation d'un job déposé, EXACTEMENT comme le bouton « Approuver / Publier » de la
+ * console (`approveReview`) : la fiche `ReviewQueue` passe `pending → approved`, `reviewedBy` est
+ * posé, le job de publication est mis en file (tier-1 indexable), l'action est journalisée.
+ *
+ * Aucune garde n'est contournée : le worker de publication rejoue TOUT à la sortie de la file
+ * (doctrine, fenêtre horaire, plafond du jour, porte qualité et sa dérogation humaine, preuve de
+ * vérification des faits). Ce module ne publie rien lui-même. Essai à blanc par défaut.
+ *
+ * PUR (ports injectés) : l'accès base et Redis est dans `approbation-io.ts`.
+ */
+
+import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
+import { cleIdempotencePlan365 } from "../plan-365/plan-365";
+import type { SujetPlan365 } from "../plan-365/types";
+import { CREATEUR_DEPOT, trouverSujet } from "./depot";
+
+/** Mêmes rôles que `requireAdmin()` de la console. */
+export const ROLES_VALIDATEUR: ReadonlyArray<string> = ["super_admin", "admin", "editor"];
+
+export interface JobAApprouver {
+  readonly id: string;
+  readonly status: string;
+  readonly createdBy: string | null;
+  readonly contentType: string;
+  readonly sortie: Record<string, unknown> | null;
+  readonly articleExiste: boolean;
+  readonly review: { readonly id: string; readonly status: string } | null;
+}
+
+export interface Validateur {
+  readonly id: string;
+  readonly email: string;
+  readonly role: string;
+  readonly actif: boolean;
+}
+
+export interface PortsApprobation {
+  readonly chargerJob: (cle: string) => Promise<JobAApprouver | null>;
+  /** Cherche un administrateur par e-mail ou identifiant. */
+  readonly trouverValidateur: (reference: string) => Promise<Validateur | null>;
+  /** La file de publication est joignable (Redis configuré). Sans elle, on n'approuve pas. */
+  readonly fileDisponible: () => boolean;
+  /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
+  readonly approuver: (reviewId: string, validateurId: string) => Promise<boolean>;
+  readonly enfiler: (reviewId: string) => Promise<"enfile" | "deja_en_vol">;
+  readonly journaliser: (args: {
+    readonly reviewId: string;
+    readonly validateurId: string;
+    readonly jobId: string;
+    readonly cle: string;
+  }) => Promise<void>;
+}
+
+export type IssueApprobation = "approuve" | "essai" | "refuse";
+
+export interface RapportApprobation {
+  readonly issue: IssueApprobation;
+  readonly id: string;
+  readonly cle: string;
+  readonly motifs: string[];
+  readonly avertissements: string[];
+  readonly validateur?: string;
+  readonly enfile?: "enfile" | "deja_en_vol";
+}
+
+export async function approuverJobDepose(
+  ports: PortsApprobation,
+  plan: ReadonlyArray<SujetPlan365>,
+  entree: { readonly id: string; readonly par: string; readonly ecrire: boolean },
+): Promise<RapportApprobation> {
+  const sujet = trouverSujet(plan, entree.id);
+  const refus = (id: string, cle: string, motifs: string[]): RapportApprobation => ({
+    issue: "refuse",
+    id,
+    cle,
+    motifs,
+    avertissements: [],
+  });
+  if (!sujet) return refus(entree.id, "", [`sujet inconnu du plan 365 : « ${entree.id} »`]);
+  const cle = cleIdempotencePlan365(sujet.id);
+  if (!entree.par.trim()) return refus(sujet.id, cle, ["validateur à nommer : --par <e-mail>"]);
+
+  const job = await ports.chargerJob(cle);
+  if (!job) return refus(sujet.id, cle, [`aucun job déposé pour la clé ${cle}`]);
+  if (job.createdBy !== CREATEUR_DEPOT) {
+    return refus(sujet.id, cle, [`le job ${job.id} n'est pas un dépôt manuel`]);
+  }
+  if (job.articleExiste) {
+    return refus(sujet.id, cle, [`le job ${job.id} est déjà publié`]);
+  }
+  if (!job.review) return refus(sujet.id, cle, [`le job ${job.id} n'a pas de fiche de relecture`]);
+  if (job.review.status !== "pending") {
+    return refus(sujet.id, cle, [
+      `la fiche de relecture est « ${job.review.status} » : seule une fiche « pending » s'approuve (comme le bouton)`,
+    ]);
+  }
+
+  const v = await ports.trouverValidateur(entree.par.trim());
+  if (!v) return refus(sujet.id, cle, [`validateur introuvable : « ${entree.par} »`]);
+  if (!v.actif) return refus(sujet.id, cle, [`le compte de ${v.email} n'est pas actif`]);
+  if (!ROLES_VALIDATEUR.includes(v.role)) {
+    return refus(sujet.id, cle, [
+      `${v.email} (rôle ${v.role}) ne peut pas approuver : ${ROLES_VALIDATEUR.join(", ")} requis`,
+    ]);
+  }
+  if (!ports.fileDisponible()) {
+    return refus(sujet.id, cle, [
+      "file de publication injoignable (REDIS_URL absent) : rien n'est approuvé, une fiche approuvée sans job resterait en attente",
+    ]);
+  }
+
+  // Information, jamais un contournement : le worker tranche seul à la publication.
+  const avertissements: string[] = [];
+  if (!factCheckClaudePasse(job.sortie)) {
+    avertissements.push(
+      "aucune preuve de vérification des faits sur ce job : la porte qualité retiendra l'article (relancer avec deposer.ts --id … --verifier AVANT d'approuver)",
+    );
+  }
+
+  if (!entree.ecrire) {
+    return {
+      issue: "essai",
+      id: sujet.id,
+      cle,
+      motifs: [],
+      avertissements,
+      validateur: v.email,
+    };
+  }
+  if (!(await ports.approuver(job.review.id, v.id))) {
+    return refus(sujet.id, cle, ["la fiche a changé d'état entre-temps : rien n'est fait"]);
+  }
+  const enfile = await ports.enfiler(job.review.id);
+  await ports.journaliser({ reviewId: job.review.id, validateurId: v.id, jobId: job.id, cle });
+  return {
+    issue: "approuve",
+    id: sujet.id,
+    cle,
+    motifs: [],
+    avertissements,
+    validateur: v.email,
+    enfile,
+  };
+}
+
+export function formaterRapportApprobation(r: RapportApprobation): string {
+  const titre =
+    r.issue === "approuve"
+      ? "APPROUVÉ — publication mise en file (le worker rejoue toutes les gardes)"
+      : r.issue === "essai"
+        ? "ESSAI À BLANC — rien n'est écrit (ajouter --ecrire)"
+        : "APPROBATION REFUSÉE — rien n'est écrit";
+  const l = [titre, `sujet ${r.id}${r.cle ? ` · clé ${r.cle}` : ""}`];
+  if (r.validateur) l.push(`validateur : ${r.validateur}`);
+  if (r.enfile === "deja_en_vol")
+    l.push("· un job de publication est déjà en vol pour cette fiche");
+  for (const a of r.avertissements) l.push(`⚠ ${a}`);
+  for (const m of r.motifs) l.push(`✗ ${m}`);
+  return l.join("\n");
+}

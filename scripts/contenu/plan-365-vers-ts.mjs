@@ -54,6 +54,18 @@ export function estTitreDate(question, motCle, modele) {
   );
 }
 
+/** Liste séparée par `sep` (« | » pour les liens, « ; » pour les sources), sans doublon ni vide. */
+export function listeDe(brut, sep) {
+  return [
+    ...new Set(
+      String(brut ?? "")
+        .split(sep)
+        .map((x) => x.trim())
+        .filter(Boolean),
+    ),
+  ];
+}
+
 export function construire(texteCsv) {
   const lignes = lireCsv(texteCsv.replace(/^﻿/, ""));
   const donnees = lignes.slice(1);
@@ -71,15 +83,15 @@ export function construire(texteCsv) {
       ,
       intention,
       modele,
+      longueur,
       ,
-      ,
-      ,
+      angle,
       cta,
+      liens,
       ,
       ,
       ,
-      ,
-      ,
+      sources,
       ,
       ,
       secteur,
@@ -97,6 +109,9 @@ export function construire(texteCsv) {
     if (!["information", "décision", "comparaison"].includes(intention))
       throw new Error(`${id} : intention inconnue « ${intention} »`);
     if (!["PME", "TPE"].includes(cible)) throw new Error(`${id} : cible inconnue « ${cible} »`);
+    const longueurCible = Number(longueur);
+    const liensInternes = listeDe(liens, "|").filter((l) => l.startsWith("/"));
+    const sourcesOfficielles = listeDe(sources, ";");
     return {
       n: Number(n),
       jourCible: jour,
@@ -110,6 +125,12 @@ export function construire(texteCsv) {
       secteurSlug: secteur || null,
       activiteSlug: activite || null,
       titreDate: estTitreDate(question, motCle, modele),
+      // Champs facultatifs (lot L2) : absents quand la colonne est vide ou illisible. Ils servent de
+      // DONNÉES au stratège de brief (jamais de consigne, jamais de « constat »).
+      ...(angle.trim() ? { angle: angle.trim() } : {}),
+      ...(Number.isInteger(longueurCible) && longueurCible > 0 ? { longueurCible } : {}),
+      ...(liensInternes.length > 0 ? { liensInternes } : {}),
+      ...(sourcesOfficielles.length > 0 ? { sourcesOfficielles } : {}),
     };
   });
   return sujets;
