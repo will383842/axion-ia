@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Charte
+
+**Charte : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi ; règle d'or Axion-IA.com.** Couleurs, polices, logo, réseaux sociaux, e-mails, PDF et principe « pages visuelles d'abord » (règles mesurables et grille de contrôle). Les jetons d'appoint `--color-pep-*`, `--color-role-*` et `--color-chart-*` de `globals.css` en viennent. `Design.md`, `_AUDIT/visual-style-guide.md` et l'ADR 0002 sont remplacés sur ces points ; le bleu `--color-primary` n'est jamais une couleur de marque.
+
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 
 Toute PR qui touche le code frontend doit respecter ces seuils sur les **15 pages stratégiques** :

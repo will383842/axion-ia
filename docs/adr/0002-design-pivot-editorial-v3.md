@@ -1,5 +1,7 @@
 # ADR 0002 — Pivot doctrine visuelle v3 « Editorial Premium Light »
 
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](../charte/CHARTE-AXION-IA-COM.md) sur les couleurs, la typographie, le logo et le nom (« Axion-IA.com »).** La charte fait foi. Ce document reste comme historique (décision d'architecture du pivot v3). Valeurs périmées ici : orange `#c24a1b` (aujourd'hui `#b23f16`) et bleu `#1a4dd9` (jamais une couleur de marque, à ne plus employer dans une page neuve).
+
 - **Statut** : accepted
 - **Date** : 2026-05-06
 - **Supersedes** : [ADR 0001 — Design direction Webflow-inspired](./0001-design-direction-webflow.md)

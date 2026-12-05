@@ -1,5 +1,7 @@
 # Visual Style Guide — Axion-IA Imagerie 2026
 
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](../docs/charte/CHARTE-AXION-IA-COM.md) sur les couleurs, la typographie, le logo et le nom (« Axion-IA.com »).** La charte fait foi. Ce document reste comme historique pour les règles d'imagerie qui n'y sont pas contredites. Valeurs périmées ici : orange `#c24a1b` (aujourd'hui `#b23f16`) et bleu `#1a4dd9` (jamais une couleur de marque, à ne plus employer dans une page neuve).
+
 > **Version** : 1.0 · 2026-05-07
 > **Statut** : DRAFT en attente validation Will
 > **Périmètre** : Style guide unifié pour tous les visuels Axion-IA (icônes Lucide, SVG inline codés, illustrations GPT-image, photos, diagrammes, OG images Next.js 16 `ImageResponse`).

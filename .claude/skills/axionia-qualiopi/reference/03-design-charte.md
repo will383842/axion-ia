@@ -1,5 +1,7 @@
 # 03 — Charte & fidélité de marque Axion-IA
 
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](../../../../docs/charte/CHARTE-AXION-IA-COM.md) sur les couleurs, la typographie, le logo et le nom (« Axion-IA.com »).** La charte fait foi. Ce document reste comme historique pour les règles propres aux documents Qualiopi ; la charte PDF v1 gelée (`src/server/qualiopi/documents/charte/v1/`) reste ce qu'elle est jusqu'à une v2. Valeurs périmées ici : orange `#c24a1b` (aujourd'hui `#b23f16`) et bleu `#1a4dd9` (jamais une couleur de marque, à ne plus employer dans une page neuve).
+
 Tout ce qui est produit — UI admin, fiches publiques, **PDF réglementaires**, emails, **supports de
 formation** — doit respecter la charte « Editorial Premium Light ». Les valeurs ci-dessous sont la
 **source de vérité observée** dans `src/app/globals.css` (`@theme`) : re-vérifier en Phase 0, et si un

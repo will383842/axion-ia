@@ -1,5 +1,7 @@
 # Design.md — Axion-IA · Doctrine visuelle v3 « Editorial Premium Light »
 
+> **⚠️ Remplacé le 2026-12-05 par [`docs/charte/CHARTE-AXION-IA-COM.md`](docs/charte/CHARTE-AXION-IA-COM.md) sur les couleurs, la typographie, le logo et le nom (« Axion-IA.com »).** La charte fait foi. Ce document reste comme historique pour l'échelle typographique et les règles d'implémentation qui n'y sont pas contredites. Valeurs périmées ici : orange `#c24a1b` (aujourd'hui `#b23f16`) et bleu `#1a4dd9` (jamais une couleur de marque, à ne plus employer dans une page neuve).
+
 > **Source de vérité visuelle officielle** depuis 2026-05-06.
 > Dernière synchro avec le code : **2026-05-08** (typography hierarchy v3.2 — modular scale + hero cap, voir ADR 0007).
 > Supersedes la direction Webflow-inspired v1 (historique non gardé en ADR — l'ADR 0001 réel est `docs/adr/0001-stack-initial.md`, le pivot v3 est tracé dans ADR 0002).
