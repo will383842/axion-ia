@@ -36,7 +36,7 @@ import {
 import { evaluerPorte } from "../porte-qualite/porte";
 import { chargeUtilePlan365, cleIdempotencePlan365, preControleSujet } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
-import { retirerMarqueursApport } from "../porte-qualite/apports";
+import { apportsAConserver, retirerMarqueursApport } from "../porte-qualite/apports";
 import { injectInternalLinks } from "../links/internal-link-catalog";
 import { buildExpertQuote, pickInternalExpert } from "../brand/expert-bank";
 import { validateDataQuality } from "../quality/data-quality-gate";
@@ -92,6 +92,11 @@ export interface PortsDepot {
    * en `running_qa` (chaîne allumée). Absent ou chaîne éteinte : rien. Ne lève jamais.
    */
   readonly finaliser?: (cle: string) => Promise<void>;
+  /**
+   * B05, après l'écriture : déclare l'intention du job (mot-clé principal de la sortie) au registre
+   * pour que la porte la trouve. Rend une phrase pour le rapport. Ne lève jamais ; absent : rien.
+   */
+  readonly declarerIntention?: (cle: string, motCle: string) => Promise<string>;
   readonly corpusPublie: () => Promise<ReadonlyMap<string, string>>;
   readonly doctrine: (texte: string) => Promise<DoctrineCheckResult>;
   readonly configPorte: () => Promise<unknown>;
@@ -221,6 +226,9 @@ export async function deposerArticle(
     tags: [...article.tags],
     ...(article.pointCle ? { keyTakeaway: article.pointCle } : {}),
     ...(expertQuote ? { expertQuote } : {}),
+    // B07 : les marqueurs sont retirés du HTML stocké (donc du HTML publié) ; les apports, eux,
+    // restent dans la sortie du job pour que le point final de la porte les relise.
+    apportsMarques: apportsAConserver(bodyHtmlPorte),
   };
 
   // 1. Interdits de publication sur TOUTE la surface + doctrine (fautes dures). Le texte n'est
@@ -428,6 +436,11 @@ export async function deposerArticle(
     couverture = c ? c.source : null;
     if (!c)
       base.avertissements.push("aucune photo de couverture trouvée : à poser depuis la console");
+  }
+  if (ports.declarerIntention) {
+    base.avertissements.push(
+      `registre des intentions : ${await ports.declarerIntention(cle, titre).catch(() => "déclaration impossible (à refaire par la commande de réparation)")}`,
+    );
   }
   if (ports.finaliser) {
     try {

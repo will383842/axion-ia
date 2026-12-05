@@ -16,7 +16,10 @@ import { chargerCarteRequetes } from "../../strategie/carte-requetes-source";
 import type { CarteRequetes } from "../../strategie/carte-requetes";
 import { briefSchema } from "../../equipe/brief";
 import { readContentGenConfigDirect } from "../../config-store";
-import { enrichirContexteReel } from "../../porte-qualite-contexte-reel-io";
+import {
+  declarerIntentionReelle,
+  enrichirContexteReel,
+} from "../../porte-qualite-contexte-reel-io";
 import { evaluerPorte } from "../../porte-qualite/porte";
 import {
   CLE_CONFIG_PORTE,
@@ -151,6 +154,8 @@ export async function appelerPorteReelle(
     if (!contenu) return { etat: "erreur", message: "contenu inexploitable pour la porte" };
     const reglages = reglagesDepuisConfig(await readContentGenConfigDirect(CLE_CONFIG_PORTE, null));
     const base = contexteDepuisEnv(reglages, maintenant, process.env);
+    // B05 : le contenu déclare son intention AVANT que la porte ne la lise (idempotent, ne lève jamais).
+    await declarerIntentionReelle(jobId, entree.brief.requetePrincipale);
     const contexte = await enrichirContexteReel(base, {
       jobId,
       contenu,

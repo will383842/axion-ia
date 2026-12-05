@@ -96,6 +96,7 @@ export type PhotoTraitee = {
   format: Format;
   v256: Buffer;
   v1024: Buffer;
+  variantes: Array<{ nom: (jeton: string) => string; octets: Buffer }>;
   avertissements: AvertissementPhoto[];
   variantes: Array<{ nom: (jeton: string) => string; octets: Buffer }>;
 };
@@ -150,9 +151,6 @@ export async function traiterPhoto(
         .webp({ quality: 82 })
         .toBuffer();
     const [v1024, v256] = await Promise.all([variante(grande), variante(COTE_PETITE)]);
-    const avertissements: AvertissementPhoto[] = [];
-    if (Math.min(largeur, hauteur) < PHOTO_COTE_CONSEILLE) avertissements.push("petite");
-    if ((await mesurerNettete(octets)) < SEUIL_NETTETE) avertissements.push("floue");
     const variantes: PhotoTraitee["variantes"] = [];
     for (const l of LARGEURS_PHOTO) {
       const { largeur: L, hauteur: H } = DIMENSIONS_PHOTO[l];
@@ -182,7 +180,10 @@ export async function traiterPhoto(
         }
       }
     }
-    return { ok: true, format, v256, v1024, avertissements, variantes };
+    const avertissements: AvertissementPhoto[] = [];
+    if (Math.min(largeur, hauteur) < PHOTO_COTE_CONSEILLE) avertissements.push("petite");
+    if ((await mesurerNettete(octets)) < SEUIL_NETTETE) avertissements.push("floue");
+    return { ok: true, format, v256, v1024, variantes, avertissements };
   } catch {
     return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
   }
