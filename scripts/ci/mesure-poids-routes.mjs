@@ -63,7 +63,10 @@ fs.writeFileSync(out, JSON.stringify(garde, null, 1));
 if (strict && absents.size) {
   console.error(
     `✖ ${absents.size} chunk(s) listé(s) mais absent(s) du disque (mesure sous-estimée) :\n` +
-      [...absents].sort().map((x) => "  " + x).join("\n"),
+      [...absents]
+        .sort()
+        .map((x) => "  " + x)
+        .join("\n"),
   );
   process.exit(1);
 }
