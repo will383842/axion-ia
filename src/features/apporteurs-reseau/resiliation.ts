@@ -27,7 +27,10 @@ import { randomUUID } from "node:crypto";
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
+import { jobIdDejaGare } from "@/server/email/outbox-service";
+
 import { jourParis } from "./autofacture-donnees";
+import { dejaEnvoye } from "./commissions";
 import { envoyer } from "./envois";
 import { euros, ajouterMois } from "./regles";
 import { retirerPageEquipeDeLApporteur } from "./page-equipe-retrait";
@@ -196,18 +199,36 @@ export function dernierJourDuContrat(effetLe: Date): Date {
 }
 
 /** La résiliation notifiée et pas encore effective, dates formatées ; `null` si aucune ou table absente. */
-export async function lireResiliationEnCours(
-  apporteurId: string,
-): Promise<{ notifieeLe: string; effetLe: string; dernierJourLe: string } | null> {
+export async function lireResiliationEnCours(apporteurId: string): Promise<{
+  notifieeLe: string;
+  effetLe: string;
+  dernierJourLe: string;
+  /** `false` : l'e-mail de notification n'est pas parti (la fiche le dit et propose le renvoi). */
+  emailNotifEnvoye: boolean;
+  /** `true` : l'e-mail attend une relecture dans la corbeille (pas une panne, rien à renvoyer). */
+  emailNotifEnAttente: boolean;
+} | null> {
   try {
     const r = await prisma.apporteurResiliation.findUnique({
       where: { apporteurId },
-      select: { notifieeLe: true, effetLe: true, executeeAt: true, fondement: true },
+      select: {
+        notifieeLe: true,
+        effetLe: true,
+        executeeAt: true,
+        fondement: true,
+        emailNotifEnvoyeAt: true,
+      },
     });
+    const enAttente =
+      r && !r.executeeAt && r.emailNotifEnvoyeAt == null
+        ? (await jobIdDejaGare(`resiliation-notif-${apporteurId}`)) === true
+        : false;
     return r && !r.executeeAt
       ? {
           notifieeLe: jourLong(r.notifieeLe),
           effetLe: jourLong(r.effetLe),
+          emailNotifEnvoye: r.emailNotifEnvoyeAt != null,
+          emailNotifEnAttente: enAttente,
           // Effet déjà atteint (11.2 / 12.5 dont la prise d'effet a échoué) : le contrat a pris fin ce jour-là.
           dernierJourLe: jourLong(
             r.fondement !== "11.1" && r.effetLe.getTime() <= Date.now()
@@ -445,6 +466,159 @@ export async function executerResiliationsEchues(maintenant: Date): Promise<void
   }
 }
 
+/** Ce qu'il faut pour (re)construire l'e-mail de notification d'une résiliation. */
+interface DonneesNotification {
+  apporteurId: string;
+  initiative: string;
+  fondement: string;
+  notifieeLe: Date;
+  effetLe: Date;
+  miseEnDemeureLe: Date | null;
+  motif: string | null;
+}
+
+/**
+ * E-mail de notification de la résiliation. Idempotent : même clé de journal à chaque appel
+ * (`resiliation-notif-<id>`), donc un renvoi ne double jamais l'e-mail ; `emailNotifEnvoyeAt`
+ * n'est posé que si l'envoi est parti. Ne lève jamais. Sert à la notification, au renvoi
+ * quotidien et au bouton de renvoi manuel : une seule construction du message.
+ */
+async function envoyerEmailNotification(
+  r: DonneesNotification,
+  maintenant: Date,
+): Promise<{ parti: boolean; enAttente?: boolean; resultat: string }> {
+  try {
+    const jobId = `resiliation-notif-${r.apporteurId}`;
+    // Déjà parti au journal mais horodatage raté (ou tâche purgée) : on pose l'horodatage, on ne
+    // renvoie JAMAIS (l'apporteur recevrait la notification deux fois).
+    if (await dejaEnvoye(jobId)) {
+      await poserHorodatage(r.apporteurId, { emailNotifEnvoyeAt: maintenant });
+      return { parti: true, resultat: "deja-parti" };
+    }
+    // Déjà garé dans la corbeille « à valider » : pris en charge par un humain, pas une panne.
+    // `EmailOutbox.jobId` n'est pas unique : renvoyer ajouterait une ligne à chaque passage.
+    if ((await jobIdDejaGare(jobId)) === true)
+      return { parti: false, enAttente: true, resultat: "en-validation" };
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: r.apporteurId },
+      select: { prenom: true, email: true },
+    });
+    const destinataire = a ? (decryptPii(a.email) ?? "") : "";
+    if (!a || !destinataire) return { parti: false, resultat: "adresse absente" };
+    const fondement =
+      r.fondement === "11.1"
+        ? r.initiative === "apporteur"
+          ? "11.1-apporteur"
+          : "11.1-societe"
+        : r.fondement;
+    const res = await envoyer({
+      gabarit: "apporteur-resiliation-notifiee",
+      destinataire,
+      payload: {
+        prenom: decryptPii(a.prenom) ?? "",
+        fondement,
+        notifieeLe: jourLong(r.notifieeLe),
+        effetLe: jourLong(r.effetLe),
+        ...(r.fondement === "11.2" && r.miseEnDemeureLe
+          ? { miseEnDemeureLe: jourLong(r.miseEnDemeureLe) }
+          : {}),
+        ...(r.motif && r.fondement !== "11.1" ? { motif: r.motif } : {}),
+      },
+      entityType: "ApporteurReseau",
+      entityId: r.apporteurId,
+      jobId,
+    });
+    if (res === "envoye") {
+      await poserHorodatage(r.apporteurId, { emailNotifEnvoyeAt: maintenant });
+      return { parti: true, resultat: res };
+    }
+    return { parti: false, enAttente: res === "en-validation", resultat: res };
+  } catch (err) {
+    signalerErreurReseau("résiliation : e-mail de notification", err);
+    return { parti: false, resultat: "indisponible" };
+  }
+}
+
+const SELECTION_NOTIFICATION = {
+  apporteurId: true,
+  initiative: true,
+  fondement: true,
+  notifieeLe: true,
+  effetLe: true,
+  miseEnDemeureLe: true,
+  motif: true,
+} as const;
+
+/**
+ * Passage quotidien : renvoie l'e-mail de NOTIFICATION d'une résiliation dont l'envoi n'est pas
+ * parti (`emailNotifEnvoyeAt` vide), tant que la résiliation date de moins de 30 jours. Même clé de
+ * journal que l'envoi d'origine : jamais de doublon. Rend le nombre d'e-mails partis.
+ */
+export async function renvoyerEmailsNotificationManques(maintenant: Date): Promise<number> {
+  let lignes: DonneesNotification[] = [];
+  try {
+    lignes = await prisma.apporteurResiliation.findMany({
+      where: {
+        emailNotifEnvoyeAt: null,
+        // Une fois l'e-mail d'effet parti, l'apporteur est prévenu par écrit : la notification
+        // ne repart plus (elle arriverait APRÈS « résiliation effective »).
+        emailEffetEnvoyeAt: null,
+        creeAt: { gte: new Date(maintenant.getTime() - REPRISE_EMAIL_EFFET_JOURS * 86_400_000) },
+      },
+      select: SELECTION_NOTIFICATION,
+      take: 100,
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
+    throw err;
+  }
+  let partis = 0;
+  for (const l of lignes) {
+    if ((await envoyerEmailNotification(l, maintenant)).parti) partis += 1;
+  }
+  return partis;
+}
+
+/** Bouton « Renvoyer l'e-mail de notification » de la fiche. Rien ne part si l'e-mail est déjà parti. */
+export async function renvoyerEmailNotification(
+  apporteurId: string,
+  maintenant: Date = new Date(),
+): Promise<{ ok: true; message: string } | { ok: false; message: string }> {
+  let ligne:
+    | (DonneesNotification & { emailNotifEnvoyeAt: Date | null; emailEffetEnvoyeAt: Date | null })
+    | null = null;
+  try {
+    ligne = await prisma.apporteurResiliation.findUnique({
+      where: { apporteurId },
+      select: { ...SELECTION_NOTIFICATION, emailNotifEnvoyeAt: true, emailEffetEnvoyeAt: true },
+    });
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+  }
+  if (!ligne) return { ok: false, message: "Aucune résiliation notifiée pour cet apporteur." };
+  if (ligne.emailNotifEnvoyeAt)
+    return { ok: false, message: "L'e-mail de notification est déjà parti : rien à renvoyer." };
+  if (ligne.emailEffetEnvoyeAt)
+    return {
+      ok: false,
+      message:
+        "L'e-mail de prise d'effet est déjà parti : l'apporteur est prévenu par écrit, la notification ne sera pas renvoyée après coup.",
+    };
+  const r = await envoyerEmailNotification(ligne, maintenant);
+  if (r.enAttente)
+    return {
+      ok: false,
+      message:
+        "L'e-mail de notification attend une validation dans la corbeille des e-mails : rien à renvoyer, approuvez-le ou rejetez-le là-bas.",
+    };
+  return r.parti
+    ? { ok: true, message: "E-mail de notification renvoyé." }
+    : {
+        ok: false,
+        message: `L'e-mail de notification n'a pas pu partir (${r.resultat}). Il sera retenté demain.`,
+      };
+}
+
 /** Temps 1 : la notification écrite. Le statut reste « signe » (sauf effet immédiat, 11.2 et 12.5). */
 export async function notifierResiliation(e: {
   apporteurId: string;
@@ -507,54 +681,44 @@ export async function notifierResiliation(e: {
   });
   if (!cree) return { ok: false, message: "Une résiliation est déjà notifiée pour cet apporteur." };
 
-  try {
-    const destinataire = decryptPii(a.email) ?? "";
-    if (destinataire) {
-      const fondement =
-        e.fondement === "11.1"
-          ? e.initiative === "apporteur"
-            ? "11.1-apporteur"
-            : "11.1-societe"
-          : e.fondement;
-      const r = await envoyer({
-        gabarit: "apporteur-resiliation-notifiee",
-        destinataire,
-        payload: {
-          prenom: decryptPii(a.prenom) ?? "",
-          fondement,
-          notifieeLe: jourLong(e.notifieeLe),
-          effetLe: jourLong(plan.effetLe),
-          ...(e.fondement === "11.2" && e.miseEnDemeureLe
-            ? { miseEnDemeureLe: jourLong(e.miseEnDemeureLe) }
-            : {}),
-          ...(motif && e.fondement !== "11.1" ? { motif } : {}),
-        },
-        entityType: "ApporteurReseau",
-        entityId: e.apporteurId,
-        jobId: `resiliation-notif-${e.apporteurId}`,
-      });
-      if (r === "envoye") await poserHorodatage(e.apporteurId, { emailNotifEnvoyeAt: maintenant });
-    }
-  } catch (err) {
-    signalerErreurReseau("résiliation : e-mail de notification", err);
-  }
+  // Le résultat est gardé : la fiche ne doit JAMAIS laisser croire que l'apporteur est prévenu
+  // quand l'e-mail n'est pas parti (adresse vide, relais en panne, adresse bloquée).
+  const envoiNotif = await envoyerEmailNotification(
+    {
+      apporteurId: e.apporteurId,
+      initiative: e.initiative,
+      fondement: e.fondement,
+      notifieeLe: e.notifieeLe,
+      effetLe: plan.effetLe,
+      miseEnDemeureLe,
+      motif,
+    },
+    maintenant,
+  );
+  const emailParti = envoiNotif.parti;
+  const avisEmail = emailParti
+    ? ""
+    : envoiNotif.enAttente
+      ? " L'e-mail de notification attend une validation dans la corbeille des e-mails : l'apporteur n'est pas encore prévenu tant qu'elle n'est pas approuvée."
+      : " ⚠️ L'e-mail de notification n'est PAS parti : l'apporteur n'est pas encore prévenu par e-mail. Il est renvoyé automatiquement chaque jour ; vous pouvez aussi le renvoyer à la main depuis la fiche.";
 
   if (plan.immediat) {
     try {
       const r = await executerResiliation(e.apporteurId, plan.effetLe, maintenant);
-      return r.ok ? { ok: true, message: `Résiliation notifiée, effet immédiat. ${r.message}` } : r;
+      return r.ok
+        ? { ok: true, message: `Résiliation notifiée, effet immédiat. ${r.message}${avisEmail}` }
+        : r;
     } catch (err) {
       signalerErreurReseau("résiliation : prise d'effet immédiate", err);
       return {
         ok: true,
-        message:
-          "Résiliation notifiée ; la prise d'effet a échoué et sera reprise par le passage quotidien. Ne la saisissez pas une seconde fois.",
+        message: `Résiliation notifiée ; la prise d'effet a échoué et sera reprise par le passage quotidien. Ne la saisissez pas une seconde fois.${avisEmail}`,
       };
     }
   }
   return {
     ok: true,
-    message: `Résiliation notifiée le ${jourLong(e.notifieeLe)} ; elle prendra effet le ${jourLong(plan.effetLe)}.`,
+    message: `Résiliation enregistrée le ${jourLong(e.notifieeLe)} ; elle prendra effet le ${jourLong(plan.effetLe)}.${avisEmail || " L'e-mail de notification est parti."}`,
   };
 }
 
