@@ -167,6 +167,9 @@ describe("le catalogue décrit le code réel", () => {
       // Chantier Avis (L8) : gabarits livrés avant leur émetteur, rien ne part encore.
       "avis-publie",
       "cancellation-confirmed-by-user",
+      // A5a : sans émetteur avant A5b.
+      "equipe-page-en-ligne",
+      "equipe-questionnaire-invitation",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",
