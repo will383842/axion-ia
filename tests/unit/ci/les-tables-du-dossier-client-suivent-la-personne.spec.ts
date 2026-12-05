@@ -40,6 +40,8 @@ const MODULE_EXPORT = "src/lib/rgpd-dossier-client.ts";
 const MODULE_EXPORT_RESEAU = "src/lib/rgpd-reseau-apporteur.ts";
 // Page « Recevoir le guide » (lot S2) : son export déchiffre le prénom, comme le réseau d'apporteurs.
 const MODULE_EXPORT_GUIDE_RESEAU = "src/lib/rgpd-guide-reseau.ts";
+// Chantier « Avis » (L12) : export ET neutralisation des avis dans un module à part (aucune suppression).
+const MODULE_AVIS = "src/lib/rgpd-avis.ts";
 const MODULE_EFFACEMENT = "src/lib/rgpd-erase.ts";
 const ROUTE_EXPORT = "src/app/api/gdpr-export/route.ts";
 
@@ -147,8 +149,12 @@ describe("les tables du dossier client suivent la personne", () => {
   const creations = migrationDeCreation();
   const modeles = lireModeles();
   const sources = {
-    exporte: lire(MODULE_EXPORT) + lire(MODULE_EXPORT_RESEAU) + lire(MODULE_EXPORT_GUIDE_RESEAU),
-    efface: lire(MODULE_EFFACEMENT),
+    exporte:
+      lire(MODULE_EXPORT) +
+      lire(MODULE_EXPORT_RESEAU) +
+      lire(MODULE_EXPORT_GUIDE_RESEAU) +
+      lire(MODULE_AVIS),
+    efface: lire(MODULE_EFFACEMENT) + lire(MODULE_AVIS),
   };
 
   it("la garde regarde bien les tables du chantier (sinon elle serait verte pour rien)", () => {

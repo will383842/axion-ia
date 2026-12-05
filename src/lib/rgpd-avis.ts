@@ -1,0 +1,261 @@
+// Droits RGPD sur les AVIS (lot L12) : export art. 15 et neutralisation art. 17, par adresse e-mail.
+// Trois tables : `customer_reviews`, `collaborator_reviews`, `review_invitations` (jamais mêlées :
+// l'export les rend sous trois clés distinctes).
+//
+// ⛔ AUCUNE SUPPRESSION ici (décision du 11/11/2026 : l'effacement est un geste humain de mise à l'écart).
+//   - invitations de la personne : adresse, prénom et entreprise vidés, lien révoqué (la ligne reste,
+//     elle garde la clé d'idempotence) ;
+//   - avis de la personne : `contact_email_enc` et `ip_hash` vidés ; un avis PUBLIÉ passe « masqué »
+//     (retiré du site sur demande, jamais supprimé). Le texte d'un avis jamais publié et sa photo
+//     privée partent à 12 mois (`src/server/reviews/purge.ts`), pas ici.
+// Les avis clients ne portent pas d'empreinte d'adresse (adresse chiffrée à IV aléatoire) : ils sont
+// retrouvés par leur invitation, puis par un balayage borné qui déchiffre l'adresse de contact.
+import { createHash } from "node:crypto";
+import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
+
+/** Balayage des avis clients sans lien d'invitation : lots de 200, 50 lots au plus (10 000 avis). */
+const LOT = 200;
+const LOTS_MAX = 50;
+
+export const CONFIRMATION_EFFACEMENT_AVIS = "EFFACER LES AVIS";
+
+export interface ExportAvis {
+  readonly avisClients: ReadonlyArray<Record<string, unknown>>;
+  readonly avisCollaborateurs: ReadonlyArray<Record<string, unknown>>;
+  readonly invitations: ReadonlyArray<Record<string, unknown>>;
+  readonly avertissements: readonly string[];
+}
+
+export interface PerimetreAvis {
+  readonly invitationIds: string[];
+  readonly clientIds: string[];
+  readonly collaborateurIds: string[];
+  readonly avertissements: string[];
+}
+
+/** Retrouve tout ce que l'adresse a laissé dans les trois tables. Ne lève jamais. */
+export async function trouverAvisDe(email: string): Promise<PerimetreAvis> {
+  const perimetre: PerimetreAvis = {
+    invitationIds: [],
+    clientIds: [],
+    collaborateurIds: [],
+    avertissements: [],
+  };
+  const norm = normalizeEmail(email);
+  let empreinte: string | null = null;
+  try {
+    empreinte = hashEmailForLookup(norm);
+  } catch {
+    perimetre.avertissements.push("avis : empreinte d'adresse indisponible, recherche partielle.");
+  }
+
+  try {
+    if (empreinte) {
+      const invs = await prisma.reviewInvitation.findMany({
+        where: { emailHash: empreinte },
+        select: {
+          id: true,
+          avisClient: { select: { id: true } },
+          avisCollaborateur: { select: { id: true } },
+        },
+      });
+      for (const i of invs) {
+        perimetre.invitationIds.push(i.id);
+        if (i.avisClient) perimetre.clientIds.push(i.avisClient.id);
+        if (i.avisCollaborateur) perimetre.collaborateurIds.push(i.avisCollaborateur.id);
+      }
+    }
+  } catch {
+    perimetre.avertissements.push("invitations d'avis : lecture impossible, rubrique incomplète.");
+  }
+
+  // Avis déposés spontanément : balayage borné de l'adresse de contact chiffrée.
+  try {
+    let curseur: string | undefined;
+    for (let n = 0; n < LOTS_MAX; n++) {
+      const lot = await prisma.customerReview.findMany({
+        where: { contactEmailEnc: { not: null } },
+        select: { id: true, contactEmailEnc: true },
+        orderBy: { id: "asc" },
+        take: LOT,
+        ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+      });
+      if (lot.length === 0) break;
+      for (const r of lot) {
+        const clair = r.contactEmailEnc ? decryptPii(r.contactEmailEnc) : null;
+        if (clair && normalizeEmail(clair) === norm && !perimetre.clientIds.includes(r.id)) {
+          perimetre.clientIds.push(r.id);
+        }
+      }
+      curseur = lot[lot.length - 1]!.id;
+      if (lot.length < LOT) break;
+    }
+  } catch {
+    perimetre.avertissements.push("avis clients : lecture impossible, rubrique incomplète.");
+  }
+  return perimetre;
+}
+
+export async function exporterAvisPour(email: string): Promise<ExportAvis> {
+  const p = await trouverAvisDe(email);
+  const avertissements = [...p.avertissements];
+
+  const lire = async <T>(nom: string, f: () => Promise<T[]>): Promise<T[]> => {
+    try {
+      return await f();
+    } catch {
+      avertissements.push(`${nom} : lecture impossible, rubrique incomplète.`);
+      return [];
+    }
+  };
+
+  const avisClients = await lire("avisClients", () =>
+    p.clientIds.length === 0
+      ? Promise.resolve([])
+      : prisma.customerReview.findMany({
+          where: { id: { in: p.clientIds } },
+          orderBy: { createdAt: "desc" },
+          select: {
+            slug: true,
+            status: true,
+            rating: true,
+            title: true,
+            comment: true,
+            authorFirstName: true,
+            authorLastInitial: true,
+            companyName: true,
+            cityName: true,
+            offre: true,
+            dateExperience: true,
+            origine: true,
+            replyBody: true,
+            premierePublicationAt: true,
+            publishedAt: true,
+            consentVersion: true,
+            createdAt: true,
+          },
+        }),
+  );
+  const avisCollaborateurs = await lire("avisCollaborateurs", () =>
+    p.collaborateurIds.length === 0
+      ? Promise.resolve([])
+      : prisma.collaboratorReview.findMany({
+          where: { id: { in: p.collaborateurIds } },
+          orderBy: { createdAt: "desc" },
+          select: {
+            slug: true,
+            status: true,
+            role: true,
+            note: true,
+            titre: true,
+            commentaire: true,
+            auteurPrenom: true,
+            auteurInitiale: true,
+            villeNom: true,
+            collaborateurDepuis: true,
+            reponse: true,
+            premierePublicationAt: true,
+            publishedAt: true,
+            consentVersion: true,
+            createdAt: true,
+          },
+        }),
+  );
+  const lignes = await lire("invitations", () =>
+    p.invitationIds.length === 0
+      ? Promise.resolve([])
+      : prisma.reviewInvitation.findMany({
+          where: { id: { in: p.invitationIds } },
+          orderBy: { creeAt: "desc" },
+          select: {
+            publicCible: true,
+            motif: true,
+            offre: true,
+            prenomEnc: true,
+            entreprise: true,
+            dateExperience: true,
+            creeAt: true,
+            envoyeeAt: true,
+            relanceAt: true,
+            utiliseeAt: true,
+            expireAt: true,
+            revoqueeAt: true,
+          },
+        }),
+  );
+  const invitations = lignes.map(({ prenomEnc, ...reste }) => ({
+    ...reste,
+    prenom: prenomEnc ? decryptPii(prenomEnc) : null,
+  }));
+  return { avisClients, avisCollaborateurs, invitations, avertissements };
+}
+
+export interface BilanNeutralisationAvis {
+  readonly invitationsVidees: number;
+  readonly avisClientsNeutralises: number;
+  readonly avisCollaborateursNeutralises: number;
+  /** Avis publiés retirés du site (masqués) à la demande de la personne : jamais supprimés. */
+  readonly avisPublieMasques: number;
+}
+
+/** Empreinte non réversible qui remplace celle de l'adresse sur une invitation neutralisée. */
+function empreinteNeutre(id: string): string {
+  return createHash("sha256").update(`efface:${id}`).digest("hex");
+}
+
+export async function neutraliserAvisDe(
+  email: string,
+  maintenant: Date = new Date(),
+): Promise<BilanNeutralisationAvis> {
+  const p = await trouverAvisDe(email);
+  let invitationsVidees = 0;
+  for (const id of p.invitationIds) {
+    const r = await prisma.reviewInvitation.updateMany({
+      where: { id },
+      data: {
+        emailEnc: "",
+        emailHash: empreinteNeutre(id),
+        prenomEnc: null,
+        entreprise: null,
+        revoqueeAt: maintenant,
+      },
+    });
+    invitationsVidees += r.count;
+  }
+
+  let avisPublieMasques = 0;
+  let avisClientsNeutralises = 0;
+  if (p.clientIds.length > 0) {
+    const publies = await prisma.customerReview.updateMany({
+      where: { id: { in: p.clientIds }, status: "published" },
+      data: { status: "hidden", moderatedAt: maintenant },
+    });
+    avisPublieMasques += publies.count;
+    const r = await prisma.customerReview.updateMany({
+      where: { id: { in: p.clientIds } },
+      data: { contactEmailEnc: null, ipHash: null },
+    });
+    avisClientsNeutralises = r.count;
+  }
+  let avisCollaborateursNeutralises = 0;
+  if (p.collaborateurIds.length > 0) {
+    const publies = await prisma.collaboratorReview.updateMany({
+      where: { id: { in: p.collaborateurIds }, status: "published" },
+      data: { status: "hidden", modereAt: maintenant },
+    });
+    avisPublieMasques += publies.count;
+    const r = await prisma.collaboratorReview.updateMany({
+      where: { id: { in: p.collaborateurIds } },
+      data: { contactEmailEnc: null, ipHash: null },
+    });
+    avisCollaborateursNeutralises = r.count;
+  }
+  return {
+    invitationsVidees,
+    avisClientsNeutralises,
+    avisCollaborateursNeutralises,
+    avisPublieMasques,
+  };
+}
