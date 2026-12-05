@@ -53,7 +53,7 @@ export async function validerChangementCompteAction(fd: FormData): Promise<Resul
     },
     ibanRecopie: texte(fd, "ibanRecopie", 60),
   });
-  revalidatePath("/[locale]/[adminPrefix]/apporteurs/changements-de-compte", "layout");
+  revalidatePath("/[locale]/(admin)/[adminPrefix]/apporteurs/changements-de-compte", "layout");
   return r.ok ? { ok: true } : { ok: false, message: r.message };
 }
 
@@ -63,7 +63,7 @@ export async function refuserChangementCompteAction(fd: FormData): Promise<Resul
   const demandeId = texte(fd, "demandeId", 40);
   if (!UUID.test(demandeId)) return { ok: false, message: "Demande introuvable." };
   const r = await refuserDemande({ demandeId, acteur: a, motif: texte(fd, "motif", 500) });
-  revalidatePath("/[locale]/[adminPrefix]/apporteurs/changements-de-compte", "layout");
+  revalidatePath("/[locale]/(admin)/[adminPrefix]/apporteurs/changements-de-compte", "layout");
   return r.ok ? { ok: true } : { ok: false, message: r.message };
 }
 
@@ -99,6 +99,6 @@ export async function ouvrirDemandeConsoleAction(fd: FormData): Promise<Resultat
     origine: "console",
     acteur: { id: session.user.id, role },
   });
-  revalidatePath("/[locale]/[adminPrefix]/apporteurs/changements-de-compte", "layout");
+  revalidatePath("/[locale]/(admin)/[adminPrefix]/apporteurs/changements-de-compte", "layout");
   return r.ok ? { ok: true } : { ok: false, message: r.message };
 }

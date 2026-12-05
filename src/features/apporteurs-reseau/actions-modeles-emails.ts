@@ -36,7 +36,7 @@ async function adminOuRefus(): Promise<{ id: string } | { refus: string }> {
 }
 
 function rafraichir(): void {
-  revalidatePath("/[locale]/[adminPrefix]/apporteurs/modeles-emails", "page");
+  revalidatePath("/[locale]/(admin)/[adminPrefix]/apporteurs/modeles-emails", "page");
 }
 
 /** Aperçu EXACT du modèle saisi, sur une charge d'exemple (aucune donnée réelle, lien inerte). */

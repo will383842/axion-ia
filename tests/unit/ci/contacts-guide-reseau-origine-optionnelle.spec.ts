@@ -41,6 +41,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_documents_envoyes_versions_loi_ia",
       "_gsc_inspections_inspection_complete",
       "_manon_sans_mention_ia",
+      "_avis_collaborateurs_invitations",
       "_seo_meta_v3_galerie_citation",
     ];
     expect(

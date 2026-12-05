@@ -4,7 +4,9 @@
 
 import { redirect } from "next/navigation";
 
-import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import Link from "next/link";
+
+import { AdminButton, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { repriseEmpreintesIbanAction } from "@/features/apporteurs-reseau/actions-reprise-empreintes-iban";
 import { gardePage } from "@/server/auth/garde-page";
@@ -71,19 +73,25 @@ export default async function RepriseEmpreintesIbanPage({
   const aUnResultat = CHIFFRES.every((k) => chiffre(k) !== null);
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs/changements-de-compte`}
+        className="text-sm font-semibold underline"
+      >
+        ← Comptes bancaires
+      </Link>
       <AdminPageHeader
         title="Reprise des empreintes IBAN"
         description="Inscrit le compte courant de chaque fiche signée dans l'historique, pour que la comparaison « compte déjà connu » couvre tout le réseau. Ne modifie aucune fiche ; rejouable sans effet."
       />
       {sp.erreur ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {sp.erreur.slice(0, 200)}
         </p>
       ) : null}
       {aUnResultat ? (
         <AdminCard as="section">
-          <p role="status">
+          <p role="status" className="admin-alert admin-alert-success">
             {sp.mode === "appliquer" ? "Reprise appliquée." : "Essai à blanc : rien n'a été écrit."}
           </p>
           <ul>
@@ -100,9 +108,9 @@ export default async function RepriseEmpreintesIbanPage({
           <div className="flex flex-col gap-[var(--space-admin-4)]">
             <form action={lancer}>
               <input type="hidden" name="mode" value="essai" />
-              <button type="submit" className="admin-button">
+              <AdminButton type="submit" variant="secondary">
                 Essai à blanc
-              </button>
+              </AdminButton>
             </form>
             <form action={lancer} className="flex flex-col gap-[var(--space-admin-3)]">
               <input type="hidden" name="mode" value="appliquer" />
@@ -110,15 +118,17 @@ export default async function RepriseEmpreintesIbanPage({
                 <input type="checkbox" name="confirme" /> Je confirme avoir lu l&apos;essai à blanc
                 et je veux écrire l&apos;historique.
               </label>
-              <button type="submit" className="admin-button">
-                Appliquer
-              </button>
+              <div>
+                <AdminButton type="submit" variant="primary">
+                  Appliquer
+                </AdminButton>
+              </div>
             </form>
           </div>
         ) : (
           <p>Seul le super administrateur peut lancer cette reprise.</p>
         )}
       </AdminCard>
-    </div>
+    </AdminPageShell>
   );
 }
