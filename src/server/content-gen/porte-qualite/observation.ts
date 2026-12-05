@@ -13,6 +13,7 @@
  * critère « non évalué » (échec fermé, § 3 règle 2) ; c'est visible à l'écran, pas caché.
  */
 
+import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
 import type { ContenuPorte, ContextePorte, VerdictPorte } from "./types";
@@ -27,6 +28,30 @@ export function observationActive(env: Readonly<Record<string, string | undefine
 
 const texte = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 
+/** Types rendus par le gabarit `/blog/[slug]` (H1, chapô = méta-description, réponse rapide). */
+const TYPES_GABARIT_BLOG: ReadonlySet<string> = new Set([
+  "blog_article",
+  "blog_from_keywords",
+  "blog_from_title",
+]);
+
+/**
+ * En-tête réellement rendu selon le gabarit du type. Une actualité (`blog_from_rss`, page
+ * `/actualites/[slug]`) n'a pas de chapô tant que l'extrait est vide (le worker ne le pose pas)
+ * et sa « Réponse rapide » est dérivée du corps : seul le H1 est certain. Un type sans gabarit
+ * connu n'a pas d'en-tête : le corps est évalué seul, comme avant (rien n'est inventé).
+ */
+function enTetePourType(
+  contentType: string,
+  titre: string,
+  chapo: string | null,
+  directAnswer: string | null,
+): string | undefined {
+  if (TYPES_GABARIT_BLOG.has(contentType)) return enTeteDePage(titre, chapo, directAnswer);
+  if (contentType === "blog_from_rss") return enTeteDePage(titre, null, null);
+  return undefined;
+}
+
 /** Sortie du générateur (`ContentGenJob.outputJsonRaw`) → contenu à noter. `null` = inexploitable. */
 export function contenuDepuisSortie(
   contentType: string,
@@ -37,12 +62,17 @@ export function contenuDepuisSortie(
   const s = sortie as Record<string, unknown>;
   const corpsHtml = texte(s.bodyHtml);
   if (!corpsHtml) return null;
+  const titre = texte(s.title) ?? "";
+  const directAnswer = texte(s.directAnswer);
   return {
     contentType,
-    titre: texte(s.title) ?? "",
+    titre,
     metaDescription: texte(s.metaDescription),
     corpsHtml,
-    directAnswer: texte(s.directAnswer),
+    // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, chapô,
+    // réponse directe). La porte évalue la page telle qu'elle est rendue, pas le corps nu.
+    enTetePage: enTetePourType(contentType, titre, texte(s.metaDescription), directAnswer),
+    directAnswer,
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
     // Auteur et date sont fixés à la publication (organisation du site, jour de publication) :
