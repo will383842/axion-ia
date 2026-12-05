@@ -112,9 +112,4 @@ describe("A5a : écritures de l'équipe APRÈS l'accord du relais", () => {
       processeur()(job("equipe-page-en-ligne", { memberId: "m" })),
     ).resolves.toBeUndefined();
   });
-
-  it("un autre gabarit ne l'appelle pas", async () => {
-    await processeur()(job("devis-envoi", {}));
-    expect(d.apres).not.toHaveBeenCalled();
-  });
 });

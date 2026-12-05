@@ -114,6 +114,18 @@ describe("equipe-page-en-ligne", () => {
   });
 });
 
+describe("autres gabarits", () => {
+  it("un autre gabarit ne touche à rien", async () => {
+    await apresEnvoiEquipe("devis-envoi", {
+      inviteId: "0".repeat(36),
+      memberId: "m1",
+      jetonHash: HASH,
+    });
+    expect(p.findUnique).not.toHaveBeenCalled();
+    expect(p.memberUpdateMany).not.toHaveBeenCalled();
+  });
+});
+
 describe("erreurs", () => {
   it("une erreur de base ne sort pas", async () => {
     p.memberUpdateMany.mockRejectedValue(new Error("db"));

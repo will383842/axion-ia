@@ -24,6 +24,9 @@ export const COPY_EQUIPE = {
     exempleLien: "Voir un exemple de page",
     validite: (date: string) =>
       `Ce lien est personnel, valable jusqu'au ${date}, et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.`,
+    // Date illisible ou absente : jamais de phrase trouée.
+    validiteSansDate:
+      "Ce lien est personnel et ne sert qu'une fois. Vous pourrez relire votre page avant sa mise en ligne, et la retirer quand vous voulez.",
     merci: "Merci d'avance, et à très vite.",
     signature: "L'équipe Axion-IA.com",
   },
@@ -43,6 +46,16 @@ export const COPY_EQUIPE = {
 
 export const equipeQuestionnaireInvitationSubject = (): string => COPY_EQUIPE.invitation.subject;
 export const equipePageEnLigneSubject = (): string => COPY_EQUIPE.enLigne.subject;
+
+interface Payload {
+  prenom?: string;
+  lien?: string;
+  lienExemple?: string;
+  expireLe?: string;
+  inviteId?: string;
+  memberId?: string;
+  jetonHash?: string;
+}
 
 function texte(v: unknown): string {
   return typeof v === "string" ? v.trim() : "";
@@ -68,10 +81,11 @@ const para = emailStyles.paragraphStyle;
 
 export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
   const c = COPY_EQUIPE.invitation;
-  const prenom = texte(payload.prenom);
-  const lien = texte(payload.lien);
-  const lienExemple = texte(payload.lienExemple);
-  const date = formaterDate(payload.expireLe);
+  const p = payload as Payload;
+  const prenom = texte(p.prenom);
+  const lien = texte(p.lien);
+  const lienExemple = texte(p.lienExemple);
+  const date = formaterDate(p.expireLe);
   return (
     <EmailLayout
       famille="B"
@@ -91,7 +105,7 @@ export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
           <Link href={lienExemple}>{c.exempleLien}</Link>
         </Text>
       ) : null}
-      <Text style={para}>{c.validite(date)}</Text>
+      <Text style={para}>{date ? c.validite(date) : c.validiteSansDate}</Text>
       <Text style={para}>{c.merci}</Text>
       <Text style={para}>{c.signature}</Text>
     </EmailLayout>
@@ -100,8 +114,9 @@ export function EquipeQuestionnaireInvitationEmail({ locale, payload }: Props) {
 
 export function EquipePageEnLigneEmail({ locale, payload }: Props) {
   const c = COPY_EQUIPE.enLigne;
-  const prenom = texte(payload.prenom);
-  const lien = texte(payload.lien);
+  const p = payload as Payload;
+  const prenom = texte(p.prenom);
+  const lien = texte(p.lien);
   return (
     <EmailLayout
       famille="B"
