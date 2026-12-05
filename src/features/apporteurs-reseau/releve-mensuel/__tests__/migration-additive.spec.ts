@@ -106,6 +106,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_regroupement_articles_choisir_formation_ia",
             "_manon_sans_mention_ia",
             "_avis_collaborateurs_invitations",
+            "_apporteurs_challenges_annonce_affiche",
           ].some((s) => d.endsWith(s)),
         ),
     );

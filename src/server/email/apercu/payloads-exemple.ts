@@ -27,9 +27,21 @@
  * console ouvrirait une page reelle au nom de quelqu'un.
  */
 
+import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { SEUIL_VIGILANCE_LIBELLE } from "@/lib/vigilance";
 import { SITE_URL } from "@/lib/site-url";
+
+// `apporteur-challenge-annonce` : un challenge FICTIF de janvier 2027, par la MÊME fonction que l'encart de l'espace
+// (la règle de l'e-mail est celle de l'encart, mot pour mot).
+const ENCART_EXEMPLE = phrasesDeLEncart({
+  produit: "journee-ia",
+  seuil: 10,
+  primeHtCents: 200_000,
+  debutLe: "2027-01-01",
+  finLe: "2027-01-31",
+  paiementJusquAu: "2027-03-31",
+});
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   amountTtc: "1 450,00 €",
@@ -187,6 +199,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   pitch: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   portalUrl: "https://exemple.invalid/lien-de-demonstration",
   prenom: "Camille",
+  // `apporteur-challenge-annonce` : la règle et la rassurance de l'encart (le titre : voir `VARIANTES_EXEMPLE`).
+  regle: ENCART_EXEMPLE.principale,
+  rassurance: ENCART_EXEMPLE.rassurance,
   questionnaireEnAttente: true,
   raisonSociale: "Atelier Lumen",
   reasonCode: "INDISPONIBLE",
@@ -330,6 +345,10 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  // Annonce d'un challenge : le titre du challenge fictif de janvier 2027 (la règle est dans le jeu commun).
+  "apporteur-challenge-annonce": {
+    "janvier-2027": { titre: "Prime exceptionnelle de janvier 2027" },
   },
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },

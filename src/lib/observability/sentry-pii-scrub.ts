@@ -100,6 +100,8 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   /(\/portail\/signer\/)[^/?#]+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.
   /(\/formateur\/dossier\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Liens à jeton de l'équipe (questionnaire, retrait) : jeton base64url de 43 caractères.
+  /(\/equipe\/(?:questionnaire|retrait)\/)[^/?#]+/gi,
   // Lien « Recevoir le guide » (`?j=<jeton signé>`) et téléchargement du guide (`?t=<jeton>`) :
   // le jeton vit dans la QUERY, sous n'importe quel chemin (y compris les 307 / redirections).
   /((?:^|[?&])(?:j|t)=)[^&#\s]+/g,
@@ -144,7 +146,7 @@ function redactString(input: unknown): unknown {
  * on SUPPRIME, sans chercher à reconnaître.
  */
 const ROUTE_A_REQUETE_SECRETE =
-  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:questionnaire|document|apporteur\/dossier|portail\/signer|formateur\/dossier|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
+  /^(?:[A-Z]+\s+)?(?:https?:\/\/[^/]+)?(?:\/(?:fr|en))?\/(?:equipe\/(?:questionnaire|retrait)|questionnaire|document|apporteur\/dossier|portail\/signer|formateur\/dossier|guide-reseau|api\/guide-ia\/telecharger)(?:\/|$|\?)/i;
 
 /**
  * Routes de la CONSOLE dont la requête porte un IBAN en ENTRÉE (plan apporteurs-changement-iban, §2.2 point 12,
