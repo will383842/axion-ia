@@ -43,6 +43,7 @@ import {
 import { listFaqs, isFaqItemIndexable } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { prisma } from "@/lib/prisma";
+import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
@@ -613,7 +614,33 @@ function filterEnIfDisabled(entries: MetadataRoute.Sitemap): MetadataRoute.Sitem
     });
 }
 
+/**
+ * Garde-fou final (audit Search Console du 05/12/2026 : 48 adresses `noindex` listées dans les
+ * plans du site). Un plan du site ne liste que des pages indexables : on retire ici toute URL
+ * dont la page est `noindex` par la règle Edge (`isNoindexStubRoute`, même source que l'en-tête
+ * `X-Robots-Tag`) ou qui est une action de téléchargement (`/telecharger`, `/download`), jamais
+ * une page. Aucune page n'est supprimée ni modifiée : seule sa déclaration au plan disparaît.
+ */
+export function estIndexableAuPlan(url: string): boolean {
+  let chemin: string;
+  try {
+    chemin = new URL(url).pathname;
+  } catch {
+    return false;
+  }
+  if (/\/(telecharger|download)(\/|$)/.test(chemin)) return false;
+  return !isNoindexStubRoute(chemin);
+}
+
 export default async function sitemap(props: {
+  id: Promise<string>;
+  strict?: boolean;
+}): Promise<MetadataRoute.Sitemap> {
+  const entrees = await construireSitemap(props);
+  return entrees.filter((e) => estIndexableAuPlan(e.url));
+}
+
+async function construireSitemap(props: {
   id: Promise<string>;
   /**
    * Mode strict (lot 9 audit blog 2026-10-24) : pour l'id `blog`, une base
@@ -1092,7 +1119,15 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
       .findMany({
         where: {
           slug: { in: [...DB_BLOG_CATEGORY_SLUGS] },
-          articles: { some: { status: "published", isNews: false } },
+          // Même règle que la page `/blog/categorie/<slug>` : une catégorie sans article
+          // traduit en FR est `noindex` côté page, donc absente du plan.
+          articles: {
+            some: {
+              status: "published",
+              isNews: false,
+              translations: { some: { locale: "fr" } },
+            },
+          },
         },
         select: { slug: true },
       })
