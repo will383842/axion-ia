@@ -37,8 +37,9 @@
  */
 // + liens d'avis à jeton (chantier « Avis », M19) : `/avis/donner/<id>/<jeton>` et
 // `/avis/collaborateur/<id>/<jeton>`. Les pages publiques `/avis/**` restent mesurées.
+// + liens à jeton de l'équipe : `/equipe/questionnaire/<jeton>` et `/equipe/retrait/<jeton>`. Les pages publiques `/equipe/<slug>` restent mesurées.
 const ROUTES_A_SECRET =
-  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$))/i;
+  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$)|equipe\/(?:questionnaire|retrait)(?:\/|$))/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.
