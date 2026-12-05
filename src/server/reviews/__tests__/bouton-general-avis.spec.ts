@@ -40,6 +40,7 @@ import {
   validerLienGoogle,
   viderCacheInterrupteur,
 } from "@/server/reviews/interrupteur";
+import type { VerrouPurgeLarge } from "@/server/videos/apres-publication";
 import { appliquerAffichage } from "@/server/reviews/affichage-effets";
 import {
   basculerAffichageAvisAction,
@@ -89,6 +90,14 @@ describe("lecture du bouton", () => {
   });
 });
 
+const verrouFactice = (o: Partial<VerrouPurgeLarge>): VerrouPurgeLarge => ({
+  prendre: async () => true,
+  debut: async () => null,
+  ttlMs: async () => 0,
+  liberer: async () => undefined,
+  ...o,
+});
+
 describe("appliquerAffichage : ordre des effets", () => {
   it("écrire → vider caches → tag → pages (layout) → purge totale", async () => {
     const ordre: string[] = [];
@@ -101,7 +110,7 @@ describe("appliquerAffichage : ordre des effets", () => {
         viderCaches: () => void ordre.push("caches"),
         revalidateTag: (t) => void ordre.push(`tag:${t}`),
         revalidatePath: (c, t) => void ordre.push(`path:${c}${t ? `:${t}` : ""}`),
-        prendreVerrou: async () => (ordre.push("verrou"), true),
+        verrou: verrouFactice({ prendre: async () => (ordre.push("verrou"), true) }),
         purger: async () => (ordre.push("purge"), { purgee: true }),
       },
     );
@@ -131,7 +140,7 @@ describe("appliquerAffichage : ordre des effets", () => {
         viderCaches: () => undefined,
         revalidateTag: () => undefined,
         revalidatePath: () => undefined,
-        prendreVerrou: async () => true,
+        verrou: verrouFactice({}),
         purger: async () => ({ purgee: false }),
       },
     );
@@ -150,13 +159,60 @@ describe("appliquerAffichage : ordre des effets", () => {
         viderCaches: () => undefined,
         revalidateTag: () => undefined,
         revalidatePath: () => undefined,
-        prendreVerrou: async () => false,
+        verrou: verrouFactice({
+          prendre: vi.fn().mockResolvedValueOnce(false).mockResolvedValue(true),
+          debut: async () => 0,
+        }),
         purger,
         attendre,
       },
     );
     expect(attendre).toHaveBeenCalled();
     expect(purger).toHaveBeenCalledTimes(1);
+  });
+
+  it("verrou des vidéos : purge démarrée après la bascule → couverte, sans purger", async () => {
+    const purger = vi.fn(async () => ({ purgee: true }));
+    const r = await appliquerAffichage(
+      true,
+      { userId: "u1", email: "a@b.c" },
+      {
+        ecrire: async () => undefined,
+        journaliser: async () => undefined,
+        viderCaches: () => undefined,
+        revalidateTag: () => undefined,
+        revalidatePath: () => undefined,
+        verrou: verrouFactice({ prendre: async () => false, debut: async () => Date.now() + 5 }),
+        purger,
+      },
+    );
+    expect(purger).not.toHaveBeenCalled();
+    expect(r.erreurs).toEqual([]);
+  });
+
+  it("purge en échec → le verrou est libéré", async () => {
+    const liberer = vi.fn(async () => undefined);
+    await appliquerAffichage(
+      true,
+      { userId: "u1", email: "a@b.c" },
+      {
+        ecrire: async () => undefined,
+        journaliser: async () => undefined,
+        viderCaches: () => undefined,
+        revalidateTag: () => undefined,
+        revalidatePath: () => undefined,
+        verrou: verrouFactice({ liberer }),
+        purger: async () => ({ purgee: false }),
+      },
+    );
+    expect(liberer).toHaveBeenCalledTimes(1);
+  });
+
+  it("la clé de verrou est celle des vidéos", async () => {
+    const src = await import("node:fs").then((f) =>
+      f.readFileSync("src/server/reviews/affichage-effets.ts", "utf8"),
+    );
+    expect(src).not.toContain("avis:purge-large");
   });
 
   it("écriture en échec → exception, aucune invalidation", async () => {
@@ -234,6 +290,12 @@ describe("lien d'avis de la fiche Google", () => {
     ["", ""],
     ["  ", ""],
     ["https://g.page/r/abc/review", "https://g.page/r/abc/review"],
+    ["https://www.google.com/maps/place/x", "https://www.google.com/maps/place/x"],
+    [
+      "https://search.google.com/local/writereview?placeid=1",
+      "https://search.google.com/local/writereview?placeid=1",
+    ],
+    ["https://maps.app.goo.gl/abc", "https://maps.app.goo.gl/abc"],
   ])("accepte %j", (entree, sortie) => {
     expect(validerLienGoogle(entree)).toBe(sortie);
   });
@@ -243,6 +305,9 @@ describe("lien d'avis de la fiche Google", () => {
     "g.page/x",
     "https://localhost",
     "https://u:p@g.page/x",
+    "https://exemple.fr/x",
+    "https://evilgoogle.com/x",
+    "https://google.com.evil.fr/x",
   ])("refuse %j", (entree) => {
     expect(validerLienGoogle(entree)).toBeNull();
   });

@@ -78,6 +78,18 @@ export async function enregistrerLienGoogleAction(
       create: { key: CLE_LIEN_GOOGLE_AVIS, value: { url }, category: "general" },
       update: { value: { url } },
     });
+    try {
+      await prisma.activityLog.create({
+        data: {
+          adminUserId: session.userId,
+          action: "avis.lienGoogle.modifie",
+          targetType: "site_setting",
+          changes: { url },
+        },
+      });
+    } catch {
+      // le journal ne doit jamais empêcher l'enregistrement
+    }
     revalidatePath(adminPath("fr", "avis/reglages"));
     return {
       ok: true,

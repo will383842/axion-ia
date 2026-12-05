@@ -4,9 +4,14 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { redis } from "@/lib/redis";
 import { purgerToutEdge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
+import {
+  MARGE_ATTENTE_MS,
+  TENTATIVES_PURGE_LARGE,
+  verrouPurgeLargeParDefaut,
+  type VerrouPurgeLarge,
+} from "@/server/videos/apres-publication";
 import { __viderCacheAvisPublies } from "./presence";
 import { CLE_AFFICHAGE_AVIS, viderCacheInterrupteur } from "./interrupteur";
 
@@ -18,17 +23,14 @@ export const CHEMINS_AVIS = [
   "/fr/avis/feed.xml",
 ] as const;
 
-const CLE_VERROU = "avis:purge-large";
-const FENETRE_S = 60;
-
 export interface DepsAffichage {
   ecrire?: (actif: boolean, par: string) => Promise<void>;
   journaliser?: (action: string, adminUserId: string, actif: boolean) => Promise<void>;
   viderCaches?: () => void;
   revalidateTag?: (tag: string) => void;
   revalidatePath?: (chemin: string, type?: "layout" | "page") => void;
-  /** Prend le verrou de 60 s ; faux s'il est déjà pris. */
-  prendreVerrou?: () => Promise<boolean>;
+  /** Verrou de purge large, PARTAGÉ avec les vidéos (`videos:purge-large`, 60 s). */
+  verrou?: VerrouPurgeLarge;
   purger?: () => Promise<{ purgee: boolean }>;
   attendre?: (ms: number) => Promise<void>;
 }
@@ -85,17 +87,37 @@ export async function appliquerAffichage(
     for (const c of CHEMINS_AVIS) rev(c);
   });
 
+  // Purge large : même verrou de 60 s que le retrait d'une vidéo (une seule purge_everything
+  // par fenêtre). Règle « couvert » : la purge qui tient le verrou a démarré après la bascule.
   let purgee = false;
   await etape("purgerEdge", async () => {
-    const prendre = deps.prendreVerrou ?? verrouParDefaut;
+    const verrou = deps.verrou ?? verrouPurgeLargeParDefaut;
     const purger = deps.purger ?? (() => purgerToutEdge("avis-bouton"));
     const attendre = deps.attendre ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-    // Une purge large par fenêtre de 60 s ; si elle est tenue par une autre bascule
-    // plus ancienne, on attend la fin de la fenêtre puis on purge (rattrapage).
-    if (!(await prendre())) await attendre(FENETRE_S * 1000 + 1000);
-    purgee = (await purger()).purgee;
-    if (!purgee) erreurs.push("purgerEdge");
+    const tB = Date.now();
+    for (let essai = 0; essai < TENTATIVES_PURGE_LARGE; essai++) {
+      const debut = Date.now();
+      if (await verrou.prendre(debut)) {
+        let r: { purgee: boolean };
+        try {
+          r = await purger();
+        } catch (err) {
+          await verrou.liberer(debut);
+          throw err;
+        }
+        purgee = r.purgee;
+        if (!purgee) await verrou.liberer(debut);
+        return;
+      }
+      const tenue = await verrou.debut();
+      if (tenue !== null && tenue >= tB) {
+        purgee = true; // couverte par une purge démarrée après la bascule
+        return;
+      }
+      await attendre((await verrou.ttlMs()) + MARGE_ATTENTE_MS);
+    }
   });
+  if (!purgee && !erreurs.includes("purgerEdge")) erreurs.push("purgerEdge");
 
   return { purgee, erreurs };
 }
@@ -117,12 +139,4 @@ async function journaliserParDefaut(
   await prisma.activityLog.create({
     data: { adminUserId, action, targetType: "site_setting", changes: { actif } },
   });
-}
-
-async function verrouParDefaut(): Promise<boolean> {
-  try {
-    return (await redis.set(CLE_VERROU, String(Date.now()), "PX", FENETRE_S * 1000, "NX")) === "OK";
-  } catch {
-    return true; // Redis injoignable : on purge quand même
-  }
 }

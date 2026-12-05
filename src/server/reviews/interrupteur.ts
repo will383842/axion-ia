@@ -46,7 +46,7 @@ export async function lireLienAvisGoogle(): Promise<string> {
 }
 
 /**
- * Lien accepté : adresse https complète. Vide → "" (bouton absent). Sinon `null`
+ * Lien accepté : adresse https complète d'un hôte Google (g.page, goo.gl, maps.app.goo.gl, google.com et sous-domaines). Vide → "" (bouton absent). Sinon `null`
  * (refus). Rend l'adresse normalisée.
  */
 export function validerLienGoogle(brut: string): string | null {
@@ -58,10 +58,19 @@ export function validerLienGoogle(brut: string): string | null {
     if (u.protocol !== "https:" || !u.hostname.includes(".") || u.username || u.password) {
       return null;
     }
+    if (!hoteGoogleAutorise(u.hostname)) return null;
     return u.toString();
   } catch {
     return null;
   }
+}
+
+const HOTES_GOOGLE_EXACTS = ["g.page", "maps.app.goo.gl", "goo.gl", "google.com"];
+
+/** Hôte exact de la liste, ou sous-domaine de google.com (jamais « evilgoogle.com »). */
+function hoteGoogleAutorise(hote: string): boolean {
+  const h = hote.toLowerCase();
+  return HOTES_GOOGLE_EXACTS.includes(h) || h.endsWith(".google.com");
 }
 
 /** Vide le cache mémoire (bascule du bouton, tests). */
