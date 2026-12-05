@@ -72,7 +72,8 @@ const CONSIGNES_CACHEES: ReadonlyArray<readonly [string, RegExp]> = [
   ["fuite de réponse d'IA", /as an ai language model|en tant que modele de langage/],
 ];
 
-// Marqueur EXACT seulement (ouvrant `apport:A`..`D` ou fermant) : un texte libre dans le commentaire reste cherché.\nconst MARQUEUR_APPORT = /<!--\s*(?:apport\s*:\s*[A-D]|\/\s*apport)\s*--!?>/gi;
+// Marqueur EXACT seulement (ouvrant `apport:A`..`D` ou fermant) : un texte libre dans le commentaire reste cherché.
+const MARQUEUR_APPORT = /<!--\s*(?:apport\s*:\s*[A-D]|\/\s*apport)\s*--!?>/gi;
 
 function champsVisibles(c: ContenuPorte): string[] {
   return [
