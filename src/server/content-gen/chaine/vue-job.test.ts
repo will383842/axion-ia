@@ -46,8 +46,8 @@ describe("construirePanneauChaine", () => {
       note: 88,
       versionPorte: "v1",
     });
-    expect(r.valeur.refus).toHaveLength(1);
-    expect(r.valeur.parRole).toEqual([{ role: "redacteur", usd: 0.4 }]);
+    expect(r.valeur.refus).toEqual({ etat: "ok", valeur: [refus] });
+    expect(r.valeur.parRole).toEqual({ etat: "ok", valeur: [{ role: "redacteur", usd: 0.4 }] });
   });
 
   it("un chiffre manquant reste null (affiché « indisponible »), jamais 0", () => {
@@ -87,9 +87,24 @@ describe("construirePanneauChaine", () => {
     expect(r.valeur.avant?.bodyHtml).toBe("<p>avant</p>");
   });
 
-  it("refus ou coûts illisibles : listes vides, le panneau reste lisible", () => {
+  it("relecture 1c : refus ou coûts illisibles restent « indisponible » jusqu'à l'écran, jamais une liste vide", () => {
     const r = construirePanneauChaine({ chaine: { issue: "reporte" } }, indispo, indispo);
     expect(r.etat).toBe("ok");
+    if (r.etat !== "ok") return;
+    expect(r.valeur.refus).toEqual(indispo);
+    expect(r.valeur.parRole).toEqual(indispo);
+  });
+
+  it("relecture 1c : la voie se déduit du créateur quand l'écrivain ne l'a pas posée", () => {
+    const sortie = { chaine: { issue: "a_relire" } };
+    const voie = (createdBy: string | null, s: unknown = sortie) => {
+      const r = construirePanneauChaine(s, ok([]), ok([]), { createdBy });
+      return r.etat === "ok" ? r.valeur.voie : null;
+    };
+    expect(voie("depot-manuel")).toBe("depot");
+    expect(voie(null)).toBe("api");
+    expect(voie("depot-manuel", { chaine: { issue: "a_relire", voie: "api" } })).toBe("api");
+    expect(voie(null, { chaine: { issue: "a_relire", voie: "depot" } })).toBe("depot");
   });
 });
 

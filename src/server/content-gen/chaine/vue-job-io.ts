@@ -23,6 +23,12 @@ async function lire<T>(f: () => Promise<T>): Promise<Source<T>> {
   try {
     return { etat: "ok", valeur: await f() };
   } catch (e) {
+    if ((e as Error | null)?.message === "tronque") {
+      return {
+        etat: "indisponible",
+        raison: `Plus de ${MAX_LIGNES} lignes : liste tronquée, affinage nécessaire.`,
+      };
+    }
     const absente = (e as { code?: string } | null)?.code === "P2021";
     return {
       etat: "indisponible",
@@ -45,12 +51,16 @@ export async function lirePanneauJob(jobId: string): Promise<PanneauJob> {
   const job = await lire(() =>
     prisma.contentGenJob.findUnique({
       where: { id: jobId },
-      select: { idempotencyKey: true, outputJsonRaw: true },
+      select: { idempotencyKey: true, createdBy: true, outputJsonRaw: true },
     }),
   );
-  if (job.etat === "indisponible") return { concerne: true, panneau: job };
-  if (job.valeur === null) return { concerne: false, panneau: INDISPO_STUB };
+  // Lecture du job impossible : on ne sait pas s'il est du plan 365, donc rien n'est affiché.
+  if (job.etat === "indisponible" || job.valeur === null) {
+    return { concerne: false, panneau: INDISPO_STUB };
+  }
+  // Un job hors plan 365 n'a pas de panneau : aucune autre lecture ne part.
   const concerne = job.valeur.idempotencyKey?.startsWith("plan365:v1:") === true;
+  if (!concerne) return { concerne: false, panneau: INDISPO_STUB };
   const refus = await lire<ReadonlyArray<RefusJob>>(async () =>
     (
       await prisma.contenuRefus.findMany({
@@ -89,7 +99,9 @@ export async function lirePanneauJob(jobId: string): Promise<PanneauJob> {
   });
   return {
     concerne,
-    panneau: construirePanneauChaine(job.valeur.outputJsonRaw, refus, couts),
+    panneau: construirePanneauChaine(job.valeur.outputJsonRaw, refus, couts, {
+      createdBy: job.valeur.createdBy,
+    }),
   };
 }
 
@@ -122,8 +134,11 @@ export async function lireSuiviChaine(periodeJours = 30): Promise<SuiviChaine> {
         inputPayload: true,
         outputJsonRaw: true,
       },
-      take: MAX_LIGNES,
+      orderBy: { createdAt: "asc" },
+      take: MAX_LIGNES + 1,
     });
+    // Une lecture bornée qui atteint la borne n'est plus la liste complète : « indisponible ».
+    if (jobs.length > MAX_LIGNES) throw new Error("tronque");
     return construireContenusEnCours(
       jobs.map((j) => {
         const p = j.inputPayload as { title?: unknown } | null;

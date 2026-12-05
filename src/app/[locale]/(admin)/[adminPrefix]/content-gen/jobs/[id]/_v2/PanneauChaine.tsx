@@ -40,16 +40,20 @@ export function PanneauChaine({ donnees }: { donnees: PanneauJob }): React.React
         {p.reecritures ?? "indisponible"} · note de la porte {p.note ?? "indisponible"}
         {p.versionPorte ? ` (version ${p.versionPorte})` : ""}
       </p>
-      {p.parRole.length > 0 ? (
+      {p.parRole.etat === "indisponible" ? (
+        <p className="admin-meta-block">Coût par rôle indisponible : {p.parRole.raison}</p>
+      ) : p.parRole.valeur.length > 0 ? (
         <ul className="admin-meta-block">
-          {p.parRole.map((r) => (
+          {p.parRole.valeur.map((r) => (
             <li key={r.role}>
               {r.role} : {usd(r.usd)}
             </li>
           ))}
         </ul>
       ) : null}
-      {p.refus.length > 0 ? (
+      {p.refus.etat === "indisponible" ? (
+        <p className="admin-meta-block">Refus indisponibles : {p.refus.raison}</p>
+      ) : p.refus.valeur.length > 0 ? (
         <div className="admin-table-wrapper">
           <table className="admin-table">
             <thead>
@@ -63,7 +67,7 @@ export function PanneauChaine({ donnees }: { donnees: PanneauJob }): React.React
               </tr>
             </thead>
             <tbody>
-              {p.refus.map((r, i) => (
+              {p.refus.valeur.map((r, i) => (
                 <tr key={i}>
                   <td>{r.tentative}</td>
                   <td>{r.role}</td>

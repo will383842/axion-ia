@@ -30,11 +30,13 @@ export interface PanneauChaine {
   readonly voie: "api" | "depot";
   readonly code: string | null;
   readonly coutUsd: number | null;
-  readonly parRole: ReadonlyArray<CoutRoleJob>;
+  /** Source gardée telle quelle jusqu'à l'écran : illisible = « indisponible », jamais « aucune dépense ». */
+  readonly parRole: Source<ReadonlyArray<CoutRoleJob>>;
   readonly reecritures: number | null;
   readonly note: number | null;
   readonly versionPorte: string | null;
-  readonly refus: ReadonlyArray<RefusJob>;
+  /** Idem : une table illisible n'est pas « aucun refus ». */
+  readonly refus: Source<ReadonlyArray<RefusJob>>;
   readonly corrections: ReadonlyArray<{ section: string; probleme: string; demandeePar: string }>;
   /** Voie dépôt, après réécriture : le texte d'AVANT, pour comparer (décision Q5). */
   readonly avant: { readonly directAnswer: string; readonly bodyHtml: string } | null;
@@ -54,6 +56,7 @@ export function construirePanneauChaine(
   sortie: unknown,
   refus: Source<ReadonlyArray<RefusJob>>,
   couts: Source<ReadonlyArray<CoutRoleJob>>,
+  job: { readonly createdBy?: string | null } = {},
 ): Source<PanneauChaine> {
   const c = objet(objet(sortie)?.["chaine"]);
   if (c === null) {
@@ -78,15 +81,18 @@ export function construirePanneauChaine(
     etat: "ok",
     valeur: {
       issue,
-      voie: c["voie"] === "depot" ? "depot" : "api",
+      // La voie est écrite par la voie dépôt ; à défaut, elle se déduit du créateur du job.
+      voie:
+        c["voie"] === "depot" || (c["voie"] !== "api" && job.createdBy === "depot-manuel")
+          ? "depot"
+          : "api",
       code: texte(c["code"]),
       coutUsd: nombre(c["coutUsd"]),
-      // Un coût par rôle illisible n'est PAS « aucune dépense » : liste vide + mention côté écran.
-      parRole: couts.etat === "ok" ? couts.valeur : [],
+      parRole: couts,
       reecritures: nombre(c["reecritures"]),
       note: nombre(c["note"]),
       versionPorte: texte(c["versionPorte"]),
-      refus: refus.etat === "ok" ? refus.valeur : [],
+      refus,
       corrections,
       avant:
         avant && texte(avant["bodyHtml"]) !== null
