@@ -47,7 +47,11 @@ export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }>
 export const HUB_REJOINDRE_TITRE = "Rejoindre le réseau Axion-IA.com";
 
 export const HUB_REJOINDRE_TEXTE =
-  "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs indépendants partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.";
+  "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.";
+
+/** Décision n° 63 : le statut est dit UNE fois, discrètement, en bas de page. Jamais « indépendant » ailleurs. */
+export const HUB_STATUT_LIGNE =
+  "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
 
 export const HUB_APPORTEURS_LIEN = "Rejoindre le réseau Axion-IA.com";
 
@@ -81,7 +85,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   },
   {
     id: "apporteur-ou-consultant",
-    question: "Que fait un collaborateur indépendant du réseau Axion-IA.com ?",
+    question: "Que fait un collaborateur du réseau Axion-IA.com ?",
     answer:
       "Il met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Le devis est établi par Axion-IA.com, et la mission est réalisée par l'équipe.",
   },
@@ -89,7 +93,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
     id: "rejoindre",
     question: "Comment rejoindre l'équipe d'Axion-IA ?",
     answer:
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs indépendants d'Axion-IA.com.",
+      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs d'Axion-IA.com.",
   },
 ];
 

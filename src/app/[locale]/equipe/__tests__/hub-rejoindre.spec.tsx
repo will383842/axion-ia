@@ -38,4 +38,15 @@ describe("hub équipe — liens de recrutement", () => {
     expect(liens).toHaveLength(2);
     for (const l of liens) expect(l[1]).toBe("Rejoindre le réseau Axion-IA.com");
   });
+
+  it("décision n° 63 : aucun « indépendant » visible, la ligne de statut est rendue une seule fois", async () => {
+    const html = renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "fr" }) }));
+    const sansLigne = html.replace(
+      "Les collaborateurs d&#x27;Axion-IA.com exercent sous leur propre statut professionnel.",
+      "",
+    );
+    expect(sansLigne).not.toMatch(/ind[ée]pendant|freelance/i);
+    const occurrences = html.split("exercent sous leur propre statut professionnel.").length - 1;
+    expect(occurrences).toBe(1);
+  });
 });

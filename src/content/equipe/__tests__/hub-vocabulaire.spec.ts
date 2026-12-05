@@ -14,7 +14,7 @@ function toutesLesChaines(valeur: unknown, sortie: string[] = []): string[] {
 }
 
 describe("hub — vocabulaire public", () => {
-  it.each(["apporteur", "commercial", "salarié", "recrut"])(
+  it.each(["apporteur", "commercial", "salarié", "recrut", "freelance"])(
     "aucune constante exportée ne contient « %s »",
     (mot) => {
       const trouvees = toutesLesChaines(Object.values(hub)).filter((t) =>
@@ -24,21 +24,29 @@ describe("hub — vocabulaire public", () => {
     },
   );
 
+  it("décision n° 63 : aucune constante visible ne dit « indépendant » ; le statut tient dans HUB_STATUT_LIGNE", () => {
+    const visibles = toutesLesChaines(Object.values(hub)).filter((t) => t !== hub.HUB_STATUT_LIGNE);
+    expect(visibles.filter((t) => /ind[ée]pendant/i.test(t))).toEqual([]);
+    expect(hub.HUB_STATUT_LIGNE).toBe(
+      "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.",
+    );
+  });
+
   it("libellés mot pour mot", () => {
     expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre le réseau Axion-IA.com");
     expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre le réseau Axion-IA.com");
     expect(hub.HUB_REJOINDRE_TEXTE).toBe(
-      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs indépendants partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.",
+      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.",
     );
     const faq = Object.fromEntries(hub.HUB_FAQ.map((f) => [f.id, f]));
     expect(faq["apporteur-ou-consultant"]?.question).toBe(
-      "Que fait un collaborateur indépendant du réseau Axion-IA.com ?",
+      "Que fait un collaborateur du réseau Axion-IA.com ?",
     );
     expect(faq["apporteur-ou-consultant"]?.answer).toBe(
       "Il met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Le devis est établi par Axion-IA.com, et la mission est réalisée par l'équipe.",
     );
     expect(faq["rejoindre"]?.answer).toBe(
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs indépendants d'Axion-IA.com.",
+      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs d'Axion-IA.com.",
     );
   });
 
