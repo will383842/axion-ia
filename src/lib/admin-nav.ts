@@ -1325,7 +1325,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     {
       href: `${base}/avis/collaborateurs`,
       label: "Avis collaborateurs",
-      icon: "Star",
+      icon: "Quote",
       group: "content",
     },
     {

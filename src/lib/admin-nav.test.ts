@@ -221,7 +221,8 @@ describe("buildAdminNav SSOT", () => {
     // +1 Porte qualité (observation, 2026-11-28, groupe content_gen).
     // Deux ajouts fusionnés : 184 + 2 = 186 ; + « Chaîne éditoriale » (C14) = 187.
     // +2 AX-1 (2026-12) : « Usine à contenu (Studio) » devient trois liens Studio : 187 + 2 = 189.
-    expect(items.length).toBe(189);
+    // +2 L6/L7 (2026-12, groupe content) : « Avis collaborateurs » et « Réglages des avis » : 189 + 2 = 191.
+    expect(items.length).toBe(191);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -904,6 +905,8 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/categories",
   "/case-studies",
   "/avis",
+  "/avis/collaborateurs",
+  "/avis/reglages",
   "/faq",
   "/help",
   "/qualiopi/a-traiter",
