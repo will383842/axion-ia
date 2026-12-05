@@ -53,6 +53,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
         !d.endsWith("_cible_effacement_email_outbox") &&
+        !d.endsWith("_documents_envoyes_versions_loi_ia") &&
         !d.endsWith("_gsc_inspections_inspection_complete") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&

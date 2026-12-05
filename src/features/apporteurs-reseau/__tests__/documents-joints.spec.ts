@@ -100,12 +100,11 @@ describe("documents annexes à joindre", () => {
     ]);
   });
 
-  it("la fiche Loi IA est jointe à sa clé fixe, sans interroger le registre des versions", async () => {
+  it("la fiche Loi IA, sans version enregistrée, est jointe à sa clé fixe (registre interrogé, repli)", async () => {
     r2({ [LOI_IA.cleR2]: 4000 });
     expect((await documentsAnnexesAJoindre()).map((p) => p.r2Key)).toEqual([LOI_IA.cleR2]);
     expect(h.entete).toHaveBeenCalledWith(LOI_IA.cleR2);
-    // Son identifiant n'est pas (encore) accepté par `documents_annexes_versions` : rien à lire.
-    expect(h.version).not.toHaveBeenCalledWith("fiche-loi-ia");
+    expect(h.version).toHaveBeenCalledWith("fiche-loi-ia");
     expect(h.version).toHaveBeenCalledWith("fiche-commissions");
   });
 
