@@ -67,6 +67,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}
+      type={sp.type}
     />
   );
 }

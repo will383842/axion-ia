@@ -1085,28 +1085,6 @@ export function AdminSidebarNav({
             {!collapsed && <span className="flex-1 text-sm font-medium">À traiter</span>}
           </Link>
 
-          {/* Console éditoriale — épinglée (au-dessus de Prospection jusqu'au 2026-09-28), pour la même
-              raison : c'est un poste de travail quotidien, pas une section
-              qu'on visite. On l'ouvre le matin et on y reste.
-
-              ⚠️ Lien INTERNE, contrairement à Prospection : la console vit
-              dans cette application. Pas de `target="_blank"`, pas de flèche
-              sortante — les deux annonceraient un départ qui n'a pas lieu. */}
-          <Link
-            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.consoleEditoriale}`}
-            title="Ouvrir la console éditoriale"
-            className={cn(
-              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
-              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
-              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
-              "transition-opacity hover:opacity-80",
-              collapsed && "justify-center",
-            )}
-          >
-            <CalendarRange className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
-            {!collapsed && <span className="flex-1 text-sm font-medium">Console éditoriale</span>}
-          </Link>
-
           {/* Accès direct à Axion CRM Pro — outil de prospection dédié (appli séparée,
               ouverte dans un nouvel onglet). La prospection se pilote là-bas. */}
           <a

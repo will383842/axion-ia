@@ -101,9 +101,11 @@ function flowLines() {
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const title = (searchParams.get("title") ?? "Cabinet IA opérationnel").slice(0, 140);
-  const eyebrow =
-    searchParams.get("eyebrow") ?? "Formations IA, audits et automatisations pour entreprises";
+  const title = (searchParams.get("title") ?? "L'IA en entreprise : par où commencer ?").slice(
+    0,
+    140,
+  );
+  const eyebrow = searchParams.get("eyebrow") ?? "Axion-IA · partout en France";
 
   return new ImageResponse(
     // Fond clair autour de la carte arrondie (maquette : coins visibles).
@@ -360,7 +362,9 @@ export async function GET(req: Request) {
               >
                 <div style={{ width: 7, height: 7, borderRadius: 9999, background: INK }} />
               </div>
-              <span style={{ fontSize: 25, color: INK }}>Cabinet IA · France</span>
+              <span style={{ fontSize: 25, color: INK }}>
+                Start-up française · partout en France
+              </span>
             </div>
           </div>
         </div>

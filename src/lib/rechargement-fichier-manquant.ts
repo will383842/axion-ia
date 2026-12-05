@@ -24,6 +24,8 @@ export function rechargerSiFichierManquant(
   recharger: () => void = () => window.location.reload(),
 ): boolean {
   if (!estFichierManquant(error)) return false;
+  // Hors ligne, recharger remplacerait notre écran par celui du navigateur.
+  if (window.navigator.onLine === false) return false;
   try {
     const dernier = Number(window.sessionStorage.getItem(CLE) ?? 0);
     if (Date.now() - dernier < FENETRE_ANTI_BOUCLE_MS) return false;
