@@ -242,7 +242,12 @@ async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): 
   if (!brief) throw new Error("brief absent : faits non mémorisés");
   const lecture = new Date();
   await prisma.$transaction([
-    prisma.contenuFait.deleteMany({ where: { briefId: brief.id } }),
+    // On NEUTRALISE les faits d'une passe précédente (cliquet RGPD 39-5 : aucune suppression) :
+    // `retire` les écarte de la relecture, la ligne reste.
+    prisma.contenuFait.updateMany({
+      where: { briefId: brief.id, statut: { not: "retire" } },
+      data: { statut: "retire" },
+    }),
     prisma.contenuFait.createMany({
       data: faits.map((f) => ({
         briefId: brief.id,
@@ -264,7 +269,7 @@ async function relireFaits(jobId: string): Promise<ReadonlyArray<FaitSource> | n
   const brief = await ligneBrief(jobId);
   if (!brief) return null;
   const lignes = await prisma.contenuFait.findMany({
-    where: { briefId: brief.id },
+    where: { briefId: brief.id, statut: { not: "retire" } },
     orderBy: { createdAt: "asc" },
   });
   if (lignes.length === 0) return null;
