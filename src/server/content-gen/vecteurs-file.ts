@@ -5,7 +5,7 @@
  * contenu, d'où une borne à 15. Maintenant : un appel pour plusieurs textes (lots de
  * `TAILLE_LOT`), et un cache en mémoire (clé = SHA-256 du texte envoyé) : un texte déjà
  * vectorisé n'est jamais renvoyé à Voyage tant que le processus vit. Aucune table, aucune
- * migration. Le cache est borné (`CACHE_MAX`, éviction du plus ancien).
+ * migration. Le cache est borné (`CACHE_MAX`, vidé au plafond).
  *
  * Contrat « tout ou rien » : si UN SEUL vecteur manque (lot refusé, réponse incomplète, clé
  * absente, coupure d'urgence), la fonction lève. La porte reste « indisponible » : jamais un
@@ -18,7 +18,7 @@ import { embedVoyageBatch, VOYAGE_EMBEDDING_DIMENSION } from "./dedup/voyage-emb
 
 /** Textes par appel Voyage (plafond API 128 ; 64 garde chaque requête loin des limites de jetons). */
 export const TAILLE_LOT = 64;
-/** Au-delà, le cache évince les plus anciens (≈ 8 Ko par vecteur : 2 000 ≈ 16 Mo). */
+/** Au plafond, le cache est vidé (≈ 8 Ko par vecteur : 2 000 ≈ 16 Mo). */
 export const CACHE_MAX = 2000;
 
 const cache = new Map<string, ReadonlyArray<number>>();
@@ -30,14 +30,10 @@ export function __viderCacheVecteursFile(): void {
 
 const empreinte = (t: string): string => createHash("sha256").update(t).digest("hex");
 
+/** Au plafond, on vide le cache entier (borne simple) : l'appelant garde ses propres vecteurs. */
 function memoriser(cle: string, v: ReadonlyArray<number>): void {
-  cache.delete(cle);
+  if (cache.size >= CACHE_MAX) cache.clear();
   cache.set(cle, v);
-  while (cache.size > CACHE_MAX) {
-    const plusAncien = cache.keys().next().value;
-    if (plusAncien === undefined) break;
-    cache.delete(plusAncien);
-  }
 }
 
 /**
@@ -49,8 +45,11 @@ export async function vecteursDeLaFile(
 ): Promise<ReadonlyArray<ReadonlyArray<number>>> {
   const cles = textes.map(empreinte);
   const aCalculer = new Map<string, string>(); // clé → texte, sans doublon, hors cache
+  const connus = new Map<string, ReadonlyArray<number>>(); // vecteurs de CET appel
   cles.forEach((c, i) => {
-    if (!cache.has(c) && !aCalculer.has(c)) aCalculer.set(c, textes[i]!);
+    const deja = cache.get(c);
+    if (deja) connus.set(c, deja);
+    else if (!aCalculer.has(c)) aCalculer.set(c, textes[i]!);
   });
 
   if (aCalculer.size > 0) {
@@ -70,13 +69,14 @@ export async function vecteursDeLaFile(
         if (!v || v.length !== VOYAGE_EMBEDDING_DIMENSION) {
           throw new Error("embedding Voyage indisponible pour la file (vecteur manquant)");
         }
+        connus.set(cle, v);
         memoriser(cle, v);
       });
     }
   }
 
   return cles.map((c) => {
-    const v = cache.get(c);
+    const v = connus.get(c);
     if (!v) throw new Error("embedding Voyage indisponible pour la file (vecteur manquant)");
     return v;
   });
