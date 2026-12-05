@@ -30,7 +30,7 @@ import type { ProviderKey, Prisma } from "../../../../prisma/generated/client";
  *
  * ⚠️ À maintenir aligné avec `ROLE_TO_PROVIDERS.text` de `provider-router.ts`
  * (constante non exportée là-bas — dupliquée ici à dessein, avec ce renvoi).
- * Même alignement que `CRITICAL_PROVIDERS` dans `providers/quota-guard.ts`.
+ * Même famille que `estCritique` dans `providers/quota-guard.ts`.
  */
 export const TEXT_CHAIN_PROVIDERS: ReadonlyArray<ProviderKey> = ["openai"];
 

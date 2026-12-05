@@ -5,11 +5,16 @@
  * vues de l'espace (`VueEncartChallenge`, `VueReglementChallenge`) n'ont aucun champ propre à une
  * personne. Un brouillon n'est lu que par la console.
  */
+import { Prisma } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
+import { afficheDepuisBase, validerAffiche } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
+  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
@@ -151,6 +156,8 @@ export interface VueChallengeDuMois {
 export async function lireChallengeDuMois(
   aujourdhui: string = jourDeParis(new Date()),
 ): Promise<VueChallengeDuMois | null> {
+  // Interrupteur de l'espace éteint : l'e-mail ne montre pas un challenge que l'espace cache.
+  if (!challengesEspaceActifs()) return null;
   try {
     const c = await prisma.challengeApporteur.findFirst({
       where: {
@@ -213,7 +220,6 @@ export async function lireReglementChallenge(
       id,
       statut: { in: ["publie", "archive"] },
       publieAt: { not: null },
-      debutLe: { lte: deJour(aujourdhui) },
     },
     select: {
       titre: true,
@@ -226,6 +232,14 @@ export async function lireReglementChallenge(
     },
   });
   if (!c || !estLisible(c)) return null;
+  // Le premier jour est jugé ici (fonction pure) : un challenge annoncé (publié, premier jour dans
+  // la fenêtre d'annonce) a un règlement lisible avant de commencer ; un archivé n'est jamais annoncé.
+  const debutLe = enJour(c.debutLe);
+  if (
+    debutLe > aujourdhui &&
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+  )
+    return null;
   return {
     titre: c.titre,
     reglement: c.reglement,
@@ -276,6 +290,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   creeAt: Date;
   /** Version affichée : la publication refuse si la ligne a changé depuis. */
   version: string;
+  /** Jour de Paris de l'archivage ; null si non archivé. */
+  archiveLe?: string | null;
 }
 
 type Ligne = {
@@ -289,11 +305,13 @@ type Ligne = {
   seuil: number;
   primeHtCents: number;
   reglement: string;
+  affiche?: unknown;
   reglementSha256: string | null;
   statut: string;
   publieAt: Date | null;
   creeAt: Date;
   majAt: Date;
+  archiveAt?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -308,11 +326,13 @@ function versConsole(c: Ligne): ChallengeConsole {
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
+    affiche: afficheDepuisBase(c.affiche),
     reglementSha256: c.reglementSha256,
     statut: c.statut as StatutChallenge,
     publieAt: c.publieAt,
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
+    archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
   };
 }
 
@@ -339,6 +359,8 @@ const donnees = (s: SaisieChallenge) => ({
   seuil: s.seuil,
   primeHtCents: s.primeHtCents,
   reglement: s.reglement,
+  // Colonne Json? : « aucune carte » est un NULL SQL, jamais le JSON « null ».
+  affiche: s.affiche && s.affiche.cartes.length ? (s.affiche as object) : Prisma.DbNull,
 });
 
 /** Crée un BROUILLON (rien n'est visible d'un apporteur). */
@@ -368,6 +390,8 @@ export interface OptionsPublication {
   aujourdhui: string;
   /** Case « Je publie un challenge déjà commencé », revérifiée par l'action. */
   confirmeDejaCommence: boolean;
+  /** Case « Chaque carte de l'affiche correspond à un article du règlement », revérifiée ici. */
+  confirmeAffiche?: boolean;
 }
 
 /**
@@ -389,6 +413,13 @@ export async function publierChallenge(
       if (!c || c.statut !== "brouillon") return refus("pas_publiable");
       // Ce que l'administrateur a relu doit être ce qui est figé.
       if (c.majAt.toISOString() !== version) return refus("modifie");
+      // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
+      if (c.paiementJusquAu === null) return refus("sans_date_limite");
+      // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
+      // confirmées par la case, qui n'est exigée que s'il y a des cartes.
+      const cartes = validerAffiche(c.affiche, c.reglement);
+      if (!cartes.ok) return refus("affiche");
+      if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
@@ -423,6 +454,7 @@ export async function publierChallenge(
             seuil: c.seuil,
             primeHtCents: c.primeHtCents,
             reglement: c.reglement,
+            affiche: cartes.valeur,
           }),
         },
       });

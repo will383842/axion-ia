@@ -133,7 +133,8 @@ describe("échec fermé : un lien ou une redirection survit (audit I0b-3, B et C
     ).toEqual([...attendus].sort());
     expect(testes.length).toBeGreaterThanOrEqual(attendus.length);
     for (const [nom, html] of testes) expect([nom, html.includes("<pre")]).toEqual([nom, false]);
-  });
+    // Rend tout le catalogue : > 5 s (délai par défaut) sur un morceau de couverture chargé.
+  }, 60_000);
 });
 
 // Gabarits rendus SANS HTML (texte seul), servis en <pre> depuis toujours : aucun pour l'instant.
