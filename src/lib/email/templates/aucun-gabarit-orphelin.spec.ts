@@ -126,7 +126,15 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
-      "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
+      "src/server/email/verdict-envoi.ts": [
+        "apporteur-invitation-relance",
+        "apporteur-page-invitation",
+      ],
+      // B3a1 : le gabarit est NOMMÉ dans les listes d'envois de l'apporteur (type, liste, « vers
+      // l'apporteur ») sans être émis ; l'émetteur arrive avec B3a2.
+      "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-invitation"],
+      // B3a1 : libellé du gabarit dans la console des e-mails (aucun envoi).
+      "src/server/email/outbox-policy.ts": ["apporteur-page-invitation"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
