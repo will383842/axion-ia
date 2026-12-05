@@ -1861,6 +1861,44 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — levée par le renvoi quotidien des e-mails d'argent après 30 jours, jamais par `evaluerAlertes`. Un fait accompli : elle s'acquitte à la main une fois l'apporteur prévenu, et ne revient pas (message stable).",
     guichet: "administratif",
   },
+  /**
+   * Un apporteur a confirmé un nouveau compte bancaire : ses virements sont gelés jusqu'à la
+   * décision d'un super administrateur (délai d'opposition de 72 h). Naît d'un GESTE
+   * (`changement-iban.ts`), jamais du balayage.
+   */
+  apporteur_changement_iban_confirme: {
+    niveau: "important",
+    titre: "Nouveau compte bancaire confirmé par l'apporteur : à valider",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par la confirmation de l'apporteur (`changement-iban.ts`), jamais par `evaluerAlertes`. Elle ne doit se fermer qu'une fois la demande validée ou refusée par un humain.",
+    guichet: "direction",
+  },
+  /**
+   * Un apporteur conteste une demande de changement de compte bancaire (fraude possible). La
+   * demande est annulée, son lien d'espace coupé : il faut le rappeler.
+   */
+  apporteur_changement_iban_oppose: {
+    niveau: "critique",
+    titre: "Changement de compte bancaire contesté par l'apporteur",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par l'opposition de l'apporteur (`changement-iban.ts`), jamais par `evaluerAlertes`. Un fait accompli : elle s'acquitte à la main une fois l'apporteur rappelé.",
+    guichet: "direction",
+  },
+  /**
+   * La limite horaire d'envoi (worker d'e-mails) retient des e-mails en file. Aucun n'est perdu,
+   * mais personne ne le savait. Levée par le worker (`email-limite-envoi-alerte.ts`), au plus une
+   * fois par heure, jamais par le balayage ; pas d'e-mail (il serait lui-même retenu).
+   */
+  email_envois_retardes_limite: {
+    niveau: "important",
+    titre: "Envois d'e-mails retardés par la limite horaire",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par le worker d'e-mails quand la limite d'envoi retient la file, jamais par `evaluerAlertes`. Elle s'acquitte à la main une fois le retard constaté résorbé.",
+    guichet: "administratif",
+  },
   email_corbeille_indisponible: {
     niveau: "critique",
     titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",

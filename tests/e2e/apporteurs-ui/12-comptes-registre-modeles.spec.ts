@@ -1,12 +1,10 @@
 // Lot 9 (refonte console apporteurs) : pages comptes bancaires, registre, modèles d'e-mails.
 // Bac à sable seulement. Vérifie le h1, le retour « ← Comptes bancaires » et l'absence d'IBAN entier.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 // Ouvre une session admin (Argon2id, quatre workers) : le défaut de 30 s ne suffit pas.
 test.describe.configure({ timeout: 300_000 });

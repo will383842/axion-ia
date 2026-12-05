@@ -2,7 +2,7 @@
  * Plan 365 — décision pure (docs/contenu/PROD-365-BRANCHEMENT.md § 4.2).
  *
  * PUR : aucun import Prisma, BullMQ, Next. Les entrées-sorties passent par `PortsPlan365`.
- * Éteint par défaut (`CONTENT_PLAN_365` valant exactement « true »), au plus UN sujet par
+ * Éteint par défaut (`CONTENT_PLAN_365` valant exactement « true »), au plus CINQ sujets par
  * jour de Paris, jamais le même sujet deux fois, une place du plafond global du jour.
  */
 
@@ -17,7 +17,7 @@ export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
 export const PREFIXE_CLE_PLAN_365 = "plan365:v1:";
 export const CLE_VERROU_JOUR_PLAN_365 = "plan365_dernier_jour";
 /** Constante, pas un réglage : une cadence plus haute passe par une PR. */
-export const SUJETS_PLAN_PAR_JOUR = 1;
+export const SUJETS_PLAN_PAR_JOUR = 5;
 export const FILE_RELECTURE_MAX_PLAN = FILE_RELECTURE_MAX;
 export const PEREMPTION_TITRE_DATE_JOURS = 14;
 export const ESSAIS_PAR_TICK_MAX = 3;
@@ -170,7 +170,8 @@ export interface PortsPlan365 {
   readonly compterEnAttenteRelecture: () => Promise<number>;
   readonly compterPlanCreesDepuis: (debut: Date) => Promise<number>;
   readonly identifiantsDejaEnfiles: () => Promise<ReadonlySet<string>>;
-  readonly prendreVerrouJour: (jour: string) => Promise<boolean>;
+  /** Prend UNE des places du jour (compteur atomique, au plus `maxParJour`). */
+  readonly prendreVerrouJour: (jour: string, maxParJour: number) => Promise<boolean>;
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
   readonly ecarter: (s: SujetPlan365, refus: RefusPreControle) => Promise<void>;
   readonly enfiler: (s: SujetPlan365) => Promise<"enfile" | "deja_present">;
@@ -213,7 +214,7 @@ export async function tickPlan365(
   // avoir pris le jour (D2), rien n'est enfilé.
   const publies = await ports.articlesPublies();
 
-  if (!(await ports.prendreVerrouJour(jourParis(maintenant)))) {
+  if (!(await ports.prendreVerrouJour(jourParis(maintenant), SUJETS_PLAN_PAR_JOUR))) {
     return { issue: "verrou_perdu", placesConsommees: 0 };
   }
 

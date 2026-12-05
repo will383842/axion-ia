@@ -912,7 +912,7 @@ async function processJob(_job: Job<{ readonly trigger: string }>): Promise<void
     );
   }
 
-  // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus UN sujet par jour de Paris, sur une
+  // Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : au plus CINQ sujets par jour de Paris, sur une
   // place du plafond global du jour (jamais en plus). Éteint par défaut (CONTENT_PLAN_365 === "true").
   // Placé avant le retour « aucune campagne » : le plan part même sans campagne en cours.
   try {

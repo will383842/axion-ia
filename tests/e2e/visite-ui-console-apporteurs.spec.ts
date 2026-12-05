@@ -23,24 +23,10 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { expect, test, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "./fixtures/admin-auth";
 import { refuserCookies } from "./apporteurs-ui/outillage/aides";
+import { sauterSansBacASable } from "./apporteurs-ui/outillage/bac-a-sable";
 import { apporteurMonde, type ApporteurMonde } from "./apporteurs-ui/outillage/campagne";
 
-const enCi = !!process.env["CI"];
-const baseLocaleE2e = (() => {
-  try {
-    const u = new URL(process.env["DATABASE_URL"] ?? "");
-    return ["localhost", "127.0.0.1"].includes(u.hostname) && /(e2e|test|bac)/i.test(u.pathname);
-  } catch {
-    return false;
-  }
-})();
-if (enCi && baseLocaleE2e && process.env["APPORTEUR_BAC_A_SABLE"] === undefined) {
-  process.env["APPORTEUR_BAC_A_SABLE"] = "1";
-}
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1 (ou CI sur la base d'e2e locale)",
-);
+sauterSansBacASable();
 test.describe.configure({ mode: "serial", timeout: 900_000 });
 
 const BUREAU = { width: 1280, height: 900 } as const;

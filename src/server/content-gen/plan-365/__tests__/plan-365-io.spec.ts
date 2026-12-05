@@ -91,14 +91,16 @@ describe("plan365 io", () => {
     expect(add).not.toHaveBeenCalled();
   });
 
-  it("verrou : compare-and-set SQL, false si la valeur porte déjà le jour", async () => {
+  it("verrou : compare-and-set SQL, false si le jour a déjà 5 places prises", async () => {
     upsertMock.mockResolvedValue({});
     executeRawMock.mockResolvedValue(0);
     expect(await prendreVerrouJourPlan365("2026-12-01")).toBe(false);
     executeRawMock.mockResolvedValue(1);
     expect(await prendreVerrouJourPlan365("2026-12-01")).toBe(true);
     const [strings, ...valeurs] = executeRawMock.mock.calls[0]!;
-    expect(valeurs).toEqual(["2026-12-01", "plan365_dernier_jour", "2026-12-01"]);
+    expect(valeurs).toEqual(["2026-12-01", "2026-12-01", "plan365_dernier_jour", "2026-12-01", 5]);
+    // Compteur atomique : une seule instruction, plafonnée au maximum du jour.
+    expect((strings as string[]).join("?")).toContain("< ");
     // D3 : IS DISTINCT FROM prend aussi une valeur sans clé `jour` ({}), contrairement à NOT … equals.
     expect((strings as string[]).join("?")).toContain("IS DISTINCT FROM");
     expect(updateManyMock).not.toHaveBeenCalled();

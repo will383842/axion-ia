@@ -3,16 +3,18 @@
 // Données fictives. Les commandes payées sont créées en base locale (`monde.ts`), le passage horaire du
 // worker est joué par `monde.ts passage-horaire` ; tout le reste passe par l'interface.
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { refuserCookies } from "./outillage/aides";
+import { r2Disponible, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
+
+// Décision du propriétaire (05/12/2026) : sans stockage de fichiers (Gate B), l'autofacture ne peut
+// pas être émise. Ce qui en dépend est noté « non vérifié » ici et se joue en bac à sable.
+const SANS_STOCKAGE = "autofacture : pas de stockage de fichiers, se joue en bac à sable";
 
 interface Commande {
   presentationId: string;
@@ -69,6 +71,10 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     await c.getByLabel("Palier de formation").selectOption({ index: 1 });
     await c.getByRole("button", { name: "Qualifier" }).click();
     await expect.poll(() => lignes(ap.id)[0]!.statut, { timeout: 60_000 }).toBe("due");
+    if (!r2Disponible()) {
+      test.info().annotations.push({ type: "non-vérifié", description: SANS_STOCKAGE });
+      return;
+    }
     monde("passage-horaire");
     const l = lignes(ap.id)[0]!;
     expect(l.autofactureNumero, "l'autofacture part avec le passage horaire").toMatch(/^AXI-APP-/);
@@ -81,6 +87,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.2 « Virement fait » dans la console : l'espace passe à « Réglée le … »", async ({
     page,
   }) => {
+    test.skip(!r2Disponible(), "autofacture : pas de stockage de fichiers, se joue en bac à sable");
     const numero = lignes(ap.id)[0]!.autofactureNumero!;
     await loginAsAdmin(page);
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
@@ -190,7 +197,11 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
       apporteurId: ap.id,
       activite: null,
       montantHtCents: 100_000,
-      accepteIlYAJours: 5,
+      // Une ligne de devis LISIBLE comme conférence (quantité 1) : sans elle, « Classer » refuse
+      // (nombre de conférences illisible, jamais 500 € par défaut) et la ligne reste sans montant.
+      designation: "Conférence fictive",
+      // Date FIXE (20/11/2026) : « il y a 5 jours » tombait après le 26/11 à partir du 01/12.
+      accepteIlYAJours: Math.ceil((Date.now() - Date.parse("2026-11-20T09:00:00Z")) / 86_400_000),
     });
     monde("passage-horaire");
     await loginAsAdmin(page);
@@ -210,6 +221,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.7 avoir partiel dans la console : avertissement, confirmation exigée, commission reprise au prorata", async ({
     page,
   }) => {
+    test.skip(!r2Disponible(), "autofacture : pas de stockage de fichiers, se joue en bac à sable");
     const f = monde<Commande>("commande", {
       apporteurId: ap.id,
       journeeIa: true,

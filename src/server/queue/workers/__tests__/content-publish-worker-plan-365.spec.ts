@@ -212,3 +212,141 @@ describe("content-publish-worker — garde plan 365", () => {
     expect(messages).not.toContain("relecture_humaine_plan_365");
   });
 });
+
+// ─── Publication automatique du plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) ──────────────────
+
+describe("content-publish-worker — plan 365, publication automatique", () => {
+  const ENV_AUTO: Record<string, string> = {
+    CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+    CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+    CONTENT_GEN_BLOG_CLAUDE: "true",
+    CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+  };
+  const CLES = [...Object.keys(ENV_AUTO), "CONTENT_PORTE_QUALITE"];
+  const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+
+  function revue(marqueur: boolean, plan = true) {
+    const r = review(null);
+    r.job.outputJsonRaw = {
+      title: "Titre",
+      slug: "titre",
+      body: "x",
+      bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+      ...(marqueur ? { factCheckClaudePasse: true } : {}),
+    } as never;
+    if (!plan) r.job.inputPayload = { title: "Titre" } as never;
+    return r;
+  }
+  const codes = () =>
+    cgUpdateMock.mock.calls.map(
+      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+    );
+  async function lancer(issuePorte: unknown) {
+    vi.resetModules();
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: vi.fn().mockResolvedValue(issuePorte),
+    }));
+    await (await getProcessor())(JOB).catch(() => undefined);
+  }
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
+    reviewFindMock.mockReset();
+    cgUpdateMock.mockClear();
+    rqUpdateMock.mockClear();
+    readConfigMock.mockReset();
+    // Politique « obligatoire » (rien d'autorisé) : seul le réglage dédié peut ouvrir le plan.
+    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
+    redisIncrMock.mockResolvedValue(1);
+    process.env.MAX_PUBLISH_PER_DAY = "30";
+    Object.assign(process.env, ENV_AUTO);
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
+    for (const k of CLES) delete process.env[k];
+  });
+
+  it("réglage éteint : relecture humaine du plan, même vérification et porte réussies", async () => {
+    process.env.CONTENT_PLAN_365_PUBLICATION_AUTO = "false";
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toHaveLength(1);
+    expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
+  });
+
+  it("vérification des faits éteinte : relecture", async () => {
+    process.env.CONTENT_GEN_FACTCHECK_CLAUDE = "false";
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toHaveLength(1);
+    expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
+  });
+
+  it("politique « sans relecture » cochée, réglage éteint : le plan reste en relecture", async () => {
+    process.env.CONTENT_PLAN_365_PUBLICATION_AUTO = "false";
+    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
+      k === "policies" ? POLITIQUE_LIBRE : def,
+    );
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toEqual(["relecture_humaine_plan_365"]);
+  });
+
+  it("vérification des faits sans verdict : jamais publié", async () => {
+    reviewFindMock.mockResolvedValue(revue(false));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("fact_check_claude_non_passe");
+    expect(codes()).not.toContain(undefined);
+  });
+
+  it("porte éteinte : refus, relecture", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "inerte" });
+    expect(codes()).toContain("plan365_auto_porte_eteinte");
+  });
+
+  it("porte « a_corriger » : refus", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: { ...publiable, verdict: "a_corriger" } });
+    expect(codes()).toContain("plan365_auto_porte_non_publiable");
+  });
+
+  it("porte « publiable » avec un critère toléré : refus", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({
+      action: "publier",
+      verdict: { ...publiable, criteres: [{ id: "B05", statut: "non_evalue" }] },
+    });
+    expect(codes()).toContain("plan365_auto_porte_critere_tolere");
+  });
+
+  it("porte qui retient : les filets existants gardent la main", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "retenir", code: "porte_bloque:B01", raison: "r" });
+    expect(codes()).toContain("porte_bloque:B01");
+  });
+
+  it("tout réuni : aucune des gardes de relecture ne retient", async () => {
+    reviewFindMock.mockResolvedValue(revue(true));
+    await lancer({ action: "publier", verdict: publiable });
+    const c = codes();
+    for (const refus of [
+      "relecture_humaine_plan_365",
+      "relecture_humaine_obligatoire",
+      "fact_check_claude_non_passe",
+      "plan365_auto_porte_eteinte",
+      "plan365_auto_porte_non_publiable",
+      "plan365_auto_porte_critere_tolere",
+    ]) {
+      expect(c).not.toContain(refus);
+    }
+  });
+
+  it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
+    reviewFindMock.mockResolvedValue(revue(true, false));
+    await lancer({ action: "publier", verdict: publiable });
+    expect(codes()).toContain("relecture_humaine_obligatoire");
+  });
+});
