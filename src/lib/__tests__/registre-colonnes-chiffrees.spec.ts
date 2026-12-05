@@ -87,7 +87,9 @@ describe("registre des colonnes chiffrées", () => {
     for (const c of COLONNES_CHIFFREES) {
       expect(["v1", "v2", "octets"]).toContain(c.format);
       if (c.format === "v2" && c.champ === "iban" && c.modele !== "apporteurReseau") {
-        expect(c.aad?.({ id: "x" })).toMatch(/^(changement-iban|iban-historique):x$/);
+        expect(c.aad?.({ id: "x" })).toMatch(
+          /^(changement-iban:x|iban-historique:x|trainer:x:iban)$/,
+        );
       }
     }
   });
