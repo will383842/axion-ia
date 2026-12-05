@@ -256,7 +256,7 @@ describe("creerCollaborateur : écriture", () => {
 });
 
 describe("slug unique", () => {
-  it("propose prénom-ville, puis catégorie, puis suffixe numérique", async () => {
+  it("propose prénom-ville, puis suffixe numérique", async () => {
     m.city.findUnique.mockResolvedValue({
       slug: "annecy",
       name: "Annecy",
@@ -266,7 +266,6 @@ describe("slug unique", () => {
     });
     m.tm.findFirst
       .mockResolvedValueOnce({ id: "x" }) // julie-annecy pris
-      .mockResolvedValueOnce({ id: "x" }) // julie-annecy-developpeur pris
       .mockResolvedValueOnce(null); // julie-annecy-2 libre
     const r = await proposerSlugCollaborateur({
       firstName: "Julie",

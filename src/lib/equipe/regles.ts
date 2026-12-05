@@ -1,4 +1,5 @@
 import { CATEGORIES } from "./categories";
+import { nomDepartement } from "./departements";
 import type { FicheCollaborateur, FichePublique } from "./types";
 
 /** Seul le dirigeant principal est nommé en entier. Son slug est figé. */
@@ -247,7 +248,7 @@ export function slugCollaborateur(
   if (!pris.has(base)) return base;
   const parts = famille({ prenom, nomComplet: nomComplet ?? "" });
   const villeSlug =
-    estTextePropre(ville) && !contientFamille(ville ?? "", parts, prenomsCles(prenom))
+    estLieuPropre(ville) && !contientFamille(ville ?? "", parts, prenomsCles(prenom))
       ? slugifier(ville)
       : "";
   const avecVille = villeSlug ? `${base}-${villeSlug}` : base;
@@ -262,6 +263,38 @@ export function slugCollaborateur(
 export function estTextePropre(texte: string | null | undefined): boolean {
   const t = nettoyer(texte);
   return t.length > 0 && !FORMULATIONS_INTERDITES.some((re) => re.test(t));
+}
+
+/**
+ * Lieu « propre » : même règle que `estTextePropre`, sans le motif Grenoble.
+ * // W5 (05/12) : la ville et le département PROPRES de la fiche peuvent être Grenoble / l'Isère. Les textes libres gardent la règle.
+ */
+export function estLieuPropre(texte: string | null | undefined): boolean {
+  const t = nettoyer(texte);
+  return (
+    t.length > 0 &&
+    !FORMULATIONS_INTERDITES.filter((re) => re.source !== "grenobl").some((re) => re.test(t))
+  );
+}
+
+/**
+ * Racine du slug d'une page : `prenom-ville` (ville affichée), sinon `prenom-departement`.
+ * // W7 : /fr/equipe/prenom-ville ; ville masquée → département ; jamais la catégorie. Figé après la 1re mise en ligne, sauf changement de ville (D10).
+ */
+export function racineSlugPage(
+  prenom: string,
+  lieu: { ville: string | null; codeDepartement: string | null; afficherVille: boolean },
+): string | null {
+  const p = slugifier(prenom);
+  if (!p) return null;
+  let base = p;
+  const nomDep = nomDepartement(lieu.codeDepartement);
+  if (lieu.afficherVille && estLieuPropre(lieu.ville) && slugifier(lieu.ville)) {
+    base = `${p}-${slugifier(lieu.ville)}`;
+  } else if (nomDep) {
+    base = `${p}-${slugifier(nomDep.replace(/^(?:l'|le |la |les )/i, ""))}`;
+  }
+  return base.slice(0, 100).replace(/-+$/, "");
 }
 
 const DATE_ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;
@@ -338,8 +371,15 @@ export function fichePublique(
   const dirigeant = estDirigeantNomme(f);
   const parts = dirigeant ? [] : famille(f);
   const pren = prenomsCles(f.prenom);
+  // Arbitrage 05/12 : la fiche d'un collaborateur DE Grenoble peut nommer Grenoble dans ses propres textes ; les autres fiches non.
+  const ficheDeGrenoble = /grenobl/i.test(f.ville ?? "") && estLieuPropre(f.ville);
   const propre = (t: string | null | undefined): string | undefined =>
-    estTextePropre(t) && !contientFamille(t ?? "", parts, pren) ? (t as string) : undefined;
+    (ficheDeGrenoble ? estLieuPropre(t) : estTextePropre(t)) &&
+    !contientFamille(t ?? "", parts, pren)
+      ? (t as string)
+      : undefined;
+  const villePropre =
+    estLieuPropre(f.ville) && !contientFamille(f.ville ?? "", parts, pren) ? f.ville! : undefined;
 
   let slug = f.slug;
   const slugConforme = /^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.slug ?? "");
@@ -347,7 +387,7 @@ export function fichePublique(
     !dirigeant &&
     (!slugConforme || contientFamille(f.slug, parts, pren) || SLUGS_RESERVES.includes(f.slug))
   ) {
-    const neuf = slugCollaborateur(f.prenom, propre(f.ville), existants, f.nomComplet);
+    const neuf = slugCollaborateur(f.prenom, villePropre, existants, f.nomComplet);
     if (!neuf) return null;
     slug = neuf;
   }
@@ -363,7 +403,7 @@ export function fichePublique(
     nom,
     initiales: initiales(f),
   };
-  const ville = propre(f.ville);
+  const ville = villePropre;
   if (ville) publique.ville = ville;
   // Ville écartée : pas de département non plus (le chef-lieu la redonnerait). Dirigeant : aucun lieu.
   const villeEcartee = nettoyer(f.ville) !== "" && !ville;
