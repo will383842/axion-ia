@@ -9,7 +9,7 @@
 import { FICHES_HUB_STATIQUES } from "@/content/equipe/hub";
 import { evaluerIndexabilite } from "./donnees/indexabilite";
 import { categoriePublique } from "./depuis-membre-categorie";
-import { ficheDepuisMembre, type MembrePublic } from "./depuis-membre";
+import { ficheDepuisMembre, villePublique, type MembrePublic } from "./depuis-membre";
 import { categoriesOrdonnees } from "./categories";
 import { fichePublique, SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { PointCarteMembre } from "./collaborateurs";
@@ -55,7 +55,7 @@ export function fichesCarteDepuisPoints(points: ReadonlyArray<PointCarteMembre>)
       out.push({ ...w, afficherSurCarte: true, departement });
       continue;
     }
-    const ville = (p.locationLabel ?? "").trim();
+    const ville = villePublique(p) ?? "";
     const f = fichePublique({
       slug: p.slug,
       categorie: categoriePublique(p.category),

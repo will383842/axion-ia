@@ -20,6 +20,7 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
 import {
   AVIS_A_VALIDER_VIDES,
   compterAvisAValider,
@@ -375,6 +376,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let formateursCounts: FormateursNavCounts = FORMATEURS_NAV_VIDES;
   // Pastilles « Avis à valider » (fail-soft → 0).
   let avisCounts: CompteursAvisAValider = AVIS_A_VALIDER_VIDES;
+  // Pastille « Collaborateurs » : fiches à valider (fail-soft → 0).
+  let collaborateursAValider = 0;
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -397,6 +400,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       apporteursNavCounts,
       formateursNavCounts,
       avisNavCounts,
+      collaborateursNavAValider,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -422,6 +426,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
           }).catch(() => FORMATEURS_NAV_VIDES)
         : FORMATEURS_NAV_VIDES,
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
+      compterCollaborateursAValider().catch(() => 0),
     ]);
 
     failedJobsCount = failedCount;
@@ -434,6 +439,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     apporteursCounts = apporteursNavCounts;
     formateursCounts = formateursNavCounts;
     avisCounts = avisNavCounts;
+    collaborateursAValider = collaborateursNavAValider;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -594,6 +600,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
             avisCounts={avisCounts}
+            collaborateursCounts={{ aValider: collaborateursAValider }}
             userEmail={session.user.email ?? null}
             accountHref={adminBase}
             logoutAction={logoutAction}
