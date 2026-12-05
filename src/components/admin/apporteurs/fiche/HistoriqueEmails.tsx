@@ -9,6 +9,7 @@ import {
   estEnvoiAutomatique,
   libelleGabaritApporteur,
 } from "@/features/apporteurs-reseau/libelle-gabarit";
+import { lienPieceJointe } from "@/features/apporteurs-reseau/lien-piece-jointe";
 import type { EmailDeLApporteur } from "@/features/apporteurs-reseau/requetes-console";
 
 export function HistoriqueEmails({
@@ -17,6 +18,9 @@ export function HistoriqueEmails({
   adresses,
   panne = false,
   base,
+  apporteurId,
+  peutOuvrirContrat = false,
+  peutOuvrirDocuments = false,
 }: {
   emails: readonly EmailDeLApporteur[];
   tronque?: boolean;
@@ -24,6 +28,11 @@ export function HistoriqueEmails({
   panne?: boolean;
   /** `/fr/<adminPrefix>` */
   base: string;
+  /** Sans lui, les pièces jointes restent une liste de noms. */
+  apporteurId?: string;
+  /** Mêmes droits que les routes visées : sans eux, « (accès réservé) », jamais un lien refusé. */
+  peutOuvrirContrat?: boolean;
+  peutOuvrirDocuments?: boolean;
 }) {
   return (
     <EmailsEnvoyesDeLaFiche
@@ -35,6 +44,12 @@ export function HistoriqueEmails({
       base={base}
       libelleGabarit={libelleGabaritApporteur}
       estAutomatique={estEnvoiAutomatique}
+      {...(apporteurId
+        ? {
+            pieceJointe: (nom: string) =>
+              lienPieceJointe(nom, { base, apporteurId, peutOuvrirContrat, peutOuvrirDocuments }),
+          }
+        : {})}
     />
   );
 }

@@ -18,6 +18,8 @@ export interface PageEquipeDeLApporteur {
   readonly membreId: string | null;
   readonly slug: string | null;
   readonly photo: "aucune" | "a_valider" | "validee" | "a_refaire";
+  /** Une vraie photo est conservée ET n'a pas été retirée de l'affichage : la console peut la montrer. */
+  readonly photoAffichee: boolean;
   /** Phrase du motif du dernier refus de photo, tant que la photo est « à refaire ». */
   readonly motifPhoto: string | null;
   readonly accordLe: Date | null;
@@ -33,6 +35,8 @@ interface Ligne {
   readonly slug: string;
   readonly status: string;
   readonly photoEtat: string;
+  readonly photoKind?: string;
+  readonly photoUrl256?: string | null;
   readonly photoRefusMotif: string | null;
   readonly pageClauseAccordAt: Date | null;
   readonly pageClauseAccordVersion?: string | null;
@@ -46,6 +50,7 @@ const VIDE: PageEquipeDeLApporteur = {
   membreId: null,
   slug: null,
   photo: "aucune",
+  photoAffichee: false,
   motifPhoto: null,
   accordLe: null,
   accordVersion: null,
@@ -73,6 +78,7 @@ export function pageEquipeDepuisLigne(l: Ligne | null): PageEquipeDeLApporteur {
     membreId: l.id,
     slug: l.slug,
     photo,
+    photoAffichee: photo !== "aucune" && l.photoKind === "reelle" && Boolean(l.photoUrl256),
     motifPhoto:
       photo === "a_refaire" && l.photoRefusMotif ? texteMotifRefusPhoto(l.photoRefusMotif) : null,
     accordLe: l.pageClauseAccordAt ?? l.publicationConsentAt,
@@ -92,6 +98,8 @@ export async function lirePageEquipeDeLApporteur(
       slug: true,
       status: true,
       photoEtat: true,
+      photoKind: true,
+      photoUrl256: true,
       photoRefusMotif: true,
       pageClauseAccordAt: true,
       pageClauseAccordVersion: true,
@@ -101,4 +109,23 @@ export async function lirePageEquipeDeLApporteur(
     },
   });
   return pageEquipeDepuisLigne(l);
+}
+
+export interface FicheEquipeALier {
+  readonly id: string;
+  /** Prénom seulement : la page publique ne porte jamais le nom de famille. */
+  readonly prenom: string;
+  readonly slug: string;
+  readonly statut: string;
+}
+
+/** Fiches équipe pas encore reliées à un dossier apporteur (les plus récentes d'abord, 50 au plus). */
+export async function lireFichesEquipeALier(): Promise<FicheEquipeALier[]> {
+  const lignes = await prisma.teamMember.findMany({
+    where: { apporteurReseauId: null, erasureRequestedAt: null, status: { not: "retire" } },
+    select: { id: true, firstName: true, slug: true, status: true },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  });
+  return lignes.map((l) => ({ id: l.id, prenom: l.firstName, slug: l.slug, statut: l.status }));
 }

@@ -15,6 +15,7 @@ import { AdminCard } from "@/components/admin/ui";
 import type { EmailDeLaFiche } from "@/features/admin-emails/emails-de-la-personne";
 import { rattachement } from "@/features/admin-emails/libelle-rattachement";
 import { libelleStatutLigne } from "@/features/admin-emails/statut-libelles";
+import type { PieceJointeLien } from "@/features/apporteurs-reseau/lien-piece-jointe";
 
 /** Heure de Paris : la console est française, et l'heure du serveur ne l'est pas. */
 const dateHeure = (d: Date) =>
@@ -36,6 +37,7 @@ export function EmailsEnvoyesDeLaFiche({
   libelleGabarit,
   estAutomatique,
   panne = false,
+  pieceJointe,
 }: {
   /** Titre du bloc, sans le compteur : « Historique des e-mails ». */
   titre: string;
@@ -52,6 +54,11 @@ export function EmailsEnvoyesDeLaFiche({
   estAutomatique?: (jobId: string | null | undefined) => boolean;
   /** La lecture a échoué : on le dit, on ne fait pas croire à une boîte vide. */
   panne?: boolean;
+  /**
+   * Dit où ouvrir une pièce jointe (« Ouvrir », « (non conservée) », « (accès réservé) »). Absent :
+   * la liste de noms seule, comme avant (les autres fiches ne l'utilisent pas).
+   */
+  pieceJointe?: (nomFichier: string) => PieceJointeLien;
 }): React.ReactElement {
   // « prévu le … » n'a de sens que pour une ligne encore en attente dont
   // l'échéance n'est pas passée ; sinon c'est la date de la ligne qui compte.
@@ -138,7 +145,34 @@ export function EmailsEnvoyesDeLaFiche({
                       {e.destinataire ?? "—"}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
-                      {pieces || "—"}
+                      {pieceJointe && (e.piecesJointes ?? []).length > 0 ? (
+                        <ul className="flex flex-col gap-[var(--space-admin-1)]">
+                          {(e.piecesJointes ?? []).map((nom, i) => {
+                            const p = pieceJointe(nom);
+                            return (
+                              <li key={`${nom}-${i}`}>
+                                {nom}{" "}
+                                {p.etat === "lien" ? (
+                                  <a
+                                    href={p.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="underline"
+                                  >
+                                    Ouvrir
+                                  </a>
+                                ) : (
+                                  <span className="text-[color:var(--color-admin-fg-muted)]">
+                                    {p.etat === "reserve" ? "(accès réservé)" : "(non conservée)"}
+                                  </span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      ) : (
+                        pieces || "—"
+                      )}
                     </td>
                     <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
                       {libelleStatutLigne({ status: e.status, bounceType: e.bounceType ?? null })}

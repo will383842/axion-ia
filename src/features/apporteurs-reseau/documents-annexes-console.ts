@@ -339,3 +339,81 @@ export async function remplacerDocumentAnnexe(input: {
     };
   }
 }
+
+export interface DocumentRemisDeLaFiche {
+  documentId: string;
+  /** Nom lisible (« Guide de démarrage »). */
+  nom: string;
+  /** Numéro de la version jointe ; `null` si elle n'est plus au registre des versions. */
+  versionNumero: number | null;
+  sha256: string;
+  /** Texte clair du dernier envoi : « Contrat signé », « Renvoi du contrat », « Lien du dossier ». */
+  quand: string;
+  dernierEnvoi: Date;
+  /** Vrai si cette version peut être rouverte (route des documents, `?version=`). */
+  versionRetrouvable: boolean;
+}
+
+/**
+ * « Documents remis » d'UN apporteur : pour chaque document annexe et chaque version jointe à un de
+ * ses e-mails, le dernier envoi. Lecture seule. Une panne est DITE (`panne`), jamais rendue comme une
+ * liste vide ; une table absente (fenêtre de mise en ligne) est une liste vide.
+ */
+export async function lireDocumentsRemisDeLApporteur(
+  apporteurId: string,
+): Promise<{ documents: DocumentRemisDeLaFiche[]; panne: boolean }> {
+  try {
+    const requete = {
+      where: { apporteurId },
+      orderBy: { remisAt: "desc" as const },
+      take: 500,
+      select: { documentId: true, versionSha256: true, contexte: true, remisAt: true },
+    };
+    type Remise = { documentId: string; versionSha256: string; contexte: string; remisAt: Date };
+    const lues = async (lire: () => Promise<Remise[]>): Promise<Remise[]> => {
+      try {
+        return await lire();
+      } catch (err) {
+        if (tableAbsente(err)) return [];
+        throw err;
+      }
+    };
+    const [anciennes, etendues] = await Promise.all([
+      lues(() => prisma.apporteurDocumentRemis.findMany(requete)),
+      lues(() => prisma.documentEnvoyeRemis.findMany(requete)),
+    ]);
+    const lignes = [...anciennes, ...etendues].sort(
+      (a, b) => b.remisAt.getTime() - a.remisAt.getTime(),
+    );
+    const vus = new Set<string>();
+    const gardees = lignes.filter((l) => {
+      const cle = `${l.documentId}:${l.versionSha256}`;
+      if (vus.has(cle)) return false;
+      vus.add(cle);
+      return true;
+    });
+    const versions = new Map<string, LigneVersion[]>();
+    for (const id of new Set(gardees.map((l) => l.documentId)))
+      versions.set(id, await versionsDe(id));
+    return {
+      documents: gardees.map((l) => {
+        const liste = versions.get(l.documentId) ?? [];
+        const rang = liste.findIndex((v) => v.sha256 === l.versionSha256);
+        const doc = DOCUMENTS_ANNEXES.find((d) => d.id === l.documentId);
+        return {
+          documentId: l.documentId,
+          nom: doc ? nomDuDocument(doc.libelleConsole) : l.documentId,
+          versionNumero: rang >= 0 ? rang + 1 : null,
+          sha256: l.versionSha256,
+          quand: QUAND[l.contexte] ?? l.contexte,
+          dernierEnvoi: l.remisAt,
+          versionRetrouvable: rang >= 0,
+        };
+      }),
+      panne: false,
+    };
+  } catch (err) {
+    signalerErreurReseau("documents annexes : remises d'un apporteur", err);
+    return { documents: [], panne: true };
+  }
+}

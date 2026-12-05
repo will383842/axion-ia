@@ -13,6 +13,7 @@
  * section est ouverte. L'onglet actif porte `aria-current="page"`.
  */
 
+import { useEffect, useRef } from "react";
 import { useSelectedLayoutSegments } from "next/navigation";
 
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
@@ -45,7 +46,7 @@ export const SECTIONS_APPORTEURS: ReadonlyArray<LienSection> = [
     libelle: "Commissions",
     chemin: "/commissions",
     sousLiens: [
-      { cle: "", libelle: "Commissions", chemin: "/commissions" },
+      { cle: "", libelle: "Toutes les commissions", chemin: "/commissions" },
       { cle: "journal", libelle: "Journal des autofactures", chemin: "/commissions/journal" },
     ],
   },
@@ -81,8 +82,16 @@ export function SousNavApporteurs({ base }: { base: string }): React.ReactElemen
       ? segments[1]
       : "";
 
+  // Huit onglets : sur un écran étroit la barre défile ; l'onglet actif doit y rester visible.
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const actif = ref.current?.querySelector<HTMLElement>('a[aria-current="page"]');
+    actif?.scrollIntoView?.({ block: "nearest", inline: "center" });
+  }, [cleActive, sousActif]);
+
   return (
     <nav
+      ref={ref}
       aria-label="Sections des apporteurs d'affaires"
       className="mx-auto flex w-full max-w-[1280px] flex-col gap-[var(--space-admin-3)] px-[var(--space-admin-6)] pt-[var(--space-admin-5)]"
     >
