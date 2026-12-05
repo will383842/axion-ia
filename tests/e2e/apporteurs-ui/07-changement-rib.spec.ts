@@ -44,8 +44,8 @@ test.describe.serial("@apporteur parcours 7 — RIB et masquage de l'IBAN", () =
     expect(brut, "colonne IBAN renseignée").not.toBe("");
     expect(brut, "la colonne est chiffrée").not.toContain(IBAN.slice(4, 16));
     await loginAsAdmin(page);
-    // La fiche s'ouvre par onglets : l'IBAN masqué est dans « Dossier et pièces ».
-    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=dossier`, {
+    // La fiche s'ouvre par onglets : l'IBAN masqué est dans l'onglet « Contrat » (OngletContrat), pas dans « Dossier et pièces ».
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=contrat`, {
       waitUntil: "domcontentloaded",
     });
     const main = page.locator("main");
