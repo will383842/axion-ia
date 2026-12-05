@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard, AdminEmptyState } from "@/components/admin/ui";
 import { MOTIFS_REVOCATION_INVITATION } from "@/lib/reviews/config";
+import { effetsDesMotifs, LIBELLE_MOTIF_REVOCATION } from "@/lib/reviews/motifs-sollicitation";
 import { LIBELLE_RAISON, listerPrestationsSansDemande } from "@/server/reviews/sans-demande";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { demanderAvisManuelForm, nePasSolliciterForm } from "./actions";
@@ -11,12 +12,7 @@ import { demanderAvisManuelForm, nePasSolliciterForm } from "./actions";
 export const dynamic = "force-dynamic";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
-const MOTIFS: Record<string, string> = {
-  remise_temoignage: "Remise contre témoignage",
-  client_refuse: "Ne souhaite pas être sollicité",
-  litige: "Litige en cours",
-  autre: "Autre raison",
-};
+const MOTIFS = LIBELLE_MOTIF_REVOCATION;
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
@@ -54,6 +50,16 @@ export default async function Page({ params, searchParams }: PageProps) {
         </p>
       ) : null}
       <AdminCard>
+        <details className="admin-meta-small mb-3">
+          <summary>Que fait « Ne pas solliciter » selon le motif ?</summary>
+          <ul className="mt-2 list-disc pl-5">
+            {effetsDesMotifs().map((e) => (
+              <li key={e.motif}>
+                <strong>{e.libelle}</strong> : {e.effet}
+              </li>
+            ))}
+          </ul>
+        </details>
         {lignes.length === 0 ? (
           <AdminEmptyState
             title="Aucune prestation en attente"

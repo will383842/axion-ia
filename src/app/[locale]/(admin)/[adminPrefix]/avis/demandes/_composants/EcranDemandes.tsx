@@ -9,6 +9,7 @@ import {
   AdminBadge,
 } from "@/components/admin/ui";
 import { LIBELLE_ETAT, type PublicDemandes, type ReglageDemandes } from "@/lib/reviews/demandes";
+import { effetsDesMotifs, LIBELLE_MOTIF_REVOCATION } from "@/lib/reviews/motifs-sollicitation";
 import { MOTIFS_REVOCATION_INVITATION } from "@/lib/reviews/config";
 import { getOffre } from "@/lib/reviews/offres";
 import type { LigneInvitation } from "@/server/reviews/invitations-liste";
@@ -18,12 +19,7 @@ import { basculerDemandesForm, revoquerInvitationForm } from "../actions";
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
 const jour = (d: Date | null) => (d ? DATE.format(d) : "—");
 
-const MOTIFS_LIBELLE: Record<string, string> = {
-  remise_temoignage: "Remise contre témoignage",
-  client_refuse: "Ne souhaite pas être sollicité",
-  litige: "Litige en cours",
-  autre: "Autre raison",
-};
+const MOTIFS_LIBELLE: Record<string, string> = LIBELLE_MOTIF_REVOCATION;
 
 export function EcranDemandes({
   public: p,
@@ -100,6 +96,18 @@ export function EcranDemandes({
           />
         ) : (
           <div className="overflow-x-auto">
+            {peutModifier ? (
+              <details className="admin-meta-small mb-3">
+                <summary>Que fait « Révoquer » selon le motif ?</summary>
+                <ul className="mt-2 list-disc pl-5">
+                  {effetsDesMotifs().map((e) => (
+                    <li key={e.motif}>
+                      <strong>{e.libelle}</strong> : {e.effet}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
             <table className="admin-table w-full">
               <thead>
                 <tr>
