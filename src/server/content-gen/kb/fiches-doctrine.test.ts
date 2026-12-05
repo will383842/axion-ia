@@ -94,8 +94,10 @@ describe("toutes les organisations, aucune mention de Grenoble", () => {
     ).map((f) => f.id);
     expect(fautifs).toEqual([]);
   });
-  it("audit-054 : l'offre « Audit ETI » ne ferme pas le public", () => {
-    expect(parId("audit-054").text).not.toMatch(/PME seulement|jamais/i);
+  it("audit-054 : l'offre d'audit reste sur devis et ne cible pas une seule taille", () => {
+    const { text } = parId("audit-054");
+    expect(text).toContain("sur devis");
+    expect(text).not.toMatch(/\bPME\b|\bTPE\b|seulement|uniquement|jamais/i);
   });
   it("aucune fiche ne mentionne Grenoble", () => {
     const fautifs = TOUS.filter((f) => /grenobl/i.test(`${f.text} ${f.source} ${f.sourceUrl}`)).map(

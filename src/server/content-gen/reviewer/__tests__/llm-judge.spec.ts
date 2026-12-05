@@ -380,8 +380,8 @@ describe("JUDGE_SYSTEM_PROMPT — doctrine Axion-IA (audit 24/10/2026)", () => {
     expect(JUDGE_SYSTEM_PROMPT).toContain("P0 doctrine Axion-IA");
   });
 
-  it("nomme la cible : dirigeant d'une petite entreprise, plus PME/ETI", () => {
-    expect(JUDGE_SYSTEM_PROMPT).toContain("dirigeant d'une petite entreprise");
+  it("nomme la cible : le décideur du public visé, plus PME/ETI", () => {
+    expect(JUDGE_SYSTEM_PROMPT).toContain("decideur du public vise");
     expect(JUDGE_SYSTEM_PROMPT).not.toContain("lecteur PME/ETI");
   });
 });

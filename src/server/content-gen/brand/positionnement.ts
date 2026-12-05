@@ -16,6 +16,7 @@ export const MARQUEUR_POSITIONNEMENT = "POSITIONNEMENT AXION-IA";
 
 /** Lignes communes : forme interdite et fond interdit (bloqué automatiquement). */
 const LIGNES_INTERDITS = `Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité. Chaque texte parle à un public précis, avec ses mots. Écrire « PME » dans un titre seulement si le texte vise vraiment des PME ; jamais « PME seulement ».
+Promesse interdite : aucune promesse sur les marchés publics ou les appels d'offres (ni gain, ni aide à y répondre, ni avantage).
 Forme interdite : l'étiquette abrégée qui colle « TPE » et « PME » par une barre oblique ou un tiret, tout slogan, la phrase « vous entendez parler d'IA partout… nous si » ou sa paraphrase proche, la même accroche que d'autres articles. Suis l'ANGLE D'ENTRÉE donné dans la consigne.
 Fond interdit (bloqué automatiquement, l'article part en relecture), y compris dans le titre, la méta, la réponse directe, la FAQ, le point clé et l'avis : Qualiopi ; CPF, Mon Compte Formation, RNCP ; financement « à 100 % », « intégral » ou « gratuit » ; OPCO ou France Travail ; partenariat, label ou client nommé ; cas client, témoignage ou résultat chiffré attribué à Axion-IA ; statistique attribuée à Axion-IA ; « garanti », « sans risque » ; une ville comme base d'Axion-IA (Axion-IA intervient partout en France) ; Grenoble ; réservation ou paiement en ligne ; TVA non facturée.`;
 
