@@ -390,6 +390,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
   "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
   "apporteur-coordonnees.tsx", // adresse e-mail corrigée depuis la console (lot L8) : apporteur déjà inscrit, aucun montant
+  // Annonce d'un challenge (A2) : apporteur SOUS CONTRAT ; le montant vient de la règle de l'encart, pas d'un barème.
+  "apporteur-challenge-annonce.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

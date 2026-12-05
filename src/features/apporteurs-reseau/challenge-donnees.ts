@@ -8,8 +8,10 @@
 import { prisma } from "@/lib/prisma";
 
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
+  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
@@ -151,6 +153,8 @@ export interface VueChallengeDuMois {
 export async function lireChallengeDuMois(
   aujourdhui: string = jourDeParis(new Date()),
 ): Promise<VueChallengeDuMois | null> {
+  // Interrupteur de l'espace éteint : l'e-mail ne montre pas un challenge que l'espace cache.
+  if (!challengesEspaceActifs()) return null;
   try {
     const c = await prisma.challengeApporteur.findFirst({
       where: {
@@ -213,7 +217,6 @@ export async function lireReglementChallenge(
       id,
       statut: { in: ["publie", "archive"] },
       publieAt: { not: null },
-      debutLe: { lte: deJour(aujourdhui) },
     },
     select: {
       titre: true,
@@ -226,6 +229,14 @@ export async function lireReglementChallenge(
     },
   });
   if (!c || !estLisible(c)) return null;
+  // Le premier jour est jugé ici (fonction pure) : un challenge annoncé (publié, premier jour dans
+  // la fenêtre d'annonce) a un règlement lisible avant de commencer ; un archivé n'est jamais annoncé.
+  const debutLe = enJour(c.debutLe);
+  if (
+    debutLe > aujourdhui &&
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+  )
+    return null;
   return {
     titre: c.titre,
     reglement: c.reglement,
@@ -276,6 +287,8 @@ export interface ChallengeConsole extends SaisieChallenge {
   creeAt: Date;
   /** Version affichée : la publication refuse si la ligne a changé depuis. */
   version: string;
+  /** Jour de Paris de l'archivage ; null si non archivé. */
+  archiveLe?: string | null;
 }
 
 type Ligne = {
@@ -294,6 +307,7 @@ type Ligne = {
   publieAt: Date | null;
   creeAt: Date;
   majAt: Date;
+  archiveAt?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -313,6 +327,7 @@ function versConsole(c: Ligne): ChallengeConsole {
     publieAt: c.publieAt,
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
+    archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
   };
 }
 
@@ -389,6 +404,8 @@ export async function publierChallenge(
       if (!c || c.statut !== "brouillon") return refus("pas_publiable");
       // Ce que l'administrateur a relu doit être ce qui est figé.
       if (c.majAt.toISOString() !== version) return refus("modifie");
+      // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
+      if (c.paiementJusquAu === null) return refus("sans_date_limite");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)

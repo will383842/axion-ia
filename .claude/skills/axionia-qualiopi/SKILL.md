@@ -12,8 +12,8 @@ description: >-
   mode auditeur, le CRM/devis/offres_site et la conformité RGPD. Stack RÉELLE imposée : Next.js 16.2
   App Router + Prisma 5.22 + Postgres + NextAuth 5 (2FA) + BullMQ + @react-pdf/renderer + nodemailer +
   @anthropic-ai/sdk + next-intl (FR canonique) + Tailwind v4 tokens @theme. Server Actions (pas REST),
-  admin sous src/app/[locale]/(admin)/[adminPrefix]/**, charte Editorial Premium Light (terracotta
-  #c24a1b, bleu #1a4dd9, ivoire #faf8f3, mocha #2a2520, Manrope/Fraunces/Inconsolata). Respecte le
+  admin sous src/app/[locale]/(admin)/[adminPrefix]/**, charte docs/charte/CHARTE-AXION-IA-COM.md (orange brique
+  #b23f16, ivoire #faf8f3, mocha #2a2520, aucun bleu, Manrope/Fraunces/Inconsolata ; nom « Axion-IA.com »). Respecte le
   contrat de build stub.invalid (ADR 0026), les budgets Web Vitals, et le SSOT pricing.ts. Déclencheurs :
   « Qualiopi », « Formation Engine », « organisme de formation », « NDA / DREETS », « OPCO / subrogation »,
   « CPF / EDOF », « France Travail / POEI », « certificat de réalisation », « émargement / relevé de

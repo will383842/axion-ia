@@ -24,12 +24,12 @@ const db = vi.hoisted(() => ({
   casse: false,
   evenementsCasses: false,
 }));
-const revalider = vi.hoisted(() => vi.fn(async (_: { paths?: string[] }) => ({ ok: true })));
+const revalider = vi.hoisted(() => vi.fn(async (_slug: string) => true));
 const signaler = vi.hoisted(() => vi.fn());
 const alerte = vi.hoisted(() => vi.fn(async (_a: { jobId: string }) => true));
 const dejaEnvoyeMock = vi.hoisted(() => vi.fn(async (_j: string) => false));
 
-vi.mock("@/server/content-gen/shared/revalidate-content", () => ({ revalidateContent: revalider }));
+vi.mock("@/lib/equipe/revalider-distant", () => ({ revaliderFicheDepuisLeWorker: revalider }));
 vi.mock("../alerte-interne", () => ({ alerteInterne: alerte }));
 vi.mock("../commissions", () => ({ dejaEnvoye: dejaEnvoyeMock }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: signaler }));
@@ -225,9 +225,10 @@ describe("retirerPageEquipeDeLApporteur", () => {
     ]);
     expect(db.consentements.every((c) => c.action === "optout")).toBe(true);
     expect(JSON.stringify(db.evenements)).not.toMatch(/camille/i);
-    expect(revalider).toHaveBeenCalledWith({
-      paths: ["/fr/equipe/camille", "/fr/equipe", "/sitemap.xml"],
-    });
+    expect(revalider).toHaveBeenCalledWith("camille");
+    // les chemins posés par ce module incluent le plan des fiches
+    const { cheminsPublicsFiche } = await import("@/lib/equipe/chemins-publics");
+    expect(cheminsPublicsFiche("camille")).toContain("/sitemap/pages.xml");
   });
 
   it("C1a : le retrait par le worker supprime les 14 fichiers de la photo (variantes, logo, hérités)", async () => {
@@ -319,7 +320,7 @@ describe("retirerPageEquipeDeLApporteur", () => {
   });
 
   it("revalidation en échec : le retrait est quand même fait", async () => {
-    revalider.mockResolvedValueOnce({ ok: false });
+    revalider.mockResolvedValueOnce(false);
     const f = fiche();
     db.membres.push(f);
     const r = await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
@@ -405,7 +406,7 @@ describe("retrait : idempotence, verrou, reprise", () => {
   });
 
   it("revalidation ratée : trace écrite, retentée au passage suivant, puis plus rien", async () => {
-    revalider.mockResolvedValueOnce({ ok: false });
+    revalider.mockResolvedValueOnce(false);
     const f = fiche();
     db.membres.push(f);
     await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
@@ -584,7 +585,7 @@ describe("branchements (verrous de source)", () => {
       .join("\n");
     expect(imports).not.toMatch(/server-only|next\/cache/);
     // C1a : seul `photo-variantes` (sans `server-only`) est permis, pour la liste unique des fichiers.
-    expect(imports).not.toMatch(/server\/equipe\/(?!photo-variantes")|equipe\/revalider/);
+    expect(imports).not.toMatch(/server\/equipe\/(?!photo-variantes")|equipe\/revalider(?!-distant)/);
     expect(imports).toMatch(/@\/server\/equipe\/photo-variantes"/);
   });
 });
