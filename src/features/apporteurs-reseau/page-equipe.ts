@@ -39,7 +39,9 @@ import { lireDossierParLien } from "./donnees";
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
 import {
   CLAUSE_PAGE_EQUIPE,
+  ACCORD_PAGE_V2,
   CONSENTEMENT_PAGE_EQUIPE,
+  CONSENTEMENT_PAGE_EQUIPE_V2,
   accordPageEquipeRecevable,
   peutDemanderSaPage,
   prenomPourLaPage,
@@ -65,6 +67,8 @@ export interface DemandePage {
   readonly photo: Buffer | null;
   /** Ville affichée seulement si l'apporteur la choisit ; sinon le département. */
   readonly afficherVille?: boolean;
+  /** Version de l'accord : « v1 » (défaut, clause du contrat) ou « v2 » (accord autonome). */
+  readonly versionAccord?: "v1" | "v2";
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -141,8 +145,14 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   }
 
   // 3. Validation stricte, avant tout effet.
+  const v2 = entree.versionAccord === "v2";
   if (!accordPageEquipeRecevable(entree.accord)) {
-    return refus("accord", "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».");
+    return refus(
+      "accord",
+      v2
+        ? "Cochez la case pour donner votre accord de publication."
+        : "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».",
+    );
   }
   const schema = schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
   if (!schema) return refus("erreur", MESSAGE_PAGE_INDISPONIBLE);
@@ -193,7 +203,8 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
 
   // 4. Effet : une seule transaction.
   const maintenant = new Date();
-  const accord = CONSENTEMENT_PAGE_EQUIPE;
+  const accord = v2 ? CONSENTEMENT_PAGE_EQUIPE_V2 : CONSENTEMENT_PAGE_EQUIPE;
+  const versionClause = v2 ? ACCORD_PAGE_V2.version : CLAUSE_PAGE_EQUIPE.version;
   const versionPhoto = TEAM_CONSENT_VERSION_COURANTE.photo;
   const emailHash = hashEmailForLookup(dossier.email);
   const personKey =
@@ -259,7 +270,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           publicationConsentAt: maintenant,
           publicationConsentVersion: accord.version,
           pageClauseAccordAt: maintenant,
-          pageClauseAccordVersion: CLAUSE_PAGE_EQUIPE.version,
+          pageClauseAccordVersion: versionClause,
           consentSource: SOURCE_ESPACE_APPORTEUR,
           // Jamais de LinkedIn pour un apporteur.
           linkedinUrl: null,
@@ -331,7 +342,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
           answers: {
             ...v,
-            clause: { version: CLAUSE_PAGE_EQUIPE.version, at: maintenant.toISOString() },
+            clause: { version: versionClause, at: maintenant.toISOString() },
           },
           status: "recue",
           ipHash: hashIp(entree.ip),
@@ -374,7 +385,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           details: {
             version: QUESTIONNAIRE_APPORTEUR,
             photo_jointe: avecPhoto,
-            clause: CLAUSE_PAGE_EQUIPE.version,
+            clause: versionClause,
             accord: accord.version,
           },
         },
