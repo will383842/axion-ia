@@ -4201,7 +4201,7 @@ export const PLAN_365: ReadonlyArray<SujetPlan365> = [
     n: 289,
     jourCible: "2027-09-15",
     id: "C087",
-    question: "Article 4 de l'AI Act : dois-je prouver que mes salariés sont formés à l'IA ?",
+    question: "Article 4 de l'AI Act : quelles mesures pour la maîtrise de l'IA de mes salariés ?",
     motCle: "article 4 AI Act maîtrise de l'IA",
     intention: "information",
     modele: "faq",
