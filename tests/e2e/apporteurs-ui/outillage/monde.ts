@@ -284,7 +284,8 @@ async function main(): Promise<void> {
       break;
     }
     case "releve": {
-      // Relevé mensuel FICTIF d'un apporteur (état « préparé », jamais envoyé) : contenu calculé par le code
+      // Relevé mensuel FICTIF d'un apporteur (état « préparé » ; `envoye: true` = déjà remis, le seul état qui
+      // porte « Établir un relevé rectificatif » ; rien n'est jamais réellement envoyé) : contenu calculé par le code
       // de production sur une commission fictive, PDF rendu et déposé dans le faux R2.
       const periode = String(a["periode"] ?? "2026-10");
       const apporteurId = String(a["apporteurId"]);
@@ -337,16 +338,31 @@ async function main(): Promise<void> {
       } as never;
       const { contenu } = calculerReleve(entree);
       const numero = `REL-${periode}-${u.slice(-4)}`;
-      const pdf = await rendreEtStockerPdfReleve(contenu, `e2e/releves/${numero}.pdf`, {
-        numero,
-        destinataire: "Apporteur Fictif",
-      });
+      // Sans faux R2 (CI : aucun service de stockage), le PDF n'est pas déposé : la ligne porte une
+      // clé et une empreinte fictives. Les écrans de la fiche n'ont besoin que de la ligne ; le
+      // téléchargement du PDF reste couvert là où le faux R2 existe (bac à sable local).
+      const r2Present =
+        Boolean(process.env["R2_ACCESS_KEY_ID"]) && Boolean(process.env["R2_SECRET_ACCESS_KEY"]);
+      const pdf = r2Present
+        ? await rendreEtStockerPdfReleve(contenu, `e2e/releves/${numero}.pdf`, {
+            numero,
+            destinataire: "Apporteur Fictif",
+          })
+        : { r2Key: `e2e/releves/${numero}.pdf`, sha256: "0".repeat(64) };
       const r = await prisma.releveMensuelApporteur.create({
         data: {
           numero,
           apporteurId,
           periode,
-          statut: "prepare",
+          statut: a["envoye"] === true ? "envoye" : "prepare",
+          ...(a["envoye"] === true
+            ? {
+                prisAt: new Date(),
+                envoyeAt: new Date(),
+                envoyePar: "e2e",
+                emailJobId: `e2e-${numero}`,
+              }
+            : {}),
           coupureAt: new Date(contenu.coupureAt),
           contenu: contenu as never,
           empreinteSha256: empreinteContenu(contenu),
@@ -394,6 +410,19 @@ async function main(): Promise<void> {
         select: { id: true },
       });
       sortie = { id: r.id };
+      break;
+    }
+    case "statut": {
+      // Change le statut d'un apporteur (écran déjà ouvert devenu périmé : le serveur doit refuser seul).
+      await prisma.apporteurReseau.update({
+        where: { id: String(a["apporteurId"]) },
+        data: {
+          statut: String(a["statut"]) as never,
+          // Comme un vrai refus : le garde des coordonnées lit `refuseAt`.
+          ...(a["statut"] === "refuse" ? { refuseAt: new Date() } : {}),
+        },
+      });
+      sortie = { ok: true };
       break;
     }
     case "changement-iban-ouvert": {

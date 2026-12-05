@@ -22,7 +22,7 @@ export function SerieDouzeMois({ points }: { points: readonly PointMois[] }) {
               style={{ height: `${hauteurs[i]}%` }}
               className={
                 p.source === "releves"
-                  ? "min-h-px rounded-t bg-[color:var(--color-admin-info)]"
+                  ? "min-h-px rounded-t bg-[color:var(--color-admin-accent)]"
                   : "min-h-px rounded-t bg-[color:var(--color-admin-neutral-soft)]"
               }
             />
@@ -37,7 +37,8 @@ export function SerieDouzeMois({ points }: { points: readonly PointMois[] }) {
         ))}
       </div>
       <figcaption className="mt-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-        Facturé HT par mois. Bleu : lu sur les relevés préparés ; gris : calcul direct, indicatif.
+        Facturé HT par mois. Terracotta : lu sur les relevés préparés ; gris : calcul direct,
+        indicatif.
       </figcaption>
     </figure>
   );

@@ -152,7 +152,7 @@ describe("(a bis) l'écran ne propose le bouton qu'au super_admin", () => {
       "utf8",
     );
     expect(src).toMatch(
-      /peutEngager\(acces\.role, "valider_changement_iban"\)\s*\?\s*\(\s*<CorrigerCoordonnees/,
+      /peutEngager\((?:acces\.)?role, "valider_changement_iban"\)\s*\?\s*\(\s*<CorrigerCoordonnees/,
     );
   });
 });

@@ -486,7 +486,7 @@ export default async function FaqEntryPage({ params }: Props) {
                       >
                         équipe Axion-IA
                       </a>
-                      , cabinet IA opérationnel français —{" "}
+                      , spécialiste français de l&apos;IA opérationnelle —{" "}
                       {new Date(reviewedAt).toLocaleDateString("fr-FR", {
                         year: "numeric",
                         month: "long",

@@ -62,6 +62,7 @@ function formulaire(extra: Record<string, string> = {}): FormData {
     statutJuridique: "micro_entrepreneur",
     regimeTva: "franchise_293b",
     iban: "FR7630006000011234567890189",
+    telephone: "0612345678",
     ...extra,
   };
   for (const [k, v] of Object.entries(base)) fd.set(k, v);
@@ -181,6 +182,26 @@ describe("07/10 : l'étape 1 enregistre le nom et le téléphone tout de suite",
       telephone: "06 12 34 56 78",
       nom: "Durand",
     });
+  });
+
+  it("téléphone vide ou blanc : refusé à l'étape 1, rien n'est écrit", async () => {
+    for (const vide of [undefined, "", "   "]) {
+      const fd = new FormData();
+      fd.set("id", ID);
+      fd.set("jeton", JETON);
+      if (vide !== undefined) fd.set("telephone", vide);
+      expect(await enregistrerCoordonneesAction(fd)).toMatchObject({ ok: false });
+    }
+    expect(h.enregistrerCoordonnees).not.toHaveBeenCalled();
+  });
+
+  it("téléphone vide : l'enregistrement de l'activité (étape 2) est refusé aussi", async () => {
+    for (const vide of ["", "   "]) {
+      expect(await enregistrerActiviteAction(formulaire({ telephone: vide }))).toMatchObject({
+        ok: false,
+      });
+    }
+    expect(h.enregistrerActivite).not.toHaveBeenCalled();
   });
 
   it("téléphone invalide : refusé, rien n'est écrit", async () => {

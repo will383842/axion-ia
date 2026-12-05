@@ -68,6 +68,7 @@ function LignePiece({
 }: {
   apporteurId: string;
   piece: PieceAffichee;
+  /** Jugement possible (dossier modifiable ET droit de juger). */
   modifiable: boolean;
   onRemplacer?: ((cible: CibleDepot) => void) | undefined;
 }) {
@@ -114,42 +115,16 @@ function LignePiece({
             Fichier effacé après vérification
           </span>
         ) : piece.lienOuvrir ? (
-          <>
-            <VisionneusePiece
-              lien={piece.lienOuvrir}
-              nomFichier={piece.nomFichier}
-              libelle={LIBELLE_PIECE[piece.type]}
-            />
-            <a
-              className="admin-button-secondary"
-              href={piece.lienOuvrir}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Ouvrir
-            </a>
-          </>
+          <VisionneusePiece
+            lien={piece.lienOuvrir}
+            nomFichier={piece.nomFichier}
+            libelle={LIBELLE_PIECE[piece.type]}
+          />
         ) : (
           <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Fichier effacé après vérification
           </span>
         )}
-        {onRemplacer ? (
-          <button
-            type="button"
-            className="admin-button-secondary"
-            aria-label={`Remplacer : ${nomPiece}`}
-            onClick={() =>
-              onRemplacer({
-                type: piece.type,
-                ...(piece.type === "autre" ? { remplaceId: piece.id } : {}),
-                ...(piece.libelle ? { libelle: piece.libelle } : {}),
-              })
-            }
-          >
-            Remplacer
-          </button>
-        ) : null}
         {modifiable && !piece.purgee ? (
           <>
             {piece.statut !== "conforme" ? (
@@ -192,9 +167,25 @@ function LignePiece({
               aria-label={`Demander de renvoyer : ${nomPiece}`}
               onClick={() => juger("a_retransmettre")}
             >
-              À retransmettre
+              Demander de renvoyer
             </button>
           </>
+        ) : null}
+        {onRemplacer && !piece.purgee ? (
+          <button
+            type="button"
+            className="admin-button-ghost"
+            aria-label={`Remplacer : ${nomPiece}`}
+            onClick={() =>
+              onRemplacer({
+                type: piece.type,
+                ...(piece.type === "autre" ? { remplaceId: piece.id } : {}),
+                ...(piece.libelle ? { libelle: piece.libelle } : {}),
+              })
+            }
+          >
+            Remplacer
+          </button>
         ) : null}
       </div>
       <MessageRetour retour={retour} />
@@ -275,6 +266,10 @@ function DemandePieces({
       className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
     >
       <h3 className="font-semibold">Demander les pièces à l&apos;apporteur</h3>
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Un e-mail qui liste seulement les pièces à retransmettre. Pour renvoyer tout le dossier avec
+        une note, utilisez « À compléter » dans la décision.
+      </p>
       {demande.lignes.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucune pièce à demander pour l&apos;instant.
@@ -365,10 +360,16 @@ export function PiecesVerification({
   modifiable,
   demande,
   baseEmailsEnvoyes = null,
+  peutJuger = true,
+  peutDeposer = true,
 }: {
   apporteurId: string;
   pieces: PieceAffichee[];
   modifiable: boolean;
+  /** Droit de juger (même garde que le serveur) : faux = ni Conforme ni renvoi. */
+  peutJuger?: boolean;
+  /** Droit de déposer et dossier encore ouvert : faux = ni « Déposer » ni « Remplacer ». */
+  peutDeposer?: boolean;
   /** Dossier « à vérifier » seulement : bloc « Demander les pièces à l'apporteur ». */
   demande?: DemandePiecesAffichee | undefined;
   /** Base du journal des e-mails envoyés (rôles autorisés) : lien « Voir l'e-mail envoyé ». */
@@ -388,17 +389,19 @@ export function PiecesVerification({
               key={p.id}
               apporteurId={apporteurId}
               piece={p}
-              modifiable={modifiable}
-              onRemplacer={setCible}
+              modifiable={modifiable && peutJuger}
+              onRemplacer={peutDeposer ? setCible : undefined}
             />
           ))}
         </ul>
       )}
-      <DeposerPieceAdmin
-        key={cible ? `${cible.type}-${cible.remplaceId ?? ""}` : "libre"}
-        apporteurId={apporteurId}
-        cible={cible}
-      />
+      {peutDeposer ? (
+        <DeposerPieceAdmin
+          key={cible ? `${cible.type}-${cible.remplaceId ?? ""}` : "libre"}
+          apporteurId={apporteurId}
+          cible={cible}
+        />
+      ) : null}
       {demande ? (
         <DemandePieces
           apporteurId={apporteurId}
