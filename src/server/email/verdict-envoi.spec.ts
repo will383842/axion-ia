@@ -103,6 +103,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       "apporteur-issue-absent",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
       "avis-demande-client",
+      // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.
+      "entreprise-demande-page-relance",
       "entreprise-information-coordonnees",
       "lead-apporteur-relance",
       // 2026-10-26 — les relances du questionnaire avant audit (l'invitation et la

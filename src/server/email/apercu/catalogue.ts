@@ -633,6 +633,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "entreprise-demande-page-relance": {
+    categorie: "commerce",
+    quand:
+      "Relance à J+2 puis J+7 ouvrés d'une entreprise qui a écrit depuis la page d'un collaborateur — gabarit livré (E7a), émetteur non encore branché (E7b) : rien ne part",
+    destinataire: "l'entreprise qui a écrit",
+    source: null,
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:

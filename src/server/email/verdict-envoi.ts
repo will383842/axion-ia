@@ -90,6 +90,8 @@ export const MODELES_REPONSE_A_UN_DROIT: ReadonlySet<string> = new Set(["gdpr-ex
  */
 export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = new Set([
   "lead-apporteur-relance",
+  // Pages des collaborateurs, E7a : relances J+2 / J+7 d'une entreprise qui a écrit depuis une page.
+  "entreprise-demande-page-relance",
   "apporteur-invitation-appel",
   // 2026-09-27 — les rappels J+3 / J+7 de l'invitation : une personne opposée
   // ne les reçoit pas, et l'opposition est relue au départ par le worker.

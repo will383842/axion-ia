@@ -257,6 +257,10 @@ import {
 } from "./apporteur-coordonnees";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
+  EntrepriseDemandePageRelanceEmail,
+  entrepriseDemandePageRelanceSubject,
+} from "./entreprise-demande-page-relance";
+import {
   ApporteurDemandeViaPageEmail,
   apporteurDemandeViaPageSubject,
 } from "./apporteur-demande-via-page";
@@ -763,6 +767,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-demande-via-page": {
     subject: apporteurDemandeViaPageSubject,
     component: ApporteurDemandeViaPageEmail,
+  },
+  "entreprise-demande-page-relance": {
+    subject: entrepriseDemandePageRelanceSubject,
+    component: EntrepriseDemandePageRelanceEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,

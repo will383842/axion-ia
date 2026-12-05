@@ -233,6 +233,7 @@ export const LIBELLE_TEMPLATE_EMAIL: Record<string, string> = {
   "apporteur-coordonnees-corrigees": "Apporteur : adresse e-mail corrigée par la console",
   "apporteur-photo-a-refaire": "Apporteur : photo de la page Équipe à refaire",
   "apporteur-demande-via-page": "Apporteur : une entreprise a écrit depuis sa page",
+  "entreprise-demande-page-relance": "Entreprise : relance après une demande faite depuis une page",
   "apporteur-manquement": "Apporteur : manquement ou fraude notifié avec les faits (art. 4.5 bis)",
   "apporteur-commission-avoir-client":
     "Apporteur : commission réduite, annulée, retenue ou reprise après l'avoir du client (art. 4.5)",
