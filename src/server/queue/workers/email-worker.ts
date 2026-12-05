@@ -149,6 +149,8 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
   return null;
 }
 
+import { rebondDurDepuis } from "@/server/email/rebond-dur";
+import { signalerRetenueRebondAuDepart } from "@/server/email/alerte-retenue-depart";
 import { notePiecesFacultatives, resoudrePiecesJointes } from "@/server/email/pieces-jointes";
 // Pièces jointes : extraites dans `@/server/email/pieces-jointes` (partagées avec l'aperçu de la console).
 export {
@@ -370,6 +372,24 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           // Les sollicitations et gabarits relus au départ passent déjà par `verdictAvantEnvoi`.
           const trace =
             "Retenu à l'envoi : la personne a demandé l'effacement (mise à l'écart de tout envoi)";
+          if (job.id) {
+            await marquerAnnule(job.id, trace);
+          } else {
+            console.warn(`[email-worker] « ${template} » ${trace} (job sans identifiant).`);
+          }
+          retenu = true;
+        } else if ((await rebondDurDepuis(to)) !== null) {
+          // 🔴 Défaut prouvé en production : les rappels J-1 et H-1, posés des jours à l'avance,
+          // partaient vers une adresse déjà revenue en erreur DÉFINITIVE. L'enfilage ne voit que
+          // l'état de son instant ; seul le départ voit le rebond arrivé entre-temps. Tout gabarit,
+          // programmé ou non (les sollicitations passent déjà par `verdictAvantEnvoi` plus haut).
+          // Clos en « annulé », jamais en échec : l'alarme des échecs n'est pas une panne.
+          const trace = "Retenu à l'envoi : adresse en rebond définitif";
+          // Alerte qui NOMME le document manquant (dédoublonnée par adresse), sauf pour les
+          // sollicitations, déjà muettes par choix.
+          if (!estSollicitationSoumiseAOpposition(template, payload)) {
+            await signalerRetenueRebondAuDepart(to, template);
+          }
           if (job.id) {
             await marquerAnnule(job.id, trace);
           } else {

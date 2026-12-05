@@ -35,7 +35,10 @@
  * Le préfixe de locale est optionnel : la garde doit tenir avant comme après la
  * résolution next-intl.
  */
-const ROUTES_A_SECRET = /^\/(?:[a-z]{2}\/)?portail(?:\/|$)/i;
+// + liens d'avis à jeton (chantier « Avis », M19) : `/avis/donner/<id>/<jeton>` et
+// `/avis/collaborateur/<id>/<jeton>`. Les pages publiques `/avis/**` restent mesurées.
+const ROUTES_A_SECRET =
+  /^\/(?:[a-z]{2}\/)?(?:portail(?:\/|$)|avis\/(?:donner|collaborateur)(?:\/|$))/i;
 
 /**
  * Vrai si l'URL de cette page ne doit être transmise à AUCUN tiers.

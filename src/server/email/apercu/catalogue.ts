@@ -958,7 +958,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "divers",
     quand: "Un avis client vient d'être soumis",
     destinataire: "l'auteur de l'avis",
-    source: "features/review-submission/actions.ts",
+    source: "features/review-submission/creer-avis.ts",
   },
   "apporteur-demande-avis": {
     categorie: "divers",

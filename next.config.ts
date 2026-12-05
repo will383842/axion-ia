@@ -1263,6 +1263,24 @@ const nextConfig: NextConfig = {
           },
         ],
       },
+      // Liens d'avis à jeton (chantier « Avis », M19) — `/fr/avis/donner/<id>/<jeton>` et
+      // `/fr/avis/collaborateur/<id>/<jeton>`. Le jeton est dans l'adresse : `same-origin` (le
+      // Referer ne sort pas du site) et JAMAIS `no-referrer` (le navigateur enverrait `Origin: null`
+      // sur le POST et Next refuserait l'action serveur), plus `noindex`. La CSP reste celle du proxy.
+      {
+        source: "/:locale/avis/donner/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "same-origin" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+      {
+        source: "/:locale/avis/collaborateur/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "same-origin" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
       // Dossier en ligne d'un formateur indépendant (lot L5) —
       // `/formateur/dossier/<id>/<jeton>`. Mêmes en-têtes que le dossier des
       // apporteurs : CSP stricte, `same-origin` (jamais `no-referrer`, qui casse les

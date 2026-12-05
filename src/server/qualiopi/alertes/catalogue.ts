@@ -172,6 +172,14 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
       "STRUCTUREL — l'alerte naît d'un ÉVÉNEMENT reçu du relais (webhook), pas du balayage quotidien. `synchroniserAlertes` ne la verrait jamais parmi les candidates et la résoudrait au premier tour, avant lecture. Elle se résout à la main, une fois l'adresse corrigée.",
     guichet: "administratif",
   },
+  webhook_zeptomail_non_reconnu: {
+    niveau: "important",
+    titre: "Un message ZeptoMail authentifié n'a pas pu être lu",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — événement ponctuel du webhook, aucun balayage ne le réémet. `synchroniserAlertes` ne la verrait jamais parmi les candidates et la résoudrait au premier tour, avant lecture. Elle se résout à la main, une fois la forme du message vérifiée côté ZeptoMail.",
+    guichet: "administratif",
+  },
   email_plainte_spam: {
     niveau: "important",
     titre: "Une plainte pour spam a été reçue",
@@ -1826,6 +1834,33 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
    * `synchroniserAlertes`, avant lecture — c'est la garde que
    * `routage.spec.ts` fait respecter pour tous les codes hors balayage.
    */
+  /**
+   * Un e-mail d'argent (relevé, virement, avoir, manquement…) n'est pas parti vers l'apporteur.
+   * Naît d'un GESTE (`envoyerEmailArgent`), jamais du balayage : `resolutionAuto: true` la
+   * refermerait au premier tour. Message stable par clé d'envoi (la clé est dans le message et
+   * dans `metadata`, jamais dans `cibleId`, qui est un UUID).
+   */
+  apporteur_email_argent_non_parti: {
+    niveau: "important",
+    titre: "E-mail à l'apporteur non parti : à prévenir à la main",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par `envoyerEmailArgent` quand l'e-mail n'est pas parti (adresse retenue ou file en panne), jamais par `evaluerAlertes`. L'apporteur doit être prévenu à la main : l'alerte ne doit pas se fermer avant qu'un humain l'ait fait.",
+    guichet: "administratif",
+  },
+  /**
+   * Le renvoi quotidien d'un e-mail d'argent est abandonné (hors fenêtre de 30 jours).
+   * La garde repasse chaque jour jusqu'à J+90 avec le même message : une alerte résolue à la main
+   * n'est pas recréée (`creerOuDedup` compare le message pour les codes `resolutionAuto: false`).
+   */
+  apporteur_email_argent_renvoi_abandonne: {
+    niveau: "important",
+    titre: "E-mail à l'apporteur : renvoi abandonné, à faire à la main",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par le renvoi quotidien des e-mails d'argent après 30 jours, jamais par `evaluerAlertes`. Un fait accompli : elle s'acquitte à la main une fois l'apporteur prévenu, et ne revient pas (message stable).",
+    guichet: "administratif",
+  },
   email_corbeille_indisponible: {
     niveau: "critique",
     titre: "Un email à relire n'a pas pu être mis en attente — il n'est PAS parti",

@@ -41,6 +41,14 @@
 import * as React from "react";
 import { useLocale } from "next-intl";
 import { usePathname } from "next/navigation";
+// 🔑 Contexte qui porte le nonce de la requête au rendu serveur (SSR). Le chemin est écrit
+// avec `/../` À DESSEIN : webpack, pour la compilation serveur seulement, réécrit toute
+// requête qui contient `./` et finit par `.shared-runtime` vers l'instance VENDORISÉE de
+// Next (celle que `App` de `app-render` fournit) ; `next/script` s'y prend de même, avec un
+// import relatif. Avec le chemin direct `next/dist/shared/lib/…`, la couche SSR obtient une
+// AUTRE instance du contexte, dont `nonce` reste vide (mesuré : le script sortait sans
+// attribut sur la console). Côté navigateur le module est le vrai, sans effet utile.
+import { HeadManagerContext } from "next/dist/client/../shared/lib/head-manager-context.shared-runtime";
 import { isRouteSansScriptsTiers } from "@/lib/analytics/ad-landing-routes";
 import { isRouteTunnelFacebook } from "@/lib/analytics/tunnel-facebook-routes";
 import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
@@ -286,6 +294,7 @@ export function useIsHydrated(): boolean {
 // (Server Component) doit pouvoir le lire pour masquer le bandeau sur la
 // console, et il ne peut pas importer un module « use client » pour cela.
 const BANNER_ID = ID_BANNIERE_CONSENTEMENT;
+
 // Cookie de provenance après « Accepter » : cf. `envoyerProvenanceApresAccord`.
 const ROUTE_PROVENANCE = "/api/utm-consent";
 const DRAPEAU_PROVENANCE = "__axionProvenanceEnvoyee";
@@ -393,6 +402,18 @@ export function CookieConsent() {
   const isFr = locale === "fr";
   const consent = useAnalyticsConsent();
   const pathname = usePathname();
+  // 🔴 2026-12-05 — LE NONCE DU SCRIPT EN LIGNE. Sur la console (CSP stricte :
+  // `nonce` + `strict-dynamic`, sans `unsafe-inline`), ce `<script>` n'en portait
+  // pas : Chromium le refusait à CHAQUE page (« Executing inline script violates
+  // the following Content Security Policy directive », hachage sha256-F7uCrh…),
+  // et la spéc 17 des apporteurs, qui exige une console propre, rougissait sur
+  // `17.liste` (premier cas d'une suite en série : les 64 suivants sautaient).
+  // Le nonce de la requête est celui que Next range dans `HeadManagerContext` (instance vendorisée, cf. l'import)
+  // pour ses propres scripts ; il n'existe qu'au rendu d'une requête (console,
+  // dynamique). Sur les pages publiques prérendues il est absent : aucun attribut,
+  // et la CSP souple (`unsafe-inline`) laisse passer, comme avant. On ne lit PAS
+  // `headers()` ici : le layout racine resterait statique pour les pages publiques.
+  const nonce = React.useContext(HeadManagerContext)?.nonce;
 
   // Pages d'atterrissage publicitaire et écrans de fin du parcours d'appel :
   // aucun script tiers n'y est chargé (`Clarity` et `LinkedInInsight` s'y
@@ -516,7 +537,13 @@ export function CookieConsent() {
           </div>
         </div>
       </div>
-      <script dangerouslySetInnerHTML={{ __html: SCRIPT_AVANT_HYDRATATION }} />
+      {/* `suppressHydrationWarning` : le navigateur vide l'attribut `nonce` du DOM
+          après l'analyse, et le rendu client ne reçoit pas le nonce du serveur. */}
+      <script
+        nonce={nonce}
+        suppressHydrationWarning
+        dangerouslySetInnerHTML={{ __html: SCRIPT_AVANT_HYDRATATION }}
+      />
     </>
   );
 }

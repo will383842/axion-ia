@@ -73,19 +73,19 @@ export function TunnelFacebookShell({
           <nav aria-label="Informations légales" className="flex flex-wrap gap-x-4 sm:gap-y-1">
             <Link
               href={ROUTES.legalNotice as never}
-              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
+              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-6 sm:pointer-coarse:min-h-11"
             >
               Mentions légales
             </Link>
             <Link
               href={ROUTES.privacy as never}
-              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
+              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-6 sm:pointer-coarse:min-h-11"
             >
               Confidentialité
             </Link>
             <Link
               href={ROUTES.cookies as never}
-              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-0"
+              className="hover:text-fg inline-flex min-h-11 items-center underline-offset-2 hover:underline sm:min-h-6 sm:pointer-coarse:min-h-11"
             >
               Cookies
             </Link>

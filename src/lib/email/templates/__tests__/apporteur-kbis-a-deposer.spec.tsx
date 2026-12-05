@@ -37,7 +37,7 @@ describe("apporteur-kbis-a-deposer : le gabarit existe côté worker", () => {
     expect(r.html).toContain("Déposer mon justificatif");
     expect(r.html).toContain("jeton-secret-xyz"); // dans le href du bouton
     expect(r.html).toContain("Williams Jullin");
-    expect(r.html).toContain("simple formalité");
+    expect(r.html).toContain("il nous manque simplement un justificatif");
   });
 
   it("relance : objet et texte de rappel", async () => {
