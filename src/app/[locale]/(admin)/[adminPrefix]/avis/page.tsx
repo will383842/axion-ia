@@ -36,6 +36,7 @@ export default async function AvisListPage({ params, searchParams }: PageProps) 
       page={result.page}
       totalPages={totalPages}
       counts={result.counts}
+      role={role}
     />
   );
 }

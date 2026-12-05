@@ -19,6 +19,8 @@ import {
   uploadPhotoForm,
   removePhotoForm,
 } from "../actions-form";
+import { prisma } from "@/lib/prisma";
+import { adresseCorrespondAClientConnu } from "@/server/reviews/client-connu";
 import { Ban } from "lucide-react";
 import { MOTIFS_REFUS } from "@/lib/reviews/motifs-refus";
 
@@ -53,6 +55,15 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
 
   const r = await getReviewDetailAction(id);
   if (!r) notFound();
+
+  // M15 : un avis spontané se vérifie ; une invitation l'a déjà été (le lien est personnel).
+  const origine = await prisma.customerReview
+    .findUnique({ where: { id }, select: { origine: true, contactEmailEnc: true } })
+    .catch(() => null);
+  const connu =
+    origine && origine.origine !== "invitation"
+      ? await adresseCorrespondAClientConnu(origine.contactEmailEnc)
+      : null;
 
   const base = `/fr/${adminPrefix}/avis`;
   const author = `${r.authorFirstName} ${r.authorLastInitial}`.trim();
@@ -107,6 +118,20 @@ export default async function AvisDetailPage({ params, searchParams }: PageProps
               </dd>
               <dt>Consentement</dt>
               <dd>{r.consentVersion ?? "—"}</dd>
+              <dt>Origine</dt>
+              <dd>{origine?.origine === "invitation" ? "Sur invitation" : "Dépôt spontané"}</dd>
+              {connu ? (
+                <>
+                  <dt>Client connu</dt>
+                  <dd>
+                    {connu === "oui"
+                      ? "Oui : l'adresse correspond à un client ou à un contact connu"
+                      : connu === "non"
+                        ? "Non : aucune demande ni contact avec cette adresse. Vérifiez avant de publier."
+                        : "Impossible à vérifier"}
+                  </dd>
+                </>
+              ) : null}
             </dl>
           </AdminCard>
 

@@ -165,8 +165,13 @@ describe("neutralisation", () => {
     const ok = await neutraliserAvisPersonneAction({
       email: "a@b.fr",
       confirmation: "EFFACER LES AVIS",
+      motif: "demande_de_la_personne",
     });
     expect(ok.ok).toBe(true);
+    // la trace porte le motif et les décomptes, jamais l'adresse
+    const journal = JSON.stringify(db.activityLog.create.mock.calls);
+    expect(journal).toContain("demande_de_la_personne");
+    expect(journal).not.toContain("a@b.fr");
   });
 });
 

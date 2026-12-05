@@ -16,6 +16,7 @@ import {
   neutraliserAvisDe,
   type BilanNeutralisationAvis,
 } from "@/lib/rgpd-avis";
+import { MOTIFS_EFFACEMENT_AVIS } from "@/lib/reviews/motifs-effacement";
 import {
   GABARIT_OFFRE_EMPLOI,
   PAGES_AVEC_AVIS_COLLABORATEURS,
@@ -25,6 +26,7 @@ import {
 const schema = z.object({
   email: z.string().email().toLowerCase().trim(),
   confirmation: z.literal(CONFIRMATION_EFFACEMENT_AVIS),
+  motif: z.enum(MOTIFS_EFFACEMENT_AVIS).default("autre"),
 });
 
 export type EtatNeutralisationAvis =
@@ -56,7 +58,7 @@ export async function neutraliserAvisPersonneAction(
           targetType: "avis_rgpd",
           // Colonne UUID : on y met un UUID dérivé de l'empreinte, jamais l'adresse.
           targetId: cibleIdAlerteDepuisEmpreinte(hashEmailForLookup(parsed.data.email) ?? ""),
-          changes: { ...bilan },
+          changes: { ...bilan, motif: parsed.data.motif },
         },
       });
     } catch {

@@ -12,6 +12,7 @@ import { LIBELLE_ETAT, type PublicDemandes, type ReglageDemandes } from "@/lib/r
 import { MOTIFS_REVOCATION_INVITATION } from "@/lib/reviews/config";
 import { getOffre } from "@/lib/reviews/offres";
 import type { LigneInvitation } from "@/server/reviews/invitations-liste";
+import { AvisSousMenu } from "../../_composants/AvisSousMenu";
 import { basculerDemandesForm, revoquerInvitationForm } from "../actions";
 
 const DATE = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeZone: "Europe/Paris" });
@@ -26,12 +27,16 @@ const MOTIFS_LIBELLE: Record<string, string> = {
 
 export function EcranDemandes({
   public: p,
+  adminPrefix,
+  role,
   reglage,
   lignes,
   peutModifier,
   erreur,
 }: {
   public: PublicDemandes;
+  adminPrefix: string;
+  role: string;
   reglage: ReglageDemandes;
   lignes: LigneInvitation[];
   peutModifier: boolean;
@@ -49,6 +54,7 @@ export function EcranDemandes({
             : "Envoyée automatiquement à la contresignature, avec une seule relance à J+60, facultative et sans effet sur le contrat."
         }
       />
+      <AvisSousMenu adminPrefix={adminPrefix} role={role} />
       {erreur ? (
         <p role="alert" className="admin-meta-small mb-3 text-[color:var(--color-admin-error)]">
           {erreur}

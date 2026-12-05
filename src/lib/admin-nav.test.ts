@@ -222,7 +222,9 @@ describe("buildAdminNav SSOT", () => {
     // Deux ajouts fusionnés : 184 + 2 = 186 ; + « Chaîne éditoriale » (C14) = 187.
     // +2 AX-1 (2026-12) : « Usine à contenu (Studio) » devient trois liens Studio : 187 + 2 = 189.
     // +2 L6/L7 (2026-12, groupe content) : « Avis collaborateurs » et « Réglages des avis » : 189 + 2 = 191.
-    expect(items.length).toBe(191);
+    // +4 L14 (2026-12, groupe content) : demandes clients, demandes collaborateurs, prestations sans
+    // demande, effacement des avis d'une personne : 191 + 4 = 195.
+    expect(items.length).toBe(195);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -906,7 +908,11 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/case-studies",
   "/avis",
   "/avis/collaborateurs",
+  "/avis/demandes/clients",
+  "/avis/demandes/collaborateurs",
+  "/avis/sans-demande",
   "/avis/reglages",
+  "/avis/effacement",
   "/faq",
   "/help",
   "/qualiopi/a-traiter",
