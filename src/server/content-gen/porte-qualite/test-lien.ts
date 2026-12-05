@@ -45,7 +45,7 @@ async function suivre(
     if (r.status !== 200) return "mort";
     if (NOINDEX.test(r.headers.get("x-robots-tag") ?? "")) return "non_indexable";
     if (methode === "GET" && r.text) {
-      const html = await r.text();
+      const html = (await r.text()).slice(0, 1_000_000);
       for (const m of html.matchAll(META_ROBOTS)) if (NOINDEX.test(m[0])) return "non_indexable";
     }
     return "sain";

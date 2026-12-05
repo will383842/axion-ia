@@ -280,3 +280,38 @@ describe("testerLienSite", () => {
     ).toBe("sain");
   });
 });
+
+describe("correctifs de relecture 1c", () => {
+  it("le port reçoit l'identifiant du job (pour exclure le brouillon de la file)", async () => {
+    const voisins = vi.fn(async () => []);
+    await completerContexteReel(base(), entree, ports({ voisins }));
+    expect(voisins).toHaveBeenCalledWith(contenu, "j1");
+  });
+  it("carte vide (port qui lève) : B13 non évalué, jamais « thème sans page propriétaire »", async () => {
+    const x = await completerContexteReel(
+      base(),
+      entree,
+      ports({
+        pageProprietaire: async () => {
+          throw new Error("carte des requêtes vide");
+        },
+      }),
+    );
+    expect(x.pageProprietaire.etat).toBe("indisponible");
+    expect(evaluerB13(contenu, x, { ...REGLAGES_PAR_DEFAUT, liensInternesMin: 2 }).statut).toBe(
+      "non_evalue",
+    );
+  });
+  it("contenu en file illisible (cosinus NaN) : B06 non évalué", async () => {
+    const x = await completerContexteReel(
+      base(),
+      entree,
+      ports({
+        voisins: async () => [
+          { id: "q", type: "contenu_en_file", url: null, etat: "en_file", cosinus: Number.NaN },
+        ],
+      }),
+    );
+    expect(evaluerB06(contenu, x, REGLAGES_PAR_DEFAUT).statut).toBe("non_evalue");
+  });
+});

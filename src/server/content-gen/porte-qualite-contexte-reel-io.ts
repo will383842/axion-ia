@@ -10,6 +10,8 @@ import { embedVoyage, VOYAGE_EMBEDDING_DIMENSION } from "./dedup/voyage-embedder
 import { ARTICLE_EMBEDDING_COLUMN, getEmbeddingProvider } from "./dedup/embedding-provider";
 import { buildVoyageEmbeddingText } from "./dedup/texte-a-vectoriser";
 import { texteDe, nettoyer } from "./porte-qualite/html";
+import { contenuDepuisSortie } from "./porte-qualite/observation";
+import { cosinus } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
 import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
 import { testerLienSite, type FetchLien } from "./porte-qualite/test-lien";
@@ -60,7 +62,10 @@ async function vecteurDuBrouillon(
  * encore son vecteur (rattrapage en cours), la comparaison serait incomplète : on lève, la
  * source devient « indisponible » (jamais un « aucun voisin » trompeur).
  */
-async function voisinsReels(contenu: ContenuPorte): Promise<ReadonlyArray<VoisinSemantique>> {
+async function voisinsReels(
+  contenu: ContenuPorte,
+  jobId: string,
+): Promise<ReadonlyArray<VoisinSemantique>> {
   const { vecteur, colonne } = await vecteurDuBrouillon(contenu);
   const litteral = `[${vecteur.join(",")}]`;
   // `colonne` vient d'une table de constantes (jamais d'une entrée externe).
@@ -80,22 +85,69 @@ async function voisinsReels(contenu: ContenuPorte): Promise<ReadonlyArray<Voisin
       LIMIT ${VOISINS_RETENUS}`,
     litteral,
   )) as Array<{ id: string; similarity: number }>;
-  return lignes.map((l) => ({
+  const publies = lignes.map((l) => ({
     id: l.id,
     type: "article",
     url: null,
     etat: "publie" as const,
     cosinus: Number(l.similarity),
   }));
+  return [...publies, ...(await voisinsEnFile(jobId, vecteur))];
+}
+
+const STATUTS_EN_FILE = [
+  "running_qa",
+  "quality_improving",
+  "needs_review",
+  "approved",
+  "publishing",
+] as const;
+const FILE_MAX = 15;
+
+/**
+ * Contenus EN FILE (pas encore publiés, donc sans vecteur en base) : leur texte est vectorisé
+ * comme le brouillon. Trop nombreux, ou un seul vecteur impossible : on lève (« indisponible »),
+ * jamais un « ok » calculé sur une partie du corpus (B06 : publié OU en file).
+ */
+async function voisinsEnFile(
+  jobId: string,
+  vecteur: ReadonlyArray<number>,
+): Promise<ReadonlyArray<VoisinSemantique>> {
+  const jobs = await prisma.contentGenJob.findMany({
+    where: { id: { not: jobId }, status: { in: [...STATUTS_EN_FILE] } },
+    select: { id: true, outputJsonRaw: true },
+    take: FILE_MAX + 1,
+  });
+  if (jobs.length > FILE_MAX) throw new Error(`plus de ${FILE_MAX} contenus en file`);
+  const out: VoisinSemantique[] = [];
+  for (const j of jobs) {
+    const autre = contenuDepuisSortie("blog_article", j.outputJsonRaw);
+    if (!autre) continue; // pas encore de texte : rien à doubler
+    const v = await vecteurDuBrouillon(autre);
+    const c = cosinus(vecteur, v.vecteur);
+    out.push({
+      id: j.id,
+      type: "contenu_en_file",
+      url: null,
+      etat: "en_file",
+      cosinus: c ?? Number.NaN, // illisible : B06 le tient pour « non évalué »
+    });
+  }
+  return out;
 }
 
 export function portsContexteReel(): PortsContexteReel {
   let carte: ReturnType<typeof chargerCarteRequetes> | null = null;
+  const limiteLiens = Date.now() + 60_000;
   return {
     // Chargée une seule fois par appel ; une erreur de lecture se propage (source « indisponible »).
     pageProprietaire: async (requete) => {
       carte ??= chargerCarteRequetes();
-      return (await carte).proprietaire(requete);
+      const c = await carte;
+      // Carte vide = synchronisation Search Console arrêtée ou base neuve : source indisponible,
+      // jamais « ce thème n'a pas de page propriétaire ».
+      if (c.carte.size === 0) throw new Error("carte des requêtes vide");
+      return c.proprietaire(requete);
     },
     lireIntention: async (cle) => {
       const l = await prisma.contentIntention.findUnique({
@@ -105,8 +157,11 @@ export function portsContexteReel(): PortsContexteReel {
       return l;
     },
     voisins: voisinsReels,
+    // Échéance globale : passé 60 s, les liens restants sont tenus pour morts (jamais « sains »).
     testerLien: (chemin) =>
-      testerLienSite(urlSite(), chemin, ((u, init) => fetch(u, init)) as FetchLien),
+      Date.now() > limiteLiens
+        ? Promise.resolve("mort" as const)
+        : testerLienSite(urlSite(), chemin, ((u, init) => fetch(u, init)) as FetchLien),
   };
 }
 

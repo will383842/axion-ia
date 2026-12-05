@@ -35,7 +35,10 @@ export interface PortsContexteReel {
   /** Ligne du registre pour la clé normalisée (`null` = absente). Lève si la lecture échoue. */
   readonly lireIntention: (cle: string) => Promise<LigneIntentionLue | null>;
   /** Voisins sémantiques du brouillon (publiés). Lève si l'embedding ou la comparaison est impossible. */
-  readonly voisins: (contenu: ContenuPorte) => Promise<ReadonlyArray<VoisinSemantique>>;
+  readonly voisins: (
+    contenu: ContenuPorte,
+    jobId: string,
+  ) => Promise<ReadonlyArray<VoisinSemantique>>;
   /** État réel d'un lien interne. Lève si le test est impossible. */
   readonly testerLien: (chemin: string) => Promise<EtatLien>;
 }
@@ -141,10 +144,11 @@ async function sourceIntention(
 
 async function sourceVoisins(
   contenu: ContenuPorte,
+  jobId: string,
   ports: PortsContexteReel,
 ): Promise<Source<ReadonlyArray<VoisinSemantique>>> {
   try {
-    return { etat: "ok", valeur: await ports.voisins(contenu) };
+    return { etat: "ok", valeur: await ports.voisins(contenu, jobId) };
   } catch (e) {
     return indisponible(`comparaison sémantique impossible (${raisonErreur(e)})`);
   }
@@ -164,7 +168,7 @@ export async function completerContexteReel(
     sourceLiens(entree.contenu, base.hotesInternes, ports),
     sourcePageProprietaire(motCle, ports),
     sourceIntention(motCle, entree.jobId, ports),
-    sourceVoisins(entree.contenu, ports),
+    sourceVoisins(entree.contenu, entree.jobId, ports),
   ]);
   return { ...base, etatLiens, pageProprietaire, intention, voisinsSemantiques };
 }
