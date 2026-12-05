@@ -40,9 +40,7 @@ vi.mock("@/server/content-gen/config-store", () => ({ readContentGenConfigDirect
 vi.mock("../../chaine/branchement/execution-io", () => ({
   reglageConsoleAllume: m.consoleAllumee,
 }));
-vi.mock("../../chaine/branchement/relecture-depot-io", () => ({
-  NOM_TACHE_RELECTURE: "chaine-relecture",
-}));
+
 vi.mock("../../quality/dedup-guard", () => ({}));
 vi.mock("../../quality/doctrine-check", () => ({
   financementPublicAutoriseAujourdhui: () => true,
@@ -143,7 +141,11 @@ describe("dépôt : chaîne allumée (test 25)", () => {
   });
 
   it("émission impossible (Redis absent ou en panne) : repli en relecture humaine, jamais caché en running_qa", async () => {
-    m.prisma.contentGenJob.findUnique.mockResolvedValue({ id: "job-1", status: "running_qa" });
+    m.prisma.contentGenJob.findUnique.mockResolvedValue({
+      id: "job-1",
+      status: "running_qa",
+      createdBy: "depot-manuel",
+    });
     delete process.env["REDIS_URL"];
     await creerPortsDepot().finaliser!("plan365:v1:E01");
     expect(m.prisma.contentGenJob.update).toHaveBeenCalledWith(

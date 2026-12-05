@@ -6,7 +6,11 @@
 import { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { reglageConsoleAllume } from "../chaine/branchement/execution-io";
-import { NOM_TACHE_RELECTURE } from "../chaine/branchement/relecture-depot-io";
+import {
+  NOM_TACHE_RELECTURE,
+  idTacheRelecture,
+  replierEnRelectureHumaine,
+} from "../chaine/branchement/repli-depot-io";
 import { chaineDoitTraiterDepot } from "../chaine/branchement/selection";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
@@ -40,7 +44,7 @@ export async function emettreChaineRelecture(
     await queue.add(
       NOM_TACHE_RELECTURE,
       { contentGenJobId },
-      { jobId: `chaine-relecture-${contentGenJobId}` },
+      { jobId: idTacheRelecture(contentGenJobId) },
     );
     return true;
   } catch {
@@ -48,21 +52,6 @@ export async function emettreChaineRelecture(
   } finally {
     await queue.close().catch(() => undefined);
   }
-}
-
-/** Repli : l'article déposé n'est jamais caché en `running_qa`. Job en relecture + fiche (upsert). */
-async function replierEnRelectureHumaine(jobId: string, motif: string): Promise<void> {
-  await prisma.$transaction([
-    prisma.contentGenJob.update({
-      where: { id: jobId },
-      data: { status: "needs_review", errorMessage: motif },
-    }),
-    prisma.reviewQueue.upsert({
-      where: { jobId },
-      create: { jobId, status: "pending" },
-      update: {},
-    }),
-  ]);
 }
 
 const estContrainteUnique = (e: unknown): boolean =>
