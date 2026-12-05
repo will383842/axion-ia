@@ -3,9 +3,15 @@
 // serveur compare l'empreinte, sans rien rendre.
 
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
-import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import {
+  AdminBadge,
+  AdminButton,
+  AdminCard,
+  AdminPageHeader,
+  AdminPageShell,
+} from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
@@ -17,6 +23,16 @@ import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
 
 export const dynamic = "force-dynamic";
+
+const LIBELLE: Record<string, string> = {
+  a_confirmer: "À confirmer par l'apporteur",
+  confirmee: "Confirmée",
+  validee: "Validée",
+  refusee: "Refusée",
+  opposee: "Contestée par l'apporteur",
+  annulee: "Annulée",
+  expiree: "Expirée",
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -30,9 +46,9 @@ export default async function DetailChangementPage({
   const { adminPrefix, demandeId } = await params;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
-  if (!UUID.test(demandeId)) return <p>Demande introuvable.</p>;
+  if (!UUID.test(demandeId)) notFound();
   const detail = await lireDetailDemande(demandeId.toLowerCase());
-  if (!detail) return <p>Demande introuvable.</p>;
+  if (!detail) notFound();
   const { demande: d, alertes } = detail;
   const peutDecider = peutEngager(acces.role, "valider_changement_iban");
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte/${d.id}`;
@@ -50,17 +66,30 @@ export default async function DetailChangementPage({
   }
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs/changements-de-compte`}
+        className="text-sm font-semibold underline"
+      >
+        ← Comptes bancaires
+      </Link>
       <AdminPageHeader
         title="Changement de compte bancaire"
         description={`Demande du ${jourParis(d.demandeeAt)}, compte demandé se terminant par ${d.fin4}.`}
+        meta={<AdminBadge>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>}
+        actions={
+          <AdminButton href={`/fr/${adminPrefix}/apporteurs/${d.apporteurId}`} variant="secondary">
+            Fiche de l&apos;apporteur
+          </AdminButton>
+        }
       />
-      <Link href={`/fr/${adminPrefix}/apporteurs/${d.apporteurId}`} className="underline">
-        Voir la fiche de l&apos;apporteur
-      </Link>
-      {sp.retour ? <p role="status">Décision enregistrée.</p> : null}
+      {sp.retour ? (
+        <p role="status" className="admin-alert admin-alert-success">
+          Décision enregistrée.
+        </p>
+      ) : null}
       {sp.erreur ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {sp.erreur.slice(0, 200)}
         </p>
       ) : null}
@@ -68,7 +97,7 @@ export default async function DetailChangementPage({
         <p
           key={`${a.code}-${a.apporteurId}`}
           role="alert"
-          className="text-[color:var(--color-admin-danger)]"
+          className="admin-alert admin-alert-error"
         >
           {a.code === "deja-connu"
             ? "Ce compte est déjà celui d'un autre apporteur : "
@@ -84,7 +113,7 @@ export default async function DetailChangementPage({
           {d.fin4}.
         </p>
         <p>
-          <AdminBadge>{d.statut}</AdminBadge>
+          <AdminBadge>{LIBELLE[d.statut] ?? d.statut}</AdminBadge>
           {d.confirmeeAt ? ` Confirmée le ${jourParis(d.confirmeeAt)}.` : null}
         </p>
         {d.motifRefus ? <p>Motif du refus : {d.motifRefus}</p> : null}
@@ -126,9 +155,11 @@ export default async function DetailChangementPage({
                   className="admin-input"
                 />
               </label>
-              <button type="submit" className="admin-button" disabled={!d.decidable}>
-                Valider le changement
-              </button>
+              <div>
+                <AdminButton type="submit" variant="primary" disabled={!d.decidable}>
+                  Valider le changement
+                </AdminButton>
+              </div>
             </form>
           </AdminCard>
           <AdminCard as="section">
@@ -145,13 +176,15 @@ export default async function DetailChangementPage({
                   className="admin-input"
                 />
               </label>
-              <button type="submit" className="admin-button">
-                Refuser la demande
-              </button>
+              <div>
+                <AdminButton type="submit" variant="danger">
+                  Refuser la demande
+                </AdminButton>
+              </div>
             </form>
           </AdminCard>
         </>
       ) : null}
-    </div>
+    </AdminPageShell>
   );
 }

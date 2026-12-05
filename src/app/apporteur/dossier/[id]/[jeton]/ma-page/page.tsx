@@ -123,18 +123,21 @@ export default async function MaPageApporteur({ params }: PageProps) {
         </a>
       </section>
 
-      {peutEnvoyer ? (
-        <FormulairePage
-          id={dossier.id}
-          jeton={jeton}
-          prenom={dossier.prenom}
-          questions={questions}
-          aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
-          presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
-          criteres={CRITERES_PHOTO}
-          clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
-        />
-      ) : null}
+      {/* Toujours monté : après un envoi réussi, `router.refresh()` fait passer l'état à « en relecture »
+          (`peutEnvoyer` faux). Démonté, le composant emportait avec lui le « Merci, c'est envoyé » : l'apporteur
+          ne le voyait qu'un instant, voire pas du tout. Monté, il garde son message et ne montre le
+          formulaire que tant que l'envoi est possible. */}
+      <FormulairePage
+        peutEnvoyer={peutEnvoyer}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        questions={questions}
+        aDejaUnePhoto={vue.aUnePhoto && vue.etat !== "retiree" && vue.etat !== "photo_a_refaire"}
+        presentationMin={QUESTIONS_COMMUNES_V1.presentationMin}
+        criteres={CRITERES_PHOTO}
+        clause={{ titre: CLAUSE_PAGE_EQUIPE.titre, texte: CLAUSE_PAGE_EQUIPE.texte }}
+      />
 
       {vue.etat !== "aucune" && vue.etat !== "retiree" ? (
         <section className="mt-8" aria-labelledby="retrait-page">
