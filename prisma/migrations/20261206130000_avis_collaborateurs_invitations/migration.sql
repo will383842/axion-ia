@@ -32,18 +32,22 @@ CREATE TABLE "review_invitations" (
     "utilisee_at" TIMESTAMP(3),
     "expire_at" TIMESTAMP(3) NOT NULL,
     "revoquee_at" TIMESTAMP(3),
+    "revocation_motif" VARCHAR(40),
     "cree_par" VARCHAR(120),
 
     CONSTRAINT "review_invitations_pkey" PRIMARY KEY ("id"),
     CONSTRAINT "review_invitations_public_check" CHECK ("public" IN ('client', 'collaborateur')),
     CONSTRAINT "review_invitations_motif_check" CHECK ("motif" IN ('contresignature', 'prestation_livree', 'manuel')),
     CONSTRAINT "review_invitations_offre_check" CHECK ("offre" IS NULL OR "offre" IN ('journee_ia', 'transformation', 'formation', 'audit', 'implementation', 'un_a_un', 'site_web')),
-    CONSTRAINT "review_invitations_relance_check" CHECK ("relance_count" >= 0)
+    CONSTRAINT "review_invitations_relance_check" CHECK ("relance_count" >= 0),
+    CONSTRAINT "review_invitations_revocation_motif_check" CHECK ("revocation_motif" IS NULL OR "revocation_motif" IN ('remise_temoignage', 'client_refuse', 'litige', 'autre'))
 );
 
 -- Idempotence : une seule invitation par (public, motif, contrat ou devis).
 CREATE UNIQUE INDEX "review_invitations_public_motif_entite_key" ON "review_invitations"("public", "motif", "entite_type", "entite_id");
 CREATE INDEX "review_invitations_email_hash_idx" ON "review_invitations"("email_hash");
+-- M08 : règle « une demande par adresse sur 90 jours ».
+CREATE INDEX "review_invitations_email_hash_cree_at_idx" ON "review_invitations"("email_hash", "cree_at");
 CREATE INDEX "review_invitations_balayage_idx" ON "review_invitations"("public", "utilisee_at", "revoquee_at", "expire_at");
 
 -- ---------------------------------------------------------------------------

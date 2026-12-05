@@ -206,9 +206,11 @@ function VueEnsemble({ modele }: { readonly modele: ModeleActif }) {
 function Pages({
   lignes,
   base,
+  type,
 }: {
   readonly lignes: LignePageEcran[] | null;
   readonly base: string;
+  readonly type?: string | undefined;
 }) {
   if (lignes === null) return <Indisponible quoi="La liste des pages" />;
   const filtrees = lignes;
@@ -232,9 +234,20 @@ function Pages({
   return (
     <div className="space-y-3">
       <nav aria-label="Filtrer par type de page" className="flex flex-wrap gap-2 text-sm">
-        <Link href={`${base}?onglet=pages`}>Tous</Link>
+        <Link
+          href={`${base}?onglet=pages`}
+          aria-current={type === undefined || type === "" ? "true" : undefined}
+          className={type === undefined || type === "" ? "font-bold underline" : undefined}
+        >
+          Tous
+        </Link>
         {TYPES_PAGE.map((t) => (
-          <Link key={t} href={`${base}?onglet=pages&type=${encodeURIComponent(t)}`}>
+          <Link
+            key={t}
+            href={`${base}?onglet=pages&type=${encodeURIComponent(t)}`}
+            aria-current={type === t ? "true" : undefined}
+            className={type === t ? "font-bold underline" : undefined}
+          >
             {libelleType(t)}
           </Link>
         ))}
@@ -462,6 +475,8 @@ interface Props {
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
+  /** Filtre de l'onglet « Pages du site ». */
+  readonly type?: string | undefined;
 }
 
 export function PilotageV2({
@@ -474,6 +489,7 @@ export function PilotageV2({
   resultat,
   adminPrefix,
   onglet,
+  type,
 }: Props) {
   const base = `/fr/${adminPrefix}/content-gen/pilotage`;
   if (modele.etat === "eteint") {
@@ -495,7 +511,7 @@ export function PilotageV2({
     <AdminPageShell>
       <AdminPageHeader
         title="Pilotage SEO & IA"
-        description="Comment le site se comporte dans Google. Seuls les onglets « À valider » et « Changements publiés » permettent d'agir, et chaque action demande un clic."
+        description="Comment le site se comporte dans Google. Seuls les onglets « À valider » et « Changements publiés » permettent d'agir, et tout changement du site demande une confirmation."
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
@@ -537,7 +553,7 @@ export function PilotageV2({
         )
       ) : null}
       {actif === "ensemble" ? <VueEnsemble modele={modele} /> : null}
-      {actif === "pages" ? <Pages lignes={modele.pages} base={base} /> : null}
+      {actif === "pages" ? <Pages lignes={modele.pages} base={base} type={type} /> : null}
       {actif === "requetes" ? <Requetes lignes={modele.requetes} /> : null}
       {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
       {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
