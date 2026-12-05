@@ -104,6 +104,14 @@ function LienAside({
   );
 }
 
+/**
+ * Sous 360 px, 5 onglets ou plus ne tiennent plus sur une rangée (« Commissions » seul fait ~69 px
+ * pour une case de ~53 px à 320 px) : la barre passe sur deux rangées de trois cases de 44 px, sans
+ * réduire les libellés. À 360 px et plus, rien ne change.
+ */
+const DEUX_RANGEES_CLASSES =
+  "max-[359px]:h-[calc(88px+env(safe-area-inset-bottom))] max-[359px]:auto-cols-auto max-[359px]:auto-rows-[44px] max-[359px]:grid-flow-row max-[359px]:grid-cols-3";
+
 /** Un onglet de la barre du bas, sur téléphone. */
 function LienOnglet({
   onglet,
@@ -116,7 +124,7 @@ function LienOnglet({
 }) {
   if (href === null) {
     return (
-      <span className="text-mocha-fg-muted flex flex-col items-center justify-center gap-1 text-[11px] opacity-60">
+      <span className="text-mocha-fg-muted flex flex-col items-center justify-center gap-1 text-[11px] opacity-60 max-[359px]:gap-0.5">
         {icone(ICONES[onglet], "h-6 w-6")}
         <span>{ONGLETS[onglet]}</span>
       </span>
@@ -126,7 +134,7 @@ function LienOnglet({
     <a
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex flex-col items-center justify-center gap-1 text-[11px] ${
+      className={`flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 ${
         actif ? "text-terracotta-on-mocha" : "text-mocha-fg-muted"
       }`}
     >
@@ -195,6 +203,7 @@ export function EspaceCadre(p: {
   const visibles = ongletsVisibles();
   // Les onglets du bas : tout sauf factures et aide (six au plus, toujours).
   const dansLeBas = visibles.filter((o) => o !== "factures" && o !== "aide");
+  const DEUX_RANGEES = dansLeBas.length >= 5 ? DEUX_RANGEES_CLASSES : "";
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
   return (
@@ -282,8 +291,8 @@ export function EspaceCadre(p: {
         aria-label={TEXTES_ESPACE.menu}
         className={
           enConsole
-            ? "bg-mocha sticky inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
-            : "bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden"
+            ? `bg-mocha sticky inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${DEUX_RANGEES}`
+            : `bg-mocha fixed inset-x-0 bottom-0 z-20 grid h-[calc(64px+env(safe-area-inset-bottom))] auto-cols-fr grid-flow-col pb-[env(safe-area-inset-bottom)] min-[900px]:hidden ${DEUX_RANGEES}`
         }
       >
         {dansLeBas.map((onglet) => (

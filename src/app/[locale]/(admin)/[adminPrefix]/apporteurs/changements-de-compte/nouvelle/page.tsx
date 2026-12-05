@@ -3,7 +3,9 @@
 
 import { redirect } from "next/navigation";
 
-import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import Link from "next/link";
+
+import { AdminButton, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { ouvrirDemandeConsoleAction } from "@/features/apporteurs-reseau/actions-changement-iban";
 import { gardePage } from "@/server/auth/garde-page";
@@ -34,13 +36,16 @@ export default async function NouvelleDemandePage({
   }
 
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
+      <Link href={base} className="text-sm font-semibold underline">
+        ← Comptes bancaires
+      </Link>
       <AdminPageHeader
         title="Ouvrir une demande de changement de compte"
         description="Pour un apporteur retiré du réseau ou résilié à qui il reste de l'argent dû. L'apporteur reçoit l'e-mail de confirmation à l'adresse de sa fiche ; le super administrateur décide ensuite."
       />
       {sp.erreur ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {sp.erreur.slice(0, 200)}
         </p>
       ) : null}
@@ -67,14 +72,16 @@ export default async function NouvelleDemandePage({
                 required
               />
             </label>
-            <button type="submit" className="admin-button">
-              Ouvrir la demande
-            </button>
+            <div>
+              <AdminButton type="submit" variant="primary">
+                Ouvrir la demande
+              </AdminButton>
+            </div>
           </form>
         ) : (
           <p>Ouvrez cette page depuis la fiche de l&apos;apporteur.</p>
         )}
       </AdminCard>
-    </div>
+    </AdminPageShell>
   );
 }
