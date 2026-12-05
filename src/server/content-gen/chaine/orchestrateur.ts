@@ -44,7 +44,12 @@ import {
   type ArticleRedige,
   type EntreeRedaction,
 } from "./roles/redacteur";
-import { strategeBrief, type EntreeStrateg } from "./roles/strateg-brief";
+import {
+  strategeBrief,
+  type EntreeStrateg,
+  type ResultatStrateg,
+  type StructureBrief,
+} from "./roles/strateg-brief";
 import { ChaineEteinteError, exigerChaineAllumee, roleAllume } from "./roles/interrupteur";
 import { verifierFaits, type ResultatLien } from "./roles/verificateur-faits";
 
@@ -105,7 +110,20 @@ export interface ContenuARelire {
   readonly coutUsd: number;
   /** Appel Journée IA : relecture humaine obligatoire (règle existante). */
   readonly relectureObligatoire: boolean;
+  /**
+   * Voie dépôt sans réécriture : corrections demandées par les rôles ou la porte, NON appliquées,
+   * à lire dans la console. Absent (ou vide) sur la voie API.
+   */
+  readonly correctionsARelire?: ReadonlyArray<CorrectionARelire>;
 }
+
+/** Une correction non appliquée, avec le rôle qui l'a demandée. */
+export interface CorrectionARelire extends Correction {
+  readonly demandeePar: LigneRefusChaine["role"];
+}
+
+/** Brief validé par R2 (verdict `brief_pret`) : ce qu'un point de reprise relit et réécrit. */
+export type BriefPret = Extract<ResultatStrateg, { readonly verdict: "brief_pret" }>;
 
 export interface PortsChaine {
   readonly appel: AppelModele;
@@ -127,6 +145,22 @@ export interface PortsChaine {
    * peut relancer le même besoin sans créer un second dépôt.
    */
   readonly deposerEnRelecture: (contenu: ContenuARelire) => Promise<void>;
+  /**
+   * Points de reprise (§ 3.4 de BRANCHEMENT-CHAINE-2026-12.md), tous FACULTATIFS : absents, la
+   * chaîne se comporte comme avant. L'orchestrateur reste pur, ce sont les ports qui lisent et
+   * écrivent. Après une panne (BullMQ retente jusqu'à 5 fois), un brief ou des faits déjà écrits
+   * sont RELUS au lieu d'être repayés : R2 et R3 ne sont pas rappelés. Une lecture ou une écriture
+   * en échec remonte en `PanneEcriture` (jamais un abandon, jamais un second paiement à l'aveugle).
+   * Ce qui est relu doit déjà être validé par le port (zod) : l'orchestrateur lui fait confiance.
+   */
+  /** Brief validé déjà écrit pour ce contenu, sinon `null`. */
+  readonly relireBrief?: (contenuId: string) => Promise<BriefPret | null>;
+  /** Dossier de preuves déjà écrit pour ce contenu, sinon `null` (ou vide : inutilisable). */
+  readonly relireFaits?: (contenuId: string) => Promise<ReadonlyArray<FaitSource> | null>;
+  /** Écrit le brief dès qu'il est validé (avant de payer R3). Idempotent par `contenuId`. */
+  readonly memoriserBrief?: (contenuId: string, brief: BriefPret) => Promise<void>;
+  /** Écrit le dossier dès qu'il est complet (avant de payer R4). Idempotent par `contenuId`. */
+  readonly memoriserFaits?: (contenuId: string, faits: ReadonlyArray<FaitSource>) => Promise<void>;
 }
 
 export type IssueContenu =
@@ -285,48 +319,79 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
 
   try {
     // ── brief ─────────────────────────────────────────────────────────────
-    await aller("brief");
-    const brief = await strategeBrief(
-      {
-        ...besoin.strateg,
-        urlSite: besoin.strateg.urlSite ?? ports.urlSite,
-        urlCouvrante: ports.urlCouvrante,
-        pageProprietaire: ports.pageProprietaire,
-      },
-      ports.appel,
-      compteur,
-    );
-    if (brief.verdict === "pas_de_matiere" || brief.verdict === "pas_d_angle") {
-      throw new Abandon(brief.codeRefus, brief.raison, "strateg");
-    }
-    if (brief.verdict === "deja_couvert" || brief.verdict === "intention_hors_article") {
-      throw new Abandon(brief.codeRefus, brief.raison, "strateg");
-    }
-    if (brief.verdict !== "brief_pret") {
-      throw new Abandon("autre", `Brief inutilisable : ${brief.raison}`, "strateg");
+    // Reprise : un brief déjà écrit est relu, R2 n'est pas rappelé (pas de second paiement).
+    const briefRelu =
+      ports.relireBrief !== undefined
+        ? await ecrire(() => ports.relireBrief!(besoin.contenuId))
+        : null;
+    let brief: BriefPret;
+    if (briefRelu !== null) {
+      etat = "brief";
+      await journal("brief", "brief relu (reprise)");
+      brief = briefRelu;
+    } else {
+      await aller("brief");
+      const resultat = await strategeBrief(
+        {
+          ...besoin.strateg,
+          urlSite: besoin.strateg.urlSite ?? ports.urlSite,
+          urlCouvrante: ports.urlCouvrante,
+          pageProprietaire: ports.pageProprietaire,
+        },
+        ports.appel,
+        compteur,
+      );
+      if (resultat.verdict === "pas_de_matiere" || resultat.verdict === "pas_d_angle") {
+        throw new Abandon(resultat.codeRefus, resultat.raison, "strateg");
+      }
+      if (resultat.verdict === "deja_couvert" || resultat.verdict === "intention_hors_article") {
+        throw new Abandon(resultat.codeRefus, resultat.raison, "strateg");
+      }
+      if (resultat.verdict !== "brief_pret") {
+        throw new Abandon("autre", `Brief inutilisable : ${resultat.raison}`, "strateg");
+      }
+      brief = resultat;
+      if (ports.memoriserBrief !== undefined) {
+        await ecrire(() => ports.memoriserBrief!(besoin.contenuId, resultat));
+      }
     }
     const { structure } = brief;
 
     // ── faits ─────────────────────────────────────────────────────────────
-    await aller("faits");
-    const collecte = await collecterFaits(
-      {
-        sujet: structure.h1,
-        questionsFactuelles: structure.faitsACollecter,
-        sujetSensible: besoin.sujetSensible,
-        maintenant: ports.maintenant(),
-      },
-      ports.appel,
-      compteur,
-    );
-    if (collecte.verdict !== "dossier_complet") {
-      throw new Abandon(
-        "dossier_insuffisant",
-        collecte.raison ?? "Dossier de preuves insuffisant",
-        "collecteur",
+    // Reprise : relus seulement avec le brief relu (le dossier répond aux questions de CE brief).
+    const faitsRelus =
+      briefRelu !== null && ports.relireFaits !== undefined
+        ? await ecrire(() => ports.relireFaits!(besoin.contenuId))
+        : null;
+    let faits: ReadonlyArray<FaitSource>;
+    if (faitsRelus !== null && faitsRelus.length > 0) {
+      etat = "faits";
+      await journal("faits", "faits relus (reprise)");
+      faits = faitsRelus;
+    } else {
+      await aller("faits");
+      const collecte = await collecterFaits(
+        {
+          sujet: structure.h1,
+          questionsFactuelles: structure.faitsACollecter,
+          sujetSensible: besoin.sujetSensible,
+          maintenant: ports.maintenant(),
+        },
+        ports.appel,
+        compteur,
       );
+      if (collecte.verdict !== "dossier_complet") {
+        throw new Abandon(
+          "dossier_insuffisant",
+          collecte.raison ?? "Dossier de preuves insuffisant",
+          "collecteur",
+        );
+      }
+      faits = collecte.faits;
+      if (ports.memoriserFaits !== undefined) {
+        await ecrire(() => ports.memoriserFaits!(besoin.contenuId, collecte.faits));
+      }
     }
-    const faits = collecte.faits;
     const entreeRedaction: EntreeRedaction = {
       brief: brief.brief,
       structure,
@@ -595,6 +660,482 @@ export async function lancerContenu(besoin: Besoin, ports: PortsChaine): Promise
             );
     const etatAtteint = etat;
     // Le plafond de coût est le dernier filet : un total au plafond ou au-delà = abandon motivé.
+    if (!abandon.dejaEnregistre) await refuser(abandon.role, abandon.code, abandon.raison);
+    await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
+    return {
+      issue: "abandonne",
+      code: abandon.code,
+      raison: abandon.raison,
+      etatAtteint,
+      coutUsd: total(),
+    };
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Voie dépôt (L5) : un article déjà rédigé par un humain, hors application
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Décision du propriétaire (Q5, tranchée : OUI) : R4 peut réécrire un article déposé. */
+export const REECRITURE_DEPOT_AUTORISEE_DEFAUT = true;
+
+/** Au plus ce nombre de questions factuelles est transmis à R3 sur la voie dépôt. */
+export const QUESTIONS_DEPOT_MAX = 15;
+const SOURCES_DEPOT_MAX = 5;
+const AFFIRMATIONS_DEPOT_MAX = 10;
+const LONGUEUR_AFFIRMATION_MAX = 300;
+
+/** Brief SEO (type repris de `EntreeRedaction`) : un import hors du dossier est interdit par la garde de pureté. */
+type Brief = EntreeRedaction["brief"];
+
+export interface ArticleDepose {
+  readonly contenuId: string;
+  /** Question du plan (imposée) : sert de H1 et de sujet à R3. */
+  readonly titre: string;
+  /** Réponse directe, corps HTML et FAQ tirés de la sortie du dépôt. */
+  readonly article: ArticleRedige;
+  /** Sources que l'auteur déclare : R3 les relit, il ne les croit pas sur parole. */
+  readonly sourcesDeclarees: ReadonlyArray<{ readonly url: string; readonly titre: string }>;
+  /** Reconstituée : planHn depuis les H2, liensInternes depuis les liens /fr/ présents. */
+  readonly structure: StructureBrief;
+  readonly sujetSensible: boolean;
+  /**
+   * R4 peut-il réécrire des sections d'un texte humain ? Défaut : oui (Q5). Quand c'est faux, R4
+   * n'est jamais appelé et les corrections sortent en `a_relire`, listées, sans être appliquées.
+   */
+  readonly reecritureAutorisee?: boolean;
+  /** Requête principale du plan (défaut : le titre) : transmise à la porte. */
+  readonly motCle?: string;
+  /** Brief reconstitué par l'appelant ; à défaut, un brief minimal est déduit de la structure. */
+  readonly brief?: Brief;
+}
+
+/** Texte brut d'un fragment HTML : balises retirées, espaces compactés. */
+function texteBrut(html: string): string {
+  return html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * Questions factuelles de R3 sur la voie dépôt : d'abord relire les sources déclarées, puis
+ * vérifier chaque phrase CHIFFRÉE du texte. Pure et bornée (15 au plus). Aucun fait n'est inventé
+ * ici : ce sont des consignes de recherche, R3 ne retient que ce qu'il lit lui-même.
+ */
+export function questionsFactuellesDepot(d: ArticleDepose): string[] {
+  const sources = d.sourcesDeclarees
+    .slice(0, SOURCES_DEPOT_MAX)
+    .map(
+      (s) =>
+        `Relire la source déclarée par l'auteur « ${s.titre} » (${s.url}) et en tirer les faits utiles à l'article`,
+    );
+  const texte = [d.article.directAnswer, texteBrut(d.article.bodyHtml)]
+    .concat(d.article.faq.map((f) => f.answer))
+    .join(" ");
+  const vues = new Set<string>();
+  const affirmations: string[] = [];
+  for (const brute of texte.split(/(?<=[.!?])\s+/)) {
+    const phrase = texteBrut(brute).slice(0, LONGUEUR_AFFIRMATION_MAX);
+    if (!/\d/.test(phrase) || vues.has(phrase)) continue;
+    vues.add(phrase);
+    affirmations.push(`Trouver une source primaire datée pour : ${phrase}`);
+    if (affirmations.length >= AFFIRMATIONS_DEPOT_MAX) break;
+  }
+  const questions = [...sources, ...affirmations, ...d.structure.faitsACollecter].slice(
+    0,
+    QUESTIONS_DEPOT_MAX,
+  );
+  return questions.length > 0 ? questions : [`Quels faits sourcés étayent « ${d.titre} » ?`];
+}
+
+/** Brief minimal pour R4 / R7 et la porte quand l'appelant n'en fournit pas. */
+function briefDepuis(d: ArticleDepose, urlSite: string): Brief {
+  const motCle = d.motCle ?? d.titre;
+  return {
+    motCle,
+    intention:
+      d.structure.intention === "commercial_investigation"
+        ? "comparaison"
+        : d.structure.intention === "transactional"
+          ? "decision"
+          : "information",
+    requetesSecondaires: [],
+    champSemantique: [],
+    entites: [],
+    questions: [],
+    urlCible: `${urlSite}/fr`,
+    cluster: motCle,
+    type: "neuf",
+  };
+}
+
+/**
+ * Voie dépôt : relit un article déjà écrit par un humain. R2 n'est JAMAIS lancé (l'auteur est la
+ * matière : `pas_de_matiere` ne s'applique pas). Ordre : R3 (dossier depuis les sources déclarées
+ * et les affirmations chiffrées), R5, R6, R7, porte ; R4 réécrit par section, deux fois au plus,
+ * seulement si `reecritureAutorisee` ; sinon les corrections sortent en `a_relire`, listées dans
+ * `correctionsARelire`, sans être appliquées. Même plafond (3 $), même échec fermé de la porte,
+ * mêmes interrupteurs que `lancerContenu`. Ne publie jamais. Les issues non favorables sont des
+ * issues, pas des suppressions : l'appelant (L6) laisse l'article humain en relecture.
+ */
+export async function lancerRelecture(d: ArticleDepose, ports: PortsChaine): Promise<IssueContenu> {
+  exigerChaineAllumee();
+  const compteur = new CompteurCout();
+  const total = () => compteur.totalUsd;
+  const reecritureAutorisee = d.reecritureAutorisee ?? REECRITURE_DEPOT_AUTORISEE_DEFAUT;
+  let reecritures = 0;
+  let demandeur: LigneRefusChaine["role"] = "redacteur";
+  let etat: EtatContenu = "besoin";
+  const signalees: CorrectionARelire[] = [];
+
+  const journal = (e: EtatContenu, detail?: string) =>
+    ecrire(() =>
+      ports.journaliser({
+        contenuId: d.contenuId,
+        etat: e,
+        coutUsd: total(),
+        parRole: { ...compteur.parRole },
+        ...(detail !== undefined ? { detail } : {}),
+      }),
+    );
+  const aller = async (e: EtatContenu, detail?: string) => {
+    const role = ROLE_DE_ETAT[e];
+    if (role !== undefined) {
+      exigerChaineAllumee();
+      if (!roleAllume(role)) throw new ChaineEteinteError(`Rôle ${role} éteint`);
+    } else if (e === "porte") exigerChaineAllumee();
+    etat = e;
+    await journal(e, detail);
+  };
+  const refuser = (role: LigneRefusChaine["role"], code: CodeRefus, raison: string) =>
+    ecrire(() =>
+      ports.enregistrerRefus({
+        contenuId: d.contenuId,
+        role,
+        code,
+        raison,
+        tentative: reecritures + 1,
+        coutUsd: total(),
+      }),
+    );
+  const exigerReecriture = (corrections: ReadonlyArray<Correction>) => {
+    if (corrections.some((c) => !peutSeReecrire(c))) {
+      throw new Abandon("autre", "Correction globale : non réécrivable par section", demandeur);
+    }
+    if (reecritures >= MAX_REECRITURES) {
+      throw new Abandon("plafond_atteint", "Plafond de réécritures atteint", demandeur);
+    }
+  };
+
+  const structure = d.structure;
+  const brief = d.brief ?? briefDepuis(d, ports.urlSite);
+
+  try {
+    // ── faits (R3, mode dossier) : jamais de R2 ────────────────────────────
+    const faitsRelus =
+      ports.relireFaits !== undefined ? await ecrire(() => ports.relireFaits!(d.contenuId)) : null;
+    let faits: ReadonlyArray<FaitSource>;
+    if (faitsRelus !== null && faitsRelus.length > 0) {
+      etat = "faits";
+      await journal("faits", "faits relus (reprise)");
+      faits = faitsRelus;
+    } else {
+      await aller("faits");
+      const collecte = await collecterFaits(
+        {
+          sujet: d.titre,
+          questionsFactuelles: questionsFactuellesDepot(d),
+          sujetSensible: d.sujetSensible,
+          maintenant: ports.maintenant(),
+        },
+        ports.appel,
+        compteur,
+      );
+      if (collecte.verdict !== "dossier_complet") {
+        throw new Abandon(
+          "dossier_insuffisant",
+          collecte.raison ?? "Dossier de preuves insuffisant",
+          "collecteur",
+        );
+      }
+      faits = collecte.faits;
+      if (ports.memoriserFaits !== undefined) {
+        await ecrire(() => ports.memoriserFaits!(d.contenuId, collecte.faits));
+      }
+    }
+    const entreeRedaction: EntreeRedaction = {
+      brief,
+      structure,
+      faits,
+      maintenant: ports.maintenant(),
+    };
+
+    let article: ArticleRedige = d.article;
+    let aCorriger: ReadonlyArray<Correction> = [];
+
+    /**
+     * Des corrections sont demandées. Réécriture permise : on les renvoie à R4 (true = reboucler).
+     * Sinon on les LISTE pour la relecture humaine, sans les appliquer (false = continuer).
+     */
+    const demander = (
+      corrections: ReadonlyArray<Correction>,
+      par: LigneRefusChaine["role"],
+    ): boolean => {
+      demandeur = par;
+      if (reecritureAutorisee) {
+        aCorriger = corrections;
+        return true;
+      }
+      for (const c of corrections) {
+        if (!signalees.some((s) => s.section === c.section && s.probleme === c.probleme)) {
+          signalees.push({ ...c, demandeePar: par });
+        }
+      }
+      return false;
+    };
+
+    for (;;) {
+      if (aCorriger.length > 0) {
+        exigerReecriture(aCorriger);
+        reecritures += 1;
+        await aller("redige", `réécriture ${reecritures}`);
+        const r = await reecrireSections(
+          entreeRedaction,
+          article,
+          sansDoublonCorrections(aCorriger),
+          ports.appel,
+          compteur,
+        );
+        if (r.verdict !== "redige") throw new Abandon("autre", r.raison, "redacteur");
+        article = r.article;
+        aCorriger = r.problemes;
+        demandeur = "redacteur";
+        if (aCorriger.length > 0) continue;
+      }
+
+      // critique (R5)
+      await aller("critique");
+      const critique = await critiquerArticle(
+        {
+          titre: d.titre,
+          lecteur: structure.lecteur,
+          secteur: structure.lecteur.metier,
+          directAnswer: article.directAnswer,
+          bodyHtml: article.bodyHtml,
+          faq: article.faq,
+          types: structure.planHn.map((p) => p.type),
+          gabarit: structure.gabaritCible,
+        },
+        ports.appel,
+        compteur,
+      );
+      if (critique.verdict === "illisible") throw new Abandon("autre", critique.raison, "expert");
+      if (critique.verdict === "abandonner") {
+        throw new Abandon(
+          critique.codeRefus ?? "autre",
+          "L'expert juge le contenu non sauvable",
+          "expert",
+        );
+      }
+      if (critique.verdict === "reecrire") {
+        if (critique.corrections.length === 0) {
+          throw new Abandon("autre", "Réécriture demandée sans correction localisée", "expert");
+        }
+        if (demander(critique.corrections, "expert")) continue;
+      }
+
+      // vérification des faits (R6)
+      await aller("verifie");
+      const verif = await verifierFaits(
+        {
+          directAnswer: article.directAnswer,
+          bodyHtml: article.bodyHtml,
+          faq: article.faq,
+          faits,
+          testerLien: ports.testerLien,
+        },
+        ports.appel,
+        compteur,
+      );
+      if (verif.verdict === "illisible") throw new Abandon("autre", verif.raison, "verificateur");
+      if (verif.verdict === "a_corriger") {
+        if (verif.corrections.length === 0) {
+          throw new Abandon(
+            verif.codeRefus ?? "autre",
+            "Vérification en défaut sans correction localisée",
+            "verificateur",
+          );
+        }
+        if (demander(verif.corrections, "verificateur")) continue;
+      }
+
+      // édition de forme (R7)
+      await aller("edite");
+      const edition = await editerForme({ ...entreeRedaction, article }, ports.appel, compteur);
+      if (edition.verdict === "illisible") throw new Abandon("autre", edition.raison, "editeur");
+      article = edition.article;
+      const renvoi = [...edition.renvoiR4, ...edition.problemesResiduels];
+      if (renvoi.length > 0 && demander(renvoi, "editeur")) continue;
+
+      // ── porte (échec fermé) ───────────────────────────────────────────
+      await aller("porte");
+      const entreePorte: EntreePorte = {
+        contenuId: d.contenuId,
+        titre: d.titre,
+        metaDescription: metaDescriptionDepuis(article.directAnswer),
+        corps: corpsPourPorte(article),
+        dossierPreuves: faits.map((f) => ({
+          enonce: f.enonce,
+          extrait: f.extrait,
+          url: f.url,
+          editeur: f.editeur ?? "",
+          datePublication: f.datePublication,
+        })),
+        brief: { requetePrincipale: brief.motCle, intention: brief.intention },
+        reecrituresFaites: reecritures,
+      };
+      const reservePorte =
+        typeof ports.coutMaxPorteUsd === "number" &&
+        Number.isFinite(ports.coutMaxPorteUsd) &&
+        ports.coutMaxPorteUsd >= 0
+          ? ports.coutMaxPorteUsd
+          : COUT_MAX_PORTE_DEFAUT_USD;
+      if (total() + reservePorte > PLAFOND_COUT_USD) {
+        throw new Abandon("plafond_atteint", "Plafond de coût atteint avant la porte", "porte");
+      }
+      let appelPorte: ResultatAppelPorte;
+      try {
+        appelPorte = await ports.appelerPorte(entreePorte);
+      } catch (e) {
+        appelPorte = { etat: "erreur", message: e instanceof Error ? e.message : "erreur" };
+      }
+      if (typeof appelPorte.coutUsd === "number") compteur.ajouterExterne(appelPorte.coutUsd);
+      if (total() >= PLAFOND_COUT_USD) {
+        throw new Abandon("plafond_atteint", "Plafond de coût atteint par la porte", "porte");
+      }
+      if (appelPorte.etat !== "ok") {
+        await journal("porte", `en attente : ${appelPorte.message}`);
+        return { issue: "en_attente", raison: appelPorte.message, coutUsd: total() };
+      }
+      const sortie: SortiePorte = appelPorte.sortie;
+      const lignesPorte = refusDepuisVerdict(sortie, {
+        contenuId: d.contenuId,
+        reecrituresFaites: reecritures,
+        coutUsd: total(),
+      });
+      for (const refus of lignesPorte) {
+        await ecrire(() =>
+          ports.enregistrerRefus({
+            contenuId: refus.contenuId,
+            role: "porte",
+            code: refus.code,
+            raison: refus.raison,
+            tentative: refus.tentative,
+            coutUsd: refus.coutUsd,
+            preuve: refus.preuve,
+            versionPorte: refus.versionPorte,
+            ...(refus.critere !== undefined ? { critere: refus.critere } : {}),
+            ...(refus.section !== undefined ? { section: refus.section } : {}),
+          }),
+        );
+      }
+      const action = actionApresVerdict(sortie, {
+        reecrituresFaites: reecritures,
+        coutUsd: total(),
+      });
+
+      /** Dépose en relecture humaine (seule issue favorable), corrections non appliquées jointes. */
+      const deposer = async (): Promise<IssueContenu> => {
+        if (!noteValide(sortie.note)) {
+          return { issue: "en_attente", raison: "Note invalide", coutUsd: total() };
+        }
+        const contenu: ContenuARelire = {
+          contenuId: d.contenuId,
+          titre: d.titre,
+          metaDescription: entreePorte.metaDescription,
+          article,
+          faits,
+          note: sortie.note,
+          versionPorte: sortie.versionPorte,
+          reecrituresFaites: reecritures,
+          coutUsd: total(),
+          // Un article déposé est relu par un humain, quoi que dise la porte.
+          relectureObligatoire: true,
+          ...(signalees.length > 0 ? { correctionsARelire: [...signalees] } : {}),
+        };
+        await ecrire(() => ports.deposerEnRelecture(contenu));
+        await journal("a_relire");
+        return { issue: "a_relire", contenu };
+      };
+
+      switch (action.action) {
+        case "relecture_humaine":
+          return await deposer();
+        case "reporter":
+          await journal("porte", "reporté (plafond du jour ou coupe-circuit)");
+          return { issue: "reporte", coutUsd: total() };
+        case "mettre_en_attente":
+          await journal("porte", `en attente : ${action.criteres.join(", ") || "porte"}`);
+          return {
+            issue: "en_attente",
+            raison: `Critères non évalués : ${action.criteres.join(", ") || "note invalide"}`,
+            coutUsd: total(),
+          };
+        case "derogation_ou_fusion":
+          await journal("porte", `à trancher : ${action.criteres.join(", ")}`);
+          return { issue: "a_trancher", criteres: action.criteres, coutUsd: total() };
+        case "abandonner":
+          throw new Abandon(
+            action.code,
+            "Abandon décidé après le verdict de la porte",
+            "porte",
+            lignesPorte.length > 0 && action.code !== "plafond_atteint",
+          );
+        case "reecrire": {
+          const sansSection = action.corrections.find(
+            (c) => sectionDePorte(c.section) === "global",
+          );
+          const corrections: Correction[] = action.corrections.map((c) => ({
+            section: sectionDePorte(c.section),
+            probleme: `${c.critere} : ${c.code}`,
+            attendu: "Corriger cette section selon la raison de la porte",
+          }));
+          if (!reecritureAutorisee) {
+            // Rien n'est réécrit : le verdict de la porte est listé pour l'humain, qui tranche.
+            demander(corrections, "porte");
+            return await deposer();
+          }
+          if (sansSection) {
+            throw new Abandon(
+              sansSection.code,
+              `Section « ${sansSection.section} » non réécrivable`,
+              "porte",
+              lignesPorte.length > 0,
+            );
+          }
+          demander(corrections, "porte");
+          continue;
+        }
+      }
+    }
+  } catch (e) {
+    if (e instanceof PanneEcriture) throw e;
+    if (e instanceof ChaineEteinteError) {
+      await journal(etat, "chaîne éteinte en cours de route");
+      return { issue: "reporte", coutUsd: total() };
+    }
+    const abandon =
+      e instanceof Abandon
+        ? e
+        : e instanceof PlafondAtteintError
+          ? new Abandon("plafond_atteint", e.message, e.role ?? "orchestrateur")
+          : new Abandon(
+              "autre",
+              `Erreur inattendue : ${e instanceof Error ? e.message : "inconnue"}`,
+              "orchestrateur",
+            );
+    const etatAtteint = etat;
     if (!abandon.dejaEnregistre) await refuser(abandon.role, abandon.code, abandon.raison);
     await journal("abandonne", `${abandon.code} : ${abandon.raison}`);
     return {
