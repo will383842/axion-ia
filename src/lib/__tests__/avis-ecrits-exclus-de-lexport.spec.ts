@@ -23,7 +23,10 @@ function fichiers(dir: string, out: string[] = []): string[] {
 }
 
 describe("avis : aucune écriture tant que la table est exclue de l'export", () => {
-  const sources = fichiers(join(process.cwd(), "src")).map((f) => ({ f, t: readFileSync(f, "utf8") }));
+  const sources = fichiers(join(process.cwd(), "src")).map((f) => ({
+    f,
+    t: readFileSync(f, "utf8"),
+  }));
   const exclus = new Set(EXCLUSIONS_EXPORT_DOSSIER.map((e) => e.modele));
   for (const { modele, ecriture } of TABLES) {
     it(`${modele} : exclue de l'export ⇒ aucun fichier de src/ ne l'écrit`, () => {
