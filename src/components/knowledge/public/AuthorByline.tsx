@@ -109,7 +109,7 @@ export function AuthorByline(props: AuthorBylineProps) {
           />
         )
       ) : null}
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-40">
         <p className="text-fg-muted text-[11px] font-semibold tracking-[0.16em] uppercase">
           {isFr ? "Auteur" : "Author"}
         </p>
