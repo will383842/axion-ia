@@ -26,8 +26,12 @@ test.describe.serial("@apporteur parcours 16 — console des entreprises présen
       ["Toutes", "toutes"],
       ["À traiter", "a-traiter"],
     ] as const) {
+      // Par l'adresse, pas par le nom : la barre latérale porte aussi un lien « À traiter »
+      // (`/contacts/a-traiter`) qui précède l'onglet dans le DOM. L'onglet est le lien dont
+      // l'adresse porte `?onglet=<valeur>` et dont le nom est celui de l'onglet.
       await page
-        .getByRole("link", { name: new RegExp(nom) })
+        .locator(`a[href*="/apporteurs/entreprises?onglet=${valeur}"]`)
+        .filter({ hasText: nom })
         .first()
         .click();
       await expect(page).toHaveURL(new RegExp(`onglet=${valeur}`));
