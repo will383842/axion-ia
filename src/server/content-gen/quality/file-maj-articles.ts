@@ -325,14 +325,14 @@ export interface DependancesFileMaj {
   }) => Promise<TexteReecrit>;
   /** Contrôle doctrine (`checkDoctrine`) : liste des violations bloquantes, vide si conforme. */
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
-  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false`. */
+  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false` (ou `{ ecrit: false, motif }` : étape et codes du refus). */
   readonly enregistrer: (a: {
     readonly article: ArticleAMettreAJour;
     readonly html: string;
     readonly metaTitre: string;
     readonly metaDescription: string;
     readonly dossier?: DossierPreuves;
-  }) => Promise<boolean>;
+  }) => Promise<boolean | { readonly ecrit: false; readonly motif?: string }>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
   /**
@@ -507,18 +507,29 @@ async function traiterSansTrace(
       coutUsd: r.coutUsd,
     };
   }
-  const ecrit = await d.enregistrer({
+  const issue = await d.enregistrer({
     article,
     html: r.html,
     metaTitre: r.metaTitre,
     metaDescription: r.metaDescription,
     ...(r.dossier ? { dossier: r.dossier } : {}),
   });
+  const ecrit = issue === true;
   if (!ecrit) {
-    await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
+    const motif =
+      typeof issue === "object" && issue.motif && /^[A-Za-z0-9_.:,-]{1,200}$/.test(issue.motif)
+        ? issue.motif
+        : undefined;
+    await consigner(
+      d,
+      article,
+      r.html,
+      motif ? `${RAISON_NON_ENREGISTRE} [${motif}]` : RAISON_NON_ENREGISTRE,
+    );
     return {
       statut: "non-enregistre",
       etape: "porte-qualite",
+      ...(motif ? { erreur: motif } : {}),
       slug: article.slug,
       coutUsd: r.coutUsd,
     };
