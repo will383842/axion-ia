@@ -1,0 +1,281 @@
+// Interrupteurs du chantier « pages des collaborateurs » (INT-1).
+//
+// Clé `equipe.<nom>` dans `SiteSetting`, valeur `{ "actif": true|false, "depuis": "<ISO>" | null }`.
+// Sûreté : clé absente, valeur mal formée, erreur de base ou build (stub.invalid) = ÉTEINT.
+// Lu par l'app ET par le worker : pas de `server-only`, pas de `next/*`.
+// Aucun écran, aucun bouton ne l'écrit : seule la commande `cli/interrupteur.ts` le fait.
+
+import { prisma } from "@/lib/prisma";
+
+export const CLES_EQUIPE = {
+  maPageV2: "equipe.ma_page_v2",
+  redactionAuto: "equipe.redaction_auto",
+  signalementMoteurs: "equipe.signalement_moteurs",
+  controleApresPublication: "equipe.controle_apres_publication",
+  invitationAuto: "equipe.invitation_auto",
+  rappels: "equipe.rappels",
+  invitationGroupee: "equipe.invitation_groupee",
+  contactPage: "equipe.contact_page",
+  informerCollaborateur: "equipe.informer_collaborateur",
+  relancesEntreprise: "equipe.relances_entreprise",
+  visioRattachee: "equipe.visio_rattachee",
+  fenetreDeclarationPage: "equipe.fenetre_declaration_page",
+  affectationForcee: "equipe.affectation_forcee",
+  logoPhoto: "equipe.logo_photo",
+  antiDoublon: "equipe.anti_doublon",
+  miniFicheCarte: "equipe.mini_fiche_carte",
+  llmsCollaborateurs: "equipe.llms_collaborateurs",
+  blocRegions: "equipe.bloc_regions",
+  chiffresPage: "equipe.chiffres_page",
+  listePourStudio: "equipe.liste_pour_studio",
+  etatPostsStudio: "equipe.etat_posts_studio",
+} as const;
+
+export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
+
+export interface EtatInterrupteur {
+  actif: boolean;
+  depuis: Date | null;
+  modifieLe: Date | null;
+  modifiePar: string | null;
+}
+
+export const ETEINT: EtatInterrupteur = {
+  actif: false,
+  depuis: null,
+  modifieLe: null,
+  modifiePar: null,
+};
+
+const TTL_MS = 30 * 1000;
+const cache = new Map<string, { at: number; etat: EtatInterrupteur }>();
+
+type Db = Pick<typeof prisma, "siteSetting">;
+
+function isStubBuild(): boolean {
+  return process.env.DATABASE_URL?.includes("stub.invalid") ?? false;
+}
+
+/** Vide le cache mémoire du processus (écriture, tests). */
+export function viderCacheInterrupteursEquipe(): void {
+  cache.clear();
+}
+
+function dateIsoValide(v: unknown): Date | null {
+  if (typeof v !== "string") return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return { actif: false, depuis: null };
+  }
+  const v = value as { actif?: unknown; depuis?: unknown };
+  const depuis = dateIsoValide(v.depuis);
+  // Un oui net seulement : booléen JSON vrai ET date valide.
+  return { actif: v.actif === true && depuis !== null, depuis };
+}
+
+/** Un seul `findMany` pour toutes les clés demandées (hors cache). Jamais d'exception. */
+export async function lireInterrupteursEquipe<K extends CleEquipe>(
+  cles: readonly K[],
+  db: Db = prisma,
+): Promise<Readonly<Record<K, EtatInterrupteur>>> {
+  const resultat = {} as Record<K, EtatInterrupteur>;
+  for (const c of cles) resultat[c] = ETEINT;
+  if (isStubBuild()) return resultat;
+
+  const maintenant = Date.now();
+  const manquantes: K[] = [];
+  for (const c of cles) {
+    const k = cache.get(c);
+    if (k && maintenant - k.at < TTL_MS) resultat[c] = k.etat;
+    else manquantes.push(c);
+  }
+  if (manquantes.length === 0) return resultat;
+
+  try {
+    const lignes = await db.siteSetting.findMany({
+      where: { key: { in: manquantes } },
+      select: { key: true, value: true, updatedAt: true, updatedByAdminId: true },
+    });
+    const parCle = new Map(lignes.map((l) => [l.key, l]));
+    for (const c of manquantes) {
+      const l = parCle.get(c);
+      const etat: EtatInterrupteur = l
+        ? {
+            ...lireValeur(l.value),
+            modifieLe: l.updatedAt ?? null,
+            modifiePar: l.updatedByAdminId ?? null,
+          }
+        : ETEINT;
+      resultat[c] = etat;
+      cache.set(c, { at: maintenant, etat });
+    }
+  } catch {
+    // Base indisponible : éteint, et rien n'est gardé en cache.
+    for (const c of manquantes) resultat[c] = ETEINT;
+  }
+  return resultat;
+}
+
+export async function interrupteurEquipeActif(cle: CleEquipe, db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe([cle], db);
+  return etats[cle].actif;
+}
+
+/**
+ * Allume ou éteint (commande du pilote seulement). `depuis` est posé au passage
+ * éteint → allumé et gardé sinon. `adminId` nul = commande du pilote.
+ */
+export async function ecrireInterrupteurEquipe(
+  cle: CleEquipe,
+  actif: boolean,
+  adminId: string | null,
+  maintenant: Date = new Date(),
+): Promise<void> {
+  const avant = await prisma.siteSetting.findUnique({
+    where: { key: cle },
+    select: { value: true },
+  });
+  const precedent = lireValeur(avant?.value);
+  const depuis = actif && !precedent.actif ? maintenant : precedent.depuis;
+  const value = { actif, depuis: depuis ? depuis.toISOString() : null };
+  const commun = {
+    category: "general" as const,
+    description: "Chantier pages des collaborateurs — " + cle,
+    updatedByAdminId: adminId,
+  };
+  await prisma.siteSetting.upsert({
+    where: { key: cle },
+    create: { key: cle, value, ...commun },
+    update: { value, ...commun },
+  });
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: adminId,
+        action: actif ? "equipe.interrupteur.allume" : "equipe.interrupteur.eteint",
+        targetType: "site_setting",
+        changes: { cle },
+      },
+    });
+  } catch {
+    // Journal en échec : ignoré, l'interrupteur est déjà écrit.
+  }
+  viderCacheInterrupteursEquipe();
+}
+
+export const LIBELLES_INTERRUPTEURS: Record<
+  CleEquipe,
+  { nom: string; allume: string; eteint: string }
+> = {
+  [CLES_EQUIPE.maPageV2]: {
+    nom: "« Ma page » v2",
+    allume:
+      "« Ma page » v2 (questions, exemples, brouillon, refus, état `en_apercu`, aperçu, « C'est bon pour moi ») ; l'e-mail #6 v2 part à la mise en ligne (PUB-1b)",
+    eteint:
+      "« Ma page » v1 actuelle ; à la mise en ligne, l'ancien e-mail `equipe-page-en-ligne` (A5) part comme aujourd'hui",
+  },
+  [CLES_EQUIPE.redactionAuto]: {
+    nom: "Amélioration automatique des textes",
+    allume: "mise en forme automatique à l'envoi, sous plafonds",
+    eteint: "textes tels qu'écrits, aucun appel payant",
+  },
+  [CLES_EQUIPE.signalementMoteurs]: {
+    nom: "Signalement aux moteurs de recherche",
+    allume: "IndexNow et signalements à la mise en ligne et au retrait",
+    eteint: "aucun signalement",
+  },
+  [CLES_EQUIPE.controleApresPublication]: {
+    nom: "Contrôle après mise en ligne",
+    allume: "contrôle de la page publique (200, robots, canonique, plan du site) + alerte #18",
+    eteint: "aucun contrôle",
+  },
+  [CLES_EQUIPE.invitationAuto]: {
+    nom: "Invitation automatique",
+    allume: "#1 à J+2 de la contresignature, pour les contrats contresignés après `depuis`",
+    eteint: "aucun envoi automatique ; bouton manuel inchangé",
+  },
+  [CLES_EQUIPE.rappels]: {
+    nom: "Rappels de l’invitation",
+    allume: "#2 à J+5 et J+12, puis rien",
+    eteint: "aucun rappel",
+  },
+  [CLES_EQUIPE.invitationGroupee]: {
+    nom: "Invitation groupée",
+    allume: "envoi groupé (10 par heure) depuis la console",
+    eteint: "cases et bouton groupé absents",
+  },
+  [CLES_EQUIPE.contactPage]: {
+    nom: "Contact depuis la page",
+    allume: "bouton « Écrire à {Prénom} » et sous-page `/fr/equipe/<slug>/contact` ; #13 fusionné",
+    eteint: "boutons V1a (`/fr/contact?depuis=…`, `/fr/appel?depuis=…`), sous-page 404",
+  },
+  [CLES_EQUIPE.informerCollaborateur]: {
+    nom: "Information du collaborateur sur les demandes",
+    allume: "#7 (avec coordonnées) ou #17 (sans)",
+    eteint: "aucune information ; écran : « non envoyé : interrupteur éteint »",
+  },
+  [CLES_EQUIPE.relancesEntreprise]: {
+    nom: "Relances de l’entreprise",
+    allume: "#15 (J+2 ouvrés) et #16 (J+7 ouvrés), arrêts de l'étude §3",
+    eteint: "aucune relance",
+  },
+  [CLES_EQUIPE.visioRattachee]: {
+    nom: "Visio rattachée à la page",
+    allume: "visio réservée depuis une page rattachée à la demande (`utm_term`)",
+    eteint: "aucun rattachement",
+  },
+  [CLES_EQUIPE.fenetreDeclarationPage]: {
+    nom: "Fenêtre de déclaration de la page",
+    allume: "fenêtre de 10 jours de l'avenant ; phrases W26 dans #6, #7, rubrique, guide",
+    eteint: "droit commun seul, aucune phrase de fenêtre",
+  },
+  [CLES_EQUIPE.affectationForcee]: {
+    nom: "Attribution à un collaborateur",
+    allume: "bouton « Attribuer à un collaborateur » (Will, motif obligatoire)",
+    eteint: "bouton absent",
+  },
+  [CLES_EQUIPE.logoPhoto]: {
+    nom: "Logo sur la photo",
+    allume: "logo Axion-IA.com en bas à droite des variantes publiques (10 %)",
+    eteint: "photo sans logo",
+  },
+  [CLES_EQUIPE.antiDoublon]: {
+    nom: "Contrôle anti-doublon",
+    allume: "ressemblance mesurée ; ≥ 30 % ⇒ `noindex` + avertissement",
+    eteint: "aucun calcul, aucun effet",
+  },
+  [CLES_EQUIPE.miniFicheCarte]: {
+    nom: "Petite fiche sur la carte",
+    allume: "petite fiche au survol, au focus, au premier appui",
+    eteint: "carte actuelle",
+  },
+  [CLES_EQUIPE.llmsCollaborateurs]: {
+    nom: "Section « Collaborateurs » du llms.txt",
+    allume: "section « Collaborateurs » du `llms.txt`",
+    eteint: "section absente",
+  },
+  [CLES_EQUIPE.blocRegions]: {
+    nom: "Collaborateurs sur les régions et villes",
+    allume: "régions et villes présentent leurs collaborateurs",
+    eteint: "rien",
+  },
+  [CLES_EQUIPE.chiffresPage]: {
+    nom: "Chiffres de la page",
+    allume: "chiffres de la page en console",
+    eteint: "bloc absent, aucun appel Plausible",
+  },
+  [CLES_EQUIPE.listePourStudio]: {
+    nom: "Liste pour le Studio",
+    allume: "G1 répond",
+    eteint: "503",
+  },
+  [CLES_EQUIPE.etatPostsStudio]: {
+    nom: "État des posts du Studio",
+    allume: "G6 accepte",
+    eteint: "503",
+  },
+};
