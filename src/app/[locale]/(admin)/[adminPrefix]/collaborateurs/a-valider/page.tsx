@@ -15,7 +15,6 @@ import { CRITERES_PHOTO } from "@/features/apporteurs-reseau/page-equipe-regles"
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/auth";
 import {
   BlocAmeliorationTextes,
   formaterDollars,
@@ -57,8 +56,7 @@ export default async function AValiderPage({
     fiches = null; // table absente (migration en attente) : dit plus bas.
   }
 
-  const session = await auth();
-  const superAdmin = (session?.user as { role?: string } | undefined)?.role === "super_admin";
+  const superAdmin = acces.role === "super_admin";
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
 
   return (
