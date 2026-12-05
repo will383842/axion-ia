@@ -334,11 +334,25 @@ describe("reecrire", () => {
     expect(s).toMatch(/aucun montant en euros/);
     expect(s).toContain("{{price:journee-ia|flat}}");
     expect(s).toMatch(/TPE\/PME/);
-    expect(s).toMatch(/1250 à 1500 mots/);
+    expect(s).toMatch(/1400 à 1600 mots, jamais moins de 1300/);
+    expect(s).toMatch(/de 1300 à 1800 mots/);
+    expect(s).toMatch(/réponse directe de 45 à 55 mots/);
     expect(s).toMatch(/148 à 152 caractères/);
     // Aucun contrôle n'est affaibli : les bornes de contrôle restent 1100 mots, 140-160 caractères.
     expect(MOTS_MIN_MAJ).toBe(1100);
     expect([META_DESCRIPTION_MIN, META_DESCRIPTION_MAX]).toEqual([140, 160]);
+  });
+
+  it("la consigne porte les interdits de la campagne : formation, notes internes, dates, CNIL", () => {
+    const s = systemeMajArticle("informational");
+    expect(s).toMatch(/ne la présente jamais comme obligatoire au sens strict/);
+    expect(s).toMatch(/PROUVER/);
+    expect(s).toMatch(/aucun format, certificat ni attestation n'est imposé/);
+    expect(s).toMatch(/seulement recommandé/);
+    expect(s).toMatch(/« dossier de preuves », « consignes », « le dossier ne mentionne pas »/);
+    expect(s).toMatch(/ne contient que des dates, jamais un montant d'amende/);
+    expect(s).toMatch(/n'énonce aucune priorité de contrôle de la CNIL/);
+    expect(s).toMatch(/« TPE\/PME » \(ni « TPE-PME »\)/);
   });
 
   it("les trois consignes absolues « sans chiffre » exceptent les faits juridiques fournis, bloc présent", () => {
