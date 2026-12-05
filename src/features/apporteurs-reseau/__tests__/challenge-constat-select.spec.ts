@@ -25,7 +25,9 @@ describe("constat : lecture des challenges", () => {
     expect(a.where).toEqual({ statut: { in: ["publie", "archive"] } });
     expect(a.select).toBeDefined();
     const cles = Object.keys(a.select!);
-    expect(cles.sort()).toEqual(["archiveAt", "debutLe", "finLe", "id", "paiementJusquAu", "seuil", "statut"].sort());
+    expect(cles.sort()).toEqual(
+      ["archiveAt", "debutLe", "finLe", "id", "paiementJusquAu", "seuil", "statut"].sort(),
+    );
     expect(cles.some((k) => /annonce|affiche/i.test(k))).toBe(false);
   });
 });
