@@ -9,8 +9,8 @@ export const TEAM_CATEGORIES = [
   { slug: "direction", singulier: "Direction", pluriel: "Direction", ordre: 10 },
   {
     slug: "apporteur",
-    singulier: "Apporteur d'affaires",
-    pluriel: "Apporteurs d'affaires",
+    singulier: "Collaborateur",
+    pluriel: "Collaborateurs",
     ordre: 20,
   },
   { slug: "developpeur", singulier: "Développeur", pluriel: "Développeurs", ordre: 30 },
