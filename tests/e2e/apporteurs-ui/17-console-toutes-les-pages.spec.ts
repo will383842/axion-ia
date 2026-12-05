@@ -68,7 +68,7 @@ async function verifier(page: Page, url: string, nom: string): Promise<void> {
       page.getByRole("navigation", { name: "Sections des apporteurs d'affaires" }),
       `${nom} : sous-navigation`,
     ).toBeVisible();
-    await page.waitForLoadState("networkidle").catch(() => undefined);
+    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
     await capturer(page, `p17-${nom}`);
     const axe = await new AxeBuilder({ page }).analyze();
     const graves = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
@@ -85,6 +85,8 @@ async function verifier(page: Page, url: string, nom: string): Promise<void> {
 
 test.describe.serial("@apporteur 17 · console des apporteurs : toutes les pages", () => {
   test.beforeEach(async ({ page }) => {
+    // `describe.configure` ne couvre pas les crochets : `loginAsAdmin` attend jusqu'à 180 s.
+    test.setTimeout(600_000);
     await loginAsAdmin(page);
   });
 
