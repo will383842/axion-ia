@@ -13,6 +13,7 @@
  */
 import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import { enteteObjetR2, isR2Configured } from "@/lib/r2-storage";
 
 import { DELAI_CONTESTATION_APPORTEUR_JOURS, libelleMois } from "../autofacture-donnees";
 import { dejaEnvoye } from "../commissions";
@@ -137,6 +138,19 @@ async function envoyerUnSansGarde(
   const destinataire = decryptPii(ligne.apporteur.email);
   if (!destinataire) return bloquer(ligne, "aucune adresse e-mail");
   if (!ligne.pdfR2Key) return bloquer(ligne, "PDF non stocké");
+  // L'e-mail dit « le détail est dans le document joint » : un PDF introuvable ou vide sur le
+  // stockage bloque l'envoi AVANT la mise en file (échec visible, ligne reprenable), au lieu de
+  // laisser le worker échouer après coup.
+  if (isR2Configured()) {
+    let taille: number | null = null;
+    try {
+      taille = (await enteteObjetR2(ligne.pdfR2Key))?.taille ?? null;
+    } catch (err) {
+      signalerErreurReseau("relevé mensuel : PDF illisible sur le stockage", err);
+      return bloquer(ligne, "stockage du PDF indisponible");
+    }
+    if (!taille || taille <= 0) return bloquer(ligne, "PDF du relevé introuvable ou vide");
+  }
 
   // Contrôle juste avant d'enfiler : mêmes événements, bornés par la coupure FIXE (D3 hors empreinte).
   try {

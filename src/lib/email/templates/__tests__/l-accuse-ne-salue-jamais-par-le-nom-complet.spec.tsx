@@ -78,7 +78,6 @@ describe("garde de source", () => {
     "cancellation-confirmed-by-user.tsx",
     "candidature-commercial-confirmee.tsx",
     "candidature-entretien-rappel.tsx",
-    "candidature-recue.tsx",
     "convention-envoi.tsx",
     "devis-commande-confirmation.tsx",
     "devis-envoi.tsx",

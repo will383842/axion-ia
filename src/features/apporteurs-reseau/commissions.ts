@@ -247,6 +247,8 @@ export async function relancerVigilance(apporteurId: string, maintenant: Date): 
       contactName: [decryptPii(a.prenom), decryptPii(a.nom)].filter(Boolean).join(" "),
       ...(dossierUrl ? { dossierUrl } : {}),
       variante: "premiere",
+      // Gabarit « Petit rappel » : même demande, objet et ouverture distincts de la demande initiale.
+      relance: numero,
     },
     entityType: "ApporteurReseau",
     entityId: a.id,
