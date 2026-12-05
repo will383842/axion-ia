@@ -357,6 +357,14 @@ export interface VisioBalayageJobData {
 }
 
 /**
+ * Chantier « Avis » (L8) — file `avis` : le balayage quotidien des invitations d'avis. La charge ne
+ * porte que le nom de la tâche (aucune donnée de personne).
+ */
+export interface AvisJobData {
+  readonly tache: "avis-invitations";
+}
+
+/**
  * Pilotage SEO (P4) — file `seo-pilotage`. La charge ne porte que le nom de la tâche et un
  * horodatage. `tache` est une CHAÎNE LIBRE à dessein : le worker ignore (journalise) toute
  * valeur qu'il ne connaît pas, pour tolérer une app plus récente que lui.
