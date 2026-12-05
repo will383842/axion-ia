@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   findFirst: vi.fn(),
   updateMany: vi.fn(),
   findUnique: vi.fn(),
+  retrait: vi.fn(),
   alerte: vi.fn(),
   enqueue: vi.fn(),
 }));
@@ -21,6 +22,7 @@ vi.mock("@/lib/prisma", () => ({
       updateMany: m.updateMany,
     },
     apporteurReseau: { findUnique: m.findUnique },
+    apporteurReseauRetrait: { findUnique: m.retrait },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -86,6 +88,34 @@ beforeEach(() => {
   m.updateMany.mockResolvedValue({ count: 1 });
   m.enqueue.mockResolvedValue({ enqueued: true });
   m.findUnique.mockResolvedValue(apporteur);
+  m.retrait.mockResolvedValue(null);
+});
+
+describe("collaborateur retiré du réseau (réserve 2, mêmes refus que envois.ts)", () => {
+  it("retiré (remis_le nul) → ligne révoquée, aucun job", async () => {
+    m.retrait.mockResolvedValue({ remisLe: null });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("retenue");
+    expect(m.enqueue).not.toHaveBeenCalled();
+    expect(m.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ revocationMotif: "autre" }) }),
+    );
+  });
+
+  it("retiré puis remis → sollicitable", async () => {
+    m.retrait.mockResolvedValue({ remisLe: new Date() });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("envoyee");
+  });
+
+  it("table de retrait absente (P2021) → comme personne n'est retiré", async () => {
+    m.retrait.mockRejectedValue({ code: "P2021" });
+    expect(await demanderAvisApresContresignature(ID, APRES)).toBe("envoyee");
+  });
+
+  it("erreur de lecture du retrait → échec fermé : rien en file", async () => {
+    m.retrait.mockRejectedValue(new Error("db"));
+    await demanderAvisApresContresignature(ID, APRES);
+    expect(m.enqueue).not.toHaveBeenCalled();
+  });
 });
 
 describe("demanderAvisApresContresignature → service réel du lot L8", () => {
