@@ -6,6 +6,16 @@ Deux façons de produire un article du plan 365 :
 2. **rédaction hors de l'application** (abonnement Claude de la personne), puis **dépôt** par ce
    script dans la même chaîne de relecture.
 
+> **Chaîne éditoriale allumée (lot L6, éteinte par défaut).** Quand `CONTENT_CHAINE_EDITORIALE`, les
+> six rôles `CONTENT_CHAINE_ROLE_*` et le réglage console `chaine_editoriale` sont tous allumés, le
+> job déposé naît en `running_qa` (sans fiche de relecture : ni approuvable ni publiable) et le
+> dépôt émet la tâche `chaine-relecture` ; le worker relit l'article (R3, R5, R6, R7, porte ; R4
+> peut réécrire deux fois au plus, le texte d'avant est gardé), puis passe le job en `needs_review`
+> avec sa fiche. **Ce contrat « aucun appel payant » change donc dans ce cas** : la tâche, elle, est
+> payante (plafond de 3 $ par contenu). Le script reste gratuit et rapide ; sans émission possible
+> (Redis absent), l'article part en relecture humaine comme avant. **Mise en ligne : le worker
+> (L6a) doit être déployé AVANT ce script (L6b)** : un worker ancien ne connaît pas le nom de la tâche.
+
 Le dépôt ne fait **aucun appel payant** par défaut (ni génération, ni Voyage ; la seule exception
 est l'option explicite `--verifier`, voir plus bas), ne lit **aucun jeton d'abonnement**, **ne
 publie rien** et ne met rien en file. Il crée un `ContentGenJob` dans le même
@@ -200,3 +210,25 @@ affichage de la console (`vue.ts`) : aucune dérogation humaine n'est lue par la
 Ce que l'approbation humaine débloque, en amont, ce sont d'autres gardes du worker (relecture
 obligatoire, preuve de fact-check, plan 365) ; la porte, elle, a le dernier mot. Ce lot ne
 modifie pas la porte.
+
+## Réparer un job déjà déposé (B07 apports, B05 intention)
+
+Avant le correctif de décembre 2026, le dépôt retirait les marqueurs `<!--apport:X-->` du corps
+sans garder les apports (B07 « Aucun apport original marqué » au point final) et personne ne
+déclarait l'intention au registre (B05 « Intention absente du registre »). Désormais :
+
+- le dépôt et la génération posent `apportsMarques` dans la sortie du job (jamais dans le HTML
+  publié) ; la porte les relit, et ne les compte que si le corps les contient (texte et liens) ;
+- le dépôt (`--ecrire`) et la chaîne déclarent l'intention au registre (`reservee` pour ce job ;
+  `couverte` si la carte des requêtes la sert déjà ; rien d'écrit si un autre contenu la tient :
+  la porte refuse toujours le second).
+
+Pour un job déjà déposé, relire le markdown d'origine (essai à blanc par défaut, idempotent) :
+
+```bash
+docker exec -i <worker> node_modules/.bin/tsx src/server/content-gen/depot/reparer.ts \
+  --id E01 [--ecrire] < article.md
+```
+
+Sans fichier, seule l'intention (B05) est déclarée. La commande ne change ni le corps, ni le
+statut, ni la file de relecture : le job se republie ensuite comme d'habitude (`approuver.ts`).

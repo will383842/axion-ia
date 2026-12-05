@@ -159,3 +159,39 @@ export function formaterRapportApprobation(r: RapportApprobation): string {
   for (const m of r.motifs) l.push(`✗ ${m}`);
   return l.join("\n");
 }
+
+const UUID_JOURNAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Ce que l'approbation écrit dans `ActivityLog`. Les colonnes `admin_user_id` et `target_id`
+ * sont des `@db.Uuid` : `ReviewQueue.id` est un cuid, donc l'ancien `targetId: reviewId`
+ * faisait lever l'écriture (avalée par le best-effort : aucune trace). La fiche et le validateur
+ * restent lisibles dans `changes` ; une colonne UUID ne reçoit jamais autre chose qu'un UUID.
+ */
+export function entreeJournalApprobation(a: {
+  readonly reviewId: string;
+  readonly validateurId: string;
+  readonly jobId: string;
+  readonly cle: string;
+}) {
+  return {
+    acteur: {
+      adminUserId: UUID_JOURNAL.test(a.validateurId) ? a.validateurId : null,
+      ipAddress: null,
+      userAgent: null,
+    },
+    entree: {
+      action: "content-gen.review.approve",
+      targetType: "ReviewQueue",
+      targetId: UUID_JOURNAL.test(a.reviewId) ? a.reviewId : null,
+      changes: {
+        transition: "pending→approved",
+        origine: "cli-depot-approuver",
+        reviewId: a.reviewId,
+        validateurId: a.validateurId,
+        jobId: a.jobId,
+        cle: a.cle,
+      },
+    },
+  };
+}

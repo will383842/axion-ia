@@ -56,6 +56,12 @@ export interface ContenuPorte {
    */
   readonly enTetePage?: string | undefined;
   readonly directAnswer: string | null;
+  /**
+   * B07 : apports vérifiés conservés dans la sortie du job quand les marqueurs ont été retirés du
+   * HTML publié. Ils ne comptent que si le corps les contient réellement (texte et liens).
+   */
+  readonly apportsConserves?:
+    ReadonlyArray<{ readonly type: "A" | "B" | "C" | "D"; readonly html: string }> | undefined;
   readonly keyTakeaway: string | null;
   /** Autres champs à passer à la doctrine (alt, JSON-LD, FAQ…), nom du champ → texte. */
   readonly champsSupplementaires: Readonly<Record<string, string | undefined>>;

@@ -12,11 +12,16 @@
  * Et, sur les points 2 à 11 du rapport, ses recommandations : pas de LinkedIn, département par défaut,
  * photo effacée à la fin, retrait à la prise d'effet (pas pendant le préavis), RIB inchangé.
  *
+ * Accord v2 (05/12/2026, W19) : accord autonome, valable quel que soit le contrat ; ne modifie pas le texte signé.
+ *
  * La clause est dans le contrat depuis la version 2.9 (`contrat-v2-9.ts`, article 22 ter) ; le texte 2.8 de
  * `contrat-v2.ts` reste inchangé et les contrats 2.8 signés l'acceptent par la case de « Ma page ».
  */
 
-import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
+import {
+  ACCORD_PAGE_V2_PARAGRAPHES,
+  TEAM_CONSENT_VERSIONS,
+} from "@/lib/equipe/donnees/consentements";
 import { validerPrenom } from "@/lib/equipe/regles";
 
 /* ───────────────────────── Textes ───────────────────────── */
@@ -27,6 +32,24 @@ export const TEXTE_DEMANDE_PHOTO =
 
 /** Le texte de la case, versionné (jamais modifié une fois proposé : on ajoute une version). */
 export const CONSENTEMENT_PAGE_EQUIPE = TEAM_CONSENT_VERSIONS.publication.apporteurV1;
+
+/** Accord de publication v2 : autonome, jamais lié à l'avenant. Preuve : `team-publication-apporteur-v2`. */
+export const CONSENTEMENT_PAGE_EQUIPE_V2 = TEAM_CONSENT_VERSIONS.publication.apporteurV2;
+
+export const ACCORD_PAGE_V2 = {
+  version: "clause-page-equipe-v2",
+  titre: "Ma page sur le site d'Axion-IA.com : accord de publication",
+  paragraphes: ACCORD_PAGE_V2_PARAGRAPHES,
+  caseLibelle: "J'ai lu cet accord et je l'accepte.",
+  aide: "Cette case est nécessaire pour publier votre page. La date de votre accord est conservée.",
+} as const;
+
+/** Vrai seulement si l'accord de publication enregistré est la v2. */
+export function aAccordPageV2(f: {
+  publicationConsentVersion: string | null | undefined;
+}): boolean {
+  return f.publicationConsentVersion === CONSENTEMENT_PAGE_EQUIPE_V2.version;
+}
 
 /**
  * La clause du contrat que la case confirme. Texte de travail, À VALIDER par Will puis à porter dans un avenant

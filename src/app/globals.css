@@ -241,6 +241,53 @@
   --color-error: #b8341c;
   --color-info: #1a4dd9;
 
+  /* ----- Charte Axion-IA.com : couleurs d'appoint (docs/charte/CHARTE-AXION-IA-COM.md § 3 et § 11) -----
+     Ajoutées le 2026-12-05 SANS être utilisées : aucun changement visuel. Elles viennent des maquettes
+     validées (hub, contact, pages de personne v4). Règles : couleurs sombres (prune, vert, framboise,
+     mandarine-deep, rôles) = fond ou texte sur clair ; couleurs claires (or, anis, safran, braise,
+     *-light) = fond avec texte --color-fg dessus, ou texte sur mocha, JAMAIS texte sur ivoire/sable.
+     Les jetons --color-plum / --color-sage ci-dessus restent les accents sourds hérités. */
+  /* Famille « elle » */
+  --color-pep-prune: #8c1d5e; /* 8,07:1 sur ivoire */
+  --color-pep-prune-light: #d97bb0; /* texte sur mocha : 5,35:1 */
+  --color-pep-prune-soft: #f6dcea;
+  --color-pep-or: #e5a419; /* le jaune or de l'étiquette ; fond, texte --color-fg dessus 8,15:1 */
+  --color-pep-or-light: #f2c867;
+  --color-pep-or-soft: #fbeccb;
+  --color-pep-creme-abricot: #fff3e6;
+  /* Famille « lui » */
+  --color-pep-vert: #1c5b38; /* 7,60:1 sur ivoire */
+  --color-pep-vert-light: #6fbf8c; /* texte sur mocha : 6,87:1 */
+  --color-pep-vert-soft: #d9ecdf;
+  --color-pep-anis: #bcc93c; /* fond, texte --color-fg dessus 9,75:1 */
+  --color-pep-anis-light: #d6df7a;
+  --color-pep-anis-soft: #eef2c4;
+  --color-pep-creme-lin: #f7f9ee;
+  /* Touches vives et douces (hub, contact) */
+  --color-pep-safran: #ffb000; /* décor seulement */
+  --color-pep-braise: #ff5a1f; /* décor seulement */
+  --color-pep-framboise: #b0174a; /* 6,45:1 sur ivoire */
+  --color-pep-framboise-vif: #ff4f7b;
+  --color-pep-framboise-soft: #ffe3ea;
+  --color-pep-mandarine: #ff8a4c;
+  --color-pep-mandarine-deep: #b34200; /* 5,35:1 sur ivoire */
+  --color-pep-mandarine-soft: #ffe9d2;
+  --color-pep-peche: #ffcfb0;
+  --color-pep-lime: #d4efb4;
+  --color-pep-jaune-clair: #ffd27a;
+  /* Couleurs de rôle : toujours avec une forme et un libellé (WCAG 1.4.1) ; texte blanc dessus */
+  --color-role-specialiste: #7a2c96;
+  --color-role-developpement: #14704e;
+  --color-role-relation: #9a5a00;
+  --color-role-partenaire: #2a2520;
+  /* Graphiques : 6 couleurs dans l'ordre, sans bleu ; sur mocha, prendre les *-light */
+  --color-chart-1: #b23f16;
+  --color-chart-2: #8c1d5e;
+  --color-chart-3: #e5a419;
+  --color-chart-4: #1c5b38;
+  --color-chart-5: #bcc93c;
+  --color-chart-6: #7a6a5c;
+
   /* ----- Typography v3 ----- */
   --font-sans:
     var(--font-manrope), "Manrope Fallback", -apple-system, BlinkMacSystemFont, "Segoe UI",

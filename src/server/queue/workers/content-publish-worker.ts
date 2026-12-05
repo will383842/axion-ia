@@ -1444,6 +1444,8 @@ async function executePublishPipeline(
       ...(metaDescription ? { metaDescription } : {}),
       ...(bodyText ? { bodyText } : {}),
       bodyHtml: bodyHtmlForPersist,
+      // B06 : la porte compare contre `embedding_voyage` ; OpenAI n'est plus utilisé.
+      provider: "voyage",
     });
     await logStep(
       cgJob.id,
