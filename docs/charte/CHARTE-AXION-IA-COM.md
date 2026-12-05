@@ -3,11 +3,11 @@
 **Version 2.0, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette montrée en vrai) et les aperçus `docs/charte/apercus/`.
-- Original : dans le dépôt interne des plans.
+- Original : dans un dépôt interne.
 
 La copie du site est **publique**, car le dépôt du site est public. Elle est identique à celle-ci, sauf la liste nominative des documents internes remplacés (§ 22). Une modification se fait dans les deux à la fois (§ 17).
 
-**Référence visuelle** (maquettes du dépôt interne, `pages-collaborateurs/gabarit/`) : la charte se fait à partir de la **nouvelle maquette du hub**, `final/maquette-hub.html`, que Will juge « parfaite ». Elle est complétée par `final/maquette-contact.html` et par les maquettes v4 validées (`v4/maquette-collaboratrice.html`, `v4/maquette-collaborateur-homme.html`), qui fixent les familles d'appoint et le jaune or. **Jamais à partir du code actuel du site.**
+**Référence visuelle** (maquettes du dépôt interne) : la charte se fait à partir de la **nouvelle maquette du hub**, `final/maquette-hub.html`, jugée « parfaite ». Elle est complétée par `final/maquette-contact.html` et par les maquettes v4 validées (`v4/maquette-collaboratrice.html`, `v4/maquette-collaborateur-homme.html`), qui fixent les familles d'appoint et le jaune or. **Jamais à partir du code actuel du site.**
 
 Quand ce document se tait, on suit ce que fait la maquette du hub.
 
@@ -28,7 +28,7 @@ On écrit **Axion-IA.com**, jamais « Axion-IA » seul, ni « Axion IA », « Ax
 
 ## 1. Principe n° 1 : pages visuelles d'abord
 
-> « Toutes nos pages vont être très visuelles, pas trop textuelles, jouer sur les couleurs pour vraiment être visuel. » (Will, 05/12/2026)
+> « Toutes nos pages vont être très visuelles, pas trop textuelles, jouer sur les couleurs pour vraiment être visuel. » (la direction, 05/12/2026)
 
 Une page Axion-IA.com se **regarde** avant de se lire. Le texte utile au référencement reste présent, mais il ne prend jamais le dessus. Les chiffres ci-dessous sont **mesurés** sur les maquettes de référence ; ils servent de plafond.
 
@@ -183,7 +183,7 @@ Sombres de famille, pour dégradés et halos seulement : nuit prune `#2a0d22`, e
 | Ocre                | `#b06a12` · foncé `#7d4a0a` · doux `#f6e7cf`                | « or brûlé », jetons `--color-ochre*`                                                               |
 | Jaune clair         | `#ffd27a`                                                   | cœur du soleil, mot d'accent sur aplat brique (titre de 24 px et plus)                              |
 
-Jetons sourds hérités, valides mais **à ne plus choisir pour une page neuve** : prune sourde `--color-plum` `#7c4a63` ; sauge `--color-sage` `#5e6c54` (gardée par décision de Will du 08/11/2026).
+Jetons sourds hérités, valides mais **à ne plus choisir pour une page neuve** : prune sourde `--color-plum` `#7c4a63` ; sauge `--color-sage` `#5e6c54` (gardée par décision du 08/11/2026).
 
 ### 5.3 Couleurs de rôle (carte et tuiles du hub)
 
@@ -1070,8 +1070,8 @@ h1 .accent {
 - **Photos de personnes** : de vraies personnes, avec leur **accord écrit** ; jamais de photo d'une personne sans accord. Portrait de face ou de trois quarts, regard vers l'objectif, épaules visibles, lumière naturelle chaude, fond simple et clair. Cadrage dans une **arche** (D5), `object-position: 50% 20%`.
 - **Traitement des couleurs** : chaud et naturel, sans filtre ; blancs légèrement crème ; aucune dominante froide ou bleue ; pas de noir et blanc. On ne recolore pas une photo, on la pose sur un fond de la charte.
 - **Photos de situation** (atelier, formation, bureau) : scènes de travail. Jamais « générée par IA ».
-- **Photos du fondateur, Williams Jullin** : uniquement ses vraies photos, tirées de sa banque officielle (dépôt interne des plans, `charte/photos-fondateur/`, 15 photos au 05/12/2026), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
-- **Photos à fournir par Will** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Will les donne, on les rogne et on les range dans la banque.
+- **Photos du fondateur, Williams Jullin** : uniquement ses vraies photos, tirées de sa banque officielle (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
+- **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
 - **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier), 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués.
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
 - **Sans photo** : silhouette (D7) dans une arche, jamais un avatar générique.
@@ -1112,7 +1112,7 @@ h1 .accent {
 
 ## 13. Déclinaisons par support
 
-Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER PAR WILL]** est une proposition tirée de la maquette du hub, faute de source existante (liste au § 21).
+Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER]** est une proposition tirée de la maquette du hub, faute de source existante (liste au § 21).
 
 ### 13.1 Pages du site
 
@@ -1148,7 +1148,7 @@ Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER PAR WILL]** es
 ### 13.4 Documents commerciaux : devis, présentations
 
 - **Devis** : A4 portrait, gabarit PDF du § 13.3, sans couverture mocha ; en-tête ivoire avec logo couleur à gauche ; montants en Manrope 800 ; total sur bandeau pêche ; **TVA toujours affichée**.
-- **Présentations** : 16:9 (1920 × 1080) **[À VALIDER PAR WILL]** ; une idée par diapositive, 30 mots au plus, un visuel par diapositive, chiffres géants ; fonds en alternance ivoire, mocha, aplat d'appoint ; titre 48 px au moins, texte 24 px au moins ; logo + numéro en pied.
+- **Présentations** : 16:9 (1920 × 1080) **[À VALIDER]** ; une idée par diapositive, 30 mots au plus, un visuel par diapositive, chiffres géants ; fonds en alternance ivoire, mocha, aplat d'appoint ; titre 48 px au moins, texte 24 px au moins ; logo + numéro en pied.
 - **Mini-grille** : 2 couleurs d'appoint au plus par document ; aucune promesse au-delà du catalogue ; vouvoiement.
 
 ### 13.5 Réseaux sociaux
@@ -1173,19 +1173,19 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 ### 13.6 Vidéos
 
 - **Formats** (Studio) : 1080 × 1920, 1080 × 1350, 1080 × 1080, 1920 × 1080.
-- **Ouverture** : 2 s au plus, titre en Manrope 800 avec un mot en Fraunces italique, sur mocha ou ivoire, souligné qui se trace (D2) **[À VALIDER PAR WILL]**.
-- **Fermeture** : carte de fin de 3 s, logo officiel sur ivoire, « Axion-IA.com » écrit en dessous **[À VALIDER PAR WILL]**.
+- **Ouverture** : 2 s au plus, titre en Manrope 800 avec un mot en Fraunces italique, sur mocha ou ivoire, souligné qui se trace (D2) **[À VALIDER]**.
+- **Fermeture** : carte de fin de 3 s, logo officiel sur ivoire, « Axion-IA.com » écrit en dessous **[À VALIDER]**.
 - **Sous-titres** : toujours présents ; Manrope 800, ivoire chaud avec contour mocha, 2 lignes et 32 caractères par ligne au plus ; mot fort en or ou corail ; dans la zone sûre.
 - **Bandeaux** (nom, lieu) : pilule inclinée (D12), encre à liseré safran, texte ivoire chaud.
 - **Rythme** : un plan ou un texte toutes les 2 à 4 s ; pas d'effet de transition tape-à-l'œil ; coupes franches.
-- **Musique** : instrumentale, sans paroles, sous la voix (−18 dB environ sous la parole) **[À VALIDER PAR WILL]**.
+- **Musique** : instrumentale, sans paroles, sous la voix (−18 dB environ sous la parole) **[À VALIDER]**.
 - **Style « tableau »** : fond sable `#f0e9da`, encre `#1a1815`, accent `#b23f16` ; remplace la palette ardoise `#110A05` / `#E9DCC8` / `#B44F29`. Annotation manuscrite permise (Caveat, Kalam).
 - **Mini-grille** : lisible sans le son ; logo à la fin ; aucun bleu ; voix off « Axion I A point com ».
 
 ### 13.7 Visuels des challenges apporteurs
 
 - Un challenge est une **invitation libre** : jamais de compte à rebours, de rareté, de reproche, de classement publié ni de compteur de progression (§ 2 ; filtre `formulesInterdites`).
-- **Format** : carré 1080 × 1080 et story 1080 × 1920, même gabarit que les réseaux (§ 13.5) **[À VALIDER PAR WILL]**.
+- **Format** : carré 1080 × 1080 et story 1080 × 1920, même gabarit que les réseaux (§ 13.5) **[À VALIDER]**.
 - **Fond** : ivoire ou safran ; un cachet rond (D10) avec la récompense en 6 mots au plus ; jamais de rouge d'alerte, de chronomètre ou de jauge.
 - **Logo** : en pied ; prénom de la personne au plus, jamais de nom de famille.
 - **Mini-grille** : le texte passe `formulesInterdites` ; pas de « ! » ; aucune somme hors grille de `pricing.ts`.
@@ -1199,7 +1199,7 @@ Les formats des plateformes changent : les revérifier au moment de créer un ga
 
 ### 13.9 Signatures e-mail
 
-Base : la signature Zoho actuelle (relevée le 05/12/2026), mise à la charte :
+Base : la signature e-mail actuelle, mise à la charte :
 
 - Bloc texte en tableau, 480 px de large au plus, trait vertical à gauche 3 px `#b23f16` (au lieu de `#c24a1b`).
 - « L'équipe Axion-IA.com » en Fraunces (repli Georgia) gras 16 px `#1a1815`.
@@ -1207,12 +1207,12 @@ Base : la signature Zoho actuelle (relevée le 05/12/2026), mise à la charte :
 - Services en 12 px gris : « Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1 ».
 - contact@axion-ia.com · **axion-ia.com** (gras `#b23f16`) ; « Prendre rendez-vous : axion-ia.com/fr/appel » (gras `#8c3010`) ; LinkedIn · Facebook (`#8c3010`).
 - Dernière ligne 11 px gris : « AXION IA SAS · interventions dans toute la France » (raison sociale réglementaire, inchangée).
-- Will la met à jour à la main dans Zoho (texte prêt à coller fourni par le pilote).
+- Mise à jour à la main dans la messagerie.
 
 ### 13.10 Imprimés
 
-- **Cartes de visite** : plus tard, sur demande de Will. Règles le moment venu : 85 × 55 mm, fond perdu 3 mm, socle et logo de la charte, « Axion-IA.com » en brique.
-- **Kakémonos** : pas prévus (Will n'en a pas besoin pour l'instant).
+- **Cartes de visite** : plus tard, sur demande. Règles le moment venu : 85 × 55 mm, fond perdu 3 mm, socle et logo de la charte, « Axion-IA.com » en brique.
+- **Kakémonos** : pas prévus pour l'instant.
 - **Flyers** (existants, `src/content/imprimes.ts`) : A5, 148 × 210 mm, 3 mm de fond perdu ; fichier à convertir en CMJN Fogra39 avant impression.
 - **Mini-grille** : épreuve imprimée vérifiée ; aucun bleu ; aucune revendication de certification non délivrée.
 
@@ -1323,7 +1323,7 @@ Page de personne :
 ## 17. Gouvernance
 
 - **Version en vigueur** : 2.0 du 05/12/2026.
-- **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **Will décide.** Puis on modifie **d'abord cette charte** (les deux copies, privée et publique, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
+- **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 change, et la liste des changements du Studio si le Studio est concerné.
 
@@ -1336,7 +1336,7 @@ Page de personne :
 
 ---
 
-## 18. Garde-fous automatiques proposés (non installés sans ordre de Will)
+## 18. Garde-fous automatiques proposés (non installés tant que la direction n'a pas validé)
 
 | Garde-fou                                              | Ce qu'il vérifie                                                                                                                                                                                                         | État                                                                                                                 |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
@@ -1384,14 +1384,14 @@ La PR #3054 (« charte v4 » tirée du code de `/fr/equipe`) est **remplacée** 
 
 ---
 
-## 20. Ce qui ne change pas sans décision de Will
+## 20. Ce qui ne change pas sans décision de la direction
 
 - Le logo, l'orange brique `#b23f16`, l'ivoire `#faf8f3`, le mocha `#2a2520`, la police Manrope.
 - La règle d'or « Axion-IA.com ».
 - L'absence de bleu.
 - Le principe « pages visuelles d'abord ».
 
-## 21. Ce que Will doit valider
+## 21. Ce que la direction doit valider
 
 **Points ouverts** :
 
@@ -1402,7 +1402,7 @@ La PR #3054 (« charte v4 » tirée du code de `/fr/equipe`) est **remplacée** 
 5. **Bleu du site** (`--color-primary`, environ 375 usages) : refonte page par page (§ 16).
 6. **Charte PDF Qualiopi v1** gelée (bleu `#1F5FA8`) : une v2 alignée sur le § 13.3 ?
 
-**Propositions marquées [À VALIDER PAR WILL]** (aucune source n'existait) : gabarit de présentation 16:9 (§ 13.4) ; ouverture, fermeture et musique des vidéos (§ 13.6) ; gabarit des visuels de challenges (§ 13.7) ; gabarit de présentation à construire « à l'extrême perfection », très visuel, après la charte (chantier à part). Signature e-mail : tranchée (§ 13.9). Cartes de visite : plus tard. Kakémonos : non.
+**Propositions marquées [À VALIDER]** (aucune source n'existait) : gabarit de présentation 16:9 (§ 13.4) ; ouverture, fermeture et musique des vidéos (§ 13.6) ; gabarit des visuels de challenges (§ 13.7) ; gabarit de présentation à construire « à l'extrême perfection », très visuel, après la charte (chantier à part). Signature e-mail : tranchée (§ 13.9). Cartes de visite : plus tard. Kakémonos : non.
 
 ## 22. Documents remplacés
 
