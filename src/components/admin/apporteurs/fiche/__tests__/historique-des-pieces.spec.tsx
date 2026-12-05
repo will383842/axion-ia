@@ -25,8 +25,13 @@ describe("HistoriquePieces", () => {
     expect(screen.getByRole("link", { name: "Ouvrir" }).getAttribute("href")).toBe("/x/pieces/p1");
   });
 
+  it("une version courante n'est pas répétée : elle est dans la liste des pièces", () => {
+    const { container } = render(<HistoriquePieces pieces={[base]} />);
+    expect(container.innerHTML).toBe("");
+  });
+
   it("une version purgée n'a pas de lien", () => {
-    render(<HistoriquePieces pieces={[{ ...base, purgee: true }]} />);
+    render(<HistoriquePieces pieces={[{ ...base, remplaceeLe: "02/12/2026", purgee: true }]} />);
     expect(screen.queryByRole("link", { name: "Ouvrir" })).toBeNull();
     expect(screen.getByText("Fichier effacé")).toBeTruthy();
   });
@@ -34,7 +39,15 @@ describe("HistoriquePieces", () => {
   it("dit qui a déposé, et ne montre aucun nom de fichier", () => {
     const { container } = render(
       <HistoriquePieces
-        pieces={[{ ...base, type: "autre", libelle: "Procuration", deposeePar: "Alice Admin" }]}
+        pieces={[
+          {
+            ...base,
+            type: "autre",
+            libelle: "Procuration",
+            deposeePar: "Alice Admin",
+            remplaceeLe: "02/12/2026",
+          },
+        ]}
       />,
     );
     expect(screen.getByText(/par Alice Admin/)).toBeTruthy();
@@ -43,7 +56,11 @@ describe("HistoriquePieces", () => {
   });
 
   it("une photo n'affiche pas « à vérifier »", () => {
-    render(<HistoriquePieces pieces={[{ ...base, type: "photo", statut: "deposee" }]} />);
+    render(
+      <HistoriquePieces
+        pieces={[{ ...base, type: "photo", statut: "deposee", remplaceeLe: "02/12/2026" }]}
+      />,
+    );
     expect(screen.queryByText(/à vérifier/i)).toBeNull();
   });
 });

@@ -113,6 +113,11 @@ export const commissionDue = (apporteurId: string, denomination?: string): void 
   monde("commission-due", { apporteurId, ...(denomination ? { denomination } : {}) });
 };
 
+/** Change le statut en base (pour périmer un écran déjà ouvert). */
+export const changerStatut = (apporteurId: string, statut: string): void => {
+  monde("statut", { apporteurId, statut });
+};
+
 /** Une demande de changement de compte ouverte (« à confirmer ») sur la fiche. */
 export const changementIbanOuvert = (apporteurId: string): void => {
   monde("changement-iban-ouvert", { apporteurId });
