@@ -54,6 +54,15 @@ describe("migration avis : strictement additive", () => {
     expect(code).toMatch(/ADD COLUMN "author_role"/);
     expect(code).toMatch(/ADD COLUMN "company_size"/);
   });
+  it("review_invitations porte revocation_motif (M07) et l'index (email_hash, cree_at) (M08)", () => {
+    expect(code).toMatch(/"revocation_motif" VARCHAR\(40\),/);
+    for (const m of ["remise_temoignage", "client_refuse", "litige", "autre"]) {
+      expect(code).toContain(`'${m}'`);
+    }
+    expect(code).toMatch(
+      /INDEX "review_invitations_email_hash_cree_at_idx" ON "review_invitations"\("email_hash", "cree_at"\)/,
+    );
+  });
   it("l'horodatage est le plus grand du dossier (C8 : après 20261206110000)", () => {
     const tous = readdirSync("prisma/migrations")
       .filter((d) => /^\d{14}_/.test(d))

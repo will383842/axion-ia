@@ -40,6 +40,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_cible_effacement_email_outbox",
       "_gsc_inspections_inspection_complete",
       "_manon_sans_mention_ia",
+      "_avis_collaborateurs_invitations",
       "_seo_meta_v3_galerie_citation",
     ];
     expect(

@@ -1,5 +1,5 @@
 {
-  "total": 227,
+  "total": 226,
   "parFichier": {
     "src/app/[locale]/(admin)/[adminPrefix]/blog/BlogForm.tsx": 1,
     "src/app/[locale]/(admin)/[adminPrefix]/case-studies/CaseStudyForm.tsx": 1,
@@ -60,7 +60,6 @@
     "src/server/actions/content-gen/jobs.ts": 1,
     "src/server/actions/content-gen/landing-variants.ts": 1,
     "src/server/actions/content-gen/rss-sources.ts": 1,
-    "src/server/actions/editorial/assets.ts": 1,
     "src/server/actions/formateur/coaching.actions.ts": 3,
     "src/server/actions/image-bank/forget-ip-hash.action.ts": 2,
     "src/server/actions/intervention-documents/documents.actions.ts": 1,

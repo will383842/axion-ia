@@ -57,10 +57,25 @@ export const AVIS_GOOGLE_SETTING_KEY = "avis.lien_google";
 export const RELANCE_COLLABORATEUR_JOURS = 60;
 
 /**
- * Durée de validité d'un lien d'invitation. 90 jours (et non 60 comme au plan §3.1) :
- * la relance à J+60 (C6) doit encore pouvoir pointer vers un lien valable.
+ * Durée de validité INITIALE d'un lien d'invitation, par public (M09). Elle sert seulement
+ * à poser `expire_at` à la création de la ligne : `jeton-invitation.ts` ne fige aucune durée
+ * et lit toujours l'échéance de la ligne. Collaborateur 90 jours : la relance à J+60 (C6)
+ * doit encore pouvoir pointer vers un lien valable.
  */
-export const VALIDITE_INVITATION_JOURS = 90;
+export const VALIDITE_INVITATION_CLIENT_JOURS = 60;
+export const VALIDITE_INVITATION_COLLABORATEUR_JOURS = 90;
+
+/** La relance peut repousser `expire_at` de ce nombre de jours (nouveau jeton à chaque relance). */
+export const PROLONGATION_RELANCE_JOURS = 30;
+
+/** Motifs de révocation d'une invitation (`review_invitations.revocation_motif`, M07). */
+export const MOTIFS_REVOCATION_INVITATION = [
+  "remise_temoignage",
+  "client_refuse",
+  "litige",
+  "autre",
+] as const;
+export type MotifRevocationInvitation = (typeof MOTIFS_REVOCATION_INVITATION)[number];
 
 /** Tailles d'entreprise proposées (contexte facultatif affiché avec l'accord de l'auteur, C7). */
 export const TAILLES_ENTREPRISE = ["1_9", "10_49", "50_249", "250_plus"] as const;
