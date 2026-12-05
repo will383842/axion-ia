@@ -29,6 +29,16 @@ export interface PhotoCollaborateur {
   alt: string;
   /** Date (ISO) du consentement. Sans elle, la photo n'existe pas : avatar. */
   consentementLe?: string | null;
+  /**
+   * Variantes à adresse lisible (`/equipe/photo/…`), posées pour les collaborateurs du réseau.
+   * `webp` / `avif` : `srcset` « url 640w, url 1024w » (portrait 4:5) ; `carre256*` : carré 256 px.
+   */
+  variantes?: {
+    webp: string;
+    avif: string;
+    carre256: string;
+    carre256Avif: string;
+  };
 }
 
 export interface MetierCollaborateur {
