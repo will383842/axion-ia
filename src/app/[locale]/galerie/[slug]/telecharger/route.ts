@@ -27,7 +27,9 @@ import { hashImageBankIp } from "@/server/image-bank/utils/ip-hash";
 import { getStorageBasePath } from "@/server/image-bank/utils/paths";
 import { ipDepuisEntetes } from "@/lib/client-ip";
 import { imageEstUnLogo } from "@/content/galerie/classement";
-import { estSousDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { estSousDroitsReserves, mentionDroitsReserves } from "@/server/image-bank/droits-reserves";
+import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
+import { xmpBanque } from "@/server/image-bank/xmp-banque";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
 
 const RATE_LIMIT_MAX = 10;
@@ -145,7 +147,27 @@ export async function GET(
 
   if (format === "jpeg" || format === "jpg") {
     const sharp = (await import("sharp")).default;
-    outputBuffer = await sharp(buffer).jpeg({ quality: 92 }).toBuffer();
+    let jpeg = sharp(buffer).jpeg({ quality: 92 });
+    // Image à droits réservés : le JPG garde ses métadonnées de droits (XMP). Sans cela,
+    // la conversion les efface et le fichier circule sans mention.
+    if (estSousDroitsReserves(image)) {
+      const xmpSource = (await sharp(buffer).metadata()).xmp;
+      const titulaire = resolveCreditHolder(image.copyrightHolder);
+      const xmp = xmpSource
+        ? xmpSource.toString("utf8")
+        : xmpBanque({
+            creditText: titulaire,
+            copyrightNotice: mentionDroitsReserves(
+              titulaire,
+              (image.publishedAt ?? image.updatedAt ?? image.createdAt).getFullYear(),
+              "fr",
+            ),
+            droitsReserves: true,
+            ficheUrl: `https://axion-ia.com/${locale}/galerie/${slug}`,
+          });
+      jpeg = jpeg.withXmp(xmp);
+    }
+    outputBuffer = await jpeg.toBuffer();
     contentType = "image/jpeg";
     fileExtension = "jpg";
   }

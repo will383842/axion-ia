@@ -3,7 +3,7 @@
  *
  * Fonctions PURES, sans lecture ni horloge. Jusqu'ici seul un LOGO pouvait être « tous droits
  * réservés » (reconnu par son slug, `imageEstUnLogo`) ; toute autre image sortait en CC BY 4.0,
- * quelle que soit la colonne `licenseType`. Les photos du fondateur (décision de Will, 05/12/2026)
+ * quelle que soit la colonne `licenseType`. Les photos du fondateur
  * sont © AXION IA SAS, tous droits réservés : jamais CC BY.
  */
 
@@ -67,7 +67,7 @@ export function champsLicenceImport(args: {
 }
 
 /**
- * Règle « jamais deux fois la même photo du fondateur sur une page » (décision n° 64).
+ * Règle « jamais deux fois la même photo du fondateur sur une page ».
  * Rend les clés présentes plus d'une fois (sans doublon dans le résultat).
  */
 export function photosEnDouble(cles: readonly string[]): string[] {
