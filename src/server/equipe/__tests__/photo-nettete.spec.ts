@@ -6,6 +6,8 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it, vi } from "vitest";
 
+// Depuis C1a, `traiterPhoto` encode 12 variantes (AVIF compris) : plus de 5 s sur un petit runner.
+vi.setConfig({ testTimeout: 60_000 });
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
