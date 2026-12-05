@@ -29,6 +29,9 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+// Jamais d'appel réseau en test : IndexNow est remplacé, et chaque test peut l'espionner.
+const ping = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/indexnow", () => ({ pingIndexNow: ping }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), revalidateTag: vi.fn() }));
 vi.mock("@/auth", () => ({
   auth: async () => ({ user: { id: "u1", email: "a@b.c", role: h.role } }),
@@ -110,6 +113,7 @@ describe("appliquerAffichage : ordre des effets", () => {
         viderCaches: () => void ordre.push("caches"),
         revalidateTag: (t) => void ordre.push(`tag:${t}`),
         revalidatePath: (c, t) => void ordre.push(`path:${c}${t ? `:${t}` : ""}`),
+        signaler: (u) => void ordre.push(`indexnow:${u.length}`),
         verrou: verrouFactice({ prendre: async () => (ordre.push("verrou"), true) }),
         purger: async () => (ordre.push("purge"), { purgee: true }),
       },
@@ -124,10 +128,47 @@ describe("appliquerAffichage : ordre des effets", () => {
       "path:/sitemap-index.xml",
       "path:/sitemap-avis.xml",
       "path:/fr/avis/feed.xml",
+      "indexnow:2",
       "verrou",
       "purge",
     ]);
     expect(r).toEqual({ purgee: true, erreurs: [] });
+  });
+
+  it("IndexNow : signalé à l'allumage seulement, jamais à l'extinction ; un échec ne bloque pas", async () => {
+    const base = {
+      ecrire: async () => undefined,
+      journaliser: async () => undefined,
+      viderCaches: () => undefined,
+      revalidateTag: () => undefined,
+      revalidatePath: () => undefined,
+      verrou: verrouFactice({ prendre: async () => true }),
+      purger: async () => ({ purgee: true }),
+    };
+    const signaler = vi.fn();
+    await appliquerAffichage(false, { userId: "u1", email: "a@b.c" }, { ...base, signaler });
+    expect(signaler).not.toHaveBeenCalled();
+    await appliquerAffichage(true, { userId: "u1", email: "a@b.c" }, { ...base, signaler });
+    expect(signaler).toHaveBeenCalledTimes(1);
+    expect(signaler.mock.calls[0]![0].map((u: string) => new URL(u).pathname)).toEqual([
+      "/fr/avis",
+      "/sitemap-avis.xml",
+    ]);
+    const r = await appliquerAffichage(
+      true,
+      { userId: "u1", email: "a@b.c" },
+      {
+        ...base,
+        signaler: () => {
+          throw new Error("réseau");
+        },
+      },
+    );
+    expect(r.erreurs).toEqual(["indexNow"]);
+    expect(r.purgee).toBe(true);
+    // la voie par défaut passe par le module mocké : aucun appel réseau réel
+    await appliquerAffichage(true, { userId: "u1", email: "a@b.c" }, base);
+    expect(ping).toHaveBeenCalledTimes(1);
   });
 
   it("purge impossible → signalée, sans exception", async () => {

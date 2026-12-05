@@ -23,7 +23,7 @@
  * à J+3 avec le balayage, comme les autres. La date du signal vaut « maintenant ».
  */
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { encryptPii, decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
@@ -145,6 +145,8 @@ export async function demanderAvisPourDevis(
   signal: Extract<SignalFinPrestation, "devis_livre" | "manuel">,
   creePar: string | null,
   maintenant: Date = new Date(),
+  /** Adresse saisie à la main en console quand la fiche client n'en a pas (M06). */
+  emailManuel: string | null = null,
 ): Promise<IssueDemandeClient> {
   const devis = await prisma.devis.findUnique({
     where: { id: devisId },
@@ -165,7 +167,7 @@ export async function demanderAvisPourDevis(
   });
   if (!devis) return { statut: "refusee", raison: "devis_introuvable" };
   const c = devis.client;
-  const email = c.contactEmail ? decryptPii(c.contactEmail) : null;
+  const email = emailManuel?.trim() || (c.contactEmail ? decryptPii(c.contactEmail) : null);
   return demanderAvisClient(
     {
       entiteType: "Devis",
@@ -180,4 +182,55 @@ export async function demanderAvisPourDevis(
     },
     maintenant,
   );
+}
+
+/**
+ * Bouton « Ne pas solliciter » (M07) : écarte UNE prestation avec un motif. Crée une invitation
+ * déjà révoquée (jamais envoyée) : le devis ne sera plus jamais sollicité et, si l'adresse est
+ * connue, plus aucune prestation de cette adresse non plus (`MOTIFS_JAMAIS_RESOLLICITER`).
+ */
+export async function ecarterPrestation(
+  devisId: string,
+  motif: "remise_temoignage" | "client_refuse" | "litige" | "autre",
+  creePar: string | null,
+  maintenant: Date = new Date(),
+): Promise<"ecartee" | "deja_traitee" | "devis_introuvable"> {
+  const devis = await prisma.devis.findUnique({
+    where: { id: devisId },
+    select: { id: true, livreAt: true, client: { select: { contactEmail: true } } },
+  });
+  if (!devis) return "devis_introuvable";
+  // Même contrôle que `demanderAvisClient` : si une demande existe déjà pour ce devis (page restée
+  // ouverte, demande manuelle créée entre-temps), on ne crée pas de seconde ligne.
+  const existante = await prisma.reviewInvitation.findFirst({
+    where: { publicCible: "client", entiteType: "Devis", entiteId: devis.id },
+    select: { id: true },
+  });
+  if (existante) return "deja_traitee";
+  const brut = devis.client.contactEmail ? decryptPii(devis.client.contactEmail) : null;
+  const email = brut && isDecryptedEmailUsable(brut) ? normalizeEmail(brut) : "";
+  const emailHash =
+    (email ? hashEmailForLookup(email) : null) ??
+    createHash("sha256").update(`ecarte:${devis.id}`).digest("hex");
+  const cree = await prisma.reviewInvitation.createMany({
+    data: [
+      {
+        id: randomUUID(),
+        publicCible: "client",
+        motif: "prestation_livree",
+        entiteType: "Devis",
+        entiteId: devis.id,
+        emailEnc: (email ? encryptPii(email) : null) ?? "",
+        emailHash,
+        dateExperience: devis.livreAt,
+        creeAt: maintenant,
+        expireAt: maintenant,
+        revoqueeAt: maintenant,
+        revocationMotif: motif,
+        creePar: creePar ?? "console",
+      },
+    ],
+    skipDuplicates: true,
+  });
+  return cree.count === 0 ? "deja_traitee" : "ecartee";
 }

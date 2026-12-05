@@ -19,7 +19,7 @@ import { hashEmailForLookup, normalizeEmail } from "@/lib/security/email-hash";
 const LOT = 200;
 const LOTS_MAX = 50;
 
-export const CONFIRMATION_EFFACEMENT_AVIS = "EFFACER LES AVIS";
+export { CONFIRMATION_EFFACEMENT_AVIS } from "@/lib/reviews/motifs-effacement";
 
 export interface ExportAvis {
   readonly avisClients: ReadonlyArray<Record<string, unknown>>;
@@ -236,11 +236,102 @@ function empreinteNeutre(id: string): string {
   return createHash("sha256").update(`efface:${id}`).digest("hex");
 }
 
+/** Une ligne de l'aperçu : de quoi reconnaître la personne SANS afficher son adresse. */
+export interface LigneApercuAvis {
+  readonly id: string;
+  readonly nature: "avis_client" | "avis_collaborateur";
+  readonly prenom: string | null;
+  readonly initiale: string | null;
+  readonly date: string; // ISO, jour de dépôt
+  readonly publie: boolean;
+}
+
+export interface ApercuAvis {
+  readonly perimetre: PerimetreAvis;
+  readonly lignes: readonly LigneApercuAvis[];
+}
+
+/** Aperçu en LECTURE SEULE de ce que l'effacement toucherait. N'écrit rien. */
+export async function apercuAvisDe(email: string): Promise<ApercuAvis> {
+  const perimetre = await trouverAvisDe(email);
+  const lignes: LigneApercuAvis[] = [];
+  try {
+    if (perimetre.clientIds.length > 0) {
+      const l = await prisma.customerReview.findMany({
+        where: { id: { in: perimetre.clientIds } },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          status: true,
+          authorFirstName: true,
+          authorLastInitial: true,
+          createdAt: true,
+        },
+      });
+      for (const r of l) {
+        lignes.push({
+          id: r.id,
+          nature: "avis_client",
+          prenom: r.authorFirstName ?? null,
+          initiale: r.authorLastInitial ?? null,
+          date: r.createdAt.toISOString().slice(0, 10),
+          publie: r.status === "published",
+        });
+      }
+    }
+    if (perimetre.collaborateurIds.length > 0) {
+      const l = await prisma.collaboratorReview.findMany({
+        where: { id: { in: perimetre.collaborateurIds } },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          status: true,
+          auteurPrenom: true,
+          auteurInitiale: true,
+          createdAt: true,
+        },
+      });
+      for (const r of l) {
+        lignes.push({
+          id: r.id,
+          nature: "avis_collaborateur",
+          prenom: r.auteurPrenom ?? null,
+          initiale: r.auteurInitiale ?? null,
+          date: r.createdAt.toISOString().slice(0, 10),
+          publie: r.status === "published",
+        });
+      }
+    }
+  } catch {
+    perimetre.avertissements.push("aperçu : lecture des avis impossible, liste incomplète.");
+  }
+  return { perimetre, lignes };
+}
+
+/** Deux périmètres désignent-ils exactement les mêmes lignes ? (ordre indifférent) */
+export function memePerimetre(
+  a: Pick<PerimetreAvis, "invitationIds" | "clientIds" | "collaborateurIds">,
+  b: Pick<PerimetreAvis, "invitationIds" | "clientIds" | "collaborateurIds">,
+): boolean {
+  const eg = (x: readonly string[], y: readonly string[]): boolean =>
+    x.length === y.length && [...x].sort().join("|") === [...y].sort().join("|");
+  return (
+    eg(a.invitationIds, b.invitationIds) &&
+    eg(a.clientIds, b.clientIds) &&
+    eg(a.collaborateurIds, b.collaborateurIds)
+  );
+}
+
+/**
+ * `perimetre` : si fourni (écran d'aperçu), on n'efface QUE ces lignes, celles que l'administrateur
+ * a vues ; sinon (usage hors console) on retrouve par l'adresse.
+ */
 export async function neutraliserAvisDe(
   email: string,
   maintenant: Date = new Date(),
+  perimetre?: Pick<PerimetreAvis, "invitationIds" | "clientIds" | "collaborateurIds">,
 ): Promise<BilanNeutralisationAvis> {
-  const p = await trouverAvisDe(email);
+  const p = perimetre ?? (await trouverAvisDe(email));
   let invitationsVidees = 0;
   for (const id of p.invitationIds) {
     const r = await prisma.reviewInvitation.updateMany({

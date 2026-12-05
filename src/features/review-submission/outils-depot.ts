@@ -6,7 +6,18 @@ import { hashIp } from "@/lib/security/ip-hash";
 
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024; // 5 Mo
 
-/** Validation photo (facultative) : taille + magic-bytes JPEG/PNG/WebP/HEIC. */
+/** Marques ISO-BMFF acceptées pour une photo : HEIC (iPhone), HEIX, MIF1 (HEIF générique), AVIF. */
+export const MARQUES_PHOTO_HEIF = ["heic", "heix", "mif1", "avif"] as const;
+
+/** Vrai si les 12 premiers octets sont « ftyp » + l'une des marques ci-dessus (jamais MP4 & co). */
+export function estPhotoHeif(entete: Uint8Array): boolean {
+  if (entete.length < 12) return false;
+  const lit = (a: number, b: number) => String.fromCharCode(...Array.from(entete.subarray(a, b)));
+  if (lit(4, 8) !== "ftyp") return false;
+  return (MARQUES_PHOTO_HEIF as readonly string[]).includes(lit(8, 12));
+}
+
+/** Validation photo (facultative) : taille + magic-bytes JPEG/PNG/WebP/HEIC/AVIF. */
 export function validatePhoto(file: File, buf: Buffer): string | null {
   if (file.size > PHOTO_MAX_BYTES) return "La photo est trop lourde (5 Mo au plus).";
   const s = buf.subarray(0, 12);
@@ -21,9 +32,9 @@ export function validatePhoto(file: File, buf: Buffer): string | null {
     s[9] === 0x45 &&
     s[10] === 0x42 &&
     s[11] === 0x50;
-  const isHeif = s[4] === 0x66 && s[5] === 0x74 && s[6] === 0x79 && s[7] === 0x70;
+  const isHeif = estPhotoHeif(s);
   if (!isJpg && !isPng && !isWebp && !isHeif)
-    return "Ce format de photo n'est pas accepté (JPG, PNG, WebP ou HEIC).";
+    return "Ce format de photo n'est pas accepté (JPG, PNG, WebP, HEIC ou AVIF).";
   return null;
 }
 

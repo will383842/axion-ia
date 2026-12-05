@@ -8,6 +8,7 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import { lireAffichageAvis, lireLienAvisGoogle } from "@/server/reviews/interrupteur";
 import { statsAvisPublies } from "@/server/reviews/presence";
 import { BLOC_MIN_COUNT } from "@/lib/reviews/config";
+import { AvisSousMenu } from "../_composants/AvisSousMenu";
 import { BoutonGeneralForm, LienGoogleForm } from "./ReglagesAvisForms";
 
 export const dynamic = "force-dynamic";
@@ -34,9 +35,24 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
         title="Réglages des avis"
         description="Le bouton général décide si les avis clients se voient sur le site."
       />
-      <p className="mb-4 text-sm">
-        <Link href={`/fr/${adminPrefix}/avis`}>← Retour à la liste des avis</Link>
-      </p>
+      <AvisSousMenu adminPrefix={adminPrefix} role="super_admin" />
+      <AdminCard>
+        <h2 className="text-lg font-semibold">Envois automatiques</h2>
+        <p className="my-2 text-sm">
+          Les demandes d&apos;avis partent seules, mais seulement si vous les allumez ici. Elles
+          sont éteintes tant que vous ne l&apos;avez pas fait.
+        </p>
+        <ul className="list-disc pl-5 text-sm">
+          <li>
+            <Link href={`/fr/${adminPrefix}/avis/demandes/clients`}>Demandes aux clients</Link>
+          </li>
+          <li>
+            <Link href={`/fr/${adminPrefix}/avis/demandes/collaborateurs`}>
+              Demandes aux collaborateurs
+            </Link>
+          </li>
+        </ul>
+      </AdminCard>
 
       <AdminCard>
         <h2 className="text-lg font-semibold">

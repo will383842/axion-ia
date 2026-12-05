@@ -75,6 +75,7 @@ import {
 import { cn } from "@/lib/utils";
 import { agregerBadges, type BadgeTone as BadgeToneRollup } from "./badge-rollup";
 import { badgeApporteurs, type ApporteursNavCountsProp } from "./badges-apporteurs";
+import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
 import { badgeFormateurs, type FormateursNavCountsProp } from "./badges-formateurs";
 
 // Toutes les clés de pôles, tous groupes confondus (content_gen + qualiopi).
@@ -242,6 +243,8 @@ interface AdminSidebarNavProps {
   apporteursCounts?: ApporteursNavCountsProp;
   /** Pastilles du groupe « Formateurs freelance » (lot F) : « reste à faire », descend à zéro. */
   formateursCounts?: FormateursNavCountsProp;
+  /** Avis « à valider » (clients, collaborateurs) : descend à zéro. */
+  avisCounts?: AvisNavCountsProp;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
   /** Href base admin (ex. /fr/<adminPrefix>) — lien profil/paramètres. */
@@ -285,6 +288,7 @@ export function AdminSidebarNav({
   rendezVousAFaireCount = 0,
   apporteursCounts,
   formateursCounts,
+  avisCounts,
   userEmail,
   accountHref,
   logoutAction,
@@ -592,6 +596,9 @@ export function AdminSidebarNav({
     // ── Formateurs freelance (lot F) ─────────────────────────────────────
     const formateurs = badgeFormateurs(href, accountHref ?? "", formateursCounts);
     if (formateurs) return formateurs;
+    // ── Avis à valider ───────────────────────────────────────────────────
+    const avis = badgeAvis(href, accountHref ?? "", avisCounts);
+    if (avis) return avis;
     // ── Console Qualiopi (refonte phase 1, 2026-08-01) ───────────────────
     // Égalité EXACTE (même précaution que la boîte de réception) : sans elle,
     // « À traiter » capterait /qualiopi/a-traiter/* et « Alertes » capterait

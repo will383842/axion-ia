@@ -29,6 +29,8 @@ export default async function Page({ params, searchParams }: PageProps) {
   return (
     <EcranDemandes
       public="clients"
+      adminPrefix={adminPrefix}
+      role={role ?? ""}
       reglage={reglage}
       lignes={lignes}
       peutModifier={role === "super_admin"}
