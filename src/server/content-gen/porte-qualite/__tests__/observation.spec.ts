@@ -7,11 +7,14 @@ import {
   reglagesDepuisConfig,
 } from "../observation";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema } from "../reglages";
-import { corpsValide, REPONSE_DIRECTE } from "./fixtures";
+import { evaluerPorte } from "../porte";
+import { contexteValide, corpsValide, REPONSE_DIRECTE } from "./fixtures";
 
 const sortie = {
   title: "Comment démarrer avec l'IA dans une PME",
-  metaDescription: "Les premières étapes concrètes pour un dirigeant de PME.",
+  // Chapô rendu sous le H1 (le gabarit le pose égal à la méta-description) : 20 mots au moins.
+  metaDescription:
+    "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide(),
   directAnswer: REPONSE_DIRECTE,
   keyTakeaway: "Commencez par une seule tâche répétitive.",
@@ -57,6 +60,83 @@ describe("contenuDepuisSortie", () => {
     expect(contenuDepuisSortie("blog_article", null)).toBeNull();
     expect(contenuDepuisSortie("blog_article", "x")).toBeNull();
     expect(contenuDepuisSortie("blog_article", { title: "t" })).toBeNull();
+  });
+});
+
+describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
+  // Le générateur interdit le <h1> dans le corps : le gabarit de la page le rend.
+  const corpsSansH1 = corpsValide()
+    .replace(/<h1>.*?<\/h1>\s*/, "")
+    .replace(/<p>[^<]*<\/p>/, "");
+  const sortieReelle = { ...sortie, bodyHtml: corpsSansH1 };
+  const verdictDe = (sortieX: unknown) => {
+    const c = contenuDepuisSortie("blog_article", sortieX)!;
+    return evaluerPorte(c, contexteValide());
+  };
+  const statut = (v: ReturnType<typeof verdictDe>, id: string) =>
+    v.criteres.find((r) => r.id === id)!.statut;
+
+  it("un corps sans H1 passe B11a, B11b et B11c : le titre est le H1, le chapô suit", () => {
+    expect(corpsSansH1).not.toMatch(/<h1/i);
+    const v = verdictDe(sortieReelle);
+    expect(statut(v, "B11a")).toBe("ok");
+    expect(statut(v, "B11b")).toBe("ok");
+    expect(statut(v, "B11c")).toBe("ok");
+  });
+  it("l'en-tête suit le gabarit (H1, chapô, réponse directe) et laisse le corps intact", () => {
+    const c = contenuDepuisSortie("blog_article", sortieReelle)!;
+    expect(c.corpsHtml).toBe(corpsSansH1);
+    expect(c.enTetePage).toBe(
+      `<h1>${sortie.title}</h1>\n<p>${sortie.metaDescription}</p>\n<div>${REPONSE_DIRECTE}</div>`,
+    );
+  });
+  it("échappe le titre, le chapô et la réponse (aucune balise injectée dans l'en-tête)", () => {
+    const c = contenuDepuisSortie("blog_article", {
+      ...sortieReelle,
+      title: "A <b>x</b> & y",
+      metaDescription: "<h1>faux</h1>",
+      directAnswer: "<h1>faux</h1>",
+    })!;
+    expect(c.enTetePage).toBe(
+      "<h1>A &lt;b&gt;x&lt;/b&gt; &amp; y</h1>\n<p>&lt;h1&gt;faux&lt;/h1&gt;</p>\n<div>&lt;h1&gt;faux&lt;/h1&gt;</div>",
+    );
+  });
+  it("ROUGIT si le corps contient un second H1 (B11a refuse, le H1 du gabarit s'ajoute)", () => {
+    const v = verdictDe({ ...sortieReelle, bodyHtml: `<h1>Autre titre</h1>${corpsSansH1}` });
+    expect(statut(v, "B11a")).toBe("echec");
+  });
+  it("sans titre, le gabarit n'a pas de H1 : B11a refuse (échec honnête)", () => {
+    const v = verdictDe({ ...sortieReelle, title: "" });
+    expect(statut(v, "B11a")).toBe("echec");
+  });
+  it("sans chapô, rien n'est inventé : B11c juge le premier paragraphe du corps", () => {
+    const c = contenuDepuisSortie("blog_article", { ...sortieReelle, metaDescription: "" })!;
+    expect(c.enTetePage).not.toContain("<p>");
+    const v = evaluerPorte(c, contexteValide());
+    expect(v.criteres.find((r) => r.id === "B11c")!.statut).toBe("echec");
+  });
+  it("actualité (blog_from_rss) : seul le H1 est rendu, ni chapô ni réponse directe", () => {
+    const c = contenuDepuisSortie("blog_from_rss", sortieReelle)!;
+    expect(c.enTetePage).toBe(`<h1>${sortie.title}</h1>`);
+  });
+  it("type sans gabarit connu : aucun en-tête, le corps est évalué seul", () => {
+    expect(contenuDepuisSortie("faq", sortieReelle)!.enTetePage).toBeUndefined();
+  });
+  it("un chapô trop court est refusé par B11c (seuil inchangé : 20 mots)", () => {
+    const v = verdictDe({ ...sortieReelle, metaDescription: "Trois mots seulement." });
+    expect(statut(v, "B11c")).toBe("echec");
+  });
+  it("B11 compte les mots du corps seul : l'en-tête ne les gonfle pas", () => {
+    const c = contenuDepuisSortie("blog_article", sortieReelle)!;
+    const v = evaluerPorte(c, contexteValide());
+    const mots = (h: string) =>
+      h
+        .replace(/<[^>]*>/g, " ")
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length;
+    const b11 = v.criteres.find((r) => r.id === "B11")!;
+    expect(b11.preuves).toContain(`${mots(corpsSansH1.replace(/<!--.*?-->/g, ""))} mots`);
   });
 });
 
