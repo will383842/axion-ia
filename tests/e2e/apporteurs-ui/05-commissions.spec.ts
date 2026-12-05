@@ -5,12 +5,16 @@
 import { expect, test, type Page } from "@playwright/test";
 import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
-import { refuserCookies } from "./outillage/aides";
+import { r2Disponible, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
+
+// Décision du propriétaire (05/12/2026) : sans stockage de fichiers (Gate B), l'autofacture ne peut
+// pas être émise. Ce qui en dépend est noté « non vérifié » ici et se joue en bac à sable.
+const SANS_STOCKAGE = "autofacture : pas de stockage de fichiers, se joue en bac à sable";
 
 interface Commande {
   presentationId: string;
@@ -67,6 +71,10 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     await c.getByLabel("Palier de formation").selectOption({ index: 1 });
     await c.getByRole("button", { name: "Qualifier" }).click();
     await expect.poll(() => lignes(ap.id)[0]!.statut, { timeout: 60_000 }).toBe("due");
+    if (!r2Disponible()) {
+      test.info().annotations.push({ type: "non-vérifié", description: SANS_STOCKAGE });
+      return;
+    }
     monde("passage-horaire");
     const l = lignes(ap.id)[0]!;
     expect(l.autofactureNumero, "l'autofacture part avec le passage horaire").toMatch(/^AXI-APP-/);
@@ -79,6 +87,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.2 « Virement fait » dans la console : l'espace passe à « Réglée le … »", async ({
     page,
   }) => {
+    test.skip(!r2Disponible(), SANS_STOCKAGE);
     const numero = lignes(ap.id)[0]!.autofactureNumero!;
     await loginAsAdmin(page);
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
@@ -208,6 +217,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.7 avoir partiel dans la console : avertissement, confirmation exigée, commission reprise au prorata", async ({
     page,
   }) => {
+    test.skip(!r2Disponible(), SANS_STOCKAGE);
     const f = monde<Commande>("commande", {
       apporteurId: ap.id,
       journeeIa: true,
