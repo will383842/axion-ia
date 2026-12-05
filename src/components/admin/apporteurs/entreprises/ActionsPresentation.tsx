@@ -64,8 +64,8 @@ export function ActionsPresentation({
               className="admin-input"
             />
           </label>
-          <button type="submit" className="admin-button" disabled={cEnCours}>
-            Confirmer
+          <button type="submit" className="admin-button-secondary" disabled={cEnCours}>
+            Confirmer la présentation (date de réponse)
           </button>
           <Retour etat={eC} />
         </form>
