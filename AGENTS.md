@@ -8,6 +8,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
+## Charte
+
+**Charte : `docs/charte/CHARTE-AXION-IA-COM.md` est la seule source de vérité ; règle d'or Axion-IA.com.** Couleurs, polices, logo, voix, détails visuels du hub (aperçus et code), déclinaisons par support (site, e-mails, PDF, réseaux, vidéos, console, imprimés), accessibilité et grille de contrôle « pages visuelles d'abord ». Recettes montrées en vrai : `docs/charte/charte-axion-ia-com.html`. Toute page neuve ou refaite la suit ; un changement de style se fait d'abord dans la charte (§ 17), sur décision de Will. Les jetons d'appoint `--color-pep-*`, `--color-role-*` et `--color-chart-*` de `globals.css` en viennent. Les anciennes chartes (`Design.md`, `_AUDIT/visual-style-guide.md`, ADR 0002, skill Qualiopi réf. 03) sont vidées ou réduites à un renvoi ; le bleu `--color-primary` n'est jamais une couleur de marque.
+
 ## Performance budget (Web Vitals 2026 — voir `_AUDIT/AUDIT-WEB-VITALS-2026-*.md`)
 
 Toute PR qui touche le code frontend doit respecter ces seuils sur les **15 pages stratégiques** :

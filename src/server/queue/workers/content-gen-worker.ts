@@ -22,7 +22,22 @@
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
-import { Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
+import {
+  NOM_TACHE_RELECTURE,
+  replierEnRelectureHumaine,
+} from "@/server/content-gen/chaine/branchement/repli-depot-io";
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
+import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
+import {
+  chaineTraiteCeJob,
+  produireParChaine,
+  prochainMatinParis,
+  reprendreEnAvalChaine,
+  sujetDepuisCharge,
+  terminerJobChaine,
+} from "@/server/content-gen/chaine/branchement/execution-io";
 import { prisma } from "@/lib/prisma";
 import { getGenerator } from "@/server/content-gen/generators";
 import { generate as routerGenerate } from "@/server/content-gen/providers/provider-router";
@@ -374,7 +389,7 @@ export function erreurNonRelancableCheminClaude(
   return null;
 }
 
-async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
+async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promise<void> {
   const { contentGenJobId, contentType, inputPayload } = job.data;
   // Intent EFFECTIF du job — réassignable. Le garde-fou (plus bas, après la
   // sélection du mot-clé) peut le remplacer par l'intent NATIF du mot-clé si la
@@ -396,6 +411,16 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
     throw new KillSwitchActiveError();
   }
 
+  // Tâche nommée de la chaîne éditoriale (lot L6a) : relecture d'un article DÉPOSÉ hors de
+  // l'application. Ce n'est pas une génération : elle ne passe pas par le pipeline ci-dessous. Le
+  // dépôt ne l'émet (L6b) que lorsque ce worker la sait traiter (fenêtre app/worker, D8b).
+  if (job.name === NOM_TACHE_RELECTURE) {
+    await traiterChaineRelecture(contentGenJobId, {
+      derniereTentative: job.attemptsMade + 1 >= (job.opts.attempts ?? 1),
+    });
+    return;
+  }
+
   // 1. Lookup ContentGenJob DB
   const dbJob = await prisma.contentGenJob.findUnique({ where: { id: contentGenJobId } });
   if (!dbJob) {
@@ -409,6 +434,13 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
   ) {
     throw new UnrecoverableError(
       `ContentGenJob ${contentGenJobId} : brouillon d'essai, jamais généré par le worker`,
+    );
+  }
+  // Dépôt manuel (article rédigé hors de l'application) : JAMAIS généré. Un texte humain ne se
+  // régénère pas, même si une reprise ou un balayage remet ce job dans la file de génération.
+  if (dbJob.createdBy === CREATEUR_DEPOT) {
+    throw new UnrecoverableError(
+      `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
     );
   }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
@@ -731,7 +763,18 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
     // PR 12 — équipe éditoriale (`CONTENT_EQUIPE_EDITORIALE` = « true », types Claude seulement).
     // Éteint : aucune de ces variables n'est utilisée et le chemin d'avant est inchangé.
     // PR 17 : la console peut aussi l'arrêter (`equipe_marche`) ; arrêt console = pas d'équipe.
+    // Chaîne éditoriale (lot L4, voie API) : `CONTENT_CHAINE_EDITORIALE` + rôles + origine « plan
+    // 365 » + réglage console, tous éteints par défaut. Éteinte, `chaineDoitTraiter` rend faux
+    // avant toute lecture et le chemin d'avant est strictement inchangé. Exclusive avec l'équipe
+    // éditoriale (un seul brief, un seul dossier, un seul plafond par job) ; jamais sur une reprise
+    // de la boucle qualité.
+    const sujetChaine = sujetDepuisCharge(inputPayload);
+    const parChaine =
+      sujetChaine !== null &&
+      improvementFeedback === undefined &&
+      (await chaineTraiteCeJob(chaineDoitTraiter(inputPayload, process.env)));
     const equipeOrchestree =
+      !parChaine &&
       equipeEditorialeActive() &&
       interrupteurBlogClaude() &&
       typeClaudeAutorise(contentType) &&
@@ -899,7 +942,7 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
       decisionGardienEquipe = angleGardien
         ? { decision: "reorienter", angle: angleGardien, raison: "gardien : angle proposé" }
         : { decision: "feu_vert", raison: "gardien passé" };
-    } else if (equipeEditorialeActive() && factCheckClaudeActif(contentType)) {
+    } else if (!parChaine && equipeEditorialeActive() && factCheckClaudeActif(contentType)) {
       await constituerPhaseA();
     }
 
@@ -948,7 +991,35 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
         ...(rssItemLink ? { rssItemLink } : {}),
       });
     let output: GeneratorOutput;
-    if (suiviEquipe) {
+    if (parChaine && sujetChaine) {
+      const r = await produireParChaine({
+        jobId: contentGenJobId,
+        contentType,
+        sujet: sujetChaine,
+      });
+      if (r.issue === "deja_traite") {
+        // Idempotence : issue déjà écrite, rien à repayer, rien à perdre. L'aval a échoué après
+        // l'écriture : le job part en relecture humaine (ou reste annulé), jamais en `failed`.
+        await logStep(contentGenJobId, "validation", `chaîne : déjà traité (${r.etat})`, {});
+        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);
+        await libererVerrouMotCle();
+        return;
+      }
+      if (r.issue !== "a_relire") {
+        await terminerJobChaine(contentGenJobId, r, startedAt);
+        await libererVerrouMotCle();
+        if (r.issue === "reporte") {
+          // Reporté au lendemain matin, aucun essai BullMQ consommé ; reprise aux points de reprise.
+          await job.moveToDelayed(
+            prochainMatinParis(new Date(), sujetChaine.n % 90).getTime(),
+            token,
+          );
+          throw new DelayedError();
+        }
+        return;
+      }
+      output = r.sortie;
+    } else if (suiviEquipe) {
       const premiere = await premiereEcriture(suiviEquipe, async () => {
         const o = await genererArticle();
         return { output: o, decision: "écrit", coutUsd: o.totalCostUsd };
@@ -1883,7 +1954,10 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
     const qualityThreshold = qualityLoop.minScoreThreshold ?? QUALITY_LOOP_THRESHOLD_DEFAULT;
     const qualityMaxAttempts = qualityLoop.maxAttemptsAuto ?? QUALITY_LOOP_MAX_ATTEMPTS_DEFAULT;
     const score = output.qualityScore ?? 0;
+    // Un article de la chaîne ne retourne jamais au générateur d'avant : la boucle qualité le
+    // réécrirait et écraserait l'objet `chaine`. Il part en relecture humaine.
     const eligibleQualityLoop =
+      !parChaine &&
       qualityLoopEnabled &&
       !blockingFail &&
       score > 0 &&
@@ -2157,6 +2231,8 @@ async function processJob(job: Job<ContentGenJobPayload>): Promise<void> {
       }
     }
   } catch (err) {
+    // Report voulu (chaîne) : le job est déjà `queued`, rien n'a échoué.
+    if (err instanceof Error && err.name === "DelayedError") throw err;
     const errMsg = err instanceof Error ? err.message : String(err);
     await logStepError(contentGenJobId, "error", errMsg, {
       error_name: err instanceof Error ? err.name : "Unknown",
@@ -2212,21 +2288,35 @@ export function startContentGenWorker(): Worker<ContentGenJobPayload> {
   if (!redisUrl) {
     throw new Error("REDIS_URL not set — content-gen-worker cannot start");
   }
-  workerInstance = new Worker<ContentGenJobPayload>(QUEUE_NAME, processJob, {
-    connection: { url: redisUrl },
-    concurrency: 5,
-    limiter: { max: 10, duration: 60_000 }, // 10/min — alignée OpenAI tier 5
-    // Lock BullMQ étendu à 2min pour éviter stall sur jobs LLM long (génération
-    // peut prendre 30-90s selon provider). Défaut BullMQ = 30s insuffisant.
-    lockDuration: 120_000,
-    // P2-23 audit indexation 2026-05-18 — bornage retention Redis :
-    // garde 1000 jobs completed + 5000 jobs failed max (BullMQ purge auto).
-    // Évite saturation Redis long-terme sur high-volume workers.
-    removeOnComplete: { count: 1000 },
-    removeOnFail: { count: 5000 },
-  });
+  workerInstance = new Worker<ContentGenJobPayload>(
+    QUEUE_NAME,
+    (job, token) => processJob(job, token),
+    {
+      connection: { url: redisUrl },
+      concurrency: 5,
+      limiter: { max: 10, duration: 60_000 }, // 10/min — alignée OpenAI tier 5
+      // Lock BullMQ étendu à 2min pour éviter stall sur jobs LLM long (génération
+      // peut prendre 30-90s selon provider). Défaut BullMQ = 30s insuffisant.
+      lockDuration: 120_000,
+      // P2-23 audit indexation 2026-05-18 — bornage retention Redis :
+      // garde 1000 jobs completed + 5000 jobs failed max (BullMQ purge auto).
+      // Évite saturation Redis long-terme sur high-volume workers.
+      removeOnComplete: { count: 1000 },
+      removeOnFail: { count: 5000 },
+    },
+  );
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-gen-worker] job ${job?.id} failed:`, err);
+    // Relecture d'un dépôt épuisée : l'article part en relecture humaine, jamais caché en `running_qa`.
+    if (
+      job?.name === NOM_TACHE_RELECTURE &&
+      job.attemptsMade >= (job.opts.attempts ?? 1) &&
+      typeof job.data?.contentGenJobId === "string"
+    ) {
+      void replierEnRelectureHumaine(job.data.contentGenJobId, "chaine_echec").catch(
+        () => undefined,
+      );
+    }
     // Sprint S+4-C (audit content-gen deep 2026-05-18 P1-7) — Sentry capture
     // additif. Kill-switch est volontairement skip (équivalent business pause,
     // pas un bug). KbNotReady déjà Telegram-alerted via alertKbNotReady — on
