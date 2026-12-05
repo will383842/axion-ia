@@ -98,7 +98,6 @@ export type PhotoTraitee = {
   v1024: Buffer;
   variantes: Array<{ nom: (jeton: string) => string; octets: Buffer }>;
   avertissements: AvertissementPhoto[];
-  variantes: Array<{ nom: (jeton: string) => string; octets: Buffer }>;
 };
 
 /**
