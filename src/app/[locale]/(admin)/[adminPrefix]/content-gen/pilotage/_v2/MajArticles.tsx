@@ -70,12 +70,45 @@ export function MajArticles({
         encore les contrôles et la porte qualité avant toute publication. 3 articles par semaine au
         plus.
       </p>
-      <AdminTable
-        columns={colonnes}
-        rows={[...donnees.lignes]}
-        getRowId={(l) => `${l.semaine}-${l.slug}`}
-        caption="Mises à jour d'articles en attente de décision"
-      />
+      <div className="hidden md:block">
+        <AdminTable
+          columns={colonnes}
+          rows={[...donnees.lignes]}
+          getRowId={(l) => `${l.semaine}-${l.slug}`}
+          caption="Mises à jour d'articles en attente de décision"
+        />
+      </div>
+      <ul
+        className="space-y-3 md:hidden"
+        aria-label="Mises à jour d'articles en attente de décision"
+      >
+        {donnees.lignes.map((l) => (
+          <li key={`${l.semaine}-${l.slug}`} className="space-y-1 rounded border p-3 text-sm">
+            <p className="font-semibold break-words">{l.slug}</p>
+            <p>{SOURCES[l.source] ?? l.source}</p>
+            <p>Clics à gagner : {Math.round(l.gainClics)}</p>
+            <p className="break-words">Constat : {l.motif || "—"}</p>
+            <div className="flex gap-2">
+              {[
+                {
+                  action: validerMajArticle,
+                  texte: "Valider la mise à jour",
+                  classe: BOUTON_PLEIN,
+                },
+                { action: refuserMajArticle, texte: "Refuser", classe: BOUTON },
+              ].map((b) => (
+                <form key={b.texte} action={b.action}>
+                  <input type="hidden" name="semaine" value={l.semaine} />
+                  <input type="hidden" name="slug" value={l.slug} />
+                  <button type="submit" className={`${b.classe} min-h-11`}>
+                    {b.texte}
+                  </button>
+                </form>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

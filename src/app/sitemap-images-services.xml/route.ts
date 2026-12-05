@@ -96,7 +96,18 @@ const PAGES_RESERVEES_AUX_CERTIFIES = new Set(["/certification-qualiopi"]);
 
 // Pages servies en 301 (next.config, 2026-11) : une URL redirigée n'a pas à figurer dans un sitemap.
 // L'entrée reste dans le manifeste d'images (lu par images-declarees-vs-rendues.spec.ts).
-const PAGES_REDIRIGEES = new Set(["/formations/entreprise"]);
+//
+// 2026-12-04 : `/cas-concrets` (301 → /methodologie, next.config) et `/audit/tpe-1-jour`
+// (`permanentRedirect` → /journee-ia) s'y ajoutent ; `/interventions/individuel` et
+// `/interventions/dirigeants` déclarent `/un-a-un` pour canonique (V2-08) : un sitemap ne liste
+// que des URL canoniques d'elles-mêmes. Mêmes entrées toujours dans le manifeste, non retirées.
+const PAGES_REDIRIGEES = new Set([
+  "/formations/entreprise",
+  "/cas-concrets",
+  "/audit/tpe-1-jour",
+  "/interventions/individuel",
+  "/interventions/dirigeants",
+]);
 
 // GEO-037 (audit GEO/AEO 2026-08-14) — cette licence n'est déclarée QUE sur les
 // images dont Axion-IA détient les droits (`origin` absent ou `"own"` dans le
