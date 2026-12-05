@@ -19,7 +19,7 @@ export type CritereChallenge = (typeof CRITERES_CHALLENGE)[number];
 export type StatutChallenge = "brouillon" | "publie" | "archive";
 
 export const LIBELLE_PRODUIT: Record<ProduitChallenge, string> = { "journee-ia": "Journée IA" };
-const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = { "journee-ia": "Journées IA" };
+export const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = { "journee-ia": "Journées IA" };
 export const LIBELLE_CRITERE: Record<CritereChallenge, string> = {
   facturees_dans_la_periode: "Facturées dans la période",
 };
@@ -344,7 +344,7 @@ const NOMBRES = [
 ];
 
 /** « 1er décembre 2026 » (sans l'année si `avecAnnee` est faux). */
-function jourEnLettres(j: string, avecAnnee: boolean): string {
+export function jourEnLettres(j: string, avecAnnee: boolean): string {
   const [a, m, d] = j.split("-").map(Number) as [number, number, number];
   return `${d === 1 ? "1er" : String(d)} ${MOIS[m - 1]}${avecAnnee ? ` ${a}` : ""}`;
 }
