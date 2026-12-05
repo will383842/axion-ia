@@ -217,6 +217,7 @@ describe("réseau d'apporteurs — règles du contrat v2", () => {
   it("ce qui manque pour signer", () => {
     expect(
       manquesPourSigner({
+        telephone: null,
         siren: null,
         statutJuridique: null,
         regimeTva: "assujetti",
@@ -225,6 +226,7 @@ describe("réseau d'apporteurs — règles du contrat v2", () => {
         piecesDeposees: ["rib"],
       }),
     ).toEqual([
+      "votre numéro de téléphone",
       "votre numéro SIREN",
       "votre statut",
       "votre numéro de TVA",
@@ -233,6 +235,7 @@ describe("réseau d'apporteurs — règles du contrat v2", () => {
     ]);
     expect(
       manquesPourSigner({
+        telephone: "0612345678",
         siren: "732829320",
         statutJuridique: "micro_entrepreneur",
         regimeTva: "franchise_293b",
@@ -241,6 +244,19 @@ describe("réseau d'apporteurs — règles du contrat v2", () => {
         piecesDeposees: ["identite", "rib"],
       }),
     ).toEqual([]);
+    // Un téléphone vide ou blanc bloque la signature, quel que soit le reste.
+    for (const vide of [null, "", "   "])
+      expect(
+        manquesPourSigner({
+          telephone: vide,
+          siren: "732829320",
+          statutJuridique: "micro_entrepreneur",
+          regimeTva: "franchise_293b",
+          numeroTva: null,
+          iban: "FR7630006000011234567890189",
+          piecesDeposees: ["identite", "rib"],
+        }),
+      ).toEqual(["votre numéro de téléphone"]);
   });
 });
 
@@ -248,6 +264,7 @@ describe("07/10 (ordre de Will) : signature impossible sans SIREN valide", () =>
   it("un SIREN de 9 chiffres à la clé fausse compte comme manquant", async () => {
     const { manquesPourSigner } = await import("../regles");
     const base = {
+      telephone: "0612345678",
       statutJuridique: "micro_entrepreneur",
       regimeTva: "franchise_293b" as const,
       numeroTva: null,
