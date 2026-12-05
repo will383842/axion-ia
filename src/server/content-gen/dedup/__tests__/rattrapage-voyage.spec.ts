@@ -24,6 +24,7 @@ function ports(articles = [art("a1"), art("a2"), art("a3")]) {
   }));
   const p: PortsRattrapage = {
     cleDisponible: () => true,
+    sansTraduction: async () => [],
     coupureActive: async () => false,
     candidats: async (max) => articles.slice(0, max),
     embedLot,
@@ -82,9 +83,46 @@ describe("rattraperVecteursVoyage", () => {
     expect(a.embedLot).not.toHaveBeenCalled();
   });
 
+  it("lot refusé (4xx) : repli article par article, le fautif est écarté et listé", async () => {
+    const a = ports();
+    const p = {
+      ...a.p,
+      embedLot: async (t: ReadonlyArray<string>) =>
+        t.length > 1 || t[0]!.includes("a2")
+          ? { ok: false as const, raison: "http_error", status: 422 }
+          : {
+              ok: true as const,
+              embeddings: [Array.from({ length: 1024 }, () => 0.1)],
+              tokensUsed: 1,
+            },
+    };
+    const r = await rattraperVecteursVoyage(p, { ecrire: true, max: 9 });
+    expect(r.issue).toBe("fait");
+    expect(r.ecrits).toBe(2);
+    expect(r.refuses).toEqual(["a2"]);
+  });
+
+  it("401/403/429 : arrêt immédiat, pas de rafale article par article", async () => {
+    const a = ports();
+    const embedLot = vi.fn(async () => ({ ok: false as const, raison: "http_error", status: 401 }));
+    const r = await rattraperVecteursVoyage({ ...a.p, embedLot }, { ecrire: true, max: 9 });
+    expect(r.issue).toBe("interrompu");
+    expect(embedLot).toHaveBeenCalledOnce();
+  });
+
+  it("jamais « rien à faire » s'il reste des articles publiés sans traduction fr", async () => {
+    const p = { ...ports([]).p, sansTraduction: async () => ["x9"] };
+    const r = await rattraperVecteursVoyage(p, { ecrire: false, max: 9 });
+    expect(r.issue).not.toBe("rien_a_faire");
+    expect(formaterRapportRattrapage(r)).toContain("x9");
+  });
+
   it("une panne Voyage arrête proprement (rien d'écrit pour le lot)", async () => {
     const a = ports();
-    const p = { ...a.p, embedLot: async () => ({ ok: false as const, raison: "rate_limited" }) };
+    const p = {
+      ...a.p,
+      embedLot: async () => ({ ok: false as const, raison: "rate_limited", status: 429 }),
+    };
     const r = await rattraperVecteursVoyage(p, { ecrire: true, max: 9 });
     expect(r.issue).toBe("interrompu");
     expect(a.ecrire).not.toHaveBeenCalled();

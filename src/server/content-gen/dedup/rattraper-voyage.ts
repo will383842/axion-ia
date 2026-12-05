@@ -58,11 +58,22 @@ async function main(): Promise<number> {
           bodyHtml: r.body,
         }));
       },
+      sansTraduction: async () => {
+        const rows = (await prisma.$queryRawUnsafe(
+          `SELECT a.id::text AS id FROM articles a
+            WHERE a.status = 'published' AND a.embedding_voyage IS NULL
+              AND NOT EXISTS (SELECT 1 FROM article_translations t
+                               WHERE t.article_id = a.id AND t.locale = 'fr'
+                                 AND btrim(COALESCE(t.title, '')) <> '')
+            LIMIT 200`,
+        )) as Array<{ id: string }>;
+        return rows.map((r) => r.id);
+      },
       embedLot: async (textes) => {
         const out = await embedVoyageBatch(textes);
         return out.ok
           ? { ok: true, embeddings: out.embeddings, tokensUsed: out.tokensUsed }
-          : { ok: false, raison: out.reason + (out.status ? ` ${out.status}` : "") };
+          : { ok: false, raison: out.reason, ...(out.status ? { status: out.status } : {}) };
       },
       ecrire: async (id, vecteur) =>
         (await prisma.$executeRaw`

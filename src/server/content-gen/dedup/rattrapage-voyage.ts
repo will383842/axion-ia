@@ -32,7 +32,7 @@ export type LotVoyage =
       readonly embeddings: ReadonlyArray<ReadonlyArray<number>>;
       readonly tokensUsed: number;
     }
-  | { readonly ok: false; readonly raison: string };
+  | { readonly ok: false; readonly raison: string; readonly status?: number };
 
 export interface PortsRattrapage {
   readonly cleDisponible: () => boolean;
@@ -40,6 +40,8 @@ export interface PortsRattrapage {
   /** Articles publiés dont `embedding_voyage` est NULL, du plus récent au plus ancien. */
   readonly candidats: (max: number) => Promise<ReadonlyArray<ArticleARattraper>>;
   readonly embedLot: (textes: ReadonlyArray<string>) => Promise<LotVoyage>;
+  /** Articles publiés SANS traduction fr exploitable : jamais vectorisés ici, mais B06 les compte. */
+  readonly sansTraduction: () => Promise<ReadonlyArray<string>>;
   /** UPDATE … WHERE embedding_voyage IS NULL : `false` si la ligne n'a rien pris. */
   readonly ecrire: (id: string, vecteur: ReadonlyArray<number>) => Promise<boolean>;
 }
@@ -63,6 +65,10 @@ export interface RapportRattrapage {
   readonly coutEstimeUsd: number;
   readonly tokensReels: number;
   readonly motif: string | null;
+  /** Articles publiés sans traduction fr : à traiter à la main (B06 reste « indisponible » tant qu'il en reste). */
+  readonly sansTraduction: ReadonlyArray<string>;
+  /** Articles écartés (refusés par Voyage un par un) : identifiants. */
+  readonly refuses: ReadonlyArray<string>;
 }
 
 const texteDe = (a: ArticleARattraper): string =>
@@ -84,6 +90,8 @@ export async function rattraperVecteursVoyage(
     tokensEstimes: 0,
     coutEstimeUsd: 0,
     tokensReels: 0,
+    sansTraduction: [] as ReadonlyArray<string>,
+    refuses: [] as ReadonlyArray<string>,
   };
   if (opts.ecrire && !ports.cleDisponible()) {
     return { ...base, issue: "refuse", motif: "VOYAGE_API_KEY absente" };
@@ -93,7 +101,18 @@ export async function rattraperVecteursVoyage(
   }
   const max = Math.max(1, Math.min(opts.max, MAX_PAR_COMMANDE));
   const articles = await ports.candidats(max);
-  if (articles.length === 0) return { ...base, issue: "rien_a_faire", motif: null };
+  const sansTraduction = await ports.sansTraduction();
+  if (articles.length === 0) {
+    return {
+      ...base,
+      sansTraduction,
+      issue: sansTraduction.length === 0 ? "rien_a_faire" : "interrompu",
+      motif:
+        sansTraduction.length === 0
+          ? null
+          : `${sansTraduction.length} article(s) publié(s) sans traduction fr : B06 reste « indisponible » tant qu'ils n'ont pas de vecteur (à traiter à la main)`,
+    };
+  }
   const textes = articles.map(texteDe);
   const est = estimerCoutVoyage(
     textes.reduce((n, t) => n + t.length, 0),
@@ -101,6 +120,7 @@ export async function rattraperVecteursVoyage(
   );
   const avecEstimation = {
     ...base,
+    sansTraduction,
     candidats: articles.length,
     tokensEstimes: est.tokens,
     coutEstimeUsd: est.usd,
@@ -110,41 +130,72 @@ export async function rattraperVecteursVoyage(
   let ecrits = 0;
   let erreurs = 0;
   let tokensReels = 0;
+  const refuses: string[] = [];
+  const arret = (motif: string): RapportRattrapage => ({
+    ...avecEstimation,
+    ecrits,
+    erreurs,
+    tokensReels,
+    refuses,
+    issue: "interrompu",
+    motif,
+  });
+  const poser = async (id: string, v: ReadonlyArray<number> | undefined): Promise<void> => {
+    if (!v || v.length !== VOYAGE_EMBEDDING_DIMENSION) {
+      erreurs++;
+      return;
+    }
+    if (await ports.ecrire(id, v)) ecrits++;
+    else erreurs++;
+  };
   for (let i = 0; i < articles.length; i += LOT_VOYAGE) {
-    if (i > 0 && (await ports.coupureActive())) {
-      return {
-        ...avecEstimation,
-        ecrits,
-        erreurs,
-        tokensReels,
-        issue: "interrompu",
-        motif: "coupure d'urgence",
-      };
-    }
+    if (i > 0 && (await ports.coupureActive())) return arret("coupure d'urgence");
     const lot = articles.slice(i, i + LOT_VOYAGE);
-    const out = await ports.embedLot(textes.slice(i, i + LOT_VOYAGE));
+    const tl = textes.slice(i, i + LOT_VOYAGE);
+    const out = await ports.embedLot(tl);
     if (!out.ok) {
-      return {
-        ...avecEstimation,
-        ecrits,
-        erreurs,
-        tokensReels,
-        issue: "interrompu",
-        motif: `Voyage : ${out.raison} (relancer la commande : elle reprend où elle s'est arrêtée)`,
-      };
-    }
-    tokensReels += out.tokensUsed;
-    for (let k = 0; k < lot.length; k++) {
-      const v = out.embeddings[k];
-      if (!v || v.length !== VOYAGE_EMBEDDING_DIMENSION) {
-        erreurs++;
+      const st = out.status;
+      // Clé refusée ou quota : inutile d'insister (comme le rattrapage nocturne).
+      if (st === 401 || st === 403 || st === 429) {
+        return arret(
+          `Voyage : ${out.raison} ${st} (arrêt ; relancer plus tard, la commande reprend sur les colonnes encore NULL)`,
+        );
+      }
+      // Autre refus du lot : un seul article fautif le fait échouer. Article par article, on écarte le fautif.
+      if (lot.length > 1) {
+        for (let k = 0; k < lot.length; k++) {
+          const seul = await ports.embedLot([tl[k]!]);
+          if (seul.ok) {
+            tokensReels += seul.tokensUsed;
+            await poser(lot[k]!.id, seul.embeddings[0]);
+          } else if (seul.status === 401 || seul.status === 403 || seul.status === 429) {
+            return arret(`Voyage : ${seul.raison} ${seul.status} (arrêt)`);
+          } else {
+            refuses.push(lot[k]!.id);
+            erreurs++;
+          }
+        }
         continue;
       }
-      if (await ports.ecrire(lot[k]!.id, v)) ecrits++;
-      else erreurs++;
+      refuses.push(lot[0]!.id);
+      erreurs++;
+      continue;
     }
+    tokensReels += out.tokensUsed;
+    for (let k = 0; k < lot.length; k++) await poser(lot[k]!.id, out.embeddings[k]);
   }
-  return { ...avecEstimation, ecrits, erreurs, tokensReels, issue: "fait", motif: null };
+  return {
+    ...avecEstimation,
+    ecrits,
+    erreurs,
+    tokensReels,
+    refuses,
+    issue: "fait",
+    motif:
+      refuses.length > 0 || sansTraduction.length > 0
+        ? "des articles restent sans vecteur (voir ci-dessous) : B06 reste « indisponible » tant qu'il en reste"
+        : null,
+  };
 }
 
 export function lireArgumentsRattrapage(
@@ -184,5 +235,9 @@ export function formaterRapportRattrapage(r: RapportRattrapage): string {
     l.push(`· écrits : ${r.ecrits} · erreurs : ${r.erreurs} · tokens réels : ${r.tokensReels}`);
   }
   if (r.motif) l.push(`· ${r.motif}`);
+  if (r.refuses.length > 0) l.push(`· refusés par Voyage (à examiner) : ${r.refuses.join(", ")}`);
+  if (r.sansTraduction.length > 0) {
+    l.push(`· publiés SANS traduction fr (jamais vectorisés ici) : ${r.sansTraduction.join(", ")}`);
+  }
   return l.join("\n");
 }
