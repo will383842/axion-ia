@@ -53,7 +53,7 @@ describe(NOM, () => {
       "Si vous joignez cette entreprise, vous pouvez la déclarer depuis votre espace jusqu'au 15/12 : une visio fixée pendant ce délai et tenue après votre déclaration comptera alors pour vous.",
     );
     expect(t).toContain("Déclarer cette entreprise (facultatif)");
-    expect(r.html).toContain("https://exemple.invalid/apporteur/dossier/id/jeton/demandes#dem-1");
+    expect(r.html).toContain('href="https://exemple.invalid/apporteur/dossier/id/jeton"');
     expect(t).toContain(
       "Vous êtes libre d'y donner suite. Axion-IA.com rappelle l'entreprise dans tous les cas. L'offre, les prix et les délais se discutent avec Axion-IA.com.",
     );

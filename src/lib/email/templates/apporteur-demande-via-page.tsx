@@ -11,8 +11,11 @@
 // par la page d'un collaborateur. L'émetteur (E4b) n'est fusionné qu'une fois le worker en ligne sur
 // un commit qui contient ce gabarit ; sinon un worker antérieur reporte le job 9 fois puis échoue.
 //
-// Le lien « Déclarer cette entreprise » est assemblé ici à partir du lien d'espace que `envoyer()`
-// pose dans la charge (`lienEspace`) : la charge ne porte pas de lien. Sans lien d'espace, pas de bouton.
+// Le bouton « Déclarer cette entreprise » mène au lien d'espace que `envoyer()` pose dans la charge
+// (`lienEspace`) : la charge ne porte pas de lien, et sans lien d'espace il n'y a pas de bouton. Ce
+// lien est SIMPLE tant que l'écran des demandes (E9c) n'existe pas ; `demandeId` est déjà dans la charge
+// pour l'ancre `…/demandes#<demandeId>` que E9c ajoutera. Le jeton ne sort jamais de son `href` exact
+// (garde `famille-apporteur-habillage-commun.spec.tsx`).
 
 import { Text } from "@react-email/components";
 
@@ -117,9 +120,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const ville = txt(p.ville);
   const message = txt(p.message, 2000);
   const fin = txt(p.fenetreFin, 20);
-  const lienEspace = txt(p.lienEspace, 600).replace(/\/+$/, "");
-  const demandeId = encodeURIComponent(txt(p.demandeId, 80));
-  const href = lienEspace ? `${lienEspace}/demandes${demandeId ? `#${demandeId}` : ""}` : "";
+  const href = txt(p.lienEspace, 600);
 
   return (
     <EmailLayout
@@ -131,8 +132,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       signature="fondateur-court"
       {...(href ? { cta: { label: c.avec.bouton, href }, ctaSecret: true } : {})}
     >
-      <Text style={para}>{salut}</Text>
-      <Text style={para}>{c.avec.intro(entreprise, quand)}</Text>
+      <Text style={para}>{`${salut} ${c.avec.intro(entreprise, quand)}`}</Text>
       <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
       {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
       {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}
