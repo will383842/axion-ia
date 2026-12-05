@@ -430,8 +430,8 @@ export default async function SecteurPilier({ params }: Props) {
               </h2>
               <p className="text-fg-soft mt-6 text-lg leading-relaxed">
                 {isFr
-                  ? `Avec Williams et son équipe, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
-                  : `With Williams and his team, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
+                  ? `Avec Williams, vous échangez en direct — pas d'intermédiaire, pas de jargon. On adapte chaque solution IA aux réalités de ${sector.fullFr}, et on vous dit honnêtement par quoi commencer.`
+                  : `With Williams, you talk directly — no middleman, no jargon. We tailor every AI solution to the realities of ${sector.fullFr}, and honestly tell you where to start.`}
               </p>
               <p className="mt-6">
                 <Link
