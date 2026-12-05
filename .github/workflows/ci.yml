@@ -1084,7 +1084,7 @@ jobs:
           # RIB) ; sans eux ces écrans sont éteints. Valeurs de TEST : aucune n'ouvre un service réel.
           APPORTEURS_VALIDATION_RDV: "true"
           APPORTEUR_CHANGEMENT_IBAN_ENABLED: "true"
-          IBAN_EMPREINTE_SECRET: "fictiffictiffictiffictiffictif"
+          IBAN_EMPREINTE_SECRET: ${{ format('empreinte-e2e-fictive-{0}', github.run_id) }}
           PII_ENCRYPTION_KEY: "00000000000000000000000000000000000000000000000000000000000000a1"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
