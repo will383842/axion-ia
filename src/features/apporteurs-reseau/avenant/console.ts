@@ -257,7 +257,11 @@ export function dateEffetEnToutesLettres(d: Date): string {
 type GabaritAvenant =
   "apporteur-avenant-propose" | "apporteur-avenant-relance" | "apporteur-avenant-enregistre";
 
-async function envoyerEmailAvenant(
+/**
+ * Ce que `envoyer` reçoit pour un e-mail d'avenant. UNE seule construction, partagée par l'envoi
+ * et par l'aperçu : l'aperçu montre exactement la charge qui partirait.
+ */
+function preparerEmailAvenant(
   a: ApporteurAvenantLu,
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
@@ -275,14 +279,94 @@ async function envoyerEmailAvenant(
     origine: "console",
     ...extra,
   };
-  return envoyer({
+  return {
     gabarit,
     destinataire: decryptPii(a.email) ?? "",
-    entityType: "ApporteurReseau",
+    entityType: "ApporteurReseau" as const,
     entityId: a.id,
     ...(jobId ? { jobId } : {}),
     payload,
-  });
+  };
+}
+
+async function envoyerEmailAvenant(
+  a: ApporteurAvenantLu,
+  gabarit: GabaritAvenant,
+  extra: Record<string, unknown> = {},
+  jobId?: string,
+) {
+  return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId));
+}
+
+export type GesteAvenant = "proposer" | "relancer" | "retirer";
+
+export type ApercuAvenant =
+  | {
+      ok: true;
+      geste: GesteAvenant;
+      /** L'e-mail tel qu'il partirait (masqué côté serveur) ; `null` quand aucun e-mail ne part. */
+      email: Awaited<ReturnType<typeof import("../apercu-envoi").apercu>> | null;
+      /** Phrases simples sur ce que le geste fait. */
+      lignes: string[];
+    }
+  | { ok: false; message: string };
+
+/**
+ * Aperçu AVANT le geste : les mêmes contrôles que le geste, le même e-mail, et rien n'est écrit ni
+ * mis en file. `apercu-envoi` est chargé à la demande : il importe `server-only`, et ce module est
+ * aussi lu hors de Next.
+ */
+export async function apercuAvenant(
+  apporteurId: string,
+  geste: GesteAvenant,
+  maintenant: Date = new Date(),
+): Promise<ApercuAvenant> {
+  const a = await lireApporteur(apporteurId);
+  if (!a) return { ok: false, message: "Apporteur inconnu." };
+  if (geste === "proposer") {
+    if (!estEligibleAvenant(a))
+      return { ok: false, message: "Cet apporteur n'est pas éligible à l'avenant 2.8." };
+    const { apercu } = await import("../apercu-envoi");
+    return {
+      ok: true,
+      geste,
+      email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-propose")),
+      lignes: ["La proposition est enregistrée, puis cet e-mail part à l'apporteur."],
+    };
+  }
+  const ligne = await avenantActif(apporteurId);
+  if (!ligne || ligne.statut !== "propose")
+    return {
+      ok: false,
+      message:
+        geste === "relancer"
+          ? "Aucun avenant à relancer."
+          : "Aucune proposition en attente à retirer.",
+    };
+  if (geste === "retirer") {
+    return {
+      ok: true,
+      geste,
+      email: null,
+      lignes: [
+        "Aucun e-mail ne part.",
+        "La ligne est gardée, marquée « Retiré » ; vous pourrez proposer de nouveau (nouvel e-mail).",
+      ],
+    };
+  }
+  if (!relancePossible(ligne.proposeAt, ligne.relanceAt, maintenant)) {
+    return {
+      ok: false,
+      message: "La relance n'est possible qu'à J+14 après la proposition, une seule fois.",
+    };
+  }
+  const { apercu } = await import("../apercu-envoi");
+  return {
+    ok: true,
+    geste,
+    email: await apercu(preparerEmailAvenant(a, "apporteur-avenant-relance")),
+    lignes: ["La relance est enregistrée, puis cet e-mail part à l'apporteur. Une seule relance."],
+  };
 }
 
 /** Crée la ligne « propose » (une seule ligne active par apporteur) et met l'e-mail en file. */

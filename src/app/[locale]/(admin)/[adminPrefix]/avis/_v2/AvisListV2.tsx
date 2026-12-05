@@ -129,6 +129,9 @@ export function AvisListV2({
         title="Avis clients"
         description={`${total} avis · page ${page}/${totalPages}`}
       />
+      <p className="mb-[var(--space-admin-4)] text-sm">
+        <Link href={`${base}/reglages`}>Réglages des avis (bouton marche/arrêt)</Link>
+      </p>
 
       {/* Les boutons de modération rendaient `void` : un échec ne produisait
           rien à l'écran, exactement comme un succès. L'erreur revient

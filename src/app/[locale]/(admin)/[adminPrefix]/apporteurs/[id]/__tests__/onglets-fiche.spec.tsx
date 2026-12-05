@@ -14,6 +14,8 @@ const d = vi.hoisted(() => ({
   retrait: null as Date | null,
   role: "admin",
   historique: [] as unknown[],
+  lireConnexions: vi.fn(),
+  resumeConnexions: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({
@@ -121,6 +123,16 @@ vi.mock("@/components/admin/apporteurs/fiche/EtatKbis", () => ({
   EtatKbis: () => <span>[[EtatKbis]]</span>,
 }));
 
+vi.mock("@/features/apporteurs-reseau/journal-connexions-lecture", () => ({
+  lireConnexions: (...a: unknown[]) => d.lireConnexions(...a),
+  resumeConnexions: (...a: unknown[]) => d.resumeConnexions(...a),
+}));
+vi.mock("@/components/admin/apporteurs/fiche/ConnexionsEspace", () => ({
+  ConnexionsEspace: () => <span>[[ConnexionsEspace]]</span>,
+}));
+vi.mock("@/components/admin/apporteurs/fiche/DerniereConnexion", () => ({
+  DerniereConnexion: () => <span>[[DerniereConnexion]]</span>,
+}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-console", () => ({
   lirePageEquipeDeLApporteur: async () => ({}),
 }));
@@ -224,6 +236,8 @@ beforeEach(() => {
   d.retrait = null;
   d.role = "admin";
   d.historique = [];
+  d.lireConnexions.mockReset().mockResolvedValue({ indisponible: true });
+  d.resumeConnexions.mockReset().mockResolvedValue({ indisponible: true });
 });
 
 async function rendre(onglet?: string): Promise<string> {
@@ -238,7 +252,7 @@ async function rendre(onglet?: string): Promise<string> {
 const blocs = (html: string): string[] =>
   [...html.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1] as string);
 
-const ENTETE = ["PhotoApporteur"];
+const ENTETE = ["PhotoApporteur", "DerniereConnexion"];
 
 describe("fiche apporteur : six onglets, chaque bloc dans UN seul", () => {
   const attendu: Record<string, Record<string, string[]>> = {
@@ -336,15 +350,16 @@ describe("fiche apporteur : six onglets, chaque bloc dans UN seul", () => {
 });
 
 describe("fiche apporteur : en-tête et onglets", () => {
-  it("six onglets, avec « Fin de contrat » en dernier", async () => {
+  it("sept onglets (dont « Connexions » entre Échanges et Réseau), « Fin de contrat » en dernier", async () => {
     const html = await rendre("dossier");
     const barre = html.slice(html.indexOf("admin-filter-tabs"));
     const labels = [...barre.matchAll(/\?onglet=(\w+)"/g)].map((m) => m[1]);
-    expect(labels.slice(0, 6)).toEqual([
+    expect(labels.slice(0, 7)).toEqual([
       "dossier",
       "contrat",
       "activite",
       "echanges",
+      "connexions",
       "reseau",
       "fin",
     ]);
@@ -487,5 +502,45 @@ describe("fiche apporteur : parcours « Changer le compte bancaire »", () => {
     const html = await rendre("contrat");
     expect(html).not.toContain("changements-de-compte/nouvelle");
     expect(html).toContain("depuis son espace");
+  });
+});
+
+describe("fiche apporteur : « Connexions » réservé à peutVoirConnexionsApporteur", () => {
+  const AVEC = ["super_admin", "admin", "responsable_qualite", "secretaire"];
+  const SANS = ["editor", "reader"];
+  const onglets = (html: string): string[] =>
+    [...html.slice(html.indexOf("admin-filter-tabs")).matchAll(/\?onglet=(\w+)"/g)].map(
+      (m) => m[1] as string,
+    );
+
+  it.each(AVEC)("rôle %s : l'onglet, son contenu et la dernière connexion", async (role) => {
+    d.role = role;
+    d.resumeConnexions.mockResolvedValue({
+      indisponible: false,
+      derniere: null,
+      visites30j: 0,
+      echecs7j: 0,
+      debutSuivi: new Date(),
+    });
+    const onglet = await rendre("connexions");
+    expect(onglets(onglet)).toContain("connexions");
+    expect(blocs(onglet)).toContain("ConnexionsEspace");
+    expect(blocs(onglet)).toContain("DerniereConnexion");
+    expect(d.lireConnexions).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(SANS)("rôle %s : ni onglet, ni lecture, ni dernière connexion", async (role) => {
+    d.role = role;
+    const html = await rendre("connexions");
+    expect(onglets(html)).not.toContain("connexions");
+    expect(blocs(html)).not.toContain("ConnexionsEspace");
+    expect(blocs(html)).not.toContain("DerniereConnexion");
+    expect(d.lireConnexions).not.toHaveBeenCalled();
+    expect(d.resumeConnexions).not.toHaveBeenCalled();
+  });
+
+  it("onglet inactif : la liste des connexions n'est pas lue", async () => {
+    await rendre("dossier");
+    expect(d.lireConnexions).not.toHaveBeenCalled();
   });
 });

@@ -132,8 +132,10 @@ export function ApercuEmail({
   onAnnuler,
   texte = null,
   onActualiserTexte,
+  avantLecteur,
   avantEnvoi,
   envoiBloque = false,
+  aideEnvoiBloque,
 }: {
   email: EmailApercu;
   libelleEnvoyer: string;
@@ -144,6 +146,10 @@ export function ApercuEmail({
   texte?: string | null;
   /** Fourni = le texte est modifiable ; rend l'aperçu avec le texte donné. */
   onActualiserTexte?: (texte: string | null) => void;
+  /** Affiché AU-DESSUS du lecteur de l'e-mail (l'encadré des cases à cocher). */
+  avantLecteur?: ReactNode;
+  /** Texte sous le bouton d'envoi grisé : dit quoi faire pour le dégriser. */
+  aideEnvoiBloque?: string;
   /** Affiché juste au-dessus du bouton d'envoi (une alerte, une case à cocher). */
   avantEnvoi?: ReactNode;
   /** Bouton d'envoi désactivé (case pas encore cochée) ; le serveur revérifie. */
@@ -154,6 +160,7 @@ export function ApercuEmail({
       aria-label="Aperçu de l'e-mail"
       className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
     >
+      {avantLecteur}
       <LecteurEmail apercu={email.apercu} titre={`Aperçu : ${email.sujet}`} liensOuvrables />
       {email.pieces ? <PiecesQuiPartent pieces={email.pieces} /> : null}
       {onActualiserTexte && email.texteDefaut !== undefined ? (
@@ -183,6 +190,11 @@ export function ApercuEmail({
           Annuler
         </button>
       </div>
+      {envoiBloque && aideEnvoiBloque ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          {aideEnvoiBloque}
+        </p>
+      ) : null}
     </section>
   );
 }

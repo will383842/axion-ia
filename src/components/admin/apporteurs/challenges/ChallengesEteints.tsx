@@ -7,8 +7,8 @@ export function ChallengesEteints() {
       <AdminPageHeader title="Challenges des apporteurs" description="Écran éteint." />
       <AdminCard as="section">
         <p>
-          Les challenges ne sont pas ouverts. Pour les ouvrir, allumer{" "}
-          <code>APPORTEUR_CHALLENGES_CONSOLE_ENABLED</code> (workflow « basculer un drapeau »).
+          Les challenges ne sont pas encore ouverts. Pour les ouvrir, demandez à la personne qui
+          gère la technique d&apos;activer l&apos;option « challenges des apporteurs ».
         </p>
       </AdminCard>
     </div>

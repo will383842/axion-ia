@@ -11,6 +11,7 @@ import {
   envoyerDemandePiecesAction,
   jugerPieceAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import {
   LIBELLE_PIECE,
   MOTIFS_A_RETRANSMETTRE,
@@ -78,12 +79,14 @@ function LignePiece({
   const juger = (verdict: "conforme" | "a_retransmettre") =>
     demarrer(async () => {
       setRetour(
-        await jugerPieceAction({
-          apporteurId,
-          pieceId: piece.id,
-          verdict,
-          motif: verdict === "conforme" ? null : motif,
-        }),
+        await appelSur(() =>
+          jugerPieceAction({
+            apporteurId,
+            pieceId: piece.id,
+            verdict,
+            motif: verdict === "conforme" ? null : motif,
+          }),
+        ),
       );
     });
   const p = PASTILLE[piece.statut];
@@ -231,7 +234,7 @@ function DemandePieces({
   const preparer = () =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId, note: mot });
+      const r = await appelSur(() => apercuDemandePiecesAction({ apporteurId, note: mot }));
       if (r.ok) {
         setTexte(null);
         setEmail(r.email);
@@ -241,7 +244,9 @@ function DemandePieces({
   const actualiser = (t: string | null) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDemandePiecesAction({ apporteurId, note: mot, texte: t });
+      const r = await appelSur(() =>
+        apercuDemandePiecesAction({ apporteurId, note: mot, texte: t }),
+      );
       if (r.ok) {
         setTexte(t);
         setEmail(r.email);
@@ -249,12 +254,14 @@ function DemandePieces({
     });
   const envoyer = () =>
     demarrer(async () => {
-      const r = await envoyerDemandePiecesAction({
-        apporteurId,
-        confirmerRenvoi: dejaLe !== null,
-        note: mot,
-        texte,
-      });
+      const r = await appelSur(() =>
+        envoyerDemandePiecesAction({
+          apporteurId,
+          confirmerRenvoi: dejaLe !== null,
+          note: mot,
+          texte,
+        }),
+      );
       if (r.ok) {
         fermer();
         onReussite(r.message);
