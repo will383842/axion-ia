@@ -45,7 +45,6 @@ export type IntentionRecherche =
 /** Liste fermée (décision de Will). Extensible par `MAJ_ARTICLES_SLUGS`. */
 export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
   "ai-act-impact-eti-france-2026",
-  "3-quick-wins-ia-operationnels-2026",
   "audit-conformite-ai-act-france-2026",
   "formation-ia-tourcoing-top-10",
   "formation-ia-saint-etienne-guide-pratique",
@@ -53,6 +52,13 @@ export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
   "formation-ia-angers",
   "audit-conformite-ia-rgpd-gonesse",
 ];
+
+/**
+ * Articles DÉJÀ réécrits et publiés : jamais refaits, quelle que soit la campagne (le marqueur
+ * « fait » est propre à chaque campagne, donc une nouvelle campagne ne le retrouverait pas).
+ * Retirés aussi des extras de `MAJ_ARTICLES_SLUGS`.
+ */
+export const SLUGS_DEJA_FAITS: ReadonlyArray<string> = ["3-quick-wins-ia-operationnels-2026"];
 
 export const MAX_ESSAIS_PAR_ARTICLE = 3;
 export const PLAFOND_MAJ_DEFAUT_USD = 60;
@@ -64,7 +70,7 @@ export const SLUGS_MAX = 100;
  * Campagne en cours : nomme les clés Redis et préfixe la raison des refus consignés. Seuls les
  * refus ainsi préfixés comptent (et sont validables).
  */
-export const CAMPAGNE_MAJ = "2026-12-faq6";
+export const CAMPAGNE_MAJ = "2026-12-faits-verifies";
 export const FAQ_MIN_MAJ = 6;
 export const FAQ_MAX_MAJ = 8;
 export const MOTS_MIN_MAJ = 1100;
@@ -95,7 +101,9 @@ export function slugsMajArticles(env: EnvFileMaj = process.env): string[] {
     .split(",")
     .map((s) => s.trim())
     .filter(Boolean);
-  return [...new Set([...SLUGS_MAJ_ARTICLES, ...extras])].slice(0, SLUGS_MAX);
+  return [...new Set([...SLUGS_MAJ_ARTICLES, ...extras])]
+    .filter((s) => !SLUGS_DEJA_FAITS.includes(s))
+    .slice(0, SLUGS_MAX);
 }
 
 export interface ArticleAMettreAJour {
@@ -556,7 +564,9 @@ export async function executerFileMajArticles(d: DependancesFileMaj): Promise<Re
     0,
     SLUGS_MAX,
   );
-  const slugsDuPassage = forces.length > 0 ? forces : slugsMajArticles(env);
+  const slugsDuPassage = (forces.length > 0 ? forces : slugsMajArticles(env)).filter(
+    (s) => !SLUGS_DEJA_FAITS.includes(s),
+  );
   // Lu UNE fois : `noter` écrit déjà le coût de chaque article dans le compteur du jour,
   // donc relire ce compteur à chaque tour et y ajouter `total` compterait le coût deux fois.
   const coutAvantPassage = await d.coutAujourdhuiUsd();

@@ -9,6 +9,7 @@
  */
 
 import "server-only";
+import { cache } from "react";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
@@ -360,7 +361,7 @@ async function dossierSelonStatut(
 }
 
 /** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
-export async function lireDossierParLien(
+async function lireDossierParLienBrut(
   apporteurId: string,
   jeton: string,
 ): Promise<DossierVue | null> {
@@ -376,6 +377,9 @@ export async function lireDossierParLien(
   if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return null;
   return dossierSelonStatut(id, a.statut);
 }
+
+/** Mémoïsée PAR REQUÊTE (`cache` de React) : le layout du journal et la page partagent la lecture. */
+export const lireDossierParLien = cache(lireDossierParLienBrut);
 
 export type EspaceConsole =
   | { etat: "absent" }

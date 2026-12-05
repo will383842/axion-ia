@@ -11,9 +11,11 @@ import {
   apercuDecisionAction,
   appliquerDecisionAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import { LIBELLE_PIECE, type TypePiece } from "@/features/apporteurs-reseau/regles-dossier";
 import type { Decision } from "@/features/apporteurs-reseau/verification";
 
+import { casesAContresigner } from "@/features/apporteurs-reseau/cases-a-contresigner";
 import { useSignalerReussite } from "./BlocDecision";
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
 
@@ -62,7 +64,7 @@ export function DecisionDossier({
   const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
   // Cases à cocher à montrer (nom hors registre, Kbis) : numérotées 1 et 2 dans l'ordre d'affichage.
-  const nbCases = (alerteNom ? 1 : 0) + (kbisACocher ? 1 : 0);
+  const nbCases = casesAContresigner({ alerteNom, kbisACocher }).length;
   const fermer = () => {
     setEmail(null);
     setChoix(null);
@@ -77,7 +79,7 @@ export function DecisionDossier({
   const preparer = (d: Decision) =>
     demarrer(async () => {
       setRetour(null);
-      const r = await apercuDecisionAction({ apporteurId, decision: d, note });
+      const r = await appelSur(() => apercuDecisionAction({ apporteurId, decision: d, note }));
       if (r.ok) {
         setChoix(d);
         setTexte(null);
@@ -95,7 +97,9 @@ export function DecisionDossier({
     demarrer(async () => {
       if (!choix) return;
       setRetour(null);
-      const r = await apercuDecisionAction({ apporteurId, decision: choix, note, texte: t });
+      const r = await appelSur(() =>
+        apercuDecisionAction({ apporteurId, decision: choix, note, texte: t }),
+      );
       if (r.ok) {
         setTexte(t);
         setEmail(r.email);
@@ -109,14 +113,16 @@ export function DecisionDossier({
   const confirmer = () =>
     demarrer(async () => {
       if (!choix) return;
-      const r = await appliquerDecisionAction({
-        apporteurId,
-        decision: choix,
-        note,
-        texte,
-        nomVerifie,
-        kbisVerifie,
-      });
+      const r = await appelSur(() =>
+        appliquerDecisionAction({
+          apporteurId,
+          decision: choix,
+          note,
+          texte,
+          nomVerifie,
+          kbisVerifie,
+        }),
+      );
       if (r.ok) onReussite(r.message);
       else setRetour(r);
       if (r.ok) fermer();
@@ -142,6 +148,13 @@ export function DecisionDossier({
         <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
           « À compléter » passe le dossier en « à compléter » et envoie votre demande (pièces et
           note). Pour ne relancer que des pièces, utilisez « Demander les pièces ».
+        </p>
+      ) : null}
+      {!email ? (
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          Au clic sur « {LIBELLE.contresigner.bouton} », l&apos;aperçu de l&apos;e-mail
+          s&apos;ouvre. Selon le dossier, vous devrez cocher une ou deux cases de vérification (nom
+          absent du registre, Kbis) avant de pouvoir envoyer.
         </p>
       ) : null}
       {!email ? (
@@ -193,7 +206,10 @@ export function DecisionDossier({
               choix === "contresigner" &&
               ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
             }
-            avantEnvoi={
+            aideEnvoiBloque={
+              nbCases > 1 ? "Cochez les deux cases ci-dessus." : "Cochez la case ci-dessus."
+            }
+            avantLecteur={
               choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
                 <div
                   role="alert"

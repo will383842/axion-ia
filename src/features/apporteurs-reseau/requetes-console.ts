@@ -7,6 +7,7 @@ import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 import type { ApporteurReseauStatut } from "../../../prisma/generated/client";
 import {
   LIMITE_EMAILS_FICHE,
@@ -83,20 +84,101 @@ export async function compterApporteurs(): Promise<{
   };
 }
 
-export async function listerApporteurs(
-  o: { statuts?: readonly ApporteurReseauStatut[]; page?: number; retires?: boolean } = {},
-): Promise<LigneApporteur[]> {
-  if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
-  const page = Math.max(1, Math.floor(o.page ?? 1));
+type PerimetreListe = {
+  statuts?: readonly ApporteurReseauStatut[];
+  retires?: boolean;
+};
+
+/** Le périmètre d'un onglet : les mêmes règles pour la liste et pour la recherche. */
+async function perimetreDeLOnglet(o: PerimetreListe) {
   // Les fiches retirées du réseau (2026-10-07) n'apparaissent QUE dans l'onglet « Retirés ».
   const retires = [...(await idsRetires())];
-  const where = o.retires
+  return o.retires
     ? { id: { in: retires }, effaceLe: null }
     : {
         effaceLe: null,
         ...(o.statuts ? { statut: { in: [...o.statuts] } } : {}),
         ...(retires.length > 0 ? { id: { notIn: retires } } : {}),
       };
+}
+
+/** Sans accent ni majuscule : « helene » trouve « Hélène ». */
+const sansAccent = (v: string) =>
+  v
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+
+/**
+ * Nombre maximal de fiches dont on déchiffre le nom et l'e-mail pour une recherche (les plus
+ * récentes de l'onglet). Le nom, le prénom et l'e-mail sont chiffrés : la base ne sait pas les
+ * chercher par morceau. Le SIREN, l'e-mail COMPLET (par empreinte), la dénomination et
+ * l'adresse sont cherchés par la base, sans cette limite.
+ */
+export const LIMITE_RECHERCHE = 2000;
+
+/**
+ * Recherche dans la liste des apporteurs (lot L11) : un seul mot ou morceau de mot, qui peut être
+ * un nom, un prénom, une partie d'e-mail, une ville (dans l'adresse), une dénomination ou un SIREN.
+ * Reste dans l'onglet demandé ; renvoie les identifiants qui correspondent, du plus récent au plus
+ * ancien, et `partielle` quand la limite ci-dessus a été atteinte.
+ */
+export async function rechercherApporteurs(
+  o: PerimetreListe & { q: string; identiteSeulement?: boolean },
+): Promise<{ ids: string[]; partielle: boolean }> {
+  const q = o.q.trim().slice(0, 100);
+  if (!q || process.env.DATABASE_URL?.includes("stub.invalid"))
+    return { ids: [], partielle: false };
+  const where = await perimetreDeLOnglet(o);
+  const chiffres = q.replace(/[\s.]/g, "");
+  // Rôle sans `peutOuvrirDossierApporteur` (reader, editor) : la liste ne lui montre que le nom et
+  // la dénomination ; chercher dans l'e-mail, le SIREN ou l'adresse serait un oracle de présence.
+  const restreint = o.identiteSeulement === true;
+  const empreinte = !restreint && q.includes("@") ? hashEmailForLookup(q) : null;
+  const [parBase, candidats] = await Promise.all([
+    prisma.apporteurReseau.findMany({
+      where: {
+        AND: [
+          where,
+          {
+            OR: [
+              ...(!restreint && /^\d{9}$/.test(chiffres) ? [{ siren: chiffres }] : []),
+              ...(empreinte ? [{ emailHash: empreinte }] : []),
+              { denomination: { contains: q, mode: "insensitive" as const } },
+              ...(restreint ? [] : [{ adresse: { contains: q, mode: "insensitive" as const } }]),
+            ],
+          },
+        ],
+      },
+      orderBy: [{ creeAt: "desc" }, { id: "asc" }],
+      select: { id: true },
+    }),
+    prisma.apporteurReseau.findMany({
+      where,
+      orderBy: [{ creeAt: "desc" }, { id: "asc" }],
+      take: LIMITE_RECHERCHE,
+      select: { id: true, prenom: true, nom: true, ...(restreint ? {} : { email: true }) },
+    }),
+  ]);
+  const cherche = sansAccent(q);
+  const parNom = candidats.filter((c) =>
+    [
+      `${decryptPii(c.prenom) ?? ""} ${decryptPii(c.nom) ?? ""}`,
+      ...(restreint ? [] : [decryptPii(c.email) ?? ""]),
+    ].some((t) => sansAccent(t).includes(cherche)),
+  );
+  const ids = new Set([...parBase.map((x) => x.id), ...parNom.map((x) => x.id)]);
+  return { ids: [...ids], partielle: candidats.length >= LIMITE_RECHERCHE };
+}
+
+export async function listerApporteurs(
+  o: PerimetreListe & { page?: number; ids?: readonly string[] } = {},
+): Promise<LigneApporteur[]> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return [];
+  const page = Math.max(1, Math.floor(o.page ?? 1));
+  const perimetre = await perimetreDeLOnglet(o);
+  // `ids` : la recherche a déjà choisi les fiches ; on ne garde que celles-là.
+  const where = o.ids ? { AND: [perimetre, { id: { in: [...o.ids] } }] } : perimetre;
   const lignes = await prisma.apporteurReseau.findMany({
     where,
     orderBy: [{ creeAt: "desc" }, { id: "asc" }],

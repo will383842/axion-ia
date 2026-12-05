@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { deposerPieceAdminAction } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 import { LIBELLE_PIECE, type TypePiece } from "@/features/apporteurs-reseau/regles-dossier";
 
 import { MessageRetour } from "./ApercuEmail";
@@ -76,13 +77,9 @@ export function DeposerPieceAdmin({
     if (remplaceId) fd.set("remplaceId", remplaceId);
     fd.set("fichier", fichier);
     demarrer(async () => {
-      try {
-        const r = await deposerPieceAdminAction(fd);
-        setRetour(r);
-        if (r.ok) router.refresh();
-      } catch {
-        setRetour({ ok: false, message: "Connexion perdue : réessayez." });
-      }
+      const r = await appelSur(() => deposerPieceAdminAction(fd));
+      setRetour(r);
+      if (r.ok) router.refresh();
     });
   }
 

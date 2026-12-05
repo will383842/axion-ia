@@ -75,6 +75,39 @@ const GUIDE_INTENTION: Readonly<Record<string, string>> = {
     "Le lecteur veut passer à l'action : étapes simples et une invitation claire à échanger avec Axion-IA.",
 };
 
+/**
+ * Faits juridiques à respecter (AI Act). Source officielle lue et vérifiée : règlement (UE)
+ * 2026/1744 du 8 juillet 2026, JO du 24.7.2026, en vigueur le troisième jour suivant (27.7.2026) :
+ * https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=OJ:L_202601744
+ * - art. 1, point 5 : remplace l'article 4 du règlement 2024/1689 (obligation de moyens, qui pèse
+ *   toujours sur fournisseurs ET déployeurs, sans garantie d'un niveau précis par personne) ;
+ * - art. 113 : haut risque, annexe III au 2 décembre 2027, annexe I au 2 août 2028 ;
+ * - art. 99 modifié : intérêts des PME, jeunes pousses et petites ETI pris en compte ; nouveau 6a :
+ *   pour les SMC (petites ETI), chaque amende des §4 et §5 est plafonnée au montant le plus BAS ; les plafonds de
+ *   35 M€ / 7 % des pratiques interdites restent.
+ * Formulations prudentes : rien de plus que ces faits.
+ */
+export const FAITS_JURIDIQUES_MAJ =
+  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article ; ce sont des faits fournis : leurs dates, montants et pourcentages s'écrivent même s'ils ne figurent pas dans le dossier de preuves, en citant le règlement (UE) 2026/1744 ou 2024/1689 comme source) : " +
+  "le règlement (UE) 2024/1689 (AI Act) a été modifié par le règlement (UE) 2026/1744 du 8 juillet 2026 (« omnibus numérique sur l'IA », publié au Journal officiel le 24 juillet 2026, en vigueur le 27 juillet 2026). " +
+  "Article 4 (maîtrise de l'IA) : il a été remplacé. Les fournisseurs et les déployeurs de systèmes d'IA doivent prendre des mesures pour soutenir le développement de la maîtrise de l'IA de leur personnel ; cette obligation ne les oblige pas à garantir un niveau précis de maîtrise à chaque personne. L'obligation pèse donc toujours sur les fournisseurs et les déployeurs (obligation de moyens) ; ne l'écris jamais comme supprimée, reportée ni transférée à d'autres acteurs, et ne présente jamais l'article 4 dans sa rédaction d'origine. " +
+  "Systèmes à haut risque : annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028. " +
+  "Sanctions (article 99) : le règlement 2026/1744 impose de tenir compte des intérêts des PME, des jeunes pousses et des petites entreprises de taille intermédiaire ; pour les petites entreprises de taille intermédiaire (nouveau paragraphe 6 bis), chaque amende des paragraphes 4 et 5 est plafonnée au montant le plus bas des deux plafonds prévus. Les plafonds de 35 millions d'euros ou 7 % pour les pratiques interdites restent inchangés. N'écris aucun autre montant, plafond ou pourcentage d'amende de l'AI Act. " +
+  "N'écris aucun autre calendrier, aucun autre report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
+  "N'écris jamais qu'une autorité (la CNIL en particulier) est « désignée » ou « compétente » au titre de l'AI Act : ce n'est pas établi. " +
+  "Analyse d'impact sur les droits fondamentaux (article 27) : n'écris jamais que tout déployeur de système à haut risque doit la faire ; sans source dans le dossier de preuves, ne la mentionne pas. " +
+  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. N'écris aucun montant ni plafond de sanction du RGPD : dis seulement que des sanctions existent, sans chiffre. " +
+  "Ne crée aucun lien EUR-Lex de ta main : ne cite que des adresses présentes dans le dossier de preuves. N'écris jamais « à vérifier sur EUR-Lex » dans l'article. ";
+
+/** Interdits de forme ajoutés après la relecture de décembre 2026. */
+export const INTERDITS_FORME_MAJ =
+  "PRIX : aucun montant en euros dans le texte, quelle que soit l'offre (formation, audit, accompagnement) ; seule la Journée IA se cite, par le jeton " +
+  `${JETON_PRIX_JOURNEE_IA}, jamais en chiffres. ` +
+  "SOURCES : hors faits juridiques fournis ci-dessus, aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
+  "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME », ou « TPE et PME » dans le texte. " +
+  "LONGUEUR VISÉE : 1250 à 1500 mots. " +
+  "MÉTA : la description SEO compte 148 à 152 caractères (marge sur la plage 140 à 160), comptés espaces compris. ";
+
 export function systemeMajArticle(intention: IntentionRecherche): string {
   return (
     "Tu es rédacteur pour Axion-IA, une start-up avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
@@ -96,6 +129,7 @@ export function systemeMajArticle(intention: IntentionRecherche): string {
     "toute présentation d'Axion-IA comme une personne seule ; tout témoignage ou client inventé ; les mots « unique », « meilleur », « leader », « garanti », « sans risque ». " +
     "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « Grenoble » ni « garanti ». " +
     "Ne cite jamais le siège d'Axion-IA : écris « partout en France ». Garde l'adresse (slug). " +
+    `${FAITS_JURIDIQUES_MAJ}${INTERDITS_FORME_MAJ}` +
     "FORMAT DE SORTIE, exactement et sans balise de code : " +
     `première ligne « TITRE_SEO: » suivie du titre (${META_TITRE_MIN} à ${META_TITRE_MAX_SANS_MARQUE} caractères, sans « Axion-IA ») ; ` +
     `deuxième ligne « DESCRIPTION_SEO: » suivie de la description (${META_DESCRIPTION_MIN} à ${META_DESCRIPTION_MAX} caractères) ; ` +
@@ -109,7 +143,7 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
   const lignes: string[] = [
     "",
     "## Règle d'écriture — pas de chiffre sans preuve (obligatoire)",
-    "- N'écris AUCUN chiffre (pourcentage, montant, année, effectif, délai chiffré) qui ne figure pas dans le dossier de preuves ci-dessous.",
+    "- Hors faits juridiques fournis ci-dessus, n'écris AUCUN chiffre (pourcentage, montant, année, effectif, délai chiffré) qui ne figure pas dans le dossier de preuves ci-dessous.",
     "- S'il manque une preuve pour une affirmation, écris la phrase SANS chiffre.",
     `- Le prix s'écrit uniquement par le jeton \`${JETON_PRIX_JOURNEE_IA}\`, jamais en chiffres.`,
     "- Vouvoie le lecteur ; phrases de 20 mots en moyenne au plus.",
@@ -117,7 +151,9 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
     "### Dossier de preuves",
   ];
   if (dossier.preuves.length === 0) {
-    lignes.push("(aucune preuve disponible : écris tout le texte sans aucun chiffre)");
+    lignes.push(
+      "(aucune preuve disponible : hors faits juridiques fournis ci-dessus, écris tout le texte sans aucun chiffre)",
+    );
   } else {
     for (const p of dossier.preuves) {
       lignes.push(

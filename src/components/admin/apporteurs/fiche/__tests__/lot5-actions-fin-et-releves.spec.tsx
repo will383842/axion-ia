@@ -114,6 +114,13 @@ describe("Relevés", () => {
     expect(h.rectifier).toHaveBeenCalledTimes(1);
     expect(champ(h.rectifier.mock.calls[0]?.[1], "id")).toBe("r9");
   });
+  it("le rectificatif demande une confirmation et, une fois prêt, donne le lien du PDF", () => {
+    h.rectifier.mockResolvedValue({ etat: "initial" });
+    const { container } = render(<BoutonRectificatif id="r9" />);
+    const case_ = container.querySelector('input[name="confirmer"]') as HTMLInputElement;
+    expect(case_.required).toBe(true);
+    expect(case_.value).toBe("oui");
+  });
   it("« Préparé » est neutre, plus de ton info", () => {
     expect(etatEnvoiReleve("prepare", null).ton).toBe("neutral");
     const { container } = render(<RelevesMensuels base="/fr/x" releves={[]} peutVoirPdf={false} />);

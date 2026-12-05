@@ -44,6 +44,7 @@ import { peutEngager, peutOuvrirDossierApporteur } from "@/server/auth/habilitat
 import { refusRattachement, type IdentiteParrainage } from "./parrainage";
 import { chiffresTelephone } from "./telephone";
 import { erreurNeutre } from "./nom-erreur-neutre";
+import { protegerAction } from "./proteger-action";
 import { signalerErreurReseau } from "./signaler";
 
 export type Retour = { ok: true; message: string } | { ok: false; message: string };
@@ -112,7 +113,7 @@ function texteChamp(fd: FormData, nom: string, max: number): string {
  * de compte ». Journal : type, identifiant de pièce, remplacement — jamais le nom du fichier, le
  * libellé ni le contenu ; vers Sentry, le seul nom de l'erreur.
  */
-export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
+async function deposerPieceAdminActionInterne(fd: FormData): Promise<Retour> {
   const refus = await exigerAdmin();
   if (refus) return { ok: false, message: refus };
   const session = await auth();
@@ -218,7 +219,7 @@ export async function deposerPieceAdminAction(fd: FormData): Promise<Retour> {
   }
 }
 
-export async function jugerPieceAction(input: {
+async function jugerPieceActionInterne(input: {
   apporteurId: string;
   pieceId: string;
   verdict: "conforme" | "a_retransmettre";
@@ -407,7 +408,7 @@ export async function appliquerDecisionAction(input: {
   }
 }
 
-export async function apercuLienAction(input: {
+async function apercuLienActionInterne(input: {
   apporteurId: string;
   mot: string | null;
   /** Texte principal réécrit (facultatif). Jamais journalisé. */
@@ -443,7 +444,7 @@ export async function apercuRenvoiContratSigneAction(input: {
   }
 }
 
-export async function envoyerLienAction(input: {
+async function envoyerLienActionInterne(input: {
   apporteurId: string;
   mot: string | null;
   /** Texte principal réécrit (facultatif). Jamais journalisé. */
@@ -546,7 +547,7 @@ export type RetourNouvelApporteur =
       existant?: { apporteurId: string; statut: string; dernierLienLe: string | null };
     };
 
-export async function ouvrirDossierManuelAction(input: {
+async function ouvrirDossierManuelActionInterne(input: {
   prenom: string;
   nom: string;
   email: string;
@@ -603,7 +604,7 @@ export interface CandidatTrouve {
  * « Nouvel apporteur » : les fiches de candidats apporteurs (non supprimées) dont le nom, le
  * prénom, l'adresse ou le téléphone contient la recherche. Lecture seule, 10 au plus.
  */
-export async function rechercherCandidatsApporteursAction(
+async function rechercherCandidatsApporteursActionInterne(
   recherche: string,
 ): Promise<{ ok: true; candidats: CandidatTrouve[] } | { ok: false; message: string }> {
   const refus = await exigerAdmin();
@@ -673,7 +674,7 @@ export async function rechercherCandidatsApporteursAction(
   return { ok: true, candidats };
 }
 
-export async function enregistrerNoteAction(input: {
+async function enregistrerNoteActionInterne(input: {
   apporteurId: string;
   note: string;
 }): Promise<Retour> {
@@ -689,7 +690,7 @@ export async function enregistrerNoteAction(input: {
 }
 
 /** Rattache un parrain (un seul niveau, jamais soi-même, jamais un filleul de soi). */
-export async function rattacherParrainAction(input: {
+async function rattacherParrainActionInterne(input: {
   apporteurId: string;
   parrainId: string | null;
 }): Promise<Retour> {
@@ -741,4 +742,84 @@ export async function rattacherParrainAction(input: {
   });
   rafraichir(input.apporteurId);
   return { ok: true, message: input.parrainId ? "Parrain rattaché." : "Parrain retiré." };
+}
+
+export async function deposerPieceAdminAction(
+  ...args: Parameters<typeof deposerPieceAdminActionInterne>
+): Promise<Awaited<ReturnType<typeof deposerPieceAdminActionInterne>>> {
+  return (await protegerAction(
+    "deposerPieceAdminAction",
+    () => deposerPieceAdminActionInterne(...args),
+    "La pièce n'a pas pu être enregistrée. Réessayez.",
+  )) as Awaited<ReturnType<typeof deposerPieceAdminActionInterne>>;
+}
+
+export async function jugerPieceAction(
+  ...args: Parameters<typeof jugerPieceActionInterne>
+): Promise<Awaited<ReturnType<typeof jugerPieceActionInterne>>> {
+  return (await protegerAction(
+    "jugerPieceAction",
+    () => jugerPieceActionInterne(...args),
+    "Le jugement de la pièce n'a pas pu être enregistré. Rechargez la page pour vérifier, puis réessayez.",
+  )) as Awaited<ReturnType<typeof jugerPieceActionInterne>>;
+}
+
+export async function apercuLienAction(
+  ...args: Parameters<typeof apercuLienActionInterne>
+): Promise<Awaited<ReturnType<typeof apercuLienActionInterne>>> {
+  return (await protegerAction(
+    "apercuLienAction",
+    () => apercuLienActionInterne(...args),
+    "L'aperçu du lien n'a pas pu être préparé. Réessayez.",
+  )) as Awaited<ReturnType<typeof apercuLienActionInterne>>;
+}
+
+export async function envoyerLienAction(
+  ...args: Parameters<typeof envoyerLienActionInterne>
+): Promise<Awaited<ReturnType<typeof envoyerLienActionInterne>>> {
+  return (await protegerAction(
+    "envoyerLienAction",
+    () => envoyerLienActionInterne(...args),
+    "L'envoi du lien n'a pas pu être confirmé : rechargez la page pour vérifier avant de renvoyer.",
+  )) as Awaited<ReturnType<typeof envoyerLienActionInterne>>;
+}
+
+export async function ouvrirDossierManuelAction(
+  ...args: Parameters<typeof ouvrirDossierManuelActionInterne>
+): Promise<Awaited<ReturnType<typeof ouvrirDossierManuelActionInterne>>> {
+  return (await protegerAction(
+    "ouvrirDossierManuelAction",
+    () => ouvrirDossierManuelActionInterne(...args),
+    "Le dossier n'a pas pu être ouvert. Rechargez la liste pour vérifier, puis réessayez.",
+  )) as Awaited<ReturnType<typeof ouvrirDossierManuelActionInterne>>;
+}
+
+export async function enregistrerNoteAction(
+  ...args: Parameters<typeof enregistrerNoteActionInterne>
+): Promise<Awaited<ReturnType<typeof enregistrerNoteActionInterne>>> {
+  return (await protegerAction(
+    "enregistrerNoteAction",
+    () => enregistrerNoteActionInterne(...args),
+    "La note n'a pas pu être enregistrée. Réessayez.",
+  )) as Awaited<ReturnType<typeof enregistrerNoteActionInterne>>;
+}
+
+export async function rattacherParrainAction(
+  ...args: Parameters<typeof rattacherParrainActionInterne>
+): Promise<Awaited<ReturnType<typeof rattacherParrainActionInterne>>> {
+  return (await protegerAction(
+    "rattacherParrainAction",
+    () => rattacherParrainActionInterne(...args),
+    "Le parrain n'a pas pu être rattaché. Réessayez.",
+  )) as Awaited<ReturnType<typeof rattacherParrainActionInterne>>;
+}
+
+export async function rechercherCandidatsApporteursAction(
+  ...args: Parameters<typeof rechercherCandidatsApporteursActionInterne>
+): Promise<Awaited<ReturnType<typeof rechercherCandidatsApporteursActionInterne>>> {
+  return (await protegerAction(
+    "rechercherCandidatsApporteursAction",
+    () => rechercherCandidatsApporteursActionInterne(...args),
+    "La recherche n'a pas abouti. Réessayez.",
+  )) as Awaited<ReturnType<typeof rechercherCandidatsApporteursActionInterne>>;
 }

@@ -98,6 +98,25 @@ describe("SousNavApporteurs", () => {
 
   it("le menu latéral n'est pas modifié par ce lot : le groupe Apporteurs garde ses entrées", () => {
     const nav = readFileSync(path.join(process.cwd(), "src/lib/admin-nav.ts"), "utf8");
-    expect(nav).toContain("/apporteurs");
+    for (const entree of ["", "/entreprises", "/commissions", "/releves", "/challenges"]) {
+      expect(nav, entree).toContain("href: `${base}/apporteurs" + entree + "`");
+    }
+    // Le menu latéral ne reprend pas la sous-navigation : ses autres sections n'y sont pas ajoutées.
+    for (const absente of ["/registre", "/modeles-emails", "/changements-de-compte"]) {
+      expect(nav, absente).not.toContain("href: `${base}/apporteurs" + absente + "`");
+    }
+  });
+});
+
+describe("chargement par section", () => {
+  it("chaque section a son loading.tsx (la barre reste, le contenu attend)", () => {
+    for (const s of SECTIONS_APPORTEURS.filter((x) => x.segment !== "")) {
+      expect(existsSync(path.join(RACINE, s.segment, "loading.tsx")), s.segment).toBe(true);
+    }
+  });
+
+  it("aucun libellé de sous-lien ne double celui de sa section", () => {
+    for (const s of SECTIONS_APPORTEURS)
+      for (const l of s.sousLiens ?? []) expect(l.libelle, s.libelle).not.toBe(s.libelle);
   });
 });
