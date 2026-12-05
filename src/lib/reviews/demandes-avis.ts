@@ -7,16 +7,11 @@ export const CLE_DEMANDES_COLLABORATEURS_DEPUIS = "avis.demandes.collaborateurs.
 export const CLE_DEMANDES_CLIENTS_ACTIF = "avis.demandes.clients.actif";
 export const CLE_DEMANDES_CLIENTS_DEPUIS = "avis.demandes.clients.depuis";
 
-/** Noms de gabarits introduits par le chantier (à ajouter à `EmailJobName`). */
+/** Noms des gabarits de demande (déjà dans `EmailJobName`). */
 export const GABARIT_DEMANDE_COLLABORATEUR = "apporteur-demande-avis" as const;
 export const GABARIT_DEMANDE_CLIENT = "avis-demande-client" as const;
-export const GABARIT_AVIS_REFUSE = "avis-refuse" as const;
-export const GABARIT_AVIS_PUBLIE = "avis-publie" as const;
-export type GabaritAvis =
-  | typeof GABARIT_DEMANDE_COLLABORATEUR
-  | typeof GABARIT_DEMANDE_CLIENT
-  | typeof GABARIT_AVIS_REFUSE
-  | typeof GABARIT_AVIS_PUBLIE;
+/** Les deux gabarits que ce lot émet (`avis-refuse` et `avis-publie` : émetteurs aux lots L6/L11). */
+export type GabaritAvis = typeof GABARIT_DEMANDE_COLLABORATEUR | typeof GABARIT_DEMANDE_CLIENT;
 
 /** Client : la demande part 3 jours après le signal de fin de prestation (C10, sans validation). */
 export const CLIENT_ENVOI_APRES_JOURS = 3;

@@ -19,7 +19,7 @@ export const COPY_AVIS_PUBLIE = {
   subject: "Votre avis est publié",
   preview: "Merci : il est en ligne.",
   title: "Votre avis est publié",
-  bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
+  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
   corps:
     "Votre avis a été relu et il est désormais publié. Merci d'avoir pris le temps de l'écrire.",
   retrait:
@@ -50,8 +50,9 @@ export function AvisPublieEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.bonjour(prenom)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.corps}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.bonjour(prenom)} {t.corps}
+      </Text>
       <Text style={emailStyles.paragraphStyle}>{t.retrait}</Text>
     </EmailLayout>
   );

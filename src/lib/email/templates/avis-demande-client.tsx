@@ -52,7 +52,7 @@ export const COPY_DEMANDE_AVIS_CLIENT = {
   garanties:
     "Votre avis est libre : aucune contrepartie, aucune condition sur la note. Il est relu avant publication ; vous pouvez le faire retirer à tout moment. Vous pouvez aussi ignorer ce message.",
   cta: "Donner mon avis",
-  bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
+  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
 } as const;
 
 export const avisDemandeClientSubject = (
@@ -86,8 +86,9 @@ export function AvisDemandeClientEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.bonjour(prenom)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{etape.intro(prestation)}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.bonjour(prenom)} {etape.intro(prestation)}
+      </Text>
       <Text style={emailStyles.paragraphStyle}>{etape.corps}</Text>
       <Text
         style={{

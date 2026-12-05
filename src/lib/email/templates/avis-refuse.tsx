@@ -22,7 +22,7 @@ export const COPY_AVIS_REFUSE = {
   subject: "Votre avis n'a pas été publié",
   preview: "Voici pourquoi, et comment en déposer un nouveau.",
   title: "Votre avis n'a pas pu être publié",
-  bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
+  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
   intro:
     "Merci d'avoir pris le temps d'écrire. Après relecture, nous n'avons pas pu publier votre avis.",
   motifIntro: "Le motif :",
@@ -56,8 +56,9 @@ export function AvisRefuseEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.bonjour(prenom)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.intro}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.bonjour(prenom)} {t.intro}
+      </Text>
       <Text style={emailStyles.paragraphStyle}>
         {t.motifIntro} {motif}
       </Text>
