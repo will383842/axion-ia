@@ -29,13 +29,22 @@ import {
 
 export { BLOG_TYPES, BlogClaudeRefusError };
 
-export type RoleBlogClaude = "ecriture" | "relecture" | "court";
+/**
+ * Rôles de la chaîne éditoriale (lot L1) : DEUX clés de modèle, une par famille. Nouvelles clés,
+ * distinctes de `ecriture`, `relecture` et `court` : seule `relecture` compte dans `jugeMaxJour`,
+ * donc un appel Opus de la chaîne ne l'incrémente jamais.
+ */
+export type RoleChaineBlogClaude = "chaine_sonnet" | "chaine_opus";
+
+export type RoleBlogClaude = "ecriture" | "relecture" | "court" | RoleChaineBlogClaude;
 
 /** Seuls modèles admis sur ce chemin (jamais Haiku 5.5, jamais de `temperature`). */
 export const MODELES: Readonly<Record<RoleBlogClaude, string>> = {
   ecriture: "claude-sonnet-5-5",
   relecture: "claude-opus-5-5",
   court: "claude-sonnet-5-5",
+  chaine_sonnet: "claude-sonnet-5-5",
+  chaine_opus: "claude-opus-5-5",
 };
 
 /** Clé `ContentGenConfig` du drapeau de suspension (levée par le fondateur seulement). */
@@ -185,6 +194,8 @@ export async function assertPlafondsClaude(
   maintenant: Date = new Date(),
   /** Frais fixes ajoutés au coût maximal réservé (ex. recherches web payées à l'usage). */
   fraisFixesUsd = 0,
+  /** Rôle inscrit dans `CostLedger.role` (chaîne éditoriale : « strateg », « redacteur »…). */
+  roleLedger?: string,
 ): Promise<AccordBlogClaude> {
   if (!(
     typeof fraisFixesUsd === "number" &&
@@ -244,6 +255,7 @@ export async function assertPlafondsClaude(
       plafondMoisGlobalUsd: plafonds.moisGlobalUsd,
       reserveQualiopiUsd: plafonds.reserveQualiopiUsd,
       maintenant,
+      ...(roleLedger !== undefined ? { role: roleLedger } : {}),
     });
     if (
       reservation.cumulJourUsd >= 0.8 * plafonds.jourUsd ||
@@ -305,7 +317,7 @@ async function enregistrerRefusCredit(
  */
 export async function genererTexteBlogClaude(
   req: GenerationRequest,
-  role: RoleBlogClaude,
+  role: Exclude<RoleBlogClaude, RoleChaineBlogClaude>,
 ): Promise<GenerationResponse> {
   if (!interrupteurBlogClaude()) {
     throw refuser("Texte via Claude : interrupteur éteint", "eteint");

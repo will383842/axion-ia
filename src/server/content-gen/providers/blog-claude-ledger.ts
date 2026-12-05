@@ -132,6 +132,8 @@ export interface ParamsReservation {
   readonly plafondMoisGlobalUsd: number;
   readonly reserveQualiopiUsd: number;
   readonly maintenant?: Date;
+  /** Rôle de la chaîne éditoriale, écrit dans `CostLedger.role` (colonne nullable existante). */
+  readonly role?: string;
 }
 
 export interface Reservation {
@@ -250,6 +252,7 @@ export async function reserverCout(p: ParamsReservation): Promise<Reservation> {
             tokensInput: Math.max(0, Math.round(p.tokensInputEstimes)),
             tokensOutput: 0,
             costUsd: coutMaxUsd,
+            ...(p.role !== undefined ? { role: p.role.slice(0, 40) } : {}),
           },
           select: { id: true },
         });
