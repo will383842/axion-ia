@@ -28,6 +28,11 @@ test("L5.1 « Établir un relevé rectificatif » appelle l'action serveur et n'
   const requete = page.waitForRequest(
     (r) => r.method() === "POST" && r.headers()["next-action"] !== undefined,
   );
+  // Le geste demande désormais une confirmation : la case est obligatoire.
+  await page
+    .getByLabel(/Je confirme : un nouveau relevé corrigé/)
+    .first()
+    .check();
   await bouton.click();
   await requete;
   await capture(page, "lot5-01-rectificatif");
