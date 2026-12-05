@@ -14,10 +14,13 @@ import {
 import type { ContextePorte } from "../types";
 import { contexteValide, corpsValide, LIENS_SAINS, REPONSE_DIRECTE } from "./fixtures";
 
+// Sortie réaliste du générateur : le corps n'a pas de <h1> (le gabarit le rend), et la
+// méta-description sert de chapô sous le H1 (B11c : 20 mots au moins).
 const sortie = {
   title: "Comment démarrer avec l'IA dans une PME",
-  metaDescription: "Les premières étapes concrètes pour un dirigeant de PME.",
-  bodyHtml: corpsValide(),
+  metaDescription:
+    "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
+  bodyHtml: corpsValide().replace(/<h1>.*?<\/h1>\s*/, ""),
   directAnswer: REPONSE_DIRECTE,
   keyTakeaway: "Commencez par une seule tâche répétitive.",
 };
