@@ -79,6 +79,15 @@ Règles :
 - `## FAQ` (ou `## Questions fréquentes`) : une `### Question` par entrée, réponse en dessous.
   `## Sources` : liens `http(s)` seulement. Ces deux sections ne vont pas dans le corps ; les
   sources sont posées en section « Sources » comme à la génération.
+- **Tableaux** : syntaxe markdown à barres (`| A | B |`, ligne `| --- | --- |`, puis les lignes) →
+  vrai `<table>` (`thead`/`tbody`), comme un article généré ; l'alignement `:--:` est ignoré. Une
+  ligne à barres sans ligne de séparation reste du texte. Les cellules acceptent gras, liens, code.
+- **Apports originaux** (critère B07 de la porte) : `<!--apport:B-->…<!--/apport-->`, type `A`
+  (exemple), `B` (chiffre sourcé, lien externe + année), `C` (angle PME française) ou `D`. Même
+  grammaire que la génération (`porte-qualite/apports.ts`, casse et espaces libres), seul HTML brut
+  accepté. La porte les lit ; ils sont **retirés avant stockage** : jamais dans `bodyHtml`,
+  `bodyText`, la FAQ, ni à l'écran. Le texte entre les marqueurs reste dans l'article. Sans
+  marqueur, B07 reste en défaut, comme à la génération (aucun critère modifié).
 - Pas de `<h1>` : le titre est rendu par la page. HTML brut échappé ; le HTML final est assaini
   comme toute sortie du générateur.
 - Conseils signalés en avertissement (sans refuser) : méta 140-160 caractères, réponse directe

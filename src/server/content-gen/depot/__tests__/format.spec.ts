@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { inlineVersHtml, lireDepotMarkdown, markdownVersHtml } from "../format";
+import {
+  assainirEnGardantApports,
+  inlineVersHtml,
+  lireDepotMarkdown,
+  markdownVersHtml,
+} from "../format";
 import { markdownValide } from "./outils";
 
 describe("lireDepotMarkdown", () => {
@@ -89,5 +94,78 @@ describe("markdownVersHtml", () => {
     expect(inlineVersHtml("**gras** et [lien](https://a.fr)")).toBe(
       '<strong>gras</strong> et <a href="https://a.fr" rel="noopener noreferrer">lien</a>',
     );
+  });
+});
+
+describe("tableaux markdown", () => {
+  const TAB = "| Outil | Prix |\n| --- | :-: |\n| A | 10 € |\n| B | **20 €** |";
+
+  it("rend un vrai tableau (thead, tbody, th, td), cellules inline comprises", () => {
+    expect(markdownVersHtml(TAB)).toBe(
+      "<table><thead><tr><th>Outil</th><th>Prix</th></tr></thead>" +
+        "<tbody><tr><td>A</td><td>10 €</td></tr><tr><td>B</td><td><strong>20 €</strong></td></tr></tbody></table>",
+    );
+  });
+
+  it("complète ou tronque les lignes courtes ou longues, échappe le HTML des cellules", () => {
+    const h = markdownVersHtml("a | b\n--|--\nx |\n1 | 2 | 3\n<i>|y");
+    expect(h).toContain("<tr><td>x</td><td></td></tr>");
+    expect(h).toContain("<tr><td>1</td><td>2</td></tr>");
+    expect(h).toContain("&lt;i&gt;");
+  });
+
+  it("garde le texte qui précède ou suit le tableau dans le même bloc", () => {
+    const h = markdownVersHtml(`Avant\n${TAB}\nAprès ?`.replace("Après ?", ""));
+    expect(h.startsWith("<p>Avant</p>\n<table>")).toBe(true);
+  });
+
+  it("ne prend pas pour un tableau une ligne à barre sans séparateur", () => {
+    expect(markdownVersHtml("a | b\nc | d")).toBe("<p>a | b c | d</p>");
+  });
+
+  it("le tableau survit à lireDepotMarkdown et à l'assainissement du générateur", () => {
+    const r = lireDepotMarkdown(markdownValide({ corps: `\n## Comparatif\n\n${TAB}\n` }));
+    if (!r.ok) throw new Error(r.erreurs.join(";"));
+    expect(r.article.corpsHtml).toContain("<table>");
+    expect(assainirEnGardantApports(r.article.corpsHtml)).toContain("<td>10 €</td>");
+  });
+});
+
+describe("marqueurs d'apport", () => {
+  it("traversent l'échappement dans un paragraphe, sans afficher de texte", () => {
+    const h = markdownVersHtml(
+      "Texte <!--apport:B-->37 % [INSEE](https://www.insee.fr/x) 2024<!--/apport--> fin.",
+    );
+    expect(h).toContain("<!--apport:B-->");
+    expect(h).toContain("<!--/apport-->");
+    expect(h).not.toContain("&lt;!--");
+  });
+
+  it("un bloc de marqueurs seuls ne laisse pas de paragraphe vide", () => {
+    const h = markdownVersHtml("<!--apport:A-->\n\nUn exemple.\n\n<!--/apport-->");
+    expect(h).toBe("<!--apport:A-->\n<p>Un exemple.</p>\n<!--/apport-->");
+  });
+
+  it("tout autre HTML brut reste échappé", () => {
+    expect(markdownVersHtml("<!-- note --> <b>x</b>")).toBe(
+      "<p>&lt;!-- note --&gt; &lt;b&gt;x&lt;/b&gt;</p>",
+    );
+  });
+
+  it("l'assainissement les garde (DOMPurify retire les commentaires sinon)", () => {
+    const h = assainirEnGardantApports("<p><!--apport:C-->Angle PME<!--/apport--></p>");
+    expect(h).toBe("<p><!--apport:C-->Angle PME<!--/apport--></p>");
+  });
+
+  it("ne passent ni dans la réponse directe ni dans la FAQ", () => {
+    const md = markdownValide({
+      entete: "reponse_directe: Réponse <!--apport:A-->directe<!--/apport-->.\n",
+    });
+    const r = lireDepotMarkdown(
+      md.replace("Non, un outil simple suffit.", "Non <!--apport:A-->simple<!--/apport-->."),
+    );
+    if (!r.ok) throw new Error(r.erreurs.join(";"));
+    expect(r.article.reponseDirecte).not.toContain("<!--");
+    expect(JSON.stringify(r.article.faq)).not.toContain("apport");
   });
 });
