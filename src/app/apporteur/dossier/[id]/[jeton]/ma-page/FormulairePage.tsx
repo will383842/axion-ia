@@ -61,10 +61,7 @@ export function FormulairePage({
   presentationMin,
   criteres,
   clause,
-  peutEnvoyer,
 }: {
-  /** Faux une fois la page envoyée (en relecture, en ligne…) : le formulaire disparaît, le « Merci » reste. */
-  peutEnvoyer: boolean;
   id: string;
   jeton: string;
   prenom: string;
@@ -134,8 +131,6 @@ export function FormulairePage({
       </p>
     );
   }
-
-  if (!peutEnvoyer) return null;
 
   const obligatoires = questions.filter((q) => q.obligatoire);
   const facultatives = questions.filter((q) => !q.obligatoire);
