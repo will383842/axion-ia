@@ -44,13 +44,14 @@ export interface ContenuPorte {
   readonly metaDescription: string | null;
   /**
    * HTML du corps tel que le générateur le produit (et tel que la base le stocke). Il ne porte
-   * PAS le H1 : le gabarit de la page le rend à partir du titre (voir `enTetePage`). Les mots,
+   * pas le H1 : le gabarit de la page le rend à partir du titre (voir `enTetePage`). Le chemin
+   * « mise à jour » y pose lui-même un H1 de contrôle (`corpsAvecH1`) et n'a pas d'`enTetePage`. Les mots,
    * les H2, les sources et les liens se comptent sur ce corps seul.
    */
   readonly corpsHtml: string;
   /**
-   * Ce que le gabarit de la page blog rend AVANT le corps : le titre en H1, puis la réponse
-   * directe. Absent = le contenu n'a pas de gabarit connu (le corps est alors la page).
+   * Ce que le gabarit de la page blog rend AVANT le corps : le titre en H1, le chapô, puis la
+   * réponse directe (voir `enTeteDePage`). Absent = le contenu n'a pas de gabarit connu (le corps est alors la page).
    * Seuls B11a, B11b et B11c lisent la page rendue (`pageRendue`).
    */
   readonly enTetePage?: string | undefined;

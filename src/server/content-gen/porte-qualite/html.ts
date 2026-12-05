@@ -109,18 +109,29 @@ export function estExterne(href: string, hotes: ReadonlyArray<string>): boolean 
   return cheminInterne(href, hotes) === null;
 }
 
-const echapper = (t: string): string =>
+export const echapper = (t: string): string =>
   t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * En-tête que le gabarit de la page blog rend avant le corps : le titre en H1, puis la réponse
- * directe en paragraphe (bloc « Réponse rapide »). Rien d'autre : le corps du générateur ne
- * porte jamais de H1, c'est le gabarit qui l'ajoute.
+ * Ce que le gabarit de la page blog rend avant le corps, dans l'ordre : le titre en H1, le
+ * chapô en paragraphe juste dessous (`chapoDeRepli` : pour un contenu généré, l'extrait est
+ * posé égal à la méta-description), puis la réponse directe (bloc « Réponse rapide », rendu en
+ * `div`). Un élément vide n'est pas rendu, donc pas évalué. Le corps du générateur ne porte
+ * jamais de H1 : c'est le gabarit qui l'ajoute.
  */
-export function enTeteDePage(titre: string, directAnswer: string | null): string {
+export function enTeteDePage(
+  titre: string,
+  chapo: string | null,
+  directAnswer: string | null,
+): string {
   const t = titre.trim();
+  const c = chapo?.trim() ?? "";
   const r = directAnswer?.trim() ?? "";
-  return [t ? `<h1>${echapper(t)}</h1>` : "", r ? `<p>${echapper(r)}</p>` : ""]
+  return [
+    t ? `<h1>${echapper(t)}</h1>` : "",
+    c ? `<p>${echapper(c)}</p>` : "",
+    r ? `<div>${echapper(r)}</div>` : "",
+  ]
     .filter(Boolean)
     .join("\n");
 }

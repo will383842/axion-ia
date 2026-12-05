@@ -12,7 +12,9 @@ import { contexteValide, corpsValide, REPONSE_DIRECTE } from "./fixtures";
 
 const sortie = {
   title: "Comment démarrer avec l'IA dans une PME",
-  metaDescription: "Les premières étapes concrètes pour un dirigeant de PME.",
+  // Chapô rendu sous le H1 (le gabarit le pose égal à la méta-description) : 20 mots au moins.
+  metaDescription:
+    "Les premières étapes concrètes pour un dirigeant de PME qui veut démarrer avec l'IA sans se tromper, choisir un premier usage utile et mesurer le gain.",
   bodyHtml: corpsValide(),
   directAnswer: REPONSE_DIRECTE,
   keyTakeaway: "Commencez par une seule tâche répétitive.",
@@ -74,17 +76,30 @@ describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
   const statut = (v: ReturnType<typeof verdictDe>, id: string) =>
     v.criteres.find((r) => r.id === id)!.statut;
 
-  it("un corps sans H1 passe B11a, B11b et B11c : le titre est le H1, la réponse directe suit", () => {
+  it("un corps sans H1 passe B11a, B11b et B11c : le titre est le H1, le chapô suit", () => {
     expect(corpsSansH1).not.toMatch(/<h1/i);
     const v = verdictDe(sortieReelle);
     expect(statut(v, "B11a")).toBe("ok");
     expect(statut(v, "B11b")).toBe("ok");
     expect(statut(v, "B11c")).toBe("ok");
   });
-  it("l'en-tête ne porte que le titre et la réponse directe, et laisse le corps intact", () => {
+  it("l'en-tête suit le gabarit (H1, chapô, réponse directe) et laisse le corps intact", () => {
     const c = contenuDepuisSortie("blog_article", sortieReelle)!;
     expect(c.corpsHtml).toBe(corpsSansH1);
-    expect(c.enTetePage).toBe(`<h1>${sortie.title}</h1>\n<p>${REPONSE_DIRECTE}</p>`);
+    expect(c.enTetePage).toBe(
+      `<h1>${sortie.title}</h1>\n<p>${sortie.metaDescription}</p>\n<div>${REPONSE_DIRECTE}</div>`,
+    );
+  });
+  it("échappe le titre, le chapô et la réponse (aucune balise injectée dans l'en-tête)", () => {
+    const c = contenuDepuisSortie("blog_article", {
+      ...sortieReelle,
+      title: "A <b>x</b> & y",
+      metaDescription: "<h1>faux</h1>",
+      directAnswer: "<h1>faux</h1>",
+    })!;
+    expect(c.enTetePage).toBe(
+      "<h1>A &lt;b&gt;x&lt;/b&gt; &amp; y</h1>\n<p>&lt;h1&gt;faux&lt;/h1&gt;</p>\n<div>&lt;h1&gt;faux&lt;/h1&gt;</div>",
+    );
   });
   it("ROUGIT si le corps contient un second H1 (B11a refuse, le H1 du gabarit s'ajoute)", () => {
     const v = verdictDe({ ...sortieReelle, bodyHtml: `<h1>Autre titre</h1>${corpsSansH1}` });
@@ -94,12 +109,12 @@ describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
     const v = verdictDe({ ...sortieReelle, title: "" });
     expect(statut(v, "B11a")).toBe("echec");
   });
-  it("sans réponse directe, rien n'est inventé : B11c refuse", () => {
-    const v = verdictDe({ ...sortieReelle, directAnswer: "" });
-    expect(statut(v, "B11c")).toBe("echec");
+  it("sans chapô, B11c juge le premier paragraphe du corps (rien n'est inventé)", () => {
+    const c = contenuDepuisSortie("blog_article", { ...sortieReelle, metaDescription: "" })!;
+    expect(c.enTetePage).not.toContain("<p>");
   });
-  it("une réponse directe trop courte reste refusée par B11c (seuil inchangé)", () => {
-    const v = verdictDe({ ...sortieReelle, directAnswer: "Trois mots seulement." });
+  it("un chapô trop court est refusé par B11c (seuil inchangé : 20 mots)", () => {
+    const v = verdictDe({ ...sortieReelle, metaDescription: "Trois mots seulement." });
     expect(statut(v, "B11c")).toBe("echec");
   });
   it("B11 compte les mots du corps seul : l'en-tête ne les gonfle pas", () => {

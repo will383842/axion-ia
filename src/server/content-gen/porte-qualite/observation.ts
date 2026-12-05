@@ -45,9 +45,9 @@ export function contenuDepuisSortie(
     titre,
     metaDescription: texte(s.metaDescription),
     corpsHtml,
-    // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, puis
+    // Le générateur interdit le H1 dans le corps : le gabarit de la page le rend (titre, chapô,
     // réponse directe). La porte évalue la page telle qu'elle est rendue, pas le corps nu.
-    enTetePage: enTeteDePage(titre, directAnswer),
+    enTetePage: enTeteDePage(titre, texte(s.metaDescription), directAnswer),
     directAnswer,
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
