@@ -437,7 +437,10 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         }))}
       />
 
-      {contenu}
+      {/* Le porteur du message de réussite vit ICI, hors des onglets : après la contresignature le
+          statut passe à « signe », l'onglet par défaut change et l'onglet dossier est démonté. La clé
+          évite qu'un message d'une fiche reste affiché sur celle d'un autre apporteur. */}
+      <BlocDecision key={d.id}>{contenu}</BlocDecision>
     </div>
   );
 }
@@ -529,9 +532,9 @@ async function OngletDossier({
     STATUTS_JURIDIQUES.find((s) => s.valeur === d.statutJuridique)?.libelle ?? d.statutJuridique;
 
   return (
-    // D1 : le fournisseur enveloppe TOUT l'onglet. Le message de « Demander les pièces » (carte
-    // des pièces) et celui de la décision (carte du haut) remontent au même endroit.
-    <BlocDecision>
+    // D1 : le fournisseur `BlocDecision` enveloppe le contenu des onglets (cf. la page) : le
+    // message de « Demander les pièces » et celui de la décision remontent au même endroit.
+    <>
       <div className="flex flex-col gap-[var(--space-admin-5)]">
         {aVerifier ? (
           <AdminCard as="section" elevation={2}>
@@ -641,7 +644,7 @@ async function OngletDossier({
           </AdminCard>
         </div>
       </div>
-    </BlocDecision>
+    </>
   );
 }
 
