@@ -50,6 +50,21 @@ describe("jeton d'invitation d'avis", () => {
     }).signer(ID, { expireA: DANS_UN_MOIS })!;
     expect(verifierInvitation(ID, autre, MAINTENANT)).toBe(false);
   });
+  it("M09 : la durée vient de expire_at (60 j client, 90 j collaborateur), rien n'est figé", () => {
+    const j60 = signerInvitation(ID, MAINTENANT + 60 * 86400)!;
+    const j90 = signerInvitation(ID, MAINTENANT + 90 * 86400)!;
+    expect(verifierInvitation(ID, j60, MAINTENANT + 59 * 86400)).toBe(true);
+    expect(verifierInvitation(ID, j60, MAINTENANT + 61 * 86400)).toBe(false);
+    expect(verifierInvitation(ID, j90, MAINTENANT + 89 * 86400)).toBe(true);
+    expect(verifierInvitation(ID, j90, MAINTENANT + 91 * 86400)).toBe(false);
+  });
+  it("M09 : une relance repousse expire_at et porte un nouveau jeton", () => {
+    const ancien = signerInvitation(ID, MAINTENANT + 60 * 86400)!;
+    const relance = signerInvitation(ID, MAINTENANT + 90 * 86400)!;
+    expect(relance).not.toBe(ancien);
+    expect(verifierInvitation(ID, relance, MAINTENANT + 75 * 86400)).toBe(true);
+    expect(verifierInvitation(ID, ancien, MAINTENANT + 75 * 86400)).toBe(false);
+  });
   it("les URL : clients et collaborateurs, jamais d'autre forme", () => {
     const j = signerInvitation(ID, DANS_UN_MOIS)!;
     expect(lienInvitation("client", ID, j)).toBe(`${SITE_URL}/fr/avis/donner/${ID}/${j}`);

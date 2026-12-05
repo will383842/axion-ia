@@ -7,7 +7,10 @@ import {
   AVIS_GOOGLE_SETTING_KEY,
   AVIS_AFFICHAGE_SETTING_KEY,
   RELANCE_COLLABORATEUR_JOURS,
-  VALIDITE_INVITATION_JOURS,
+  VALIDITE_INVITATION_CLIENT_JOURS,
+  VALIDITE_INVITATION_COLLABORATEUR_JOURS,
+  PROLONGATION_RELANCE_JOURS,
+  MOTIFS_REVOCATION_INVITATION,
   TAILLES_ENTREPRISE,
   estTailleEntreprise,
 } from "@/lib/reviews/config";
@@ -51,7 +54,16 @@ describe("config avis", () => {
   });
   it("relance unique à J+60, lien encore valable à ce moment-là", () => {
     expect(RELANCE_COLLABORATEUR_JOURS).toBe(60);
-    expect(VALIDITE_INVITATION_JOURS).toBeGreaterThan(RELANCE_COLLABORATEUR_JOURS);
+    expect(VALIDITE_INVITATION_CLIENT_JOURS).toBe(60);
+    expect(VALIDITE_INVITATION_COLLABORATEUR_JOURS).toBe(90);
+    expect(VALIDITE_INVITATION_COLLABORATEUR_JOURS).toBeGreaterThan(RELANCE_COLLABORATEUR_JOURS);
+    expect(PROLONGATION_RELANCE_JOURS).toBe(30);
+    expect([...MOTIFS_REVOCATION_INVITATION]).toEqual([
+      "remise_temoignage",
+      "client_refuse",
+      "litige",
+      "autre",
+    ]);
   });
   it("tailles d'entreprise : liste fermée", () => {
     expect(TAILLES_ENTREPRISE.length).toBeGreaterThanOrEqual(4);

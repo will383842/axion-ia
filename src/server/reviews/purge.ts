@@ -1,7 +1,7 @@
 // Purge des avis par durée de conservation (lot L12). Aucun `server-only` : tourne dans le WORKER.
 //
 // Règles (src/lib/reviews/durees.ts, plan §6.12) — et rien d'autre :
-//   1. invitation créée il y a plus de 6 mois                    → adresse, prénom, entreprise VIDÉS ;
+//   1. invitation créée il y a plus de 6 mois                    → adresse, empreinte de l'adresse, prénom, entreprise VIDÉS (la ligne n'est jamais supprimée) ;
 //   2. avis JAMAIS publié (ni `premiere_publication_at`, ni `published_at`), créé il y a plus de
 //      12 mois, statut pending/rejected/hidden/archived          → NEUTRALISÉ (nom, texte, titre,
 //      entreprise, adresse, IP remplacés ; photo privée retirée ; statut « archivé ») ;
@@ -79,7 +79,7 @@ export async function purgerAvis(
     if (ecrire && invitations.length > 0) {
       await prisma.reviewInvitation.updateMany({
         where: { id: { in: invitations.map((i) => i.id) } },
-        data: { emailEnc: "", prenomEnc: null, entreprise: null },
+        data: { emailEnc: "", emailHash: "", prenomEnc: null, entreprise: null },
       });
     }
 

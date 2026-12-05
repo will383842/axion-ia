@@ -48,6 +48,17 @@ describe("rechargement après un fichier manquant", () => {
     expect(recharger).not.toHaveBeenCalled();
   });
 
+  it("ne recharge pas hors ligne, sans rien écrire dans sessionStorage", () => {
+    const enLigne = vi.spyOn(window.navigator, "onLine", "get").mockReturnValue(false);
+    const recharger = vi.fn();
+    expect(rechargerSiFichierManquant(manquant, recharger)).toBe(false);
+    expect(recharger).not.toHaveBeenCalled();
+    expect(window.sessionStorage.length).toBe(0);
+    enLigne.mockReturnValue(true);
+    expect(rechargerSiFichierManquant(manquant, recharger)).toBe(true);
+    expect(recharger).toHaveBeenCalledTimes(1);
+  });
+
   it.each(["src/app/[locale]/error.tsx", "src/app/global-error.tsx"])(
     "%s appelle le rechargement",
     (fichier) => {

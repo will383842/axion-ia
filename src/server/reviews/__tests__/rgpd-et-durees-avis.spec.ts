@@ -7,6 +7,7 @@ const db = vi.hoisted(() => {
     findMany: vi.fn(),
     updateMany: vi.fn(),
     deleteMany: vi.fn(),
+    delete: vi.fn(),
     count: vi.fn(),
   });
   return {
@@ -112,9 +113,11 @@ describe("neutralisation", () => {
     expect(b).toMatchObject({ invitationsVidees: 1, avisPublieMasques: 2 });
     expect(db.reviewInvitation.updateMany.mock.calls[0]![0].data).toMatchObject({
       emailEnc: "",
+      emailHash: expect.any(String), // empreinte remplacée par une valeur neutre (jamais l'originale)
       prenomEnc: null,
       entreprise: null,
     });
+    expect(db.reviewInvitation.delete).not.toHaveBeenCalled();
     const cr = db.customerReview.updateMany.mock.calls.map((c) => c[0].data);
     expect(cr).toContainEqual({ contactEmailEnc: null, ipHash: null });
     expect(cr).toContainEqual(expect.objectContaining({ status: "hidden" }));
@@ -188,8 +191,11 @@ describe("purge par durée", () => {
     expect(sel.NOT).toEqual({ emailEnc: "" }); // déjà vidée : exclue, donc idempotent
     const maj = db.reviewInvitation.updateMany.mock.calls[0]![0];
     expect(maj.where.id.in).toEqual(["a", "b"]);
-    expect(maj.data).toEqual({ emailEnc: "", prenomEnc: null, entreprise: null });
+    // email_enc, email_hash ET prenom_enc sont vidés ; jamais de suppression de la ligne.
+    expect(maj.data).toEqual({ emailEnc: "", emailHash: "", prenomEnc: null, entreprise: null });
+    expect(maj.data.emailHash).toBe("");
     expect(db.reviewInvitation.deleteMany).not.toHaveBeenCalled();
+    expect(db.reviewInvitation.delete).not.toHaveBeenCalled();
   });
 
   it("à 12 mois après publication, seule l'adresse de contact est vidée", async () => {
