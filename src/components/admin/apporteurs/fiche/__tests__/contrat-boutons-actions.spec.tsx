@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   annuler: vi.fn(),
   piecesEmises: vi.fn(),
   archive: vi.fn(),
+  apercuAvenant: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: h.push }) }));
@@ -42,6 +43,7 @@ vi.mock("@/features/apporteurs-reseau/actions-apporteurs", () => ({
   lienArchiveAction: (i: unknown) => h.archive(i),
 }));
 vi.mock("@/features/apporteurs-reseau/avenant/console-actions", () => ({
+  apercuAvenantAction: (i: unknown) => h.apercuAvenant(i),
   proposerAvenantAction: (i: unknown) => h.proposer(i),
   relancerAvenantAction: (i: unknown) => h.relancer(i),
   retirerPropositionAvenantAction: (i: unknown) => h.retirer(i),
@@ -67,6 +69,12 @@ beforeEach(() => {
   h.note.mockResolvedValue(ok("Note enregistrée."));
   h.ouvrir.mockResolvedValue({ ok: true, apporteurId: ID, message: "Dossier ouvert." });
   h.chercher.mockResolvedValue({ ok: true, candidats: [] });
+  h.apercuAvenant.mockImplementation(async (i: { geste: string }) => ({
+    ok: true,
+    geste: i.geste,
+    email: null,
+    lignes: ["Aperçu."],
+  }));
   h.proposer.mockResolvedValue(ok("Avenant proposé."));
   h.relancer.mockResolvedValue(ok("Avenant relancé."));
   h.retirer.mockResolvedValue(ok("Proposition retirée."));
@@ -145,6 +153,8 @@ describe("BlocAvenant", () => {
     const u = userEvent.setup();
     render(<BlocAvenant {...base} ligne={null} enregistrable={false} />);
     await u.click(screen.getByRole("button", { name: "Proposer l'avenant 2.8" }));
+    expect(h.proposer).not.toHaveBeenCalled();
+    await u.click(await screen.findByRole("button", { name: /Confirmer/ }));
     expect(h.proposer).toHaveBeenCalledWith({ apporteurId: ID });
   });
 
@@ -152,8 +162,10 @@ describe("BlocAvenant", () => {
     const u = userEvent.setup();
     render(<BlocAvenant {...base} ligne={LIGNE} relancePossible enregistrable={false} />);
     await u.click(screen.getByRole("button", { name: "Relancer" }));
+    await u.click(await screen.findByRole("button", { name: /Confirmer/ }));
     expect(h.relancer).toHaveBeenCalledWith({ apporteurId: ID });
     await u.click(screen.getByRole("button", { name: "Retirer la proposition" }));
+    await u.click(await screen.findByRole("button", { name: /Confirmer/ }));
     expect(h.retirer).toHaveBeenCalledWith({ apporteurId: ID });
   });
 

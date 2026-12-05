@@ -11,6 +11,7 @@ import * as Sentry from "@sentry/nextjs";
 
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
+import { peutEngager } from "@/server/auth/habilitations";
 import {
   remettreDansLeReseau,
   retirerDuReseau,
@@ -19,14 +20,14 @@ import {
 } from "./retrait";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
-const ROLES = new Set(["super_admin", "admin"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function adminOuRefus(): Promise<{ id: string } | { refus: string }> {
   const session = await auth();
   if (!session?.user?.id) return { refus: "Session expirée : reconnectez-vous." };
   const role = (session.user as { role?: string }).role ?? "";
-  if (!ROLES.has(role)) return { refus: "Réservé aux administrateurs." };
+  // Même droit que les autres gestes qui engagent le dossier : un seul registre, aucun rôle ajouté.
+  if (!peutEngager(role, "facturer")) return { refus: "Réservé aux administrateurs." };
   return { id: session.user.id };
 }
 
@@ -100,7 +101,9 @@ const champ = (fd: FormData, nom: string, max: number) => {
 function retourFiche(apporteurId: string, r: Issue): never {
   const id = UUID.test(apporteurId) ? apporteurId.toLowerCase() : "";
   const cle = r.ok ? "retrait" : "retraitErreur";
-  redirect(`${adminPath("fr", `apporteurs/${id}`)}?${cle}=${encodeURIComponent(r.message)}`);
+  redirect(
+    `${adminPath("fr", `apporteurs/${id}`)}?onglet=fin&${cle}=${encodeURIComponent(r.message)}#retour-retrait`,
+  );
 }
 
 export async function retirerDuReseauFormAction(fd: FormData): Promise<void> {

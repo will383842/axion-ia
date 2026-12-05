@@ -169,10 +169,17 @@ function deps(over: Partial<DependancesFileMaj> = {}): DependancesFileMaj {
 }
 
 describe("liste fermée", () => {
-  it("contient exactement les 8 slugs demandés", () => {
+  it("n'inclut jamais un article déjà fait, même ajouté par l'env, ni forcé", async () => {
+    const fait = "3-quick-wins-ia-operationnels-2026";
+    expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: `${fait},autre` })).not.toContain(fait);
+    const candidats = vi.fn(async (_s?: ReadonlyArray<string>) => []);
+    await executerFileMajArticles(deps({ candidats, slugsForces: [fait, "autre"] }));
+    expect(candidats).toHaveBeenCalledWith(["autre"]);
+  });
+
+  it("contient exactement les 7 slugs restants (3-quick-wins déjà publié, jamais refait)", () => {
     expect([...SLUGS_MAJ_ARTICLES]).toEqual([
       "ai-act-impact-eti-france-2026",
-      "3-quick-wins-ia-operationnels-2026",
       "audit-conformite-ai-act-france-2026",
       "formation-ia-tourcoing-top-10",
       "formation-ia-saint-etienne-guide-pratique",
@@ -182,11 +189,11 @@ describe("liste fermée", () => {
     ]);
   });
   it("MAJ_ARTICLES_SLUGS ajoute des slugs, sans doublon, bornée à 100", () => {
-    expect(slugsMajArticles({}).length).toBe(8);
+    expect(slugsMajArticles({}).length).toBe(7);
     const l = slugsMajArticles({ MAJ_ARTICLES_SLUGS: " x-1 ,ai-act-impact-eti-france-2026,,y-2" });
     expect(l).toContain("x-1");
     expect(l).toContain("y-2");
-    expect(l.length).toBe(10);
+    expect(l.length).toBe(9);
     const beaucoup = Array.from({ length: 300 }, (_, i) => `s-${i}`).join(",");
     expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: beaucoup }).length).toBe(100);
   });
@@ -657,7 +664,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
   });
 
-  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 8 slugs", async () => {
+  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 7 slugs", async () => {
     await bootRepeatableJobs();
     expect(h.ajouts.filter((a) => a.nom === "maj-articles-campagne")).toHaveLength(0);
     // L'amorçage ne force aucun slug : le passage prend la liste fermée (et les extras de l'env).
@@ -666,7 +673,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     const candidats = vi.fn(async (_slugs?: ReadonlyArray<string>) => []);
     await executerFileMajArticles(deps({ candidats }));
     expect(candidats).toHaveBeenCalledWith([...SLUGS_MAJ_ARTICLES]);
-    expect(SLUGS_MAJ_ARTICLES).toHaveLength(8);
+    expect(SLUGS_MAJ_ARTICLES).toHaveLength(7);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {

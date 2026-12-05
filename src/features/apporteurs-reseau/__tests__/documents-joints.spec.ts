@@ -348,6 +348,9 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       "src/features/apporteurs-reseau/documents-annexes-console.ts",
       "src/features/apporteurs-reseau/documents-joints.ts",
       "src/features/apporteurs-reseau/documents-prives.ts",
+      // + `lien-piece-jointe` : il rapproche un NOM de fichier d'un document annexe pour bâtir un lien
+      //   « Ouvrir » vers la route ADMIN gardée ; il ne lit que `id` et `nomFichier`, jamais une clé.
+      "src/features/apporteurs-reseau/lien-piece-jointe.ts",
       "src/features/apporteurs-reseau/passage-quotidien.ts",
       // + `pieces-apercu` : la liste « Ce qui part avec cet e-mail » de l'aperçu (noms, tailles, états ; aucune clé).
       "src/features/apporteurs-reseau/pieces-apercu.ts",

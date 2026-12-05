@@ -44,11 +44,18 @@ vi.mock("../file-reecriture-cas-io", () => ({
 }));
 
 import { FactCheckClaudeError } from "../../clients/claude-search";
-import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
+import {
+  CAMPAGNE_MAJ,
+  executerFileMajArticles,
+  META_DESCRIPTION_MAX,
+  META_DESCRIPTION_MIN,
+  MOTS_MIN_MAJ,
+} from "../file-maj-articles";
 import {
   dependancesFileMaj,
   FAQ_ARTICLES_PAR_PAGE,
   systemeMajArticle,
+  consignePreuvesMaj,
 } from "../file-maj-articles-io";
 
 const MAINTENANT = new Date("2026-12-03T10:00:00Z");
@@ -295,6 +302,67 @@ describe("reecrire", () => {
     await dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
     const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
     expect(s).not.toMatch(/essai précédent/i);
+  });
+
+  it("la consigne porte les faits juridiques prudents et les interdits de forme", () => {
+    const s = systemeMajArticle("informational");
+    expect(s).toContain("FAITS JURIDIQUES");
+    expect(s).toMatch(/CNIL/);
+    expect(s).toContain("2026/1744");
+    expect(s).toMatch(/2 décembre 2027/);
+    expect(s).toMatch(/2 août 2028/);
+    expect(s).toContain("8 juillet 2026");
+    expect(s).toMatch(/27 juillet 2026/);
+    // Article 4 : remplacé, obligation de moyens qui pèse toujours sur fournisseurs ET déployeurs.
+    expect(s).toMatch(/fournisseurs et les déployeurs/);
+    expect(s).toMatch(/obligation de moyens/);
+    expect(s).toMatch(/garantir un niveau précis/);
+    expect(s).not.toMatch(/ni supprimé ni reporté/);
+    // Article 99 : petites entreprises, plafond au montant le plus bas ; 35 M€ / 7 % inchangés.
+    expect(s).toMatch(/montant le plus bas/);
+    expect(s).toContain("annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028");
+    expect(s).toMatch(
+      /petites entreprises de taille intermédiaire \(nouveau paragraphe 6 bis\), chaque amende des paragraphes 4 et 5/,
+    );
+    expect(s).not.toMatch(/pour ces entreprises, chaque amende/);
+    expect(s).toMatch(/il a été remplacé/);
+    expect(s).toContain("24 juillet 2026");
+    expect(s).toMatch(/restent inchangés/);
+    expect(s).toMatch(/ni transférée/);
+    expect(s).toMatch(/faits fournis/);
+    expect(s).toMatch(/35 millions d'euros ou 7 %/);
+    expect(s).toMatch(/aucun montant en euros/);
+    expect(s).toContain("{{price:journee-ia|flat}}");
+    expect(s).toMatch(/TPE\/PME/);
+    expect(s).toMatch(/1250 à 1500 mots/);
+    expect(s).toMatch(/148 à 152 caractères/);
+    // Aucun contrôle n'est affaibli : les bornes de contrôle restent 1100 mots, 140-160 caractères.
+    expect(MOTS_MIN_MAJ).toBe(1100);
+    expect([META_DESCRIPTION_MIN, META_DESCRIPTION_MAX]).toEqual([140, 160]);
+  });
+
+  it("les trois consignes absolues « sans chiffre » exceptent les faits juridiques fournis, bloc présent", () => {
+    const exception = "hors faits juridiques fournis ci-dessus";
+    const systeme = systemeMajArticle("informational");
+    // L'exception renvoie à « ci-dessus » : le bloc de faits est bien dans le prompt, avant les consignes.
+    expect(systeme).toContain("FAITS JURIDIQUES");
+    expect(systeme).toContain("annexe III reportée au 2 décembre 2027");
+    expect(systeme.toLowerCase()).toContain(`sources : ${exception}`);
+    const avecPreuves = consignePreuvesMaj({
+      preuves: [{ affirmation: "a", url: "https://x.fr" }],
+    } as never);
+    expect(avecPreuves).toMatch(/Hors faits juridiques fournis ci-dessus, n'écris AUCUN chiffre/);
+    const vide = consignePreuvesMaj({ preuves: [] } as never);
+    expect(vide).toContain(`${exception}, écris tout le texte sans aucun chiffre`);
+    // L'ordre du prompt réel : faits d'abord, consignes ensuite.
+    const complet = `${systeme}${avecPreuves}`;
+    expect(complet.indexOf("FAITS JURIDIQUES")).toBeLessThan(
+      complet.indexOf("Hors faits juridiques"),
+    );
+    // Aucun contrôle affaibli : le reste de la règle reste absolu.
+    expect(avecPreuves).toMatch(
+      /S'il manque une preuve pour une affirmation, écris la phrase SANS chiffre/,
+    );
   });
 
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {

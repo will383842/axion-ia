@@ -53,8 +53,9 @@ export function RetraitDuReseau({
 
       {retour ? (
         <p
+          id="retour-retrait"
           role={retour.ok ? "status" : "alert"}
-          className={`mb-[var(--space-admin-3)] ${retour.ok ? "admin-alert admin-alert-success" : "admin-alert admin-alert-error"}`}
+          className={`mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)] ${retour.ok ? "admin-alert admin-alert-success" : "admin-alert admin-alert-error"}`}
         >
           {retour.message}
         </p>

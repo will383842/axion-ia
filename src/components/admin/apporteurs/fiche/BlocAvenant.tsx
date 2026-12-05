@@ -7,7 +7,10 @@
 
 import { useState, useTransition } from "react";
 
+import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
+import type { ApercuAvenant } from "@/features/apporteurs-reseau/avenant/console";
 import {
+  apercuAvenantAction,
   enregistrerAcceptationAvenantAction,
   proposerAvenantAction,
   relancerAvenantAction,
@@ -31,6 +34,9 @@ const LIBELLE_STATUT: Record<LigneAvenantAffichee["statut"], string> = {
   decline: "Refusé par l'apporteur",
   retire: "Retiré",
 };
+
+type Geste = "proposer" | "relancer" | "retirer";
+type ApercuOk = Extract<ApercuAvenant, { ok: true }>;
 
 const ACTIFS = new Set(["propose", "accepte", "enregistre"]);
 
@@ -58,6 +64,32 @@ export function BlocAvenant({
   const agir = (fn: () => Promise<{ ok: boolean; message: string }>) =>
     demarrer(async () => setRetour(await fn()));
 
+  // Les trois gestes qui touchent l'apporteur (e-mail, ou retrait de l'offre) passent par un
+  // aperçu : le premier clic montre ce qui va se passer, « Confirmer » seulement agit.
+  const [apercu, setApercu] = useState<ApercuOk | null>(null);
+  const demanderApercu = (geste: Geste) =>
+    demarrer(async () => {
+      setRetour(null);
+      const r = await apercuAvenantAction({ apporteurId, geste });
+      if (r.ok) setApercu(r);
+      else setRetour({ ok: false, message: r.message });
+    });
+  const confirmer = (geste: Geste) => {
+    setApercu(null);
+    agir(() =>
+      geste === "proposer"
+        ? proposerAvenantAction({ apporteurId })
+        : geste === "relancer"
+          ? relancerAvenantAction({ apporteurId })
+          : retirerPropositionAvenantAction({ apporteurId }),
+    );
+  };
+  const LIBELLE_CONFIRMER: Record<Geste, string> = {
+    proposer: "Confirmer : proposer l'avenant 2.8",
+    relancer: "Confirmer : relancer",
+    retirer: "Confirmer : retirer la proposition",
+  };
+
   const proposable = eligibilite && (!ligne || !ACTIFS.has(ligne.statut));
 
   return (
@@ -76,6 +108,50 @@ export function BlocAvenant({
         >
           {retour.message}
         </p>
+      ) : null}
+
+      {apercu ? (
+        <div
+          role="region"
+          aria-label="Aperçu avant envoi"
+          className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
+        >
+          <p className="font-semibold">Voici ce qui va se passer :</p>
+          {apercu.lignes.map((l) => (
+            <p key={l}>{l}</p>
+          ))}
+          {apercu.email ? (
+            <>
+              <p>
+                E-mail à <strong>{apercu.email.destinataire}</strong>, objet « {apercu.email.sujet}{" "}
+                ».
+              </p>
+              <LecteurEmail
+                apercu={apercu.email.apercu}
+                titre={`Aperçu : ${apercu.email.sujet}`}
+                liensOuvrables
+              />
+            </>
+          ) : null}
+          <div className="flex flex-wrap gap-[var(--space-admin-2)]">
+            <button
+              type="button"
+              className="admin-button-secondary"
+              disabled={enCours}
+              onClick={() => confirmer(apercu.geste)}
+            >
+              {LIBELLE_CONFIRMER[apercu.geste]}
+            </button>
+            <button
+              type="button"
+              className="admin-button-secondary"
+              disabled={enCours}
+              onClick={() => setApercu(null)}
+            >
+              Annuler
+            </button>
+          </div>
+        </div>
       ) : null}
 
       {ligne ? (
@@ -101,7 +177,7 @@ export function BlocAvenant({
             type="button"
             className="admin-button-secondary"
             disabled={enCours}
-            onClick={() => agir(() => proposerAvenantAction({ apporteurId }))}
+            onClick={() => demanderApercu("proposer")}
           >
             Proposer l&apos;avenant 2.8
           </button>
@@ -120,7 +196,7 @@ export function BlocAvenant({
               type="button"
               className="admin-button-secondary"
               disabled={enCours}
-              onClick={() => agir(() => relancerAvenantAction({ apporteurId }))}
+              onClick={() => demanderApercu("relancer")}
             >
               Relancer
             </button>
@@ -141,7 +217,7 @@ export function BlocAvenant({
             type="button"
             className="admin-button-secondary"
             disabled={enCours}
-            onClick={() => agir(() => retirerPropositionAvenantAction({ apporteurId }))}
+            onClick={() => demanderApercu("retirer")}
           >
             Retirer la proposition
           </button>
