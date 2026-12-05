@@ -28,6 +28,10 @@ import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
 
 export const PHOTO_MAX_OCTETS = 8 * 1024 * 1024;
 export const PHOTO_COTE_MIN = 400;
+/** Sous ce côté (en px), la photo est acceptée mais signalée « petite ». */
+export const PHOTO_COTE_CONSEILLE = 800;
+/** Variance du laplacien (gris, 512 px de large) sous laquelle la photo est signalée « floue ». */
+export const SEUIL_NETTETE = 80;
 const PIXELS_MAX = 40_000_000;
 const COTE_GRANDE = 1024;
 const COTE_PETITE = 256;
@@ -70,12 +74,44 @@ function formatParSignature(o: Buffer): Format | null {
   return null;
 }
 
+export type AvertissementPhoto = "petite" | "floue";
+
+/** Textes d'avertissement : informatifs, jamais bloquants. */
+export const TEXTES_AVERTISSEMENT_PHOTO: Record<AvertissementPhoto, string> = {
+  petite:
+    "Votre photo mesure moins de 800 px de côté : elle risque de paraître floue sur la page. Une photo plus grande donnera un meilleur rendu. Vous pouvez aussi la garder.",
+  floue:
+    "Votre photo semble un peu floue. Vous pouvez l'envoyer telle quelle ou en choisir une plus nette.",
+};
+
 export type PhotoTraitee = {
   ok: true;
   format: Format;
   v256: Buffer;
   v1024: Buffer;
+  avertissements: AvertissementPhoto[];
 };
+
+/**
+ * Netteté : variance du laplacien de l'image en gris réduite à 512 px de large. Calcul en mémoire,
+ * rien n'est écrit sur disque. Plus la valeur est basse, plus l'image est floue.
+ */
+export async function mesurerNettete(octets: Buffer): Promise<number> {
+  const donnees = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" })
+    .rotate()
+    .greyscale()
+    .resize({ width: 512 })
+    .convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] })
+    .raw()
+    .toBuffer();
+  if (donnees.length === 0) return 0;
+  let somme = 0;
+  for (const v of donnees) somme += v;
+  const moyenne = somme / donnees.length;
+  let variance = 0;
+  for (const v of donnees) variance += (v - moyenne) ** 2;
+  return variance / donnees.length;
+}
 
 /** Valide les octets et produit les deux variantes WebP. Aucun accès disque ni base. */
 export async function traiterPhoto(
@@ -106,7 +142,10 @@ export async function traiterPhoto(
         .webp({ quality: 82 })
         .toBuffer();
     const [v1024, v256] = await Promise.all([variante(grande), variante(COTE_PETITE)]);
-    return { ok: true, format, v256, v1024 };
+    const avertissements: AvertissementPhoto[] = [];
+    if (Math.min(largeur, hauteur) < PHOTO_COTE_CONSEILLE) avertissements.push("petite");
+    if ((await mesurerNettete(octets)) < SEUIL_NETTETE) avertissements.push("floue");
+    return { ok: true, format, v256, v1024, avertissements };
   } catch {
     return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
   }

@@ -38,7 +38,7 @@ describe("PastilleCategorie", () => {
   });
   it("pluriel", () => {
     const { container } = render(<PastilleCategorie categorie="apporteur" pluriel />);
-    expect(container.textContent).toBe("Apporteurs d'affaires");
+    expect(container.textContent).toBe("Collaborateurs");
   });
 });
 

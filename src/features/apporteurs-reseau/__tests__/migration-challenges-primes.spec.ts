@@ -24,6 +24,7 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_apporteurs_file_attente") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_apporteurs_presentation_registre") &&
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
