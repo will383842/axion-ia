@@ -63,9 +63,7 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
   const h: string[] = [];
 
   // GAB-2 : haut de page
-  h.push(
-    `<p>${a.nom[0]!.toUpperCase()}${a.nom.slice(1)} · réseau Axion-IA.com</p>`,
-  );
+  h.push(`<p>${a.nom[0]!.toUpperCase()}${a.nom.slice(1)} · réseau Axion-IA.com</p>`);
   h.push(`<h1>${P(prenom)}, ${C(`${a.nom} Axion-IA.com à ${f.ville}`)}</h1>`);
   h.push(`<p>${P(f.jobTitle)}</p>`);
   h.push(
