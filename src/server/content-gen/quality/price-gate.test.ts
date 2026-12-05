@@ -43,11 +43,12 @@ const TOLERE = { sanctionsLegalesTolerees: true } as const;
 
 describe("price-gate — sanctions légales tolérées, prix de prestation refusés", () => {
   const tolere = [
+    "Amende de 35 M€ ou 7 % du chiffre d'affaires (AI Act).",
     "L'AI Act prévoit des amendes pouvant atteindre 35 M€ ou 7 % du chiffre d'affaires mondial.",
-    "Le non-respect des pratiques interdites expose à une amende de 35 000 000 € (règlement européen 2024/1689).",
+    "Le non-respect des pratiques interdites expose à une amende de 35 000 000 € ou 7 % du chiffre d'affaires mondial (règlement 2024/1689).",
     "Pour les autres manquements, la sanction peut aller jusqu'à 15 M€ ou 3 % du chiffre d'affaires annuel.",
     "<p>Le RGPD plafonne l'amende à 20 M€ ou 4 % du chiffre d'affaires.</p>",
-    "Jusqu'à 7,5 M€ ou 1 % du chiffre d'affaires pour des informations inexactes.",
+    "Une amende allant jusqu'à 7,5 M€ ou 1 % du chiffre d'affaires pour des informations inexactes.",
   ];
   for (const t of tolere) {
     it(`tolère : ${t.slice(0, 50)}`, () => {
@@ -67,6 +68,16 @@ describe("price-gate — sanctions légales tolérées, prix de prestation refus
     "Évitez la sanction : audit de conformité à 2 900 €.",
     "Sanction jusqu'à 35 M€ : l'accompagnement Axion à 3 500 € l'évite.",
     "<li>Amende AI Act : 35 M€</li><li>Prestation Axion : 3 500 €</li>",
+    // Contre-exemples de la relecture 1c : un prix de prestation à côté du mot « amende » ou « sanction ».
+    "Pour éviter l'amende, comptez 2 900 € pour une mise en conformité.",
+    "Se former plutôt que payer une amende : 890 € la session.",
+    "Évitez les sanctions avec un pack conformité à 4 900 €.",
+    "Évitez l'amende grâce à un diagnostic à 1 200 €.",
+    "Contre une sanction, le pack conformité vaut 3 500 €.",
+    "Amende évitée, mission à 5 000 €.",
+    "Pour éviter une sanction, investissez 3 000 €.",
+    "Contre les sanctions, 4 000 € suffisent pour un cadrage.",
+    "Sanction : la conformité s'élève à 7 000 €.",
   ];
   for (const t of refuse) {
     it(`refuse le prix : ${t.slice(0, 50)}`, () => {
@@ -78,7 +89,13 @@ describe("price-gate — sanctions légales tolérées, prix de prestation refus
             x.value === 4900 ||
             x.value === 800 ||
             x.value === 2900 ||
-            x.value === 35,
+            x.value === 35 ||
+            x.value === 890 ||
+            x.value === 1200 ||
+            x.value === 5000 ||
+            x.value === 3000 ||
+            x.value === 4000 ||
+            x.value === 7000,
         ),
       ).toBe(true);
     });
@@ -86,11 +103,34 @@ describe("price-gate — sanctions légales tolérées, prix de prestation refus
 
   it("piège : le prix de prestation reste refusé même à côté d'une amende, la sanction seule passe", () => {
     const v = findNonSsotPrices(
-      "Une amende de 35 M€ est possible. Notre audit coûte 3 500 € et évite ce risque.",
+      "Une amende de 35 M€ ou 7 % du chiffre d'affaires est possible. Notre audit coûte 3 500 € et évite ce risque.",
       TOLERE,
     );
     expect(v.map((x) => x.value)).toEqual([3500]);
   });
+
+  const refuseMemeToleree = [
+    "Pour éviter l'amende, comptez 2 900 € pour une mise en conformité.",
+    "Se former plutôt que payer une amende : 890 € la session.",
+    "Évitez les sanctions avec un pack conformité à 4 900 €.",
+    "Évitez l'amende grâce à un diagnostic à 1 200 €.",
+    "Contre une sanction, le pack conformité vaut 3 500 €.",
+    "Amende évitée, mission à 5 000 €.",
+    "Pour éviter une sanction, investissez 3 000 €.",
+    "Contre les sanctions, 4 000 € suffisent pour un cadrage.",
+    "Sanction : la conformité s'élève à 7 000 €.",
+    // Gros montant mais sans pourcentage du chiffre d'affaires, ou non adjacent au marqueur.
+    "L'amende peut atteindre 35 M€.",
+    "Une amende de 35 M€ ou 7 % du chiffre d'affaires ; notre pack conformité à 2 000 000 €.",
+    "Pour éviter une amende, 2 000 000 € ou 7 % du chiffre d'affaires de mission.",
+    "Amende de 500 000 € ou 4 % du chiffre d'affaires.",
+    "Éviter l'amende de 35 M€ ou 7 % du chiffre d'affaires coûte 3 500 €.",
+  ];
+  for (const t of refuseMemeToleree) {
+    it(`refuse même avec la tolérance : ${t.slice(0, 50)}`, () => {
+      expect(findNonSsotPrices(t, TOLERE).length).toBeGreaterThan(0);
+    });
+  }
 
   it("un montant sans aucun contexte de sanction reste refusé", () => {
     expect(findNonSsotPrices("Le règlement impose 35 M€ de capital.", TOLERE)).toHaveLength(1);

@@ -266,9 +266,9 @@ describe("texte final : HTML, sorties vides, montants", () => {
       );
       return r.constats.map((c) => c.code);
     };
-    expect(await lance("<p>Amende de 35 000 000 euros (AI Act).</p>")).not.toContain(
-      "prix-hors-ssot",
-    );
+    expect(
+      await lance("<p>Amende de 35 000 000 euros ou 7 % du chiffre d'affaires (AI Act).</p>"),
+    ).not.toContain("prix-hors-ssot");
     expect(await lance("<p>Amende de 35 M€ ; notre audit coûte 3 500 €.</p>")).toContain(
       "prix-hors-ssot",
     );

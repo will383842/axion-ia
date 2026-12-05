@@ -86,44 +86,66 @@ function phrasesDe(text: string): { norme: string; bornes: Array<[number, number
   return { norme, bornes };
 }
 
-/** Un montant est une sanction : amende, sanction, pénalité, ou « jusqu'à … du chiffre d'affaires ». */
-const MARQUEUR_SANCTION = /\b(?:amendes?|sanctions?|sanctionn\w*|penalites?)\b/i;
-const MARQUEUR_PLAFOND_CA = /jusqu'a\b[^.]*chiffre d'affaires/i;
-/** Portée (caractères) autour du montant où doit se trouver le marqueur de sanction. */
-const PORTEE_SANCTION = 70;
-/** Portée autour du montant où un nom de prestation le rend suspect (« audit à 3 500 € »). */
-const PORTEE_PRESTATION = 30;
-
 /** Un mot de prix n'importe où dans la phrase : le montant est un tarif, jamais une sanction. */
 const MOT_DE_PRIX =
   /\b(?:tarifs?|prix|couten?t|factur\w*|devis|forfaits?|ht|ttc|offres?|abonnements?|investissement|seulement)\b|a partir de|par (?:jour|mois|an|personne|participant|stagiaire|session|heure)\b|\/(?:jour|mois|an|personne|heure)\b|journee ia|rendez-vous/i;
 /** Un nom de prestation accolé au montant (≤ 30 caractères) : « audit à 3 500 € », « 3 500 € pour la formation ». */
 const NOM_DE_PRESTATION =
   /\b(?:audits?|formations?|coaching|accompagnements?|prestations?|ateliers?|journees?|axion\w*|notre|nos|chez nous)\b/i;
+const PORTEE_PRESTATION = 30;
+
+/** Seuil : un plafond légal se compte en millions d'euros, jamais en quelques milliers. */
+const SEUIL_SANCTION_EUR = 1_000_000;
 
 /**
- * Vrai si le montant est CLAIREMENT une sanction ou un plafond légal : sa phrase porte un marqueur
- * de sanction à proximité (amende, sanction, pénalité, « jusqu'à … du chiffre d'affaires ») ET aucun
- * mot de prix dans la phrase, ni nom de prestation accolé au montant. Dans le doute : refusé.
+ * Le texte juste AVANT le montant doit FINIR par « amende(s) / sanction(s) » (éventuellement suivi de
+ * « de », « pouvant atteindre », « jusqu'à », « : »…). Aucun autre mot entre le marqueur et le montant.
  */
-function estSanctionLegale(phrase: string, pos: number, longueur: number): boolean {
+const MARQUEUR_AVANT_MONTANT =
+  /\b(?:amendes?|sanctions?)(?:\s+administratives?)?(?:\s+(?:pouvant|peut|peuvent|allant|va|vont)\s+(?:atteindre|aller\s+jusqu'a|monter\s+jusqu'a|s'elever\s+a|jusqu'a))?(?:\s*:|\s+(?:de|a|d'un\s+montant\s+(?:maximal\s+)?de|maximale?\s+de|plafonnee?\s+a|jusqu'a))?(?:\s+jusqu'a)?\s*$/i;
+/** Ou le montant est suivi directement de « d'amende » / « de sanction ». */
+const MARQUEUR_APRES_MONTANT = /^(?:os)?\s*(?:d'|de\s+)(?:amendes?|sanctions?)\b/i;
+/** Un pourcentage du chiffre d'affaires dans la même phrase : la signature d'un plafond légal. */
+const POURCENTAGE_CA =
+  /\d{1,3}(?:[,.]\d{1,2})?\s*%\s*(?:du|de\s+son|de\s+leur|de\s+votre|de\s+l')?\s*(?:total\s+(?:du\s+)?)?chiffre\s+d'affaires/i;
+
+/** Montant en euros d'un texte capturé (« 35 M€ », « 7,5 M€ », « 35 000 000 € ») ; NaN si illisible. */
+function montantEnEuros(raw: string): number {
+  const brut = raw.toLowerCase();
+  const num = brut.match(/^\d{1,3}(?:[\s.,]\d{3})*(?:[,.]\d+)?/)?.[0] ?? "";
+  if (num === "") return Number.NaN;
+  if (/m\s*€\s*$/.test(brut))
+    return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e6;
+  if (/k\s*€\s*$/.test(brut))
+    return Number.parseFloat(num.replace(/\s/g, "").replace(",", ".")) * 1e3;
+  return Number.parseInt(num.replace(/[^\d]/g, ""), 10);
+}
+
+/**
+ * Vrai SEULEMENT pour une formulation légale très étroite : le montant (≥ 1 M€) est IMMÉDIATEMENT lié à
+ * « amende » ou « sanction » (le texte juste avant finit par ce mot, ou « d'amende » suit) ET la phrase
+ * porte un pourcentage du chiffre d'affaires. Tout le reste est refusé : un prix de prestation accompagné du
+ * mot « amende » ne passe jamais (« pour éviter l'amende, comptez 2 900 € » → 2 900 € < 1 M€, non adjacent).
+ */
+function estSanctionLegale(phrase: string, pos: number, longueur: number, raw: string): boolean {
+  if (!(montantEnEuros(raw) >= SEUIL_SANCTION_EUR)) return false;
+  if (!POURCENTAGE_CA.test(phrase)) return false;
   if (MOT_DE_PRIX.test(phrase)) return false;
   const avant = phrase.slice(Math.max(0, pos - PORTEE_PRESTATION), pos);
   const apres = phrase.slice(pos + longueur, pos + longueur + PORTEE_PRESTATION);
   if (NOM_DE_PRESTATION.test(avant) || NOM_DE_PRESTATION.test(apres)) return false;
-  const voisinage = phrase.slice(
-    Math.max(0, pos - PORTEE_SANCTION),
-    pos + longueur + PORTEE_SANCTION,
-  );
-  return MARQUEUR_SANCTION.test(voisinage) || MARQUEUR_PLAFOND_CA.test(phrase);
+  const tout = phrase.slice(0, pos);
+  const reste = phrase.slice(pos + longueur);
+  return MARQUEUR_AVANT_MONTANT.test(tout) || MARQUEUR_APRES_MONTANT.test(reste);
 }
 
 /**
  * Scanne un texte généré et retourne les montants € qui NE sont PAS dans la
  * SSOT. Les tokens `{{price:…}}` ne contiennent pas de « € » → jamais flaggés.
  * Exception étroite, SUR DEMANDE seulement (`sanctionsLegalesTolerees`, faux par défaut : le contrôle
- * de conformité reste prudent partout ailleurs) : un montant qui est clairement une sanction ou un plafond légal
- * (35 M€ d'amende de l'AI Act, par exemple) n'est pas un prix d'Axion-IA ; voir `estSanctionLegale`.
+ * de conformité reste prudent partout ailleurs) : seule une formulation légale étroite passe : montant ≥ 1 M€ immédiatement lié
+ * à « amende »/« sanction » ET pourcentage du chiffre d'affaires dans la phrase (« amende de 35 M€ ou 7 % du
+ * chiffre d'affaires ») ; voir `estSanctionLegale`. Tout le reste est refusé.
  */
 export function findNonSsotPrices(
   text: string,
@@ -146,7 +168,7 @@ export function findNonSsotPrices(
     const phrase = norme.slice(b[0], b[1]);
     if (
       opts.sanctionsLegalesTolerees === true &&
-      estSanctionLegale(phrase, m.index - b[0], raw.length)
+      estSanctionLegale(phrase, m.index - b[0], raw.length, raw)
     )
       continue; // sanction légale → OK
     violations.push({ amount: raw.trim(), value });
