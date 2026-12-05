@@ -64,12 +64,12 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
 
   // GAB-2 : haut de page
   h.push(
-    `<p>Collaborat${a.nom === "collaboratrice" ? "rice" : "eur"} indépendant${a.nom === "collaboratrice" ? "e" : ""} · réseau Axion-IA.com</p>`,
+    `<p>${a.nom[0]!.toUpperCase()}${a.nom.slice(1)} · réseau Axion-IA.com</p>`,
   );
   h.push(`<h1>${P(prenom)}, ${C(`${a.nom} Axion-IA.com à ${f.ville}`)}</h1>`);
   h.push(`<p>${P(f.jobTitle)}</p>`);
   h.push(
-    `<p data-answer>${P(prenom)} ${C(`est ${a.art} indépendant${a.nom === "collaboratrice" ? "e" : ""} du réseau Axion-IA.com à ${f.ville}. ${a.elle} met en relation les dirigeants de TPE et de PME de ${f.ville} et du Rhône avec Axion-IA.com, start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils. ${a.elle} connaît bien`)} ${P(secteurs.map((s) => s.nom).join(", "))}${C(". Pour en parler, écrivez à Axion-IA.com depuis cette page.")}</p>`,
+    `<p data-answer>${P(prenom)} ${C(`est ${a.art} du réseau Axion-IA.com à ${f.ville}. ${a.elle} met en relation les dirigeants de TPE et de PME de ${f.ville} et du Rhône avec Axion-IA.com, start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils. ${a.elle} connaît bien`)} ${P(secteurs.map((s) => s.nom).join(", "))}${C(". Pour en parler, écrivez à Axion-IA.com depuis cette page.")}</p>`,
   );
   h.push(
     `<figure><img alt="${esc(`${prenom}, ${a.nom} Axion-IA.com à ${f.ville}`)}" src="/p.avif"><figcaption>${C(`${prenom}, ${a.nom} Axion-IA.com à ${f.ville}`)}</figcaption></figure>`,
@@ -85,7 +85,7 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
   // GAB-4a : présentation + En bref
   h.push(`<h2>${C(`Qui est ${prenom} ?`)}</h2><p>${P(f.bioMd)}</p>`);
   h.push(
-    `<dl><dt>Rôle</dt><dd>${C(`${a.nom[0]!.toUpperCase()}${a.nom.slice(1)} indépendant(e) du réseau Axion-IA.com`)}</dd><dt>Lieu</dt><dd>${P(f.ville)}</dd>` +
+    `<dl><dt>Rôle</dt><dd>${C(`${a.nom[0]!.toUpperCase()}${a.nom.slice(1)} du réseau Axion-IA.com`)}</dd><dt>Lieu</dt><dd>${P(f.ville)}</dd>` +
       (f.languages.length ? `<dt>Langues</dt><dd>${P(f.languages.join(", "))}</dd>` : "") +
       (r.reseaux ? `<dt>Réseaux</dt><dd>${P(r.reseaux)}</dd>` : "") +
       `</dl><p>Le travail est réalisé par Axion-IA.com.</p>`,
@@ -175,7 +175,7 @@ function page(f: FicheV2Fixture, avecAvis: boolean): string {
     `<nav aria-label="Contacter Axion-IA.com"><a href="/contact">Écrire à Axion-IA.com</a><a href="/appel">Réserver un appel avec Axion-IA.com</a></nav>`,
   );
   h.push(
-    `<footer><a href="/equipe">Toute l'équipe</a><a href="/journee-ia">La Journée IA</a><a href="/implantations">Axion-IA.com ${esc(dep)}</a><a href="/devenir-commercial-ia">Rejoindre le réseau Axion-IA.com</a></footer>`,
+    `<footer><a href="/equipe">Toute l'équipe</a><a href="/journee-ia">La Journée IA</a><a href="/implantations">Axion-IA.com ${esc(dep)}</a><a href="/devenir-commercial-ia">Rejoindre le réseau Axion-IA.com</a><small>Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.</small></footer>`,
   );
   return `<main>${h.join("\n")}</main>`;
 }
