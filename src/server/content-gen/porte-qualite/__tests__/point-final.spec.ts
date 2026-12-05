@@ -6,10 +6,13 @@ import {
   appliquerPointFinal,
   controlerTexteHorsArticle,
   evaluerB17,
+  evaluerDerogationHumaine,
   lireCoupeCircuit,
   pointFinalActif,
+  type LigneVerdictPointFinal,
 } from "../point-final";
-import { corpsValide, REPONSE_DIRECTE } from "./fixtures";
+import type { ContextePorte } from "../types";
+import { contexteValide, corpsValide, LIENS_SAINS, REPONSE_DIRECTE } from "./fixtures";
 
 const sortie = {
   title: "Comment démarrer avec l'IA dans une PME",
@@ -24,7 +27,7 @@ const entree = { jobId: "j1", contentType: "blog_article", sortie };
 function deps(config: Record<string, unknown> = {}, surcharge: Record<string, unknown> = {}) {
   return {
     lireConfig: vi.fn(async (cle: string) => config[cle] ?? null),
-    ecrireVerdict: vi.fn(async () => undefined),
+    ecrireVerdict: vi.fn(async (_l: LigneVerdictPointFinal) => undefined),
     maintenant: () => new Date("2026-11-28T10:00:00Z"),
     journal: vi.fn(),
     ...surcharge,
@@ -188,6 +191,179 @@ describe("chemins de contournement : câblage dans les workers", () => {
     );
     expect(lire("src/server/queue/workers/content-fact-check-worker.ts")).toContain(
       "controlerTexteHorsArticle(",
+    );
+  });
+});
+
+// ── Dérogation pour un contenu validé par un humain (décision du 2026-12-05) ───────────────
+describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont tolérés", () => {
+  const PREUVE = { factCheckClaudePasse: true };
+  /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
+  /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
+  const sourcesOk = async (base: ContextePorte): Promise<ContextePorte> => ({
+    ...base,
+    intention: contexteValide().intention,
+    voisinsSemantiques: { etat: "ok", valeur: [] },
+    pageProprietaire: { etat: "ok", valeur: null },
+    etatLiens: LIENS_SAINS,
+  });
+  const d = (surcharge: Record<string, unknown> = {}) =>
+    deps({}, { enrichirContexte: sourcesOk, ...surcharge });
+  const humain = { ...entree, validePar: "admin-1" };
+
+  it("sans validation humaine : retenu comme avant (même avec la preuve des faits)", async () => {
+    const dd = d();
+    const r = await appliquerPointFinal({ ...entree, sortie: { ...sortie, ...PREUVE } }, dd, ON);
+    expect(r.action).toBe("retenir");
+    for (const vide of [undefined, null, "", "   "]) {
+      const r2 = await appliquerPointFinal(
+        { ...entree, sortie: { ...sortie, ...PREUVE }, validePar: vide },
+        d(),
+        ON,
+      );
+      expect(r2.action).toBe("retenir");
+    }
+    const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
+    expect(ligne.decidePar).toBeUndefined();
+  });
+
+  it("validé par un humain + faits vérifiés + seulement des critères absents : publie, dérogation tracée", async () => {
+    const dd = d();
+    const r = await appliquerPointFinal({ ...humain, sortie: { ...sortie, ...PREUVE } }, dd, ON);
+    expect(r.action).toBe("publier");
+    if (r.action !== "publier") throw new Error("inattendu");
+    expect(r.verdict.verdict).not.toBe("publiable");
+    expect(r.derogation?.par).toBe("admin-1");
+    expect(r.derogation?.criteresTolerees).toEqual(r.verdict.criteresAbsents);
+    const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
+    expect(ligne.decidePar).toBe("admin-1");
+    expect(String(ligne.motifDerogation)).toContain("Validé par un humain");
+    expect(ligne.verdict).toBe(r.verdict.verdict);
+  });
+
+  it("REFUS : vérification des faits absente", async () => {
+    const r = await appliquerPointFinal({ ...humain }, d(), ON);
+    expect(r.action).toBe("retenir");
+    const r2 = await appliquerPointFinal(
+      { ...humain, sortie: { ...sortie, factCheckClaudePasse: false } },
+      d(),
+      ON,
+    );
+    expect(r2.action).toBe("retenir");
+  });
+
+  it("REFUS : un critère en échec (B01 : doctrine)", async () => {
+    const r = await appliquerPointFinal(
+      {
+        ...humain,
+        sortie: {
+          ...sortie,
+          ...PREUVE,
+          bodyHtml: `${corpsValide()}<p>Formation 100 % financée par l'État.</p>`,
+        },
+      },
+      d(),
+      ON,
+    );
+    expect(r.action).toBe("retenir");
+    if (r.action === "retenir") expect(r.code).toContain("B01");
+  });
+
+  it("REFUS : un critère ÉCRIT mais non évalué (B05, B06, B13 source indisponible)", async () => {
+    // Sans enrichissement : B05, B06 et B13 sont écrits mais non évalués.
+    const r = await appliquerPointFinal(
+      { ...humain, sortie: { ...sortie, ...PREUVE } },
+      deps(),
+      ON,
+    );
+    expect(r.action).toBe("retenir");
+    if (r.action === "retenir") expect(r.code).toContain("B05");
+  });
+
+  it("REFUS : verdict non enregistrable", async () => {
+    const r = await appliquerPointFinal(
+      { ...humain, sortie: { ...sortie, ...PREUVE } },
+      d({
+        ecrireVerdict: vi.fn(async () => {
+          throw new Error("x");
+        }),
+      }),
+      ON,
+    );
+    expect(r.action).toBe("retenir");
+  });
+
+  it("REFUS : réglages illisibles (lecture en erreur, ou valeur hors schéma)", async () => {
+    const lecteurs = [
+      vi.fn(async (cle: string) => {
+        if (cle === "porte_qualite") throw new Error("lecture");
+        return null;
+      }),
+      vi.fn(async (cle: string) => (cle === "porte_qualite" ? { seuilBloque: "abc" } : null)),
+    ];
+    for (const lireConfig of lecteurs) {
+      const r = await appliquerPointFinal(
+        { ...humain, sortie: { ...sortie, ...PREUVE } },
+        d({ lireConfig }),
+        ON,
+      );
+      expect(r.action).toBe("retenir");
+    }
+  });
+
+  it("REFUS : le coupe-circuit s'applique comme avant (report)", async () => {
+    const r = await appliquerPointFinal(
+      { ...humain, sortie: { ...sortie, ...PREUVE } },
+      deps({ [CLE_COUPE_CIRCUIT]: { actif: true } }, { enrichirContexte: sourcesOk }),
+      ON,
+    );
+    expect(r.action).toBe("reporter");
+  });
+
+  it("évaluerDerogationHumaine : refus unitaires (échec, écrit non évalué, REGLAGES, note)", () => {
+    const base = {
+      versionPorte: "v",
+      verdict: "bloque" as const,
+      note: 90,
+      criteres: [
+        { id: "B01", classe: "dur" as const, statut: "ok" as const, raison: null, preuves: [] },
+      ],
+      motifs: [{ id: "B02", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" }],
+      criteresAbsents: ["B02"],
+      seuilsFiges: { seuilBloque: 60, seuilPublication: 80 } as never,
+    };
+    expect(evaluerDerogationHumaine(base, PREUVE).accordee).toBe(true);
+    expect(evaluerDerogationHumaine(base, {}).accordee).toBe(false);
+    const echec = { ...base, criteres: [{ ...base.criteres[0]!, statut: "echec" as const }] };
+    expect(evaluerDerogationHumaine(echec, PREUVE).accordee).toBe(false);
+    const ecritNonEvalue = {
+      ...base,
+      criteres: [{ ...base.criteres[0]!, id: "B05", statut: "non_evalue" as const }],
+      motifs: [
+        { id: "B05", classe: "derogeable" as const, statut: "non_evalue" as const, raison: "x" },
+      ],
+      criteresAbsents: [],
+    };
+    expect(evaluerDerogationHumaine(ecritNonEvalue, PREUVE).accordee).toBe(false);
+    const reglages = {
+      ...base,
+      criteres: [],
+      motifs: [
+        { id: "REGLAGES", classe: "dur" as const, statut: "non_evalue" as const, raison: "x" },
+      ],
+    };
+    expect(evaluerDerogationHumaine(reglages, PREUVE).accordee).toBe(false);
+    expect(evaluerDerogationHumaine({ ...base, note: 59 }, PREUVE).accordee).toBe(false);
+    expect(evaluerDerogationHumaine({ ...base, note: 60 }, PREUVE).accordee).toBe(true);
+    expect(evaluerDerogationHumaine({ ...base, verdict: "publiable" }, PREUVE).accordee).toBe(
+      false,
+    );
+  });
+
+  it("le worker transmet reviewedBy au point final", () => {
+    const s = readFileSync("src/server/queue/workers/content-publish-worker.ts", "utf8");
+    expect(s).toMatch(
+      /appliquerPointFinalPorte\(\s*cgJob\.id,\s*cgJob\.contentType,\s*output,\s*review\.reviewedBy,?\s*\)/,
     );
   });
 });

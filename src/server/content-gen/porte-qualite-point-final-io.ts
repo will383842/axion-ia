@@ -24,10 +24,12 @@ export async function appliquerPointFinalPorte(
   jobId: string,
   contentType: string,
   sortie: unknown,
+  /** `ReviewQueue.reviewedBy` si un humain a approuvé ; sinon publication automatique. */
+  validePar?: string | null,
 ): Promise<IssuePointFinal> {
   if (process.env.CONTENT_PORTE_QUALITE !== "true") return { action: "inerte" };
   return appliquerPointFinal(
-    { jobId, contentType, sortie },
+    { jobId, contentType, sortie, validePar },
     {
       lireConfig: (cle) => readContentGenConfigDirect<unknown>(cle, null),
       ecrireVerdict: (ligne) =>
@@ -41,6 +43,8 @@ export async function appliquerPointFinalPorte(
             note: ligne.note,
             criteres: ligne.criteres as never,
             seuilsFiges: ligne.seuilsFiges as never,
+            ...(ligne.decidePar ? { decidePar: ligne.decidePar } : {}),
+            ...(ligne.motifDerogation ? { motifDerogation: ligne.motifDerogation } : {}),
           },
         }),
       // Q11 : plafond du jour = min(porte, relecture, coût, plafonds existants). Lecture en
