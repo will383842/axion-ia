@@ -7,10 +7,16 @@ import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { lireAffichageAvis, lireLienAvisGoogle } from "@/server/reviews/interrupteur";
 import { lireNotificationRefus } from "@/server/reviews/notification-refus";
+import { lireReglagePublication } from "@/server/reviews/publication";
 import { statsAvisPublies } from "@/server/reviews/presence";
 import { BLOC_MIN_COUNT } from "@/lib/reviews/config";
 import { AvisSousMenu } from "../_composants/AvisSousMenu";
-import { BoutonGeneralForm, LienGoogleForm, NotificationRefusForm } from "./ReglagesAvisForms";
+import {
+  BoutonGeneralForm,
+  LienGoogleForm,
+  NotificationPublicationForm,
+  NotificationRefusForm,
+} from "./ReglagesAvisForms";
 
 export const dynamic = "force-dynamic";
 
@@ -24,11 +30,12 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
   if ((session.user as { role?: string }).role !== "super_admin") notFound();
 
-  const [actif, lien, stats, refusNotifie] = await Promise.all([
+  const [actif, lien, stats, refusNotifie, publication] = await Promise.all([
     lireAffichageAvis(),
     lireLienAvisGoogle(),
     statsAvisPublies(),
     lireNotificationRefus(),
+    lireReglagePublication(),
   ]);
 
   return (
@@ -79,6 +86,18 @@ export default async function ReglagesAvisPage({ params }: PageProps) {
           explication.
         </p>
         <NotificationRefusForm actif={refusNotifie} />
+      </AdminCard>
+
+      <AdminCard>
+        <h2 className="text-lg font-semibold">
+          E-mail « Votre avis est publié » : {publication.actif ? "allumé" : "éteint"}
+        </h2>
+        <p className="my-2 text-sm">
+          Allumé, l&apos;auteur reçoit un e-mail de remerciement quand son avis est publié pour la
+          première fois. Seuls les avis publiés à partir de l&apos;allumage sont concernés : jamais
+          ceux déjà publiés. Éteint par défaut.
+        </p>
+        <NotificationPublicationForm actif={publication.actif} />
       </AdminCard>
 
       <AdminCard>

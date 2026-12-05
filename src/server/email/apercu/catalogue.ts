@@ -984,9 +984,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "avis-publie": {
     categorie: "divers",
     quand:
-      "Avis publié après modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+      "Avis publié après modération — première publication seulement, derrière l'interrupteur « avis.publication.notifier » (éteint par défaut)",
     destinataire: "l'auteur de l'avis",
-    source: null,
+    source: "server/reviews/envoi-avis.ts",
   },
   "roi-report": {
     categorie: "divers",
