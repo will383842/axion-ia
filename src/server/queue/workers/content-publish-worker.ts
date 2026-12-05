@@ -30,6 +30,7 @@
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
 import {
+  doubleConditionPlan365Verifiee,
   verifierConditionsAvantPorte,
   verifierPorteSansTolerance,
 } from "@/server/content-gen/plan-365/publication-auto";
@@ -632,8 +633,20 @@ async function executePublishPipeline(
   // publication est strictement celle d'avant. Allumé : tout ce qui n'est pas « publiable »
   // est retenu (échec fermé) ; un report B17 (coupe-circuit) laisse le contenu en attente.
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
+  // Preuve de la double condition (Q2) : posée seulement ici, après le verdict de la porte rendu
+  // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
+  let doubleConditionVerifiee = false;
   if (!existingArticle) {
     const porte = await appliquerPointFinalPorte(cgJob.id, cgJob.contentType, output);
+    doubleConditionVerifiee =
+      autoPlan365 &&
+      doubleConditionPlan365Verifiee({
+        inputPayload: cgJob.inputPayload,
+        contentType: cgJob.contentType,
+        output,
+        env: process.env,
+        porte,
+      });
     // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
     // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
     if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
@@ -1057,7 +1070,10 @@ async function executePublishPipeline(
   // lieu d'annoncer une publication tier-2/noindex qui n'existe pas.
   // C2 (2026-11) : seul un contenu relu par un humain naît indexable ; un contenu non relu
   // (possible uniquement en retour arrière explicite) naît `noindex,follow`.
-  const indexationTier = tierNaissancePublication({ reviewedBy: review.reviewedBy });
+  const indexationTier = tierNaissancePublication({
+    reviewedBy: review.reviewedBy,
+    doubleConditionPlan365Verifiee: doubleConditionVerifiee,
+  });
 
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
   if (cgJob.correlationId) {

@@ -70,8 +70,19 @@ export function autoPublicationNewsActive(p: PolitiquesRelecture | null | undefi
  */
 export function tierNaissancePublication(input: {
   readonly reviewedBy: string | null | undefined;
+  /**
+   * Décision du propriétaire (2026-12-05, Q2) : SEUL cas sans relecture humaine qui naît
+   * indexable — un article du plan 365 publié automatiquement après que la vérification des
+   * faits ET la porte qualité ont réussi. Ce booléen ne doit JAMAIS venir de l'entrée du job :
+   * l'appelant le calcule au moment de publier, par `doubleConditionPlan365Verifiee`, depuis
+   * la sortie générée par le serveur et le verdict de la porte rendu à l'instant. Absent = faux.
+   */
+  readonly doubleConditionPlan365Verifiee?: boolean;
 }): "tier_1_indexable" | "tier_2_noindex_follow" {
-  return typeof input.reviewedBy === "string" && input.reviewedBy.trim().length > 0
+  if (typeof input.reviewedBy === "string" && input.reviewedBy.trim().length > 0) {
+    return "tier_1_indexable";
+  }
+  return input.doubleConditionPlan365Verifiee === true
     ? "tier_1_indexable"
     : "tier_2_noindex_follow";
 }

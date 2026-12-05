@@ -500,3 +500,11 @@ Retour arrière du code (revert de PR A) : sans risque, aucune migration, aucune
 - Écran de console dédié : la liste des jobs existante suffit au lot 1 (filtre sur le titre ou la clé `plan365:`).
 
 L'approbation en lot par note de la console ignore les jobs du plan 365 : seule l'approbation unitaire, par une personne, les publie.
+
+## Naissance indexable de la publication automatique (décision du propriétaire, 2026-12-05, Q2)
+
+Un article d'origine plan 365 publié **automatiquement** (`CONTENT_PLAN_365_PUBLICATION_AUTO`, éteint par défaut) sous la double condition — vérification des faits **et** porte qualité réussies sans critère toléré — naît `tier_1_indexable` (sitemap, IndexNow). C'est le **seul** contenu non relu à naître indexable : tout autre contenu publié sans relecture reste `tier_2_noindex_follow`.
+
+- La preuve est rejouée **côté serveur au moment de publier** (`doubleConditionPlan365Verifiee`, `plan-365/publication-auto.ts`) : marqueur de la sortie générée, drapeaux lus maintenant, verdict de la porte rendu à l'instant. L'entrée du job ne sert qu'à lire l'origine ; aucun champ d'entrée ne porte la preuve.
+- `tierNaissancePublication` n'accepte l'indexation sans relecture que sur `doubleConditionPlan365Verifiee === true`.
+- Aucune migration, aucun allumage : le réglage reste éteint.
