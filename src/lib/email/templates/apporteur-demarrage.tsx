@@ -916,7 +916,9 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
           <Text style={intertitre}>Le challenge du mois</Text>
           <Text style={emailStyles.paragraphStyle}>{challenge.titre}</Text>
           <Text style={emailStyles.paragraphStyle}>{challenge.periode}</Text>
-          <Text style={emailStyles.paragraphStyle}>{challenge.reglement}</Text>
+          <Text style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
+            {challenge.reglement}
+          </Text>
         </>
       ) : null}
     </EmailLayout>

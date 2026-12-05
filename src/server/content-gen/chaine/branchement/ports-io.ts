@@ -238,8 +238,10 @@ async function relireBrief(jobId: string): Promise<BriefPret | null> {
 }
 
 async function memoriserFaits(jobId: string, faits: ReadonlyArray<FaitSource>): Promise<void> {
-  const brief = await ligneBrief(jobId);
-  if (!brief) throw new Error("brief absent : faits non mémorisés");
+  // Voie dépôt : R2 n'est jamais lancé, donc aucun brief n'existe : une ligne vide le porte.
+  const brief =
+    (await ligneBrief(jobId)) ??
+    (await prisma.contenuBrief.create({ data: { jobId, statut: "valide" }, select: { id: true } }));
   const lecture = new Date();
   await prisma.$transaction([
     // On NEUTRALISE les faits d'une passe précédente (cliquet RGPD 39-5 : aucune suppression) :

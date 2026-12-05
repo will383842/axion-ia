@@ -1,0 +1,76 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
+
+const SEPT = [
+  "/fr/equipe/camille",
+  "/fr/equipe",
+  "/sitemap/pages.xml",
+  "/sitemaps/images-equipe.xml",
+  "/sitemap-index.xml",
+  "/llms.txt",
+  "/llms-full.txt",
+];
+
+const fetchMock = vi.fn();
+
+beforeEach(() => {
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://exemple.test");
+  vi.stubEnv("REVALIDATE_SECRET", "secret-de-test");
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe("revaliderFicheDepuisLeWorker", () => {
+  it("poste les sept chemins avec l'en-tête secret", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    expect(await revaliderFicheDepuisLeWorker("camille")).toBe(true);
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(url).toBe("https://exemple.test/api/internal/revalidate");
+    expect(init.method).toBe("POST");
+    expect(init.headers["X-Revalidate-Secret"]).toBe("secret-de-test");
+    expect(JSON.parse(init.body)).toEqual({ paths: SEPT });
+  });
+
+  it("secret absent : false, aucun appel", async () => {
+    vi.stubEnv("REVALIDATE_SECRET", "");
+    expect(await revaliderFicheDepuisLeWorker("camille")).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("URL absente : false, aucun appel", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    expect(await revaliderFicheDepuisLeWorker("camille")).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("erreur réseau : false, aucune exception, slug absent du journal", async () => {
+    fetchMock.mockRejectedValue(new Error("réseau"));
+    expect(await revaliderFicheDepuisLeWorker("camille")).toBe(false);
+    const journal = (console.error as unknown as ReturnType<typeof vi.fn>).mock.calls
+      .flat()
+      .join(" ");
+    expect(journal).toContain("equipe_revalidation_distante_echec");
+    expect(journal).not.toContain("camille");
+  });
+
+  it("réponse non ok : false", async () => {
+    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    expect(await revaliderFicheDepuisLeWorker("camille")).toBe(false);
+  });
+
+  it("le fichier source n'importe ni next/cache ni server-only et ne nomme pas le module isolé", () => {
+    const src = readFileSync(join(__dirname, "..", "revalider-distant.ts"), "utf8");
+    expect(src).not.toContain("content" + "-gen");
+    expect(src).not.toMatch(/next\/cache|server-only/);
+  });
+});

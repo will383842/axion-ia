@@ -73,6 +73,7 @@ beforeEach(() => {
   h.entete.mockResolvedValue({ taille: 1000, etag: "e" });
   h.dernierLog.mockResolvedValue(null);
   h.challenge.mockResolvedValue(null);
+  process.env.APPORTEUR_CHALLENGES_ESPACE_ENABLED = "true";
 });
 
 describe("preparerLien : pièces jointes du lien du contrat à signer", () => {
