@@ -128,6 +128,12 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
       "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
+      // Pages collaborateurs, B6a : le nom figure dans les trois listes d'`envois.ts` (type, enfilage,
+      // coupure des envois vers l'apporteur) pour que son futur émetteur (B6b) n'ait rien à y ajouter ;
+      // il n'y est PAS envoyé : aucun `enqueueEmail` ne le porte.
+      "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-precisions"],
+      // …et le libellé de la boîte d'envoi (`LIBELLE_TEMPLATE_EMAIL`) le nomme sans l'envoyer.
+      "src/server/email/outbox-policy.ts": ["apporteur-page-precisions"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
       Object.entries(EXEMPTIONS).some(

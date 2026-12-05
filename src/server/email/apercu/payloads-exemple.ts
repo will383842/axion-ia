@@ -337,6 +337,14 @@ export const VARIANTES_EXEMPLE: Readonly<
     j7: { etape: "j7" },
     offre: { offreEmploi: "Chargé de projet IA" },
   },
+  "apporteur-page-precisions": {
+    "avec-photo": {
+      motifs: [
+        "Votre présentation pourrait en dire un peu plus sur vous : votre parcours, ce qui vous plaît.",
+      ],
+      photoMotif: "La photo est nette et bien éclairée",
+    },
+  },
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },
   },
