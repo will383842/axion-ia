@@ -43,6 +43,7 @@ export function GdprExportClient({ locale }: GdprExportClientProps) {
         errorGeneric: "Le téléchargement a échoué. Le lien a peut-être expiré (24 h).",
         errorRate: "Trop de demandes — réessayez dans 24 h.",
         errorAuth: "Lien invalide ou expiré. Demandez un nouvel export depuis /mes-donnees.",
+        errorUsed: "Ce lien a déjà été utilisé. Demandez un nouvel export.",
         errorMismatch: "Email du lien ne correspond pas. Utilisez le lien original.",
         help: "Le fichier sera téléchargé au format .json (lisible machine + humain).",
       }
@@ -57,6 +58,7 @@ export function GdprExportClient({ locale }: GdprExportClientProps) {
         errorGeneric: "Download failed. The link may have expired (24 h).",
         errorRate: "Too many requests — try again in 24 h.",
         errorAuth: "Invalid or expired link. Request a new export from /my-data.",
+        errorUsed: "This link has already been used. Request a new export.",
         errorMismatch: "Email mismatch. Use the original link.",
         help: "The file will download as .json (machine + human readable).",
       };
@@ -88,9 +90,11 @@ export function GdprExportClient({ locale }: GdprExportClientProps) {
             ? labels.errorRate
             : body.error === "email_mismatch"
               ? labels.errorMismatch
-              : res.status === 401
-                ? labels.errorAuth
-                : labels.errorGeneric;
+              : body.error === "token_already_used"
+                ? labels.errorUsed
+                : res.status === 401
+                  ? labels.errorAuth
+                  : labels.errorGeneric;
         setState({ kind: "error", reason });
         return;
       }

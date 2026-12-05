@@ -1,3 +1,5 @@
+> Couleurs, polices et voix : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi (charte Axion-IA.com). Ce fichier ne règle que les composants de services et de villes.
+
 # DESIGN_RULES.md — Axion-IA Service & Ville Components
 
 Rules for ALL components in src/components/services/_ and src/components/ville/_
