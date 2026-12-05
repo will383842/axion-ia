@@ -1,0 +1,92 @@
+// Commande du pilote (INT-1) : allume ou éteint un interrupteur `equipe.*`.
+//
+//   node_modules/.bin/tsx src/server/equipe/cli/interrupteur.ts <cle> <allumer|eteindre> \
+//     --par <adresse e-mail d'un super administrateur> [--appliquer]
+//
+// Sans `--appliquer` : essai à blanc, rien n'est écrit. À lancer dans le conteneur worker.
+// Jamais importée par l'app ni par le worker.
+
+import { prisma } from "@/lib/prisma";
+import {
+  CLES_EQUIPE,
+  ecrireInterrupteurEquipe,
+  lireInterrupteursEquipe,
+  type CleEquipe,
+} from "../interrupteurs";
+
+const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
+  CLES_EQUIPE.contactPage,
+  CLES_EQUIPE.miniFicheCarte,
+  CLES_EQUIPE.llmsCollaborateurs,
+  CLES_EQUIPE.blocRegions,
+];
+
+function formaterDate(d: Date): string {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+export async function lancer(
+  argv: readonly string[],
+  sortie: (l: string) => void,
+): Promise<number> {
+  const args = [...argv];
+  const appliquer = args.includes("--appliquer");
+  const iPar = args.indexOf("--par");
+  const par = iPar >= 0 ? args[iPar + 1] : undefined;
+  const positionnels = args.filter((a, i) => !a.startsWith("--") && i !== iPar + 1);
+  const [cle, verbe] = positionnels;
+
+  if (!cle || !(Object.values(CLES_EQUIPE) as string[]).includes(cle)) {
+    sortie("Clé inconnue : elle doit figurer dans la liste fermée des interrupteurs equipe.*.");
+    return 1;
+  }
+  if (verbe !== "allumer" && verbe !== "eteindre") {
+    sortie("Action attendue : allumer ou eteindre.");
+    return 1;
+  }
+  if (!par) {
+    sortie("--par <adresse e-mail d'un super administrateur> est obligatoire.");
+    return 1;
+  }
+  const admin = await prisma.adminUser.findUnique({
+    where: { email: par },
+    select: { id: true, role: true },
+  });
+  if (!admin || admin.role !== "super_admin") {
+    sortie("--par doit désigner un super administrateur.");
+    return 1;
+  }
+
+  const cleEquipe = cle as CleEquipe;
+  const actif = verbe === "allumer";
+  const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
+  sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
+  if (!appliquer) {
+    sortie(
+      `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ${cle}. Ajouter --appliquer pour écrire.`,
+    );
+    return 0;
+  }
+
+  await ecrireInterrupteurEquipe(cleEquipe, actif, admin.id);
+  const apres = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
+  sortie(
+    apres.actif && apres.depuis
+      ? `${cle} : allumé depuis le ${formaterDate(apres.depuis)}`
+      : `${cle} : éteint`,
+  );
+  if (CLES_PAGES_PUBLIQUES.includes(cleEquipe)) {
+    sortie("Pages à revalider : /fr/equipe et les fiches publiées");
+  }
+  return 0;
+}
+
+if (process.argv[1] && /interrupteur\.ts$/.test(process.argv[1]) && !process.env.VITEST) {
+  lancer(process.argv.slice(2), (l) => console.log(l))
+    .then((code) => process.exit(code))
+    .catch(() => {
+      console.error("Échec de la commande.");
+      process.exit(1);
+    });
+}
