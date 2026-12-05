@@ -222,7 +222,8 @@ describe("buildAdminNav SSOT", () => {
     // Deux ajouts fusionnés : 184 + 2 = 186 ; + « Chaîne éditoriale » (C14) = 187.
     // +2 AX-1 (2026-12) : « Usine à contenu (Studio) » devient trois liens Studio : 187 + 2 = 189.
     // +2 L6/L7 (2026-12, groupe content) : « Avis collaborateurs » et « Réglages des avis » : 189 + 2 = 191.
-    expect(items.length).toBe(191);
+    // +1 Plan 365 (pôle Qualité & coûts, 2026-12-05) : sujets reportés, en reprise, bloqués, périmés : 192.
+    expect(items.length).toBe(192);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -888,6 +889,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/geo/coverage-table",
   "/content-gen/quality",
   "/content-gen/chaine-editoriale",
+  "/content-gen/plan-365",
   "/content-gen/porte-qualite",
   "/content-gen/costs",
   "/content-gen/similarity-monitor",

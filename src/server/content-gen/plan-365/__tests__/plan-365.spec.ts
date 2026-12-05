@@ -52,6 +52,13 @@ function ports(over: Partial<PortsPlan365> & { now?: string; faits?: string[] } 
       enfiles.push(s.id);
       return "enfile";
     },
+    rendreVerrouJour: async () => undefined,
+    jobsPlanTermines: async () => [],
+    reprendreJob: async () => true,
+    remisEnJeu: async () => new Set(),
+    budget: async () => "non_applicable",
+    derniereSignatureAlerte: async () => null,
+    alerter: async () => undefined,
     journal: () => undefined,
     ...over,
   };
@@ -188,13 +195,16 @@ describe("tickPlan365", () => {
     expect(verrou).not.toHaveBeenCalled();
   });
 
-  it("une panne d'enfilage fait lever le tick (le jour est perdu, pas de rafale)", async () => {
+  it("une panne d'enfilage fait lever le tick ET rend la place du jour (aucun sujet perdu)", async () => {
+    const rendre = vi.fn(async () => undefined);
     const { p } = ports({
+      rendreVerrouJour: rendre,
       enfiler: async () => {
         throw new Error("redis");
       },
     });
     await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow("redis");
+    expect(rendre).toHaveBeenCalledWith("2026-12-10");
   });
 
   it("une erreur de lecture des articles publiés n'enfile rien (fermé)", async () => {

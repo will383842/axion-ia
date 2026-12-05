@@ -11,6 +11,16 @@ import { detecterInterditsSurface } from "@/lib/contenu/interdits-publication";
 import { FILE_RELECTURE_MAX } from "../chaine/journee";
 import { levenshteinSimilarity } from "../quality/dedup-guard";
 import { evaluerSujetCible } from "../sujet-cible";
+import {
+  budgetPermetUnArticle,
+  jobsAReprendre,
+  diagnostiquerJobPlan,
+  resumeVide,
+  signatureEtat,
+  type BudgetCout,
+  type JobPlanVue,
+  type ResumeEtatPlan,
+} from "./reprise";
 import type { SujetPlan365 } from "./types";
 
 export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
@@ -59,18 +69,42 @@ function ecartEnJours(depuis: string, jusqua: string): number {
   );
 }
 
+function estPerime(s: SujetPlan365, aujourdhui: string): boolean {
+  return s.titreDate && ecartEnJours(s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS;
+}
+
+/**
+ * Sujets dus : jour cible atteint, pas encore enfilés. Un titre daté périmé n'est PAS jeté : il
+ * sort d'ici (jamais envoyé tel quel) mais `sujetsPerimes` le rend visible, et une remise en jeu
+ * à la main (`remisEnJeu`) le rend de nouveau dû.
+ */
 export function sujetsDus(
   plan: ReadonlyArray<SujetPlan365>,
   aujourdhui: string,
   dejaEnfiles: ReadonlySet<string>,
+  remisEnJeu: ReadonlySet<string> = new Set(),
 ): ReadonlyArray<SujetPlan365> {
   return plan
     .filter((s) => s.jourCible <= aujourdhui && !dejaEnfiles.has(s.id))
-    .filter(
-      (s) => !(s.titreDate && ecartEnJours(s.jourCible, aujourdhui) > PEREMPTION_TITRE_DATE_JOURS),
-    )
+    .filter((s) => remisEnJeu.has(s.id) || !estPerime(s, aujourdhui))
     .slice()
     .sort((a, b) => (a.jourCible === b.jourCible ? a.n - b.n : a.jourCible < b.jourCible ? -1 : 1));
+}
+
+/** Sujets au titre daté périmé, jamais enfilés, pas remis en jeu : à montrer en console. */
+export function sujetsPerimes(
+  plan: ReadonlyArray<SujetPlan365>,
+  aujourdhui: string,
+  dejaEnfiles: ReadonlySet<string>,
+  remisEnJeu: ReadonlySet<string> = new Set(),
+): ReadonlyArray<SujetPlan365> {
+  return plan.filter(
+    (s) =>
+      s.jourCible <= aujourdhui &&
+      !dejaEnfiles.has(s.id) &&
+      !remisEnJeu.has(s.id) &&
+      estPerime(s, aujourdhui),
+  );
 }
 
 export type RefusPreControle =
@@ -175,6 +209,18 @@ export interface PortsPlan365 {
   readonly articlesPublies: () => Promise<ReadonlyArray<{ titre: string; slug: string }>>;
   readonly ecarter: (s: SujetPlan365, refus: RefusPreControle) => Promise<void>;
   readonly enfiler: (s: SujetPlan365) => Promise<"enfile" | "deja_present">;
+  /** Rend la place du jour prise par `prendreVerrouJour` quand aucun job n'a été créé ni repris. */
+  readonly rendreVerrouJour: (jour: string) => Promise<void>;
+  /** Jobs du plan `failed` ou `cancelled` (≤ 365 lignes). */
+  readonly jobsPlanTermines: () => Promise<ReadonlyArray<JobPlanVue>>;
+  /** Remet UN job interrompu en file (même ligne, même clé). `false` = déjà en vol, rien fait. */
+  readonly reprendreJob: (job: JobPlanVue) => Promise<boolean>;
+  /** Sujets au titre daté périmé remis en jeu à la main. */
+  readonly remisEnJeu: () => Promise<ReadonlySet<string>>;
+  /** Budget en dollars (jour et mois) ; `non_applicable` hors chemin Claude ; `null` = illisible. */
+  readonly budget: () => Promise<BudgetCout | "non_applicable" | null>;
+  readonly derniereSignatureAlerte: () => Promise<string | null>;
+  readonly alerter: (signature: string, resume: ResumeEtatPlan, jour: string) => Promise<void>;
   readonly journal: (evenement: string, detail: Record<string, unknown>) => void;
 }
 
@@ -186,17 +232,66 @@ export type IssueTickPlan365 =
   | "verrou_perdu"
   | "rien_a_faire"
   | "enfile"
+  | "repris"
+  | "budget_insuffisant"
   | "tous_ecartes";
 
+export interface IssueTickDetaillee {
+  readonly issue: IssueTickPlan365;
+  readonly placesConsommees: 0 | 1;
+  readonly id?: string;
+}
+
+/**
+ * Un tick. Ordre : reprise des jobs interrompus (PRIORITAIRE, plus ancien d'abord), puis sujets
+ * dus (les plus anciens d'abord : ce qui a été reporté passe devant, le reste se décale). Les deux
+ * prennent une place du jour (compteur atomique, au plus `SUJETS_PLAN_PAR_JOUR`) : jamais de
+ * rafale. Aucun sujet n'est perdu : budget insuffisant, file pleine, kill switch, erreur → il reste
+ * dû ou repris, et la place du jour est RENDUE si rien n'a été créé ni repris.
+ */
 export async function tickPlan365(
   ports: PortsPlan365,
   plan: ReadonlyArray<SujetPlan365>,
   placesDuJour: number,
-): Promise<{
-  readonly issue: IssueTickPlan365;
-  readonly placesConsommees: 0 | 1;
-  readonly id?: string;
-}> {
+): Promise<IssueTickDetaillee> {
+  const r = await tickInterne(ports, plan, placesDuJour);
+  if (r.issue !== "eteint") {
+    // Le signalement ne fait jamais échouer le tick : une alerte perdue vaut mieux qu'un sujet perdu.
+    try {
+      await signalerEtat(ports, plan);
+    } catch (e) {
+      ports.journal("plan365_signalement_echoue", {
+        erreur: e instanceof Error ? e.message : String(e),
+      });
+    }
+  }
+  return r;
+}
+
+async function signalerEtat(ports: PortsPlan365, plan: ReadonlyArray<SujetPlan365>): Promise<void> {
+  const jour = jourParis(ports.maintenant());
+  const [jobs, enfiles, remis] = await Promise.all([
+    ports.jobsPlanTermines(),
+    ports.identifiantsDejaEnfiles(),
+    ports.remisEnJeu(),
+  ]);
+  const resume: ResumeEtatPlan = {
+    reportes: sujetsDus(plan, jour, enfiles, remis).filter((s) => s.jourCible < jour).length,
+    perimes: sujetsPerimes(plan, jour, enfiles, remis).length,
+    bloques: jobs.filter((j) => !diagnostiquerJobPlan(j).reprenable).length,
+    enReprise: jobs.filter((j) => diagnostiquerJobPlan(j).reprenable).length,
+  };
+  if (resumeVide(resume)) return;
+  const signature = signatureEtat(jour, resume);
+  if ((await ports.derniereSignatureAlerte()) === signature) return;
+  await ports.alerter(signature, resume, jour);
+}
+
+async function tickInterne(
+  ports: PortsPlan365,
+  plan: ReadonlyArray<SujetPlan365>,
+  placesDuJour: number,
+): Promise<IssueTickDetaillee> {
   if (!plan365Allume(ports.env)) return { issue: "eteint", placesConsommees: 0 };
   if (!(placesDuJour >= 1)) return { issue: "pas_de_place", placesConsommees: 0 };
 
@@ -207,27 +302,71 @@ export async function tickPlan365(
   if ((await ports.compterPlanCreesDepuis(debutJourParis(maintenant))) >= SUJETS_PLAN_PAR_JOUR) {
     return { issue: "deja_fait_aujourdhui", placesConsommees: 0 };
   }
-  const dus = sujetsDus(plan, jourParis(maintenant), await ports.identifiantsDejaEnfiles());
-  if (dus.length === 0) return { issue: "rien_a_faire", placesConsommees: 0 };
+  const [jobs, enfiles, remis] = await Promise.all([
+    ports.jobsPlanTermines(),
+    ports.identifiantsDejaEnfiles(),
+    ports.remisEnJeu(),
+  ]);
+  const aReprendre = jobsAReprendre(jobs, plan);
+  const dus = sujetsDus(plan, jourParis(maintenant), enfiles, remis);
+  if (aReprendre.length === 0 && dus.length === 0) {
+    return { issue: "rien_a_faire", placesConsommees: 0 };
+  }
+
+  // Pas d'enfilement (ni de reprise) si le budget restant ne permet pas un article : le sujet
+  // reste dû, rien n'est consommé, aucun job ne naît pour mourir au premier appel.
+  const budget = budgetPermetUnArticle(await ports.budget());
+  if (!budget.ok) {
+    ports.journal("plan365_budget_insuffisant", {
+      raison: budget.raison,
+      repris: aReprendre.length,
+      dus: dus.length,
+    });
+    return { issue: "budget_insuffisant", placesConsommees: 0 };
+  }
 
   // Lecture fermée AVANT le verrou : une erreur passagère ici fait lever le tick sans
   // avoir pris le jour (D2), rien n'est enfilé.
   const publies = await ports.articlesPublies();
 
-  if (!(await ports.prendreVerrouJour(jourParis(maintenant), SUJETS_PLAN_PAR_JOUR))) {
+  const jour = jourParis(maintenant);
+  if (!(await ports.prendreVerrouJour(jour, SUJETS_PLAN_PAR_JOUR))) {
     return { issue: "verrou_perdu", placesConsommees: 0 };
   }
 
-  for (const s of dus.slice(0, ESSAIS_PAR_TICK_MAX)) {
-    const refus = preControleSujet(s, publies, { financementPublicAutorise: false });
-    if (refus) {
-      await ports.ecarter(s, refus);
-      ports.journal("plan365_ecarte", { id: s.id, code: refus.code, detail: refus.detail });
-      continue;
+  // À partir d'ici une place du jour est prise : elle est RENDUE si ni reprise ni enfilement
+  // n'aboutit (sinon le sujet perdrait sa place sans job créé).
+  let aboutit = false;
+  try {
+    for (const j of aReprendre.slice(0, ESSAIS_PAR_TICK_MAX)) {
+      if (await ports.reprendreJob(j)) {
+        aboutit = true;
+        ports.journal("plan365_repris", { id: j.idSujet, job: j.id, essais: j.retryCount + 1 });
+        return { issue: "repris", placesConsommees: 1, id: j.idSujet };
+      }
     }
-    const r = await ports.enfiler(s);
-    if (r === "deja_present") return { issue: "rien_a_faire", placesConsommees: 0 };
-    return { issue: "enfile", placesConsommees: 1, id: s.id };
+    for (const s of dus.slice(0, ESSAIS_PAR_TICK_MAX)) {
+      const refus = preControleSujet(s, publies, { financementPublicAutorise: false });
+      if (refus) {
+        await ports.ecarter(s, refus);
+        ports.journal("plan365_ecarte", { id: s.id, code: refus.code, detail: refus.detail });
+        continue;
+      }
+      const r = await ports.enfiler(s);
+      if (r === "deja_present") return { issue: "rien_a_faire", placesConsommees: 0 };
+      aboutit = true;
+      return { issue: "enfile", placesConsommees: 1, id: s.id };
+    }
+    return { issue: "tous_ecartes", placesConsommees: 0 };
+  } finally {
+    if (!aboutit) {
+      try {
+        await ports.rendreVerrouJour(jour);
+      } catch (e) {
+        ports.journal("plan365_place_non_rendue", {
+          erreur: e instanceof Error ? e.message : String(e),
+        });
+      }
+    }
   }
-  return { issue: "tous_ecartes", placesConsommees: 0 };
 }

@@ -221,3 +221,13 @@ describe("sweepStrandedQualityJobs", () => {
     expect(addMock).not.toHaveBeenCalled();
   });
 });
+
+describe("drainFailedJobs — sujets du plan 365", () => {
+  it("le drain générique exclut les jobs plan365: (reprise propre, prioritaire et visible)", async () => {
+    const { queue } = makeQueue(null);
+    findManyMock.mockResolvedValue([]);
+    await drainFailedJobs(queue, DEFAULT_RECOVERY_SETTINGS);
+    const where = (findManyMock.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
+    expect(where.NOT).toEqual({ idempotencyKey: { startsWith: "plan365:v1:" } });
+  });
+});

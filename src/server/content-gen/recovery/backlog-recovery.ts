@@ -44,6 +44,7 @@ import type { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { resolveReenqueueAction, type BullJobState } from "../queue/reenqueue-policy";
 import { isAutoRetryable, isTopicStillFresh } from "./failure-classifier";
+import { PREFIXE_CLE_PLAN_365 } from "../plan-365/plan-365";
 
 /** Réglages de la reprise, surchargeables via la clé ContentGenConfig `backlog_recovery`. */
 export interface BacklogRecoverySettings {
@@ -347,7 +348,14 @@ export async function drainFailedJobs(
   // La page suivante commence donc à `scanned - requeued`.
   const PAGE_SIZE = Math.max(budget * 6, 100);
   const MAX_SCAN_PER_TICK = 600;
-  const candidatesWhere = { status: "failed", retryCount: { lt: settings.maxRetries } } as const;
+  // Les sujets du plan 365 ont leur PROPRE reprise (plan-365/reprise.ts) : prioritaire, bornée par
+  // la place du jour, et visible en console quand elle abandonne. Le drain générique les ignore
+  // pour ne pas doubler cette reprise ni contourner la cadence du plan.
+  const candidatesWhere = {
+    status: "failed",
+    retryCount: { lt: settings.maxRetries },
+    NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+  } as const;
   const candidatesSelect = {
     id: true,
     contentType: true,

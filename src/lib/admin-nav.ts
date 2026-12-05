@@ -1168,6 +1168,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       tier: "advanced",
     },
     {
+      href: `${base}/content-gen/plan-365`,
+      label: "Plan 365 (sujets reportés)",
+      icon: "Funnel",
+      group: "content_gen",
+      subGroup: "qualite",
+      tier: "advanced",
+    },
+    {
       href: `${base}/content-gen/porte-qualite`,
       label: "Porte qualité (observation)",
       icon: "ShieldCheck",
