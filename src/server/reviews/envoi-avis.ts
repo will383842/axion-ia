@@ -1,10 +1,6 @@
 /**
  * Adaptateur d'envoi des e-mails du chantier « Avis » (lot L8) : l'UNIQUE endroit qui touche la file.
  *
- * Les quatre noms de gabarits ne sont pas encore dans l'union `EmailJobName` (`types.ts`, fichier
- * partagé réservé) : la conversion est faite ICI, une fois. Quand la ligne de branchement décrite dans
- * la PR est posée, retirer la conversion `as unknown as EmailJobName`.
- *
  * Statuts rendus (le service décide quoi faire de chacun) :
  *   · `envoye`  — la tâche est en file ;
  *   · `retenu`  — la liste de suppression / l'opposition a retenu l'envoi : légitime, NE PAS réessayer ;
@@ -33,8 +29,7 @@ export type EnvoyerEmailAvis = (d: DemandeEnvoiAvis) => Promise<StatutEnvoiAvis>
 export const envoyerEmailAvis: EnvoyerEmailAvis = async (d) => {
   try {
     const { enqueueEmail } = await import("@/server/queue/queues");
-    type Nom = Parameters<typeof enqueueEmail>[0];
-    const r = await enqueueEmail(d.gabarit as unknown as Nom, d.to, "fr", d.payload, {
+    const r = await enqueueEmail(d.gabarit, d.to, "fr", d.payload, {
       jobId: d.jobId,
       entityType: "review_invitation",
       entityId: d.entityId,

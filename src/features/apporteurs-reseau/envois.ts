@@ -57,6 +57,7 @@ export type GabaritApporteur =
   | "apporteur-file-attente-premier-rang"
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
+  | "apporteur-demande-avis"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
@@ -124,6 +125,8 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
   "apporteur-lien-espace",
+  // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
+  "apporteur-demande-avis",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
@@ -190,6 +193,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-propose",
   "apporteur-avenant-relance",
   "apporteur-avenant-enregistre",
+  // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
+  "apporteur-demande-avis",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).
