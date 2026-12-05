@@ -34,7 +34,7 @@ const deps = (i: InterrupteursDemandes, maintenant = T0) => ({
   // Réserve 2 (#2996) : la lecture réelle passe par le `prisma` global ; ici la fausse base
   // joue le rôle de la table (collaborateur contresigné = sollicitable).
   collaborateurSollicitable: async (id: string) =>
-    (await base.apporteurReseau.findFirst({ where: { id } })) !== null,
+    (await base.apporteurReseau.findFirst({ where: { id }, select: { id: true } })) !== null,
 });
 
 async function client(email: string, creeAt: Date, entiteId: string) {
