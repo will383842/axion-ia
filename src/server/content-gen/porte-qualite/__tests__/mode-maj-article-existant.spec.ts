@@ -48,8 +48,8 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
     expect(r.action).toBe("autoriser");
     if (r.action !== "autoriser") return;
     const ids = r.avertissements.map((m) => m.id);
-    // la trace est visible : les critères non branchés sont listés, pas cachés
-    for (const id of ["B02", "B04", "B09", "B10", "B12", "B16", "B05", "B06", "B13"]) {
+    // sources non branchées : avertissements ; les six jamais écrits sont dans le verdict (nonBranchesToleres)
+    for (const id of ["B05", "B06", "B13"]) {
       expect(ids).toContain(id);
     }
     expect(r.avertissements.every((m) => /toléré/.test(m.raison))).toBe(true);
@@ -278,7 +278,10 @@ describe("B14 lu sur le corps seul, et critères tolérés tracés (relecture 1c
       criteres: { toleres?: Array<{ id: string; raison: string }> };
     };
     const ids = (ligne.criteres.toleres ?? []).map((t) => t.id);
-    expect(ids).toContain("B09");
     expect(ids.length).toBeGreaterThan(0);
+    const six = (
+      (ligne.criteres as { nonBranchesToleres?: Array<{ id: string }> }).nonBranchesToleres ?? []
+    ).map((t) => t.id);
+    expect(six).toContain("B09");
   });
 });

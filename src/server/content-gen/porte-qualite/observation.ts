@@ -174,6 +174,8 @@ export interface LigneVerdictEcrite {
     readonly criteres: VerdictPorte["criteres"];
     readonly motifs: VerdictPorte["motifs"];
     readonly criteresAbsents: VerdictPorte["criteresAbsents"];
+    /** Les six contrôles jamais écrits : consignés, non bloquants (décision du 2026-12-05). */
+    readonly nonBranchesToleres?: VerdictPorte["nonBranchesToleres"];
     /** Mode `maj` : critères en défaut mais tolérés, tracés pour la relecture. */
     readonly toleres?: ReadonlyArray<{ readonly id: string; readonly raison: string }>;
   };
@@ -200,6 +202,7 @@ export function ligneDepuisVerdict(
       criteres: v.criteres,
       motifs: v.motifs,
       criteresAbsents: v.criteresAbsents,
+      ...(v.nonBranchesToleres ? { nonBranchesToleres: v.nonBranchesToleres } : {}),
     },
     seuilsFiges: v.seuilsFiges,
   };

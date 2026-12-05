@@ -85,7 +85,12 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
   return { statut: "ok", raison: null };
 }
 
-/** Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05). */
+/**
+ * Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05).
+ * Depuis la tolérance des six contrôles jamais écrits (`non-branches.ts`), plus aucun identifiant
+ * absent ne produit de motif : cette voie ne sert plus qu'à un verdict sous le seuil de publication
+ * SANS motif. La preuve des faits n'y est plus demandée pour les six (verdict déjà publiable).
+ */
 export interface DerogationHumaine {
   readonly par: string;
   readonly motif: string;
@@ -305,6 +310,17 @@ export async function appliquerPointFinal(
         action: "retenir",
         code: absente ? "porte_table_absente" : "porte_ecriture_impossible",
         raison: "Le verdict de la porte n'a pas pu être enregistré : publication refusée.",
+      };
+    }
+    // Échec fermé : des réglages illisibles ne laissent rien passer. Avant la décision du 2026-12-05,
+    // les six contrôles jamais écrits bloquaient en toute circonstance et couvraient ce cas ; ils ne
+    // bloquent plus, donc la garde est posée ici, explicitement.
+    if (!reglagesLisibles) {
+      return {
+        action: "retenir",
+        code: "porte_reglages_illisibles",
+        raison: "Réglages de la porte illisibles : publication refusée.",
+        verdict,
       };
     }
     if (verdict.verdict === "publiable") return { action: "publier", verdict };
