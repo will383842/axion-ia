@@ -39,6 +39,7 @@ export function challenge(o: Record<string, unknown> = {}): Record<string, unkno
     seuil: 10,
     primeHtCents: 200_000,
     statut: "publie",
+    archiveAt: null,
     ...o,
   };
 }
@@ -147,7 +148,7 @@ export function creerPrisma(e: Etat) {
               p["apporteurId"] === a.data["apporteurId"],
           )
         )
-          throw new Error("unique");
+          throw Object.assign(new Error("unique"), { code: "P2002" });
         const p = { id: `p${e.primes.length + 1}`, statut: "a_valider", ...a.data };
         e.primes.push(p);
         return p;
