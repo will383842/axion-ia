@@ -22,7 +22,7 @@ const STYLE = `
 @font-face { font-family: 'Fraunces'; src: url('${POLICES}/fraunces-latin-var.woff2') format('woff2'); font-weight: 300 900; font-style: normal; }
 @font-face { font-family: 'Manrope'; src: url('${POLICES}/manrope-latin-var.woff2') format('woff2'); font-weight: 200 800; font-style: normal; }
 @page { size: A4; margin: 0; }
-:root { --creme: #f6f1e7; --terra: #b04016; --terra-fonce: #8a2f0f; --mocha: #251f1b; --sable: #ebe1cd; --peche: #ffc9a8; }
+:root { --creme: #faf8f3; --terra: #b23f16; --terra-fonce: #8c3010; --mocha: #2a2520; --sable: #f0e9da; --peche: #f5e3d8; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--creme); }
 body { font-family: 'Manrope', system-ui, sans-serif; color: var(--mocha); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
