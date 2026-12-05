@@ -5,9 +5,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
-import { buildEmbeddingInput, embed, OPENAI_EMBEDDING_DIMENSION } from "./dedup/openai-embedder";
 import { embedVoyage, VOYAGE_EMBEDDING_DIMENSION } from "./dedup/voyage-embedder";
-import { ARTICLE_EMBEDDING_COLUMN, getEmbeddingProvider } from "./dedup/embedding-provider";
+import { ARTICLE_EMBEDDING_COLUMN } from "./dedup/embedding-provider";
 import { buildVoyageEmbeddingText } from "./dedup/texte-a-vectoriser";
 import { texteDe, nettoyer } from "./porte-qualite/html";
 import { contenuDepuisSortie } from "./porte-qualite/observation";
@@ -28,38 +27,27 @@ function urlSite(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://axion-ia.com";
 }
 
-/** Vecteur du brouillon, calculé comme celui des articles publiés (même texte, même fournisseur). */
+/**
+ * Vecteur du brouillon, calculé comme celui des articles publiés (même texte, même fournisseur) :
+ * VOYAGE, toujours (OpenAI n'est plus utilisé, quel que soit `CONTENT_EMBEDDING_PROVIDER`).
+ */
 async function vecteurDuBrouillon(
   contenu: ContenuPorte,
 ): Promise<{ vecteur: ReadonlyArray<number>; colonne: string }> {
-  const provider = getEmbeddingProvider();
   const bodyText = texteDe(nettoyer(contenu.corpsHtml));
-  if (provider === "voyage") {
-    const arret = await readKillSwitchFailSafe();
-    if (arret.active) throw new Error("coupure d'urgence des embeddings active");
-    const r = await embedVoyage(
-      buildVoyageEmbeddingText({
-        title: contenu.titre,
-        metaDescription: contenu.metaDescription,
-        bodyText,
-      }),
-    );
-    if (!r || r.embedding.length !== VOYAGE_EMBEDDING_DIMENSION) {
-      throw new Error("embedding Voyage indisponible");
-    }
-    return { vecteur: r.embedding, colonne: ARTICLE_EMBEDDING_COLUMN.voyage };
-  }
-  const r = await embed(
-    buildEmbeddingInput({
+  const arret = await readKillSwitchFailSafe();
+  if (arret.active) throw new Error("coupure d'urgence des embeddings active");
+  const r = await embedVoyage(
+    buildVoyageEmbeddingText({
       title: contenu.titre,
-      ...(contenu.metaDescription ? { metaDescription: contenu.metaDescription } : {}),
+      metaDescription: contenu.metaDescription,
       bodyText,
     }),
   );
-  if (!r || r.embedding.length !== OPENAI_EMBEDDING_DIMENSION) {
-    throw new Error("embedding OpenAI indisponible");
+  if (!r || r.embedding.length !== VOYAGE_EMBEDDING_DIMENSION) {
+    throw new Error("embedding Voyage indisponible");
   }
-  return { vecteur: r.embedding, colonne: ARTICLE_EMBEDDING_COLUMN.openai };
+  return { vecteur: r.embedding, colonne: ARTICLE_EMBEDDING_COLUMN.voyage };
 }
 
 /**
