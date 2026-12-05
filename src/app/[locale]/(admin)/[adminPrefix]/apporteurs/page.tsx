@@ -148,11 +148,6 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             count: compte(o.statuts, o.cle),
           }))}
         />
-        <p>
-          <Link href={`${base}/documents`} className="underline">
-            Documents envoyés aux apporteurs
-          </Link>
-        </p>
         {lignes.length === 0 ? (
           <AdminEmptyState
             title="Aucun apporteur ici pour l'instant"
