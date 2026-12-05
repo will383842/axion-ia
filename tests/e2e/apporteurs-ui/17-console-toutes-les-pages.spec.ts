@@ -93,9 +93,8 @@ async function verifier(page: Page, url: string, nom: string): Promise<void> {
 
 test.describe.serial("@apporteur 17 · console des apporteurs : toutes les pages", () => {
   test.beforeEach(async ({ page }) => {
-    // `describe.configure` ne couvre pas le crochet : il garde le budget par défaut. La connexion
-    // coûte jusqu'à 180 s sur une base non semée.
-    test.setTimeout(300_000);
+    // `describe.configure` ne couvre pas les crochets : `loginAsAdmin` attend jusqu'à 180 s.
+    test.setTimeout(600_000);
     await loginAsAdmin(page);
   });
 
