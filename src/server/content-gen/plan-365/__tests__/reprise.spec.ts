@@ -22,6 +22,7 @@ import {
   ESSAIS_REPRISE_PLAN_MAX,
   jobsAReprendre,
   PREFIXE_CLOTURE_BALAYAGE,
+  PREFIXE_INTERROMPU_FIGE,
   PREFIXE_REMISE_EN_JEU,
   type JobPlanVue,
 } from "../reprise";
@@ -137,6 +138,24 @@ describe("diagnostiquerJobPlan — chaque cause d'interruption", () => {
       { status: "cancelled", errorMessage: "Équipe éditoriale (plafond) : 3 $" },
       true,
       "plafond",
+    ],
+    [
+      "réserve Qualiopi entamée (message réel du registre)",
+      { errorMessage: "Réserve Qualiopi entamée : appel du contenu via Claude refusé" },
+      true,
+      "plafond",
+    ],
+    [
+      "limite de relectures du jour (message réel)",
+      { errorMessage: "Limite de relectures du jour atteinte" },
+      true,
+      "plafond",
+    ],
+    [
+      "figé puis passé failed par le balayage",
+      { errorMessage: `${PREFIXE_INTERROMPU_FIGE}resté queued sans exécutant`, retryCount: 4 },
+      true,
+      "interrompu_fige",
     ],
     ["crédit épuisé", { errorMessage: "insufficient_quota" }, true, "plafond"],
     [
@@ -437,15 +456,22 @@ describe("titre daté périmé : visible, jamais jeté", () => {
 });
 
 describe("alerte « sujets reportés »", () => {
-  it("alerte une seule fois par état et par jour, puis de nouveau si l'état change", async () => {
+  it("une seule alerte par jour tant que bloqués et périmés ne changent pas, malgré les sujets enfilés", async () => {
+    const w = monde({ jobs: [job("C001", { retryCount: 9 })] });
+    for (let i = 0; i < 4; i++) await tickPlan365(w.p, PLAN, 3);
+    expect(w.cree.length).toBeGreaterThan(1);
+    expect(w.alertes).toHaveLength(1);
+  });
+
+  it("une alerte de plus quand un nouveau sujet se bloque, et le lendemain", async () => {
     const w = monde({ jobs: [job("C001", { retryCount: 9 })] });
     await tickPlan365(w.p, PLAN, 3);
+    w.jobs.push(job("C002", { retryCount: 9 }));
     await tickPlan365(w.p, PLAN, 3);
-    expect(w.alertes).toHaveLength(2); // l'état change au 2e tick : un sujet de plus est enfilé
-    const avant = w.alertes.length;
-    await tickPlan365(w.p, PLAN, 0); // même état (pas de place) : pas de nouvelle alerte
-    await tickPlan365(w.p, PLAN, 0);
-    expect(w.alertes.length).toBeLessThanOrEqual(avant + 1);
+    expect(w.alertes).toHaveLength(2);
+    w.aller("2026-12-11T10:00:00Z");
+    await tickPlan365(w.p, PLAN, 3);
+    expect(w.alertes).toHaveLength(3);
   });
 
   it("rien de reporté, rien de bloqué : silence", async () => {

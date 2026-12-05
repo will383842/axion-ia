@@ -24,7 +24,7 @@ export async function getVuePlan365(): Promise<VuePlan365> {
 
 function cheminRetour(brut: string): string {
   // Chemin interne seulement : jamais d'URL absolue ni de « protocole relatif » (//hôte).
-  return brut.startsWith("/") && !brut.startsWith("//") ? brut : "/";
+  return brut.startsWith("/") && !brut.startsWith("//") && !brut.includes("\\") ? brut : "/";
 }
 
 /** `type` = « job » (id d'un job bloqué) ou « perime » (id d'un sujet au titre périmé). */

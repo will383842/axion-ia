@@ -26,6 +26,7 @@ vi.mock("@/lib/prisma", () => ({
 
 import {
   DEFAULT_RECOVERY_SETTINGS,
+  sweepStuckJobs,
   drainFailedJobs,
   requeueContentGenJob,
   sweepStrandedQualityJobs,
@@ -229,5 +230,48 @@ describe("drainFailedJobs — sujets du plan 365", () => {
     await drainFailedJobs(queue, DEFAULT_RECOVERY_SETTINGS);
     const where = (findManyMock.mock.calls[0]![0] as { where: Record<string, unknown> }).where;
     expect(where.NOT).toEqual({ idempotencyKey: { startsWith: "plan365:v1:" } });
+  });
+});
+
+describe("sweepStuckJobs — sujets du plan 365", () => {
+  it("un job du plan figé n'est JAMAIS remis en file ici : il passe failed « interrompu » pour la reprise du plan", async () => {
+    const { queue, addMock } = makeQueue(null);
+    findManyMock.mockResolvedValue([
+      {
+        id: "p1",
+        contentType: "blog_from_title",
+        targetSearchIntent: "informational",
+        inputPayload: {},
+        retryCount: 5,
+        status: "queued",
+        idempotencyKey: "plan365:v1:C002",
+      },
+    ]);
+    updateMock.mockResolvedValue({});
+    const r = await sweepStuckJobs(queue, DEFAULT_RECOVERY_SETTINGS, 9);
+    expect(addMock).not.toHaveBeenCalled();
+    expect(r.closed).toBe(1);
+    const data = (updateMock.mock.calls.at(-1)![0] as { data: Record<string, unknown> }).data;
+    expect(data.status).toBe("failed");
+    expect(String(data.errorMessage)).toMatch(/^Interrompu \(job figé\) : /);
+  });
+
+  it("un job du plan encore en vol dans BullMQ n'est pas touché", async () => {
+    const { queue } = makeQueue("active");
+    findManyMock.mockResolvedValue([
+      {
+        id: "p1",
+        contentType: "blog_from_title",
+        targetSearchIntent: "informational",
+        inputPayload: {},
+        retryCount: 0,
+        status: "running",
+        idempotencyKey: "plan365:v1:C002",
+      },
+    ]);
+    updateMock.mockClear();
+    const r = await sweepStuckJobs(queue, DEFAULT_RECOVERY_SETTINGS, 9);
+    expect(r.closed).toBe(0);
+    expect(updateMock).not.toHaveBeenCalled();
   });
 });

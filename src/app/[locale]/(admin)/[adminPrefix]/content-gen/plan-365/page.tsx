@@ -76,7 +76,7 @@ export default async function Plan365Page({
   searchParams,
 }: PageProps): Promise<React.ReactElement> {
   const { locale, adminPrefix } = await params;
-  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("ecriture", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) {
     return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   }

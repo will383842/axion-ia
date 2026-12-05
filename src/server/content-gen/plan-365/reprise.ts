@@ -24,6 +24,8 @@ export const ESSAIS_REPRISE_PLAN_MAX = 6;
 export const ESSAIS_REPRISE_INCONNU_MAX = 2;
 /** Marqueur écrit par la console quand une personne remet un sujet en jeu. */
 export const PREFIXE_REMISE_EN_JEU = "[remis en jeu] ";
+/** Marqueur écrit par le balayage des jobs figés sur un job du plan : repris par la reprise du plan. */
+export const PREFIXE_INTERROMPU_FIGE = "Interrompu (job figé) : ";
 /** Clé `ContentGenConfig` : identifiants de sujets au titre daté périmé, remis en jeu à la main. */
 export const CLE_REMISES_PLAN_365 = "plan365_remises_en_jeu";
 /** Clé `ContentGenConfig` : dernière alerte « sujets reportés » (une par état et par jour). */
@@ -41,6 +43,7 @@ export type CategorieJobPlan =
   | "kill_switch"
   | "verrou_mot_cle"
   | "remis_en_jeu"
+  | "interrompu_fige"
   | "inconnu_reprenable"
   | "essais_epuises"
   | "echec_definitif"
@@ -67,6 +70,8 @@ export interface DiagnosticJobPlan {
 
 const MOTIFS_PLAFOND = [
   /plafond/i,
+  /r[ée]serve qualiopi/i,
+  /limite de relectures/i,
   /quota/i,
   /cap atteint/i,
   /cost cap/i,
@@ -132,6 +137,12 @@ export function diagnostiquerJobPlan(job: JobPlanVue): DiagnosticJobPlan {
   }
 
   // failed
+  if (msg.startsWith(PREFIXE_INTERROMPU_FIGE)) {
+    return reprendre(
+      "interrompu_fige",
+      "interrompu en route (worker arrêté, kill switch, panne de file)",
+    );
+  }
   if (msg.startsWith(PREFIXE_REMISE_EN_JEU)) {
     return reprendre("remis_en_jeu", "remis en jeu à la main");
   }
@@ -220,7 +231,11 @@ export function resumeVide(r: ResumeEtatPlan): boolean {
   return r.reportes === 0 && r.perimes === 0 && r.bloques === 0 && r.enReprise === 0;
 }
 
-/** Signature d'un état pour ne pas répéter la même alerte le même jour. */
+/**
+ * Signature d'un état pour ne pas répéter l'alerte : une par jour de Paris, et une de plus
+ * seulement quand le nombre de sujets bloqués ou périmés change (ce qui demande une personne).
+ * Reportés et en reprise bougent à chaque tick : ils ne relancent jamais l'alerte.
+ */
 export function signatureEtat(jour: string, r: ResumeEtatPlan): string {
-  return `${jour}|${r.reportes}|${r.perimes}|${r.bloques}|${r.enReprise}`;
+  return `${jour}|${r.perimes}|${r.bloques}`;
 }
