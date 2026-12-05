@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
   captureException: vi.fn(),
   messagesFindMany: vi.fn(),
   fileUpdateMany: vi.fn(),
+  brouillonFind: vi.fn(),
+  refusFind: vi.fn(),
   annoncesFindMany: vi.fn(),
   brouillonFind: vi.fn(),
   refusFind: vi.fn(),
@@ -85,6 +87,10 @@ beforeEach(() => {
   h.pieceFindMany.mockResolvedValue([]);
   h.commissionFindMany.mockResolvedValue([]);
   h.fileUpdateMany.mockResolvedValue({ count: 0 });
+  h.brouillonFind.mockReset();
+  h.refusFind.mockReset();
+  h.brouillonFind.mockResolvedValue(null);
+  h.refusFind.mockResolvedValue(null);
   h.annoncesFindMany.mockResolvedValue([]);
   h.brouillonFind.mockReset();
   h.refusFind.mockReset();

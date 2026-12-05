@@ -777,13 +777,15 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la commission vient d'être virée",
     source: "features/apporteurs-reseau/envois.ts",
   },
-  // Annonce d'un challenge (fiche A2) : gabarit livré au worker AVANT son émetteur (fiche A3, `source` à remplacer par
-  // `features/apporteurs-reseau/etape-annonce-challenge.ts`). Rien ne l'envoie encore.
+  // Annonce d'un challenge (fiches A2 et A3) : envoyée par l'étape du worker, éteinte par défaut
+  // (`APPORTEUR_CHALLENGES_ANNONCE_ENABLED`).
   "apporteur-challenge-annonce": {
     categorie: "recrutement",
     quand:
-      "Une fois, au passage du matin, le jour d'annonce d'un challenge publié — rien ne l'envoie encore (gabarit livré avant son émetteur)",
+      "Une fois, au passage du matin, le jour d'annonce d'un challenge publié (interrupteur éteint par défaut)",
     destinataire: "l'apporteur sous contrat avant le jour d'annonce",
+    // Le fichier qui met en file est `envois.ts` (comme les autres gabarits du réseau) ; l'étape qui le déclenche est
+    // `etape-annonce-challenge.ts`.
     source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-lien-espace": {

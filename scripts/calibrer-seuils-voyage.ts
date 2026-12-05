@@ -14,7 +14,7 @@
  *
  * et affiche min / p50 / p90 / p95 / p99 / max. Aucun UPDATE / INSERT / DELETE.
  *
- * USAGE : `pnpm tsx scripts/calibrer-seuils-voyage.ts [--echantillon=300]`
+ * USAGE : `pnpm tsx scripts/calibrer-seuils-voyage.ts [--echantillon=300] [--paires=idA:idB,…]`
  * (DATABASE_URL de la base à mesurer ; lancer APRÈS le rattrapage, cf. R36).
  *
  * Lecture du résultat : poser `CONTENT_DEDUP_DUPLICATE_THRESHOLD_VOYAGE` juste au-dessus
@@ -105,6 +105,30 @@ async function main(): Promise<void> {
     "Paires aléatoires (bruit de fond)",
     paires.map((r) => Number(r.sim)),
   );
+
+  // 2 bis. PAIRES RÉELLES nommées : `--paires=idA:idB,idC:idD` (ids d'articles publiés). À fournir :
+  // des doublons connus (doivent dépasser 0,85) ET des sujets voisins mais distincts (doivent rester
+  // dessous). C'est la seule mesure qui valide le seuil B06 (`cosinusBloque`, 0,85) sur Voyage.
+  const argPaires = process.argv.find((a) => a.startsWith("--paires="));
+  if (argPaires) {
+    console.log("\nPaires réelles (cosinus Voyage ; seuil B06 actuel : 0,85)");
+    for (const p of argPaires.slice(9).split(",").filter(Boolean)) {
+      const [a, b] = p.split(":");
+      if (!a || !b || !/^[0-9a-f-]{36}$/i.test(a) || !/^[0-9a-f-]{36}$/i.test(b)) {
+        console.log(`  ${p} : paire invalide (attendu idA:idB, UUID)`);
+        continue;
+      }
+      const r = (await prisma.$queryRawUnsafe(
+        `SELECT (1 - (x.embedding_voyage <=> y.embedding_voyage))::float8 AS sim
+           FROM articles x, articles y
+          WHERE x.id = $1::uuid AND y.id = $2::uuid
+            AND x.embedding_voyage IS NOT NULL AND y.embedding_voyage IS NOT NULL`,
+        a,
+        b,
+      )) as Array<{ sim: number }>;
+      console.log(`  ${a} ~ ${b} : ${r[0] ? Number(r[0].sim).toFixed(4) : "vecteur absent"}`);
+    }
+  }
 
   // 3. Distance à la référence de voix de marque.
   const ref = await prisma.contentGenConfig.findUnique({

@@ -20066,7 +20066,7 @@ model TeamMemberRedirection {
 model TeamMemberTexte {
   id             String     @id @default(uuid()) @db.Uuid
   memberId       String     @map("member_id") @db.Uuid
-  member         TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member         TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   /// Identifiant de question (ex. `etape_2_texte`).
   section        String     @db.VarChar(40)
   /// `origine` | `personne` | `amelioree` | `will`
@@ -20092,7 +20092,7 @@ model TeamMemberTexte {
 model TeamPageAmelioration {
   id                 String     @id @default(uuid()) @db.Uuid
   memberId           String     @map("member_id") @db.Uuid
-  member             TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  member             TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   /// `amelioration` | `similarite`
   nature             String     @db.VarChar(16)
   /// `en_attente` | `en_cours` | `terminee` | `terminee_partielle` | `repli` | `eteinte`

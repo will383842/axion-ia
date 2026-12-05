@@ -249,6 +249,23 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
+  const brouillon = a
+    ? await Promise.resolve(
+        prisma.teamPageBrouillon.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
+  const refus = a
+    ? await Promise.resolve(
+        prisma.teamPageRefus.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
   // Annonces de challenge (fiche A1) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const annonces = a
     ? await Promise.resolve(
