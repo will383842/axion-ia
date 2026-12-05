@@ -13,9 +13,9 @@ import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import {
   NOTE_PREUVE_MIN,
-  baseSlug,
   candidatsSlug,
   champsFicheSchema,
   identiteFicheSchema,
@@ -127,10 +127,9 @@ async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<bool
 async function premierSlugLibre(
   tx: Tx,
   base: string,
-  category: string,
   exclureId?: string,
 ): Promise<string | null> {
-  for (const candidat of candidatsSlug(base, category)) {
+  for (const candidat of candidatsSlug(base)) {
     if (!slugSchema.safeParse(candidat).success) continue;
     if (await slugLibre(tx, candidat, exclureId)) return candidat;
   }
@@ -210,14 +209,17 @@ export async function proposerSlugCollaborateur(entree: {
       : null,
   );
   if (lieu === "inconnu") return { ok: false, erreur: "Lieu inconnu." };
-  const ville =
-    lieu.citySlug !== null ? lieu.locationLabel?.replace(/\s*\(.*\)$/, "") : lieu.departmentCode;
+  const villeDuLieu =
+    lieu.citySlug !== null ? (lieu.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
   const exclure =
     entree.excluId && idSchema.safeParse(entree.excluId).success ? entree.excluId : undefined;
   const slug = await premierSlugLibre(
     prisma,
-    baseSlug([parse.data.firstName, ville]),
-    parse.data.category,
+    racineSlugPage(parse.data.firstName, {
+      ville: villeDuLieu,
+      codeDepartement: lieu.departmentCode,
+      afficherVille: lieu.citySlug !== null,
+    }) ?? "collaborateur",
     exclure,
   );
   return slug ? { ok: true, slug } : { ok: false, erreur: "Aucun slug libre trouvé." };
@@ -328,11 +330,16 @@ export async function creerCollaborateur(
             champs: { slug: "Déjà pris" },
           };
       } else {
-        const ville =
-          lieu.citySlug !== null
-            ? lieu.locationLabel?.replace(/\s*\(.*\)$/, "")
-            : lieu.departmentCode;
-        slug = await premierSlugLibre(tx, baseSlug([v.firstName, ville]), v.category);
+        const villeDuLieu =
+          lieu.citySlug !== null ? (lieu.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
+        slug = await premierSlugLibre(
+          tx,
+          racineSlugPage(v.firstName, {
+            ville: villeDuLieu,
+            codeDepartement: lieu.departmentCode,
+            afficherVille: lieu.citySlug !== null,
+          }) ?? "collaborateur",
+        );
         if (!slug) return { ok: false as const, erreur: "Aucun slug libre trouvé." };
       }
 

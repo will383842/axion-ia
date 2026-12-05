@@ -41,7 +41,7 @@ vi.mock("../../photo-collaborateur", () => ({
 }));
 
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../jeton";
-import { lireInvitation, soumettreQuestionnaire } from "../questionnaire";
+import { lireInvitation, premierSlugLibre, soumettreQuestionnaire } from "../questionnaire";
 
 const JETON = genererJetonQuestionnaire();
 const HASH = hacherJetonQuestionnaire(JETON);
@@ -145,6 +145,20 @@ describe("lireInvitation : message neutre identique", () => {
   it("un jeton mal formé ne touche pas la base", async () => {
     expect(await lireInvitation("../../etc")).toEqual({ etat: "neutre" });
     expect(m.inv.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("premierSlugLibre", () => {
+  it("homonyme au même endroit : marie-lyon pris → marie-lyon-2", async () => {
+    const tx = {
+      teamMember: {
+        findFirst: vi.fn(async ({ where }: { where: { OR: { slug?: string }[] } }) =>
+          where.OR[0]!.slug === "marie-lyon" ? { id: "x" } : null,
+        ),
+      },
+      authorProfile: { findUnique: vi.fn(async () => null) },
+    };
+    expect(await premierSlugLibre(tx as never, "marie-lyon")).toBe("marie-lyon-2");
   });
 });
 

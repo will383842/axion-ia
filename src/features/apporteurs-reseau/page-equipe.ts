@@ -25,7 +25,7 @@ import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
 import { TEAM_CONSENT_VERSION_COURANTE, schemaReponse } from "@/lib/equipe/donnees";
-import { baseSlug } from "@/lib/equipe/console/schemas";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -293,7 +293,15 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           });
           if (r.count !== 1) throw new Abandon("indisponible");
         } else {
-          const nouveauSlug = await premierSlugLibre(t, baseSlug([prenom.prenom]), "apporteur");
+          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const nouveauSlug = await premierSlugLibre(
+            t,
+            racineSlugPage(prenom.prenom, {
+              ville: villeDuLieu,
+              codeDepartement: lieu.departmentCode,
+              afficherVille: entree.afficherVille === true,
+            }) ?? "collaborateur",
+          );
           const cree = await t.teamMember.create({
             data: { slug: nouveauSlug, category: "apporteur", ...donnees, showOnMap: false },
             select: { id: true },
