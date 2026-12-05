@@ -54,13 +54,7 @@ async function verifier(page: Page, url: string, nom: string): Promise<void> {
   const erreurs: string[] = [];
   const surConsole = (m: { type(): string; text(): string }): void => {
     if (m.type() !== "error") return;
-    // Un script inline refusé par la CSP du site (sans nonce) n'est pas une erreur de la console
-    // des apporteurs : il se produit sur la coque admin. On le CONSIGNE dans le rapport (annotation)
-    // sans faire échouer le parcours ; toute autre erreur de console reste bloquante.
-    if (/Content Security Policy/i.test(m.text())) {
-      test.info().annotations.push({ type: "csp-inline-script", description: nom });
-      return;
-    }
+    // Toute erreur de console est bloquante, violation de CSP comprise : aucun filtre.
     erreurs.push(`console : ${m.text()}`);
   };
   const surException = (e: Error): void => {
