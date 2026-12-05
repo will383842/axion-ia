@@ -127,7 +127,13 @@ export async function refreshUpcomingCalendlyEvents(
         // jamais recopié : si quelqu'un change le placeholder là-bas, ce filtre
         // le suit. `enrich` ne réécrit pas un champ déjà rempli (`setIfEmpty`
         // n'écrit que sur `null`), donc le marqueur survit à tout passage.
-        NOT: { inviteeName: ERASED_PLACEHOLDER },
+        //
+        // 🔴 Écrit `OR [null, différent de…]` et PAS `NOT: { inviteeName: … }` : ce `NOT` écarte
+        // aussi les lignes dont le nom est NULL (mesuré sur Postgres : 1 ligne sans le NOT, 0
+        // avec). Or une réservation créée pendant un hoquet de l'API Calendly n'a ni nom ni
+        // e-mail : c'est précisément la ligne que ce sondage doit enrichir. Écartée, elle ne
+        // l'était jamais, et la personne ne recevait ni confirmation ni rappel.
+        AND: [{ OR: [{ inviteeName: null }, { inviteeName: { not: ERASED_PLACEHOLDER } }] }],
       },
       // Les plus proches d'abord : c'est là que l'information a le plus de valeur.
       orderBy: [{ startTime: "asc" }, { capturedAt: "desc" }],
