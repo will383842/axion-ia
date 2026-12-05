@@ -585,7 +585,9 @@ describe("branchements (verrous de source)", () => {
       .join("\n");
     expect(imports).not.toMatch(/server-only|next\/cache/);
     // C1a : seul `photo-variantes` (sans `server-only`) est permis, pour la liste unique des fichiers.
-    expect(imports).not.toMatch(/server\/equipe\/(?!photo-variantes")|equipe\/revalider(?!-distant)/);
+    expect(imports).not.toMatch(
+      /server\/equipe\/(?!photo-variantes")|equipe\/revalider(?!-distant)/,
+    );
     expect(imports).toMatch(/@\/server\/equipe\/photo-variantes"/);
   });
 });
