@@ -22,7 +22,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { embed, buildEmbeddingInput, OPENAI_EMBEDDING_DIMENSION } from "./openai-embedder";
 import { embedVoyage, VOYAGE_EMBEDDING_DIMENSION } from "./voyage-embedder";
 import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
-import { getEmbeddingProvider } from "./embedding-provider";
+import { getEmbeddingProvider, type EmbeddingProvider } from "./embedding-provider";
 import { buildVoyageEmbeddingText } from "./texte-a-vectoriser";
 
 export interface PersistArticleEmbeddingInput {
@@ -32,6 +32,11 @@ export interface PersistArticleEmbeddingInput {
   readonly bodyText?: string;
   /** HTML stocké (article_translations.body) : repli de bodyText vide, comme au rattrapage. */
   readonly bodyHtml?: string;
+  /**
+   * Force le fournisseur (sinon `CONTENT_EMBEDDING_PROVIDER`). La publication passe `voyage` :
+   * la porte qualité (B06) compare contre `embedding_voyage`, OpenAI n'est plus utilisé.
+   */
+  readonly provider?: EmbeddingProvider;
 }
 
 export interface PersistArticleEmbeddingResult {
@@ -69,7 +74,7 @@ export async function persistArticleEmbedding(
   input: PersistArticleEmbeddingInput,
 ): Promise<PersistArticleEmbeddingResult> {
   try {
-    const provider = getEmbeddingProvider();
+    const provider = input.provider ?? getEmbeddingProvider();
     // Voyage : fabrication unique, partagée avec le rattrapage (texte-a-vectoriser.ts).
     const text =
       provider === "voyage"
@@ -164,7 +169,7 @@ export async function persistArticleEmbedding(
         error: err instanceof Error ? err.message : String(err),
       }),
     );
-    if (getEmbeddingProvider() === "voyage") {
+    if ((input.provider ?? getEmbeddingProvider()) === "voyage") {
       await invaliderEmbeddingVoyage(prisma, input.articleId);
     }
     return { persisted: false, reason: "exception" };

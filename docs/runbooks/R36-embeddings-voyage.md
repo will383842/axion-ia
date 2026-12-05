@@ -49,3 +49,36 @@ Elle est stockée séparément (`brand_voice_reference_embedding_voyage`), la r�
 - **Article refusé par Voyage (4xx)** : il reste `NULL` et revient en tête chaque nuit (lot rejoué article par article). Au-delà de 60 fautifs consécutifs en tête, le rattrapage s'arrête sur « lots consécutifs en échec ». Mise à l'écart persistante : suite.
 - **Doublons** : `findNearestArticles` et `verdictPourVoisinLePlusProche` sont préparés mais **non branchés** (aucun appelant hors tests).
 - **Clé Voyage refusée (401/403)** : le rattrapage s'arrête avec `stoppedReason: "auth"`, visible seulement dans `embeddings_voyage_last_run` ; aucune alerte n'est levée.
+
+## 7. B06 de la porte qualité sur Voyage (décembre 2026 : plus aucun OpenAI)
+
+**Constat (prod, 05/12)** : B06 (« unicité sémantique ») calculait le vecteur du brouillon avec le fournisseur de `CONTENT_EMBEDDING_PROVIDER` (défaut `openai`) : « embedding OpenAI indisponible », donc B06 « non évalué » et l'article retenu. Décision du dirigeant : OpenAI n'est plus utilisé du tout.
+
+**Ce qui change** : la porte (`porte-qualite-contexte-reel-io.ts`) calcule TOUJOURS le vecteur du brouillon avec Voyage (`voyage-3`, 1024 dim), même texte que les articles publiés (`buildVoyageEmbeddingText`), et le compare à `articles.embedding_voyage` (vecteurs des articles publiés ; colonne `vector(1024)`, déjà créée par la migration `20261126130000`, **aucune nouvelle migration**) et aux contenus en file (vectorisés à la volée, 15 au plus). La publication (`content-publish-worker`) écrit désormais `embedding_voyage` quelle que soit la variable. `CONTENT_EMBEDDING_PROVIDER` n'est PAS modifiée : la dérive de voix de marque et le garde de doublons de l'équipe restent sur leur réglage actuel (voir §4 : aucune bascule globale n'est faite ici).
+
+**Fail-closed, inchangé** : clé Voyage absente, panne, coupure d'urgence, vecteur de mauvaise dimension, ou UN SEUL article publié sans vecteur → B06 « indisponible » (jamais « aucun voisin »). Seuils inchangés : `cosinusBloque` 0,85, `cosinusAlerte` 0,80, `cosinusProximiteMin` 0,70 (`porte-qualite/reglages.ts`).
+
+### Rattrapage des vecteurs (obligatoire avant que B06 puisse répondre)
+
+```bash
+# essai à blanc : nombre d'articles et coût estimé, n'appelle pas Voyage
+docker exec <worker> node_modules/.bin/tsx src/server/content-gen/dedup/rattraper-voyage.ts
+# réel (appel Voyage payant, faible) ; relançable, n'écrit que les colonnes NULL
+docker exec <worker> node_modules/.bin/tsx src/server/content-gen/dedup/rattraper-voyage.ts --ecrire
+```
+
+Coût : tokens ≈ caractères / 3 (texte tronqué à 500 mots + titre + méta par article), × prix voyage-3 (0,06 USD / million de tokens par défaut, **indicatif : vérifier la grille Voyage**, surchargeable par `VOYAGE_PRIX_USD_PAR_MILLION`). Ordre de grandeur : ~1 000 tokens par article, soit ~0,00006 USD par article. Plafond 2 000 articles par commande (`--max=N`). Contrôle : `SELECT count(*) FROM articles WHERE status='published' AND embedding_voyage IS NULL;` → 0.
+
+### Calibrage du seuil 0,85 : NON MESURÉ sur Voyage (à faire AVANT de s'y fier)
+
+0,85 a été posé comme **hypothèse** (commentaire de `reglages.ts`, § 7.2 de la conception), à l'origine sur des embeddings OpenAI ; les seuils Voyage de `embedding-provider.ts` sont eux aussi « provisoires, repris d'OpenAI faute de mesure ». Aucune mesure Voyage n'existe dans le dépôt, et ce lot n'a pas accès aux vecteurs de production : **le seuil n'est donc pas modifié**. Après le rattrapage :
+
+```bash
+pnpm tsx scripts/calibrer-seuils-voyage.ts --echantillon=300 --paires=<idA>:<idB>,<idC>:<idD>
+```
+
+Fournir des **paires réelles** : (1) des doublons ou quasi-doublons connus, qui doivent dépasser 0,85 ; (2) des sujets proches mais légitimement distincts, qui doivent rester dessous. Lire aussi p99 du bruit de fond (paires aléatoires) : `cosinusBloque` doit être au-dessus. Consigner ici le résultat daté, et ne modifier `cosinusBloque` / `cosinusAlerte` que sur cette mesure (changement de version de la porte, § 3 règle 4).
+
+| Date           | Paires doublons (min) | Paires distinctes (max) | p99 bruit de fond | Décision |
+| -------------- | --------------------- | ----------------------- | ----------------- | -------- |
+| _à renseigner_ |                       |                         |                   |          |
