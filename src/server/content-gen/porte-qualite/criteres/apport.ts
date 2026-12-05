@@ -78,8 +78,31 @@ function verifier(
   }
 }
 
+const norme = (t: string): string => t.replace(/\s+/g, " ").trim().toLowerCase();
+
+/**
+ * Un apport conservé dans la sortie du job ne compte que si le corps publié le contient : son
+ * texte en entier, et chacun de ses liens. Une sortie forgée ou un texte réécrit depuis ne passe pas.
+ */
+export function apportPresentDansLeCorps(a: ApportMarque, corpsHtml: string): boolean {
+  const corps = nettoyer(corpsHtml);
+  const t = norme(texteDe(nettoyer(a.html)));
+  if (t === "" || !norme(texteDe(corps)).includes(t)) return false;
+  const hrefs = new Set(liens(corps).map((l) => l.href));
+  return liens(nettoyer(a.html)).every((l) => hrefs.has(l.href));
+}
+
+function apportsDuContenu(c: ContenuPorte): ApportMarque[] {
+  const marques = extraireApports(c.corpsHtml);
+  const vus = new Set(marques.map((a) => `${a.type}|${norme(a.html)}`));
+  const conserves = (c.apportsConserves ?? []).filter(
+    (a) => !vus.has(`${a.type}|${norme(a.html)}`) && apportPresentDansLeCorps(a, c.corpsHtml),
+  );
+  return [...marques, ...conserves];
+}
+
 export function evaluerB07(c: ContenuPorte, x: ContextePorte, r: ReglagesPorte): ResultatBrut {
-  const apports = extraireApports(c.corpsHtml);
+  const apports = apportsDuContenu(c);
   if (apports.length === 0) {
     return {
       statut: "echec",

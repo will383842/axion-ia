@@ -11,7 +11,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
-import { CRITERES_PHOTO } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +26,38 @@ export const metadata: Metadata = {
 };
 
 const JOUR = (d: Date | string) => new Date(d).toISOString().slice(0, 16).replace("T", " ");
+
+/** JJ/MM/AAAA, heure de Paris. */
+const JJMMAAAA = (d: Date | string) =>
+  new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(new Date(d));
+
+type ControleRegistre = { dernierControleAt: Date; etat: string; etatDepuis: Date };
+
+/** Phrase du contrôle périodique du registre (table du contrôle, jamais une lecture en direct). */
+function phraseRegistre(c: ControleRegistre | null | undefined): string {
+  if (!c) return "Registre (SIREN) : aucun contrôle depuis la contresignature.";
+  const debut = `Registre (SIREN) : dernier contrôle le ${JJMMAAAA(c.dernierControleAt)}`;
+  if (c.etat === "active") return `${debut} — entreprise active.`;
+  if (c.etat === "fermee")
+    return `${debut} — entreprise fermée depuis le ${JJMMAAAA(c.etatDepuis)}.`;
+  return `${debut} — entreprise introuvable.`;
+}
+
+/** Première ligne de la liste « Accords » : version de l'accord de publication. */
+function phraseAccordPublication(m: {
+  publicationConsentAt: Date | null;
+  publicationConsentVersion: string | null;
+}): string {
+  if (aAccordPageV2(m) && m.publicationConsentAt) {
+    return `Accord de publication v2 : donné le ${JJMMAAAA(m.publicationConsentAt)}.`;
+  }
+  return `Accord de publication : version ${m.publicationConsentVersion ?? "inconnue"}. La mise en ligne sera refusée tant que la personne n'a pas donné l'accord v2.`;
+}
 
 export default async function AValiderPage({
   params,
@@ -66,7 +98,7 @@ export default async function AValiderPage({
       ) : fiches.length === 0 ? (
         <p>Aucune fiche à valider.</p>
       ) : (
-        fiches.map(({ m, reponse }) => {
+        fiches.map(({ m, reponse, registre }) => {
           const idx = evaluerIndexabilite(m);
           const lue = reponse ? lireReponseQuestionnaire(reponse.answers) : null;
           const lignes: Array<[string, string | null, string | null]> = [
@@ -131,12 +163,8 @@ export default async function AValiderPage({
               <section aria-label="Accords reçus" className="space-y-1">
                 <h3 className="font-semibold">Accords et attestation</h3>
                 <ul className="list-disc pl-5">
-                  <li>
-                    Publication :{" "}
-                    {m.publicationConsentAt
-                      ? `reçu le ${JOUR(m.publicationConsentAt)} (${m.publicationConsentVersion ?? "version inconnue"})`
-                      : "NON reçu — la publication sera refusée"}
-                  </li>
+                  <li>{phraseAccordPublication(m)}</li>
+                  {m.apporteurReseauId ? <li>{phraseRegistre(registre)}</li> : null}
                   <li>
                     Photo :{" "}
                     {m.photoConsentAt
@@ -248,8 +276,16 @@ async function lire() {
           orderBy: { submittedAt: "desc" },
           select: { memberId: true, answers: true, submittedAt: true },
         });
+  const dossiers = membres.flatMap((m) => (m.apporteurReseauId ? [m.apporteurReseauId] : []));
+  const controles =
+    dossiers.length === 0
+      ? []
+      : await prisma.apporteurControleRegistre.findMany({
+          where: { apporteurId: { in: dossiers } },
+        });
   return membres.map((m) => ({
     m,
     reponse: reponses.find((r) => r.memberId === m.id) ?? null,
+    registre: controles.find((c) => c.apporteurId === m.apporteurReseauId) ?? null,
   }));
 }

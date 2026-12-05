@@ -171,8 +171,6 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-invitation-relance",
       // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
       "apporteur-page-invitation",
-      // Chantier Avis (L8) : gabarits livrés avant leur émetteur, rien ne part encore.
-      "avis-publie",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",

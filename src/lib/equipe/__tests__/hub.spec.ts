@@ -17,6 +17,7 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
   linkedinUrl: null,
   websiteUrl: null,
   citySlug: null,
+  afficherVille: true,
   departmentCode: null,
   locationLabel: null,
   latitude: null,
@@ -36,6 +37,8 @@ const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
 const point = (p: Partial<PointCarteMembre> & { slug: string }): PointCarteMembre => ({
   firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
   category: "developpeur",
+  citySlug: null,
+  afficherVille: true,
   locationLabel: "Lyon",
   departmentCode: "69",
   latitude: 45.7,
