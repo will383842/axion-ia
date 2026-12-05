@@ -1098,6 +1098,10 @@ jobs:
           # de RIB) lit IBAN_EMPREINTE_SECRET, APPORTEUR_CHANGEMENT_IBAN_ENABLED et PII_ENCRYPTION_KEY : posés par
           # l'étape « Secrets éphémères des parcours apporteurs » (aléatoires à chaque run, jamais en dur).
           APPORTEURS_VALIDATION_RDV: "true"
+          # File d'e-mails ALLUMÉE pour cette étape seulement (le job la coupe pour le build) : les
+          # parcours apporteurs lisent la file. Redis est le service LOCAL du job et AUCUN worker ne
+          # tourne : les messages restent en file, rien n'est envoyé.
+          BULLMQ_DISABLED: "false"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
           # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,
