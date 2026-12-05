@@ -51,7 +51,8 @@ export function fausseBase(): FausseBase {
       garde();
       let count = 0;
       for (const d of data) {
-        if (lignes.some((l) => cle(l) === cle(d))) continue;
+        // Comme Postgres : un NULL dans la clé unique n'est jamais égal à un autre NULL.
+        if (d["entiteId"] != null && lignes.some((l) => cle(l) === cle(d))) continue;
         lignes.push({
           role: null,
           offre: null,

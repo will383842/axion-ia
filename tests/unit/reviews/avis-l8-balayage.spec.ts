@@ -289,3 +289,29 @@ describe("balayage — robustesse", () => {
     expect(JSON.stringify(b)).not.toContain("@");
   });
 });
+
+describe("invitation manuelle sans entité : règle des 90 jours par adresse (C11)", () => {
+  const manuelle = (email: string, quand: Date) =>
+    creerInvitation(base, { publicCible: "client", motif: "manuel", email, prenom: "Léa" }, quand);
+
+  it("deux demandes à la même adresse en 90 jours → une seule ligne", async () => {
+    const a = (await manuelle("lea@exemple.fr", T0))!;
+    const b = (await manuelle("LEA@exemple.fr", dans(30)))!;
+    expect(a.creee).toBe(true);
+    expect(b).toEqual({ id: a.id, creee: false });
+    expect(base.lignes).toHaveLength(1);
+  });
+
+  it("au-delà de 90 jours → nouvelle ligne ; adresse différente → nouvelle ligne", async () => {
+    await manuelle("lea@exemple.fr", T0);
+    expect((await manuelle("lea@exemple.fr", dans(91)))!.creee).toBe(true);
+    expect((await manuelle("autre@exemple.fr", dans(1)))!.creee).toBe(true);
+    expect(base.lignes).toHaveLength(3);
+  });
+
+  it("une invitation révoquée ne bloque pas la suivante", async () => {
+    const a = (await manuelle("lea@exemple.fr", T0))!;
+    base.lignes.find((l) => l.id === a.id)!.revoqueeAt = T0;
+    expect((await manuelle("lea@exemple.fr", dans(5)))!.creee).toBe(true);
+  });
+});
