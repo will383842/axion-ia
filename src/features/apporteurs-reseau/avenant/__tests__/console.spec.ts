@@ -385,6 +385,17 @@ describe("relancer l'avenant", () => {
 });
 
 describe("enregistrer l'acceptation", () => {
+  it("joint les trois pièces annoncées à l'e-mail envoyé", async () => {
+    h.ligneActive = { id: "L1", statut: "accepte", proposeAt: new Date(), relanceAt: null };
+    await enregistrerAcceptationAvenant(ID, new Date("2026-12-05T09:00:00Z"));
+    const e = h.envoyer.mock.calls[0]![0] as { attachments?: { filename: string }[] };
+    expect(e.attachments?.map((p) => p.filename)).toEqual([
+      "Avenant.pdf",
+      "Contrat.pdf",
+      "Preuve.pdf",
+    ]);
+  });
+
   const maintenant = new Date("2026-11-28T10:00:00Z");
   const ligneAcceptee = { id: "L1", statut: "accepte", pdfCle: "avenants/L1.pdf" };
 
