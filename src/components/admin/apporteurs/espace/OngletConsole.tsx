@@ -22,7 +22,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { periodeDepuis } from "@/features/apporteurs-reseau/stats-espace";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
 
-import { lireEncartPourEspace } from "@/app/apporteur/dossier/[id]/[jeton]/challenge/EncartChallenge";
+import { lireAffichePourEspace } from "@/app/apporteur/dossier/[id]/[jeton]/challenge/EncartChallenge";
 import { EspaceCadre } from "@/app/apporteur/dossier/[id]/[jeton]/EspaceCadre";
 import type { Onglet } from "@/app/apporteur/dossier/[id]/[jeton]/textes-espace";
 import type { ContexteEspace } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/contexte";
@@ -114,7 +114,7 @@ export async function OngletConsole({
       return <VueFactures dossier={dossier} contexte={contexte} vue={vue} releves={releves} />;
     }
     case "challenge": {
-      const vue = await lireEncartPourEspace();
+      const affiche = await lireAffichePourEspace();
       return (
         <EspaceCadre
           actif="challenge"
@@ -124,7 +124,7 @@ export async function OngletConsole({
           titre="Challenge"
           contexte={contexte}
         >
-          <VueChallenge ctx={contexte} vue={vue} />
+          <VueChallenge ctx={contexte} affiche={affiche} />
         </EspaceCadre>
       );
     }
