@@ -11,6 +11,7 @@ import {
   publishReviewAction,
   hideReviewAction,
   rejectReviewAction,
+  archiveReviewAction,
   replyReviewAction,
   toggleVerifiedReviewAction,
   toggleFeaturedReviewAction,
@@ -61,6 +62,9 @@ export async function hideForm(fd: FormData): Promise<void> {
 }
 export async function rejectForm(fd: FormData): Promise<void> {
   await executer(() => rejectReviewAction(EMPTY, fd));
+}
+export async function archiveForm(fd: FormData): Promise<void> {
+  await executer(() => archiveReviewAction(EMPTY, fd));
 }
 export async function replyForm(fd: FormData): Promise<void> {
   await executer(() => replyReviewAction(EMPTY, fd));
