@@ -1,0 +1,265 @@
+/**
+ * Lot L1 (conception § 6, tests 10 à 12) : appel réel au modèle des rôles de la chaîne.
+ * Aucun réseau, aucune base : réservation, appel et solde sont injectés. Chiffres FICTIFS.
+ */
+import { describe, expect, it, vi } from "vitest";
+import { BlogClaudeRefusError } from "../../providers/blog-claude";
+import type { GenerationRequest } from "../../providers/IProvider";
+import { FactCheckClaudeError, type ReponseMessages } from "../../clients/claude-search";
+import { MODELES_ROLES, type RoleChaine } from "../roles/commun";
+import {
+  creerAppelModeleChaine,
+  fraisFixesOutilsUsd,
+  roleBlogDeChaine,
+  type DependancesAppelChaine,
+} from "./appel-modele-io";
+
+const ENV_OK = { DATABASE_URL: "postgresql://u:p@db.interne:5432/axion" };
+
+function reponse(extra: Partial<ReponseMessages> = {}): ReponseMessages {
+  return {
+    content: [{ type: "text", text: '{"ok":true}' }],
+    stop_reason: "end_turn",
+    usage: { input_tokens: 1000, output_tokens: 500 },
+    ...extra,
+  };
+}
+
+function montage(over: Partial<DependancesAppelChaine> = {}) {
+  const reserver = vi.fn(async (_req: GenerationRequest) => ({
+    model: "m",
+    reservation: { id: "L1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 },
+  }));
+  const solder = vi.fn(async () => undefined);
+  const appeler = vi.fn(async (_corps: Record<string, unknown>) => reponse());
+  const appel = creerAppelModeleChaine("job1", "blog_article", {
+    reserver: reserver as unknown as NonNullable<DependancesAppelChaine["reserver"]>,
+    solder,
+    appeler,
+    env: ENV_OK,
+    ...over,
+  });
+  return { appel, reserver, solder, appeler };
+}
+
+const REQ = { system: "système", user: "utilisateur", maxTokens: 2000 };
+const avec = (role: RoleChaine, extra: Record<string, unknown> = {}) => ({
+  ...REQ,
+  role,
+  modele: MODELES_ROLES[role],
+  ...extra,
+});
+
+describe("L1 test 10 : réserver avant, solder au coût réel, écrire le rôle", () => {
+  it("réserve (avec le rôle) AVANT l'appel, puis solde au coût réel", async () => {
+    const ordre: string[] = [];
+    const m = montage();
+    m.reserver.mockImplementation(async () => {
+      ordre.push("reserver");
+      return { model: "m", reservation: { id: "L1", cumulJourUsd: 0, cumulMoisBlogUsd: 0 } };
+    });
+    m.appeler.mockImplementation(async () => {
+      ordre.push("appeler");
+      return reponse();
+    });
+    m.solder.mockImplementation(async () => {
+      ordre.push("solder");
+    });
+    const r = await m.appel(avec("redacteur"));
+    expect(ordre).toEqual(["reserver", "appeler", "solder"]);
+    // Opus 5.5 : 1000 × 4 + 500 × 20 par million = 0,014 $.
+    expect(r.coutUsd).toBeCloseTo(0.014, 6);
+    expect(m.solder).toHaveBeenCalledWith("L1", expect.closeTo(0.014, 6), {
+      input: 1000,
+      output: 500,
+    });
+    expect(r.texte).toBe('{"ok":true}');
+    // Le rôle de la chaîne est le dernier argument (écrit dans CostLedger.role) ; clé Opus.
+    const args = m.reserver.mock.calls[0] as unknown as unknown[];
+    expect(args[1]).toBe("chaine_opus");
+    expect(args[4]).toBe("redacteur");
+    expect((args[0] as GenerationRequest).jobId).toBe("job1");
+    expect((args[0] as GenerationRequest).model).toBe("claude-opus-5-5");
+  });
+
+  it("rôle Sonnet : clé chaine_sonnet, tarif Sonnet", async () => {
+    const m = montage();
+    const r = await m.appel(avec("verificateur"));
+    expect((m.reserver.mock.calls[0] as unknown as unknown[])[1]).toBe("chaine_sonnet");
+    expect(r.coutUsd).toBeCloseTo(0.007, 6);
+  });
+
+  it("recherches facturées et jetons de cache comptés dans le coût réel", async () => {
+    const m = montage();
+    m.appeler.mockResolvedValue(
+      reponse({
+        usage: {
+          input_tokens: 1000,
+          output_tokens: 500,
+          cache_read_input_tokens: 10_000,
+          server_tool_use: { web_search_requests: 3 },
+        },
+      }),
+    );
+    const r = await m.appel(avec("collecteur", { outils: ["web_search"], maxRecherches: 3 }));
+    // 1000×2 + 500×10 + 10000×0,1 = 8 000 /1e6 + 3 × 0,01
+    expect(r.coutUsd).toBeCloseTo(0.008 + 0.03, 6);
+  });
+
+  it("frais fixes des outils : recherches × 0,01 $ + lectures × 8 000 jetons d'entrée", async () => {
+    const f = fraisFixesOutilsUsd("claude-sonnet-5-5", {
+      ...REQ,
+      maxRecherches: 8,
+      maxLectures: 10,
+    });
+    expect(f).toBeCloseTo(8 * 0.01 + (10 * 8000 * 2) / 1e6, 6);
+    const m = montage();
+    await m.appel(
+      avec("collecteur", {
+        outils: ["web_search", "web_fetch"],
+        maxRecherches: 8,
+        maxLectures: 10,
+      }),
+    );
+    expect((m.reserver.mock.calls[0] as unknown as unknown[])[3]).toBeCloseTo(f, 6);
+  });
+
+  it("sans outil : aucun frais fixe, aucun champ `tools`", async () => {
+    const m = montage();
+    await m.appel(avec("expert"));
+    expect((m.reserver.mock.calls[0] as unknown as unknown[])[3]).toBe(0);
+    expect(m.appeler.mock.calls[0]![0]).not.toHaveProperty("tools");
+  });
+
+  it("outils demandés : web_search_20260318 et web_fetch_20260318 avec leurs bornes", async () => {
+    const m = montage();
+    await m.appel(
+      avec("strateg", { outils: ["web_search", "web_fetch"], maxRecherches: 5, maxLectures: 5 }),
+    );
+    const corps = m.appeler.mock.calls[0]![0] as { tools: Array<Record<string, unknown>> };
+    expect(corps.tools).toEqual([
+      { type: "web_search_20260318", name: "web_search", max_uses: 5 },
+      { type: "web_fetch_20260318", name: "web_fetch", max_uses: 5, max_content_tokens: 8000 },
+    ]);
+    expect(m.appeler.mock.calls[0]![0]).not.toHaveProperty("temperature");
+  });
+
+  it("sources : pages lues avec leur texte, résultats de recherche sans texte", async () => {
+    const m = montage();
+    m.appeler.mockResolvedValue(
+      reponse({
+        content: [
+          { type: "text", text: "x" },
+          {
+            type: "web_search_tool_result",
+            content: [{ url: "https://a.example/p", title: "A" }],
+          },
+          {
+            type: "web_fetch_tool_result",
+            content: {
+              type: "web_fetch_result",
+              url: "https://b.example/q",
+              content: { title: "B", source: { data: "texte de la page" } },
+            },
+          },
+        ],
+      }),
+    );
+    const r = await m.appel(avec("collecteur", { outils: ["web_fetch"], maxLectures: 1 }));
+    expect(r.sources).toEqual([
+      { url: "https://a.example/p", titre: "A" },
+      { url: "https://b.example/q", titre: "B", texte: "texte de la page" },
+    ]);
+  });
+
+  it("réservation refusée : l'API n'est jamais appelée, rien n'est soldé", async () => {
+    const m = montage();
+    m.reserver.mockRejectedValue(new BlogClaudeRefusError("plafond", "plafond_jour"));
+    await expect(m.appel(avec("redacteur"))).rejects.toMatchObject({ code: "plafond_jour" });
+    expect(m.appeler).not.toHaveBeenCalled();
+    expect(m.solder).not.toHaveBeenCalled();
+  });
+
+  it("erreur d'API : réservation conservée au maximum (aucun solde)", async () => {
+    const m = montage();
+    m.appeler.mockRejectedValue(new FactCheckClaudeError("HTTP 500", "appel", 500));
+    await expect(m.appel(avec("redacteur"))).rejects.toThrow("HTTP 500");
+    expect(m.solder).not.toHaveBeenCalled();
+  });
+
+  it("clé absente : rien n'est parti, la réservation est soldée à zéro", async () => {
+    const m = montage();
+    m.appeler.mockRejectedValue(new FactCheckClaudeError("Clé absente", "cle_absente"));
+    await expect(m.appel(avec("redacteur"))).rejects.toThrow();
+    expect(m.solder).toHaveBeenCalledWith("L1", 0, { input: 0, output: 0 });
+  });
+
+  it("usage absent : coût non établi, réservation maximale conservée", async () => {
+    const m = montage();
+    m.appeler.mockResolvedValue({ content: [{ type: "text", text: "x" }] });
+    await expect(m.appel(avec("redacteur"))).rejects.toMatchObject({ detail: "usage_absent" });
+    expect(m.solder).not.toHaveBeenCalled();
+  });
+
+  it("Opus n'est jamais une relecture : la clé du blog n'est ni `relecture` ni `court`", () => {
+    for (const r of Object.keys(MODELES_ROLES) as RoleChaine[]) {
+      expect(["chaine_opus", "chaine_sonnet"]).toContain(roleBlogDeChaine(r));
+    }
+    expect(roleBlogDeChaine("redacteur")).toBe("chaine_opus");
+    expect(roleBlogDeChaine("editeur")).toBe("chaine_sonnet");
+  });
+});
+
+describe("L1 test 11 : modèle imposé par le rôle", () => {
+  it("un modèle différent de MODELES_ROLES[role] est refusé avant toute réservation", async () => {
+    const m = montage();
+    await expect(
+      m.appel({ ...REQ, role: "redacteur", modele: "claude-sonnet-5-5" }),
+    ).rejects.toMatchObject({ code: "modele_interdit" });
+    await expect(
+      m.appel({ ...REQ, role: "verificateur", modele: "claude-opus-5-5" }),
+    ).rejects.toMatchObject({ code: "modele_interdit" });
+    expect(m.reserver).not.toHaveBeenCalled();
+    expect(m.appeler).not.toHaveBeenCalled();
+  });
+
+  it.each(["claude-haiku-5-5", "claude-haiku-4-5-20251001", "claude-fable-5", "gpt-5", ""])(
+    "le modèle « %s » est refusé",
+    async (modele) => {
+      const m = montage();
+      await expect(m.appel({ ...REQ, role: "editeur", modele })).rejects.toMatchObject({
+        code: "modele_interdit",
+      });
+      expect(m.reserver).not.toHaveBeenCalled();
+      expect(m.appeler).not.toHaveBeenCalled();
+    },
+  );
+
+  it("un rôle inconnu est refusé", async () => {
+    const m = montage();
+    await expect(
+      m.appel({ ...REQ, role: "inconnu" as RoleChaine, modele: "claude-opus-5-5" }),
+    ).rejects.toMatchObject({ code: "modele_interdit" });
+    expect(m.reserver).not.toHaveBeenCalled();
+  });
+
+  it("chaque rôle passe avec son propre modèle", async () => {
+    for (const role of Object.keys(MODELES_ROLES) as RoleChaine[]) {
+      const m = montage();
+      await expect(m.appel(avec(role))).resolves.toBeDefined();
+      expect(m.appeler.mock.calls[0]![0]).toMatchObject({ model: MODELES_ROLES[role] });
+    }
+  });
+});
+
+describe("L1 test 12 : sous stub.invalid, éteint sans requête", () => {
+  it("lève « éteint » sans réserver, sans appeler, sans solder", async () => {
+    const m = montage({ env: { DATABASE_URL: "postgresql://stub:stub@stub.invalid:5432/stub" } });
+    const err = await m.appel(avec("strateg")).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(BlogClaudeRefusError);
+    expect((err as BlogClaudeRefusError).code).toBe("eteint");
+    expect(m.reserver).not.toHaveBeenCalled();
+    expect(m.appeler).not.toHaveBeenCalled();
+    expect(m.solder).not.toHaveBeenCalled();
+  });
+});

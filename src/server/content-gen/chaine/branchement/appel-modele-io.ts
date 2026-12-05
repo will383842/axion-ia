@@ -1,0 +1,226 @@
+/**
+ * Appel réel au modèle pour les rôles de la chaîne éditoriale (lot L1, conception § 3.2, port « appel »).
+ *
+ * `creerAppelModeleChaine(jobId, contentType)` rend un `AppelModele` : l'implémentation réelle du
+ * port que les rôles reçoivent par injection. Pour chaque appel :
+ *  1. refuse un modèle différent de `MODELES_ROLES[role]` (et tout modèle hors Sonnet 5.5 / Opus 5.5 :
+ *     jamais Haiku, jamais Fable) AVANT toute réservation ;
+ *  2. RÉSERVE le coût maximal par `assertPlafondsClaude` (interrupteur du blog Claude, plafonds jour
+ *     et mois, réserve Qualiopi, suspension, plafond du job), frais fixes des outils compris
+ *     (recherches à 0,01 $ + lectures de pages) ; le rôle est écrit dans `CostLedger.role` ;
+ *  3. appelle l'API Messages avec `web_search` et `web_fetch` si le rôle en demande ;
+ *  4. SOLDE au coût réel (jetons + recherches) et rend `{ texte, coutUsd, sources }`.
+ *
+ * Éteint par défaut : rien ne l'appelle en production (le branchement est le lot L4). Sous l'URL
+ * stub de build (`stub.invalid`), il lève « éteint » sans aucune requête, ni base ni réseau.
+ *
+ * Une réservation refusée lève (`BlogClaudeRefusError`) SANS appeler l'API. Un appel qui échoue
+ * laisse la réservation au maximum (on compte trop, jamais trop peu), sauf clé absente (rien parti).
+ * `opus` n'incrémente pas `jugeMaxJour` : seul le rôle `relecture` du blog le fait.
+ */
+
+import { computeCost } from "../../providers/anthropic";
+import {
+  assertPlafondsClaude,
+  BlogClaudeRefusError,
+  type AccordBlogClaude,
+  type RoleChaineBlogClaude,
+} from "../../providers/blog-claude";
+import { solderReservation } from "../../providers/blog-claude-ledger";
+import type { GenerationRequest } from "../../providers/IProvider";
+import {
+  appelerMessagesApi,
+  FactCheckClaudeError,
+  PRIX_RECHERCHE_USD,
+  recherchesFacturees,
+  sourcesDeLaRecherche,
+  urlValide,
+  type AppelMessages,
+  type ReponseMessages,
+} from "../../clients/claude-search";
+import {
+  estimerCoutMax,
+  MODELE_OPUS,
+  MODELES_ROLES,
+  modeleAutorise,
+  type AppelModele,
+  type ReponseModele,
+  type RequeteModele,
+  type RoleChaine,
+  type SourceLue,
+} from "../roles/commun";
+
+export const OUTIL_RECHERCHE_CHAINE = "web_search_20260318";
+export const OUTIL_LECTURE_CHAINE = "web_fetch_20260318";
+/** Borne du texte d'une page lue (jetons) : alignée sur la réserve de `estimerCoutMax` (8 000). */
+export const JETONS_PAR_LECTURE_CHAINE = 8000;
+
+export interface DependancesAppelChaine {
+  readonly appeler?: AppelMessages;
+  readonly reserver?: (
+    req: GenerationRequest,
+    role: RoleChaineBlogClaude,
+    maintenant: Date,
+    fraisFixesUsd: number,
+    roleLedger: string,
+  ) => Promise<AccordBlogClaude>;
+  readonly solder?: typeof solderReservation;
+  /** Lecture de l'environnement (testable) : sert à détecter l'URL stub de build. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
+}
+
+/** Clé de modèle du blog Claude pour un rôle de la chaîne : Opus ou Sonnet. */
+export function roleBlogDeChaine(role: RoleChaine): RoleChaineBlogClaude {
+  return MODELES_ROLES[role] === MODELE_OPUS ? "chaine_opus" : "chaine_sonnet";
+}
+
+/** Frais fixes des outils ajoutés à la réservation : recherches payées + texte des pages lues. */
+export function fraisFixesOutilsUsd(modele: string, requete: RequeteModele): number {
+  const sansOutils = { ...requete, maxRecherches: 0, maxLectures: 0 };
+  return Math.max(0, estimerCoutMax(modele, requete) - estimerCoutMax(modele, sansOutils));
+}
+
+/** Pages RÉELLEMENT lues par `web_fetch` (texte), puis résultats de recherche (sans texte). */
+export function sourcesDeLaReponse(reponse: ReponseMessages): SourceLue[] {
+  const parUrl = new Map<string, SourceLue>();
+  for (const [url, titre] of sourcesDeLaRecherche(reponse).sources) {
+    parUrl.set(url, { url, titre });
+  }
+  for (const bloc of reponse.content) {
+    if (bloc.type !== "web_fetch_tool_result") continue;
+    const c = bloc.content as
+      | {
+          type?: unknown;
+          url?: unknown;
+          content?: { title?: unknown; source?: { data?: unknown } };
+        }
+      | undefined;
+    if (!c || c.type !== "web_fetch_result" || !urlValide(c.url)) continue;
+    const data = c.content?.source?.data;
+    const titre =
+      typeof c.content?.title === "string" ? c.content.title : (parUrl.get(c.url)?.titre ?? "");
+    parUrl.set(c.url, { url: c.url, titre, texte: typeof data === "string" ? data : "" });
+  }
+  return [...parUrl.values()];
+}
+
+function enOutils(requete: RequeteModele): Array<Record<string, unknown>> {
+  const outils: Array<Record<string, unknown>> = [];
+  const veutRecherche = requete.outils?.includes("web_search") === true;
+  const veutLecture = requete.outils?.includes("web_fetch") === true;
+  if (veutRecherche) {
+    outils.push({
+      type: OUTIL_RECHERCHE_CHAINE,
+      name: "web_search",
+      max_uses: Math.max(1, requete.maxRecherches ?? 1),
+    });
+  }
+  if (veutLecture) {
+    outils.push({
+      type: OUTIL_LECTURE_CHAINE,
+      name: "web_fetch",
+      max_uses: Math.max(1, requete.maxLectures ?? 1),
+      max_content_tokens: JETONS_PAR_LECTURE_CHAINE,
+    });
+  }
+  return outils;
+}
+
+/**
+ * Construit l'appel injecté dans les rôles. `jobId` porte les réservations : les plafonds jour et
+ * mois du blog Claude s'appliquent. Lève, sans requête, si la base est l'URL stub de build.
+ */
+export function creerAppelModeleChaine(
+  jobId: string,
+  contentType: string,
+  deps: DependancesAppelChaine = {},
+): AppelModele {
+  return async (requete): Promise<ReponseModele> => {
+    const env = deps.env ?? process.env;
+    if (env["DATABASE_URL"]?.includes("stub.invalid")) {
+      throw new BlogClaudeRefusError("Chaîne éditoriale : éteinte au build (URL stub)", "eteint");
+    }
+
+    const { role, modele } = requete;
+    // 1. Modèle imposé par le rôle : refus avant toute réservation, donc avant toute dépense.
+    const attendu = MODELES_ROLES[role];
+    if (attendu === undefined || modele !== attendu || !modeleAutorise(modele)) {
+      throw new BlogClaudeRefusError(
+        `Modèle « ${modele} » refusé pour le rôle « ${role} »`,
+        "modele_interdit",
+      );
+    }
+
+    const reserver = deps.reserver ?? assertPlafondsClaude;
+    const solder = deps.solder ?? solderReservation;
+    const appeler = deps.appeler ?? appelerMessagesApi;
+    const outils = enOutils(requete);
+
+    // 2. Réservation AVANT l'appel : une réservation refusée lève, l'API n'est pas atteinte.
+    const accord = await reserver(
+      {
+        jobId,
+        contentType,
+        role: "text",
+        systemPrompt: requete.system,
+        userPrompt: requete.user,
+        maxTokens: requete.maxTokens,
+        model: modele,
+      } as GenerationRequest,
+      roleBlogDeChaine(role),
+      new Date(),
+      outils.length > 0 ? fraisFixesOutilsUsd(modele, requete) : 0,
+      role,
+    );
+
+    // 3. Appel. Échec : réservation laissée au maximum, sauf clé absente (aucune requête partie).
+    let reponse: ReponseMessages;
+    try {
+      reponse = await appeler({
+        model: modele,
+        max_tokens: requete.maxTokens,
+        // Effort bas : la réflexion adaptative compte dans max_tokens (même réglage que le blog).
+        output_config: { effort: "low" },
+        system: requete.system,
+        messages: [{ role: "user", content: requete.user }],
+        ...(outils.length > 0 ? { tools: outils } : {}),
+      });
+    } catch (err) {
+      if (err instanceof FactCheckClaudeError && err.code === "cle_absente") {
+        await solder(accord.reservation.id, 0, { input: 0, output: 0 });
+      }
+      throw err;
+    }
+
+    // 4. Solde au coût RÉEL. Usage absent : coût non établi, réservation maximale conservée.
+    const usage = reponse.usage;
+    if (
+      !usage ||
+      typeof usage.input_tokens !== "number" ||
+      typeof usage.output_tokens !== "number"
+    ) {
+      throw new FactCheckClaudeError(
+        "Usage absent de la réponse : coût non établi, réservation maximale conservée",
+        "reponse_invalide",
+        undefined,
+        undefined,
+        "usage_absent",
+      );
+    }
+    const lecture = usage.cache_read_input_tokens ?? 0;
+    const ecriture = usage.cache_creation_input_tokens ?? 0;
+    const coutUsd =
+      computeCost(modele, usage.input_tokens, usage.output_tokens, lecture, ecriture) +
+      recherchesFacturees(reponse) * PRIX_RECHERCHE_USD;
+    await solder(accord.reservation.id, coutUsd, {
+      input: usage.input_tokens + lecture + ecriture,
+      output: usage.output_tokens,
+    });
+
+    const texte = reponse.content
+      .filter((b) => b.type === "text" && typeof b.text === "string")
+      .map((b) => b.text as string)
+      .join("\n");
+    return { texte, coutUsd, sources: sourcesDeLaReponse(reponse) };
+  };
+}

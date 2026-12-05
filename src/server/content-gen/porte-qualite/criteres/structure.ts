@@ -1,6 +1,6 @@
 /** B11a, B11b, B11c : structure des titres (déterministe, sans modèle). */
 
-import { compterMots, nettoyer, texteDe, titres } from "../html";
+import { compterMots, nettoyer, pageRendue, texteDe, titres } from "../html";
 import type { ContenuPorte, ResultatBrut } from "../types";
 import type { ReglagesPorte } from "../reglages";
 
@@ -13,7 +13,7 @@ const echec = (raison: string, preuves: string[] = []): ResultatBrut => ({
 
 /** B11a : exactement un H1. */
 export function evaluerB11a(c: ContenuPorte): ResultatBrut {
-  const n = titres(nettoyer(c.corpsHtml)).filter((t) => t.niveau === 1).length;
+  const n = titres(nettoyer(pageRendue(c))).filter((t) => t.niveau === 1).length;
   if (n === 1) return OK;
   return echec(
     n === 0
@@ -25,7 +25,7 @@ export function evaluerB11a(c: ContenuPorte): ResultatBrut {
 /** B11b : on ne descend jamais de plus d'un niveau à la fois (h2 → h4 refusé, h4 → h2 permis). */
 export function evaluerB11b(c: ContenuPorte): ResultatBrut {
   let precedent = 0;
-  for (const t of titres(nettoyer(c.corpsHtml))) {
+  for (const t of titres(nettoyer(pageRendue(c)))) {
     if (t.niveau > precedent + 1) {
       const depuis = precedent === 0 ? "le début de la page" : `h${precedent}`;
       return echec(`Saut de niveau de titre : h${t.niveau} placé juste après ${depuis}.`, [
@@ -49,7 +49,7 @@ const BLOC = /<(p|ul|ol|dl|table|blockquote|pre)\b/i;
  * n'est pas mesurable ici : c'est le rôle de B16.
  */
 export function evaluerB11c(c: ContenuPorte, r: ReglagesPorte): ResultatBrut {
-  const html = nettoyer(c.corpsHtml);
+  const html = nettoyer(pageRendue(c));
   const ts = titres(html);
   const h1 = ts.find((t) => t.niveau === 1);
   if (!h1) return echec("Pas de H1 : impossible de chercher la réponse directe juste en dessous.");

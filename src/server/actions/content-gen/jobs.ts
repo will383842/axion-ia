@@ -29,6 +29,7 @@ import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options"
 // centralisé : la mutation DB n'a lieu qu'APRÈS la vérification d'un job en vol,
 // ce qui élimine la fenêtre « queued en DB, absent de Redis » (zombie).
 import { requeueContentGenJob } from "@/server/content-gen/recovery/backlog-recovery";
+import { PREFIXE_CLE_PLAN_365 } from "@/server/content-gen/plan-365/plan-365";
 // Audit UX 2026-08-01 — colonne « Titre » sur la liste des jobs (repli sûr
 // tant que le job n'a pas fini de générer, cf. docblock `extractJobTitle`).
 import { extractJobTitle } from "@/server/content-gen/shared/admin-labels";
@@ -279,6 +280,11 @@ export async function retryJob(id: string): Promise<void> {
     if (!dbJob) {
       throw new Error("job_introuvable : ce job n'existe pas (ou plus) en base.");
     }
+    if (dbJob.idempotencyKey.startsWith(PREFIXE_CLE_PLAN_365)) {
+      throw new Error(
+        "plan365_non_rejouable_ici : les sujets du plan 365 se remettent en jeu depuis l'écran « Plan 365 » (cadence de 5 par jour, budget et raison visibles).",
+      );
+    }
     if (estJobPorteur(dbJob)) {
       throw new Error(
         "porteur_non_rejouable : job porteur de la porte de coût, il ne porte aucune génération.",
@@ -418,7 +424,12 @@ export async function retryAllFailed(): Promise<number> {
     // requête : CLI-only, l'enqueue les refusait en silence tout en les comptant
     // comme « relancés » (compteur menteur) et en les laissant zombies.
     const failed = await prisma.contentGenJob.findMany({
-      where: { status: "failed", contentType: { not: "landing_ville" } },
+      where: {
+        status: "failed",
+        contentType: { not: "landing_ville" },
+        // Les sujets du plan 365 ont leur reprise (cadence de 5 par jour + budget) : jamais en rafale ici.
+        NOT: { idempotencyKey: { startsWith: PREFIXE_CLE_PLAN_365 } },
+      },
       select: {
         id: true,
         contentType: true,

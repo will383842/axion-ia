@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   chargeUtilePlan365,
   debutJourParis,
+  debutMoisParisPlan365,
   cleIdempotencePlan365,
   jourParis,
   plan365Allume,
@@ -52,6 +53,13 @@ function ports(over: Partial<PortsPlan365> & { now?: string; faits?: string[] } 
       enfiles.push(s.id);
       return "enfile";
     },
+    rendreVerrouJour: async () => undefined,
+    jobsPlanTermines: async () => [],
+    reprendreJob: async () => true,
+    remisEnJeu: async () => new Set(),
+    budget: async () => "non_applicable",
+    derniereSignatureAlerte: async () => null,
+    alerter: async () => undefined,
     journal: () => undefined,
     ...over,
   };
@@ -188,13 +196,16 @@ describe("tickPlan365", () => {
     expect(verrou).not.toHaveBeenCalled();
   });
 
-  it("une panne d'enfilage fait lever le tick (le jour est perdu, pas de rafale)", async () => {
+  it("une panne d'enfilage fait lever le tick ET rend la place du jour (aucun sujet perdu)", async () => {
+    const rendre = vi.fn(async () => undefined);
     const { p } = ports({
+      rendreVerrouJour: rendre,
       enfiler: async () => {
         throw new Error("redis");
       },
     });
     await expect(tickPlan365(p, PLAN, 3)).rejects.toThrow("redis");
+    expect(rendre).toHaveBeenCalledWith("2026-12-10");
   });
 
   it("une erreur de lecture des articles publiés n'enfile rien (fermé)", async () => {
@@ -356,5 +367,20 @@ describe("pureté", () => {
     const source = readFileSync(join(__dirname, "../plan-365.ts"), "utf8");
     expect(source).not.toMatch(/@\/server\/qualiopi/);
     expect(source).not.toMatch(/@\/lib\/prisma|@prisma|bullmq|from "next|process\.env|ioredis/);
+  });
+});
+
+describe("debutMoisParisPlan365", () => {
+  it("minuit de Paris du 1er du mois, hiver et été", () => {
+    expect(debutMoisParisPlan365(new Date("2026-12-05T10:00:00Z")).toISOString()).toBe(
+      "2026-11-30T23:00:00.000Z",
+    );
+    expect(debutMoisParisPlan365(new Date("2027-07-20T10:00:00Z")).toISOString()).toBe(
+      "2027-06-30T22:00:00.000Z",
+    );
+    // 23 h 30 UTC le 31 : déjà le 1er du mois suivant à Paris.
+    expect(debutMoisParisPlan365(new Date("2026-12-31T23:30:00Z")).toISOString()).toBe(
+      "2026-12-31T23:00:00.000Z",
+    );
   });
 });

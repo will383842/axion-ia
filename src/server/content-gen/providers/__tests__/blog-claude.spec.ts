@@ -12,7 +12,7 @@ const { sdk, notifyMock, reg } = vi.hoisted(() => ({
     config: null as null | Record<string, unknown>,
     configErreur: false,
     suspendu: null as unknown,
-    lignes: [] as Array<{ id: string; costUsd: number }>,
+    lignes: [] as Array<{ id: string; costUsd: number; role?: string }>,
     compteur: 0,
     totaux: [] as number[],
     upserts: [] as unknown[],
@@ -61,9 +61,13 @@ vi.mock("@/lib/prisma", () => {
         : [{ total: reg.totaux.shift() ?? 0 }],
     ),
     costLedger: {
-      create: vi.fn(async ({ data }: { data: { costUsd: number } }) => {
+      create: vi.fn(async ({ data }: { data: { costUsd: number; role?: string } }) => {
         const id = `L${reg.lignes.length + 1}`;
-        reg.lignes.push({ id, costUsd: data.costUsd });
+        reg.lignes.push({
+          id,
+          costUsd: data.costUsd,
+          ...(data.role !== undefined ? { role: data.role } : {}),
+        });
         return { id };
       }),
       findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
@@ -322,12 +326,45 @@ describe("plafonds invalides = refus avant tout appel", () => {
   });
 });
 
+describe("rôles de la chaîne (L1) : clés neuves, rôle au registre, jugeMaxJour intact", () => {
+  it("chaine_opus : Opus 5.5, rôle écrit dans la ligne, aucune relecture comptée", async () => {
+    const accord = await assertPlafondsClaude(
+      { ...REQ, model: "claude-opus-5-5" },
+      "chaine_opus",
+      new Date(),
+      0.05,
+      "redacteur",
+    );
+    expect(accord.model).toBe("claude-opus-5-5");
+    expect(reg.lignes).toHaveLength(1);
+    expect(reg.lignes[0]!.role).toBe("redacteur");
+    expect([...reg.redis.keys()].some((k) => k.includes("juge"))).toBe(false);
+  });
+  it("chaine_opus passe même sans limite de relectures configurée (seule `relecture` en a besoin)", async () => {
+    reg.config = configOk({ blog_claude_juge_max_jour: undefined });
+    await expect(
+      assertPlafondsClaude(REQ, "chaine_opus", new Date(), 0, "strateg"),
+    ).resolves.toBeDefined();
+  });
+  it("sans rôle de registre, la ligne n'en porte pas (comportement d'avant)", async () => {
+    await assertPlafondsClaude(REQ, "ecriture");
+    expect(reg.lignes[0]).not.toHaveProperty("role");
+  });
+  it("chaine_sonnet refuse un modèle Opus", async () => {
+    await expect(
+      assertPlafondsClaude({ ...REQ, model: "claude-opus-5-5" }, "chaine_sonnet"),
+    ).rejects.toMatchObject({ code: "modele_interdit" });
+  });
+});
+
 describe("modèles exacts, jamais de temperature", () => {
   it("écriture et court = sonnet 5.5, relecture = opus 5.5", () => {
     expect(MODELES).toEqual({
       ecriture: "claude-sonnet-5-5",
       relecture: "claude-opus-5-5",
       court: "claude-sonnet-5-5",
+      chaine_sonnet: "claude-sonnet-5-5",
+      chaine_opus: "claude-opus-5-5",
     });
   });
   it("transmet le modèle du rôle, sans temperature ni preferredProvider, avec réservation", async () => {
