@@ -87,7 +87,7 @@ export function DeposerPieceAdmin({
   }
 
   const bouton = `admin-button-secondary inline-flex min-h-[48px] cursor-pointer items-center justify-center ${
-    bloque ? "pointer-events-none opacity-50" : ""
+    bloque ? "pointer-events-none" : ""
   }`;
   return (
     <section
@@ -148,7 +148,7 @@ export function DeposerPieceAdmin({
         </label>
       ) : null}
       <div className="flex flex-wrap gap-[var(--space-admin-2)]">
-        <label className={bouton}>
+        <label className={bouton} aria-disabled={bloque}>
           Prendre une photo
           <input
             type="file"
@@ -159,7 +159,7 @@ export function DeposerPieceAdmin({
             onChange={envoyer}
           />
         </label>
-        <label className={bouton}>
+        <label className={bouton} aria-disabled={bloque}>
           Choisir un fichier
           <input
             type="file"

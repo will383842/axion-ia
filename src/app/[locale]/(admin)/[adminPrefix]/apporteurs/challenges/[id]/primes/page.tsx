@@ -130,22 +130,20 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={`${retour}/${id}`} className="text-[length:var(--text-admin-sm)] underline">
+        ← Challenge
+      </Link>
       <AdminPageHeader
         title={`Primes — ${challenge.titre}`}
         description="Chaque apporteur au seuil gagne la même prime. Liste triée par nom, jamais par nombre."
-        actions={
-          <Link href={`${retour}/${id}`} className="admin-button-secondary">
-            ← Le challenge
-          </Link>
-        }
       />
       {texte(sp.retour, MESSAGES_RETOUR) ? (
-        <p role="status" className="text-[color:var(--color-admin-success)]">
+        <p role="status" className="admin-alert admin-alert-success">
           {texte(sp.retour, MESSAGES_RETOUR)}
         </p>
       ) : null}
       {texte(sp.erreur, MESSAGES_ERREUR) ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           {texte(sp.erreur, MESSAGES_ERREUR)}
         </p>
       ) : null}
@@ -187,7 +185,7 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                           placeholder="Motif du refus"
                           className="admin-input"
                         />
-                        <button type="submit" className="admin-button-secondary">
+                        <button type="submit" className="admin-button-danger">
                           Refuser
                         </button>
                       </form>

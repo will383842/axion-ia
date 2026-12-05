@@ -36,7 +36,7 @@ export function BoutonPreparer({ periode, libelleMois }: { periode: string; libe
   return (
     <form action={action} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
       <input type="hidden" name="periode" value={periode} />
-      <button type="submit" className="admin-button" disabled={enCours}>
+      <button type="submit" className="admin-button-secondary" disabled={enCours}>
         Préparer les relevés de {libelleMois}
       </button>
       <span className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
@@ -72,7 +72,7 @@ export function ActionsLigneReleve({
       <form action={retablir} className="flex flex-col gap-1">
         <input type="hidden" name="id" value={id} />
         <input type="hidden" name="periode" value={periode} />
-        <button type="submit" className="admin-button" disabled={enCoursT}>
+        <button type="submit" className="admin-button-secondary" disabled={enCoursT}>
           Rétablir
         </button>
         <Retour etat={etatT} />
@@ -86,7 +86,7 @@ export function ActionsLigneReleve({
         <form action={recalculer}>
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="periode" value={periode} />
-          <button type="submit" className="admin-button" disabled={enCoursR}>
+          <button type="submit" className="admin-button-secondary" disabled={enCoursR}>
             Recalculer
           </button>
           <Retour etat={etatR} />
@@ -106,7 +106,7 @@ export function ActionsLigneReleve({
             className="admin-input"
             style={{ width: "8rem" }}
           />
-          <button type="submit" className="admin-button" disabled={enCoursX}>
+          <button type="submit" className="admin-button-secondary" disabled={enCoursX}>
             Envoyer ce rectificatif
           </button>
           <Retour etat={etatX} />
@@ -126,7 +126,7 @@ export function ActionsLigneReleve({
             aria-label="Motif de l'écart"
             className="admin-input"
           />
-          <button type="submit" className="admin-button" disabled={enCoursE}>
+          <button type="submit" className="admin-button-secondary" disabled={enCoursE}>
             Écarter
           </button>
           <Retour etat={etatE} />
