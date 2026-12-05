@@ -136,11 +136,12 @@ describe("ficheDepuisMembre : identité", () => {
     expect(JSON.stringify(contenu)).not.toMatch(/€|grenoble|freelance|commission/i);
   });
 
-  it("une fonction ou une ville interdite n'apparaît nulle part dans le contenu", () => {
+  it("une fonction interdite n'apparaît nulle part ; la ville de Grenoble est gardée", () => {
     const { contenu } = ficheDepuisMembre(
       membre({ jobTitle: "Consultant IA, TJM 600 €", locationLabel: "Grenoble" }),
     );
-    expect(JSON.stringify(contenu)).not.toMatch(/TJM|600|grenoble/i);
+    expect(JSON.stringify(contenu)).not.toMatch(/TJM|600/i);
+    expect(JSON.stringify(contenu)).toMatch(/Grenoble/);
   });
 
   it("une seule variante de photo : pas de photo réelle", () => {
