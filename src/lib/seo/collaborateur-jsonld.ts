@@ -20,7 +20,7 @@ import {
   buildPersonWilliamsJsonLd,
   buildProfilePageWilliamsJsonLd,
 } from "@/lib/seo/williams-person";
-import { CATEGORIES, SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
+import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe";
 import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 
@@ -76,7 +76,6 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
     return "areaServed" in williams ? williams : { ...williams, areaServed: buildAreaServed() };
   }
   const url = urlFiche(fiche.slug);
-  const categorie = CATEGORIES[fiche.categorie];
   const lieu = fiche.ville ?? undefined;
   const competences = (contenu.competences ?? []).filter(nonVide);
   // LinkedIn : `contenu.liens.linkedin` n'est posé par l'adaptateur qu'avec le consentement LinkedIn
@@ -91,7 +90,6 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
     givenName: fiche.nom,
     ...(nonVide(fiche.fonction) ? { jobTitle: fiche.fonction } : {}),
     ...(nonVide(fiche.reponseQui) ? { description: fiche.reponseQui } : {}),
-    disambiguatingDescription: `${fiche.fonction || categorie.libelleSingulier} chez ${BRAND.name} (${categorie.libelleSingulier})`,
     url,
     mainEntityOfPage: { "@id": `${url}#profilepage` },
     ...(fiche.photo
@@ -107,12 +105,9 @@ export function buildPersonCollaborateurJsonLd(fiche: FichePublique, contenu: Co
         }
       : {}),
     ...(sameAs.length > 0 ? { sameAs } : {}),
-    areaServed: buildAreaServed({ ville: fiche.ville, departement: fiche.departement }),
     ...(competences.length > 0 ? { knowsAbout: competences } : {}),
-    // Un partenaire est affilié à l'organisation, il n'y travaille pas.
-    ...(fiche.categorie === "partenaire"
-      ? { affiliation: ORGANISATION }
-      : { worksFor: ORGANISATION }),
+    // Un collaborateur indépendant est affilié au réseau ; il ne « travaille pas pour » Axion-IA (contrat art. 1 et 2, ADR A11). Seul Williams porte worksFor.
+    affiliation: ORGANISATION,
     ...(lieu
       ? {
           workLocation: {

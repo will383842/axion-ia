@@ -33,7 +33,11 @@ import {
   resoudreLieu,
   type Tx,
 } from "@/server/equipe/questionnaire/questionnaire";
-import { deposerPhotoCollaborateur, traiterPhoto } from "@/server/equipe/photo-collaborateur";
+import {
+  deposerPhotoCollaborateur,
+  traiterPhoto,
+  type AvertissementPhoto,
+} from "@/server/equipe/photo-collaborateur";
 
 import { lireDossierParLien } from "./donnees";
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
@@ -82,6 +86,8 @@ export type ResultatDemandePage =
       readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec";
       /** Faux : fiche déjà publiée, rien n'a été modifié (aucune relecture à promettre). */
       readonly appliquee: boolean;
+      /** Avertissements sur la photo reçue (« petite », « floue ») : jamais bloquants. */
+      readonly avertissementsPhoto: readonly AvertissementPhoto[];
     }
   | { readonly ok: false; readonly motif: MotifRefusPage; readonly message: string };
 
@@ -193,12 +199,14 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   if (!simultane.allowed) {
     return refus("limite", "Votre demande est déjà en cours d'envoi. Patientez un instant.");
   }
+  let avertissementsPhoto: readonly AvertissementPhoto[] = [];
   if (entree.photo !== null) {
     if (entree.photo.length > PHOTO_QUESTIONNAIRE_MAX_OCTETS) {
       return refus("photo", "La photo dépasse 5 Mo.");
     }
     const t = await traiterPhoto(entree.photo);
     if (!t.ok) return refus("photo", t.erreur);
+    avertissementsPhoto = t.avertissements;
   }
 
   // 4. Effet : une seule transaction.
@@ -496,5 +504,5 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }).catch(() => undefined);
   }
 
-  return { ok: true, photo, appliquee: effet.appliquee };
+  return { ok: true, photo, appliquee: effet.appliquee, avertissementsPhoto };
 }
