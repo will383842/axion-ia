@@ -67,7 +67,8 @@ import {
   objectifVirement,
 } from "./autofacture-donnees";
 import { lireEntrepriseParSiren, type ResultatRegistre } from "./annuaire";
-import { envoyer, envoyerConfirmationVirement, type ResultatEnvoi } from "./envois";
+import { envoyerConfirmationVirement, jobIdVirementFait, type ResultatEnvoi } from "./envois";
+import { envoyerEmailArgent, signalerSiNonParti } from "./envoi-argent";
 import { etatVigilance, euros } from "./regles";
 import { horsLitige, litigeDisponible } from "./litige";
 import { paiementIntegralLe } from "./paiement-integral";
@@ -605,28 +606,36 @@ export async function facturerApporteur(
   const montrerSomme = avoirs.length > 0 || aVirer !== brut;
   let envoi: ResultatEnvoi = "indisponible";
   try {
-    envoi = await envoyer({
-      gabarit: "apporteur-releve",
-      destinataire: decryptPii(apporteur.email) ?? "",
-      payload: {
-        contactName: nom,
-        montant: euros(brut),
-        numeroAutofacture: numero,
-        ...(compense ? {} : { echeance: dateFr(echeancePaiement(maintenant, paiementIntegral)) }),
-        ...(avoirs.length > 0 ? { avoirs } : {}),
-        ...(montrerSomme ? { sommeVirement: euros(aVirer) } : {}),
-        regimeTva: pdf.regimeTva,
-        ...(compense ? { compense: true } : {}),
+    envoi = await envoyerEmailArgent(
+      {
+        gabarit: "apporteur-releve",
+        destinataire: decryptPii(apporteur.email) ?? "",
+        payload: {
+          contactName: nom,
+          montant: euros(brut),
+          numeroAutofacture: numero,
+          ...(compense ? {} : { echeance: dateFr(echeancePaiement(maintenant, paiementIntegral)) }),
+          ...(avoirs.length > 0 ? { avoirs } : {}),
+          ...(montrerSomme ? { sommeVirement: euros(aVirer) } : {}),
+          regimeTva: pdf.regimeTva,
+          ...(compense ? { compense: true } : {}),
+        },
+        entityType: "ApporteurReseau",
+        entityId: apporteurId,
+        jobId: jobIdEmailAutofacture(numero),
+        attachments: [pdf, ...avoirsPdf.map((a) => a.pdf!)].map((x) => ({
+          filename: x.filename,
+          r2Key: cles.get(x.cleDefinitive) ?? x.r2Key,
+          contentType: "application/pdf",
+        })),
       },
-      entityType: "ApporteurReseau",
-      entityId: apporteurId,
-      jobId: jobIdEmailAutofacture(numero),
-      attachments: [pdf, ...avoirsPdf.map((a) => a.pdf!)].map((x) => ({
-        filename: x.filename,
-        r2Key: cles.get(x.cleDefinitive) ?? x.r2Key,
-        contentType: "application/pdf",
-      })),
-    });
+      {
+        libelle: `Facture de commission (autofacture n° ${numero}), déjà établie`,
+        maintenant,
+        // Jamais une seconde facture ni un second numéro : on renvoie le MÊME message et les MÊMES pièces.
+        rejouable: { contactName: "prenom-nom" },
+      },
+    );
   } catch (err) {
     signalerErreurReseau("autofacture : e-mail à l'apporteur", err);
   }
@@ -1198,7 +1207,7 @@ export async function marquerVerse(
   try {
     const destinataire = decryptPii(apporteur.email) ?? "";
     if (destinataire) {
-      await envoyerConfirmationVirement({
+      const retour = await envoyerConfirmationVirement({
         apporteurId,
         destinataire,
         contactName: [decryptPii(apporteur.prenom), decryptPii(apporteur.nom)]
@@ -1209,6 +1218,18 @@ export async function marquerVerse(
         dateVirement: dateFr(maintenant),
         ...(compte.compte ? { compteFin: compte.compte.fin4 } : {}),
       });
+      // File en panne ou adresse bloquée : l'équipe est alertée (« à prévenir à la main »).
+      await signalerSiNonParti(
+        retour,
+        {
+          gabarit: "apporteur-virement-fait",
+          entityType: "ApporteurReseau",
+          entityId: apporteurId,
+          jobId: jobIdVirementFait(numeros),
+        },
+        `Virement fait (${numeros.length > 1 ? "autofactures" : "autofacture"} ${numeros.join(", ")})`,
+        maintenant,
+      );
     }
   } catch (err) {
     signalerErreurReseau("virement fait : e-mail de confirmation", err);

@@ -271,6 +271,8 @@ const CODES_ATTENDUS: string[] = [
   // absence de `codesAutoResolution` (ouvertes pour toujours). Tous levés hors
   // du balayage, donc tous `resolutionAuto: false` — garde `routage.spec.ts`.
   "email_corbeille_indisponible",
+  "apporteur_email_argent_non_parti",
+  "apporteur_email_argent_renvoi_abandonne",
   "positionnement_hors_delai",
   "email_retenu_rebond_dur",
   "email_retenu_desabonne",

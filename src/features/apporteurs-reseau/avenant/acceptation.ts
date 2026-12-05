@@ -34,6 +34,7 @@ import { lireDossierParLien } from "../donnees";
 import { dateFrancaise, etatDeLaPage, valeursDuContrat } from "../signature-regles";
 import { AvenantErreur, changerStatut } from "./depot";
 import { rendreAvenantPdf } from "./acceptation-pdf";
+import { poserContratAccepte } from "./pieces";
 import { remplirTexteAvenant2_8, sha256Texte, type ValeursAvenant2_8 } from "./console-texte";
 import {
   casesCompletesAvenant,
@@ -209,6 +210,10 @@ export async function deciderAvenant(e: {
       sha256: avenant.texteAvenantSha256,
       apporteurId: dossier.id,
     });
+
+    // Le contrat 2.8 accepté est conservé tout de suite : une correction déployée plus tard ne
+    // doit pas rendre l'enregistrement en console impossible.
+    await poserContratAccepte(dossier.id, avenant.texteContratSha256, avenant.versionCible);
 
     try {
       await changerStatut(avenant.id, "accepte", { preuve, accepteAt: maintenant, pdfCle });
