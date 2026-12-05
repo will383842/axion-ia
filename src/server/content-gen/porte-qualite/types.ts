@@ -51,7 +51,7 @@ export interface ContenuPorte {
   readonly corpsHtml: string;
   /**
    * Ce que le gabarit de la page blog rend AVANT le corps : le titre en H1, le chapô, puis la
-   * réponse directe (voir `enTeteDePage`). Absent = le contenu n'a pas de gabarit connu (le corps est alors la page).
+   * réponse directe (voir `enTeteDePage`) ; une actualité n'a que le H1. Absent = le contenu n'a pas de gabarit connu (le corps est alors la page).
    * Seuls B11a, B11b et B11c lisent la page rendue (`pageRendue`).
    */
   readonly enTetePage?: string | undefined;

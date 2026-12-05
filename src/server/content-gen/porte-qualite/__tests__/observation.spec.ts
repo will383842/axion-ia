@@ -109,9 +109,18 @@ describe("contenuDepuisSortie : la page telle qu'elle est rendue", () => {
     const v = verdictDe({ ...sortieReelle, title: "" });
     expect(statut(v, "B11a")).toBe("echec");
   });
-  it("sans chapô, B11c juge le premier paragraphe du corps (rien n'est inventé)", () => {
+  it("sans chapô, rien n'est inventé : B11c juge le premier paragraphe du corps", () => {
     const c = contenuDepuisSortie("blog_article", { ...sortieReelle, metaDescription: "" })!;
     expect(c.enTetePage).not.toContain("<p>");
+    const v = evaluerPorte(c, contexteValide());
+    expect(v.criteres.find((r) => r.id === "B11c")!.statut).toBe("echec");
+  });
+  it("actualité (blog_from_rss) : seul le H1 est rendu, ni chapô ni réponse directe", () => {
+    const c = contenuDepuisSortie("blog_from_rss", sortieReelle)!;
+    expect(c.enTetePage).toBe(`<h1>${sortie.title}</h1>`);
+  });
+  it("type sans gabarit connu : aucun en-tête, le corps est évalué seul", () => {
+    expect(contenuDepuisSortie("faq", sortieReelle)!.enTetePage).toBeUndefined();
   });
   it("un chapô trop court est refusé par B11c (seuil inchangé : 20 mots)", () => {
     const v = verdictDe({ ...sortieReelle, metaDescription: "Trois mots seulement." });
