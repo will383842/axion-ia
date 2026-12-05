@@ -14,14 +14,12 @@ import { execFileSync } from "node:child_process";
 
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { apporteurMonde, capturer, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 600_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const PAGES: ReadonlyArray<{ chemin: string; nom: string }> = [

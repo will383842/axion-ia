@@ -4,13 +4,11 @@
 // vérifie le titre `h1` de la page d'arrivée, l'`aria-current` de l'onglet actif et l'absence de
 // bleu sur l'anneau de focus. Aucun bouton destructif n'est touché : ce sont des liens.
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 interface Etape {

@@ -3,15 +3,13 @@
 // Les relevés FICTIFS sont créés par `monde.ts releve` (contenu calculé par le code de production,
 // PDF rendu et déposé dans le faux R2) : la « préparation » n'a pas d'écran dans le code actuel (cf. rapport).
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { emailsCaptures, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const base = `/fr/${ADMIN_PREFIX}/apporteurs/releves`;

@@ -1079,6 +1079,13 @@ jobs:
           # ni « Nouveau challenge »), et `apporteurs-ui/13-lot8-releves-challenges.spec.ts` (armé en CI
           # par la garde de `11-espace-toutes-les-pages.spec.ts`) échouait sur ce lien.
           APPORTEUR_CHALLENGES_CONSOLE_ENABLED: "true"
+          # Parcours apporteurs armés EN CI par `tests/e2e/apporteurs-ui/outillage/bac-a-sable.ts` (base locale
+          # d'e2e seulement). Interrupteurs des parcours 03 (validation des rendez-vous) et 07 (changement de
+          # RIB) ; sans eux ces écrans sont éteints. Valeurs de TEST : aucune n'ouvre un service réel.
+          APPORTEURS_VALIDATION_RDV: "true"
+          APPORTEUR_CHANGEMENT_IBAN_ENABLED: "true"
+          IBAN_EMPREINTE_SECRET: "ci-e2e-empreinte-iban-secret-fictif-non-secret"
+          PII_ENCRYPTION_KEY: "00000000000000000000000000000000000000000000000000000000000000a1"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
           # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,

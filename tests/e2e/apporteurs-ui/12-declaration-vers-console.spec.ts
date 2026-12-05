@@ -7,6 +7,7 @@
 // de réponse de la console.
 import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import Redis from "ioredis";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import {
@@ -20,10 +21,7 @@ import {
 } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 /** Requête SQL en lecture sur la base LOCALE du bac à sable (jamais une autre). */

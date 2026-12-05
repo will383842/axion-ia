@@ -5,14 +5,12 @@
 // par-dessus ce que la personne avait déjà tapé (réseau mobile lent : le HTML s'affiche, le JS arrive après).
 // Le test retient TOUS les scripts de la page, tape, puis les relâche : c'est exactement ce cas, sans hasard.
 import { expect, test, type Route } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies, semer } from "./outillage/aides";
 import { etatApporteur } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 
 test("le téléphone tapé avant l'hydratation est gardé, affiché et enregistré", async ({ page }) => {
   const a = semer("hydrat", "dossier_en_cours");
