@@ -319,6 +319,16 @@ describe("reecrire", () => {
     expect(s).not.toMatch(/ni supprimé ni reporté/);
     // Article 99 : petites entreprises, plafond au montant le plus bas ; 35 M€ / 7 % inchangés.
     expect(s).toMatch(/montant le plus bas/);
+    expect(s).toContain("annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028");
+    expect(s).toMatch(
+      /petites entreprises de taille intermédiaire \(nouveau paragraphe 6 bis\), chaque amende des paragraphes 4 et 5/,
+    );
+    expect(s).not.toMatch(/pour ces entreprises, chaque amende/);
+    expect(s).toMatch(/il a été remplacé/);
+    expect(s).toContain("24 juillet 2026");
+    expect(s).toMatch(/restent inchangés/);
+    expect(s).toMatch(/ni transférée/);
+    expect(s).toMatch(/faits fournis/);
     expect(s).toMatch(/35 millions d'euros ou 7 %/);
     expect(s).toMatch(/aucun montant en euros/);
     expect(s).toContain("{{price:journee-ia|flat}}");

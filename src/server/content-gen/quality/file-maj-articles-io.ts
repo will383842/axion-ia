@@ -83,16 +83,16 @@ const GUIDE_INTENTION: Readonly<Record<string, string>> = {
  *   toujours sur fournisseurs ET déployeurs, sans garantie d'un niveau précis par personne) ;
  * - art. 113 : haut risque, annexe III au 2 décembre 2027, annexe I au 2 août 2028 ;
  * - art. 99 modifié : intérêts des PME, jeunes pousses et petites ETI pris en compte ; nouveau 6a :
- *   pour elles, chaque amende des §4 et §5 est plafonnée au montant le plus BAS ; les plafonds de
+ *   pour les SMC (petites ETI), chaque amende des §4 et §5 est plafonnée au montant le plus BAS ; les plafonds de
  *   35 M€ / 7 % des pratiques interdites restent.
  * Formulations prudentes : rien de plus que ces faits.
  */
 export const FAITS_JURIDIQUES_MAJ =
-  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article) : " +
+  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article ; ce sont des faits fournis : leurs dates, montants et pourcentages s'écrivent même s'ils ne figurent pas dans le dossier de preuves, en citant le règlement (UE) 2026/1744 ou 2024/1689 comme source) : " +
   "le règlement (UE) 2024/1689 (AI Act) a été modifié par le règlement (UE) 2026/1744 du 8 juillet 2026 (« omnibus numérique sur l'IA », publié au Journal officiel le 24 juillet 2026, en vigueur le 27 juillet 2026). " +
   "Article 4 (maîtrise de l'IA) : il a été remplacé. Les fournisseurs et les déployeurs de systèmes d'IA doivent prendre des mesures pour soutenir le développement de la maîtrise de l'IA de leur personnel ; cette obligation ne les oblige pas à garantir un niveau précis de maîtrise à chaque personne. L'obligation pèse donc toujours sur les fournisseurs et les déployeurs (obligation de moyens) ; ne l'écris jamais comme supprimée, reportée ni transférée à d'autres acteurs, et ne présente jamais l'article 4 dans sa rédaction d'origine. " +
   "Systèmes à haut risque : annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028. " +
-  "Sanctions (article 99) : le règlement 2026/1744 impose de tenir compte des intérêts des PME, des jeunes pousses et des petites entreprises de taille intermédiaire ; pour ces entreprises, chaque amende des paragraphes 4 et 5 est plafonnée au montant le plus bas des deux plafonds prévus. Les plafonds de 35 millions d'euros ou 7 % pour les pratiques interdites restent inchangés. N'écris aucun autre montant, plafond ou pourcentage d'amende de l'AI Act. " +
+  "Sanctions (article 99) : le règlement 2026/1744 impose de tenir compte des intérêts des PME, des jeunes pousses et des petites entreprises de taille intermédiaire ; pour les petites entreprises de taille intermédiaire (nouveau paragraphe 6 bis), chaque amende des paragraphes 4 et 5 est plafonnée au montant le plus bas des deux plafonds prévus. Les plafonds de 35 millions d'euros ou 7 % pour les pratiques interdites restent inchangés. N'écris aucun autre montant, plafond ou pourcentage d'amende de l'AI Act. " +
   "N'écris aucun autre calendrier, aucun autre report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
   "N'écris jamais qu'une autorité (la CNIL en particulier) est « désignée » ou « compétente » au titre de l'AI Act : ce n'est pas établi. " +
   "Analyse d'impact sur les droits fondamentaux (article 27) : n'écris jamais que tout déployeur de système à haut risque doit la faire ; sans source dans le dossier de preuves, ne la mentionne pas. " +
