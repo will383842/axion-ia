@@ -37,6 +37,7 @@ function membre(category: string, sur: Partial<MembrePublic> = {}): MembrePublic
     linkedinUrl: null,
     websiteUrl: null,
     citySlug: null,
+    afficherVille: true,
     departmentCode: "69",
     locationLabel: "Lyon",
     latitude: 45.76,

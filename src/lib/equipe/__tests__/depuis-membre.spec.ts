@@ -29,6 +29,7 @@ function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
     linkedinUrl: "https://www.linkedin.com/in/camille-durand/",
     websiteUrl: null,
     citySlug: null,
+    afficherVille: true,
     departmentCode: "69",
     locationLabel: "Lyon",
     latitude: 45.76,

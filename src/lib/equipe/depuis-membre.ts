@@ -8,6 +8,7 @@
  *  - LinkedIn seulement avec consentement LinkedIn daté et URL https ;
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
+import { getVilleCore } from "@/content/villes/core";
 import { CATEGORIES } from "./categories";
 import type { CleIcone, ContenuFiche, EnteteSection, SectionFiche } from "./contenu";
 import { remplirPrenom } from "./modeles-categorie";
@@ -63,6 +64,7 @@ export interface MembrePublic {
   linkedinUrl: string | null;
   websiteUrl: string | null;
   citySlug: string | null;
+  afficherVille: boolean;
   departmentCode: string | null;
   locationLabel: string | null;
   latitude: number | null;
@@ -116,6 +118,23 @@ function sectionsDeCategorie(
   return sections;
 }
 
+/**
+ * La ville publique d'un collaborateur. Un apporteur ne montre sa ville que s'il l'a choisi
+ * (`afficherVille`) ; sinon, ou si la ville n'est pas reconnue, on lit son département.
+ * Jamais de « (NN) » dans le libellé.
+ */
+export function villePublique(
+  m: Pick<MembrePublic, "afficherVille" | "citySlug" | "locationLabel" | "category">,
+): string | null {
+  const apporteur = m.category === "apporteur";
+  if (apporteur && !m.afficherVille) return null;
+  const nom = m.citySlug ? getVilleCore(m.citySlug)?.nameFr : undefined;
+  if (nom) return nom;
+  if (apporteur) return null;
+  const libelle = (m.locationLabel ?? "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  return libelle === "" ? null : libelle;
+}
+
 export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
   const photoOk =
     m.photoKind === "reelle" &&
@@ -123,7 +142,7 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
     (m.photoUrl1024 ?? "").trim() !== "" &&
     (m.photoUrl256 ?? "").trim() !== "";
   const linkedinOk = m.linkedinConsentAt !== null && estHttps(m.linkedinUrl);
-  const ville = (m.locationLabel ?? "").trim();
+  const ville = villePublique(m) ?? "";
   const reponse = (m.headline ?? "").trim() || premierParagraphe(m.bioMd);
 
   const fiche: FicheCollaborateur = {
