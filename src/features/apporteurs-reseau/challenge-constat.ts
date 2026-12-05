@@ -33,7 +33,7 @@ import { horsGesteCommercial } from "./geste-commercial";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
-import { analyserLignesJourneeIa } from "./regles";
+import { analyserLignesJourneeIa, estLigneJourneeIa } from "./regles";
 import { tableAbsente } from "./reservation-presentation";
 import { signalerErreurReseau } from "./signaler";
 
@@ -48,6 +48,14 @@ export interface PreuveJournee {
   journeesDevis?: number;
   /** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). Absente des anciennes preuves. */
   factureCleId?: string;
+}
+
+/** Une Journée IA facturée qui ne compte pas (case non cochée, ou facture sans devis). */
+export interface JourneeNonReconnue {
+  motif: "case_non_cochee" | "sans_devis";
+  /** `devisId` (case non cochée) ou `factureId` (sans devis). */
+  cibleId: string;
+  jourFacture: string;
 }
 
 export interface JourneeLue extends PreuveJournee {
@@ -99,7 +107,10 @@ export function compterParApporteur(
 const STATUTS_SANS_EFFET = ["brouillon", "annulee"];
 
 /** Lit les Journées IA des commissions (hors parrainage, hors annulée / reprise / retenue). */
-async function lireJournees(): Promise<JourneeLue[]> {
+async function lireJournees(): Promise<{
+  lues: JourneeLue[];
+  nonReconnues: JourneeNonReconnue[];
+}> {
   const commissions = await prisma.commissionApporteur.findMany({
     where: {
       parrainage: false,
@@ -116,19 +127,24 @@ async function lireJournees(): Promise<JourneeLue[]> {
       !(c.palier ?? "").startsWith(PREFIXE_PALIER_REPRISE) &&
       (c.factureHtCents ?? 0) > 0,
   );
-  if (reelles.length === 0) return [];
+  if (reelles.length === 0) return { lues: [], nonReconnues: [] };
   const cles = [...new Set(reelles.map((c) => c.factureId))];
   const cle = await prisma.factureFormation.findMany({
     where: { OR: [{ id: { in: cles } }] },
-    select: { id: true, devisId: true },
+    select: { id: true, devisId: true, emiseAt: true, lignes: true, statut: true },
   });
   const devisIds = [...new Set(cle.map((f) => f.devisId).filter((d): d is string => !!d))];
-  if (devisIds.length === 0) return [];
-  const devis = await prisma.devis.findMany({
-    where: { id: { in: devisIds }, journeeIa: true },
-    select: { id: true, lignes: true },
-  });
-  const lignesDuDevis = new Map(devis.map((d) => [d.id, d.lignes]));
+  const devis =
+    devisIds.length === 0
+      ? []
+      : await prisma.devis.findMany({
+          where: { id: { in: devisIds } },
+          select: { id: true, lignes: true, journeeIa: true },
+        });
+  const lignesDuDevis = new Map(devis.filter((d) => d.journeeIa).map((d) => [d.id, d.lignes]));
+  const lignesNonCochees = new Map(devis.filter((d) => !d.journeeIa).map((d) => [d.id, d.lignes]));
+  if (lignesDuDevis.size === 0 && lignesNonCochees.size === 0 && cle.every((f) => f.devisId))
+    return { lues: [], nonReconnues: [] };
   const membres = await prisma.factureFormation.findMany({
     where: { OR: [{ devisId: { in: [...lignesDuDevis.keys()] } }] },
     select: {
@@ -160,10 +176,43 @@ async function lireJournees(): Promise<JourneeLue[]> {
   const paiements = await lirePaiementsIntegrauxParFacture(cles);
   if (paiements.size < cles.length) throw new Error("paiements incomplets");
   const devisDeLaFacture = new Map(cle.map((f) => [f.id, f.devisId]));
+  const factureCle = new Map(cle.map((f) => [f.id, f]));
   const lues: JourneeLue[] = [];
+  const nonReconnues: JourneeNonReconnue[] = [];
+  const signalees = new Set<string>();
   const vues = new Set<string>();
   for (const c of reelles) {
     const devisId = devisDeLaFacture.get(c.factureId);
+    // F6 : une Journée IA facturée qui ne compte pas est signalée, jamais comptée (même règle que
+    // la commission). Facture sans devis → pas de case « Journée IA » ; case non cochée → idem.
+    const f = factureCle.get(c.factureId);
+    if (f?.emiseAt && STATUTS_SANS_EFFET.indexOf(f.statut) === -1) {
+      if (!devisId) {
+        if (
+          Array.isArray(f.lignes) &&
+          f.lignes.some((l) => !!l && typeof l === "object" && estLigneJourneeIa(l as never)) &&
+          !signalees.has(`f:${f.id}`)
+        ) {
+          signalees.add(`f:${f.id}`);
+          nonReconnues.push({
+            motif: "sans_devis",
+            cibleId: f.id,
+            jourFacture: jourParisDe(f.emiseAt),
+          });
+        }
+      } else if (
+        lignesNonCochees.has(devisId) &&
+        analyserLignesJourneeIa(lignesNonCochees.get(devisId)).journees >= 1 &&
+        !signalees.has(`d:${devisId}`)
+      ) {
+        signalees.add(`d:${devisId}`);
+        nonReconnues.push({
+          motif: "case_non_cochee",
+          cibleId: devisId,
+          jourFacture: jourParisDe(f.emiseAt),
+        });
+      }
+    }
     if (!devisId || !lignesDuDevis.has(devisId)) continue;
     const dedoublon = `${c.apporteurId}:${devisId}`;
     if (vues.has(dedoublon)) continue;
@@ -197,7 +246,7 @@ async function lireJournees(): Promise<JourneeLue[]> {
       netHtCents: netCents,
     });
   }
-  return lues;
+  return { lues, nonReconnues };
 }
 
 const jour = (d: Date): string => d.toISOString().slice(0, 10);
@@ -259,33 +308,39 @@ async function geler(p: { id: string; commissionId: string | null }, maintenant:
     });
 }
 
+/**
+ * Lève le SEUL gel automatique d'une prime à reprendre (préfixe `[prime à reprendre]`), avec trace.
+ * Une suspension saisie à la main, ou posée par une autre règle, n'est jamais levée.
+ */
+export async function leverGelPrime(
+  p: { id: string; commissionId: string | null },
+  maintenant: Date,
+): Promise<void> {
+  if (!p.commissionId) return;
+  const avant = await prisma.commissionApporteur.findMany({ where: { id: p.commissionId } });
+  const ligne = avant[0] as { litigeDepuis?: Date | null; litigeMotif?: string | null } | undefined;
+  const motif = ligne?.litigeMotif ?? "";
+  const depuis = ligne?.litigeDepuis ? new Date(ligne.litigeDepuis.getTime()) : null;
+  if (!depuis || !motif.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE)) return;
+  const u = await prisma.commissionApporteur.updateMany({
+    where: { id: p.commissionId, litigeMotif: motif },
+    data: { litigeDepuis: null, litigeMotif: null },
+  });
+  if (u.count === 1)
+    await tracerCommission("commission_apporteur.suspension_levee", p.commissionId, {
+      suspendueDepuis: depuis.toISOString(),
+      leveeLe: maintenant.toISOString(),
+      motif,
+      primeId: p.id,
+    });
+}
+
 /** Le compte est remonté : la prime redevient due et SEUL le gel automatique est levé. */
 async function remettreValidee(
   p: { id: string; commissionId: string | null },
   maintenant: Date,
 ): Promise<void> {
-  if (p.commissionId) {
-    const avant = await prisma.commissionApporteur.findMany({
-      where: { id: p.commissionId },
-    });
-    const ligne = avant[0] as
-      { litigeDepuis?: Date | null; litigeMotif?: string | null } | undefined;
-    const motif = ligne?.litigeMotif ?? "";
-    const depuis = ligne?.litigeDepuis ? new Date(ligne.litigeDepuis.getTime()) : null;
-    if (depuis && motif.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE)) {
-      const u = await prisma.commissionApporteur.updateMany({
-        where: { id: p.commissionId, litigeMotif: motif },
-        data: { litigeDepuis: null, litigeMotif: null },
-      });
-      if (u.count === 1)
-        await tracerCommission("commission_apporteur.suspension_levee", p.commissionId, {
-          suspendueDepuis: depuis.toISOString(),
-          leveeLe: maintenant.toISOString(),
-          motif,
-          primeId: p.id,
-        });
-    }
-  }
+  await leverGelPrime(p, maintenant);
   await prisma.challengePrime.update({ where: { id: p.id }, data: { statut: "validee" } });
 }
 
@@ -312,7 +367,7 @@ export async function recompterPrime(
   },
   apporteurId: string,
 ): Promise<RecomptePrime> {
-  const lues = await lireJournees();
+  const { lues } = await lireJournees();
   const periode: Periode = {
     debutLe: jour(challenge.debutLe),
     finLe: finEffectiveDe(challenge),
@@ -389,8 +444,9 @@ export async function constaterChallengesAvecEtat(
     const aConstater = challenges.filter((c) => aujourdhui > jour(c.finLe));
     if (aConstater.length === 0) return { creees: 0, interrompu };
     let lues: JourneeLue[];
+    let nonReconnues: JourneeNonReconnue[];
     try {
-      lues = await lireJournees();
+      ({ lues, nonReconnues } = await lireJournees());
     } catch (err) {
       if (tableAbsente(err)) return { creees, interrompu };
       interrompu = "source";
@@ -433,6 +489,20 @@ export async function constaterChallengesAvecEtat(
         });
       }
       const comptes = compterParApporteur(lues, periode);
+      // F6 : les Journées IA facturées pendant le challenge mais non reconnues, signalées une fois.
+      for (const n of nonReconnues) {
+        if (n.jourFacture < periode.debutLe || n.jourFacture > periode.finLe) continue;
+        await alerteInterne({
+          jobId: `challenge_journee_${n.motif}-${n.cibleId}`,
+          code: `challenge_journee_${n.motif}`,
+          titre: "Challenge : une Journée IA facturée n'est pas comptée",
+          message:
+            "Une Journée IA facturée pendant un challenge n'est pas comptée : la case « Journée IA » du devis n'est pas cochée (ou la facture n'a pas de devis). Elle ne compte ni pour la commission Journée IA ni pour le challenge. À corriger sur le devis si c'est une erreur.",
+          cibleType: n.motif === "sans_devis" ? "facture" : "devis",
+          cibleId: n.cibleId,
+          maintenant,
+        });
+      }
       if (c.paiementJusquAu === null && enFenetre.has(c.id)) {
         // Règle publiée sans date limite de paiement : une vente payée après le lendemain de la fin serait
         // perdue en silence. On ne crée rien : décision de Will (cf. plan fiche 2464, lot I).
