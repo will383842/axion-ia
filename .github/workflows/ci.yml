@@ -1283,6 +1283,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm bundle:check
 
+      # Plafond PAR PAGE de l'espace apporteur (mesuré + 5 Ko, ADR 0079) : relit le
+      # `.next` déjà bâti, ~1 s, aucun build en plus. Bloquant, même condition que ci-dessus.
+      - name: Poids par page de l'espace apporteur (plafond = mesuré + 5 Ko)
+        if: ${{ !cancelled() }}
+        run: pnpm bundle:apporteur
+
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
