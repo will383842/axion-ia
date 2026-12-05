@@ -212,11 +212,12 @@ describe("ficheDepuisMembre : registre R2c2", () => {
     const rien = etendu(membre({ locationLabel: null, departmentCode: null }));
     expect(rien.presence.phraseLieu).toBeUndefined();
     // Ville écartée par la fiche publique : ni elle, ni son département ne sortent.
-    const ecartee = etendu(
-      membre({ locationLabel: ["Gren", "oble"].join(""), departmentCode: "38" }),
-    );
+    const ecartee = etendu(membre({ locationLabel: "Lyon 100 €", departmentCode: "69" }));
     expect(ecartee.presence.phraseLieu).toBeUndefined();
-    expect(texteDe(ecartee)).not.toMatch(new RegExp(["Gren", "oble"].join("")));
+    expect(texteDe(ecartee)).not.toMatch(/Lyon/);
+    // W5 : Grenoble est une ville comme une autre pour la fiche de la personne.
+    const grenoble = etendu(membre({ locationLabel: "Grenoble", departmentCode: "38" }));
+    expect(grenoble.presence.phraseLieu).toMatch(/Grenoble/);
   });
 
   it("titre collaborateur : 60 caractères au plus, fonction tronquée", () => {
