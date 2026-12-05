@@ -550,9 +550,7 @@ export default async function About({ params }: Props) {
             name: m[loc].name,
             role: m[loc].role,
             bio: m[loc].bio,
-            // Photo réelle du fondateur sur la carte Will. Manon = persona
-            // éditoriale IA (transparence AI Act art. 50) → aucun portrait
-            // humain, avatar initiale conservé pour ne pas induire en erreur.
+            // Photo réelle du fondateur sur la carte Will.
             ...(m.id === "will"
               ? {
                   photoUrl: "/illustrations/home-founder-william.avif",

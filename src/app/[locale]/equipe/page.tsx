@@ -21,7 +21,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { CarteCollaborateur } from "@/components/equipe/CarteCollaborateur";
 import { buildProductMetadata } from "@/lib/seo";
 import { buildEquipeHubJsonLd } from "@/lib/seo/equipe-hub-jsonld";
-import { SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
+import { FOUNDER } from "@/lib/brand";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
 import { construireHubEquipe } from "@/lib/equipe/hub";
@@ -199,10 +199,10 @@ export default async function HubEquipePage({ params }: Props) {
           <p className="border-border bg-sand text-fg-soft rounded-2xl border p-4 text-sm leading-relaxed">
             {HUB_TRANSPARENCE_TEXTE}{" "}
             <Link
-              href={{ pathname: "/equipe/[slug]", params: { slug: SLUG_PLUME_IA } }}
+              href={{ pathname: "/equipe/[slug]", params: { slug: FOUNDER.slug } }}
               className="text-terracotta underline"
             >
-              Voir la fiche de Manon
+              Voir la fiche de Williams Jullin
             </Link>
             .
           </p>

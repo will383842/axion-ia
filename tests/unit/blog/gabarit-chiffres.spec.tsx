@@ -72,7 +72,6 @@ vi.mock("@/components/article-v2/ColonneActionsConnectee", () => ({
 for (const m of [
   "@/components/nav/Breadcrumbs",
   "@/components/marketing/AnswerCard",
-  "@/components/knowledge/public/AuthorByline",
   "@/components/qualiopi/QualiopiContentBadge",
   "@/components/content-gen/ArticleFaq",
   "@/components/content-gen/ArticleSources",
@@ -94,6 +93,13 @@ for (const m of [
   });
 }
 
+vi.doMock("@/components/knowledge/public/AuthorByline", () => ({
+  AuthorByline: (p: { authorName: string; authorSlug?: string | null }) => (
+    <p data-signature-auteur>
+      <a href={`/equipe/${p.authorSlug}`}>{p.authorName}</a>
+    </p>
+  ),
+}));
 import type { ArticleGabaritProps } from "@/components/article-v2/types";
 
 const { MiseEnPageChiffres } = await import("@/components/article-v2/gabarits/GabaritChiffres");
@@ -106,7 +112,7 @@ function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProp
       slug: "chiffres-ia",
       title: "Observatoire : où en est l’IA dans les PME",
       category: "Données",
-      author: "Manon",
+      author: "Williams Jullin",
       publishedAt: "2026-01-02",
       updatedAt: "2026-02-03",
       readingTime: "6 min",
@@ -128,7 +134,7 @@ function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProp
     titre: { lead: "IA et données", em: "les questions des dirigeants" },
     tldr: "Réponse courte.",
     filAriane: [{ href: "/blog", label: "Blog" }],
-    auteurHref: "/equipe/manon",
+    auteurHref: "/equipe/williams",
     bylineAuteur: {
       nom: "Williams Jullin",
       slug: "williams",
@@ -282,5 +288,14 @@ describe("GabaritChiffres", () => {
       "line-through",
     ])
       expect(h, mot).not.toContain(mot);
+  });
+});
+
+describe("GabaritChiffres : signature d'auteur", () => {
+  it("rend la signature de Williams Jullin avec le lien vers sa fiche, jamais « Manon »", () => {
+    const h = rendre(props());
+    expect(h).toContain("data-signature-auteur");
+    expect(h).toContain('<a href="/equipe/williams">Williams Jullin</a>');
+    expect(h).not.toContain("Manon");
   });
 });
