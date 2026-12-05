@@ -115,6 +115,18 @@ describe("worker content-gen : branchement de la chaîne éditoriale (voie API)"
     expect(SOURCE).not.toMatch(/data: \{ status: dbJob\.status \}/);
   });
 
+  it("L6a : la tâche chaine-relecture est traitée avant tout pipeline de génération, après le kill switch", () => {
+    const kill = SOURCE.indexOf("readKillSwitchFailSafe();");
+    const tache = SOURCE.indexOf("if (job.name === NOM_TACHE_RELECTURE) {");
+    const recherche = SOURCE.indexOf("const dbJob = await prisma.contentGenJob.findUnique");
+    expect(kill).toBeGreaterThan(0);
+    expect(tache).toBeGreaterThan(kill);
+    expect(tache).toBeLessThan(recherche);
+    expect(SOURCE).toMatch(
+      /derniereTentative: job\.attemptsMade \+ 1 >= \(job\.opts\.attempts \?\? 1\)/,
+    );
+  });
+
   it("le worker n'importe jamais les rôles de la chaîne (garde contrat-roles)", () => {
     expect(SOURCE).not.toMatch(/chaine\/roles/);
   });
