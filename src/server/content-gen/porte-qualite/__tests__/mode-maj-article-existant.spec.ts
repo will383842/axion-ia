@@ -77,7 +77,8 @@ describe("mise_a_jour : un texte conforme est autorisé", () => {
 
   it("nombre de H2 hérité (2 avant, 2 après) : toléré ; 2 avant, 1 après : refusé", async () => {
     const h2 = (n: number) => sansH1(corpsValide({ h2: n, motsParSection: Math.round(1500 / n) }));
-    const ancien = h2(2);
+    // texte DIFFÉRENT de l'ancien (B14 lit le corps seul : identique + date neuve est refusé)
+    const ancien = sansH1(corpsValide({ h2: 2, motsParSection: 740 }));
     const ok = await lancer(entree({ corpsHtml: h2(2), corpsDejaPublie: ancien }));
     expect(ok.action).toBe("autoriser");
     const pire = await lancer(entree({ corpsHtml: h2(1), corpsDejaPublie: ancien }));
@@ -232,5 +233,52 @@ describe("décision : garde-fous des tolérances (verdicts construits)", () => {
       deciderModeMiseAJour(apres, "mise_a_jour", { verdictCorpsSeul: apres, verdictAvant: avant1 })
         .refuse,
     ).toBe(false);
+  });
+});
+
+describe("B14 lu sur le corps seul, et critères tolérés tracés (relecture 1c)", () => {
+  it("texte identique + date neuve : refusé même si le H1 de contrôle rend le texte différent", async () => {
+    const corps = sansH1(corpsValide({ h2: 5, motsParSection: 300 }));
+    const r = await lancer(entree({ corpsHtml: corps, corpsDejaPublie: corps }));
+    expect(r.action).toBe("retenir");
+    expect(r.action === "retenir" && r.code).toContain("B14");
+  });
+
+  it("decider : verdict complet publiable mais B14 en défaut sur le corps seul : refus", () => {
+    const mk = (motifs: MotifRefus[], verdict: "publiable" | "bloque"): VerdictPorte => ({
+      versionPorte: "t",
+      verdict,
+      note: 100,
+      criteres: [],
+      motifs,
+      criteresAbsents: [],
+      seuilsFiges: REGLAGES_PAR_DEFAUT,
+    });
+    const complet = mk([], "publiable");
+    const corpsSeul = mk(
+      [{ id: "B14", classe: "derogeable", statut: "echec", raison: "Date changée" }],
+      "bloque",
+    );
+    const d = deciderModeMiseAJour(complet, "mise_a_jour", { verdictCorpsSeul: corpsSeul });
+    expect(d.refuse).toBe(true);
+    expect(d.idsBloquants).toContain("B14");
+  });
+
+  it("les critères tolérés sont écrits dans l'enveloppe du verdict (sans migration)", async () => {
+    const ecrites: unknown[] = [];
+    const d = {
+      ...deps(),
+      ecrireVerdict: async (l: unknown) => {
+        ecrites.push(l);
+      },
+    };
+    const r = await appliquerPorteMiseAJour(entree(), "mise_a_jour", d, ON);
+    expect(r.action).toBe("autoriser");
+    const ligne = ecrites[0] as {
+      criteres: { toleres?: Array<{ id: string; raison: string }> };
+    };
+    const ids = (ligne.criteres.toleres ?? []).map((t) => t.id);
+    expect(ids).toContain("B09");
+    expect(ids.length).toBeGreaterThan(0);
   });
 });

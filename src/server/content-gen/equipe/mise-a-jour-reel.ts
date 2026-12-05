@@ -44,8 +44,8 @@ const texteBrut = (h: string) =>
     .trim();
 
 /**
- * Phrases factuelles (celles qui portent un chiffre) du texte, hors titres, au plus 25 : la phase B
- * n'en vérifie pas davantage et marquerait le reste « à retirer ». Chaque phrase est un extrait
+ * Phrases factuelles (celles qui portent un chiffre) du texte, hors titres, TOUTES rendues : la phase B
+ * en vérifie 25 au plus et marque le reste « à retirer » (refus, jamais acceptation). Chaque phrase est un extrait
  * EXACT du texte brut (`sansBalises`), sans ponctuation ajoutée, pour être retrouvée ensuite.
  */
 export function phrasesAVerifier(html: string): string[] {
@@ -55,8 +55,7 @@ export function phrasesAVerifier(html: string): string[] {
     .split("\n")
     .flatMap((bloc) => sansBalises(bloc).split(/(?<=[.!?])\s+/))
     .map((p) => p.trim())
-    .filter((p) => p.length > 20 && /\d/.test(p))
-    .slice(0, 25);
+    .filter((p) => p.length > 20 && /\d/.test(p));
 }
 
 export function cleQuotaMaj(maintenant: Date): string {

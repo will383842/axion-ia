@@ -160,16 +160,19 @@ export function deciderModeMiseAJour(
   comparaison?: ComparaisonMiseAJour,
 ): DecisionPorteMiseAJour {
   if (mode === "mise_a_jour") {
-    if (verdict.verdict === "publiable") {
+    // B11 (mots) et B14 (texte identique, date neuve) sont lus sur le corps seul quand on le
+    // fournit : le H1 de contrôle n'ajoute aucun mot et rend le texte toujours « différent ».
+    const corpsSeul = comparaison?.verdictCorpsSeul;
+    const surCorpsSeul = (id: string): boolean => id === "B11" || id === "B14";
+    const b14CorpsEnDefaut = corpsSeul?.motifs.some((m) => m.id === "B14") ?? false;
+    if (verdict.verdict === "publiable" && !b14CorpsEnDefaut) {
       return { refuse: false, raisons: [], avertissements: [] };
     }
     const absents = new Set(verdict.criteresAbsents);
-    // B11 est lu sur le corps seul quand on le fournit : le H1 de contrôle n'ajoute aucun mot.
-    const corpsSeul = comparaison?.verdictCorpsSeul;
     const motifs = corpsSeul
       ? [
-          ...verdict.motifs.filter((m) => m.id !== "B11"),
-          ...corpsSeul.motifs.filter((m) => m.id === "B11"),
+          ...verdict.motifs.filter((m) => !surCorpsSeul(m.id)),
+          ...corpsSeul.motifs.filter((m) => surCorpsSeul(m.id)),
         ]
       : verdict.motifs;
     const bloquants: MotifRefus[] = [];
@@ -316,7 +319,19 @@ export async function appliquerPorteMiseAJour(
     }
     const decision = deciderModeMiseAJour(verdict, mode, comparaison);
     try {
-      await deps.ecrireVerdict(ligneDepuisVerdict(null, contenu, verdict, "maj", entree.articleId));
+      const brute = ligneDepuisVerdict(null, contenu, verdict, "maj", entree.articleId);
+      // Critères tolérés : tracés dans l'enveloppe JSON existante (aucune migration).
+      const ligneEcrite: LigneVerdictEcrite =
+        decision.avertissements.length > 0
+          ? {
+              ...brute,
+              criteres: {
+                ...brute.criteres,
+                toleres: decision.avertissements.map((m) => ({ id: m.id, raison: m.raison })),
+              },
+            }
+          : brute;
+      await deps.ecrireVerdict(ligneEcrite);
     } catch (e) {
       // Échec fermé : sans trace du verdict, aucune écriture.
       const absente = estTableAbsente(e);

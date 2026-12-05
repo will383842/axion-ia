@@ -142,6 +142,8 @@ export interface LigneVerdictEcrite {
     readonly criteres: VerdictPorte["criteres"];
     readonly motifs: VerdictPorte["motifs"];
     readonly criteresAbsents: VerdictPorte["criteresAbsents"];
+    /** Mode `maj` : critères en défaut mais tolérés, tracés pour la relecture. */
+    readonly toleres?: ReadonlyArray<{ readonly id: string; readonly raison: string }>;
   };
   readonly seuilsFiges: ReglagesPorte;
 }
