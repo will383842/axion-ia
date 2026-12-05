@@ -169,3 +169,17 @@ describe("marqueurs d'apport", () => {
     expect(JSON.stringify(r.article.faq)).not.toContain("apport");
   });
 });
+
+describe("tableaux : lignes pathologiques", () => {
+  it("une ligne de séparation géante ne bloque pas la lecture", () => {
+    const t0 = Date.now();
+    const h = markdownVersHtml(`a|b\n|-${" ".repeat(300_000)}x`);
+    expect(Date.now() - t0).toBeLessThan(1000);
+    expect(h).not.toContain("<table>");
+  });
+
+  it("accepte les séparateurs alignés et refuse un séparateur sans tiret", () => {
+    expect(markdownVersHtml("a | b\n:-- | --:\n1 | 2")).toContain("<table>");
+    expect(markdownVersHtml("a | b\n: | :\n1 | 2")).not.toContain("<table>");
+  });
+});

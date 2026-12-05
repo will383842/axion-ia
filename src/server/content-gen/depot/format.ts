@@ -109,11 +109,16 @@ function cellulesDe(ligne: string): string[] {
   return nu.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
 }
 
-const estSeparateurTableau = (l: string): boolean =>
-  /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(l) && l.includes("-") && l.includes("|");
+/** Ligne de séparation `| --- | :-: |` : lue cellule par cellule (aucune regex à `\s*` enchaînés). */
+const estSeparateurTableau = (l: string): boolean => {
+  if (l.length > 2000 || !l.includes("|") || !l.includes("-")) return false;
+  const cellules = cellulesDe(l);
+  return cellules.length > 0 && cellules.every((c) => /^:?-+:?$/.test(c));
+};
 
 const estEnTeteTableau = (l: string, suivante: string | undefined): boolean =>
   suivante !== undefined &&
+  l.length <= 2000 &&
   l.includes("|") &&
   estSeparateurTableau(suivante) &&
   cellulesDe(l).length === cellulesDe(suivante).length;
