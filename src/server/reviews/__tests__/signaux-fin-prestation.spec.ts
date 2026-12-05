@@ -254,13 +254,26 @@ describe("signal 4 — facture finale entièrement payée (lecture seule)", () =
     await balayerSignauxFinPrestation({ maintenant: NOW });
     expect(m.demander).not.toHaveBeenCalled();
   });
-  it("BLOQUANT 1 — devis dont la facture payée est annulée par un avoir (net facturé < total) → rien", async () => {
-    const avoir = { id: "av1", statut: "emise", montantHtCents: -100_000, avoirDeId: "f1" };
+  // Fidèle à la base : l'avoir n'a PAS de devisId, il est rattaché par avoirDeId → il n'est jamais
+  // dans devis.facturesFormation ; seule la relation `avoirs` de la facture d'origine le révèle.
+  const avoirVivant = [{ id: "av1" }];
+  it("BLOQUANT 1 — avoir (avoirDeId, sans devisId) sur le SOLDE, acompte intact → aucune demande", async () => {
     m.factures.mockResolvedValue([
-      facture({ ...devisNu, facturesFormation: [payee("f1", 100_000), avoir] }),
+      facture({
+        ...devisNu,
+        facturesFormation: [
+          { ...payee("f1", 30_000), avoirs: [] },
+          { ...payee("solde", 70_000), avoirs: avoirVivant },
+        ],
+      }),
     ]);
     await balayerSignauxFinPrestation({ maintenant: NOW });
     expect(m.demander).not.toHaveBeenCalled();
+  });
+  it("BLOQUANT 1 — la lecture sélectionne les avoirs non annulés de chaque facture du devis", async () => {
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    const sel = m.factures.mock.calls[0]![0].select.devis.select.facturesFormation.select;
+    expect(sel.avoirs.where).toEqual({ statut: { not: "annulee" } });
   });
   it("BLOQUANT 2 — acompte seul payé, aucune facture de solde → rien", async () => {
     m.factures.mockResolvedValue([
@@ -485,5 +498,34 @@ describe("une panne n'arrête pas le balayage", () => {
     m.sessions.mockRejectedValue(new Error("boom"));
     const b = await balayerSignauxFinPrestation({ maintenant: NOW });
     expect(b.etat).toBe("erreur");
+  });
+});
+
+describe("client remboursé : aucun chemin ne sollicite", () => {
+  const rembourse = {
+    ...DEVIS,
+    sessions: [],
+    auditMissions: [],
+    coachingSessions: [],
+    facturesFormation: [{ avoirs: [{ id: "av1" }] }],
+  };
+  it("session, mission et séance dont le devis porte un avoir → rien", async () => {
+    m.sessions.mockResolvedValue([session({ devis: rembourse })]);
+    m.missions.mockResolvedValue([
+      { id: "m1", statut: "realisee", dateFin: FIN, devis: rembourse, client: CLIENT },
+    ]);
+    m.seances.mockResolvedValue([
+      {
+        id: "c1",
+        statut: "realisee",
+        dateSeance: FIN,
+        dateSeanceFin: null,
+        beneficiaireEmail: null,
+        devis: rembourse,
+        client: CLIENT,
+      },
+    ]);
+    await balayerSignauxFinPrestation({ maintenant: NOW });
+    expect(m.demander).not.toHaveBeenCalled();
   });
 });

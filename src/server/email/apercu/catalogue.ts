@@ -984,7 +984,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "avis-publie": {
     categorie: "divers",
     quand:
-      "Avis publié après modération — première publication seulement, derrière l'interrupteur « avis.publication.notifier » (éteint par défaut)",
+      "Avis publié après modération (déclenché par server/reviews/publication.ts) — première publication seulement, derrière l'interrupteur « avis.publication.notifier » (éteint par défaut)",
     destinataire: "l'auteur de l'avis",
     source: "server/reviews/envoi-avis.ts",
   },

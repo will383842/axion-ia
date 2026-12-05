@@ -116,7 +116,28 @@ const CLIENT_SELECT = {
   raisonSociale: true,
   type: true,
 } as const;
-const DEVIS_SELECT = { id: true, journeeIa: true } as const;
+/**
+ * Un avoir n'a JAMAIS de `devisId` (il est rattaché par `avoirDeId`, cf. `facture-libre.ts`) : il
+ * n'apparaît donc jamais dans `devis.facturesFormation`. On lit les avoirs non annulés de chaque
+ * facture du devis ; un seul suffit à écarter la prestation (client remboursé = pas sollicité).
+ */
+const AVOIRS_VIVANTS = {
+  where: { statut: { not: "annulee" } },
+  select: { id: true },
+  take: 1,
+} as const;
+const DEVIS_SELECT = {
+  id: true,
+  journeeIa: true,
+  facturesFormation: { select: { avoirs: AVOIRS_VIVANTS } },
+} as const;
+
+/** Vrai si une facture du devis (quel que soit son statut) porte un avoir non annulé. */
+export function devisRembourse(
+  devis: { facturesFormation?: ReadonlyArray<{ avoirs?: ReadonlyArray<unknown> }> } | null,
+): boolean {
+  return !!devis?.facturesFormation?.some((x) => (x.avoirs?.length ?? 0) > 0);
+}
 
 interface Fenetre {
   readonly debut: Date;
@@ -173,7 +194,11 @@ async function sessionsTerminees(f: Fenetre): Promise<CandidatFin[]> {
     },
   });
   return lignes
-    .filter((s) => !s.devis || !devisEncoreEnCours(s.devis.sessions, s.id, f.fin))
+    .filter(
+      (s) =>
+        !s.devis ||
+        (!devisRembourse(s.devis) && !devisEncoreEnCours(s.devis.sessions, s.id, f.fin)),
+    )
     .map((s) =>
       candidat(
         "TrainingSession",
@@ -209,7 +234,11 @@ async function missionsTerminees(f: Fenetre): Promise<CandidatFin[]> {
     },
   });
   return lignes
-    .filter((m) => !m.devis || !devisEncoreEnCours(m.devis.auditMissions, m.id, f.fin))
+    .filter(
+      (m) =>
+        !m.devis ||
+        (!devisRembourse(m.devis) && !devisEncoreEnCours(m.devis.auditMissions, m.id, f.fin)),
+    )
     .map((m) =>
       candidat(
         "AuditMission",
@@ -255,6 +284,7 @@ async function coachingsSimples(f: Fenetre): Promise<CandidatFin[]> {
     if (date.getTime() < f.debut.getTime() || date.getTime() > f.fin.getTime()) continue;
     // M04 : une demande par accompagnement, à la DERNIÈRE séance du devis. Tant qu'une autre
     // séance du même devis est à venir, le client est au milieu de son accompagnement.
+    if (devisRembourse(s.devis)) continue;
     if (
       s.devis &&
       devisEncoreEnCours(
@@ -322,6 +352,7 @@ async function contratsCoachingTermines(f: Fenetre): Promise<CandidatFin[]> {
       .map((s) => (s.dateSeanceFin ?? s.dateSeance).getTime())
       .reduce((a, b) => Math.max(a, b));
     const devis = c.sessions.find((s) => s.devis)?.devis ?? null;
+    if (c.sessions.some((s) => devisRembourse(s.devis))) continue;
     // M04 : bénéficiaire de la dernière séance réalisée, contact du client à défaut.
     const derniereFaite = faites.reduce((a, b) =>
       (b.dateSeanceFin ?? b.dateSeance).getTime() >= (a.dateSeanceFin ?? a.dateSeance).getTime()
@@ -382,8 +413,15 @@ async function contratsCoachingTermines(f: Fenetre): Promise<CandidatFin[]> {
  */
 export function devisSoldeEtPaye(
   lignesDevis: unknown,
-  factures: ReadonlyArray<{ statut: string; montantHtCents: number; avoirDeId: string | null }>,
+  factures: ReadonlyArray<{
+    statut: string;
+    montantHtCents: number;
+    avoirDeId: string | null;
+    avoirs?: ReadonlyArray<unknown>;
+  }>,
 ): boolean {
+  // Un avoir non annulé sur n'importe quelle facture : client remboursé, jamais sollicité.
+  if (factures.some((x) => (x.avoirs?.length ?? 0) > 0)) return false;
   if (!Array.isArray(lignesDevis) || lignesDevis.length === 0) return false;
   let total = 0;
   for (const l of lignesDevis as Array<{ quantite?: unknown; prixUnitaireHtCents?: unknown }>) {
@@ -429,9 +467,15 @@ async function facturesFinalesPayees(f: Fenetre): Promise<CandidatFin[]> {
           sessions: { select: { id: true }, take: 1 },
           auditMissions: { select: { id: true }, take: 1 },
           coachingSessions: { select: { id: true }, take: 1 },
+          // Toutes les factures du devis (même annulées) : un avoir vivant sur l'une d'elles écarte.
           facturesFormation: {
-            where: { statut: { not: "annulee" } },
-            select: { id: true, statut: true, montantHtCents: true, avoirDeId: true },
+            select: {
+              id: true,
+              statut: true,
+              montantHtCents: true,
+              avoirDeId: true,
+              avoirs: AVOIRS_VIVANTS,
+            },
           },
         },
       },
@@ -446,7 +490,7 @@ async function facturesFinalesPayees(f: Fenetre): Promise<CandidatFin[]> {
       // Une prestation datée est traitée par ses propres signaux ; un devis encore partiellement
       // facturé ou payé (acompte seul, solde à venir ou impayé, avoir) n'est pas « finale ».
       if (d.sessions.length || d.auditMissions.length || d.coachingSessions.length) continue;
-      if (!devisSoldeEtPaye(d.lignes, d.facturesFormation)) continue;
+      if (devisRembourse(d) || !devisSoldeEtPaye(d.lignes, d.facturesFormation)) continue;
     }
     sortie.push(
       candidat(
