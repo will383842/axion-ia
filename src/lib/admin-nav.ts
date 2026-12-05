@@ -434,7 +434,6 @@ export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
  * réciproque de la garde les reconnaît sans exception à écrire.
  */
 export const ADMIN_LIENS_EPINGLES = {
-  consoleEditoriale: "/console-editoriale",
   agenda: "/agenda",
   // Épinglé sous l'agenda à la demande de Will (2026-09-27) : les prochains
   // appels et leur bouton de visio, à portée de pouce sur téléphone.
