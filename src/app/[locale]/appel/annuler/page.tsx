@@ -44,8 +44,15 @@ import {
   lireLeLien,
   CHAMP_JETON,
   CHAMP_LOCALE_ANNULATION,
+  lienDuGeste,
 } from "@/server/calendly/liens-rendez-vous";
 import { canalDuRendezVous } from "@/server/calendly/canal";
+import {
+  adresseDeReprise,
+  routePriveeDuSegment,
+  routePriveeDuType,
+  PARAM_PARCOURS,
+} from "@/server/calendly/sortie-rendez-vous";
 import { annulerDepuisLeLien } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -91,7 +98,12 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
   // Après l'action, on revient ici sans jeton : le geste est accompli, il n'y a
   // plus rien à autoriser. Reposter le jeton dans l'URL de retour l'exposerait
   // dans l'historique pour rien.
-  if (fait || deja) return <Accompli locale={locale} deja={deja} />;
+  // Le parcours d'origine (`?rdv=apporteur`) : un segment de liste blanche, rien de personnel.
+  if (fait || deja) {
+    return (
+      <Accompli locale={locale} deja={deja} route={routePriveeDuSegment(sp[PARAM_PARCOURS])} />
+    );
+  }
 
   const lecture = await lireLeLien(jeton, "cancel");
   if (!lecture.ok) return <LienRefuse locale={locale} raison={lecture.raison} />;
@@ -105,6 +117,7 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
       location: true,
       rawPayload: true,
       eventTypeName: true,
+      typeRendezVous: true,
     },
   });
 
@@ -115,7 +128,20 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
 
   // Déjà annulé côté Calendly, découvert par le cron : on l'affiche comme un
   // fait accompli plutôt que de proposer un bouton qui ne ferait rien.
-  if (rdv.status === "canceled") return <Accompli locale={locale} deja />;
+  const route = routePriveeDuType(rdv.typeRendezVous);
+  if (rdv.status === "canceled") return <Accompli locale={locale} deja route={route} />;
+
+  // Un rendez-vous à lien privé (apporteur…) se déplace par SON lien de report,
+  // comme dans l'e-mail ; un client garde la réservation publique, inchangée.
+  const lienDeplacer =
+    route && rdv.startTime
+      ? await lienDuGeste({
+          rendezVousId: rdv.id,
+          debut: rdv.startTime,
+          locale,
+          geste: "reschedule",
+        })
+      : null;
 
   const format = canalDuRendezVous(rdv.location, rdv.rawPayload);
 
@@ -179,9 +205,21 @@ export default async function AnnulerPage({ params, searchParams }: Props) {
             </button>
             <p className="text-fg-soft text-center text-[13px]">
               Vous préférez le déplacer&nbsp;?{" "}
-              <Link href="/appel" className="text-terracotta-deep underline underline-offset-2">
-                Choisir un autre créneau
-              </Link>
+              {lienDeplacer ? (
+                <a
+                  href={lienDeplacer}
+                  className="text-terracotta-deep underline underline-offset-2"
+                >
+                  Choisir un autre créneau
+                </a>
+              ) : (
+                <Link
+                  href={adresseDeReprise(route)}
+                  className="text-terracotta-deep underline underline-offset-2"
+                >
+                  Choisir un autre créneau
+                </Link>
+              )}
             </p>
           </form>
         </div>
@@ -200,7 +238,15 @@ function Cadre({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Accompli({ locale, deja }: { locale: string; deja: boolean }) {
+function Accompli({
+  locale,
+  deja,
+  route,
+}: {
+  locale: string;
+  deja: boolean;
+  route: string | null;
+}) {
   return (
     <Cadre>
       <RemonterAuMessage />
@@ -218,7 +264,7 @@ function Accompli({ locale, deja }: { locale: string; deja: boolean }) {
         }
       />
       <SortiesDeParcours
-        principale={{ href: "/appel", label: "Reprendre un rendez-vous" }}
+        principale={{ href: adresseDeReprise(route), label: "Reprendre un rendez-vous" }}
         secondaire={{ href: "/", label: "Retour à l'accueil" }}
       />
       <span hidden>{locale}</span>
