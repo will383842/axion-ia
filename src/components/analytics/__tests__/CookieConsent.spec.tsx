@@ -12,6 +12,7 @@ import {
   writeAnalyticsConsent,
 } from "../CookieConsent";
 import { Clarity } from "../Clarity";
+import { HeadManagerContext } from "next/dist/client/../shared/lib/head-manager-context.shared-runtime";
 
 vi.mock("next-intl", () => ({ useLocale: () => "fr" }));
 // Le chemin courant, pilotable par test : null = hors App Router, comme avant.
@@ -81,6 +82,17 @@ describe("<CookieConsent> — rendu SSR et vie avant l'hydratation (lot LCP 2026
     expect(html).toContain('id="cookie-consent-banner"');
     expect(html).toContain("<script>");
     expect(html).toContain(ANALYTICS_CONSENT_KEY);
+  });
+
+  it("🔴 sur la console (CSP stricte), le script en ligne porte le nonce de la requête", () => {
+    // Sans nonce, Chromium refuse ce script à chaque page de la console (erreur CSP en
+    // console, bandeau mort avant hydratation). Le nonce vient du contexte de Next.
+    const html = renderToString(
+      <HeadManagerContext.Provider value={{ nonce: "NONCE-DE-TEST" } as never}>
+        <CookieConsent />
+      </HeadManagerContext.Provider>,
+    );
+    expect(html).toMatch(/<script nonce="NONCE-DE-TEST"[^>]*>/);
   });
 
   it("🔴 « Accepter » AVANT l'hydratation persiste (localStorage + cookie) et ferme le bandeau", () => {
