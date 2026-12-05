@@ -9,6 +9,7 @@ import {
   plan365Allume,
   preControleSujet,
   sujetsDus,
+  SUJETS_PLAN_PAR_JOUR,
   tickPlan365,
   type PortsPlan365,
 } from "../plan-365";
@@ -66,6 +67,16 @@ describe("plan365Allume", () => {
   });
 });
 
+describe("SUJETS_PLAN_PAR_JOUR", () => {
+  it("vaut 5 et le verrou est demandé avec ce maximum", async () => {
+    expect(SUJETS_PLAN_PAR_JOUR).toBe(5);
+    const verrou = vi.fn(async () => true);
+    const { p } = ports({ prendreVerrouJour: verrou });
+    await tickPlan365(p, PLAN, 3);
+    expect(verrou).toHaveBeenCalledWith("2026-12-10", 5);
+  });
+});
+
 describe("tickPlan365", () => {
   it("éteint : aucun port n'est appelé", async () => {
     const boom = () => {
@@ -104,14 +115,14 @@ describe("tickPlan365", () => {
     expect(enfiler).not.toHaveBeenCalled();
   });
 
-  it("déjà un sujet aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {
+  it("déjà cinq sujets aujourd'hui → deja_fait_aujourdhui malgré dix sujets dus", async () => {
     const enfiler = vi.fn();
-    const { p } = ports({ compterPlanCreesDepuis: async () => 1, enfiler });
+    const { p } = ports({ compterPlanCreesDepuis: async () => 5, enfiler });
     expect((await tickPlan365(p, PLAN, 3)).issue).toBe("deja_fait_aujourdhui");
     expect(enfiler).not.toHaveBeenCalled();
   });
 
-  it("rattrapage : un seul sujet par jour, le plus ancien d'abord", async () => {
+  it("rattrapage : cinq sujets au plus par jour, le plus ancien d'abord", async () => {
     // Le compteur du jour est remis à zéro à chaque nouvelle journée.
     const crees: { id: string; jour: string }[] = [];
     const base = (now: string) =>
@@ -127,11 +138,15 @@ describe("tickPlan365", () => {
       }).p;
     const r1 = await tickPlan365(base("2026-12-10T10:00:00Z"), PLAN, 3);
     expect(r1).toEqual({ issue: "enfile", placesConsommees: 1, id: "C001" });
-    expect((await tickPlan365(base("2026-12-10T10:15:00Z"), PLAN, 3)).issue).toBe(
+    // Quatre autres ticks le même jour : cinq sujets en tout, jamais le même deux fois.
+    for (const h of ["10:15", "10:30", "10:45", "11:00"]) {
+      expect((await tickPlan365(base(`2026-12-10T${h}:00Z`), PLAN, 3)).issue).toBe("enfile");
+    }
+    expect((await tickPlan365(base("2026-12-10T11:15:00Z"), PLAN, 3)).issue).toBe(
       "deja_fait_aujourdhui",
     );
-    expect((await tickPlan365(base("2026-12-11T10:00:00Z"), PLAN, 3)).id).toBe("C002");
-    expect(crees.map((c) => c.id)).toEqual(["C001", "C002"]);
+    expect((await tickPlan365(base("2026-12-11T10:00:00Z"), PLAN, 3)).id).toBe("C006");
+    expect(crees.map((c) => c.id)).toEqual(["C001", "C002", "C003", "C004", "C005", "C006"]);
   });
 
   it("un sujet déjà enfilé (tous statuts) n'est jamais repris", async () => {
