@@ -623,6 +623,12 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la photo est refusée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-precisions": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page est relue",
+    source: null,
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:
