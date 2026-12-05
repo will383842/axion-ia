@@ -106,6 +106,15 @@ describe("worker content-gen : branchement de la chaîne éditoriale (voie API)"
     expect(i).toBeLessThan(j);
   });
 
+  it("relecture 1c : la boucle qualité ne reprend jamais un article de la chaîne", () => {
+    expect(SOURCE).toMatch(/const eligibleQualityLoop =\s*!parChaine &&/);
+  });
+
+  it("relecture 1c : un job déjà traité repart en relecture humaine, jamais restauré en failed", () => {
+    expect(SOURCE).toContain("await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);");
+    expect(SOURCE).not.toMatch(/data: \{ status: dbJob\.status \}/);
+  });
+
   it("le worker n'importe jamais les rôles de la chaîne (garde contrat-roles)", () => {
     expect(SOURCE).not.toMatch(/chaine\/roles/);
   });

@@ -8,6 +8,7 @@ vi.mock("../../config-store", () => ({ readContentGenConfigDirect: vi.fn() }));
 vi.mock("../../porte-qualite-contexte-reel-io", () => ({ enrichirContexteReel: vi.fn() }));
 
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
+import { PlafondAtteintError } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { adressePrivee, appelQuiReporte, briefPretDepuisJson, testerLienExterne } from "./ports-io";
 
@@ -28,7 +29,7 @@ describe("appelQuiReporte : un plafond reporte, il n'abandonne jamais", () => {
       await expect(appel(requete)).rejects.toBeInstanceOf(ChaineEteinteError);
     });
   }
-  for (const code of ["modele_interdit", "config_invalide", "plafond_job"] as const) {
+  for (const code of ["modele_interdit", "config_invalide"] as const) {
     it(`« ${code} » reste une erreur franche`, async () => {
       const appel = appelQuiReporte(async () => {
         throw new BlogClaudeRefusError("refus", code);
@@ -36,6 +37,12 @@ describe("appelQuiReporte : un plafond reporte, il n'abandonne jamais", () => {
       await expect(appel(requete)).rejects.toBeInstanceOf(BlogClaudeRefusError);
     });
   }
+  it("plafond du job entier : abandon motivé « plafond atteint », pas une erreur inattendue", async () => {
+    const appel = appelQuiReporte(async () => {
+      throw new BlogClaudeRefusError("refus", "plafond_job");
+    });
+    await expect(appel(requete)).rejects.toBeInstanceOf(PlafondAtteintError);
+  });
   it("une réponse normale passe telle quelle", async () => {
     const r = { texte: "x", coutUsd: 0.1, sources: [] };
     expect(await appelQuiReporte(async () => r)(requete)).toBe(r);

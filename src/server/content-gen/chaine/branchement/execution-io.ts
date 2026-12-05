@@ -16,9 +16,10 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "../../config-store";
 import { PLAN_365 } from "../../plan-365/donnees";
-import { debutJourParis } from "../../plan-365/plan-365";
+import { debutJourParis, jourParis } from "../../plan-365/plan-365";
 import type { SujetPlan365 } from "../../plan-365/types";
 import { logStep } from "../../shared/generation-log";
 import type { CodeRefus } from "../codes-refus";
@@ -33,6 +34,18 @@ import type { SortieGeneratorChaine } from "./adaptateurs";
 
 /** Décision du propriétaire (Q3) : 2 contenus par jour au plus par la voie API. */
 export const CONTENUS_API_PAR_JOUR_MAX = 2;
+
+/**
+ * Place du jour : un seul script Redis (donc atomique) — le job qui a déjà sa place la garde, sinon
+ * il en prend une tant qu'il en reste. Rend 1 (place) ou 0 (plus de place).
+ */
+const SCRIPT_PLACE_DU_JOUR = `
+if redis.call('SISMEMBER', KEYS[1], ARGV[1]) == 1 then return 1 end
+if redis.call('SCARD', KEYS[1]) >= tonumber(ARGV[2]) then return 0 end
+redis.call('SADD', KEYS[1], ARGV[1])
+redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3]))
+return 1
+`;
 
 export type IssueChaineJob =
   | {
@@ -99,9 +112,12 @@ export function issueTerminaleEcrite(outputJsonRaw: unknown): string | null {
 export interface DependancesFacade {
   readonly estStub: () => boolean;
   readonly lireSortieJob: (jobId: string) => Promise<unknown>;
-  /** Jobs DISTINCTS (hors celui-ci) qui ont déjà dépensé par la voie API aujourd'hui (Paris). */
-  readonly compterContenusDuJour: (jobId: string) => Promise<number>;
-  readonly aDejaDepense: (jobId: string) => Promise<boolean>;
+  /**
+   * Prend une des places du jour (Paris) de la voie API, de façon ATOMIQUE (ensemble Redis :
+   * `SADD` puis `SCARD`, la place est rendue si le compte dépasse). Un job qui a déjà sa place
+   * aujourd'hui (reprise) la garde. Toute erreur = pas de place (échec fermé).
+   */
+  readonly prendrePlaceDuJour: (jobId: string) => Promise<boolean>;
   readonly poserPlafondJob: (jobId: string) => Promise<void>;
   readonly coutParRole: (jobId: string) => Promise<Partial<Record<RoleChaine, number>>>;
   readonly lancer: (
@@ -123,19 +139,22 @@ export const dependancesReelles: DependancesFacade = {
         select: { outputJsonRaw: true },
       })
     )?.outputJsonRaw,
-  compterContenusDuJour: async (jobId) => {
-    const lignes = await prisma.costLedger.groupBy({
-      by: ["jobId"],
-      where: {
-        role: { in: [...ROLES_API] },
-        timestamp: { gte: debutJourParis(new Date()) },
-        jobId: { not: jobId },
-      },
-    });
-    return lignes.length;
+  prendrePlaceDuJour: async (jobId) => {
+    try {
+      const cle = `chaine:api:jour:${jourParis(new Date())}`;
+      const r = await redis.eval(
+        SCRIPT_PLACE_DU_JOUR,
+        1,
+        cle,
+        jobId,
+        String(CONTENUS_API_PAR_JOUR_MAX),
+        String(3 * 86_400),
+      );
+      return Number(r) === 1;
+    } catch {
+      return false;
+    }
   },
-  aDejaDepense: async (jobId) =>
-    (await prisma.costLedger.count({ where: { jobId, role: { in: [...ROLES_API] } } })) > 0,
   poserPlafondJob: async (jobId) => {
     const j = await prisma.contentGenJob.findUnique({
       where: { id: jobId },
@@ -189,16 +208,14 @@ export async function produireParChaine(
   const deja = issueTerminaleEcrite(await deps.lireSortieJob(e.jobId));
   if (deja !== null) return { issue: "deja_traite", etat: deja };
 
-  // 2 par jour : un job déjà commencé (reprise) ne compte pas contre lui-même.
-  if (!(await deps.aDejaDepense(e.jobId))) {
-    const faits = await deps.compterContenusDuJour(e.jobId);
-    if (faits >= CONTENUS_API_PAR_JOUR_MAX) {
-      return {
-        issue: "reporte",
-        detail: `limite de ${CONTENUS_API_PAR_JOUR_MAX} contenus par jour par la voie API atteinte`,
-        coutUsd: 0,
-      };
-    }
+  // 2 par jour, place prise AVANT le premier appel payant et de façon atomique (plusieurs jobs en
+  // parallèle ne passent jamais ensemble). Un job qui a déjà sa place du jour la garde (reprise).
+  if (!(await deps.prendrePlaceDuJour(e.jobId))) {
+    return {
+      issue: "reporte",
+      detail: `limite de ${CONTENUS_API_PAR_JOUR_MAX} contenus par jour par la voie API atteinte`,
+      coutUsd: 0,
+    };
   }
   await deps.poserPlafondJob(e.jobId);
 
@@ -241,11 +258,11 @@ export async function produireParChaine(
   }
 }
 
-/** Lendemain 7 h (heure de Paris) : où un contenu reporté reprend, plafonds du jour remis à zéro. */
-export function prochainMatinParis(maintenant: Date): Date {
+/** Lendemain 7 h (heure de Paris), plus un étalement (les reportés ne se réveillent pas tous ensemble) : où un contenu reporté reprend, plafonds du jour remis à zéro. */
+export function prochainMatinParis(maintenant: Date, etalementMinutes = 0): Date {
   // Début du jour + 36 h tombe toujours à midi (± 1 h) du lendemain, même un jour de changement d'heure.
   const demain = debutJourParis(new Date(debutJourParis(maintenant).getTime() + 36 * 3_600_000));
-  return new Date(demain.getTime() + 7 * 3_600_000);
+  return new Date(demain.getTime() + 7 * 3_600_000 + Math.max(0, etalementMinutes) * 60_000);
 }
 
 /**
@@ -277,7 +294,6 @@ export async function terminerJobChaine(
       data: {
         status: "queued",
         completedAt: null,
-        costUsd: r.coutUsd,
         errorMessage: `chaine_reportee: ${r.detail}`.slice(0, 1000),
       },
     });
@@ -316,4 +332,45 @@ export async function chaineTraiteCeJob(
 ): Promise<boolean> {
   if (!decision || !chaineAllumee(env)) return false;
   return reglageConsoleAllume();
+}
+
+/**
+ * Reprise en aval d'un job que la chaîne a déjà traité (retentative BullMQ après un échec survenu
+ * APRÈS l'écriture de `outputJsonRaw`). Rien n'est repayé et rien n'est perdu :
+ *  - `a_relire` : le job passe en `needs_review` avec sa fiche de relecture (`upsert`, une seule) ;
+ *    la publication automatique est abandonnée pour ce job, un humain relit ;
+ *  - `abandonne` : `cancelled`, comme à la première passe ;
+ *  - tout autre état d'avant (déjà en relecture, approuvé, publié) est laissé tel quel.
+ */
+export async function reprendreEnAvalChaine(
+  jobId: string,
+  etat: string,
+  statutAvant: string,
+): Promise<void> {
+  const reprenable = ["failed", "running", "queued", "pending"].includes(statutAvant);
+  if (!reprenable) {
+    await prisma.contentGenJob.update({
+      where: { id: jobId },
+      data: { status: statutAvant as never },
+    });
+    return;
+  }
+  if (etat === "a_relire") {
+    await prisma.$transaction([
+      prisma.contentGenJob.update({
+        where: { id: jobId },
+        data: { status: "needs_review", completedAt: new Date(), errorMessage: null },
+      }),
+      prisma.reviewQueue.upsert({
+        where: { jobId },
+        create: { jobId, status: "pending" },
+        update: {},
+      }),
+    ]);
+    return;
+  }
+  await prisma.contentGenJob.update({
+    where: { id: jobId },
+    data: { status: "cancelled", completedAt: new Date() },
+  });
 }

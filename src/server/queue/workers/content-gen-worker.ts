@@ -28,6 +28,7 @@ import {
   chaineTraiteCeJob,
   produireParChaine,
   prochainMatinParis,
+  reprendreEnAvalChaine,
   sujetDepuisCharge,
   terminerJobChaine,
 } from "@/server/content-gen/chaine/branchement/execution-io";
@@ -974,12 +975,11 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
         sujet: sujetChaine,
       });
       if (r.issue === "deja_traite") {
-        // Idempotence : issue terminale déjà écrite, rien à repayer. L'état d'avant est rendu.
+        // Idempotence : issue déjà écrite, rien à repayer, rien à perdre. L'aval a échoué après
+        // l'écriture : le job part en relecture humaine (ou reste annulé), jamais en `failed`.
         await logStep(contentGenJobId, "validation", `chaîne : déjà traité (${r.etat})`, {});
-        await prisma.contentGenJob.update({
-          where: { id: contentGenJobId },
-          data: { status: dbJob.status },
-        });
+        await reprendreEnAvalChaine(contentGenJobId, r.etat, dbJob.status);
+        await libererVerrouMotCle();
         return;
       }
       if (r.issue !== "a_relire") {
@@ -987,7 +987,10 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
         await libererVerrouMotCle();
         if (r.issue === "reporte") {
           // Reporté au lendemain matin, aucun essai BullMQ consommé ; reprise aux points de reprise.
-          await job.moveToDelayed(prochainMatinParis(new Date()).getTime(), token);
+          await job.moveToDelayed(
+            prochainMatinParis(new Date(), sujetChaine.n % 90).getTime(),
+            token,
+          );
           throw new DelayedError();
         }
         return;
@@ -1928,7 +1931,10 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     const qualityThreshold = qualityLoop.minScoreThreshold ?? QUALITY_LOOP_THRESHOLD_DEFAULT;
     const qualityMaxAttempts = qualityLoop.maxAttemptsAuto ?? QUALITY_LOOP_MAX_ATTEMPTS_DEFAULT;
     const score = output.qualityScore ?? 0;
+    // Un article de la chaîne ne retourne jamais au générateur d'avant : la boucle qualité le
+    // réécrirait et écraserait l'objet `chaine`. Il part en relecture humaine.
     const eligibleQualityLoop =
+      !parChaine &&
       qualityLoopEnabled &&
       !blockingFail &&
       score > 0 &&

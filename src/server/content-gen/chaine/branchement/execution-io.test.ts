@@ -62,8 +62,7 @@ function montage(
   const deps: DependancesFacade = {
     estStub: () => false,
     lireSortieJob: vi.fn(async () => null),
-    compterContenusDuJour: vi.fn(async () => 0),
-    aDejaDepense: vi.fn(async () => false),
+    prendrePlaceDuJour: vi.fn(async () => true),
     poserPlafondJob: vi.fn(async () => undefined),
     coutParRole: vi.fn(async () => ({ strateg: 0.3 })),
     lancer,
@@ -121,27 +120,29 @@ describe("produireParChaine", () => {
     expect(lancer).toHaveBeenCalledTimes(1);
   });
 
-  it("Q3 : au-delà de 2 contenus par jour par l'API, le job est reporté SANS appel", async () => {
+  it("Q3 : sans place du jour (2 déjà prises), le job est reporté SANS appel ni plafond posé", async () => {
     expect(CONTENUS_API_PAR_JOUR_MAX).toBe(2);
-    const { deps, lancer } = montage({ compterContenusDuJour: async () => 2 });
+    const { deps, lancer } = montage({ prendrePlaceDuJour: async () => false });
     const r = await produireParChaine(e, deps);
     expect(r).toMatchObject({ issue: "reporte", coutUsd: 0 });
     expect(lancer).not.toHaveBeenCalled();
+    expect(deps.poserPlafondJob).not.toHaveBeenCalled();
   });
 
-  it("2 par jour : un job déjà commencé (reprise) ne compte pas contre lui-même", async () => {
+  it("la place est prise AVANT tout appel payant", async () => {
+    const ordre: string[] = [];
     const { deps, lancer } = montage({
-      compterContenusDuJour: async () => 2,
-      aDejaDepense: async () => true,
+      prendrePlaceDuJour: async () => {
+        ordre.push("place");
+        return true;
+      },
+    });
+    lancer.mockImplementation(async () => {
+      ordre.push("lancer");
+      return { issue: "a_relire", contenu };
     });
     await produireParChaine(e, deps);
-    expect(lancer).toHaveBeenCalledTimes(1);
-  });
-
-  it("1 contenu déjà fait aujourd'hui : le second part", async () => {
-    const { deps, lancer } = montage({ compterContenusDuJour: async () => 1 });
-    await produireParChaine(e, deps);
-    expect(lancer).toHaveBeenCalledTimes(1);
+    expect(ordre).toEqual(["place", "lancer"]);
   });
 
   it("test 12 : sous l'URL stub de build, rien ne part (ni lecture, ni appel)", async () => {
@@ -241,6 +242,12 @@ describe("sujetDepuisCharge / issueTerminaleEcrite", () => {
 });
 
 describe("prochainMatinParis", () => {
+  it("l'étalement décale le réveil de chaque reporté", () => {
+    const base = prochainMatinParis(new Date("2026-12-05T10:00:00Z")).getTime();
+    expect(prochainMatinParis(new Date("2026-12-05T10:00:00Z"), 45).getTime() - base).toBe(
+      45 * 60_000,
+    );
+  });
   it("lendemain 7 h heure de Paris (hiver : 06 h UTC)", () => {
     expect(prochainMatinParis(new Date("2026-12-05T10:00:00Z")).toISOString()).toBe(
       "2026-12-06T06:00:00.000Z",

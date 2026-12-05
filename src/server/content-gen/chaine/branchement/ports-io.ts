@@ -28,7 +28,7 @@ import type { EntreePorte, ResultatAppelPorte } from "../contrat-porte";
 import type { FaitSource } from "../roles/collecteur-faits";
 import { hotePublic, type ResultatLien } from "../roles/verificateur-faits";
 import { BlogClaudeRefusError } from "../../providers/blog-claude-ledger";
-import type { AppelModele } from "../roles/commun";
+import { PlafondAtteintError, type AppelModele } from "../roles/commun";
 import { ChaineEteinteError } from "../roles/interrupteur";
 import { creerAppelModeleChaine } from "./appel-modele-io";
 import { contenuPorteDepuisEntree, sortiePorteDepuisVerdict } from "./porte-adaptateur";
@@ -57,6 +57,8 @@ export function adressePrivee(adresse: string): boolean {
       a === 127 ||
       (a === 100 && b >= 64 && b <= 127) ||
       (a === 169 && b === 254) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      (a === 192 && b === 0 && Number(adresse.split(".")[2]) === 0) ||
       (a === 172 && b >= 16 && b <= 31) ||
       (a === 192 && b === 168) ||
       a >= 224
@@ -73,7 +75,9 @@ export function adressePrivee(adresse: string): boolean {
       m.startsWith("fe9") ||
       m.startsWith("fea") ||
       m.startsWith("feb") ||
-      m.startsWith("::ffff:")
+      m.startsWith("::ffff:") ||
+      m.startsWith("64:ff9b:") ||
+      m.startsWith("2002:")
     );
   }
   return true; // illisible : refusé
@@ -105,6 +109,8 @@ export async function testerLienExterne(
         signal: AbortSignal.timeout(DELAI_LIEN_MS),
         headers: { "user-agent": "Axion-IA-verification-liens/1.0" },
       });
+      // Le corps n'est jamais lu : la connexion est libérée.
+      await r.body?.cancel().catch(() => undefined);
       return { status: r.status, location: r.headers.get("location") };
     });
 
@@ -339,6 +345,10 @@ export function appelQuiReporte(appel: AppelModele): AppelModele {
     } catch (e) {
       if (e instanceof BlogClaudeRefusError && REFUS_QUI_REPORTENT.has(e.code)) {
         throw new ChaineEteinteError(`Blog Claude : ${e.code}`);
+      }
+      // Plafond du job entier : un abandon motivé (plafond atteint), pas une erreur inattendue.
+      if (e instanceof BlogClaudeRefusError && e.code === "plafond_job") {
+        throw new PlafondAtteintError(e.message, requete.role);
       }
       throw e;
     }
