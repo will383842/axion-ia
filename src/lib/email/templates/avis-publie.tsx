@@ -19,7 +19,10 @@ export const COPY_AVIS_PUBLIE = {
   subject: "Votre avis est publié",
   preview: "Merci : il est en ligne.",
   title: "Votre avis est publié",
-  bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
+  // Pas de « Bonjour » dans le corps : la règle du châssis exige que la salutation soit posée par
+  // l'ouverture, pas par le gabarit. Le prénom ouvre la première phrase.
+  tete: (n: string, phrase: string) =>
+    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
   corps:
     "Votre avis a été relu et il est désormais publié. Merci d'avoir pris le temps de l'écrire.",
   retrait:
@@ -50,8 +53,7 @@ export function AvisPublieEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.bonjour(prenom)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{t.corps}</Text>
+      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, t.corps)}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.retrait}</Text>
     </EmailLayout>
   );

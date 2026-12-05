@@ -3512,5 +3512,6 @@ a.admin-card-inline {
     --color-admin-bloc-bleu-bg: var(--color-admin-bloc-terracotta-bg);
     --color-admin-bloc-bleu-border: var(--color-admin-bloc-terracotta-border);
     --color-admin-bloc-bleu-accent: var(--color-admin-bloc-terracotta-accent);
+    --color-admin-bloc-bleu-title: var(--color-admin-bloc-terracotta-title);
   }
 }

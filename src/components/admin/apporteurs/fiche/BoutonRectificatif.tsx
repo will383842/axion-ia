@@ -15,6 +15,10 @@ export function BoutonRectificatif({ id }: { id: string }) {
   return (
     <form action={action} className="flex flex-col gap-1">
       <input type="hidden" name="id" value={id} />
+      <label className="flex items-start gap-1 text-[length:var(--text-admin-sm)]">
+        <input type="checkbox" name="confirmer" value="oui" required />
+        Je confirme : un nouveau relevé corrigé est préparé (rien n&apos;est envoyé).
+      </label>
       <button type="submit" className="admin-button" disabled={enCours}>
         Établir un relevé rectificatif
       </button>
@@ -28,6 +32,14 @@ export function BoutonRectificatif({ id }: { id: string }) {
           }
         >
           {etat.message}
+          {etat.etat === "ok" && etat.pdfHref ? (
+            <>
+              {" "}
+              <a href={etat.pdfHref} target="_blank" rel="noreferrer" className="underline">
+                Ouvrir le PDF
+              </a>
+            </>
+          ) : null}
         </span>
       )}
     </form>

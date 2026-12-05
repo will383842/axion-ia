@@ -30,7 +30,7 @@ interface Payload {
 
 export const COPY_DEMANDE_AVIS_COLLABORATEUR = {
   demande: {
-    subject: "Votre avis sur la collaboration, si vous le souhaitez",
+    subject: "Votre avis sur la collaboration ?",
     preview: "Facultatif, deux minutes, sans effet sur votre contrat.",
     title: "Votre avis nous intéresse",
     intro:
@@ -39,7 +39,7 @@ export const COPY_DEMANDE_AVIS_COLLABORATEUR = {
       "Si vous le souhaitez, vous pouvez dire en quelques lignes pourquoi vous nous avez rejoints et comment la collaboration se présente. Cela prend deux minutes.",
   },
   relance: {
-    subject: "Votre expérience de collaboration, en quelques lignes ?",
+    subject: "Votre expérience de collaboration ?",
     preview: "Une seule relance, facultative, sans effet sur votre contrat.",
     title: "Votre expérience réelle",
     intro:
@@ -50,7 +50,7 @@ export const COPY_DEMANDE_AVIS_COLLABORATEUR = {
   garanties:
     "Votre avis est libre : aucune contrepartie, aucun effet sur votre contrat ni sur vos commissions. Il est relu avant toute publication et ne paraît jamais parmi les avis de nos clients. Vous pouvez ignorer ce message sans aucune conséquence.",
   cta: "Donner mon avis",
-  bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
+  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
 } as const;
 
 export const apporteurDemandeAvisSubject = (
@@ -83,8 +83,9 @@ export function ApporteurDemandeAvisEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.bonjour(prenom)}</Text>
-      <Text style={emailStyles.paragraphStyle}>{etape.intro}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.bonjour(prenom)} {etape.intro}
+      </Text>
       <Text style={emailStyles.paragraphStyle}>{etape.corps}</Text>
       <Text
         style={{

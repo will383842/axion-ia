@@ -48,7 +48,9 @@ describe("CSS .admin-ton-apporteurs", () => {
     expect(bloc).toMatch(/--color-admin-ring:\s*var\(--color-admin-accent\)/);
     expect(bloc).toMatch(/--color-admin-info:\s*var\(--color-admin-solid-neutral\)/);
     expect(bloc).toMatch(/--color-admin-info-soft:/);
-    for (const j of ["bg", "border", "accent"]) {
+    // La portée : les jetons sont posés SOUS `.admin-ton-apporteurs`, jamais en racine.
+    expect(bloc).toMatch(/\.admin-ton-apporteurs\s*\{[^}]*--color-admin-ring/);
+    for (const j of ["bg", "border", "accent", "title"]) {
       expect(bloc).toMatch(
         new RegExp(`--color-admin-bloc-bleu-${j}:\\s*var\\(--color-admin-bloc-terracotta-${j}\\)`),
       );

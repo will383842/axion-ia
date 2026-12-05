@@ -128,7 +128,10 @@ export async function ouvrirRibAVirerAction(fd: FormData): Promise<void> {
 // le résultat dans l'adresse (`?retour=` ou `?erreur=`), affiché par la page.
 
 function versFiche(apporteurId: string, cle: "retour" | "erreur", message: string): never {
-  redirect(`${adminPath("fr", `apporteurs/${apporteurId}`)}?${cle}=${encodeURIComponent(message)}`);
+  // `onglet=fin` : c'est l'onglet qui porte le message ; l'ancre le remonte à l'écran.
+  redirect(
+    `${adminPath("fr", `apporteurs/${apporteurId}`)}?onglet=fin&${cle}=${encodeURIComponent(message)}#retour-fin-de-vie`,
+  );
 }
 
 export async function resilierApporteurAction(fd: FormData): Promise<void> {

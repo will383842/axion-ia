@@ -13,6 +13,15 @@
 
 import { GABARIT_AVIS_REFUSE, type GabaritAvis } from "@/lib/reviews/demandes-avis";
 
+/**
+ * Les SEULS gabarits que ce lot met en file. `avis-refuse` et `avis-publie` en sont absents :
+ * leurs émetteurs sont aux lots L6/L11.
+ */
+const GABARITS_EMIS: ReadonlySet<string> = new Set([
+  "apporteur-demande-avis",
+  "avis-demande-client",
+]);
+
 export type StatutEnvoiAvis = "envoye" | "retenu" | "gare" | "echec";
 
 export interface DemandeEnvoiAvis {
@@ -27,6 +36,7 @@ export interface DemandeEnvoiAvis {
 export type EnvoyerEmailAvis = (d: DemandeEnvoiAvis) => Promise<StatutEnvoiAvis>;
 
 export const envoyerEmailAvis: EnvoyerEmailAvis = async (d) => {
+  if (!GABARITS_EMIS.has(d.gabarit)) return "echec";
   try {
     const { enqueueEmail } = await import("@/server/queue/queues");
     const r = await enqueueEmail(d.gabarit, d.to, "fr", d.payload, {

@@ -69,7 +69,7 @@ export function TableauReleves({
             <th className="pr-[var(--space-admin-3)] text-right">Viré TTC</th>
             <th className="pr-[var(--space-admin-3)] text-right">En attente HT</th>
             <th className="pr-[var(--space-admin-3)]">Statut</th>
-            <th className="pr-[var(--space-admin-3)]">Empreinte</th>
+            <th className="pr-[var(--space-admin-3)]">Code de contrôle</th>
             <th className="pr-[var(--space-admin-3)]">Aperçu</th>
             {peutAgir ? <th>Actions</th> : null}
           </tr>
