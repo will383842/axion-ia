@@ -234,6 +234,10 @@ import {
   apporteurAvenantProposeSubject,
   apporteurAvenantRelanceSubject,
 } from "./apporteur-avenant";
+import {
+  ApporteurChallengeAnnonceEmail,
+  apporteurChallengeAnnonceSubject,
+} from "./apporteur-challenge-annonce";
 import { ApporteurDemandeAvisEmail, apporteurDemandeAvisSubject } from "./apporteur-demande-avis";
 import { ApporteurLienEspaceEmail, apporteurLienEspaceSubject } from "./apporteur-lien-espace";
 import { AvisDemandeClientEmail, avisDemandeClientSubject } from "./avis-demande-client";
@@ -832,6 +836,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-lien-espace": {
     subject: apporteurLienEspaceSubject,
     component: ApporteurLienEspaceEmail,
+  },
+  // Annonce d'un challenge (A2) : livré au worker AVANT son émetteur (A3), interrupteur éteint.
+  "apporteur-challenge-annonce": {
+    subject: apporteurChallengeAnnonceSubject,
+    component: ApporteurChallengeAnnonceEmail,
   },
   // Chantier Avis (L8) : livrés au worker AVANT leurs émetteurs (L9/L10/L11), interrupteurs éteints.
   "apporteur-demande-avis": {

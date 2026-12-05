@@ -4,16 +4,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   findFirst: vi.fn(),
+  findMany: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     challengeApporteur: {
       findFirst: h.findFirst,
+      findMany: h.findMany,
     },
   },
 }));
 
-import { lireAnnonceChallenge } from "../challenge-donnees";
+import {
+  lireAnnonceChallenge,
+  lireReglementChallenge,
+  listerReglementsPasses,
+} from "../challenge-donnees";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const j = (s: string) => new Date(`${s}T00:00:00.000Z`);
@@ -87,5 +93,50 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
   it("aucun challenge publié dans la fenêtre : null", async () => {
     h.findFirst.mockResolvedValueOnce(null);
     expect(await lireAnnonceChallenge("2026-11-20")).toBeNull();
+  });
+});
+
+describe("lireReglementChallenge : un règlement annoncé est lisible (P1)", () => {
+  const lisible = (o: Record<string, unknown> = {}) => ({
+    titre: "Challenge de test",
+    reglement: "Rien n'est attendu de vous.",
+    debutLe: j("2027-01-01"),
+    finLe: j("2027-01-31"),
+    statut: "publie",
+    publieAt: new Date("2026-12-10T10:00:00.000Z"),
+    archiveAt: null,
+    ...o,
+  });
+  it("publié, premier jour le 1er janvier, lu le 20 décembre : rendu", async () => {
+    h.findFirst.mockResolvedValueOnce(lisible());
+    expect(await lireReglementChallenge(ID, "2026-12-20")).toMatchObject({
+      titre: "Challenge de test",
+      debutLe: "2027-01-01",
+      arreteLe: null,
+    });
+  });
+  it("le même, lu le 19 décembre : introuvable", async () => {
+    h.findFirst.mockResolvedValueOnce(lisible());
+    expect(await lireReglementChallenge(ID, "2026-12-19")).toBeNull();
+  });
+  it("brouillon : introuvable à toute date", async () => {
+    for (const jour of ["2026-12-20", "2027-01-15"]) {
+      h.findFirst.mockResolvedValueOnce(lisible({ statut: "brouillon", publieAt: null }));
+      expect(await lireReglementChallenge(ID, jour)).toBeNull();
+    }
+  });
+  it("archivé avant son début : introuvable", async () => {
+    h.findFirst.mockResolvedValueOnce(
+      lisible({ statut: "archive", archiveAt: new Date("2026-12-22T10:00:00.000Z") }),
+    );
+    expect(await lireReglementChallenge(ID, "2026-12-23")).toBeNull();
+  });
+});
+
+describe("listerReglementsPasses : un challenge à venir n'est pas « passé » (P1)", () => {
+  it("la requête garde le filtre sur le premier jour", async () => {
+    h.findMany.mockResolvedValueOnce([]);
+    await listerReglementsPasses("2026-12-20");
+    expect(h.findMany.mock.calls[0]![0].where.debutLe).toEqual({ lte: j("2026-12-20") });
   });
 });

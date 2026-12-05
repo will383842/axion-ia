@@ -27,8 +27,8 @@
 import { unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
+import { revaliderFicheDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { prisma } from "@/lib/prisma";
-import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 
 import { alerteInterne } from "./alerte-interne";
 import { dejaEnvoye } from "./commissions";
@@ -119,10 +119,7 @@ const MESSAGE_ALERTE_30_JOURS =
   "Page retirée depuis 30 jours. Rien n'a été supprimé : à vous de décider.";
 
 async function revalider(slug: string): Promise<boolean> {
-  const r = await revalidateContent({
-    paths: [`/fr/equipe/${slug}`, "/fr/equipe", "/sitemap.xml"],
-  });
-  return r.ok;
+  return revaliderFicheDepuisLeWorker(slug);
 }
 
 /** Garde une trace (journal, sans donnée personnelle) : le passage suivant retente la revalidation. */

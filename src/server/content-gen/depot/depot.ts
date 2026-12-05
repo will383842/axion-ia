@@ -87,6 +87,11 @@ export interface PortsDepot {
     cle: string,
     entree: { readonly motCle: string; readonly contentType: string },
   ) => Promise<{ readonly source: string } | null>;
+  /**
+   * Dernier geste, après la couverture : émet la tâche de relecture de la chaîne si le job est
+   * en `running_qa` (chaîne allumée). Absent ou chaîne éteinte : rien. Ne lève jamais.
+   */
+  readonly finaliser?: (cle: string) => Promise<void>;
   readonly corpusPublie: () => Promise<ReadonlyMap<string, string>>;
   readonly doctrine: (texte: string) => Promise<DoctrineCheckResult>;
   readonly configPorte: () => Promise<unknown>;
@@ -423,6 +428,15 @@ export async function deposerArticle(
     couverture = c ? c.source : null;
     if (!c)
       base.avertissements.push("aucune photo de couverture trouvée : à poser depuis la console");
+  }
+  if (ports.finaliser) {
+    try {
+      await ports.finaliser(cle);
+    } catch {
+      base.avertissements.push(
+        "la relecture de la chaîne n'a pas pu être lancée : l'article reste en attente, à relire à la main",
+      );
+    }
   }
   return { issue: "ecrit", ...base, ...(couverture !== undefined ? { couverture } : {}) };
 }
