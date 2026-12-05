@@ -32,7 +32,7 @@ import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 // import → fonctionne en prod (curl 200, image/png).
 export const runtime = "edge"; // on-demand comme /api/og ; le 502 venait du CSS inline-flex, pas du runtime
 
-export const alt = "Axion-IA — Cabinet IA opérationnel B2B";
+export const alt = "Axion-IA, start-up française de l'IA en entreprise : carte d'aperçu du site";
 
 // P2-29 audit indexation 2026-05-18 — Google Discover hard floor = 1200×675 px
 // (OG image < 1200×675 = pas éligible Discover surface Android/iOS Chrome).
@@ -110,7 +110,7 @@ export default function OpengraphImage() {
             letterSpacing: "-0.02em",
           }}
         >
-          Cabinet IA
+          Start-up française
         </div>
         <div
           style={{
@@ -122,7 +122,7 @@ export default function OpengraphImage() {
             marginTop: 8,
           }}
         >
-          opérationnel
+          partout en France
         </div>
       </div>
 

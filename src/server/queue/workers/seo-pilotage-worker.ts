@@ -22,6 +22,7 @@
  * saute avec « clé Bing absente du worker » si `BING_WMT_API_KEY` n'est pas transmise au worker).
  * `exploration` (lot 16, 07 h 37 : agrégats Cloudflare par robot et code HTTP, Caddy + DNS inverse en complément ;
  * éteinte par `EXPLORATION_MAISON_ENABLED`, « indisponible » sans jeton Cloudflare).
+ * `alertes` (toutes les 6 h : e-mail groupé des problèmes sérieux ; éteinte par `CONTENT_PILOTAGE_ALERTES`).
  * Des NOMBRES seulement dans les journaux : jamais une requête de recherche,
  * jamais un nom.
  *
@@ -82,6 +83,8 @@ export const TACHES_SEO_PILOTAGE = [
   "propositions-maj",
   // Lot 29 : tendances d'indexation (sitemaps, motifs d'exclusion), À LA FIN, éteinte par défaut.
   "tendances-indexation",
+  // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
+  "alertes",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -393,6 +396,29 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] sources-site (${mode}) : plausible ${b.plausible}, sentry ${b.sentry}, ` +
           `${b.alertes} alerte(s), indexnow ${b.indexnow.issue === "fait" ? `${b.indexnow.envoyees} envoyée(s)` : b.indexnow.motif}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "alertes") {
+      // Interrupteur propre `CONTENT_PILOTAGE_ALERTES`, lu dans la tâche AVANT toute lecture.
+      const { tacheAlertes, alertesActives } = await import("@/server/seo-pilotage/alertes");
+      if (!alertesActives()) return { issue: "saute", motif: "alertes_eteintes" };
+      const [{ redis }, { sendEmail }] = await Promise.all([
+        import("@/lib/redis"),
+        import("@/lib/email/client"),
+      ]);
+      const b = await tacheAlertes({
+        prisma,
+        redis: redis as unknown as Parameters<typeof tacheAlertes>[0]["redis"],
+        envoyer: sendEmail,
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] alertes sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais le contenu d'une alerte.
+      console.log(
+        `[seo-pilotage-worker] alertes (${mode}) : ${b.detectees} détectée(s), ${b.envoyees} envoyée(s)`,
       );
       return { issue: "fait", tache };
     }

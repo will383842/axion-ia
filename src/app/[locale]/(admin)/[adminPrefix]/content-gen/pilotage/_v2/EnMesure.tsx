@@ -1,10 +1,23 @@
 // Onglet « En mesure » (lot 3) : modifications déjà publiées, avec la date et l'échéance de mesure.
-// Le bouton « Annuler » remet l'ancien texte (refusé si le texte a été retouché depuis).
+// Le bouton « Annuler » (avec confirmation) remet l'ancien texte (refusé si le texte a été retouché depuis).
 import { AdminBadge, AdminEmptyState, AdminTable } from "@/components/admin/ui";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { annulerEnMesureSeo } from "@/server/actions/content-gen/pilotage-decider";
 import type { EnMesureEcran } from "@/server/seo-pilotage/ecran/decisions";
+import { ConfirmerAction } from "./ConfirmerAction";
 import { jourFr, libelleChamp } from "./Propositions";
+
+function Annuler({ l }: { readonly l: EnMesureEcran }) {
+  return (
+    <ConfirmerAction
+      libelle="Annuler"
+      question="Remettre l'ancien texte sur le site maintenant ?"
+      confirmer="Oui, remettre l'ancien texte"
+      action={annulerEnMesureSeo}
+      champs={{ modificationId: l.id }}
+    />
+  );
+}
 
 export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }) {
   if (lignes === null) {
@@ -41,17 +54,7 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
     {
       key: "actions",
       header: "Décision",
-      cell: (l) => (
-        <form action={annulerEnMesureSeo}>
-          <input type="hidden" name="modificationId" value={l.id} />
-          <button
-            type="submit"
-            className="rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-sm text-[color:var(--color-admin-accent)]"
-          >
-            Annuler
-          </button>
-        </form>
-      ),
+      cell: (l) => <Annuler l={l} />,
     },
   ];
   return (
@@ -59,12 +62,27 @@ export function EnMesure({ lignes }: { readonly lignes: EnMesureEcran[] | null }
       <p className="admin-meta-block">
         La mesure compare la page à des pages témoins, 21 puis 28 jours après la publication.
       </p>
-      <AdminTable
-        columns={colonnes}
-        rows={lignes}
-        getRowId={(l) => l.id}
-        caption="Modifications publiées et en cours de mesure"
-      />
+      <div className="hidden md:block">
+        <AdminTable
+          columns={colonnes}
+          rows={lignes}
+          getRowId={(l) => l.id}
+          caption="Modifications publiées et en cours de mesure"
+        />
+      </div>
+      <ul className="space-y-3 md:hidden" aria-label="Modifications publiées et en cours de mesure">
+        {lignes.map((l) => (
+          <li key={l.id} className="space-y-1 rounded border p-3 text-sm">
+            <p className="font-semibold break-words">{l.page}</p>
+            <p>{libelleChamp(l.champ)}</p>
+            <p>
+              Publiée le {jourFr(l.appliqueeLe)} · fin de la mesure le {jourFr(l.echeance)}
+            </p>
+            <p>{l.etat === "mesuree" ? "Mesurée" : "En mesure"}</p>
+            <Annuler l={l} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

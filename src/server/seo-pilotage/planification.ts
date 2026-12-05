@@ -57,3 +57,5 @@ export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";
 
 /** Tendances d'indexation (lot 29) : le lundi à 08 h 17 à Paris. Éteinte par `TENDANCES_INDEXATION_ENABLED`. */
 export const PATTERN_SEO_TENDANCES = "17 8 * * 1";
+/** Alertes e-mail immédiates (pilotage) : toutes les 6 h (01 h 47, 07 h 47, 13 h 47, 19 h 47 à Paris) ; jamais sur la minute 0. Éteintes par `CONTENT_PILOTAGE_ALERTES`. */
+export const PATTERN_SEO_ALERTES = "47 1,7,13,19 * * *";
