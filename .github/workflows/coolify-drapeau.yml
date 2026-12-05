@@ -164,9 +164,14 @@ on:
           # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
           - "CONTENT_EQUIPE_EDITORIALE"
           # Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : lu par le tick de l'orchestrateur, donc par le
-          # WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Un seul sujet par jour,
+          # WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Cinq sujets au plus par jour,
           # toujours en relecture humaine avant publication.
           - "CONTENT_PLAN_365"
+          # Vérification des faits par Claude (src/server/content-gen/fact-check/fact-check-claude-drapeau.ts) :
+          # lue par les workers de génération et de vérification seulement : cible « worker ». Valeurs :
+          # true | false. ÉTEINT par défaut. N'agit qu'avec CONTENT_GEN_BLOG_CLAUDE=true et un type dans
+          # CONTENT_GEN_CLAUDE_TYPES (ces deux-là ne se posent pas ici).
+          - "CONTENT_GEN_FACTCHECK_CLAUDE"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -297,6 +302,10 @@ jobs:
           fi
           # Plan 365 : lu par l'orchestrateur du worker seulement (jamais par le site).
           if [ "$CLE" = "CONTENT_PLAN_365" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          # Fact-check Claude : lu par le worker seulement.
+          if [ "$CLE" = "CONTENT_GEN_FACTCHECK_CLAUDE" ] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
