@@ -44,7 +44,13 @@ vi.mock("../file-reecriture-cas-io", () => ({
 }));
 
 import { FactCheckClaudeError } from "../../clients/claude-search";
-import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
+import {
+  CAMPAGNE_MAJ,
+  executerFileMajArticles,
+  META_DESCRIPTION_MAX,
+  META_DESCRIPTION_MIN,
+  MOTS_MIN_MAJ,
+} from "../file-maj-articles";
 import {
   dependancesFileMaj,
   FAQ_ARTICLES_PAR_PAGE,
@@ -295,6 +301,22 @@ describe("reecrire", () => {
     await dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
     const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
     expect(s).not.toMatch(/essai précédent/i);
+  });
+
+  it("la consigne porte les faits juridiques prudents et les interdits de forme", () => {
+    const s = systemeMajArticle("informational");
+    expect(s).toContain("FAITS JURIDIQUES");
+    expect(s).toMatch(/CNIL/);
+    expect(s).toContain("2026/1744");
+    expect(s).toMatch(/2 décembre 2027/);
+    expect(s).toMatch(/aucun montant en euros/);
+    expect(s).toContain("{{price:journee-ia|flat}}");
+    expect(s).toMatch(/TPE\/PME/);
+    expect(s).toMatch(/1250 à 1500 mots/);
+    expect(s).toMatch(/148 à 152 caractères/);
+    // Aucun contrôle n'est affaibli : les bornes de contrôle restent 1100 mots, 140-160 caractères.
+    expect(MOTS_MIN_MAJ).toBe(1100);
+    expect([META_DESCRIPTION_MIN, META_DESCRIPTION_MAX]).toEqual([140, 160]);
   });
 
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {

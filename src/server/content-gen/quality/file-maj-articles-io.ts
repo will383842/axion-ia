@@ -75,6 +75,32 @@ const GUIDE_INTENTION: Readonly<Record<string, string>> = {
     "Le lecteur veut passer à l'action : étapes simples et une invitation claire à échanger avec Axion-IA.",
 };
 
+/**
+ * Faits juridiques à respecter (AI Act). PRUDENT : reprend les repères de la KB du dépôt
+ * (`kb/interventions-formations.ts` form-059, `kb/villes-facts.ts`, `ai-act-calendrier.test.ts`)
+ * et interdit le reste. ⚠️ Les textes officiels (EUR-Lex) n'ont PAS pu être lus à la rédaction de
+ * ce bloc (accès bloqué) : relecture humaine sur EUR-Lex requise avant fusion.
+ */
+export const FAITS_JURIDIQUES_MAJ =
+  "FAITS JURIDIQUES (obligatoires, prioritaires sur le texte actuel de l'article ; libellés exacts à vérifier sur EUR-Lex) : " +
+  "le règlement (UE) 2024/1689 (AI Act) a été modifié par le règlement (UE) 2026/1744 (« omnibus numérique sur l'IA », en vigueur le 27 juillet 2026). " +
+  "Article 4 (maîtrise de l'IA) : applicable depuis le 2 février 2025, il a été réécrit dans un sens plus souple (favoriser la maîtrise de l'IA du personnel, sans devoir garantir un niveau précis à chaque personne) ; il n'est ni supprimé ni reporté. Ne le présente jamais dans sa rédaction d'origine. " +
+  "Systèmes à haut risque : annexe III reportée au 2 décembre 2027, annexe I au 2 août 2028. " +
+  "N'écris aucun autre calendrier, aucun plafond d'amende, aucun report ni nombre d'obligations qui ne figure pas dans le dossier de preuves, avec sa source. " +
+  "N'écris jamais qu'une autorité (la CNIL en particulier) est « désignée » ou « compétente » au titre de l'AI Act : ce n'est pas établi. " +
+  "L'analyse d'impact sur les droits fondamentaux (article 27) ne concerne pas toutes les organisations : ne la généralise pas. " +
+  "Le RGPD ne s'applique qu'aux données à caractère personnel : ne l'étends pas aux autres données. Ne décris pas les sanctions du RGPD ni de l'AI Act sans source fournie. " +
+  "Renvoie, pour le détail, au texte officiel sur EUR-Lex plutôt que de le résumer de mémoire. ";
+
+/** Interdits de forme ajoutés après la relecture de décembre 2026. */
+export const INTERDITS_FORME_MAJ =
+  "PRIX : aucun montant en euros dans le texte, quelle que soit l'offre (formation, audit, accompagnement) ; seule la Journée IA se cite, par le jeton " +
+  `${JETON_PRIX_JOURNEE_IA}, jamais en chiffres. ` +
+  "SOURCES : aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
+  "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME », ou « TPE et PME » dans le texte. " +
+  "LONGUEUR VISÉE : 1250 à 1500 mots. " +
+  "MÉTA : la description SEO compte 148 à 152 caractères (marge sur la plage 140 à 160), comptés espaces compris. ";
+
 export function systemeMajArticle(intention: IntentionRecherche): string {
   return (
     "Tu es rédacteur pour Axion-IA, une start-up avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
@@ -96,6 +122,7 @@ export function systemeMajArticle(intention: IntentionRecherche): string {
     "toute présentation d'Axion-IA comme une personne seule ; tout témoignage ou client inventé ; les mots « unique », « meilleur », « leader », « garanti », « sans risque ». " +
     "N'écris jamais qu'un texte est « généré par IA » ou « rédigé par une IA ». Ne parle jamais de frais de déplacement ; n'écris jamais « Grenoble » ni « garanti ». " +
     "Ne cite jamais le siège d'Axion-IA : écris « partout en France ». Garde l'adresse (slug). " +
+    `${FAITS_JURIDIQUES_MAJ}${INTERDITS_FORME_MAJ}` +
     "FORMAT DE SORTIE, exactement et sans balise de code : " +
     `première ligne « TITRE_SEO: » suivie du titre (${META_TITRE_MIN} à ${META_TITRE_MAX_SANS_MARQUE} caractères, sans « Axion-IA ») ; ` +
     `deuxième ligne « DESCRIPTION_SEO: » suivie de la description (${META_DESCRIPTION_MIN} à ${META_DESCRIPTION_MAX} caractères) ; ` +
