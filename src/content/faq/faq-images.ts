@@ -32,7 +32,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "FAQ Axion-IA — base de connaissances IA en entreprise",
     nameEn: "Axion-IA FAQ — enterprise AI knowledge base",
     altFr:
-      "Base de connaissances Axion-IA : réponses aux questions fréquentes sur l'intelligence artificielle en entreprise — interventions, audit, implémentation, tarifs.",
+      "Bureau avec deux écrans, clavier et casque audio, fauteuil noir et murs sombres décorés",
     altEn:
       "Axion-IA knowledge base: answers to frequently asked questions about enterprise artificial intelligence — sessions, audit, implementation, pricing.",
     width: W,
@@ -43,7 +43,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "FAQ Axion-IA par thématique",
     nameEn: "Axion-IA FAQ by topic",
     altFr:
-      "FAQ Axion-IA organisée par thématique : familles de questions sur l'IA en entreprise — formations, implémentation, audit, tarifs, RGPD, coaching.",
+      "Bureau en bois clair avec une plante, un iMac, un calendrier mural et des chaises blanches",
     altEn:
       "Axion-IA FAQ organised by topic: families of questions about enterprise AI — training, implementation, audit, pricing, GDPR, coaching.",
     width: W,
@@ -51,10 +51,10 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
   },
   general: {
     src: base("general"),
-    nameFr: "Axion-IA — cabinet IA opérationnel français",
+    nameFr: "Axion-IA — IA opérationnelle pour les entreprises françaises",
     nameEn: "Axion-IA — French operational AI consultancy",
     altFr:
-      "Équipe Axion-IA en réunion — cabinet IA opérationnel français qui accompagne PME, ETI, grands groupes et TPE dans leur transformation par l'intelligence artificielle.",
+      "Réunion autour d'une longue table en bois : plusieurs personnes prennent des notes, carnets posés devant elles",
     altEn:
       "Axion-IA team in a meeting — French operational AI consultancy supporting small businesses, SMEs, mid-caps and large enterprises in their AI transformation.",
     width: W,
@@ -65,7 +65,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Formation IA en entreprise Axion-IA",
     nameEn: "Axion-IA enterprise AI training",
     altFr:
-      "Session de formation IA en entreprise animée par Axion-IA — montée en compétence des équipes sur les outils d'intelligence artificielle, sur site et à distance.",
+      "Séance de formation dans une salle de réunion : l'animateur parle, les participants suivent sur leurs portables",
     altEn:
       "Enterprise AI training session led by Axion-IA — upskilling teams on artificial intelligence tools, on site and remotely.",
     width: W,
@@ -75,8 +75,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     src: base("implementation"),
     nameFr: "Implémentation IA sur mesure Axion-IA",
     nameEn: "Axion-IA custom AI implementation",
-    altFr:
-      "Développement et implémentation de solutions IA sur mesure par Axion-IA — automatisations, IA générative et intégrations dans les outils métier de l'entreprise.",
+    altFr: "Gros plan sur du code informatique coloré affiché sur un écran sombre",
     altEn:
       "Development and implementation of custom AI solutions by Axion-IA — automation, generative AI and integrations into the company's business tools.",
     width: W,
@@ -87,7 +86,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Audit IA Axion-IA",
     nameEn: "Axion-IA AI audit",
     altFr:
-      "Audit IA Axion-IA — diagnostic et analyse de données pour identifier les opportunités d'automatisation et chiffrer le ROI de l'intelligence artificielle.",
+      "Mains sur le clavier d'un ordinateur portable affichant des courbes de données, une grande fenêtre derrière",
     altEn:
       "Axion-IA AI audit — diagnosis and data analysis to identify automation opportunities and quantify the ROI of artificial intelligence.",
     width: W,
@@ -98,7 +97,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Tarifs et facturation Axion-IA",
     nameEn: "Axion-IA pricing and billing",
     altFr:
-      "Tarifs et facturation des prestations IA Axion-IA — devis, budget, TVA et modalités de paiement des formations, audits et implémentations.",
+      "Formulaires imprimés, calculatrice sur un téléphone et stylo posés sur une table blanche",
     altEn:
       "Pricing and billing of Axion-IA AI services — quotes, budget, VAT and payment terms for training, audits and implementations.",
     width: W,
@@ -109,7 +108,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Méthode et process Axion-IA",
     nameEn: "Axion-IA method and process",
     altFr:
-      "Méthode et process Axion-IA — déroulé d'une mission IA, de la réservation à la livraison, avec cadre RGPD.",
+      "Atelier d'équipe dans un loft : un animateur debout près d'un tableau de notes, trois collègues assis",
     altEn:
       "Axion-IA method and process — how an AI mission unfolds, from booking to delivery, with a GDPR framework.",
     width: W,
@@ -120,7 +119,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Sites web et SaaS augmentés à l'IA Axion-IA",
     nameEn: "Axion-IA AI-augmented websites and SaaS",
     altFr:
-      "Création de sites web et d'applications SaaS augmentés à l'intelligence artificielle par Axion-IA — interfaces sur mesure et expériences pilotées par l'IA.",
+      "Ordinateur portable affichant l'interface de gestion d'un site web, une tasse noire posée à côté",
     altEn:
       "Creation of AI-augmented websites and SaaS applications by Axion-IA — custom interfaces and AI-driven experiences.",
     width: W,
@@ -131,7 +130,7 @@ export const FAQ_IMAGES: Record<string, FaqImage> = {
     nameFr: "Coaching IA individuel 1-to-1 Axion-IA",
     nameEn: "Axion-IA 1-to-1 AI coaching",
     altFr:
-      "Coaching IA individuel 1-to-1 Axion-IA pour dirigeants, cadres et managers — accompagnement personnalisé à la maîtrise de l'intelligence artificielle.",
+      "Deux femmes face à face autour d'une table en bois : l'une, souriante, prend des notes devant un ordinateur portable",
     altEn:
       "Axion-IA 1-to-1 AI coaching for executives, managers and team leads — personalised support to master artificial intelligence.",
     width: W,

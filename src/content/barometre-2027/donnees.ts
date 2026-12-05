@@ -10,8 +10,13 @@
 export const BAROMETRE_SLUG = "barometre-ia-tpe-pme-2027";
 export const BAROMETRE_PATH = `/ressources/${BAROMETRE_SLUG}`;
 export const BAROMETRE_TITRE = "Baromètre 2027 : l'IA dans les TPE et PME françaises";
+/** Titre de l'onglet et des résultats de recherche (le nom de la publication reste BAROMETRE_TITRE). */
+export const BAROMETRE_TITRE_META = "Baromètre IA TPE et PME : les chiffres de 2026";
 export const BAROMETRE_DESCRIPTION =
-  "40 % des TPE et PME françaises utilisent l'IA en 2026, contre 13 % en 2024. Adoption par taille et par secteur, usages, impact déclaré, comparaison avec l'Europe : chiffres publics sourcés.";
+  "Selon le Baromètre France Num 2026, 40 % des TPE et PME françaises utilisent l’IA, contre 13 % en 2024. Par taille, par secteur : chiffres publics sourcés.";
+/** Premier paragraphe de la page (réponse directe, lue aussi par la page). */
+export const BAROMETRE_REPONSE =
+  "En 2026, 40 % des TPE et PME françaises déclarent utiliser au moins une solution d’IA, contre 13 % en 2024 (Baromètre France Num 2026, 9 655 entreprises interrogées). Cette page rassemble les chiffres publics par taille et par secteur, les usages, les freins et la comparaison avec l’Europe, chacun avec sa source.";
 export const BAROMETRE_DATE_PUBLICATION = "2026-11-28";
 export const BAROMETRE_DATE_MODIFICATION = "2026-11-28";
 /** Date de consultation de toutes les sources. */

@@ -5,6 +5,7 @@
 // Données fictives, bac à sable : APPORTEUR_BAC_A_SABLE=1.
 import { expect, test, type Page, type Request } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
+import { semer } from "./outillage/aides";
 import { apporteurMonde, capturer, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
@@ -17,9 +18,11 @@ test.use({ viewport: { width: 1280, height: 900 } });
 const estActionServeur = (r: Request): boolean =>
   r.method() === "POST" && r.headers()["next-action"] !== undefined;
 
-async function ouvrirFiche(page: Page, a: ApporteurMonde): Promise<void> {
+async function ouvrirFiche(page: Page, a: ApporteurMonde, onglet = "contrat"): Promise<void> {
   await loginAsAdmin(page);
-  await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}`, { waitUntil: "domcontentloaded" });
+  await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=${onglet}`, {
+    waitUntil: "domcontentloaded",
+  });
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 }
 
@@ -31,7 +34,8 @@ test.describe.serial("@apporteur lot 4 — fiche, onglet Contrat", () => {
   });
 
   test("13.1 « Enregistrer la note » appelle l'action serveur et confirme", async ({ page }) => {
-    await ouvrirFiche(page, signe);
+    // Refonte lot 2 : la note est dans l'onglet « Réseau », le reste du lot 4 dans « Contrat ».
+    await ouvrirFiche(page, signe, "reseau");
     await page.getByLabel("Note interne").fill("Note de test du lot 4");
     const appel = page.waitForRequest(estActionServeur);
     await page.getByRole("button", { name: "Enregistrer la note" }).click();
@@ -43,7 +47,10 @@ test.describe.serial("@apporteur lot 4 — fiche, onglet Contrat", () => {
   test("13.2 envoi du lien : le bouton ouvre l'aperçu (action serveur), « Annuler » le ferme sans rien envoyer", async ({
     page,
   }) => {
-    await ouvrirFiche(page, signe);
+    // Un apporteur SIGNÉ reçoit le lien de son espace (gabarit sans texte à réécrire, par conception) ;
+    // « Modifier le texte » appartient à l'e-mail du dossier en cours : on ouvre donc un dossier en cours.
+    const enCours = semer("lot4-envoi", "dossier_en_cours");
+    await ouvrirFiche(page, enCours);
     const appel = page.waitForRequest(estActionServeur);
     await page
       .getByRole("button", {

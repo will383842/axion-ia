@@ -45,7 +45,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE_FR = "À propos : équipe, méthode et engagements · Axion IA";
+const TITRE_FR = "Qui est Axion-IA ? Start-up française de l’IA en entreprise";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "fr" ? TITRE_FR : "About · operational AI consultancy · Axion-IA",
     description:
       locale === "fr"
-        ? "Axion IA aide les TPE et PME à mettre l'IA en place pas à pas, partout en France. Mission, équipe, méthode, engagements et réponse humaine à chaque demande."
+        ? `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA avec un plan, partout en France.`
         : "Axion-IA — operational AI consultancy for companies. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
@@ -104,10 +104,10 @@ export default async function About({ params }: Props) {
     locale: loc,
     path: "/a-propos",
     name: isFr
-      ? "Axion-IA — Cabinet IA opérationnel B2B (interventions partout en France)"
+      ? "Axion-IA, start-up française de l’IA en entreprise"
       : "Axion-IA — Operational B2B AI consultancy (serving all of France)",
     description: isFr
-      ? "Axion-IA est un cabinet IA opérationnel qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE : audits, formations, implémentations, coaching 1-to-1 et sites web augmentés."
+      ? "Axion-IA est une start-up française de l’IA en entreprise. Ses collaborateurs interviennent partout en France auprès des TPE et des PME : audits, formations, mise en place de l’IA, coaching et sites web augmentés."
       : "Axion-IA is an operational AI consultancy serving the whole of France — including Paris and the Île-de-France region — for small and medium-sized businesses: audits, training, implementations, 1-to-1 coaching and AI-augmented websites.",
     areaServed: { type: "AdministrativeArea", name: "France" },
     address: { country: "FR" },
@@ -127,7 +127,7 @@ export default async function About({ params }: Props) {
     inLanguage: loc,
     name: isFr ? "À propos d'Axion-IA" : "About Axion-IA",
     description: isFr
-      ? "Axion-IA, cabinet IA opérationnel intervenant partout en France, dont Paris et l'Île-de-France : mission, équipe, valeurs E-E-A-T et méthode."
+      ? `Axion-IA, start-up française de l’IA en entreprise, fondée par ${FOUNDER.fullName} : mission, collaborateurs, méthode et engagements.`
       : "Axion-IA, an operational AI consultancy serving the whole of France including Paris and Île-de-France: mission, team, E-E-A-T values and method.",
     dateModified: dateRoute("/a-propos"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
@@ -160,7 +160,7 @@ export default async function About({ params }: Props) {
           id: "siege",
           question: "Où intervient Axion-IA ?",
           answer:
-            "Axion-IA est un cabinet IA opérationnel français qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE. L'adresse du siège figure dans les mentions légales.",
+            "Axion-IA est un spécialiste français de l'IA opérationnelle, qui intervient partout en France — notamment à Paris et en Île-de-France — auprès des PME et des TPE. L'adresse du siège figure dans les mentions légales.",
         },
         {
           id: "couverture-paris",
@@ -172,7 +172,7 @@ export default async function About({ params }: Props) {
           id: "depuis-quand",
           question: "Depuis quand Axion-IA existe-t-il ?",
           answer:
-            "Axion-IA a été fondé en 2026. Le cabinet a été créé en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
+            "Axion-IA a été fondé en 2026. La société a été créée en France pour la stabilité juridique et la proximité avec les entreprises françaises et européennes.",
         },
         {
           id: "fondateur",
@@ -320,17 +320,17 @@ export default async function About({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Cabinet IA " : "Operational AI "}
+                {isFr ? "Axion-IA, start-up française " : "Operational AI "}
                 <span
                   className="text-terracotta italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "opérationnel" : "consultancy"}
+                  {isFr ? "de l’IA en entreprise" : "consultancy"}
                 </span>
               </h1>
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "De l'IA qui passe en production et génère un ROI mesurable — pas une démo de plus. On identifie vos cas d'usage, on les prouve sur vos données réelles, puis on les déploie dans vos process. Hébergement UE, méthode documentée, livrables actionnables."
+                  ? `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA avec un vrai plan. Le point de départ est souvent la Journée IA : ils viennent dans vos locaux, regardent comment vous travaillez, puis chiffrent vos gains dans un rapport. Partout en France.`
                   : "AI that reaches production and delivers measurable ROI — not one more demo. We identify your use cases, prove them on your real data, then deploy them inside your processes. EU hosting, documented method, actionable deliverables."}
               </p>
               {/* Pills réassurance */}
@@ -477,7 +477,7 @@ export default async function About({ params }: Props) {
 
           <p className="text-fg-soft mx-auto mt-10 max-w-3xl text-center text-base leading-relaxed">
             {isFr
-              ? "Cabinet IA opérationnel, ça veut dire une chose : on travaille dans vos process, pas à côté. Notre siège est en France, choisi pour la stabilité juridique et la proximité avec les entreprises françaises et européennes."
+              ? "Être opérationnel, ça veut dire une chose : on travaille dans vos process, pas à côté. Notre siège est en France, choisi pour la stabilité juridique et la proximité avec les entreprises françaises et européennes."
               : "Operational AI consultancy means one thing: we work inside your processes, not next to them. Our head office is in France, chosen for legal stability and proximity to French and European companies."}
           </p>
         </Container>
@@ -492,7 +492,7 @@ export default async function About({ params }: Props) {
                 figure: "2026",
                 label: isFr ? "Fondée 2026" : "Founded 2026",
                 detail: isFr
-                  ? "Cabinet IA français fondé en 2026."
+                  ? "Spécialiste français de l'IA, fondé en 2026."
                   : "French AI consultancy founded in 2026.",
               },
               {
@@ -606,7 +606,7 @@ export default async function About({ params }: Props) {
                 }
                 alt={
                   isFr
-                    ? "Concepteur au travail, casque sur les oreilles, esquissant un schéma — la précision opérationnelle d'Axion-IA."
+                    ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
                     : "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision."
                 }
               />
@@ -662,12 +662,12 @@ export default async function About({ params }: Props) {
               filenameTarget="public/illustrations/a-propos/closing.avif"
               caption={
                 isFr
-                  ? "Un cabinet IA opérationnel en activité."
+                  ? "Une équipe réunie autour d'un ordinateur portable, au travail."
                   : "An operational AI consultancy at work."
               }
               alt={
                 isFr
-                  ? "Une équipe réunie autour d'ordinateurs portables dans un bureau lumineux — un cabinet IA opérationnel en activité."
+                  ? "Plusieurs collègues penchés ensemble sur un ordinateur portable dans un bureau lumineux, l'air détendu"
                   : "A team gathered around laptops in a bright office — an operational AI consultancy at work."
               }
             />
@@ -684,7 +684,7 @@ export default async function About({ params }: Props) {
 
          `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite Manon,
          la persona éditoriale IA. Ces réponses parlent du siège, de
-         l'ancienneté et du périmètre du cabinet, signées par son fondateur —
+         l'ancienneté et du périmètre de l'entreprise, signées par son fondateur —
          les attribuer à une persona générée détruit exactement le signal
          E-E-A-T que la page « À propos » existe pour poser. */}
       <FaqBlock
@@ -695,7 +695,7 @@ export default async function About({ params }: Props) {
         titleEm="Axion-IA"
         description={
           isFr
-            ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur le cabinet."
+            ? "Siège, ancienneté, périmètre, délai de réponse — l'essentiel sur Axion-IA."
             : "Head office, history, scope, response time — the essentials about the consultancy."
         }
         items={aboutFaq}

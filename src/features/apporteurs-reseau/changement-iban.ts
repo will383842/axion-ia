@@ -383,6 +383,35 @@ export async function confirmerDemande(e: {
   });
   if (r.count !== 1) return NEUTRE;
   await journalSansIban("confirmee", d.apporteurId, { demandeId: d.id }, null);
+  // Alerte interne : la demande attend la validation d'un super administrateur (délai d'opposition de
+  // 72 h) et les virements de l'apporteur sont gelés d'ici là. Ni IBAN, ni adresse, ni nom. Fail-soft :
+  // la confirmation est écrite, l'alerte ne la défait pas. Une seule fois par demande (clé d'idempotence).
+  try {
+    await enqueueEmail(
+      "qualiopi-alerte-interne",
+      destinataireAlertesInternes(),
+      "fr",
+      {
+        niveau: "important",
+        code: "apporteur_changement_iban_confirme",
+        titre: "Nouveau compte bancaire confirmé par l'apporteur : à valider",
+        message:
+          "Un apporteur a confirmé son nouveau compte bancaire. Ses virements sont gelés jusqu'à la décision. À valider (ou refuser) dans la console, après le délai d'opposition de 72 heures.",
+        cibleType: "ApporteurReseau",
+        cibleId: d.apporteurId,
+        createdAt: maintenant.toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }),
+        rubrique: "apporteurs",
+        chemin: `apporteurs/${d.apporteurId}`,
+      },
+      {
+        jobId: `apporteur-compte-confirme-alerte-${d.id}`,
+        entityType: "ApporteurReseau",
+        entityId: d.apporteurId,
+      },
+    );
+  } catch (err) {
+    signalerErreurReseau("alerte interne : compte bancaire confirmé", err);
+  }
   return { ok: true };
 }
 
@@ -735,12 +764,30 @@ export async function refuserDemande(e: {
 
 // ─────────────────────────────────────────────── expiration écrite (ouverture de l'espace)
 
+/** Au-delà de 72 h, une demande périmée n'est plus annoncée (expirée en silence). */
+const BORNE_ANNONCE_MS = 72 * 3600_000;
+const borneBasseAnnonce = (maintenant: Date): Date =>
+  new Date(maintenant.getTime() - BORNE_ANNONCE_MS);
+
 /** Écrit l'expiration des demandes non confirmées de plus de 24 h et envoie l'e-mail 5, une fois par demande. */
-export async function expirerEtAvertir(apporteurId: string): Promise<number> {
-  if (!ouvert()) return 0;
+export async function expirerEtAvertir(
+  apporteurId: string,
+  passageDuMatin?: { maintenant: Date },
+): Promise<number> {
+  // Depuis le site, le service doit être ouvert. Le passage du matin tourne sur le worker, qui n'a ni le
+  // drapeau ni le secret d'empreinte : annoncer une expiration n'en utilise aucun, il ne les exige pas.
+  if (!passageDuMatin && !ouvert()) return 0;
   try {
-    const seuil = seuilExpiration(new Date());
-    const ou = { apporteurId, statut: "a_confirmer", demandeeAt: { lt: seuil } };
+    const maintenant = passageDuMatin?.maintenant ?? new Date();
+    const seuil = seuilExpiration(maintenant);
+    const ou = {
+      apporteurId,
+      statut: "a_confirmer",
+      // Borne basse (passage du matin) : pas de rattrapage des demandes anciennes, expirées à part.
+      demandeeAt: passageDuMatin
+        ? { lt: seuil, gte: borneBasseAnnonce(maintenant) }
+        : { lt: seuil },
+    };
     const perimees = await prisma.apporteurChangementIban.findMany({
       where: ou,
       select: { id: true, ancienIbanFin4: true },
@@ -765,4 +812,42 @@ export async function expirerEtAvertir(apporteurId: string): Promise<number> {
     if (tableAbsente(err)) return 0;
     throw err;
   }
+}
+
+/**
+ * Passage du matin : annonce, une seule fois, les demandes de changement de compte devenues périmées
+ * (plus de 24 h sans confirmation), sans attendre que la personne en refasse une. Rend le nombre de
+ * demandes annoncées. Un apporteur en échec ne bloque pas les autres.
+ */
+export async function avertirDemandesExpirees(maintenant: Date): Promise<number> {
+  // Pas de `ouvert()` : le worker n'a ni le drapeau ni le secret d'empreinte (cf. `expirerEtAvertir`).
+  // Une table vide ne coûte rien quand le service est fermé.
+  let apporteurs: Array<{ apporteurId: string }>;
+  try {
+    // Les demandes plus anciennes que la borne passent à « expirée » SANS e-mail : pas de rattrapage.
+    await prisma.apporteurChangementIban.updateMany({
+      where: { statut: "a_confirmer", demandeeAt: { lt: borneBasseAnnonce(maintenant) } },
+      data: { statut: "expiree" },
+    });
+    apporteurs = await prisma.apporteurChangementIban.findMany({
+      where: {
+        statut: "a_confirmer",
+        demandeeAt: { lt: seuilExpiration(maintenant), gte: borneBasseAnnonce(maintenant) },
+      },
+      select: { apporteurId: true },
+      distinct: ["apporteurId"],
+    });
+  } catch (err) {
+    if (tableAbsente(err)) return 0;
+    throw err;
+  }
+  let total = 0;
+  for (const { apporteurId } of apporteurs) {
+    try {
+      total += await expirerEtAvertir(apporteurId, { maintenant });
+    } catch (err) {
+      signalerErreurReseau("expiration des demandes de changement de compte", err);
+    }
+  }
+  return total;
 }

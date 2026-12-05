@@ -6,9 +6,30 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
+import {
+  sourceOpportunitesActive,
+  type PropositionMaj,
+} from "@/server/content-gen/quality/source-opportunites";
+import { lireAValider, semainesRecentes } from "@/server/seo-pilotage/maj-propositions/stockage";
 import type { ModelePilotage } from "@/server/seo-pilotage/ecran/modele";
 import { lireModelePilotage } from "@/server/seo-pilotage/ecran/lecture";
+import {
+  lireIndexation,
+  lireSitemapsEcran,
+  type IndexationEcran,
+  type SitemapsEcran,
+} from "@/server/seo-pilotage/ecran/indexation";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
+import {
+  construireAujourdhui,
+  type EntreeAujourdhui,
+  type VueAujourdhui,
+} from "@/server/seo-pilotage/ecran/aujourdhui";
+import {
+  lireChangementsRecents,
+  lireDepenses,
+  lireTaches,
+} from "@/server/seo-pilotage/ecran/aujourdhui-lecture";
 
 export async function chargerPilotageSeo(
   options: { type?: string | undefined } = {},
@@ -25,4 +46,80 @@ export async function chargerPilotageSeo(
 export async function chargerDecisionsSeo(): Promise<DecisionsEcran | null> {
   await requireAdmin();
   return lireDecisions(prisma);
+}
+
+/** Lot 22 : propositions de mise à jour d'articles à valider. `null` = indisponible ; éteint = liste vide. */
+export async function chargerMajArticlesAValider(): Promise<{
+  readonly actif: boolean;
+  readonly lignes: ReadonlyArray<PropositionMaj>;
+} | null> {
+  await requireAdmin();
+  if (!sourceOpportunitesActive()) return { actif: false, lignes: [] };
+  try {
+    const { redis } = await import("@/lib/redis");
+    return {
+      actif: true,
+      lignes: await lireAValider(redis, semainesRecentes(new Date(), 4)),
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** Onglet « Indexation » (lot 6). `null` = indisponible. */
+export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
+  await requireAdmin();
+  const { redis } = await import("@/lib/redis");
+  return lireIndexation({ prisma, redis });
+}
+
+/** Sitemaps lus chez Google (lot 10), éteint par défaut. */
+export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
+  await requireAdmin();
+  const { gscListerSitemaps } = await import("@/server/content-gen/seo/gsc-client");
+  return lireSitemapsEcran({ lister: () => gscListerSitemaps() });
+}
+
+/**
+ * Onglet « Aujourd'hui » : lit chaque source séparément (une panne = `null` pour elle seule) puis
+ * construit la vue par la fonction pure. Lecture seule.
+ */
+export async function chargerAujourdhui(
+  source: EntreeAujourdhui["source"],
+): Promise<VueAujourdhui> {
+  await requireAdmin();
+  const maintenant = new Date();
+  const [decisions, indexation, maj, changements, depenses, taches] = await Promise.all([
+    lireDecisions(prisma),
+    chargerIndexationSeo().catch(() => null),
+    chargerMajArticlesAValider().catch(() => null),
+    lireChangementsRecents(prisma, maintenant),
+    lireDepenses(prisma),
+    lireTaches(async () => {
+      const { Queue } = await import("bullmq");
+      const { getBullConnection } = await import("@/server/queue/connection");
+      const connexion = getBullConnection();
+      if (!connexion) throw new Error("file indisponible");
+      const file = new Queue("seo-pilotage", { connection: connexion });
+      try {
+        const [reussis, echoues] = await Promise.all([
+          file.getJobs(["completed"], 0, 199, false),
+          file.getJobs(["failed"], 0, 199, false),
+        ]);
+        return { reussis, echoues };
+      } finally {
+        await file.close().catch(() => undefined);
+      }
+    }),
+  ]);
+  return construireAujourdhui({
+    maintenant: maintenant.toISOString(),
+    source,
+    changements,
+    propositions: decisions === null ? null : decisions.propositions.length,
+    majArticles: maj === null ? null : maj.actif ? maj.lignes.length : "eteint",
+    taches,
+    indexation,
+    depenses,
+  });
 }

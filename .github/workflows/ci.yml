@@ -653,6 +653,10 @@ jobs:
     env:
       SKIP_ENV_VALIDATION: "true"
       BULLMQ_DISABLED: "true"
+      # `pnpm start` tourne en NODE_ENV=production : sans ces deux racines, la photo de « Ma page sur le site »
+      # s'écrit sous /var/data/... (absent et non inscriptible sur le runner) et le dépôt échoue (parcours 16.7).
+      TEAM_PHOTO_PUBLIC_PATH: "/tmp/e2e-equipe-photos/public"
+      TEAM_PHOTO_PRIVATE_PATH: "/tmp/e2e-equipe-photos/prive"
       DATABASE_URL: "postgresql://stub:stub@stub.invalid:5432/stub"
       REDIS_URL: "redis://stub.invalid:6379"
       AUTH_SECRET: "ci-dummy-auth-secret-not-used-in-build-32chars-min"
@@ -1071,6 +1075,10 @@ jobs:
           # `apporteurs-ui/11-espace-toutes-les-pages.spec.ts` visite tout le menu. Éteints = absents du menu.
           APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
           APPORTEUR_CHALLENGES_ESPACE_ENABLED: "true"
+          # Console admin des challenges : sans lui la page rend l'écran « éteint » (ni lien « ← Apporteurs »
+          # ni « Nouveau challenge »), et `apporteurs-ui/13-lot8-releves-challenges.spec.ts` (armé en CI
+          # par la garde de `11-espace-toutes-les-pages.spec.ts`) échouait sur ce lien.
+          APPORTEUR_CHALLENGES_CONSOLE_ENABLED: "true"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
           # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,

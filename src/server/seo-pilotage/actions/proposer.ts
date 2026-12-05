@@ -30,11 +30,19 @@ export const LONGUEUR_MAX: Readonly<Record<ChampProposable, number>> = LONGUEUR_
 
 export type Traitement = "proposition" | "recommandation" | "interdit";
 
+const TYPES_INTERDITS: ReadonlySet<string> = new Set([
+  "offre",
+  "legal",
+  "accueil",
+  "journee_ia",
+  "outil",
+]);
 const TYPES_EN_BASE = new Set(["article", "actualite", "guide"]);
 
 /** Matrice PLAN § 5.1, colonne « Titre / méta » : seuls les articles en base se proposent. */
 export function traitementPourPage(typePage: string, action: string): Traitement {
-  if (typePage === "offre" || typePage === "legal") return "interdit";
+  // Lot 27 : accueil, Journée IA et outils étaient des « offres » avant leur type propre.
+  if (TYPES_INTERDITS.has(typePage)) return "interdit";
   if (action === "titre_meta" && TYPES_EN_BASE.has(typePage)) return "proposition";
   return "recommandation";
 }
@@ -153,8 +161,12 @@ export async function proposerModifications(
 ): Promise<BilanProposer> {
   const vide = { crees: 0, recommandations: [], refus: [] } as const;
   if (!pilotageSeoActif(d.env)) return { ...vide, arret: "eteint" };
-  if (modeDepuisValeur(await d.lireMode()) !== "proposition")
-    return { ...vide, arret: "observation" };
+  const mode = modeDepuisValeur(await d.lireMode());
+  // `auto_borne` propose aussi (sinon la file automatique se vide) : metaDescription seulement,
+  // le titre reste une décision du dirigeant.
+  if (mode !== "proposition" && mode !== "auto_borne") return { ...vide, arret: "observation" };
+  const champsPermis: ReadonlyArray<string> =
+    mode === "auto_borne" ? ["metaDescription"] : CHAMPS_PROPOSABLES;
 
   await expirerPropositions(d.prisma, maintenant);
   let ouvertes = await d.prisma.seoModification.count({ where: { etat: "proposee" } });
@@ -178,7 +190,7 @@ export async function proposerModifications(
       continue;
     }
     const champ = o.champ ?? "";
-    if (!o.articleId || !(CHAMPS_PROPOSABLES as ReadonlyArray<string>).includes(champ)) {
+    if (!o.articleId || !champsPermis.includes(champ)) {
       refus.push({ id: o.id, motif: "champ_non_autorise" });
       continue;
     }

@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "La visibilité de votre entreprise, offerte | Axion-IA"
+    ? "La visibilité de votre entreprise, offerte · Axion-IA"
     : "Your company's visibility, offered | Axion-IA";
   const description = isFr
     ? "Devenez client Axion-IA et gagnez en visibilité : podcast dirigeant, interviews de vos équipes, page dédiée sur axion-ia.com, backlink dofollow (autorité SEO) et relais LinkedIn — offerts avec chaque formation, audit, implémentation ou site web IA."

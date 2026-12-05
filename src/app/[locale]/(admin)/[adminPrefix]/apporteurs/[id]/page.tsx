@@ -21,6 +21,7 @@ import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/re
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -68,7 +69,11 @@ import {
   lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
+import {
+  STATUTS_JURIDIQUES,
+  euros,
+  piecesObligatoiresManquantes,
+} from "@/features/apporteurs-reseau/regles";
 import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
@@ -85,6 +90,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
+  peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -222,13 +228,18 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // n'est jamais masquée ici (décision du 2026-12-04 : responsable qualité et secrétaire gardent
   // l'accès en lecture) : seul `voitPii` la gouverne.
   const peutAgir = peutEngager(acces.role, "contresigner");
+  // Contrat signé et pièces : lecture seule ouverte à la qualité et au secrétariat (04/12/2026).
+  const voitContratEtPieces = peutLireContratEtPiecesApporteur(acces.role);
+  // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
   // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
   const peutPhoto = peutVoirPhotoApporteur(acces.role);
   // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
   // mène à un refus. Les autres pièces gardent leur lien.
   const lienDe = (type: string, pieceId: string): string | null =>
-    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${pieceId}`;
+    !voitContratEtPieces || (type === "photo" && !peutPhoto)
+      ? null
+      : `${base}/${d.id}/pieces/${pieceId}`;
 
   // En-tête (toujours lu) : SIREN, retrait, photo.
   const [retireAt, siret, photo] = await Promise.all([
@@ -249,6 +260,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         voitPii,
         voitEmails,
         peutAgir,
+        role: acces.role,
         lienDe,
       });
       break;
@@ -259,6 +271,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         baseEmails,
         retireAt,
         voitPii,
+        voitContratEtPieces,
         voitEmails,
         peutAgir,
       });
@@ -368,6 +381,7 @@ async function OngletDossier({
   voitPii,
   voitEmails,
   peutAgir,
+  role,
   lienDe,
 }: {
   fiche: Fiche;
@@ -376,6 +390,7 @@ async function OngletDossier({
   voitPii: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
+  role: string | undefined;
   lienDe: (type: string, pieceId: string) => string | null;
 }) {
   const { dossier: d } = fiche;
@@ -448,7 +463,11 @@ async function OngletDossier({
                 <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
                   Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
                 </p>
-                <DecisionDossier apporteurId={d.id} peutJuger />
+                <DecisionDossier
+                  apporteurId={d.id}
+                  peutJuger
+                  piecesManquantes={piecesObligatoiresManquantes(d.pieces)}
+                />
               </>
             ) : (
               <p className="text-[color:var(--color-admin-fg-muted)]">
@@ -496,6 +515,17 @@ async function OngletDossier({
                 peutModifier={peutAgir}
               />
             ) : null}
+            {/* Correction de l'e-mail, du téléphone et de l'adresse (PR 2926) : droit
+                « valider_changement_iban » (super_admin seul), revérifié côté serveur. Un dossier refusé ne se
+                corrige plus (règle du propriétaire) : le serveur le refuse, l'écran ne l'offre pas. */}
+            {voitPii && d.statut !== "refuse" && peutEngager(role, "valider_changement_iban") ? (
+              <CorrigerCoordonnees
+                apporteurId={d.id}
+                email={d.email}
+                telephone={d.telephone}
+                adresse={d.adresse}
+              />
+            ) : null}
             {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
               <Ligne
                 libelle="Justificatif d'immatriculation"
@@ -519,7 +549,7 @@ async function OngletDossier({
                 demande={demandePieces}
                 baseEmailsEnvoyes={voitEmails ? baseEmails : null}
                 peutJuger={peutAgir}
-                peutDeposer={peutAgir}
+                peutDeposer={peutAgir && d.statut !== "refuse"}
               />
             ) : (
               <p className="text-[color:var(--color-admin-fg-muted)]">
@@ -542,6 +572,7 @@ async function OngletContrat({
   baseEmails,
   retireAt,
   voitPii,
+  voitContratEtPieces,
   voitEmails,
   peutAgir,
 }: {
@@ -550,6 +581,7 @@ async function OngletContrat({
   baseEmails: string;
   retireAt: Date | null;
   voitPii: boolean;
+  voitContratEtPieces: boolean;
   voitEmails: boolean;
   peutAgir: boolean;
 }) {
@@ -605,7 +637,7 @@ async function OngletContrat({
             lue dans sa signature archivée — pas la dernière version publiée. */}
         <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
         <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
-          {voitPii && fiche.aContratApporteur ? (
+          {voitContratEtPieces && fiche.aContratApporteur ? (
             <a
               className="admin-button-secondary"
               href={`${base}/${d.id}/contrat?quel=apporteur`}
@@ -615,7 +647,7 @@ async function OngletContrat({
               Contrat signé par l&apos;apporteur
             </a>
           ) : null}
-          {voitPii && fiche.aContratSigne ? (
+          {voitContratEtPieces && fiche.aContratSigne ? (
             <a
               className="admin-button-secondary"
               href={`${base}/${d.id}/contrat?quel=signe`}

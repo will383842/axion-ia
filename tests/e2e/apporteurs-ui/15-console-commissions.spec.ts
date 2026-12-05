@@ -49,7 +49,12 @@ test.describe.serial("@apporteur lot 6 — console des commissions", () => {
     await page.locator('a[href$="?statut=due"]').click();
     await expect(page).toHaveURL(/statut=due/);
     await capturer(page, "p15-01-commissions-onglets");
-    await page.getByRole("link", { name: "Journal des autofactures" }).click();
+    // Deux liens portent ce nom : l'onglet de la sous-navigation et le bouton de la page ;
+    // on vise le bouton de la page (les deux mènent au même journal).
+    await page
+      .getByRole("link", { name: "Journal des autofactures" })
+      .and(page.locator("a.admin-button-secondary"))
+      .click();
     await expect(page).toHaveURL(/commissions\/journal/);
     await expect(page.getByText("← Commissions")).toBeVisible();
     await page.getByRole("link", { name: "← Commissions" }).click();

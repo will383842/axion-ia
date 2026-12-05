@@ -36,6 +36,7 @@ type Ligne = {
   template: string;
   jobId: string | null;
   createdAt: Date;
+  contenu?: { attachmentNames: string[] } | null;
 };
 
 const ligne = (o: Partial<Ligne> & Pick<Ligne, "id" | "template" | "createdAt">): Ligne => ({
@@ -50,6 +51,41 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.apporteur.mockResolvedValue({ submissionId: null });
   h.lignes.mockResolvedValue([]);
+});
+
+describe("les pièces réellement jointes, lues dans la copie de l'e-mail", () => {
+  it("copie sans pièce : `pieces` vaut [] (rien n'est parti en pièce jointe)", async () => {
+    h.lignes.mockResolvedValue([
+      { ...dossier("origine", null, "2026-10-05T09:00:00Z"), contenu: { attachmentNames: [] } },
+    ]);
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier?.pieces).toEqual([]);
+  });
+
+  it("copie avec pièces : leurs noms de fichier", async () => {
+    h.lignes.mockResolvedValue([
+      {
+        ...dossier("origine", null, "2026-10-05T09:00:00Z"),
+        contenu: { attachmentNames: ["Livret-apporteur-Axion-IA.pdf", "Inconnu.pdf"] },
+      },
+    ]);
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier?.pieces).toEqual(["le livret", "Inconnu.pdf"]);
+  });
+
+  it("pas de copie (e-mail en file) : `pieces` absent, on ne devine rien", async () => {
+    h.lignes.mockResolvedValue([
+      { ...dossier("origine", null, "2026-10-05T09:00:00Z"), contenu: null },
+    ]);
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier).not.toHaveProperty("pieces");
+  });
+
+  it("la requête lit les noms de pièces de la copie", async () => {
+    await lireSuiviEnvoiContrat(ID);
+    const call = h.lignes.mock.calls[0]![0];
+    expect(call.select.contenu).toEqual({ select: { attachmentNames: true } });
+  });
 });
 
 describe("joursDuRappel", () => {

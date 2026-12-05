@@ -4,16 +4,24 @@
 // Les trois issues d'un dossier signé : oui (contresigner), à compléter, non définitif.
 // Toujours un aperçu de l'e-mail, puis une confirmation.
 
+import dynamic from "next/dynamic";
 import { useState, useTransition } from "react";
 
 import {
   apercuDecisionAction,
   appliquerDecisionAction,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { LIBELLE_PIECE, type TypePiece } from "@/features/apporteurs-reseau/regles-dossier";
 import type { Decision } from "@/features/apporteurs-reseau/verification";
 
 import { useSignalerReussite } from "./BlocDecision";
 import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
+
+// Même dépôt que l'onglet « Pièces » : chargé seulement au clic (aucun poids ajouté au départ).
+const DeposerPieceAdmin = dynamic(
+  () => import("./DeposerPieceAdmin").then((m) => ({ default: m.DeposerPieceAdmin })),
+  { ssr: false },
+);
 
 const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   contresigner: { bouton: "Oui, contresigner", envoyer: "Contresigner et envoyer le contrat" },
@@ -21,14 +29,22 @@ const LIBELLE: Record<Decision, { bouton: string; envoyer: string }> = {
   refuser: { bouton: "Non, définitif", envoyer: "Envoyer le refus" },
 };
 
+/** Case à cocher mise en évidence : encadrée, numérotée (le serveur revérifie). */
+const CLASSE_CASE =
+  "flex items-start gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-2)] font-semibold";
+
 export function DecisionDossier({
   apporteurId,
   peutJuger = true,
+  piecesManquantes = [],
 }: {
   apporteurId: string;
   /** Droit de décider (même garde que le serveur) : faux = aucun bouton de décision. */
   peutJuger?: boolean;
+  /** Pièces obligatoires absentes (calculées côté serveur). Le serveur refuse de toute façon. */
+  piecesManquantes?: readonly TypePiece[];
 }) {
+  const [aDeposer, setADeposer] = useState<TypePiece | null>(null);
   const onReussite = useSignalerReussite();
   const [note, setNote] = useState("");
   const [choix, setChoix] = useState<Decision | null>(null);
@@ -45,6 +61,8 @@ export function DecisionDossier({
   // Registre pas à jour, justificatif récent jugé Conforme : ligne de contexte (décision du 04/12).
   const [registrePasAJour, setRegistrePasAJour] = useState<string | null>(null);
   const [enCours, demarrer] = useTransition();
+  // Cases à cocher à montrer (nom hors registre, Kbis) : numérotées 1 et 2 dans l'ordre d'affichage.
+  const nbCases = (alerteNom ? 1 : 0) + (kbisACocher ? 1 : 0);
   const fermer = () => {
     setEmail(null);
     setChoix(null);
@@ -131,7 +149,8 @@ export function DecisionDossier({
           <button
             type="button"
             className="admin-button"
-            disabled={enCours}
+            disabled={enCours || piecesManquantes.length > 0}
+            aria-describedby={piecesManquantes.length > 0 ? "pieces-manquantes" : undefined}
             onClick={() => preparer("contresigner")}
           >
             {LIBELLE.contresigner.bouton}
@@ -154,64 +173,111 @@ export function DecisionDossier({
           </button>
         </div>
       ) : (
-        <ApercuEmail
-          email={email}
-          libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
-          occupe={enCours}
-          onEnvoyer={confirmer}
-          texte={texte}
-          onActualiserTexte={actualiser}
-          onAnnuler={fermer}
-          envoiBloque={
-            choix === "contresigner" &&
-            ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
-          }
-          avantEnvoi={
-            choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
-              <div
-                role="alert"
-                className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
-              >
-                {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
-                {alerteNom ? (
-                  <>
-                    <p className="font-semibold">⚠️ {alerteNom}</p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={nomVerifie}
-                        onChange={(e) => setNomVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>
-                        J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
-                        entreprise
-                      </span>
-                    </label>
-                  </>
-                ) : null}
-                {kbisACocher ? (
-                  <>
-                    <p className="font-semibold">
-                      ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
-                      conforme, permet de contresigner.
-                    </p>
-                    <label className="flex items-start gap-[var(--space-admin-2)]">
-                      <input
-                        type="checkbox"
-                        checked={kbisVerifie}
-                        onChange={(e) => setKbisVerifie(e.target.checked)}
-                        disabled={enCours}
-                      />
-                      <span>{kbisACocher}</span>
-                    </label>
-                  </>
-                ) : null}
-              </div>
-            ) : null
-          }
-        />
+        <>
+          {choix === "contresigner" ? (
+            <p className="font-semibold text-[color:var(--color-admin-fg)]">
+              {nbCases > 0
+                ? `Pour contresigner : cochez ${nbCases > 1 ? "les deux cases" : "la case"} ci-dessous, puis cliquez sur « ${LIBELLE.contresigner.envoyer} ».`
+                : `Pour contresigner : cliquez sur « ${LIBELLE.contresigner.envoyer} ».`}
+            </p>
+          ) : null}
+          <ApercuEmail
+            email={email}
+            libelleEnvoyer={choix ? LIBELLE[choix].envoyer : "Envoyer"}
+            occupe={enCours}
+            onEnvoyer={confirmer}
+            texte={texte}
+            onActualiserTexte={actualiser}
+            onAnnuler={fermer}
+            envoiBloque={
+              choix === "contresigner" &&
+              ((alerteNom !== null && !nomVerifie) || (kbisACocher !== null && !kbisVerifie))
+            }
+            avantEnvoi={
+              choix === "contresigner" && (alerteNom || kbisACocher || registrePasAJour) ? (
+                <div
+                  role="alert"
+                  className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
+                >
+                  {registrePasAJour ? <p className="font-semibold">{registrePasAJour}</p> : null}
+                  {alerteNom ? (
+                    <>
+                      <p className="font-semibold">⚠️ {alerteNom}</p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">1.</b>
+                        <input
+                          type="checkbox"
+                          checked={nomVerifie}
+                          onChange={(e) => setNomVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>
+                          J&apos;ai vérifié : cette personne a bien le droit d&apos;engager cette
+                          entreprise
+                        </span>
+                      </label>
+                    </>
+                  ) : null}
+                  {kbisACocher ? (
+                    <>
+                      <p className="font-semibold">
+                        ⚠️ Le registre public ne confirme pas ce SIREN : seul le Kbis déposé, jugé
+                        conforme, permet de contresigner.
+                      </p>
+                      <label className={CLASSE_CASE}>
+                        <b aria-hidden="true">{alerteNom ? 2 : 1}.</b>
+                        <input
+                          type="checkbox"
+                          checked={kbisVerifie}
+                          onChange={(e) => setKbisVerifie(e.target.checked)}
+                          disabled={enCours}
+                        />
+                        <span>{kbisACocher}</span>
+                      </label>
+                    </>
+                  ) : null}
+                </div>
+              ) : null
+            }
+          />
+        </>
       )}
+      {!email && piecesManquantes.length > 0 ? (
+        <div
+          id="pieces-manquantes"
+          role="status"
+          className="flex flex-col gap-[var(--space-admin-2)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-danger-border)] bg-[color:var(--color-admin-danger-bg)] p-[var(--space-admin-3)] text-[color:var(--color-admin-danger-fg)]"
+        >
+          <p className="font-semibold">
+            Contresigner est impossible : il manque{" "}
+            {piecesManquantes.length > 1 ? "des pièces" : "une pièce"} obligatoire
+            {piecesManquantes.length > 1 ? "s" : ""}. Une pièce déposée doit encore être marquée
+            conforme.
+          </p>
+          <ul className="flex flex-col gap-[var(--space-admin-2)]">
+            {piecesManquantes.map((t) => (
+              <li key={t} className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <span>{LIBELLE_PIECE[t]}</span>
+                <button
+                  type="button"
+                  className="admin-button-secondary"
+                  onClick={() => setADeposer(aDeposer === t ? null : t)}
+                >
+                  Ajouter cette pièce
+                </button>
+              </li>
+            ))}
+          </ul>
+          {aDeposer && piecesManquantes.includes(aDeposer) ? (
+            <DeposerPieceAdmin
+              key={aDeposer}
+              apporteurId={apporteurId}
+              cible={{ type: aDeposer }}
+              typeFige={aDeposer}
+            />
+          ) : null}
+        </div>
+      ) : null}
       <MessageRetour retour={retour} />
     </div>
   );

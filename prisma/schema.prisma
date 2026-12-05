@@ -16610,6 +16610,42 @@ model ApporteurMessageRecu {
   @@map("apporteur_messages_recus")
 }
 
+/// Historique des connexions d'un apporteur à son espace (plan 2026-12-04, ACCES-ESPACE-…).
+/// Une ligne = une VISITE (pages à moins de 30 min d'écart, même appareil) ou un événement
+/// (échec, déconnexion, lien demandé). Sans clé étrangère (fenêtre app/worker, effacement RGPD).
+/// IP jamais en clair (`hashIp`), navigateur résumé sans version.
+/// Au bout de 12 mois (worker de rétention, `allegeeAt`) comme à l'effacement RGPD à la demande : empreinte d'IP,
+/// appareil, système, navigateur, pays et ville vidés ; la ligne reste, rattachée au dossier (la notice le dit ;
+/// aucune ligne n'est supprimée).
+/// rgpd: dossier-client
+model ApporteurConnexion {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  /// ouverture | echec_ancien_lien | echec_lien_invalide | echec_espace_ferme | deconnexion | lien_demande
+  evenement   String    @db.VarChar(30)
+  debutAt     DateTime  @default(now()) @map("debut_at") @db.Timestamptz(3)
+  /// Dernière page de la visite (ou dernière tentative regroupée). Nul = événement ponctuel.
+  finAt       DateTime? @map("fin_at") @db.Timestamptz(3)
+  /// Pages vues (ouverture) ou tentatives regroupées (échec).
+  nombre      Int       @default(1)
+  /// telephone | tablette | ordinateur | inconnu
+  appareil    String?   @db.VarChar(20)
+  systeme     String?   @db.VarChar(30)
+  navigateur  String?   @db.VarChar(30)
+  /// Logiciel de messagerie, robot, aperçu de lien : masqué par défaut dans la console.
+  automatique Boolean   @default(false)
+  pays        String?   @db.Char(2)
+  ville       String?   @db.VarChar(80)
+  ipHash      String?   @map("ip_hash") @db.VarChar(16)
+  versionLien Int?      @map("version_lien")
+  /// Allègement ou mise à l'écart (effacement RGPD) : date où les colonnes descriptives ont été vidées.
+  allegeeAt   DateTime? @map("allegee_at") @db.Timestamptz(3)
+
+  @@index([apporteurId, debutAt(sort: Desc)])
+  @@index([debutAt])
+  @@map("apporteur_connexions")
+}
+
 /// SIRET de l'établissement sous lequel l'apporteur apporte des affaires (2026-10-08) : plusieurs
 /// activités = un SIREN, plusieurs SIRET. Table séparée sans clé étrangère (fenêtre app/worker),
 /// comme `ApporteurReseauRetrait`. Absente = on ne connaît que le SIREN (comportement d'avant).
@@ -16992,6 +17028,45 @@ model ApporteurDocumentRemis {
   @@unique([apporteurId, documentId, versionSha256, contexte, emailJobId], map: "apporteur_documents_remis_apporteur_id_document_id_version__key")
   @@index([apporteurId, remisAt], map: "apporteur_documents_remis_apporteur_id_remis_at_idx")
   @@map("apporteur_documents_remis")
+}
+
+/// Versions d'un document envoyé aux apporteurs dont l'identifiant n'est PAS accepté par le CHECK figé de
+/// `documents_annexes_versions` (aujourd'hui : fiche-loi-ia). Même forme, mêmes garanties : clé de stockage immuable
+/// dérivée de l'empreinte, ajout seul, seule `retireeAt` passe de NULL à une date. Migration additive (table neuve).
+/// rgpd: technique — identifiant de document, empreinte, clé de stockage, taille, dates ; aucune donnée personnelle
+model DocumentEnvoyeVersion {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// Identifiant de document (CHECK de format) : fiche-loi-ia aujourd'hui.
+  documentId String    @map("document_id") @db.VarChar(40)
+  sha256     String    @db.Char(64)
+  cleR2      String    @unique(map: "documents_envoyes_versions_cle_r2_key") @map("cle_r2") @db.VarChar(300)
+  taille     Int
+  deposeAt   DateTime  @default(now()) @map("depose_at") @db.Timestamptz(3)
+  deposePar  String?   @map("depose_par") @db.VarChar(64)
+  retireeAt  DateTime? @map("retiree_at") @db.Timestamptz(3)
+
+  @@unique([documentId, sha256], map: "documents_envoyes_versions_document_id_sha256_key")
+  @@index([documentId, deposeAt], map: "documents_envoyes_versions_document_id_depose_at_idx")
+  @@map("documents_envoyes_versions")
+}
+
+/// Ce qui a été REMIS à un apporteur pour les documents de `documents_envoyes_versions`. Ajout seul (déclencheurs).
+/// rgpd: technique — identifiant d'apporteur, de document, empreinte, contexte et dates ; aucun nom, e-mail ni téléphone
+model DocumentEnvoyeRemis {
+  id            String   @id @default(uuid()) @db.Uuid
+  apporteurId   String   @map("apporteur_id") @db.Uuid
+  documentId    String   @map("document_id") @db.VarChar(40)
+  versionSha256 String   @map("version_sha256") @db.Char(64)
+  cleR2         String   @map("cle_r2") @db.VarChar(300)
+  /// contrat_signe | renvoi_contrat | lien_dossier (CHECK)
+  contexte      String   @db.VarChar(30)
+  emailJobId    String?  @map("email_job_id") @db.VarChar(120)
+  remisAt       DateTime @default(now()) @map("remis_at") @db.Timestamptz(3)
+
+  @@unique([apporteurId, documentId, versionSha256, contexte, emailJobId], map: "documents_envoyes_remis_apporteur_document_version_contexte_key")
+  @@index([apporteurId, remisAt], map: "documents_envoyes_remis_apporteur_id_remis_at_idx")
+  @@index([documentId, versionSha256], map: "documents_envoyes_remis_document_id_version_sha256_idx")
+  @@map("documents_envoyes_remis")
 }
 
 enum TypePieceApporteur {
@@ -19528,6 +19603,12 @@ model GscInspection {
   canoniqueDeclaree   String?   @map("canonique_declaree") @db.VarChar(1000)
   dernierPassageRobot DateTime? @map("dernier_passage_robot") @db.Timestamptz(3)
   siteRouteId         String?   @map("site_route_id")
+  /// Lot 11 : états relevés par l'inspection complète. Tous NULLABLES (anciennes lignes = NULL).
+  robotsTxtState      String?   @map("robots_txt_state") @db.VarChar(60)
+  pageFetchState      String?   @map("page_fetch_state") @db.VarChar(60)
+  indexingState       String?   @map("indexing_state") @db.VarChar(60)
+  /// Résumé borné à 8 Ko : { verdict, types, erreurs, avertissements, tronque? }.
+  richResultsResult   Json?     @map("rich_results_result")
 
   @@index([chemin, inspecteLe], map: "gsc_inspections_chemin_inspecte_le_idx")
   @@index([inspecteLe], map: "gsc_inspections_inspecte_le_idx")

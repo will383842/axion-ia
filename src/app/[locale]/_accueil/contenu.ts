@@ -24,15 +24,16 @@ import {
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
+import { altSecteur } from "@/content/secteurs/alt-secteurs";
 import { EFFECTIF_CIBLE, MICRO_TEXTE_RDV } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 
 /** Titre de la page : porte la marque, donc rendu tel quel (`title.absolute`). */
-export const TITRE = "Axion-IA · Audit et formation IA pour PME et TPE";
+export const TITRE = "IA : par où commencer ? Une journée chez vous · Axion-IA";
 
 /** Meta description (le prix est un jeton ; ≤ `META_DESCRIPTION_MAX` une fois résolue). */
 export const DESCRIPTION_META =
-  "Par où commencer avec l’IA ? En une journée chez vous, partout en France : vos gros gains repérés, chiffrés dans le rapport, vos équipes formées. {{PRIX}}.";
+  "Par où commencer avec l’IA dans votre entreprise ? Une journée dans vos locaux, partout en France : vos gains chiffrés, vos équipes formées. {{PRIX}}.";
 
 /** Sous-ligne de la carte d'aperçu `/api/og`. */
 export const OG_EYEBROW = "Partenaire IA des PME et TPE";
@@ -47,10 +48,6 @@ if (POINT_DE_COUPURE < 0) {
   throw new Error("GARANTIE_PHRASE ne contient plus « vous êtes remboursé sur demande écrite ».");
 }
 
-/** Texte alternatif d'une tuile secteur : le même que celui du manifeste d'images (`page-images.ts`). */
-const ALT = (libelle: string) =>
-  `Illustration du secteur « ${libelle} », l'un des secteurs d'activité accompagnés par Axion-IA.`;
-
 export const CONTENU = {
   heros: {
     surtitre: "Pour les PME et les TPE, partout en France",
@@ -60,7 +57,7 @@ export const CONTENU = {
     titrePartie1: "On vous parle d’IA partout. Vous ne savez plus par où commencer.",
     titreEm: "Nous, si.",
     titrePartie2: "",
-    sousTitre: `Commencez par la Journée IA, chez vous. Le matin, nous cartographions votre entreprise, faisons le point ensemble sur vos priorités et repérons vos plus gros gains, classés par priorité\u202f: ceux qui rapportent le plus et se mettent en place le plus vite. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, les chiffre en heures et en euros. L’après-midi, nous formons vos équipes.`,
+    sousTitre: `Commencez par la Journée IA, chez vous, partout en France. Le matin, nos collaborateurs regardent comment votre entreprise tourne vraiment et repèrent vos plus gros gains ; l’après-midi, ils forment vos équipes sur leurs vrais dossiers. Le rapport, sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.`,
     lienJournee: "Découvrir la Journée IA · {{PRIX}}",
     reassurance: MICRO_TEXTE_RDV,
   },
@@ -173,7 +170,8 @@ export const CONTENU = {
       "« Dans chaque entreprise, des heures se perdent sans bruit. Nous les trouvons, nous les chiffrons dans le rapport et nous les rendons à votre productivité, à votre rentabilité et à votre chiffre d’affaires. Nous en sommes sûrs au point de garantir la journée sur les gains identifiés. »",
     signature: "Williams Jullin, fondateur d’Axion-IA",
     lien: "Voir le parcours de Williams Jullin",
-    altPortrait: "Portrait de Williams Jullin, fondateur d’Axion-IA",
+    altPortrait:
+      "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan",
   },
 
   raisonsTitre: "Six raisons concrètes de nous choisir",
@@ -236,27 +234,31 @@ export const CONTENU = {
       "Chaque entreprise a ses propres problématiques. Nous partons des vôtres : ce qui prend du temps à vos équipes, ce qui vous coûte, ce qui bloque. Et nous parlons votre métier, avec vos mots et vos exemples.",
     // `slug` = clé de `SECTOR_PHOTO_CREDITS` (le fichier est `/illustrations/secteurs/<slug>.avif`).
     tuiles: [
-      { libelle: "BTP et artisans", slug: "artisanat_services", alt: ALT("BTP et artisans") },
+      {
+        libelle: "BTP et artisans",
+        slug: "artisanat_services",
+        alt: altSecteur("artisanat_services"),
+      },
       {
         libelle: "Industrie et logistique",
         slug: "industrie_logistique",
-        alt: ALT("Industrie et logistique"),
+        alt: altSecteur("industrie_logistique"),
       },
-      { libelle: "Commerce", slug: "commerce_retail", alt: ALT("Commerce") },
+      { libelle: "Commerce", slug: "commerce_retail", alt: altSecteur("commerce_retail") },
       {
         libelle: "Santé et médico-social",
         slug: "sante_medecine",
-        alt: ALT("Santé et médico-social"),
+        alt: altSecteur("sante_medecine"),
       },
       {
         libelle: "Cabinets comptables et juridiques",
         slug: "juridique",
-        alt: ALT("Cabinets comptables et juridiques"),
+        alt: altSecteur("juridique"),
       },
       {
         libelle: "Hôtellerie et restauration",
         slug: "restauration_hotellerie",
-        alt: ALT("Hôtellerie et restauration"),
+        alt: altSecteur("restauration_hotellerie"),
       },
     ],
     aussiDebut: "Aussi :",

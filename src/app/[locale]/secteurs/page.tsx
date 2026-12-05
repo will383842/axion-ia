@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
   const isFr = locale === "fr";
   const title = isFr
-    ? "L'IA par secteur d'activité · cas d'usage métier · Axion-IA"
+    ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
     : "AI by business sector · industry use cases · Axion-IA";
   return {
     ...(await buildProductMetadata({
@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       path: "/secteurs",
       title,
       description: isFr
-        ? "L'intelligence artificielle appliquée à votre secteur : comptabilité, BTP, santé, juridique, commerce, industrie, RH, collectivités… Cas d'usage concrets, bénéfices chiffrés et feuille de route par métier."
+        ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
         : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
     })),
     title: { absolute: title },
@@ -101,10 +101,10 @@ export default async function SecteursHub({ params }: Props) {
     locale: loc,
     path: "/secteurs",
     name: isFr
-      ? "L'IA par secteur d'activité · cas d'usage métier · Axion-IA"
+      ? "L’IA par secteur d’activité : ce qu’elle change · Axion-IA"
       : "AI by business sector · industry use cases · Axion-IA",
     description: isFr
-      ? "L'intelligence artificielle appliquée à votre secteur : comptabilité, BTP, santé, juridique, commerce, industrie, RH, collectivités… Cas d'usage concrets, bénéfices chiffrés et feuille de route par métier."
+      ? "Comptabilité, BTP, santé, commerce, RH… Pour chaque métier, ce que l’IA change dans la journée. Choisissez votre secteur et voyez par où commencer."
       : "AI applied to your sector: accounting, construction, healthcare, legal, retail, industry, HR, public sector… Concrete use cases, quantified benefits and a roadmap per industry.",
     speakable: true,
     ...(primaryImageOfPage ? { extra: { primaryImageOfPage } } : {}),
@@ -136,12 +136,12 @@ export default async function SecteursHub({ params }: Props) {
         eyebrow={isFr ? "Secteurs d'activité" : "Business sectors"}
         title={
           isFr
-            ? "L'IA concrète, dans le langage de votre métier."
+            ? "L’IA par secteur d’activité : ce qu’elle change dans votre métier"
             : "Practical AI, in the language of your trade."
         }
         description={
           isFr
-            ? "Chaque secteur a ses contraintes, son vocabulaire et ses gisements de temps. On part de vos cas d'usage réels — pas d'un discours générique — pour vous montrer où l'IA fait gagner du temps et de l'argent."
+            ? "Chaque métier a ses contraintes, son vocabulaire et ses tâches qui prennent du temps. Cette page rassemble nos secteurs, de l’artisanat aux collectivités, en passant par le BTP, la santé, le commerce et l’industrie. Choisissez le vôtre pour voir ce que l’IA y change, avec vos mots, et par où commencer."
             : "Every sector has its constraints, vocabulary and time sinks. We start from your real use cases — not a generic pitch — to show where AI saves time and money."
         }
         media={heroMedia}

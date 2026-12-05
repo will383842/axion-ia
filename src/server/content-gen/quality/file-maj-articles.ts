@@ -108,6 +108,8 @@ export interface ArticleAMettreAJour {
   readonly essais: number;
   /** Déjà mis à jour par cette file. */
   readonly fait: boolean;
+  /** Motif (borné) du refus de l'essai précédent, retransmis dans la consigne de rédaction. */
+  readonly motifPrecedent?: string;
 }
 
 /** À traiter : dans la liste, pas déjà fait, encore des essais ; ordre de la liste. */
@@ -323,14 +325,14 @@ export interface DependancesFileMaj {
   }) => Promise<TexteReecrit>;
   /** Contrôle doctrine (`checkDoctrine`) : liste des violations bloquantes, vide si conforme. */
   readonly controlerDoctrine: (html: string) => Promise<ReadonlyArray<string>>;
-  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false`. */
+  /** Écrit via la porte qualité et le verrou. Peut refuser en rendant `false` (ou `{ ecrit: false, motif }` : étape et codes du refus). */
   readonly enregistrer: (a: {
     readonly article: ArticleAMettreAJour;
     readonly html: string;
     readonly metaTitre: string;
     readonly metaDescription: string;
     readonly dossier?: DossierPreuves;
-  }) => Promise<boolean>;
+  }) => Promise<boolean | { readonly ecrit: false; readonly motif?: string }>;
   /** Pose le marqueur « mis à jour » : l'article ne revient plus dans la file. */
   readonly marquerFait: (articleId: string) => Promise<void>;
   /**
@@ -369,6 +371,18 @@ export interface TraceMajArticle {
   /** NOM de l'erreur d'appel (jamais son message : il peut contenir une clé ou une réponse d'API). */
   readonly erreur?: string;
   readonly nbProblemes?: number;
+  /** Libellés des problèmes d'un refus (bornés, sans texte d'article ni clé). */
+  readonly problemes?: ReadonlyArray<string>;
+}
+
+/** Libellés de refus bornés pour la trace : le texte cité entre « » est masqué. */
+export function libellesPourTrace(problemes: ReadonlyArray<string>): string[] {
+  return problemes.slice(0, 8).map((p) =>
+    p
+      .replace(/«[^»]*»/g, "« … »")
+      .replace(/sk-ant-[A-Za-z0-9_-]+/g, "[clé masquée]")
+      .slice(0, 160),
+  );
 }
 
 /**
@@ -379,7 +393,11 @@ export function nomErreur(e: unknown): string {
   const n = e instanceof Error ? e.name : "";
   const nom = /^[A-Za-z][A-Za-z0-9_.-]{0,79}$/.test(n) ? n : "ErreurInconnue";
   const c = e instanceof Error ? (e as { code?: unknown }).code : undefined;
-  return typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const base = typeof c === "string" && /^[A-Za-z0-9_.-]{1,60}$/.test(c) ? `${nom}:${c}` : nom;
+  const detail = e instanceof Error ? (e as { detail?: unknown }).detail : undefined;
+  return base !== nom && typeof detail === "string" && /^[A-Za-z0-9_.-]{1,40}$/.test(detail)
+    ? `${base}:${detail}`
+    : base;
 }
 
 export interface ResultatMajArticle {
@@ -427,7 +445,9 @@ async function traiter(
       statut: res.statut,
       etape: res.etape,
       ...(res.erreur ? { erreur: res.erreur } : {}),
-      ...(res.problemes ? { nbProblemes: res.problemes.length } : {}),
+      ...(res.problemes
+        ? { nbProblemes: res.problemes.length, problemes: libellesPourTrace(res.problemes) }
+        : {}),
     });
   } catch {
     // La trace est une aide : sa panne ne doit pas faire échouer la file.
@@ -487,18 +507,29 @@ async function traiterSansTrace(
       coutUsd: r.coutUsd,
     };
   }
-  const ecrit = await d.enregistrer({
+  const issue = await d.enregistrer({
     article,
     html: r.html,
     metaTitre: r.metaTitre,
     metaDescription: r.metaDescription,
     ...(r.dossier ? { dossier: r.dossier } : {}),
   });
+  const ecrit = issue === true;
   if (!ecrit) {
-    await consigner(d, article, r.html, RAISON_NON_ENREGISTRE);
+    const motif =
+      typeof issue === "object" && issue.motif && /^[A-Za-z0-9_.:,-]{1,200}$/.test(issue.motif)
+        ? issue.motif
+        : undefined;
+    await consigner(
+      d,
+      article,
+      r.html,
+      motif ? `${RAISON_NON_ENREGISTRE} [${motif}]` : RAISON_NON_ENREGISTRE,
+    );
     return {
       statut: "non-enregistre",
       etape: "porte-qualite",
+      ...(motif ? { erreur: motif } : {}),
       slug: article.slug,
       coutUsd: r.coutUsd,
     };
