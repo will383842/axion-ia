@@ -57,7 +57,7 @@ export function PhotoApporteur({
         <div
           aria-hidden="true"
           style={{ width: TAILLE, height: TAILLE }}
-          className="flex items-center justify-center rounded-full border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface-muted,transparent)] text-[length:var(--text-admin-xl)] font-semibold text-[color:var(--color-admin-fg-muted)]"
+          className="flex items-center justify-center rounded-full border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-surface-sunken)] text-[length:var(--text-admin-xl)] font-semibold text-[color:var(--color-admin-fg-muted)]"
         >
           {initiales(prenom, nom)}
         </div>

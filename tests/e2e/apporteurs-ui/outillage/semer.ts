@@ -20,8 +20,27 @@ const statut = (process.argv[3] ?? "signe") as "signe" | "dossier_en_cours";
 const email = `${court}.${Date.now()}@exemple.invalid`;
 const maintenant = new Date();
 
+// Un dossier en cours créé par « Nouvel apporteur » sans fiche candidat ne peut pas être effacé
+// (le contact serait perdu) : on lui donne une fiche candidat, comme un dossier issu d'une candidature.
+const fiche =
+  statut === "dossier_en_cours"
+    ? await prisma.submission.create({
+        data: {
+          type: "contact",
+          locale: "fr",
+          companyName: "—",
+          contactName: encryptPii(`Test ${court}`)!,
+          contactEmail: encryptPii(email)!,
+          contactEmailHash: hashEmailForLookup(email)!,
+          details: { unifiedType: "recrutement", message: "Fiche candidat fictive (bac à sable)." },
+        },
+        select: { id: true },
+      })
+    : null;
+
 const a = await prisma.apporteurReseau.create({
   data: {
+    ...(fiche ? { submissionId: fiche.id } : {}),
     prenom: encryptPii("Test")!,
     nom: encryptPii(court)!,
     email: encryptPii(email)!,

@@ -67,7 +67,7 @@ export function ImplementationHero({ isFr, villeContext }: ImplementationHeroPro
 
   const description = villeContext
     ? isFr
-      ? `Cabinet IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Forfait fixe sur devis, livraison en 2 à 6 semaines. Vous payez une fois, c'est à vous — pas d'abonnement mensuel.`
+      ? `IA & automatisation au service des entreprises de ${villeContext.name} et sa région. Forfait fixe sur devis, livraison en 2 à 6 semaines. Vous payez une fois, c'est à vous — pas d'abonnement mensuel.`
       : `AI & automation consultancy serving ${villeContext.name}-area companies. Fixed fee on quote, delivery in 2 to 6 weeks. You pay once, it's yours — no monthly subscription.`
     : isFr
       ? `Vos équipes passent des heures sur des tâches qui se répètent : ressaisies, relances, comptes rendus. Nous automatisons ces tâches avec l’IA, reliée à vos outils actuels, et nous la mettons en place pour vous. Vous validez chaque étape du projet. Sur devis écrit.`
