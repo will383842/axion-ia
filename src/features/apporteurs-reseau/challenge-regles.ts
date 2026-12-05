@@ -450,13 +450,6 @@ export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
 
-/** Le jour qui suit `j` de `n` jours civils. */
-function plusJours(j: string, n: number): string {
-  const d = new Date(`${j}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
 /**
  * Le dernier jour où une prime peut encore être CRÉÉE : le lendemain de la date limite de paiement
  * (ou de la fin) + `DELAI_RATTRAPAGE_JOURS`. La règle de comptage ne bouge pas : seul le moment du
