@@ -167,6 +167,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     await page.goto(consoleCommissions("a_qualifier"), { waitUntil: "domcontentloaded" });
     const c = await carte(page, conf.denomination);
     await capturer(page, "p5-08-console-activite-inconnue");
+    await c.getByText("Autres décisions").click(); // volet repliable (lot 6)
     await c.getByLabel("Activité de la facture (inconnue)").selectOption("conference");
     await c.getByRole("button", { name: "Classer" }).click();
     await page.waitForTimeout(4000);
@@ -195,6 +196,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
     await loginAsAdmin(page);
     await page.goto(consoleCommissions("a_qualifier"), { waitUntil: "domcontentloaded" });
     const c = await carte(page, ancienne.denomination);
+    await c.getByText("Autres décisions").click(); // volet repliable (lot 6)
     await c.getByLabel("Activité de la facture (inconnue)").selectOption("conference");
     await c.getByRole("button", { name: "Classer" }).click();
     await page.waitForTimeout(4000);

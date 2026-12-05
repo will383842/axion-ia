@@ -1,5 +1,7 @@
-// Relevé mensuel des apporteurs (lot 3e) : statistiques et liste des périodes. LECTURE SEULE.
-// Ni préparation, ni envoi : ces actions viennent dans des lots à part.
+// Relevé mensuel des apporteurs : statistiques et liste des périodes. Écran de lecture ;
+// la préparation et l'envoi se font dans la page d'une période (`/releves/[periode]`).
+
+import Link from "next/link";
 
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -24,9 +26,12 @@ export default async function RelevesApporteursPage({ params }: PageProps) {
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={`${base}/apporteurs`} className="text-[length:var(--text-admin-sm)] underline">
+        ← Apporteurs
+      </Link>
       <AdminPageHeader
         title="Relevés mensuels des apporteurs"
-        description="Un relevé d'information par apporteur et par mois (ce n'est pas une facture). Écran de lecture : aucun envoi n'est possible ici."
+        description="Un relevé d'information par apporteur et par mois (ce n'est pas une facture). Écran de lecture : pour préparer ou envoyer, ouvrez une période."
       />
       <CartesReleves cartes={vue.cartes} />
       <AdminCard as="section">

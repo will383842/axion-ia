@@ -204,6 +204,7 @@ export const LIBELLE_REFUS_ADMISSION: Readonly<Record<RefusAdmission, string>> =
 
 /** Ce qui manque encore pour pouvoir signer. */
 export function manquesPourSigner(d: {
+  telephone: string | null;
   siren: string | null;
   statutJuridique: string | null;
   regimeTva: "franchise_293b" | "assujetti" | null;
@@ -212,6 +213,7 @@ export function manquesPourSigner(d: {
   piecesDeposees: readonly TypePiece[];
 }): string[] {
   const m: string[] = [];
+  if (!d.telephone?.trim()) m.push("votre numéro de téléphone");
   // Ordre de Will (07/10) : jamais de contrat sans SIREN valide (risque porté par Axion-IA).
   if (!d.siren || !sirenValide(d.siren)) m.push("votre numéro SIREN");
   if (!estStatutJuridique(d.statutJuridique)) m.push("votre statut");
