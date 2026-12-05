@@ -10,7 +10,7 @@
 "use server";
 
 import { z } from "zod";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
@@ -19,6 +19,9 @@ import { pingIndexNow } from "@/lib/indexnow";
 import { readCv, deleteCv } from "@/server/careers/cv-storage";
 import { storeReviewPhotoPublic, deleteReviewPhotoPublic } from "@/server/reviews/photo-storage";
 import { getServiceLine } from "@/lib/reviews/service-lines";
+import { estMotifRefus } from "@/lib/reviews/motifs-refus";
+import { notifierRefusAvisClient } from "@/server/reviews/refus";
+import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { auth } from "@/auth";
 import type { Prisma, CustomerReviewStatus } from "../../../prisma/generated/client";
 
@@ -76,6 +79,9 @@ const ADMIN_SELECT = {
   moderatedAt: true,
   moderationNotes: true,
   publishedAt: true,
+  premierePublicationAt: true,
+  motifRefus: true,
+  motifRefusNotifieAt: true,
   consentVersion: true,
   createdAt: true,
 } satisfies Prisma.CustomerReviewSelect;
@@ -170,6 +176,8 @@ function publicPaths(r: {
 
 function revalidateAndPing(paths: string[], context: string): void {
   for (const path of paths) revalidatePath(path);
+  // Les blocs d'avis du chantier « Avis » se rangent sous l'étiquette `avis`.
+  revalidateTag("avis", EXPIRATION_IMMEDIATE);
   pingIndexNow(
     paths.filter((p) => !p.includes("[")).map((p) => `${SITE_URL}${p}`),
     context,
@@ -225,7 +233,8 @@ export async function publishReviewAction(
   _prev: AdminReviewActionState,
   formData: FormData,
 ): Promise<AdminReviewActionState> {
-  const session = await requireAdmin();
+  // Publier un avis client = engager Axion-IA : `super_admin` seulement (M10).
+  const session = await requireSuperAdmin();
   const id = idFrom(formData);
   if (!id) return { ok: false, error: "id manquant" };
   try {
@@ -233,7 +242,13 @@ export async function publishReviewAction(
     if (!current) return { ok: false, error: "Avis introuvable." };
 
     // Génère la photo publique optimisée si nécessaire (optionnelle → ne bloque pas)
-    const extra: Prisma.CustomerReviewUpdateManyMutationInput = { publishedAt: new Date() };
+    // `premiere_publication_at` n'est posée QU'UNE FOIS (la date affichée ne bouge plus quand on
+    // republie) ; `published_at` devient la date de la dernière mise à jour de publication.
+    const maintenant = new Date();
+    const extra: Prisma.CustomerReviewUpdateManyMutationInput = {
+      publishedAt: maintenant,
+      premierePublicationAt: current.premierePublicationAt ?? maintenant,
+    };
     if (current.photoStoragePath && !current.photoUrl) {
       try {
         const buf = await readCv(current.photoStoragePath);
@@ -280,19 +295,52 @@ export async function rejectReviewAction(
   _prev: AdminReviewActionState,
   formData: FormData,
 ): Promise<AdminReviewActionState> {
-  const session = await requireAdmin();
+  const session = await requireSuperAdmin();
   const id = idFrom(formData);
   if (!id) return { ok: false, error: "id manquant" };
+  // Un refus SANS motif est refusé : l'auteur doit pouvoir lire pourquoi (transparence).
+  const motif = formData.get("motif");
+  if (!estMotifRefus(motif)) return { ok: false, error: "Choisissez le motif du refus." };
   const notes = (formData.get("notes") as string | null)?.slice(0, 2000) ?? null;
   try {
-    const updated = await setStatus(id, "rejected", session, { moderationNotes: notes });
+    const updated = await setStatus(id, "rejected", session, {
+      moderationNotes: notes,
+      motifRefus: motif,
+      motifRefusNotifieAt: null,
+    });
     if (!updated) return { ok: false, error: "Transition impossible." };
-    await logActivity(session, "review.reject", id, { notes });
+    await logActivity(session, "review.reject", id, { motif });
     revalidateAndPing(publicPaths(updated), "review-reject");
+    revalidatePath(adminPath("fr", "avis"));
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "rejectReviewAction" } });
+    return { ok: false, error: "Erreur." };
+  }
+  // L'information de l'auteur n'annule jamais le refus déjà acté.
+  try {
+    await notifierRefusAvisClient(id);
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "rejectReviewAction:notification" } });
+  }
+  return { ok: true };
+}
+
+export async function archiveReviewAction(
+  _prev: AdminReviewActionState,
+  formData: FormData,
+): Promise<AdminReviewActionState> {
+  const session = await requireSuperAdmin();
+  const id = idFrom(formData);
+  if (!id) return { ok: false, error: "id manquant" };
+  try {
+    const updated = await setStatus(id, "archived", session);
+    if (!updated) return { ok: false, error: "Transition impossible." };
+    await logActivity(session, "review.archive", id);
+    revalidateAndPing(publicPaths(updated), "review-archive");
     revalidatePath(adminPath("fr", "avis"));
     return { ok: true };
   } catch (err) {
-    Sentry.captureException(err, { tags: { action: "rejectReviewAction" } });
+    Sentry.captureException(err, { tags: { action: "archiveReviewAction" } });
     return { ok: false, error: "Erreur." };
   }
 }
@@ -301,7 +349,7 @@ export async function replyReviewAction(
   _prev: AdminReviewActionState,
   formData: FormData,
 ): Promise<AdminReviewActionState> {
-  const session = await requireAdmin();
+  const session = await requireSuperAdmin();
   const id = idFrom(formData);
   if (!id) return { ok: false, error: "id manquant" };
   const body = (formData.get("replyBody") as string | null)?.trim().slice(0, 3000) ?? "";
