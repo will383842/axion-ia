@@ -51,8 +51,8 @@ export const CATEGORIES: Readonly<Record<Categorie, DefinitionCategorie>> = {
   },
   apporteur: {
     id: "apporteur",
-    libelleSingulier: "Apporteur d'affaires",
-    libellePluriel: "Apporteurs d'affaires",
+    libelleSingulier: "Collaborateur",
+    libellePluriel: "Collaborateurs",
     jetonCouleur: "ochre",
     forme: "losange",
     ordreHub: 4,

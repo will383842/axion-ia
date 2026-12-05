@@ -8,6 +8,8 @@ export interface Etat {
   primes: Array<Record<string, unknown>>;
   alertes: string[];
   refuserCreation: boolean;
+  /** Code d'erreur Prisma de la création refusée (défaut : erreur sans code). */
+  codeRefus?: string;
 }
 
 export const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
@@ -55,6 +57,7 @@ export function commande(
     payeLe?: string | null;
     montantHtCents?: number;
     avoirHtCents?: number;
+    gesteCommercial?: boolean;
     parrainage?: boolean;
     statut?: string;
     journeeIa?: boolean;
@@ -87,6 +90,7 @@ export function commande(
       numero: `AV-${n}`,
       statut: "payee",
       avoirDeId: id,
+      gesteCommercial: o.gesteCommercial ?? false,
       montantHtCents: -o.avoirHtCents,
       emiseAt,
       paidAt: emiseAt,
@@ -140,7 +144,8 @@ export function creerPrisma(e: Etat) {
     challengePrime: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
-        if (e.refuserCreation) throw new Error("une seule prime par période");
+        if (e.refuserCreation)
+          throw Object.assign(new Error("une seule prime par période"), { code: e.codeRefus });
         if (
           e.primes.some(
             (p) =>

@@ -60,6 +60,7 @@ export type GabaritApporteur =
   | "apporteur-demande-avis"
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   | "apporteur-demande-via-page"
+  | "apporteur-challenge-annonce"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
@@ -129,6 +130,8 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-lien-espace",
   // Chantier Avis (L8) : demande d'avis à un collaborateur ; le service L8 enfile directement.
   "apporteur-demande-avis",
+  // Annonce d'une prime exceptionnelle (A2) : livrée au worker AVANT son émetteur (A3).
+  "apporteur-challenge-annonce",
   // Changement de compte bancaire (lot 4 du plan changement d'IBAN) : jamais de repli (`gabaritRepli`), voir §6.1.
   ...GABARITS_COMPTE_BANCAIRE_LISTE(),
   // Correction des coordonnées depuis la console : jamais de repli non plus (un repli dirait faux).
@@ -144,6 +147,8 @@ export interface EnvoiApporteur {
   entityId: string;
   /** Clé d'idempotence : un même envoi n'est jamais doublé. */
   jobId?: string;
+  /** Délai avant l'envoi (ms) : étale une vague sous le plafond horaire ; déclaré, donc jamais « bloqué ». */
+  delaiMs?: number;
   attachments?: Array<{
     filename: string;
     r2Key: string;
@@ -199,6 +204,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-demande-avis",
   // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
   "apporteur-demande-via-page",
+  // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
+  "apporteur-challenge-annonce",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).
@@ -266,6 +273,7 @@ export async function envoyer(e: EnvoiApporteur): Promise<ResultatEnvoi> {
       entityType: e.entityType,
       entityId: e.entityId,
       ...(jobId ? { jobId } : {}),
+      ...(e.delaiMs && e.delaiMs > 0 ? { delayMs: e.delaiMs } : {}),
       ...(e.attachments ? { attachments: e.attachments } : {}),
     });
     return resultatDeLEnfilage(r);
