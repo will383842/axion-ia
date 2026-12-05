@@ -177,6 +177,7 @@ describe("liste fermée", () => {
       "formation-ia-saint-etienne-guide-pratique",
       "formation-ia-houilles-pme",
       "formation-ia-angers",
+      "audit-conformite-ia-rgpd-gonesse",
     ]);
     for (const fait of SLUGS_DEJA_FAITS) {
       expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: `${fait},autre` })).not.toContain(fait);
@@ -187,19 +188,18 @@ describe("liste fermée", () => {
     expect(candidats).toHaveBeenCalledWith(["autre"]);
   });
 
-  it("contient exactement les 3 slugs restants (les 5 publiés ne sont jamais refaits)", () => {
+  it("contient exactement les 2 slugs restants (les 6 publiés ne sont jamais refaits)", () => {
     expect([...SLUGS_MAJ_ARTICLES]).toEqual([
       "ai-act-impact-eti-france-2026",
       "formation-ia-tourcoing-top-10",
-      "audit-conformite-ia-rgpd-gonesse",
     ]);
   });
   it("MAJ_ARTICLES_SLUGS ajoute des slugs, sans doublon, bornée à 100", () => {
-    expect(slugsMajArticles({}).length).toBe(3);
+    expect(slugsMajArticles({}).length).toBe(2);
     const l = slugsMajArticles({ MAJ_ARTICLES_SLUGS: " x-1 ,ai-act-impact-eti-france-2026,,y-2" });
     expect(l).toContain("x-1");
     expect(l).toContain("y-2");
-    expect(l.length).toBe(5);
+    expect(l.length).toBe(4);
     const beaucoup = Array.from({ length: 300 }, (_, i) => `s-${i}`).join(",");
     expect(slugsMajArticles({ MAJ_ARTICLES_SLUGS: beaucoup }).length).toBe(100);
   });
@@ -686,7 +686,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     expect(h.ajouts.filter((x) => x.nom === "maj-articles-quotidienne")).toHaveLength(1);
   });
 
-  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 3 slugs", async () => {
+  it("aucun job de campagne à part : l'amorçage traite la liste par défaut des 2 slugs", async () => {
     await bootRepeatableJobs();
     expect(h.ajouts.filter((a) => a.nom === "maj-articles-campagne")).toHaveLength(0);
     // L'amorçage ne force aucun slug : le passage prend la liste fermée (et les extras de l'env).
@@ -695,7 +695,7 @@ describe("amorçage : un premier passage dès la mise en ligne", () => {
     const candidats = vi.fn(async (_slugs?: ReadonlyArray<string>) => []);
     await executerFileMajArticles(deps({ candidats }));
     expect(candidats).toHaveBeenCalledWith([...SLUGS_MAJ_ARTICLES]);
-    expect(SLUGS_MAJ_ARTICLES).toHaveLength(3);
+    expect(SLUGS_MAJ_ARTICLES).toHaveLength(2);
   });
 
   it("ajoute le passage du jour sous un jobId daté, sans toucher au cron", async () => {

@@ -108,6 +108,13 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // lui-même est écrit ailleurs : l'inscrire ici avant son arrivée est sans effet, et le jour où il
   // part, il ne peut pas partir sans cette garde.
   "entreprise-information-coordonnees",
+  // 2026-12-05 (chantier « Avis », réserve 1 du verdict de #2996, M06) — les DEMANDES D'AVIS (et leur
+  // relance, même gabarit) sont des sollicitations facultatives : une personne opposée ne les
+  // reçoit ni à l'enfilage ni au départ du worker. Le gabarit client porte déjà le lien
+  // d'opposition (châssis famille B). Ajouter ICI tout nouveau gabarit de demande d'avis ;
+  // le test « tous les gabarits de sollicitation d'avis y figurent » le vérifie.
+  "avis-demande-client",
+  "apporteur-demande-avis",
 ]);
 
 /**

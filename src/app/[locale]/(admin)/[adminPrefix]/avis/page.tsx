@@ -1,6 +1,6 @@
 // Listing + modération des avis clients (admin).
 
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { listReviewsAction } from "@/features/admin-reviews/actions";
 import { AvisListV2 } from "./_v2/AvisListV2";
@@ -17,6 +17,8 @@ export default async function AvisListPage({ params, searchParams }: PageProps) 
   const sp = await searchParams;
   const session = await auth();
   if (!session?.user) redirect(`/fr/${adminPrefix}/login`);
+  const role = (session.user as { role?: string }).role;
+  if (role !== "super_admin" && role !== "admin" && role !== "editor") notFound();
 
   const result = await listReviewsAction({
     status: sp.status as never,

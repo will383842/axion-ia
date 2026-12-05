@@ -38,9 +38,11 @@ import {
   signerInvitation,
   type PublicInvitation,
 } from "@/lib/reviews/jeton-invitation";
+import { OFFRES } from "@/lib/reviews/offres";
 import { estRoleCollaborateur, type RoleCollaborateur } from "@/lib/reviews/roles";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { collaborateurSollicitable } from "./collaborateur-actif";
 import { envoyerEmailAvis, type EnvoyerEmailAvis, type StatutEnvoiAvis } from "./envoi-avis";
 import { lireInterrupteursDemandes, type InterrupteursDemandes } from "./interrupteurs-demandes";
 
@@ -83,6 +85,8 @@ export interface DepsInvitations {
   maintenant?: () => Date;
   envoyer?: EnvoyerEmailAvis;
   interrupteurs?: () => Promise<InterrupteursDemandes>;
+  /** Collaborateur encore sollicitable (ni retiré du réseau, ni résilié, ni effacé). */
+  collaborateurSollicitable?: (apporteurId: string) => Promise<boolean>;
 }
 
 export type EtapeDemande = "demande" | "relance";
@@ -94,6 +98,11 @@ const GABARIT_PAR_ROLE: Readonly<Record<RoleCollaborateur, GabaritAvis | null>> 
 };
 export function gabaritDemandePourRole(role: string | null): GabaritAvis | null {
   return estRoleCollaborateur(role) ? GABARIT_PAR_ROLE[role] : null;
+}
+
+/** Libellé lu par le gabarit `avis-demande-client` (champ `prestation`) ; `null` si offre inconnue. */
+function libelleOffre(offre: string | null): string | null {
+  return OFFRES.find((o) => o.value === offre)?.libelle ?? null;
 }
 
 export interface NouvelleInvitation {
@@ -200,6 +209,29 @@ export async function envoyerInvitation(
     ligne.publicCible === "client" ? GABARIT_DEMANDE_CLIENT : gabaritDemandePourRole(ligne.role);
   if (!gabarit) return "non_branche";
 
+  // Réserve 2 (PR #2996) : un collaborateur retiré du réseau, résilié ou effacé ne reçoit NI la
+  // demande NI la relance, mêmes refus que `envoyer()` d'`envois.ts`. La ligne est révoquée (jamais
+  // reprise par le balayage). Une erreur de lecture lève : rien n'est mis en file, `echec` rend la main.
+  if (ligne.publicCible === "collaborateur" && ligne.entiteType === ENTITE_APPORTEUR_RESEAU) {
+    let sollicitable = false;
+    if (ligne.entiteId) {
+      try {
+        sollicitable = await (deps.collaborateurSollicitable ?? collaborateurSollicitable)(
+          ligne.entiteId,
+        );
+      } catch {
+        return "echec";
+      }
+    }
+    if (!sollicitable) {
+      await db.reviewInvitation.updateMany({
+        where: { id: ligne.id, utiliseeAt: null, revoqueeAt: null },
+        data: { revoqueeAt: maintenant, revocationMotif: "autre" },
+      });
+      return "retenu";
+    }
+  }
+
   const nouvelleEcheance =
     etape === "relance"
       ? ajouterJours(
@@ -259,7 +291,7 @@ export async function envoyerInvitation(
           jeton,
         ),
         etape,
-        ...(ligne.offre ? { offre: ligne.offre } : {}),
+        ...(libelleOffre(ligne.offre) ? { prestation: libelleOffre(ligne.offre) } : {}),
       },
     });
   } catch {
