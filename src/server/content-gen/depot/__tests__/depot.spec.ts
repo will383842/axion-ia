@@ -143,7 +143,14 @@ describe("deposerArticle", () => {
       /## Les bases[\s\S]*?## FAQ/,
       "## Une section\n\nTexte bref.\n\n## FAQ",
     );
-    const { ports, creer } = portsFactices({ structureTropProche: async () => true });
+    const { ports, creer } = portsFactices({
+      structure: async () => ({
+        tropProche: true,
+        simhash: "ab",
+        verdict: "duplicate_template",
+        articleProcheId: "a1",
+      }),
+    });
     const r = await deposerArticle(ports, PLAN, { id: "E01", markdown: court, ecrire: true });
     expect(r.issue).toBe("ecrit");
     expect(r.barrieres.join()).toMatch(/850 mots|trop court/);
@@ -210,8 +217,17 @@ describe("tableaux et apports dans le dépôt", () => {
 
 describe("lireArguments", () => {
   it("essai à blanc par défaut, --ecrire explicite", () => {
-    expect(lireArguments(["--id", "E01"])).toEqual({ id: "E01", ecrire: false });
-    expect(lireArguments(["--id=C035", "--ecrire"])).toEqual({ id: "C035", ecrire: true });
+    expect(lireArguments(["--id", "E01"])).toEqual({ id: "E01", ecrire: false, verifier: false });
+    expect(lireArguments(["--id=C035", "--ecrire"])).toEqual({
+      id: "C035",
+      ecrire: true,
+      verifier: false,
+    });
+    expect(lireArguments(["--id", "E01", "--verifier"])).toEqual({
+      id: "E01",
+      ecrire: false,
+      verifier: true,
+    });
   });
   it("refuse l'absence d'id et un argument inconnu", () => {
     expect(typeof lireArguments([])).toBe("string");
