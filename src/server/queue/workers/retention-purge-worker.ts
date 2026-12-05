@@ -12,6 +12,10 @@
 // les RÉPONSES AU QUESTIONNAIRE DU BAROMÈTRE 2027 (`barometreQuestionnaireReponse`, non
 // nominatives), effacées 24 mois après LEUR date d'envoi (collecte sans date de fin). Voir le bloc 7 du handler.
 //
+// Allègement, décision du propriétaire (2026-12-04) : l'HISTORIQUE DE CONNEXION des apporteurs
+// (`apporteurConnexion`, lot 12), champs sensibles VIDÉS 12 mois après `debutAt`, aucune ligne supprimée.
+// SEULES ces lignes ; aucun dossier, contact ni pièce. Voir le bloc 8 du handler.
+//
 // Pour le reste, il ne garde que des purges purement TECHNIQUES, où ne figure
 // ni personne ni échange :
 //
@@ -65,6 +69,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { CAMPAGNE, limiteEffacement } from "@/lib/barometre-questionnaire/constantes";
 import { candidaturesAConserverPour } from "@/lib/rgpd-formateur-independant";
 import { nettoyerPiecesJointesContact } from "@/server/contact/pieces-jointes";
+import { effacerConnexionsEchues } from "@/features/apporteurs-reseau/journal-connexions-effacement";
 import type { RetentionPurgeJobData } from "../types";
 
 /**
@@ -156,6 +161,7 @@ export async function executerPurgeRetention(): Promise<void> {
     candidaturesRecruteesEpargnees: 0,
     candidaturesFormateursEpargnees: 0,
     questionnaireBarometre: 0,
+    connexionsApporteurs: 0,
   };
 
   // ── 🛑 AUCUN EFFACEMENT AUTOMATIQUE DE DONNÉES DE PERSONNES. DÉCISION DE WILL. ──
@@ -331,6 +337,16 @@ export async function executerPurgeRetention(): Promise<void> {
     captureWorkerError("retention-purge", "retention-purge", undefined, err);
   }
 
+  // ── 8. Historique de connexion des apporteurs ──────────────────────────────────
+  // 🛑 Allègement (updateMany, jamais de suppression) : décision du propriétaire du 2026-12-04,
+  // 12 mois après `debutAt`. Borné à `apporteur_connexions`, aucune autre table. Table absente (fenêtre app/worker) : rien à faire, sans alerte.
+  try {
+    counts.connexionsApporteurs = await effacerConnexionsEchues(new Date());
+  } catch (err) {
+    console.error("[retention-purge][connexions-apporteurs] étape en échec, reprise demain.");
+    captureWorkerError("retention-purge", "retention-purge", undefined, err);
+  }
+
   console.log(
     `[retention-purge] generationLogs=${counts.generationLogs} ` +
       `webVitals=${counts.webVitals} funnelEvents=${counts.funnelEvents} ` +
@@ -340,6 +356,7 @@ export async function executerPurgeRetention(): Promise<void> {
       `candidaturesRecruteesEpargnees=${counts.candidaturesRecruteesEpargnees} ` +
       `candidaturesFormateursEpargnees=${counts.candidaturesFormateursEpargnees} ` +
       `questionnaireBarometre=${counts.questionnaireBarometre} ` +
+      `connexionsApporteurs=${counts.connexionsApporteurs} ` +
       `autresDonneesDePersonnes=CONSERVÉES (décision Will 2026-10-07)`,
   );
 }

@@ -670,7 +670,6 @@ const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   // Verifie : aucun de ces trois fichiers n'importe quoi que ce soit depuis
   // `src/server/content-gen/`.
   /^prisma\/seeds\/editorial\/index\.ts$/,
-  /^src\/app\/\[locale\]\/\(admin\)\/\[adminPrefix\]\/console-editoriale\/page\.tsx$/,
   /^src\/server\/editorial\/referentiels\/comptes\.ts$/,
   // Circuit visio (PR 6, 2026-09-29 ; ADR 0055 §1.4) — le circuit du compte
   // rendu CONSOMME deux briques partagées de content-gen, par décision :
