@@ -25,6 +25,9 @@ vi.mock("@/components/nav/Breadcrumbs", () => ({ Breadcrumbs: () => null }));
 // hors sujet ici (couvert par tests/unit/epingles/infographies-rendu.spec.tsx).
 vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 
+// Bloc d'avis : composant serveur asynchrone (lit la base), hors sujet ici (voir tests/unit/reviews/bloc-avis.spec.tsx).
+vi.mock("@/components/reviews/BlocAvis", () => ({ BlocAvis: () => null }));
+
 import Page from "../page";
 
 describe("a-propos — lien vers les apporteurs", () => {

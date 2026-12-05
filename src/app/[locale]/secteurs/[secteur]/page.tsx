@@ -41,6 +41,8 @@ import {
   SITE_URL,
 } from "@/lib/seo";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { porteeSecteur } from "@/lib/reviews/portees";
 // Mapping slug SERVICE_DEFS (KB) → id de service SSOT (icône + couleur d'accent).
 const SECTOR_SVC_TO_SERVICE_ID: Record<string, ServiceId> = {
   audit: "audit",
@@ -524,6 +526,8 @@ export default async function SecteurPilier({ params }: Props) {
           </Link>
         </div>
       </Section>
+
+      <BlocAvis portee={porteeSecteur(sector.slug)} />
 
       <StickyMobileCta
         href="/appel"

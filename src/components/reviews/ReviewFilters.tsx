@@ -1,16 +1,16 @@
-// Barre de filtres + tri des avis. Server Component, 0 JS : formulaire GET qui
+// Barre de filtres des avis. Server Component, 0 JS : formulaire GET qui
 // recharge la page avec les query params (searchParams). INP-safe, fonctionne
-// sans JavaScript. Contrat de params : note, service, secteur, tri, q.
+// sans JavaScript. Contrat de params : note, service (valeur d'offre), secteur, q.
+// Aucun tri proposé : l'ordre public est toujours chronologique.
 
 import Link from "next/link";
-import { SERVICE_LINES } from "@/lib/reviews/service-lines";
+import { OFFRES } from "@/lib/reviews/offres";
 import { CLIENT_SECTORS } from "@/content/sectors";
 
 export interface ReviewFilterValues {
   note?: string | undefined;
   service?: string | undefined;
   secteur?: string | undefined;
-  tri?: string | undefined;
   q?: string | undefined;
 }
 
@@ -50,9 +50,9 @@ export function ReviewFilters({
           className={SELECT}
         >
           <option value="">Tous</option>
-          {SERVICE_LINES.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.labelFr}
+          {OFFRES.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.libelle}
             </option>
           ))}
         </select>
@@ -73,17 +73,6 @@ export function ReviewFilters({
               {s.labelFr}
             </option>
           ))}
-        </select>
-      </div>
-      <div className="flex flex-col gap-1">
-        <label htmlFor="f-tri" className="text-fg-muted text-xs">
-          Trier
-        </label>
-        <select id="f-tri" name="tri" defaultValue={values.tri ?? "recent"} className={SELECT}>
-          <option value="recent">Plus récents</option>
-          <option value="rating_desc">Note décroissante</option>
-          <option value="rating_asc">Note croissante</option>
-          <option value="featured">Mis en avant</option>
         </select>
       </div>
       <div className="flex flex-1 flex-col gap-1">

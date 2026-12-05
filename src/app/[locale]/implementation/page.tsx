@@ -47,7 +47,8 @@ import { ImplementationContactBand } from "@/components/services/implementation/
 import { ImplementationMethodology } from "@/components/services/implementation/ImplementationMethodology";
 import { ImplementationWhyChooseUs } from "@/components/services/implementation/ImplementationWhyChooseUs";
 import { ImplementationFounderBand } from "@/components/services/implementation/ImplementationFounderBand";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { ImplementationFaq } from "@/components/services/implementation/ImplementationFaq";
 import { RelatedKnowledge } from "@/components/services/RelatedKnowledge";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
@@ -261,7 +262,7 @@ export default async function ImplementationListing({ params }: Props) {
       <ImplementationWhyChooseUs isFr={isFr} />
 
       {/* AVIS CLIENTS — quotes propres à l'implémentation (anti-duplicate /audit) */}
-      <ServiceReviewsSection serviceLine="implementations" />
+      <BlocAvis portee={PORTEES.implementation} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="automatisation" />

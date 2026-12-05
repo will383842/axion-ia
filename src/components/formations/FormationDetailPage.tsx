@@ -78,7 +78,8 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { getVillesCitablesMaillage } from "@/content/villes/core";
 import { buildCourseJsonLd, buildHowToJsonLd, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
 import { UnsplashCredit } from "@/components/media/UnsplashCredit";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { formatMentionMarqueQualiopi } from "@/server/qualiopi/legal/legal-mentions";
@@ -852,7 +853,7 @@ export function FormationDetailPage({
 
       {/* ── AVIS CLIENTS RÉELS — DB, hide-if-empty, stub-safe (jamais d'avis
           fabriqué, doctrine E-E-A-T). Même section que audit/implementation. */}
-      <ServiceReviewsSection serviceLine="interventions_formations" />
+      <BlocAvis portee={PORTEES["formation-fiche"]} />
 
       {/* ── MODALITÉS — cartes à icônes (AVANT les secteurs) ─────────────── */}
       <Section

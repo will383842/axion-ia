@@ -81,6 +81,8 @@ import {
 import { getPageImages } from "@/lib/seo/page-images";
 import { buildServiceAreasServed } from "@/lib/service-coverage";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string }>;
 }
@@ -972,6 +974,8 @@ export default async function FormationsEntreprise({ params }: Props) {
       </Section>
 
       {/* ── CTA FINAL ────────────────────────────────────────────────────── */}
+      <BlocAvis portee={PORTEES["formations-entreprise"]} />
+
       <CtaBlock
         tone="mocha"
         eyebrow={isFr ? "Prêt à démarrer ?" : "Ready to start?"}

@@ -414,6 +414,7 @@ export const routing = defineRouting({
 
     "/avis": { fr: "/avis", en: "/avis" },
     "/avis/deposer": { fr: "/avis/deposer", en: "/avis/deposer" },
+    "/avis/charte": { fr: "/avis/charte", en: "/avis/charte" },
     "/avis/service/[service]": { fr: "/avis/service/[service]", en: "/avis/service/[service]" },
     "/avis/secteur/[secteur]": { fr: "/avis/secteur/[secteur]", en: "/avis/secteur/[secteur]" },
     "/avis/ville/[ville]": { fr: "/avis/ville/[ville]", en: "/avis/ville/[ville]" },

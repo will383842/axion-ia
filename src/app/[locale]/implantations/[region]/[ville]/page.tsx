@@ -74,6 +74,8 @@ import { VilleFicheLocale } from "@/components/ville/VilleFicheLocale";
 import { LienImageVille } from "@/components/galerie/LienImageVille";
 import { ficheLocale } from "@/content/villes/fiches-locales";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { porteeVille } from "@/lib/reviews/portees";
 interface Props {
   params: Promise<{ locale: string; region: string; ville: string }>;
 }
@@ -485,6 +487,8 @@ export default async function VillePage({ params }: Props) {
           </div>
         </Container>
       </section>
+
+      <BlocAvis portee={porteeVille(ville.slug, ville.departement)} />
     </>
   );
 }
