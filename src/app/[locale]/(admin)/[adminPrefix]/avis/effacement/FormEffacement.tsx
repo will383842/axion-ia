@@ -36,21 +36,11 @@ export function FormEffacement(): React.ReactElement {
     <form action={action} className="space-y-3">
       <label className="block text-sm">
         Adresse e-mail de la personne
-        <input
-          type="email"
-          name="email"
-          required
-          autoComplete="off"
-          className="admin-input mt-1"
-        />
+        <input type="email" name="email" required autoComplete="off" className="admin-input mt-1" />
       </label>
       <label className="block text-sm">
         Raison
-        <select
-          name="motif"
-          className="admin-input mt-1"
-          defaultValue="demande_de_la_personne"
-        >
+        <select name="motif" className="admin-input mt-1" defaultValue="demande_de_la_personne">
           {MOTIFS_EFFACEMENT_AVIS.map((m) => (
             <option key={m} value={m}>
               {LIBELLES[m]}
