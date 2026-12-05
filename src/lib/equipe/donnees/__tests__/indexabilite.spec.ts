@@ -103,6 +103,35 @@ describe("evaluerIndexabilite", () => {
     ).toBe(0);
   });
 
+  it("forme réelle { commun, categorie } : categorie.metier_precedent de 40 caractères compte pour le parcours", () => {
+    const r = evaluerIndexabilite(
+      membre({
+        category: "apporteur",
+        categoryAnswers: {
+          commun: { apport: "x".repeat(500) },
+          categorie: { metier_precedent: "x".repeat(40) },
+        },
+      }),
+    );
+    expect(r.elementsPropres).toBe(1);
+  });
+
+  it("forme réelle { commun, categorie } : categorie.projet_fier de 120 caractères compte pour l'exemple", () => {
+    const r = evaluerIndexabilite(
+      membre({
+        categoryAnswers: { commun: {}, categorie: { projet_fier: "x".repeat(120) } },
+      }),
+    );
+    expect(r.elementsPropres).toBe(1);
+  });
+
+  it("forme réelle : commun.apport n'est jamais compté", () => {
+    const r = evaluerIndexabilite(
+      membre({ categoryAnswers: { commun: { apport: "x".repeat(500) }, categorie: {} } }),
+    );
+    expect(r.elementsPropres).toBe(0);
+  });
+
   it("le parcours ou les certifications comptent une seule fois, même s'ils sont deux", () => {
     const r = evaluerIndexabilite(
       membre({ categoryAnswers: { experiences: "x".repeat(40), diplomes: "y".repeat(40) } }),

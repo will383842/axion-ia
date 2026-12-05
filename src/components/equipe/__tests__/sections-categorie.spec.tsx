@@ -37,6 +37,7 @@ function membre(category: string, sur: Partial<MembrePublic> = {}): MembrePublic
     linkedinUrl: null,
     websiteUrl: null,
     citySlug: null,
+    afficherVille: true,
     departmentCode: "69",
     locationLabel: "Lyon",
     latitude: 45.76,
@@ -131,18 +132,18 @@ describe("sections propres — développeur", () => {
   });
 });
 
-describe("sections propres — apporteur d'affaires", () => {
+describe("sections propres — collaborateur", () => {
   it("sections et boutons", () => {
     const r = rendre(membre("apporteur"));
     expect(r.h2).toEqual(
       expect.arrayContaining([
         "Quel est le rôle de Camille auprès des entreprises ?",
         "Que faire après un message de Camille ?",
-        "Comment devenir apporteur d'affaires d'Axion-IA ?",
+        "Comment devenir collaborateur du réseau Axion-IA.com ?",
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
-      expect.arrayContaining(["Réserver un Diagnostic IA avec Axion-IA", "Devenir apporteur"]),
+      expect.arrayContaining(["Réserver un Diagnostic IA avec Axion-IA", "Devenir collaborateur"]),
     );
     expect(r.boutons.some((b) => /avec Camille/.test(b.texte))).toBe(false);
     expect(r.container.querySelector('a[href="/devenir-commercial-ia"]')).not.toBeNull();
@@ -163,10 +164,15 @@ describe("sections propres — apporteur d'affaires", () => {
       }
     },
   );
+  it("décision n° 63 : aucun « indépendant » ni « apporteur » dans le texte visible ni le JSON-LD", () => {
+    const r = rendre(membre("apporteur"));
+    expect(r.container.textContent).not.toMatch(/ind[ée]pendant|apporteur|freelance/i);
+    expect(JSON.stringify(r.graphe)).not.toMatch(/ind[ée]pendant|apporteur|freelance/i);
+  });
   it("FAQ modèle : visible en HTML ET dans le JSON-LD", () => {
     const r = rendre(membre("apporteur"));
     expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA ?");
-    expect(jsonFaq(r.graphe)).toContain("salarié");
+    expect(jsonFaq(r.graphe)).toContain("de collaborateurs d'Axion-IA.com");
   });
 });
 

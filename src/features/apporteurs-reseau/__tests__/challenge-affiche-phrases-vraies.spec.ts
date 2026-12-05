@@ -30,7 +30,14 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
         x.endsWith(".ts"),
     );
     expect(modules.length).toBeGreaterThan(0);
-    for (const f of modules) expect(lire(f), f).not.toMatch(/challenge/i);
+    // Le passage quotidien ne fait que LANCER l'étape d'annonce (import, nom d'étape, appel) : on
+    // retire ces lignes avant de chercher le mot, pour qu'un autre lien reste détecté.
+    const sansEtapeAnnonce = (t: string) =>
+      t
+        .split("\n")
+        .filter((l) => !/etapeAnnonceChallenge|"annonce-challenge"/.test(l))
+        .join("\n");
+    for (const f of modules) expect(sansEtapeAnnonce(lire(f)), f).not.toMatch(/challenge/i);
   },
   "memes-conditions": () => {
     // Le modèle du challenge n'a ni seuil individuel ni liste de personnes.

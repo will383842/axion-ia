@@ -72,7 +72,14 @@ function reponsesMarquees(membre: MembreIndexable, marque: QuestionIndexabilite)
     membre.questionnaireVersion ?? QUESTIONNAIRE_VERSION_COURANTE,
   );
   if (questionnaire === null) return [];
-  const reponses = brut as Record<string, unknown>;
+  const racine = brut as Record<string, unknown>;
+  // Forme écrite par « Ma page » et le questionnaire : { commun, categorie } (page-equipe.ts:252, questionnaire.ts:311). L'ancienne forme à plat reste lue.
+  const reponses =
+    racine["categorie"] !== null &&
+    typeof racine["categorie"] === "object" &&
+    !Array.isArray(racine["categorie"])
+      ? (racine["categorie"] as Record<string, unknown>)
+      : racine;
   return questionnaire.questions
     .filter((question) => question.indexabilite === marque)
     .map((question) => reponses[question.id])

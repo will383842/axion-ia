@@ -61,6 +61,7 @@ import {
 } from "./annulations-rendez-vous";
 import { horsGesteCommercial } from "./geste-commercial";
 import { etapeConstatPrimes } from "./constat-primes-etape";
+import { etapeAnnonceChallenge } from "./etape-annonce-challenge";
 import { etapePurgeRgpd } from "./purge-rgpd-etape";
 import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrapage";
 import { envoyer } from "./envois";
@@ -382,6 +383,7 @@ type NomEtape =
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
   | "a-verifier-en-retard"
+  | "annonce-challenge"
   | "demandes-compte-expirees";
 
 const ETAPES_FACTURATION: readonly NomEtape[] = [
@@ -449,6 +451,8 @@ async function passer(
     ],
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],
+    // Annonce unique, éteinte par défaut ; aucune dépendance avec les autres étapes.
+    ["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],
     // AVANT la confirmation par le silence : une présentation qui bascule aujourd'hui ne doit pas
     // être confirmée par le silence dans le même passage.
     ["bascule-regle-rendez-vous", () => etapeBasculeRegleRendezVous(maintenant, bilan)],

@@ -33,6 +33,7 @@ const SELECT_PUBLIC = {
   linkedinUrl: true,
   websiteUrl: true,
   citySlug: true,
+  afficherVille: true,
   departmentCode: true,
   locationLabel: true,
   latitude: true,
@@ -115,6 +116,8 @@ export interface PointCarteMembre {
   slug: string;
   firstName: string;
   category: string;
+  citySlug: string | null;
+  afficherVille: boolean;
   locationLabel: string | null;
   departmentCode: string | null;
   latitude: number;
@@ -129,6 +132,8 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
         slug: true,
         firstName: true,
         category: true,
+        citySlug: true,
+        afficherVille: true,
         locationLabel: true,
         departmentCode: true,
         latitude: true,
