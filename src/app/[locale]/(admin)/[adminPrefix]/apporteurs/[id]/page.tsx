@@ -583,7 +583,7 @@ async function OngletDossier({
               </Suspense>
             ) : null}
             <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
-            <Ligne libelle="Statut" valeur={statut} />
+            <Ligne libelle="Où en est le dossier" valeur={statut} />
             <Ligne libelle="Code NAF" valeur={d.codeNaf} />
             {/* Correction du nom (2026-10-08) : tant que le contrat n'est pas signé ; droit
                 « contresigner » et contrat signé revérifiés côté serveur. */}

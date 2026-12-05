@@ -73,7 +73,7 @@ export function RelevesMensuels({
                 <th className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">Période</th>
                 <th className="pr-[var(--space-admin-3)]">Numéro</th>
                 <th className="pr-[var(--space-admin-3)]">Envoi</th>
-                <th className="pr-[var(--space-admin-3)]">Empreinte</th>
+                <th className="pr-[var(--space-admin-3)]">Code de contrôle</th>
                 <th className="pr-[var(--space-admin-3)]">PDF</th>
                 {peutRectifier ? <th>Rectificatif</th> : null}
               </tr>
