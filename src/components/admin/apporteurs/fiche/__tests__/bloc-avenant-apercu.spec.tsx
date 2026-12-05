@@ -52,6 +52,13 @@ const email = {
   },
 };
 
+// Les boutons restent grisés tant que la transition de l'aperçu n'est pas terminée.
+const bouton = async (nom: string | RegExp) => {
+  const b = await screen.findByRole("button", { name: nom });
+  await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false));
+  return b;
+};
+
 beforeEach(() => {
   for (const f of Object.values(m)) f.mockReset();
   m.proposer.mockResolvedValue({ ok: true, message: "Avenant proposé, e-mail en file." });
@@ -65,10 +72,12 @@ describe("BlocAvenant : aperçu avant envoi", () => {
     m.apercu.mockResolvedValue({ ok: true, geste: "proposer", email, lignes: [] });
     rendre();
     fireEvent.click(screen.getByRole("button", { name: /Proposer l'avenant 2.8/ }));
-    await waitFor(() => expect(screen.getByText(/camille@exemple.test/)).toBeTruthy());
+    await waitFor(() =>
+      expect(screen.getAllByText(/camille@exemple.test/).length).toBeGreaterThan(0),
+    );
     expect(m.apercu).toHaveBeenCalledWith({ apporteurId: "a1", geste: "proposer" });
     expect(m.proposer).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Confirmer/ }));
+    fireEvent.click(await bouton(/Confirmer/));
     await waitFor(() => expect(m.proposer).toHaveBeenCalledWith({ apporteurId: "a1" }));
   });
 
@@ -76,9 +85,8 @@ describe("BlocAvenant : aperçu avant envoi", () => {
     m.apercu.mockResolvedValue({ ok: true, geste: "proposer", email, lignes: [] });
     rendre();
     fireEvent.click(screen.getByRole("button", { name: /Proposer l'avenant 2.8/ }));
-    await waitFor(() => screen.getByRole("button", { name: "Annuler" }));
-    fireEvent.click(screen.getByRole("button", { name: "Annuler" }));
-    expect(screen.queryByRole("button", { name: /Confirmer/ })).toBeNull();
+    fireEvent.click(await bouton("Annuler"));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /Confirmer/ })).toBeNull());
     expect(m.proposer).not.toHaveBeenCalled();
   });
 
@@ -86,9 +94,9 @@ describe("BlocAvenant : aperçu avant envoi", () => {
     m.apercu.mockResolvedValue({ ok: true, geste: "relancer", email, lignes: [] });
     rendre({ ligne, relancePossible: true });
     fireEvent.click(screen.getByRole("button", { name: "Relancer" }));
-    await waitFor(() => screen.getByRole("button", { name: /Confirmer/ }));
+    await bouton(/Confirmer/);
     expect(m.relancer).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Confirmer/ }));
+    fireEvent.click(await bouton(/Confirmer/));
     await waitFor(() => expect(m.relancer).toHaveBeenCalledWith({ apporteurId: "a1" }));
   });
 
@@ -103,7 +111,7 @@ describe("BlocAvenant : aperçu avant envoi", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retirer la proposition" }));
     await waitFor(() => expect(screen.getByText(/Aucun e-mail ne part/)).toBeTruthy());
     expect(m.retirer).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: /Confirmer/ }));
+    fireEvent.click(await bouton(/Confirmer/));
     await waitFor(() => expect(m.retirer).toHaveBeenCalledWith({ apporteurId: "a1" }));
   });
 
