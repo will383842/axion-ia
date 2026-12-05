@@ -299,8 +299,9 @@ async function envoyerEmailAvenant(
   gabarit: GabaritAvenant,
   extra: Record<string, unknown> = {},
   jobId?: string,
+  attachments?: PieceJointe[],
 ) {
-  return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId));
+  return envoyer(preparerEmailAvenant(a, gabarit, extra, jobId, attachments));
 }
 
 export type GesteAvenant = "proposer" | "relancer" | "retirer";
