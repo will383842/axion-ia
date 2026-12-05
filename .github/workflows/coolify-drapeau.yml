@@ -159,6 +159,14 @@ on:
           - "TENDANCES_INDEXATION_ENABLED"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
+          # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
+          # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
+          # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
+          - "CONTENT_EQUIPE_EDITORIALE"
+          # Plan 365 (docs/contenu/PROD-365-BRANCHEMENT.md) : lu par le tick de l'orchestrateur, donc par le
+          # WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINT par défaut. Un seul sujet par jour,
+          # toujours en relecture humaine avant publication.
+          - "CONTENT_PLAN_365"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -282,6 +290,14 @@ jobs:
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.
+          if [ "$CLE" = "CONTENT_EQUIPE_EDITORIALE" ] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Plan 365 : lu par l'orchestrateur du worker seulement (jamais par le site).
+          if [ "$CLE" = "CONTENT_PLAN_365" ] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
