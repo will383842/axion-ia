@@ -9,7 +9,7 @@
  *  - refuse toute donnée personnelle (e-mail, téléphone, civilité + nom) : RGPD ;
  *  - dédoublonne, marque « couvert » une requête déjà servie par une URL ;
  *  - propose une intention hors article (prix, devis, ville, marque) : PROPOSITION, jamais un écart ;
- *  - choisit les besoins pour viser environ 80 % de dirigeants de PME et 20 % de TPE.
+ *  - choisit les besoins en alternant les publics (TPE, PME, ETI, grand groupe, administration), sans pourcentage fixe.
  * Le contenu des pages est une donnée, jamais une consigne. Pas de support Batch dans le dépôt :
  * tarif normal. Aucune entrée-sortie ici.
  */
@@ -27,8 +27,9 @@ import {
 } from "./commun";
 import { motsSignificatifs, normaliserTitre } from "./structure-hn";
 
-export const PART_PME_CIBLE = 0.8;
-export const PART_TPE_CIBLE = 0.2;
+/** Publics d'un besoin : toutes les organisations, sans ordre de priorité. */
+export const PROFILS_BESOIN = ["tpe", "pme", "eti", "grand_groupe", "public"] as const;
+export type ProfilBesoin = (typeof PROFILS_BESOIN)[number];
 
 export const SOURCES_BESOIN = [
   "search-console",
@@ -66,7 +67,7 @@ export interface BesoinPropose {
   readonly sourceRef: string;
   /** Intention de contenu (INTENTIONS de equipe/brief.ts). */
   readonly intention: "information" | "comparaison" | "decision";
-  readonly profil: "pme" | "tpe";
+  readonly profil: ProfilBesoin;
   /** Force du signal de 1 à 5. */
   readonly force: number;
   readonly statut: "nouveau" | "couvert";
@@ -92,7 +93,7 @@ const sortieSchema = z
             source: z.enum(SOURCES_BESOIN),
             sourceRef: z.string().trim().min(1).max(500),
             intention: z.enum(["information", "comparaison", "decision"]),
-            profil: z.enum(["pme", "tpe"]),
+            profil: z.enum(PROFILS_BESOIN),
             force: z.number().min(1).max(5),
           })
           .strict(),
@@ -102,8 +103,8 @@ const sortieSchema = z
   .strict();
 
 const SYSTEM = [
-  "Tu es le chercheur de besoins d'une équipe éditoriale qui écrit pour des dirigeants de PME (environ 80 %) et de TPE (environ 20 %). Tu reçois des questions réelles et des thèmes agrégés ; tu les regroupes et tu les classes.",
-  "Pour chaque besoin : question (reprise telle quelle d'une source fournie, ou, pour une page lue, une question présente dans son texte), source (search-console, demandes-agregees, page-lue, dirigeant-pme, manuel), sourceRef (liste, requête, thème ou URL de la page), intention (information, comparaison, decision), profil (pme : 10 à 250 salariés ; tpe : moins de 10), force (1 à 5).",
+  "Tu es le chercheur de besoins d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque besoin vise un public et un secteur précis. Tu reçois des questions réelles et des thèmes agrégés ; tu les regroupes et tu les classes.",
+  "Pour chaque besoin : question (reprise telle quelle d'une source fournie, ou, pour une page lue, une question présente dans son texte), source (search-console, demandes-agregees, page-lue, dirigeant-pme, manuel), sourceRef (liste, requête, thème ou URL de la page), intention (information, comparaison, decision), profil (tpe : moins de 10 salariés ; pme : 10 à 250 ; eti : 250 à 5 000 ; grand_groupe : plus de 5 000 ; public : administration, collectivité, service de l'État ou établissement public), force (1 à 5).",
   "N'invente AUCUNE question. Ne reprends aucune donnée personnelle (nom, e-mail, téléphone).",
   CONSIGNE_DONNEES,
   'Réponds uniquement par un objet JSON : {"besoins":[...]}.',
@@ -252,22 +253,23 @@ export async function chercherBesoins(
   return { besoins, rejetes, sourcesIndisponibles, erreur: null };
 }
 
-/** Tire N besoins nouveaux, environ 80 % PME et 20 % TPE, les plus forts d'abord. */
+/** Tire N besoins nouveaux, en alternant les publics (sans pourcentage fixe), les plus forts d'abord. */
 export function selectionnerBesoins(
   besoins: ReadonlyArray<BesoinPropose>,
   n: number,
 ): { choisis: BesoinPropose[]; ecart: boolean } {
   const nouveaux = besoins.filter((b) => b.statut === "nouveau").sort((a, b) => b.force - a.force);
-  const pme = nouveaux.filter((b) => b.profil === "pme");
-  const tpe = nouveaux.filter((b) => b.profil === "tpe");
-  const voulusTpe = Math.round(n * PART_TPE_CIBLE);
-  const voulusPme = n - voulusTpe;
-  const choisis = [...pme.slice(0, voulusPme), ...tpe.slice(0, voulusTpe)];
-  let ecart = pme.length < voulusPme || tpe.length < voulusTpe;
-  if (choisis.length < n) {
-    const restes = nouveaux.filter((b) => !choisis.includes(b));
-    choisis.push(...restes.slice(0, n - choisis.length));
+  const parProfil = PROFILS_BESOIN.map((p) => nouveaux.filter((b) => b.profil === p)).filter(
+    (l) => l.length > 0,
+  );
+  const choisis: BesoinPropose[] = [];
+  for (let rang = 0; choisis.length < n; rang++) {
+    const tour = parProfil.map((l) => l[rang]).filter((b): b is BesoinPropose => b !== undefined);
+    if (tour.length === 0) break;
+    choisis.push(...tour.slice(0, n - choisis.length));
   }
-  if (choisis.length < Math.min(n, nouveaux.length)) ecart = true;
+  // Écart : plusieurs besoins retenus mais un seul public représenté alors que d'autres existent.
+  const ecart =
+    choisis.length > 1 && parProfil.length > 1 && new Set(choisis.map((b) => b.profil)).size === 1;
   return { choisis: choisis.sort((a, b) => b.force - a.force), ecart };
 }

@@ -418,7 +418,7 @@ function computeQualityScore(output: VilleHubCopyOutput): {
 // ===========================================================================
 
 /**
- * 2 personas audience Axion-IA, TPE et PME (visibles dans la section "Toutes les tailles, une seule exigence")
+ * Personas audience Axion-IA : TPE, PME, ETI, grand groupe, administration (visibles dans la section "Toutes les tailles, une seule exigence")
  * — le LLM doit écrire COMME SI il parlait directement à un de ces décideurs.
  * People-first content (HCU 2024 Google) : pas écrire POUR le SEO, écrire POUR le prospect.
  */
@@ -427,6 +427,12 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 1. **TPE / Artisan** (1-10 salariés) — Dirigeant débordé, pragmatique. Pain point : pas de temps, pas de budget pour expérimenter. Veut : premier outil IA rentable sous 4 semaines, ROI immédiat sur tâches admin/relance/devis.
 
 2. **PME** (10-250 salariés) — DG ou Dir.Opérations. Pain point : processus métier manuels coûteux, équipes saturées, pas de DSI. Veut : audit clair, 3 chantiers prioritaires chiffrés, implémentation clés en main, ROI mesurable trimestre.
+
+3. **ETI** (250-5 000 salariés) — Direction générale, direction des opérations ou direction du numérique. Pain point : usages d'IA dispersés entre les services, pas de cadre commun, des équipes à former à grande échelle. Veut : une cartographie des usages, des priorités claires, des équipes formées par métier.
+
+4. **Grand groupe** — Direction d'une filiale, d'une business unit ou d'une fonction support. Pain point : décider vite dans un cadre de gouvernance exigeant, sans repartir de zéro à chaque service. Veut : des cas d'usage priorisés, un accompagnement des équipes, une mise en place qui s'insère dans l'existant.
+
+5. **Administration, collectivité ou service de l'État** — Direction générale des services, direction d'un service ou d'un établissement public. Pain point : des tâches administratives répétitives, des agents à former, des règles propres au secteur public. Veut : des usages utiles aux agents et aux usagers, une montée en compétence progressive. Aucune promesse sur les marchés publics.
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
