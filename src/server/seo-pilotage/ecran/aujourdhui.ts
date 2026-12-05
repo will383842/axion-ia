@@ -144,6 +144,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "tendances-indexation",
+    libelle: "Évolution des pages non indexées et des sitemaps",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
     cle: "controle-images",
     libelle: "Contrôle des images",
     cadence: "chaque lundi",
@@ -160,6 +166,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     libelle: "Propositions de mise à jour d'articles",
     cadence: "chaque lundi",
     quotidienne: false,
+  },
+  {
+    cle: "alertes",
+    libelle: "Alertes par e-mail des problèmes sérieux",
+    cadence: "toutes les 6 heures",
+    quotidienne: true,
   },
 ];
 

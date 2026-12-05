@@ -4,6 +4,7 @@
  * Une erreur Redis REMONTE à l'appelant (jamais transformée en « fiche absente »).
  */
 import {
+  CLE_FICHE_MENSUELLE,
   CLES_LIGNES,
   QUESTIONS_COPILOT,
   validerDepotFiche,
@@ -11,7 +12,7 @@ import {
   type ResultatDepot,
 } from "./lecture-manuelle";
 
-export const CLE_FICHE_MENSUELLE = "seo:lecture-mensuelle:fiche";
+export { CLE_FICHE_MENSUELLE };
 
 export interface RedisFiche {
   get(cle: string): Promise<string | null>;

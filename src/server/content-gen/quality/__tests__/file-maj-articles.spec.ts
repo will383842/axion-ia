@@ -784,6 +784,34 @@ describe("refus consignés pour la liste « Refusés à valider »", () => {
     expect(marquerFait).not.toHaveBeenCalled();
   });
 
+  it("écriture refusée avec motif : le motif entre dans la trace et la raison, jamais le texte", async () => {
+    const consignerRefus = vi.fn(async () => {});
+    const tracer = vi.fn(async () => {});
+    const r = await executerFileMajArticles(
+      deps({
+        consignerRefus,
+        tracer,
+        enregistrer: async () => ({
+          ecrit: false,
+          motif: "conformite:relecture-humaine:prix-hors-ssot",
+        }),
+      }),
+    );
+    expect(r.resultats[0]).toMatchObject({
+      statut: "non-enregistre",
+      etape: "porte-qualite",
+      erreur: "conformite:relecture-humaine:prix-hors-ssot",
+    });
+    expect(tracer).toHaveBeenCalledWith(
+      expect.objectContaining({ erreur: "conformite:relecture-humaine:prix-hors-ssot" }),
+    );
+    expect(consignerRefus).toHaveBeenCalledWith(
+      expect.objectContaining({
+        raison: `${RAISON_NON_ENREGISTRE} [conformite:relecture-humaine:prix-hors-ssot]`,
+      }),
+    );
+  });
+
   it("succès : rien n'est consigné ; une panne de la liste ne change pas le résultat", async () => {
     const consignerRefus = vi.fn(async () => {});
     await executerFileMajArticles(deps({ consignerRefus }));

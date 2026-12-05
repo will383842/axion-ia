@@ -16,6 +16,7 @@ import {
   PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_SOURCES_SITE,
+  PATTERN_SEO_ALERTES,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
@@ -24,6 +25,7 @@ import {
   PATTERN_SEO_GSC_TYPES,
   PATTERN_SEO_APPARENCES,
   PATTERN_SEO_HOTE,
+  PATTERN_SEO_TENDANCES,
   PATTERN_SEO_OPPORTUNITES,
   PATTERN_SEO_PROPOSITIONS,
   PATTERN_SEO_SONDES,
@@ -1982,6 +1984,14 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "sources-site", pattern: PATTERN_SEO_SOURCES_SITE, tz: FUSEAU_SEO_PILOTAGE },
       // Lot 22 : à la FIN (un ancien worker ignore le nom). Éteinte par `MAJ_ARTICLES_OPPORTUNITES`.
       { tache: "propositions-maj", pattern: PATTERN_SEO_PROPOSITIONS_MAJ, tz: FUSEAU_SEO_PILOTAGE },
+      // Lot 29 : à la FIN (un ancien worker ignore le nom). Éteinte par `TENDANCES_INDEXATION_ENABLED`.
+      {
+        tache: "tendances-indexation",
+        pattern: PATTERN_SEO_TENDANCES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.
+      { tache: "alertes", pattern: PATTERN_SEO_ALERTES, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(
