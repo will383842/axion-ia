@@ -61,6 +61,7 @@ import {
 } from "@/lib/careers/etapes-intervenant";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -739,6 +740,7 @@ export default async function JobOfferDetailPage({
           track="career-apply-sticky"
         />
       ) : null}
+      <BlocAvisCollaborateurs />
     </>
   );
 }

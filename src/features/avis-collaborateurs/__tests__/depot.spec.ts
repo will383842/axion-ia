@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   signalerHoneypot: vi.fn(),
   verifyTurnstile: vi.fn(),
   storeCv: vi.fn(),
+  deleteCv: vi.fn(),
   syncCrm: vi.fn(),
   enqueueEmail: vi.fn(),
   ordre: [] as string[],
@@ -43,7 +44,7 @@ vi.mock("@/lib/pii-crypto", () => ({
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "h" }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
-vi.mock("@/server/careers/cv-storage", () => ({ storeCv: m.storeCv }));
+vi.mock("@/server/careers/cv-storage", () => ({ storeCv: m.storeCv, deleteCv: m.deleteCv }));
 vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: m.signalerHoneypot }));
 vi.mock("@/server/crm-sync", () => ({ syncReviewToCrm: m.syncCrm }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.enqueueEmail }));
@@ -185,6 +186,17 @@ describe("deposerAvisCollaborateur (L5)", () => {
       ok: false,
       code: "utilisee",
     });
+  });
+
+  it("jeton consommé pendant l'envoi : la photo déjà stockée est retirée", async () => {
+    m.storeCv.mockResolvedValue("prive/orpheline.jpg");
+    m.deleteCv.mockResolvedValue(undefined);
+    m.updateMany.mockResolvedValue({ count: 0 });
+    const f = formulaire(jetonValable());
+    const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    f.set("photo", new File([jpeg], "moi.jpg", { type: "image/jpeg" }));
+    expect(await deposerAvisCollaborateur(f)).toMatchObject({ ok: false, code: "utilisee" });
+    expect(m.deleteCv).toHaveBeenCalledWith("prive/orpheline.jpg");
   });
 
   it("leurre rempli : rien n'est consommé ni créé", async () => {

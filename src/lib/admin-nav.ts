@@ -1322,6 +1322,18 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     { href: `${base}/categories`, label: "Catégories", icon: "Tag", group: "content" },
     { href: `${base}/case-studies`, label: "Cas concrets", icon: "Trophy", group: "content" },
     { href: `${base}/avis`, label: "Avis clients", icon: "Star", group: "content" },
+    {
+      href: `${base}/avis/collaborateurs`,
+      label: "Avis collaborateurs",
+      icon: "Quote",
+      group: "content",
+    },
+    {
+      href: `${base}/avis/reglages`,
+      label: "Réglages des avis",
+      icon: "Settings2",
+      group: "content",
+    },
     { href: `${base}/faq`, label: "FAQ", icon: "HelpCircle", group: "content" },
     { href: `${base}/help`, label: "Centre d'aide", icon: "LifeBuoy", group: "content" },
     // ── Formation / Qualiopi (back-office OF) ──────────────────────────────

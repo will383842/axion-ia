@@ -2428,6 +2428,36 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CustomerReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "CollaboratorReview",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
+    // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
+    // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
+    // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
+    modele: "ReviewInvitation",
+    motif:
+      "effacement des avis non atteignable avant le lot L14 : la neutralisation par adresse " +
+      "(`neutraliserAvisDe`) n'est branchée à aucun geste ni à aucun effacement ; l'export art. 15 " +
+      "est réel (`rgpd-avis.ts`) ; jamais supprimés (ordre permanent), mise à l'écart manuelle.",
+  },
+  {
     modele: "TeamMember",
     motif:
       "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",

@@ -33,6 +33,7 @@ import { TUNNEL_FACEBOOK_META } from "@/content/recrutement/tunnel-facebook";
 import { TunnelFacebookShell } from "./TunnelFacebookShell";
 import { ShellLanding } from "./landings/ShellLanding";
 import { SectionsPub } from "./landings/SectionsPub";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 import { chiffresApporteurs } from "./landings/chiffres";
 
 /** Réservation de l'échange en visio (la même page que `/devenir-commercial-ia`). */
@@ -70,6 +71,7 @@ export async function FacebookLandingPage({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE} variante="pub">
         <SectionsPub p={chiffresApporteurs()} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
 
       <StickyMobileCta
         href={RESERVATION}

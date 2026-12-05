@@ -40,7 +40,11 @@ describe("blocs d'avis par page", () => {
   });
   it.each(SANS_BLOC)("%s n'en porte aucun", (d) => {
     if (!existsSync(d)) return;
-    const trouve = execSync(`grep -rl "BlocAvis" "${d}" || true`, { encoding: "utf8" }).trim();
+    // `\bBlocAvis\b` : le bloc d'avis CLIENTS seulement. `BlocAvisCollaborateurs` (L7) est voulu sur
+    // les pages apporteurs et carrières ; il a son propre test (avis-collaborateurs-bloc.spec.tsx).
+    const trouve = execSync(`grep -rlE "\\bBlocAvis\\b" "${d}" || true`, {
+      encoding: "utf8",
+    }).trim();
     expect(trouve).toBe("");
   });
   it("le bloc est un composant serveur : aucun JS client", () => {

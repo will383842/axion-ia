@@ -13,7 +13,7 @@ import { syncReviewToCrm } from "@/server/crm-sync";
 import { notify } from "@/server/notifications";
 import { enqueueEmail } from "@/server/queue/queues";
 import { adminPath } from "@/lib/admin-path";
-import { storeCv } from "@/server/careers/cv-storage";
+import { deleteCv, storeCv } from "@/server/careers/cv-storage";
 import { isClientSectorSlug, clientSectorLabel } from "@/content/sectors";
 import { getOffre } from "@/lib/reviews/offres";
 import { buildReviewSlugBase, buildReviewSlug, slugifyToken } from "@/lib/reviews/slug";
@@ -138,6 +138,12 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
     ...(a.invitation ? { isVerified: true, invitation: { connect: { id: a.invitation.id } } } : {}),
   };
 
+  // Photo déjà stockée mais aucun avis créé : on la retire (sinon orpheline, sans ligne qui la rattache).
+  let avisCree = false;
+  const retirerPhoto = async () => {
+    if (photoStoragePath && !avisCree) await deleteCv(photoStoragePath).catch(() => undefined);
+  };
+
   try {
     let review: { id: string } | null = null;
     for (let tentative = 0; tentative < 5; tentative++) {
@@ -152,13 +158,18 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
         break;
       } catch (e) {
         if (e instanceof InvitationDejaUtilisee || violationUnique(e, "invitation_id")) {
+          await retirerPhoto();
           return { ok: false, code: "utilisee", error: "Vous avez déjà donné votre avis." };
         }
         if (violationUnique(e) && tentative < 4) continue; // collision de slug
         throw e;
       }
     }
-    if (!review) return { ok: false, code: "erreur", error: "Une erreur est survenue. Réessayez." };
+    if (!review) {
+      await retirerPhoto();
+      return { ok: false, code: "erreur", error: "Une erreur est survenue. Réessayez." };
+    }
+    avisCree = true;
 
     // Synchro CRM : le CONTENU de l'avis reste sur le site ; le CRM ne reçoit que la fiche.
     await syncReviewToCrm({
@@ -202,6 +213,7 @@ export async function creerAvisClient(a: CreerAvisArgs): Promise<ResultatCreatio
     return { ok: true, reviewId: review.id, lienGoogle: await lireLienGoogle() };
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "creerAvisClient", locale: a.locale } });
+    await retirerPhoto();
     return { ok: false, code: "erreur", error: "Une erreur est survenue. Réessayez." };
   }
 }

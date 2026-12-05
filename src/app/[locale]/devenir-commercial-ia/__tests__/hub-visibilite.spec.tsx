@@ -36,6 +36,11 @@ vi.mock("next/image", () => ({
   default: ({ src, alt }: { src: string; alt: string }) => <img src={src} alt={alt} />,
 }));
 
+// Bloc asynchrone d'avis collaborateurs : il suspend un rendu synchrone ; il a ses propres tests.
+vi.mock("@/components/reviews/BlocAvisCollaborateurs", () => ({
+  BlocAvisCollaborateurs: () => null,
+}));
+
 import Page from "../page";
 
 async function rendre(): Promise<string> {

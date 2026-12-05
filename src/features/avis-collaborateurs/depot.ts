@@ -17,7 +17,7 @@ import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { decryptPii } from "@/lib/pii-crypto";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
-import { storeCv } from "@/server/careers/cv-storage";
+import { deleteCv, storeCv } from "@/server/careers/cv-storage";
 import { notify } from "@/server/notifications";
 import { adminPath } from "@/lib/admin-path";
 import { estRoleCollaborateur } from "@/lib/reviews/roles";
@@ -149,6 +149,12 @@ export async function deposerAvisCollaborateur(
     invitation: { connect: { id: inv.id } },
   };
 
+  // Photo déjà stockée mais aucun avis créé : on la retire (sinon orpheline, sans ligne qui la rattache).
+  let avisCree = false;
+  const retirerPhoto = async () => {
+    if (photoStoragePath && !avisCree) await deleteCv(photoStoragePath).catch(() => undefined);
+  };
+
   try {
     let creee: { id: string } | null = null;
     for (let tentative = 0; tentative < 5; tentative++) {
@@ -166,13 +172,18 @@ export async function deposerAvisCollaborateur(
         break;
       } catch (e) {
         if (e instanceof InvitationDejaUtilisee || violationUnique(e, "invitation_id")) {
+          await retirerPhoto();
           return refus("utilisee", "Vous avez déjà donné votre avis.");
         }
         if (violationUnique(e) && tentative < 4) continue; // collision de slug
         throw e;
       }
     }
-    if (!creee) return refus("erreur", "Une erreur est survenue. Réessayez.");
+    if (!creee) {
+      await retirerPhoto();
+      return refus("erreur", "Une erreur est survenue. Réessayez.");
+    }
+    avisCree = true;
 
     // Alerte (M11) : prénom + initiale seulement, aucune donnée de contact.
     try {
@@ -195,6 +206,7 @@ export async function deposerAvisCollaborateur(
     return { ok: true, reviewId: creee.id };
   } catch (e) {
     Sentry.captureException(e, { tags: { action: "deposerAvisCollaborateur" } });
+    await retirerPhoto();
     return refus("erreur", "Une erreur est survenue. Réessayez.");
   }
 }

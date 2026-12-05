@@ -7,6 +7,7 @@ const db = vi.hoisted(() => {
     findMany: vi.fn(),
     updateMany: vi.fn(),
     deleteMany: vi.fn(),
+    delete: vi.fn(),
     count: vi.fn(),
   });
   return {
@@ -74,7 +75,9 @@ describe("export", () => {
     db.customerReview.findMany
       .mockResolvedValueOnce([{ id: "c9", contactEmailEnc: "enc:Marie@Exemple.fr" }]) // balayage
       .mockResolvedValueOnce([{ slug: "a", comment: "texte" }]);
-    db.collaboratorReview.findMany.mockResolvedValueOnce([{ slug: "k", commentaire: "texte" }]);
+    db.collaboratorReview.findMany
+      .mockResolvedValueOnce([]) // balayage
+      .mockResolvedValueOnce([{ slug: "k", commentaire: "texte" }]);
 
     const r = await exporterAvisPour("marie@exemple.fr");
     expect(r.avisClients).toHaveLength(1);
@@ -85,11 +88,34 @@ describe("export", () => {
     expect(ids.sort()).toEqual(["c1", "c9"]); // via invitation ET via l'adresse de contact
     for (const [arg] of [
       ...db.customerReview.findMany.mock.calls.slice(1),
-      ...db.collaboratorReview.findMany.mock.calls,
+      ...db.collaboratorReview.findMany.mock.calls.slice(1),
     ]) {
       expect(arg.select).not.toHaveProperty("contactEmailEnc");
       expect(arg.select).not.toHaveProperty("ipHash");
     }
+  });
+
+  it("invitation purgée (email_hash vidé) : l'avis collaborateur reste exporté ET masquable par son adresse", async () => {
+    db.reviewInvitation.findMany.mockResolvedValue([]); // plus d'empreinte à retrouver après 6 mois
+    db.collaboratorReview.findMany
+      .mockResolvedValueOnce([
+        { id: "k7", contactEmailEnc: "enc:Paul@Exemple.fr" },
+        { id: "k8", contactEmailEnc: "enc:autre@exemple.fr" },
+      ]) // balayage
+      .mockResolvedValueOnce([{ slug: "k", commentaire: "texte" }]); // export
+    const r = await exporterAvisPour("paul@exemple.fr");
+    expect(r.avisCollaborateurs).toHaveLength(1);
+    expect(db.collaboratorReview.findMany.mock.calls[1]![0].where.id.in).toEqual(["k7"]);
+
+    db.collaboratorReview.findMany.mockReset();
+    db.collaboratorReview.findMany.mockResolvedValueOnce([
+      { id: "k7", contactEmailEnc: "enc:Paul@Exemple.fr" },
+    ]);
+    db.collaboratorReview.updateMany.mockResolvedValue({ count: 1 });
+    const b = await neutraliserAvisDe("paul@exemple.fr", MAINTENANT);
+    expect(b.avisCollaborateursNeutralises).toBe(1);
+    expect(b.avisPublieMasques).toBe(1);
+    expect(db.collaboratorReview.updateMany.mock.calls[0]![0].where.id.in).toEqual(["k7"]);
   });
 
   it("une lecture qui échoue est DITE, pas présentée comme vide", async () => {
@@ -112,9 +138,11 @@ describe("neutralisation", () => {
     expect(b).toMatchObject({ invitationsVidees: 1, avisPublieMasques: 2 });
     expect(db.reviewInvitation.updateMany.mock.calls[0]![0].data).toMatchObject({
       emailEnc: "",
+      emailHash: expect.any(String), // empreinte remplacée par une valeur neutre (jamais l'originale)
       prenomEnc: null,
       entreprise: null,
     });
+    expect(db.reviewInvitation.delete).not.toHaveBeenCalled();
     const cr = db.customerReview.updateMany.mock.calls.map((c) => c[0].data);
     expect(cr).toContainEqual({ contactEmailEnc: null, ipHash: null });
     expect(cr).toContainEqual(expect.objectContaining({ status: "hidden" }));
@@ -188,8 +216,11 @@ describe("purge par durée", () => {
     expect(sel.NOT).toEqual({ emailEnc: "" }); // déjà vidée : exclue, donc idempotent
     const maj = db.reviewInvitation.updateMany.mock.calls[0]![0];
     expect(maj.where.id.in).toEqual(["a", "b"]);
-    expect(maj.data).toEqual({ emailEnc: "", prenomEnc: null, entreprise: null });
+    // email_enc, email_hash ET prenom_enc sont vidés ; jamais de suppression de la ligne.
+    expect(maj.data).toEqual({ emailEnc: "", emailHash: "", prenomEnc: null, entreprise: null });
+    expect(maj.data.emailHash).toBe("");
     expect(db.reviewInvitation.deleteMany).not.toHaveBeenCalled();
+    expect(db.reviewInvitation.delete).not.toHaveBeenCalled();
   });
 
   it("à 12 mois après publication, seule l'adresse de contact est vidée", async () => {
@@ -240,6 +271,40 @@ describe("purge par durée", () => {
     for (const f of ["src/server/reviews/purge.ts", "src/lib/rgpd-avis.ts"]) {
       const code = readFileSync(f, "utf8").replace(/\/\/.*$/gm, "");
       expect(code, f).not.toMatch(/\.\s*(deleteMany|delete)\s*\(/);
+    }
+  });
+});
+
+describe("effacement des avis : honnêteté de la garde CI", () => {
+  it("tant qu'aucun parcours n'appelle neutraliserAvisDe, les trois tables sont déclarées en exception", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const path = await import("node:path");
+    const racine = path.resolve(__dirname, "../../../..");
+    const erase = readFileSync(path.join(racine, "src/lib/rgpd-erase.ts"), "utf8");
+    const garde = readFileSync(
+      path.join(racine, "tests/unit/ci/les-tables-du-dossier-client-suivent-la-personne.spec.ts"),
+      "utf8",
+    );
+    const appelants: string[] = [];
+    const marche = (d: string): void => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) {
+          if (e.name !== "__tests__" && e.name !== "node_modules") marche(p);
+        } else if (/\.tsx?$/.test(e.name) && !/\.(spec|test)\./.test(e.name)) {
+          const t = readFileSync(p, "utf8");
+          if (/\bneutraliserAvisDe\s*\(/.test(t) && !p.endsWith("rgpd-avis.ts")) appelants.push(p);
+        }
+      }
+    };
+    marche(path.join(racine, "src"));
+    const branche = appelants.some((p) => !p.endsWith("rgpd-actions.ts"));
+    if (!branche) {
+      // la garde ne doit pas compter rgpd-avis.ts comme « effacement »
+      expect(garde).not.toMatch(/efface:[^,]*MODULE_AVIS/);
+      for (const m of ["CustomerReview", "CollaboratorReview", "ReviewInvitation"]) {
+        expect(erase).toContain(`modele: "${m}"`);
+      }
     }
   });
 });

@@ -40,6 +40,7 @@ import {
 import { listPublishedJobOffers } from "@/lib/careers/job-offers";
 import { WORKMODE_LABELS, isNew, salaryLabel } from "@/lib/careers/format";
 import { OffersEmbedPromo } from "@/components/careers/OffersEmbedPromo";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -641,6 +642,7 @@ export default async function CarrieresHubPage({
           </div>
         </Container>
       </Section>
+      <BlocAvisCollaborateurs />
     </>
   );
 }

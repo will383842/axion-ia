@@ -35,6 +35,27 @@ export interface PerimetreAvis {
   readonly avertissements: string[];
 }
 
+type LotAvis = ReadonlyArray<{ id: string; contactEmailEnc: string | null }>;
+
+/** Parcourt par lots les avis à adresse chiffrée et ajoute à `ids` ceux dont l'adresse correspond. */
+async function balayer(
+  lire: (take: number, curseur?: string) => Promise<LotAvis>,
+  norm: string,
+  ids: string[],
+): Promise<void> {
+  let curseur: string | undefined;
+  for (let n = 0; n < LOTS_MAX; n++) {
+    const lot = await lire(LOT, curseur);
+    if (lot.length === 0) break;
+    for (const r of lot) {
+      const clair = r.contactEmailEnc ? decryptPii(r.contactEmailEnc) : null;
+      if (clair && normalizeEmail(clair) === norm && !ids.includes(r.id)) ids.push(r.id);
+    }
+    curseur = lot[lot.length - 1]!.id;
+    if (lot.length < LOT) break;
+  }
+}
+
 /** Retrouve tout ce que l'adresse a laissé dans les trois tables. Ne lève jamais. */
 export async function trouverAvisDe(email: string): Promise<PerimetreAvis> {
   const perimetre: PerimetreAvis = {
@@ -71,29 +92,39 @@ export async function trouverAvisDe(email: string): Promise<PerimetreAvis> {
     perimetre.avertissements.push("invitations d'avis : lecture impossible, rubrique incomplète.");
   }
 
-  // Avis déposés spontanément : balayage borné de l'adresse de contact chiffrée.
+  // Avis sans lien d'invitation retrouvable (déposés spontanément, ou invitation purgée à 6 mois :
+  // `email_hash` vidé) : balayage borné de l'adresse de contact chiffrée, pour les DEUX tables.
   try {
-    let curseur: string | undefined;
-    for (let n = 0; n < LOTS_MAX; n++) {
-      const lot = await prisma.customerReview.findMany({
-        where: { contactEmailEnc: { not: null } },
-        select: { id: true, contactEmailEnc: true },
-        orderBy: { id: "asc" },
-        take: LOT,
-        ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
-      });
-      if (lot.length === 0) break;
-      for (const r of lot) {
-        const clair = r.contactEmailEnc ? decryptPii(r.contactEmailEnc) : null;
-        if (clair && normalizeEmail(clair) === norm && !perimetre.clientIds.includes(r.id)) {
-          perimetre.clientIds.push(r.id);
-        }
-      }
-      curseur = lot[lot.length - 1]!.id;
-      if (lot.length < LOT) break;
-    }
+    await balayer(
+      (take, curseur) =>
+        prisma.customerReview.findMany({
+          where: { contactEmailEnc: { not: null } },
+          select: { id: true, contactEmailEnc: true },
+          orderBy: { id: "asc" },
+          take,
+          ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+        }),
+      norm,
+      perimetre.clientIds,
+    );
   } catch {
     perimetre.avertissements.push("avis clients : lecture impossible, rubrique incomplète.");
+  }
+  try {
+    await balayer(
+      (take, curseur) =>
+        prisma.collaboratorReview.findMany({
+          where: { contactEmailEnc: { not: null } },
+          select: { id: true, contactEmailEnc: true },
+          orderBy: { id: "asc" },
+          take,
+          ...(curseur ? { cursor: { id: curseur }, skip: 1 } : {}),
+        }),
+      norm,
+      perimetre.collaborateurIds,
+    );
+  } catch {
+    perimetre.avertissements.push("avis collaborateurs : lecture impossible, rubrique incomplète.");
   }
   return perimetre;
 }

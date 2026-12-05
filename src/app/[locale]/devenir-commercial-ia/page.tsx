@@ -35,6 +35,7 @@ import { faqApporteurs, webPageApporteurs } from "@/components/recrutement/landi
 import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
+import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
 
 export const revalidate = 3600;
 
@@ -92,6 +93,7 @@ export default async function DevenirCommercialHub({ params }: Props) {
       <ShellLanding landing={LANDING_MESURE}>
         <SectionsPrincipale p={p} faq={<ListeFaq items={faq} />} />
       </ShellLanding>
+      <BlocAvisCollaborateurs />
       <CreditsPhotos />
 
       <JsonLd
