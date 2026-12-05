@@ -84,6 +84,19 @@ describe("ficheDepuisMembre : consentements", () => {
     expect(JSON.stringify(person)).not.toContain("linkedin");
   });
 
+  it("apporteur : jamais de LinkedIn (ni lien, ni sameAs), même avec consentement enregistré", () => {
+    const { contenu, person } = graphe(membre({ category: "apporteur" }));
+    expect(contenu.liens).toEqual({});
+    expect(person.sameAs).toBeUndefined();
+    expect(JSON.stringify(person)).not.toContain("linkedin");
+  });
+
+  it("partenaire avec consentement : LinkedIn inchangé", () => {
+    const { contenu, person } = graphe(membre({ category: "partenaire" }));
+    expect(contenu.liens.linkedin).toBe("https://www.linkedin.com/in/camille-durand/");
+    expect(person.sameAs).toEqual(["https://www.linkedin.com/in/camille-durand/"]);
+  });
+
   it("sans lieu : pas d'addressLocality", () => {
     const { person } = graphe(
       membre({ locationLabel: null, departmentCode: null, latitude: null, longitude: null }),

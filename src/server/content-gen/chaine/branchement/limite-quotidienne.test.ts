@@ -1,0 +1,91 @@
+/** Lot L4 (relecture 1c, défaut 3) : la place du jour est prise de façon atomique, jamais plus de 2. */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const ens = new Map<string, Set<string>>();
+vi.mock("@/lib/redis", () => ({
+  redis: {
+    // Même sémantique que le script Lua de la façade, exécutée d'un bloc (Redis est mono-fil).
+    eval: vi.fn(async (_script: string, _n: number, cle: string, job: string, max: string) => {
+      const e = ens.get(cle) ?? new Set<string>();
+      ens.set(cle, e);
+      if (e.has(job)) return 1;
+      if (e.size >= Number(max)) return 0;
+      e.add(job);
+      return 1;
+    }),
+  },
+}));
+const prismaMock = vi.hoisted(() => ({
+  contentGenJob: { update: vi.fn(async () => ({})) },
+  reviewQueue: { upsert: vi.fn(async () => ({})) },
+  $transaction: vi.fn(async (ops: unknown[]) => ops),
+}));
+vi.mock("@/lib/prisma", () => ({ prisma: prismaMock }));
+
+import { redis } from "@/lib/redis";
+import { dependancesReelles, reprendreEnAvalChaine } from "./execution-io";
+
+beforeEach(() => {
+  ens.clear();
+  vi.clearAllMocks();
+});
+
+describe("prendrePlaceDuJour", () => {
+  it("5 jobs en parallèle : exactement 2 places, jamais 3", async () => {
+    const r = await Promise.all(
+      ["a", "b", "c", "d", "e"].map((j) => dependancesReelles.prendrePlaceDuJour(j)),
+    );
+    expect(r.filter(Boolean).length).toBe(2);
+    const cle = [...ens.keys()][0]!;
+    expect(ens.get(cle)!.size).toBeLessThanOrEqual(2);
+  });
+
+  it("séquentiel : 2 places puis refus, la place d'un refusé est rendue", async () => {
+    expect(await dependancesReelles.prendrePlaceDuJour("a")).toBe(true);
+    expect(await dependancesReelles.prendrePlaceDuJour("b")).toBe(true);
+    expect(await dependancesReelles.prendrePlaceDuJour("c")).toBe(false);
+    expect([...ens.values()][0]!.has("c")).toBe(false);
+    expect([...ens.values()][0]!.size).toBe(2);
+  });
+
+  it("un job qui a déjà sa place la garde (reprise)", async () => {
+    await dependancesReelles.prendrePlaceDuJour("a");
+    await dependancesReelles.prendrePlaceDuJour("b");
+    expect(await dependancesReelles.prendrePlaceDuJour("a")).toBe(true);
+  });
+
+  it("Redis en erreur : pas de place (échec fermé)", async () => {
+    vi.mocked(redis.eval).mockRejectedValueOnce(new Error("redis"));
+    expect(await dependancesReelles.prendrePlaceDuJour("a")).toBe(false);
+  });
+});
+
+describe("reprendreEnAvalChaine (relecture 1c, défaut 2)", () => {
+  it("a_relire après un échec en aval : needs_review + fiche de relecture (upsert), jamais failed", async () => {
+    await reprendreEnAvalChaine("job-1", "a_relire", "failed");
+    expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "needs_review" }) }),
+    );
+    expect(prismaMock.reviewQueue.upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { jobId: "job-1" }, update: {} }),
+    );
+  });
+  it("abandonne : cancelled", async () => {
+    await reprendreEnAvalChaine("job-1", "abandonne", "failed");
+    expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ status: "cancelled" }) }),
+    );
+    expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();
+  });
+  it("un job déjà en relecture, approuvé ou publié garde son statut", async () => {
+    for (const statut of ["needs_review", "approved", "published"]) {
+      prismaMock.contentGenJob.update.mockClear();
+      await reprendreEnAvalChaine("job-1", "a_relire", statut);
+      expect(prismaMock.contentGenJob.update).toHaveBeenCalledWith({
+        where: { id: "job-1" },
+        data: { status: statut },
+      });
+      expect(prismaMock.reviewQueue.upsert).not.toHaveBeenCalled();
+    }
+  });
+});

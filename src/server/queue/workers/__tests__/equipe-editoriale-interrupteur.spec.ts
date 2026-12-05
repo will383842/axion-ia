@@ -20,7 +20,7 @@ describe("worker content-gen : interrupteur de l'équipe éditoriale", () => {
 
   it("le suivi de l'équipe n'est construit que derrière l'interrupteur", () => {
     expect(SOURCE).toMatch(
-      /const equipeOrchestree =\s*equipeEditorialeActive\(\) &&\s*interrupteurBlogClaude\(\) &&\s*typeClaudeAutorise\(contentType\) &&\s*\(await equipeEnMarche\(\)\);/,
+      /const equipeOrchestree =\s*!parChaine &&\s*equipeEditorialeActive\(\) &&\s*interrupteurBlogClaude\(\) &&\s*typeClaudeAutorise\(contentType\) &&\s*\(await equipeEnMarche\(\)\);/,
     );
     expect(SOURCE).toMatch(
       /const suiviEquipe =\s*equipeOrchestree && !carteEchec\s*\? new SuiviEquipe\(/,
@@ -33,7 +33,7 @@ describe("worker content-gen : interrupteur de l'équipe éditoriale", () => {
     expect(SOURCE).toContain("if (factCheckClaudeActif(contentType) && !suiviEquipe) {");
     // Éteint, la phase A d'avant est appelée comme avant.
     expect(SOURCE).toMatch(
-      /else if \(equipeEditorialeActive\(\) && factCheckClaudeActif\(contentType\)\) \{\s*await constituerPhaseA\(\);/,
+      /else if \(!parChaine && equipeEditorialeActive\(\) && factCheckClaudeActif\(contentType\)\) \{\s*await constituerPhaseA\(\);/,
     );
   });
 

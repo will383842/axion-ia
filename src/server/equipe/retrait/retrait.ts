@@ -10,7 +10,7 @@
  *  - retrait TOTAL : statut « retire », accord de publication retiré, hors carte, jeton consommé ;
  *    retrait PARTIEL (photo seule, LinkedIn seul) : le jeton reste valable pour la suite ;
  *  - IDOR impossible : la fiche est trouvée PAR l'empreinte du jeton, jamais par un identifiant fourni ;
- *  - effet immédiat : `revalidatePath` fiche + hub + sitemap ; alerte à l'administrateur sans donnée
+ *  - effet immédiat : `revalidatePath` + purge Cloudflare de la fiche, du hub et des plans ; alerte à l'administrateur sans donnée
  *    personnelle autre que le prénom ;
  *  - effacement réel : fichiers d'abord (un fichier qui résiste ne bloque PAS l'effacement des
  *    données : son chemin est journalisé et consigné dans la trace, à supprimer à la main), puis UNE
@@ -262,7 +262,7 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
     if (!ok) return { ok: false, motif: "neutre" };
   }
   await tracerRetraitConsentement(m, portee, maintenant);
-  revaliderFicheEquipe(m.slug);
+  await invaliderSansCasser(m.slug);
   await alerterAdministrateur(portee);
   return { ok: true, portee };
 }
@@ -359,7 +359,7 @@ export async function retirerUnConsentement(entree: {
     if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   }
   await tracerRetraitConsentement(m, entree.consentement, maintenant);
-  revaliderFicheEquipe(m.slug);
+  await invaliderSansCasser(m.slug);
   return { ok: true, slug: m.slug };
 }
 
@@ -495,6 +495,15 @@ export async function effacerDefinitivement(entree: {
       erreur: "Effacement non terminé (fiche modifiée ou déjà effacée) : rechargez et réessayez.",
     };
   }
-  revaliderFicheEquipe(m.slug);
+  await invaliderSansCasser(m.slug);
   return { ok: true, photosNonSupprimees: fichiersRestants.length };
+}
+
+/** Une erreur d'invalidation ne casse jamais l'action de retrait. */
+async function invaliderSansCasser(slug: string): Promise<void> {
+  try {
+    await revaliderFicheEquipe(slug);
+  } catch {
+    console.warn("[equipe] invalidation en échec");
+  }
 }
