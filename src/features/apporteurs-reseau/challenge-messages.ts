@@ -18,12 +18,14 @@ export const MESSAGES_ERREUR = {
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un administrateur peut gérer les challenges.",
   inconnu: "Challenge inconnu.",
-  cases: "Cochez toutes les cases demandées pour continuer.",
   role_annonce: "Annoncer un challenge est réservé au rôle le plus élevé (super administrateur).",
   annonce_deja_decidee: "La décision d'annoncer ce challenge est déjà prise : rien n'est modifié.",
   annonce_impossible:
     "Ce challenge ne peut plus être annoncé : il n'est pas publié, ou sa période est terminée.",
   annonce_eteinte: "L'annonce par e-mail est éteinte : rien ne peut être décidé.",
+  cases: "Cochez toutes les cases pour publier.",
+  affiche:
+    "Une carte de l'affiche ne retrouve plus son article dans le règlement : corrigez le règlement ou décochez la carte, puis enregistrez.",
   confirmer_archivage: "Confirmez d'abord l'archivage.",
   pas_brouillon: "Ce challenge n'est plus un brouillon : sa règle ne peut plus être modifiée.",
   sans_date_limite: "Indiquez la date limite de paiement du client avant de publier.",

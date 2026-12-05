@@ -71,7 +71,15 @@ describe("chaque apporteur qui atteint le seuil gagne", () => {
     await constaterChallenges(APRES);
     const p = h.e.primes[0]!;
     expect(Object.keys((p["preuves"] as Array<Record<string, unknown>>)[0]!).sort()).toEqual(
-      ["factureId", "journees", "jourFacture", "numero", "payeeIntegralementLe"].sort(),
+      [
+        "factureCleId",
+        "factureId",
+        "journees",
+        "journeesDevis",
+        "jourFacture",
+        "numero",
+        "payeeIntegralementLe",
+      ].sort(),
     );
     expect(p["atteintLe"]).toBeInstanceOf(Date);
   });

@@ -488,3 +488,86 @@ describe("archivage et lectures", () => {
     expect(w.finLe).toEqual({ gte: j(aujourdhui) });
   });
 });
+
+describe("affiche : cartes figées avec la règle (B2)", () => {
+  const REGLEMENT =
+    "Rien n'est attendu de vous. Virement sous 30 jours. Une seule prime par apporteur.";
+  const CARTES = {
+    cartes: [
+      { cle: "virement", params: { jours: 30, repere: "autofacture" } },
+      { cle: "une-fois" },
+    ],
+  };
+  const avecCartes = (extra: Record<string, unknown> = {}) => {
+    h.ligne = { ...brouillon(), reglement: REGLEMENT, affiche: CARTES, ...extra };
+  };
+
+  it("modifier les cartes d'un challenge publié : refus pas_brouillon", async () => {
+    h.count = 0;
+    const r = await modifierBrouillon(ID, {
+      titre: "T",
+      debutLe: "2026-12-01",
+      finLe: "2026-12-31",
+      paiementJusquAu: null,
+      produit: "journee-ia",
+      critere: "facturees_dans_la_periode",
+      seuil: 1,
+      primeHtCents: 100,
+      reglement: "R",
+      affiche: { cartes: [{ cle: "une-fois" }] },
+    });
+    expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
+    expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
+    expect(h.updateMany.mock.calls[0]![0].data.affiche).toEqual({
+      cartes: [{ cle: "une-fois" }],
+    });
+  });
+  it("sans carte, la colonne reçoit NULL SQL (Prisma.DbNull), jamais un JSON « null »", async () => {
+    await modifierBrouillon(ID, { reglement: "R" } as never);
+    const v = h.updateMany.mock.calls[0]![0].data.affiche;
+    expect(v).not.toBeNull();
+    expect(String(v)).toMatch(/DbNull/);
+  });
+  it("publication avec cartes sans la case : refus « cases », rien n'est écrit", async () => {
+    avecCartes();
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toMatchObject({ ok: false, code: "cases" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("publication avec cartes et la case : l'empreinte couvre les cartes", async () => {
+    avecCartes();
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), {
+      ...OPTS,
+      confirmeAffiche: true,
+    });
+    expect(r).toEqual({ ok: true });
+    expect(h.updateMany.mock.calls[0]![0].data.reglementSha256).toBe(
+      empreinteChallenge({
+        titre: "Challenge de test",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: "2027-01-15",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 10,
+        primeHtCents: 200_000,
+        reglement: REGLEMENT,
+        affiche: CARTES as never,
+      }),
+    );
+  });
+  it("sans carte : la case n'est pas exigée et l'empreinte est celle d'aujourd'hui", async () => {
+    h.ligne = { ...brouillon(), affiche: null };
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toEqual({ ok: true });
+  });
+  it("🔴 le contrôle des cartes est rejoué dans la transaction : le règlement a pu changer", async () => {
+    avecCartes({ reglement: "Rien n'est attendu de vous. Une seule prime." });
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), {
+      ...OPTS,
+      confirmeAffiche: true,
+    });
+    expect(r).toMatchObject({ ok: false, code: "affiche" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+});

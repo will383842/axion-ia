@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
 import { resolveReenqueueAction } from "../queue/reenqueue-policy";
 import { ecrireJournalActivite } from "../shared/activity-log-writer";
-import type { PortsApprobation } from "./approbation";
+import { entreeJournalApprobation, type PortsApprobation } from "./approbation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -85,16 +85,9 @@ export function creerPortsApprobation(): PortsApprobation {
         await queue.close();
       }
     },
-    journaliser: async ({ reviewId, validateurId, jobId, cle }) => {
-      await ecrireJournalActivite(
-        { adminUserId: validateurId, ipAddress: null, userAgent: null },
-        {
-          action: "content-gen.review.approve",
-          targetType: "ReviewQueue",
-          targetId: reviewId,
-          changes: { transition: "pending→approved", origine: "cli-depot-approuver", jobId, cle },
-        },
-      );
+    journaliser: async (args) => {
+      const { acteur, entree } = entreeJournalApprobation(args);
+      await ecrireJournalActivite(acteur, entree);
     },
   };
 }
