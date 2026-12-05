@@ -4,6 +4,8 @@
  * Un chiffre = un compte sur une table.
  */
 
+import { gardePage } from "@/server/auth/garde-page";
+import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { getVuePlan365, remettreEnJeuPlan365Action } from "@/server/actions/content-gen/plan-365";
 import type { LigneJobVue, LigneSujetVue } from "@/server/content-gen/plan-365/vue-console";
@@ -74,6 +76,10 @@ export default async function Plan365Page({
   searchParams,
 }: PageProps): Promise<React.ReactElement> {
   const { locale, adminPrefix } = await params;
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  if (!acces.autorise) {
+    return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
+  }
   const sp = await searchParams;
   const retour = `/${locale}/${adminPrefix}/content-gen/plan-365`;
   const vue = await getVuePlan365();
