@@ -8,6 +8,8 @@ test.skip(
   "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
 );
 test.use({ viewport: { width: 1280, height: 900 } });
+// Ouvre une session admin (Argon2id, quatre workers) : le défaut de 30 s ne suffit pas.
+test.describe.configure({ timeout: 300_000 });
 
 const base = `/fr/${ADMIN_PREFIX}/apporteurs`;
 
@@ -25,11 +27,14 @@ test.describe("@apporteur lot 9 — comptes bancaires, registre, modèles", () =
 
   test("demande inconnue : 404", async ({ page }) => {
     await loginAsAdmin(page);
-    const r = await page.goto(
-      `${base}/changements-de-compte/00000000-0000-4000-8000-000000000000`,
-      { waitUntil: "domcontentloaded" },
-    );
-    expect(r?.status()).toBe(404);
+    // Le dossier `apporteurs/` porte un `loading.tsx` (lot 0) : la réponse est diffusée en flux, le
+    // statut 200 part avant `notFound()` — qui ne remplace que la suite du flux. Le statut HTTP n'est
+    // donc pas observable ; on exige le contenu « Page introuvable » ET l'absence de la fiche.
+    await page.goto(`${base}/changements-de-compte/00000000-0000-4000-8000-000000000000`, {
+      waitUntil: "domcontentloaded",
+    });
+    await expect(page.getByText("Page introuvable")).toBeVisible();
+    await expect(page.getByText("Changement de compte bancaire")).toHaveCount(0);
   });
 
   test("registre et modèles s'ouvrent", async ({ page }) => {
