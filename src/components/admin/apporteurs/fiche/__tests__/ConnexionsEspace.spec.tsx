@@ -89,7 +89,7 @@ describe("ConnexionsEspace", () => {
 
   it("aucun bleu", () => {
     const html = rendre(lecture([ligne({}), ligne({ evenement: "echec_lien_invalide" })]));
-    expect(html).not.toMatch(/info|blue-|sky-|#1a4dd9/);
+    expect(html).not.toMatch(/info|blue-|sky-|#1a4dd9/); // hex-ok: garde « aucun bleu », la couleur est interdite ici
   });
 
   it("indisponible : « Lecture impossible », pas « aucune connexion »", () => {
