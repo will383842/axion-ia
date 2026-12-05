@@ -23,6 +23,8 @@ import {
   journeeCompte,
   jourParisDe,
   lendemainDe,
+  PREFIXE_MOTIF_PRIME_A_REPRENDRE,
+  PREFIXE_MOTIF_REPRISE_ABANDONNEE,
   seuilAtteint,
 } from "./challenge-regles";
 import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
@@ -199,6 +201,78 @@ function finEffectiveDe(c: {
     statut: c.statut ?? "publie",
     archiveJour: c.archiveAt ? jourParisDe(c.archiveAt) : null,
   });
+}
+
+const GELABLES = ["a_qualifier", "due", "en_attente_vigilance"] as const;
+
+/** Trace au journal d'audit ; jamais bloquant. */
+async function tracerCommission(
+  action: string,
+  commissionId: string,
+  changes: Record<string, unknown>,
+): Promise<void> {
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: null,
+        action,
+        targetType: "commission_apporteur",
+        targetId: commissionId,
+        changes: changes as object,
+      },
+    });
+  } catch (err) {
+    signalerErreurReseau("constat challenge : trace non écrite", err);
+  }
+}
+
+/**
+ * Suspend la commission d'une prime à reprendre (même effet qu'une contestation : ni autofacture ni
+ * virement). Jamais par-dessus une suspension déjà posée ; une commission versée n'a rien à geler.
+ */
+async function geler(p: { id: string; commissionId: string | null }, maintenant: Date) {
+  if (!p.commissionId) return;
+  const motif = `${PREFIXE_MOTIF_PRIME_A_REPRENDRE} le recompte de la prime est repassé sous le seuil : la commission attend la décision du dirigeant.`;
+  const u = await prisma.commissionApporteur.updateMany({
+    where: { id: p.commissionId, litigeDepuis: null, statut: { in: [...GELABLES] } },
+    data: { litigeDepuis: maintenant, litigeMotif: motif },
+  });
+  if (u.count === 1)
+    await tracerCommission("commission_apporteur.suspendue", p.commissionId, {
+      depuis: maintenant.toISOString(),
+      motif,
+      primeId: p.id,
+    });
+}
+
+/** Le compte est remonté : la prime redevient due et SEUL le gel automatique est levé. */
+async function remettreValidee(
+  p: { id: string; commissionId: string | null },
+  maintenant: Date,
+): Promise<void> {
+  if (p.commissionId) {
+    const avant = await prisma.commissionApporteur.findMany({
+      where: { id: p.commissionId },
+    });
+    const ligne = avant[0] as
+      { litigeDepuis?: Date | null; litigeMotif?: string | null } | undefined;
+    const motif = ligne?.litigeMotif ?? "";
+    const depuis = ligne?.litigeDepuis ? new Date(ligne.litigeDepuis.getTime()) : null;
+    if (depuis && motif.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE)) {
+      const u = await prisma.commissionApporteur.updateMany({
+        where: { id: p.commissionId, litigeMotif: motif },
+        data: { litigeDepuis: null, litigeMotif: null },
+      });
+      if (u.count === 1)
+        await tracerCommission("commission_apporteur.suspension_levee", p.commissionId, {
+          suspendueDepuis: depuis.toISOString(),
+          leveeLe: maintenant.toISOString(),
+          motif,
+          primeId: p.id,
+        });
+    }
+  }
+  await prisma.challengePrime.update({ where: { id: p.id }, data: { statut: "validee" } });
 }
 
 /** Le recompte d'un apporteur, lu au moment du clic de validation (lot J). */
@@ -400,9 +474,20 @@ export async function constaterChallengesAvecEtat(
       // Une prime dont le recompte retombe sous le seuil (remboursement) : validée → à reprendre ;
       // à valider → refusée avec un motif automatique (le lot J ne validera pas une prime qui n'est plus due).
       for (const p of existantes) {
-        if (p.statut !== "validee" && p.statut !== "a_valider") continue;
+        if (p.statut !== "validee" && p.statut !== "a_valider" && p.statut !== "a_reprendre")
+          continue;
         const r = comptes.get(p.apporteurId);
-        if (r && seuilAtteint(r.nbJournees, c.seuil)) continue;
+        const auDessus = !!r && seuilAtteint(r.nbJournees, c.seuil);
+        if (p.statut === "a_reprendre") {
+          // Le compte est remonté avant toute décision : la prime est de nouveau due, le gel automatique
+          // (et lui seul) est levé.
+          if (auDessus) await remettreValidee(p, maintenant);
+          continue;
+        }
+        if (auDessus) continue;
+        // Le dirigeant a gardé cette prime : le constat ne la repasse plus à reprendre.
+        if (p.statut === "validee" && (p.motif ?? "").startsWith(PREFIXE_MOTIF_REPRISE_ABANDONNEE))
+          continue;
         if (p.statut === "a_valider") {
           await prisma.challengePrime.update({
             where: { id: p.id },
@@ -425,6 +510,9 @@ export async function constaterChallengesAvecEtat(
           });
           continue;
         }
+        // L'argent est gelé AVANT le changement de statut : si le gel échoue, la prime reste validée et le
+        // prochain passage recommence.
+        await geler(p, maintenant);
         await prisma.challengePrime.update({
           where: { id: p.id },
           data: { statut: "a_reprendre" },
@@ -434,7 +522,7 @@ export async function constaterChallengesAvecEtat(
           code: "challenge_prime_a_reprendre",
           titre: "Prime de challenge à reprendre",
           message:
-            "Le recompte d'une prime validée est repassé sous le seuil (remboursement). Confirmer la reprise dans la console.",
+            "Le recompte d'une prime validée est repassé sous le seuil (remboursement). Confirmer la reprise dans la console. La commission de la prime est gelée en attendant votre décision.",
           cibleType: "challenge_prime",
           cibleId: p.id,
           niveau: "critique",
