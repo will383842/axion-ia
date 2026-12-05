@@ -1170,7 +1170,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     {
       href: `${base}/content-gen/plan-365`,
       label: "Plan 365 (sujets reportés)",
-      icon: "Funnel",
+      icon: "CalendarCheck",
       group: "content_gen",
       subGroup: "qualite",
       tier: "advanced",
