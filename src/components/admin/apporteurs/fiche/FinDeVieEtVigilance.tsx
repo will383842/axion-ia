@@ -27,7 +27,9 @@ export function CumulVigilance({ v }: { v: VigilanceFiche }) {
   const pct = Math.min(100, Math.round((v.cumulCents / v.seuilCents) * 100));
   return (
     <AdminCard as="section">
-      <h2 className="mb-[var(--space-admin-2)] font-semibold">Cumul vers {euros(v.seuilCents)}</h2>
+      <h2 className="mb-[var(--space-admin-2)] font-semibold">
+        Commissions cumulées, jusqu&apos;à {euros(v.seuilCents)}
+      </h2>
       <p className="mb-[var(--space-admin-2)]">
         <strong>{euros(v.cumulCents)}</strong> sur {euros(v.seuilCents)} ({pct} %)
       </p>
@@ -74,12 +76,20 @@ export function FinDeVie({
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">Fin de contrat et reprise</h2>
       {retour ? (
-        <p role="status" className="admin-alert admin-alert-success mb-[var(--space-admin-3)]">
+        <p
+          id="retour-fin-de-vie"
+          role="status"
+          className="admin-alert admin-alert-success mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)]"
+        >
           {retour}
         </p>
       ) : null}
       {erreur ? (
-        <p role="alert" className="admin-alert admin-alert-error mb-[var(--space-admin-3)]">
+        <p
+          id="retour-fin-de-vie"
+          role="alert"
+          className="admin-alert admin-alert-error mb-[var(--space-admin-3)] scroll-mt-[var(--space-admin-6)]"
+        >
           {erreur}
         </p>
       ) : null}
