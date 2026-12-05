@@ -538,9 +538,8 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           await marquerGuideEnvoye(entityId);
         }
         // A5a : le jeton nouveau ne vaut qu'après l'accord du relais.
-        if (template === "equipe-questionnaire-invitation" || template === "equipe-page-en-ligne") {
-          await apresEnvoiEquipe(template, payload).catch(() => undefined);
-        }
+        // (le filtre par gabarit est dans `apresEnvoiEquipe` : les autres gabarits n'y font rien)
+        await apresEnvoiEquipe(template, payload).catch(() => undefined);
       } catch (errBrut) {
         // S6b (relecture sécurité) — un envoi à code n'expose jamais son code : le message
         // d'erreur (relais, rendu) est masqué AVANT d'aller au journal des envois, dans
