@@ -977,9 +977,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "avis-refuse": {
     categorie: "divers",
     quand:
-      "Avis refusé à la modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+      "Avis refusé à la modération — automatique, avec le motif en clair et la possibilité de redéposer",
     destinataire: "l'auteur de l'avis",
-    source: null,
+    source: "server/reviews/envoi-avis.ts",
   },
   "avis-publie": {
     categorie: "divers",

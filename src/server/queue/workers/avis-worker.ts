@@ -22,17 +22,13 @@ import { Worker, type Job } from "bullmq";
 
 import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import type { AvisJobData } from "@/server/queue/types";
 
-// « avis » n'est pas encore dans l'union `WorkerName` (sentry-worker.ts, fichier partagé) : au
-// branchement, l'y ajouter puis retirer cette conversion.
-const NOM_SENTRY = "avis" as unknown as Parameters<typeof captureWorkerError>[0];
+const NOM_SENTRY = "avis" as const;
 
 export { AVIS_QUEUE_NAME, AVIS_INVITATIONS_JOB_NAME };
 
-/** Charge d'un job de la file `avis` (à reprendre dans `types.ts` au branchement). */
-export interface AvisJobData {
-  tache: typeof AVIS_INVITATIONS_JOB_NAME;
-}
+export type { AvisJobData };
 
 async function processJob(job: Job<AvisJobData>): Promise<void> {
   // Import PARESSEUX : Prisma n'est chargé que dans le worker, au premier passage.

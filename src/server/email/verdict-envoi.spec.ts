@@ -10,7 +10,7 @@
 //   - le module ne tire QUE la base et l'empreinte : c'est ce qui permet au
 //     worker d'e-mails de l'importer sans charger `next-auth` ni `next/headers`.
 
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -31,6 +31,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
+import { GABARIT_DEMANDE_CLIENT, GABARIT_DEMANDE_COLLABORATEUR } from "@/lib/reviews/demandes-avis";
 import { VARIANTE_DOSSIER_COMMENCE } from "@/lib/commercial-application/kit-apporteur";
 import { VARIANTE_VSL_ABANDON } from "@/lib/commercial-application/vsl-apporteur";
 import {
@@ -94,12 +95,14 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
 
   it("l'ensemble des sollicitations n'a pas bougé", () => {
     expect([...GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION].sort()).toEqual([
+      "apporteur-demande-avis",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
       // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » ; retenu et
       // non retenu répondent à l'échange réservé, ils n'y sont pas.
       "apporteur-issue-absent",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
+      "avis-demande-client",
       "entreprise-information-coordonnees",
       "lead-apporteur-relance",
       // 2026-10-26 — les relances du questionnaire avant audit (l'invitation et la
@@ -385,5 +388,32 @@ describe("dateDeMiseAEcart — repli ouvert SEULEMENT sur « colonne absente » 
       marketing: false,
     });
     expect(v.retenu).toBe(false);
+  });
+});
+
+describe("🔴 demandes d'avis — toutes soumises à l'opposition (chantier « Avis », M06)", () => {
+  it("les deux gabarits de `GabaritAvis` figurent dans la liste", () => {
+    for (const g of [GABARIT_DEMANDE_CLIENT, GABARIT_DEMANDE_COLLABORATEUR]) {
+      expect(GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION.has(g)).toBe(true);
+      expect(estSollicitationSoumiseAOpposition(g, {})).toBe(true);
+    }
+  });
+
+  it("tout gabarit de sollicitation d'avis présent sur disque figure dans la liste", () => {
+    // Un futur gabarit « …demande-avis… » / « avis-demande-… » ne peut pas arriver sans son opposition.
+    const dossier = join(process.cwd(), "src/lib/email/templates");
+    const noms = readdirSync(dossier)
+      .filter((f) => /^(avis-demande|.*-demande-avis)[a-z-]*\.tsx$/.test(f))
+      .map((f) => f.replace(/\.tsx$/, ""));
+    expect(noms.length).toBeGreaterThanOrEqual(2);
+    for (const n of noms) expect(GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION.has(n)).toBe(true);
+  });
+
+  it("une personne opposée ne reçoit pas la demande d'avis (lue au départ)", async () => {
+    oppositionFindUnique.mockResolvedValue({ id: "opp-1" });
+    for (const template of [GABARIT_DEMANDE_CLIENT, GABARIT_DEMANDE_COLLABORATEUR]) {
+      const v = await verdictAvantEnvoi("oppose@exemple.fr", { template, marketing: false });
+      expect(v).toEqual({ retenu: true, motif: "oppose", depuis: null });
+    }
   });
 });

@@ -31,6 +31,10 @@ const deps = (i: InterrupteursDemandes, maintenant = T0) => ({
   maintenant: () => maintenant,
   envoyer,
   interrupteurs: async () => i,
+  // Réserve 2 (#2996) : la lecture réelle passe par le `prisma` global ; ici la fausse base
+  // joue le rôle de la table (collaborateur contresigné = sollicitable).
+  collaborateurSollicitable: async (id: string) =>
+    (await base.apporteurReseau.findFirst({ where: { id }, select: { id: true } })) !== null,
 });
 
 async function client(email: string, creeAt: Date, entiteId: string) {
@@ -201,6 +205,7 @@ describe("demande à la contresignature + relance J+60 (C6)", () => {
   });
 
   it("contresignature ⇒ 1 invitation + 1 envoi ; rejeu / renvoi du contrat ⇒ toujours 1", async () => {
+    base.apporteursSignes.add(ID1);
     expect(await demanderAvisCollaborateur(base, demande(), deps(ALLUME))).toBe("envoyee");
     expect(await demanderAvisCollaborateur(base, demande(), deps(ALLUME))).toBe("deja_demandee");
     expect(await demanderAvisCollaborateur(base, demande(), deps(ALLUME))).toBe("deja_demandee");
@@ -239,8 +244,15 @@ describe("demande à la contresignature + relance J+60 (C6)", () => {
     expect(envois).toHaveLength(2);
   });
 
+  it("collaborateur non contresigné (ou retiré) ⇒ ni demande ni relance (réserve 2, #2996)", async () => {
+    expect(await demanderAvisCollaborateur(base, demande(), deps(ALLUME))).toBe("retenue");
+    expect(envois).toHaveLength(0);
+  });
+
   it("collaborateur plus `signe` (résilié, effacé) ⇒ pas de relance", async () => {
-    await demanderAvisCollaborateur(base, demande(), deps(ALLUME)); // ID1 absent des signés
+    base.apporteursSignes.add(ID1);
+    await demanderAvisCollaborateur(base, demande(), deps(ALLUME));
+    base.apporteursSignes.delete(ID1); // résilié ou effacé entre la demande et la relance
     await passerBalayageInvitations(base, deps(ALLUME, dans(61)));
     expect(envois).toHaveLength(1);
   });

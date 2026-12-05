@@ -56,6 +56,9 @@ import {
   FAQ_ARTICLES_PAR_PAGE,
   systemeMajArticle,
   consignePreuvesMaj,
+  CALENDRIER_SANCTIONS_MAJ,
+  CONSIGNES_CAMPAGNE_1C_MAJ,
+  FAITS_JURIDIQUES_MAJ,
 } from "../file-maj-articles-io";
 
 const MAINTENANT = new Date("2026-12-03T10:00:00Z");
@@ -347,12 +350,38 @@ describe("reecrire", () => {
     const s = systemeMajArticle("informational");
     expect(s).toMatch(/ne la présente jamais comme obligatoire au sens strict/);
     expect(s).toMatch(/PROUVER/);
-    expect(s).toMatch(/aucun format, certificat ni attestation n'est imposé/);
+    expect(s).toMatch(/aucun format ni justificatif n'est imposé/);
     expect(s).toMatch(/seulement recommandé/);
     expect(s).toMatch(/« dossier de preuves », « consignes », « le dossier ne mentionne pas »/);
     expect(s).toMatch(/ne contient que des dates, jamais un montant d'amende/);
     expect(s).toMatch(/n'énonce aucune priorité de contrôle de la CNIL/);
     expect(s).toMatch(/« TPE\/PME » \(ni « TPE-PME »\)/);
+  });
+
+  it("campagne 1c : amendes, dates des sanctions, sujets écartés", () => {
+    const s = systemeMajArticle("informational");
+    expect(s).toMatch(/aucun exemple chiffré d'amende calculé pour une entreprise/);
+    expect(s).toMatch(/montant le plus ÉLEVÉ/);
+    expect(s).toMatch(
+      /6 bis ne vise que les paragraphes 4 et 5 de l'article 99, jamais les pratiques interdites/,
+    );
+    expect(s).toMatch(/article 99 s'applique depuis le 2 août 2025/);
+    expect(s).toMatch(/n'écris jamais qu'il s'applique au 2 août 2026/);
+    expect(s).toMatch(/Seules les amendes de l'article 101 s'appliquent à partir du 2 août 2026/);
+    expect(s).toMatch(/article 50\) : 2 août 2026/);
+    expect(s).toMatch(/paragraphe 2, pour les systèmes déjà sur le marché : 2 décembre 2026/);
+    expect(s).toMatch(/aucun justificatif n'est imposé/);
+    expect(s).toMatch(/Aucune question de la FAQ ne porte sur le prix/);
+  });
+
+  it("campagne 1c : les consignes ajoutées n'emploient aucun mot refusé par la porte qualité", () => {
+    // Même motif que le contrôle « mention interdite », laissé tel quel dans file-maj-articles.ts.
+    const motsInterdits =
+      /qualiopi|\bopco\b|\bcpf\b|certification|certifi[ée]|financement|grenoble|certifiante|certificat/i;
+    expect(CONSIGNES_CAMPAGNE_1C_MAJ).not.toMatch(motsInterdits);
+    expect(CALENDRIER_SANCTIONS_MAJ).not.toMatch(motsInterdits);
+    expect(CONSIGNES_CAMPAGNE_1C_MAJ).not.toMatch(/\b(RNCP|RS)\b/);
+    expect(FAITS_JURIDIQUES_MAJ).toContain(CALENDRIER_SANCTIONS_MAJ);
   });
 
   it("les trois consignes absolues « sans chiffre » exceptent les faits juridiques fournis, bloc présent", () => {
