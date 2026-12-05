@@ -141,13 +141,11 @@ describe("refus avec motif", () => {
       demanderAvis: async () => "non_branche",
       refusAvis: async () => "non_branche",
     });
-    m.review.findUnique
-      .mockResolvedValueOnce(ligne({ status: "rejected" }))
-      .mockResolvedValueOnce({
-        motifRefus: "doublon",
-        contactEmailEnc: "p@s.fr",
-        authorFirstName: "P",
-      });
+    m.review.findUnique.mockResolvedValueOnce(ligne({ status: "rejected" })).mockResolvedValueOnce({
+      motifRefus: "doublon",
+      contactEmailEnc: "p@s.fr",
+      authorFirstName: "P",
+    });
     const r = await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "avis_en_double" }));
     expect(r).toEqual({ ok: true });
     expect(m.review.update).not.toHaveBeenCalled();
@@ -155,26 +153,22 @@ describe("refus avec motif", () => {
 
   it("une panne de l'envoi n'annule pas le refus", async () => {
     m.port.refusAvis.mockRejectedValue(new Error("file en panne"));
-    m.review.findUnique
-      .mockResolvedValueOnce(ligne({ status: "rejected" }))
-      .mockResolvedValueOnce({
-        motifRefus: "hors_sujet",
-        contactEmailEnc: "p@s.fr",
-        authorFirstName: "P",
-      });
+    m.review.findUnique.mockResolvedValueOnce(ligne({ status: "rejected" })).mockResolvedValueOnce({
+      motifRefus: "hors_sujet",
+      contactEmailEnc: "p@s.fr",
+      authorFirstName: "P",
+    });
     expect(await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "hors_sujet" }))).toEqual({
       ok: true,
     });
   });
 
   it("sans adresse (avis sans e-mail) → refus acté, aucun envoi", async () => {
-    m.review.findUnique
-      .mockResolvedValueOnce(ligne({ status: "rejected" }))
-      .mockResolvedValueOnce({
-        motifRefus: "hors_sujet",
-        contactEmailEnc: null,
-        authorFirstName: "P",
-      });
+    m.review.findUnique.mockResolvedValueOnce(ligne({ status: "rejected" })).mockResolvedValueOnce({
+      motifRefus: "hors_sujet",
+      contactEmailEnc: null,
+      authorFirstName: "P",
+    });
     await rejectReviewAction(EMPTY, fd({ id: "r1", motif: "hors_sujet" }));
     expect(m.port.refusAvis).not.toHaveBeenCalled();
   });
