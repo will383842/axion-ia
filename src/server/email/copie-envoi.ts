@@ -32,6 +32,7 @@
 import { prisma } from "@/lib/prisma";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
 import { masquerCode } from "@/server/email/code-en-file";
+import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
 import { masquerSecretsEmail } from "@/lib/email/masquer-secrets";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 import { EmailLogStatus } from "../../../prisma/generated/client";
@@ -40,17 +41,6 @@ import { lireEtatDossierSession } from "@/server/qualiopi/dossier-session/interr
 function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
-
-/**
- * Gabarits dont le contenu transmet les coordonnées d'UNE AUTRE personne que leur destinataire
- * (E4a : « Une entreprise a écrit depuis votre page », adressé au collaborateur). L'effacement
- * d'une copie se fait par l'adresse du DESTINATAIRE (`eraseEmailTracesForEmail`) : la personne
- * dont les coordonnées sont dans le message ne pourrait jamais les faire effacer. La copie
- * garde donc l'objet, jamais le contenu.
- */
-const GABARITS_COPIE_SANS_COORDONNEES: ReadonlySet<string> = new Set([
-  "apporteur-demande-via-page",
-]);
 
 export const CONTENU_NON_CONSERVE_COORDONNEES =
   "[Contenu non conservé : coordonnées d'une demande transmises au collaborateur]";

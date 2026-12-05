@@ -11,6 +11,7 @@
 // colonnes est vérifiée, et sans elles le filtre ne s'applique pas (aucune commission ne peut
 // alors être suspendue). Aucun `server-only`.
 
+import { PREFIXE_MOTIF_PRIME_A_REPRENDRE } from "./challenge-regles";
 import { estPrimeChallenge } from "./prime-challenge";
 import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
@@ -174,6 +175,13 @@ export async function leverSuspension(
     },
   });
   if (!avant?.litigeDepuis) return { ok: false, message: "Cette commission n'est pas suspendue." };
+  // Le gel d'une prime à reprendre ne se lève que par la décision sur la prime (ou le recompte).
+  if ((avant.litigeMotif ?? "").startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE))
+    return {
+      ok: false,
+      message:
+        "Cette commission attend la décision sur la reprise de la prime : décidez sur la page des primes du challenge.",
+    };
   const depuis = new Date(avant.litigeDepuis.getTime());
   const motif = avant.litigeMotif;
   const r = await prisma.commissionApporteur.updateMany({
