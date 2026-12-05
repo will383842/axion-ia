@@ -46,7 +46,6 @@ export type IntentionRecherche =
 export const SLUGS_MAJ_ARTICLES: ReadonlyArray<string> = [
   "ai-act-impact-eti-france-2026",
   "formation-ia-tourcoing-top-10",
-  "audit-conformite-ia-rgpd-gonesse",
 ];
 
 /**
@@ -60,6 +59,7 @@ export const SLUGS_DEJA_FAITS: ReadonlyArray<string> = [
   "formation-ia-saint-etienne-guide-pratique",
   "formation-ia-houilles-pme",
   "formation-ia-angers",
+  "audit-conformite-ia-rgpd-gonesse",
 ];
 
 export const MAX_ESSAIS_PAR_ARTICLE = 3;
@@ -72,7 +72,7 @@ export const SLUGS_MAX = 100;
  * Campagne en cours : nomme les clés Redis et préfixe la raison des refus consignés. Seuls les
  * refus ainsi préfixés comptent (et sont validables).
  */
-export const CAMPAGNE_MAJ = "2026-12-faits-verifies-2";
+export const CAMPAGNE_MAJ = "2026-12-faits-verifies-3";
 export const FAQ_MIN_MAJ = 6;
 export const FAQ_MAX_MAJ = 8;
 export const MOTS_MIN_MAJ = 1100;
