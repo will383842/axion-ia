@@ -29,11 +29,6 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
-import {
-  doubleConditionPlan365Verifiee,
-  verifierConditionsAvantPorte,
-  verifierPorteSansTolerance,
-} from "@/server/content-gen/plan-365/publication-auto";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
@@ -55,12 +50,12 @@ import { buildArticlePath } from "@/server/content-gen/indexing/url-builder";
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
 import { logStep, logStepError } from "@/server/content-gen/shared/generation-log";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
+import { tierNaissancePublication } from "@/server/content-gen/quality/relecture-obligatoire";
+// Décision de Will (2026-12-05) : aucun article ne se publie sans valideur humain réel.
 import {
-  relectureExigeeParOrigine,
-  relectureObligatoire,
-  tierNaissancePublication,
-  type PolitiquesRelecture,
-} from "@/server/content-gen/quality/relecture-obligatoire";
+  exigerValidateurHumain,
+  validateurHumainReel,
+} from "@/server/content-gen/quality/validation-humaine";
 import { sendTelegram } from "@/lib/telegram";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 // B.4 P1.5 — Traçabilite provenance LLM (AI Act art. 50).
@@ -343,6 +338,58 @@ async function executePublishPipeline(
     select: { id: true },
   });
 
+  // ── GARDE « VALIDATION HUMAINE » (décision de Will, 2026-12-05) ────────────────────────
+  // Aucun article ne naît « publié » sans qu'une PERSONNE l'ait validé : `reviewedBy` doit être
+  // l'identifiant d'un compte admin réel et actif (jamais vide, jamais un nom système), posé par
+  // la console ou par la commande d'approbation du dépôt. Aucun réglage ne la contourne : ni la
+  // case « publication sans relecture » (sans effet), ni la double condition du plan 365, ni la
+  // note de qualité, ni la porte qualité. Le job repasse en relecture, rien n'est supprimé.
+  if (!existingArticle) {
+    const valideurReel = validateurHumainReel(review.reviewedBy)
+      ? await prisma.adminUser.findUnique({
+          where: { id: review.reviewedBy.trim() },
+          select: { status: true, role: true },
+        })
+      : null;
+    const valideurActif =
+      valideurReel !== null &&
+      valideurReel.status === "active" &&
+      (valideurReel.role === "super_admin" ||
+        valideurReel.role === "admin" ||
+        valideurReel.role === "editor");
+    // L'approbation doit porter sur la version qui se publie : si le contenu a été régénéré après
+    // le clic du valideur (même job, nouvelle version), l'ancienne approbation ne vaut rien.
+    const approbationPosterieure =
+      review.reviewedAt instanceof Date &&
+      (!(cgJob.completedAt instanceof Date) ||
+        review.reviewedAt.getTime() >= cgJob.completedAt.getTime());
+    if (!valideurActif || !approbationPosterieure) {
+      await logStepError(
+        cgJob.id,
+        "validation",
+        "Publication refusée : aucune validation humaine (valideur réel et actif requis)",
+        {
+          validation_humaine: valideurActif ? "anterieure_a_la_version" : "absente",
+        },
+      );
+      await prisma.contentGenJob.update({
+        where: { id: cgJob.id },
+        data: { status: "needs_review", errorMessage: "validation_humaine_absente" },
+      });
+      await prisma.reviewQueue.update({
+        where: { id: reviewQueueId },
+        data: {
+          status: "pending",
+          reviewedBy: null,
+          reviewNotes:
+            "[validation humaine] aucun article ne se publie sans qu'une personne le valide : à approuver dans la console",
+        },
+      });
+      return;
+    }
+    exigerValidateurHumain(review.reviewedBy, `job ${cgJob.id}`);
+  }
+
   // Sprint A-suite P6 — Item 4. Gate factCheckScore avant publication.
   // Si le score fact-check est inférieur au seuil configuré, le job passe en
   // quarantined (non publié) avec un message explicite. Si factCheckScore est
@@ -446,73 +493,8 @@ async function executePublishPipeline(
     });
     return;
   }
-  // C2 (2026-11, « arrêter la publication faible ») : filet de dernière minute. Sans
-  // approbation HUMAINE (`reviewedBy` posé par la console), un contenu généré retourne en
-  // relecture, sauf si l'autorisation explicite `publicationSansRelectureAutorisee` est posée
-  // (retour arrière depuis la console). Rien n'est supprimé : la fiche repasse « pending ».
-  // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
-  // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
-  // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
-  const autoPlan365 =
-    !existingArticle &&
-    !review.reviewedBy &&
-    verifierConditionsAvantPorte({
-      inputPayload: cgJob.inputPayload,
-      contentType: cgJob.contentType,
-      output,
-      env: process.env,
-    }).autorise;
-  if (!existingArticle && !review.reviewedBy && !autoPlan365) {
-    const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
-    if (relectureObligatoire(politiquesPublication)) {
-      await logStepError(
-        cgJob.id,
-        "validation",
-        "Publication refusée : relecture humaine obligatoire (contenu généré non relu)",
-        { relecture_obligatoire: true },
-      );
-      await prisma.contentGenJob.update({
-        where: { id: cgJob.id },
-        data: { status: "needs_review", errorMessage: "relecture_humaine_obligatoire" },
-      });
-      await prisma.reviewQueue.update({
-        where: { id: reviewQueueId },
-        data: {
-          status: "pending",
-          reviewNotes:
-            "[relecture obligatoire] contenu généré : validation humaine avant publication",
-        },
-      });
-      return;
-    }
-  }
-  // Plan 365 : garde indépendante de la politique (§ 8.3). Un contenu issu du plan sans
-  // approbation HUMAINE retourne en relecture, même si la case « sans relecture » est cochée.
-  if (
-    !existingArticle &&
-    !review.reviewedBy &&
-    !autoPlan365 &&
-    relectureExigeeParOrigine(cgJob.inputPayload)
-  ) {
-    await logStepError(
-      cgJob.id,
-      "validation",
-      "Publication refusée : contenu du plan 365, relecture humaine obligatoire",
-      { plan365: true },
-    );
-    await prisma.contentGenJob.update({
-      where: { id: cgJob.id },
-      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
-    });
-    await prisma.reviewQueue.update({
-      where: { id: reviewQueueId },
-      data: {
-        status: "pending",
-        reviewNotes: "[plan 365] relecture humaine obligatoire avant publication",
-      },
-    });
-    return;
-  }
+  // La relecture humaine obligatoire (C2) et l'exigence du plan 365 sont désormais portées, sans
+  // exception ni réglage, par la garde « validation humaine » posée plus haut.
   // Offre « Journée IA » : filet de dernière minute pour tout chemin d'auto-approbation
   // (génération, boucle qualité, actualités). Sans approbation HUMAINE (`reviewedBy` posé
   // par la console), le contenu retourne en relecture, quelle que soit sa note.
@@ -633,9 +615,6 @@ async function executePublishPipeline(
   // publication est strictement celle d'avant. Allumé : tout ce qui n'est pas « publiable »
   // est retenu (échec fermé) ; un report B17 (coupe-circuit) laisse le contenu en attente.
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
-  // Preuve de la double condition (Q2) : posée seulement ici, après le verdict de la porte rendu
-  // à l'instant ; décide du tier de naissance. Jamais lue dans l'entrée du job.
-  let doubleConditionVerifiee = false;
   if (!existingArticle) {
     const porte = await appliquerPointFinalPorte(
       cgJob.id,
@@ -643,44 +622,6 @@ async function executePublishPipeline(
       output,
       review.reviewedBy,
     );
-    doubleConditionVerifiee =
-      autoPlan365 &&
-      doubleConditionPlan365Verifiee({
-        inputPayload: cgJob.inputPayload,
-        contentType: cgJob.contentType,
-        output,
-        env: process.env,
-        porte,
-      });
-    // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
-    // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
-    if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
-      const decisionPorte = verifierPorteSansTolerance(porte);
-      if (!decisionPorte.autorise) {
-        await logStepError(
-          cgJob.id,
-          "validation",
-          `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
-          { plan365_auto: decisionPorte.refus },
-        );
-        await prisma.contentGenJob.update({
-          where: { id: cgJob.id },
-          data: {
-            status: "needs_review",
-            errorMessage: `plan365_auto_${decisionPorte.refus}`.slice(0, 500),
-          },
-        });
-        await prisma.reviewQueue.update({
-          where: { id: reviewQueueId },
-          data: {
-            status: "pending",
-            reviewNotes:
-              "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
-          },
-        });
-        return;
-      }
-    }
     if (porte.action === "reporter") {
       console.log(
         JSON.stringify({ event: "publish_porte_report", jobId: cgJob.id, raison: porte.raison }),
@@ -1077,7 +1018,6 @@ async function executePublishPipeline(
   // (possible uniquement en retour arrière explicite) naît `noindex,follow`.
   const indexationTier = tierNaissancePublication({
     reviewedBy: review.reviewedBy,
-    doubleConditionPlan365Verifiee: doubleConditionVerifiee,
   });
 
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.

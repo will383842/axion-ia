@@ -72,8 +72,8 @@ const ContentPoliciesSchema = z
     // aux `blog_from_rss`. true = news auto-publiées tier_1 dès score ≥
     // rssAutoPublishMinScore ; false = news → review queue (modération humaine).
     newsAutoPublish: z.boolean(),
-    // C2 (2026-11) — autorisation de publier SANS relecture (retour arrière). Optionnelle :
-    // absent = non autorisé. Les deux interrupteurs ci-dessus n'agissent que si elle vaut true.
+    // SANS EFFET (2026-12-05) — conservé en base, jamais lu pour décider ; la valeur stockée est
+    // gardée à l'enregistrement (voir `updatePolicies`).
     publicationSansRelectureAutorisee: z.boolean().optional(),
   })
   .strict();
@@ -229,9 +229,9 @@ export interface ContentPolicies {
    */
   readonly newsAutoPublish: boolean;
   /**
-   * C2 (2026-11, « arrêter la publication faible ») — retour arrière. Sans `true`, aucun
-   * contenu généré ne se publie sans relecture humaine, même si les deux interrupteurs
-   * d'auto-publication sont cochés (config enregistrée avant C2). Défaut : false.
+   * SANS EFFET depuis le 2026-12-05 (décision de Will) : aucun article ne se publie sans la
+   * validation explicite d'une personne, case cochée ou non. Valeur conservée en base, jamais lue
+   * pour décider, et non modifiable depuis la console. Défaut : false.
    */
   readonly publicationSansRelectureAutorisee?: boolean;
 }
@@ -283,7 +283,27 @@ export async function updatePolicies(input: ContentPolicies): Promise<void> {
       throw new Error("plagiat_rss_range");
     if (input.tier3RetentionDays < 1 || input.tier3RetentionDays > 730)
       throw new Error("retention_range");
-    await writeContentGenConfig("policies", input, session.userId, "Policies content-gen");
+    // Décision de Will (2026-12-05) : aucun article sans validation humaine. Les trois réglages
+    // d'auto-publication restent ENREGISTRÉS tels quels en base mais n'ont plus aucun effet
+    // (relecture-obligatoire.ts) ; la console ne peut donc plus les modifier : on garde la valeur
+    // stockée, quoi que dise le formulaire.
+    const stocke = await readContentGenConfig<Partial<ContentPolicies>>("policies", {});
+    const sansEffet = {
+      factoryAutoPublishAllBlogTypes:
+        stocke.factoryAutoPublishAllBlogTypes ?? POLICIES_DEFAULTS.factoryAutoPublishAllBlogTypes,
+      newsAutoPublish: stocke.newsAutoPublish ?? POLICIES_DEFAULTS.newsAutoPublish,
+      ...(stocke.publicationSansRelectureAutorisee !== undefined
+        ? { publicationSansRelectureAutorisee: stocke.publicationSansRelectureAutorisee }
+        : {}),
+    };
+    const { publicationSansRelectureAutorisee: _ignore, ...entree } = input;
+    void _ignore;
+    await writeContentGenConfig(
+      "policies",
+      { ...entree, ...sansEffet },
+      session.userId,
+      "Policies content-gen",
+    );
     revalidatePath(`/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/settings/policies`);
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "updatePolicies" } });

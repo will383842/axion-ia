@@ -348,7 +348,9 @@ export function relectureExigeeParOrigine(inputPayload: unknown): boolean; // vr
 
 La règle « publication sans relecture » pour le plan ne pourra alors changer que par une PR, pas par une case (cf. § 8.4 : le réglage dédié `CONTENT_PLAN_365_PUBLICATION_AUTO` introduit par la décision du 2026-12-05). **Cette garde doit être en ligne avant le premier allumage** (§ 11).
 
-### 8.4 Publication automatique sous double condition (décision du propriétaire, 2026-12-05)
+### 8.4 Publication automatique sous double condition (décision du propriétaire, 2026-12-05) — ⛔ ANNULÉE LE SOIR MÊME
+
+> **Annulée par la décision de Will du 2026-12-05 (soir, « OUI A »).** Aucun article, plan 365 compris, ne se publie sans la validation explicite d'une personne : le worker de publication exige un `reviewedBy` réel (compte admin actif, approbation postérieure à la dernière version du contenu). `CONTENT_PLAN_365_PUBLICATION_AUTO` est lu mais **n'a plus aucun effet**, et la case `publicationSansRelectureAutorisee` non plus. Le texte ci-dessous est conservé comme historique : il ne décrit plus le comportement. Voir `src/server/content-gen/quality/validation-humaine.ts` et son test d'énumération.
 
 Les § 8.2 et 8.3 interdisent toute publication du plan sans humain. Décision du propriétaire : un article du plan 365 (généré par l'API, ou déposé après rédaction hors application) se publie **automatiquement seulement si la vérification des faits ET la porte qualité réussissent toutes les deux** ; sinon il attend sa décision (`needs_review`).
 

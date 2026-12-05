@@ -1,5 +1,9 @@
 /**
- * Plan 365 — garde de publication indépendante de la politique (PROD-365-BRANCHEMENT.md § 8.3, tests 27-28).
+ * Garde « aucun article sans validation humaine » au worker de publication (décision de Will,
+ * 2026-12-05). Remplace les tests de la garde plan 365 (§ 8.3, tests 27-28) et ceux de la publication
+ * automatique du plan 365 : la garde est désormais SANS EXCEPTION — ni la politique « sans
+ * relecture », ni le drapeau du plan 365, ni la vérification des faits, ni la porte qualité ne
+ * dispensent d'un valideur humain réel (compte admin actif).
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,6 +27,9 @@ const {
   redisExpireMock,
   cgUpdateMock,
   rqUpdateMock,
+  adminFindMock,
+  txMock,
+  porteMock,
 } = vi.hoisted(() => {
   const captured: { fn: ((job: Job) => Promise<void>) | null } = { fn: null };
   return {
@@ -44,6 +51,9 @@ const {
     redisExpireMock: vi.fn().mockResolvedValue(1),
     cgUpdateMock: vi.fn().mockResolvedValue(undefined),
     rqUpdateMock: vi.fn().mockResolvedValue(undefined),
+    adminFindMock: vi.fn(),
+    txMock: vi.fn(),
+    porteMock: vi.fn(),
   };
 });
 
@@ -72,8 +82,9 @@ vi.mock("@/lib/prisma", () => ({
     article: { count: articleCountMock, findFirst: vi.fn().mockResolvedValue(null) },
     reviewQueue: { findUnique: reviewFindMock, update: rqUpdateMock },
     contentGenJob: { update: cgUpdateMock },
+    adminUser: { findUnique: adminFindMock },
     reviewQueue2: {},
-    $transaction: vi.fn(),
+    $transaction: txMock,
   },
 }));
 
@@ -141,212 +152,171 @@ const JOB = {
 const POLITIQUE_LIBRE = {
   publicationSansRelectureAutorisee: true,
   factoryAutoPublishAllBlogTypes: true,
+  newsAutoPublish: true,
 };
 
-function review(reviewedBy: string | null) {
+const VALIDEUR = "0b9f2d6e-3c4a-4f1b-9a52-7d1e8c3a4b60";
+
+function review(reviewedBy: string | null, plan = true) {
   return {
     id: "rq-1",
     status: "approved",
     reviewedBy,
+    reviewedAt: new Date("2026-12-02T08:30:00.000Z"),
     job: {
       id: "cg-1",
+      completedAt: new Date("2026-12-02T08:00:00.000Z"),
       contentType: "blog_from_title",
       factCheckScore: null,
-      outputJsonRaw: { title: "Titre", slug: "titre", body: "x" },
-      inputPayload: { title: "Titre", plan365: { id: "E01", n: 1 } },
+      outputJsonRaw: {
+        title: "Titre",
+        slug: "titre",
+        body: "x",
+        bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
+        factCheckClaudePasse: true,
+      },
+      inputPayload: plan ? { title: "Titre", plan365: { id: "E01", n: 1 } } : { title: "Titre" },
     },
   };
 }
 
-describe("content-publish-worker — garde plan 365", () => {
+const codes = () =>
+  cgUpdateMock.mock.calls.map(
+    (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
+  );
+
+const ENV_AUTO: Record<string, string> = {
+  CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
+  CONTENT_GEN_FACTCHECK_CLAUDE: "true",
+  CONTENT_GEN_BLOG_CLAUDE: "true",
+  CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
+  CONTENT_PORTE_QUALITE: "true",
+};
+const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
+
+describe("content-publish-worker — garde « validation humaine »", () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z")); // 10h Paris, dans la fenêtre
     reviewFindMock.mockReset();
     cgUpdateMock.mockClear();
     rqUpdateMock.mockClear();
+    adminFindMock.mockReset();
+    txMock.mockReset();
+    porteMock.mockReset();
+    porteMock.mockResolvedValue({ action: "publier", verdict: publiable });
     readConfigMock.mockReset();
+    // Réglages au MAXIMUM permissif : ils ne doivent plus rien ouvrir.
     readConfigMock.mockImplementation(async (key: string, def: unknown) =>
       key === "policies" ? POLITIQUE_LIBRE : def,
     );
     redisIncrMock.mockResolvedValue(1);
     process.env.MAX_PUBLISH_PER_DAY = "30";
-  });
-  afterEach(() => vi.useRealTimers());
-
-  it("27 : plan365 sans reviewedBy, même avec la politique « sans relecture » → needs_review, rien d'inséré", async () => {
-    reviewFindMock.mockResolvedValue(review(null));
-    await (
-      await getProcessor()
-    )(JOB);
-    expect(cgUpdateMock).toHaveBeenCalledWith({
-      where: { id: "cg-1" },
-      data: { status: "needs_review", errorMessage: "relecture_humaine_plan_365" },
-    });
-    expect(rqUpdateMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { id: "rq-1" },
-        data: expect.objectContaining({ status: "pending" }),
-      }),
-    );
-  });
-
-  it("28 : avec reviewedBy, la garde ne s'applique pas", async () => {
-    reviewFindMock.mockResolvedValue(review("will"));
-    // Le reste du pipeline n'est pas simulé : il peut lever, ce n'est pas le sujet.
-    await (await getProcessor())(JOB).catch(() => undefined);
-    const messages = cgUpdateMock.mock.calls.map(
-      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
-    );
-    expect(messages).not.toContain("relecture_humaine_plan_365");
-  });
-
-  it("un job sans plan365, politique libre, sans reviewedBy : la garde du plan ne s'applique pas", async () => {
-    const r = review(null);
-    r.job.inputPayload = { title: "Titre" } as never;
-    reviewFindMock.mockResolvedValue(r);
-    await (await getProcessor())(JOB).catch(() => undefined);
-    const messages = cgUpdateMock.mock.calls.map(
-      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
-    );
-    expect(messages).not.toContain("relecture_humaine_plan_365");
-  });
-});
-
-// ─── Publication automatique du plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) ──────────────────
-
-describe("content-publish-worker — plan 365, publication automatique", () => {
-  const ENV_AUTO: Record<string, string> = {
-    CONTENT_PLAN_365_PUBLICATION_AUTO: "true",
-    CONTENT_GEN_FACTCHECK_CLAUDE: "true",
-    CONTENT_GEN_BLOG_CLAUDE: "true",
-    CONTENT_GEN_CLAUDE_TYPES: "blog_from_title",
-  };
-  const CLES = [...Object.keys(ENV_AUTO), "CONTENT_PORTE_QUALITE"];
-  const publiable = { verdict: "publiable", motifs: [], criteres: [{ id: "B01", statut: "ok" }] };
-
-  function revue(marqueur: boolean, plan = true) {
-    const r = review(null);
-    r.job.outputJsonRaw = {
-      title: "Titre",
-      slug: "titre",
-      body: "x",
-      bodyHtml: "<p>Le coût moyen est de 40 % en 2025.</p>",
-      ...(marqueur ? { factCheckClaudePasse: true } : {}),
-    } as never;
-    if (!plan) r.job.inputPayload = { title: "Titre" } as never;
-    return r;
-  }
-  const codes = () =>
-    cgUpdateMock.mock.calls.map(
-      (c) => (c[0] as { data: { errorMessage?: string } }).data.errorMessage,
-    );
-  async function lancer(issuePorte: unknown) {
-    vi.resetModules();
-    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
-      appliquerPointFinalPorte: vi.fn().mockResolvedValue(issuePorte),
-    }));
-    await (await getProcessor())(JOB).catch(() => undefined);
-  }
-
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-12-02T09:00:00.000Z"));
-    reviewFindMock.mockReset();
-    cgUpdateMock.mockClear();
-    rqUpdateMock.mockClear();
-    readConfigMock.mockReset();
-    // Politique « obligatoire » (rien d'autorisé) : seul le réglage dédié peut ouvrir le plan.
-    readConfigMock.mockImplementation(async (_k: string, def: unknown) => def);
-    redisIncrMock.mockResolvedValue(1);
-    process.env.MAX_PUBLISH_PER_DAY = "30";
     Object.assign(process.env, ENV_AUTO);
+    vi.doMock("@/server/content-gen/porte-qualite-point-final-io", () => ({
+      appliquerPointFinalPorte: porteMock,
+    }));
   });
   afterEach(() => {
     vi.useRealTimers();
     vi.doUnmock("@/server/content-gen/porte-qualite-point-final-io");
-    for (const k of CLES) delete process.env[k];
+    for (const k of Object.keys(ENV_AUTO)) delete process.env[k];
   });
 
-  it("réglage éteint : relecture humaine du plan, même vérification et porte réussies", async () => {
-    process.env.CONTENT_PLAN_365_PUBLICATION_AUTO = "false";
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toHaveLength(1);
-    expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
-  });
-
-  it("vérification des faits éteinte : relecture", async () => {
-    process.env.CONTENT_GEN_FACTCHECK_CLAUDE = "false";
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toHaveLength(1);
-    expect(["relecture_humaine_plan_365", "relecture_humaine_obligatoire"]).toContain(codes()[0]);
-  });
-
-  it("politique « sans relecture » cochée, réglage éteint : le plan reste en relecture", async () => {
-    process.env.CONTENT_PLAN_365_PUBLICATION_AUTO = "false";
-    readConfigMock.mockImplementation(async (k: string, def: unknown) =>
-      k === "policies" ? POLITIQUE_LIBRE : def,
+  async function lancer() {
+    await (await getProcessor())(JOB).catch(() => undefined);
+  }
+  const refuse = () => {
+    expect(codes()).toEqual(["validation_humaine_absente"]);
+    expect(rqUpdateMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "rq-1" },
+        data: expect.objectContaining({ status: "pending", reviewedBy: null }),
+      }),
     );
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toEqual(["relecture_humaine_plan_365"]);
+    // Rien n'est inséré, rien n'est même évalué après la garde.
+    expect(txMock).not.toHaveBeenCalled();
+    expect(porteMock).not.toHaveBeenCalled();
+  };
+
+  it("plan 365 sans reviewedBy, tout allumé (politique libre, drapeau, faits, porte « publier ») → relecture, rien d'inséré", async () => {
+    reviewFindMock.mockResolvedValue(review(null));
+    await lancer();
+    refuse();
   });
 
-  it("vérification des faits sans verdict : jamais publié", async () => {
-    reviewFindMock.mockResolvedValue(revue(false));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toContain("fact_check_claude_non_passe");
-    expect(codes()).not.toContain(undefined);
+  it("autre origine que le plan 365, politique libre, sans reviewedBy → relecture", async () => {
+    reviewFindMock.mockResolvedValue(review(null, false));
+    await lancer();
+    refuse();
   });
 
-  it("porte éteinte : refus, relecture", async () => {
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "inerte" });
-    expect(codes()).toContain("plan365_auto_porte_eteinte");
+  it.each([
+    "",
+    "   ",
+    "auto",
+    "system",
+    "plan365",
+    "cron",
+    "llm-generator:x@1.0",
+    "will",
+    "user_1",
+  ])("reviewedBy %j n'est pas un valideur réel → relecture", async (nom) => {
+    reviewFindMock.mockResolvedValue(review(nom));
+    await lancer();
+    refuse();
+    expect(adminFindMock).not.toHaveBeenCalled();
   });
 
-  it("porte « a_corriger » : refus", async () => {
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: { ...publiable, verdict: "a_corriger" } });
-    expect(codes()).toContain("plan365_auto_porte_non_publiable");
+  it("identifiant bien formé mais compte introuvable → relecture", async () => {
+    reviewFindMock.mockResolvedValue(review(VALIDEUR));
+    adminFindMock.mockResolvedValue(null);
+    await lancer();
+    refuse();
   });
 
-  it("porte « publiable » avec un critère toléré : refus", async () => {
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({
-      action: "publier",
-      verdict: { ...publiable, criteres: [{ id: "B05", statut: "non_evalue" }] },
-    });
-    expect(codes()).toContain("plan365_auto_porte_critere_tolere");
+  it("approbation ANTÉRIEURE à la dernière version du contenu (régénéré après le clic) → relecture", async () => {
+    const r = review(VALIDEUR);
+    r.job.completedAt = new Date("2026-12-02T08:45:00.000Z"); // régénéré après l'approbation (08:30)
+    reviewFindMock.mockResolvedValue(r);
+    adminFindMock.mockResolvedValue({ status: "active", role: "admin" });
+    await lancer();
+    refuse();
   });
 
-  it("porte qui retient : les filets existants gardent la main", async () => {
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "retenir", code: "porte_bloque:B01", raison: "r" });
-    expect(codes()).toContain("porte_bloque:B01");
+  it("fiche approuvée sans date d'approbation → relecture", async () => {
+    const r = review(VALIDEUR) as { reviewedAt: Date | null };
+    r.reviewedAt = null;
+    reviewFindMock.mockResolvedValue(r);
+    adminFindMock.mockResolvedValue({ status: "active", role: "admin" });
+    await lancer();
+    refuse();
   });
 
-  it("tout réuni : aucune des gardes de relecture ne retient", async () => {
-    reviewFindMock.mockResolvedValue(revue(true));
-    await lancer({ action: "publier", verdict: publiable });
-    const c = codes();
-    for (const refus of [
-      "relecture_humaine_plan_365",
-      "relecture_humaine_obligatoire",
-      "fact_check_claude_non_passe",
-      "plan365_auto_porte_eteinte",
-      "plan365_auto_porte_non_publiable",
-      "plan365_auto_porte_critere_tolere",
-    ]) {
-      expect(c).not.toContain(refus);
-    }
+  it("compte suspendu → relecture", async () => {
+    reviewFindMock.mockResolvedValue(review(VALIDEUR));
+    adminFindMock.mockResolvedValue({ status: "suspended", role: "admin" });
+    await lancer();
+    refuse();
   });
 
-  it("autre origine que le plan 365 : le réglage n'ouvre rien (relecture obligatoire)", async () => {
-    reviewFindMock.mockResolvedValue(revue(true, false));
-    await lancer({ action: "publier", verdict: publiable });
-    expect(codes()).toContain("relecture_humaine_obligatoire");
+  it("compte « lecteur » (sans droit d'éditer) → relecture", async () => {
+    reviewFindMock.mockResolvedValue(review(VALIDEUR));
+    adminFindMock.mockResolvedValue({ status: "active", role: "reader" });
+    await lancer();
+    refuse();
   });
+
+  it.each(["super_admin", "admin", "editor"])(
+    "valideur réel et actif (%s) → la garde laisse passer",
+    async (role) => {
+      reviewFindMock.mockResolvedValue(review(VALIDEUR));
+      adminFindMock.mockResolvedValue({ status: "active", role });
+      await lancer(); // le reste du pipeline n'est pas simulé : il peut lever, ce n'est pas le sujet
+      expect(codes()).not.toContain("validation_humaine_absente");
+      expect(adminFindMock).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { id: VALIDEUR } }),
+      );
+    },
+  );
 });

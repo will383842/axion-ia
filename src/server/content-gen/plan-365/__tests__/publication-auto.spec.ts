@@ -1,5 +1,9 @@
 /**
- * Plan 365 — publication automatique : chaque cas de refus rougit si la garde saute.
+ * Plan 365 — publication automatique NEUTRALISÉE (décision de Will, 2026-12-05, « OUI A »).
+ *
+ * Ces tests remplacent ceux de la double condition (faits + porte → publication sans relecture).
+ * Ils prouvent l'inverse, plus strict : avec TOUS les drapeaux allumés, la vérification des faits
+ * réussie et la porte rendant « publier » sans critère toléré, RIEN ne se publie sans valideur.
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -10,6 +14,7 @@ import {
   verifierPorteSansTolerance,
 } from "../publication-auto";
 import { resolveJudgeOutcome } from "../../quality/judge-outcome";
+import { tierNaissancePublication } from "../../quality/relecture-obligatoire";
 import type { IssuePointFinal } from "../../porte-qualite/point-final";
 
 const ENV_OK = {
@@ -34,8 +39,8 @@ const verdict = (v: string, motifs: unknown[] = [], statuts = ["ok"] as const) =
   }) as never;
 const publier = (v: never): IssuePointFinal => ({ action: "publier", verdict: v });
 
-describe("réglage CONTENT_PLAN_365_PUBLICATION_AUTO", () => {
-  it("éteint par défaut, « true » exact seulement", () => {
+describe("réglage CONTENT_PLAN_365_PUBLICATION_AUTO : lu, jamais obéi", () => {
+  it("n'allume rien, quelle que soit sa valeur", () => {
     expect(DRAPEAU_PUBLICATION_AUTO_PLAN_365).toBe("CONTENT_PLAN_365_PUBLICATION_AUTO");
     for (const v of [undefined, "", "false", "TRUE", "1", " true", "true "]) {
       expect(
@@ -43,80 +48,45 @@ describe("réglage CONTENT_PLAN_365_PUBLICATION_AUTO", () => {
         `${v}`,
       ).toBe(false);
     }
-    expect(publicationAutoPlan365Allumee(ENV_OK)).toBe(true);
-  });
-});
-
-describe("avant la porte : origine, réglage, vérification des faits", () => {
-  it("tout réuni : autorisé", () => {
-    expect(verifierConditionsAvantPorte(base)).toEqual({ autorise: true, refus: null });
-  });
-  it("autre origine que le plan 365 : jamais, même tout allumé", () => {
-    for (const p of [{}, null, undefined, { plan365: null }, { plan365: [] }, { plan365: "x" }]) {
-      expect(verifierConditionsAvantPorte({ ...base, inputPayload: p }).refus).toBe("pas_plan_365");
-    }
-  });
-  it("réglage éteint : refus", () => {
-    const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" };
-    expect(verifierConditionsAvantPorte({ ...base, env }).refus).toBe("reglage_eteint");
-  });
-  it("sans le réglage dédié (clé absente), rien ne s'ouvre", () => {
-    const env = { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: undefined };
-    expect(verifierConditionsAvantPorte({ ...base, env }).autorise).toBe(false);
-  });
-  it("vérification des faits éteinte (un des trois drapeaux, ou type hors liste) : refus", () => {
-    for (const env of [
-      { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
-      { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: undefined },
-      { ...ENV_OK, CONTENT_GEN_BLOG_CLAUDE: "false" },
-      { ...ENV_OK, CONTENT_GEN_CLAUDE_TYPES: "blog_article" },
-    ]) {
-      expect(verifierConditionsAvantPorte({ ...base, env }).refus).toBe("fact_check_eteint");
-    }
-  });
-  it("verdict de vérification absent, faux, en erreur ou partiel : refus", () => {
-    for (const output of [
-      undefined,
-      null,
-      {},
-      "texte",
-      { factCheckClaudePasse: false },
-      { factCheckClaudePasse: "true" },
-      { factCheckClaudePasse: 1 },
-      { factCheckClaude: { erreur: true } },
-    ]) {
-      expect(verifierConditionsAvantPorte({ ...base, output }).refus, JSON.stringify(output)).toBe(
-        "fact_check_absent",
-      );
-    }
-  });
-});
-
-describe("vérification à vide ou tronquée : le marqueur seul ne suffit pas", () => {
-  it("aucune affirmation vérifiable dans le texte : refus", () => {
-    const output = { factCheckClaudePasse: true, bodyHtml: "<p>Un texte sans aucun chiffre.</p>" };
-    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_rien_verifie");
+    expect(publicationAutoPlan365Allumee(ENV_OK)).toBe(false);
     expect(
-      verifierConditionsAvantPorte({ ...base, output: { factCheckClaudePasse: true } }).refus,
-    ).toBe("fact_check_rien_verifie");
-  });
-  it("plafond de l'extracteur atteint (texte coupé) : refus", () => {
-    const phrases = Array.from({ length: 40 }, (_, i) => `Le taux ${i + 1} est de ${i + 1} %.`);
-    const output = { factCheckClaudePasse: true, bodyHtml: phrases.join(" ") };
-    expect(verifierConditionsAvantPorte({ ...base, output }).refus).toBe("fact_check_tronque");
-  });
-  it("les affirmations de la FAQ comptent comme celles du corps", () => {
-    const output = {
-      factCheckClaudePasse: true,
-      bodyHtml: "<p>Sans chiffre.</p>",
-      faq: [{ answer: "Le coût est de 12 % en 2025." }],
-    };
-    expect(verifierConditionsAvantPorte({ ...base, output }).autorise).toBe(true);
+      publicationAutoPlan365Allumee({ ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "true" }),
+    ).toBe(false);
   });
 });
 
-describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
-  it("publiable, aucun motif, tous critères « ok » : autorisé", () => {
+describe("avant la porte : plus jamais d'autorisation", () => {
+  it("tout réuni (origine, réglage, faits vérifiés) : REFUS « validation_humaine_obligatoire »", () => {
+    expect(verifierConditionsAvantPorte(base)).toEqual({
+      autorise: false,
+      refus: "validation_humaine_obligatoire",
+    });
+  });
+  it("autre origine que le plan 365 : refus aussi", () => {
+    for (const p of [{}, null, undefined, { plan365: null }, { plan365: [] }, { plan365: "x" }]) {
+      expect(verifierConditionsAvantPorte({ ...base, inputPayload: p }).autorise).toBe(false);
+    }
+  });
+  it("aucune combinaison d'environnement, de sortie ou d'origine n'autorise", () => {
+    const envs = [
+      ENV_OK,
+      {},
+      { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" },
+      { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
+    ];
+    const sorties = [SORTIE, undefined, {}, { factCheckClaudePasse: false }];
+    const origines = [PLAN, {}, null];
+    for (const env of envs)
+      for (const output of sorties)
+        for (const inputPayload of origines)
+          expect(
+            verifierConditionsAvantPorte({ ...base, env, output, inputPayload }).autorise,
+          ).toBe(false);
+  });
+});
+
+describe("la porte qualité, mode bloquant, aucun critère toléré (contrôle de préparation)", () => {
+  it("publiable, aucun motif, tous critères « ok » : la porte seule est satisfaite", () => {
     expect(verifierPorteSansTolerance(publier(verdict("publiable")))).toEqual({
       autorise: true,
       refus: null,
@@ -146,13 +116,10 @@ describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
       verifierPorteSansTolerance(publier(verdict("publiable", [], ["ok", "non_evalue"] as never)))
         .refus,
     ).toBe("porte_critere_tolere");
-    expect(
-      verifierPorteSansTolerance(publier(verdict("publiable", [], ["echec"] as never))).refus,
-    ).toBe("porte_critere_tolere");
   });
 });
 
-describe("routage du verdict du juge", () => {
+describe("routage du verdict du juge : jamais « approved »", () => {
   const juge = {
     verdict: "publish" as const,
     judgeRan: true,
@@ -161,85 +128,32 @@ describe("routage du verdict du juge", () => {
     isRss: false,
     policies: {},
   };
-  it("sans le drapeau plan 365, relecture (défaut)", () => {
+  it("plan 365, tout allumé, verdict « publier » : needs_review", () => {
     expect(resolveJudgeOutcome(juge)).toBe("needs_review");
-    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: false })).toBe("needs_review");
-  });
-  it("avec le drapeau plan 365 : approuvé, sauf blocage dur ou juge absent", () => {
-    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true })).toBe("approved");
-    expect(
-      resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, doctrineCheckPassed: false }),
-    ).toBe("needs_review");
-    expect(
-      resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, doctrineCheckPassed: null }),
-    ).toBe("approved");
-    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true, judgeRan: false })).toBe(
-      "needs_review",
-    );
+    // @ts-expect-error — l'ancien drapeau `plan365AutoPublication` n'existe plus dans l'entrée
+    expect(resolveJudgeOutcome({ ...juge, plan365AutoPublication: true })).toBe("needs_review");
   });
 });
 
-describe("preuve de la double condition (naissance indexable, Q2)", () => {
-  const ok = verdict("publiable");
-  const arg = { ...base, porte: publier(ok) };
+describe("preuve de la double condition : toujours fausse, et sans effet sur le tier", () => {
+  const arg = { ...base, porte: publier(verdict("publiable")) };
 
-  it("tout réuni : vraie", () => {
-    expect(doubleConditionPlan365Verifiee(arg)).toBe(true);
+  it("tout réuni, porte comprise : FAUSSE", () => {
+    expect(doubleConditionPlan365Verifiee(arg)).toBe(false);
   });
-  it("autre origine que le plan 365 : fausse", () => {
-    for (const inputPayload of [{ title: "T" }, null, { plan365: "oui" }, { plan365: [] }]) {
-      expect(doubleConditionPlan365Verifiee({ ...arg, inputPayload })).toBe(false);
-    }
-  });
-  it("un champ d'entrée qui prétend avoir tout vérifié ne suffit pas", () => {
-    const inputPayload = {
-      plan365: { id: "E01" },
-      factCheckClaudePasse: true,
-      doubleCondition: true,
-    };
-    expect(
-      doubleConditionPlan365Verifiee({
-        ...arg,
-        inputPayload,
-        output: { bodyHtml: "<p>x 40 %.</p>" },
-      }),
-    ).toBe(false);
-  });
-  it("chaque contrôle manquant : fausse", () => {
-    expect(doubleConditionPlan365Verifiee({ ...arg, env: {} })).toBe(false);
-    expect(
-      doubleConditionPlan365Verifiee({
-        ...arg,
-        env: { ...ENV_OK, CONTENT_PLAN_365_PUBLICATION_AUTO: "false" },
-      }),
-    ).toBe(false);
-    expect(
-      doubleConditionPlan365Verifiee({
-        ...arg,
-        env: { ...ENV_OK, CONTENT_GEN_FACTCHECK_CLAUDE: "false" },
-      }),
-    ).toBe(false);
-    expect(doubleConditionPlan365Verifiee({ ...arg, output: { bodyHtml: SORTIE.bodyHtml } })).toBe(
-      false,
-    );
-    expect(
-      doubleConditionPlan365Verifiee({
-        ...arg,
-        output: { ...SORTIE, bodyHtml: "<p>Bonjour.</p>" },
-      }),
-    ).toBe(false);
-  });
-  it("porte : inerte, reportée, retenue, critère toléré ou motif : fausse", () => {
+  it("aucune variation ne la rend vraie", () => {
     const portes: IssuePointFinal[] = [
       { action: "inerte" } as never,
       { action: "reporter", raison: "x" } as never,
-      { action: "retenir", code: "c", raison: "x" } as never,
-      publier(verdict("publiable", [], ["ok", "echec"] as never)),
-      publier(verdict("publiable", [{ code: "m" }])),
+      publier(verdict("publiable")),
       publier(verdict("a_corriger")),
     ];
-    for (const porte of portes) {
-      expect(doubleConditionPlan365Verifiee({ ...arg, porte })).toBe(false);
-    }
+    for (const porte of portes)
+      for (const env of [ENV_OK, {}])
+        expect(doubleConditionPlan365Verifiee({ ...arg, porte, env })).toBe(false);
+  });
+  it("sans valideur humain réel, le tier de naissance n'est jamais indexable", () => {
+    expect(tierNaissancePublication({ reviewedBy: null })).toBe("tier_2_noindex_follow");
+    expect(tierNaissancePublication({ reviewedBy: "plan365" })).toBe("tier_2_noindex_follow");
   });
 });

@@ -9,9 +9,6 @@
 
 "use server";
 
-import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
-import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
-import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
 import * as Sentry from "@sentry/nextjs";
 
 import { Queue } from "bullmq";
@@ -258,131 +255,22 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
 }
 
 /**
- * Bulk approve reviews (P1-12 fix audit opérationnel 2026-05-14).
+ * Approbation en masse sur la note : DÉSACTIVÉE (décision de Will, 2026-12-05).
  *
- * § 12.1 master prompt v1.8 — "Bulk approve : score >= 75 (modifiable admin)".
- * Approuve toutes les reviews pending dont le qualityScore associé au job
- * dépasse `minScore` (défaut 75). Enqueue publish-worker en cascade pour
- * chacune.
+ * Aucun article ne se publie sans la validation explicite d'une personne, article par article :
+ * approuver « tout ce qui dépasse une note » n'est pas une validation de chaque article (c'était
+ * l'ancien « bulk approve » du § 12.1, P1-12). La fonction reste exportée pour ne casser aucun
+ * import, mais elle ne lit ni n'écrit rien : elle refuse. Seul `approveReview` (une fiche, un
+ * valideur, un clic) approuve.
  */
 export async function bulkApproveReviews(
-  minScore: number = 75,
-  limit: number = 100,
+  _minScore: number = 75,
+  _limit: number = 100,
 ): Promise<{ approved: number }> {
-  const session = await requireAdmin();
-  try {
-    // Sprint Final P1-3 — Zod runtime validation (structurel) avant checks métier.
-    ScoreSchema.parse(minScore);
-    LimitSchema.parse(limit);
-    if (minScore < 0 || minScore > 100) throw new Error("score_range");
-    if (limit < 1 || limit > 500) throw new Error("limit_range");
-    // Les contenus écartés (Journée IA, fact-check Claude absent) sont filtrés AVANT la limite :
-    // sinon, au-delà de `limit` revues écartées, chaque lancement relirait les mêmes lignes.
-    const candidates: Array<{
-      id: string;
-      job: { id: string; contentType: string; outputJsonRaw: unknown } | null;
-    }> = [];
-    let ecartees = 0;
-    for (let lot = 0; lot < 10 && candidates.length < limit; lot++) {
-      const page = await prisma.reviewQueue.findMany({
-        where: {
-          status: "pending",
-          job: { qualityScore: { gte: minScore } },
-        },
-        include: {
-          job: {
-            select: {
-              id: true,
-              contentType: true,
-              outputJsonRaw: true,
-              inputPayload: true,
-              campaign: { select: { name: true } },
-            },
-          },
-        },
-        orderBy: { createdAt: "asc" },
-        skip: lot * limit,
-        take: limit,
-      });
-      for (const r of page) {
-        if (candidates.length >= limit) break;
-        // PR 5 : jamais sans preuve de fact-check Claude (drapeau actif pour son type).
-        // Offre « Journée IA » : jamais en groupe, quelle que soit la note.
-        const ecarte =
-          r.job &&
-          (publicationSansPreuveFactCheck({
-            contentType: r.job.contentType,
-            output: r.job.outputJsonRaw,
-            existingArticle: false,
-            reviewedBy: null,
-          }) ||
-            // Plan 365 : jamais en lot, seule l'approbation unitaire lève la relecture (D1).
-            relectureExigeeParOrigine(r.job.inputPayload) ||
-            exigeRelectureHumaine({
-              output: r.job.outputJsonRaw,
-              inputPayload: r.job.inputPayload,
-              campaignName: r.job.campaign?.name ?? null,
-            }));
-        if (ecarte) ecartees++;
-        else candidates.push(r);
-      }
-      if (page.length < limit) break;
-    }
-    // Fix 2026-08-15 (audit e2e, E9) — isolation par item (motif déjà appliqué à
-    // `retryAllFailed`) : avant, une exception à l'item k laissait la revue k
-    // `approved` SANS job publish ET interrompait k+1..N. On isole chaque item,
-    // on approuve de façon atomique (filtre `status: "pending"` — une revue déjà
-    // transitionnée par un autre admin est simplement sautée), et on retourne le
-    // compte RÉEL d'approbations, pas le nombre de candidats.
-    let approved = 0;
-    const failures: string[] = [];
-    for (const r of candidates) {
-      try {
-        const res = await prisma.reviewQueue.updateMany({
-          where: { id: r.id, status: "pending" },
-          data: {
-            status: "approved",
-            reviewedBy: session.userId,
-            reviewNotes: `[bulk approve] score >= ${minScore}`,
-            reviewedAt: new Date(),
-          },
-        });
-        if (res.count === 0) continue; // déjà transitionnée entre-temps
-        approved++;
-        await enqueuePublish(r.id, true); // tout publié = indexé (tier-1), cf. approveReview
-      } catch (e) {
-        // Une revue approuvée dont l'enqueue a échoué reste `approved` en DB —
-        // rattrapable via « Approuver + rendre visible » (promoteToTier1).
-        failures.push(r.id);
-        Sentry.captureException(e, {
-          tags: { area: "content-gen", action: "bulkApproveReviews.item" },
-          extra: { reviewQueueId: r.id },
-        });
-      }
-    }
-    if (failures.length > 0) {
-      console.warn(
-        `[review.bulkApprove] ${failures.length}/${candidates.length} items en échec : ${failures.join(", ")}`,
-      );
-    }
-    await logActivity({
-      session,
-      action: "content-gen.review.bulk-approve",
-      targetType: "ReviewQueue",
-      changes: {
-        minScore,
-        count: approved,
-        selected: candidates.length,
-        failed: failures.length,
-        skippedForHumanReview: ecartees,
-      },
-    });
-    revalidatePath(adminBase());
-    return { approved };
-  } catch (e) {
-    Sentry.captureException(e, { tags: { area: "content-gen", action: "bulkApproveReviews" } });
-    throw e;
-  }
+  await requireAdmin();
+  throw new Error(
+    "approbation_en_masse_desactivee: aucun article ne se publie sans validation explicite, une fiche à la fois",
+  );
 }
 
 /**

@@ -1,20 +1,14 @@
 /**
- * Plan 365 — publication AUTOMATIQUE sous double condition (décision du propriétaire, 2026-12-05).
+ * Plan 365 — publication automatique : NEUTRALISÉE (décision de Will, 2026-12-05, « OUI A »).
  *
- * Un article du plan 365 (généré par l'API, ou déposé après rédaction hors application) se publie
- * sans relecture humaine SEULEMENT si la vérification des faits ET la porte qualité réussissent
- * toutes les deux. Sinon il attend sa décision (`needs_review`). Cette règle ne vaut QUE pour
- * l'origine `plan365` : elle n'ouvre rien aux autres contenus (la case
- * `publicationSansRelectureAutorisee` garde son sens pour eux, et ne libère toujours pas le plan).
+ * Elle avait été décidée le même jour (double condition : vérification des faits ET porte
+ * qualité, sans relecture humaine). La décision du soir la retire : AUCUN article ne se publie
+ * sans la validation explicite d'une personne. Le drapeau `CONTENT_PLAN_365_PUBLICATION_AUTO`
+ * reste lisible (la CI le déclare encore côté worker) mais n'a plus AUCUN effet : même allumé,
+ * `verifierConditionsAvantPorte` refuse (`validation_humaine_obligatoire`).
  *
- * Réglage dédié `CONTENT_PLAN_365_PUBLICATION_AUTO`, ÉTEINT par défaut, « true » exact.
- * Module PUR : aucune base, aucun Redis. Échec fermé : toute donnée absente ou illisible = NON.
- *
- * Deux temps, une seule définition :
- *  1. `verifierConditionsAvantPorte` : origine, réglage, vérification des faits. Lu à la génération
- *     (pour router vers « approuvé ») ET à la publication (qui rejoue tout).
- *  2. `verifierPorteSansTolerance` : lu UNIQUEMENT à la publication, sur le verdict de la porte
- *     rendu par le point final (mode « réel », bloquant).
+ * Le module reste pur et ses vérifications (faits, porte sans tolérance) restent disponibles :
+ * elles décrivent ce qu'une PRÉPARATION de relecture peut contrôler, jamais ce qui dispense d'elle.
  */
 
 import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
@@ -29,11 +23,13 @@ export const DRAPEAU_PUBLICATION_AUTO_PLAN_365 = "CONTENT_PLAN_365_PUBLICATION_A
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-export function publicationAutoPlan365Allumee(env: Env): boolean {
-  return env[DRAPEAU_PUBLICATION_AUTO_PLAN_365] === "true";
+/** Le drapeau est lu, jamais obéi : la publication automatique du plan 365 n'existe plus. */
+export function publicationAutoPlan365Allumee(_env: Env): boolean {
+  return false;
 }
 
 export type RefusPublicationAuto =
+  | "validation_humaine_obligatoire"
   | "pas_plan_365"
   | "reglage_eteint"
   | "fact_check_eteint"
@@ -83,8 +79,9 @@ export function verifierConditionsAvantPorte(args: {
   readonly output: unknown;
   readonly env: Env;
 }): DecisionPublicationAuto {
+  // Décision du 2026-12-05 : jamais sans validation humaine, quel que soit le reste.
   if (!relectureExigeeParOrigine(args.inputPayload)) return refuse("pas_plan_365");
-  if (!publicationAutoPlan365Allumee(args.env)) return refuse("reglage_eteint");
+  if (!publicationAutoPlan365Allumee(args.env)) return refuse("validation_humaine_obligatoire");
   if (!factCheckClaudeActif(args.contentType, args.env)) return refuse("fact_check_eteint");
   if (!factCheckClaudePasse(args.output)) return refuse("fact_check_absent");
   // Le marqueur dit « aucune réserve », pas « quelque chose a été vérifié » : sans affirmation
