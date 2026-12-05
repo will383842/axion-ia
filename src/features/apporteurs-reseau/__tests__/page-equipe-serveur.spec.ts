@@ -125,7 +125,7 @@ beforeEach(() => {
   m.inv.updateMany.mockResolvedValue({ count: 0 });
   m.city.findMany.mockResolvedValue([]);
   m.ap.findUnique.mockResolvedValue(null);
-  m.traiter.mockResolvedValue({ ok: true });
+  m.traiter.mockResolvedValue({ ok: true, avertissements: [] });
   m.depot.mockResolvedValue({ ok: true, slug: "julie" });
   m.telegram.mockResolvedValue("envoye");
 });
@@ -251,7 +251,12 @@ describe("accord et photo", () => {
 describe("création de la fiche", () => {
   it("crée UNE fiche a_valider reliée au dossier, accords horodatés et versionnés", async () => {
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
-    expect(r).toEqual({ ok: true, photo: "deposee", appliquee: true });
+    expect(r).toMatchObject({
+      ok: true,
+      photo: "deposee",
+      appliquee: true,
+      avertissementsPhoto: expect.any(Array),
+    });
     expect(m.tm.create).toHaveBeenCalledTimes(1);
     const d = m.tm.create.mock.calls[0]![0].data;
     expect(d).toMatchObject({
@@ -305,7 +310,12 @@ describe("création de la fiche", () => {
       photoStoragePath: "originaux/x",
     });
     const r = await demanderMaPage(demande({ photo: null }) as never);
-    expect(r).toEqual({ ok: true, photo: "aucune", appliquee: true });
+    expect(r).toMatchObject({
+      ok: true,
+      photo: "aucune",
+      appliquee: true,
+      avertissementsPhoto: expect.any(Array),
+    });
     expect(m.ce.createMany.mock.calls[0]![0].data).toHaveLength(1);
     expect(m.depot).not.toHaveBeenCalled();
   });
@@ -396,7 +406,12 @@ describe("création de la fiche", () => {
   it("fiche déjà publiée : rien n'est écrasé, la photo n'est pas appliquée, aucun accord photo tracé", async () => {
     m.tm.findUnique.mockResolvedValue(publiee());
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
-    expect(r).toEqual({ ok: true, photo: "non-appliquee", appliquee: false });
+    expect(r).toMatchObject({
+      ok: true,
+      photo: "non-appliquee",
+      appliquee: false,
+      avertissementsPhoto: expect.any(Array),
+    });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.depot).not.toHaveBeenCalled();
     const accords = m.ce.createMany.mock.calls[0]![0].data as { formRef: string }[];
@@ -441,7 +456,12 @@ describe("création de la fiche", () => {
     m.depot.mockResolvedValue({ ok: false, erreur: "x" });
     m.ev.create.mockResolvedValue({});
     const r = await demanderMaPage(demande({ photo: PHOTO }) as never);
-    expect(r).toEqual({ ok: true, photo: "echec", appliquee: true });
+    expect(r).toMatchObject({
+      ok: true,
+      photo: "echec",
+      appliquee: true,
+      avertissementsPhoto: expect.any(Array),
+    });
     expect(m.tm.updateMany).toHaveBeenLastCalledWith({
       where: { id: "fiche-1", status: { not: "publie" } },
       data: {

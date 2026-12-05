@@ -21,6 +21,7 @@ import {
   fenetreDeCreation,
   finEffective,
   journeeCompte,
+  journeesAuProrata,
   jourParisDe,
   lendemainDe,
   PREFIXE_MOTIF_PRIME_A_REPRENDRE,
@@ -28,6 +29,7 @@ import {
   seuilAtteint,
 } from "./challenge-regles";
 import { netDeLaCommande, PREFIXE_PALIER_COMPLEMENT } from "./commandes";
+import { horsGesteCommercial } from "./geste-commercial";
 import { ACTIVITE_PRIME_CHALLENGE } from "./prime-challenge";
 import { lirePaiementsIntegrauxParFacture } from "./paiement-integral";
 import { PREFIXE_PALIER_REPRISE } from "./resiliation";
@@ -39,8 +41,13 @@ export interface PreuveJournee {
   factureId: string;
   numero: string;
   jourFacture: string;
+  /** Journées COMPTÉES (après prorata des avoirs). */
   journees: number;
   payeeIntegralementLe: string | null;
+  /** Journées du devis avant prorata. Absent des preuves écrites avant F5. */
+  journeesDevis?: number;
+  /** La facture qui porte la commission (la dernière d'une commande en plusieurs factures). Absente des anciennes preuves. */
+  factureCleId?: string;
 }
 
 export interface JourneeLue extends PreuveJournee {
@@ -81,6 +88,8 @@ export function compterParApporteur(
       jourFacture: l.jourFacture,
       journees: l.journees,
       payeeIntegralementLe: l.payeeIntegralementLe,
+      ...(l.journeesDevis !== undefined ? { journeesDevis: l.journeesDevis } : {}),
+      ...(l.factureCleId !== undefined ? { factureCleId: l.factureCleId } : {}),
     });
     out.set(l.apporteurId, cur);
   }
@@ -135,7 +144,8 @@ async function lireJournees(): Promise<JourneeLue[]> {
   // Les avoirs ne portent pas `devisId` (genererAvoirFacture ne le recopie pas) : lus par `avoirDeId`,
   // comme `avoir-client.ts`.
   const avoirsLus = await prisma.factureFormation.findMany({
-    where: { avoirDeId: { in: membres.map((m) => m.id) } },
+    // Un avoir de geste commercial ne retire aucune Journée (comme pour la commission).
+    where: { avoirDeId: { in: membres.map((m) => m.id) }, ...(await horsGesteCommercial()) },
     select: {
       id: true,
       devisId: true,
@@ -166,11 +176,13 @@ async function lireJournees(): Promise<JourneeLue[]> {
       .filter((m) => m.emiseAt)
       .sort((a, b) => a.emiseAt!.getTime() - b.emiseAt!.getTime() || a.id.localeCompare(b.id))[0];
     if (!premiere?.emiseAt) continue;
-    const { netCents } = netDeLaCommande(
+    const { netCents, brutCents } = netDeLaCommande(
       duDevis.map((m) => ({ ...m, emiseAt: m.emiseAt, devisId })) as never,
       [...duDevis, ...avoirsLus] as never,
     );
-    const journees = analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
+    const journeesDevis = analyserLignesJourneeIa(lignesDuDevis.get(devisId)).journees;
+    if (journeesDevis < 1) continue;
+    const journees = journeesAuProrata(journeesDevis, netCents, brutCents);
     if (journees < 1) continue;
     const paye = paiements.get(c.factureId) ?? null;
     lues.push({
@@ -179,6 +191,8 @@ async function lireJournees(): Promise<JourneeLue[]> {
       numero: premiere.numero,
       jourFacture: jourParisDe(premiere.emiseAt),
       journees,
+      journeesDevis,
+      factureCleId: c.factureId,
       payeeIntegralementLe: paye ? jourParisDe(paye) : null,
       netHtCents: netCents,
     });
@@ -343,6 +357,17 @@ export async function constaterChallengesAvecEtat(
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
     const lus = await prisma.challengeApporteur.findMany({
       where: { statut: { in: ["publie", "archive"] } },
+      // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
+      // constat des primes échouerait (P2022) sur une base pas encore migrée.
+      select: {
+        id: true,
+        statut: true,
+        archiveAt: true,
+        debutLe: true,
+        finLe: true,
+        paiementJusquAu: true,
+        seuil: true,
+      },
     });
     const challenges = lus.filter(
       (c) =>
@@ -464,6 +489,9 @@ export async function constaterChallengesAvecEtat(
         } catch (err) {
           // P2002 : une prime existe déjà sur cette période (deux constats en même temps) — rien à signaler.
           if ((err as { code?: string } | null)?.code === "P2002") continue;
+          // Tout autre refus : le constat est interrompu (la console ne doit pas annoncer un succès),
+          // mais la boucle continue pour les autres apporteurs.
+          interrompu = "technique";
           signalerErreurReseau("constat challenge : prime refusée", err);
           await alerteInterne({
             jobId: `challenge-prime-refusee:${c.id}:${apporteurId}`,

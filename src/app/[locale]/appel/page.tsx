@@ -12,6 +12,7 @@ import {
 import { routing } from "@/i18n/routing";
 import { Container } from "@/components/layout/Container";
 import { Link } from "@/i18n/navigation";
+import { ROUTES } from "@/lib/routes";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildProductMetadata, buildServiceJsonLd, SITE_URL } from "@/lib/seo";
@@ -408,6 +409,15 @@ function ChoixDuRendezVous({
           >
             Diagnostic IA gratuit : 45 minutes pour savoir par où commencer
           </h1>
+          <p className="text-fg-soft mt-3 text-[15px]">
+            {locale === "fr" ? "Juste une question ? " : "Just a question? "}
+            <Link
+              href={{ pathname: ROUTES.contact, query: { depuis: "appel" } }}
+              className="text-terracotta-deep plausible-event-name=Appel+question inline-flex min-h-11 items-center font-semibold underline underline-offset-2"
+            >
+              {locale === "fr" ? "Écrivez-nous" : "Write to us"}
+            </Link>
+          </p>
         </div>
 
         <ul className="mx-auto mt-6 max-w-xl sm:mt-8">

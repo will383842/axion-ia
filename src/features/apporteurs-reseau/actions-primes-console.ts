@@ -18,6 +18,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as Sentry from "@sentry/nextjs";
 
+import type { Prisma } from "../../../prisma/generated/client";
+
 import { auth } from "@/auth";
 import { adminPath } from "@/lib/admin-path";
 import { prisma } from "@/lib/prisma";
@@ -59,6 +61,8 @@ export type CodeErreurPrime =
   | "litige"
   | "challenge_annule"
   | "source"
+  | "constat_source"
+  | "constat_technique"
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
@@ -79,6 +83,9 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   litige: "Une commission retenue est en litige : validation impossible.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible (source manquante) : validation impossible.",
+  constat_source:
+    "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
+  constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
@@ -201,16 +208,6 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     });
     if (!apporteur) return refus("inconnu");
 
-    if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, prime.atteintLe))
-      return refus("contrat");
-
-    // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
-    const siret = await siretDe(prime.apporteurId);
-    const reg = siret
-      ? await lireRegistre(siret)
-      : await lireEntrepriseParSiren(apporteur.siren ?? "");
-    if (!reg.ok || !reg.entreprise.active) return refus("registre");
-
     // Recompte par la même source que le constat : le seuil doit toujours être atteint.
     const recompte = await recompterPrime(
       {
@@ -226,8 +223,22 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
     if (!seuilAtteint(recompte.nbJournees, challenge.seuil) || recompte.atteintLe === null)
       return refus("sous_seuil");
 
+    // Le contrat se vérifie au jour d'atteinte du RECOMPTE (celui du clic), pas au jour enregistré.
+    const atteintLeRecompte = new Date(`${recompte.atteintLe}T00:00:00.000Z`);
+    if (!contratEnCoursLe(apporteur.signeParSocieteAt, apporteur.resilieAt, atteintLeRecompte))
+      return refus("contrat");
+
+    // Registre, lu au clic SANS cache : l'établissement (SIRET) s'il existe, sinon l'entreprise (SIREN).
+    const siret = await siretDe(prime.apporteurId);
+    const reg = siret
+      ? await lireRegistre(siret)
+      : await lireEntrepriseParSiren(apporteur.siren ?? "");
+    if (!reg.ok || !reg.entreprise.active) return refus("registre");
+
     // Aucune commission retenue ne doit être en litige.
-    const factureIds = [...new Set(recompte.preuves.map((p) => p.factureId))];
+    // La commission est rangée sous la facture clé (la dernière d'une commande en plusieurs factures) ;
+    // les preuves écrites avant ce champ n'ont que `factureId`.
+    const factureIds = [...new Set(recompte.preuves.map((p) => p.factureCleId ?? p.factureId))];
     const litiges = await prisma.commissionApporteur.findMany({
       where: {
         apporteurId: prime.apporteurId,
@@ -246,6 +257,12 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
       new Date(),
     );
     const maintenant = new Date();
+    // Les valeurs du constat, figées AVANT l'écriture du recompte (elles vont dans la trace).
+    const avant = {
+      atteintLe: prime.atteintLe.toISOString(),
+      nbJournees: prime.nbJournees,
+      preuves: prime.preuves,
+    };
 
     const ecrit = await prisma.$transaction(
       async (tx): Promise<{ commissionId: string } | null> => {
@@ -276,6 +293,10 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
             decideePar: s.adminId,
             decideeAt: maintenant,
             commissionId: commission.id,
+            // Les valeurs du recompte remplacent celles du constat (les anciennes sont dans la trace).
+            atteintLe: atteintLeRecompte,
+            nbJournees: recompte.nbJournees,
+            preuves: recompte.preuves as unknown as Prisma.InputJsonValue,
           },
         });
         if (maj.count !== 1) throw new Error(MESSAGE_DEJA_DECIDEE);
@@ -291,7 +312,8 @@ export async function validerPrime(id: string): Promise<ResultatPrime> {
       commissionId: ecrit.commissionId,
       montantCents: challenge.primeHtCents,
       nbJournees: recompte.nbJournees,
-      atteintLe: prime.atteintLe.toISOString(),
+      atteintLe: atteintLeRecompte.toISOString(),
+      avant,
       statutVigilance: vigilance.statut,
     });
     // Après la transaction, comme les autres créations de commission : le franchissement du seuil
@@ -356,14 +378,14 @@ export async function relancerConstat(
   if (!UUID.test(challengeId)) return refus("inconnu");
   try {
     const { creees, interrompu } = await constaterChallengesAvecEtat(new Date(), { challengeId });
-    if (interrompu) return refus(interrompu);
+    if (interrompu) return refus(interrompu === "source" ? "constat_source" : "constat_technique");
     await tracer("challenge.constat_relance", challengeId, s.adminId, { creees });
     return { ok: true, creees };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-prime-relancer-constat" },
     });
-    return refus("technique");
+    return refus("constat_technique");
   }
 }
 
