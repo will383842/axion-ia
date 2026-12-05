@@ -200,6 +200,13 @@ export async function ecarterPrestation(
     select: { id: true, livreAt: true, client: { select: { contactEmail: true } } },
   });
   if (!devis) return "devis_introuvable";
+  // Même contrôle que `demanderAvisClient` : si une demande existe déjà pour ce devis (page restée
+  // ouverte, demande manuelle créée entre-temps), on ne crée pas de seconde ligne.
+  const existante = await prisma.reviewInvitation.findFirst({
+    where: { publicCible: "client", entiteType: "Devis", entiteId: devis.id },
+    select: { id: true },
+  });
+  if (existante) return "deja_traitee";
   const brut = devis.client.contactEmail ? decryptPii(devis.client.contactEmail) : null;
   const email = brut && isDecryptedEmailUsable(brut) ? normalizeEmail(brut) : "";
   const emailHash =

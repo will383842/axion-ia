@@ -25,7 +25,11 @@ vi.mock("@/lib/pii-crypto", () => ({
 }));
 vi.mock("../demandes-reglages", () => ({ lireReglageDemandes: m.reglage }));
 
-import { demanderAvisClient, demanderAvisPourDevis } from "../invitations-clients";
+import {
+  demanderAvisClient,
+  demanderAvisPourDevis,
+  ecarterPrestation,
+} from "../invitations-clients";
 import { brancherEnvoiAvis } from "../envoi-avis";
 
 const DEPUIS = new Date("2026-12-10T08:00:00Z");
@@ -184,5 +188,27 @@ describe("demanderAvisPourDevis", () => {
       statut: "refusee",
       raison: "devis_introuvable",
     });
+  });
+});
+
+describe("ecarterPrestation", () => {
+  const devis = { id: "d1", livreAt: LIVRE, client: { contactEmail: null } };
+
+  it("une demande existe déjà pour ce devis (publicCible + entité) : aucune seconde ligne", async () => {
+    m.devis.mockResolvedValue(devis);
+    m.findFirst.mockResolvedValue({ id: "inv-manuelle" });
+    expect(await ecarterPrestation("d1", "autre", "console", NOW)).toBe("deja_traitee");
+    expect(m.findFirst.mock.calls[0]![0].where).toEqual({
+      publicCible: "client",
+      entiteType: "Devis",
+      entiteId: "d1",
+    });
+    expect(m.createMany).not.toHaveBeenCalled();
+  });
+
+  it("aucune demande : la prestation est écartée par une invitation déjà révoquée", async () => {
+    m.devis.mockResolvedValue(devis);
+    expect(await ecarterPrestation("d1", "autre", "console", NOW)).toBe("ecartee");
+    expect(m.createMany.mock.calls[0]![0].data[0].revoqueeAt).toEqual(NOW);
   });
 });

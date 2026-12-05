@@ -127,6 +127,8 @@ interface DashboardV2Props {
   guideLettre: TuileGuideLettre;
   /** Disque du VPS et dernier nettoyage du cache des pages (2026-10-23). */
   etatServeur: EtatServeur;
+  /** Avis en attente de modération (C12 : visibles sur le tableau de bord). */
+  avisAValider?: { clients: number; collaborateurs: number };
   activityRows: ReadonlyArray<{
     id: string;
     icone: ActivityIconKey;
@@ -142,6 +144,7 @@ export function DashboardV2({
   dashboard,
   guideLettre,
   etatServeur,
+  avisAValider,
   activityRows,
 }: DashboardV2Props): React.ReactElement {
   const base = `/fr/${adminPrefix}`;
@@ -225,6 +228,23 @@ export function DashboardV2({
 
       {/* 2 ter — Lettre et guide (lot L3). Une tuile, pas une alerte. */}
       <GuideLettreSection adminPrefix={adminPrefix} tuile={guideLettre} />
+
+      {/* 2 ter bis — Avis à valider (C12) : une tuile, qui descend à zéro. */}
+      {avisAValider && avisAValider.clients + avisAValider.collaborateurs > 0 ? (
+        <AdminCard className="mb-[var(--space-admin-6)]">
+          <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold text-[color:var(--color-admin-fg)]">
+            Avis à valider
+          </h2>
+          <p className="flex flex-wrap gap-[var(--space-admin-4)] text-[length:var(--text-admin-sm)]">
+            <Link href={`${base}/avis`} className="admin-button-ghost">
+              Avis clients : {avisAValider.clients}
+            </Link>
+            <Link href={`${base}/avis/collaborateurs`} className="admin-button-ghost">
+              Avis collaborateurs : {avisAValider.collaborateurs}
+            </Link>
+          </p>
+        </AdminCard>
+      ) : null}
 
       {/* 2 quater — État du serveur : disque du VPS (incident du 10/10). */}
       <EtatServeurSection etat={etatServeur} />

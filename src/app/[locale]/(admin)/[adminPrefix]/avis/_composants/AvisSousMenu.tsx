@@ -2,15 +2,7 @@
 // compteurs « à valider ». Composant serveur, liens simples, qui passent à la ligne sur mobile.
 
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
-
-async function compter(): Promise<{ clients: number | null; collaborateurs: number | null }> {
-  const [c, k] = await Promise.all([
-    prisma.customerReview.count({ where: { status: "pending" } }).catch(() => null),
-    prisma.collaboratorReview.count({ where: { status: "pending" } }).catch(() => null),
-  ]);
-  return { clients: c, collaborateurs: k };
-}
+import { compterAvisAValider } from "@/server/reviews/compteurs-a-valider";
 
 export async function AvisSousMenu({
   adminPrefix,
@@ -19,7 +11,7 @@ export async function AvisSousMenu({
   adminPrefix: string;
   role: string;
 }): Promise<React.ReactElement> {
-  const n = await compter();
+  const n = await compterAvisAValider();
   const base = `/fr/${adminPrefix}`;
   const liens: Array<{
     href: string;

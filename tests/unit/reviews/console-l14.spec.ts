@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import { readFileSync } from "node:fs";
 import { LIBELLE_RAISON, raisonSansDemande } from "@/server/reviews/sans-demande";
 import { MOTIFS_EFFACEMENT_AVIS } from "@/lib/reviews/motifs-effacement";
@@ -48,5 +50,43 @@ describe("garde-fous de la console (lecture du code)", () => {
   it("les motifs d'effacement sont fermés (pas de texte libre au journal)", () => {
     expect(MOTIFS_EFFACEMENT_AVIS).toContain("demande_de_la_personne");
     expect(MOTIFS_EFFACEMENT_AVIS.length).toBe(4);
+  });
+});
+
+describe("L14 — reprise de la relecture (aperçu, doublon, messages, M15, compteurs)", () => {
+  const admin = "src/app/[locale]/(admin)/[adminPrefix]";
+  const lire = (f: string) =>
+    readFileSync(f.startsWith("..") ? `${admin}/${f.slice(3)}` : `${admin}/avis/${f}`, "utf8");
+
+  it("raisonRetenue : opposition, rebond, échec, file, message mis de côté", async () => {
+    const { raisonRetenue } = await import("@/server/reviews/invitations-liste");
+    expect(raisonRetenue(null, null, true)).toMatch(/opposition/);
+    expect(raisonRetenue({ status: "sent", bounceType: "hard" }, null, false)).toMatch(/rebond/);
+    expect(raisonRetenue({ status: "failed", bounceType: null }, null, false)).toMatch(/échec/);
+    expect(raisonRetenue({ status: "pending", bounceType: null }, null, false)).toMatch(/file/);
+    expect(raisonRetenue(null, { statut: "a_valider" }, false)).toMatch(/valider/);
+    expect(raisonRetenue(null, null, false)).toBeNull();
+  });
+
+  it("badgeAvis : pastilles sur les deux entrées, égalité exacte, zéro = rien", async () => {
+    const { badgeAvis } = await import("@/components/admin/ui/badges-avis");
+    const c = { clients: 3, collaborateurs: 0 };
+    expect(badgeAvis("/a/avis", "/a", c)?.count).toBe(3);
+    expect(badgeAvis("/a/avis/collaborateurs", "/a", c)).toBeNull();
+    expect(badgeAvis("/a/avis/demandes/clients", "/a", c)).toBeNull();
+    expect(badgeAvis("/a/avis", "/a", undefined)).toBeNull();
+  });
+
+  it("le tableau de bord et le menu latéral portent le compteur « à valider »", () => {
+    expect(lire("../_v2/DashboardV2.tsx")).toMatch(/avisAValider/);
+    expect(lire("../_v2/DashboardV2Wrapper.tsx")).toMatch(/compterAvisAValider/);
+    expect(lire("../layout.tsx")).toMatch(/avisCounts=\{avisCounts\}/);
+  });
+
+  it("le formulaire manuel explique les refus « éteint / avant activation / sans date »", () => {
+    const t = lire("sans-demande/actions.ts");
+    for (const k of ["interrupteur_eteint", "avant_activation", "evenement_sans_date"]) {
+      expect(t).toContain(k);
+    }
   });
 });

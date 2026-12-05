@@ -20,6 +20,11 @@
 //   - Mount AdminSessionExpiryWarning (mitigation §3.6 — heartbeat 5min).
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
+import {
+  AVIS_A_VALIDER_VIDES,
+  compterAvisAValider,
+  type CompteursAvisAValider,
+} from "@/server/reviews/compteurs-a-valider";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { interrupteurAllume } from "@/server/qualiopi/formateurs-independants/interrupteur-allume";
 import {
@@ -368,6 +373,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let apporteursCounts: ApporteursNavCounts = APPORTEURS_NAV_VIDES;
   // Pastilles du groupe « Formateurs freelance » (lot F) : rien n'est lu groupe éteint.
   let formateursCounts: FormateursNavCounts = FORMATEURS_NAV_VIDES;
+  // Pastilles « Avis à valider » (fail-soft → 0).
+  let avisCounts: CompteursAvisAValider = AVIS_A_VALIDER_VIDES;
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -389,6 +396,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       rdvAFaireCount,
       apporteursNavCounts,
       formateursNavCounts,
+      avisNavCounts,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -413,6 +421,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             honoraires: true,
           }).catch(() => FORMATEURS_NAV_VIDES)
         : FORMATEURS_NAV_VIDES,
+      compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
     ]);
 
     failedJobsCount = failedCount;
@@ -424,6 +433,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     rendezVousAFaireCount = rdvAFaireCount;
     apporteursCounts = apporteursNavCounts;
     formateursCounts = formateursNavCounts;
+    avisCounts = avisNavCounts;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -583,6 +593,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             rendezVousAFaireCount={rendezVousAFaireCount}
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
+            avisCounts={avisCounts}
             userEmail={session.user.email ?? null}
             accountHref={adminBase}
             logoutAction={logoutAction}

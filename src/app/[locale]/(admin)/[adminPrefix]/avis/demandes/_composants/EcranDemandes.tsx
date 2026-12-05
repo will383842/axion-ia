@@ -122,6 +122,7 @@ export function EcranDemandes({
                     </td>
                     <td>
                       {LIBELLE_ETAT[l.etat]}
+                      {l.etat === "retenue" && l.raisonRetenue ? ` — ${l.raisonRetenue}` : ""}
                       {l.revocationMotif ? ` (${MOTIFS_LIBELLE[l.revocationMotif] ?? "—"})` : ""}
                     </td>
                     <td>{jour(l.creeAt)}</td>

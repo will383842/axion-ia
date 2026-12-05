@@ -56,6 +56,12 @@ export async function demanderAvisManuelForm(fd: FormData): Promise<void> {
     adresse_deja_sollicitee: "Cette adresse a déjà été sollicitée il y a moins de 90 jours.",
     adresse_ne_pas_solliciter: "Cette adresse est marquée « Ne pas solliciter ».",
     devis_introuvable: "Prestation introuvable.",
+    interrupteur_eteint:
+      "Les demandes d'avis aux clients sont éteintes : rien n'est envoyé tant qu'on ne les rallume pas dans les Réglages.",
+    avant_activation:
+      "Cette prestation a été livrée avant l'allumage des demandes : elle n'est jamais sollicitée.",
+    evenement_sans_date:
+      "Cette prestation n'a pas de date de livraison : impossible de savoir si une demande est permise.",
   };
   retour(textes[r.raison] ?? "Demande impossible.");
 }
