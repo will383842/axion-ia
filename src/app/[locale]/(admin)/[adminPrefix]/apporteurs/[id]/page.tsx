@@ -16,7 +16,10 @@ import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerReg
 import { peutVoirEmailsDesFiches } from "@/features/admin-emails/emails-de-la-personne";
 import { BlocPageEquipe } from "@/components/admin/apporteurs/fiche/BlocPageEquipe";
 import { PhotoApporteur } from "@/components/admin/apporteurs/fiche/PhotoApporteur";
-import { lirePageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";
+import {
+  lireFichesEquipeALier,
+  lirePageEquipeDeLApporteur,
+} from "@/features/apporteurs-reseau/page-equipe-console";
 import { BlocRendezVousCalendly } from "@/components/admin/apporteurs/fiche/BlocRendezVousCalendly";
 import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/rendez-vous-calendly-de-la-fiche";
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
@@ -815,6 +818,11 @@ async function OngletActivite({
     // Page « Équipe » : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
     lirePageEquipeDeLApporteur(d.id).catch(() => null),
   ]);
+  // Fiches à relier : seulement pour les administrateurs, et seulement tant que le dossier n'a pas de fiche.
+  const candidats =
+    voitEmails && pageEquipe?.etat === "aucune"
+      ? await lireFichesEquipeALier().catch(() => [])
+      : [];
   const totalVerse = fiche.commissions
     .filter((c) => c.statut === "versee")
     .reduce((s, c) => s + (c.montantCents ?? 0), 0);
@@ -933,7 +941,14 @@ async function OngletActivite({
         />
       ) : null}
       {pageEquipe ? (
-        <BlocPageEquipe page={pageEquipe} base={`/fr/${adminPrefix}`} peutOuvrir={voitEmails} />
+        <BlocPageEquipe
+          page={pageEquipe}
+          base={`/fr/${adminPrefix}`}
+          peutOuvrir={voitEmails}
+          peutPhoto={peutVoirPhotoApporteur(role)}
+          apporteurId={d.id}
+          candidats={candidats}
+        />
       ) : null}
     </div>
   );
