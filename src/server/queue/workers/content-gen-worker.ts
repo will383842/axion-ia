@@ -23,10 +23,12 @@ import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publ
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import { traiterChaineRelecture } from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import {
   NOM_TACHE_RELECTURE,
-  traiterChaineRelecture,
-} from "@/server/content-gen/chaine/branchement/relecture-depot-io";
+  replierEnRelectureHumaine,
+} from "@/server/content-gen/chaine/branchement/repli-depot-io";
+import { CREATEUR_DEPOT } from "@/server/content-gen/depot/depot";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chaineTraiteCeJob,
@@ -432,6 +434,13 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   ) {
     throw new UnrecoverableError(
       `ContentGenJob ${contentGenJobId} : brouillon d'essai, jamais généré par le worker`,
+    );
+  }
+  // Dépôt manuel (article rédigé hors de l'application) : JAMAIS généré. Un texte humain ne se
+  // régénère pas, même si une reprise ou un balayage remet ce job dans la file de génération.
+  if (dbJob.createdBy === CREATEUR_DEPOT) {
+    throw new UnrecoverableError(
+      `ContentGenJob ${contentGenJobId} : dépôt manuel, jamais généré par le worker`,
     );
   }
   // Sprint A-suite P6 — Item 3. Log correlationId pour traçabilité end-to-end.
@@ -2298,6 +2307,16 @@ export function startContentGenWorker(): Worker<ContentGenJobPayload> {
   );
   workerInstance.on("failed", (job, err) => {
     console.error(`[content-gen-worker] job ${job?.id} failed:`, err);
+    // Relecture d'un dépôt épuisée : l'article part en relecture humaine, jamais caché en `running_qa`.
+    if (
+      job?.name === NOM_TACHE_RELECTURE &&
+      job.attemptsMade >= (job.opts.attempts ?? 1) &&
+      typeof job.data?.contentGenJobId === "string"
+    ) {
+      void replierEnRelectureHumaine(job.data.contentGenJobId, "chaine_echec").catch(
+        () => undefined,
+      );
+    }
     // Sprint S+4-C (audit content-gen deep 2026-05-18 P1-7) — Sentry capture
     // additif. Kill-switch est volontairement skip (équivalent business pause,
     // pas un bug). KbNotReady déjà Telegram-alerted via alertKbNotReady — on

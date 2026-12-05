@@ -38,10 +38,10 @@ import {
   sujetDepuisCharge,
 } from "./execution-io";
 import { creerPortsChaine, estUrlStub } from "./ports-io";
+import { NOM_TACHE_RELECTURE, replierEnRelectureHumaine } from "./repli-depot-io";
 import { chaineDoitTraiterDepot, type EnvChaine } from "./selection";
 
-/** Nom de la tâche BullMQ de la file `content-gen`. */
-export const NOM_TACHE_RELECTURE = "chaine-relecture";
+export { NOM_TACHE_RELECTURE, replierEnRelectureHumaine };
 
 export interface JobARelire {
   readonly id: string;
@@ -78,6 +78,11 @@ export interface DependancesRelecture {
   }) => Promise<DecisionFactCheckClaude>;
   /** Passe le job en `needs_review` et crée sa fiche de relecture (une seule, `upsert`). */
   readonly terminer: (jobId: string, fin: FinRelecture) => Promise<void>;
+  /**
+   * Dernier recours, indépendant de la chaîne : un job encore `running_qa` passe en `needs_review`
+   * avec sa fiche (`upsert`). Sans effet sur un job qui n'est plus `running_qa`.
+   */
+  readonly replierEnRelectureHumaine: (jobId: string, motif: string) => Promise<boolean | void>;
   readonly journaliser: (
     jobId: string,
     message: string,
@@ -99,6 +104,18 @@ export async function traiterChaineRelecture(
   options: { readonly derniereTentative: boolean },
   deps: DependancesRelecture = dependancesRelecture,
 ): Promise<ResultatRelecture> {
+  // TOUT passe par ce `try` : une erreur n'est jamais avalée et, à la dernière tentative, l'article
+  // déposé part en relecture humaine (jamais caché en `running_qa`).
+  try {
+    return await traiter(jobId, deps);
+  } catch (e) {
+    if (!options.derniereTentative) throw e;
+    await deps.replierEnRelectureHumaine(jobId, "chaine_erreur");
+    return "repli_humain";
+  }
+}
+
+async function traiter(jobId: string, deps: DependancesRelecture): Promise<ResultatRelecture> {
   const job = await deps.lireJob(jobId);
   if (job === null) return "ignore";
   if (job.createdBy !== CREATEUR_DEPOT || job.status !== "running_qa") return "ignore";
@@ -122,80 +139,75 @@ export async function traiterChaineRelecture(
   const depose = sujet ? articleDeposeDepuisSortie(original, sujet, jobId) : null;
   if (sujet === null || depose === null) return repli("charge_illisible");
 
+  await deps.poserPlafondJob(jobId);
+  let issue: IssueContenu;
   try {
-    await deps.poserPlafondJob(jobId);
-    let issue: IssueContenu;
-    try {
-      issue = await deps.lancer(depose, jobId, job.contentType);
-    } catch (e) {
-      if (!(e instanceof ChaineEteinteError)) throw e;
-      // Éteinte en cours de route ou plafond du blog Claude : aucune dépense de plus, l'humain tranche.
-      return repli("reportee");
-    }
-
-    if (issue.issue !== "a_relire") {
-      await deps.terminer(jobId, {
-        sortie: {
-          ...original,
-          chaine: {
-            version: 1,
-            voie: "depot",
-            issue: issue.issue,
-            coutUsd: issue.coutUsd,
-            ...(issue.issue === "abandonne" ? { code: issue.code } : {}),
-            ...(issue.issue === "a_trancher" ? { criteres: issue.criteres } : {}),
-            ...(issue.issue === "en_attente" ? { detail: issue.raison } : {}),
-          },
-        },
-        coutUsd: job.coutUsd + issue.coutUsd,
-        motif: journalCode(issue),
-      });
-      await deps.journaliser(jobId, `chaîne : fin « ${issue.issue} »`, { cout_usd: issue.coutUsd });
-      return "non_favorable";
-    }
-
-    const parRole = await deps.coutParRole(jobId).catch(() => ({}));
-    let sortie = sortieDepotApresRelecture(original, issue.contenu, sujet, { parRole });
-    let coutFactCheck = 0;
-    if (factCheckClaudeActif(job.contentType, deps.env)) {
-      let decision: DecisionFactCheckClaude;
-      try {
-        decision = await deps.verifierFaits({
-          jobId,
-          contentType: job.contentType,
-          texte: texteAVerifier(sortie),
-        });
-      } catch (e) {
-        // Échec fermé, comme la génération : jamais « vérifié » sur une erreur.
-        decision = {
-          barriere: {
-            code: CODE_BARRIERE_FACT_CHECK,
-            libelle: `Fact-check par Claude indisponible : article NON vérifié, relecture humaine requise (${e instanceof Error ? e.message : String(e)})`,
-          },
-          sources: [],
-          affirmations: 0,
-          coutUsd: 0,
-          recherches: 0,
-        } as DecisionFactCheckClaude;
-      }
-      const fusion = fusionnerVerdict(sortie, decision, deps.maintenant());
-      sortie = fusion.sortie;
-      coutFactCheck = fusion.coutUsd;
-    }
-    await deps.terminer(jobId, {
-      sortie,
-      coutUsd: job.coutUsd + issue.contenu.coutUsd + coutFactCheck,
-      motif: null,
-    });
-    await deps.journaliser(jobId, "chaîne : à relire (dépôt)", {
-      cout_usd: issue.contenu.coutUsd + coutFactCheck,
-      reecritures: issue.contenu.reecrituresFaites,
-    });
-    return "a_relire";
+    issue = await deps.lancer(depose, jobId, job.contentType);
   } catch (e) {
-    if (!options.derniereTentative) throw e;
-    return repli("erreur");
+    if (!(e instanceof ChaineEteinteError)) throw e;
+    // Éteinte en cours de route ou plafond du blog Claude : aucune dépense de plus, l'humain tranche.
+    return repli("reportee");
   }
+
+  if (issue.issue !== "a_relire") {
+    await deps.terminer(jobId, {
+      sortie: {
+        ...original,
+        chaine: {
+          version: 1,
+          voie: "depot",
+          issue: issue.issue,
+          coutUsd: issue.coutUsd,
+          ...(issue.issue === "abandonne" ? { code: issue.code } : {}),
+          ...(issue.issue === "a_trancher" ? { criteres: issue.criteres } : {}),
+          ...(issue.issue === "en_attente" ? { detail: issue.raison } : {}),
+        },
+      },
+      coutUsd: job.coutUsd + issue.coutUsd,
+      motif: journalCode(issue),
+    });
+    await deps.journaliser(jobId, `chaîne : fin « ${issue.issue} »`, { cout_usd: issue.coutUsd });
+    return "non_favorable";
+  }
+
+  const parRole = await deps.coutParRole(jobId).catch(() => ({}));
+  let sortie = sortieDepotApresRelecture(original, issue.contenu, sujet, { parRole });
+  let coutFactCheck = 0;
+  if (factCheckClaudeActif(job.contentType, deps.env)) {
+    let decision: DecisionFactCheckClaude;
+    try {
+      decision = await deps.verifierFaits({
+        jobId,
+        contentType: job.contentType,
+        texte: texteAVerifier(sortie),
+      });
+    } catch (e) {
+      // Échec fermé, comme la génération : jamais « vérifié » sur une erreur.
+      decision = {
+        barriere: {
+          code: CODE_BARRIERE_FACT_CHECK,
+          libelle: `Fact-check par Claude indisponible : article NON vérifié, relecture humaine requise (${e instanceof Error ? e.message : String(e)})`,
+        },
+        sources: [],
+        affirmations: 0,
+        coutUsd: 0,
+        recherches: 0,
+      } as DecisionFactCheckClaude;
+    }
+    const fusion = fusionnerVerdict(sortie, decision, deps.maintenant());
+    sortie = fusion.sortie;
+    coutFactCheck = fusion.coutUsd;
+  }
+  await deps.terminer(jobId, {
+    sortie,
+    coutUsd: job.coutUsd + issue.contenu.coutUsd + coutFactCheck,
+    motif: null,
+  });
+  await deps.journaliser(jobId, "chaîne : à relire (dépôt)", {
+    cout_usd: issue.contenu.coutUsd + coutFactCheck,
+    reecritures: issue.contenu.reecrituresFaites,
+  });
+  return "a_relire";
 }
 
 // ── Dépendances réelles ───────────────────────────────────────────────────────────────────────
@@ -255,6 +267,7 @@ export const dependancesRelecture: DependancesRelecture = {
       }),
     ]);
   },
+  replierEnRelectureHumaine: (jobId, motif) => replierEnRelectureHumaine(jobId, motif),
   journaliser: async (jobId, message, detail) => {
     await logStep(jobId, "validation", message, detail).catch(() => undefined);
   },

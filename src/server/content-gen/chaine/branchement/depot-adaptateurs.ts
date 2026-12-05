@@ -87,6 +87,7 @@ export function structureDepuisArticle(
     questionsEcartees: [],
     faitsACollecter: [],
     planHn: intitulesH2(bodyHtml)
+      .filter((t) => !/^sources?$/i.test(t))
       .slice(0, PLAN_H2_MAX)
       .map((intitule) => ({
         type: "informatif" as const,
@@ -167,8 +168,17 @@ export function sortieDepotApresRelecture(
   sujet: SujetPlan365,
   meta: MetaSortieChaine = {},
 ): Record<string, unknown> {
-  const calculee = sortieDepuisContenu(contenu, sujet, meta) as unknown as Record<string, unknown>;
+  // Le corps de l'auteur a déjà sa section « Sources » : la chaîne n'en ajoute pas une seconde.
+  const sourcesDeLAuteur = /<h2\b[^>]*>\s*Sources?\s*<\/h2>/i.test(contenu.article.bodyHtml);
+  const calculee = sortieDepuisContenu(
+    sourcesDeLAuteur ? { ...contenu, faits: [] } : contenu,
+    sujet,
+    meta,
+  ) as unknown as Record<string, unknown>;
   const fusion: Record<string, unknown> = { ...original };
+  // Le texte change : une preuve de fact-check antérieure ne vaut plus rien (seul le fact-check
+  // Claude, rejoué par le worker, repose ce marqueur).
+  delete fusion["factCheckClaudePasse"];
   for (const k of CHAMPS_TEXTE) fusion[k] = calculee[k];
   const chaineSortie = calculee["chaine"] as Record<string, unknown>;
   const avant: AvantApres | null =

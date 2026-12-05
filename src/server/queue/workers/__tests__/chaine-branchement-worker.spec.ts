@@ -127,6 +127,21 @@ describe("worker content-gen : branchement de la chaîne éditoriale (voie API)"
     );
   });
 
+  it("relecture 1c : un dépôt manuel n'est JAMAIS généré (refus avant tout pipeline)", () => {
+    const refus = SOURCE.indexOf("if (dbJob.createdBy === CREATEUR_DEPOT) {");
+    const premierPipeline = SOURCE.indexOf('await logStep(contentGenJobId, "kb_retrieve"');
+    expect(refus).toBeGreaterThan(0);
+    expect(refus).toBeLessThan(premierPipeline);
+    expect(SOURCE).toMatch(/dépôt manuel, jamais généré par le worker/);
+  });
+
+  it("relecture 1c : l'échec définitif de chaine-relecture replie le dépôt en relecture humaine", () => {
+    expect(SOURCE).toMatch(
+      /job\?\.name === NOM_TACHE_RELECTURE &&\s*job\.attemptsMade >= \(job\.opts\.attempts \?\? 1\)/,
+    );
+    expect(SOURCE).toContain('replierEnRelectureHumaine(job.data.contentGenJobId, "chaine_echec")');
+  });
+
   it("le worker n'importe jamais les rôles de la chaîne (garde contrat-roles)", () => {
     expect(SOURCE).not.toMatch(/chaine\/roles/);
   });

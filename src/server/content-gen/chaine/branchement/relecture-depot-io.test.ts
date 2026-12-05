@@ -102,6 +102,7 @@ function montage(
     coutParRole: async () => ({}),
     verifierFaits,
     terminer,
+    replierEnRelectureHumaine: vi.fn(async () => true),
     journaliser: async () => undefined,
     plan: [sujet],
     ...over,
@@ -230,7 +231,36 @@ describe("traiterChaineRelecture", () => {
     expect(await traiterChaineRelecture("job-1", { derniereTentative: true }, deps)).toBe(
       "repli_humain",
     );
-    expect(terminer).toHaveBeenCalledTimes(1);
+    expect(deps.replierEnRelectureHumaine).toHaveBeenCalledWith("job-1", "chaine_erreur");
+  });
+
+  it("relecture 1c : une erreur de LECTURE du job, à la dernière tentative, passe aussi par le repli de secours", async () => {
+    const { deps } = montage({
+      lireJob: async () => {
+        throw new Error("base");
+      },
+    });
+    await expect(
+      traiterChaineRelecture("job-1", { derniereTentative: false }, deps),
+    ).rejects.toThrow("base");
+    expect(deps.replierEnRelectureHumaine).not.toHaveBeenCalled();
+    expect(await traiterChaineRelecture("job-1", { derniereTentative: true }, deps)).toBe(
+      "repli_humain",
+    );
+    expect(deps.replierEnRelectureHumaine).toHaveBeenCalledWith("job-1", "chaine_erreur");
+  });
+
+  it("relecture 1c : l'écriture d'un repli « éteinte » qui échoue, à la dernière tentative, tombe sur le repli de secours", async () => {
+    const { deps } = montage({
+      env: {},
+      terminer: vi.fn(async () => {
+        throw new Error("écriture");
+      }),
+    });
+    expect(await traiterChaineRelecture("job-1", { derniereTentative: true }, deps)).toBe(
+      "repli_humain",
+    );
+    expect(deps.replierEnRelectureHumaine).toHaveBeenCalledTimes(1);
   });
 
   it("charge illisible : repli humain", async () => {

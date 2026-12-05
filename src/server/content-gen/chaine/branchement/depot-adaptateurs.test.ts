@@ -57,8 +57,7 @@ describe("articleDeposeDepuisSortie", () => {
     expect(d.structure.planHn.map((p) => p.intitule)).toEqual([
       "Que peut-on automatiser ?",
       "Quels coûts ?",
-      "Sources",
-    ]);
+    ]); // « Sources » n'est pas une section à relire
     expect(d.structure.liensInternes).toEqual(["/fr/contact"]); // jamais /appel
     expect(d.structure.h1).toBe(sujet.question);
     expect(d.motCle).toBe(sujet.motCle);
@@ -124,6 +123,40 @@ describe("sortieDepotApresRelecture", () => {
   it("ne pose JAMAIS le marqueur du fact-check Claude", () => {
     const r = sortieDepotApresRelecture(sortie, contenu(), sujet);
     expect(MARQUEUR_FACT_CHECK_CLAUDE in r).toBe(false);
+  });
+
+  it("relecture 1c : un marqueur de fact-check antérieur est retiré dès que le texte change", () => {
+    const r = sortieDepotApresRelecture(
+      { ...sortie, factCheckClaudePasse: true },
+      contenu(),
+      sujet,
+    );
+    expect("factCheckClaudePasse" in r).toBe(false);
+  });
+
+  it("relecture 1c : la section « Sources » de l'auteur n'est pas doublée", () => {
+    const faits = [
+      {
+        enonce: "e",
+        valeur: null,
+        extrait: "x",
+        url: "https://www.insee.fr/z",
+        editeur: "Insee",
+        datePublication: "2026-01-01",
+        confiance: "haute" as const,
+        texteReference: false,
+      },
+    ];
+    const c = contenu({
+      faits,
+      article: {
+        ...contenu().article,
+        bodyHtml:
+          '<h2>Partie</h2><p>t</p><h2>Sources</h2><ul><li><a href="https://www.insee.fr/a">Insee</a></li></ul>',
+      },
+    });
+    const r = sortieDepotApresRelecture(sortie, c, sujet);
+    expect((String(r["bodyHtml"]).match(/<h2>Sources<\/h2>/g) ?? []).length).toBe(1);
   });
 
   it("sans réécriture : pas d'écart avant/après ; avec : le texte d'avant est gardé (Q5)", () => {
