@@ -170,6 +170,42 @@ export function DossierEnLigne({
   const [declarations, setDeclarations] = useState<string[]>([]);
   const [acceptations, setAcceptations] = useState<string[]>([]);
 
+  // Saisie faite AVANT l'hydratation (réseau lent : le HTML est lisible avant le JavaScript).
+  // Les champs sont contrôlés : leur état initial est vide, alors que le navigateur a déjà gardé
+  // ce que la personne a tapé. Sans cette reprise, l'écran montre le numéro mais « Continuer »
+  // enregistre un champ vide (dossiers signés sans téléphone, constaté le 2026-12-04).
+  // Une fois, au montage : on relit le DOM, on ne remplace que ce qui diffère.
+  useEffect(() => {
+    const lire = (suffixe: string) => {
+      const el = document.getElementById(`${uid}-${suffixe}`);
+      return el instanceof HTMLInputElement ||
+        el instanceof HTMLSelectElement ||
+        el instanceof HTMLTextAreaElement
+        ? el.value
+        : null;
+    };
+    const reprendre = (suffixe: string, actuel: string, poser: (v: string) => void) => {
+      const v = lire(suffixe);
+      if (v !== null && v !== "" && v !== actuel) poser(v);
+    };
+    // Différé d'un microtâche : pas d'écriture d'état synchrone dans l'effet (react-hooks/set-state-in-effect).
+    queueMicrotask(() => {
+      reprendre("nom1", nomSaisi, setNomSaisi);
+      reprendre("tel", telephone, setTelephone);
+      reprendre("siren", siren, setSiren);
+      reprendre("denom", denomination, setDenomination);
+      reprendre("adr", adresse, setAdresse);
+      reprendre("statut", statut, setStatut);
+      reprendre("ntva", numeroTva, setNumeroTva);
+      reprendre("iban", iban, setIban);
+      const coche = document.querySelector<HTMLInputElement>(`input[name="${uid}-tva"]:checked`);
+      if (coche && (coche.value === "franchise_293b" || coche.value === "assujetti"))
+        setTva(coche.value);
+    });
+    // Montage seul : relire à chaque frappe écraserait l'état par le DOM.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Changement d'étape : on remonte en haut du parcours (pas au premier affichage).
   const premierAffichage = useRef(true);
   useEffect(() => {
@@ -473,7 +509,11 @@ export function DossierEnLigne({
           <button
             type="button"
             className={`${boutonPrincipal} mt-5`}
-            disabled={enCours || (dossier.nom.trim() === "" && nomSaisi.trim() === "")}
+            disabled={
+              enCours ||
+              telephone.trim() === "" ||
+              (dossier.nom.trim() === "" && nomSaisi.trim() === "")
+            }
             onClick={enregistrerCoordonnees}
           >
             {TEXTES.continuer}

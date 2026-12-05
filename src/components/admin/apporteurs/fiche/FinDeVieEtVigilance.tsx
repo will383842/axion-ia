@@ -51,6 +51,9 @@ export function CumulVigilance({ v }: { v: VigilanceFiche }) {
   );
 }
 
+const CARTE_SENSIBLE =
+  "mb-[var(--space-admin-3)] rounded border-2 border-[color:var(--color-admin-accent)] p-[var(--space-admin-3)]";
+
 export function FinDeVie({
   apporteurId,
   signe,
@@ -71,24 +74,22 @@ export function FinDeVie({
     <AdminCard as="section">
       <h2 className="mb-[var(--space-admin-3)] font-semibold">Fin de contrat et reprise</h2>
       {retour ? (
-        <p
-          role="status"
-          className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-success)]"
-        >
+        <p role="status" className="admin-alert admin-alert-success mb-[var(--space-admin-3)]">
           {retour}
         </p>
       ) : null}
       {erreur ? (
-        <p
-          role="alert"
-          className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-destructive)]"
-        >
+        <p role="alert" className="admin-alert admin-alert-error mb-[var(--space-admin-3)]">
           {erreur}
         </p>
       ) : null}
 
+      <p className="mb-[var(--space-admin-3)] font-medium text-[color:var(--color-admin-accent)]">
+        Zone sensible : les deux actions ci-dessous engagent le contrat ou les montants.
+      </p>
+
       {versees.length > 0 ? (
-        <details className="mb-[var(--space-admin-3)]">
+        <details className={CARTE_SENSIBLE} data-zone-sensible="reprise">
           <summary className="cursor-pointer font-medium">Enregistrer une reprise</summary>
           <p className="my-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             Après un avoir ou un remboursement qui suit un versement (art. 4.5) : une ligne
@@ -101,7 +102,7 @@ export function FinDeVie({
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <label className="flex flex-col gap-1">
               Commission versée concernée
-              <select name="commissionId" required className="admin-input" defaultValue="">
+              <select name="commissionId" required className="admin-select" defaultValue="">
                 <option value="" disabled>
                   Choisir…
                 </option>
@@ -144,12 +145,12 @@ export function FinDeVie({
       ) : null}
 
       {signe && resiliationNotifiee ? (
-        <p id="resiliation">
+        <p id="resiliation" className={CARTE_SENSIBLE}>
           Résiliation notifiée le {resiliationNotifiee.notifieeLe}, effet le{" "}
           {resiliationNotifiee.effetLe}. Le contrat reste signé jusqu&apos;à la veille au soir.
         </p>
       ) : signe ? (
-        <details id="resiliation">
+        <details id="resiliation" className={CARTE_SENSIBLE} data-zone-sensible="resiliation">
           <summary className="cursor-pointer font-medium">Résilier le contrat</summary>
           <p className="my-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
             La résiliation se fait en deux temps : on enregistre la notification écrite, puis le
@@ -168,14 +169,14 @@ export function FinDeVie({
             <input type="hidden" name="apporteurId" value={apporteurId} />
             <label className="flex flex-col gap-1">
               Qui résilie ?
-              <select name="initiative" required defaultValue="societe">
+              <select name="initiative" required defaultValue="societe" className="admin-select">
                 <option value="societe">Axion IA</option>
                 <option value="apporteur">L&apos;apporteur, par écrit</option>
               </select>
             </label>
             <label className="flex flex-col gap-1">
               Fondement
-              <select name="fondement" required defaultValue="11.1">
+              <select name="fondement" required defaultValue="11.1" className="admin-select">
                 <option value="11.1">
                   11.1 : résiliation avec préavis de 30 jours, sans motif
                 </option>
@@ -189,15 +190,15 @@ export function FinDeVie({
             </label>
             <label className="flex flex-col gap-1">
               Date de la notification écrite
-              <input type="date" name="notifieeLe" required />
+              <input type="date" name="notifieeLe" required className="admin-input" />
             </label>
             <label className="flex flex-col gap-1">
               Date de la mise en demeure (11.2 seulement)
-              <input type="date" name="miseEnDemeureLe" />
+              <input type="date" name="miseEnDemeureLe" className="admin-input" />
             </label>
             <label className="flex flex-col gap-1">
               Motif (11.2 et 12.5 seulement, laisser vide en 11.1)
-              <textarea name="motif" rows={3} maxLength={1000} />
+              <textarea name="motif" rows={3} maxLength={1000} className="admin-textarea" />
             </label>
             <label className="flex items-center gap-[var(--space-admin-2)]">
               <input type="checkbox" name="confirmer" value="oui" required />

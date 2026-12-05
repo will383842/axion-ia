@@ -6,9 +6,11 @@
 // confirmation avant tout changement d'e-mail ou de téléphone, demande d'IBAN ouverte fermée, anciens
 // liens coupés, apporteur prévenu sur l'ancienne ET la nouvelle adresse (file locale, jamais envoyé).
 //
-// Les défauts du produit trouvés au passage sont portés par `test.fail(...)` avec le renvoi à
-// docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : l'assertion reste entière, et le test rougira dès
-// que le défaut sera corrigé (il faudra alors retirer `test.fail`).
+// La fiche est découpée en six onglets (`?onglet=`). Un geste ne se cherche que dans SON onglet
+// (coordonnées et dépôt : « dossier » ; messages d'envoi : « contrat »), et une ABSENCE se vérifie sur
+// TOUS les onglets. Défauts D1 (dépôt offert sur une fiche refusée) et D3 (« Corriger les coordonnées »
+// offert sur une fiche refusée), tracés dans docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : corrigés
+// dans le produit, `test.fail` retiré.
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import {
@@ -22,6 +24,7 @@ import {
   apporteurMonde,
   capturer,
   changementIbanOuvert,
+  changerStatut,
   commissionDue,
   etatApporteur,
   type ApporteurMonde,
@@ -40,7 +43,28 @@ const PDF = {
   mimeType: "application/pdf",
   buffer: Buffer.from("%PDF-1.4\n% piece e2e\n%%EOF\n"),
 };
-const fiche = (a: ApporteurMonde): string => `/fr/${ADMIN_PREFIX}/apporteurs/${a.id}`;
+const ONGLETS = ["dossier", "contrat", "activite", "echanges", "reseau", "fin"] as const;
+type Onglet = (typeof ONGLETS)[number];
+const fiche = (a: ApporteurMonde, onglet: Onglet = "dossier"): string =>
+  `/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=${onglet}`;
+
+/**
+ * Vérifie qu'un texte n'apparaît sur AUCUN des six onglets de la fiche. Chaque onglet est ouvert
+ * explicitement et on laisse passer le temps d'un morceau chargé à la demande avant d'exiger l'absence.
+ */
+async function absentDeTousLesOnglets(
+  page: Page,
+  a: ApporteurMonde,
+  texte: string | RegExp,
+): Promise<void> {
+  for (const onglet of ONGLETS) {
+    await page.goto(fiche(a, onglet), { waitUntil: "domcontentloaded" });
+    await expect(page.locator("main")).toBeVisible({ timeout: 120_000 });
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(onglet === "dossier" ? 4_000 : 1_500);
+    await expect(page.getByText(texte), `onglet ${onglet}`).toHaveCount(0);
+  }
+}
 
 async function ouvrir(page: Page, a: ApporteurMonde): Promise<void> {
   await refuserCookies(page);
@@ -67,11 +91,14 @@ async function deposer(page: Page): Promise<void> {
 }
 
 test.describe("@apporteur parcours 15 — dossier refusé", () => {
-  test("15.1 refusé : le dépôt d'une pièce est refusé, aucune pièce n'est ajoutée", async ({
+  test("15.1 refusé : un dépôt tenté depuis un écran devenu périmé est refusé, aucune pièce n'est ajoutée", async ({
     page,
   }) => {
-    const a = apporteurMonde("refuse", { statut: "refuse" });
+    // La fiche d'un dossier refusé n'offre plus le dépôt (15.3) : on ouvre donc l'écran quand le dossier
+    // est encore ouvert, on le refuse en base, puis on dépose. C'est le SERVEUR qui doit refuser seul.
+    const a = apporteurMonde("refuse", { statut: "signe" });
     await ouvrir(page, a);
+    changerStatut(a.id, "refuse");
     await deposer(page);
     await expect(page.getByText(FERME)).toBeVisible();
     expect(etatApporteur(a.id).nbPieces).toBe(0);
@@ -82,23 +109,25 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
     page,
   }) => {
     const a = apporteurMonde("refuse2", { statut: "refuse" });
-    await ouvrir(page, a);
+    await refuserCookies(page);
+    await loginAsAdmin(page);
+    // Le message d'envoi est porté par l'onglet « Contrat ».
+    await page.goto(fiche(a, "contrat"), { waitUntil: "domcontentloaded" });
     await expect(page.locator("main")).toContainText(
       "Dossier refusé : plus rien ne peut être envoyé depuis cette fiche.",
+      { timeout: 120_000 },
     );
-    await expect(page.getByRole("button", { name: /Envoyer le lien de son espace/ })).toHaveCount(
-      0,
-    );
+    // Et le bouton d'envoi n'existe sur AUCUN onglet.
+    await absentDeTousLesOnglets(page, a, /Envoyer le lien de son espace/);
     const r = await page.goto(a.lien, { waitUntil: "domcontentloaded" });
     expect(r?.status()).toBe(404);
     await expect(page.locator("body")).toContainText("Ce lien ne fonctionne plus");
   });
 
-  // DÉFAUT 1 (docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md) : la fiche d'un dossier refusé offre
-  // quand même le dépôt de pièce ; le serveur le refuse, l'écran promet pourtant « La pièce déposée
+  // DÉFAUT 1 (docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md), corrigé : la fiche d'un dossier refusé
+  // offrait le dépôt de pièce ; le serveur le refuse, l'écran promettait pourtant « La pièce déposée
   // reste à vérifier ».
   test("15.3 refusé : la fiche ne propose pas un dépôt que le serveur refuse", async ({ page }) => {
-    test.fail(true, "DÉFAUT 1 — dépôt offert sur une fiche refusée (audit E2E-PARCOURS-MANQUANTS)");
     const a = apporteurMonde("refuse3", { statut: "refuse" });
     const temoin = apporteurMonde("refuse3-temoin");
     await refuserCookies(page);
@@ -110,7 +139,7 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
       timeout: 120_000,
     });
     await page.goto(fiche(a), { waitUntil: "domcontentloaded" });
-    await expect(page.locator("main")).toContainText("Fin de contrat et reprise", {
+    await expect(page.locator("main")).toContainText("Identité et activité", {
       timeout: 120_000,
     });
     // Pas d'attente réseau : le témoin a déjà chargé le morceau de la zone de dépôt (même session,
@@ -120,9 +149,7 @@ test.describe("@apporteur parcours 15 — dossier refusé", () => {
     // (`dynamic`) et apparaît APRÈS le texte de la fiche. Mesuré en CI (Gate B, 1re passe à froid) :
     // l'absence était vue avant son arrivée, et le test réussissait pour la mauvaise raison (« Expected
     // to fail, but passed »). On laisse donc passer le temps qu'elle mettrait, puis on exige son absence.
-    await page.waitForLoadState("load");
-    await page.waitForTimeout(4_000);
-    await expect(page.getByText("Déposer ou remplacer une pièce")).toHaveCount(0);
+    await absentDeTousLesOnglets(page, a, "Déposer ou remplacer une pièce");
   });
 });
 
@@ -299,14 +326,16 @@ test.describe.serial("@apporteur parcours 15 — correction des coordonnées (su
     expect((await emailsCaptures(nouveau)).length).toBeGreaterThan(0);
   });
 
-  // La fiche d'un dossier refusé ne se corrige plus : le serveur le dit, l'écran propose pourtant le
-  // bouton (DÉFAUT 3).
+  // La fiche d'un dossier refusé ne se corrige plus : le serveur le dit (15.14 : l'écran ne l'offre plus).
+  // On ouvre le formulaire quand le dossier est encore ouvert, on le refuse en base, puis on enregistre :
+  // c'est le SERVEUR qui doit refuser seul.
   test("15.13 refusé : la correction est refusée par le serveur, rien ne change", async ({
     page,
   }) => {
-    const r = apporteurMonde("coord-refuse", { statut: "refuse" });
-    const avant = etatApporteur(r.id);
+    const r = apporteurMonde("coord-refuse");
     await ouvrirCorrection(page, r);
+    changerStatut(r.id, "refuse");
+    const avant = etatApporteur(r.id);
     await page.getByLabel("Adresse", { exact: true }).fill("1 rue Fermée 75001 Paris");
     await page.getByRole("button", { name: "Enregistrer", exact: true }).first().click();
     await expect(alerteCorrection(page)).toContainText("ses coordonnées ne se corrigent plus");
@@ -316,12 +345,11 @@ test.describe.serial("@apporteur parcours 15 — correction des coordonnées (su
   test("15.14 refusé : la fiche ne propose pas une correction que le serveur refuse", async ({
     page,
   }) => {
-    test.fail(true, "DÉFAUT 3 — « Corriger les coordonnées » offert sur une fiche refusée");
     const r = apporteurMonde("coord-refuse2", { statut: "refuse" });
     await refuserCookies(page);
     await loginAsAdmin(page);
     await page.goto(fiche(r), { waitUntil: "domcontentloaded" });
     await expect(page.locator("main")).toContainText("Identité et activité", { timeout: 120_000 });
-    await expect(page.getByText("Corriger les coordonnées")).toHaveCount(0);
+    await absentDeTousLesOnglets(page, r, "Corriger les coordonnées");
   });
 });

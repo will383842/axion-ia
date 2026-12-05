@@ -17030,6 +17030,45 @@ model ApporteurDocumentRemis {
   @@map("apporteur_documents_remis")
 }
 
+/// Versions d'un document envoyé aux apporteurs dont l'identifiant n'est PAS accepté par le CHECK figé de
+/// `documents_annexes_versions` (aujourd'hui : fiche-loi-ia). Même forme, mêmes garanties : clé de stockage immuable
+/// dérivée de l'empreinte, ajout seul, seule `retireeAt` passe de NULL à une date. Migration additive (table neuve).
+/// rgpd: technique — identifiant de document, empreinte, clé de stockage, taille, dates ; aucune donnée personnelle
+model DocumentEnvoyeVersion {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// Identifiant de document (CHECK de format) : fiche-loi-ia aujourd'hui.
+  documentId String    @map("document_id") @db.VarChar(40)
+  sha256     String    @db.Char(64)
+  cleR2      String    @unique(map: "documents_envoyes_versions_cle_r2_key") @map("cle_r2") @db.VarChar(300)
+  taille     Int
+  deposeAt   DateTime  @default(now()) @map("depose_at") @db.Timestamptz(3)
+  deposePar  String?   @map("depose_par") @db.VarChar(64)
+  retireeAt  DateTime? @map("retiree_at") @db.Timestamptz(3)
+
+  @@unique([documentId, sha256], map: "documents_envoyes_versions_document_id_sha256_key")
+  @@index([documentId, deposeAt], map: "documents_envoyes_versions_document_id_depose_at_idx")
+  @@map("documents_envoyes_versions")
+}
+
+/// Ce qui a été REMIS à un apporteur pour les documents de `documents_envoyes_versions`. Ajout seul (déclencheurs).
+/// rgpd: technique — identifiant d'apporteur, de document, empreinte, contexte et dates ; aucun nom, e-mail ni téléphone
+model DocumentEnvoyeRemis {
+  id            String   @id @default(uuid()) @db.Uuid
+  apporteurId   String   @map("apporteur_id") @db.Uuid
+  documentId    String   @map("document_id") @db.VarChar(40)
+  versionSha256 String   @map("version_sha256") @db.Char(64)
+  cleR2         String   @map("cle_r2") @db.VarChar(300)
+  /// contrat_signe | renvoi_contrat | lien_dossier (CHECK)
+  contexte      String   @db.VarChar(30)
+  emailJobId    String?  @map("email_job_id") @db.VarChar(120)
+  remisAt       DateTime @default(now()) @map("remis_at") @db.Timestamptz(3)
+
+  @@unique([apporteurId, documentId, versionSha256, contexte, emailJobId], map: "documents_envoyes_remis_apporteur_document_version_contexte_key")
+  @@index([apporteurId, remisAt], map: "documents_envoyes_remis_apporteur_id_remis_at_idx")
+  @@index([documentId, versionSha256], map: "documents_envoyes_remis_document_id_version_sha256_idx")
+  @@map("documents_envoyes_remis")
+}
+
 enum TypePieceApporteur {
   identite
   rib
