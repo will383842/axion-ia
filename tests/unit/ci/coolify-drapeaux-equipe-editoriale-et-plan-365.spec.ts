@@ -20,9 +20,9 @@ describe("drapeaux de l'équipe éditoriale et du plan 365", () => {
   it("le plan 365 ne se pose que sur « worker » (seul l'orchestrateur le lit)", () => {
     expect(drapeau).toContain('[ "$CLE" = "CONTENT_PLAN_365" ] && [ "$CIBLE" != "worker" ]');
   });
-  it("le fact-check Claude ne se pose que sur « worker » (lu par les workers seulement)", () => {
+  it("le fact-check Claude ne se pose que sur « les-deux » (worker et approbation en lot du site)", () => {
     expect(drapeau).toContain(
-      '[ "$CLE" = "CONTENT_GEN_FACTCHECK_CLAUDE" ] && [ "$CIBLE" != "worker" ]',
+      '[ "$CLE" = "CONTENT_GEN_FACTCHECK_CLAUDE" ] && [ "$CIBLE" != "les-deux" ]',
     );
   });
   it("aucune valeur particulière : seul le motif true|false s'applique", () => {
