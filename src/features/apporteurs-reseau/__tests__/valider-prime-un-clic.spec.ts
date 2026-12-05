@@ -259,13 +259,31 @@ describe("validerPrime : un clic, une commission", () => {
     expect(h.commissions).toHaveLength(1);
   });
 
-  it("challenge non publié (archivé) → refus, rien n'est écrit", async () => {
+  it("challenge archivé AVANT son premier jour → refus `challenge_annule`, rien n'est écrit", async () => {
     h.challenge["statut"] = "archive";
+    h.challenge["archiveAt"] = new Date("2026-11-20T10:00:00Z");
     const r = await validerPrime(PRIME);
-    expect(r).toMatchObject({ ok: false, code: "inconnu" });
+    expect(r).toMatchObject({ ok: false, code: "challenge_annule" });
+    expect((r as { message: string }).message).toBe(
+      "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
+    );
     expect(h.prime["statut"]).toBe("a_valider");
     expect(h.commissions).toHaveLength(0);
     expect(h.journal).toHaveLength(0);
+  });
+
+  it("challenge archivé APRÈS son premier jour → la validation est acceptée (droit déjà né)", async () => {
+    h.challenge["statut"] = "archive";
+    h.challenge["archiveAt"] = new Date("2027-01-05T10:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.prime["statut"]).toBe("validee");
+    expect(h.commissions).toHaveLength(1);
+  });
+
+  it("challenge en brouillon → « Prime introuvable », rien n'est écrit", async () => {
+    h.challenge["statut"] = "brouillon";
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "inconnu" });
+    expect(h.commissions).toHaveLength(0);
   });
 
   it("seuil de vigilance franchi : la commission attend et les pièces sont demandées après la transaction", async () => {
