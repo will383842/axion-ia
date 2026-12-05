@@ -36,7 +36,7 @@ export default async function Page({ params, searchParams }: PageProps) {
     <AdminPageShell width="full">
       <AdminPageHeader
         title="Prestations sans demande d'avis"
-        description="Prestations livrées pour lesquelles aucune demande n'a été créée, avec la raison."
+        description="Prestations terminées (devis livré, session réalisée, fin prévue dépassée, facture finale payée, coaching) pour lesquelles aucune demande n'a été créée, avec la raison."
       />
       <AvisSousMenu adminPrefix={adminPrefix} role={role} />
       {erreur ? (
@@ -68,12 +68,15 @@ export default async function Page({ params, searchParams }: PageProps) {
         ) : (
           <ul className="divide-y divide-[color:var(--color-admin-border)]">
             {lignes.map((l) => (
-              <li key={l.devisId} className="space-y-2 py-3">
+              <li
+                key={l.devisId || `${l.numero}-${l.client}-${l.livreAt.getTime()}`}
+                className="space-y-2 py-3"
+              >
                 <p className="font-medium">
                   {l.client} <span className="admin-meta-small">— devis {l.numero}</span>
                 </p>
                 <p className="admin-meta-small">
-                  Livrée le {DATE.format(l.livreAt)} · {LIBELLE_RAISON[l.raison]}
+                  Terminée le {DATE.format(l.livreAt)} · {LIBELLE_RAISON[l.raison]}
                 </p>
                 {peut ? (
                   <div className="flex flex-col gap-3 md:flex-row md:items-end">
@@ -82,6 +85,8 @@ export default async function Page({ params, searchParams }: PageProps) {
                       className="flex flex-col gap-2 md:flex-row md:items-end"
                     >
                       <input type="hidden" name="devisId" value={l.devisId} />
+                      <input type="hidden" name="entiteType" value={l.entiteType} />
+                      <input type="hidden" name="entiteId" value={l.entiteId} />
                       {!l.aUneAdresse ? (
                         <label className="text-sm">
                           Adresse e-mail à utiliser
@@ -97,29 +102,33 @@ export default async function Page({ params, searchParams }: PageProps) {
                         Demander un avis
                       </button>
                     </form>
-                    <form
-                      action={nePasSolliciterForm}
-                      className="flex flex-col gap-2 md:flex-row md:items-end"
-                    >
-                      <input type="hidden" name="devisId" value={l.devisId} />
-                      <label className="text-sm">
-                        Motif
-                        <select
-                          name="motif"
-                          defaultValue="autre"
-                          className="admin-input mt-1 block"
-                        >
-                          {MOTIFS_REVOCATION_INVITATION.map((m) => (
-                            <option key={m} value={m}>
-                              {MOTIFS[m]}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <button type="submit" className="admin-button-ghost">
-                        Ne pas solliciter
-                      </button>
-                    </form>
+                    {l.devisId || l.entiteId ? (
+                      <form
+                        action={nePasSolliciterForm}
+                        className="flex flex-col gap-2 md:flex-row md:items-end"
+                      >
+                        <input type="hidden" name="devisId" value={l.devisId} />
+                        <input type="hidden" name="entiteType" value={l.entiteType} />
+                        <input type="hidden" name="entiteId" value={l.entiteId} />
+                        <label className="text-sm">
+                          Motif
+                          <select
+                            name="motif"
+                            defaultValue="autre"
+                            className="admin-input mt-1 block"
+                          >
+                            {MOTIFS_REVOCATION_INVITATION.map((m) => (
+                              <option key={m} value={m}>
+                                {MOTIFS[m]}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <button type="submit" className="admin-button-ghost">
+                          Ne pas solliciter
+                        </button>
+                      </form>
+                    ) : null}
                   </div>
                 ) : null}
               </li>

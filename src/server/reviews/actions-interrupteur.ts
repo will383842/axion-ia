@@ -2,6 +2,7 @@
 
 "use server";
 
+import { ecrireReglagePublication } from "./publication";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
@@ -133,6 +134,31 @@ export async function basculerNotificationRefusAction(
       message: actif
         ? "L'auteur d'un avis refusé recevra un e-mail avec le motif."
         : "L'auteur d'un avis refusé ne reçoit plus d'e-mail.",
+    };
+  } catch {
+    return { ok: false, error: "L'enregistrement a échoué. Rien n'a changé." };
+  }
+}
+
+/**
+ * Allume ou éteint l'e-mail « Votre avis est publié » (`avis.publication.notifier`, M23).
+ * ÉTEINT par défaut. À l'allumage la date est posée : les avis publiés avant ne sont jamais notifiés.
+ */
+export async function basculerNotificationPublicationAction(
+  _prev: EtatReglagesAvis | undefined,
+  fd: FormData,
+): Promise<EtatReglagesAvis> {
+  const session = await exigerSuperAdmin();
+  if (!session) return { ok: false, error: "Seul un super administrateur peut faire cela." };
+  const actif = fd.get("actif") === "true";
+  try {
+    await ecrireReglagePublication(actif, session.userId);
+    revalidatePath(adminPath("fr", "avis/reglages"));
+    return {
+      ok: true,
+      message: actif
+        ? "L'auteur d'un avis recevra un e-mail à la publication (avis publiés à partir de maintenant)."
+        : "L'auteur d'un avis publié ne reçoit plus d'e-mail.",
     };
   } catch {
     return { ok: false, error: "L'enregistrement a échoué. Rien n'a changé." };
