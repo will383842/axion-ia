@@ -52,7 +52,7 @@ export async function repriseEmpreintesIbanAction(o: {
     },
     session: { userId: session.user.id },
   });
-  revalidatePath("/[locale]/[adminPrefix]/apporteurs/reprise-empreintes-iban", "layout");
+  revalidatePath("/[locale]/(admin)/[adminPrefix]/apporteurs/reprise-empreintes-iban", "layout");
   if (comptes.refus === "secret_absent") {
     return {
       ok: false,
