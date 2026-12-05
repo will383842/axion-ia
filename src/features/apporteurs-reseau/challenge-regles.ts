@@ -434,6 +434,17 @@ export function journeeCompte(e: {
   return e.netHtCents > 0;
 }
 
+/**
+ * Journées qui comptent quand une partie de la commande a été remboursée : Journées du devis × (net / brut),
+ * arrondi à l'entier le plus proche, une moitié pile vers le bas. Calcul en entiers, sans virgule.
+ * Net nul ou négatif (tout remboursé), ou brut nul : 0. Net au moins égal au brut : toutes.
+ */
+export function journeesAuProrata(journees: number, netCents: number, brutCents: number): number {
+  if (journees < 1 || brutCents <= 0 || netCents <= 0) return 0;
+  if (netCents >= brutCents) return journees;
+  return Math.floor((2 * journees * netCents + brutCents - 1) / (2 * brutCents));
+}
+
 /** Le constat n'a lieu qu'APRÈS la fin : `finLe < aujourdhui <= (paiementJusquAu ?? finLe) + 1 jour`. */
 export function fenetreDeConstat(
   c: { finLe: string; paiementJusquAu: string | null },
