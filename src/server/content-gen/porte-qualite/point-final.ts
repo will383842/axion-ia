@@ -23,7 +23,7 @@ import {
 } from "./observation";
 import { evaluerPorte } from "./porte";
 import { evaluerB01, evaluerB03 } from "./criteres/doctrine";
-import type { ContenuPorte, Source, VerdictPorte } from "./types";
+import type { ContenuPorte, ContextePorte, Source, VerdictPorte } from "./types";
 
 export const DRAPEAU_POINT_FINAL = "CONTENT_PORTE_QUALITE";
 /** Clé `ContentGenConfig` du coupe-circuit, définie dans `coupe-circuit.ts` (Q13). */
@@ -100,6 +100,17 @@ export interface DepsPointFinal {
   readonly ecrireVerdict: (ligne: LigneVerdictEcrite) => Promise<unknown>;
   readonly maintenant: () => Date;
   readonly journal: (message: string, detail?: Record<string, unknown>) => void;
+  /** L3 : complète le contexte avec les sources réelles. Absent = contexte de base (sources indisponibles). */
+  readonly enrichirContexte?:
+    | ((
+        base: ContextePorte,
+        entree: {
+          readonly jobId: string;
+          readonly contenu: ContenuPorte;
+          readonly sortie: unknown;
+        },
+      ) => Promise<ContextePorte>)
+    | undefined;
   /**
    * Plafond de sécurité du jour (Q11), toujours fourni AVEC le compte des publications :
    * un plafond sans compte reporterait tout, sans que rien ne le dise.
@@ -167,10 +178,22 @@ export async function appliquerPointFinal(
     } catch {
       // Réglages illisibles : défauts (figés dans la ligne écrite).
     }
-    const verdict = evaluerPorte(
-      contenu,
-      contexteDepuisEnv(reglagesDepuisConfig(config), maintenant, env),
-    );
+    let contexte = contexteDepuisEnv(reglagesDepuisConfig(config), maintenant, env);
+    if (deps.enrichirContexte) {
+      // L3 : sources réelles (liens, page propriétaire, voisins, intention). Une source en défaut
+      // reste « indisponible » (échec fermé) ; si l'enrichissement lui-même lève, le contexte de base
+      // (tout indisponible) est conservé : jamais de valeur par défaut « ok ».
+      try {
+        contexte = await deps.enrichirContexte(contexte, {
+          jobId: entree.jobId,
+          contenu,
+          sortie: entree.sortie,
+        });
+      } catch {
+        deps.journal("porte_point_final_contexte_reel_erreur", { jobId: entree.jobId });
+      }
+    }
+    const verdict = evaluerPorte(contenu, contexte);
     try {
       await deps.ecrireVerdict(ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel"));
     } catch (e) {

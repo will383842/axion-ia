@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "@/server/content-gen/config-store";
+import { enrichirContexteReel } from "@/server/content-gen/porte-qualite-contexte-reel-io";
 import {
   CLE_PLAFOND_SECURITE,
   appliquerPointFinal,
@@ -65,6 +66,7 @@ export async function appliquerPointFinalPorte(
           return Math.max(0, (Number.parseInt(brut ?? "0", 10) || 0) - 1);
         },
       },
+      enrichirContexte: enrichirContexteReel,
       maintenant: () => new Date(),
       journal: (message, detail) => console.warn(JSON.stringify({ event: message, ...detail })),
     },
