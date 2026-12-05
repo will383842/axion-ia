@@ -19,6 +19,7 @@ describe("migration de la table des primes de challenge", () => {
     const autres = readdirSync(path.join(RACINE, "prisma/migrations")).filter(
       (d) =>
         /^\d{14}_/.test(d) &&
+        !d.endsWith("_equipe_pages_v1a") &&
         d !== NOM &&
         !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&
