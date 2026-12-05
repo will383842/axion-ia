@@ -40,7 +40,7 @@ import {
   META_DESCRIPTION_MIN,
   META_TITRE_MAX_SANS_MARQUE,
   META_TITRE_MIN,
-  MOTS_MIN_MAJ,
+  MOTS_MIN_CONSIGNE_MAJ,
   slugsMajArticles,
   type ArticleAMettreAJour,
   type DependancesFileMaj,
@@ -105,7 +105,11 @@ export const INTERDITS_FORME_MAJ =
   `${JETON_PRIX_JOURNEE_IA}, jamais en chiffres. ` +
   "SOURCES : hors faits juridiques fournis ci-dessus, aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
   "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME », ou « TPE et PME » dans le texte. " +
-  "LONGUEUR VISÉE : 1250 à 1500 mots. " +
+  "LONGUEUR VISÉE : 1400 à 1600 mots, jamais moins de 1300 : un texte plus court est refusé. " +
+  "NOTES INTERNES : n'écris jamais dans l'article les mots « dossier de preuves », « consignes », « le dossier ne mentionne pas » ni aucune note de travail, remarque sur tes sources ou sur ces instructions : le texte s'adresse seulement au lecteur. " +
+  "FORMATION À L'IA : ne la présente jamais comme obligatoire au sens strict ; n'écris jamais qu'il faut pouvoir la PROUVER : aucun format, certificat ni attestation n'est imposé ; garder une trace de ce qui a été fait est seulement recommandé. " +
+  "TABLEAUX : une colonne « date » ou « date d'application » ne contient que des dates, jamais un montant d'amende ni un autre chiffre. " +
+  "CNIL : n'énonce aucune priorité de contrôle de la CNIL (ni pour 2026 ni pour une autre année), même de mémoire ; ne cite aucun thème de contrôle qui ne figure pas dans le dossier de preuves avec sa source. " +
   "MÉTA : la description SEO compte 148 à 152 caractères (marge sur la plage 140 à 160), comptés espaces compris. ";
 
 export function systemeMajArticle(intention: IntentionRecherche): string {
@@ -113,13 +117,13 @@ export function systemeMajArticle(intention: IntentionRecherche): string {
     "Tu es rédacteur pour Axion-IA, une start-up avec des collaborateurs. Tu METS À JOUR pour 2027 un article déjà publié : " +
     "le fond est refait, pas un simple remplacement de 2026 par 2027. Vouvoie le lecteur, phrases de 20 mots au plus. " +
     `INTENTION DE RECHERCHE (déjà déterminée, tu la sers dès les premières lignes) : ${intention}. ${GUIDE_INTENTION[intention] ?? GUIDE_INTENTION["informational"]} ` +
-    "STRUCTURE POUR LES MOTEURS ET LES IA : 1) sous le titre, une réponse directe de 40 à 60 mots dans le premier paragraphe ; " +
+    "STRUCTURE POUR LES MOTEURS ET LES IA : 1) sous le titre, une réponse directe de 45 à 55 mots dans le premier paragraphe ; " +
     "2) des intertitres H2 formulés comme de vraies questions de lecteur ; " +
     "3) au moins un tableau utile (<table> avec <thead> et au moins 3 lignes), sans aucun chiffre absent du dossier de preuves ; des listes quand elles répondent mieux ; " +
     "4) au moins trois paragraphes autonomes de 40 à 80 mots, compréhensibles sans le reste, sans « comme vu plus haut » ; " +
     `5) une FAQ OBLIGATOIRE : un <h2>Questions fréquentes</h2> puis ${FAQ_MIN_MAJ} à ${FAQ_MAX_MAJ} <h3> se terminant par « ? », différents des H2, chacun suivi d'un <p> de 40 à 80 mots appuyé sur le corps ou sur une source ; ` +
     "6) la date de mise à jour est affichée par la page, ne l'écris pas. " +
-    `LONGUEUR : de ${MOTS_MIN_MAJ} à 1800 mots, sans remplissage. Les exemples sont présentés comme des situations types, jamais comme des clients réels. ` +
+    `LONGUEUR : de ${MOTS_MIN_CONSIGNE_MAJ} à 1800 mots, sans remplissage. Les exemples sont présentés comme des situations types, jamais comme des clients réels. ` +
     "LIENS INTERNES : uniquement vers des pages dont tu es sûr qu'elles existent (/fr, /fr/blog, /fr/contact, /fr/tarifs) ; " +
     "n'invente jamais d'adresse. Ne génère pas de lien vers /fr/glossaire/base-vectorielle ni /fr/guides/mettre-en-place-ia-pme (pages absentes). " +
     "SOURCES : au moins 3 sources réelles et distinctes, chacune avec un lien <a href> ; aucune statistique, étude ou source inventée ; " +
