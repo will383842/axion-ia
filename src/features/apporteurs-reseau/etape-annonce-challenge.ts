@@ -291,7 +291,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
         data: { annonceDecision: "envoyee", annonceTermineeAt: maintenant },
       });
     // Identifiant du challenge et compteurs seulement : jamais d'adresse ni de prénom.
-    console.info(
+    console.warn(
       `[reseau-apporteurs] annonce du challenge ${c.id} : ${JSON.stringify(compteurs)}, indisponibles ${indisponibles}`,
     );
   }
