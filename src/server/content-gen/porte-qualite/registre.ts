@@ -9,6 +9,7 @@ import { evaluerB13 } from "./criteres/maillage";
 import { evaluerB07 } from "./criteres/apport";
 import { evaluerB05 } from "./criteres/intention";
 import { evaluerB14 } from "./criteres/metadonnees";
+import { evaluerB15 } from "./criteres/texte-cache";
 import { evaluerB06 } from "./criteres/unicite";
 import { evaluerB11a, evaluerB11b, evaluerB11c } from "./criteres/structure";
 import type { ClasseBloquant, Critere } from "./types";
@@ -138,5 +139,13 @@ export const CRITERES: ReadonlyArray<Critere> = Object.freeze([
     famille: "metadonnees",
     seuil: () => "conforme",
     evaluer: (c, x) => evaluerB14(c, x),
+  }),
+  critere({
+    id: "B15",
+    libelle: "Aucun texte caché ni consigne aux modèles",
+    famille: "doctrine",
+    seuil: () =>
+      "0 texte invisible, 0 consigne adressée à une IA (les listes comparatives biaisées relèvent de B16)",
+    evaluer: (c) => evaluerB15(c),
   }),
 ]);

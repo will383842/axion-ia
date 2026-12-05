@@ -4,6 +4,7 @@
 import { useActionState } from "react";
 import {
   basculerAffichageAvisAction,
+  basculerNotificationRefusAction,
   enregistrerLienGoogleAction,
   type EtatReglagesAvis,
 } from "@/server/reviews/actions-interrupteur";
@@ -55,6 +56,19 @@ export function LienGoogleForm({ url }: { url: string }): React.ReactElement {
       </label>
       <button type="submit" disabled={enCours} className="admin-button">
         Enregistrer le lien
+      </button>
+      <Retour etat={etat} />
+    </form>
+  );
+}
+
+export function NotificationRefusForm({ actif }: { actif: boolean }): React.ReactElement {
+  const [etat, action, enCours] = useActionState(basculerNotificationRefusAction, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="actif" value={actif ? "false" : "true"} />
+      <button type="submit" disabled={enCours} className="admin-button">
+        {actif ? "Ne plus informer les auteurs" : "Informer les auteurs par e-mail"}
       </button>
       <Retour etat={etat} />
     </form>

@@ -210,12 +210,14 @@ export function AvisListV2({
                 Voir
               </AdminButton>
               {r.status !== "published" ? (
-                <form action={publishForm}>
-                  <input type="hidden" name="id" value={r.id} />
-                  <button type="submit" className="admin-button">
-                    Publier
-                  </button>
-                </form>
+                role === "super_admin" ? (
+                  <form action={publishForm}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button type="submit" className="admin-button">
+                      Publier
+                    </button>
+                  </form>
+                ) : null
               ) : (
                 <form action={hideForm}>
                   <input type="hidden" name="id" value={r.id} />
