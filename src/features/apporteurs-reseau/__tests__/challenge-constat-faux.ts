@@ -7,7 +7,10 @@ export interface Etat {
   paiements: Map<string, Date | null>;
   primes: Array<Record<string, unknown>>;
   alertes: string[];
+  traces?: Array<Record<string, unknown>>;
   refuserCreation: boolean;
+  /** Code d'erreur Prisma de la création refusée (défaut : erreur sans code). */
+  codeRefus?: string;
 }
 
 export const CH = "5b0c7e0e-6f0e-4d57-9a64-0d9d6b1f4a10";
@@ -55,6 +58,7 @@ export function commande(
     payeLe?: string | null;
     montantHtCents?: number;
     avoirHtCents?: number;
+    gesteCommercial?: boolean;
     parrainage?: boolean;
     statut?: string;
     journeeIa?: boolean;
@@ -87,6 +91,7 @@ export function commande(
       numero: `AV-${n}`,
       statut: "payee",
       avoirDeId: id,
+      gesteCommercial: o.gesteCommercial ?? false,
       montantHtCents: -o.avoirHtCents,
       emiseAt,
       paidAt: emiseAt,
@@ -112,7 +117,7 @@ const ok = (v: unknown, c: unknown): boolean => {
     if (o.notIn) return !o.notIn.includes(v);
     if ("not" in o) return v !== o.not;
   }
-  return v === c;
+  return (v ?? null) === (c ?? null);
 };
 const filtre = (rows: Array<Record<string, unknown>>, w: Record<string, unknown> = {}) =>
   rows.filter((r) => Object.entries(w).every(([k, c]) => k === "OR" || ok(r[k], c)));
@@ -124,6 +129,17 @@ export function creerPrisma(e: Etat) {
     },
     commissionApporteur: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.commissions, a.where),
+      updateMany: async (a: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+        const l = filtre(e.commissions, a.where);
+        for (const r of l) Object.assign(r, a.data);
+        return { count: l.length };
+      },
+    },
+    activityLog: {
+      create: async (a: { data: Record<string, unknown> }) => {
+        (e.traces ??= []).push(a.data);
+        return a.data;
+      },
     },
     factureFormation: {
       findMany: async (a: {
@@ -140,7 +156,8 @@ export function creerPrisma(e: Etat) {
     challengePrime: {
       findMany: async (a: { where?: Record<string, unknown> }) => filtre(e.primes, a.where),
       create: async (a: { data: Record<string, unknown> }) => {
-        if (e.refuserCreation) throw new Error("une seule prime par période");
+        if (e.refuserCreation)
+          throw Object.assign(new Error("une seule prime par période"), { code: e.codeRefus });
         if (
           e.primes.some(
             (p) =>

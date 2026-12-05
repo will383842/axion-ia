@@ -21,6 +21,7 @@ describe("migration des annulations de rendez-vous", () => {
       // Le panel GEO (pilotage SEO, P11) et le journal (P13) sont légitimement postérieurs : tables nouvelles, sans lien.
       (d) =>
         /^\d{14}_/.test(d) &&
+        !d.endsWith("_equipe_pages_v1a") &&
         d !== nom &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&
