@@ -42,7 +42,7 @@ import {
 import {
   getPublishedReviews,
   getAggregateRating,
-  getServiceFacets,
+  getOffreFacets,
   getSectorFacets,
   getCityFacets,
   getDepartmentFacets,
@@ -54,7 +54,8 @@ import { ReviewFilters as ReviewFiltersBar } from "@/components/reviews/ReviewFi
 import { RatingBreakdown } from "@/components/reviews/RatingBreakdown";
 import { ReviewQrCta } from "@/components/reviews/ReviewQrCta";
 import { REVIEWS_PAGE_SIZE, FACET_MIN_COUNT, noteGlobaleAffichable } from "@/lib/reviews/config";
-import { isServiceLine, serviceLineLabel } from "@/lib/reviews/service-lines";
+import { isOffre, getOffre } from "@/lib/reviews/offres";
+import { offreDepuisAncienSlug, slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { isClientSectorSlug, clientSectorLabel, getClientSector } from "@/content/sectors";
 import { avisPublies } from "@/server/reviews/presence";
 
@@ -70,13 +71,13 @@ const FAQ_ITEMS = [
     id: "verification",
     question: "Les avis clients Axion-IA sont-ils vérifiés ?",
     answer:
-      "Oui. Chaque avis est déposé via un formulaire, puis contrôlé manuellement par notre équipe (authenticité, cohérence) avant toute publication. Les avis authentifiés portent un badge « Vérifié ».",
+      "Oui. Chaque avis est déposé via un formulaire, puis contrôlé manuellement par notre équipe (authenticité, cohérence) avant toute publication. Les avis reçus après une invitation liée à une vraie prestation portent un badge « Expérience vérifiée ». Les règles complètes sont sur la page « Comment nous contrôlons les avis ».",
   },
   {
     id: "negatifs",
     question: "Publiez-vous aussi les avis négatifs ?",
     answer:
-      "Oui. Nous publions les avis positifs comme négatifs. La modération sert à écarter les faux avis ou contenus illégaux, jamais à masquer une note basse — conformément à la réglementation (directive Omnibus, DGCCRF).",
+      "Oui. Nous publions les avis positifs comme négatifs. La modération sert à écarter les faux avis ou contenus illégaux, jamais à masquer une note basse. Les avis s'affichent du plus récent au plus ancien, sans tri sur la note.",
   },
   {
     id: "note-globale",
@@ -104,13 +105,14 @@ const FAQ_ITEMS = [
   },
 ];
 
-/** Clé de facette service (avis) → id de service SSOT (icône + couleur d'accent). */
+/** Clé de facette d'offre (avis) → id de service SSOT (icône + couleur d'accent). */
 const AVIS_KEY_TO_SERVICE_ID: Record<string, ServiceId> = {
-  audits: "audit",
-  interventions_formations: "formations",
-  implementations: "implementation",
+  audit: "audit",
+  formation: "formations",
+  implementation: "implementation",
+  transformation: "implementation",
   un_a_un: "unAUn",
-  sites_web_augmentes: "sitesWeb",
+  site_web: "sitesWeb",
 };
 
 function toFilters(sp: Record<string, string | undefined>): {
@@ -123,8 +125,14 @@ function toFilters(sp: Record<string, string | undefined>): {
     filters.rating = parseInt(sp.note, 10);
     active = true;
   }
-  if (sp.service && isServiceLine(sp.service)) {
-    filters.serviceLine = sp.service;
+  // `service` = valeur d'offre ; les anciens liens (valeur d'ancienne ligne) sont reconnus.
+  const offre = sp.service
+    ? isOffre(sp.service)
+      ? sp.service
+      : offreDepuisAncienSlug(sp.service)
+    : undefined;
+  if (offre) {
+    filters.offre = offre;
     active = true;
   }
   if (sp.secteur && isClientSectorSlug(sp.secteur)) {
@@ -135,12 +143,8 @@ function toFilters(sp: Record<string, string | undefined>): {
     filters.search = sp.q.trim();
     active = true;
   }
-  if (sp.tri === "rating_desc" || sp.tri === "rating_asc" || sp.tri === "featured") {
-    filters.sort = sp.tri;
-    active = true;
-  } else {
-    filters.sort = "recent";
-  }
+  // Aucun tri éditorial : toujours chronologique (anciens liens `?tri=` ignorés).
+  filters.sort = "recent";
   filters.page = sp.page ? Math.max(1, parseInt(sp.page, 10) || 1) : 1;
   if (filters.page > 1) active = true;
   return { filters, hasActiveFilter: active };
@@ -188,7 +192,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
     [
       getPublishedReviews(filters),
       getAggregateRating(),
-      getServiceFacets(),
+      getOffreFacets(),
       getSectorFacets(),
       getCityFacets(),
       getDepartmentFacets(),
@@ -222,9 +226,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
         })
       : null;
 
-  const topServices = serviceFacets.filter(
-    (f) => f.count >= FACET_MIN_COUNT && isServiceLine(f.key),
-  );
+  const topServices = serviceFacets.filter((f) => f.count >= FACET_MIN_COUNT && isOffre(f.key));
   const topSectors = sectorFacets.filter(
     (f) => f.count >= FACET_MIN_COUNT && isClientSectorSlug(f.key),
   );
@@ -233,7 +235,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
 
   // Préserve les filtres actifs pour la pagination (forme objet typée next-intl).
   const baseQuery: Record<string, string> = {};
-  for (const k of ["note", "service", "secteur", "tri", "q"]) {
+  for (const k of ["note", "service", "secteur", "q"]) {
     if (sp[k]) baseQuery[k] = sp[k]!;
   }
   const pageHref = (p: number) => ({
@@ -313,8 +315,8 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
             },
             {
               icon: Scale,
-              t: "Conforme & RGPD",
-              d: "Directive Omnibus / DGCCRF. Seuls le prénom, l'initiale et les données consenties sont affichés.",
+              t: "Vos données protégées",
+              d: "Seuls le prénom, l'initiale et les données consenties sont affichés. Toutes les règles sont expliquées dans « Comment nous contrôlons les avis ».",
             },
           ].map((x) => (
             <div
@@ -329,6 +331,11 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
             </div>
           ))}
         </div>
+        <p className="mt-6 text-center">
+          <Link href="/avis/charte" className="text-primary font-medium underline">
+            Comment nous contrôlons les avis →
+          </Link>
+        </p>
       </Section>
 
       {/* 2b. Scannez pour laisser un avis (cross-device / partage) */}
@@ -346,7 +353,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
       {/* 4. Filtres + 5. Grille */}
       <Section tone="canvas" title="Tous les" titleEm="avis">
         <ReviewFiltersBar
-          values={{ note: sp.note, service: sp.service, secteur: sp.secteur, tri: sp.tri, q: sp.q }}
+          values={{ note: sp.note, service: sp.service, secteur: sp.secteur, q: sp.q }}
           resetHref="/avis"
         />
         <p className="text-fg-muted mt-4 text-sm" aria-live="polite">
@@ -414,7 +421,10 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
               return (
                 <li key={f.key}>
                   <Link
-                    href={{ pathname: "/avis/service/[service]", params: { service: f.key } }}
+                    href={{
+                      pathname: "/avis/service/[service]",
+                      params: { service: slugFacetteOffre(f.key as never) },
+                    }}
                     className="border-border bg-canvas shadow-subtle hover:shadow-elevated flex h-full flex-col gap-3 rounded-2xl border p-6 transition hover:-translate-y-0.5"
                   >
                     <span
@@ -426,7 +436,7 @@ export default async function AvisHubPage({ params, searchParams }: Props) {
                       <Icon aria-hidden="true" className="h-5 w-5" />
                     </span>
                     <span className="text-fg text-lg font-semibold tracking-tight">
-                      {serviceLineLabel(f.key)}
+                      {getOffre(f.key)?.libelle ?? f.key}
                     </span>
                     <span
                       className={cn("mt-auto text-sm font-medium", a ? a.text : "text-terracotta")}

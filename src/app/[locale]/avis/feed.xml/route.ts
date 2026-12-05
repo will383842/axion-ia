@@ -1,6 +1,7 @@
 // Flux RSS 2.0 des avis clients publiés (syndication + découverte IA/agrégateurs).
 // DB-driven → force-dynamic (jamais figé sur le build stub).
 
+import { datePublicationAffichee } from "@/lib/reviews/dates";
 import { routing } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
@@ -45,7 +46,7 @@ export async function GET(_req: Request, { params }: RouteContext): Promise<Resp
       const author = reviewAuthorName(r);
       const link = `${SITE_URL}/${locale}/avis/${r.slug}`;
       const title = r.title ? `${r.title} — ${author}` : `Avis de ${author} (${r.rating}/5)`;
-      const date = (r.publishedAt ?? r.createdAt).toUTCString();
+      const date = datePublicationAffichee(r).toUTCString();
       return `    <item>
       <title>${escapeXml(title)}</title>
       <link>${link}</link>
