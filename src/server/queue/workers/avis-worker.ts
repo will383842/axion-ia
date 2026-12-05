@@ -23,6 +23,10 @@ import { Worker, type Job } from "bullmq";
 import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
 
+// « avis » n'est pas encore dans l'union `WorkerName` (sentry-worker.ts, fichier partagé) : au
+// branchement, l'y ajouter puis retirer cette conversion.
+const NOM_SENTRY = "avis" as unknown as Parameters<typeof captureWorkerError>[0];
+
 export { AVIS_QUEUE_NAME, AVIS_INVITATIONS_JOB_NAME };
 
 /** Charge d'un job de la file `avis` (à reprendre dans `types.ts` au branchement). */
@@ -78,7 +82,7 @@ export function startAvisWorker(): Worker<AvisJobData> {
 
   workerInstance.on("failed", (job, err) => {
     console.error(`[avis-worker] job ${job?.id} failed:`, err);
-    captureWorkerError("avis", AVIS_QUEUE_NAME, job, err);
+    captureWorkerError(NOM_SENTRY, AVIS_QUEUE_NAME, job, err);
   });
 
   return workerInstance;
