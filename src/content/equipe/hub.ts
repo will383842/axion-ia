@@ -10,7 +10,7 @@ import { FOUNDER } from "@/lib/brand";
 import type { FicheCollaborateur } from "@/lib/equipe";
 
 /** Date de dernière révision ÉDITORIALE du hub. À bouger à la main, seulement si le texte change. */
-export const HUB_DATE_MAJ = "2026-11-27";
+export const HUB_DATE_MAJ = "2026-12-05";
 
 export const HUB_TITRE = "L'équipe d'Axion-IA";
 
@@ -44,12 +44,12 @@ export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }>
   },
 ];
 
-export const HUB_REJOINDRE_TITRE = "Rejoindre Axion-IA";
+export const HUB_REJOINDRE_TITRE = "Rejoindre le réseau Axion-IA.com";
 
 export const HUB_REJOINDRE_TEXTE =
-  "Vous connaissez des dirigeants de TPE ou de PME qui gagneraient à travailler avec nous ? Vous pouvez devenir apporteur d'affaires : vous faites la mise en relation, Axion-IA établit le devis et réalise la mission.";
+  "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs indépendants partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.";
 
-export const HUB_APPORTEURS_LIEN = "Devenir apporteur d'affaires";
+export const HUB_APPORTEURS_LIEN = "Rejoindre le réseau Axion-IA.com";
 
 export const HUB_TRANSPARENCE_TEXTE =
   "Transparence : une partie des contenus publiés sur ce site est rédigée par Manon, un personnage éditorial fictif d'Axion-IA. Manon n'est pas une collaboratrice : elle est déclarée comme telle et ne figure pas dans la liste de l'équipe.";
@@ -81,16 +81,15 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   },
   {
     id: "apporteur-ou-consultant",
-    question:
-      "Quelle est la différence entre un apporteur d'affaires et un spécialiste d'Axion-IA ?",
+    question: "Que fait un collaborateur indépendant du réseau Axion-IA.com ?",
     answer:
-      "L'apporteur d'affaires met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA. Le devis est établi par Axion-IA, et la mission est réalisée par l'équipe.",
+      "Il met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Le devis est établi par Axion-IA.com, et la mission est réalisée par l'équipe.",
   },
   {
     id: "rejoindre",
     question: "Comment rejoindre l'équipe d'Axion-IA ?",
     answer:
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi devenir apporteur d'affaires.",
+      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs indépendants d'Axion-IA.com.",
   },
 ];
 
