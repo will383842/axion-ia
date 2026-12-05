@@ -39,6 +39,8 @@ import * as Sentry from "@sentry/nextjs";
 import { verifyCalendlySignature } from "@/server/calendly/webhook-signature";
 import { discoverNewCalendlyEvents } from "@/server/calendly/discover";
 import { refreshUpcomingCalendlyEvents } from "@/server/calendly/refresh";
+import { enrichCalendlyEvent } from "@/server/calendly/enrich";
+import { prisma } from "@/lib/prisma";
 import { invaliderCreneaux } from "@/server/calendly/revalider-creneaux";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -50,6 +52,36 @@ export const dynamic = "force-dynamic";
 
 /** Taille maximale acceptée — un webhook Calendly pèse quelques kilo-octets. */
 const MAX_BODY_BYTES = 128 * 1024;
+
+/**
+ * Enrichit LA ligne que le webhook désigne, avant le sondage général.
+ *
+ * Le sondage ne regarde que les `MAX_PER_RUN` (25) rendez-vous à venir les plus proches : sur un
+ * agenda plus chargé, l'annulation d'un rendez-vous éloigné n'était pas vue, et la ligne restait
+ * « scheduled » — donc rappelée à une personne qui avait annulé. Mesuré par essai de bout en bout
+ * (30 rendez-vous à venir). Best-effort : une panne ici ne doit rien casser, le sondage rattrape.
+ */
+async function enrichirLaLigneVisee(body: unknown): Promise<void> {
+  const payload =
+    body && typeof body === "object"
+      ? (body as { payload?: Record<string, unknown> }).payload
+      : null;
+  if (!payload || typeof payload !== "object") return;
+  const lire = (k: string) => (typeof payload[k] === "string" ? (payload[k] as string) : null);
+  // `invitee.canceled` : `uri` est celle de l'invitee ; `invitee_no_show.created` : `uri` est celle de
+  // l'absence, l'invitee est dans `invitee`.
+  const uris = [lire("invitee"), lire("uri")].filter((u): u is string => !!u && u.length < 500);
+  if (uris.length === 0) return;
+  try {
+    const ligne = await prisma.calendlyEvent.findFirst({
+      where: { inviteeUri: { in: uris } },
+      select: { id: true },
+    });
+    if (ligne) await enrichCalendlyEvent(ligne.id, { notifier: "apres-reponse" });
+  } catch (e) {
+    Sentry.captureException(e);
+  }
+}
 
 export async function POST(req: NextRequest): Promise<Response> {
   const signingKey = process.env.CALENDLY_WEBHOOK_SIGNING_KEY?.trim();
@@ -138,6 +170,7 @@ export async function POST(req: NextRequest): Promise<Response> {
       // traité : `enrich.ts` refuse de rétrograder un statut terminal, donc le
       // rejouer ne produirait rien. Rétablir un rendez-vous déclaré absent reste
       // un geste de console.
+      await enrichirLaLigneVisee(body);
       await refreshUpcomingCalendlyEvents({ notifier: "apres-reponse" });
     } else {
       // Type inconnu (Calendly en ajoute au fil du temps) : 200 pour ne pas
