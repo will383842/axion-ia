@@ -85,6 +85,7 @@ const TITLES: Record<NotificationCategory, string> = {
   JOB_OFFERS_STALE: "Offres d'emploi à republier",
   JOB_APPLICATIONS_STALE: "Candidatures oubliées",
   REVIEW_SUBMITTED: "Nouvel avis à modérer",
+  COLLABORATOR_REVIEW_SUBMITTED: "Nouvel avis de collaborateur à modérer",
   PODCAST_REQUEST_SUBMITTED: "Demande de tournage podcast",
   RGPD_REQUEST_SUBMITTED: "⚖️ Demande RGPD — délai 1 mois",
   SPEAKER_INVITATION_RECEIVED: "Invitation conférence",
@@ -569,6 +570,15 @@ function formatBody(event: NotificationEvent): string {
       ]
         .filter((v): v is string => v !== null)
         .join("\n");
+    }
+    case "COLLABORATOR_REVIEW_SUBMITTED": {
+      const p = event.payload;
+      return [
+        formatKV("Auteur", prenomEtInitialeDepuisNomComplet(p.authorName)),
+        formatKV("Note", `${p.rating}/5 ★`),
+        formatKV("Photo", p.hasPhoto ? "jointe ✅" : "aucune"),
+        formatKV("Modérer en console", lienConsole(`avis/collaborateurs/${p.reviewId}`)),
+      ].join("\n");
     }
     case "RGPD_REQUEST_SUBMITTED": {
       const p = event.payload;

@@ -38,13 +38,19 @@ describe("champs communs du formulaire client", () => {
       'name="experienceAnnee"',
       'name="comment"',
       'name="entrepriseAffichee"',
-      'name="photo"',
       'name="authorRole"',
       'name="companySize"',
       'name="consent"',
     ]) {
       expect(champs).toContain(n);
     }
+  });
+  it("la photo facultative est un champ commun (ChampPhoto), visible, sans JS", () => {
+    expect(champs).toContain("ChampPhoto");
+    const photo = lire("src/components/reviews/ChampPhoto.tsx");
+    expect(photo).toContain('name="photo"');
+    expect(photo).toContain("sr-only"); // le contrôle natif est masqué dans un label stylé
+    expect(photo).not.toMatch(/["']use client["']/);
   });
   it("la case « afficher mon entreprise » n'est PAS cochée par défaut", () => {
     const i = champs.indexOf('name="entrepriseAffichee"');

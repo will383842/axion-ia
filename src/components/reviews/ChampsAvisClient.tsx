@@ -7,6 +7,7 @@ import { OFFRES } from "@/lib/reviews/offres";
 import { TAILLES_ENTREPRISE, libelleTailleEntreprise } from "@/lib/reviews/config";
 import { REVIEW_COMMENT_MAX, REVIEW_COMMENT_MIN } from "@/lib/schemas/review-submission-schema";
 import { NoteEtoiles } from "@/components/reviews/NoteEtoiles";
+import { ChampPhoto } from "@/components/reviews/ChampPhoto";
 
 // 16 px sous `sm` : en dessous, Safari iOS zoome sur le champ (garde : `formulaires-mobile-first.spec.ts`).
 export const CHAMP =
@@ -291,41 +292,7 @@ export function ChampsAvisClient({ avecEmail, desactive = false, valeurs = {} }:
         </div>
       </fieldset>
 
-      <fieldset className="min-w-0 space-y-4">
-        <legend className={SECTION}>📷 Photo (facultative)</legend>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div>
-            <span className={LABEL}>Votre portrait ou le logo de votre entreprise</span>
-            <label
-              htmlFor="photo"
-              className="border-terracotta/45 bg-terracotta-soft/40 text-terracotta-deep hover:bg-terracotta-soft hover:border-terracotta focus-within:ring-terracotta/30 flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-3.5 text-sm font-semibold shadow-sm transition-colors focus-within:ring-4"
-            >
-              Choisir une photo
-              <input
-                id="photo"
-                name="photo"
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                disabled={desactive}
-              />
-            </label>
-            <p className="text-fg-muted mt-1 text-xs">
-              JPG, PNG, WebP ou HEIC, 5 Mo au plus. Elle n&apos;est publiée qu&apos;après relecture.
-              Sans photo, un avatar Axion-IA est créé automatiquement.
-            </p>
-          </div>
-          <div>
-            <label htmlFor="photoKind" className={LABEL}>
-              Type de photo
-            </label>
-            <select id="photoKind" name="photoKind" className={CHAMP} disabled={desactive}>
-              <option value="portrait">Portrait</option>
-              <option value="logo">Logo d&apos;entreprise</option>
-            </select>
-          </div>
-        </div>
-      </fieldset>
+      <ChampPhoto desactive={desactive} avecType />
 
       <label className="flex items-start gap-2 text-sm">
         <input
