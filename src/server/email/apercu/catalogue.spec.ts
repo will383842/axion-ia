@@ -171,10 +171,8 @@ describe("le catalogue décrit le code réel", () => {
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
-      // Chantier Avis (L8) : gabarits livrés avant leur émetteur, rien ne part encore.
       // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
       "apporteur-page-precisions",
-      "avis-publie",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",
