@@ -86,14 +86,14 @@ export function EtatWebhookRebonds({ recu, authentifie }: Props): React.ReactEle
         ne prouve rien.
       </p>
 
-      <dl className="admin-dl mb-[var(--space-admin-5)]">
+      <dl className="admin-dl mb-[var(--space-admin-5)] !grid-cols-[minmax(0,1fr)]">
         <div className="flex flex-wrap items-baseline gap-[var(--space-admin-4)]">
           <dt className="admin-dt">Dernier appel reçu</dt>
-          <dd className="admin-dd">{formater(recu)}</dd>
+          <dd className="admin-dd min-w-0 break-words">{formater(recu)}</dd>
         </div>
         <div className="flex flex-wrap items-baseline gap-[var(--space-admin-4)]">
           <dt className="admin-dt">Dernier appel authentifié</dt>
-          <dd className="admin-dd">{formater(authentifie)}</dd>
+          <dd className="admin-dd min-w-0 break-words">{formater(authentifie)}</dd>
         </div>
       </dl>
 
