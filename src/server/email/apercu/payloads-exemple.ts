@@ -333,6 +333,12 @@ export const VARIANTES_EXEMPLE: Readonly<
     j7: { etape: "j7" },
     vsl: { variante: "vsl" },
   },
+  "apporteur-page-invitation": {
+    // Le texte #1 (invitation) est déjà l'aperçu par défaut : une variante identique ferait rougir `famille-apporteur-habillage-commun`.
+    "rappel-1": { variante: "invitation", rappel: 1 },
+    "rappel-2": { variante: "invitation", rappel: 2 },
+    "accord-v2": { variante: "accord_v2" },
+  },
   "apporteur-invitation-relance": {
     j7: { etape: "j7" },
     offre: { offreEmploi: "Chargé de projet IA" },

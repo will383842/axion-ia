@@ -241,6 +241,9 @@ const OBJETS_HORS_BORNE: Record<string, string> = {
   "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
   "apporteur-compte-refuse": MOTIF_COMPTE,
   "apporteur-compte-expire": MOTIF_COMPTE,
+  "apporteur-page-invitation":
+    "Objets validés mot pour mot (pages des collaborateurs, e-mails #1, #2 et #5) : ils disent " +
+    "« Votre page sur le site » dès le début, lisible une fois tronqué sur mobile.",
   "vivier-information":
     "Notice juridique dont le texte est validé (doctrine CNIL « CVthèque ») : " +
     "sa reformulation fabriquerait un second texte non validé, sur lequel " +

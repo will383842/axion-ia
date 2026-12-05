@@ -101,6 +101,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
       // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » ; retenu et
       // non retenu répondent à l'échange réservé, ils n'y sont pas.
       "apporteur-issue-absent",
+      // Pages collaborateurs (B3a1) : invitation et rappels de la page, sollicitation facultative.
+      "apporteur-page-invitation",
       // 2026-12-04 — premier message à l'entreprise présentée : l'opposition le retient.
       "avis-demande-client",
       "entreprise-information-coordonnees",
