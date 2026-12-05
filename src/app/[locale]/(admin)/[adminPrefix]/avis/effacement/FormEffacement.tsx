@@ -1,6 +1,7 @@
 "use client";
 // use-client: affiche le retour de l'action (useActionState). Aucun avis n'est supprimé : mise à l'écart.
 
+import { libelleAuteur } from "@/lib/reviews/auteur";
 import { useActionState, useState } from "react";
 import {
   apercuAvisPersonneAction,
@@ -107,7 +108,7 @@ function Confirmation({
             {apercu.lignes.map((l) => (
               <li key={l.id}>
                 {l.nature === "avis_client" ? "Avis client" : "Avis collaborateur"} ·{" "}
-                {l.prenom ?? "—"} {l.initiale ?? ""}. · {l.date}
+                {libelleAuteur(l.prenom, l.initiale)} · {l.date}
                 {l.publie ? " · publié (sera retiré du site)" : ""}
               </li>
             ))}
