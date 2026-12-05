@@ -21,8 +21,6 @@ const h = vi.hoisted(() => ({
   brouillonFind: vi.fn(),
   refusFind: vi.fn(),
   annoncesFindMany: vi.fn(),
-  brouillonFind: vi.fn(),
-  refusFind: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -92,10 +90,6 @@ beforeEach(() => {
   h.brouillonFind.mockResolvedValue(null);
   h.refusFind.mockResolvedValue(null);
   h.annoncesFindMany.mockResolvedValue([]);
-  h.brouillonFind.mockReset();
-  h.refusFind.mockReset();
-  h.brouillonFind.mockResolvedValue(null);
-  h.refusFind.mockResolvedValue(null);
 });
 
 describe("effacement : la file d'attente du réseau s'éteint", () => {
