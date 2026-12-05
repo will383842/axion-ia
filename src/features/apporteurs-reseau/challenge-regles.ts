@@ -10,6 +10,12 @@
  */
 import { createHash } from "node:crypto";
 
+import {
+  afficheCanonique,
+  afficheDepuisFormulaire,
+  validerAffiche,
+  type Affiche,
+} from "./challenge-affiche-cartes";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
 export const PRODUITS_CHALLENGE = ["journee-ia"] as const;
@@ -19,7 +25,9 @@ export type CritereChallenge = (typeof CRITERES_CHALLENGE)[number];
 export type StatutChallenge = "brouillon" | "publie" | "archive";
 
 export const LIBELLE_PRODUIT: Record<ProduitChallenge, string> = { "journee-ia": "Journée IA" };
-export const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = { "journee-ia": "Journées IA" };
+export const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = {
+  "journee-ia": "Journées IA",
+};
 export const LIBELLE_CRITERE: Record<CritereChallenge, string> = {
   facturees_dans_la_periode: "Facturées dans la période",
 };
@@ -55,6 +63,8 @@ export interface SaisieChallenge {
   seuil: number;
   primeHtCents: number;
   reglement: string;
+  /** Cartes « propres à ce challenge » de l'affiche ; vide ou absent = aucune carte. */
+  affiche?: Affiche | null;
 }
 
 export type ResultatSaisie =
@@ -112,7 +122,11 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
       );
   }
 
-  if (erreurs.length || primeHtCents === null) return { ok: false, erreurs };
+  // Cartes de l'affiche : chaque carte cochée doit retrouver son motif dans le règlement.
+  const cartes = validerAffiche(afficheDepuisFormulaire(brut), reglement);
+  if (!cartes.ok) erreurs.push(...cartes.erreurs);
+
+  if (erreurs.length || primeHtCents === null || !cartes.ok) return { ok: false, erreurs };
   return {
     ok: true,
     valeur: {
@@ -125,6 +139,7 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
       seuil,
       primeHtCents,
       reglement,
+      affiche: cartes.valeur,
     },
   };
 }
@@ -140,6 +155,7 @@ type RegleFigee = Pick<
   | "seuil"
   | "primeHtCents"
   | "reglement"
+  | "affiche"
 >;
 
 /**
@@ -148,6 +164,9 @@ type RegleFigee = Pick<
  * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
 export function empreinteChallenge(c: RegleFigee): string {
+  // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
+  // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
+  const affiche = afficheCanonique(c.affiche);
   const canonique = JSON.stringify({
     titre: c.titre,
     debutLe: c.debutLe,
@@ -158,6 +177,7 @@ export function empreinteChallenge(c: RegleFigee): string {
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
+    ...(affiche ? { affiche } : {}),
   });
   return createHash("sha256").update(canonique, "utf8").digest("hex");
 }
