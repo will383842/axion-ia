@@ -42,6 +42,7 @@ import { exporterDossierClientPour, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
+import { exporterAvisPour } from "@/lib/rgpd-avis";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ipVisiteurOuNull } from "@/lib/client-ip";
 
@@ -342,6 +343,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // octets. `null` tant que `formateurs.dossier_en_ligne` est éteint.
   const formateurIndependant = await exporterFormateurIndependantPour(email);
 
+  // Chantier « Avis » (L12) — vos avis (clients ET collaborateurs, deux listes distinctes) et les
+  // invitations à en donner un. Jamais l'adresse chiffrée ni l'empreinte d'IP.
+  const avis = await exporterAvisPour(email);
+  avertissements.push(...avis.avertissements);
+
   // Registre de consentements (lot L4) — la PREUVE de ce que la personne a
   // accepté, et quand. Elle fait partie de « toutes les données la concernant ».
   const consentEvents = lookupHash
@@ -580,6 +586,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */
     fichesEquipe,
     ...(formateurIndependant ? { formateurIndependant } : {}),
+    /** Vos avis clients, vos avis collaborateurs (séparés) et les invitations à donner un avis. */
+    avis: {
+      avisClients: avis.avisClients,
+      avisCollaborateurs: avis.avisCollaborateurs,
+      invitations: avis.invitations,
+    },
     consentEvents,
     /** Liste d'opposition : l'empreinte de votre adresse, si vous vous êtes opposé(e). */
     oppositions,
