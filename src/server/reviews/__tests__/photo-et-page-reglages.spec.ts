@@ -36,6 +36,10 @@ vi.mock("@/components/admin/ui", () => ({
 vi.mock("@/app/[locale]/(admin)/[adminPrefix]/avis/reglages/ReglagesAvisForms", () => ({
   BoutonGeneralForm: () => null,
   LienGoogleForm: () => null,
+  NotificationRefusForm: () => null,
+}));
+vi.mock("@/server/reviews/notification-refus", () => ({
+  lireNotificationRefus: async () => false,
 }));
 
 import { GET } from "@/app/api/avis/photo/[id]/route";

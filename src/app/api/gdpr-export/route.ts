@@ -409,8 +409,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       adminUserId: null,
       action: "gdpr.export.delivered",
       targetType: "self_service",
-      targetId: v.jti,
+      // 🔴 L13 : la cible du journal est une colonne UUID, le `jti` du jeton fait 24 caractères
+      // hexadécimaux. L'écrire dans la cible faisait lever Prisma APRÈS la collecte : l'export
+      // rendait un 500 sans corps et la personne n'obtenait rien. Le `jti` va dans `changes`.
       changes: {
+        jti: v.jti,
         // 🔴 `D5-5-05` — même correctif que sur l'effacement : l'adresse en
         // clair a disparu du journal, qui est désormais conservé cinq ans.
         // `lookupHash` est déjà calculé plus haut pour la recherche.

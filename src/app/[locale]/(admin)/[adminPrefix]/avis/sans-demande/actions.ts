@@ -11,6 +11,7 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { MOTIFS_REVOCATION_INVITATION } from "@/lib/reviews/config";
+import { effetMotifRevocation } from "@/lib/reviews/motifs-sollicitation";
 import { demanderAvisPourDevis, ecarterPrestation } from "@/server/reviews/invitations-clients";
 
 const ECRAN = () => adminPath("fr", "avis/sans-demande");
@@ -74,6 +75,10 @@ export async function nePasSolliciterForm(fd: FormData): Promise<void> {
   const r = await ecarterPrestation(id.data!, motif, "console");
   await journal(userId, "avis.ne_pas_solliciter", id.data!, { motif, resultat: r });
   revalidatePath(ECRAN());
-  if (r === "ecartee") retour("Prestation écartée : aucune demande ne sera envoyée.", true);
+  if (r === "ecartee")
+    retour(
+      `Prestation écartée : aucune demande ne sera envoyée. ${effetMotifRevocation(motif)}`,
+      true,
+    );
   retour(r === "deja_traitee" ? "Cette prestation a déjà une demande." : "Prestation introuvable.");
 }

@@ -19,6 +19,7 @@ import {
   uploadReviewPhotoAction,
   removeReviewPhotoAction,
 } from "@/features/admin-reviews/actions";
+import { messageErreurDroits } from "@/features/admin-reviews/message-erreur";
 
 const EMPTY = { ok: false as const, error: "" };
 
@@ -39,7 +40,15 @@ const EMPTY = { ok: false as const, error: "" };
  * renverrait la moitié des échecs sur le mauvais écran.
  */
 async function executer(travail: () => Promise<{ ok: boolean; error?: string }>): Promise<void> {
-  const resultat = await travail();
+  let resultat: { ok: boolean; error?: string };
+  try {
+    resultat = await travail();
+  } catch (err) {
+    // Droits insuffisants : message à l'écran, pas la page d'erreur de la console (L13).
+    const droits = messageErreurDroits(err);
+    if (droits === null) throw err;
+    resultat = { ok: false, error: droits };
+  }
   if (resultat.ok) return;
 
   const referer = (await headers()).get("referer");
