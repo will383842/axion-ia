@@ -27,6 +27,8 @@ export interface ArticleDepose {
   readonly tags: ReadonlyArray<string>;
   readonly reponseDirecte: string;
   readonly pointCle: string | null;
+  /** Texte de l'avis d'expert ; la signature est celle de la marque (jamais une personne). */
+  readonly avisExpert: string | null;
   /** HTML du corps SANS la réponse directe, la FAQ ni les sources. */
   readonly corpsHtml: string;
   readonly faq: ReadonlyArray<FaqDepot>;
@@ -48,6 +50,7 @@ const CLES_CONNUES = new Set([
   "tags",
   "reponse_directe",
   "point_cle",
+  "avis_expert",
 ]);
 
 function normaliserCle(brut: string): string {
@@ -139,6 +142,34 @@ function tableauVersHtml(lignes: string[]): string {
   return `<table><thead><tr>${th}</tr></thead>${lignesHtml ? `<tbody>${lignesHtml}</tbody>` : ""}</table>`;
 }
 
+/**
+ * Encadrés `> [!retenir]`, `> [!bref]`, `> [!exemple]` → même balisage qu'un article généré
+ * (`ENCADRES_LISIBILITE`, brand/consigne-lisibilite.ts) : `aside.callout.ax-encadre`, que lit la
+ * barrière de lisibilité (`mesurerLisibiliteV2`) et que l'assainissement laisse intact (aside,
+ * p, class). Le contenu de l'encadré (paragraphes, listes) suit les mêmes règles que le corps.
+ */
+export const ENCADRES_DEPOT = {
+  retenir: { classes: "callout callout-info ax-encadre ax-retenir", libelle: "À retenir" },
+  bref: { classes: "callout callout-note ax-encadre ax-bref", libelle: "En bref" },
+  exemple: {
+    classes: "callout callout-note ax-encadre ax-exemple",
+    libelle: "Exemple illustratif",
+  },
+} as const;
+
+const RE_ENCADRE = /^\s*>\s*\[!(retenir|bref|exemple)\][ \t]*(.*)$/i;
+
+function encadreVersHtml(bloc: string[]): string | null {
+  const m = RE_ENCADRE.exec(bloc[0]!);
+  if (!m || !bloc.every((l) => /^\s*>/.test(l))) return null;
+  const type = m[1]!.toLowerCase() as keyof typeof ENCADRES_DEPOT;
+  const reste = [m[2]!, ...bloc.slice(1).map((l) => l.replace(/^\s*>[ \t]?/, ""))];
+  const interieur = markdownVersHtml(reste.join("\n"));
+  if (!interieur.trim()) return null;
+  const { classes, libelle } = ENCADRES_DEPOT[type];
+  return `<aside class="${classes}"><p class="callout-label">${libelle}</p>${interieur}</aside>`;
+}
+
 function blocsDe(lignes: string[]): string[][] {
   const blocs: string[][] = [];
   let cur: string[] = [];
@@ -188,6 +219,11 @@ export function markdownVersHtml(md: string): string {
       out.push(
         `<ol>${bloc.map((l) => `<li>${inlineVersHtml(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>`).join("")}</ol>`,
       );
+      continue;
+    }
+    const encadre = encadreVersHtml(bloc);
+    if (encadre) {
+      out.push(encadre);
       continue;
     }
     if (bloc.every((l) => /^\s*>/.test(l))) {
@@ -352,10 +388,13 @@ export function lireDepotMarkdown(texte: string): LectureDepot {
   let reponse = retirerMarqueursApport(entete.reponse_directe ?? "");
   let introHtml = markdownVersHtml(parts.intro.join("\n"));
   if (!reponse) {
-    const m = /^<p>([\s\S]*?)<\/p>\n?([\s\S]*)$/.exec(introHtml);
-    if (m) {
+    // Premier paragraphe de l'intro ; des encadrés (`> [!bref]`) peuvent le précéder.
+    const blocs = blocsDe(parts.intro).map((b) => markdownVersHtml(b.join("\n")));
+    const i = blocs.findIndex((h) => !h.startsWith("<aside"));
+    const m = i >= 0 ? /^<p>([\s\S]*)<\/p>$/.exec(blocs[i]!) : null;
+    if (m && !m[1]!.includes("</p>")) {
       reponse = texteBrut(m[1]!);
-      introHtml = m[2]!;
+      introHtml = blocs.filter((_, k) => k !== i).join("\n");
     }
   }
   if (!reponse)
@@ -398,6 +437,7 @@ export function lireDepotMarkdown(texte: string): LectureDepot {
         .filter(Boolean),
       reponseDirecte: reponse,
       pointCle: retirerMarqueursApport(entete.point_cle ?? "") || null,
+      avisExpert: retirerMarqueursApport(entete.avis_expert ?? "") || null,
       corpsHtml,
       faq,
       sources,
