@@ -47,6 +47,8 @@ import {
 } from "./structure-hn";
 
 export const NOTE_TERRAIN_MIN_CARACTERES = 40;
+/** Préfixe de la référence d'un besoin né du plan 365 (clé d'idempotence `plan365:v1:<id>`). */
+export const PREFIXE_REFERENCE_PLAN365 = "plan365:v1:";
 export const QUESTIONS_FAQ_MIN = 6;
 
 export const INTENTIONS_RECHERCHE = [
@@ -127,10 +129,42 @@ const sortieSchema = z
 
 type Sortie = z.infer<typeof sortieSchema>;
 
+/**
+ * Cadrage fourni par le plan 365 (chaîne branchée sur le plan, lot L2). Ce sont des DONNÉES :
+ * elles entrent dans le prompt par `encadrerDonnees`, jamais comme consigne ni comme constat.
+ */
+export interface ContextePlan365 {
+  /** Angle proposé par le plan : une hypothèse éditoriale à vérifier dans les pages lues. */
+  readonly angle: string | null;
+  readonly longueurCible: number | null;
+  /** Chemins internes déjà préfixés par la langue (« /fr/… »), jamais /appel. */
+  readonly liensInternes: ReadonlyArray<string>;
+  /** Libellés de sources officielles à chercher (pas des pages lues). */
+  readonly sourcesOfficielles: ReadonlyArray<string>;
+}
+
+/**
+ * Vrai pour un besoin né du plan 365, et lui seul : origine « plan » ET référence `plan365:v1:<id>`.
+ * C'est la SEULE origine qui peut se passer de note de terrain (décision du propriétaire : aucune
+ * note n'est demandée à personne). Toute autre origine garde l'exigence des 40 caractères.
+ */
+export function estBesoinPlan365(besoin: Question): boolean {
+  return (
+    besoin.origine === "plan-editorial" &&
+    besoin.reference.startsWith(PREFIXE_REFERENCE_PLAN365) &&
+    besoin.reference.length > PREFIXE_REFERENCE_PLAN365.length
+  );
+}
+
 export interface EntreeStrateg {
   readonly besoin: Question;
-  /** Note de terrain réelle ou constat anonymisé fourni par Will ; sans elle, pas de contenu. */
+  /**
+   * Note de terrain réelle ou constat anonymisé ; sans elle, pas de contenu, SAUF pour un besoin du
+   * plan 365 (`estBesoinPlan365`) : sa matière vient alors des pages publiques et officielles lues.
+   */
   readonly noteTerrain: string | null;
+  /** Cadrage du plan 365 (angle, longueur, liens, sources à chercher), en DONNÉES. */
+  readonly contextePlan?: ContextePlan365;
   /** Questions réelles disponibles (réserve de besoins, Search Console, plan éditorial). */
   readonly questionsConnues: ReadonlyArray<Question>;
   /** Carte des requêtes : URL qui couvre déjà cette requête, ou null. */
@@ -222,6 +256,14 @@ export type ResultatStrateg =
   | { readonly verdict: "brief_invalide"; readonly raison: string; readonly problemes: string[] }
   | { readonly verdict: "illisible"; readonly raison: string };
 
+/** Ajout au prompt SEULEMENT pour un besoin du plan 365 sans note de terrain. */
+const CONSIGNE_SANS_NOTE = [
+  "AUCUNE note de terrain n'existe pour ce sujet, et personne n'en fournira. Ta matière est UNIQUEMENT ce que tu lis dans des pages publiques et officielles (textes de loi, administrations, statistiques publiques, éditeurs).",
+  "N'invente JAMAIS une expérience vécue, un client, un témoignage, un cas réel, ni un chiffre : un apport de type A est un exemple type étiqueté comme tel, un apport de type B cite une page que tu as lue.",
+  "L'angle et les sources du bloc plan-* sont une HYPOTHÈSE éditoriale à vérifier dans les pages lues, jamais un constat. Si les pages lues ne l'étayent pas, ou si tu ne trouves aucune source publique exploitable, réponds verdict « pas_d_angle ».",
+  "Remplis faitsACollecter avec les questions factuelles dont la réponse figure dans des sources officielles.",
+].join("\n");
+
 const SYSTEM = [
   "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour des DIRIGEANTS DE PME (environ 80 % des lecteurs) et de TPE (environ 20 %). Ce sont de vraies questions de dirigeants : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
@@ -241,13 +283,32 @@ const norme = (s: string) =>
     .trim()
     .toLowerCase();
 
-function construireUser(e: EntreeStrateg): string {
+function blocsPlan(c: ContextePlan365): string[] {
+  const blocs: string[] = [];
+  if (c.angle) blocs.push(encadrerDonnees("plan-angle-propose", c.angle));
+  if (c.longueurCible !== null) {
+    blocs.push(encadrerDonnees("plan-longueur-cible-mots", String(c.longueurCible)));
+  }
+  if (c.liensInternes.length > 0) {
+    blocs.push(encadrerDonnees("plan-liens-internes", c.liensInternes.join("\n")));
+  }
+  if (c.sourcesOfficielles.length > 0) {
+    blocs.push(encadrerDonnees("plan-sources-officielles", c.sourcesOfficielles.join("\n")));
+  }
+  return blocs;
+}
+
+function construireUser(e: EntreeStrateg, sansNote: boolean): string {
   const connues = e.questionsConnues
     .map((q, i) => `${i}. ${q.question} [${q.origine} : ${q.reference}]`)
     .join("\n");
   return [
     encadrerDonnees("question-a-traiter", e.besoin.question),
-    encadrerDonnees("note-de-terrain", e.noteTerrain ?? ""),
+    // Hors plan 365 sans note, le prompt reste ce qu'il a toujours été.
+    sansNote
+      ? "Note de terrain : aucune. N'en suppose aucune."
+      : encadrerDonnees("note-de-terrain", e.noteTerrain ?? ""),
+    ...(e.contextePlan ? blocsPlan(e.contextePlan) : []),
     encadrerDonnees("questions-connues", connues),
     `Donnée propre Axion-IA (type D) disponible : ${e.donneePropreDisponible ? "oui" : "non"}.`,
   ].join("\n\n");
@@ -282,7 +343,11 @@ export async function strategeBrief(
   compteur: CompteurCout,
 ): Promise<ResultatStrateg> {
   // Filtres sans appel : les moins chers.
-  if (!e.noteTerrain || e.noteTerrain.trim().length < NOTE_TERRAIN_MIN_CARACTERES) {
+  const noteSuffisante =
+    !!e.noteTerrain && e.noteTerrain.trim().length >= NOTE_TERRAIN_MIN_CARACTERES;
+  // Seul un besoin du plan 365 peut se passer de note : sa matière vient des sources publiques lues.
+  const sansNotePlan = !noteSuffisante && estBesoinPlan365(e.besoin);
+  if (!noteSuffisante && !sansNotePlan) {
     return {
       verdict: "pas_de_matiere",
       raison: "Aucune note de terrain réelle ni constat anonymisé pour ce sujet.",
@@ -300,8 +365,8 @@ export async function strategeBrief(
   }
 
   const reponse = await appelerRole(appel, compteur, "strateg", {
-    system: SYSTEM,
-    user: construireUser(e),
+    system: sansNotePlan ? `${SYSTEM}\n\n${CONSIGNE_SANS_NOTE}` : SYSTEM,
+    user: construireUser(e, sansNotePlan),
     maxTokens: 6000,
     outils: ["web_search", "web_fetch"],
     maxRecherches: 5,
@@ -338,6 +403,19 @@ export async function strategeBrief(
       signaler: page === null,
       codeRefus: "intention_couverte",
     };
+  }
+  if (sansNotePlan) {
+    // Sans note, la matière doit être réelle : au moins une page lue par le code (texte non vide)
+    // et au moins un fait à collecter. Sinon rien n'étaie le sujet : refus, sans réécrire l'angle.
+    const lues = (reponse.sources ?? []).filter((p) => (p.texte ?? "").trim().length > 0);
+    if (lues.length === 0 || (s.faitsACollecter ?? []).length === 0) {
+      return {
+        verdict: "pas_de_matiere",
+        raison:
+          "Aucune note de terrain et aucune source publique exploitable lue pour ce sujet du plan.",
+        codeRefus: "pas_de_matiere",
+      };
+    }
   }
   return valider(e, s, intention, reponse.sources ?? []);
 }
