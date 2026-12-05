@@ -111,7 +111,7 @@ describe("B17 : un report, jamais un refus", () => {
 });
 
 describe("allumé : échec fermé", () => {
-  it("écrit un verdict « reel » et retient tant que le registre est incomplet", async () => {
+  it("écrit un verdict « reel » et retient quand des sources réelles sont indisponibles (B05, B06, B13)", async () => {
     const d = deps();
     const r = await appliquerPointFinal(entree, d, ON);
     expect(r.action).toBe("retenir");

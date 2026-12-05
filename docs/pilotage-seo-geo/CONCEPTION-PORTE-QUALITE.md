@@ -162,7 +162,7 @@ Chaque critère est mesurable, a un identifiant stable (`B01`…), une preuve en
 ## 5. Décision finale
 
 ```
-publiable  = aucun bloquant (dur, corrigeable ou dérogeable non levé)  ET  note ≥ seuil  ET  B16 favorable
+publiable  = aucun bloquant (dur, corrigeable ou dérogeable non levé)  ET  note ≥ seuil  ET  B16 favorable s'il est écrit (§ 5.2)
 bloque     = au moins un bloquant « dur »  OU  note < 70  OU  critère bloquant ÉCRIT non évalué (sauf exceptions : Search Console, § 7.3 ; et les six contrôles jamais écrits, § 5.2)
 a_corriger = tout le reste : bloquant « corrigeable » ou « dérogeable » seul, ou 70 ≤ note < seuil
 reporte    = seul B17 échoue (plafond du jour atteint ou coupe-circuit) : statut en attente, aucun verdict de refus, pas de réécriture, exclu du taux de refus ; B17 illisible = report, jamais blocage
@@ -180,19 +180,6 @@ Les colonnes « Dérogation humaine » du tableau 4.1 doivent concorder avec cet
 
 - **Dérogation humaine** : permise seulement sur la classe « dérogeable », avec **motif écrit, nom de l'approbateur et date** dans la table des verdicts. Compteur visible à l'écran. Plus de 5 % de dérogations sur 28 jours déclenche une alerte : la porte est trop dure ou trop contournée.
 
-### 5.2 Exception du 2026-12-05 : six contrôles jamais écrits ne bloquent plus (décision de Will, 22 h)
-
-**Liste explicite et fermée : B02, B04, B09, B10, B12, B16** (`porte-qualite/non-branches.ts`, figée, testée). Tant qu'un de ces contrôles n'est pas écrit au registre, son « **non évalué, pas encore branché** » est **consigné dans le verdict** (`nonBranchesToleres`, aussi dans l'enveloppe écrite en base, sans migration) mais ne produit plus de motif de refus. Conséquence : le verdict devient `publiable` quand tous les contrôles ÉCRITS (B01, B03, B05, B06, B07, B08, B11 et ses sous-règles, B13, B14, B15) réussissent et que la note atteint le seuil.
-
-Ce que la règle **ne fait pas** :
-
-- **Aucun autre « non évalué » n'est toléré** : source indisponible d'un contrôle écrit (ex. B06 sans voisins sémantiques), erreur d'un contrôle, réglages illisibles = `bloque`, comme avant.
-- **Un des six qui devient écrit rebloque de lui-même** : il est évalué comme n'importe quel autre ; non évalué ou en échec, il bloque. Quand on l'écrit, on le retire de la liste (un test garde la liste égale au complément du registre).
-- Aucun seuil d'un contrôle écrit, aucun plafond, aucune migration ne change. La **vérification des faits** reste exigée pour la publication automatique du plan 365 (hors porte). `reviewedBy` n'est jamais renseigné par l'automatique ; la **mention IA** des articles reste affichée (testé).
-- Le contrat de la chaîne (`chaine/contrat-porte.ts`) suit la même liste : un des six ABSENT de la sortie ne bloque pas ; présent dans la sortie, il est jugé.
-
-Risque assumé par la décision : B02 (faits chiffrés sourcés), B04 (exactitude réglementaire) et B09 (sources primaires) sont les trois contrôles de fond qui protègent le plus contre une erreur juridique ou factuelle publiée. Ils sont maintenant remplacés, pour la publication automatique, par la seule vérification des faits générale. Estimation d'écriture de chacun : voir la PR et le § 15 (Q3 pour B02, B04, B09).
-
 **B17 est hors des trois classes de refus : c'est un REPORT** (ligne `reporte` de la formule ci-dessus ; aucune dérogation humaine possible ni utile). Un contenu retenu seulement parce que le plafond de sécurité du jour est atteint ou que le coupe-circuit est déclenché reste **en attente** (`pending` / `needs_review`), repris au jour suivant ou à la levée du coupe-circuit. Pas de réécriture, **pas d'abandon**, et **exclu du taux de refus** : un bon contenu n'est jamais détruit par un plafond. (Le § 8 de la chaîne place B17 parmi les durs : à aligner.)
 
 ### 5.1 Refus : réécriture ciblée, abandon, enregistrement
@@ -205,6 +192,25 @@ Risque assumé par la décision : B02 (faits chiffrés sourcés), B04 (exactitud
 
 - **Approbation groupée** : exclut tout contenu `bloque` ou `a_corriger`. Plus jamais de validation par la note seule.
 - **Relecture humaine échantillon** : voir § 6.4.
+
+### 5.2 Exception du 2026-12-05 : six contrôles jamais écrits ne bloquent plus (décision de Will, 22 h)
+
+**Liste explicite et fermée : B02, B04, B09, B10, B12, B16** (`porte-qualite/non-branches.ts`, figée, testée). Tant qu'un de ces contrôles n'est pas écrit au registre, son « **non évalué, pas encore branché** » est **consigné dans le verdict** (`nonBranchesToleres`, aussi dans l'enveloppe écrite en base, sans migration) mais ne produit plus de motif de refus. Conséquence : le verdict devient `publiable` quand tous les contrôles ÉCRITS (B01, B03, B05, B06, B07, B08, B11 et ses sous-règles, B13, B14, B15) réussissent et que la note atteint le seuil.
+
+Ce que la règle **ne fait pas** :
+
+- **Aucun autre « non évalué » n'est toléré** : source indisponible d'un contrôle écrit (ex. B06 sans voisins sémantiques), erreur d'un contrôle, réglages illisibles = `bloque`, comme avant.
+- **Un des six qui devient écrit rebloque de lui-même** : il est évalué comme n'importe quel autre ; non évalué ou en échec, il bloque. Quand on l'écrit, on le retire de la liste (un test échoue si un des six est écrit au registre alors qu'il figure encore dans la liste ; un contrôle écrit seulement sous forme de sous-critères, ex. B12a, ne retire pas le parent toléré : le retirer à la main).
+- Aucun seuil d'un contrôle écrit, aucun plafond, aucune migration ne change. La **vérification des faits** reste exigée pour la publication automatique du plan 365 (hors porte). `reviewedBy` n'est jamais renseigné par l'automatique ; la **mention IA** des articles reste affichée (testé).
+- Le contrat de la chaîne (`chaine/contrat-porte.ts`) suit la même liste : un des six ABSENT de la sortie ne bloque pas ; présent dans la sortie, il est jugé.
+
+**Risques assumés par la décision (à accepter en connaissance de cause)** : B02 (faits chiffrés sourcés), B04 (exactitude réglementaire) et B09 (sources primaires) sont les trois contrôles de fond qui protègent le plus contre une erreur juridique ou factuelle publiée.
+
+1. **Plan 365** : ils sont remplacés par la seule vérification des faits générale, qui reste une condition dure (`publication-auto.ts`).
+2. **Hors plan 365, sans humain** : la porte seule n'exige PAS la vérification des faits. Si `CONTENT_PORTE_QUALITE=true`, que la politique autorise la publication sans relecture (`publicationSansRelectureAutorisee` avec `newsAutoPublish` ou `factoryAutoPublishAllBlogTypes`) et que la vérification des faits Claude est éteinte pour le type (ex. `blog_from_rss`), un contenu dont tous les contrôles écrits réussissent se publie **sans B02, B04, B09 ni vérification des faits**. Avant le 2026-12-05, ces contenus étaient retenus par les six. Pour le refermer, il faudrait exiger la preuve des faits pour toute publication sans humain : décision de Will, non prise ici.
+3. **Contenu validé par un humain** : la dérogation humaine exigeait la preuve des faits ; comme le verdict est désormais `publiable` sans elle, la preuve n'est plus demandée. `evaluerDerogationHumaine` n'est plus atteignable que pour « note sous le seuil de publication sans aucun motif » : les seuls identifiants absents attendus sont les six, qui ne produisent plus de motif.
+
+Estimation d'écriture de chacun : voir la PR et le § 15 (Q3 pour B02, B04, B09).
 
 ## 6. Vérification des faits
 

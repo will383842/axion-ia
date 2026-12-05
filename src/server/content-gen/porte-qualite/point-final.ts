@@ -85,7 +85,12 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
   return { statut: "ok", raison: null };
 }
 
-/** Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05). */
+/**
+ * Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05).
+ * Depuis la tolérance des six contrôles jamais écrits (`non-branches.ts`), plus aucun identifiant
+ * absent ne produit de motif : cette voie ne sert plus qu'à un verdict sous le seuil de publication
+ * SANS motif. La preuve des faits n'y est plus demandée pour les six (verdict déjà publiable).
+ */
 export interface DerogationHumaine {
   readonly par: string;
   readonly motif: string;
