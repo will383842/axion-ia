@@ -19,6 +19,7 @@ const SRC = join(AR, "..", "..");
 const NOM_ANNONCE = '"apporteur-challenge-annonce"';
 const IMPORT_ETAPE = /^.*from "\.\/etape-annonce-challenge";?\s*$/gm;
 const ENTREE_ETAPE = /^.*\["annonce-challenge",.*$/gm;
+const NOM_ETAPE_DU_TYPE = /^\s*\| "annonce-challenge"\s*$/gm;
 
 /** Tous les fichiers de `src/` (hors tests) qui contiennent `NOM_ANNONCE`. */
 function fichiersQuiNommentLAnnonce(dossier = SRC): string[] {
@@ -50,12 +51,13 @@ describe("challenges : invitation libre", () => {
         ) && x.endsWith(".ts"),
     )) {
       // Seules exceptions : le nom du gabarit d'annonce (envois.ts) et, une fois l'étape posée (fiche A3), l'import
-      // de `./etape-annonce-challenge` et l'entrée `"annonce-challenge"` du passage quotidien. Rien d'autre.
+      // de `./etape-annonce-challenge`, l'entrée `"annonce-challenge"` du passage quotidien et son nom dans le type des étapes. Rien d'autre.
       const lu = lire(f)
         .split(NOM_ANNONCE)
         .join("")
         .replace(IMPORT_ETAPE, "")
-        .replace(ENTREE_ETAPE, "");
+        .replace(ENTREE_ETAPE, "")
+        .replace(NOM_ETAPE_DU_TYPE, "");
       expect(lu, f).not.toMatch(/challenge/i);
     }
   });
