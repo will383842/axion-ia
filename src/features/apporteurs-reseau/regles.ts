@@ -465,8 +465,8 @@ function commissionFormationLongue(
 
 /**
  * Les deux grilles de l'annexe 1 : « v2 » = contrats 2.3, 2.4, 2.5 et 2.6 (annexes identiques,
- * lues dans l'historique de `contrat-v2.ts`) ; « v3 » = contrats 2.8 et 2.9 (la 2.9 = texte 2.8
- * + art. 22 ter, même annexe 1). La 2.7 n'a jamais existé.
+ * lues dans l'historique de `contrat-v2.ts`) ; « v3 » = contrats 2.8, 2.9 et 2.10 (la 2.9 = texte 2.8
+ * + art. 22 ter, la 2.10 = texte 2.8 + art. 22 ter v2, même annexe 1). La 2.7 n'a jamais existé.
  */
 export type GrilleCommission = "v2" | "v3";
 
@@ -478,6 +478,8 @@ export const GRILLE_DE_LA_VERSION: Readonly<Record<string, GrilleCommission>> = 
   "2.6": "v2",
   "2.8": "v3",
   "2.9": "v3",
+  // 2.10 = texte 2.8 + article 22 ter v2, même annexe 1.
+  "2.10": "v3",
 });
 
 /** Message d'escalade : jamais un 0 € silencieux quand la version signée est inconnue. */
