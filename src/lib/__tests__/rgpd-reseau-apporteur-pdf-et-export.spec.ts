@@ -20,6 +20,7 @@ const h = vi.hoisted(() => ({
   fileUpdateMany: vi.fn(),
   brouillonFind: vi.fn(),
   refusFind: vi.fn(),
+  annoncesFindMany: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -28,6 +29,7 @@ vi.mock("@/lib/prisma", () => ({
     apporteurReseauSiret: { findUnique: async () => null },
     // Primes de challenge (lot I, #2464) : aucune dans ces scénarios.
     challengePrime: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
+    challengeAnnonce: { findMany: (...a: unknown[]) => h.annoncesFindMany(...a) },
     apporteurMessageRecu: {
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
@@ -87,6 +89,7 @@ beforeEach(() => {
   h.refusFind.mockReset();
   h.brouillonFind.mockResolvedValue(null);
   h.refusFind.mockResolvedValue(null);
+  h.annoncesFindMany.mockResolvedValue([]);
 });
 
 describe("effacement : la file d'attente du réseau s'éteint", () => {
@@ -260,6 +263,18 @@ describe("export art. 15 : l'apporteur retrouve tout ce qui le concerne", () => 
       acceptations: ["a1", "a2"],
       declarations: ["d1"],
     });
+  });
+
+  it("annonces de challenge : filtrées sur l'apporteur, restituées avec issue et date", async () => {
+    h.annoncesFindMany.mockResolvedValue([
+      { issue: "envoyee", creeAt: new Date("2027-01-02T08:00:00Z") },
+    ]);
+    const r = await exporterReseauApporteurPour("claire@exemple.fr");
+    expect(h.annoncesFindMany).toHaveBeenCalledTimes(1);
+    expect(h.annoncesFindMany.mock.calls[0]![0].where).toEqual({ apporteurId: ID });
+    expect(r.apporteur!.annoncesChallenge).toEqual([
+      { issue: "envoyee", creeLe: new Date("2027-01-02T08:00:00Z") },
+    ]);
   });
 
   it("messages reçus : table absente (P2021) → liste vide, l'export aboutit", async () => {

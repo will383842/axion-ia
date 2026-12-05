@@ -14,10 +14,11 @@
  */
 const LIBELLES_CONNUS: Readonly<Record<string, string>> = {
   "apporteur-kbis-a-deposer": "Kbis à déposer",
+  "apporteur-challenge-annonce": "Annonce d'une prime exceptionnelle",
 };
 
 /** Préfixes de jobId des envois partis sans geste humain (Kbis automatique, lot 39). */
-const PREFIXES_JOB_AUTOMATIQUE = ["apporteur-kbis-"] as const;
+const PREFIXES_JOB_AUTOMATIQUE = ["apporteur-kbis-", "apporteur-challenge-annonce-"] as const;
 
 /** Vrai quand le jobId porte le préfixe d'un envoi automatique. */
 export function estEnvoiAutomatique(jobId: string | null | undefined): boolean {
