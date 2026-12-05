@@ -110,3 +110,22 @@ export function verifierPorteSansTolerance(porte: IssuePointFinal): DecisionPubl
   }
   return OK;
 }
+
+/**
+ * Preuve de la double condition, rejouée côté serveur au moment de publier : origine plan 365,
+ * réglage, vérification des faits (marqueur de la SORTIE générée, drapeau lu maintenant) ET
+ * verdict de la porte rendu à l'instant, sans critère toléré. Seule cette preuve fait naître un
+ * article non relu indexable (`tierNaissancePublication`). Aucun champ de l'entrée du job ne
+ * porte la preuve : `inputPayload` ne sert qu'à lire l'origine. Échec fermé.
+ */
+export function doubleConditionPlan365Verifiee(args: {
+  readonly inputPayload: unknown;
+  readonly contentType: string;
+  readonly output: unknown;
+  readonly env: Env;
+  readonly porte: IssuePointFinal;
+}): boolean {
+  return (
+    verifierConditionsAvantPorte(args).autorise && verifierPorteSansTolerance(args.porte).autorise
+  );
+}
