@@ -30,7 +30,24 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
         x.endsWith(".ts"),
     );
     expect(modules.length).toBeGreaterThan(0);
-    for (const f of modules) expect(lire(f), f).not.toMatch(/challenge/i);
+    // Seule exception : le passage quotidien lance l'annonce (une information, jamais une exigence).
+    // Ces trois lignes exactes sont retirées ; toute autre mention des challenges rougit encore.
+    const annonce = new Set([
+      'import { etapeAnnonceChallenge } from "./etape-annonce-challenge";',
+      '| "annonce-challenge"',
+      '["annonce-challenge", () => etapeAnnonceChallenge(maintenant)],',
+    ]);
+    for (const f of modules) {
+      const code = lire(f)
+        .split("\n")
+        .filter((l) => f !== "passage-quotidien.ts" || !annonce.has(l.trim()))
+        .join("\n");
+      expect(code, f).not.toMatch(/challenge/i);
+    }
+    // Et l'annonce ne touche ni à la fiche de l'apporteur, ni aux primes, ni à un manquement.
+    expect(lire("etape-annonce-challenge.ts")).not.toMatch(
+      /apporteurReseau\.(update|upsert|delete)|challengePrime|commissionApporteur|manquement|resiliation/i,
+    );
   },
   "memes-conditions": () => {
     // Le modèle du challenge n'a ni seuil individuel ni liste de personnes.
