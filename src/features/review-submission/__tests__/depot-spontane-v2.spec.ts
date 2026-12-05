@@ -8,6 +8,7 @@ const m = vi.hoisted(() => ({
   signalerHoneypot: vi.fn(),
   lienGoogle: null as string | null,
   syncCrm: vi.fn(),
+  rate: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
@@ -17,7 +18,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { customerReview: { create: m.create }, city: { findFirst: vi.fn() } },
 }));
 vi.mock("@/server/crm-sync", () => ({ syncReviewToCrm: m.syncCrm }));
-vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: async () => ({ allowed: true }) }));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: async () => true }));
 vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (s: string) => `enc:${s}` }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "h" }));
@@ -53,7 +54,21 @@ describe("submitReviewAction — formulaire complet (L4)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     m.lienGoogle = null;
+    m.rate.mockResolvedValue({ allowed: true });
     m.create.mockResolvedValue({ id: "avis-1" });
+  });
+
+  it("M17 : débit du dépôt spontané = 10 par heure et par IP (la limite de 2 par 10 minutes est retirée)", async () => {
+    await submitReviewAction(vide, formulaire());
+    expect(m.rate).toHaveBeenCalledWith(expect.stringContaining("203.0.113.9"), {
+      limit: 10,
+      windowSec: 3600,
+    });
+    m.rate.mockResolvedValue({ allowed: false });
+    m.create.mockClear();
+    const r = await submitReviewAction(vide, formulaire());
+    expect(r.ok).toBe(false);
+    expect(m.create).not.toHaveBeenCalled();
   });
 
   it("écrit la prestation, la date de l'expérience (1er du mois) et l'origine spontanée", async () => {
