@@ -143,62 +143,60 @@ describe("neutralisation", () => {
 });
 
 describe("purge par durée", () => {
+  const tables = () => [db.customerReview, db.collaboratorReview, db.reviewInvitation];
+
   it("n'écrit rien en mode essai, mais compte", async () => {
-    db.reviewInvitation.findMany.mockResolvedValue([
-      { id: "i1", emailEnc: "x", avisClient: null, avisCollaborateur: null },
-    ]);
+    db.reviewInvitation.findMany.mockResolvedValue([{ id: "i1" }]);
     db.customerReview.findMany.mockResolvedValue([{ id: "c1", photoStoragePath: null }]);
     const b = await purgerAvis("essai", MAINTENANT);
-    expect(b.invitationsSupprimees).toBe(1);
-    expect(b.avisClientsSupprimes).toBe(1);
-    for (const t of [db.customerReview, db.collaboratorReview, db.reviewInvitation]) {
+    expect(b.invitationsVidees).toBe(1);
+    expect(b.avisClientsNeutralises).toBe(1);
+    for (const t of tables()) {
       expect(t.deleteMany).not.toHaveBeenCalled();
       expect(t.updateMany).not.toHaveBeenCalled();
     }
   });
 
-  it("ne supprime jamais un avis publié : le filtre de suppression exige « jamais publié »", async () => {
+  it("ne supprime JAMAIS rien : aucune suppression dure, un avis publié n'est pas neutralisé", async () => {
     db.customerReview.findMany.mockResolvedValueOnce([{ id: "c1", photoStoragePath: "p" }]);
     db.collaboratorReview.findMany.mockResolvedValueOnce([{ id: "k1", photoStoragePath: null }]);
-    db.customerReview.deleteMany.mockResolvedValue({ count: 1 });
-    db.collaboratorReview.deleteMany.mockResolvedValue({ count: 1 });
+    db.customerReview.updateMany.mockResolvedValue({ count: 1 });
+    db.collaboratorReview.updateMany.mockResolvedValue({ count: 1 });
     await purgerAvis("appliquer", MAINTENANT);
+    for (const t of tables()) expect(t.deleteMany).not.toHaveBeenCalled();
     for (const t of [db.customerReview, db.collaboratorReview]) {
-      const where = t.deleteMany.mock.calls[0]![0].where;
+      const neutralisation = t.updateMany.mock.calls
+        .map((c) => c[0])
+        .find((a) => a.data.status === "archived" && a.where.status);
+      const where = neutralisation.where;
       expect(where.status.in).not.toContain("published");
       expect(where.premierePublicationAt).toBeNull();
       expect(where.publishedAt).toBeNull();
       expect(where.createdAt.lt.toISOString()).toBe("2025-12-05T10:00:00.000Z");
+      expect(neutralisation.data.contactEmailEnc).toBeNull();
     }
     // la même garde est dans la SÉLECTION
     expect(db.customerReview.findMany.mock.calls[0]![0].where.publishedAt).toBeNull();
   });
 
-  it("une invitation reliée à un avis n'est jamais supprimée, seulement vidée", async () => {
-    db.reviewInvitation.findMany.mockResolvedValue([
-      { id: "libre", emailEnc: "x", avisClient: null, avisCollaborateur: null },
-      { id: "liee", emailEnc: "x", avisClient: null, avisCollaborateur: { id: "k" } },
-      { id: "deja", emailEnc: "", avisClient: { id: "c" }, avisCollaborateur: null },
-    ]);
+  it("invitations : seules les données de personne partent, la ligne reste", async () => {
+    db.reviewInvitation.findMany.mockResolvedValue([{ id: "a" }, { id: "b" }]);
     const b = await purgerAvis("appliquer", MAINTENANT);
-    expect(b).toMatchObject({ invitationsSupprimees: 1, invitationsVidees: 1 });
-    const del = db.reviewInvitation.deleteMany.mock.calls[0]![0].where;
-    expect(del.id.in).toEqual(["libre"]);
-    expect(del.avisClient).toEqual({ is: null });
-    expect(del.avisCollaborateur).toEqual({ is: null });
-    expect(db.reviewInvitation.updateMany.mock.calls[0]![0].where.id.in).toEqual(["liee"]);
-    expect(db.reviewInvitation.updateMany.mock.calls[0]![0].data).toEqual({
-      emailEnc: "",
-      prenomEnc: null,
-      entreprise: null,
-    });
+    expect(b.invitationsVidees).toBe(2);
+    const sel = db.reviewInvitation.findMany.mock.calls[0]![0].where;
+    expect(sel.creeAt.lt.toISOString()).toBe("2026-06-05T10:00:00.000Z");
+    expect(sel.NOT).toEqual({ emailEnc: "" }); // déjà vidée : exclue, donc idempotent
+    const maj = db.reviewInvitation.updateMany.mock.calls[0]![0];
+    expect(maj.where.id.in).toEqual(["a", "b"]);
+    expect(maj.data).toEqual({ emailEnc: "", prenomEnc: null, entreprise: null });
+    expect(db.reviewInvitation.deleteMany).not.toHaveBeenCalled();
   });
 
   it("à 12 mois après publication, seule l'adresse de contact est vidée", async () => {
     db.customerReview.count.mockResolvedValue(2);
     await purgerAvis("appliquer", MAINTENANT);
     const appel = db.customerReview.updateMany.mock.calls.find(
-      (c) => "contactEmailEnc" in c[0].data,
+      (c) => Object.keys(c[0].data).join() === "contactEmailEnc",
     )!;
     expect(appel[0].data).toEqual({ contactEmailEnc: null });
     expect(JSON.stringify(appel[0].where)).toContain("2025-12-05");
@@ -213,7 +211,7 @@ describe("purge par durée", () => {
     const b = await purgerAvis("appliquer", MAINTENANT);
     expect(b.avisArchives).toBe(1);
     const maj = db.customerReview.updateMany.mock.calls.find(
-      (c) => c[0].data.status === "archived",
+      (c) => c[0].data.status === "archived" && c[0].where.status === "published",
     )!;
     expect(maj[0].where).toEqual({ id: { in: ["vieux"] }, status: "published" });
     expect(db.customerReview.deleteMany).not.toHaveBeenCalled();
@@ -223,7 +221,7 @@ describe("purge par durée", () => {
     db.reviewInvitation.findMany.mockRejectedValue({ code: "P2021" });
     const b = await purgerAvis("appliquer", MAINTENANT);
     expect(b.enAttenteDeMigration).toBe(true);
-    expect(db.customerReview.deleteMany).not.toHaveBeenCalled();
+    expect(db.customerReview.updateMany).not.toHaveBeenCalled();
   });
 
   it("build stub.invalid : rien n'est lu", async () => {
@@ -235,5 +233,13 @@ describe("purge par durée", () => {
 
   it("borne chaque lot", () => {
     expect(PURGE_AVIS_MAX_PAR_REGLE).toBeLessThanOrEqual(200);
+  });
+
+  it("aucun appel de suppression dans les fichiers de la purge et du RGPD (cliquet 39-5)", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["src/server/reviews/purge.ts", "src/lib/rgpd-avis.ts"]) {
+      const code = readFileSync(f, "utf8").replace(/\/\/.*$/gm, "");
+      expect(code, f).not.toMatch(/\.\s*(deleteMany|delete)\s*\(/);
+    }
   });
 });
