@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 
-import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AdminBadge, AdminCard, AdminPageHeader, AdminPageShell } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { listerRegistreEnDefaut } from "@/features/apporteurs-reseau/controle-registre";
@@ -26,7 +26,7 @@ export default async function RegistreApporteursPage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   const lignes = await listerRegistreEnDefaut();
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
       <AdminPageHeader
         title="Contrôle du registre"
         description="Les apporteurs sous contrat dont l'entreprise n'est plus active au registre public. Aucune action automatique."
@@ -52,6 +52,6 @@ export default async function RegistreApporteursPage({
           ))}
         </ul>
       </AdminCard>
-    </div>
+    </AdminPageShell>
   );
 }

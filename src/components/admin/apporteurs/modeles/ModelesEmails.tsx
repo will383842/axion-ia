@@ -8,7 +8,7 @@
 import { useState, useTransition } from "react";
 
 import { LecteurEmail } from "@/components/admin/ui/LecteurEmail";
-import { AdminCard } from "@/components/admin/ui";
+import { AdminBadge, AdminButton, AdminCard } from "@/components/admin/ui";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
 import {
   apercuModeleAction,
@@ -65,14 +65,10 @@ function Modele({ m }: { m: ModeleAffiche }) {
   return (
     <AdminCard as="section" aria-label={m.libelle}>
       <div className="flex flex-col gap-[var(--space-admin-3)]">
-        <h2 className="text-[length:var(--text-admin-lg)] font-semibold">
-          {m.libelle}
-          {enregistre ? (
-            <span className="ml-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] font-normal text-[color:var(--color-admin-fg-muted)]">
-              Modèle modifié
-            </span>
-          ) : null}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
+          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">{m.libelle}</h2>
+          {enregistre ? <AdminBadge tone="warning">Modèle modifié</AdminBadge> : null}
+        </div>
         <label className="flex flex-col gap-[var(--space-admin-1)]">
           <span className="text-[length:var(--text-admin-sm)]">Objet</span>
           <input
@@ -97,37 +93,39 @@ function Modele({ m }: { m: ModeleAffiche }) {
           />
         </label>
         <div className="flex flex-wrap gap-[var(--space-admin-2)]">
-          <button
+          <AdminButton
             type="button"
-            className="admin-button-secondary"
-            disabled={enCours}
-            onClick={voir}
-          >
-            Voir l&apos;aperçu
-          </button>
-          <button
-            type="button"
-            className="admin-button"
+            variant="primary"
             disabled={enCours || objet.trim() === "" || texte.trim() === ""}
             onClick={sauver}
           >
             Enregistrer
-          </button>
-          <button
+          </AdminButton>
+          <AdminButton type="button" variant="secondary" disabled={enCours} onClick={voir}>
+            Voir l&apos;aperçu
+          </AdminButton>
+          <AdminButton
             type="button"
-            className="admin-button-secondary"
+            variant="secondary"
             disabled={enCours || !enregistre}
             onClick={revenir}
           >
             Revenir au modèle d&apos;origine
-          </button>
+          </AdminButton>
         </div>
         {m.gabarit === "apporteur-contrat-signe" ? (
-          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
             Ce texte part seulement aux contrats à la règle du rendez-vous.
           </p>
         ) : null}
-        {retour ? <p role={retour.ok ? "status" : "alert"}>{retour.message}</p> : null}
+        {retour ? (
+          <p
+            role={retour.ok ? "status" : "alert"}
+            className={`admin-alert ${retour.ok ? "admin-alert-success" : "admin-alert-error"}`}
+          >
+            {retour.message}
+          </p>
+        ) : null}
         {apercu ? (
           <LecteurEmail apercu={apercu.apercu} titre={`Aperçu : ${apercu.sujet}`} liensInertes />
         ) : null}

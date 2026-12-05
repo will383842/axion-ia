@@ -18,6 +18,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     activityLog: { create: (...a: unknown[]) => h.activite(...a) },
     documentAnnexeVersion: { findMany: vi.fn().mockResolvedValue([]) },
+    documentEnvoyeVersion: { findMany: vi.fn().mockResolvedValue([]) },
   },
 }));
 vi.mock("@/lib/r2-storage", () => ({
@@ -109,7 +110,7 @@ describe("remplacer un document joint", () => {
     expect(h.activite).toHaveBeenCalled();
   });
 
-  it("fiche Loi IA (non versionnée) : remplacée à la clé fixe, l'ancien fichier gardé en archive", async () => {
+  it("fiche Loi IA (versionnée) : l'ancien fichier est gardé en archive ET repris comme première version", async () => {
     h.getBuf.mockResolvedValue(pdf(10));
     h.entete.mockImplementation(async (cle: string) =>
       cle.includes("/archives/") || cle.includes("fiche")
@@ -118,8 +119,12 @@ describe("remplacer un document joint", () => {
     );
     const r = await remplacerDocumentAnnexeAction(formulaire("fiche-loi-ia", pdf(50)));
     expect(r.ok).toBe(true);
-    expect(h.depot.mock.calls[0]![0]).toMatchObject({ id: "fiche-loi-ia", versionnee: false });
     expect(h.upload.mock.calls[0]![0]).toMatch(/^documents-apporteurs\/archives\/fiche-loi-ia-/);
+    // 1er dépôt : l'ancien fichier (reprise) ; 2e : le nouveau (console).
+    expect(h.depot).toHaveBeenCalledTimes(2);
+    expect(h.depot.mock.calls[0]![0]).toMatchObject({ id: "fiche-loi-ia", versionnee: true });
+    expect(h.depot.mock.calls[0]![2]).toEqual({ deposePar: "reprise-ancien-fichier" });
+    expect(h.depot.mock.calls[1]![2]).toEqual({ deposePar: `console:${ADMIN}` });
   });
 
   it("version déjà enregistrée : le dit, sans prétendre à une nouvelle version", async () => {
