@@ -14,6 +14,7 @@
  */
 const LIBELLES_CONNUS: Readonly<Record<string, string>> = {
   "apporteur-kbis-a-deposer": "Kbis à déposer",
+  "apporteur-demande-via-page": "Demande reçue par sa page",
 };
 
 /** Préfixes de jobId des envois partis sans geste humain (Kbis automatique, lot 39). */

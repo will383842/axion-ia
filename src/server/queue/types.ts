@@ -203,6 +203,7 @@ export type EmailJobName =
   | "apporteur-coordonnees-corrigees"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
+  | "apporteur-demande-via-page"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"

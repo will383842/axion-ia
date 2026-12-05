@@ -58,6 +58,7 @@ export const GROUPE_G7 = {
     "apporteur-virement-fait",
     "apporteur-lien-espace",
     "apporteur-demande-avis",
+    "apporteur-demande-via-page",
     "apporteur-avenant-propose",
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",

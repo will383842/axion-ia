@@ -41,6 +41,20 @@ function estStub(): boolean {
   return process.env["DATABASE_URL"]?.includes("stub.invalid") === true;
 }
 
+/**
+ * Gabarits dont le contenu transmet les coordonnées d'UNE AUTRE personne que leur destinataire
+ * (E4a : « Une entreprise a écrit depuis votre page », adressé au collaborateur). L'effacement
+ * d'une copie se fait par l'adresse du DESTINATAIRE (`eraseEmailTracesForEmail`) : la personne
+ * dont les coordonnées sont dans le message ne pourrait jamais les faire effacer. La copie
+ * garde donc l'objet, jamais le contenu.
+ */
+const GABARITS_COPIE_SANS_COORDONNEES: ReadonlySet<string> = new Set([
+  "apporteur-demande-via-page",
+]);
+
+export const CONTENU_NON_CONSERVE_COORDONNEES =
+  "[Contenu non conservé : coordonnées d'une demande transmises au collaborateur]";
+
 export interface CopieEnvoi {
   /** Identifiant du job BullMQ — c'est par lui que la ligne du journal se retrouve. */
   jobId: string | undefined;
@@ -74,10 +88,20 @@ export async function enregistrerCopieEnvoi(copie: CopieEnvoi): Promise<boolean>
     });
     if (!ligne) return false;
     const aCode = copie.template !== undefined && GABARITS_A_CODE_UNIQUE.has(copie.template);
+    const sansCoordonnees =
+      copie.template !== undefined && GABARITS_COPIE_SANS_COORDONNEES.has(copie.template);
     const masque = masquerSecretsEmail({
       subject: aCode ? masquerCode(copie.subject, copie.codeAMasquer ?? null) : copie.subject,
-      html: aCode ? masquerCode(copie.html, copie.codeAMasquer ?? null) : copie.html,
-      text: aCode ? masquerCode(copie.text, copie.codeAMasquer ?? null) : copie.text,
+      html: sansCoordonnees
+        ? CONTENU_NON_CONSERVE_COORDONNEES
+        : aCode
+          ? masquerCode(copie.html, copie.codeAMasquer ?? null)
+          : copie.html,
+      text: sansCoordonnees
+        ? CONTENU_NON_CONSERVE_COORDONNEES
+        : aCode
+          ? masquerCode(copie.text, copie.codeAMasquer ?? null)
+          : copie.text,
     });
     const donnees = {
       subject: masque.subject.slice(0, 998),

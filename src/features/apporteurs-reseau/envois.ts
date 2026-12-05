@@ -58,6 +58,8 @@ export type GabaritApporteur =
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
   | "apporteur-demande-avis"
+  // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
+  | "apporteur-demande-via-page"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
   | "apporteur-avenant-enregistre"
@@ -195,6 +197,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
+  // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
+  "apporteur-demande-via-page",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
   // « Retrouver mon espace », qui décide lui-même qui le reçoit (fiche retirée comprise,
   // pour qu'elle puisse encore déposer ses attestations).
