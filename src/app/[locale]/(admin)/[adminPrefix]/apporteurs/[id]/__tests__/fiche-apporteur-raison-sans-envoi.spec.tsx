@@ -169,14 +169,20 @@ beforeEach(() => {
 });
 
 async function rendre(): Promise<string> {
-  const element = await Page({
-    params: Promise.resolve({
-      adminPrefix: "console",
-      id: "8a1c2f3e-1111-4222-8333-444455556666",
-    }),
-    searchParams: Promise.resolve({}),
-  });
-  return renderToStaticMarkup(element);
+  // Refonte lot 2 : la fiche est découpée en onglets (`?onglet=`) et seul l'onglet actif est lu.
+  // Ces attentes portent sur le CONTENU de la fiche, pas sur l'onglet : on rend les six.
+  let html = "";
+  for (const onglet of ["dossier", "contrat", "activite", "echanges", "reseau", "fin"]) {
+    const element = await Page({
+      params: Promise.resolve({
+        adminPrefix: "console",
+        id: "8a1c2f3e-1111-4222-8333-444455556666",
+      }),
+      searchParams: Promise.resolve({ onglet }),
+    });
+    html += renderToStaticMarkup(element);
+  }
+  return html;
 }
 
 const BOUTON_CONTRAT = "Envoyer le contrat et les documents";

@@ -22,6 +22,7 @@ import {
 } from "@/features/apporteurs-reseau/actions-apporteurs";
 import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
+import { useConfirmation } from "@/components/admin/ui/useConfirmation";
 import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
 
 import { ApercuEmail, MessageRetour, PiecesQuiPartent, type EmailApercu } from "./ApercuEmail";
@@ -150,6 +151,7 @@ export function EnvoiLienDossier({
   // Valable seulement tant que la fiche n'a pas été relue : un `suivi` neuf l'efface sans effet.
   const envoiFait = envoiFaitEtat && envoiFaitEtat.pour === suivi ? envoiFaitEtat.le : null;
   const [enCours, demarrer] = useTransition();
+  const { demander, dialogue } = useConfirmation();
   // Renvoi du contrat signé : la liste « Ce qui part » est montrée AVANT le clic d'envoi.
   const [piecesRenvoi, setPiecesRenvoi] = useState<PiecesApercu | null>(null);
   const apercuDemande = useRef(false);
@@ -242,8 +244,9 @@ export function EnvoiLienDossier({
             <>
               {dejaEnvoyeLe ? (
                 <p role="alert" className="text-[color:var(--color-admin-warning)]">
-                  ⚠️ Contrat et documents déjà envoyés le {dejaEnvoyeLe}. Confirmez seulement si
-                  vous voulez les renvoyer.
+                  {lienEspace
+                    ? `Lien de son espace déjà envoyé le ${dejaEnvoyeLe}. Confirmez seulement si vous voulez le renvoyer.`
+                    : `Contrat et documents déjà envoyés le ${dejaEnvoyeLe}. Confirmez seulement si vous voulez les renvoyer.`}
                 </p>
               ) : null}
               <ApercuEmail
@@ -331,19 +334,23 @@ export function EnvoiLienDossier({
             <div>
               <button
                 type="button"
-                className="admin-button-secondary"
+                className="admin-button-danger"
                 disabled={enCours}
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
-                    )
+                onClick={() =>
+                  demander(
+                    {
+                      titre: "Révoquer et renvoyer le lien",
+                      description:
+                        "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
+                      destructif: true,
+                      libelleConfirmer: "Révoquer et renvoyer",
+                    },
+                    () =>
+                      demarrer(async () => {
+                        setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
+                      }),
                   )
-                    return;
-                  demarrer(async () => {
-                    setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
-                  });
-                }}
+                }
               >
                 Révoquer et renvoyer le lien
               </button>
@@ -352,6 +359,7 @@ export function EnvoiLienDossier({
         </>
       )}
       <MessageRetour retour={retour} />
+      {dialogue}
     </div>
   );
 }
