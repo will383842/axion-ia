@@ -38,6 +38,7 @@ import {
   modifierBrouillon,
   publierChallenge,
   archiverChallenge,
+  deciderAnnonce,
 } from "../challenge-donnees";
 import { empreinteChallenge } from "../challenge-regles";
 
@@ -270,7 +271,84 @@ describe("publication", () => {
   });
 });
 
+describe("A5 : la publication décide de l'annonce", () => {
+  it("avec annoncer : a_envoyer, l'auteur et l'instant de la publication, dans la MÊME écriture", async () => {
+    await publierChallenge(ID, "adm-1", MAJ.toISOString(), { ...OPTS, annoncer: true });
+    const d = h.updateMany.mock.calls[0]![0].data;
+    expect(d.annonceDecision).toBe("a_envoyer");
+    expect(d.annonceDecideePar).toBe("adm-1");
+    expect(d.annonceDecideeAt).toBeInstanceOf(Date);
+    expect(d.annonceDecideeAt).toBe(d.publieAt);
+  });
+  it("sans annoncer (ou interrupteur éteint) : aucune décision n'est écrite", async () => {
+    await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    const d = h.updateMany.mock.calls[0]![0].data;
+    expect(Object.keys(d).filter((k) => k.startsWith("annonce"))).toEqual([]);
+  });
+});
+
+describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
+  const publie = (o: Record<string, unknown> = {}) => ({
+    id: ID,
+    statut: "publie",
+    annonceDecision: null,
+    finLe: j("2026-12-31"),
+    ...o,
+  });
+  it("écrit a_envoyer, avec garde atomique sur la décision vide", async () => {
+    h.findUnique.mockResolvedValueOnce(publie());
+    expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toEqual({ ok: true });
+    const a = h.updateMany.mock.calls[0]![0];
+    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null });
+    expect(a.data).toMatchObject({ annonceDecision: "a_envoyer", annonceDecideePar: "adm-1" });
+    expect(a.data.annonceDecideeAt).toBeInstanceOf(Date);
+  });
+  it("décision déjà posée : refus, rien d'écrit", async () => {
+    h.findUnique.mockResolvedValueOnce(publie({ annonceDecision: "envoyee" }));
+    expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toMatchObject({
+      ok: false,
+      code: "annonce_deja_decidee",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("challenge terminé : refus, rien d'écrit", async () => {
+    h.findUnique.mockResolvedValueOnce(publie());
+    expect(await deciderAnnonce(ID, "adm-1", "2027-01-01")).toMatchObject({
+      ok: false,
+      code: "annonce_impossible",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("brouillon, archivé ou inconnu : refus", async () => {
+    for (const l of [publie({ statut: "brouillon" }), publie({ statut: "archive" }), null]) {
+      h.findUnique.mockResolvedValueOnce(l);
+      expect(await deciderAnnonce(ID, "a", "2026-12-05")).toMatchObject({ ok: false });
+    }
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("double clic : la deuxième écriture ne touche rien, donc refus (une seule décision)", async () => {
+    h.findUnique.mockResolvedValue(publie());
+    h.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    const [a, b] = await Promise.all([
+      deciderAnnonce(ID, "adm-1", "2026-12-05"),
+      deciderAnnonce(ID, "adm-1", "2026-12-05"),
+    ]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+  });
+});
+
 describe("archivage et lectures", () => {
+  it("archiver un challenge dont l'annonce est a_envoyer l'annule (annulee)", async () => {
+    await archiverChallenge(ID);
+    const b = h.updateMany.mock.calls[1]![0];
+    expect(b.where).toEqual({ id: ID, annonceDecision: "a_envoyer" });
+    expect(b.data).toEqual({ annonceDecision: "annulee" });
+  });
+  it("rien archivé : la décision n'est pas touchée", async () => {
+    h.count = 0;
+    await archiverChallenge(ID);
+    expect(h.updateMany).toHaveBeenCalledTimes(1);
+  });
   it("archive un publié seulement", async () => {
     await archiverChallenge(ID);
     const a = h.updateMany.mock.calls[0]![0];
