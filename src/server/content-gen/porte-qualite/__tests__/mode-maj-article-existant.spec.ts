@@ -265,10 +265,16 @@ describe("B14 lu sur le corps seul, et critères tolérés tracés (relecture 1c
   });
 
   it("les critères tolérés sont écrits dans l'enveloppe du verdict (sans migration)", async () => {
-    const d = deps();
+    const ecrites: unknown[] = [];
+    const d = {
+      ...deps(),
+      ecrireVerdict: async (l: unknown) => {
+        ecrites.push(l);
+      },
+    };
     const r = await appliquerPorteMiseAJour(entree(), "mise_a_jour", d, ON);
     expect(r.action).toBe("autoriser");
-    const ligne = d.ecrireVerdict.mock.calls[0]?.[0] as unknown as {
+    const ligne = ecrites[0] as {
       criteres: { toleres?: Array<{ id: string; raison: string }> };
     };
     const ids = (ligne.criteres.toleres ?? []).map((t) => t.id);
