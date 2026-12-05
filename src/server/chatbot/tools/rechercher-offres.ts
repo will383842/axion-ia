@@ -35,7 +35,7 @@ export const RechercherOffresInputSchema = z
     /** Sujet/outil (« claude », …). */
     sujet: z.string().min(1).max(60).optional(),
     format: z.enum(["presentiel", "distanciel", "mixte"]).optional(),
-    audience: z.enum(["tpe", "pme", "eti", "grande-entreprise"]).optional(),
+    audience: z.enum(["tpe", "pme", "eti", "grande-entreprise", "administration"]).optional(),
     /** « le moins cher » → prix_asc. */
     tri: z.enum(["prix_asc", "prix_desc"]).optional(),
   })
@@ -105,7 +105,13 @@ export function filterOffers(
 
     if (criteria.format && !o.format.includes(criteria.format)) return false;
 
-    if (criteria.audience && !o.audienceSizes?.includes(criteria.audience)) return false;
+    // « administration » : pas de taille INSEE, aucune offre n'est écartée (offre sur devis).
+    if (
+      criteria.audience &&
+      criteria.audience !== "administration" &&
+      !o.audienceSizes?.includes(criteria.audience)
+    )
+      return false;
 
     return true;
   });
