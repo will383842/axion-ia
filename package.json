@@ -107,6 +107,7 @@
     "contrast:check": "tsx scripts/check-contrast.ts",
     "radius:check": "tsx scripts/check-radius.ts",
     "bundle:check": "node scripts/ci/bundle-check.mjs",
+    "bundle:apporteur": "node scripts/ci/verifie-plafonds-apporteur.mjs",
     "mcp:manifeste": "tsx scripts/mcp/ecrire-manifeste.ts",
     "mcp:fixtures": "tsx scripts/mcp/ecrire-fixtures-max.ts",
     "partners:fixtures": "tsx scripts/partners/fixtures.ts",
