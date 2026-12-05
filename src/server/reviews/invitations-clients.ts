@@ -208,26 +208,59 @@ export async function ecarterPrestation(
   });
   if (existante) return "deja_traitee";
   const brut = devis.client.contactEmail ? decryptPii(devis.client.contactEmail) : null;
-  const email = brut && isDecryptedEmailUsable(brut) ? normalizeEmail(brut) : "";
+  return ecarterParCle({
+    entiteType: "Devis",
+    entiteId: devis.id,
+    email: brut && isDecryptedEmailUsable(brut) ? brut : null,
+    dateExperience: devis.livreAt,
+    motif,
+    creePar,
+    maintenant,
+  });
+}
+
+/**
+ * Écarte UNE prestation désignée par sa clé (devis, session, mission, séance, facture…) : crée
+ * une invitation déjà révoquée, jamais envoyée. Sans migration : la clé `entiteType/entiteId` est
+ * celle que le balayage contrôle avant de créer une demande.
+ */
+export async function ecarterParCle(p: {
+  entiteType: string;
+  entiteId: string;
+  email: string | null;
+  dateExperience: Date | null;
+  motif: "remise_temoignage" | "client_refuse" | "litige" | "autre";
+  creePar: string | null;
+  maintenant?: Date;
+}): Promise<"ecartee" | "deja_traitee"> {
+  const maintenant = p.maintenant ?? new Date();
+  // Même contrôle que `demanderAvisClient` : si une demande existe déjà pour cette prestation (page
+  // restée ouverte, demande manuelle créée entre-temps), on ne crée pas de seconde ligne.
+  const existante = await prisma.reviewInvitation.findFirst({
+    where: { publicCible: "client", entiteType: p.entiteType, entiteId: p.entiteId },
+    select: { id: true },
+  });
+  if (existante) return "deja_traitee";
+  const email = p.email ? normalizeEmail(p.email) : "";
   const emailHash =
     (email ? hashEmailForLookup(email) : null) ??
-    createHash("sha256").update(`ecarte:${devis.id}`).digest("hex");
+    createHash("sha256").update(`ecarte:${p.entiteType}:${p.entiteId}`).digest("hex");
   const cree = await prisma.reviewInvitation.createMany({
     data: [
       {
         id: randomUUID(),
         publicCible: "client",
         motif: "prestation_livree",
-        entiteType: "Devis",
-        entiteId: devis.id,
+        entiteType: p.entiteType,
+        entiteId: p.entiteId,
         emailEnc: (email ? encryptPii(email) : null) ?? "",
         emailHash,
-        dateExperience: devis.livreAt,
+        dateExperience: p.dateExperience,
         creeAt: maintenant,
         expireAt: maintenant,
         revoqueeAt: maintenant,
-        revocationMotif: motif,
-        creePar: creePar ?? "console",
+        revocationMotif: p.motif,
+        creePar: p.creePar ?? "console",
       },
     ],
     skipDuplicates: true,
