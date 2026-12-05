@@ -15,6 +15,7 @@ import {
 import { slugify } from "@/lib/slug";
 import { FOUNDER } from "@/lib/brand";
 import { DELAI_ACCES_FAIT, DELAI_ACCES_PHRASE } from "@/content/formations/delai-acces";
+import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 
 // Helpers locaux pour dériver les phrases FAQ multilingues à partir du SSOT
 // pricing. Aucun prix hardcodé : si Will modifie un tier, ces phrases se
@@ -102,12 +103,12 @@ export const ABOUT_TEAM = [
     fr: {
       name: "Manon",
       role: "Plume éditoriale IA · supervision humaine",
-      bio: "Persona éditoriale IA d'Axion-IA. Rédige les contenus éditoriaux avec assistance d'IA générative (OpenAI, Anthropic, Perplexity), supervisée par l'équipe Axion-IA avant publication. Transparence AI Act EU art. 50.",
+      bio: "Manon est un personnage éditorial fictif d'Axion-IA. Contenus rédigés avec l'aide de l'IA.",
     },
     en: {
       name: "Manon",
       role: "AI editorial author · human supervision",
-      bio: "Axion-IA's AI editorial persona. Drafts editorial content with generative AI assistance (OpenAI, Anthropic, Perplexity), supervised by the Axion-IA team before publication. EU AI Act art. 50 transparency.",
+      bio: "Manon is a fictional editorial character of Axion-IA. Content written with the help of AI.",
     },
   },
 ] as const;
@@ -590,7 +591,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment se passe la facturation ?",
       answer:
-        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans abonnement ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi sous 48 h ouvrées après l'appel de cadrage. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
+        "Devis fixe, virement bancaire, facture : la mécanique tient en trois temps, sans abonnement ni engagement de durée. Chaque prestation est chiffrée dans un devis détaillé, valable 30 jours ; la commande devient ferme à réception de ce devis signé, accompagné le cas échéant de l'acompte convenu. Le règlement s'effectue par virement, à la commande pour les prestations courantes ; au-delà d'un certain montant, un échelonnement — acompte au démarrage, solde à la livraison — peut être convenu et figure alors au devis.\n\nTous nos devis sont établis hors taxes : la TVA française à 20 % s'ajoute sur la facture. Le montant validé avant démarrage est celui qui apparaît sur la facture — pas de régie, pas de facturation à l'heure passée, pas de dépassement de périmètre décidé en cours de route. Un devis personnalisé est établi sous 48 h ouvrées après notre échange sur votre besoin. Et si un imprévu tombe côté client, la prestation est reportable une fois sans frais, à une date convenue entre les parties.",
       keyPoints: [
         "Devis détaillé valable 30 jours : la commande est ferme à la signature",
         "Règlement par virement bancaire, aucun abonnement ni engagement de durée",
@@ -794,18 +795,12 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "L'IA va-t-elle remplacer mes salariés ?",
       answer:
-        "Non : l'IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur — saisie, classement, rédaction d'e-mails standards, comptes-rendus de réunion, recherche d'informations — et libère du temps sur les missions à forte valeur ajoutée.\n\nEn pratique, cela donne des équipes qui produisent davantage à effectif constant, une masse salariale qui n'augmente plus au rythme de la croissance, et certains postes qui évoluent vers des missions plus stratégiques. Les gains constatés se situent autour de 1 à 3 heures par jour et par collaborateur, dès la première semaine.\n\nC'est un levier de productivité, et l'arbitrage sur l'organisation reste le vôtre. Axion-IA intervient sur le diagnostic technique et la transformation des process ; nous ne conseillons ni sur l'organisation RH interne, ni sur les décisions d'effectif.",
+        "Non : l'IA automatise des tâches, pas des métiers. Elle prend en charge le répétitif à faible valeur — saisie, classement, rédaction d'e-mails standards, comptes-rendus de réunion, recherche d'informations — et libère du temps sur les missions à forte valeur ajoutée.\n\nEn pratique, cela donne des équipes qui produisent davantage à effectif constant, une masse salariale qui n'augmente plus au rythme de la croissance, et certains postes qui évoluent vers des missions plus stratégiques.\n\nC'est un levier de productivité, et l'arbitrage sur l'organisation reste le vôtre. Axion-IA intervient sur le diagnostic technique et la transformation des process ; nous ne conseillons ni sur l'organisation RH interne, ni sur les décisions d'effectif.",
       keyPoints: [
         "L'IA automatise des tâches répétitives, pas des métiers",
         "Saisie, classement, e-mails standards, comptes-rendus, recherche d'informations",
         "Plus de production à effectif constant, certains postes évoluent",
-        "1 à 3 heures libérées par jour et par collaborateur, dès la première semaine",
         "L'organisation RH reste votre décision : nous intervenons sur les process",
-      ],
-      facts: [
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "5-15 h", label: "libérées par semaine" },
-        { figure: "3-5", label: "automatisations identifiées d'emblée" },
       ],
       nuances: [
         {
@@ -999,20 +994,14 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA peut-elle aider une PME concrètement ?",
       answer:
-        "Par des gains de temps sur des tâches quotidiennes, obtenus en quelques jours et sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d'e-mails et de propositions commerciales (−70 % du temps), les comptes-rendus de réunion générés automatiquement, la recherche d'informations et la veille (5× plus rapide), la qualification de prospects par scoring automatisé et la génération de rapports internes.\n\nCe sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n'a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.\n\nConcrètement, cela représente 1 à 3 heures libérées par jour et par collaborateur, dès la première semaine. Les automatisations plus lourdes, quand elles se justifient, passent ensuite en implémentation.",
+        "Par des gains de temps sur des tâches quotidiennes, obtenus sans projet informatique. Dans une PME, les usages qui rapportent le plus vite sont toujours les mêmes : la rédaction d'e-mails et de propositions commerciales, les comptes-rendus de réunion générés automatiquement, la recherche d'informations et la veille, la qualification de prospects par scoring automatisé et la génération de rapports internes.\n\nCe sont des usages transversaux : ils concernent le commercial comme la comptabilité, les RH comme la direction. Une PME n'a donc pas besoin de lancer un chantier data pour en profiter — un assistant bien configuré sur les bons cas suffit à démarrer.\n\nLes automatisations plus lourdes, quand elles se justifient, passent ensuite en implémentation.",
       keyPoints: [
-        "Rédaction d'e-mails et de propositions commerciales : −70 % du temps",
+        "Rédaction d'e-mails et de propositions commerciales",
         "Comptes-rendus de réunion générés automatiquement",
-        "Recherche d'informations et veille : 5× plus rapide",
+        "Recherche d'informations et veille",
         "Qualification de prospects et rapports internes automatisés",
-        "1 à 3 heures libérées par jour et par collaborateur",
       ],
-      facts: [
-        { figure: "−70 %", label: "sur la rédaction" },
-        { figure: "5×", label: "sur la recherche d'informations" },
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "5", label: "usages à gain rapide" },
-      ],
+      facts: [{ figure: "5", label: "usages à gain rapide" }],
       nuances: [
         {
           title: "Pas besoin d'un chantier data",
@@ -1034,7 +1023,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     en: {
       question: "How can AI concretely help an SME?",
       answer:
-        "For an SME, the fastest AI gains come from: email and commercial proposal writing (−70% time), meeting notes (automated), information research and monitoring (5× faster), prospect qualification (automated scoring) and internal report generation.",
+        "For an SME, the fastest AI gains come from: email and commercial proposal writing, meeting notes (automated), information research and monitoring, prospect qualification (automated scoring) and internal report generation.",
     },
   },
   {
@@ -1438,26 +1427,19 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     related: ["pme-ia", "roi-mesurer", "ia-remplace-salaries"],
     fr: {
       question: "Combien d'heures par semaine l'IA peut-elle libérer dans une PME ?",
-      answer:
-        "Entre 5 et 15 heures par collaborateur et par semaine : c'est la moyenne qu'Axion-IA observe après une formation et un déploiement IA. Ramené à la journée, cela représente 1 à 3 heures gagnées, visibles dès la première semaine.\n\nL'écart entre 5 et 15 heures s'explique par le poste occupé. Un commercial récupère du temps sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses. Plus un poste comporte d'écrit et de recherche d'informations, plus le gain est élevé — jusqu'à −70 % du temps de rédaction et une veille 5× plus rapide.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.",
+      answer: `Cela dépend du poste : on ne peut pas l'annoncer sans regarder votre entreprise. C'est pourquoi la Journée IA se passe dans vos locaux : nous voyons comment vous travaillez, puis le rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, chiffre vos gains en heures et en euros.\n\nPlus un poste comporte d'écrit et de recherche d'informations, plus il y a de temps à récupérer. Un commercial sur les propositions et les devis ; les RH sur les offres d'emploi et les comptes-rendus ; la comptabilité sur les rapports et les relances ; la direction sur les synthèses et les analyses.\n\nCe gain n'est pas automatique : il vient de la prise en main sur des cas réels, pas de l'abonnement à un outil. C'est la raison pour laquelle les journées se déroulent sur vos propres dossiers.`,
       keyPoints: [
-        "5 à 15 heures par collaborateur et par semaine, en moyenne observée",
-        "Soit 1 à 3 heures par jour, dès la première semaine",
+        "Le gain dépend du poste, pas d'une moyenne",
+        "Il est chiffré en heures et en euros dans le rapport de la Journée IA",
         "L'écart s'explique par le poste : plus d'écrit, plus de gain",
         "Commercial, RH, comptabilité, direction : les gains ne portent pas sur les mêmes tâches",
         "Le gain vient de la prise en main sur des cas réels, pas de l'outil seul",
       ],
-      facts: [
-        { figure: "5-15 h", label: "libérées par semaine" },
-        { figure: "1-3 h", label: "gagnées par jour" },
-        { figure: "−70 %", label: "sur la rédaction" },
-        { figure: "5×", label: "sur la veille" },
-      ],
       nuances: [
         {
-          title: "Ce n'est pas une garantie",
+          title: "Chaque entreprise est différente",
           detail:
-            "C'est une moyenne observée, pas un engagement contractuel. Le gain réel dépend du poste, des outils déjà en place et de l'usage effectif après la journée.",
+            "Le gain réel dépend du poste, des outils déjà en place et de l'usage effectif après la journée.",
         },
         {
           title: "Le temps libéré n'est pas du temps supprimé",
@@ -1473,8 +1455,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     },
     en: {
       question: "How many hours per week can AI free up in an SME?",
-      answer:
-        "Axion-IA observes an average of 5 to 15 hours freed per employee per week after AI training and deployment. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).",
+      answer: `It depends on the role. The AI Day looks at how your company actually works, then a report delivered within ${DELAI_RAPPORT_JOURS_OUVRES} working days puts a number on your gains, in hours and in euros. Gains vary by role: sales (proposals, quotes), HR (job ads, meeting notes), accounting (reports, reminders) and management (summaries, analyses).`,
     },
   },
   {
@@ -2159,17 +2140,15 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Quelles tâches peut-on automatiser avec l'IA en entreprise ?",
       answer:
-        "Les tâches répétitives et prévisibles, celles qui prennent du temps sans en créer. En pratique : tri et réponse aux e-mails, rédaction de devis et de comptes-rendus, classification et extraction de documents, relances clients, génération de contenus, synthèse de réunions, support client de premier niveau, analyse de données et reporting.\n\nLe catalogue Axion-IA les classe par fonction d'entreprise — service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne — parce que le bon point de départ n'est presque jamais « l'IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu'un fait tous les jours en soupirant.\n\nL'IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Sur les postes concernés, on observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine. Les décisions sensibles, elles, gardent un point de contrôle humain — l'automatisation s'arrête là où le jugement commence.",
+        "Les tâches répétitives et prévisibles, celles qui prennent du temps sans en créer. En pratique : tri et réponse aux e-mails, rédaction de devis et de comptes-rendus, classification et extraction de documents, relances clients, génération de contenus, synthèse de réunions, support client de premier niveau, analyse de données et reporting.\n\nLe catalogue Axion-IA les classe par fonction d'entreprise — service client, ventes et prospection, marketing, administratif, ressources humaines, données et pilotage, production, communication interne — parce que le bon point de départ n'est presque jamais « l'IA » en général, mais un irritant précis dans un service précis. Une automatisation utile commence par une tâche que quelqu'un fait tous les jours en soupirant.\n\nL'IA ne remplace pas le métier : elle absorbe le travail répétitif pour libérer du temps sur les tâches à forte valeur ajoutée. Les décisions sensibles, elles, gardent un point de contrôle humain — l'automatisation s'arrête là où le jugement commence.",
       keyPoints: [
         "E-mails, devis, comptes-rendus, relances, extraction de documents, reporting",
         "8 fonctions d'entreprise couvertes, du service client à la production",
-        "5 à 15 heures libérées par collaborateur et par semaine sur les postes concernés",
         "Point de contrôle humain conservé sur les décisions sensibles",
         "On part d'un irritant précis, pas d'un projet « IA » général",
       ],
       facts: [
         { figure: "8", label: "fonctions d'entreprise couvertes" },
-        { figure: "5-15 h", label: "libérées par semaine" },
         { figure: "2 sem", label: "pour une automatisation simple" },
       ],
       nuances: [
@@ -2677,7 +2656,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA peut-elle aider un commerce ou un retailer ?",
       answer:
-        "Sur trois fronts très concrets, tous ancrés dans le quotidien d'un point de vente. D'abord la relation client : réponses aux questions fréquentes, traitement des avis en ligne, relances et fidélisation. Ensuite le catalogue : rédaction et mise à jour des descriptions produits, cohérence des fiches d'une référence à l'autre. Enfin le pilotage : lecture de vos historiques de vente, saisonnalité, anticipation des ruptures et repérage des références qui dorment en réserve.\n\nL'objectif n'est jamais de remplacer le contact humain, puisque c'est lui qui fait vendre, mais de libérer du temps administratif pour le rendre au conseil en rayon. Axion-IA observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine après une formation et un déploiement.\n\nOn ne déploie pas tout d'un coup : on part d'un cas à fort impact, on le fait tourner sur vos vraies données, puis on étend au reste de l'enseigne.",
+        "Sur trois fronts très concrets, tous ancrés dans le quotidien d'un point de vente. D'abord la relation client : réponses aux questions fréquentes, traitement des avis en ligne, relances et fidélisation. Ensuite le catalogue : rédaction et mise à jour des descriptions produits, cohérence des fiches d'une référence à l'autre. Enfin le pilotage : lecture de vos historiques de vente, saisonnalité, anticipation des ruptures et repérage des références qui dorment en réserve.\n\nL'objectif n'est jamais de remplacer le contact humain, puisque c'est lui qui fait vendre, mais de libérer du temps administratif pour le rendre au conseil en rayon.\n\nOn ne déploie pas tout d'un coup : on part d'un cas à fort impact, on le fait tourner sur vos vraies données, puis on étend au reste de l'enseigne.",
       keyPoints: [
         "Relation client : avis en ligne, questions fréquentes, relances, fidélisation",
         "Catalogue : descriptions produits rédigées et tenues à jour",
@@ -2686,7 +2665,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Un premier cas à fort impact, mesuré, avant toute extension",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
         { figure: "48 h", label: "ouvrées pour le devis" },
@@ -2755,7 +2733,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2-3", label: "tâches ciblées en premier" },
         { figure: "1 j", label: "d'audit IA au maximum" },
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [
@@ -2882,7 +2859,7 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
     fr: {
       question: "Comment l'IA aide-t-elle une agence immobilière ?",
       answer:
-        "Sur l'administratif et la prospection, qui mangent les journées d'un agent. L'IA rédige les annonces à partir des caractéristiques du bien et les décline pour chaque portail, qualifie les demandes entrantes avant qu'elles n'arrivent au téléphone, répond aux questions courantes en dehors des heures d'agence et automatise les relances, côté acquéreurs comme côté vendeurs.\n\nElle prépare aussi les éléments d'une estimation à partir de données de marché, met en forme les comptes-rendus de visite et assemble les pièces d'un dossier. Sur un mandat, ce sont autant d'heures rendues à la relation et à la négociation, c'est-à-dire à la partie du métier qui ne se délègue pas. Axion-IA observe en moyenne 5 à 15 heures libérées par collaborateur et par semaine après une formation et un déploiement.\n\nUn point de vigilance : une annonce et une estimation engagent l'agence. L'IA produit un premier jet, un professionnel valide avant publication.",
+        "Sur l'administratif et la prospection, qui mangent les journées d'un agent. L'IA rédige les annonces à partir des caractéristiques du bien et les décline pour chaque portail, qualifie les demandes entrantes avant qu'elles n'arrivent au téléphone, répond aux questions courantes en dehors des heures d'agence et automatise les relances, côté acquéreurs comme côté vendeurs.\n\nElle prépare aussi les éléments d'une estimation à partir de données de marché, met en forme les comptes-rendus de visite et assemble les pièces d'un dossier. Sur un mandat, ce sont autant d'heures rendues à la relation et à la négociation, c'est-à-dire à la partie du métier qui ne se délègue pas.\n\nUn point de vigilance : une annonce et une estimation engagent l'agence. L'IA produit un premier jet, un professionnel valide avant publication.",
       keyPoints: [
         "Annonces rédigées et déclinées portail par portail",
         "Demandes entrantes qualifiées avant d'arriver au téléphone",
@@ -2891,7 +2868,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Estimations et comptes-rendus de visite préparés, jamais publiés sans relecture",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
         { figure: "48 h", label: "ouvrées pour le devis" },
@@ -2958,7 +2934,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
         "Confidentialité posée en prérequis de conception, pas en option",
       ],
       facts: [
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "6-8 sem.", label: "pour une implémentation" },
       ],
@@ -3092,7 +3067,6 @@ export const FAQ_GLOBAL: ReadonlyArray<FaqEntry> = [
       facts: [
         { figure: "2-3", label: "cas d'usage pour démarrer" },
         { figure: "1 j", label: "d'audit IA au maximum" },
-        { figure: "5-15 h", label: "libérées par collaborateur" },
         { figure: "48 h", label: "ouvrées pour le devis" },
       ],
       steps: [

@@ -12,8 +12,11 @@
 
 import "server-only";
 
+import type { EmailLogStatus } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
+import { DOCUMENTS_ANNEXES } from "./documents-joints";
 import { PREFIXE_JOB_RAPPEL_DOSSIER } from "./passage-quotidien";
 
 /** Gabarit du lien du dossier : il porte la fiche des commissions, le livret et le guide. */
@@ -27,9 +30,33 @@ const GABARIT_RETENU = "apporteur-issue-retenu";
  * Dernière « demande de pièces » (gabarit `apporteur-pieces-a-renvoyer`), lue au journal des
  * e-mails comme le reste du suivi : partie (en file ou envoyée), ou en échec (on peut réessayer).
  */
-export async function lireSuiviDemandePieces(
-  apporteurId: string,
-): Promise<{ etat: "envoyee" | "echec"; le: Date } | null> {
+export type EtatDemandePieces = "envoyee" | "echec" | "rejetee" | "annulee" | "en_attente";
+
+/** Table exhaustive : un nouveau statut du journal ne compile plus sans être rangé ici. */
+export function etatDemandePieces(statut: EmailLogStatus): EtatDemandePieces {
+  switch (statut) {
+    case "sent":
+      return "envoyee";
+    case "failed":
+      return "echec";
+    case "bounced":
+      return "rejetee";
+    case "cancelled":
+      return "annulee";
+    case "pending":
+      return "en_attente";
+    default: {
+      const inattendu: never = statut;
+      return inattendu;
+    }
+  }
+}
+
+export async function lireSuiviDemandePieces(apporteurId: string): Promise<{
+  etat: EtatDemandePieces;
+  le: Date;
+  emailLogId: string;
+} | null> {
   const l = await prisma.emailLog.findFirst({
     where: {
       template: "apporteur-pieces-a-renvoyer",
@@ -37,10 +64,15 @@ export async function lireSuiviDemandePieces(
       entityId: apporteurId,
     },
     orderBy: { createdAt: "desc" },
-    select: { status: true, createdAt: true },
+    select: { id: true, status: true, createdAt: true },
   });
   if (!l) return null;
-  return { etat: l.status === "failed" ? "echec" : "envoyee", le: l.createdAt };
+  return { etat: etatDemandePieces(l.status), le: l.createdAt, emailLogId: l.id };
+}
+
+/** Nom de fichier joint → libellé de la console ; un fichier inconnu garde son nom. */
+export function libellePiece(nomFichier: string): string {
+  return DOCUMENTS_ANNEXES.find((d) => d.nomFichier === nomFichier)?.libelleConsole ?? nomFichier;
 }
 
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */
@@ -49,6 +81,12 @@ export interface EnvoiTrace {
   le: Date;
   /** Ligne du journal : « Voir l'e-mail envoyé ». */
   emailLogId: string;
+  /**
+   * Pièces réellement jointes, lues dans la copie de l'e-mail (`EmailLogContent`), nommées pour
+   * la console (« le livret » ; le nom de fichier brut si inconnu). `[]` = parti sans pièce
+   * jointe. Absent = copie pas (encore) écrite : on ne devine rien.
+   */
+  pieces?: string[];
 }
 
 export interface SuiviEnvoiContrat {
@@ -109,7 +147,18 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     orderBy: { createdAt: "desc" },
     // Deux relances au plus, plus les envois à la main : 20 lignes couvrent largement.
     take: 20,
-    select: { id: true, template: true, jobId: true, createdAt: true },
+    select: {
+      id: true,
+      template: true,
+      jobId: true,
+      createdAt: true,
+      contenu: { select: { attachmentNames: true } },
+    },
+  });
+  const trace = (l: (typeof lignes)[number]): EnvoiTrace => ({
+    le: l.createdAt,
+    emailLogId: l.id,
+    ...(l.contenu ? { pieces: l.contenu.attachmentNames.map(libellePiece) } : {}),
   });
   const duDossier = lignes.filter((l) => l.template !== GABARIT_LIEN_ESPACE);
   const origine = duDossier.find((l) => !(l.jobId ?? "").startsWith(PREFIXE_JOB_RAPPEL_DOSSIER));
@@ -123,8 +172,8 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     ),
   ].sort((x, y) => x - y);
   return {
-    envoiDossier: origine ? { le: origine.createdAt, emailLogId: origine.id } : null,
-    envoiEspace: espace ? { le: espace.createdAt, emailLogId: espace.id } : null,
+    envoiDossier: origine ? trace(origine) : null,
+    envoiEspace: espace ? trace(espace) : null,
     relances,
   };
 }

@@ -25,10 +25,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/contact",
     // Le titre DOIT finir par « · Axion-IA » (sinon le template layout ré-appose
     // la marque → « … · Axion-IA · Axion-IA », bug audit 2026-07-06).
-    title: locale === "fr" ? "Contact · Axion-IA" : "Contact · Axion-IA",
+    title:
+      locale === "fr"
+        ? "Contacter Axion-IA : devis, projet, question · Axion-IA"
+        : "Contact · Axion-IA",
     description:
       locale === "fr"
-        ? "Contactez Axion-IA : un formulaire unique pour un devis, un audit, une implémentation, une formation, un coaching 1-à-1 ou un partenariat. Réponse rapide."
+        ? "Parlez-nous de votre projet IA : un seul formulaire pour un devis, un audit ou une formation. Vous préférez parler ? Réservez un Diagnostic IA gratuit."
         : "Contact Axion-IA — a single form for quote, audit, implementation, training, 1-on-1, partnership.",
   });
 }
@@ -72,8 +75,9 @@ export default async function Contact({ params }: Props) {
     ? {
         kicker: "Nous écrire",
         titleLead: "Parlons de ",
-        titleEm: "vous",
-        subtitle: "Audit, intégration, formation, coaching ou partenariat : un seul formulaire.",
+        titleEm: "votre projet IA",
+        subtitle:
+          "Un seul formulaire pour un devis, un audit, une formation, une mise en place de l’IA ou un partenariat : un humain d’Axion-IA lit votre message et vous répond. Vous préférez parler tout de suite ? Réservez un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone.",
         altLead: "Vous préférez un autre canal ?",
         emailLabel: "Nous écrire",
         callLabel: "Réserver un appel",
@@ -81,11 +85,11 @@ export default async function Contact({ params }: Props) {
         linksTitle: "Aussi utile",
         links: [
           { href: "/appel", label: "Réserver un appel" },
-          { href: "/journee-ia", label: "La Journée IA (audit et formation)" },
+          { href: "/journee-ia", label: "La Journée IA, dans vos locaux" },
           { href: "/tarifs", label: "Tarifs" },
           { href: "/formations", label: "Formations IA" },
           { href: "/audit", label: "Audit IA" },
-          { href: "/implementation", label: "Automatisation et agents IA" },
+          { href: "/implementation", label: "Automatisation de vos tâches" },
           { href: "/faq", label: "Questions fréquentes" },
           { href: "/mentions-legales", label: "Mentions légales" },
         ],

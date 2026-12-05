@@ -201,6 +201,11 @@ describe("L0c-1 — données Google d'une offre freelance", () => {
 });
 
 const annee = (s: string) => s.replace(/20\d\d/g, "AAAA");
+// Seuls écarts admis avec le rendu d'avant : le bloc <style> (mode sombre du pied) et la classe ax-pied.
+const sansHabillageCommun = (s: string) =>
+  annee(s)
+    .replace(/<style>[\s\S]*?<\/style>/g, "")
+    .replace(/ class="ax-pied"/g, "");
 
 describe("L0c-1 — accusé F0", () => {
   it("sans la variante « mission » : identique à l'octet près à l'accusé d'avant", async () => {
@@ -212,7 +217,7 @@ describe("L0c-1 — accusé F0", () => {
       offerTitle: "Formateur IA freelance",
     });
     expect(apres.subject).toBe(avant.subject);
-    expect(annee(apres.html)).toBe(annee(avant.html));
+    expect(sansHabillageCommun(apres.html)).toBe(sansHabillageCommun(avant.html));
     expect(annee(apres.text)).toBe(annee(avant.text));
   });
 

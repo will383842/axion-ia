@@ -11,6 +11,7 @@
  *
  * Aucune requête de recherche ni donnée personnelle ici : des chemins de pages publiques.
  */
+import { canoniqueDivergente, type ResumeEnrichi } from "./enrichis";
 import { choisirPages, type CandidatInspection } from "./priorites";
 import { INTERVALLE_MIN_MS, reserverInspections, type MagasinQuota } from "./quota";
 
@@ -21,10 +22,29 @@ export interface LigneInspection {
   readonly canoniqueGoogle: string | null;
   readonly canoniqueDeclaree: string | null;
   readonly dernierPassageRobot: Date | null;
+  // Lot 11 : optionnels (une ancienne ligne ou un résultat partiel n'en porte pas).
+  readonly robotsTxtState?: string | null;
+  readonly pageFetchState?: string | null;
+  readonly indexingState?: string | null;
+  readonly resultatsEnrichis?: ResultatsEnrichis | null;
+}
+
+/** Résumé des résultats enrichis d'une page (types détectés, erreurs, avertissements). */
+export interface ResultatsEnrichis {
+  readonly verdict: string | null;
+  readonly types: readonly string[];
+  readonly erreurs: readonly string[];
+  readonly avertissements: readonly string[];
+  readonly tronque?: boolean;
 }
 
 export type ResultatInspection =
-  | { readonly etat: "ok"; readonly resultat: Partial<Omit<LigneInspection, "chemin">> }
+  | {
+      readonly etat: "ok";
+      readonly resultat: Partial<Omit<LigneInspection, "chemin">>;
+      /** Résultats enrichis lus dans la réponse (`null` = Google n'en a pas rendu). */
+      readonly enrichis?: ReadonlyArray<ResumeEnrichi> | null;
+    }
   | { readonly etat: "quota" | "identifiants_absents" | "erreur" };
 
 export type ArretRotation =
@@ -47,6 +67,14 @@ export interface DepsRotation {
   readonly ecrireLigne: (ligne: LigneInspection) => Promise<void>;
   readonly marquerVue: (chemin: string, quand: Date) => Promise<void>;
   readonly inspecter: (url: string) => Promise<ResultatInspection>;
+  /** Lot 6 : mémorise les résultats enrichis d'une page (hors base, sans migration). Optionnel. */
+  readonly noterEnrichis?: (chemin: string, r: ReadonlyArray<ResumeEnrichi>) => Promise<void>;
+  /** Lot 6 : alerte « canonique choisie par Google ≠ canonique déclarée ». Optionnel, éteint. */
+  readonly alerterCanonique?: (a: {
+    readonly chemin: string;
+    readonly canoniqueGoogle: string;
+    readonly canoniqueDeclaree: string;
+  }) => Promise<void>;
 }
 
 export const URL_SITE = "https://axion-ia.com";
@@ -54,7 +82,18 @@ export const ERREURS_DE_SUITE_MAX = 5;
 
 const instant = (d: Date | null | undefined): number | null => (d ? d.getTime() : null);
 
-/** Vrai si une ligne doit être écrite : première ligne, ou un des cinq champs a changé. */
+const norm = (v: string | null | undefined): string | null => v ?? null;
+/**
+ * Clé de comparaison des résultats enrichis, INDÉPENDANTE de l'ordre des clés : Postgres `jsonb`
+ * réordonne les clés (courtes d'abord, puis octets), donc `JSON.stringify` de la ligne relue
+ * ne serait jamais égal à celui du résumé calculé.
+ */
+const jsonEnrichis = (v: ResultatsEnrichis | null | undefined): string | null =>
+  v
+    ? JSON.stringify([v.verdict ?? null, v.types, v.erreurs, v.avertissements, v.tronque === true])
+    : null;
+
+/** Vrai si une ligne doit être écrite : première ligne, ou un des champs a changé. */
 export function champsDifferents(
   avant: Omit<LigneInspection, "chemin"> | null,
   apres: Omit<LigneInspection, "chemin">,
@@ -65,7 +104,11 @@ export function champsDifferents(
     avant.couverture !== apres.couverture ||
     avant.canoniqueGoogle !== apres.canoniqueGoogle ||
     avant.canoniqueDeclaree !== apres.canoniqueDeclaree ||
-    instant(avant.dernierPassageRobot) !== instant(apres.dernierPassageRobot)
+    instant(avant.dernierPassageRobot) !== instant(apres.dernierPassageRobot) ||
+    norm(avant.robotsTxtState) !== norm(apres.robotsTxtState) ||
+    norm(avant.pageFetchState) !== norm(apres.pageFetchState) ||
+    norm(avant.indexingState) !== norm(apres.indexingState) ||
+    jsonEnrichis(avant.resultatsEnrichis) !== jsonEnrichis(apres.resultatsEnrichis)
   );
 }
 
@@ -116,13 +159,41 @@ export async function executerRotation(deps: DepsRotation): Promise<BilanRotatio
       canoniqueGoogle: r.resultat.canoniqueGoogle ?? null,
       canoniqueDeclaree: r.resultat.canoniqueDeclaree ?? null,
       dernierPassageRobot: r.resultat.dernierPassageRobot ?? null,
+      robotsTxtState: r.resultat.robotsTxtState ?? null,
+      pageFetchState: r.resultat.pageFetchState ?? null,
+      indexingState: r.resultat.indexingState ?? null,
+      resultatsEnrichis: r.resultat.resultatsEnrichis ?? null,
     };
     const avant = await deps.derniereLigne(page.chemin);
     if (champsDifferents(avant, apres)) {
       await deps.ecrireLigne({ chemin: page.chemin, ...apres });
       bilan.ecrites++;
+      // Alerte seulement quand la ligne change : une divergence stable n'est pas répétée.
+      if (
+        deps.alerterCanonique &&
+        apres.canoniqueGoogle &&
+        apres.canoniqueDeclaree &&
+        canoniqueDivergente(apres.canoniqueGoogle, apres.canoniqueDeclaree)
+      ) {
+        try {
+          await deps.alerterCanonique({
+            chemin: page.chemin,
+            canoniqueGoogle: apres.canoniqueGoogle,
+            canoniqueDeclaree: apres.canoniqueDeclaree,
+          });
+        } catch {
+          // best-effort : une alerte ne casse jamais la rotation
+        }
+      }
     } else {
       bilan.inchangees++;
+    }
+    if (deps.noterEnrichis && r.enrichis) {
+      try {
+        await deps.noterEnrichis(page.chemin, r.enrichis);
+      } catch {
+        // best-effort
+      }
     }
     await deps.marquerVue(page.chemin, deps.maintenant());
     bilan.inspectees++;

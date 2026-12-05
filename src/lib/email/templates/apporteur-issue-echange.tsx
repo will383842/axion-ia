@@ -141,6 +141,9 @@ export const COPY_ISSUE_ECHANGE = {
       dossierSigne:
         "Votre dossier et votre contrat signé nous sont déjà parvenus : nous les vérifions, et vous recevrez votre contrat contresigné par e-mail.",
       ctaDossierSigne: "Voir mon dossier",
+      // Aperçu d'un dossier DÉJÀ signé : « dossier à compléter » y serait faux.
+      previewSigne:
+        "Merci pour notre échange : votre dossier signé nous est parvenu, vos documents sont à jour.",
     },
     nonRetenu: {
       subject: "Suite à notre échange",
@@ -223,6 +226,8 @@ export const COPY_ISSUE_ECHANGE = {
       dossierSigne:
         "Your file and signed contract have already reached us: we are reviewing them, and you will receive your countersigned contract by email.",
       ctaDossierSigne: "View my file",
+      previewSigne:
+        "Thank you for our call: your signed file has reached us, and your documents are up to date.",
     },
     nonRetenu: {
       subject: "Following our call",
@@ -314,7 +319,7 @@ export function ApporteurIssueRetenuEmail({ locale, payload }: Props) {
   return (
     <EmailLayout
       famille="B"
-      preview={t.preview}
+      preview={signe ? t.previewSigne : t.preview}
       title={t.title}
       locale={locale}
       sansReseauxSociaux

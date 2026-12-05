@@ -45,7 +45,7 @@ describe("invitation d'un candidat", () => {
       ...BASE,
       candidature: true,
     });
-    expect(html).toMatch(/Réservez le vôtre dès maintenant avec le bouton ci-dessous\./);
+    expect(html).toMatch(/Réservez votre créneau dès maintenant avec le bouton ci-dessous\./);
     expect(html).not.toMatch(/limité/i);
     expect(html).not.toMatch(/septembre|octobre/);
   });

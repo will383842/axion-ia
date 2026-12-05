@@ -4,12 +4,14 @@ import {
   DECIDE_PAR_AUTO,
   JOURS_ANTI_ANNULATION_AUTO,
   QUOTA_MODIFS_MAX_JOUR_DEFAUT,
-  SEUIL_VALIDATIONS_AUTO,
+  SEUIL_PREUVES_AUTO,
+  JOUR_RELEVE_PREUVE,
+  CHAMPS_AUTO_AUTORISES,
   autoChampsDepuisValeur,
   compterAnnulationsAutoRecentes,
   compterAnnulationsHumaines,
   compterEcrituresAutoDuJour,
-  compterValidationsHumaines,
+  compterPreuvesMesurees,
   debutJourneeUtc,
   quotaModifsDepuisValeur,
   traiterPropositionsAutoBornees,
@@ -24,6 +26,8 @@ import {
   type TxApplication,
 } from "../appliquer";
 import { hashTexte, MS_JOUR } from "../journal";
+import type { MesureApresStockee } from "../mesure-tache";
+import type { Verdict } from "../mesure";
 
 const NOW = new Date("2026-12-01T10:00:00Z");
 const ALLUME = { CONTENT_PILOTAGE_SEO: "true" };
@@ -107,6 +111,12 @@ interface LigneJournal {
   readonly decidePar: string | null;
   readonly appliqueeLe: Date | null;
   readonly annuleeLe: Date | null;
+  /** `mesure_apres` tel que l'écrit le lot 4 (forme réelle : relevés, verdict, final). */
+  readonly mesure?:
+    | (Pick<MesureApresStockee, "verdict" | "final" | "retour"> & {
+        readonly releves: ReadonlyArray<{ readonly jour: number }>;
+      })
+    | null;
 }
 
 const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
@@ -119,9 +129,39 @@ const ligne = (over: Partial<LigneJournal> = {}): LigneJournal => ({
   ...over,
 });
 
+const mesureFinale = (verdict: Verdict, final = true): NonNullable<LigneJournal["mesure"]> => ({
+  releves: [{ jour: 21 }, { jour: JOUR_RELEVE_PREUVE }],
+  verdict,
+  final,
+});
+
+/** Une proposition appliquée il y a plus de 28 jours et mesurée à J+28 sans baisse de clics. */
+const preuve = (i: number, over: Partial<LigneJournal> = {}): LigneJournal =>
+  ligne({
+    etat: "mesuree",
+    decidePar: i % 2 === 0 ? DECIDE_PAR_AUTO : `admin-${i}`,
+    mesure: mesureFinale(i % 3 === 0 ? "amelioration" : "neutre"),
+    ...over,
+  });
+const preuves = (n: number): LigneJournal[] => Array.from({ length: n }, (_, i) => preuve(i));
+
 /** Faux journal qui FILTRE réellement sur `where` (etat, champ, decidePar, dates). */
 function correspond(l: LigneJournal, where: Record<string, unknown>): boolean {
   for (const [cle, attendu] of Object.entries(where)) {
+    if (cle === "AND") {
+      if (!(attendu as Record<string, unknown>[]).every((w) => correspond(l, w))) return false;
+      continue;
+    }
+    if (cle === "OR") {
+      if (!(attendu as Record<string, unknown>[]).some((w) => correspond(l, w))) return false;
+      continue;
+    }
+    if (cle === "mesureApres") {
+      const a = attendu as { path: string[]; equals: unknown };
+      const v = (l.mesure as Record<string, unknown> | null | undefined)?.[a.path[0]!];
+      if (v !== a.equals) return false;
+      continue;
+    }
     const valeur = (l as unknown as Record<string, unknown>)[cle];
     if (cle === "etat") {
       if (typeof attendu === "string") {
@@ -142,8 +182,9 @@ function correspond(l: LigneJournal, where: Record<string, unknown>): boolean {
       continue;
     }
     if (cle === "appliqueeLe" || cle === "annuleeLe") {
-      const a = attendu as { gte?: Date };
+      const a = attendu as { gte?: Date; lte?: Date };
       if (a.gte && (!(valeur instanceof Date) || valeur.getTime() < a.gte.getTime())) return false;
+      if (a.lte && (!(valeur instanceof Date) || valeur.getTime() > a.lte.getTime())) return false;
       continue;
     }
     if (valeur !== attendu) return false;
@@ -166,7 +207,7 @@ function fauxJournal(lignes: ReadonlyArray<LigneJournal>) {
 
 interface OptionsDeps {
   /** Réponses par défaut des trois compteurs (quand `prisma` n'est pas fourni). */
-  readonly validations?: number;
+  readonly preuves?: number;
   readonly annulationsHumaines?: number;
   readonly annulationsAuto?: number;
   readonly ecrituresJour?: number;
@@ -186,7 +227,7 @@ function deps(candidates: ReadonlyArray<PropositionCandidate>, o: OptionsDeps = 
       return o.annulationsAuto ?? 0;
     if (where["etat"] === "annulee") return o.annulationsHumaines ?? 0;
     if (where["decidePar"] === DECIDE_PAR_AUTO) return o.ecrituresJour ?? 0;
-    return o.validations ?? SEUIL_VALIDATIONS_AUTO;
+    return o.preuves ?? SEUIL_PREUVES_AUTO;
   });
   const appliquer = o.appliquer ?? vi.fn().mockResolvedValue({ ok: true, cheminsARevalider: [] });
   const d: DependancesAutoBorne = {
@@ -232,15 +273,40 @@ describe("parsing des interrupteurs", () => {
 });
 
 describe("clauses des compteurs du journal", () => {
-  it("validations humaines : clause COMPLÈTE, cible article", async () => {
+  it("preuves mesurées : clause COMPLÈTE (J+28, sans baisse de clics, cible article)", async () => {
     const { prisma, count } = fauxJournal([]);
-    await compterValidationsHumaines(prisma, "metaDescription");
+    await compterPreuvesMesurees(prisma, "metaDescription", NOW);
     expect(clause(count.mock.calls[0]![0])).toEqual({
       cibleType: "article",
       champ: "metaDescription",
       etat: { in: ["appliquee", "mesuree"] },
-      decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
+      appliqueeLe: { lte: new Date(NOW.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
+      AND: [
+        { mesureApres: { path: ["final"], equals: true } },
+        {
+          OR: [
+            { mesureApres: { path: ["verdict"], equals: "neutre" } },
+            { mesureApres: { path: ["verdict"], equals: "amelioration" } },
+          ],
+        },
+      ],
     });
+  });
+  it("le seuil est de 10 propositions mesurées (décision du dirigeant, ex-20 validations humaines)", () => {
+    expect(SEUIL_PREUVES_AUTO).toBe(10);
+    expect(JOUR_RELEVE_PREUVE).toBe(28);
+    expect(CHAMPS_AUTO_AUTORISES).toEqual(["metaDescription"]);
+  });
+  it("un verdict de baisse, un relevé J+21 ou une application récente ne comptent pas", async () => {
+    const { prisma } = fauxJournal([
+      ...preuves(9),
+      preuve(11, { mesure: mesureFinale("degradation_unique") }),
+      preuve(13, { mesure: mesureFinale("non_concluant") }),
+      preuve(15, { mesure: mesureFinale("neutre", false) }),
+      preuve(17, { appliqueeLe: new Date(NOW.getTime() - 5 * MS_JOUR) }),
+      preuve(19, { mesure: null }),
+    ]);
+    expect(await compterPreuvesMesurees(prisma, "metaDescription", NOW)).toBe(9);
   });
   it("annulations humaines et récentes : clauses COMPLÈTES", async () => {
     const { prisma, count } = fauxJournal([]);
@@ -297,29 +363,44 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
     expect(appliquer).not.toHaveBeenCalled();
   });
 
-  it("moins de 20 validations humaines sur le champ : la proposition reste en file", async () => {
+  it("moins de 10 propositions mesurées à J+28 : la proposition reste en file", async () => {
     const { d, appliquer, count } = deps([candidate("m1")], {
-      validations: SEUIL_VALIDATIONS_AUTO - 1,
+      preuves: SEUIL_PREUVES_AUTO - 1,
     });
     const b = await traiterPropositionsAutoBornees(d);
-    expect(b.restees).toEqual([{ id: "m1", motif: "validations_insuffisantes" }]);
+    expect(b.restees).toEqual([{ id: "m1", motif: "preuves_insuffisantes" }]);
     expect(appliquer).not.toHaveBeenCalled();
-    // Clause COMPLÈTE : état appliquée/mesurée, décision HUMAINE, cible article.
-    expect(clause(count.mock.calls[0]![0])).toEqual({
+    expect(clause(count.mock.calls[0]![0])).toMatchObject({
       cibleType: "article",
       champ: "metaDescription",
-      etat: { in: ["appliquee", "mesuree"] },
-      decidePar: { not: null, notIn: [DECIDE_PAR_AUTO] },
+      appliqueeLe: { lte: new Date(NOW.getTime() - JOUR_RELEVE_PREUVE * MS_JOUR) },
     });
   });
 
-  it("20 validations humaines mais un retour arrière sur le champ : la proposition reste en file", async () => {
-    // Vraie fausse base : 20 lignes encore appliquées + 1 ligne passée à `annulee`. Le compteur
-    // « valeurs appliquées » vaut bien 20, mais l'annulation humaine ferme l'ouverture du mode.
+  it("une validation humaine seule ne suffit plus : sans relevé J+28, la preuve manque", async () => {
+    const { prisma } = fauxJournal(
+      Array.from({ length: 25 }, (_, i) => ligne({ etat: "appliquee", decidePar: `admin-${i}` })),
+    );
+    const { d, appliquer } = deps([candidate("m1")], { prisma });
+    expect((await traiterPropositionsAutoBornees(d)).restees[0]!.motif).toBe(
+      "preuves_insuffisantes",
+    );
+    expect(appliquer).not.toHaveBeenCalled();
+  });
+
+  it("seul metaDescription est automatique, même si metaTitle figure dans auto_champs", async () => {
+    const { d, appliquer } = deps([candidate("m1", { champ: "metaTitle" })], {
+      config: { mode: "auto_borne", auto_champs: ["metaTitle", "metaDescription"] },
+    });
+    expect((await traiterPropositionsAutoBornees(d)).restees).toEqual([
+      { id: "m1", motif: "champ_hors_liste" },
+    ]);
+    expect(appliquer).not.toHaveBeenCalled();
+  });
+
+  it("10 mesurées mais un retour arrière humain sur le champ : la proposition reste en file", async () => {
     const { prisma } = fauxJournal([
-      ...Array.from({ length: 20 }, (_, i) =>
-        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
-      ),
+      ...preuves(SEUIL_PREUVES_AUTO),
       ligne({
         etat: "annulee",
         decidePar: "admin-20",
@@ -327,28 +408,15 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
       }),
     ]);
     const { d, appliquer } = deps([candidate("m1")], { prisma });
-    const b = await traiterPropositionsAutoBornees(d);
-    expect(b.restees).toEqual([{ id: "m1", motif: "annulation_passee" }]);
-    expect(appliquer).not.toHaveBeenCalled();
-  });
-
-  it("19 appliquées + 1 annulée : le filtre d'état ramène sous le seuil", async () => {
-    const { prisma } = fauxJournal([
-      ...Array.from({ length: 19 }, (_, i) => ligne({ etat: "mesuree", decidePar: `admin-${i}` })),
-      ligne({ etat: "annulee", decidePar: "admin-19", annuleeLe: NOW }),
+    expect((await traiterPropositionsAutoBornees(d)).restees).toEqual([
+      { id: "m1", motif: "annulation_passee" },
     ]);
-    const { d, appliquer } = deps([candidate("m1")], { prisma });
-    expect((await traiterPropositionsAutoBornees(d)).restees[0]!.motif).toBe(
-      "validations_insuffisantes",
-    );
     expect(appliquer).not.toHaveBeenCalled();
   });
 
   it("écriture auto annulée depuis moins de 30 jours : le mode se ferme pour ce champ", async () => {
     const { prisma } = fauxJournal([
-      ...Array.from({ length: 20 }, (_, i) =>
-        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
-      ),
+      ...preuves(SEUIL_PREUVES_AUTO),
       ligne({
         etat: "annulee",
         decidePar: DECIDE_PAR_AUTO,
@@ -363,9 +431,7 @@ describe("traiterPropositionsAutoBornees (P16)", () => {
 
   it("écriture auto annulée depuis plus de 30 jours : le mode reste ouvert", async () => {
     const { prisma } = fauxJournal([
-      ...Array.from({ length: 20 }, (_, i) =>
-        ligne({ etat: "appliquee", decidePar: `admin-${i}` }),
-      ),
+      ...preuves(SEUIL_PREUVES_AUTO),
       ligne({
         etat: "annulee",
         decidePar: DECIDE_PAR_AUTO,

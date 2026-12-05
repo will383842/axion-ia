@@ -40,11 +40,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/comparaisons",
     title:
       locale === "fr"
-        ? "Comparaisons IA · cabinet vs alternatives · Axion-IA"
+        ? "IA : prestataire, logiciel ou équipe interne ? · Axion-IA"
         : "AI comparisons · consultancy vs alternatives · Axion-IA",
     description:
       locale === "fr"
-        ? "Comparaisons honnêtes pour choisir : cabinet IA vs SaaS générique, fine-tuning vs RAG, internalisation vs externalisation. Critères, coûts et limites."
+        ? "Faut-il un logiciel IA, un prestataire ou une équipe interne ? Des comparatifs pour décider : à quel moment chaque option se justifie, et ses limites."
         : "Honest comparisons: AI consultancy vs generic SaaS, fine-tuning vs RAG, in-house vs outsourcing.",
     alternates: { fr: "/comparaisons", en: "/comparisons" },
   });
@@ -94,12 +94,12 @@ export default async function ComparisonsListPage({ params }: Props) {
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 xl:gap-16">
             <div className="max-w-xl">
               <h1 className="display-editorial text-fg">
-                {isFr ? "Comparaisons IA " : "Honest AI "}
+                {isFr ? "Prestataire IA, logiciel ou équipe interne : " : "Honest AI "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "honnêtes" : "comparisons"}
+                  {isFr ? "que choisir ?" : "comparisons"}
                 </span>
               </h1>
               <p
@@ -107,7 +107,7 @@ export default async function ComparisonsListPage({ params }: Props) {
                 className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl"
               >
                 {isFr
-                  ? "Tableaux de décision factuels — pas de FUD, pas de complaisance vendeur. Cabinet IA, SaaS, internalisation : ce qui colle vraiment à votre contexte."
+                  ? "Faut-il acheter un logiciel IA, confier le sujet à un prestataire ou recruter ? Cette page répond en trois comparatifs, avec les critères, les limites et les cas où chaque option se justifie. Axion-IA vend l’une de ces options : lisez donc nos critères, pas nos conclusions."
                   : "Factual decision tables — no FUD, no vendor complacency. AI consultancy, SaaS, in-house: what actually fits your context."}
               </p>
               {/* Pills réassurance */}
@@ -158,7 +158,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma comparatif : Axion-IA cabinet IA opérationnel au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
+                  ? "Schéma comparatif : Axion-IA, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
                   : "Comparison diagram: Axion-IA operational AI consultancy at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
               }
             />
@@ -182,7 +182,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               }
               alt={
                 isFr
-                  ? "Un intervenant trace un schéma au feutre sur un tableau blanc."
+                  ? "Un homme en polo bordeaux dessine un schéma au feutre rouge sur un tableau blanc, dans une pièce claire"
                   : "A consultant drawing a diagram in marker pen on a whiteboard."
               }
             />

@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   dossier: vi.fn(),
   refus: vi.fn(),
   ecrire: vi.fn(),
+  motif: vi.fn(),
   consigner: vi.fn(),
 }));
 
@@ -34,10 +35,15 @@ vi.mock("../refus-reecriture-io", () => ({
 }));
 vi.mock("../file-reecriture-cas-io", () => ({
   ecrireTexteSurPorteSure: m.ecrire,
+  ecrireTexteSurPorteSureAvecMotif: async (e: unknown) => {
+    const r = await m.ecrire(e);
+    return r === true ? { ecrit: true } : { ecrit: false, motif: m.motif() };
+  },
   preparerHtmlReecrit: (html: string) => html,
   SECONDES_2_JOURS_FILE: 172_800,
 }));
 
+import { FactCheckClaudeError } from "../../clients/claude-search";
 import { CAMPAGNE_MAJ, executerFileMajArticles } from "../file-maj-articles";
 import {
   dependancesFileMaj,
@@ -196,6 +202,14 @@ describe("reecrire", () => {
   const appeler = () =>
     dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
 
+  it("dossier en échec payé : son coût est porté par l'erreur (compté dans le plafond)", async () => {
+    m.dossier.mockRejectedValue(
+      new FactCheckClaudeError("tronquée", "reponse_invalide", undefined, 0.31, "max_tokens"),
+    );
+    const err = await appeler().catch((e: unknown) => e);
+    expect((err as { coutUsd: number }).coutUsd).toBeCloseTo(0.31, 5);
+  });
+
   it("dossier d'abord, preuves dans la consigne, coûts additionnés, méta découpées", async () => {
     m.claude.mockResolvedValue({
       output: "TITRE_SEO: Titre\nDESCRIPTION_SEO: Description\n---HTML---\n<p>corps</p>",
@@ -239,6 +253,50 @@ describe("reecrire", () => {
     );
   });
 
+  it("le motif d'un refus est gardé (borné) pour l'essai suivant, sous la campagne", async () => {
+    await dependancesFileMaj(MAINTENANT).consignerRefus?.({
+      article: ARTICLE,
+      html: "<p>n</p>",
+      raison: "Contrôle de contenu : FAQ absente ".repeat(100),
+    });
+    const appel = m.redis.set.mock.calls.find((c) => String(c[0]).includes(":motif:"));
+    expect(appel?.[0]).toBe(`maj-articles:${CAMPAGNE_MAJ}:motif:a1`);
+    expect(String(appel?.[1]).length).toBeLessThanOrEqual(600);
+    expect(appel?.[2]).toBe("EX");
+  });
+
+  it("candidats : le motif gardé revient sur l'article", async () => {
+    m.redis.get.mockImplementation(async (k: string) =>
+      k.includes(":motif:") ? "FAQ absente" : null,
+    );
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.motifPrecedent).toBe("FAQ absente");
+  });
+
+  it("reecrire : le motif de l'essai précédent est dans la consigne de rédaction", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.1,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({
+      article: { ...ARTICLE, essais: 1, motifPrecedent: "FAQ absente" },
+      intention: "local",
+    });
+    const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).toContain("FAQ absente");
+    expect(s).toMatch(/refusé/i);
+  });
+
+  it("reecrire : sans motif, aucune section de motif", async () => {
+    m.claude.mockResolvedValue({
+      output: "TITRE_SEO: T\nDESCRIPTION_SEO: D\n---HTML---\n<p>c</p>",
+      costUsd: 0.1,
+    });
+    await dependancesFileMaj(MAINTENANT).reecrire({ article: ARTICLE, intention: "local" });
+    const s = (m.claude.mock.calls[0]![0] as { systemPrompt: string }).systemPrompt;
+    expect(s).not.toMatch(/essai précédent/i);
+  });
+
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {
     const s = systemeMajArticle("informational");
     expect(s).toContain("Tu es rédacteur pour Axion-IA");
@@ -267,5 +325,95 @@ describe("enregistrer", () => {
         clesCoutEnPlus: [`maj-articles:${CAMPAGNE_MAJ}:cout`],
       }),
     );
+  });
+});
+
+describe("refus à l'écriture : motif exact journalisé, sanctions légales tolérées", () => {
+  it("journalise le motif (sans contenu) et le rend à la file", async () => {
+    m.ecrire.mockResolvedValue(false);
+    m.motif.mockReturnValue("conformite:relecture-humaine:prix-hors-ssot");
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    try {
+      const r = await dependancesFileMaj(MAINTENANT).enregistrer({
+        article: ARTICLE,
+        html: "<p>contenu secret</p>",
+        metaTitre: "T",
+        metaDescription: "D",
+      });
+      expect(r).toEqual({ ecrit: false, motif: "conformite:relecture-humaine:prix-hors-ssot" });
+      const ligne = log.mock.calls.map((c) => String(c[0])).join(" ");
+      expect(ligne).toContain("maj-articles.non-enregistre");
+      expect(ligne).toContain("conformite:relecture-humaine:prix-hors-ssot");
+      expect(ligne).not.toContain("contenu secret");
+    } finally {
+      log.mockRestore();
+    }
+  });
+
+  it("demande la tolérance des sanctions légales à l'écriture", async () => {
+    m.ecrire.mockResolvedValue(true);
+    await dependancesFileMaj(MAINTENANT).enregistrer({
+      article: ARTICLE,
+      html: "<p>n</p>",
+      metaTitre: "T",
+      metaDescription: "D",
+    });
+    expect(m.ecrire).toHaveBeenCalledWith(
+      expect.objectContaining({ sanctionsLegalesTolerees: true }),
+    );
+  });
+});
+
+describe("reprise unique après une coupure max_tokens", () => {
+  const cle = `maj-articles:${CAMPAGNE_MAJ}`;
+  const trace = (erreur: string, statut = "erreur-reecriture") =>
+    JSON.stringify({ slug: ARTICLE.slug, statut, etape: "redaction", erreur });
+  const etat = (essais: string, tr: string | null) =>
+    m.redis.get.mockImplementation(async (k: string) =>
+      k === `${cle}:essais:a1` ? essais : k === `maj-articles:trace:${ARTICLE.slug}` ? tr : null,
+    );
+
+  it("3 essais brûlés par une coupure : UN essai de plus, une seule fois", async () => {
+    etat("3", trace("FactCheckClaudeError:reponse_invalide:max_tokens"));
+    m.redis.set.mockResolvedValue("OK");
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.essais).toBe(2);
+    expect(m.redis.set).toHaveBeenCalledWith(
+      `${cle}:reprise-coupure:a1`,
+      expect.any(String),
+      "EX",
+      expect.any(Number),
+      "NX",
+    );
+  });
+
+  it("reprise déjà accordée (marqueur présent) : l'article reste fermé, pas de boucle", async () => {
+    etat("3", trace("FactCheckClaudeError:reponse_invalide:max_tokens"));
+    m.redis.set.mockResolvedValue(null);
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.essais).toBe(3);
+  });
+
+  it("une autre erreur ne rouvre rien", async () => {
+    etat("3", trace("ProviderError:rate_limit"));
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.essais).toBe(3);
+    expect(m.redis.set).not.toHaveBeenCalled();
+  });
+
+  it("moins de 3 essais : rien à rouvrir", async () => {
+    etat("2", trace("FactCheckClaudeError:reponse_invalide:max_tokens"));
+    const l = await dependancesFileMaj(MAINTENANT).candidats([ARTICLE.slug]);
+    expect(l[0]?.essais).toBe(2);
+    expect(m.redis.set).not.toHaveBeenCalled();
+  });
+});
+
+describe("plafond de sortie de la réécriture", () => {
+  it("proportionné à la longueur de l'article, borné", async () => {
+    const { plafondSortieReecriture } = await import("../file-maj-articles-io");
+    expect(plafondSortieReecriture("x".repeat(100))).toBe(12_000);
+    expect(plafondSortieReecriture("x".repeat(30_000))).toBeGreaterThan(12_000);
+    expect(plafondSortieReecriture("x".repeat(10_000_000))).toBe(24_000);
   });
 });

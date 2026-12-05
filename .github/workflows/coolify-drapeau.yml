@@ -134,8 +134,31 @@ on:
           - "MAJ_ARTICLES_ACTIVE"
           - "MAJ_ARTICLES_PAR_JOUR"
           - "CAS_REECRITURES_PAR_JOUR"
+          # Pilotage SEO : note de citabilité, relevé Bing, source d'opportunités de maj-articles.
+          # Lus par le worker (et la console pour le premier) : cible les-deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "CITABILITE_ENABLED"
+          - "BING_RELEVE_ENABLED"
+          - "MAJ_ARTICLES_OPPORTUNITES"
           # Porte de qualité des pages de villes (liste générée). Valeurs : true | false. ÉTEINT par défaut.
           - "VILLES_PORTE_QUALITE_ACTIVE"
+          # Pilotage SEO & IA, interrupteurs propres des tâches du worker (docs/runbooks/R37-pilotage-seo-interrupteurs.md).
+          # Lus par le WORKER seulement : cible « worker ». Valeurs : true | false. ÉTEINTS par défaut ; ils n'agissent
+          # que si CONTENT_PILOTAGE_SEO est aussi « true ». Aucun secret ici.
+          - "CONTENT_PILOTAGE_ALERTES"
+          - "CONTROLE_IMAGES_ENABLED"
+          - "EXPLORATION_DOSSIERS_ENABLED"
+          - "EXPLORATION_MAISON_ENABLED"
+          - "GSC_APPARENCES_ENABLED"
+          - "GSC_TYPES_ENABLED"
+          - "HOTE_ENABLED"
+          - "INDEXATION_CANONIQUE_ALERT_ENABLED"
+          - "LIENS_PILOTAGE_ENABLED"
+          - "SEO_SONDES_ENABLED"
+          - "SOURCES_SITE_ENABLED"
+          - "SOURCES_SITE_INDEXNOW_ENABLED"
+          - "TENDANCES_INDEXATION_ENABLED"
+          # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
+          - "GSC_SITEMAPS_LECTURE_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
         required: false
@@ -249,6 +272,16 @@ jobs:
           # Synchro CRM v3 : site ET worker redéployés ensemble (le worker rattrape et lirait l'ancien format).
           if [[ "$CLE" =~ ^SYNCHRO_CRM_V3(_NEWSLETTER_OPTIN|_ORIGINES_SUIVANTES)?$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^(CITABILITE_ENABLED|BING_RELEVE_ENABLED|MAJ_ARTICLES_OPPORTUNITES)$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|GSC_APPARENCES_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+            echo "::error::$CLE se pose sur « worker » seulement"; exit 1
+          fi
+          if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1

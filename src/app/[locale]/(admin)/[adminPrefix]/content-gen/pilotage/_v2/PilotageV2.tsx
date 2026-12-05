@@ -21,13 +21,30 @@ import type {
 } from "@/server/seo-pilotage/ecran/modele";
 import type { LigneRequeteEcran } from "@/server/seo-pilotage/ecran/requetes";
 import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
+import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
+import { EnMesure } from "./EnMesure";
+import { MoteursIa } from "./MoteursIa";
+import { MajArticles } from "./MajArticles";
+import { Propositions } from "./Propositions";
+import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
+import { Indexation, SitemapsSante } from "./Indexation";
+import { EquipeSeo } from "./EquipeSeo";
+import { Aujourdhui } from "./Aujourdhui";
+import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
+import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export const ONGLETS = [
-  { cle: "ensemble", libelle: "Vue d'ensemble" },
-  { cle: "pages", libelle: "Pages" },
-  { cle: "requetes", libelle: "Requêtes" },
-  { cle: "opportunites", libelle: "Opportunités" },
-  { cle: "sante", libelle: "Santé des données" },
+  { cle: "aujourdhui", libelle: "Aujourd'hui" },
+  { cle: "ensemble", libelle: "Résultats par type de page" },
+  { cle: "pages", libelle: "Pages du site" },
+  { cle: "requetes", libelle: "Recherches des internautes" },
+  { cle: "opportunites", libelle: "Pistes d'amélioration" },
+  { cle: "propositions", libelle: "À valider" },
+  { cle: "en_mesure", libelle: "Changements publiés" },
+  { cle: "indexation", libelle: "Pages présentes dans Google" },
+  { cle: "moteurs_ia", libelle: "Citations par les IA" },
+  { cle: "sante", libelle: "Fiabilité des chiffres" },
+  { cle: "equipe", libelle: "Rapports de l'équipe" },
 ] as const;
 type CleOnglet = (typeof ONGLETS)[number]["cle"];
 
@@ -41,6 +58,16 @@ const TYPES: Readonly<Record<string, string>> = {
   institutionnel: "Pages de présentation",
   conversion: "Contact et réservation",
   galerie: "Galerie",
+  tour_france: "Tour de France de l'IA",
+  apporteur: "Apporteurs d'affaires",
+  emploi: "Carrières et offres d'emploi",
+  avis: "Avis",
+  equipe: "Équipe",
+  legal: "Pages légales",
+  accueil: "Accueil",
+  journee_ia: "Journée IA",
+  video: "Vidéos",
+  outil: "Outils",
   autre: "Autres pages",
   total: "Ensemble du site",
 };
@@ -179,9 +206,11 @@ function VueEnsemble({ modele }: { readonly modele: ModeleActif }) {
 function Pages({
   lignes,
   base,
+  type,
 }: {
   readonly lignes: LignePageEcran[] | null;
   readonly base: string;
+  readonly type?: string | undefined;
 }) {
   if (lignes === null) return <Indisponible quoi="La liste des pages" />;
   const filtrees = lignes;
@@ -205,9 +234,20 @@ function Pages({
   return (
     <div className="space-y-3">
       <nav aria-label="Filtrer par type de page" className="flex flex-wrap gap-2 text-sm">
-        <Link href={`${base}?onglet=pages`}>Tous</Link>
+        <Link
+          href={`${base}?onglet=pages`}
+          aria-current={type === undefined || type === "" ? "true" : undefined}
+          className={type === undefined || type === "" ? "font-bold underline" : undefined}
+        >
+          Tous
+        </Link>
         {TYPES_PAGE.map((t) => (
-          <Link key={t} href={`${base}?onglet=pages&type=${encodeURIComponent(t)}`}>
+          <Link
+            key={t}
+            href={`${base}?onglet=pages&type=${encodeURIComponent(t)}`}
+            aria-current={type === t ? "true" : undefined}
+            className={type === t ? "font-bold underline" : undefined}
+          >
             {libelleType(t)}
           </Link>
         ))}
@@ -327,10 +367,17 @@ function comptesMesures(statut: string): boolean {
   return statut === "reussi" || statut === "partiel";
 }
 
-function Sante({ modele }: { readonly modele: ModeleActif }) {
-  if (modele.imports === null) return <Indisponible quoi="L'historique des imports" />;
+function Sante({
+  modele,
+  sitemaps,
+}: {
+  readonly modele: ModeleActif;
+  readonly sitemaps: SitemapsEcran | null;
+}) {
+  if (modele.imports === null)
+    return <Indisponible quoi="L'historique des chargements de chiffres" />;
   const colonnes: AdminTableColumn<ImportEcran>[] = [
-    { key: "jour", header: "Jour importé", cell: (l) => jourFr(l.jour) },
+    { key: "jour", header: "Jour des chiffres", cell: (l) => jourFr(l.jour) },
     {
       key: "statut",
       header: "Résultat",
@@ -347,13 +394,13 @@ function Sante({ modele }: { readonly modele: ModeleActif }) {
     },
     {
       key: "p",
-      header: "Lignes de pages",
+      header: "Pages reçues",
       align: "right",
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesPage) : "—"),
     },
     {
       key: "r",
-      header: "Lignes de requêtes",
+      header: "Recherches reçues",
       align: "right",
       cell: (l) => (comptesMesures(l.statut) ? nombre(l.nbLignesRequete) : "—"),
     },
@@ -367,11 +414,12 @@ function Sante({ modele }: { readonly modele: ModeleActif }) {
         columns={colonnes}
         rows={modele.imports}
         getRowId={(l) => l.jour}
-        caption="Derniers imports depuis Google Search Console"
+        caption="Derniers chargements des chiffres de Google"
         emptyState={
-          <AdminEmptyState title="Aucun import" description="Rien n'a encore été reçu." />
+          <AdminEmptyState title="Aucun chargement" description="Rien n'a encore été reçu." />
         }
       />
+      <SitemapsSante donnees={sitemaps} />
     </div>
   );
 }
@@ -382,13 +430,67 @@ const ETATS_SOURCE = {
   indisponible: { tone: "destructive", texte: "indisponible" },
 } as const;
 
+/** Messages de retour après un clic. Une valeur inconnue de l'adresse n'affiche rien. */
+const RESULTATS: Readonly<Record<string, string>> = {
+  valide: "Proposition validée : le texte est publié.",
+  refuse: "Proposition refusée : rien n'a changé sur le site.",
+  annule: "Modification annulée : l'ancien texte est remis.",
+  introuvable: "Proposition introuvable.",
+  lecture_deposee: "Lecture mensuelle déposée.",
+  lecture_refusee:
+    "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+  lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
+  deja_traitee: "Cette proposition a déjà été traitée.",
+  eteint: "Le pilotage est éteint : rien n'a été écrit.",
+  mode_non_proposition: "Le mode « proposition » n'est pas actif : rien n'a été écrit.",
+  arret_urgence: "L'arrêt d'urgence est actif : rien n'a été écrit.",
+  expiree: "Cette proposition a expiré.",
+  champ_non_autorise: "Ce champ ne peut pas être modifié depuis cet écran.",
+  texte_refuse: "Le texte proposé ne passe pas les contrôles : rien n'a été écrit.",
+  conflit: "Le texte de la page a changé depuis : rien n'a été écrit.",
+  verrou: "Cette page a déjà été modifiée ou annulée récemment (28 jours) : rien n'a été écrit.",
+  quota_atteint: "Le quota du jour est atteint.",
+  slug_modifie: "L'adresse de la page a changé : rien n'a été écrit.",
+  champ_non_gere: "Ce type de modification ne peut pas être annulé ici.",
+  avant_absent: "L'ancien texte n'est pas conservé : annulation impossible.",
+  maj_validee: "Mise à jour programmée : l'article passera les contrôles avant toute publication.",
+  maj_refusee: "Mise à jour refusée : rien ne sera réécrit.",
+  maj_introuvable: "Mise à jour introuvable.",
+  maj_deja_traitee: "Cette mise à jour a déjà été traitée.",
+  maj_eteint: "La source « opportunités » est éteinte : rien n'a été écrit.",
+  maj_file_indisponible: "La file de mise à jour est indisponible : rien n'a été écrit.",
+};
+
 interface Props {
   readonly modele: ModelePilotage;
+  /** Chargé seulement pour les onglets « Propositions » et « En mesure » (`null` = indisponible). */
+  readonly decisions?: DecisionsEcran | null | undefined;
+  readonly indexation?: IndexationEcran | null | undefined;
+  /** Lot 22 : mises à jour d'articles à valider (onglet Propositions). */
+  readonly majArticles?:
+    { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
+  readonly sitemaps?: SitemapsEcran | null | undefined;
+  /** Onglet « Aujourd'hui » : vue déjà construite (`null` = illisible). */
+  readonly aujourdhui?: VueAujourdhui | null | undefined;
+  readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
+  /** Filtre de l'onglet « Pages du site ». */
+  readonly type?: string | undefined;
 }
 
-export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
+export function PilotageV2({
+  modele,
+  decisions = null,
+  majArticles = null,
+  indexation = null,
+  sitemaps = null,
+  aujourdhui = null,
+  resultat,
+  adminPrefix,
+  onglet,
+  type,
+}: Props) {
   const base = `/fr/${adminPrefix}/content-gen/pilotage`;
   if (modele.etat === "eteint") {
     return (
@@ -403,18 +505,18 @@ export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
   }
   const actif: CleOnglet = ONGLETS.some((o) => o.cle === onglet)
     ? (onglet as CleOnglet)
-    : "ensemble";
+    : "aujourdhui";
   const etat = ETATS_SOURCE[modele.source.etat];
   return (
     <AdminPageShell>
       <AdminPageHeader
         title="Pilotage SEO & IA"
-        description="Comment le site se comporte dans Google. Lecture seule : cet écran ne modifie rien."
+        description="Comment le site se comporte dans Google. Seuls les onglets « À valider » et « Changements publiés » permettent d'agir, et tout changement du site demande une confirmation."
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
             <span>
-              Google Search Console : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
+              Chiffres de Google : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
             </span>
             {modele.donneesJusquAu ? (
               <span>Données jusqu&apos;au {jourCourt(modele.donneesJusquAu)}</span>
@@ -438,11 +540,29 @@ export function PilotageV2({ modele, adminPrefix, onglet }: Props) {
           </Link>
         ))}
       </nav>
+      {resultat && RESULTATS[resultat] ? (
+        <p role="status" className="mb-3 text-sm font-semibold">
+          {RESULTATS[resultat]}
+        </p>
+      ) : null}
+      {actif === "aujourdhui" ? (
+        aujourdhui === null ? (
+          <Indisponible quoi="Le résumé du jour" />
+        ) : (
+          <Aujourdhui vue={aujourdhui} base={base} />
+        )
+      ) : null}
       {actif === "ensemble" ? <VueEnsemble modele={modele} /> : null}
-      {actif === "pages" ? <Pages lignes={modele.pages} base={base} /> : null}
+      {actif === "pages" ? <Pages lignes={modele.pages} base={base} type={type} /> : null}
       {actif === "requetes" ? <Requetes lignes={modele.requetes} /> : null}
       {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
-      {actif === "sante" ? <Sante modele={modele} /> : null}
+      {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
+      {actif === "propositions" ? <MajArticles donnees={majArticles} /> : null}
+      {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
+      {actif === "indexation" ? <Indexation donnees={indexation} /> : null}
+      {actif === "moteurs_ia" ? <MoteursIa /> : null}
+      {actif === "equipe" ? <EquipeSeo /> : null}
+      {actif === "sante" ? <Sante modele={modele} sitemaps={sitemaps} /> : null}
     </AdminPageShell>
   );
 }

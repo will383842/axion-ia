@@ -30,6 +30,8 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
     },
+    // Historique des connexions (lot 7) : aucun dans ces scénarios.
+    apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     // File d'attente du réseau (2026-11-30) : les déclarations d'un apporteur effacé s'éteignent.
     declarationEnAttente: {
       updateMany: (...a: unknown[]) => h.fileUpdateMany(...a),

@@ -448,7 +448,7 @@ export default async function PressePage({ params, searchParams }: Props) {
           photo={{
             src: "/illustrations/home-founder-william.avif",
             alt: isFr
-              ? "Portrait de Williams Jullin, fondateur d'Axion-IA, disponible pour interviews presse FR + EN."
+              ? "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan"
               : "Portrait of Williams Jullin, Axion-IA founder, available for FR + EN press interviews.",
             width: 800,
             height: 1000,
@@ -490,7 +490,7 @@ export default async function PressePage({ params, searchParams }: Props) {
       <Section
         id="observatoire"
         tone="sand"
-        eyebrow={isFr ? "Étude indépendante" : "Independent study"}
+        eyebrow={isFr ? "Étude Axion-IA" : "Axion-IA study"}
         title={tObs("press.sectionTitle")}
         description={
           isFr

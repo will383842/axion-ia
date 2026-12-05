@@ -131,7 +131,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${profile.displayName} · ${libelleAuteur} · Axion-IA`,
     description:
       profile.personaDisclaimer ??
-      `${profile.displayName}, ${libelleAuteur}. Persona éditoriale transparente — portrait IA disclosed (doctrine v2.1).`,
+      `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.`,
     alternates: { fr: `/equipe/${slug}` },
   });
 }
@@ -264,7 +264,7 @@ export default async function PublicAuthorPage({ params }: Props) {
                     relecture humaine. Même correction que sur le bandeau IA,
                     /fr/transparence et la charte éditoriale. */}
                 {profile.personaDisclaimer ??
-                  `${profile.displayName} est une persona éditoriale Axion-IA. Le portrait associé est généré par IA. Les contenus signés sont produits par IA générative et contrôlés automatiquement avant publication.`}
+                  `${profile.displayName} est un personnage éditorial fictif d'Axion-IA. Les contenus signés sont rédigés avec l'aide de l'IA et contrôlés automatiquement avant publication.`}
               </p>
             ) : null}
           </header>

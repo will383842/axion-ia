@@ -99,6 +99,72 @@ describe("la notice dit vrai sur le réseau d'apporteurs", () => {
     expect(en).not.toMatch(/five years after the later/);
   });
 
+  it("🔴 la notice décrit l'historique de connexion à l'espace, en FR et en EN (plan 2026-12-04, lot 8)", () => {
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    expect(fr).toMatch(/Historique de connexion à votre espace/);
+    expect(fr).toMatch(
+      /Votre adresse IP n'est jamais conservée en clair, seulement une empreinte codée \(un pseudonyme\)/,
+    );
+    expect(fr).toMatch(/ville approximative, fournie par Cloudflare/);
+    expect(fr).toMatch(/intérêt légitime \(RGPD art\. 6\.1\.f\)/);
+    expect(en).toMatch(/Connection history for your space/);
+    expect(en).toMatch(
+      /Your IP address is never kept in clear, only a coded fingerprint \(a pseudonym\)/,
+    );
+    expect(en).toMatch(/approximate city, provided by Cloudflare/);
+    expect(en).toMatch(/legitimate interest \(GDPR art\. 6\.1\.f\)/);
+  });
+
+  it("🔴 la durée de l'historique de connexion (12 mois) est la même en FR et en EN, et rien n'y est supprimé", () => {
+    const fr = FR() ?? "";
+    const en = EN() ?? "";
+    expect(fr).toMatch(
+      /Durée : 12 mois ; au-delà, l'empreinte d'IP, l'appareil, le système, le navigateur, le pays et la ville sont retirés ; seuls restent la date, la nature de la visite et le nombre de pages vues, rattachés à votre dossier et conservés aussi longtemps que lui\. Si vous demandez l'effacement de votre dossier, ces mêmes informations sont retirées sans attendre, et ce qui reste suit le sort de votre dossier/,
+    );
+    expect(en).toMatch(
+      /Retention: 12 months; after that, the IP fingerprint, device, system, browser, country and city are removed; only the date, the nature of the visit and the number of pages viewed remain, attached to your file and kept as long as it is\. If you ask for your file to be erased, the same information is removed without delay, and what remains follows your file/,
+    );
+    // La notice ne promet pas la suppression de la ligne : le modèle ne la supprime jamais.
+    expect(fr).not.toMatch(/historique[^.]*supprimé/i);
+    expect(en).not.toMatch(/history[^.]*deleted/i);
+  });
+
+  it("🔴 couplage : la durée de 12 mois n'est promise que si un module d'allègement existe dès qu'une connexion est enregistrée", () => {
+    const racine = join(process.cwd(), "src");
+    const fichiers: string[] = [];
+    const parcourir = (d: string): void => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const c = join(d, e.name);
+        if (e.isDirectory()) {
+          if (e.name === "__tests__" || e.name === "node_modules") continue;
+          parcourir(c);
+        } else if (/\.tsx?$/.test(e.name) && !/\.(spec|test)\.tsx?$/.test(e.name)) {
+          fichiers.push(c);
+        }
+      }
+    };
+    parcourir(racine);
+    const lire = (f: string) => readFileSync(f, "utf8");
+    const appelants = fichiers.filter(
+      (f) => !f.endsWith("journal-connexions.ts") && /\bnoterConnexion\(/.test(lire(f)),
+    );
+    const allegement = fichiers.filter((f) => {
+      const t = lire(f);
+      return (
+        /apporteurConnexion\.updateMany/.test(t) &&
+        /debutAt:\s*\{\s*lt\b/.test(t) &&
+        !f.endsWith("rgpd-erase.ts")
+      );
+    });
+    if (appelants.length > 0) {
+      expect(
+        allegement.length,
+        `noterConnexion( est appelé dans ${appelants.join(", ")} mais aucun module n'allège les connexions de plus de 12 mois (updateMany sur debutAt: { lt }) : la notice promet 12 mois`,
+      ).toBeGreaterThan(0);
+    }
+  });
+
   it("🔴 les cases de consentement ne promettent plus de durée de suppression", () => {
     // Le texte coché est une promesse faite à la personne : il dit la même
     // chose que la notice (formulaire court et page vidéo).

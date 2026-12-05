@@ -26,10 +26,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: isFr ? c.pathFr : c.pathEn,
     title: isFr
-      ? "Chatbot IA pour WordPress, sans refonte · Axion-IA"
+      ? "Assistant IA pour site WordPress : vos articles · Axion-IA"
       : "AI chatbot for WordPress, no rebuild · Axion-IA",
     description: isFr
-      ? "On greffe un chatbot IA ancré sur vos contenus WordPress, sans toucher au thème ni aux extensions. Réponses sourcées, hébergement UE, sans ralentir le site."
+      ? "Votre site est sur WordPress ? Un assistant IA répond à vos visiteurs avec vos articles, pages et FAQ, sans toucher à votre thème ni à vos extensions."
       : "We graft an AI chatbot grounded in your WordPress content, without touching theme or plugins. Sourced answers, EU hosting, no slowdown.",
     alternates: { fr: c.pathFr, en: c.pathEn },
   });

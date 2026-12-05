@@ -125,7 +125,7 @@ const COPY = {
     kitCandidature: "Pour préparer l'échange :",
     dossierCandidature:
       "Il nous manque encore votre candidature complète : complétez-la avant l'échange — trois minutes, sans CV. Vos coordonnées sont déjà remplies : ",
-    creneauCandidature: "Réservez le vôtre dès maintenant avec le bouton ci-dessous.",
+    creneauCandidature: "Réservez votre créneau dès maintenant avec le bouton ci-dessous.",
     ctaCandidature: "Réserver mon créneau",
     // 2026-09-28 (Will) — variante `offre` : texte validé par Will, passé au
     // vouvoiement le 2026-09-29 (Will : « on reste sur le vouvoiement »).

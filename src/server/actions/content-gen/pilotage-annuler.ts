@@ -13,7 +13,13 @@ import {
   type TxAnnulation,
 } from "@/server/seo-pilotage/actions/annuler";
 
-export async function annulerModificationSeo(modificationId: string): Promise<ResultatAnnulation> {
+export type ResultatAnnulationSeo =
+  | { readonly ok: true; readonly cheminsARevalider: ReadonlyArray<string> }
+  | Extract<ResultatAnnulation, { ok: false }>;
+
+export async function annulerModificationSeo(
+  modificationId: string,
+): Promise<ResultatAnnulationSeo> {
   const session = await requireAdmin();
   if (
     typeof modificationId !== "string" ||
@@ -24,9 +30,19 @@ export async function annulerModificationSeo(modificationId: string): Promise<Re
   }
   const decidePar = session.userId.slice(0, 80);
   try {
-    return await prisma.$transaction((tx) =>
-      annulerModification(tx as unknown as TxAnnulation, modificationId, decidePar),
-    );
+    return await prisma.$transaction(async (tx) => {
+      const r = await annulerModification(tx as unknown as TxAnnulation, modificationId, decidePar);
+      if (!r.ok) return r;
+      // Même URL que celle revalidée à la validation (`SeoModification.url`).
+      const ligne = await (
+        tx as unknown as {
+          seoModification: {
+            findUnique(a: unknown): Promise<{ url: string | null } | null>;
+          };
+        }
+      ).seoModification.findUnique({ where: { id: modificationId }, select: { url: true } });
+      return { ok: true as const, cheminsARevalider: ligne?.url ? [ligne.url] : [] };
+    });
   } catch (e) {
     if (e instanceof ConflitEcritureError) return { ok: false, motif: "conflit" };
     throw e;

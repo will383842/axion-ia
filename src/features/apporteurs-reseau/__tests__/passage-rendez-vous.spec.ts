@@ -220,6 +220,10 @@ vi.mock("@/lib/prisma", () => {
     },
     activityLog: { create: vi.fn(async () => ({})) },
     pieceApporteur: { findMany: vi.fn(async () => []) },
+    apporteurChangementIban: {
+      updateMany: vi.fn(async () => ({ count: 0 })),
+      findMany: vi.fn(async () => []),
+    },
     devis: {
       findMany: vi.fn(async (a: { where?: Ligne }) =>
         (db.devis as Ligne[]).filter((d) => !a.where || ok(d, { acceptedAt: a.where.acceptedAt })),
@@ -788,6 +792,24 @@ describe("commande signée pendant la réservation, sans rendez-vous", () => {
     db.devis.push(unDevis({ id: "D2", acceptedAt: j(RECUE, 40) }));
     await passerReseauApporteurs(j(RECUE, 41));
     expect(envoisDe("apporteur-commande-signee")).toHaveLength(1);
+  });
+
+  it("un e-mail « commande signée » mis en validation n'est PAS compté comme envoyé", async () => {
+    db.pres.push(
+      pres({ statut: "confirmee", confirmeeAt: j(RECUE, 30), protegeeJusquAt: j(RECUE, 210) }),
+    );
+    db.res.push(
+      reservation({
+        validationSource: "commande",
+        valideeAt: j(RECUE, 31),
+        valideeParId: "systeme",
+      }),
+    );
+    db.devis.push(unDevis({ id: "D3", acceptedAt: j(RECUE, 40) }));
+    vi.mocked(envoyer).mockResolvedValueOnce("en-validation");
+    const b = await passerReseauApporteurs(j(RECUE, 41));
+    expect(envoyer).toHaveBeenCalledTimes(1);
+    expect(b.commandesSigneesAnnoncees).toBe(0);
   });
 
   it("l'échéance et la validation par commande : une réservation échue se valide encore (valideeAt postérieur à echueAt, présentation confirmée)", async () => {

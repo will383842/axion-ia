@@ -32,6 +32,8 @@ import {
   CalendarDays,
   CalendarClock,
   CalendarRange,
+  Clapperboard,
+  Factory,
   Activity,
   ChevronRight,
   Menu,
@@ -63,6 +65,7 @@ import { navIcon } from "@/lib/admin-nav-icons";
 import type { AdminNavItem, AdminNavGroup } from "@/lib/admin-nav";
 import {
   ADMIN_LIENS_EPINGLES,
+  ADMIN_LIENS_STUDIO,
   ADMIN_NAV_GROUP_LABELS,
   ordreDesGroupesNav,
   GROUP_POLE_LABELS,
@@ -164,6 +167,27 @@ function initialsFromEmail(email: string | undefined): string {
   if (letters.length === 1) return letters[0]!.toUpperCase();
   return email[0]!.toUpperCase();
 }
+
+const LIENS_STUDIO_BARRE = [
+  {
+    cle: "studio",
+    libelle: "Studio",
+    titre: "Ouvrir le Studio (nouvel onglet)",
+    Icone: Clapperboard,
+  },
+  {
+    cle: "usine",
+    libelle: "Usine à contenu",
+    titre: "Ouvrir l'usine à contenu du Studio (nouvel onglet)",
+    Icone: Factory,
+  },
+  {
+    cle: "calendrier",
+    libelle: "Calendrier éditorial",
+    titre: "Ouvrir le calendrier éditorial du Studio (nouvel onglet)",
+    Icone: CalendarRange,
+  },
+] as const;
 
 interface AdminSidebarNavProps {
   items: ReadonlyArray<AdminNavItem>;
@@ -946,6 +970,46 @@ export function AdminSidebarNav({
               Aujourd&apos;hui
             </p>
           ) : null}
+          {/* Studio (AX-1, 2026-12) : trois liens sortants, nouvel onglet, en tête. */}
+          {!collapsed ? (
+            <p
+              className={cn(
+                "px-[var(--space-admin-3)] pb-[var(--space-admin-2)]",
+                "text-[10px] font-semibold tracking-wider uppercase",
+                "text-[color:var(--color-admin-rail-fg-muted)]",
+              )}
+            >
+              Studio
+            </p>
+          ) : null}
+          {LIENS_STUDIO_BARRE.map(({ cle, libelle, titre, Icone }) => (
+            <a
+              key={cle}
+              href={ADMIN_LIENS_STUDIO[cle]}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={titre}
+              aria-label={collapsed ? `${libelle} (nouvel onglet)` : undefined}
+              className={cn(
+                "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
+                "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
+                "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
+                "transition-opacity hover:opacity-80",
+                collapsed && "justify-center",
+              )}
+            >
+              <Icone className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
+              {!collapsed && (
+                <>
+                  <span className="flex-1 text-sm font-medium">{libelle}</span>
+                  <span aria-hidden className="text-sm opacity-60">
+                    ↗
+                  </span>
+                </>
+              )}
+            </a>
+          ))}
+
           {/* Rendez-vous — épinglé le 2026-09-27, en TÊTE depuis le 2026-09-28.
               L'Agenda dit « où suis-je libre ? » ; cet écran dit « qui
               j'appelle, et comment je le rejoins ? » : une carte par appel à
@@ -1019,28 +1083,6 @@ export function AdminSidebarNav({
           >
             <ListOrdered className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
             {!collapsed && <span className="flex-1 text-sm font-medium">À traiter</span>}
-          </Link>
-
-          {/* Console éditoriale — épinglée (au-dessus de Prospection jusqu'au 2026-09-28), pour la même
-              raison : c'est un poste de travail quotidien, pas une section
-              qu'on visite. On l'ouvre le matin et on y reste.
-
-              ⚠️ Lien INTERNE, contrairement à Prospection : la console vit
-              dans cette application. Pas de `target="_blank"`, pas de flèche
-              sortante — les deux annonceraient un départ qui n'a pas lieu. */}
-          <Link
-            href={`${accountHref ?? ""}${ADMIN_LIENS_EPINGLES.consoleEditoriale}`}
-            title="Ouvrir la console éditoriale"
-            className={cn(
-              "mb-[var(--space-admin-3)] flex items-center gap-[var(--space-admin-4)]",
-              "rounded-[var(--radius-admin-md)] px-[var(--space-admin-3)] py-[var(--space-admin-3)]",
-              "text-[color:var(--color-admin-rail-text)] ring-1 ring-[color:var(--color-admin-rail-border)]",
-              "transition-opacity hover:opacity-80",
-              collapsed && "justify-center",
-            )}
-          >
-            <CalendarRange className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden />
-            {!collapsed && <span className="flex-1 text-sm font-medium">Console éditoriale</span>}
           </Link>
 
           {/* Accès direct à Axion CRM Pro — outil de prospection dédié (appli séparée,

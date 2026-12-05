@@ -344,10 +344,17 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       "src/features/admin-rendezvous/issue-apporteur-envoi.ts",
       // + `annexes-versions` (point 11) : il DÉRIVE les clés immuables des versions et les note ; il ne sert rien.
       "src/features/apporteurs-reseau/annexes-versions.ts",
+      // + l'onglet « Documents envoyés aux apporteurs » (console) : l'état et le remplacement des annexes,
+      //   lus par une route ADMIN authentifiée (session + rôle, jamais publique, aucune clé au navigateur).
+      "src/features/apporteurs-reseau/documents-annexes-console.ts",
       "src/features/apporteurs-reseau/documents-joints.ts",
       "src/features/apporteurs-reseau/documents-prives.ts",
       "src/features/apporteurs-reseau/passage-quotidien.ts",
+      // + `pieces-apercu` : la liste « Ce qui part avec cet e-mail » de l'aperçu (noms, tailles, états ; aucune clé).
+      "src/features/apporteurs-reseau/pieces-apercu.ts",
       "src/features/apporteurs-reseau/signature.ts",
+      // + le suivi d'envoi de la fiche : il NOMME les pièces réellement jointes (nom de fichier → libellé) ; aucune clé.
+      "src/features/apporteurs-reseau/suivi-envoi-contrat.ts",
       "src/features/apporteurs-reseau/verification.ts",
     ]);
   });

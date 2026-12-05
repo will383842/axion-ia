@@ -43,11 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: locale === "fr" ? "/stack-ia" : "/ai-stack",
     title:
       locale === "fr"
-        ? "Stack IA opérationnelle 2026 · cabinet Axion-IA"
+        ? "Outils IA pour l’entreprise : lesquels choisir ? · Axion-IA"
         : "Operational AI stack 2026 · Axion-IA consultancy",
     description:
       locale === "fr"
-        ? "Pas un catalogue. Une sélection des IA les plus déterminantes en 2026 pour transformer votre entreprise, par fonction métier — penser, produire, capter, construire, orchestrer. Choix assumés, aucun partenariat commercial."
+        ? "Quels outils IA choisir pour votre entreprise ? Une sélection par métier et, pour chaque outil, une fiche : ce qu’il fait, ses limites, quand s’en servir."
         : "Not a catalogue. A selection of the most decisive 2026 AIs to transform your business, by function — think, produce, capture, build, orchestrate. Assumed choices, no commercial partnerships.",
     alternates: { fr: "/stack-ia", en: "/ai-stack" },
   });
@@ -166,7 +166,7 @@ export default async function StackIaPage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: isFr
-      ? "Sélection IA opérationnelle 2026 · cabinet Axion-IA"
+      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
       : "Operational AI selection 2026 · Axion-IA consultancy",
     numberOfItems: STACK_TOOLS.length,
     itemListElement: STACK_TOOLS.map((tool, idx) => ({
@@ -190,7 +190,7 @@ export default async function StackIaPage({ params }: Props) {
     locale: loc,
     path: isFr ? "/stack-ia" : "/ai-stack",
     name: isFr
-      ? "Stack IA opérationnelle 2026 · cabinet Axion-IA"
+      ? "Outils IA pour l'entreprise : lesquels choisir ? · Axion-IA"
       : "Operational AI stack 2026 · Axion-IA consultancy",
     isPartOf: { "@type": "WebSite", url: SITE_URL, name: "Axion-IA" },
   });
@@ -275,19 +275,19 @@ export default async function StackIaPage({ params }: Props) {
                 lang={isFr ? "fr" : "en"}
                 className="display-editorial text-fg [overflow-wrap:break-word] hyphens-auto"
               >
-                {isFr ? "La stack IA d'une entreprise " : "The AI stack of a business "}
+                {isFr ? "Quels outils IA choisir pour " : "The AI stack of a business "}
                 <span
                   className="text-terracotta mx-2 italic"
                   style={{ fontFamily: "var(--font-serif)" }}
                 >
-                  {isFr ? "qui tourne" : "that just works"}
+                  {isFr ? "votre entreprise" : "that just works"}
                 </span>
-                {isFr ? " en 2026." : " in 2026."}
+                {isFr ? " ?" : " in 2026."}
               </h1>
 
               <p className="text-fg-soft mt-6 max-w-2xl text-lg leading-relaxed sm:text-xl">
                 {isFr
-                  ? "Il existe plus de 2 000 outils IA en 2026. En voici une sélection des plus déterminantes pour transformer votre entreprise — par fonction métier, sans partenariat commercial, mise à jour chaque trimestre."
+                  ? "Quels outils IA pour votre entreprise ? Cette page présente une sélection par fonction métier ; la fiche de chaque outil dit ce qu’il permet, ses limites et le moment où il vaut la peine. Elle sert à choisir, pas à tout acheter. Pour savoir par où commencer dans votre entreprise : le Diagnostic IA gratuit."
                   : "There are over 2,000 AI tools out there in 2026. Here's a selection of the most decisive ones to transform your business — by function, no commercial partnership, refreshed every quarter."}
               </p>
 
@@ -815,7 +815,7 @@ export default async function StackIaPage({ params }: Props) {
             }
             alt={
               isFr
-                ? "Outils rangés sur un établi d'atelier."
+                ? "Mur d'atelier garni d'outils de menuisier : scies, rabots et ciseaux rangés sur des supports en bois"
                 : "Tools arranged on a workshop bench."
             }
           />

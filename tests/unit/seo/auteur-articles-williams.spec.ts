@@ -67,8 +67,9 @@ describe("JSON-LD du BlogPosting : l'auteur est Williams Jullin", () => {
     expect(ld["creator"]).toBeUndefined();
   });
 
-  it("le drapeau AI Act art. 50 reste émis", () => {
-    expect(ld["aiGenerated"]).toBe(true);
+  it("aucun drapeau « généré par IA » dans le JSON-LD", () => {
+    expect("aiGenerated" in ld).toBe(false);
+    expect(ld["additionalType"]).toBeUndefined();
   });
 });
 
@@ -184,7 +185,7 @@ describe("llms.txt et llms-full.txt : section Blog", () => {
   });
 
   it("les deux routes branchent la section Blog", () => {
-    for (const f of ["src/app/llms.txt/route.ts", "src/app/llms-full.txt/route.ts"]) {
+    for (const f of ["src/app/_llms/llms-txt-court.ts", "src/app/llms-full.txt/route.ts"]) {
       const src = lire(f);
       expect(src, f).toContain("articlesBlogPourLlms");
       expect(src, f).toContain("${sectionBlog}");
