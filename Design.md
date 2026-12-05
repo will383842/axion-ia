@@ -43,27 +43,27 @@ Annexe A — doctrine v3 (texte d'origine, inchangé) · Fin du fichier — page
 
 ## 1. Ce qui change par rapport à v3
 
-| #   | Sujet                    | v3 (Annexe A)                                                                                         | v4 (équipe, mesuré)                                                                                                                                                    |
-| --- | ------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Couleur de marque        | Bleu `#1a4dd9` = CTA primaire unique ; terracotta = accent « éditorial » rare                         | **Terracotta** = couleur de marque : bouton principal, liens, puces, disques, italiques. Le bleu n'apparaît nulle part sur ces pages (hors anneau de focus global, voir 2.1) |
-| 2   | Valeur du terracotta     | `#c24a1b`                                                                                             | `#b23f16` (audit accessibilité du 2026-07-26, contraste 5,24:1 avec l'ivoire sur fond plein)                                                                           |
-| 3   | Texte tertiaire          | `--color-fg-muted` `#6b6155`                                                                          | `#5a4f44`                                                                                                                                                              |
-| 4   | Jetons de couleur        | surfaces, fg, primary, terracotta, sage                                                               | + `ochre` (3 tons) et `plum` (3 tons), qui servent de **couleurs de catégorie** (3.3), + `terracotta-on-mocha` `#eb8560` ; existent aussi `ink`, `mocha-fg-muted`, `border-field` (non utilisés sur ces deux pages) |
-| 5   | Couleur par catégorie    | n'existe pas                                                                                          | 5 catégories = 5 couleurs + 5 formes (rond, carré, triangle, losange, hexagone) ; la forme porte l'information, la couleur la redouble                                 |
-| 6   | Fond foncé               | `bg-mocha-rich` (halos terracotta ET bleu)                                                            | `bg-mocha` plat + halo **terracotta seul** (`HALO_TERRACOTTA`) ; un bandeau final `bg-terracotta-deep`                                                                  |
-| 7   | Largeur du conteneur     | 1520 px                                                                                               | 1366 px (`Container`), lecture à 768 px (`max-w-3xl`) sur le hub                                                                                                       |
-| 8   | Titre de page (H1)       | `.display-editorial` 88 px max (`clamp(3rem,7.5vw,5.5rem)`)                                           | `.display-editorial` v3.3 : `clamp(2.5rem,4.5vw,4rem)` (40 → 64 px), interligne 1, graisse 500. Hub : H1 en sans (`clamp(2rem,4.5vw,3.25rem)`, semi-gras)               |
-| 9   | Titre de section (H2)    | Titre d'un thème                                                                                      | **Formulé en question**, en Fraunces `clamp(1.75rem,3.2vw,2.5rem)`, précédé d'un sur-titre terracotta en capitales, suivi d'une réponse directe                        |
-| 10  | Sur-titre (eyebrow)      | `fg-muted`, point de couleur devant, 13 px, tracking 0,16 em                                          | **terracotta** (ou ivoire sur fond foncé), **sans point**, 12 px, tracking 0,14 em, graisse 600                                                                         |
-| 11  | Rayons                   | cartes 12 px ; > 12 px réservé aux grands blocs                                                       | `rounded-2xl` = **28 px** sur **toutes** les cartes, FAQ, encadrés ; pastilles et boutons `rounded-full`                                                                |
-| 12  | Ombres                   | cascade 5 couches ton chaud                                                                           | **Pas d'ombre au repos** : une bordure 1 px. Au survol : `hover:shadow-sm` (ombre Tailwind par défaut) et −2 px de translation                                         |
-| 13  | Boutons                  | 7 variantes, `primary` bleu                                                                           | Sur ces pages : variante `terracotta` (principal sur ivoire et sur mocha), `secondary` (principal sur le bandeau terracotta), `outline` ; toujours `pill`, taille `lg`   |
-| 14  | Alternance des sections  | « jamais 3 sections consécutives de la même surface »                                                 | Fiche : **jamais deux fonds foncés qui se touchent**, 1ᵉʳ fond = foncé (test `data-fond`), dernier = bandeau terracotta. Les fonds clairs alternent par habitude           |
-| 15  | Focus                    | anneau bleu 2 px partout                                                                              | Fiche : contour **terracotta** 2 px (ou ivoire sur fond foncé). Le hub n'a pas encore ce contour (voir 2.1)                                                             |
-| 16  | Cartes de personnes      | n'existe pas                                                                                          | Carte hub : portrait 96 px + pastille + nom + fonction + ville                                                                                                         |
-| 17  | Carte de France          | n'existe pas                                                                                          | SVG en ligne, zéro JavaScript, points = formes de catégorie, regroupement « +N », encart outre-mer                                                                      |
-| 18  | Avatar à initiales       | n'existe pas                                                                                          | Fond = couleur forte de la catégorie, lettres ivoire en Fraunces, deux formes géométriques translucides                                                                |
-| 19  | Fil d'Ariane             | une variante                                                                                          | v1 conservé (12 px, `/`), posé dans un bandeau à bordure basse                                                                                                         |
+| #   | Sujet                   | v3 (Annexe A)                                                                 | v4 (équipe, mesuré)                                                                                                                                                                                                 |
+| --- | ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Couleur de marque       | Bleu `#1a4dd9` = CTA primaire unique ; terracotta = accent « éditorial » rare | **Terracotta** = couleur de marque : bouton principal, liens, puces, disques, italiques. Le bleu n'apparaît nulle part sur ces pages (hors anneau de focus global, voir 2.1)                                        |
+| 2   | Valeur du terracotta    | `#c24a1b`                                                                     | `#b23f16` (audit accessibilité du 2026-07-26, contraste 5,24:1 avec l'ivoire sur fond plein)                                                                                                                        |
+| 3   | Texte tertiaire         | `--color-fg-muted` `#6b6155`                                                  | `#5a4f44`                                                                                                                                                                                                           |
+| 4   | Jetons de couleur       | surfaces, fg, primary, terracotta, sage                                       | + `ochre` (3 tons) et `plum` (3 tons), qui servent de **couleurs de catégorie** (3.3), + `terracotta-on-mocha` `#eb8560` ; existent aussi `ink`, `mocha-fg-muted`, `border-field` (non utilisés sur ces deux pages) |
+| 5   | Couleur par catégorie   | n'existe pas                                                                  | 5 catégories = 5 couleurs + 5 formes (rond, carré, triangle, losange, hexagone) ; la forme porte l'information, la couleur la redouble                                                                              |
+| 6   | Fond foncé              | `bg-mocha-rich` (halos terracotta ET bleu)                                    | `bg-mocha` plat + halo **terracotta seul** (`HALO_TERRACOTTA`) ; un bandeau final `bg-terracotta-deep`                                                                                                              |
+| 7   | Largeur du conteneur    | 1520 px                                                                       | 1366 px (`Container`), lecture à 768 px (`max-w-3xl`) sur le hub                                                                                                                                                    |
+| 8   | Titre de page (H1)      | `.display-editorial` 88 px max (`clamp(3rem,7.5vw,5.5rem)`)                   | `.display-editorial` v3.3 : `clamp(2.5rem,4.5vw,4rem)` (40 → 64 px), interligne 1, graisse 500. Hub : H1 en sans (`clamp(2rem,4.5vw,3.25rem)`, semi-gras)                                                           |
+| 9   | Titre de section (H2)   | Titre d'un thème                                                              | **Formulé en question**, en Fraunces `clamp(1.75rem,3.2vw,2.5rem)`, précédé d'un sur-titre terracotta en capitales, suivi d'une réponse directe                                                                     |
+| 10  | Sur-titre (eyebrow)     | `fg-muted`, point de couleur devant, 13 px, tracking 0,16 em                  | **terracotta** (ou ivoire sur fond foncé), **sans point**, 12 px, tracking 0,14 em, graisse 600                                                                                                                     |
+| 11  | Rayons                  | cartes 12 px ; > 12 px réservé aux grands blocs                               | `rounded-2xl` = **28 px** sur **toutes** les cartes, FAQ, encadrés ; pastilles et boutons `rounded-full`                                                                                                            |
+| 12  | Ombres                  | cascade 5 couches ton chaud                                                   | **Pas d'ombre au repos** : une bordure 1 px. Au survol : `hover:shadow-sm` (ombre Tailwind par défaut) et −2 px de translation                                                                                      |
+| 13  | Boutons                 | 7 variantes, `primary` bleu                                                   | Sur ces pages : variante `terracotta` (principal sur ivoire et sur mocha), `secondary` (principal sur le bandeau terracotta), `outline` ; toujours `pill`, taille `lg`                                              |
+| 14  | Alternance des sections | « jamais 3 sections consécutives de la même surface »                         | Fiche : **jamais deux fonds foncés qui se touchent**, 1ᵉʳ fond = foncé (test `data-fond`), dernier = bandeau terracotta. Les fonds clairs alternent par habitude                                                    |
+| 15  | Focus                   | anneau bleu 2 px partout                                                      | Fiche : contour **terracotta** 2 px (ou ivoire sur fond foncé). Le hub n'a pas encore ce contour (voir 2.1)                                                                                                         |
+| 16  | Cartes de personnes     | n'existe pas                                                                  | Carte hub : portrait 96 px + pastille + nom + fonction + ville                                                                                                                                                      |
+| 17  | Carte de France         | n'existe pas                                                                  | SVG en ligne, zéro JavaScript, points = formes de catégorie, regroupement « +N », encart outre-mer                                                                                                                  |
+| 18  | Avatar à initiales      | n'existe pas                                                                  | Fond = couleur forte de la catégorie, lettres ivoire en Fraunces, deux formes géométriques translucides                                                                                                             |
+| 19  | Fil d'Ariane            | une variante                                                                  | v1 conservé (12 px, `/`), posé dans un bandeau à bordure basse                                                                                                                                                      |
 
 ---
 
@@ -116,29 +116,29 @@ Annexe A — doctrine v3 (texte d'origine, inchangé) · Fin du fichier — page
 
 ### 3.1 Surfaces
 
-| Nom (jeton)                | Hex       | Où                                                                                                      |
-| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
-| Ivoire `--color-bg`        | `#faf8f3` | Fond de page, sections « claires » par défaut, contour des formes de la carte                           |
-| Papier `--color-paper`     | `#ffffff` | Cartes, lignes de FAQ, chips, carte d'identité « En bref », encoche outre-mer                           |
-| Sable `--color-sand`       | `#f0e9da` | Sections « crème » (Vous êtes, Journée IA, Partout en France), encadré de transparence, tuile « Mocha » |
-| Mocha `--color-mocha`      | `#2a2520` | Héros de la fiche, sections foncées (Rassurance, Citations), carte « mise en avant » des services       |
-| Mocha doux `--color-mocha-soft` | `#3d362f` | Puces de preuve du héros (60 %), tuiles de Rassurance (50 %)                                       |
-| Terracotta profond `--color-terracotta-deep` | `#8c3010` | **Bandeau d'appel final** (fond), texte au survol, texte fort sur fond clair                |
-| Terracotta doux `--color-terracotta-soft` | `#f5e3d8` | Fond de la colonne « Après », de la conclusion de méthode, tuile d'icône « Direction »       |
+| Nom (jeton)                                  | Hex       | Où                                                                                                      |
+| -------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------------- |
+| Ivoire `--color-bg`                          | `#faf8f3` | Fond de page, sections « claires » par défaut, contour des formes de la carte                           |
+| Papier `--color-paper`                       | `#ffffff` | Cartes, lignes de FAQ, chips, carte d'identité « En bref », encoche outre-mer                           |
+| Sable `--color-sand`                         | `#f0e9da` | Sections « crème » (Vous êtes, Journée IA, Partout en France), encadré de transparence, tuile « Mocha » |
+| Mocha `--color-mocha`                        | `#2a2520` | Héros de la fiche, sections foncées (Rassurance, Citations), carte « mise en avant » des services       |
+| Mocha doux `--color-mocha-soft`              | `#3d362f` | Puces de preuve du héros (60 %), tuiles de Rassurance (50 %)                                            |
+| Terracotta profond `--color-terracotta-deep` | `#8c3010` | **Bandeau d'appel final** (fond), texte au survol, texte fort sur fond clair                            |
+| Terracotta doux `--color-terracotta-soft`    | `#f5e3d8` | Fond de la colonne « Après », de la conclusion de méthode, tuile d'icône « Direction »                  |
 
 ### 3.2 Textes et traits
 
-| Nom (jeton)                         | Hex       | Où                                                                                    |
-| ----------------------------------- | --------- | ------------------------------------------------------------------------------------- |
-| Texte `--color-fg`                  | `#1a1815` | Titres et texte principal sur fond clair                                              |
-| Texte doux `--color-fg-soft`        | `#524b41` | Paragraphes courants, réponses de FAQ, descriptions de cartes                         |
-| Texte discret `--color-fg-muted`    | `#5a4f44` | Dates, fil d'Ariane (12 px), libellés « Coût / Action », têtes de colonne « Avant »   |
-| Ivoire sur foncé `--color-mocha-fg` | `#f7f3ea` | **Tout** le texte sur fond mocha ou terracotta profond (aucune opacité réduite)       |
-| Terracotta `--color-terracotta`     | `#b23f16` | Sur-titres, liens, puces, disques de frise, « + » de FAQ, bouton principal (fond)     |
-| Terracotta sur mocha `--color-terracotta-on-mocha` | `#eb8560` | Nom en italique, icônes, gros chiffres et guillemets sur fond mocha     |
-| Bordure `--color-border`            | `#e5ddc8` | Contour des cartes, fil d'Ariane, séparateurs de FAQ                                  |
-| Bordure forte `--color-border-strong` | `#c8bda0` | Chips, boutons « outline », contour pointillé « Avant », pourtour de carte de ville |
-| Bordure sur mocha `--color-border-on-mocha` | `#4a4239` | Puces du héros, portrait du héros, filet des chiffres clés, tuiles de Rassurance |
+| Nom (jeton)                                        | Hex       | Où                                                                                  |
+| -------------------------------------------------- | --------- | ----------------------------------------------------------------------------------- |
+| Texte `--color-fg`                                 | `#1a1815` | Titres et texte principal sur fond clair                                            |
+| Texte doux `--color-fg-soft`                       | `#524b41` | Paragraphes courants, réponses de FAQ, descriptions de cartes                       |
+| Texte discret `--color-fg-muted`                   | `#5a4f44` | Dates, fil d'Ariane (12 px), libellés « Coût / Action », têtes de colonne « Avant » |
+| Ivoire sur foncé `--color-mocha-fg`                | `#f7f3ea` | **Tout** le texte sur fond mocha ou terracotta profond (aucune opacité réduite)     |
+| Terracotta `--color-terracotta`                    | `#b23f16` | Sur-titres, liens, puces, disques de frise, « + » de FAQ, bouton principal (fond)   |
+| Terracotta sur mocha `--color-terracotta-on-mocha` | `#eb8560` | Nom en italique, icônes, gros chiffres et guillemets sur fond mocha                 |
+| Bordure `--color-border`                           | `#e5ddc8` | Contour des cartes, fil d'Ariane, séparateurs de FAQ                                |
+| Bordure forte `--color-border-strong`              | `#c8bda0` | Chips, boutons « outline », contour pointillé « Avant », pourtour de carte de ville |
+| Bordure sur mocha `--color-border-on-mocha`        | `#4a4239` | Puces du héros, portrait du héros, filet des chiffres clés, tuiles de Rassurance    |
 
 > Règle écrite dans le code : le terracotta **de marque** `#b23f16` donne 2,61:1 sur mocha, donc **jamais en texte sur fond foncé** ; on y utilise `terracotta-on-mocha` `#eb8560` (5,82:1 sur mocha).
 
@@ -146,39 +146,39 @@ Annexe A — doctrine v3 (texte d'origine, inchangé) · Fin du fichier — page
 
 Source : `src/lib/equipe/categories.ts` (jeton) et `src/components/equipe/couleurs-categorie.ts` (variante « forte »). **Trois informations par catégorie : couleur + forme + libellé** (jamais la couleur seule).
 
-| Catégorie            | Jeton (forme / point)     | Forme     | Variante forte (texte sur ivoire, fond d'avatar) | Fond de tuile d'icône / texte de tuile |
-| -------------------- | ------------------------- | --------- | ------------------------------------------------ | -------------------------------------- |
-| Direction            | `terracotta` `#b23f16`    | rond      | `terracotta` `#b23f16`                           | `terracotta-soft` / `terracotta-deep`  |
-| Spécialiste IA       | `plum` `#7c4a63`          | carré     | `plum` `#7c4a63`                                 | `plum-soft` `#efe2ea` / `plum-deep` `#5a3348` |
-| Développeur          | `sage` `#5e6c54`          | triangle  | `sage` `#5e6c54`                                 | `sage-soft` `#e6ebe2` / `sage`         |
-| Apporteur d'affaires | `ochre` `#b06a12`         | losange   | `ochre-deep` `#7d4a0a`                           | `ochre-soft` `#f6e7cf` / `ochre-deep`  |
-| Partenaire           | `mocha` `#2a2520`         | hexagone  | `mocha` `#2a2520`                                | `sand` / `mocha` (Grille « En bref »), `sand` / `fg` (« Vous êtes ») |
+| Catégorie            | Jeton (forme / point)  | Forme    | Variante forte (texte sur ivoire, fond d'avatar) | Fond de tuile d'icône / texte de tuile                               |
+| -------------------- | ---------------------- | -------- | ------------------------------------------------ | -------------------------------------------------------------------- |
+| Direction            | `terracotta` `#b23f16` | rond     | `terracotta` `#b23f16`                           | `terracotta-soft` / `terracotta-deep`                                |
+| Spécialiste IA       | `plum` `#7c4a63`       | carré    | `plum` `#7c4a63`                                 | `plum-soft` `#efe2ea` / `plum-deep` `#5a3348`                        |
+| Développeur          | `sage` `#5e6c54`       | triangle | `sage` `#5e6c54`                                 | `sage-soft` `#e6ebe2` / `sage`                                       |
+| Apporteur d'affaires | `ochre` `#b06a12`      | losange  | `ochre-deep` `#7d4a0a`                           | `ochre-soft` `#f6e7cf` / `ochre-deep`                                |
+| Partenaire           | `mocha` `#2a2520`      | hexagone | `mocha` `#2a2520`                                | `sand` / `mocha` (Grille « En bref »), `sand` / `fg` (« Vous êtes ») |
 
 Ordre d'affichage du hub : Direction (1), Spécialistes IA (2), Développeurs (3), Apporteurs d'affaires (4), Partenaires (5). Une catégorie vide n'a pas de section.
 
 ### 3.4 Contrastes mesurés (formule WCAG 2.x, jetons de `globals.css`)
 
-| Paire (texte sur fond)                              | Rapport  | Niveau       |
-| --------------------------------------------------- | -------- | ------------ |
-| `fg` sur ivoire / papier / sable                    | 16,69 / 17,72 / 14,66 | AAA |
-| `fg-soft` sur ivoire / papier / sable               | 8,10 / 8,60 / 7,12    | AAA |
-| `fg-muted` sur ivoire / papier / sable              | 7,50 / 7,96 / 6,59    | AAA |
-| `terracotta` sur ivoire / papier / sable            | 5,47 / 5,81 / 4,81    | AA  |
-| `terracotta-deep` sur ivoire / papier / sable       | 7,77 / 8,25 / 6,83    | AAA |
-| `terracotta-deep` sur `terracotta-soft`             | 6,62     | AA (≥ 4,5 ; AAA texte large) |
-| `fg` sur `terracotta-soft`                          | 14,22    | AAA          |
-| `mocha-fg` sur `mocha` / `mocha-soft`               | 13,70 / 10,73 | AAA     |
-| `mocha-fg` sur `terracotta-deep` (bandeau final)    | 7,45     | AAA          |
-| `mocha-fg` sur `terracotta` (bouton principal)      | 5,24     | AA           |
-| `terracotta-on-mocha` sur `mocha` / `mocha-soft`    | 5,82 / 4,56 | AA        |
-| `terracotta` sur `mocha` (**interdit en texte**)    | 2,61     | échec        |
-| `sage` sur ivoire / papier ; sur `sage-soft`        | 5,28 / 5,60 ; 4,63 | AA     |
-| `plum` sur ivoire ; `plum-deep` sur `plum-soft`     | 6,56 ; 8,36 | AA / AAA  |
-| `ochre-deep` sur ivoire ; sur `ochre-soft`          | 6,93 ; 6,04 | AA       |
-| `ochre` (forme seule) sur ivoire                    | 4,02     | ≥ 3 : OK pour une **forme**, pas pour du texte |
-| Lettres ivoire sur avatar : terracotta / plum / sage / ochre-deep / mocha | 5,47 / 6,56 / 5,28 / 6,93 / 14,30 | AA et plus |
-| `border` / `border-strong` sur ivoire               | 1,28 / 1,76 | décoratif (pas un seuil d'interface) |
-| `border-on-mocha` sur mocha                         | 1,54     | décoratif    |
+| Paire (texte sur fond)                                                    | Rapport                           | Niveau                                         |
+| ------------------------------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| `fg` sur ivoire / papier / sable                                          | 16,69 / 17,72 / 14,66             | AAA                                            |
+| `fg-soft` sur ivoire / papier / sable                                     | 8,10 / 8,60 / 7,12                | AAA                                            |
+| `fg-muted` sur ivoire / papier / sable                                    | 7,50 / 7,96 / 6,59                | AAA                                            |
+| `terracotta` sur ivoire / papier / sable                                  | 5,47 / 5,81 / 4,81                | AA                                             |
+| `terracotta-deep` sur ivoire / papier / sable                             | 7,77 / 8,25 / 6,83                | AAA                                            |
+| `terracotta-deep` sur `terracotta-soft`                                   | 6,62                              | AA (≥ 4,5 ; AAA texte large)                   |
+| `fg` sur `terracotta-soft`                                                | 14,22                             | AAA                                            |
+| `mocha-fg` sur `mocha` / `mocha-soft`                                     | 13,70 / 10,73                     | AAA                                            |
+| `mocha-fg` sur `terracotta-deep` (bandeau final)                          | 7,45                              | AAA                                            |
+| `mocha-fg` sur `terracotta` (bouton principal)                            | 5,24                              | AA                                             |
+| `terracotta-on-mocha` sur `mocha` / `mocha-soft`                          | 5,82 / 4,56                       | AA                                             |
+| `terracotta` sur `mocha` (**interdit en texte**)                          | 2,61                              | échec                                          |
+| `sage` sur ivoire / papier ; sur `sage-soft`                              | 5,28 / 5,60 ; 4,63                | AA                                             |
+| `plum` sur ivoire ; `plum-deep` sur `plum-soft`                           | 6,56 ; 8,36                       | AA / AAA                                       |
+| `ochre-deep` sur ivoire ; sur `ochre-soft`                                | 6,93 ; 6,04                       | AA                                             |
+| `ochre` (forme seule) sur ivoire                                          | 4,02                              | ≥ 3 : OK pour une **forme**, pas pour du texte |
+| Lettres ivoire sur avatar : terracotta / plum / sage / ochre-deep / mocha | 5,47 / 6,56 / 5,28 / 6,93 / 14,30 | AA et plus                                     |
+| `border` / `border-strong` sur ivoire                                     | 1,28 / 1,76                       | décoratif (pas un seuil d'interface)           |
+| `border-on-mocha` sur mocha                                               | 1,54                              | décoratif                                      |
 
 > Calculés pour cette PR avec la formule WCAG (script jetable, résultat arrondi à 2 décimales). Les tests du dépôt `contraste-categories.spec.ts` et `contraste-gabarit.spec.ts` lisent `globals.css` et imposent ≥ 3:1 (forme) et ≥ 4,5:1 (texte) ; cette PR ne les a pas relancés.
 
@@ -196,11 +196,11 @@ Ordre d'affichage du hub : Direction (1), Spécialistes IA (2), Développeurs (3
 
 Polices chargées (`src/app/[locale]/layout.tsx`, `next/font/local`, fichiers dans `src/fonts/`) :
 
-| Rôle  | Famille   | Graisses chargées                 | Variable CSS     | Repli (dans `globals.css`)                                                          |
-| ----- | --------- | --------------------------------- | ---------------- | ----------------------------------------------------------------------------------- |
-| Texte | Manrope   | 400, 600 (un seul fichier variable) | `--font-sans`  | « Manrope Fallback » (Arial / Liberation Sans, métriques recalées), puis `-apple-system`, `Segoe UI`, `system-ui` |
-| Titres | Fraunces | 400, 500, 600, + italiques 400/500/600 | `--font-serif` | « Fraunces Fallback » (Times / Liberation Serif), puis `Iowan Old Style`, `Palatino Linotype`, `Palatino`, `URW Palladio L`, `P052`, `serif` |
-| Code  | Inconsolata | variable                        | `--font-mono`    | `ui-monospace`, `SFMono-Regular`, `Menlo`. **Non utilisée** sur le hub ni la fiche. |
+| Rôle   | Famille     | Graisses chargées                      | Variable CSS   | Repli (dans `globals.css`)                                                                                                                   |
+| ------ | ----------- | -------------------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Texte  | Manrope     | 400, 600 (un seul fichier variable)    | `--font-sans`  | « Manrope Fallback » (Arial / Liberation Sans, métriques recalées), puis `-apple-system`, `Segoe UI`, `system-ui`                            |
+| Titres | Fraunces    | 400, 500, 600, + italiques 400/500/600 | `--font-serif` | « Fraunces Fallback » (Times / Liberation Serif), puis `Iowan Old Style`, `Palatino Linotype`, `Palatino`, `URW Palladio L`, `P052`, `serif` |
+| Code   | Inconsolata | variable                               | `--font-mono`  | `ui-monospace`, `SFMono-Regular`, `Menlo`. **Non utilisée** sur le hub ni la fiche.                                                          |
 
 Échelle Tailwind surchargée (`@theme`, v3.2) : `text-xs` n'est pas surchargé (12 px, valeur Tailwind) ; `text-sm` 15 px (interligne 1,55) ; `text-base` 18 px (1,7 ; −0,005 em) ; `text-lg` 20 px (1,55) ; `text-xl` 22 px (1,45) ; `text-2xl` 26 px (1,35 ; −0,015 em) ; `text-3xl` 32 px (1,2) ; `text-4xl` 40 px ; `text-5xl` 52 px ; `text-6xl` 64 px ; `text-7xl` 80 px.
 
@@ -208,30 +208,30 @@ Polices chargées (`src/app/[locale]/layout.tsx`, `next/font/local`, fichiers da
 
 ### 4.1 Hiérarchie réellement utilisée
 
-| Rôle                         | Police / graisse        | Taille (px)                                   | Interligne / tracking                    | Couleur                                   | Où                                  |
-| ---------------------------- | ----------------------- | --------------------------------------------- | ---------------------------------------- | ----------------------------------------- | ----------------------------------- |
-| **H1 de la fiche**           | Fraunces 500            | `clamp(2.5rem, 4.5vw, 4rem)` = 40 → 64        | 1 ; −0,03 em (`.display-editorial`)      | `mocha-fg` ; nom de famille du dirigeant en `terracotta-on-mocha` italique | Héros de la fiche |
-| **H1 du hub**                | Manrope 600 (semi-gras) | `clamp(2rem, 4.5vw, 3.25rem)` = 32 → 52       | 1,1 ; `tracking-tight` (−0,025 em)       | `fg`                                      | Titre du hub                        |
-| Sous-titre du héros          | Manrope 600             | 20 (`text-lg`)                                | défaut                                   | `mocha-fg`                                | Fiche                               |
-| Réponse du héros (lead)      | Manrope 400             | 22 → 26 (`text-xl sm:text-2xl`)               | `leading-snug` 1,375                     | `mocha-fg`                                | Fiche, `max-w-2xl`                  |
-| Réponse du hub               | Manrope 400             | 20 (`text-lg`)                                | `leading-relaxed` 1,625                  | `fg`                                      | Hub                                 |
-| **H2 « question »** (fiche)  | Fraunces 400 (par défaut) | `clamp(1.75rem, 3.2vw, 2.5rem)` = 28 → 40   | `leading-tight` 1,25 ; `tracking-tight`  | `fg` / `mocha-fg` ; `max-w-3xl`           | Chaque section de fiche             |
-| H2 du bandeau final          | Fraunces 400            | `clamp(2rem, 4vw, 3rem)` = 32 → 48            | `leading-tight` ; `tracking-tight`       | `mocha-fg`                                | Bandeau terracotta                  |
-| **H2 du hub**                | Manrope 600             | 26 (`text-2xl`)                               | `tracking-tight`                         | `fg`                                      | Sections du hub                     |
-| Réponse de section           | Manrope 400             | 20 → 22 (`text-lg sm:text-xl`)                | `leading-relaxed`                        | `fg-soft` (clair) / `mocha-fg` (foncé), `max-w-3xl` | Sous chaque H2 de fiche   |
-| **H3 de carte** (fiche)      | Fraunces 400            | 22 (`text-xl`) ; vedette 32 (`text-3xl`) ; frise 26 (`text-2xl`) | `leading-snug`        | `fg` / `mocha-fg`                         | Cartes « Vous êtes », services, étapes |
-| H3 de carte (hub)            | Manrope 600             | 20 (`text-lg`)                                | défaut                                   | `fg`                                      | Nom dans la carte de personne       |
-| H3 de FAQ                    | Manrope 600             | 18 (`text-base`)                              | `leading-snug`                           | `fg`                                      | Questions de la fiche               |
-| Corps                        | Manrope 400             | 18 (`text-base`) ; 20 pour intros (`text-lg`) | 1,7 / 1,625                              | `fg-soft`                                 | Paragraphes                         |
-| Texte de carte compact       | Manrope 400             | 15 (`text-[15px]`)                            | défaut / `leading-snug`                  | `fg-soft`                                 | Fonction, ville, lignes Coût/Action |
-| **Sur-titre**                | Manrope 600, capitales  | 12 (`text-xs`)                                | tracking 0,14 em                         | `terracotta` (clair) / `mocha-fg` (foncé) | Au-dessus des H2 de fiche           |
-| Pastille de catégorie        | Manrope 600, capitales  | 12 (`text-xs`)                                | `tracking-wide` (0,025 em)               | variante forte de la catégorie            | Hub, héros, légende                 |
-| Libellé de grille            | Manrope 600, capitales  | 12 ; 11 (Coût/Action/Gain) ; 14 (titre de grille « Par taille… ») | 0,12 em        | `fg-muted`                                | « En bref », « Vous êtes »          |
-| Chiffre clé                  | Fraunces, chiffres tabulaires | `clamp(2.5rem, 5vw, 4rem)` = 40 → 64    | 1 ; `tracking-tight`                     | `terracotta-on-mocha`                     | Rangée de chiffres du héros         |
-| Citation principale          | Fraunces italique       | `clamp(1.5rem, 3vw, 2.25rem)` = 24 → 36       | `leading-snug`                           | `mocha-fg`                                | Section « Sur le terrain »          |
-| Année de parcours            | Fraunces                | 32 (`text-3xl`)                               | 1                                        | `terracotta`                              | Frise du parcours                   |
-| Date « Mis à jour le »       | Manrope 400             | 15 (`text-sm`)                                | défaut                                   | `fg-muted` (hub) / `mocha-fg` (fiche)     | Sous la réponse                     |
-| Fil d'Ariane                 | Manrope 400             | 12 (`text-xs`)                                | défaut                                   | `fg-muted` ; page courante `fg`           | Haut de page                        |
+| Rôle                        | Police / graisse              | Taille (px)                                                       | Interligne / tracking                   | Couleur                                                                    | Où                                     |
+| --------------------------- | ----------------------------- | ----------------------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------- |
+| **H1 de la fiche**          | Fraunces 500                  | `clamp(2.5rem, 4.5vw, 4rem)` = 40 → 64                            | 1 ; −0,03 em (`.display-editorial`)     | `mocha-fg` ; nom de famille du dirigeant en `terracotta-on-mocha` italique | Héros de la fiche                      |
+| **H1 du hub**               | Manrope 600 (semi-gras)       | `clamp(2rem, 4.5vw, 3.25rem)` = 32 → 52                           | 1,1 ; `tracking-tight` (−0,025 em)      | `fg`                                                                       | Titre du hub                           |
+| Sous-titre du héros         | Manrope 600                   | 20 (`text-lg`)                                                    | défaut                                  | `mocha-fg`                                                                 | Fiche                                  |
+| Réponse du héros (lead)     | Manrope 400                   | 22 → 26 (`text-xl sm:text-2xl`)                                   | `leading-snug` 1,375                    | `mocha-fg`                                                                 | Fiche, `max-w-2xl`                     |
+| Réponse du hub              | Manrope 400                   | 20 (`text-lg`)                                                    | `leading-relaxed` 1,625                 | `fg`                                                                       | Hub                                    |
+| **H2 « question »** (fiche) | Fraunces 400 (par défaut)     | `clamp(1.75rem, 3.2vw, 2.5rem)` = 28 → 40                         | `leading-tight` 1,25 ; `tracking-tight` | `fg` / `mocha-fg` ; `max-w-3xl`                                            | Chaque section de fiche                |
+| H2 du bandeau final         | Fraunces 400                  | `clamp(2rem, 4vw, 3rem)` = 32 → 48                                | `leading-tight` ; `tracking-tight`      | `mocha-fg`                                                                 | Bandeau terracotta                     |
+| **H2 du hub**               | Manrope 600                   | 26 (`text-2xl`)                                                   | `tracking-tight`                        | `fg`                                                                       | Sections du hub                        |
+| Réponse de section          | Manrope 400                   | 20 → 22 (`text-lg sm:text-xl`)                                    | `leading-relaxed`                       | `fg-soft` (clair) / `mocha-fg` (foncé), `max-w-3xl`                        | Sous chaque H2 de fiche                |
+| **H3 de carte** (fiche)     | Fraunces 400                  | 22 (`text-xl`) ; vedette 32 (`text-3xl`) ; frise 26 (`text-2xl`)  | `leading-snug`                          | `fg` / `mocha-fg`                                                          | Cartes « Vous êtes », services, étapes |
+| H3 de carte (hub)           | Manrope 600                   | 20 (`text-lg`)                                                    | défaut                                  | `fg`                                                                       | Nom dans la carte de personne          |
+| H3 de FAQ                   | Manrope 600                   | 18 (`text-base`)                                                  | `leading-snug`                          | `fg`                                                                       | Questions de la fiche                  |
+| Corps                       | Manrope 400                   | 18 (`text-base`) ; 20 pour intros (`text-lg`)                     | 1,7 / 1,625                             | `fg-soft`                                                                  | Paragraphes                            |
+| Texte de carte compact      | Manrope 400                   | 15 (`text-[15px]`)                                                | défaut / `leading-snug`                 | `fg-soft`                                                                  | Fonction, ville, lignes Coût/Action    |
+| **Sur-titre**               | Manrope 600, capitales        | 12 (`text-xs`)                                                    | tracking 0,14 em                        | `terracotta` (clair) / `mocha-fg` (foncé)                                  | Au-dessus des H2 de fiche              |
+| Pastille de catégorie       | Manrope 600, capitales        | 12 (`text-xs`)                                                    | `tracking-wide` (0,025 em)              | variante forte de la catégorie                                             | Hub, héros, légende                    |
+| Libellé de grille           | Manrope 600, capitales        | 12 ; 11 (Coût/Action/Gain) ; 14 (titre de grille « Par taille… ») | 0,12 em                                 | `fg-muted`                                                                 | « En bref », « Vous êtes »             |
+| Chiffre clé                 | Fraunces, chiffres tabulaires | `clamp(2.5rem, 5vw, 4rem)` = 40 → 64                              | 1 ; `tracking-tight`                    | `terracotta-on-mocha`                                                      | Rangée de chiffres du héros            |
+| Citation principale         | Fraunces italique             | `clamp(1.5rem, 3vw, 2.25rem)` = 24 → 36                           | `leading-snug`                          | `mocha-fg`                                                                 | Section « Sur le terrain »             |
+| Année de parcours           | Fraunces                      | 32 (`text-3xl`)                                                   | 1                                       | `terracotta`                                                               | Frise du parcours                      |
+| Date « Mis à jour le »      | Manrope 400                   | 15 (`text-sm`)                                                    | défaut                                  | `fg-muted` (hub) / `mocha-fg` (fiche)                                      | Sous la réponse                        |
+| Fil d'Ariane                | Manrope 400                   | 12 (`text-xs`)                                                    | défaut                                  | `fg-muted` ; page courante `fg`                                            | Haut de page                           |
 
 > ⚠️ Toute classe `text-*` vaut la valeur de l'échelle surchargée ci-dessus, pas celle de Tailwind par défaut (ex. `text-3xl` = 32 px, pas 30).
 
@@ -247,16 +247,16 @@ Unité Tailwind v4 : 1 unité = 0,25 rem (4 px). Spacings fractionnaires déclar
 
 ### 5.2 Hauteurs de sections
 
-| Contexte                                  | Padding vertical                                      |
-| ----------------------------------------- | ----------------------------------------------------- |
-| Fil d'Ariane (bandeau)                    | `py-3` (12 px) + `border-b`                           |
-| Titre du hub                              | `py-12 sm:py-16` (48 → 64 px)                         |
-| Sections du hub (carte, catégories, travail, rejoindre, FAQ) | `py-8 sm:py-10` (32 → 40 px)       |
-| Encadré de fin du hub                     | `pt-4 pb-16`                                          |
-| Héros de la fiche                         | `py-14 sm:py-18 lg:py-24` (56 → 72 → 96 px)           |
-| Section de fiche (`SectionFiche`)         | `py-16 sm:py-20 lg:py-24` (64 → 80 → 96 px)           |
-| Bandeau d'appel final                     | `py-16 sm:py-20`                                      |
-| Pied de fiche (liens)                     | `py-10`                                               |
+| Contexte                                                     | Padding vertical                            |
+| ------------------------------------------------------------ | ------------------------------------------- |
+| Fil d'Ariane (bandeau)                                       | `py-3` (12 px) + `border-b`                 |
+| Titre du hub                                                 | `py-12 sm:py-16` (48 → 64 px)               |
+| Sections du hub (carte, catégories, travail, rejoindre, FAQ) | `py-8 sm:py-10` (32 → 40 px)                |
+| Encadré de fin du hub                                        | `pt-4 pb-16`                                |
+| Héros de la fiche                                            | `py-14 sm:py-18 lg:py-24` (56 → 72 → 96 px) |
+| Section de fiche (`SectionFiche`)                            | `py-16 sm:py-20 lg:py-24` (64 → 80 → 96 px) |
+| Bandeau d'appel final                                        | `py-16 sm:py-20`                            |
+| Pied de fiche (liens)                                        | `py-10`                                     |
 
 Entre l'en-tête de section et son contenu : `mt-10` (mobile) / `lg:mt-14`. Sur-titre → H2 : `mt-3` (en-tête de fiche) ou `mt-2` (blocs « Vous êtes », « Partout »). H2 → réponse : `mt-4`.
 
@@ -268,20 +268,20 @@ Entre l'en-tête de section et son contenu : `mt-10` (mobile) / `lg:mt-14`. Sur-
 
 ### 5.4 Grilles
 
-| Bloc                          | Colonnes (mobile → grand écran)                                          |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| Héros fiche                   | 1 colonne ; `lg` : `minmax(0,1.15fr) / minmax(0,0.85fr)`                 |
-| Chiffres clés                 | 2 colonnes ; `lg` : 4 colonnes avec filets verticaux                     |
-| « En bref »                   | 1 ; `sm` 2 ; `lg` 3                                                      |
-| « Vous êtes » (tailles)       | 1 ; `sm` 2 ; `lg` 3                                                      |
-| « Vous êtes » (métiers)       | 1 ; `sm` 2 ; `lg` 3 ; `xl` 4                                             |
-| Frise de 3 étapes             | 1 (trait vertical) ; `lg` 3 (trait horizontal)                           |
-| Frise de 5 étapes             | 1 ; `sm` 2 ; `lg` 3 ; `xl` 5 (trait horizontal à partir de `xl`)        |
-| Rassurance                    | 1 ; `sm` 2 ; `lg` 3 ; `xl` 5                                             |
-| Services (hors vedette)       | 1 ; `sm` 2 ; `lg` 3 ou 4 selon le nombre (2 cartes → 2 colonnes)         |
-| Citations secondaires         | 1 ; `lg` 2                                                               |
-| Partout en France             | 1 ; `lg` : `minmax(0,2fr) / 3fr` ; la carte est **masquée sous `lg`**    |
-| Liste du hub                  | 1 colonne, `gap-4`                                                       |
+| Bloc                    | Colonnes (mobile → grand écran)                                       |
+| ----------------------- | --------------------------------------------------------------------- |
+| Héros fiche             | 1 colonne ; `lg` : `minmax(0,1.15fr) / minmax(0,0.85fr)`              |
+| Chiffres clés           | 2 colonnes ; `lg` : 4 colonnes avec filets verticaux                  |
+| « En bref »             | 1 ; `sm` 2 ; `lg` 3                                                   |
+| « Vous êtes » (tailles) | 1 ; `sm` 2 ; `lg` 3                                                   |
+| « Vous êtes » (métiers) | 1 ; `sm` 2 ; `lg` 3 ; `xl` 4                                          |
+| Frise de 3 étapes       | 1 (trait vertical) ; `lg` 3 (trait horizontal)                        |
+| Frise de 5 étapes       | 1 ; `sm` 2 ; `lg` 3 ; `xl` 5 (trait horizontal à partir de `xl`)      |
+| Rassurance              | 1 ; `sm` 2 ; `lg` 3 ; `xl` 5                                          |
+| Services (hors vedette) | 1 ; `sm` 2 ; `lg` 3 ou 4 selon le nombre (2 cartes → 2 colonnes)      |
+| Citations secondaires   | 1 ; `lg` 2                                                            |
+| Partout en France       | 1 ; `lg` : `minmax(0,2fr) / 3fr` ; la carte est **masquée sous `lg`** |
+| Liste du hub            | 1 colonne, `gap-4`                                                    |
 
 Points de rupture : `xs` 479, `sm` 640, `md` 768, `lg` 992, `xl` 1280 px.
 
@@ -291,13 +291,13 @@ Points de rupture : `xs` 479, `sm` 640, `md` 768, `lg` 992, `xl` 1280 px.
 
 ### 6.1 Rayons (valeur effective)
 
-| Classe            | Valeur    | Usage équipe                                                                     |
-| ----------------- | --------- | -------------------------------------------------------------------------------- |
-| `rounded-full`    | 9999 px   | Boutons, pastilles de preuve, chips, pastilles de ville, disques de frise, pastille de catégorie sur le héros |
-| `rounded-2xl`     | **28 px** | **Toutes les cartes**, lignes de FAQ de fiche, encadré de transparence, carte du hub, conclusion de méthode, cellules Avant/Après, tuiles de Rassurance, carte de France, service |
-| `rounded-xl`      | 20 px     | Tuiles d'icônes 40 px (« En bref », « Vous êtes »), tuile d'icône de service (44 px) |
-| `rounded-3xl`     | 24 px (valeur Tailwind) | Portrait carré (`PortraitCollaborateur`, voir 2.18)                  |
-| `rounded` du SVG  | `rx="8"`  | Encoche outre-mer de la carte                                                    |
+| Classe           | Valeur                  | Usage équipe                                                                                                                                                                      |
+| ---------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `rounded-full`   | 9999 px                 | Boutons, pastilles de preuve, chips, pastilles de ville, disques de frise, pastille de catégorie sur le héros                                                                     |
+| `rounded-2xl`    | **28 px**               | **Toutes les cartes**, lignes de FAQ de fiche, encadré de transparence, carte du hub, conclusion de méthode, cellules Avant/Après, tuiles de Rassurance, carte de France, service |
+| `rounded-xl`     | 20 px                   | Tuiles d'icônes 40 px (« En bref », « Vous êtes »), tuile d'icône de service (44 px)                                                                                              |
+| `rounded-3xl`    | 24 px (valeur Tailwind) | Portrait carré (`PortraitCollaborateur`, voir 2.18)                                                                                                                               |
+| `rounded` du SVG | `rx="8"`                | Encoche outre-mer de la carte                                                                                                                                                     |
 
 ### 6.2 Bordures
 
@@ -317,12 +317,12 @@ Points de rupture : `xs` 479, `sm` 640, `md` 768, `lg` 992, `xl` 1280 px.
 
 ### 6.4 Halos et dégradés
 
-| Nom                  | Définition                                                                                           | Où                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `HALO_TERRACOTTA`    | `radial-gradient(at 85% 15%, rgba(194, 74, 27, 0.22) 0px, transparent 55%)` sur fond mocha uni        | Héros de la fiche, sections foncées (Rassurance, Citations), service mis en avant |
-| `.bg-halo-warm`      | ivoire + `radial-gradient(at 92% 8%, rgba(194,74,27,0.1), transparent 55%)` + `radial-gradient(at 8% 92%, rgba(26,77,217,0.06), transparent 60%)` | **Titre du hub** (contient du bleu : voir 2.5) |
-| Arcs du portrait     | 2 arcs SVG, trait 0,8, `stroke-terracotta`, opacité 50 %, dépassant de 20 px (`-inset-5`)              | Autour du portrait du héros                               |
-| Cercles du bandeau   | 4 cercles concentriques (rayons 60/100/140/180, trait 1,5), `stroke-mocha-fg/10`, décalés en haut à droite (`-top-16 -right-16`, 288 px) | Bandeau d'appel final |
+| Nom                | Définition                                                                                                                                        | Où                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `HALO_TERRACOTTA`  | `radial-gradient(at 85% 15%, rgba(194, 74, 27, 0.22) 0px, transparent 55%)` sur fond mocha uni                                                    | Héros de la fiche, sections foncées (Rassurance, Citations), service mis en avant |
+| `.bg-halo-warm`    | ivoire + `radial-gradient(at 92% 8%, rgba(194,74,27,0.1), transparent 55%)` + `radial-gradient(at 8% 92%, rgba(26,77,217,0.06), transparent 60%)` | **Titre du hub** (contient du bleu : voir 2.5)                                    |
+| Arcs du portrait   | 2 arcs SVG, trait 0,8, `stroke-terracotta`, opacité 50 %, dépassant de 20 px (`-inset-5`)                                                         | Autour du portrait du héros                                                       |
+| Cercles du bandeau | 4 cercles concentriques (rayons 60/100/140/180, trait 1,5), `stroke-mocha-fg/10`, décalés en haut à droite (`-top-16 -right-16`, 288 px)          | Bandeau d'appel final                                                             |
 
 Aucun dégradé linéaire. Jamais deux halos différents côte à côte.
 
@@ -332,14 +332,14 @@ Aucun dégradé linéaire. Jamais deux halos différents côte à côte.
 
 ### 7.1 Animations
 
-| Élément                     | Effet                                                           | Durée / courbe                            |
-| --------------------------- | --------------------------------------------------------------- | ----------------------------------------- |
-| Boutons (`.cta-lift`)       | `translateY(-2px)` + ombre `--shadow-card` + changement de fond | 250 ms, `cubic-bezier(0.16, 1, 0.3, 1)`   |
-| Cartes « En bref », « Vous êtes » | −2 px + `shadow-sm` (`motion-safe`)                       | transition Tailwind par défaut            |
-| Avant / Après               | au survol de la ligne : fond `terracotta-deep`, texte ivoire (`motion-safe:transition-colors`) | par défaut  |
-| Liens de service            | flèche : `translateX(4px)` (`motion-safe:group-hover`)          | par défaut                                |
-| Points de la carte          | `scale(1,25)` au survol **et** au focus                         | 150 ms (`duration-150`), `motion-reduce:transition-none` |
-| « + » de la FAQ             | rotation 45° ouverte                                            | `motion-safe:transition-transform` (fiche) ; sans `motion-safe` (hub) |
+| Élément                           | Effet                                                                                          | Durée / courbe                                                        |
+| --------------------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Boutons (`.cta-lift`)             | `translateY(-2px)` + ombre `--shadow-card` + changement de fond                                | 250 ms, `cubic-bezier(0.16, 1, 0.3, 1)`                               |
+| Cartes « En bref », « Vous êtes » | −2 px + `shadow-sm` (`motion-safe`)                                                            | transition Tailwind par défaut                                        |
+| Avant / Après                     | au survol de la ligne : fond `terracotta-deep`, texte ivoire (`motion-safe:transition-colors`) | par défaut                                                            |
+| Liens de service                  | flèche : `translateX(4px)` (`motion-safe:group-hover`)                                         | par défaut                                                            |
+| Points de la carte                | `scale(1,25)` au survol **et** au focus                                                        | 150 ms (`duration-150`), `motion-reduce:transition-none`              |
+| « + » de la FAQ                   | rotation 45° ouverte                                                                           | `motion-safe:transition-transform` (fiche) ; sans `motion-safe` (hub) |
 
 **Aucune animation** sur le H1, ni sur la réponse du héros (pour le LCP, écrit dans `HeroCollaborateur`). Aucun défilement animé, aucun carrousel, aucun JavaScript client sur ces pages.
 
@@ -347,17 +347,17 @@ Aucun dégradé linéaire. Jamais deux halos différents côte à côte.
 
 ### 7.2 États
 
-| Élément                 | Survol                                               | Focus clavier                                                                 |
-| ----------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Bouton terracotta       | fond `terracotta-deep`, −2 px, ombre carte           | anneau `ring-2` ivoire (héros foncé) ou décalé ivoire/terracotta-deep (bandeau) ; terracotta sur fond clair |
-| Bouton outline          | fond `paper`, bordure `fg`                           | idem                                                                          |
-| Lien texte de fiche     | souligné, ou `terracotta-deep`                       | contour 2 px terracotta (`outline-offset-2`)                                  |
-| Lien du hub             | souligné par défaut                                  | **anneau bleu global** (voir 2.1)                                             |
-| Nom dans carte du hub   | souligné au survol (`underline-offset-2`)            | anneau bleu global                                                            |
-| Question de FAQ (fiche) | —                                                    | contour terracotta, cible ≥ 44 px                                             |
-| Point de carte          | agrandi 125 %                                        | anneau mocha 2,5 (SVG), contour natif coupé (`focus:outline-none`)            |
-| Chips de ville          | souligné + `terracotta-deep`, cible ≥ 44 px          | contour terracotta                                                            |
-| Sélection de texte      | —                                                    | fond terracotta, texte ivoire (`::selection`)                                 |
+| Élément                 | Survol                                      | Focus clavier                                                                                               |
+| ----------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Bouton terracotta       | fond `terracotta-deep`, −2 px, ombre carte  | anneau `ring-2` ivoire (héros foncé) ou décalé ivoire/terracotta-deep (bandeau) ; terracotta sur fond clair |
+| Bouton outline          | fond `paper`, bordure `fg`                  | idem                                                                                                        |
+| Lien texte de fiche     | souligné, ou `terracotta-deep`              | contour 2 px terracotta (`outline-offset-2`)                                                                |
+| Lien du hub             | souligné par défaut                         | **anneau bleu global** (voir 2.1)                                                                           |
+| Nom dans carte du hub   | souligné au survol (`underline-offset-2`)   | anneau bleu global                                                                                          |
+| Question de FAQ (fiche) | —                                           | contour terracotta, cible ≥ 44 px                                                                           |
+| Point de carte          | agrandi 125 %                               | anneau mocha 2,5 (SVG), contour natif coupé (`focus:outline-none`)                                          |
+| Chips de ville          | souligné + `terracotta-deep`, cible ≥ 44 px | contour terracotta                                                                                          |
+| Sélection de texte      | —                                           | fond terracotta, texte ivoire (`::selection`)                                                               |
 
 ---
 
@@ -365,12 +365,12 @@ Aucun dégradé linéaire. Jamais deux halos différents côte à côte.
 
 Composant : `Cta` (enveloppe de `Button`), **toujours `shape="pill"`** (`rounded-full`), taille `lg` = `h-12 px-6 text-base`, semi-gras, `tracking-tight`, `gap-2`, flèche `ArrowRight` 16 px sur le bouton principal. Sur mobile, les boutons du héros sont **pleine largeur** (`[&>a]:w-full`), à partir de `sm` largeur automatique.
 
-| Contexte                       | Bouton principal                                                 | Bouton secondaire                                                    |
-| ------------------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Héros (fond mocha)             | `terracotta` : fond `#b23f16`, texte `mocha-fg`, survol `terracotta-deep` | `outline` : bordure `border-strong`, texte `fg`, fond `paper` 60 %, flou d'arrière-plan ; survol fond `paper`, bordure `fg` |
-| Ivoire / sable (Journée IA)    | `terracotta` (même bouton) ; lien secondaire en texte terracotta souligné | —                                                    |
-| Bandeau final (fond `terracotta-deep`) | `secondary` : fond `fg`, texte `bg`, survol `mocha`      | `outline`                                                            |
-| Liens-boutons « pilule »       | chip : `border-border-strong bg-paper text-fg`, `rounded-full`, `px-4` ou `px-5`, `min-h-11`, 15–16 px, semi-gras ou medium | —                |
+| Contexte                               | Bouton principal                                                                                                            | Bouton secondaire                                                                                                           |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Héros (fond mocha)                     | `terracotta` : fond `#b23f16`, texte `mocha-fg`, survol `terracotta-deep`                                                   | `outline` : bordure `border-strong`, texte `fg`, fond `paper` 60 %, flou d'arrière-plan ; survol fond `paper`, bordure `fg` |
+| Ivoire / sable (Journée IA)            | `terracotta` (même bouton) ; lien secondaire en texte terracotta souligné                                                   | —                                                                                                                           |
+| Bandeau final (fond `terracotta-deep`) | `secondary` : fond `fg`, texte `bg`, survol `mocha`                                                                         | `outline`                                                                                                                   |
+| Liens-boutons « pilule »               | chip : `border-border-strong bg-paper text-fg`, `rounded-full`, `px-4` ou `px-5`, `min-h-11`, 15–16 px, semi-gras ou medium | —                                                                                                                           |
 
 Hauteurs d'action tactile : ≥ 44 px (`min-h-11`) sur les chips, liens de FAQ, liens de villes ; boutons 48 px.
 
@@ -497,13 +497,13 @@ Fil d'Ariane → **titre sur halo** → carte de France → une section par cat�
 
 Chaque `SectionFiche` pose `data-fond` = `clair`, `fonce` ou `terracotta`. Cinq tons :
 
-| Ton          | Fond                 | Texte      | Utilisation observée                                                                 |
-| ------------ | -------------------- | ---------- | ------------------------------------------------------------------------------------ |
-| `ivoire`     | `bg`                 | `fg`       | En bref, Avant/Après, Méthode, Services, FAQ, sections de catégorie (rang pair)      |
-| `creme`      | `sand`               | `fg`       | Vous êtes, Journée IA, Partout en France, sections de catégorie (rang impair)        |
-| `papier`     | `paper`              | `fg`       | Parcours                                                                             |
+| Ton          | Fond                      | Texte      | Utilisation observée                                                            |
+| ------------ | ------------------------- | ---------- | ------------------------------------------------------------------------------- |
+| `ivoire`     | `bg`                      | `fg`       | En bref, Avant/Après, Méthode, Services, FAQ, sections de catégorie (rang pair) |
+| `creme`      | `sand`                    | `fg`       | Vous êtes, Journée IA, Partout en France, sections de catégorie (rang impair)   |
+| `papier`     | `paper`                   | `fg`       | Parcours                                                                        |
 | `fonce`      | `mocha` + halo terracotta | `mocha-fg` | Héros, Rassurance, Citations                                                    |
-| `terracotta` | `terracotta-deep`    | `mocha-fg` | Bandeau d'appel final (unique)                                                       |
+| `terracotta` | `terracotta-deep`         | `mocha-fg` | Bandeau d'appel final (unique)                                                  |
 
 **Règles testées** (`r2d-gabarit.spec.tsx`) : la première section est `fonce` ; **deux fonds sombres (`fonce` ou `terracotta`) ne se touchent jamais**. Une section sans données n'est pas rendue (jamais un titre vide). Ordre des blocs : Héros → En bref → Vous êtes → Avant/Après → Rassurance → Méthode → Journée IA → Sections de catégorie → Services → Parcours → Citations → Partout en France → FAQ → Bandeau final → Pied (liens, fond ivoire).
 
@@ -530,7 +530,6 @@ Miroir de couleurs pour PDF, e-mails et Calendly : `src/lib/brand/couleurs-marqu
 # Annexe A — doctrine v3 « Editorial Premium Light » (texte d'origine)
 
 > Le texte ci-dessous est la version précédente de ce fichier, reproduite sans modification (seule la première ligne, le titre, a été reformulée pour ne pas avoir deux titres de niveau 1). Là où il contredit les sections 1 à 16 ci-dessus, voir la section 2 : la contradiction est listée, **pas arbitrée**. Les rapports de contraste et les valeurs de terracotta / `fg-muted` / conteneur de cette annexe sont périmés (voir 2.7, 2.8, 2.9, 2.24).
-
 
 ## Doctrine v3 — Axion-IA · Doctrine visuelle v3 « Editorial Premium Light »
 
@@ -1127,7 +1126,6 @@ Fichiers de référence :
 - Easings : `--ease-out-editorial` (jamais `--ease-out-webflow`).
 - ADR Webflow `0001` est superseded par ADR `0002` (Editorial Premium v3). Aucun nouveau code ne doit référencer ADR 0001 ni la doctrine Webflow.
 
-
 ---
 
 # Pages publiques à rattraper (proposition, à valider)
@@ -1139,46 +1137,46 @@ Fichiers de référence :
 
 ## Priorité 1 — pages d'entrée et de décision (refaites en premier)
 
-| Page (dossier)                     | Pourquoi                                                                                  |
-| ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| Accueil (`page.tsx`, `_accueil`)   | Première impression ; porte vers toutes les offres                                        |
-| `journee-ia`                       | Porte d'entrée de l'offre (déjà citée dans les fiches équipe : cohérence immédiate)      |
-| `appel`                            | Prise de rendez-vous : cible de **tous** les boutons de la v4 (exception de budget `/appel` dans `AGENTS.md`) |
-| `contact`                          | Seconde cible des boutons                                                                 |
-| `tarifs`                           | Décision d'achat                                                                          |
-| `implementation`                   | Offre principale (lien du pied de fiche)                                                  |
-| `formations` (+ `catalogue`)       | Offre principale (lien du pied de fiche)                                                  |
-| `audit`                            | Offre d'entrée                                                                            |
-| `interventions`                    | Offre                                                                                     |
-| `un-a-un`                          | Offre                                                                                     |
-| `demande-devis`                    | Conversion                                                                                |
+| Page (dossier)                   | Pourquoi                                                                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Accueil (`page.tsx`, `_accueil`) | Première impression ; porte vers toutes les offres                                                            |
+| `journee-ia`                     | Porte d'entrée de l'offre (déjà citée dans les fiches équipe : cohérence immédiate)                           |
+| `appel`                          | Prise de rendez-vous : cible de **tous** les boutons de la v4 (exception de budget `/appel` dans `AGENTS.md`) |
+| `contact`                        | Seconde cible des boutons                                                                                     |
+| `tarifs`                         | Décision d'achat                                                                                              |
+| `implementation`                 | Offre principale (lien du pied de fiche)                                                                      |
+| `formations` (+ `catalogue`)     | Offre principale (lien du pied de fiche)                                                                      |
+| `audit`                          | Offre d'entrée                                                                                                |
+| `interventions`                  | Offre                                                                                                         |
+| `un-a-un`                        | Offre                                                                                                         |
+| `demande-devis`                  | Conversion                                                                                                    |
 
 ## Priorité 2 — recrutement, réseau, confiance
 
-| Page (dossier)                                                              | Pourquoi                                                                 |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `devenir-commercial-ia`, `apporteur-affaires`, `apporteur-affaires-independant-formation-ia-entreprise` | Liés depuis le hub équipe (apporteurs) ; mêmes visiteurs |
-| `carrieres`, `candidature`, `completer-ma-candidature`                      | Liés depuis le hub équipe (« Rejoindre l'équipe »)                       |
-| `a-propos`                                                                  | Voisin direct de l'équipe (même discours d'autorité)                     |
-| `avis`, `cas-concrets`, `observatoire-ia`, `presse`                         | Preuve et confiance                                                      |
-| `implantations`                                                             | Carte et villes : doit reprendre la carte de France de la v4             |
-| `certification-qualiopi`, `transparence`, `charte-editoriale`               | Confiance ; la page `transparence` est déjà liée au hub équipe           |
+| Page (dossier)                                                                                          | Pourquoi                                                       |
+| ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `devenir-commercial-ia`, `apporteur-affaires`, `apporteur-affaires-independant-formation-ia-entreprise` | Liés depuis le hub équipe (apporteurs) ; mêmes visiteurs       |
+| `carrieres`, `candidature`, `completer-ma-candidature`                                                  | Liés depuis le hub équipe (« Rejoindre l'équipe »)             |
+| `a-propos`                                                                                              | Voisin direct de l'équipe (même discours d'autorité)           |
+| `avis`, `cas-concrets`, `observatoire-ia`, `presse`                                                     | Preuve et confiance                                            |
+| `implantations`                                                                                         | Carte et villes : doit reprendre la carte de France de la v4   |
+| `certification-qualiopi`, `transparence`, `charte-editoriale`                                           | Confiance ; la page `transparence` est déjà liée au hub équipe |
 
 ## Priorité 3 — contenus et outils
 
-| Page (dossier)                                                              |
-| --------------------------------------------------------------------------- |
-| `blog`, `actualites`, `guides`, `guide-ia`, `ressources`, `glossaire`, `connaissances`, `podcast`, `videos`, `livres`, `galerie` |
+| Page (dossier)                                                                                                                                       |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `blog`, `actualites`, `guides`, `guide-ia`, `ressources`, `glossaire`, `connaissances`, `podcast`, `videos`, `livres`, `galerie`                     |
 | `faq`, `centre-aide`, `methodologie`, `comparaisons`, `stack-ia`, `roi`, `secteurs`, `prix-audit-ia`, `sites-web-augmentes`, `visibilite-entreprise` |
-| `simulateur`, `diagnostic`, `cartographie`, `recherche`                     |
-| `questionnaire-barometre-ia-2027`, `equipe/questionnaire`, `equipe/retrait` (sous-pages de l'équipe, **non couvertes** par la référence v4) |
+| `simulateur`, `diagnostic`, `cartographie`, `recherche`                                                                                              |
+| `questionnaire-barometre-ia-2027`, `equipe/questionnaire`, `equipe/retrait` (sous-pages de l'équipe, **non couvertes** par la référence v4)          |
 
 ## Priorité 4 — pages d'atterrissage et pages de service
 
-| Page (dossier)                                    | Remarque                                                              |
-| ------------------------------------------------- | --------------------------------------------------------------------- |
-| `indeed`, `leboncoin`, `memo-isere`               | Atterrissages ciblés ; à qualifier avant de refaire                   |
-| `confirmation`, `desabonnement`, `verifier-attestation`, `corrections`, `reclamations`, `vivier-opposition` | Pages de service ; sobres par nature                   |
+| Page (dossier)                                                                                              | Remarque                                            |
+| ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| `indeed`, `leboncoin`, `memo-isere`                                                                         | Atterrissages ciblés ; à qualifier avant de refaire |
+| `confirmation`, `desabonnement`, `verifier-attestation`, `corrections`, `reclamations`, `vivier-opposition` | Pages de service ; sobres par nature                |
 
 ## Priorité 5 — pages légales et de conformité
 
