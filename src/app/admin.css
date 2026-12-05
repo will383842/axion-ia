@@ -3145,14 +3145,6 @@ a.admin-card-inline {
   font-weight: 800;
 }
 
-/* Barres de filtres : le conteneur ne doit jamais dépasser son parent, même posé
-   dans une rangée `flex-wrap` (taille minimale du contenu = tous les onglets).
-   Le défilement horizontal reste porté par le segment interne. */
-.admin-filter-tabs {
-  max-width: 100%;
-  min-width: 0;
-}
-
 /* Onglets de filtre : conteneur blanc bordé, actif = mocha + texte blanc. */
 .admin-ton-dossier .admin-filter-tabs > div {
   background-color: var(--color-admin-paper);

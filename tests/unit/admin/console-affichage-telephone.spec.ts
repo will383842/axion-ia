@@ -8,8 +8,8 @@ const lire = (p: string): string => readFileSync(p, "utf8");
 
 describe("console : affichage téléphone", () => {
   it("les barres de filtres ne dépassent jamais leur parent", () => {
-    expect(lire("src/app/admin.css")).toMatch(
-      /\.admin-filter-tabs\s*\{[^}]*max-width:\s*100%;[^}]*min-width:\s*0;/,
+    expect(lire("src/components/admin/ui/AdminFilterTabs.tsx")).toContain(
+      "admin-filter-tabs max-w-full min-w-0",
     );
   });
   it("le bloc webhook des rebonds est en une colonne repliable", () => {
