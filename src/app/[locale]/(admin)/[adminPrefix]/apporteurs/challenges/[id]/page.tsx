@@ -100,6 +100,14 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 seuil: String(c.seuil),
                 primeHt: String(c.primeHtCents / 100),
                 reglement: c.reglement,
+                ...Object.fromEntries(
+                  (c.affiche?.cartes ?? []).map((x) => [`carte_${x.cle}`, "oui"]),
+                ),
+                virementJours: String(
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.jours ?? "",
+                ),
+                virementRepere:
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.repere ?? "",
               }}
             />
           </AdminCard>
@@ -146,6 +154,12 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 <input type="checkbox" name="case3" value="oui" required />
                 <span>Les conditions sont les mêmes pour tous les apporteurs.</span>
               </label>
+              {c.affiche ? (
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="case5" value="oui" required />
+                  <span>Chaque carte de l&apos;affiche correspond à un article du règlement.</span>
+                </label>
+              ) : null}
               {c.debutLe < aujourdhui ? (
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case4" value="oui" required />
