@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { tousLesNomsDisque } from "@/server/equipe/photo-variantes";
+
 type Ligne = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const racine = mkdtempSync(join(tmpdir(), "page-equipe-retrait-"));
@@ -226,6 +228,21 @@ describe("retirerPageEquipeDeLApporteur", () => {
     expect(revalider).toHaveBeenCalledWith({
       paths: ["/fr/equipe/camille", "/fr/equipe", "/sitemap.xml"],
     });
+  });
+
+  it("C1a : le retrait par le worker supprime les 14 fichiers de la photo (variantes, logo, hérités)", async () => {
+    const f = fiche();
+    db.membres.push(f);
+    const jeton = "a".repeat(32);
+    const noms = tousLesNomsDisque(jeton);
+    expect(noms).toHaveLength(14);
+    for (const n of noms) writeFileSync(join(racine, "public", n), "x");
+    await retirerPageEquipeDeLApporteur("APP1", "fin_contrat", {
+      dateEffet: MAINT,
+      maintenant: MAINT,
+    });
+    for (const n of noms) expect(existsSync(join(racine, "public", n))).toBe(false);
+    expect(existsSync(f.photoStoragePath as string)).toBe(true);
   });
 
   it("PAS pendant le préavis : effet dans le futur, rien n'est écrit", async () => {
@@ -566,6 +583,8 @@ describe("branchements (verrous de source)", () => {
       .filter((l) => /^import\b|^\} from /.test(l))
       .join("\n");
     expect(imports).not.toMatch(/server-only|next\/cache/);
-    expect(imports).not.toMatch(/server\/equipe|equipe\/revalider/);
+    // C1a : seul `photo-variantes` (sans `server-only`) est permis, pour la liste unique des fichiers.
+    expect(imports).not.toMatch(/server\/equipe\/(?!photo-variantes")|equipe\/revalider/);
+    expect(imports).toMatch(/@\/server\/equipe\/photo-variantes"/);
   });
 });

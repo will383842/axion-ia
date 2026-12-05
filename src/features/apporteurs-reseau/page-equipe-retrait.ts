@@ -24,10 +24,10 @@
  * Idempotente et JAMAIS bloquante : aucune exception ne sort, l'opération appelante (résiliation, retrait du
  * réseau, purge) ne dépend pas de ce qui se passe ici.
  */
-import { unlink } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
 import { prisma } from "@/lib/prisma";
+import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-variantes";
 import { revalidateContent } from "@/server/content-gen/shared/revalidate-content";
 
 import { alerteInterne } from "./alerte-interne";
@@ -48,8 +48,6 @@ export type ResultatRetraitPage =
   | { readonly etat: "en_effacement" }
   | { readonly etat: "erreur" };
 
-const URL_PUBLIQUE = /^\/api\/equipe\/photo\/([a-f0-9]{32})\/(?:256|1024)$/;
-const COTES = [256, 1024] as const;
 const LOT_RATTRAPAGE = 50;
 
 /** Valeur de `withdrawnBy` (varchar 20). */
@@ -74,18 +72,6 @@ function racinePublique(): string {
   return resolve(process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(avis, "equipe"));
 }
 
-async function supprimerFichier(chemin: string): Promise<boolean> {
-  try {
-    await unlink(chemin);
-    return true;
-  } catch (e) {
-    const code = (e as { code?: string }).code;
-    if (code === "ENOENT") return true;
-    console.error("[equipe-photo] suppression impossible", code);
-    return false;
-  }
-}
-
 interface VariantesPubliques {
   readonly photoUrl256: string | null;
   readonly photoUrl1024: string | null;
@@ -99,12 +85,9 @@ async function purgerVariantesPubliques(photo: VariantesPubliques): Promise<stri
   const restants: string[] = [];
   const pub = racinePublique();
   for (const url of [photo.photoUrl256, photo.photoUrl1024]) {
-    const jeton = url ? URL_PUBLIQUE.exec(url)?.[1] : undefined;
+    const jeton = jetonDeUrl(url);
     if (!jeton) continue;
-    for (const cote of COTES) {
-      const chemin = join(pub, `${jeton}-${cote}.webp`);
-      if (!(await supprimerFichier(chemin))) restants.push(chemin);
-    }
+    restants.push(...(await purgerVariantesDuJeton(pub, jeton)));
   }
   return restants;
 }
