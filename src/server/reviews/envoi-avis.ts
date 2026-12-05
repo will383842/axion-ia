@@ -14,18 +14,19 @@
 import { GABARIT_AVIS_REFUSE, type GabaritAvis } from "@/lib/reviews/demandes-avis";
 
 /**
- * Les SEULS gabarits que ce lot met en file. `avis-refuse` et `avis-publie` en sont absents :
- * leurs émetteurs sont aux lots L6/L11.
+ * Les SEULS gabarits que ce lot met en file : les deux demandes et `avis-refuse` (L11).
+ * `avis-publie` en est absent : son émetteur n'est pas encore branché.
  */
 const GABARITS_EMIS: ReadonlySet<string> = new Set([
   "apporteur-demande-avis",
   "avis-demande-client",
+  "avis-refuse",
 ]);
 
 export type StatutEnvoiAvis = "envoye" | "retenu" | "gare" | "echec";
 
 export interface DemandeEnvoiAvis {
-  gabarit: GabaritAvis;
+  gabarit: GabaritAvis | typeof GABARIT_AVIS_REFUSE;
   to: string;
   payload: Record<string, unknown>;
   jobId: string;
