@@ -2,15 +2,13 @@
 // Clique les boutons NON destructifs et vérifie l'effet ; effacer / résilier / classer sont
 // couverts en test de composant (jamais déclenchés en e2e).
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { capture, semer } from "./outillage/aides";
 import { apporteurMonde, monde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 test("L5.1 « Établir un relevé rectificatif » appelle l'action serveur et n'envoie rien", async ({

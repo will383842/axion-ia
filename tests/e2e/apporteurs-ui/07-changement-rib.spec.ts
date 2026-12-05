@@ -1,22 +1,27 @@
 // Parcours 7 (campagne) — changement de RIB et masquage de l'IBAN.
 //
-// ⚠️ ÉTAT DU CODE SUR main : seul le CŒUR SERVEUR du changement de RIB existe (`changement-iban.ts`,
-// « Aucun écran, aucune route » — lots 5 (espace) et 6 (console) non livrés). Il n'y a donc, aujourd'hui,
-// NI formulaire « nouveau RIB » dans l'espace, NI écran de validation/refus dans la console. Cette spec :
-//   · joue ce qui existe : l'IBAN reste masqué partout (console, espace, file d'e-mails, base), cloisonnement
-//     entre apporteurs, accès sans session ;
-//   · détecte l'ABSENCE des écrans (7.2) — ce test échouera le jour où les lots 5 et 6 arrivent, signal pour
-//     activer les scénarios 7.3 (demande, validation, refus) laissés en `test.fixme`.
+// Les lots 5 (espace : « Mon compte bancaire ») et 6 (console : « Changements de compte bancaire ») sont
+// livrés. Cette spec joue :
+//   · l'IBAN masqué partout (console, espace, file d'e-mails, base), le cloisonnement entre apporteurs et
+//     l'accès sans session (7.1, 7.2) ;
+//   · les DEUX états d'entrée de la section de l'espace (7.3) : avec téléphone (« Mon compte bancaire »,
+//     fin du compte seule, bouton « Changer de compte ») et sans téléphone (titre « Changer de compte »,
+//     rappel impossible, aucun formulaire), puis l'écran de la console, refusé sans session.
+// Le parcours complet (demande → e-mail → validation → refus) est joué par
+// `tests/e2e/apporteur-changement-rib.spec.ts`.
 // IBAN d'exemple public, clé de contrôle valide ; aucune donnée réelle.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { emailsCaptures, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
+sauterSansBacASable();
 test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
+  process.env["IBAN_EMPREINTE_SECRET"] === undefined ||
+    process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"] !== "true",
+  "IBAN_EMPREINTE_SECRET et APPORTEUR_CHANGEMENT_IBAN_ENABLED=true absents (posés en CI par l'étape « Secrets éphémères des parcours apporteurs ») : changement de RIB refusé par le serveur",
 );
 test.use({ viewport: { width: 1280, height: 900 } });
 
@@ -30,7 +35,8 @@ let b: ApporteurMonde;
 
 test.describe.serial("@apporteur parcours 7 — RIB et masquage de l'IBAN", () => {
   test.beforeAll(() => {
-    a = apporteurMonde("rib-a", { iban: IBAN });
+    // Téléphone fictif : sans lui la section se présente en « Changer de compte » (état « sans-telephone »).
+    a = apporteurMonde("rib-a", { iban: IBAN, telephone: "06 00 00 00 00" });
     b = apporteurMonde("rib-b", { iban: IBAN_AUTRE });
   });
 
@@ -41,7 +47,10 @@ test.describe.serial("@apporteur parcours 7 — RIB et masquage de l'IBAN", () =
     expect(brut, "colonne IBAN renseignée").not.toBe("");
     expect(brut, "la colonne est chiffrée").not.toContain(IBAN.slice(4, 16));
     await loginAsAdmin(page);
-    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}`, { waitUntil: "domcontentloaded" });
+    // La fiche s'ouvre par onglets : l'IBAN masqué est dans l'onglet « Contrat » (OngletContrat), pas dans « Dossier et pièces ».
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/${a.id}?onglet=contrat`, {
+      waitUntil: "domcontentloaded",
+    });
     const main = page.locator("main");
     await expect(main).toContainText("IBAN");
     const texte = await main.innerText();
@@ -84,28 +93,65 @@ test.describe.serial("@apporteur parcours 7 — RIB et masquage de l'IBAN", () =
     await anonyme.close();
   });
 
-  test("7.3 ÉTAT ACTUEL : l'espace propose « Mon compte bancaire » et « Changer de compte » ; la console a son écran des changements de compte", async ({
+  test("7.3 l'espace présente « Mon compte bancaire » (fin du compte seule) ou, sans téléphone, « Changer de compte » sans formulaire ; la console a son écran, refusé sans session", async ({
     page,
+    browser,
   }) => {
-    // Les lots 5 et 6 sont livrés : l'ancien constat « aucun écran » (lots non livrés) est périmé.
-    // Le parcours complet (demande → e-mail → validation → refus) est joué par
-    // `tests/e2e/apporteur-changement-rib.spec.ts`.
+    // Avec téléphone (a) : état « normal ». Seuls les 4 derniers caractères, jamais l'IBAN.
     await page.goto(a.lien, { waitUntil: "domcontentloaded" });
     await refuserCookies(page);
-    await expect(page.getByRole("heading", { name: "Mon compte bancaire" })).toBeVisible();
-    await expect(page.getByText("Changer de compte").first()).toBeVisible();
+    const compteA = page.getByRole("region", { name: "Mon compte bancaire", exact: true });
+    await expect(compteA).toBeVisible();
+    await expect(compteA).toContainText(
+      `Nous versons vos commissions sur le compte qui se termine par ${IBAN.slice(-4)}.`,
+    );
+    await expect(compteA.getByRole("button", { name: "Changer de compte" })).toBeVisible();
+    const texteA = await page.locator("body").innerText();
+    expect(texteA).not.toContain(NU(IBAN));
+    expect(texteA).not.toContain(AVEC_ESPACES(IBAN));
+    expect(texteA).not.toContain(IBAN.slice(4, 20));
+    expect(texteA, "ni le RIB d'un autre apporteur").not.toContain(IBAN_AUTRE.slice(4, 20));
+    await capturer(page, "p7-05-espace-mon-compte-bancaire");
+
+    // Sans téléphone (b) : on ne peut pas le rappeler, donc aucun formulaire de changement.
+    await page.goto(b.lien, { waitUntil: "domcontentloaded" });
+    await refuserCookies(page);
+    const compteB = page.getByRole("region", { name: "Changer de compte", exact: true });
+    await expect(compteB).toBeVisible();
+    await expect(compteB).toContainText("nous n'avons pas de numéro de téléphone pour vous");
+    await expect(compteB.getByRole("button")).toHaveCount(0);
+    await expect(page.getByLabel("Votre nouvel IBAN")).toHaveCount(0);
+    await expect(
+      page.getByRole("region", { name: "Mon compte bancaire", exact: true }),
+    ).toHaveCount(0);
+    expect(await page.locator("body").innerText()).not.toContain(IBAN_AUTRE.slice(4, 20));
+    await capturer(page, "p7-06-espace-sans-telephone");
+
+    // Console : l'écran des changements de compte, et le même écran refusé sans session.
     await loginAsAdmin(page);
     await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs/changements-de-compte`, {
       waitUntil: "domcontentloaded",
     });
-    await expect(page.locator("main")).not.toContainText(/erreur serveur|introuvable/i);
-    await capturer(page, "p7-05-console-changements-de-compte");
-  });
-
-  test.fixme("7.4 demande de nouveau RIB dans l'espace, validation dans la console, refus, masquage sur l'écran de validation (à jouer quand les lots 5 et 6 seront livrés)", async () => {
-    // Scénario cible : demande (RIB fictif FR76 valide) → e-mail de confirmation en file → confirmation par lien →
-    // délai d'opposition → console : écran de validation (l'IBAN saisi n'est que comparé par empreinte, jamais
-    // affiché en entier : seule la fin, 4 caractères) → valider / refuser → la fiche porte le nouvel IBAN masqué ;
-    // un autre apporteur ne voit rien de la demande ; double clic = une seule demande ; champ vide refusé.
+    const main = page.locator("main");
+    await expect(
+      main.getByRole("heading", { name: "Changements de compte bancaire" }),
+    ).toBeVisible();
+    await expect(main).not.toContainText(/erreur serveur|introuvable/i);
+    // Interrupteur et secret posés en CI : aucune alerte « service éteint » / « secret absent ».
+    await expect(main).not.toContainText(
+      /Le service est éteint|Le secret d'empreinte n'est pas posé/,
+    );
+    const texteConsole = await main.innerText();
+    expect(texteConsole).not.toContain(IBAN.slice(4, 20));
+    expect(texteConsole).not.toContain(IBAN_AUTRE.slice(4, 20));
+    await capturer(page, "p7-07-console-changements-de-compte");
+    const anonyme = await browser.newContext();
+    const p = await anonyme.newPage();
+    await p.goto(`/fr/${ADMIN_PREFIX}/apporteurs/changements-de-compte`, {
+      waitUntil: "domcontentloaded",
+    });
+    expect(p.url()).toMatch(/login/);
+    await expect(p.locator("body")).not.toContainText("Changements de compte bancaire");
+    await anonyme.close();
   });
 });

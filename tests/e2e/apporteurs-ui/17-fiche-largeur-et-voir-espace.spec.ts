@@ -5,15 +5,13 @@
 // pouvaient ni rétrécir (`min-w-0`) ni couper une valeur sans espace. Et le lien « Voir son espace »
 // n'était plus affiché sur la fiche depuis la refonte en onglets.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 
 // Adresse e-mail très longue, sans espace ni tiret (rien où couper).
 const LONG = "a".repeat(90);

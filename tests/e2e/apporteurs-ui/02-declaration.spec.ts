@@ -4,6 +4,7 @@
 // Ce que la main actuelle fait (règle « 6 mois », contrat 2.6) : les écarts avec les règles cibles
 // (60 jours, 30 jours de repos…) sont consignés dans le rapport, pas masqués ici.
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import {
   aujourdhuiParis,
@@ -19,10 +20,7 @@ import {
 // avant lui (cliquet delai-interne-sous-le-budget). Même valeur que outillage/playwright.config.ts.
 test.describe.configure({ timeout: 300_000 });
 
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 async function remplir(page: Page, siret: string, nom: string, extra: Record<string, string> = {}) {

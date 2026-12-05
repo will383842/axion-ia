@@ -2,15 +2,13 @@
 // encart dans l'espace de l'apporteur (sans classement), pas deux primes sur une même période.
 // Données fictives, bac à sable (APPORTEUR_CHALLENGES_CONSOLE_ENABLED et …_ESPACE_ENABLED = true).
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { aujourdhuiParis, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const jourParis = (decalage: number): string =>

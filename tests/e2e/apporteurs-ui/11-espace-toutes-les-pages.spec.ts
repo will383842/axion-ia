@@ -11,27 +11,12 @@
 // être à "true" (ils ouvrent commissions, stats, factures et challenge).
 import { mkdirSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, type ApporteurMonde } from "./outillage/campagne";
 
-const enCi = !!process.env["CI"];
-const baseLocaleE2e = (() => {
-  try {
-    const u = new URL(process.env["DATABASE_URL"] ?? "");
-    return ["localhost", "127.0.0.1"].includes(u.hostname) && /(e2e|test|bac)/i.test(u.pathname);
-  } catch {
-    return false;
-  }
-})();
-// En CI sur la base d'e2e locale, le bac à sable est déclaré ici (les enfants `monde.ts` héritent de
-// l'environnement) ; partout ailleurs il faut le poser à la main.
-if (enCi && baseLocaleE2e && process.env["APPORTEUR_BAC_A_SABLE"] === undefined) {
-  process.env["APPORTEUR_BAC_A_SABLE"] = "1";
-}
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1 (ou CI sur la base d'e2e locale)",
-);
+// Armement du bac à sable : `outillage/bac-a-sable.ts`, identique pour toutes les spécs apporteurs.
+sauterSansBacASable();
 test.describe.configure({ timeout: 180_000 });
 
 const DOSSIER_CAPTURES = "test-results";

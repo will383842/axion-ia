@@ -794,6 +794,11 @@ jobs:
         run: bash scripts/ci/apt-resistant.sh
       - name: Install Playwright browsers (avant build pour chrome dep)
         run: pnpm exec playwright install --with-deps chromium
+      # `pdftotext` (poppler-utils) : le parcours apporteurs 10.5 (`10-documents-aide.spec.ts`) lit le
+      # texte du PDF du contrat avec lui ; absent du runner (« spawnSync pdftotext ENOENT »). Posé APRÈS
+      # Playwright (qui a fini avec apt, donc plus de course sur le verrou) et AVANT l'attente du disque.
+      - name: Poppler (pdftotext) pour la lecture des PDF des parcours apporteurs
+        run: sudo apt-get install -y --no-install-recommends -o DPkg::Lock::Timeout=120 poppler-utils
       # 🔵 2026-11-27 (CI rapide, PR 1) — l'ATTENTE du nettoyage est ICI, APRÈS
       # l'installation de Playwright (qui la recouvre : −1 à −1,8 min de chemin
       # critique) et AVANT « Relocate .next to /mnt », le build et le semis : rien de
@@ -957,6 +962,20 @@ jobs:
       # (cf. AGENTS.md, « magic string stub.invalid »). Seules les étapes d'exécution
       # ci-dessous reçoivent la vraie URL, en `env:` de step. Le build reste identique
       # à celui de la production ; c'est le SERVEUR qui gagne une base.
+      - name: Secrets éphémères des parcours apporteurs (aléatoires, masqués, avant le serveur)
+        run: |
+          # Tirés au hasard à CHAQUE run, masqués dans les journaux, écrits dans $GITHUB_ENV : le serveur
+          # (`pnpm start`, lancé par Playwright) et le semis les héritent. Aucun littéral dans le dépôt.
+          iban_secret="$(openssl rand -hex 32)"
+          pii_key="$(openssl rand -hex 32)"
+          echo "::add-mask::${iban_secret}"
+          echo "::add-mask::${pii_key}"
+          {
+            echo "IBAN_EMPREINTE_SECRET=${iban_secret}"
+            echo "PII_ENCRYPTION_KEY=${pii_key}"
+            echo "APPORTEUR_CHANGEMENT_IBAN_ENABLED=true"
+          } >> "$GITHUB_ENV"
+
       - name: Migrer et semer la base E2E (runtime uniquement, jamais le build)
         env:
           DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
@@ -1079,6 +1098,15 @@ jobs:
           # ni « Nouveau challenge »), et `apporteurs-ui/13-lot8-releves-challenges.spec.ts` (armé en CI
           # par la garde de `11-espace-toutes-les-pages.spec.ts`) échouait sur ce lien.
           APPORTEUR_CHALLENGES_CONSOLE_ENABLED: "true"
+          # Parcours apporteurs armés EN CI par `tests/e2e/apporteurs-ui/outillage/bac-a-sable.ts` (base locale
+          # d'e2e seulement). Interrupteur du parcours 03 (validation des rendez-vous). Le parcours 07 (changement
+          # de RIB) lit IBAN_EMPREINTE_SECRET, APPORTEUR_CHANGEMENT_IBAN_ENABLED et PII_ENCRYPTION_KEY : posés par
+          # l'étape « Secrets éphémères des parcours apporteurs » (aléatoires à chaque run, jamais en dur).
+          APPORTEURS_VALIDATION_RDV: "true"
+          # File d'e-mails ALLUMÉE pour cette étape seulement (le job la coupe pour le build) : les
+          # parcours apporteurs lisent la file. Redis est le service LOCAL du job et AUCUN worker ne
+          # tourne : les messages restent en file, rien n'est envoyé.
+          BULLMQ_DISABLED: "false"
           # 🔴 2026-08-22 — SANS CE DRAPEAU, QUATRE ÉCRANS N'ÉTAIENT PAS COUVERTS.
           #
           # `admin-nav-clic` rendait « 4 entrée(s) de navigation en panne »,

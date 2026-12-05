@@ -97,6 +97,8 @@ async function apporteur(): Promise<unknown> {
       regimeTva: (a["regime"] as "franchise_293b" | "assujetti" | undefined) ?? "franchise_293b",
       adresse: "12 rue de l'Exemple 69001 Lyon",
       iban: encryptPii(String(a["iban"] ?? "FR7630006000011234567890189"))!,
+      // Sans téléphone, « Mon compte bancaire » se présente en « Changer de compte » (rappel impossible).
+      ...(a["telephone"] ? { telephone: encryptPii(String(a["telephone"]))! } : {}),
       ...(statutDemande === "dossier_en_cours"
         ? {}
         : {

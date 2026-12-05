@@ -7,6 +7,7 @@
 // de réponse de la console.
 import { execSync } from "node:child_process";
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import Redis from "ioredis";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import {
@@ -20,10 +21,7 @@ import {
 } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 /** Requête SQL en lecture sur la base LOCALE du bac à sable (jamais une autre). */
@@ -325,7 +323,7 @@ test.describe.serial("@apporteur parcours 12 — déclaration → console", () =
       .filter({ hasText: `${NOM} (agence)` })
       .last();
     await expect(ligne).toBeVisible({ timeout: 30_000 });
-    await ligne.getByRole("button", { name: "✅ Bien reçu" }).click();
+    await ligne.getByRole("button", { name: "Bien reçu", exact: true }).click();
     await ligne.getByRole("button", { name: "Voir les e-mails avant envoi" }).click();
     await expect(page.getByRole("region", { name: "Aperçu" })).toBeVisible({ timeout: 60_000 });
     await capture(page, "p12-06-console-apercu-bien-recu");

@@ -8,6 +8,7 @@
 // docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md : l'assertion reste entière.
 import { deflateSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { emailsCaptures, fileEmailsDisponible, refuserCookies } from "./outillage/aides";
 import {
   apporteurMonde,
@@ -18,10 +19,7 @@ import {
 } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 
 const LARGEURS = [360, 390] as const;
 const INTERDITS = [/\bundefined\b/, /\bNaN\b/, /\[object Object\]/];
