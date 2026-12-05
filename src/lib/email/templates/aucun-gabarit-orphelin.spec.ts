@@ -136,7 +136,10 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/server/email/outbox-policy.ts": [
         "equipe-questionnaire-invitation",
         "equipe-page-en-ligne",
+        "apporteur-page-en-ligne",
       ],
+      // F1a : `envois.ts` nomme `apporteur-page-en-ligne` (type, listes) ; son émetteur (PUB-1b) n'existe pas encore.
+      "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-en-ligne"],
       "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };

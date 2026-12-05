@@ -86,6 +86,11 @@ const FICHIERS = fichiersSource(RACINE);
  * pour pourquoi ce n'est pas l'appel littéral qui est cherché.
  */
 const APPELANTS = new Map<string, Set<string>>();
+// F1a : `envois.ts` NOMME `apporteur-page-en-ligne` (type, liste des gabarits, liste « vers l'apporteur ») sans
+// l'émettre encore. L'émetteur (PUB-1b) retire cette exemption en posant `source` et en sortant le nom des dormants.
+const NOMME_SANS_ENVOYER: Readonly<Record<string, readonly string[]>> = {
+  "apporteur-page-en-ligne": ["features/apporteurs-reseau/envois.ts"],
+};
 for (const f of FICHIERS) {
   // 🔴 Le catalogue lui-meme nomme les 44 gabarits ET cite `enqueueEmail` dans
   // sa documentation : sans cette exclusion, il se compte comme leur emetteur,
@@ -100,6 +105,7 @@ for (const f of FICHIERS) {
   for (const m of source.matchAll(/["']([a-z][a-z0-9-]{4,})["']/g)) {
     const nom = m[1];
     if (!nom) continue;
+    if (NOMME_SANS_ENVOYER[nom]?.includes(relatif)) continue;
     const set = APPELANTS.get(nom) ?? new Set<string>();
     set.add(relatif);
     APPELANTS.set(nom, set);
@@ -164,6 +170,8 @@ describe("le catalogue décrit le code réel", () => {
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
+      // F1a : sans émetteur avant PUB-1b.
+      "apporteur-page-en-ligne",
       // Chantier Avis (L8) : gabarits livrés avant leur émetteur, rien ne part encore.
       "avis-publie",
       "cancellation-confirmed-by-user",
