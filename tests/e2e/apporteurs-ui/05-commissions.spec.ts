@@ -197,6 +197,9 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
       apporteurId: ap.id,
       activite: null,
       montantHtCents: 100_000,
+      // Une ligne de devis LISIBLE comme conférence (quantité 1) : sans elle, « Classer » refuse
+      // (nombre de conférences illisible, jamais 500 € par défaut) et la ligne reste sans montant.
+      designation: "Conférence fictive",
       // Date FIXE (20/11/2026) : « il y a 5 jours » tombait après le 26/11 à partir du 01/12.
       accepteIlYAJours: Math.ceil((Date.now() - Date.parse("2026-11-20T09:00:00Z")) / 86_400_000),
     });
