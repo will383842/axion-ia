@@ -206,7 +206,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
       });
       if (r.count > 0)
         await alerteInterne({
-          jobId: `challenge-annonce-expiree:${c.id}`,
+          jobId: `challenge-annonce-expiree-${c.id}`,
           code: "challenge_annonce_expiree",
           titre: "Annonce d'un challenge expirée",
           message:
@@ -222,7 +222,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
       [c.titre, regle.principale, regle.rassurance].some((t) => formulesInterdites(t).length > 0)
     ) {
       await alerteInterne({
-        jobId: `challenge-annonce-texte-refuse:${c.id}`,
+        jobId: `challenge-annonce-texte-refuse-${c.id}`,
         code: "challenge_annonce_texte_refuse",
         titre: "Annonce d'un challenge retenue : texte refusé",
         message:
@@ -238,7 +238,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     const lot = aTraiter.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
     if (aTraiter.length > lot.length)
       await alerteInterne({
-        jobId: `challenge-annonce-plafond:${c.id}:${aujourdhui}`,
+        jobId: `challenge-annonce-plafond-${c.id}-${aujourdhui}`,
         code: "challenge_annonce_plafond",
         titre: "Annonce d'un challenge : suite au prochain passage",
         message: `Plus de ${PLAFOND_ANNONCES_PAR_PASSAGE} personnes à informer : le reste part au passage suivant, une seule fois par personne.`,
