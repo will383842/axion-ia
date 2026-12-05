@@ -27,6 +27,7 @@ import {
 } from "@/components/admin/ui";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { AdresseEnErreurServeur } from "@/components/admin/contacts/AdresseEnErreur";
 import { VueEmailSuivi } from "@/components/admin/visio/VueEmailSuivi";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { enregistrementPropose } from "@/components/admin/contacts/enregistrement-propose";
@@ -294,7 +295,8 @@ function CarteRdv({
             <dd className="admin-dd">
               <a href={`mailto:${r.contactEmail}`} className="admin-link">
                 {r.contactEmail}
-              </a>
+              </a>{" "}
+              <AdresseEnErreurServeur adresse={r.contactEmail} />
             </dd>
           </>
         ) : null}

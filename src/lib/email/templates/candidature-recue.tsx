@@ -15,6 +15,7 @@
 
 import { Text } from "@react-email/components";
 import { etapesIntervenant } from "../../careers/etapes-intervenant";
+import { salutation } from "../salutation";
 import { EmailLayout, emailStyles } from "./_layout";
 import { LienSuppressionCandidature } from "./_lien-suppression-candidature";
 import type { Locale } from "../../../../prisma/generated/client";
@@ -75,7 +76,6 @@ const COPY = {
   fr: {
     title: "Votre candidature est bien arrivée",
     preview: "Une personne la lira — et vous aurez une réponse, positive ou non.",
-    intro: (n?: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     // §12.2 question 2 : « La première phrase parle-t-elle de LUI plutôt que
     // de nous ? » « Nous avons bien reçu… » parlait de nous. La refonte du
     // 2026-08-31 avait corrigé l'ORDRE (l'info avant la politesse) sans
@@ -97,7 +97,6 @@ const COPY = {
   en: {
     title: "Your application has arrived",
     preview: "A person will read it — and you will get an answer, either way.",
-    intro: (n?: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (offre?: string) =>
       offre
         ? `Your application for the ${offre} position has arrived. Thank you for your interest in Axion-IA.`
@@ -129,6 +128,9 @@ export function CandidatureRecueEmail({
 }) {
   const p = payload as unknown as Payload;
   const t = COPY[locale];
+  // Habillage commun : la salutation ouvre le message, seule sur sa ligne, avec le PRÉNOM.
+  const prenom = (p.contactName ?? "").trim().split(/\s+/)[0] ?? "";
+  const salut = <Text style={emailStyles.paragraphStyle}>{salutation({ prenom }, locale)}</Text>;
   if (p.intervenant === true) {
     const etapes = etapesIntervenant({ freelance: p.freelance === true });
     return (
@@ -138,15 +140,12 @@ export function CandidatureRecueEmail({
         title={INTERVENANT.title}
         locale={locale}
       >
+        {salut}
         {/* Freelance : la phrase F0 validée reste telle quelle ; les étapes la prolongent. */}
         <Text style={emailStyles.paragraphStyle}>
           {p.freelance === true ? MISSION.body : INTERVENANT.body}
         </Text>
-        <Text style={emailStyles.paragraphStyle}>
-          {t.intro(p.contactName)}
-          <br />
-          {INTERVENANT.suite}
-        </Text>
+        <Text style={emailStyles.paragraphStyle}>{INTERVENANT.suite}</Text>
         {etapes.map((e, i) => (
           <Text key={e.id} style={emailStyles.paragraphStyle}>
             {`${i + 1}. ${e.fr}`}
@@ -159,12 +158,9 @@ export function CandidatureRecueEmail({
   if (p.mission === true) {
     return (
       <EmailLayout famille="B" preview={MISSION.preview} title={MISSION.title} locale={locale}>
+        {salut}
         <Text style={emailStyles.paragraphStyle}>{MISSION.body}</Text>
-        <Text style={emailStyles.paragraphStyle}>
-          {t.intro(p.contactName)}
-          <br />
-          {MISSION.suite}
-        </Text>
+        <Text style={emailStyles.paragraphStyle}>{MISSION.suite}</Text>
         <LienSuppressionCandidature href={p.lienSuppression} locale={locale} />
       </EmailLayout>
     );
@@ -177,12 +173,9 @@ export function CandidatureRecueEmail({
       locale={locale}
       {...(p.lienDepot ? { cta: { label: t.depotCta, href: p.lienDepot } } : {})}
     >
+      {salut}
       <Text style={emailStyles.paragraphStyle}>{t.body(p.offerTitle)}</Text>
-      <Text style={emailStyles.paragraphStyle}>
-        {t.intro(p.contactName)}
-        <br />
-        {t.lecture}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.lecture}</Text>
       <Text style={emailStyles.paragraphStyle}>{t.reponse}</Text>
       {p.lienDepot ? <Text style={emailStyles.paragraphStyle}>{t.depot}</Text> : null}
       <LienSuppressionCandidature href={p.lienSuppression} locale={locale} />

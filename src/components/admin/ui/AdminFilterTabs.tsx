@@ -27,7 +27,7 @@ export function AdminFilterTabs({
   className,
 }: AdminFilterTabsProps): React.ReactElement {
   return (
-    <div className={cn("admin-filter-tabs", className)}>
+    <div className={cn("admin-filter-tabs max-w-full min-w-0", className)}>
       {label ? (
         <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] font-semibold tracking-wide text-[color:var(--color-admin-fg-muted)] uppercase">
           {label}
