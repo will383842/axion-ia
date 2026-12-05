@@ -52,7 +52,10 @@ export const COPY_DEMANDE_AVIS_CLIENT = {
   garanties:
     "Votre avis est libre : aucune contrepartie, aucune condition sur la note. Il est relu avant publication ; vous pouvez le faire retirer à tout moment. Vous pouvez aussi ignorer ce message.",
   cta: "Donner mon avis",
-  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
+  // Pas de « Bonjour » dans le corps : la règle du châssis exige que la salutation soit posée par
+  // l'ouverture, pas par le gabarit. Le prénom ouvre la première phrase.
+  tete: (n: string, phrase: string) =>
+    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
 } as const;
 
 export const avisDemandeClientSubject = (
@@ -86,9 +89,7 @@ export function AvisDemandeClientEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>
-        {t.bonjour(prenom)} {etape.intro(prestation)}
-      </Text>
+      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, etape.intro(prestation))}</Text>
       <Text style={emailStyles.paragraphStyle}>{etape.corps}</Text>
       <Text
         style={{
