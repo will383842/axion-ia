@@ -272,7 +272,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         reponse:
           "{prenom} met des dirigeants en relation avec l'équipe Axion-IA et présente la Journée IA ; la suite est assurée par Axion-IA.",
         paragraphes: [
-          "{prenom} fait partie du réseau de collaborateurs indépendants d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
+          "{prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
           "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA et ne remet pas de devis : ce travail est celui d'Axion-IA.",
         ],
       },
@@ -293,15 +293,15 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "devenir",
         titre: "Rejoindre le réseau des collaborateurs",
         surTitre: "Réseau",
-        question: "Comment devenir collaborateur indépendant du réseau Axion-IA.com ?",
+        question: "Comment devenir collaborateur du réseau Axion-IA.com ?",
         reponse:
-          "Le réseau Axion-IA.com accueille des collaborateurs indépendants partout en France ; la page dédiée présente le rôle et la façon de candidater.",
+          "Le réseau Axion-IA.com accueille des collaborateurs partout en France ; la page dédiée présente le rôle et la façon de candidater.",
         paragraphes: [
-          "Vous connaissez des dirigeants que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs indépendants partout en France.",
+          "Vous connaissez des dirigeants que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France.",
         ],
         lien: {
           href: "/devenir-commercial-ia",
-          libelle: "Devenir collaborateur indépendant",
+          libelle: "Devenir collaborateur",
         },
       },
     ],
@@ -362,7 +362,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "salarie",
         question: "Quel est le lien entre {prenom} et Axion-IA ?",
         answer:
-          "Mise en relation seulement : {prenom} fait partie du réseau de collaborateurs indépendants d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
+          "Mise en relation seulement : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
       },
       {
         id: "devis",

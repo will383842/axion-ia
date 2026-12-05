@@ -138,7 +138,7 @@ describe("sections propres — collaborateur", () => {
       expect.arrayContaining([
         "Quel est le rôle de Camille auprès des entreprises ?",
         "Que faire après un message de Camille ?",
-        "Comment devenir collaborateur indépendant du réseau Axion-IA.com ?",
+        "Comment devenir collaborateur du réseau Axion-IA.com ?",
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
@@ -163,10 +163,15 @@ describe("sections propres — collaborateur", () => {
       }
     },
   );
+  it("décision n° 63 : aucun « indépendant » ni « apporteur » dans le texte visible ni le JSON-LD", () => {
+    const r = rendre(membre("apporteur"));
+    expect(r.container.textContent).not.toMatch(/ind[ée]pendant|apporteur|freelance/i);
+    expect(JSON.stringify(r.graphe)).not.toMatch(/ind[ée]pendant|apporteur|freelance/i);
+  });
   it("FAQ modèle : visible en HTML ET dans le JSON-LD", () => {
     const r = rendre(membre("apporteur"));
     expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA ?");
-    expect(jsonFaq(r.graphe)).toContain("collaborateurs indépendants d'Axion-IA.com");
+    expect(jsonFaq(r.graphe)).toContain("de collaborateurs d'Axion-IA.com");
   });
 });
 
