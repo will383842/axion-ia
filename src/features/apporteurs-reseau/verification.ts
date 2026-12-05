@@ -33,6 +33,7 @@ import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
 import { alerterContratAltere, empreinteConforme } from "./integrite-contrat";
+import { libelleIssueEnvoi } from "./libelle-issue-envoi";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
@@ -811,7 +812,7 @@ export async function appliquerDecision(
       message:
         r === "envoye"
           ? `Contrat contresigné et envoyé. ${bilanDesPieces(pieces)}`
-          : `Contrat contresigné (e-mail : ${r}).`,
+          : `Contrat contresigné. ${libelleIssueEnvoi(r)}`,
     };
   }
 
@@ -827,7 +828,9 @@ export async function appliquerDecision(
     return {
       ok: true,
       message:
-        r === "envoye" ? "Demande de complément envoyée." : `Dossier rouvert (e-mail : ${r}).`,
+        r === "envoye"
+          ? "Demande de complément envoyée."
+          : `Dossier rouvert. ${libelleIssueEnvoi(r)}`,
     };
   }
 
@@ -850,7 +853,7 @@ export async function appliquerDecision(
   const r = await envoyer({ ...prep.envoi, jobId: `apporteur-dossier-refuse-${apporteurId}` });
   return {
     ok: true,
-    message: r === "envoye" ? "Refus envoyé." : `Dossier refusé (e-mail : ${r}).`,
+    message: r === "envoye" ? "Refus envoyé." : `Dossier refusé. ${libelleIssueEnvoi(r)}`,
   };
 }
 
@@ -896,7 +899,7 @@ export async function renvoyerContratSigne(
     message:
       r === "envoye"
         ? `Contrat signé renvoyé. ${bilanDesPieces(pieces)}`
-        : `Renvoi préparé (e-mail : ${r}).`,
+        : `Renvoi non parti. ${libelleIssueEnvoi(r)}`,
   };
 }
 
@@ -1267,7 +1270,8 @@ export async function envoyerLien(
     await tracerRemise(apporteurId, prep.envoi.attachments, "lien_dossier", jobIdLien);
   return {
     ok: true as const,
-    message: r === "envoye" ? "Contrat et documents envoyés." : `Lien préparé (e-mail : ${r}).`,
+    message:
+      r === "envoye" ? "Contrat et documents envoyés." : `Lien préparé. ${libelleIssueEnvoi(r)}`,
   };
 }
 

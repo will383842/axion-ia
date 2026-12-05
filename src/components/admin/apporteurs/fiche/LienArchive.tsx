@@ -7,6 +7,7 @@
 import { useState, useTransition } from "react";
 
 import { lienArchiveAction } from "@/features/apporteurs-reseau/actions-apporteurs";
+import { appelSur } from "@/features/apporteurs-reseau/appel-sur";
 
 export function LienArchive({ apporteurId }: { apporteurId: string }) {
   const [enCours, demarrer] = useTransition();
@@ -34,7 +35,7 @@ export function LienArchive({ apporteurId }: { apporteurId: string }) {
           disabled={enCours}
           onClick={() =>
             demarrer(async () => {
-              const r = await lienArchiveAction({ apporteurId });
+              const r = await appelSur(() => lienArchiveAction({ apporteurId }));
               if (!r.ok) return setRetour(r);
               setLien(r.message);
               await copier(r.message);

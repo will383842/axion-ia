@@ -265,7 +265,7 @@ describe("D4 : renvoyer le contrat signé", () => {
     h.envoyer.mockResolvedValue("retenu");
     const r = await renvoyerContratSigne(ID);
     expect(r).toMatchObject({ ok: true });
-    expect((r as { message: string }).message).toContain("retenu");
+    expect((r as { message: string }).message).toContain("pas encore parti");
   });
 });
 
