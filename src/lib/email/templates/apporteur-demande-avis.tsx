@@ -50,10 +50,7 @@ export const COPY_DEMANDE_AVIS_COLLABORATEUR = {
   garanties:
     "Votre avis est libre : aucune contrepartie, aucun effet sur votre contrat ni sur vos commissions. Il est relu avant toute publication et ne paraît jamais parmi les avis de nos clients. Vous pouvez ignorer ce message sans aucune conséquence.",
   cta: "Donner mon avis",
-  // Pas de « Bonjour » : l'habillage de la famille apporteur isolerait la salutation sur sa ligne
-  // (règle des résumés de boîte de réception). Le prénom ouvre la première phrase.
-  tete: (n: string, phrase: string) =>
-    n ? n.concat(", ", phrase.charAt(0).toLowerCase(), phrase.slice(1)) : phrase,
+  bonjour: (n: string) => (n ? "Bonjour ".concat(n, ",") : "Bonjour,"),
 } as const;
 
 export const apporteurDemandeAvisSubject = (
@@ -86,7 +83,9 @@ export function ApporteurDemandeAvisEmail({
       sansReseauxSociaux
       signature="fondateur-court"
     >
-      <Text style={emailStyles.paragraphStyle}>{t.tete(prenom, etape.intro)}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {t.bonjour(prenom)} {etape.intro}
+      </Text>
       <Text style={emailStyles.paragraphStyle}>{etape.corps}</Text>
       <Text
         style={{
