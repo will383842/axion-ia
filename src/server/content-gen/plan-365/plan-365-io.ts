@@ -6,7 +6,6 @@
 import type { Queue } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { requeueContentGenJob } from "../recovery/backlog-recovery";
-import { debutMoisParis, minuitParis } from "../providers/blog-claude-ledger";
 import { lirePlafondsBlogExistants } from "../providers/blog-claude-plafonds";
 import { typeClaudeAutorise } from "../providers/types-claude";
 import { alertPlan365Reportes } from "../shared/content-gen-alerts";
@@ -14,6 +13,8 @@ import {
   chargeUtilePlan365,
   cleIdempotencePlan365,
   CLE_VERROU_JOUR_PLAN_365,
+  debutJourParis,
+  debutMoisParisPlan365,
   PREFIXE_CLE_PLAN_365,
   SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
@@ -118,9 +119,9 @@ export async function lireBudgetPlan365(
       return null;
     }
     const [jour, moisContenu, moisTout] = await Promise.all([
-      sommeAnthropicUsd(minuitParis(maintenant), true),
-      sommeAnthropicUsd(debutMoisParis(maintenant), true),
-      sommeAnthropicUsd(debutMoisParis(maintenant), false),
+      sommeAnthropicUsd(debutJourParis(maintenant), true),
+      sommeAnthropicUsd(debutMoisParisPlan365(maintenant), true),
+      sommeAnthropicUsd(debutMoisParisPlan365(maintenant), false),
     ]);
     return {
       resteJourUsd: p.jour - jour,

@@ -63,6 +63,11 @@ export function debutJourParis(maintenant: Date): Date {
   return new Date(minuitUtc.getTime() - ((h ?? 0) * 60 + (m ?? 0)) * 60_000);
 }
 
+/** Minuit (heure de Paris) du 1er du mois courant, en instant UTC. */
+export function debutMoisParisPlan365(maintenant: Date): Date {
+  return debutJourParis(new Date(`${jourParis(maintenant).slice(0, 7)}-01T12:00:00.000Z`));
+}
+
 function ecartEnJours(depuis: string, jusqua: string): number {
   return Math.round(
     (Date.parse(`${jusqua}T00:00:00Z`) - Date.parse(`${depuis}T00:00:00Z`)) / 86_400_000,
