@@ -47,7 +47,7 @@ export async function AvisSousMenu({
           .filter((l) => !l.superAdmin || role === "super_admin")
           .map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="admin-button-ghost inline-block px-3 py-2">
+              <Link href={l.href} className="admin-button-ghost">
                 {l.texte}
                 {l.pastille ? (
                   <span className="ml-2 rounded-full bg-[color:var(--color-admin-error)] px-2 text-xs text-white">

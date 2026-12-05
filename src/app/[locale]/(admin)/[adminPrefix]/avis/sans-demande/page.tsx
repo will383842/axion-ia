@@ -83,7 +83,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                             type="email"
                             name="email"
                             required
-                            className="admin-input mt-1 block w-full"
+                            className="admin-input mt-1 block"
                           />
                         </label>
                       ) : null}
@@ -101,7 +101,7 @@ export default async function Page({ params, searchParams }: PageProps) {
                         <select
                           name="motif"
                           defaultValue="autre"
-                          className="admin-input mt-1 block w-full"
+                          className="admin-input mt-1 block"
                         >
                           {MOTIFS_REVOCATION_INVITATION.map((m) => (
                             <option key={m} value={m}>

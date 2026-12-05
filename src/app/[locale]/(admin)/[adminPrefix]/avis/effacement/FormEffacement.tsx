@@ -41,14 +41,14 @@ export function FormEffacement(): React.ReactElement {
           name="email"
           required
           autoComplete="off"
-          className="admin-input mt-1 w-full"
+          className="admin-input mt-1"
         />
       </label>
       <label className="block text-sm">
         Raison
         <select
           name="motif"
-          className="admin-input mt-1 w-full"
+          className="admin-input mt-1"
           defaultValue="demande_de_la_personne"
         >
           {MOTIFS_EFFACEMENT_AVIS.map((m) => (
@@ -65,7 +65,7 @@ export function FormEffacement(): React.ReactElement {
           name="confirmation"
           required
           autoComplete="off"
-          className="admin-input mt-1 w-full"
+          className="admin-input mt-1"
         />
       </label>
       <button type="submit" className="admin-button" disabled={enCours}>
