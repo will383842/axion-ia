@@ -203,6 +203,24 @@ describe("visibilité (jours civils de Paris, bornes incluses)", () => {
     expect(reglementVisible({ ...c, statut: "brouillon" }, "2026-12-10")).toBe(false);
     expect(reglementVisible({ ...c, statut: "archive" }, "2027-02-01")).toBe(true);
   });
+  it("règlement lisible SANS INTERRUPTION dès le 20 du mois précédant le début", () => {
+    // Début le 15 janvier : le 5 janvier est dans le mois du début, avant le 15. Rien ne doit se refermer.
+    const quinze = { statut: "publie" as const, debutLe: "2027-01-15" };
+    expect(reglementVisible(quinze, "2026-12-19")).toBe(false);
+    for (const jour of [
+      "2026-12-20",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-05",
+      "2027-01-15",
+      "2027-03-01",
+    ])
+      expect(reglementVisible(quinze, jour)).toBe(true);
+    // Début en mars : le 20 février ouvre, y compris en année non bissextile ; le 19 février non.
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-02-19")).toBe(false);
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-02-20")).toBe(true);
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-03-02")).toBe(true);
+  });
   it("classement de la liste", () => {
     expect(etatDansLaListe({ ...c, statut: "brouillon" }, "2026-12-10")).toBe("brouillon");
     expect(etatDansLaListe(c, "2026-11-01")).toBe("a_venir");

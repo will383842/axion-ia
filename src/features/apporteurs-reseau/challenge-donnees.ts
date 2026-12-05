@@ -11,11 +11,11 @@ import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
-  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
   periodesSeChevauchent,
+  reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
   type SaisieChallenge,
@@ -229,12 +229,13 @@ export async function lireReglementChallenge(
     },
   });
   if (!c || !estLisible(c)) return null;
-  // Le premier jour est jugé ici (fonction pure) : un challenge annoncé (publié, premier jour dans
-  // la fenêtre d'annonce) a un règlement lisible avant de commencer ; un archivé n'est jamais annoncé.
-  const debutLe = enJour(c.debutLe);
+  // Le premier jour est jugé ici (fonction pure) : lisible dès le 20 du mois précédant le début, sans
+  // interruption jusqu'au début et après (un archivé avant son début a déjà été écarté par estLisible).
   if (
-    debutLe > aujourdhui &&
-    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+    !reglementVisible(
+      { statut: c.statut as StatutChallenge, debutLe: enJour(c.debutLe) },
+      aujourdhui,
+    )
   )
     return null;
   return {

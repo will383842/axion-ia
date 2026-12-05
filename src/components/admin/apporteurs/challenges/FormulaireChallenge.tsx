@@ -69,7 +69,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
           name="paiementJusquAu"
           type="date"
           defaultValue={v("paiementJusquAu")}
-          hint="Facultatif. Écrit dans le règlement seulement."
+          hint="Obligatoire pour publier. Fixe jusqu'à quand le paiement du client compte pour la prime."
         />
       </div>
       <div className="grid gap-[var(--space-admin-4)] md:grid-cols-4">
