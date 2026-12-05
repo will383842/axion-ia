@@ -50,7 +50,7 @@ export function LienGoogleForm({ url }: { url: string }): React.ReactElement {
           type="url"
           defaultValue={url}
           placeholder="https://"
-          className="admin-input mt-1 block w-full"
+          className="admin-input mt-1 block"
         />
       </label>
       <button type="submit" disabled={enCours} className="admin-button">
