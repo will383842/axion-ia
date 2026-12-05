@@ -24,6 +24,7 @@ import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drap
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
 import { DELAI_VERIFICATION_EN_COURS_MS, type PortsVerification } from "./verification";
+import type { PortsReparation } from "./reparation";
 
 /**
  * Émission de la tâche `chaine-relecture` (lot L6b). La file reçoit UNIQUEMENT l'identifiant du job :
@@ -124,6 +125,16 @@ export function creerPortsDepot(): PortsDepot {
       if (!(await emettreChaineRelecture(job.id))) {
         await replierEnRelectureHumaine(job.id, "chaine_emission_impossible");
       }
+    },
+    declarerIntention: async (cle, motCle) => {
+      const job = await prisma.contentGenJob.findUnique({
+        where: { idempotencyKey: cle },
+        select: { id: true },
+      });
+      if (!job) return "job introuvable";
+      const { declarerIntentionReelle, libelleDeclaration } =
+        await import("../porte-qualite-contexte-reel-io");
+      return libelleDeclaration(await declarerIntentionReelle(job.id, motCle));
     },
     corpusPublie: async () => {
       const rows = await prisma.article.findMany({
@@ -330,6 +341,34 @@ export function creerPortsVerification(): PortsVerification {
         cout_usd: fusion.coutUsd,
         passe: fusion.passe,
       });
+    },
+  };
+}
+
+/** Accès base de la réparation d'un job déjà déposé (B07 + B05). */
+export function creerPortsReparation(): PortsReparation {
+  return {
+    chargerJob: creerPortsVerification().chargerJob,
+    poserApports: async (jobId, apports) => {
+      await fusionnerSortie(jobId, (sortie) => ({
+        ...sortie,
+        apportsMarques: apports.map((a) => ({ type: a.type, html: a.html })),
+      }));
+    },
+    declarer: async (jobId, motCle, ecrire) => {
+      const { declarerIntention } = await import("../porte-qualite/declarer-intention");
+      const { libelleDeclaration, portsDeclarationReels } =
+        await import("../porte-qualite-contexte-reel-io");
+      const reels = portsDeclarationReels();
+      // Essai à blanc : mêmes lectures, aucune écriture.
+      const ports = ecrire
+        ? reels
+        : {
+            ...reels,
+            creer: async () => "cree" as const,
+            reserverSiLibre: async () => true,
+          };
+      return libelleDeclaration(await declarerIntention(ports, { jobId, motCle }));
     },
   };
 }

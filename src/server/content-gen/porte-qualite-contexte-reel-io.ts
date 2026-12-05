@@ -14,6 +14,11 @@ import { contenuDepuisSortie } from "./porte-qualite/observation";
 import { cosinus } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
 import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
+import {
+  declarerIntention,
+  type IssueDeclaration,
+  type PortsDeclaration,
+} from "./porte-qualite/declarer-intention";
 import { testerLienSite, type FetchLien } from "./porte-qualite/test-lien";
 import type { ContenuPorte, ContextePorte, VoisinSemantique } from "./porte-qualite/types";
 
@@ -173,4 +178,75 @@ export async function enrichirContexteReel(
   // Build GH Actions (DATABASE_URL stub) : aucune requête, sources indisponibles.
   if (process.env.DATABASE_URL?.includes("stub.invalid")) return base;
   return completerContexteReel(base, entree, portsContexteReel());
+}
+
+/** Accès base du registre des intentions (écriture) : une seule insertion, un seul UPDATE conditionnel. */
+export function portsDeclarationReels(): PortsDeclaration {
+  let carte: ReturnType<typeof chargerCarteRequetes> | null = null;
+  return {
+    pageProprietaire: async (cle) => {
+      carte ??= chargerCarteRequetes();
+      const c = await carte;
+      // Carte vide = synchronisation arrêtée : on ne sait pas, on ne déclare rien.
+      if (c.carte.size === 0) throw new Error("carte des requêtes vide");
+      return c.proprietaire(cle);
+    },
+    lire: (cle) =>
+      prisma.contentIntention.findUnique({
+        where: { requeteNormalisee: cle },
+        select: { requeteNormalisee: true, etat: true, pageProprietaire: true, source: true },
+      }),
+    creer: async (l) => {
+      try {
+        await prisma.contentIntention.create({
+          data: {
+            requeteNormalisee: l.requeteNormalisee,
+            etat: l.etat,
+            pageProprietaire: l.pageProprietaire,
+            source: l.source,
+          },
+        });
+        return "cree";
+      } catch (e) {
+        if ((e as { code?: unknown } | null)?.code === "P2002") return "deja_presente";
+        throw e;
+      }
+    },
+    reserverSiLibre: async (cle, source) =>
+      (
+        await prisma.contentIntention.updateMany({
+          where: { requeteNormalisee: cle, etat: "libre" },
+          data: { etat: "reservee", source },
+        })
+      ).count > 0,
+  };
+}
+
+/** B05 : déclare l'intention d'un job au registre (idempotent, ne lève jamais). */
+export async function declarerIntentionReelle(
+  jobId: string,
+  motCle: string,
+): Promise<IssueDeclaration> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) {
+    return { issue: "non_declarable", raison: "base factice (build)" };
+  }
+  return declarerIntention(portsDeclarationReels(), { jobId, motCle });
+}
+
+/** Phrase lisible pour le rapport d'un dépôt ou d'une réparation. */
+export function libelleDeclaration(i: IssueDeclaration): string {
+  switch (i.issue) {
+    case "declaree":
+      return `intention « ${i.cle} » déclarée au registre pour ce job`;
+    case "deja_a_ce_job":
+      return `intention « ${i.cle} » déjà déclarée pour ce job`;
+    case "couverte":
+      return `intention « ${i.cle} » déjà servie par ${i.page} : écrite « couverte », la porte la refusera (mise à jour ou fusion)`;
+    case "conflit":
+      return `intention « ${i.cle} » déjà au registre (état « ${i.etat} », autre contenu) : rien d'écrit, la porte la refusera`;
+    case "non_declarable":
+      return `intention non déclarable : ${i.raison}`;
+    case "indisponible":
+      return `intention « ${i.cle} » non déclarée (${i.raison}) : à refaire par la commande de réparation`;
+  }
 }
