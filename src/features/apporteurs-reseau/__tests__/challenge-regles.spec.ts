@@ -252,3 +252,17 @@ describe("texte de l'encart", () => {
     expect(seuilUn).not.toContain("payées");
   });
 });
+
+describe("F5 : lecture des anciennes preuves", () => {
+  it("une preuve sans `journeesDevis` ni `factureCleId` reste une preuve valide", () => {
+    const ancienne: import("../challenge-constat").PreuveJournee = {
+      factureId: "F1",
+      numero: "FA-1",
+      jourFacture: "2026-12-10",
+      journees: 2,
+      payeeIntegralementLe: "2026-12-20",
+    };
+    expect(ancienne.journeesDevis).toBeUndefined();
+    expect(ancienne.factureCleId).toBeUndefined();
+  });
+});
