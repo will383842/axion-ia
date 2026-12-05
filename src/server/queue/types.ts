@@ -74,6 +74,7 @@ export type EmailJobName =
   | "avis-recu"
   // Chantier Avis (L8) : livrés au worker avant leurs émetteurs (L9/L10/L11).
   | "apporteur-demande-avis"
+  | "apporteur-challenge-annonce"
   | "avis-demande-client"
   | "avis-refuse"
   | "avis-publie"

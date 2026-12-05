@@ -362,6 +362,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-demarrage.tsx",
   // Chantier Avis (L8) : demande d'avis à un collaborateur SIGNÉ ; aucun barème ni montant.
   "apporteur-demande-avis.tsx",
+  // Pages des collaborateurs (E4a) : demande reçue par la page d'un collaborateur SIGNÉ ; aucun barème ni montant.
+  "apporteur-demande-via-page.tsx",
   // Alerte INTERNE (2026-10-05) : aucun barème, destinataire Williams.
   "apporteur-declaration-recue.tsx",
   // 2026-10-08 : l'attribution confirmée / la protection prolongée — envoyé à un apporteur
@@ -390,6 +392,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-proposition-ecartee.tsx", // proposition écartée avec motif : apporteur déjà signé
   "apporteur-photo.tsx", // photo de la page équipe à refaire (lot 39) : apporteur déjà signé, aucun montant
   "apporteur-coordonnees.tsx", // adresse e-mail corrigée depuis la console (lot L8) : apporteur déjà inscrit, aucun montant
+  // Annonce d'un challenge (A2) : apporteur SOUS CONTRAT ; le montant vient de la règle de l'encart, pas d'un barème.
+  "apporteur-challenge-annonce.tsx",
 ];
 const CITE_UN_MONTANT =
   /commission\s*\(|€|\d\s?%|\}\s?%|COMMISSION_FORMATION|getCommissionById|COMMERCIAL_COMMISSIONS/;

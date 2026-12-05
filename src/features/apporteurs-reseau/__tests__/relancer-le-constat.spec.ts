@@ -42,13 +42,13 @@ beforeEach(() => {
 describe("relancerConstat", () => {
   it("refuse (source) quand le constat est interrompu : pas de faux succès, rien n'est tracé", async () => {
     h.interrompu = "source";
-    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "source" });
+    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "constat_source" });
     expect(h.journal).toHaveLength(0);
   });
 
   it("refuse (technique) quand le constat échoue autrement", async () => {
     h.interrompu = "technique";
-    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "technique" });
+    expect(await relancerConstat(CH)).toMatchObject({ ok: false, code: "constat_technique" });
     expect(h.journal).toHaveLength(0);
   });
 
@@ -74,5 +74,29 @@ describe("relancerConstat", () => {
     expect(h.constats).toHaveLength(1);
     expect(h.constats[0]![1]).toEqual({ challengeId: CH });
     expect(h.journal[0]).toMatchObject({ action: "challenge.constat_relance" });
+  });
+});
+
+describe("relancerConstat : aucun message de validation", () => {
+  it.each(["source", "technique"] as const)("constat interrompu (%s)", async (cas) => {
+    h.interrompu = cas;
+    const r = await relancerConstat(CH);
+    expect(r.ok).toBe(false);
+    expect((r as { message: string }).message).not.toMatch(/validation impossible/i);
+  });
+});
+
+describe("page des primes : les codes de la relance ont leur propre texte", () => {
+  it("`constat_source` et `constat_technique` ne disent jamais « Validation impossible »", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync(
+      `${__dirname}/../../../app/[locale]/(admin)/[adminPrefix]/apporteurs/challenges/[id]/primes/page.tsx`,
+      "utf8",
+    );
+    for (const code of ["constat_source", "constat_technique"]) {
+      const m = page.match(new RegExp(`${code}:\\s*"([^"]*)"`));
+      expect(m, code).not.toBeNull();
+      expect(m![1]).not.toMatch(/validation impossible/i);
+    }
   });
 });
