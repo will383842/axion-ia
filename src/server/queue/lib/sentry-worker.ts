@@ -133,6 +133,8 @@ export type WorkerName =
   | "partners-sync"
   // Chantier visio (PR 4, 2026-09-29) — balayage du dossier client (5 min)
   | "visio-balayage"
+  // Chantier « Avis » (L8, 2026-12-05) — balayage quotidien des invitations d'avis (file `avis`)
+  | "avis"
   // Chantier visio (PR 6, 2026-09-29) — transcription et compte rendu (file `visio`)
   | "visio"
   // Porte qualité — cohortes (Q12, 2026-11-28) — instantané hebdomadaire (file `content-cohortes`)

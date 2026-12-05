@@ -41,6 +41,7 @@ import {
   PATTERN_SEO_RECALCUL,
   PATTERN_SEO_RATTRAPAGE,
 } from "@/server/seo-pilotage/planification";
+import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { getBullConnection, isBullmqDisabled } from "./connection";
 import { resoudreMode, garerPourValidation } from "@/server/email/outbox-service";
 import { verdictAvantEnvoi, signalerRetenue, type MotifRetenue } from "@/server/email/suppression";
@@ -79,6 +80,7 @@ import type {
   ApporteurCronJobType,
   AlertesClientsCronJobData,
   VisioBalayageJobData,
+  AvisJobData,
   SeoPilotageJobData,
   ChaineAnalyseJobData,
   ChaineSuiviJobData,
@@ -468,6 +470,27 @@ export const seoPilotageQueue: Queue<SeoPilotageJobData> | null = connection
       },
     })
   : null;
+
+/**
+ * Chantier « Avis » (L8) — file `avis` : balayage QUOTIDIEN des invitations d'avis
+ * (`server/reviews/balayage-invitations.ts`). `connection` est nulle si `BULLMQ_DISABLED`. `attempts: 1` :
+ * un passage raté est repris le lendemain, l'état vit en base. Le balayage lit lui-même les interrupteurs
+ * `avis.demandes.*` (éteints par défaut) : producteur branché ≠ e-mail envoyé.
+ */
+export const avisQueue: Queue<AvisJobData> | null = connection
+  ? new Queue<AvisJobData>(AVIS_QUEUE_NAME, {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 7 * 24 * 3600, count: 50 },
+        removeOnFail: { age: 30 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/** Cadence du balayage des invitations d'avis : tous les jours à 9 h, heure de Paris. */
+export const PATTERN_BALAYAGE_AVIS = "0 9 * * *";
 
 /** Cadence du balayage du dossier client : toutes les 5 minutes. */
 export const PATTERN_BALAYAGE_VISIO = "*/5 * * * *";
@@ -1934,6 +1957,23 @@ export async function bootRepeatableJobs(): Promise<void> {
       "balayage",
       { tick: new Date().toISOString() },
       { repeat: { pattern: PATTERN_BALAYAGE_VISIO }, jobId: "visio-balayage-cron" },
+    );
+  }
+
+  // ── Chantier « Avis » (L8) — balayage quotidien des invitations, 9 h Paris ──
+  // Purge EXHAUSTIVE d'abord (un seul répétable, cadence à jour), puis ajout. Interrupteurs
+  // `avis.demandes.*` éteints par défaut : le passage sort sans rien lire ni envoyer.
+  if (avisQueue) {
+    for (const existing of await avisQueue.getRepeatableJobs()) {
+      await avisQueue.removeRepeatableByKey(existing.key);
+    }
+    await avisQueue.add(
+      AVIS_INVITATIONS_JOB_NAME,
+      { tache: AVIS_INVITATIONS_JOB_NAME },
+      {
+        repeat: { pattern: PATTERN_BALAYAGE_AVIS, tz: "Europe/Paris" },
+        jobId: "avis-invitations-cron",
+      },
     );
   }
 
