@@ -29,6 +29,10 @@
 // tentait de COMPLÉTER un job dont il avait rendu le lock → erreurs « job not
 // in active state » (cf. bullmq/dist/esm/classes/worker.js : DelayedError est
 // intercepté et n'émet PAS l'event `failed`).
+import {
+  verifierConditionsAvantPorte,
+  verifierPorteSansTolerance,
+} from "@/server/content-gen/plan-365/publication-auto";
 import { appliquerPointFinalPorte } from "@/server/content-gen/porte-qualite-point-final-io";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { analyserArticleCas } from "@/server/content-gen/quality/controle-cas";
@@ -445,7 +449,19 @@ async function executePublishPipeline(
   // approbation HUMAINE (`reviewedBy` posé par la console), un contenu généré retourne en
   // relecture, sauf si l'autorisation explicite `publicationSansRelectureAutorisee` est posée
   // (retour arrière depuis la console). Rien n'est supprimé : la fiche repasse « pending ».
-  if (!existingArticle && !review.reviewedBy) {
+  // Plan 365, publication automatique (CONTENT_PLAN_365_PUBLICATION_AUTO, éteint par défaut) :
+  // origine + réglage + vérification des faits réussie. Ne libère QUE le plan 365 des deux
+  // gardes de relecture ci-dessous ; la porte qualité, rendue plus bas, a le dernier mot.
+  const autoPlan365 =
+    !existingArticle &&
+    !review.reviewedBy &&
+    verifierConditionsAvantPorte({
+      inputPayload: cgJob.inputPayload,
+      contentType: cgJob.contentType,
+      output,
+      env: process.env,
+    }).autorise;
+  if (!existingArticle && !review.reviewedBy && !autoPlan365) {
     const politiquesPublication = await readContentGenConfig<PolitiquesRelecture>("policies", {});
     if (relectureObligatoire(politiquesPublication)) {
       await logStepError(
@@ -471,7 +487,12 @@ async function executePublishPipeline(
   }
   // Plan 365 : garde indépendante de la politique (§ 8.3). Un contenu issu du plan sans
   // approbation HUMAINE retourne en relecture, même si la case « sans relecture » est cochée.
-  if (!existingArticle && !review.reviewedBy && relectureExigeeParOrigine(cgJob.inputPayload)) {
+  if (
+    !existingArticle &&
+    !review.reviewedBy &&
+    !autoPlan365 &&
+    relectureExigeeParOrigine(cgJob.inputPayload)
+  ) {
     await logStepError(
       cgJob.id,
       "validation",
@@ -613,6 +634,35 @@ async function executePublishPipeline(
   // Un article déjà inséré pour ce job (retry après insertion) n'est jamais retenu ici.
   if (!existingArticle) {
     const porte = await appliquerPointFinalPorte(cgJob.id, cgJob.contentType, output);
+    // Plan 365 sans humain : la porte doit avoir rendu « publier » (mode réel, aucun critère
+    // toléré). Report B17 et retenue : traités juste après (code précis). Tout autre cas : relecture.
+    if (autoPlan365 && porte.action !== "reporter" && porte.action !== "retenir") {
+      const decisionPorte = verifierPorteSansTolerance(porte);
+      if (!decisionPorte.autorise) {
+        await logStepError(
+          cgJob.id,
+          "validation",
+          `Publication automatique du plan 365 refusée (${decisionPorte.refus})`,
+          { plan365_auto: decisionPorte.refus },
+        );
+        await prisma.contentGenJob.update({
+          where: { id: cgJob.id },
+          data: {
+            status: "needs_review",
+            errorMessage: `plan365_auto_${decisionPorte.refus}`.slice(0, 500),
+          },
+        });
+        await prisma.reviewQueue.update({
+          where: { id: reviewQueueId },
+          data: {
+            status: "pending",
+            reviewNotes:
+              "[plan 365] publication automatique refusée : la porte qualité n'a pas tout validé, relecture humaine",
+          },
+        });
+        return;
+      }
+    }
     if (porte.action === "reporter") {
       console.log(
         JSON.stringify({ event: "publish_porte_report", jobId: cgJob.id, raison: porte.raison }),

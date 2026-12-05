@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 const drapeau = readFileSync(".github/workflows/coolify-drapeau.yml", "utf8");
 
 describe("drapeaux de l'équipe éditoriale et du plan 365", () => {
-  it.each(["CONTENT_EQUIPE_EDITORIALE", "CONTENT_PLAN_365"])(
+  it.each([
+    "CONTENT_EQUIPE_EDITORIALE",
+    "CONTENT_PLAN_365",
+    "CONTENT_PLAN_365_PUBLICATION_AUTO",
+  ])(
     "%s est dans la liste fermée, une seule fois",
     (cle) => {
       expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);
@@ -19,6 +23,11 @@ describe("drapeaux de l'équipe éditoriale et du plan 365", () => {
   });
   it("le plan 365 ne se pose que sur « worker » (seul l'orchestrateur le lit)", () => {
     expect(drapeau).toContain('[ "$CLE" = "CONTENT_PLAN_365" ] && [ "$CIBLE" != "worker" ]');
+  });
+  it("la publication automatique du plan 365 ne se pose que sur « worker »", () => {
+    expect(drapeau).toContain(
+      '[ "$CLE" = "CONTENT_PLAN_365_PUBLICATION_AUTO" ] && [ "$CIBLE" != "worker" ]',
+    );
   });
   it("aucune valeur particulière : seul le motif true|false s'applique", () => {
     expect(drapeau).not.toMatch(/CONTENT_EQUIPE_EDITORIALE[^\n]*essai/);

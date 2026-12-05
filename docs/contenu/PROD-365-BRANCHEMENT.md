@@ -339,7 +339,27 @@ Dans `content-publish-worker.ts`, à côté du filet « relecture obligatoire »
 export function relectureExigeeParOrigine(inputPayload: unknown): boolean; // vrai si un objet `plan365` est présent
 ```
 
-La règle « publication sans relecture » pour le plan ne pourra alors changer que par une PR, pas par une case. **Cette garde doit être en ligne avant le premier allumage** (§ 11).
+La règle « publication sans relecture » pour le plan ne pourra alors changer que par une PR, pas par une case (cf. § 8.4 : le réglage dédié `CONTENT_PLAN_365_PUBLICATION_AUTO` introduit par la décision du 2026-12-05). **Cette garde doit être en ligne avant le premier allumage** (§ 11).
+
+### 8.4 Publication automatique sous double condition (décision du propriétaire, 2026-12-05)
+
+Les § 8.2 et 8.3 interdisent toute publication du plan sans humain. Décision du propriétaire : un article du plan 365 (généré par l'API, ou déposé après rédaction hors application) se publie **automatiquement seulement si la vérification des faits ET la porte qualité réussissent toutes les deux** ; sinon il attend sa décision (`needs_review`).
+
+**Réglage dédié : `CONTENT_PLAN_365_PUBLICATION_AUTO`**, ÉTEINT par défaut, vaut « true » exact (tout autre valeur = éteint). Il se pose par `coolify-drapeau.yml` (`true|false`, cible **worker** seulement : lu par les workers de génération, de boucle qualité et de publication). Il ne vaut **que** pour l'origine `plan365` (`inputPayload.plan365`) : aucun autre contenu n'est ouvert, et la case « publication sans relecture » (`publicationSansRelectureAutorisee`) ne libère toujours pas le plan.
+
+Publication automatique **seulement si toutes** ces conditions tiennent (règle pure : `src/server/content-gen/plan-365/publication-auto.ts`, échec fermé) :
+
+| Condition                                            | Refus (`errorMessage`, relecture humaine)                                                                                                                                                           |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Origine plan 365 + réglage                           | `relecture_humaine_plan_365` (réglage éteint)                                                                                                                                                       |
+| Vérification des faits allumée                       | éteinte (drapeaux `CONTENT_GEN_FACTCHECK_CLAUDE`, `CONTENT_GEN_BLOG_CLAUDE`, type dans `CONTENT_GEN_CLAUDE_TYPES`) : relecture                                                                      |
+| Verdict de vérification PRÉSENT et réussi            | marqueur `factCheckClaudePasse` absent (absent, en erreur, partiel, phrases non vérifiées) : `fact_check_claude_non_passe`                                                                          |
+| Porte qualité en mode bloquant, aucun critère toléré | `CONTENT_PORTE_QUALITE` éteint : `plan365_auto_porte_eteinte` ; verdict non « publiable » : `plan365_auto_porte_non_publiable` ; motif ou critère hors « ok » : `plan365_auto_porte_critere_tolere` |
+| Aucun autre filet                                    | interdits de doctrine, Journée IA, contrôle des cas, doublons, plafonds (B17, plafond du jour) : inchangés, ils s'appliquent après                                                                  |
+
+Où se décide quoi : le worker de génération (et la boucle qualité) ne routent vers « approuvé » que si le réglage, la vérification des faits, l'absence de blocage dur et la note ≥ seuil sont réunis ; le worker de **publication** rejoue tout, puis exige le verdict de la porte rendu par le point final. Un contenu approuvé par un humain (`reviewedBy`) n'est pas concerné.
+
+⚠️ **À savoir avant d'allumer** : il faut allumer **à la fois** `CONTENT_PORTE_QUALITE` et la vérification des faits ; sans eux le plan reste en relecture. Retour arrière : poser `CONTENT_PLAN_365_PUBLICATION_AUTO=false` (aucune migration, rien n'est dépublié). Ce réglage n'est **pas** allumé par la PR qui l'introduit.
 
 ---
 

@@ -12,6 +12,7 @@
  * pour identifier patterns de re-prompt utiles.
  */
 
+import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
@@ -463,6 +464,12 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     doctrineCheckPassed: dbJob.doctrineCheckPassed,
     isRss,
     policies,
+    plan365AutoPublication: verifierConditionsAvantPorte({
+      inputPayload: dbJob.inputPayload,
+      contentType: dbJob.contentType,
+      output: dbJob.outputJsonRaw,
+      env: process.env,
+    }).autorise,
   });
   // Offre « Journée IA » : jamais d'auto-publication sur verdict du juge, quelle que soit la
   // note. Le contenu reste en relecture humaine (et ne squatte pas la clé `publish-<id>`).
