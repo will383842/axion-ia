@@ -52,7 +52,8 @@ export function NewsControlV2({
     // Une case décochée n'est PAS transmise → on lit explicitement le checkbox.
     await updatePolicies({
       ...cfg,
-      newsAutoPublish: formData.get("newsAutoPublish") === "on",
+      // Sans effet (2026-12-05) : la valeur enregistrée est conservée par `updatePolicies`.
+      newsAutoPublish: cfg.newsAutoPublish,
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? cfg.rssMaxPerDay),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? cfg.rssMaxAgeDays),
     });
@@ -121,19 +122,17 @@ export function NewsControlV2({
       <AdminCard>
         <form action={save}>
           <div className="admin-field">
-            <label className="admin-label">
-              <input type="checkbox" name="newsAutoPublish" defaultChecked={cfg.newsAutoPublish} />{" "}
-              Publier automatiquement les actualités (Google News) — décoché = les news partent en
-              file de relecture avant mise en ligne
-            </label>
+            <p className="admin-label">
+              <strong>
+                Aucune actualité n’est publiée sans la validation explicite d’une personne.
+              </strong>
+            </p>
             <p className="admin-meta-block">
-              {cfg.publicationSansRelectureAutorisee === true
-                ? null
-                : "⚠️ Sans effet tant que « Autoriser la publication sans relecture » (Règles de publication) est décoché : toutes les actualités partent en relecture. "}
-              Quand activé, une actualité est publiée dès que son score qualité atteint{" "}
-              <strong>{cfg.rssAutoPublishMinScore}</strong> (réglable dans Policies). En dessous,
-              elle part en relecture. L&apos;anti-plagiat vs source (Jaccard{" "}
-              {cfg.plagiarismJaccardRss}) reste toujours actif.
+              Toutes les actualités générées partent en relecture (/review-queue), quelle que soit
+              leur note de qualité. L’ancien interrupteur « publier automatiquement » est conservé
+              en base (actuellement {cfg.newsAutoPublish ? "coché" : "décoché"}) mais n’a plus aucun
+              effet. L&apos;anti-plagiat vs source (Jaccard {cfg.plagiarismJaccardRss}) reste
+              toujours actif.
             </p>
           </div>
 

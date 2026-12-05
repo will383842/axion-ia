@@ -52,6 +52,8 @@ vi.mock("@/server/actions/content-gen/_settings", () => ({
 // corrigée le 2026-08-15, on veut la tester pour de vrai. `msSinceStartOfDay`
 // est figé à 900 000 ms = 15 min = exactement un tick après minuit, ce qui rend
 // les budgets attendus lisibles (1/96ᵉ de la cible du jour).
+import { msSinceStartOfDay } from "@/server/content-gen/scheduler/anti-burst";
+
 vi.mock("@/server/content-gen/scheduler/anti-burst", async () => {
   const actual = await vi.importActual<typeof import("@/server/content-gen/scheduler/anti-burst")>(
     "@/server/content-gen/scheduler/anti-burst",
@@ -197,8 +199,9 @@ beforeEach(() => {
     // fichier testent le RYTHME propre à la campagne. Le plafond global a son
     // propre scénario (P0ter), où il est ramené à sa valeur réelle.
     if (key === "daily_generation_cap") return { maxPerDay: 100_000 };
-    // C2 : relecture obligatoire plafonne la génération à 3/jour ; ces scénarios testent le
-    // rythme de la campagne, donc on lève le plafond C2 (retour arrière explicite).
+    // 2026-12-05 : la case « sans relecture » n'a plus d'effet, la génération reste plafonnée à
+    // 3/jour (relecture humaine obligatoire). On la fournit « cochée » pour PROUVER qu'elle ne
+    // relève plus le plafond ; les scénarios de rythme tiennent compte du plafond de 3.
     if (key === "policies") return { publicationSansRelectureAutorisee: true };
     return {};
   });
@@ -332,8 +335,16 @@ describe("Orchestrator — per-campaign dailyArticles budget (Phase 4)", () => {
     });
     campaignFindManyMock.mockResolvedValue([campaign]);
 
-    const fn = getProcessor();
-    await fn(MOCK_JOB);
+    // Plafond permanent de 3 articles/jour (relecture humaine, case « sans relecture » sans effet) :
+    // à 15 min de minuit le budget global n'ouvre qu'un job. On se place en fin de journée pour que
+    // le rythme anti-rafale ouvre le budget du jour : le test mesure le rythme de la campagne.
+    vi.mocked(msSinceStartOfDay).mockReturnValueOnce(86_000_000); // 1er appel = budget GLOBAL
+    try {
+      const fn = getProcessor();
+      await fn(MOCK_JOB);
+    } finally {
+      vi.mocked(msSinceStartOfDay).mockReturnValue(900_000);
+    }
 
     expect(contentGenJobCreateMock).toHaveBeenCalledTimes(2);
   });

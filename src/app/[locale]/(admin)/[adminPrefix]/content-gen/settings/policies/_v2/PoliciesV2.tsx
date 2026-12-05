@@ -30,12 +30,12 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
       plagiarismJaccardInternal: Number(formData.get("plagiarismJaccardInternal") ?? 0),
       plagiarismJaccardRss: Number(formData.get("plagiarismJaccardRss") ?? 0),
       tier3RetentionDays: Number(formData.get("tier3RetentionDays") ?? 0),
-      factoryAutoPublishAllBlogTypes: formData.get("factoryAutoPublishAllBlogTypes") === "on",
+      // Sans effet (2026-12-05) : la valeur enregistrée est conservée par `updatePolicies`.
+      factoryAutoPublishAllBlogTypes: cfg.factoryAutoPublishAllBlogTypes,
       factoryAutoPromoteTier1MinScore: Number(formData.get("factoryAutoPromoteTier1MinScore") ?? 0),
       rssMaxPerDay: Number(formData.get("rssMaxPerDay") ?? 20),
       rssMaxAgeDays: Number(formData.get("rssMaxAgeDays") ?? 3),
-      newsAutoPublish: formData.get("newsAutoPublish") === "on",
-      publicationSansRelectureAutorisee: formData.get("publicationSansRelectureAutorisee") === "on",
+      newsAutoPublish: cfg.newsAutoPublish,
     });
   }
 
@@ -49,16 +49,26 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
       <AdminCard>
         <form action={save}>
           <div className="admin-field">
+            <p className="admin-label">
+              <strong>
+                Aucun article n’est publié sans la validation explicite d’une personne.
+              </strong>{" "}
+              Blog, actualités, guides, plan 365 : tout contenu généré attend son approbation dans
+              /review-queue, et la génération est plafonnée à 3 contenus par jour (actualités RSS
+              comprises). Ce n’est plus un réglage : l’ancienne case « publication sans relecture »
+              et les deux cases d’auto-publication sont conservées en base mais n’ont aucun effet.
+            </p>
+          </div>
+
+          <div className="admin-field">
             <label className="admin-label">
               <input
                 type="checkbox"
-                name="publicationSansRelectureAutorisee"
-                defaultChecked={cfg.publicationSansRelectureAutorisee === true}
+                checked={cfg.publicationSansRelectureAutorisee === true}
+                disabled
+                readOnly
               />{" "}
-              Autoriser la publication SANS relecture humaine (retour arrière). Décoché (par défaut)
-              = tout contenu généré attend sa validation dans /review-queue, les deux cases
-              d’auto-publication ci-dessous n’ont alors aucun effet, et la génération est plafonnée
-              à 3 contenus par jour (actualités RSS comprises).
+              Ancienne autorisation « sans relecture » (valeur conservée, sans effet)
             </label>
           </div>
 
@@ -66,12 +76,12 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
             <label className="admin-label">
               <input
                 type="checkbox"
-                name="factoryAutoPublishAllBlogTypes"
-                defaultChecked={cfg.factoryAutoPublishAllBlogTypes}
+                checked={cfg.factoryAutoPublishAllBlogTypes}
+                disabled
+                readOnly
               />{" "}
-              Full auto-publish (sans effet sans l’autorisation ci-dessus) — publie TOUS les types
-              automatiquement, sans relecture (décocher = repasse en validation manuelle via
-              /review-queue)
+              Ancien interrupteur « full auto-publish » (valeur conservée, sans effet : aucun type
+              de contenu ne se publie sans validation)
             </label>
           </div>
 
@@ -93,9 +103,9 @@ export function PoliciesV2({ cfg }: Props): React.ReactElement {
 
           <div className="admin-field">
             <label className="admin-label">
-              <input type="checkbox" name="newsAutoPublish" defaultChecked={cfg.newsAutoPublish} />{" "}
-              Auto-publier les news en Actualités (Google News) — décoché = review queue (cf. onglet
-              Actualités, pôle Lancer)
+              <input type="checkbox" checked={cfg.newsAutoPublish} disabled readOnly /> Ancien
+              interrupteur « auto-publier les news » (valeur conservée, sans effet : les actualités
+              attendent leur validation dans /review-queue)
             </label>
           </div>
 

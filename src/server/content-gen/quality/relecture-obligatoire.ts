@@ -5,35 +5,36 @@
  * lue par le worker de génération, la boucle qualité, le worker de publication,
  * l'orchestrateur et le script des pages villes.
  *
- * Décision de Will : qualité avant volume. Un contenu généré n'est plus publié sans
- * relecture humaine. On n'accélère que si Google et les IA suivent (§ 5, passage à
- * l'automatique par type, éteint tant que la chaîne n'est pas livrée).
- *
- * ── Pourquoi une autorisation EXPLICITE et pas seulement un défaut à faux ──
- * Les interrupteurs `factoryAutoPublishAllBlogTypes` et `newsAutoPublish` valaient
- * « vrai » par défaut et la configuration `policies` enregistrée en base peut déjà
- * contenir « vrai » : changer le défaut du code ne l'arrêterait pas. L'arrêt passe donc
- * par un réglage de plus, `publicationSansRelectureAutorisee`, ABSENT = non autorisé.
- * Pour rétablir l'ancien comportement : cocher la case dans la console
- * (Contenu → Règles de publication) ; les deux interrupteurs historiques redeviennent alors
- * effectifs, tels qu'ils sont enregistrés. Rien n'est supprimé ni désindexé.
+ * Décision de Will (2026-12-05, « OUI A ») : AUCUN article ne se publie sans la validation
+ * explicite d'une personne. La règle n'a plus d'exception :
+ *  - `publicationSansRelectureAutorisee` (case console) reste enregistré en base mais n'a
+ *    AUCUN effet ; les interrupteurs historiques `factoryAutoPublishAllBlogTypes` et
+ *    `newsAutoPublish` non plus (rien n'est supprimé, rien ne se lit) ;
+ *  - la double condition du plan 365 (`CONTENT_PLAN_365_PUBLICATION_AUTO`) est neutralisée
+ *    (voir plan-365/publication-auto.ts) ;
+ *  - le worker de publication exige un valideur humain réel (`validation-humaine.ts`).
  */
 
 import { ARTICLES_MAX_JOUR_DEFAUT } from "../scheduler/anti-burst";
+import { validateurHumainReel } from "./validation-humaine";
 
 /** Sous-ensemble de `policies` (clé ContentGenConfig) utile à la décision. */
 export interface PolitiquesRelecture {
   readonly factoryAutoPublishAllBlogTypes?: boolean;
   readonly newsAutoPublish?: boolean;
-  /** Réglage C2 : sans lui à `true`, aucun contenu généré ne se publie sans relecture. */
+  /** Conservé en base, SANS EFFET (2026-12-05) : aucun contenu ne se publie sans validation humaine. */
   readonly publicationSansRelectureAutorisee?: boolean;
 }
 
 /** Plafond du jour hérité (même valeur que `DEFAULT_DAILY_GENERATION_CAP`, sans import circulaire). */
 const PLAFOND_HERITE_DEFAUT = 20;
 
-export function sansRelectureAutorisee(p: PolitiquesRelecture | null | undefined): boolean {
-  return p?.publicationSansRelectureAutorisee === true;
+/**
+ * Toujours faux. Le réglage `publicationSansRelectureAutorisee` est conservé en base mais ne
+ * libère plus rien (décision de Will, 2026-12-05). Le paramètre n'est lu que pour la signature.
+ */
+export function sansRelectureAutorisee(_p: PolitiquesRelecture | null | undefined): boolean {
+  return false;
 }
 
 export function relectureObligatoire(p: PolitiquesRelecture | null | undefined): boolean {
@@ -51,40 +52,26 @@ export function relectureExigeeParOrigine(inputPayload: unknown): boolean {
   return typeof p === "object" && p !== null && !Array.isArray(p);
 }
 
-/** Blog (tous types hors actualités RSS) : auto-publication seulement si autorisée ET activée. */
+/** Blog : plus aucune auto-publication (toujours faux ; réglage conservé sans effet). */
 export function autoPublicationBlogActive(p: PolitiquesRelecture | null | undefined): boolean {
-  return sansRelectureAutorisee(p) && p?.factoryAutoPublishAllBlogTypes === true;
+  return sansRelectureAutorisee(p) && p?.factoryAutoPublishAllBlogTypes === true; // toujours faux
 }
 
-/** Actualités RSS : idem. */
+/** Actualités RSS : idem, toujours faux. */
 export function autoPublicationNewsActive(p: PolitiquesRelecture | null | undefined): boolean {
   return sansRelectureAutorisee(p) && p?.newsAutoPublish === true;
 }
 
 /**
  * Tier d'un contenu à sa publication. Une approbation humaine (`reviewedBy` posé par la
- * console) reste un feu vert délibéré : indexable. Un contenu jamais relu ne naît plus
- * indexable (il reste en ligne, `noindex,follow`, et le cycle de vie le promeut selon ses
- * résultats). En pratique, tant que la relecture est obligatoire, un contenu non relu
- * n'arrive même pas jusque-là (filet du worker de publication).
+ * console) est un feu vert délibéré : indexable. Sans valideur réel, tier 2 (`noindex,follow`) :
+ * ce cas ne devrait plus arriver (le worker de publication refuse), le tier reste la prudence.
+ * Il n'existe plus de naissance indexable sans humain (la double condition du plan 365 est retirée).
  */
 export function tierNaissancePublication(input: {
   readonly reviewedBy: string | null | undefined;
-  /**
-   * Décision du propriétaire (2026-12-05, Q2) : SEUL cas sans relecture humaine qui naît
-   * indexable — un article du plan 365 publié automatiquement après que la vérification des
-   * faits ET la porte qualité ont réussi. Ce booléen ne doit JAMAIS venir de l'entrée du job :
-   * l'appelant le calcule au moment de publier, par `doubleConditionPlan365Verifiee`, depuis
-   * la sortie générée par le serveur et le verdict de la porte rendu à l'instant. Absent = faux.
-   */
-  readonly doubleConditionPlan365Verifiee?: boolean;
 }): "tier_1_indexable" | "tier_2_noindex_follow" {
-  if (typeof input.reviewedBy === "string" && input.reviewedBy.trim().length > 0) {
-    return "tier_1_indexable";
-  }
-  return input.doubleConditionPlan365Verifiee === true
-    ? "tier_1_indexable"
-    : "tier_2_noindex_follow";
+  return validateurHumainReel(input.reviewedBy) ? "tier_1_indexable" : "tier_2_noindex_follow";
 }
 
 /**

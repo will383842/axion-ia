@@ -11,6 +11,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { autoPublicationBlogActive, autoPublicationNewsActive } from "../relecture-obligatoire";
 import {
   CHEMINS_PUBLICATION_ARTICLE,
   ValidationHumaineAbsenteError,
@@ -39,8 +40,7 @@ function lister(dossier: string, sortie: string[] = []): string[] {
 function appelsEcritureArticle(src: string): string[] {
   const sorties: string[] = [];
   const re = /\barticle\.(create|createMany|update|updateMany|upsert)\s*\(/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(src)) !== null) {
+  while (re.exec(src) !== null) {
     let prof = 1;
     let i = re.lastIndex;
     while (i < src.length && prof > 0) {
@@ -63,7 +63,16 @@ function fichiersQuiPublientUnArticle(): string[] {
   for (const d of DOSSIERS) {
     for (const f of lister(join(RACINE, d))) {
       const src = readFileSync(join(RACINE, f), "utf8");
-      const ecrit = appelsEcritureArticle(src).some((a) => /["']published["']|PublishStatus/.test(a));
+      // Un statut peut aussi arriver par une variable (`data: articleData`, `as PublishStatus`) :
+      // un payload OPAQUE est traité comme publiant, car on ne peut pas prouver le contraire.
+      const appels = appelsEcritureArticle(src);
+      const ecrit =
+        appels.some(
+          (a) =>
+            /["']published["']|PublishStatus/.test(a) ||
+            /\bdata:\s*[A-Za-z_][\w.]*\s*[,})]/.test(a),
+        ) ||
+        (appels.length > 0 && /\bas\s+PublishStatus\b/.test(src));
       if (ecrit || sqlBrutPublieUnArticle(src)) trouves.push(f);
     }
   }
@@ -135,6 +144,58 @@ describe("inventaire des chemins qui publient un Article", () => {
         `${f} publie un Article hors du worker de publication`,
       ).toBe(false);
     }
+  });
+});
+
+describe("fiches de relecture « approved » : qui peut les poser", () => {
+  const HUMAINS = [
+    "src/server/actions/content-gen/review.ts",
+    "src/server/content-gen/depot/approbation-io.ts",
+  ];
+  // Écrivent « approved » SANS valideur (auto-approbation du juge, du RSS, du full-auto). Ces
+  // chemins sont inatteignables (leurs interrupteurs sont sans effet, voir relecture-obligatoire.ts)
+  // ET inoffensifs : le worker de publication refuse toute fiche sans valideur réel.
+  const AUTOMATIQUES_INERTES = [
+    "src/server/queue/workers/content-gen-worker.ts",
+    "src/server/queue/workers/content-quality-improver-worker.ts",
+  ];
+  const ecrivains = DOSSIERS.flatMap((d) => lister(join(RACINE, d)))
+    .filter((f) =>
+      /reviewQueue\.(create|update|updateMany|upsert)/.test(readFileSync(join(RACINE, f), "utf8")),
+    )
+    .filter((f) =>
+      /status:\s*"approved"|status:\s*reviewStatus/.test(readFileSync(join(RACINE, f), "utf8")),
+    )
+    .sort();
+
+  it("seuls ces fichiers peuvent poser une fiche « approved » (un nouveau échoue ici)", () => {
+    expect(ecrivains).toEqual([...HUMAINS, ...AUTOMATIQUES_INERTES].sort());
+  });
+
+  it("les chemins humains posent reviewedBy avec un compte, pas un texte", () => {
+    for (const f of HUMAINS) {
+      const src = readFileSync(join(RACINE, f), "utf8");
+      expect(src, f).toMatch(/reviewedBy:\s*(session\.userId|validateurId)/);
+    }
+  });
+
+  it("les chemins automatiques ne peuvent plus être atteints : aucun réglage ne les ouvre", () => {
+    const tous = {
+      publicationSansRelectureAutorisee: true,
+      factoryAutoPublishAllBlogTypes: true,
+      newsAutoPublish: true,
+    };
+    expect(autoPublicationBlogActive(tous)).toBe(false);
+    expect(autoPublicationNewsActive(tous)).toBe(false);
+  });
+
+  it("le worker de publication refuse une fiche sans valideur réel, même « approved »", () => {
+    const src = readFileSync(
+      join(RACINE, "src/server/queue/workers/content-publish-worker.ts"),
+      "utf8",
+    );
+    expect(src).toMatch(/validateurHumainReel\(review\.reviewedBy\)/);
+    expect(src).toContain("validation_humaine_absente");
   });
 });
 

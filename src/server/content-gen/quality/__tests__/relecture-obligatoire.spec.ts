@@ -1,8 +1,9 @@
 /**
  * C2 / C2c — « Arrêter la publication faible » (CONCEPTION-CHAINE-EDITORIALE-IA.md § 12).
  *
- * Preuve : un contenu généré n'est plus publié sans relecture humaine, par défaut,
- * y compris quand une ancienne configuration enregistrée dit encore « auto-publier ».
+ * Preuve (durcie le 2026-12-05, décision de Will « OUI A ») : aucun contenu n'est publié sans
+ * validation humaine, SANS EXCEPTION : ni la case console « publication sans relecture », ni les
+ * anciens interrupteurs enregistrés en base, ni une réunion de tous les réglages à « vrai ».
  */
 import { describe, expect, it } from "vitest";
 import { resolveJudgeOutcome } from "../judge-outcome";
@@ -13,6 +14,7 @@ import {
   plafondActualitesEffectif,
   relectureExigeeParOrigine,
   relectureObligatoire,
+  sansRelectureAutorisee,
   tierNaissancePublication,
   statutPageVilleApresGeneration,
 } from "../relecture-obligatoire";
@@ -39,15 +41,16 @@ describe("relecture obligatoire par défaut", () => {
     expect(autoPublicationNewsActive(ancienne)).toBe(false);
   });
 
-  it("retour arrière : autorisation explicite + interrupteur du type", () => {
-    const retour = {
+  it("la case « sans relecture » est conservée mais SANS EFFET, même avec tous les interrupteurs à vrai", () => {
+    const toutAVrai = {
       publicationSansRelectureAutorisee: true,
       factoryAutoPublishAllBlogTypes: true,
       newsAutoPublish: true,
     };
-    expect(autoPublicationBlogActive(retour)).toBe(true);
-    expect(autoPublicationNewsActive(retour)).toBe(true);
-    expect(autoPublicationNewsActive({ ...retour, newsAutoPublish: false })).toBe(false);
+    expect(sansRelectureAutorisee(toutAVrai)).toBe(false);
+    expect(relectureObligatoire(toutAVrai)).toBe(true);
+    expect(autoPublicationBlogActive(toutAVrai)).toBe(false);
+    expect(autoPublicationNewsActive(toutAVrai)).toBe(false);
   });
 });
 
@@ -71,41 +74,37 @@ describe("verdict du juge : un contenu validé par la machine va en relecture", 
       }),
     ).toBe("needs_review");
   });
-  it("retour arrière explicite → approved", () => {
-    expect(
-      resolveJudgeOutcome({
-        ...verdictPublier,
-        isRss: false,
-        policies: {
-          publicationSansRelectureAutorisee: true,
-          factoryAutoPublishAllBlogTypes: true,
-        },
-      }),
-    ).toBe("approved");
+  it("tous les réglages à vrai, y compris la case « sans relecture » → needs_review, jamais approved", () => {
+    for (const isRss of [false, true]) {
+      expect(
+        resolveJudgeOutcome({
+          ...verdictPublier,
+          isRss,
+          policies: {
+            publicationSansRelectureAutorisee: true,
+            factoryAutoPublishAllBlogTypes: true,
+            newsAutoPublish: true,
+          },
+        }),
+      ).toBe("needs_review");
+    }
   });
 });
 
 describe("tier de naissance", () => {
-  it("relu par un humain → indexable", () => {
-    expect(tierNaissancePublication({ reviewedBy: "user_1" })).toBe("tier_1_indexable");
+  it("validé par un humain réel (identifiant de compte) → indexable", () => {
+    expect(tierNaissancePublication({ reviewedBy: "0b9f2d6e-3c4a-4f1b-9a52-7d1e8c3a4b60" })).toBe(
+      "tier_1_indexable",
+    );
   });
-  it("jamais relu → plus de tier_1 forcé", () => {
-    expect(tierNaissancePublication({ reviewedBy: null })).toBe("tier_2_noindex_follow");
-    expect(tierNaissancePublication({ reviewedBy: "" })).toBe("tier_2_noindex_follow");
-    expect(tierNaissancePublication({ reviewedBy: "   " })).toBe("tier_2_noindex_follow");
-  });
-  it("preuve de la double condition plan 365 : seul `true` exact libère l'indexation", () => {
-    expect(
-      tierNaissancePublication({ reviewedBy: null, doubleConditionPlan365Verifiee: true }),
-    ).toBe("tier_1_indexable");
-    for (const v of [false, undefined, "true", 1] as unknown[]) {
-      expect(
-        tierNaissancePublication({
-          reviewedBy: null,
-          doubleConditionPlan365Verifiee: v as boolean,
-        }),
-      ).toBe("tier_2_noindex_follow");
+  it("jamais validé, ou nom système → tier 2, jamais tier 1", () => {
+    for (const v of [null, undefined, "", "   ", "auto", "system", "plan365", "user_1"]) {
+      expect(tierNaissancePublication({ reviewedBy: v }), String(v)).toBe("tier_2_noindex_follow");
     }
+  });
+  it("la double condition du plan 365 ne libère plus rien : un ancien appelant n'obtient aucun tier 1", () => {
+    const ancienAppel = { reviewedBy: null, doubleConditionPlan365Verifiee: true };
+    expect(tierNaissancePublication(ancienAppel)).toBe("tier_2_noindex_follow");
   });
 });
 
@@ -118,11 +117,11 @@ describe("plafond de génération", () => {
   it("jamais relevé : un plafond stocké plus bas reste", () => {
     expect(plafondGenerationEffectif({ maxPerDay: 1 }, {})).toBe(1);
   });
-  it("retour arrière : plafond d'avant", () => {
+  it("la case « sans relecture » ne relève plus le plafond", () => {
     expect(
       plafondGenerationEffectif({ maxPerDay: 15 }, { publicationSansRelectureAutorisee: true }),
-    ).toBe(15);
-    expect(plafondGenerationEffectif(null, { publicationSansRelectureAutorisee: true })).toBe(20);
+    ).toBe(3);
+    expect(plafondGenerationEffectif(null, { publicationSansRelectureAutorisee: true })).toBe(3);
   });
 });
 
@@ -171,10 +170,10 @@ describe("plafond des actualités RSS", () => {
     expect(plafondActualitesEffectif(0, {})).toBe(0);
     expect(plafondActualitesEffectif(-1, {})).toBe(0);
   });
-  it("retour arrière : plafond d'avant", () => {
-    expect(plafondActualitesEffectif(10, { publicationSansRelectureAutorisee: true })).toBe(10);
+  it("la case « sans relecture » ne relève plus le plafond", () => {
+    expect(plafondActualitesEffectif(10, { publicationSansRelectureAutorisee: true })).toBe(2);
     expect(plafondActualitesEffectif(undefined, { publicationSansRelectureAutorisee: true })).toBe(
-      5,
+      2,
     );
   });
 });

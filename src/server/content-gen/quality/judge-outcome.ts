@@ -12,11 +12,7 @@
  * boucle qualité »), restée ouverte pour tous les autres types de contenu.
  */
 
-import {
-  autoPublicationBlogActive,
-  autoPublicationNewsActive,
-  type PolitiquesRelecture,
-} from "./relecture-obligatoire";
+import type { PolitiquesRelecture } from "./relecture-obligatoire";
 
 /** Sous-ensemble de `policies` (clé ContentGenConfig) utile à la décision. */
 export interface AutoPublishPolicies extends PolitiquesRelecture {
@@ -32,12 +28,6 @@ export interface JudgeOutcomeInput {
   readonly doctrineCheckPassed: boolean | null;
   readonly isRss: boolean;
   readonly policies: AutoPublishPolicies;
-  /**
-   * Plan 365 : les conditions de publication automatique avant la porte sont réunies
-   * (`verifierConditionsAvantPorte`). Ouvre « approuvé » pour ce seul contenu ; la porte est
-   * rejouée à la publication. Absent = faux.
-   */
-  readonly plan365AutoPublication?: boolean;
 }
 
 export type JudgeOutcome =
@@ -50,7 +40,7 @@ export type JudgeOutcome =
  *  - juge absent (API down) → jamais d'auto-publication (`judgeRan`)
  *  - `blockingFail` persisté (dedup sémantique, benefit-gate, plagiat, intent,
  *    doctrine) → `needs_review`, quel que soit le verdict
- *  - toggles `factoryAutoPublishAllBlogTypes` / `newsAutoPublish` respectés
+ *  - 2026-12-05 : le verdict « publier » ne donne JAMAIS `approved` (validation humaine obligatoire)
  */
 export function resolveJudgeOutcome(input: JudgeOutcomeInput): JudgeOutcome {
   if (input.verdict === "reject") return "quarantined_critical";
@@ -61,12 +51,9 @@ export function resolveJudgeOutcome(input: JudgeOutcomeInput): JudgeOutcome {
     // `doctrineCheckPassed === false` ⇒ blockingFail : doublon sémantique,
     // bénéfice insuffisant, plagiat, intent — jamais d'auto-publication.
     if (input.doctrineCheckPassed === false) return "needs_review";
-    // C2 (2026-11) : relecture d'abord. Absent ou « vrai » hérité ne suffit plus : il faut
-    // l'autorisation explicite `publicationSansRelectureAutorisee` (cf. relecture-obligatoire.ts).
-    const allowed = input.isRss
-      ? autoPublicationNewsActive(input.policies)
-      : autoPublicationBlogActive(input.policies);
-    return allowed || input.plan365AutoPublication === true ? "approved" : "needs_review";
+    // Décision de Will (2026-12-05) : un verdict « publier » du juge ne publie jamais. Le contenu
+    // attend la validation explicite d'une personne (`needs_review`), quel que soit le réglage.
+    return "needs_review";
   }
   return "needs_review";
 }
