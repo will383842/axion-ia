@@ -28,6 +28,7 @@ import { construireHubEquipe } from "@/lib/equipe/hub";
 import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
   HUB_APPORTEURS_LIEN,
+  HUB_STATUT_LIGNE,
   HUB_DATE_MAJ,
   HUB_FAQ,
   HUB_FAQ_TITRE,
@@ -208,6 +209,10 @@ export default async function HubEquipePage({ params }: Props) {
           </p>
         </Container>
       </aside>
+
+      <Container className="max-w-3xl pb-8">
+        <p className="text-fg-soft text-xs leading-relaxed">{HUB_STATUT_LIGNE}</p>
+      </Container>
     </>
   );
 }

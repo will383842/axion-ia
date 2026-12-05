@@ -13,6 +13,7 @@
  * critère « non évalué » (échec fermé, § 3 règle 2) ; c'est visible à l'écran, pas caché.
  */
 
+import { lireApportsConserves } from "./apports";
 import { enTeteDePage } from "./html";
 import { evaluerPorte } from "./porte";
 import { REGLAGES_PAR_DEFAUT, ReglagesPorteSchema, type ReglagesPorte } from "./reglages";
@@ -73,6 +74,7 @@ export function contenuDepuisSortie(
     // réponse directe). La porte évalue la page telle qu'elle est rendue, pas le corps nu.
     enTetePage: enTetePourType(contentType, titre, texte(s.metaDescription), directAnswer),
     directAnswer,
+    apportsConserves: lireApportsConserves(s.apportsMarques),
     keyTakeaway: texte(s.keyTakeaway),
     champsSupplementaires: champsSupplementaires(s),
     // Auteur et date sont fixés à la publication (organisation du site, jour de publication) :

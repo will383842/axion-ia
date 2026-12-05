@@ -156,8 +156,8 @@ describe("CarteFrance (rendu HTML)", () => {
     const liens = c.querySelectorAll("svg a");
     expect(liens).toHaveLength(4);
     const paul = c.querySelector("svg a[href='/fr/equipe/paul']")!;
-    expect(paul.getAttribute("aria-label")).toBe("Paul, Apporteur d'affaires, Nice");
-    expect(paul.querySelector("title")?.textContent).toBe("Paul, Apporteur d'affaires, Nice");
+    expect(paul.getAttribute("aria-label")).toBe("Paul, Collaborateur, Nice");
+    expect(paul.querySelector("title")?.textContent).toBe("Paul, Collaborateur, Nice");
   });
   it("cibles de 12 de rayon, couleurs par jetons, pas de bleu", () => {
     const html = rendu().innerHTML;
@@ -171,7 +171,7 @@ describe("CarteFrance (rendu HTML)", () => {
   it("légende : une entrée par catégorie présente, avec son nombre", () => {
     const l = rendu().querySelector("ul[aria-label='Légende de la carte']")!;
     expect(l.querySelectorAll("li")).toHaveLength(4);
-    expect(l.textContent).toContain("Apporteurs d'affaires");
+    expect(l.textContent).toContain("Collaborateurs");
     expect(l.textContent).toContain("(1)");
   });
   it("liste équivalente : régions puis villes, chaque nom est un lien HTML", () => {

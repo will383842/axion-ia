@@ -116,6 +116,10 @@ on:
           # Challenges d'apporteurs (invitation libre). Cible : le site. Éteints par défaut.
           - "APPORTEUR_CHALLENGES_CONSOLE_ENABLED"
           - "APPORTEUR_CHALLENGES_ESPACE_ENABLED"
+          # Annonce d'un challenge par e-mail et constat des primes : le site décide (publication), le worker
+          # envoie (annonce) ou constate (primes). Cible : les-deux. Valeurs : true | false. ÉTEINTS par défaut.
+          - "APPORTEUR_CHALLENGES_ANNONCE_ENABLED"
+          - "APPORTEUR_CHALLENGES_PRIMES_ENABLED"
           # Changement de RIB par l'apporteur (gel des virements tant qu'une demande est ouverte, #2453).
           # Cible : site seulement (cf. `src/env.ts`). Valeurs : true | false. ÉTEINT par défaut.
           - "APPORTEUR_CHANGEMENT_IBAN_ENABLED"
@@ -302,6 +306,9 @@ jobs:
           # le worker agit, la console affiche le même état (sinon elle dirait « éteintes » à tort).
           # Synchro CRM v3 : site ET worker redéployés ensemble (le worker rattrape et lirait l'ancien format).
           if [[ "$CLE" =~ ^SYNCHRO_CRM_V3(_NEWSLETTER_OPTIN|_ORIGINES_SUIVANTES)?$ ]] && [ "$CIBLE" != "les-deux" ]; then
+            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          fi
+          if [[ "$CLE" =~ ^APPORTEUR_CHALLENGES_(ANNONCE|PRIMES)_ENABLED$ ]] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           if [[ "$CLE" =~ ^(CITABILITE_ENABLED|BING_RELEVE_ENABLED|MAJ_ARTICLES_OPPORTUNITES)$ ]] && [ "$CIBLE" != "les-deux" ]; then

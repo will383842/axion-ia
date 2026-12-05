@@ -1,0 +1,148 @@
+// @vitest-environment node
+// INT-1 : interrupteurs `equipe.*` — éteint par défaut, un oui net seulement.
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  lignes: [] as Array<{
+    key: string;
+    value: unknown;
+    updatedAt: Date;
+    updatedByAdminId: string | null;
+  }>,
+  erreur: false,
+  findMany: vi.fn(),
+  upsert: vi.fn(),
+  logCreate: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    siteSetting: {
+      findMany: (a: unknown) => {
+        h.findMany(a);
+        if (h.erreur) throw new Error("base HS");
+        return Promise.resolve(h.lignes);
+      },
+      findUnique: ({ where }: { where: { key: string } }) =>
+        Promise.resolve(h.lignes.find((l) => l.key === where.key) ?? null),
+      upsert: (a: unknown) => {
+        h.upsert(a);
+        return Promise.resolve({});
+      },
+    },
+    activityLog: { create: (a: unknown) => h.logCreate(a) },
+  },
+}));
+
+import {
+  CLES_EQUIPE,
+  ecrireInterrupteurEquipe,
+  interrupteurEquipeActif,
+  lireInterrupteursEquipe,
+  viderCacheInterrupteursEquipe,
+} from "../interrupteurs";
+
+const K = CLES_EQUIPE.maPageV2;
+const ligne = (value: unknown) => ({
+  key: K,
+  value,
+  updatedAt: new Date(),
+  updatedByAdminId: null,
+});
+
+beforeEach(() => {
+  h.lignes = [];
+  h.erreur = false;
+  h.findMany.mockClear();
+  h.upsert.mockClear();
+  h.logCreate.mockReset();
+  h.logCreate.mockResolvedValue({});
+  viderCacheInterrupteursEquipe();
+  delete process.env.DATABASE_URL;
+});
+
+describe("lecture", () => {
+  it("(1) clé absente ⇒ éteint", async () => {
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+  });
+  it("(2) actif en chaîne ⇒ éteint", async () => {
+    h.lignes = [ligne({ actif: "true", depuis: "2026-12-07T10:00:00.000Z" })];
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+  });
+  it("(3) actif sans depuis valide ⇒ éteint", async () => {
+    h.lignes = [ligne({ actif: true })];
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+    viderCacheInterrupteursEquipe();
+    h.lignes = [ligne({ actif: true, depuis: "pas une date" })];
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+  });
+  it("oui net ⇒ allumé", async () => {
+    h.lignes = [ligne({ actif: true, depuis: "2026-12-07T10:00:00.000Z" })];
+    expect(await interrupteurEquipeActif(K)).toBe(true);
+  });
+  it("(4) erreur de base ⇒ éteint, et pas de cache", async () => {
+    h.erreur = true;
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+    h.erreur = false;
+    h.lignes = [ligne({ actif: true, depuis: "2026-12-07T10:00:00.000Z" })];
+    expect(await interrupteurEquipeActif(K)).toBe(true);
+  });
+  it("(5) DATABASE_URL stub ⇒ éteint sans requête", async () => {
+    process.env.DATABASE_URL = "postgresql://stub:stub@stub.invalid:5432/stub";
+    expect(await interrupteurEquipeActif(K)).toBe(false);
+    expect(h.findMany).not.toHaveBeenCalled();
+  });
+  it("(8) cache 30 s : deux lectures = une requête ; vidé par l'écriture", async () => {
+    h.lignes = [ligne({ actif: true, depuis: "2026-12-07T10:00:00.000Z" })];
+    await interrupteurEquipeActif(K);
+    await interrupteurEquipeActif(K);
+    expect(h.findMany).toHaveBeenCalledTimes(1);
+    await ecrireInterrupteurEquipe(K, false, null);
+    await interrupteurEquipeActif(K);
+    expect(h.findMany).toHaveBeenCalledTimes(2);
+  });
+  it("une seule requête pour plusieurs clés", async () => {
+    await lireInterrupteursEquipe([CLES_EQUIPE.maPageV2, CLES_EQUIPE.rappels]);
+    expect(h.findMany).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("écriture", () => {
+  const t0 = new Date("2026-12-07T10:00:00.000Z");
+  const t1 = new Date("2026-12-08T10:00:00.000Z");
+  const valeur = () =>
+    (h.upsert.mock.calls.at(-1)![0] as { update: { value: unknown } }).update.value;
+
+  it("(6) allumage pose depuis ; rallumer un allumé ne le change pas", async () => {
+    await ecrireInterrupteurEquipe(K, true, null, t0);
+    expect(valeur()).toEqual({ actif: true, depuis: t0.toISOString() });
+    h.lignes = [ligne({ actif: true, depuis: t0.toISOString() })];
+    await ecrireInterrupteurEquipe(K, true, null, t1);
+    expect(valeur()).toEqual({ actif: true, depuis: t0.toISOString() });
+  });
+  it("(7) éteindre garde depuis et met actif à false", async () => {
+    h.lignes = [ligne({ actif: true, depuis: t0.toISOString() })];
+    await ecrireInterrupteurEquipe(K, false, null, t1);
+    expect(valeur()).toEqual({ actif: false, depuis: t0.toISOString() });
+  });
+  it("(9) une ligne activityLog sans targetId", async () => {
+    await ecrireInterrupteurEquipe(K, true, "11111111-1111-4111-8111-111111111111", t0);
+    expect(h.logCreate).toHaveBeenCalledTimes(1);
+    const d = (h.logCreate.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
+    expect(d.action).toBe("equipe.interrupteur.allume");
+    expect(d.targetType).toBe("site_setting");
+    expect("targetId" in d).toBe(false);
+    expect(d.changes).toEqual({ cle: K });
+  });
+  it("journal en échec ⇒ ignoré", async () => {
+    h.logCreate.mockRejectedValue(new Error("journal HS"));
+    await expect(ecrireInterrupteurEquipe(K, true, null, t0)).resolves.toBeUndefined();
+  });
+});
+
+it("(10) 21 clés, toutes préfixées equipe.", () => {
+  const v = Object.values(CLES_EQUIPE);
+  expect(v.length).toBe(21);
+  expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
+  expect(v).not.toContain("equipe.email_page_en_ligne");
+});

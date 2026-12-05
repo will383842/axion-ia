@@ -210,3 +210,25 @@ affichage de la console (`vue.ts`) : aucune dérogation humaine n'est lue par la
 Ce que l'approbation humaine débloque, en amont, ce sont d'autres gardes du worker (relecture
 obligatoire, preuve de fact-check, plan 365) ; la porte, elle, a le dernier mot. Ce lot ne
 modifie pas la porte.
+
+## Réparer un job déjà déposé (B07 apports, B05 intention)
+
+Avant le correctif de décembre 2026, le dépôt retirait les marqueurs `<!--apport:X-->` du corps
+sans garder les apports (B07 « Aucun apport original marqué » au point final) et personne ne
+déclarait l'intention au registre (B05 « Intention absente du registre »). Désormais :
+
+- le dépôt et la génération posent `apportsMarques` dans la sortie du job (jamais dans le HTML
+  publié) ; la porte les relit, et ne les compte que si le corps les contient (texte et liens) ;
+- le dépôt (`--ecrire`) et la chaîne déclarent l'intention au registre (`reservee` pour ce job ;
+  `couverte` si la carte des requêtes la sert déjà ; rien d'écrit si un autre contenu la tient :
+  la porte refuse toujours le second).
+
+Pour un job déjà déposé, relire le markdown d'origine (essai à blanc par défaut, idempotent) :
+
+```bash
+docker exec -i <worker> node_modules/.bin/tsx src/server/content-gen/depot/reparer.ts \
+  --id E01 [--ecrire] < article.md
+```
+
+Sans fichier, seule l'intention (B05) est déclarée. La commande ne change ni le corps, ni le
+statut, ni la file de relecture : le job se republie ensuite comme d'habitude (`approuver.ts`).
