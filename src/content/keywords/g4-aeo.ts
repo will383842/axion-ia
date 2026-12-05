@@ -1172,7 +1172,7 @@ export const KW_AEO_G4: KeywordSeed[] = [
       h1: "Calendrier AI Act 2026 : les dates clés pour les PME",
       metaTitle: "AI Act 2026 : dates clés PME | Axion-IA",
       metaDescription:
-        "AI Act : 2/02/2025 (interdictions, art. 4), 2/08/2025 (IA générale), 2/08/2026 (art. 50), 2/12/2027 (haut risque annexe III), 2/08/2028 (annexe I).",
+        "AI Act : 2/02/2025 (interdictions, art. 4), 2/08/2025 (IA générale), 2/08/2026 (art. 50), haut risque reporté 2/12/2027 (annexe III), 2/08/2028 (annexe I).",
       h2Variants: [
         "Chronologie AI Act 2024-2028",
         "Ce qui s'applique depuis le 2 août 2026",
