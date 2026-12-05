@@ -41,7 +41,7 @@ import { discoverNewCalendlyEvents } from "@/server/calendly/discover";
 import { refreshUpcomingCalendlyEvents } from "@/server/calendly/refresh";
 import { enrichCalendlyEvent } from "@/server/calendly/enrich";
 import { prisma } from "@/lib/prisma";
-import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
+import { LIGNE_NON_EFFACEE } from "@/server/calendly/ligne-non-effacee";
 import { invaliderCreneaux } from "@/server/calendly/revalider-creneaux";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -82,7 +82,7 @@ async function enrichirLaLigneVisee(body: unknown): Promise<void> {
         inviteeUri: { in: uris },
         // Une ligne effacée (RGPD) ne doit jamais être re-remplie par l'enrichissement. En Prisma
         // `not` écarte aussi les NULL : on les garde explicitement (comme `refresh.ts`).
-        OR: [{ inviteeName: null }, { inviteeName: { not: ERASED_PLACEHOLDER } }],
+        ...LIGNE_NON_EFFACEE,
       },
       select: { id: true },
     });
