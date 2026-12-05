@@ -1,6 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { deposerArticle, formaterRapport } from "../depot";
 import { lireArguments } from "../deposer";
+import { evaluerB07 } from "../../porte-qualite/criteres/apport";
+import { contenuDepuisSortie } from "../../porte-qualite/observation";
+import { REGLAGES_PAR_DEFAUT } from "../../porte-qualite/reglages";
+import { contexteValide } from "../../porte-qualite/__tests__/fixtures";
 import { SUJET, markdownValide, portsFactices } from "./outils";
 
 const PLAN = [SUJET];
@@ -203,6 +207,23 @@ describe("tableaux et apports dans le dépôt", () => {
     expect(b07).not.toContain("Aucun apport original marqué");
   });
 
+  it("la sortie du job garde les apports : le point final (qui ne relit que le job) valide B07", async () => {
+    const { ports, creer } = portsFactices();
+    await deposerArticle(ports, PLAN, {
+      id: "E01",
+      markdown: markdownValide({ corps: APPORTS }),
+      ecrire: true,
+    });
+    const d = (creer.mock.calls[0] as unknown[])[0] as { sortie: Record<string, unknown> };
+    expect(d.sortie.bodyHtml).not.toMatch(/apport:|<!--/);
+    const contenu = contenuDepuisSortie("blog_from_title", d.sortie)!;
+    const b07 = evaluerB07(contenu, contexteValide(), REGLAGES_PAR_DEFAUT);
+    expect(b07.statut).toBe("ok");
+    // Le même corps, sans les apports conservés, reste refusé : le critère n'est pas affaibli.
+    const nu = contenuDepuisSortie("blog_from_title", { ...d.sortie, apportsMarques: [] })!;
+    expect(evaluerB07(nu, contexteValide(), REGLAGES_PAR_DEFAUT).statut).toBe("echec");
+  });
+
   it("sans marqueur, B07 reste en défaut : la porte n'est pas modifiée", async () => {
     const { ports, creer } = portsFactices();
     await deposerArticle(ports, PLAN, { id: "E01", markdown: markdownValide(), ecrire: true });
@@ -212,6 +233,37 @@ describe("tableaux et apports dans le dépôt", () => {
     expect(JSON.stringify(d.verdictPorte.criteres.criteres.find((c) => c.id === "B07"))).toContain(
       "Aucun apport original marqué",
     );
+  });
+});
+
+describe("B05 : déclaration de l'intention au dépôt", () => {
+  it("--ecrire : déclare l'intention (mot-clé principal de la sortie) ; l'essai à blanc n'écrit rien", async () => {
+    const declarer = vi.fn(async () => "intention déclarée");
+    const a = portsFactices({ declarerIntention: declarer });
+    await deposerArticle(a.ports, PLAN, { id: "E01", markdown: markdownValide(), ecrire: false });
+    expect(declarer).not.toHaveBeenCalled();
+    const b = portsFactices({ declarerIntention: declarer });
+    const r = await deposerArticle(b.ports, PLAN, {
+      id: "E01",
+      markdown: markdownValide(),
+      ecrire: true,
+    });
+    expect(declarer).toHaveBeenCalledWith("plan365:v1:E01", SUJET.question);
+    expect(r.avertissements.join(" ")).toContain("intention déclarée");
+  });
+
+  it("une déclaration qui lève n'annule pas le dépôt", async () => {
+    const { ports } = portsFactices({
+      declarerIntention: async () => {
+        throw new Error("base");
+      },
+    });
+    const r = await deposerArticle(ports, PLAN, {
+      id: "E01",
+      markdown: markdownValide(),
+      ecrire: true,
+    });
+    expect(r.issue).toBe("ecrit");
   });
 });
 
