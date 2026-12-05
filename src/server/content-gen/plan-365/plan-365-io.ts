@@ -10,32 +10,43 @@ import {
   cleIdempotencePlan365,
   CLE_VERROU_JOUR_PLAN_365,
   PREFIXE_CLE_PLAN_365,
+  SUJETS_PLAN_PAR_JOUR,
   type PortsPlan365,
   type RefusPreControle,
 } from "./plan-365";
 import type { SujetPlan365 } from "./types";
 
-export async function prendreVerrouJourPlan365(jour: string): Promise<boolean> {
+export async function prendreVerrouJourPlan365(
+  jour: string,
+  maxParJour: number = SUJETS_PLAN_PAR_JOUR,
+): Promise<boolean> {
   // Création si absente (valeur vide). Deux workers au premier allumage : l'un perd la course
   // sur la clé unique (P2002), ce qui est sans gravité — on continue vers le compare-and-set (D4).
   try {
     await prisma.contentGenConfig.upsert({
       where: { key: CLE_VERROU_JOUR_PLAN_365 },
-      create: { key: CLE_VERROU_JOUR_PLAN_365, value: { jour: "" }, updatedBy: "plan-365" },
+      create: { key: CLE_VERROU_JOUR_PLAN_365, value: { jour: "", n: 0 }, updatedBy: "plan-365" },
       update: {},
     });
   } catch (e) {
     if (!estContrainteUnique(e)) throw e;
   }
-  // Compare-and-set atomique, en SQL : `IS DISTINCT FROM` traite aussi une valeur sans clé
-  // `jour` (le `NOT … equals` de Prisma vaut NULL, donc jamais vrai, dans ce cas : D3).
+  // Compteur atomique, en SQL, en UNE instruction (le verrou de ligne sérialise deux ticks
+  // simultanés : le second relit la valeur déjà incrémentée). Une place est prise si le jour
+  // diffère (compteur remis à 1) ou si le compteur du jour est sous le maximum. `IS DISTINCT
+  // FROM` traite aussi une valeur sans clé `jour` (D3). Ancien format `{jour}` sans `n` :
+  // compté pour 1 place déjà prise (l'ancien verrou n'en laissait qu'une).
   const lignes = await prisma.$executeRaw`
     UPDATE content_gen_config
-       SET value = jsonb_build_object('jour', ${jour}::text),
+       SET value = jsonb_build_object(
+             'jour', ${jour}::text,
+             'n', CASE WHEN (value->>'jour') IS NOT DISTINCT FROM ${jour}::text
+                       THEN COALESCE((value->>'n')::int, 1) + 1 ELSE 1 END),
            "updatedBy" = 'plan-365',
            "updatedAt" = now()
      WHERE key = ${CLE_VERROU_JOUR_PLAN_365}
-       AND (value->>'jour') IS DISTINCT FROM ${jour}::text`;
+       AND ((value->>'jour') IS DISTINCT FROM ${jour}::text
+            OR COALESCE((value->>'n')::int, 1) < ${maxParJour}::int)`;
   return lignes === 1;
 }
 
