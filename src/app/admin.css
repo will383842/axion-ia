@@ -3145,6 +3145,14 @@ a.admin-card-inline {
   font-weight: 800;
 }
 
+/* Barres de filtres : le conteneur ne doit jamais dépasser son parent, même posé
+   dans une rangée `flex-wrap` (taille minimale du contenu = tous les onglets).
+   Le défilement horizontal reste porté par le segment interne. */
+.admin-filter-tabs {
+  max-width: 100%;
+  min-width: 0;
+}
+
 /* Onglets de filtre : conteneur blanc bordé, actif = mocha + texte blanc. */
 .admin-ton-dossier .admin-filter-tabs > div {
   background-color: var(--color-admin-paper);
@@ -3512,5 +3520,18 @@ a.admin-card-inline {
     --color-admin-bloc-bleu-bg: var(--color-admin-bloc-terracotta-bg);
     --color-admin-bloc-bleu-border: var(--color-admin-bloc-terracotta-border);
     --color-admin-bloc-bleu-accent: var(--color-admin-bloc-terracotta-accent);
+  }
+}
+
+/* Liste de définitions étroite : sous 480 px, libellé au-dessus de la valeur
+   (la colonne `max-content` élargissait la carte au-delà de l'écran). */
+@media (max-width: 480px) {
+  .admin-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .admin-dd {
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
   }
 }

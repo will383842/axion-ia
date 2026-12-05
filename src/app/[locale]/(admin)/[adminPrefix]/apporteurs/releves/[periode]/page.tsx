@@ -57,6 +57,7 @@ export default async function VerificationRelevesPage({ params }: PageProps) {
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <AdminPageHeader
         title={`Relevés de ${moisLisible(periode)}`}
+        titreSurPlusieursLignes
         description="Vérification avant envoi : le PDF affiché est celui qui sera envoyé. Préparer, recalculer ou écarter n'envoie rien."
         actions={
           <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">

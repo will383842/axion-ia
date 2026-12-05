@@ -890,7 +890,7 @@ export function AdminSidebarNav({
                 "rounded-[var(--radius-admin-md)] p-[var(--space-admin-2)]",
                 "text-[color:var(--color-admin-rail-fg-muted)]",
                 "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-fg)]",
-                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
               )}
             >
               <PanelLeftClose size={16} />
@@ -940,7 +940,7 @@ export function AdminSidebarNav({
                 "rounded-[var(--radius-admin-md)] p-[var(--space-admin-3)]",
                 "text-[color:var(--color-admin-rail-fg-muted)]",
                 "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-fg)]",
-                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
               )}
             >
               <PanelLeft size={16} />
@@ -1382,7 +1382,7 @@ export function AdminSidebarNav({
                       "rounded-[var(--radius-admin-md)] p-[var(--space-admin-2)]",
                       "text-[color:var(--color-admin-rail-fg-muted)]",
                       "transition-colors hover:bg-[color:var(--color-admin-rail-hover)] hover:text-[color:var(--color-admin-rail-badge-danger)]",
-                      "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+                      "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
                     )}
                   >
                     <LogOut size={16} />

@@ -57,7 +57,7 @@ export function AdminNotificationsDropdown({
           "rounded-[var(--radius-admin-sm)]",
           "px-[var(--space-admin-3)] py-[var(--space-admin-2)]",
           "text-[color:var(--color-admin-fg-soft)] hover:bg-[color:var(--color-admin-surface-hover)]",
-          "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)]",
+          "min-h-[var(--target-admin-min-desktop)] min-w-[var(--target-admin-min-desktop)] pointer-coarse:min-h-11 pointer-coarse:min-w-11",
           "focus-visible:ring-2 focus-visible:ring-[color:var(--color-admin-info)] focus-visible:ring-offset-2 focus-visible:outline-none",
         )}
         aria-label={count > 0 ? `Notifications (${count} non lues)` : "Notifications"}
@@ -168,7 +168,7 @@ export function AdminNotificationsDropdown({
         >
           <Link
             href={allHref}
-            className="admin-link text-[length:var(--text-admin-sm)] font-medium"
+            className="admin-link inline-flex min-h-[var(--target-admin-min-desktop)] items-center text-[length:var(--text-admin-sm)] font-medium pointer-coarse:min-h-11"
           >
             Voir toutes →
           </Link>
