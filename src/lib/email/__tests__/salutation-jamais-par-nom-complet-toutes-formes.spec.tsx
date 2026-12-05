@@ -49,7 +49,6 @@ const SOURCES_FAUTIVES: Readonly<Record<string, number>> = {
   "src/lib/email/templates/avis-recu.tsx": 2,
   "src/lib/email/templates/cancellation-confirmed-by-user.tsx": 2,
   "src/lib/email/templates/candidature-commercial-confirmee.tsx": 2,
-  "src/lib/email/templates/candidature-recue.tsx": 2,
   "src/lib/email/templates/convention-envoi.tsx": 2,
   "src/lib/email/templates/devis-commande-confirmation.tsx": 2,
   "src/lib/email/templates/devis-envoi.tsx": 2,

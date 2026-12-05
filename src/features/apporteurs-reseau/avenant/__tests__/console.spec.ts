@@ -12,6 +12,11 @@ const h = vi.hoisted(() => ({
   findFirstAvenant: vi.fn(),
   findManyAvenant: vi.fn(),
   findManyApporteur: vi.fn(),
+  pieces: vi.fn(),
+}));
+
+vi.mock("../pieces", () => ({
+  piecesDeLAvenantEnregistre: (...a: unknown[]) => h.pieces(...a),
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
@@ -101,6 +106,14 @@ beforeEach(() => {
   h.findFirstAvenant.mockResolvedValue(null);
   h.findManyAvenant.mockResolvedValue([]);
   h.findManyApporteur.mockResolvedValue([]);
+  h.pieces.mockResolvedValue({
+    ok: true,
+    pieces: [
+      { filename: "Avenant.pdf", r2Key: "k/avenant", contentType: "application/pdf" },
+      { filename: "Contrat.pdf", r2Key: "k/contrat", contentType: "application/pdf" },
+      { filename: "Preuve.pdf", r2Key: "k/preuve", contentType: "application/pdf" },
+    ],
+  });
 });
 
 describe("texte figé de l'avenant", () => {
@@ -388,6 +401,34 @@ describe("enregistrer l'acceptation", () => {
     expect(e.gabarit).toBe("apporteur-avenant-enregistre");
     expect(e.jobId).toBe("apporteur-avenant-enregistre-L1");
     expect(e.payload.dateEffet).toBe(dateEffetEnToutesLettres(maintenant));
+  });
+
+  it("joint réellement les trois pièces (avenant, contrat 2.8, preuve), exigées", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = ligneAcceptee;
+    await enregistrerAcceptationAvenant(ID, maintenant);
+    const e = h.envoyer.mock.calls[0]![0];
+    expect(e.attachments.map((p: { r2Key: string }) => p.r2Key)).toEqual([
+      "k/avenant",
+      "k/contrat",
+      "k/preuve",
+    ]);
+    expect(e.attachments.some((p: { facultative?: boolean }) => p.facultative)).toBe(false);
+    expect(h.pieces).toHaveBeenCalledWith(ID, ligneAcceptee);
+  });
+
+  it("une pièce introuvable : rien n'est réservé, rien ne part, échec visible", async () => {
+    h.apporteur = apporteurEligible();
+    h.ligneActive = ligneAcceptee;
+    h.pieces.mockResolvedValue({
+      ok: false,
+      message: "Acceptation NON enregistrée : preuve manquante",
+    });
+    const r = await enregistrerAcceptationAvenant(ID, maintenant);
+    expect(r).toMatchObject({ ok: false });
+    expect((r as { message: string }).message).toMatch(/NON enregistrée/);
+    expect(h.updateMany).not.toHaveBeenCalled();
+    expect(h.envoyer).not.toHaveBeenCalled();
   });
 
   it("double clic : une seule réservation, un seul envoi", async () => {
