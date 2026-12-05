@@ -83,7 +83,8 @@ describe("refus-reecriture-io", () => {
     expect(CAMPAGNE_MAJ).not.toBe("2026-12-faq6");
     // La campagne « faits vérifiés » (1re) est close aussi : ses refus ne comptent plus.
     expect(CAMPAGNE_MAJ).not.toBe("2026-12-faits-verifies");
-    expect(CAMPAGNE_MAJ).toBe("2026-12-faits-verifies-2");
+    expect(CAMPAGNE_MAJ).not.toBe("2026-12-faits-verifies-2");
+    expect(CAMPAGNE_MAJ).toBe("2026-12-faits-verifies-3");
     expect(h.refus.findMany).toHaveBeenLastCalledWith({
       where: { source: "maj_articles", raison: { startsWith: "[2026-12-faq6]" } },
       select: { articleId: true },

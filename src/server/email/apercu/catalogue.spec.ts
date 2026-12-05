@@ -166,7 +166,6 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-invitation-relance",
       // Chantier Avis (L8) : gabarits livrés avant leur émetteur, rien ne part encore.
       "avis-publie",
-      "avis-refuse",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",
