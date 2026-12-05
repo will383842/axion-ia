@@ -31,6 +31,8 @@ const deps = (i: InterrupteursDemandes, maintenant = T0) => ({
   maintenant: () => maintenant,
   envoyer,
   interrupteurs: async () => i,
+  // Réserve 2 : la lecture prisma du retrait est injectée (couverte par invitations-collaborateur.spec.ts).
+  collaborateurSollicitable: async () => true,
 });
 
 async function client(email: string, creeAt: Date, entiteId: string) {
