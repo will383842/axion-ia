@@ -767,7 +767,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "apporteur-avenant-enregistre": {
     categorie: "recrutement",
     quand:
-      "Pas encore émis (gabarit livré au worker avant son émetteur) : à terme, à l'enregistrement de l'acceptation de l'avenant (date d'effet)",
+      "À l'enregistrement de l'acceptation de l'avenant par la console (date d'effet), avec l'avenant, le contrat 2.8 et la preuve d'acceptation en pièces jointes",
     destinataire: "l'apporteur qui a accepté l'avenant",
     source: "features/apporteurs-reseau/envois.ts",
   },

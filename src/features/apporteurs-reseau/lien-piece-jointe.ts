@@ -7,6 +7,7 @@
  * documents envoyés : droit « contresigner »). Un bouton qui mènerait à un refus n'est pas montré.
  */
 
+import { PIECE_AVENANT_PAR_NOM } from "./avenant/noms-pieces";
 import { DOCUMENTS_ANNEXES, NOM_CONTRAT_APPORTEUR, NOM_CONTRAT_SIGNE } from "./documents-joints";
 
 export type PieceJointeLien =
@@ -36,6 +37,17 @@ export function lienPieceJointe(nomFichier: string, c: ContexteLienPiece): Piece
   if (contrat) {
     return c.peutOuvrirContrat
       ? { etat: "lien", href: `${c.base}/apporteurs/${c.apporteurId}/contrat?quel=${contrat}` }
+      : { etat: "reserve" };
+  }
+  const pieceAvenant = PIECE_AVENANT_PAR_NOM[nomFichier];
+  if (pieceAvenant) {
+    // Même garde que la route `avenant/pdf` : droit « contresigner ». La route ne lit que
+    // l'avenant de l'apporteur de l'URL : jamais la pièce d'un autre.
+    return c.peutOuvrirDocuments
+      ? {
+          etat: "lien",
+          href: `${c.base}/apporteurs/${c.apporteurId}/avenant/pdf?quel=${pieceAvenant}`,
+        }
       : { etat: "reserve" };
   }
   const annexe = DOCUMENTS_ANNEXES.find((d) => d.nomFichier === nomFichier);

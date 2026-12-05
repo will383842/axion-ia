@@ -25,13 +25,12 @@ import { TAILLE_MAX_PIECES_OCTETS, type PieceJointe } from "../documents-joints"
 import { signalerErreurReseau } from "../signaler";
 import { rendreContratAvenantPdf, rendrePreuveAvenantPdf } from "./acceptation-pdf";
 import { sha256Texte } from "./console-texte";
+import { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE } from "./noms-pieces";
 import type { PreuveAvenant } from "./acceptation-regles";
 
 const PDF = "application/pdf";
 
-export const NOM_AVENANT_JOINT = "Avenant-contrat-apporteur-Axion-IA.pdf";
-export const NOM_CONTRAT_2_8_JOINT = "Contrat-apporteur-Axion-IA-version-2.8.pdf";
-export const NOM_PREUVE_JOINTE = "Preuve-acceptation-avenant-Axion-IA.pdf";
+export { NOM_AVENANT_JOINT, NOM_CONTRAT_2_8_JOINT, NOM_PREUVE_JOINTE };
 
 export interface LigneAvenantPourPieces {
   id: string;
@@ -105,6 +104,15 @@ export function cleContratAvenant(apporteurId: string, texteContratSha256: strin
   return `apporteurs/${apporteurId}/contrat-2.8-${texteContratSha256.slice(0, 16)}.pdf`;
 }
 
+/** Clé déterministe du certificat de preuve de l'acceptation. */
+export function clePreuveAvenant(
+  apporteurId: string,
+  ligneId: string,
+  texteRempliSha256: string,
+): string {
+  return `apporteurs/${apporteurId}/preuve-avenant-${ligneId}-${texteRempliSha256.slice(0, 16)}.pdf`;
+}
+
 /**
  * Au clic d'acceptation : pose le PDF du contrat 2.8 dont l'empreinte vient d'être vérifiée égale
  * à celle du texte déployé. Au mieux : un échec ne bloque pas l'acceptation (l'enregistrement
@@ -167,7 +175,7 @@ export async function piecesDeLAvenantEnregistre(
     );
     if (tailleContrat === null) return refus("contrat 2.8 introuvable ou vide");
 
-    const clePreuve = `apporteurs/${apporteurId}/preuve-avenant-${ligne.id}-${preuve.texteRempliSha256.slice(0, 16)}.pdf`;
+    const clePreuve = clePreuveAvenant(apporteurId, ligne.id, preuve.texteRempliSha256);
     const taillePreuve = await assurer(
       clePreuve,
       () =>
