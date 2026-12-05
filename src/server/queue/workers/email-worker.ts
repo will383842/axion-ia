@@ -34,6 +34,7 @@ import {
 } from "@/server/email/opposition-jeton";
 import { prisma } from "@/lib/prisma";
 import { redis } from "@/lib/redis";
+import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
 import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
@@ -218,6 +219,8 @@ function gabaritConnu(nom: string): boolean {
     return true;
   }
 }
+
+const LIMITE_ENVOIS_PAR_HEURE = 40;
 
 export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
   const worker = new Worker<EmailJobData, void, EmailJobName>(
@@ -608,7 +611,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       // 🔑 Le limiteur BullMQ DIFFÈRE la prise du job : il ne consomme pas de
       // tentative et ne déclenche aucun backoff. Un e-mail retardé par le
       // bridage n'est pas un e-mail en risque de perte.
-      limiter: { max: 40, duration: 3_600_000 },
+      limiter: { max: LIMITE_ENVOIS_PAR_HEURE, duration: 3_600_000 },
       // 8 → 2. Le débit est déjà borné au-dessus ; au-delà de 2 en parallèle on
       // ne gagne rien qu'un pic de connexions simultanées, et le transport est
       // désormais mis en pool sur 2 connexions (cf. `client.ts`) — garder les
@@ -622,6 +625,10 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
       removeOnFail: { count: 5000 },
     },
   );
+
+  // Alerte console (jamais par e-mail : il serait retenu) quand la limite retient la file.
+  const arreterSurveillanceLimite = demarrerSurveillanceLimite(LIMITE_ENVOIS_PAR_HEURE);
+  worker.on("closed", arreterSurveillanceLimite);
 
   worker.on("ready", () => {
     console.log("[email-worker] ready");
