@@ -20,6 +20,7 @@ import { randomUUID } from "node:crypto";
 
 import {
   ENTITE_APPORTEUR_RESEAU,
+  UNE_DEMANDE_PAR_ADRESSE_JOURS,
   GABARIT_DEMANDE_CLIENT,
   GABARIT_DEMANDE_COLLABORATEUR,
   ajouterJours,
@@ -99,8 +100,12 @@ export interface NouvelleInvitation {
   publicCible: PublicInvitation;
   role?: RoleCollaborateur | null;
   motif: "contresignature" | "prestation_livree" | "manuel";
-  entiteType: string;
-  entiteId: string;
+  /**
+   * Absentes pour une invitation manuelle sans entité : la clé unique ne dédoublonne alors RIEN
+   * (en SQL, `NULL` n'est jamais égal à `NULL`), c'est la règle des 90 jours par adresse qui le fait.
+   */
+  entiteType?: string | null;
+  entiteId?: string | null;
   offre?: string | null;
   email: string;
   prenom?: string | null;
@@ -124,6 +129,19 @@ export async function creerInvitation(
     n.publicCible === "client"
       ? VALIDITE_INVITATION_CLIENT_JOURS
       : VALIDITE_INVITATION_COLLABORATEUR_JOURS;
+  const sansEntite = !n.entiteType || !n.entiteId;
+  if (sansEntite) {
+    // Pas d'entité : une seule demande par adresse sur 90 jours (C11), révoquées exceptées.
+    const recente = await db.reviewInvitation.findFirst({
+      where: {
+        publicCible: n.publicCible,
+        emailHash: hash,
+        revoqueeAt: null,
+        creeAt: { gte: ajouterJours(maintenant, -UNE_DEMANDE_PAR_ADRESSE_JOURS) },
+      },
+    });
+    if (recente) return { id: recente.id, creee: false };
+  }
   const id = randomUUID();
   const r = await db.reviewInvitation.createMany({
     data: [
@@ -132,8 +150,8 @@ export async function creerInvitation(
         publicCible: n.publicCible,
         role: n.role ?? null,
         motif: n.motif,
-        entiteType: n.entiteType,
-        entiteId: n.entiteId,
+        entiteType: n.entiteType ?? null,
+        entiteId: n.entiteId ?? null,
         offre: n.offre ?? null,
         emailEnc: encryptPii(n.email.trim()),
         emailHash: hash,
@@ -148,6 +166,7 @@ export async function creerInvitation(
     skipDuplicates: true,
   });
   if (r.count === 1) return { id, creee: true };
+  if (sansEntite) return null;
   const existante = await db.reviewInvitation.findFirst({
     where: {
       publicCible: n.publicCible,
@@ -165,7 +184,9 @@ export async function creerInvitation(
  * « Prise » d'abord (UPDATE conditionnel) : deux passages simultanés ou un rejeu ne peuvent pas
  * envoyer deux fois. Si la mise en file échoue (`echec`), la prise est rendue pour qu'un passage
  * suivant réessaie. `retenu` (opposition) et `gare` ne sont PAS réessayés.
- * Relance : nouvelle échéance (+30 jours) donc NOUVEAU jeton (M09).
+ * Relance : nouvelle échéance (+30 jours) donc NOUVEAU jeton (M09). ⚠️ L'ANCIEN jeton reste valable
+ * jusqu'à sa propre échéance (le jeton signe l'échéance, la ligne n'en garde qu'une) : un seul avis
+ * par invitation (`utilisee_at`) et la révocation (`revoquee_at`) tuent les deux. Voir la PR #2996.
  */
 export async function envoyerInvitation(
   db: BaseInvitations,
