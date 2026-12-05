@@ -17,7 +17,10 @@
  *     rendu par le point final (mode « réel », bloquant).
  */
 
-import { factCheckClaudeActif, factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
+import {
+  factCheckClaudeActif,
+  factCheckClaudePasse,
+} from "../fact-check/fact-check-claude-drapeau";
 import type { IssuePointFinal } from "../porte-qualite/point-final";
 import { relectureExigeeParOrigine } from "../quality/relecture-obligatoire";
 

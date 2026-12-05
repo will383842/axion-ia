@@ -6,11 +6,7 @@ import { describe, expect, it } from "vitest";
 const drapeau = readFileSync(".github/workflows/coolify-drapeau.yml", "utf8");
 
 describe("drapeaux de l'équipe éditoriale et du plan 365", () => {
-  it.each([
-    "CONTENT_EQUIPE_EDITORIALE",
-    "CONTENT_PLAN_365",
-    "CONTENT_PLAN_365_PUBLICATION_AUTO",
-  ])(
+  it.each(["CONTENT_EQUIPE_EDITORIALE", "CONTENT_PLAN_365", "CONTENT_PLAN_365_PUBLICATION_AUTO"])(
     "%s est dans la liste fermée, une seule fois",
     (cle) => {
       expect(drapeau.match(new RegExp(`^\\s+- "${cle}"$`, "gm"))?.length).toBe(1);

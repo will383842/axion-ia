@@ -34,9 +34,10 @@ describe("réglage CONTENT_PLAN_365_PUBLICATION_AUTO", () => {
   it("éteint par défaut, « true » exact seulement", () => {
     expect(DRAPEAU_PUBLICATION_AUTO_PLAN_365).toBe("CONTENT_PLAN_365_PUBLICATION_AUTO");
     for (const v of [undefined, "", "false", "TRUE", "1", " true", "true "]) {
-      expect(publicationAutoPlan365Allumee({ [DRAPEAU_PUBLICATION_AUTO_PLAN_365]: v }), `${v}`).toBe(
-        false,
-      );
+      expect(
+        publicationAutoPlan365Allumee({ [DRAPEAU_PUBLICATION_AUTO_PLAN_365]: v }),
+        `${v}`,
+      ).toBe(false);
     }
     expect(publicationAutoPlan365Allumee(ENV_OK)).toBe(true);
   });
@@ -101,9 +102,9 @@ describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
     expect(verifierPorteSansTolerance({ action: "reporter", raison: "x" }).refus).toBe(
       "porte_non_publiable",
     );
-    expect(
-      verifierPorteSansTolerance({ action: "retenir", code: "c", raison: "r" }).refus,
-    ).toBe("porte_non_publiable");
+    expect(verifierPorteSansTolerance({ action: "retenir", code: "c", raison: "r" }).refus).toBe(
+      "porte_non_publiable",
+    );
   });
   it("verdict « a_corriger » ou « bloque » : refus", () => {
     for (const v of ["a_corriger", "bloque"]) {
@@ -111,9 +112,9 @@ describe("la porte qualité, mode bloquant, aucun critère toléré", () => {
     }
   });
   it("« publiable » mais avec un motif, ou un critère non évalué / en échec : refus", () => {
-    expect(
-      verifierPorteSansTolerance(publier(verdict("publiable", [{ id: "B05" }]))).refus,
-    ).toBe("porte_critere_tolere");
+    expect(verifierPorteSansTolerance(publier(verdict("publiable", [{ id: "B05" }]))).refus).toBe(
+      "porte_critere_tolere",
+    );
     expect(
       verifierPorteSansTolerance(publier(verdict("publiable", [], ["ok", "non_evalue"] as never)))
         .refus,
