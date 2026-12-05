@@ -208,7 +208,12 @@ const sansHabillageCommun = (s: string) =>
     .replace(/ class="ax-pied"/g, "");
 
 describe("L0c-1 — accusé F0", () => {
-  it("sans la variante « mission » : identique à l'octet près à l'accusé d'avant", async () => {
+  // RÉFÉRENCE MISE À JOUR (2026-12, finitions e-mails apporteurs, défaut n° 9) : l'accusé d'avant
+  // saluait « Bonjour Marie Dupont, » APRÈS la première phrase. Il salue désormais en tête, seule
+  // sur sa ligne, par le prénom (« Bonjour Marie, »). Seul écart de la fixture : la place et la forme
+  // de la salutation ; objet, phrases et pied sont inchangés. La garde garde son sens : sans la
+  // variante « mission », l'accusé reste celui de la référence, à l'octet près.
+  it("sans la variante « mission » : identique à l'octet près à l'accusé de référence", async () => {
     const avant = JSON.parse(
       readFileSync(join(__dirname, "fixtures", "candidature-recue-avant-l0c.json"), "utf8"),
     ) as { subject: string; html: string; text: string };

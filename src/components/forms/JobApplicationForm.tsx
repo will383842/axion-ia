@@ -24,6 +24,7 @@ import { Check, FileUp, ImageUp, X } from "lucide-react";
 import { submitJobApplicationAction } from "@/features/job-application/actions";
 import { useTurnstileToken } from "@/components/forms/TurnstileWidget";
 import { HoneypotField } from "@/components/forms/HoneypotField";
+import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 
 // 16 px sous `sm` : en dessous, Safari iOS zoome sur le champ dès qu'on le
@@ -147,6 +148,8 @@ export function JobApplicationForm({
   // ne serait pas un consentement (RGPD art. 4.11 : « acte positif clair »).
   const [consentVivier, setConsentVivier] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  // Avertissement (jamais bloquant) : le domaine de l'e-mail n'existe pas.
+  const [domaineSuspect, setDomaineSuspect] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [done, setDone] = React.useState<string | null>(null);
   const {
@@ -368,7 +371,23 @@ export function JobApplicationForm({
               maxLength={180}
               className={FIELD}
               disabled={submitting}
+              onChange={() => setDomaineSuspect(false)}
+              onBlur={(e) => {
+                const champ = e.currentTarget;
+                const saisi = champ.value;
+                void domaineEmailInexistant(saisi).then((inexistant) => {
+                  // Réponse tardive : le champ a changé de domaine entre-temps.
+                  if (memeDomaineEmail(champ.value, saisi)) setDomaineSuspect(inexistant);
+                });
+              }}
             />
+            {domaineSuspect ? (
+              <p role="status" className="mt-1 text-sm">
+                {isFr
+                  ? "Ce nom de domaine ne semble pas recevoir d'e-mails : vérifiez l'adresse. Vous pouvez quand même envoyer votre candidature."
+                  : "This domain does not seem to receive e-mail: please check the address. You can still send your application."}
+              </p>
+            ) : null}
           </div>
           <div>
             <label htmlFor="phone" className={LABEL}>

@@ -26,7 +26,7 @@ import { enqueueEmail } from "@/server/queue/queues";
 import { annulerCommission } from "./ajustement";
 import { dateFr } from "./autofacture-donnees";
 import { dejaEnvoye } from "./commissions";
-import { envoyer } from "./envois";
+import { envoyerEmailArgent } from "./envoi-argent";
 import { litigeDisponible } from "./litige";
 import { ajouterJours, estPalierFormation } from "./regles";
 
@@ -195,14 +195,17 @@ export async function constaterNonCommissionne(
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (destinataire) {
-      await envoyer({
-        gabarit: "apporteur-non-commissionne",
-        destinataire,
-        payload: { contactName: decryptPii(a!.prenom) ?? "", motifNonCommissionne: m },
-        entityType: "ApporteurReseau",
-        entityId: l.apporteurId,
-        jobId: `apporteur-non-commissionne-${id}`,
-      });
+      await envoyerEmailArgent(
+        {
+          gabarit: "apporteur-non-commissionne",
+          destinataire,
+          payload: { contactName: decryptPii(a!.prenom) ?? "", motifNonCommissionne: m },
+          entityType: "ApporteurReseau",
+          entityId: l.apporteurId,
+          jobId: `apporteur-non-commissionne-${id}`,
+        },
+        { libelle: "Commission constatée non commissionnée" },
+      );
     }
   } catch {
     // Prévenir ne doit jamais faire échouer le geste.

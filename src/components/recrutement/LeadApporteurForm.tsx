@@ -37,6 +37,7 @@ import { useLocale } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { submitLeadApporteurAction } from "@/features/commercial-application/lead-actions";
 import { trackFunnel } from "@/lib/tracking";
+import { domaineEmailInexistant, memeDomaineEmail } from "@/lib/forms/domaine-email-inexistant";
 import { isStaleServerActionError } from "@/lib/forms/form-errors";
 import { lireCookieFbp } from "@/lib/analytics/meta-pixel";
 import { readAnalyticsConsent } from "@/components/analytics/CookieConsent";
@@ -125,6 +126,15 @@ export function LeadApporteurForm() {
    * se signale en le quittant, et rien ne s'affiche sur les champs pas encore
    * touchés.
    */
+  // Avertissement (jamais bloquant) : le domaine de l'e-mail n'existe pas.
+  const [domaineSuspect, setDomaineSuspect] = React.useState(false);
+  const emailCourant = React.useRef(c.email);
+  const verifierDomaine = async (email: string) => {
+    const inexistant = await domaineEmailInexistant(email);
+    // Réponse tardive : le champ a changé de domaine entre-temps, l'avertissement serait périmé.
+    if (memeDomaineEmail(emailCourant.current, email)) setDomaineSuspect(inexistant);
+  };
+
   const validerAuBlur = (cle: keyof Champs) => {
     const tous = valider(c);
     setErreurs((e) => {
@@ -234,25 +244,41 @@ export function LeadApporteurForm() {
         />
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <TextField
-          label="E-mail"
-          fieldId="lead-email"
-          name="email"
-          type="email"
-          inputMode="email"
-          requiredField
-          value={c.email}
-          onChange={(e) => set({ email: e.target.value })}
-          onBlur={() => validerAuBlur("email")}
-          autoComplete="email"
-          // Dernier champ depuis le retrait de la ville (2026-09-04) : ici
-          // Entrée ENVOIE vraiment. Le défaut « next » promettrait un champ
-          // suivant qui n'existe plus — un clavier qui ment sur ce que fait sa
-          // touche coûte un aller-retour au pouce, sur le geste final.
-          enterKeyHint="send"
-          maxLength={180}
-          error={erreurs.email}
-        />
+        <div>
+          <TextField
+            label="E-mail"
+            fieldId="lead-email"
+            name="email"
+            type="email"
+            inputMode="email"
+            requiredField
+            value={c.email}
+            onChange={(e) => {
+              emailCourant.current = e.target.value;
+              set({ email: e.target.value });
+              setDomaineSuspect(false);
+            }}
+            onBlur={() => {
+              validerAuBlur("email");
+              void verifierDomaine(c.email);
+            }}
+            autoComplete="email"
+            // Dernier champ depuis le retrait de la ville (2026-09-04) : ici
+            // Entrée ENVOIE vraiment. Le défaut « next » promettrait un champ
+            // suivant qui n'existe plus — un clavier qui ment sur ce que fait sa
+            // touche coûte un aller-retour au pouce, sur le geste final.
+            enterKeyHint="send"
+            maxLength={180}
+            error={erreurs.email}
+          />
+          {domaineSuspect && !erreurs.email ? (
+            <p role="status" className="text-fg-muted mt-1 text-sm">
+              {locale === "fr"
+                ? "Ce nom de domaine ne semble pas recevoir d'e-mails : vérifiez l'adresse. Vous pouvez quand même envoyer le formulaire."
+                : "This domain does not seem to receive e-mail: please check the address. You can still send the form."}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <div className="mt-5">

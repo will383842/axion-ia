@@ -30,6 +30,7 @@ vi.mock("../envois", async () => {
       if (typeof e["jobId"] === "string") h.etat.jobIds.add(e["jobId"]);
       return "envoye";
     }),
+    jobIdVirementFait: (numeros: readonly string[]) => `virement-${[...numeros].join("-")}`,
     envoyerConfirmationVirement: vi.fn(async (e: Record<string, unknown>) => {
       h.etat.confirmations.push(e);
       return "envoye";

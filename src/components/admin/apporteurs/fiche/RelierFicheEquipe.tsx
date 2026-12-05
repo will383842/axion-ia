@@ -46,9 +46,14 @@ export function RelierFicheEquipe({
 
   return (
     <div className="mt-2 space-y-2">
-      <label className="flex flex-wrap items-center gap-2">
+      <label className="flex min-w-0 flex-wrap items-center gap-2">
         <span>Relier une fiche équipe existante</span>
-        <select value={choix} onChange={(e) => setChoix(e.target.value)} disabled={enCours}>
+        <select
+          className="max-w-full min-w-0"
+          value={choix}
+          onChange={(e) => setChoix(e.target.value)}
+          disabled={enCours}
+        >
           <option value="">— choisir —</option>
           {candidats.map((c) => (
             <option key={c.id} value={c.id}>

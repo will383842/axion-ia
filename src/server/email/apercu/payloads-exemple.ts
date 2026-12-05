@@ -243,6 +243,8 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   effetLe: "25 décembre 2026",
   miseEnDemeureLe: "5 novembre 2026",
   motif: "Motif d'exemple, saisi par l'administrateur.",
+  // `apporteur-non-commissionne` : sans lui l'aperçu montrait « » (guillemets vides).
+  motifNonCommissionne: "Produit d'exemple, créé après la signature du contrat.",
   argentEnJeu: true,
   lien: "https://exemple.invalid/lien-de-demonstration",
   // Lot 2 « changement de compte bancaire » : fins de compte fictives (4 caractères, jamais d'IBAN).
@@ -325,6 +327,18 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
+  },
+  // Demande de pièces de vigilance : la relance (« Petit rappel », objet distinct) et le
+  // renouvellement semestriel de l'attestation ont chacun leur texte.
+  "apporteur-vigilance": {
+    relance: { relance: 1 },
+    renouvellement: { variante: "renouvellement" },
+  },
+  "apporteur-kbis-a-deposer": {
+    relance: { relance: 1 },
+  },
+  "apporteur-regime-tva": {
+    annulation: { annule: true, effetAu: "1er janvier 2027" },
   },
   "apporteur-issue-retenu": {
     signe: { dossierSigne: true },

@@ -25,7 +25,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
 
 import { jourParis } from "./autofacture-donnees";
-import { envoyer } from "./envois";
+import { envoyerEmailArgent } from "./envoi-argent";
 import { numeroTvaValide, normaliserNumeroTva } from "./regles-dossier";
 import { signalerErreurReseau } from "./signaler";
 import { figerPiecesManquantes, piecesFigeesDisponible, regimeApplicableAu } from "./tva-pieces";
@@ -275,19 +275,22 @@ export async function changerRegimeTva(e: {
   try {
     const destinataire = decryptPii(a.email) ?? "";
     if (destinataire)
-      await envoyer({
-        gabarit: "apporteur-regime-tva",
-        destinataire,
-        payload: {
-          contactName: decryptPii(a.prenom) ?? "",
-          regime: e.regimeTva,
-          ...(numeroTva ? { numeroTva } : {}),
-          effetAu: jourEnClair(effet),
+      await envoyerEmailArgent(
+        {
+          gabarit: "apporteur-regime-tva",
+          destinataire,
+          payload: {
+            contactName: decryptPii(a.prenom) ?? "",
+            regime: e.regimeTva,
+            ...(numeroTva ? { numeroTva } : {}),
+            effetAu: jourEnClair(effet),
+          },
+          entityType: "ApporteurReseau",
+          entityId: e.apporteurId,
+          jobId: jobIdEmailRegimeTva(resultat.changementId),
         },
-        entityType: "ApporteurReseau",
-        entityId: e.apporteurId,
-        jobId: jobIdEmailRegimeTva(resultat.changementId),
-      });
+        { libelle: "Changement de régime de TVA" },
+      );
   } catch (err) {
     signalerErreurReseau("régime de TVA : e-mail à l'apporteur", err);
   }
@@ -338,19 +341,22 @@ export async function annulerChangementAVenir(e: {
     });
     const destinataire = a ? (decryptPii(a.email) ?? "") : "";
     if (destinataire)
-      await envoyer({
-        gabarit: "apporteur-regime-tva",
-        destinataire,
-        payload: {
-          contactName: decryptPii(a!.prenom) ?? "",
-          regime: c.regimeTva,
-          effetAu: jourEnClair(c.effetAu.toISOString().slice(0, 10)),
-          annule: true,
+      await envoyerEmailArgent(
+        {
+          gabarit: "apporteur-regime-tva",
+          destinataire,
+          payload: {
+            contactName: decryptPii(a!.prenom) ?? "",
+            regime: c.regimeTva,
+            effetAu: jourEnClair(c.effetAu.toISOString().slice(0, 10)),
+            annule: true,
+          },
+          entityType: "ApporteurReseau",
+          entityId: c.apporteurId,
+          jobId: jobIdEmailRegimeTva(c.id, true),
         },
-        entityType: "ApporteurReseau",
-        entityId: c.apporteurId,
-        jobId: jobIdEmailRegimeTva(c.id, true),
-      });
+        { libelle: "Annulation d'un changement de régime de TVA" },
+      );
   } catch (err) {
     signalerErreurReseau("régime de TVA : annulation, trace ou e-mail", err);
   }

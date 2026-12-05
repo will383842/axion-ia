@@ -3515,3 +3515,16 @@ a.admin-card-inline {
     --color-admin-bloc-bleu-title: var(--color-admin-bloc-terracotta-title);
   }
 }
+
+/* Liste de définitions étroite : sous 480 px, libellé au-dessus de la valeur
+   (la colonne `max-content` élargissait la carte au-delà de l'écran). */
+@media (max-width: 480px) {
+  .admin-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .admin-dd {
+    overflow-wrap: anywhere;
+    margin-bottom: 8px;
+  }
+}
