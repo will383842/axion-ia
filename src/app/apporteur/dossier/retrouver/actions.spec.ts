@@ -7,6 +7,7 @@ const h = vi.hoisted(() => ({
   fiche: vi.fn(),
   envoyer: vi.fn(),
   limite: vi.fn(),
+  noter: vi.fn(async (..._a: unknown[]) => undefined),
   argent: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
 }));
 vi.mock("@/lib/prisma", () => ({
@@ -17,6 +18,9 @@ vi.mock("@/features/apporteurs-reseau/envois", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   argentEnJeu: (...a: unknown[]) => h.argent(...a),
+}));
+vi.mock("@/features/apporteurs-reseau/journal-connexions-requete", () => ({
+  noterConnexionDeLaRequete: (...a: unknown[]) => h.noter(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/jeton", () => ({
   urlDossier: (id: string, v: number) => `https://axion-ia.com/apporteur/dossier/${id}/jeton-v${v}`,
@@ -173,5 +177,42 @@ describe("abus", () => {
       message: "Cette adresse e-mail ne semble pas valide.",
     });
     expect(h.fiche).not.toHaveBeenCalled();
+  });
+});
+
+describe("historique des connexions : « lien demandé »", () => {
+  const fiche = {
+    id: ID,
+    prenom: "Claire",
+    statut: "signe",
+    versionLien: 3,
+    email: "chiffre:claire@exemple.fr",
+  };
+
+  it("adresse connue : noté, et la réponse est celle de l'adresse inconnue", async () => {
+    h.fiche.mockResolvedValue(fiche);
+    const connue = await demande({ email: "claire@exemple.fr" });
+    expect(h.noter).toHaveBeenCalledTimes(1);
+    expect(h.noter).toHaveBeenCalledWith(ID, "lien_demande", 3);
+    h.fiche.mockResolvedValue(null);
+    expect(await demande({ email: "inconnue@exemple.fr" })).toEqual(connue);
+  });
+
+  it("adresse inconnue : rien n'est noté", async () => {
+    await demande({ email: "inconnue@exemple.fr" });
+    expect(h.noter).not.toHaveBeenCalled();
+  });
+
+  it("e-mail non parti (retenu) : rien n'est noté", async () => {
+    h.fiche.mockResolvedValue(fiche);
+    h.envoyer.mockResolvedValue("retenu");
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.noter).not.toHaveBeenCalled();
+  });
+
+  it("dossier refusé : aucun lien, rien n'est noté", async () => {
+    h.fiche.mockResolvedValue({ ...fiche, statut: "refuse" });
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.noter).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,12 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { ConnexionsEspace } from "@/components/admin/apporteurs/fiche/ConnexionsEspace";
+import { DerniereConnexion } from "@/components/admin/apporteurs/fiche/DerniereConnexion";
+import {
+  lireConnexions,
+  resumeConnexions,
+} from "@/features/apporteurs-reseau/journal-connexions-lecture";
 import { LienVoirEspace } from "@/components/admin/apporteurs/espace/LienVoirEspace";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
@@ -93,6 +99,7 @@ import {
   peutEngager,
   peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
+  peutVoirConnexionsApporteur,
   peutVoirEspaceApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -103,6 +110,8 @@ interface PageProps {
   params: Promise<{ adminPrefix: string; id: string }>;
   searchParams: Promise<{
     onglet?: string;
+    page?: string;
+    auto?: string;
     retour?: string;
     erreur?: string;
     retrait?: string;
@@ -140,7 +149,15 @@ const LIBELLE_COMMISSION: Record<string, string> = {
   retenue: "Retenue (manquement, avoir émis)",
 };
 
-const ONGLETS = ["dossier", "contrat", "activite", "echanges", "reseau", "fin"] as const;
+const ONGLETS = [
+  "dossier",
+  "contrat",
+  "activite",
+  "echanges",
+  "connexions",
+  "reseau",
+  "fin",
+] as const;
 type Onglet = (typeof ONGLETS)[number];
 
 const LIBELLE_ONGLET: Readonly<Record<Onglet, string>> = {
@@ -148,6 +165,7 @@ const LIBELLE_ONGLET: Readonly<Record<Onglet, string>> = {
   contrat: "Contrat",
   activite: "Activité",
   echanges: "Échanges",
+  connexions: "Connexions",
   reseau: "Réseau",
   fin: "Fin de contrat",
 };
@@ -210,7 +228,15 @@ const MASQUE = "Réservé aux rôles autorisés";
 
 export default async function FicheApporteurPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const { onglet: ongletBrut, retour, erreur, retrait, retraitErreur } = await searchParams;
+  const {
+    onglet: ongletBrut,
+    page: pageBrute,
+    auto,
+    retour,
+    erreur,
+    retrait,
+    retraitErreur,
+  } = await searchParams;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!UUID.test(id)) notFound();
@@ -223,7 +249,11 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   // Une ancienne adresse (`?onglet=resiliation`) est redirigée vers le nom d'aujourd'hui.
   const demande = ongletDemande(ongletBrut);
   if (ongletBrut && demande && ongletBrut !== demande) redirect(`${ficheHref}?onglet=${demande}`);
-  const onglet: Onglet = demande ?? ongletParDefaut(d.statut);
+  // « Connexions » : données de connexion de la personne, réservées à `peutVoirConnexionsApporteur`.
+  // Un rôle sans ce droit ne reçoit ni l'onglet ni sa lecture : `?onglet=connexions` retombe sur le défaut.
+  const voitConnexions = peutVoirConnexionsApporteur(acces.role);
+  const ongletOuvert = demande === "connexions" && !voitConnexions ? null : demande;
+  const onglet: Onglet = ongletOuvert ?? ongletParDefaut(d.statut);
 
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
@@ -252,6 +282,8 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     siretDe(d.id),
     peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
   ]);
+  // Dernière connexion (en-tête) : lue seulement pour qui a le droit. Jamais d'exception.
+  const resumeCnx = voitConnexions ? await resumeConnexions(d.id) : null;
   const principale = actionPrincipale(d.statut, ficheHref);
   const nomComplet = `${d.prenom} ${d.nom}`.trim();
 
@@ -294,6 +326,26 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
     case "echanges":
       contenu = await OngletEchanges({ fiche, adminPrefix, voitPii, voitEmails });
       break;
+    case "connexions": {
+      const numero = Number.parseInt(pageBrute ?? "1", 10);
+      const avecAutomatiques = auto === "1";
+      const [lecture, resume] = await Promise.all([
+        lireConnexions(d.id, {
+          page: Number.isInteger(numero) && numero >= 1 ? numero : 1,
+          avecAutomatiques,
+        }),
+        resumeCnx ?? resumeConnexions(d.id),
+      ]);
+      contenu = (
+        <ConnexionsEspace
+          lecture={lecture}
+          resume={resume}
+          ficheHref={ficheHref}
+          avecAutomatiques={avecAutomatiques}
+        />
+      );
+      break;
+    }
     case "reseau":
       contenu = await OngletReseau({ fiche, base, adminPrefix });
       break;
@@ -338,6 +390,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
                 ) : null}
                 {d.denomination ? <span>{d.denomination}</span> : null}
                 {d.siren ? <span>SIREN {d.siren}</span> : null}
+                {resumeCnx ? <DerniereConnexion resume={resumeCnx} /> : null}
               </span>
             }
             {...(principale || voitEspace
@@ -365,7 +418,7 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
       <AdminFilterTabs
         current={onglet}
-        options={ONGLETS.map((o) => ({
+        options={ONGLETS.filter((o) => o !== "connexions" || voitConnexions).map((o) => ({
           value: o,
           label: LIBELLE_ONGLET[o],
           href: `${ficheHref}?onglet=${o}`,
