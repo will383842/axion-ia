@@ -77,7 +77,7 @@ export const ARTICLE_22_TER_V2 = {
     "L'Apporteur peut demander le retrait de sa page à tout moment, sans motif et sans délai, depuis son espace ou par écrit. La page est alors retirée du site, la photo publiée est effacée et ses présentations sont retirées des réseaux sociaux. La page est retirée à la fin du contrat, quelle qu'en soit la cause. Ce retrait n'est pas un manquement.",
     "Lorsqu'une entreprise écrit à la Société depuis la page, la Société lui répond ; elle peut transmettre à l'Apporteur la demande et les coordonnées de l'entreprise, pour information. L'Apporteur ne les utilise qu'aux fins du présent contrat et les efface à la fin de celui-ci (article 7.7). Cette transmission n'est pas une déclaration au sens de l'article 3.2 et ne lui demande rien.",
     "La page est facultative. Elle n'a aucun effet sur la rémunération de l'Apporteur, sauf ce que prévoit l'avenant « Demandes reçues par votre page » s'il l'a signé ; l'accord de publication et cet avenant sont indépendants l'un de l'autre. La page ne crée aucun lien de subordination ni de représentation, et ne fixe ni objectif, ni secteur, ni consigne (articles 2.2, 2.4 et 2.7).",
-    "L'Apporteur donne son accord par la case de l'écran « Ma page », datée et conservée."
+    "L'Apporteur donne son accord par la case de l'écran « Ma page », datée et conservée.",
   ],
 } as const;
 

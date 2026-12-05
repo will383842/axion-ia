@@ -31,7 +31,9 @@ describe("contrat 2.10 : article 22 ter v2", () => {
   });
 
   it("(b) retirer l'article redonne le texte 2.8 à l'octet", () => {
-    expect(CONTRAT_V2_10_MARKDOWN.replace(ARTICLE_22_TER_V2_MARKDOWN, "")).toBe(CONTRAT_V2_MARKDOWN);
+    expect(CONTRAT_V2_10_MARKDOWN.replace(ARTICLE_22_TER_V2_MARKDOWN, "")).toBe(
+      CONTRAT_V2_MARKDOWN,
+    );
   });
 
   it("(c) le gabarit 2.9 est inchangé, 2.10 est servi pour « 2.10 », le reste rend le 2.8", () => {
