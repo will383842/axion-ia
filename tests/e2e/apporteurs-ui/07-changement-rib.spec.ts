@@ -16,6 +16,11 @@ import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillag
 
 test.describe.configure({ timeout: 300_000 });
 sauterSansBacASable();
+test.skip(
+  process.env["IBAN_EMPREINTE_SECRET"] === undefined ||
+    process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"] !== "true",
+  "IBAN_EMPREINTE_SECRET et APPORTEUR_CHANGEMENT_IBAN_ENABLED=true absents (Gate B ne pose pas de secret d'empreinte) : changement de RIB refusé par le serveur",
+);
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const IBAN = "FR7630006000011234567890189";
