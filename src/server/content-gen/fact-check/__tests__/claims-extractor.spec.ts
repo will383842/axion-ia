@@ -32,6 +32,17 @@ describe("extractClaims : section Sources générée par la plateforme", () => {
     expect(extractClaims(autre).length).toBeGreaterThan(0);
   });
 
+  it("vérifie un fait glissé dans le libellé d'un lien conforme", () => {
+    for (const libelle of [
+      "Selon la DARES, 62 % des TPE gagnent du temps",
+      "Étude : 12 000 € d'économie en 2024",
+      "3 entreprises sur 10 ont gagné",
+    ]) {
+      const html = `<section id="sources-axion"><h2>Sources</h2><ul><li><a href="https://x.fr" target="_blank" rel="noopener noreferrer">${libelle}</a></li></ul></section>`;
+      expect(extractClaims(html).length).toBeGreaterThan(0);
+    }
+  });
+
   it("garde les faits du corps, retire seulement la bibliographie", () => {
     const claims = extractClaims(`<p>Le gain est de 30 % en 2025.</p>${SECTION_PLATEFORME}`);
     expect(claims.every((c) => c.sentence.includes("30 %"))).toBe(true);

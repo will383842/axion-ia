@@ -52,10 +52,30 @@ export function splitSentences(text: string): ReadonlyArray<string> {
  * peut pas y cacher un fait. Tout ce qui est hors de cette liste de liens reste vérifié.
  */
 const SECTION_SOURCES_PLATEFORME =
-  /<section id="sources-axion"><h2>Sources<\/h2><ul>(?:<li><a href="[^"<>]*" target="_blank" rel="noopener noreferrer">[^<>]*<\/a><\/li>)+<\/ul><\/section>/g;
+  /<section id="sources-axion"><h2>Sources<\/h2><ul>((?:<li><a href="[^"<>]*" target="_blank" rel="noopener noreferrer">[^<>]*<\/a><\/li>)+)<\/ul><\/section>/g;
+const LIBELLE_LIEN = /<a [^>]*>([^<>]*)<\/a>/g;
+const SUFFIXE_CONSULTE = /\(consulté le [^)]*\)/gi;
+
+/** Un libellé de lien qui porte lui-même une affirmation chiffrée ou attribuée n'est pas une référence. */
+function libelleContientUneAffirmation(libelle: string): boolean {
+  const nu = libelle.replace(SUFFIXE_CONSULTE, " ");
+  return [
+    PATTERN_PERCENT,
+    PATTERN_AMOUNT_EUR,
+    PATTERN_RATIO,
+    PATTERN_ATTRIBUTION,
+    PATTERN_STAT_YEAR,
+  ].some((re) => new RegExp(re.source, re.flags).test(nu));
+}
 
 export function retirerSectionSourcesPlateforme(texte: string): string {
-  return texte.replace(SECTION_SOURCES_PLATEFORME, " ");
+  return texte.replace(SECTION_SOURCES_PLATEFORME, (section, liste: string) => {
+    for (const m of liste.matchAll(LIBELLE_LIEN)) {
+      // Le libellé vient parfois d'un rédacteur : s'il contient un fait, TOUT reste vérifié.
+      if (libelleContientUneAffirmation(m[1] ?? "")) return section;
+    }
+    return " ";
+  });
 }
 
 export function extractClaims(body: string): ReadonlyArray<ExtractedClaim> {
