@@ -180,7 +180,10 @@ describe("famille apporteur : les liens personnels", () => {
       // (un bouton peut viser un onglet de l'espace : `…/challenge` pour l'annonce d'une prime exceptionnelle).
       const hors = r.html
         .replaceAll(`href="${LIEN_ESPACE}"`, "")
-        .replaceAll(`href="${LIEN_ESPACE}/challenge"`, "");
+        .replaceAll(`href="${LIEN_ESPACE}/challenge"`, "")
+        // « Votre page est en ligne » (F1a) : « Signaler une correction » et « Retirer ma page » visent l'espace.
+        .replaceAll(`href="${LIEN_ESPACE}/aide?sujet=page"`, "")
+        .replaceAll(`href="${LIEN_ESPACE}/ma-page/retirer"`, "");
       expect(hors.includes("jeton-secret-demo"), `${nom} : lien de l'espace recopié`).toBe(false);
     });
   }

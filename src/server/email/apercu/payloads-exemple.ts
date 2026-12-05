@@ -44,6 +44,8 @@ const ENCART_EXEMPLE = phrasesDeLEncart({
 });
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
+  // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
+  adresse: `${SITE_URL}/fr/equipe/camille-lyon`,
   amountTtc: "1 450,00 €",
   appels: 12,
   auditType: "Audit IA",
@@ -55,6 +57,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
+  expireLe: "2026-12-19T10:00:00.000Z",
+  inviteId: "00000000-0000-4000-8000-000000000000",
+  memberId: "00000000-0000-4000-8000-000000000001",
   cancellationWindow: "14 jours",
   candidatures: 3,
   changeNote: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
@@ -287,6 +292,11 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
 export const VARIANTES_EXEMPLE: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, unknown>>>>>
 > = {
+  // F1a : les deux paragraphes facultatifs de « Votre page est en ligne » sont visibles à l'aperçu.
+  "apporteur-page-en-ligne": {
+    "corrections-de-forme": { modifieeSurLeFond: true },
+    "avec-avenant": { informationDemandes: "avec_avenant" },
+  },
   // Lot L11b-ux — F23 chiffrée : le montant avant « J'accepte ».
   "formateur-mission-proposee": {
     honoraires: {

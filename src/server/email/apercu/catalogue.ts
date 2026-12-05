@@ -623,6 +623,26 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la photo est refusée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-en-ligne": {
+    categorie: "recrutement",
+    quand: "Mise en ligne d'une page d'apporteur par la console",
+    destinataire: "le collaborateur dont la page est mise en ligne",
+    source: null,
+  },
+  "equipe-questionnaire-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
+    destinataire: "la personne invitée",
+    source: null,
+  },
+  "equipe-page-en-ligne": {
+    categorie: "recrutement",
+    quand:
+      "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
+    destinataire: "la personne dont la fiche est publiée",
+    source: null,
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:

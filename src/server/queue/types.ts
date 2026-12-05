@@ -20,6 +20,9 @@ export type EmailJobName =
   // (clause 4 bis). Un formateur qui n'a rien reçu ne conteste pas, et une
   // pièce non contestée est réputée acceptée.
   | "autofacture-transmission"
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  | "equipe-questionnaire-invitation"
+  | "equipe-page-en-ligne"
   | "audit-confirmed"
   | "implementation-confirmed"
   | "newsletter-confirm-optin"
@@ -204,6 +207,8 @@ export type EmailJobName =
   | "apporteur-coordonnees-corrigees"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
+  // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
+  | "apporteur-page-en-ligne"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
