@@ -52,7 +52,9 @@ function depot(fichiers: Record<string, string>): string {
 }
 
 function lancer(garde: string, cwd: string) {
-  const r = spawnSync(TSX, [GARDES[garde]], { cwd, encoding: "utf8", timeout: 120_000 });
+  const script = GARDES[garde];
+  if (!script) throw new Error(`garde inconnue : ${garde}`);
+  const r = spawnSync(TSX, [script], { cwd, encoding: "utf8", timeout: 120_000 });
   return { code: r.status, sortie: `${r.stdout}${r.stderr}` };
 }
 
