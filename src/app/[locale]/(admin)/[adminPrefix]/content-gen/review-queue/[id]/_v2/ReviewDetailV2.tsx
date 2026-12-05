@@ -20,6 +20,12 @@ import {
   contentTypeLabelFr,
 } from "@/server/content-gen/shared/admin-labels";
 
+/** Rôles autorisés à voter — identiques à ceux de la route API de feedback. */
+export function rolePeutDonnerFeedback(role: string | undefined): boolean {
+  const r = role ?? "reader";
+  return r === "super_admin" || r === "admin" || r === "editor";
+}
+
 interface ReviewData {
   id: string;
   jobId: string;
@@ -92,6 +98,9 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     if (!articleId) return;
     const session = await auth();
     if (!session?.user?.email) return;
+    // Même contrôle de rôle que POST /api/admin/content-gen/articles/[id]/feedback :
+    // une session seule ne suffit pas (un `reader` ou un compte non admin ne vote pas).
+    if (!rolePeutDonnerFeedback((session.user as { role?: string }).role)) return;
     const type = formData.get("type") as string;
     if (type !== "up" && type !== "down") return;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
