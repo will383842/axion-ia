@@ -133,7 +133,9 @@ describe("échec fermé : un lien ou une redirection survit (audit I0b-3, B et C
     ).toEqual([...attendus].sort());
     expect(testes.length).toBeGreaterThanOrEqual(attendus.length);
     for (const [nom, html] of testes) expect([nom, html.includes("<pre")]).toEqual([nom, false]);
-  });
+    // Délai explicite : le test rend tout le catalogue (~3 s en local, plus de 5 s sur le runner CI
+    // chargé) ; le délai par défaut de 5 s le faisait échouer par intermittence.
+  }, 60_000);
 });
 
 // Gabarits rendus SANS HTML (texte seul), servis en <pre> depuis toujours : aucun pour l'instant.
