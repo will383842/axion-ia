@@ -87,7 +87,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.2 « Virement fait » dans la console : l'espace passe à « Réglée le … »", async ({
     page,
   }) => {
-    test.skip(!r2Disponible(), SANS_STOCKAGE);
+    test.skip(!r2Disponible(), "autofacture : pas de stockage de fichiers, se joue en bac à sable");
     const numero = lignes(ap.id)[0]!.autofactureNumero!;
     await loginAsAdmin(page);
     await page.goto(consoleCommissions("due"), { waitUntil: "domcontentloaded" });
@@ -197,7 +197,8 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
       apporteurId: ap.id,
       activite: null,
       montantHtCents: 100_000,
-      accepteIlYAJours: 5,
+      // Date FIXE (20/11/2026) : « il y a 5 jours » tombait après le 26/11 à partir du 01/12.
+      accepteIlYAJours: Math.ceil((Date.now() - Date.parse("2026-11-20T09:00:00Z")) / 86_400_000),
     });
     monde("passage-horaire");
     await loginAsAdmin(page);
@@ -217,7 +218,7 @@ test.describe.serial("@apporteur parcours 5 — commissions", () => {
   test("5.7 avoir partiel dans la console : avertissement, confirmation exigée, commission reprise au prorata", async ({
     page,
   }) => {
-    test.skip(!r2Disponible(), SANS_STOCKAGE);
+    test.skip(!r2Disponible(), "autofacture : pas de stockage de fichiers, se joue en bac à sable");
     const f = monde<Commande>("commande", {
       apporteurId: ap.id,
       journeeIa: true,
