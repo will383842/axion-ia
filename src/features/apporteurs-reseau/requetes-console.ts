@@ -124,14 +124,17 @@ export const LIMITE_RECHERCHE = 2000;
  * ancien, et `partielle` quand la limite ci-dessus a été atteinte.
  */
 export async function rechercherApporteurs(
-  o: PerimetreListe & { q: string },
+  o: PerimetreListe & { q: string; identiteSeulement?: boolean },
 ): Promise<{ ids: string[]; partielle: boolean }> {
   const q = o.q.trim().slice(0, 100);
   if (!q || process.env.DATABASE_URL?.includes("stub.invalid"))
     return { ids: [], partielle: false };
   const where = await perimetreDeLOnglet(o);
   const chiffres = q.replace(/[\s.]/g, "");
-  const empreinte = q.includes("@") ? hashEmailForLookup(q) : null;
+  // Rôle sans `peutOuvrirDossierApporteur` (reader, editor) : la liste ne lui montre que le nom et
+  // la dénomination ; chercher dans l'e-mail, le SIREN ou l'adresse serait un oracle de présence.
+  const restreint = o.identiteSeulement === true;
+  const empreinte = !restreint && q.includes("@") ? hashEmailForLookup(q) : null;
   const [parBase, candidats] = await Promise.all([
     prisma.apporteurReseau.findMany({
       where: {
@@ -139,10 +142,10 @@ export async function rechercherApporteurs(
           where,
           {
             OR: [
-              ...(/^\d{9}$/.test(chiffres) ? [{ siren: chiffres }] : []),
+              ...(!restreint && /^\d{9}$/.test(chiffres) ? [{ siren: chiffres }] : []),
               ...(empreinte ? [{ emailHash: empreinte }] : []),
               { denomination: { contains: q, mode: "insensitive" as const } },
-              { adresse: { contains: q, mode: "insensitive" as const } },
+              ...(restreint ? [] : [{ adresse: { contains: q, mode: "insensitive" as const } }]),
             ],
           },
         ],
@@ -154,14 +157,15 @@ export async function rechercherApporteurs(
       where,
       orderBy: [{ creeAt: "desc" }, { id: "asc" }],
       take: LIMITE_RECHERCHE,
-      select: { id: true, prenom: true, nom: true, email: true },
+      select: { id: true, prenom: true, nom: true, ...(restreint ? {} : { email: true }) },
     }),
   ]);
   const cherche = sansAccent(q);
   const parNom = candidats.filter((c) =>
-    [`${decryptPii(c.prenom) ?? ""} ${decryptPii(c.nom) ?? ""}`, decryptPii(c.email) ?? ""].some(
-      (t) => sansAccent(t).includes(cherche),
-    ),
+    [
+      `${decryptPii(c.prenom) ?? ""} ${decryptPii(c.nom) ?? ""}`,
+      ...(restreint ? [] : [decryptPii(c.email) ?? ""]),
+    ].some((t) => sansAccent(t).includes(cherche)),
   );
   const ids = new Set([...parBase.map((x) => x.id), ...parNom.map((x) => x.id)]);
   return { ids: [...ids], partielle: candidats.length >= LIMITE_RECHERCHE };

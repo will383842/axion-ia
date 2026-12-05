@@ -25,6 +25,7 @@ import {
   listerApporteurs,
   rechercherApporteurs,
 } from "@/features/apporteurs-reseau/requetes-console";
+import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
@@ -95,7 +96,15 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   // Recherche (lot L11) : le terme vit dans l'URL (`?q=`), le serveur filtre, aucun JavaScript.
   const q = (sp.q ?? "").trim().slice(0, 100);
   const perimetre = onglet.cle === "retires" ? { retires: true } : { statuts: onglet.statuts };
-  const trouves = q ? await rechercherApporteurs({ ...perimetre, q }) : null;
+  // Un rôle qui n'ouvre pas le dossier ne cherche que dans ce que la liste lui montre.
+  const identiteSeulement = !peutOuvrirDossierApporteur(acces.role);
+  const trouves = q
+    ? await rechercherApporteurs({
+        ...perimetre,
+        q,
+        ...(identiteSeulement ? { identiteSeulement } : {}),
+      })
+    : null;
   const total = trouves ? trouves.ids.length : compte(onglet.statuts, onglet.cle);
   const pages = Math.max(1, Math.ceil(total / PAR_PAGE));
   const page = Math.min(pages, Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1));
@@ -165,8 +174,12 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="Nom, e-mail, ville ou SIREN"
-            aria-label="Chercher un apporteur par nom, e-mail, ville ou SIREN"
+            placeholder={identiteSeulement ? "Nom ou dénomination" : "Nom, e-mail, ville ou SIREN"}
+            aria-label={
+              identiteSeulement
+                ? "Chercher un apporteur par nom ou dénomination"
+                : "Chercher un apporteur par nom, e-mail, ville ou SIREN"
+            }
             className="admin-input min-w-[16rem] flex-1"
           />
           <AdminButton type="submit" variant="secondary">
@@ -188,7 +201,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               : `${total} résultat${total > 1 ? "s" : ""} pour « ${q} » dans l'onglet « ${onglet.libelle} ».`}{" "}
             Les autres onglets ne sont pas fouillés.
             {trouves?.partielle
-              ? ` Pour le nom et l'e-mail, seules les ${LIMITE_RECHERCHE} fiches les plus récentes de l'onglet sont lues ; le SIREN, l'e-mail complet, la ville et la dénomination sont cherchés partout.`
+              ? ` Pour le nom${identiteSeulement ? "" : " et l'e-mail"}, seules les ${LIMITE_RECHERCHE} fiches les plus récentes de l'onglet sont lues ; ${identiteSeulement ? "la dénomination est cherchée partout" : "le SIREN, l'e-mail complet, la ville et la dénomination sont cherchés partout"}.`
               : ""}
           </p>
         ) : null}

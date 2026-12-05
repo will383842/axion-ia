@@ -8,10 +8,11 @@ const h = vi.hoisted(() => ({
   ids: [] as string[],
   partielle: false,
   lignes: [] as Array<Record<string, unknown>>,
+  role: "super_admin",
 }));
 
 vi.mock("@/server/auth/garde-page", () => ({
-  gardePage: async () => ({ autorise: true, role: "super_admin" }),
+  gardePage: async () => ({ autorise: true, role: h.role }),
 }));
 vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
   NouvelApporteurForm: () => <button type="button">Nouvel apporteur</button>,
@@ -70,6 +71,7 @@ beforeEach(() => {
   h.ids = ["a1"];
   h.partielle = false;
   h.lignes = [ligne];
+  h.role = "super_admin";
 });
 
 describe("liste des apporteurs : recherche (L11)", () => {
@@ -127,4 +129,25 @@ describe("liste des apporteurs : recherche (L11)", () => {
   it("aucune couleur bleue", async () => {
     expect(await rendre({ q: "x" })).not.toMatch(/--info|blue/);
   });
+
+  it.each(["reader", "editor"])(
+    "rôle %s : la recherche est limitée à l'identité affichée, champ et message compris",
+    async (role) => {
+      h.role = role;
+      const html = await rendre({ q: "lyon" });
+      expect(h.recherches[0]).toMatchObject({ q: "lyon", identiteSeulement: true });
+      expect(html).toContain("Nom ou dénomination");
+      expect(html).not.toContain("e-mail, ville ou SIREN");
+    },
+  );
+
+  it.each(["super_admin", "admin"])(
+    "rôle %s : recherche complète, sans restriction",
+    async (role) => {
+      h.role = role;
+      const html = await rendre({ q: "lyon" });
+      expect(h.recherches[0]).not.toHaveProperty("identiteSeulement");
+      expect(html).toContain("Nom, e-mail, ville ou SIREN");
+    },
+  );
 });

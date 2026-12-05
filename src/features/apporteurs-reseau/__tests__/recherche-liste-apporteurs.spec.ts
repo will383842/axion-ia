@@ -104,4 +104,43 @@ describe("rechercherApporteurs", () => {
     expect((await rechercherApporteurs({ q: "x", statuts: ["signe"] })).partielle).toBe(true);
     expect((await rechercherApporteurs({ q: "x", statuts: ["signe"] })).ids).toEqual([]);
   });
+
+  describe("rôle sans accès au dossier (identiteSeulement)", () => {
+    it("ne cherche ni SIREN, ni empreinte d'e-mail, ni adresse : seulement la dénomination", async () => {
+      await rechercherApporteurs({ q: "123456789", statuts: ["signe"], identiteSeulement: true });
+      await rechercherApporteurs({
+        q: "helene@exemple.fr",
+        statuts: ["signe"],
+        identiteSeulement: true,
+      });
+      for (const c of p.findMany.mock.calls.filter((c) => !c[0].take)) {
+        const ou = c[0].where.AND[1].OR as Array<Record<string, unknown>>;
+        expect(ou).toEqual([
+          { denomination: { contains: expect.any(String), mode: "insensitive" } },
+        ]);
+      }
+    });
+
+    it("ne lit pas l'e-mail : un morceau d'e-mail ne trouve rien, un nom si", async () => {
+      const parEmail = await rechercherApporteurs({
+        q: "exemple",
+        statuts: ["signe"],
+        identiteSeulement: true,
+      });
+      expect(parEmail.ids).toEqual([]);
+      const parNom = await rechercherApporteurs({
+        q: "helene",
+        statuts: ["signe"],
+        identiteSeulement: true,
+      });
+      expect(parNom.ids).toEqual(["A"]);
+      const candidats = p.findMany.mock.calls.find((c) => c[0].take)![0];
+      expect(candidats.select.email).toBeUndefined();
+    });
+
+    it("sans l'option (rôle autorisé) : l'e-mail reste cherché", async () => {
+      const r = await rechercherApporteurs({ q: "exemple", statuts: ["signe"] });
+      expect(r.ids).toEqual(["A"]);
+    });
+  });
 });
