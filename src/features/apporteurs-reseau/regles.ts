@@ -580,7 +580,7 @@ export function commissionJourneeIaCents(netHtCents: number, journees?: number):
 }
 
 /** Une ligne de devis est-elle une Journée IA ? Repère du catalogue, sinon libellé (jamais une demi-journée). */
-function estLigneJourneeIa(l: Record<string, unknown>): boolean {
+export function estLigneJourneeIa(l: Record<string, unknown>): boolean {
   const code = [l.offreCode, l.offreTierId].some(
     (v) => typeof v === "string" && /journee-ia/i.test(v),
   );
