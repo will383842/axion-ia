@@ -16,6 +16,7 @@ const m = vi.hoisted(() => ({
   photo: vi.fn(),
   retirer: vi.fn(),
   traiter: vi.fn(),
+  alerte: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -32,6 +33,9 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPageEquipeAttendRelecture: m.alerte,
+}));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("../../photo-collaborateur", () => ({
@@ -117,6 +121,7 @@ beforeEach(() => {
   m.traiter.mockResolvedValue({ ok: true });
   m.photo.mockResolvedValue({ ok: true, slug: "julie-annecy" });
   m.retirer.mockResolvedValue({ ok: true, slug: "julie" });
+  m.alerte.mockResolvedValue("envoyee");
 });
 
 describe("lireInvitation : message neutre identique", () => {
@@ -163,6 +168,17 @@ describe("premierSlugLibre", () => {
 });
 
 describe("soumettreQuestionnaire", () => {
+  it("envoi appliqué : l'alerte « page à relire » part une fois, avec le prénom seul", async () => {
+    const r = await soumettreQuestionnaire(entree());
+    expect(r.ok).toBe(true);
+    expect(m.alerte).toHaveBeenCalledTimes(1);
+    expect(m.alerte).toHaveBeenCalledWith({
+      memberId: "33333333-3333-4333-8333-333333333333",
+      prenom: "Julie",
+      nom: "",
+    });
+  });
+
   it("crée la fiche À VALIDER, jamais publiée, avec soumission, consentements et attestation", async () => {
     const r = await soumettreQuestionnaire(entree());
     expect(r.ok).toBe(true);
@@ -283,6 +299,7 @@ describe("soumettreQuestionnaire", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.tm.create).not.toHaveBeenCalled();
     expect(m.sub.create).toHaveBeenCalledTimes(1);
+    expect(m.alerte).not.toHaveBeenCalled(); // envoi non appliqué : aucune alerte
   });
   it("fiche existante non publiée : mise à jour en « a_valider »", async () => {
     m.inv.findUnique.mockResolvedValue(

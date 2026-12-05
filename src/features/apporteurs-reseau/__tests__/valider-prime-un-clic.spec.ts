@@ -330,6 +330,115 @@ describe("validerPrime : un clic, une commission", () => {
   });
 });
 
+describe("F7 : le litige se cherche sur la facture qui porte la commission", () => {
+  const deuxFactures = () => {
+    h.recompte = {
+      nbJournees: 10,
+      atteintLe: "2026-12-15",
+      preuves: [
+        {
+          factureId: "F1", // acompte : la preuve affichée garde la première facture
+          factureCleId: "F2", // solde : la commission est rangée ici
+          numero: "FA-1",
+          jourFacture: "2026-12-10",
+          journees: 10,
+          payeeIntegralementLe: "2026-12-20",
+        },
+      ],
+    };
+  };
+  const litige = (factureId: string) => ({
+    id: `c-${factureId}`,
+    apporteurId: APP,
+    parrainage: false,
+    factureId,
+    litigeDepuis: new Date("2026-12-22T10:00:00Z"),
+  });
+
+  it("contestation sur la commission du solde → refus `litige`", async () => {
+    deuxFactures();
+    h.commissions.push(litige("F2"));
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+    expect(h.prime["statut"]).toBe("a_valider");
+  });
+
+  it("même cas sans contestation → acceptée", async () => {
+    deuxFactures();
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("contestation sur une AUTRE commande du même apporteur → pas de refus", async () => {
+    deuxFactures();
+    h.commissions.push(litige("F9"));
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("ancienne preuve sans `factureCleId` : repli sur `factureId`", async () => {
+    h.commissions.push(litige("F1"));
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "litige" });
+  });
+});
+
+describe("F8 : le contrat se vérifie au jour du recompte", () => {
+  const preuve = (jour: string) => [
+    {
+      factureId: "F1",
+      numero: "FA-1",
+      jourFacture: jour,
+      journees: 10,
+      payeeIntegralementLe: "2026-12-20",
+    },
+  ];
+
+  it("jour enregistré le 10, recompte le 18, contrat résilié le 15 → refus `contrat`", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-10T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-18", preuves: preuve("2026-12-18") };
+    h.apporteur["resilieAt"] = new Date("2026-12-15T00:00:00Z");
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.prime["statut"]).toBe("a_valider");
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("jour enregistré le 18, recompte le 10, contrat signé le 12 → refus `contrat`", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
+    h.apporteur["signeParSocieteAt"] = new Date("2026-12-12T00:00:00Z");
+    expect(await validerPrime(PRIME)).toMatchObject({ ok: false, code: "contrat" });
+    expect(h.commissions).toHaveLength(0);
+  });
+
+  it("même cas, contrat signé le 9 → accepté", async () => {
+    h.prime["atteintLe"] = new Date("2026-12-18T00:00:00Z");
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-10", preuves: preuve("2026-12-10") };
+    h.apporteur["signeParSocieteAt"] = new Date("2026-12-09T00:00:00Z");
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+  });
+
+  it("la prime reçoit les valeurs du recompte ; les anciennes sont dans la trace", async () => {
+    const anciennesPreuves = [{ factureId: "FANCIEN" }];
+    h.prime["atteintLe"] = new Date("2026-12-12T00:00:00Z");
+    h.prime["nbJournees"] = 11;
+    h.prime["preuves"] = anciennesPreuves;
+    h.recompte = { nbJournees: 10, atteintLe: "2026-12-14", preuves: preuve("2026-12-14") };
+    expect(await validerPrime(PRIME)).toEqual({ ok: true });
+    expect(h.prime["atteintLe"]).toEqual(new Date("2026-12-14T00:00:00.000Z"));
+    expect(h.prime["nbJournees"]).toBe(10);
+    expect(h.prime["preuves"]).toEqual(preuve("2026-12-14"));
+    expect(h.journal[0]).toMatchObject({
+      action: "challenge_prime.validee",
+      changes: {
+        avant: {
+          atteintLe: "2026-12-12T00:00:00.000Z",
+          nbJournees: 11,
+          preuves: anciennesPreuves,
+        },
+        atteintLe: "2026-12-14T00:00:00.000Z",
+        nbJournees: 10,
+      },
+    });
+  });
+});
+
 describe("refuserPrime", () => {
   it("motif obligatoire, de 3 à 300 caractères", async () => {
     expect(await refuserPrime(PRIME, "ab")).toMatchObject({ ok: false, code: "motif" });

@@ -20,6 +20,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 
+import { alerterPageEquipeAttendRelecture } from "@/features/apporteurs-reseau/alerte-telegram";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -464,6 +465,14 @@ export async function soumettreQuestionnaire(
           .catch(() => undefined);
       }
     }
+  }
+  // Alerte existante « une page attend la relecture » : prénom seul, jamais bloquante.
+  if (effet.appliquee) {
+    await alerterPageEquipeAttendRelecture({
+      memberId: effet.memberId,
+      prenom: v.commun.prenom,
+      nom: "",
+    }).catch(() => undefined);
   }
   revalidatePath("/fr/equipe");
   return { ok: true, photo };

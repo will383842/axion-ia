@@ -19516,35 +19516,46 @@ model GarantieJourneeIa {
 /// (fenêtre app/worker) ; le brouillon n'est visible que dans la console.
 /// rgpd: technique — règle, période, seuil et montant d'un challenge ; identifiant de l'administrateur auteur ; aucune donnée d'apporteur
 model ChallengeApporteur {
-  id              String    @id @default(uuid()) @db.Uuid
-  titre           String    @db.VarChar(120)
+  id                String    @id @default(uuid()) @db.Uuid
+  titre             String    @db.VarChar(120)
   /// Jours civils DE PARIS, bornes incluses (CHECK fin >= début en base).
-  debutLe         DateTime  @map("debut_le") @db.Date
-  finLe           DateTime  @map("fin_le") @db.Date
+  debutLe           DateTime  @map("debut_le") @db.Date
+  finLe             DateTime  @map("fin_le") @db.Date
   /// Dernier jour de paiement client retenu (règlement seulement) ; nul ou >= fin.
-  paiementJusquAu DateTime? @map("paiement_jusqu_au") @db.Date
+  paiementJusquAu   DateTime? @map("paiement_jusqu_au") @db.Date
   /// Liste fermée : `journee-ia` (CHECK en base).
-  produit         String    @db.VarChar(40)
+  produit           String    @db.VarChar(40)
   /// Liste fermée : `facturees_dans_la_periode` (CHECK en base).
-  critere         String    @db.VarChar(40)
+  critere           String    @db.VarChar(40)
   /// 1 à 999 (CHECK en base).
-  seuil           Int
+  seuil             Int
   /// Montant HT de la prime, en centimes, > 0 (CHECK en base).
-  primeHtCents    Int       @map("prime_ht_cents")
+  primeHtCents      Int       @map("prime_ht_cents")
   /// Texte du règlement publié, figé à la publication.
-  reglement       String    @db.Text
+  reglement         String    @db.Text
   /// Empreinte SHA-256 du règlement, posée à la publication.
-  reglementSha256 String?   @map("reglement_sha256") @db.Char(64)
+  reglementSha256   String?   @map("reglement_sha256") @db.Char(64)
   /// `brouillon` (défaut) | `publie` | `archive` (CHECK en base).
-  statut          String    @default("brouillon") @db.VarChar(20)
-  publieAt        DateTime? @map("publie_at") @db.Timestamptz(3)
+  statut            String    @default("brouillon") @db.VarChar(20)
+  publieAt          DateTime? @map("publie_at") @db.Timestamptz(3)
   /// Instant de l'archivage ; un archivé arrêté avant son début n'est jamais lisible.
-  archiveAt       DateTime? @map("archive_at") @db.Timestamptz(3)
+  archiveAt         DateTime? @map("archive_at") @db.Timestamptz(3)
   /// Identifiants texte d'administrateur, sans clé étrangère.
-  publiePar       String?   @map("publie_par") @db.VarChar(64)
-  creePar         String?   @map("cree_par") @db.VarChar(64)
-  creeAt          DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
-  majAt           DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+  publiePar         String?   @map("publie_par") @db.VarChar(64)
+  creePar           String?   @map("cree_par") @db.VarChar(64)
+  creeAt            DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt             DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+  /// Annonce par e-mail : vide = JAMAIS d'annonce (tout challenge déjà en base) ; `a_envoyer` | `envoyee` | `expiree` |
+  /// `annulee` (CHECK en base). Écrite par le site (publication ou geste explicite), lue par le worker.
+  annonceDecision   String?   @map("annonce_decision") @db.VarChar(20)
+  /// Identifiant texte d'administrateur, sans clé étrangère.
+  annonceDecideePar String?   @map("annonce_decidee_par") @db.VarChar(64)
+  /// INSTANT de la décision (publication, ou geste explicite) : le jour d'annonce s'en déduit, sans délai ajouté.
+  annonceDecideeAt  DateTime? @map("annonce_decidee_at") @db.Timestamptz(3)
+  /// Fin de la vague d'envoi.
+  annonceTermineeAt DateTime? @map("annonce_terminee_at") @db.Timestamptz(3)
+  /// Cartes « propres à ce challenge » de l'affiche : `{ cartes: [{ cle, params }] }` ; vide = aucune carte.
+  affiche           Json?
 
   @@index([statut, debutLe], map: "challenges_apporteur_statut_debut_idx")
   @@map("challenges_apporteur")
@@ -19574,6 +19585,20 @@ model ChallengePrime {
   @@unique([challengeId, apporteurId])
   @@index([statut])
   @@map("challenges_primes")
+}
+
+/// Un apporteur TRAITÉ pour l'annonce d'un challenge : une ligne = il ne sera plus jamais ré-annoncé (première des
+/// trois barrières « une seule fois »). Ni nom, ni adresse : un identifiant et l'issue. Sans clé étrangère.
+/// rgpd: dossier-client
+model ChallengeAnnonce {
+  challengeId String   @map("challenge_id") @db.Uuid
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  /// envoye | en_validation | retenu | fiche_retiree | deja_au_journal (CHECK en base)
+  issue       String   @db.VarChar(20)
+  creeAt      DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@id([challengeId, apporteurId])
+  @@map("challenges_annonces")
 }
 
 /// Questionnaire du Baromètre 2027 : une ligne par réponse, non nominative. Ni IP, ni e-mail, ni
@@ -19903,6 +19928,8 @@ model TeamMember {
   invites     TeamQuestionnaireInvite[]
   submissions TeamQuestionnaireSubmission[]
   events      TeamMemberEvent[]
+  textes        TeamMemberTexte[]
+  ameliorations TeamPageAmelioration[]
 
   @@index([status, category])
   @@index([status, showOnMap])
@@ -19989,6 +20016,132 @@ model TeamMemberEvent {
   @@index([memberId, createdAt])
   @@index([action, createdAt])
   @@map("team_member_events")
+}
+
+/// Réponses en cours de « Ma page » d'un apporteur, jamais publiées. Vidées (update) quand la page est préparée, jamais supprimées. Sans clé étrangère.
+/// rgpd: dossier-client
+model TeamPageBrouillon {
+  id                   String   @id @default(uuid()) @db.Uuid
+  apporteurId          String   @unique @map("apporteur_id") @db.Uuid
+  questionnaireVersion String   @map("questionnaire_version") @db.VarChar(8)
+  reponses             Json
+  afficherVille        Boolean  @default(false) @map("afficher_ville")
+  /// Chemin relatif aléatoire sous `racinePrivee()/brouillons/`.
+  photoChemin          String?  @map("photo_chemin") @db.VarChar(120)
+  /// `floue` | `petite` | `floue_petite`
+  photoAvertissement   String?  @map("photo_avertissement") @db.VarChar(20)
+  creeAt               DateTime @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt                DateTime @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("team_page_brouillons")
+}
+
+/// Refus d'une page par l'apporteur. Refus actif = `annuleAt` nul. Sans clé étrangère.
+/// rgpd: dossier-client
+model TeamPageRefus {
+  apporteurId String    @id @map("apporteur_id") @db.Uuid
+  refuseAt    DateTime  @map("refuse_at") @db.Timestamptz(3)
+  annuleAt    DateTime? @map("annule_at") @db.Timestamptz(3)
+  /// `espace`
+  source      String    @db.VarChar(12)
+  majAt       DateTime  @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("team_page_refus")
+}
+
+/// Anciennes adresses de pages : empreinte HMAC du slug, jamais le slug.
+/// rgpd: technique — empreinte à clé d'une ancienne adresse, sans donnée en clair ; survit volontairement à l'effacement pour que l'adresse ne soit jamais réattribuée
+model TeamMemberRedirection {
+  id        String   @id @default(uuid()) @db.Uuid
+  empreinte String   @unique @db.VarChar(64)
+  /// `retrait` | `effacement` | `fin_contrat`
+  motif     String   @db.VarChar(20)
+  creeLe    DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@map("team_member_redirections")
+}
+
+/// Textes de la page d'un collaborateur, une ligne par version. Écriture par `ecrireTexte` seulement ; seule modification permise : `statut` proposition -> ecartee.
+/// rgpd: dossier-client
+model TeamMemberTexte {
+  id             String     @id @default(uuid()) @db.Uuid
+  memberId       String     @map("member_id") @db.Uuid
+  member         TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  /// Identifiant de question (ex. `etape_2_texte`).
+  section        String     @db.VarChar(40)
+  /// `origine` | `personne` | `amelioree` | `will`
+  version        String     @db.VarChar(12)
+  /// `en_vigueur` | `proposition` | `ecartee`
+  statut         String     @db.VarChar(12)
+  texte          String
+  /// `personne`, `systeme` ou identifiant d'administrateur, jamais un nom.
+  auteur         String     @db.VarChar(64)
+  ameliorationId String?    @map("amelioration_id") @db.Uuid
+  /// SHA-256 du texte.
+  empreinte      String     @db.VarChar(64)
+  changeLeFond   Boolean    @default(false) @map("change_le_fond")
+  creeLe         DateTime   @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@index([memberId, section, creeLe])
+  @@index([memberId, statut])
+  @@map("team_member_textes")
+}
+
+/// Tâches d'amélioration de texte : états, coûts et codes, aucun texte.
+/// rgpd: technique — coûts, états et codes d'une tâche, aucun texte de la personne
+model TeamPageAmelioration {
+  id                 String     @id @default(uuid()) @db.Uuid
+  memberId           String     @map("member_id") @db.Uuid
+  member             TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  /// `amelioration` | `similarite`
+  nature             String     @db.VarChar(16)
+  /// `en_attente` | `en_cours` | `terminee` | `terminee_partielle` | `repli` | `eteinte`
+  etat               String     @db.VarChar(20)
+  origineDemande     String     @map("origine_demande") @db.VarChar(32)
+  demandeePar        String     @map("demandee_par") @db.VarChar(64)
+  modeleRedaction    String?    @map("modele_redaction") @db.VarChar(40)
+  modeleControle     String?    @map("modele_controle") @db.VarChar(40)
+  versionConsigne    String?    @map("version_consigne") @db.VarChar(40)
+  jetonsEntree       Int        @default(0) @map("jetons_entree")
+  jetonsSortie       Int        @default(0) @map("jetons_sortie")
+  coutUsd            Decimal    @default(0) @map("cout_usd") @db.Decimal(10, 4)
+  /// Codes seulement.
+  constats           Json?
+  similariteMax      Decimal?   @map("similarite_max") @db.Decimal(4, 3)
+  similariteVoisinId String?    @map("similarite_voisin_id") @db.Uuid
+  motif              String?    @db.VarChar(40)
+  /// Code court, jamais de contenu.
+  erreur             String?    @db.VarChar(200)
+  creeLe             DateTime   @default(now()) @map("cree_le") @db.Timestamptz(3)
+  commenceLe         DateTime?  @map("commence_le") @db.Timestamptz(3)
+  termineLe          DateTime?  @map("termine_le") @db.Timestamptz(3)
+
+  @@index([memberId, creeLe])
+  @@index([etat])
+  @@index([nature, memberId, creeLe])
+  @@map("team_page_ameliorations")
+}
+
+/// Contrôle HTTP d'une page après sa mise en ligne. Sans clé étrangère : la ligne survit à l'effacement.
+/// rgpd: technique — résultat d'un contrôle HTTP, ni adresse ni prénom
+model TeamPageControle {
+  id               String    @id @default(uuid()) @db.Uuid
+  memberId         String    @map("member_id") @db.Uuid
+  publieLe         DateTime  @map("publie_le") @db.Timestamptz(3)
+  essai            Int
+  controleLe       DateTime  @default(now()) @map("controle_le") @db.Timestamptz(3)
+  statutHttp       Int?      @map("statut_http")
+  robotsLu         String?   @map("robots_lu") @db.VarChar(60)
+  robotsOk         Boolean   @map("robots_ok")
+  canoniqueOk      Boolean   @map("canonique_ok")
+  planDuSiteOk     Boolean   @map("plan_du_site_ok")
+  attenduIndexable Boolean   @map("attendu_indexable")
+  /// `ok` | `echec` | `indisponible`
+  resultat         String    @db.VarChar(20)
+  alerteEnvoyeeLe  DateTime? @map("alerte_envoyee_le") @db.Timestamptz(3)
+
+  @@index([memberId, publieLe])
+  @@map("team_page_controles")
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

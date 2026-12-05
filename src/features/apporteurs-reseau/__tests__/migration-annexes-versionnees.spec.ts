@@ -24,11 +24,13 @@ describe("migration apporteurs_annexes_versionnees", () => {
       // Les migrations postérieures (annulations de rendez-vous PR D, purge RGPD PR N, numéros de pièces) viennent après : on ne compare qu'aux précédentes.
       (d) =>
         /^\d{14}_/.test(d) &&
+        !d.endsWith("_equipe_pages_v1a") &&
         d !== DOSSIER &&
         !d.endsWith("_apporteurs_annulations_rendez_vous") &&
         !d.endsWith("_apporteurs_purge_rgpd") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_apporteurs_numeros_pieces_uniques") &&
         !d.endsWith("_apporteurs_numeros_pieces_reservation") &&
         !d.endsWith("_apporteur_connexions") &&

@@ -2428,6 +2428,14 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
+    // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
+    // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.
+    modele: "ChallengeAnnonce",
+    motif:
+      "aucune donnée personnelle (identifiants et issue d'envoi) ; conservée : elle est la barrière « une seule fois » de l'annonce, la supprimer ferait renvoyer l'e-mail ; l'export art. 15 la restitue (`annoncesChallenge`).",
+  },
+  {
     // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
     // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
     // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
@@ -2460,7 +2468,22 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   {
     modele: "TeamMember",
     motif:
-      "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique.",
+      "fiche collaborateur publiée sur le site (y compris, pour un apporteur, les colonnes de la page demandée depuis l'espace : accord de clause, état et motif de refus de la photo, choix d'afficher la ville, dates d'effacement). Effacement RÉEL sur demande, à la console (src/server/equipe/retrait/retrait.ts, effacerDefinitivement) : suppression de la fiche, de ses réponses, de ses invitations (y compris celles sans fiche, retrouvées par l'empreinte d'e-mail), de son journal et des preuves ConsentEvent « team-profile-* » liées, en une transaction ; les fichiers photo (original privé et variantes publiques) sont supprimés AVANT la transaction, et un fichier qui résiste ne bloque pas l'effacement : il est journalisé et consigné dans la trace (chemins aléatoires, sans donnée personnelle), à supprimer à la main. Seule reste une ligne d'effacement sans donnée personnelle (dates de demande et de traitement, et chemins des fichiers photo non supprimés s'il y en a). Exception décidée par le propriétaire à la règle de non-suppression ; aucun effacement automatique. Ses textes et ses améliorations de page partent en cascade avec la fiche ; une empreinte à clé de son adresse reste dans `team_member_redirections` (aucune donnée en clair).",
+  },
+  {
+    modele: "TeamPageBrouillon",
+    motif:
+      "réponses en cours de la page d'un apporteur, jamais publiées ; vidées quand la page est préparée ; à l'effacement, mises à l'écart avec le dossier (aucune purge, W4) ; une demande qui les vise est traitée à la main, photo de brouillon comprise (fichier privé).",
+  },
+  {
+    modele: "TeamPageRefus",
+    motif:
+      "preuve qu'une page a été refusée, gardée pour prouver le caractère facultatif (ADR A11).",
+  },
+  {
+    modele: "TeamMemberTexte",
+    motif:
+      "textes de la page, supprimés EN CASCADE avec la fiche lors de l'effacement réel (`effacerDefinitivement`) ; l'original n'est jamais modifié.",
   },
   {
     modele: "TeamQuestionnaireInvite",
@@ -3516,6 +3539,9 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
+  // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
+  // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.
   await prisma.pieceApporteurContenu.deleteMany({ where: { piece: { apporteurId: a.id } } });
   await prisma.pieceApporteur.updateMany({
     where: { apporteurId: a.id },

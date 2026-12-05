@@ -506,7 +506,7 @@ export async function modifierCollaborateur(
       if (actuel.status === "publie") aRevalider = slug;
       return { ok: true as const, slug };
     });
-    if (res.ok && aRevalider) revalider(aRevalider);
+    if (res.ok && aRevalider) await revalider(aRevalider);
     return res;
   } catch (e) {
     if (estConflitUnique(e))
@@ -594,7 +594,7 @@ export async function publierCollaborateur(
     return { ok: true as const, slug: m.slug };
   });
   if (res.ok) {
-    if (aRevalider) revalider(aRevalider);
+    if (aRevalider) await revalider(aRevalider);
     // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
     // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
     const lien = await remettreLienRetrait(idOk.data);
@@ -630,7 +630,7 @@ export async function depublierCollaborateur(
     aRevalider = m.slug;
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) revalider(aRevalider);
+  if (res.ok && aRevalider) await revalider(aRevalider);
   return res;
 }
 
@@ -691,7 +691,7 @@ export async function basculerPointCarte(
     if (m.status === "publie") aRevalider = m.slug;
     return { ok: true as const };
   });
-  if (res.ok && aRevalider) revalider(aRevalider);
+  if (res.ok && aRevalider) await revalider(aRevalider);
   return res;
 }
 

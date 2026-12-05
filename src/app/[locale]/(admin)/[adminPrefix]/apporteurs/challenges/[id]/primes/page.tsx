@@ -62,6 +62,9 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   litige: "Une commission retenue est en litige.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible.",
+  constat_source:
+    "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
+  constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
   technique: "Validation impossible. Réessayez.",
 };

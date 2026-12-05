@@ -31,9 +31,11 @@ describe("migration de données dette_null_8_articles_2027", () => {
     const toutes = readdirSync(path.join(RACINE, "prisma/migrations")).filter(
       (d) =>
         /^\d{14}_/.test(d) &&
+        !d.endsWith("_equipe_pages_v1a") &&
         !d.endsWith("_team_members_page_apporteur") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
+        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
         !d.endsWith("_g9_3_galerie_doublons_renommages") &&
         !d.endsWith("_epingles_sur_page") &&
         !d.endsWith("_image_bank_faq_liens_fiche") &&

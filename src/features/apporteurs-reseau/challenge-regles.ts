@@ -10,6 +10,12 @@
  */
 import { createHash } from "node:crypto";
 
+import {
+  afficheCanonique,
+  afficheDepuisFormulaire,
+  validerAffiche,
+  type Affiche,
+} from "./challenge-affiche-cartes";
 import { formulesInterdites } from "./challenge-textes-interdits";
 
 export const PRODUITS_CHALLENGE = ["journee-ia"] as const;
@@ -19,7 +25,9 @@ export type CritereChallenge = (typeof CRITERES_CHALLENGE)[number];
 export type StatutChallenge = "brouillon" | "publie" | "archive";
 
 export const LIBELLE_PRODUIT: Record<ProduitChallenge, string> = { "journee-ia": "Journée IA" };
-const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = { "journee-ia": "Journées IA" };
+export const LIBELLE_PRODUIT_PLURIEL: Record<ProduitChallenge, string> = {
+  "journee-ia": "Journées IA",
+};
 export const LIBELLE_CRITERE: Record<CritereChallenge, string> = {
   facturees_dans_la_periode: "Facturées dans la période",
 };
@@ -55,6 +63,8 @@ export interface SaisieChallenge {
   seuil: number;
   primeHtCents: number;
   reglement: string;
+  /** Cartes « propres à ce challenge » de l'affiche ; vide ou absent = aucune carte. */
+  affiche?: Affiche | null;
 }
 
 export type ResultatSaisie =
@@ -112,7 +122,11 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
       );
   }
 
-  if (erreurs.length || primeHtCents === null) return { ok: false, erreurs };
+  // Cartes de l'affiche : chaque carte cochée doit retrouver son motif dans le règlement.
+  const cartes = validerAffiche(afficheDepuisFormulaire(brut), reglement);
+  if (!cartes.ok) erreurs.push(...cartes.erreurs);
+
+  if (erreurs.length || primeHtCents === null || !cartes.ok) return { ok: false, erreurs };
   return {
     ok: true,
     valeur: {
@@ -125,6 +139,7 @@ export function validerSaisie(brut: Record<string, string | undefined>): Resulta
       seuil,
       primeHtCents,
       reglement,
+      affiche: cartes.valeur,
     },
   };
 }
@@ -140,6 +155,7 @@ type RegleFigee = Pick<
   | "seuil"
   | "primeHtCents"
   | "reglement"
+  | "affiche"
 >;
 
 /**
@@ -148,6 +164,9 @@ type RegleFigee = Pick<
  * du règlement. Ce que l'encart affiche et ce que le calcul de la prime lira est couvert.
  */
 export function empreinteChallenge(c: RegleFigee): string {
+  // `affiche` n'entre dans la forme canonique QUE s'il y a des cartes : l'empreinte d'un challenge
+  // sans carte reste celle d'avant l'affiche (les challenges déjà publiés ne changent pas).
+  const affiche = afficheCanonique(c.affiche);
   const canonique = JSON.stringify({
     titre: c.titre,
     debutLe: c.debutLe,
@@ -158,6 +177,7 @@ export function empreinteChallenge(c: RegleFigee): string {
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
+    ...(affiche ? { affiche } : {}),
   });
   return createHash("sha256").update(canonique, "utf8").digest("hex");
 }
@@ -261,6 +281,50 @@ export function annonceVisible(
   return fenetre.debutMin <= c.debutLe && c.debutLe <= fenetre.debutMax;
 }
 
+/** Jours de grâce après le jour d'annonce : au-delà, l'envoi en masse deviendrait une surprise (garde de fraîcheur). */
+export const JOURS_DE_GRACE_ANNONCE = 3;
+
+/** Jour civil + `n` jours (calcul en UTC pur : un jour civil n'a pas de fuseau). */
+function plusJours(jour: string, n: number): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
+ * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * « publié en cours de mois ».
+ *
+ * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
+ * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
+ * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ */
+export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
+  const [a, m] = c.debutLe.split("-").map(Number) as [number, number];
+  const precedent = m === 1 ? { annee: a - 1, mois: 12 } : { annee: a, mois: m - 1 };
+  const le20 = `${precedent.annee}-${deuxChiffres(precedent.mois)}-20`;
+  const decision = jourParisDe(c.annonceDecideeAt);
+  return decision > le20 ? decision : le20;
+}
+
+/**
+ * Garde de fraîcheur : l'annonce n'est due que du jour d'annonce à trois jours après, et jamais après la
+ * fin du challenge. Passé ce délai, l'envoi en masse n'est plus automatique (il redevient un geste humain).
+ */
+export function annonceDansSaFenetre(
+  c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
+  aujourdhui: string,
+): boolean {
+  const jour = jourAnnonce(c);
+  return (
+    jour <= aujourdhui &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= c.finLe
+  );
+}
+
 const MOIS = [
   "janvier",
   "février",
@@ -300,7 +364,7 @@ const NOMBRES = [
 ];
 
 /** « 1er décembre 2026 » (sans l'année si `avecAnnee` est faux). */
-function jourEnLettres(j: string, avecAnnee: boolean): string {
+export function jourEnLettres(j: string, avecAnnee: boolean): string {
   const [a, m, d] = j.split("-").map(Number) as [number, number, number];
   return `${d === 1 ? "1er" : String(d)} ${MOIS[m - 1]}${avecAnnee ? ` ${a}` : ""}`;
 }
@@ -390,6 +454,17 @@ export function journeeCompte(e: {
   return e.netHtCents > 0;
 }
 
+/**
+ * Journées qui comptent quand une partie de la commande a été remboursée : Journées du devis × (net / brut),
+ * arrondi à l'entier le plus proche, une moitié pile vers le bas. Calcul en entiers, sans virgule.
+ * Net nul ou négatif (tout remboursé), ou brut nul : 0. Net au moins égal au brut : toutes.
+ */
+export function journeesAuProrata(journees: number, netCents: number, brutCents: number): number {
+  if (journees < 1 || brutCents <= 0 || netCents <= 0) return 0;
+  if (netCents >= brutCents) return journees;
+  return Math.floor((2 * journees * netCents + brutCents - 1) / (2 * brutCents));
+}
+
 /** Le constat n'a lieu qu'APRÈS la fin : `finLe < aujourdhui <= (paiementJusquAu ?? finLe) + 1 jour`. */
 export function fenetreDeConstat(
   c: { finLe: string; paiementJusquAu: string | null },
@@ -405,13 +480,6 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
-
-/** Le jour qui suit `j` de `n` jours civils. */
-function plusJours(j: string, n: number): string {
-  const d = new Date(`${j}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
 
 /**
  * Le dernier jour où une prime peut encore être CRÉÉE : le lendemain de la date limite de paiement

@@ -25,14 +25,25 @@ import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN, idSchema } from "@/lib/equipe/console/schemas";
 import { getCvStorageBasePath } from "@/server/careers/cv-storage";
 import { getReviewMediaBasePath } from "@/server/reviews/photo-storage";
+import {
+  DIMENSIONS_PHOTO,
+  FORMATS_PHOTO,
+  LARGEURS_PHOTO,
+  composerLogo,
+  jetonDeUrl,
+  nomDisque,
+  purgerVariantesDuJeton,
+} from "./photo-variantes";
 
 export const PHOTO_MAX_OCTETS = 8 * 1024 * 1024;
 export const PHOTO_COTE_MIN = 400;
+/** Sous ce côté (en px), la photo est acceptée mais signalée « petite ». */
+export const PHOTO_COTE_CONSEILLE = 800;
+/** Variance du laplacien (gris, 512 px de large) sous laquelle la photo est signalée « floue ». */
+export const SEUIL_NETTETE = 80;
 const PIXELS_MAX = 40_000_000;
 const COTE_GRANDE = 1024;
 const COTE_PETITE = 256;
-const JETON = /^[a-f0-9]{32}$/;
-const URL_PUBLIQUE = /^\/api\/equipe\/photo\/([a-f0-9]{32})\/(?:256|1024)$/;
 
 export type ResultatPhoto<T extends object = object> =
   ({ ok: true } & T) | { ok: false; erreur: string };
@@ -70,12 +81,45 @@ function formatParSignature(o: Buffer): Format | null {
   return null;
 }
 
+export type AvertissementPhoto = "petite" | "floue";
+
+/** Textes d'avertissement : informatifs, jamais bloquants. */
+export const TEXTES_AVERTISSEMENT_PHOTO: Record<AvertissementPhoto, string> = {
+  petite:
+    "Votre photo mesure moins de 800 px de côté : elle risque de paraître floue sur la page. Une photo plus grande donnera un meilleur rendu. Vous pouvez aussi la garder.",
+  floue:
+    "Votre photo semble un peu floue. Vous pouvez l'envoyer telle quelle ou en choisir une plus nette.",
+};
+
 export type PhotoTraitee = {
   ok: true;
   format: Format;
   v256: Buffer;
   v1024: Buffer;
+  variantes: Array<{ nom: (jeton: string) => string; octets: Buffer }>;
+  avertissements: AvertissementPhoto[];
 };
+
+/**
+ * Netteté : variance du laplacien de l'image en gris réduite à 512 px de large. Calcul en mémoire,
+ * rien n'est écrit sur disque. Plus la valeur est basse, plus l'image est floue.
+ */
+export async function mesurerNettete(octets: Buffer): Promise<number> {
+  const donnees = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" })
+    .rotate()
+    .greyscale()
+    .resize({ width: 512 })
+    .convolve({ width: 3, height: 3, kernel: [0, 1, 0, 1, -4, 1, 0, 1, 0] })
+    .raw()
+    .toBuffer();
+  if (donnees.length === 0) return 0;
+  let somme = 0;
+  for (const v of donnees) somme += v;
+  const moyenne = somme / donnees.length;
+  let variance = 0;
+  for (const v of donnees) variance += (v - moyenne) ** 2;
+  return variance / donnees.length;
+}
 
 /** Valide les octets et produit les deux variantes WebP. Aucun accès disque ni base. */
 export async function traiterPhoto(
@@ -106,7 +150,39 @@ export async function traiterPhoto(
         .webp({ quality: 82 })
         .toBuffer();
     const [v1024, v256] = await Promise.all([variante(grande), variante(COTE_PETITE)]);
-    return { ok: true, format, v256, v1024 };
+    const variantes: PhotoTraitee["variantes"] = [];
+    for (const l of LARGEURS_PHOTO) {
+      const { largeur: L, hauteur: H } = DIMENSIONS_PHOTO[l];
+      // Base sans perte : le logo se pose avant toute compression.
+      const base = await sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" })
+        .rotate()
+        .resize(L, H, { fit: "cover", position: "attention", withoutEnlargement: false })
+        .png()
+        .toBuffer();
+      let avecLogo: Buffer | null = null;
+      try {
+        avecLogo = await composerLogo(base, L, H);
+      } catch (e) {
+        console.error("[equipe-photo] logo indisponible", (e as { code?: string }).code);
+      }
+      for (const [source, logo] of [
+        [base, false],
+        [avecLogo, true],
+      ] as const) {
+        if (!source) continue;
+        for (const f of FORMATS_PHOTO) {
+          const img = sharp(source);
+          const octetsF = await (
+            f === "webp" ? img.webp({ quality: 80 }) : img.avif({ quality: 55, effort: 2 })
+          ).toBuffer();
+          variantes.push({ nom: (jeton) => nomDisque(jeton, l, f, logo), octets: octetsF });
+        }
+      }
+    }
+    const avertissements: AvertissementPhoto[] = [];
+    if (Math.min(largeur, hauteur) < PHOTO_COTE_CONSEILLE) avertissements.push("petite");
+    if ((await mesurerNettete(octets)) < SEUIL_NETTETE) avertissements.push("floue");
+    return { ok: true, format, v256, v1024, variantes, avertissements };
   } catch {
     return { ok: false, erreur: "Image illisible ou trop lourde à décoder." };
   }
@@ -114,11 +190,6 @@ export async function traiterPhoto(
 
 function extensionOriginal(f: Format): string {
   return f === "jpeg" ? "jpg" : f;
-}
-
-function jetonDe(url: string | null): string | null {
-  const t = url ? URL_PUBLIQUE.exec(url)?.[1] : undefined;
-  return t && JETON.test(t) ? t : null;
 }
 
 async function supprimerFichier(chemin: string): Promise<boolean> {
@@ -148,13 +219,12 @@ export async function purgerFichiers(photo: {
 }): Promise<string[]> {
   const restants: string[] = [];
   const pub = racinePublique();
+  const jetons = new Set<string>();
   for (const url of [photo.photoUrl256, photo.photoUrl1024]) {
-    const jeton = jetonDe(url);
-    if (!jeton) continue;
-    for (const cote of [COTE_PETITE, COTE_GRANDE]) {
-      const chemin = join(pub, `${jeton}-${cote}.webp`);
-      if (!(await supprimerFichier(chemin))) restants.push(chemin);
-    }
+    const jeton = jetonDeUrl(url);
+    if (!jeton || jetons.has(jeton)) continue;
+    jetons.add(jeton);
+    restants.push(...(await purgerVariantesDuJeton(pub, jeton)));
   }
   const prive = photo.photoStoragePath;
   if (prive && sousRacine(racinePrivee(), prive)) {
@@ -223,6 +293,7 @@ export async function deposerPhotoCollaborateur(
     join(pub, `${jeton}-${COTE_PETITE}.webp`),
     join(pub, `${jeton}-${COTE_GRANDE}.webp`),
     cheminPrive,
+    ...t.variantes.map((v) => join(pub, v.nom(jeton))),
   ];
   try {
     await mkdir(pub, { recursive: true });
@@ -230,6 +301,7 @@ export async function deposerPhotoCollaborateur(
     await writeFile(cheminsNeufs[0]!, t.v256);
     await writeFile(cheminsNeufs[1]!, t.v1024);
     await writeFile(cheminPrive, depot.octets, { mode: 0o600 });
+    for (const v of t.variantes) await writeFile(join(pub, v.nom(jeton)), v.octets);
 
     const maintenant = new Date();
     const donnees: Record<string, unknown> = {

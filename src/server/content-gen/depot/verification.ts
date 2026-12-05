@@ -108,10 +108,20 @@ export function fusionnerVerdict(
   delete sansBarrieres.barrieresRelecture;
   const barrieres = (
     Array.isArray(sortie.barrieresRelecture)
-      ? (sortie.barrieresRelecture as Array<{ code?: string; libelle?: string }>)
+      ? (sortie.barrieresRelecture as Array<{
+          code?: string;
+          libelle?: string;
+          detail?: Record<string, unknown>;
+        }>)
       : []
   ).filter((b) => b?.code !== CODE_BARRIERE_FACT_CHECK);
-  if (d.barriere) barrieres.push({ code: d.barriere.code, libelle: d.barriere.libelle });
+  if (d.barriere)
+    barrieres.push({
+      code: d.barriere.code,
+      libelle: d.barriere.libelle,
+      // Comme la génération (qui range la barrière entière) : les constats restent consultables.
+      ...(d.barriere.detail ? { detail: d.barriere.detail } : {}),
+    });
   const passe = d.barriere === null;
   return {
     passe,
