@@ -102,6 +102,9 @@ En blocs (§ 8 bis) : B1 + B2, B11, B9, B19, B10 et la devise D4, B15, B12.
 | **Vouvoiement, partout**                                                | Site, e-mails, réseaux, vidéos, documents, console côté clients et collaborateurs. Le tutoiement est refusé par le contrôle `detecterTutoiement` (`src/server/content-gen/quality/vouvoiement.ts`). Sur une page de personne, la personne parle en « je » et vouvoie le lecteur.                                                                                                                                                                                                                                                                                                                                             |
 | **Phrases courtes**                                                     | Une idée par phrase. Visé : 15 mots en moyenne, 25 au plus. Verbes actifs, mots de tous les jours, aucun jargon non expliqué.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **Qui nous sommes**                                                     | « Axion-IA.com, **start-up française** » (SAS). Ses partenaires de terrain sont des **« collaborateurs Axion-IA.com »** et des **« collaboratrices Axion-IA.com »**. Côté clients, JAMAIS « indépendant(e) », « freelance » ni « apporteur d'affaires » (ça baisse la crédibilité) ; le statut est dit une seule fois par page, discrètement, en petit en bas : « Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel. » Ces mots restent permis dans les textes réglementaires (contrat, accord, avenant, mentions légales), la page de recrutement et les textes adressés aux collaborateurs. |
+| **À qui l’on s’adresse**                                                | D’abord les dirigeants de PME, puis ceux de TPE, sans exclure les ETI ni les grands groupes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Qui signe**                                                           | Les articles sont signés Williams Jullin, l’auteur réel. Aucun auteur fictif.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **Ce qu’on dit, comment on convainc**                                   | Voir le Guide de conviction et de contenu (document interne).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | **Mots interdits**                                                      | « générée par IA » (jamais, ni sur un texte ni sur une image) · « Aucun gain garanti » · « freelance » · côté clients : « indépendant(e) », « apporteur d'affaires » · « Grenoble » dans les textes communs (permis dans les mentions légales, sur les pages de Grenoble et sur la page d'un collaborateur de Grenoble) · « sans discussion » · « 5 fois ».                                                                                                                                                                                                                                                                  |
 | **Formules de pression interdites** (challenges, supports d'apporteurs) | « il vous reste », « plus que N », « dernière chance », « ne manquez pas », « dépêchez-vous », compteurs « N sur M », « votre objectif », « vous devez », « obligatoire », classements publiés, point d'exclamation. Liste exacte et à jour : `src/features/apporteurs-reseau/challenge-textes-interdits.ts`.                                                                                                                                                                                                                                                                                                                |
 | **Promesses**                                                           | Toute promesse chiffrée est celle du catalogue, jamais plus. Aucune certification revendiquée avant sa délivrance.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -250,6 +253,7 @@ Couples utiles hors tableau :
 - **Vont aux couleurs d'appoint** : halos, soleils, cachets, étiquettes, cartes et tuiles, bandeaux, pastilles, icônes, illustrations, avis, une ou deux sections en aplat, graphiques.
 - **Rythme d'une page longue** : héros, ivoire, mocha ou encre, ivoire, sable, aplat d'appoint, ivoire, mocha, pêche, aplat d'appoint, sable, mocha, ivoire, appel final en mocha ou dégradé vedette. **Hub** : héros ivoire + aplat brique, carte sur encre, personnes sur ivoire, « Qui dirige » sur aplat brique, tuiles sur ivoire, méthode sur mocha, « Rejoindre » sur ivoire, pied mocha.
 - **Jamais de texte sur une transparence ou un halo** sans mesure au pire point ; pas de texte de moins de 24 px sur un halo.
+- **Sombre ou clair** : le sombre sert aux écrans courts et forts (un chiffre, une devise, une carte) ; le clair sert à tout ce qui se lit.
 - **Aucun bleu** (teinte de 170° à 260°). Seules exceptions : les logos officiels de plateformes tierces montrés comme logos. Le « in » d'un bouton de partage reste **dans nos couleurs**.
 
 ---
@@ -1193,7 +1197,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
 
 - **Remplace** : le héros blanc à titre et trois paragraphes ; la « présentation » de 120 mots en tête de page.
 - **Contenu maximal** : H1 de 6 mots au plus (2 lignes à 360 px) ; sous-titre de 15 mots au plus ; B2 dessous (4 pastilles + réponse de 40 mots) ; 2 boutons ; 1 cachet de 6 mots au plus dans le visuel.
-- **Fonds** : ivoire seulement (le visuel porte l’aplat brique). Variante sans aplat : héros mocha à halos (D14), même grille, visuel sur carte sable [À VALIDER].
+- **Fonds** : ivoire seulement (le visuel porte l’aplat brique) : c’est le héros par défaut, sur l’accueil comme sur toute page de service. **Exception** : le héros sur fond sombre (mocha à halos, D14, même grille, visuel sur carte sable) est réservé aux pages d’atterrissage de campagne ; jamais l’accueil, jamais une page de service.
 - **Téléphone** : sous 900 px, le visuel passe sous le texte et l’aplat devient une carte de 32 px de rayon ; les formes flottantes restent, les halos s’effacent d’abord. Le nom « Axion-IA.com » (12 signes insécables) déborde à 360 px au corps du H1 : il va dans le sous-titre.
 - **Accessibilité** : H1 unique ; arches, soleil et formes en `aria-hidden` ; le cachet est du texte lisible (safran, encre dessus, 10,3:1) ; boutons de 56 px.
 
@@ -2045,7 +2049,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
 ![B8. Citation ou avis en grand](apercus/b08.webp)
 
 - **Remplace** : « nos clients sont satisfaits » ; une preuve écrite en adjectifs.
-- **Contenu maximal** : avis : 3 cartes (rendues seulement s’il existe 3 avis validés), 25 mots chacun, prénom + prestation ; citation seule en grand : 30 mots au plus, une par page [À VALIDER].
+- **Contenu maximal** : avis : 3 cartes (rendues seulement s’il existe 3 avis validés), 25 mots chacun, prénom + prestation ; citation seule en grand (validée) : une vraie phrase d’un vrai client, avec son prénom et son métier, 30 mots au plus, une par page ; le bloc est masqué tant qu’aucun avis n’est validé.
 - **Fonds** : sable, ivoire ou pêche (cartes blanche, safran, pêche vive) ; mocha (mêmes cartes, texte `#1a1815`).
 - **Téléphone** : une carte par ligne ; les rotations (−1,5° à +1,2°) restent, c’est le seul élément incliné de l’écran.
 - **Accessibilité** : `figure` + `blockquote` + `figcaption` ; note en `role="img"` avec `aria-label="5 sur 5"` ; aucun JSON-LD d’avis dans ce bloc ; jamais d’avis inventé.
@@ -2181,7 +2185,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* Citation seule en grand [À VALIDER] : une carte .b8-a, blockquote en clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem), 800. */
+/* Citation seule en grand : une carte .b8-a, blockquote en clamp(1.75rem, 1.2rem + 2.6vw, 3.5rem), 800. */
 ```
 
 ### B9. Grille de cartes de personnes · existe : hub, « Les collaborateurs »
@@ -2889,7 +2893,7 @@ Sur mocha, encre et aplat, le bouton principal devient ivoire chaud à texte bri
 
 - **Remplace** : une FAQ dépliée de 15 questions ; les longues explications qui alourdissent la page (V11).
 - **Contenu maximal** : 4 à 6 questions visibles (8 au plus), question de 12 mots au plus, réponse de 60 mots au plus ; le texte de la réponse = le JSON-LD, au mot près.
-- **Fonds** : ivoire ou sable (cartes blanches, ouverte en pêche) ; sur mocha, cartes mocha doux, ouverte en ivoire chaud [À VALIDER].
+- **Fonds** : ivoire ou sable seulement (cartes blanches, ouverte en pêche) ; jamais sur fond sombre.
 - **Téléphone** : titre au-dessus, cartes pleine largeur ; dès 1000 px, titre collant à gauche (4 colonnes sur 12).
 - **Accessibilité** : `<details name="faq">` natif (une seule ouverte, zéro JavaScript) ; le « + » est un décor, l’état est annoncé par l’élément natif ; cible de 60 px.
 
@@ -4014,6 +4018,7 @@ Mots : le corps suit la longueur de son gabarit (PLAN) ; hors corps, 250 mots vi
 - **Traitement des couleurs** : chaud et naturel, sans filtre ; blancs légèrement crème ; aucune dominante froide ou bleue ; pas de noir et blanc. On ne recolore pas une photo, on la pose sur un fond de la charte.
 - **Photos de situation** (atelier, formation, bureau) : scènes de travail. Jamais « générée par IA ».
 - **Photos du fondateur, Williams Jullin** : uniquement les photos de sa banque officielle, fournies par lui (dépôt interne), **sans aucune mention « Mise en situation »**. **Jamais deux fois la même photo** sur une même page, un même e-mail ou un même document, et on varie d'une page à l'autre. Exception : le **portrait officiel** (photo n° 15, veste beige) pour la signature d'auteur des articles et la fiche Google. Logo jamais incrusté dans la photo (la photo seule, le logo se pose à côté). Règle propre au fondateur : la photo d'un collaborateur peut revenir plusieurs fois sur sa page.
+- **Ajouter une photo à la banque du fondateur** : la direction fournit l’image ; on retire logo, bandes et titres par rognage (la photo seule) ; nom `williams-jullin-NN-description-courte.jpg`, avec le numéro suivant de la banque et jamais de nom d’outil dans le nom ; largeur de 1 200 px au moins ; rangée dans la banque ; importée sur le site par la banque d’images (jamais par git) au moment où elle est placée sur une page.
 - **Photos à fournir par la direction** (manquent encore) : un portrait de face sur fond uni clair (format 4:5) ; une photo en formation devant un groupe (16:9) ; une photo en visio (16:9) ; une photo en extérieur en ville (16:9). Elles sont rognées puis rangées dans la banque.
 - **Interdits** : photos de banque d'images (poignée de main, réunion souriante, mains sur clavier), 3D isométrique, ampoules, fusées, engrenages, cerveaux en fil de fer, réseaux lumineux, texte incrusté dans l'image, visages réalistes fabriqués (la règle vise les **personnes inventées** ; elle ne concerne pas la banque du fondateur).
 - **Illustrations** : vectorielles, aplats de la charte, formes simples et un peu dessinées à la main ; reprennent les détails D7, D8, D11, D13, D19. 40 % au moins de vide. Aucun bleu.
@@ -4266,7 +4271,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.0 du 05/12/2026.
+- **Version en vigueur** : 3.1 du 05/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4278,6 +4283,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 1.0     | 05/12/2026 | Charte unique : règle d'or, pages visuelles d'abord, socle, palette d'appoint, contrastes, réseaux, e-mails, PDF, jetons.                                                                                                                                                                                                                                                                                      |
 | 2.0     | 05/12/2026 | Finition : 22 détails modernes du hub inventoriés (aperçu, code, usage, maximum) ; mot d'accent en Fraunces italique de couleur (correction) ; voix et ton ; logo complet ; photos et illustrations ; icônes ; déclinaisons par support (10) ; accessibilité ; gouvernance ; garde-fous proposés ; absorption de la PR #3054 ; anciennes chartes vidées.                                                       |
 | 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
+| 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 
 ---
 
@@ -4344,7 +4350,7 @@ La PR #3054 (« charte v4 » tirée du code de `/fr/equipe`) est **remplacée** 
 2. **Palette du Studio** (« colonne 4 » du 07/11) : remplacée par le socle ; alignement préparé à part, appliqué après accord.
 3. **Couleur du navigateur** (`theme_color`, `themeColor`, aujourd'hui `#c24a1b`) : encre `#14100e` comme le hub, ou `#b23f16` ?
 4. **Charte PDF Qualiopi v1** gelée (bleu `#1F5FA8`) : une v2 alignée sur le § 13.3 ?
-5. **Blocs [À VALIDER]** (§ 8 bis) : B5, B6, B13, B14, B16, B17, B18 ; et, dans des blocs existants, le héros mocha de B1, la citation seule de B8 et la FAQ sur mocha de B12.
+5. **Blocs [À VALIDER]** (§ 8 bis) : B5, B6, B13, B14, B16, B17, B18.
 
 **Propositions marquées [À VALIDER]** : gabarit de présentation 16:9 (§ 13.4) ; ouverture, fermeture et musique des vidéos (§ 13.6) ; gabarit des visuels de challenges (§ 13.7).
 
@@ -4362,6 +4368,11 @@ Chacun est **vidé** et ne garde qu'une ligne de renvoi ici. Exception : un docu
 | `.claude/skills/axionia-qualiopi/reference/03-design-charte.md`                                                                         | vidé, une ligne de renvoi ; ses règles PDF et supports sont reprises au § 13.3                               |
 | `docs/design/charte-v4.html` et `Design.md` v4 (PR #3054)                                                                               | **remplacés** par ce document et `docs/charte/charte-axion-ia-com.html` ; la PR est à fermer                 |
 | `docs/design/gabarits-articles/PLAN.md`, `docs/admin-design-system.md`                                                                  | compatibles ; renvoi ajouté                                                                                  |
+| `src/components/services/DESIGN_RULES.md`                                                                                               | renvoi en tête ; ses règles de couleurs sont remplacées par ce document                                      |
+| `docs/pilotage-seo-geo/CONCEPTION-ENCART-VIDEO.md`, `docs/pilotage-seo-geo/CONCEPTION-CHAINE-EDITORIALE-IA.md`                          | conceptions de chantier : renvoi à ajouter (couleurs périmées)                                               |
+| `_LMS-ELEARNING/05-FRONTEND-APPRENANT/*.md`, `_LMS-ELEARNING/10-SKILLS/skill-axionia-lms-authoring.md`                                  | renvoi à ajouter (couleurs périmées)                                                                         |
+| `.claude/skills/axionia-qualiopi/SKILL.md`, `.claude/skills/axionia-qualiopi/reference/01-codebase-contract.md`                         | renvoi à ajouter (orange et bleu périmés)                                                                    |
+| `_AUDIT/**`                                                                                                                             | archive : un renvoi global dans un `LISEZ-MOI`                                                               |
 | `src/content/press.ts` `BRAND_PALETTE`, `src/server/qualiopi/documents/charte/v1/couleurs.ts`, gabarit d'e-mail, images OG, `admin.css` | **code** : à aligner par leurs chantiers (couleurs codées en dur)                                            |
 
 Les documents internes remplacés (notes et chartes de travail, Studio, anciennes chartes conservées hors dépôt) sont listés dans la copie interne de cette charte.
