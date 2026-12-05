@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import {
   basculerAffichageAvisAction,
   basculerNotificationRefusAction,
+  basculerNotificationPublicationAction,
   enregistrerLienGoogleAction,
   type EtatReglagesAvis,
 } from "@/server/reviews/actions-interrupteur";
@@ -69,6 +70,19 @@ export function NotificationRefusForm({ actif }: { actif: boolean }): React.Reac
       <input type="hidden" name="actif" value={actif ? "false" : "true"} />
       <button type="submit" disabled={enCours} className="admin-button">
         {actif ? "Ne plus informer les auteurs" : "Informer les auteurs par e-mail"}
+      </button>
+      <Retour etat={etat} />
+    </form>
+  );
+}
+
+export function NotificationPublicationForm({ actif }: { actif: boolean }): React.ReactElement {
+  const [etat, action, enCours] = useActionState(basculerNotificationPublicationAction, undefined);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="actif" value={actif ? "false" : "true"} />
+      <button type="submit" disabled={enCours} className="admin-button">
+        {actif ? "Ne plus prévenir les auteurs" : "Prévenir les auteurs à la publication"}
       </button>
       <Retour etat={etat} />
     </form>

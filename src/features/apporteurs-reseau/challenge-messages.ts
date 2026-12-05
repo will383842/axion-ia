@@ -16,7 +16,9 @@ export const MESSAGES_ERREUR = {
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un administrateur peut gérer les challenges.",
   inconnu: "Challenge inconnu.",
-  cases: "Cochez les trois cases pour publier.",
+  cases: "Cochez toutes les cases pour publier.",
+  affiche:
+    "Une carte de l'affiche ne retrouve plus son article dans le règlement : corrigez le règlement ou décochez la carte, puis enregistrez.",
   confirmer_archivage: "Confirmez d'abord l'archivage.",
   pas_brouillon: "Ce challenge n'est plus un brouillon : sa règle ne peut plus être modifiée.",
   sans_date_limite: "Indiquez la date limite de paiement du client avant de publier.",

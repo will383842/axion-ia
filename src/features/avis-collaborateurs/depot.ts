@@ -15,6 +15,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { LIMITE_DEPOT_PAR_IP, LIMITE_DEPOT_PAR_JETON } from "@/lib/reviews/config";
 import { decryptPii } from "@/lib/pii-crypto";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
 import { deleteCv, storeCv } from "@/server/careers/cv-storage";
@@ -84,8 +85,8 @@ export async function deposerAvisCollaborateur(
   // 3. Débit : 5 envois / h par jeton, 10 / h par IP (M17).
   const ip = await getClientIp();
   const [parJeton, parIp] = await Promise.all([
-    checkRateLimit(`avis-collab:${inv.id}`, { limit: 5, windowSec: 3600 }),
-    checkRateLimit(`avis-collab-ip:${ip}`, { limit: 10, windowSec: 3600 }),
+    checkRateLimit(`avis-collab:${inv.id}`, LIMITE_DEPOT_PAR_JETON),
+    checkRateLimit(`avis-collab-ip:${ip}`, LIMITE_DEPOT_PAR_IP),
   ]);
   if (!parJeton.allowed || !parIp.allowed) {
     return refus("trop-de-tentatives", "Trop de tentatives. Réessayez dans une heure.");

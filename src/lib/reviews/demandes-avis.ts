@@ -12,6 +12,8 @@ export const GABARIT_DEMANDE_COLLABORATEUR = "apporteur-demande-avis" as const;
 export const GABARIT_DEMANDE_CLIENT = "avis-demande-client" as const;
 /** Refus d'avis (modération, lot L11) : émis par `envoi-avis.ts`, hors des deux gabarits de demande. */
 export const GABARIT_AVIS_REFUSE = "avis-refuse" as const;
+/** Publication d'un avis (M23, transactionnel) : émis par `publication.ts`, derrière `avis.publication.notifier`. */
+export const GABARIT_AVIS_PUBLIE = "avis-publie" as const;
 /** Les deux gabarits que ce lot émet (`avis-refuse` et `avis-publie` : émetteurs aux lots L6/L11). */
 export type GabaritAvis = typeof GABARIT_DEMANDE_COLLABORATEUR | typeof GABARIT_DEMANDE_CLIENT;
 
