@@ -103,7 +103,7 @@ export const FAITS_JURIDIQUES_MAJ =
 export const INTERDITS_FORME_MAJ =
   "PRIX : aucun montant en euros dans le texte, quelle que soit l'offre (formation, audit, accompagnement) ; seule la Journée IA se cite, par le jeton " +
   `${JETON_PRIX_JOURNEE_IA}, jamais en chiffres. ` +
-  "SOURCES : aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
+  "SOURCES : hors faits juridiques fournis ci-dessus, aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
   "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME », ou « TPE et PME » dans le texte. " +
   "LONGUEUR VISÉE : 1250 à 1500 mots. " +
   "MÉTA : la description SEO compte 148 à 152 caractères (marge sur la plage 140 à 160), comptés espaces compris. ";
@@ -143,7 +143,7 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
   const lignes: string[] = [
     "",
     "## Règle d'écriture — pas de chiffre sans preuve (obligatoire)",
-    "- N'écris AUCUN chiffre (pourcentage, montant, année, effectif, délai chiffré) qui ne figure pas dans le dossier de preuves ci-dessous.",
+    "- Hors faits juridiques fournis ci-dessus, n'écris AUCUN chiffre (pourcentage, montant, année, effectif, délai chiffré) qui ne figure pas dans le dossier de preuves ci-dessous.",
     "- S'il manque une preuve pour une affirmation, écris la phrase SANS chiffre.",
     `- Le prix s'écrit uniquement par le jeton \`${JETON_PRIX_JOURNEE_IA}\`, jamais en chiffres.`,
     "- Vouvoie le lecteur ; phrases de 20 mots en moyenne au plus.",
@@ -151,7 +151,9 @@ export function consignePreuvesMaj(dossier: DossierPreuves): string {
     "### Dossier de preuves",
   ];
   if (dossier.preuves.length === 0) {
-    lignes.push("(aucune preuve disponible : écris tout le texte sans aucun chiffre)");
+    lignes.push(
+      "(aucune preuve disponible : hors faits juridiques fournis ci-dessus, écris tout le texte sans aucun chiffre)",
+    );
   } else {
     for (const p of dossier.preuves) {
       lignes.push(

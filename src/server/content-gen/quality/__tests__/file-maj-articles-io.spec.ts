@@ -55,6 +55,7 @@ import {
   dependancesFileMaj,
   FAQ_ARTICLES_PAR_PAGE,
   systemeMajArticle,
+  consignePreuvesMaj,
 } from "../file-maj-articles-io";
 
 const MAINTENANT = new Date("2026-12-03T10:00:00Z");
@@ -338,6 +339,30 @@ describe("reecrire", () => {
     // Aucun contrôle n'est affaibli : les bornes de contrôle restent 1100 mots, 140-160 caractères.
     expect(MOTS_MIN_MAJ).toBe(1100);
     expect([META_DESCRIPTION_MIN, META_DESCRIPTION_MAX]).toEqual([140, 160]);
+  });
+
+  it("les trois consignes absolues « sans chiffre » exceptent les faits juridiques fournis, bloc présent", () => {
+    const exception = "hors faits juridiques fournis ci-dessus";
+    const systeme = systemeMajArticle("informational");
+    // L'exception renvoie à « ci-dessus » : le bloc de faits est bien dans le prompt, avant les consignes.
+    expect(systeme).toContain("FAITS JURIDIQUES");
+    expect(systeme).toContain("annexe III reportée au 2 décembre 2027");
+    expect(systeme.toLowerCase()).toContain(`sources : ${exception}`);
+    const avecPreuves = consignePreuvesMaj({
+      preuves: [{ affirmation: "a", url: "https://x.fr" }],
+    } as never);
+    expect(avecPreuves).toMatch(/Hors faits juridiques fournis ci-dessus, n'écris AUCUN chiffre/);
+    const vide = consignePreuvesMaj({ preuves: [] } as never);
+    expect(vide).toContain(`${exception}, écris tout le texte sans aucun chiffre`);
+    // L'ordre du prompt réel : faits d'abord, consignes ensuite.
+    const complet = `${systeme}${avecPreuves}`;
+    expect(complet.indexOf("FAITS JURIDIQUES")).toBeLessThan(
+      complet.indexOf("Hors faits juridiques"),
+    );
+    // Aucun contrôle affaibli : le reste de la règle reste absolu.
+    expect(avecPreuves).toMatch(
+      /S'il manque une preuve pour une affirmation, écris la phrase SANS chiffre/,
+    );
   });
 
   it("la consigne système annonce le rédacteur, la FAQ, le tableau et le format", () => {
