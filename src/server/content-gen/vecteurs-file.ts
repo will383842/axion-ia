@@ -1,0 +1,83 @@
+/**
+ * Porte qualité B06 : vecteurs Voyage des contenus EN FILE, calculés PAR LOTS.
+ *
+ * Un contenu en file n'a pas de vecteur en base (pas encore publié). Avant : un appel Voyage par
+ * contenu, d'où une borne à 15. Maintenant : un appel pour plusieurs textes (lots de
+ * `TAILLE_LOT`), et un cache en mémoire (clé = SHA-256 du texte envoyé) : un texte déjà
+ * vectorisé n'est jamais renvoyé à Voyage tant que le processus vit. Aucune table, aucune
+ * migration. Le cache est borné (`CACHE_MAX`, éviction du plus ancien).
+ *
+ * Contrat « tout ou rien » : si UN SEUL vecteur manque (lot refusé, réponse incomplète, clé
+ * absente, coupure d'urgence), la fonction lève. La porte reste « indisponible » : jamais un
+ * « ok » calculé sur une partie de la file.
+ */
+
+import { createHash } from "node:crypto";
+import { readKillSwitchFailSafe } from "@/server/content-gen/config-store";
+import { embedVoyageBatch, VOYAGE_EMBEDDING_DIMENSION } from "./dedup/voyage-embedder";
+
+/** Textes par appel Voyage (plafond API 128 ; 64 garde chaque requête loin des limites de jetons). */
+export const TAILLE_LOT = 64;
+/** Au-delà, le cache évince les plus anciens (≈ 8 Ko par vecteur : 2 000 ≈ 16 Mo). */
+export const CACHE_MAX = 2000;
+
+const cache = new Map<string, ReadonlyArray<number>>();
+
+/** Test uniquement. */
+export function __viderCacheVecteursFile(): void {
+  cache.clear();
+}
+
+const empreinte = (t: string): string => createHash("sha256").update(t).digest("hex");
+
+function memoriser(cle: string, v: ReadonlyArray<number>): void {
+  cache.delete(cle);
+  cache.set(cle, v);
+  while (cache.size > CACHE_MAX) {
+    const plusAncien = cache.keys().next().value;
+    if (plusAncien === undefined) break;
+    cache.delete(plusAncien);
+  }
+}
+
+/**
+ * Vecteur de chaque texte, dans l'ordre. Doublons de texte : un seul envoi. Lève si un vecteur
+ * manque ou n'a pas la bonne dimension.
+ */
+export async function vecteursDeLaFile(
+  textes: ReadonlyArray<string>,
+): Promise<ReadonlyArray<ReadonlyArray<number>>> {
+  const cles = textes.map(empreinte);
+  const aCalculer = new Map<string, string>(); // clé → texte, sans doublon, hors cache
+  cles.forEach((c, i) => {
+    if (!cache.has(c) && !aCalculer.has(c)) aCalculer.set(c, textes[i]!);
+  });
+
+  if (aCalculer.size > 0) {
+    const arret = await readKillSwitchFailSafe();
+    if (arret.active) throw new Error("coupure d'urgence des embeddings active");
+    const entrees = [...aCalculer.entries()];
+    for (let i = 0; i < entrees.length; i += TAILLE_LOT) {
+      const lot = entrees.slice(i, i + TAILLE_LOT);
+      const r = await embedVoyageBatch(lot.map(([, t]) => t));
+      if (!r.ok || r.embeddings.length !== lot.length) {
+        throw new Error(
+          `embedding Voyage indisponible pour la file (lot ${i / TAILLE_LOT + 1}, ${r.ok ? "réponse incomplète" : r.reason})`,
+        );
+      }
+      lot.forEach(([cle], k) => {
+        const v = r.embeddings[k];
+        if (!v || v.length !== VOYAGE_EMBEDDING_DIMENSION) {
+          throw new Error("embedding Voyage indisponible pour la file (vecteur manquant)");
+        }
+        memoriser(cle, v);
+      });
+    }
+  }
+
+  return cles.map((c) => {
+    const v = cache.get(c);
+    if (!v) throw new Error("embedding Voyage indisponible pour la file (vecteur manquant)");
+    return v;
+  });
+}
