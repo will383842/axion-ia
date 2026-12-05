@@ -23,6 +23,10 @@ import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publ
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
+import {
+  NOM_TACHE_RELECTURE,
+  traiterChaineRelecture,
+} from "@/server/content-gen/chaine/branchement/relecture-depot-io";
 import { chaineDoitTraiter } from "@/server/content-gen/chaine/branchement/selection";
 import {
   chaineTraiteCeJob,
@@ -403,6 +407,16 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
   if (killSwitch.active) {
     await logStep(contentGenJobId, "kill_switch_check", "Kill switch active — job requeued");
     throw new KillSwitchActiveError();
+  }
+
+  // Tâche nommée de la chaîne éditoriale (lot L6a) : relecture d'un article DÉPOSÉ hors de
+  // l'application. Ce n'est pas une génération : elle ne passe pas par le pipeline ci-dessous. Le
+  // dépôt ne l'émet (L6b) que lorsque ce worker la sait traiter (fenêtre app/worker, D8b).
+  if (job.name === NOM_TACHE_RELECTURE) {
+    await traiterChaineRelecture(contentGenJobId, {
+      derniereTentative: job.attemptsMade + 1 >= (job.opts.attempts ?? 1),
+    });
+    return;
   }
 
   // 1. Lookup ContentGenJob DB
