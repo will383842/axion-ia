@@ -3,14 +3,12 @@
 // Aucun bouton destructif n'est déclenché ici (virement fait, etc. : testés en composant).
 // Données fictives, bac à sable seulement.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 
 const racine = `/fr/${ADMIN_PREFIX}/apporteurs/commissions`;

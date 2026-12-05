@@ -9,14 +9,17 @@
 //     activer les scénarios 7.3 (demande, validation, refus) laissés en `test.fixme`.
 // IBAN d'exemple public, clé de contrôle valide ; aucune donnée réelle.
 import { expect, test } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { emailsCaptures, refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, monde, type ApporteurMonde } from "./outillage/campagne";
 
 test.describe.configure({ timeout: 300_000 });
+sauterSansBacASable();
 test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
+  process.env["IBAN_EMPREINTE_SECRET"] === undefined ||
+    process.env["APPORTEUR_CHANGEMENT_IBAN_ENABLED"] !== "true",
+  "IBAN_EMPREINTE_SECRET et APPORTEUR_CHANGEMENT_IBAN_ENABLED=true absents (posés en CI par l'étape « Secrets éphémères des parcours apporteurs ») : changement de RIB refusé par le serveur",
 );
 test.use({ viewport: { width: 1280, height: 900 } });
 

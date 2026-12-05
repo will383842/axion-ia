@@ -8,6 +8,7 @@
 // inchangées), jamais par le seul message. Aucun e-mail réel : les tâches restent dans la file BullMQ
 // du Redis local, sans worker.
 import { expect, test, type Page } from "@playwright/test";
+import { sauterSansBacASable } from "./outillage/bac-a-sable";
 import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { refuserCookies } from "./outillage/aides";
 import {
@@ -23,10 +24,7 @@ import {
 import { emailsCaptures, r2Disponible } from "./outillage/aides";
 
 test.describe.configure({ timeout: 300_000 });
-test.skip(
-  process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
-  "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
-);
+sauterSansBacASable();
 test.use({ viewport: { width: 1280, height: 900 } });
 // Le contrat signé et les pièces vivent dans le stockage R2 : sans lui (Gate B), le décor ne peut pas être
 // posé et les routes PDF ne peuvent rien servir. Le parcours entier en dépend, il est sauté en bloc.
