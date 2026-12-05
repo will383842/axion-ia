@@ -141,6 +141,11 @@ describe("relances de la vigilance : tous les 15 jours, trois au plus", () => {
     expect(await relancerVigilance("APP1", apres(15))).toBe(false);
     expect(etat.envoyes).toHaveLength(1);
   });
+  it("la relance porte son numéro (gabarit « Petit rappel »), jamais la demande initiale", async () => {
+    etat.envoisAt = [J0];
+    await relancerVigilance("APP1", apres(15));
+    expect((etat.envoyes[0]!["payload"] as Record<string, unknown>)["relance"]).toBe(1);
+  });
   it("pas de relance si une pièce déposée attend déjà la vérification de Williams", async () => {
     etat.envoisAt = [J0];
     etat.piecesEnAttente = 1;

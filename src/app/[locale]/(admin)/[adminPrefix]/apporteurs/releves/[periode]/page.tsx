@@ -65,6 +65,7 @@ export default async function VerificationRelevesPage({ params }: PageProps) {
       </Link>
       <AdminPageHeader
         title={`Relevés de ${moisLisible(periode)}`}
+        titreSurPlusieursLignes
         description="Vérification avant envoi : le PDF affiché est celui qui sera envoyé. Préparer, recalculer ou écarter n'envoie rien."
         actions={
           peutAgir ? <BoutonPreparer periode={periode} libelleMois={moisLisible(periode)} /> : null

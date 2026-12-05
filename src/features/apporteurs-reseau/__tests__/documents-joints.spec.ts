@@ -343,6 +343,9 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       "src/features/admin-rendezvous/issue-apporteur-envoi.ts",
       // + `annexes-versions` (point 11) : il DÉRIVE les clés immuables des versions et les note ; il ne sert rien.
       "src/features/apporteurs-reseau/annexes-versions.ts",
+      // + `avenant/pieces` : il JOINT l'avenant, le contrat 2.8 et la preuve à l'e-mail d'enregistrement de
+      //   l'avenant (plafond de poids partagé) ; les clés sont les siennes, il ne lit pas les annexes.
+      "src/features/apporteurs-reseau/avenant/pieces.ts",
       // + l'onglet « Documents envoyés aux apporteurs » (console) : l'état et le remplacement des annexes,
       //   lus par une route ADMIN authentifiée (session + rôle, jamais publique, aucune clé au navigateur).
       "src/features/apporteurs-reseau/documents-annexes-console.ts",

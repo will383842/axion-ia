@@ -90,6 +90,8 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
+vi.mock("../commissions", () => ({ dejaEnvoye: vi.fn(async () => false) }));
+vi.mock("@/server/email/outbox-service", () => ({ jobIdDejaGare: vi.fn(async () => null) }));
 vi.mock("../envois", () => ({
   envoyer: vi.fn(async (e: { gabarit: string; payload: Record<string, unknown> }) => {
     etat.envois.push(e);
