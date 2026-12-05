@@ -1467,6 +1467,7 @@ model CustomerReview {
 
 /// Avis des collaborateurs — table STRICTEMENT séparée de `customer_reviews` (jamais de jointure,
 /// jamais dans la note ni dans le balisage d'étoiles des avis clients). Pas de tri éditorial.
+/// rgpd: dossier-client
 model CollaboratorReview {
   id   String @id @default(uuid()) @db.Uuid
   slug String @unique @db.VarChar(200)
@@ -1521,6 +1522,7 @@ model CollaboratorReview {
 
 /// Invitation à donner un avis (client ou collaborateur). Un lien signé (src/lib/reviews/jeton-invitation.ts)
 /// pointe vers une ligne ; un seul avis par invitation. Idempotence : une invitation par (public, motif, entité).
+/// rgpd: dossier-client
 model ReviewInvitation {
   id          String  @id @default(uuid()) @db.Uuid
   /// "client" | "collaborateur"
