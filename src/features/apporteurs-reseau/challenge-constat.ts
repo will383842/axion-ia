@@ -326,6 +326,17 @@ export async function constaterChallengesAvecEtat(
     // Publiés, et archivés APRÈS leur premier jour : archiver ne retire aucun droit déjà né.
     const lus = await prisma.challengeApporteur.findMany({
       where: { statut: { in: ["publie", "archive"] } },
+      // Seuls les champs lus : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
+      // constat des primes échouerait (P2022) sur une base pas encore migrée.
+      select: {
+        id: true,
+        statut: true,
+        archiveAt: true,
+        debutLe: true,
+        finLe: true,
+        paiementJusquAu: true,
+        seuil: true,
+      },
     });
     const challenges = lus.filter(
       (c) =>

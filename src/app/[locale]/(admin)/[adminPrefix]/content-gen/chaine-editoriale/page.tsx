@@ -12,9 +12,11 @@ import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/u
 import {
   deciderPropositionAction,
   getPropositionsSemaine,
+  getSuiviChaine,
   getVueChaineEditoriale,
 } from "@/server/actions/content-gen/chaine-editoriale";
 import type { Source, VueChaine } from "@/server/content-gen/chaine/vue-console";
+import type { SuiviChaine } from "@/server/content-gen/chaine/vue-job-io";
 import type { PropositionVue } from "@/server/content-gen/chaine/analyse-hebdo/application-prisma";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,7 @@ interface PageProps {
 
 const ONGLETS = [
   ["entonnoir", "Entonnoir"],
+  ["en-cours", "En cours"],
   ["refus", "Raisons de refus"],
   ["cout", "Coût"],
   ["resultats", "Résultats"],
@@ -185,17 +188,83 @@ function Propositions({
   );
 }
 
+function Alarme({ a }: { a: SuiviChaine["alarme"] }): React.ReactElement {
+  if (a.niveau === "indisponible")
+    return <p className="admin-meta-block">Taux de refus à la porte indisponible : {a.raison}</p>;
+  if (a.niveau === "echantillon_faible") {
+    return (
+      <p className="admin-meta-block">
+        Taux de refus à la porte : pas assez de contenus arrivés à la porte pour le calculer (
+        {a.arrives}).
+      </p>
+    );
+  }
+  return (
+    <p className="admin-meta-block" role={a.niveau === "alarme" ? "alert" : "status"}>
+      {a.niveau === "alarme"
+        ? "⚠ Taux de refus à la porte élevé : "
+        : "Taux de refus à la porte : "}
+      <strong>{pct(a.taux)}</strong> ({a.refuses} refusé(s) sur {a.arrives} contenu(s) arrivé(s) à
+      la porte).
+    </p>
+  );
+}
+
+function EnCours({ suivi }: { suivi: SuiviChaine }): React.ReactElement {
+  const s = suivi.enCours;
+  return (
+    <>
+      <Alarme a={suivi.alarme} />
+      {s.etat === "indisponible" ? (
+        <Indispo s={s} />
+      ) : s.valeur.length === 0 ? (
+        <p className="admin-meta-block">Aucun contenu en cours dans la chaîne.</p>
+      ) : (
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Contenu</th>
+              <th>Voie</th>
+              <th>État</th>
+              <th>Depuis (min)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {s.valeur.map((l) => (
+              <tr key={l.id}>
+                <td>{l.titre}</td>
+                <td>{l.voie === "depot" ? "dépôt" : "API"}</td>
+                <td>{l.etat}</td>
+                <td>{l.depuisMinutes}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
 function Contenu({
   vue,
+  suivi,
   onglet,
   propositions,
   retour,
 }: {
   vue: VueChaine;
+  suivi: SuiviChaine | null;
   onglet: string;
   propositions: ReadonlyArray<PropositionVue>;
   retour: string;
 }): React.ReactElement {
+  if (onglet === "en-cours") {
+    return suivi ? (
+      <EnCours suivi={suivi} />
+    ) : (
+      <p className="admin-meta-block">Indisponible : lecture impossible.</p>
+    );
+  }
   if (onglet === "refus") {
     const s = vue.refus;
     if (s.etat === "indisponible") return <Indispo s={s} />;
@@ -360,6 +429,10 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
   }
   const base = `/${locale}/${adminPrefix}/content-gen/chaine-editoriale`;
   const retour = `${base}?onglet=propositions&jours=${jours}`;
+  let suivi: SuiviChaine | null = null;
+  if (onglet === "en-cours") {
+    suivi = await getSuiviChaine(jours).catch(() => null);
+  }
   let propositions: ReadonlyArray<PropositionVue> = [];
   if (onglet === "propositions") {
     try {
@@ -412,7 +485,13 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
         </AdminCard>
       ) : null}
       <AdminCard>
-        <Contenu vue={vue} onglet={onglet} propositions={propositions} retour={retour} />
+        <Contenu
+          vue={vue}
+          suivi={suivi}
+          onglet={onglet}
+          propositions={propositions}
+          retour={retour}
+        />
       </AdminCard>
     </AdminPageShell>
   );
