@@ -40,6 +40,12 @@ export function arbreDesRoutes(racine: string): Noeud {
       const chemin = join(dossier, nom);
       if (statSync(chemin).isDirectory()) {
         if (nom === "__tests__") continue;
+        // `[[...x]]` (segment fourre-tout OPTIONNEL) : la page répond aussi sur le parent.
+        if (/^\[\[\.\.\..+\]\]$/.test(nom)) {
+          const sous = readdirSync(chemin);
+          if (sous.includes("page.tsx") || sous.includes("route.ts")) n.terminal = true;
+          continue;
+        }
         const dyn = /^\[(.+)\]$/.exec(nom);
         const fils = dyn ? (n.dynamique ??= noeud()) : (n.enfants.get(nom) ?? noeud());
         if (!dyn) n.enfants.set(nom, fils);

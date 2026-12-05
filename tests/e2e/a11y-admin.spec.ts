@@ -402,59 +402,6 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/users`, label: "/users" },
   { path: `/fr/${ADMIN_PREFIX}/users/new`, label: "/users/new" },
   { path: `/fr/${ADMIN_PREFIX}/web-vitals`, label: "/web-vitals" },
-
-  // ═══════════════════════════════════════════════════════════════════
-  // CONSOLE DES APPORTEURS (refonte, lot 10, 2026-12-04) — 14 écrans statiques.
-  //
-  // ⚠️ NON MESURÉS AU MOMENT DE L'INSCRIPTION. La doctrine de cette suite est « du vert
-  // vérifié, jamais une intention » ; la session qui a écrit ces lignes n'avait ni base ni
-  // application démarrée. Le plan de la refonte demande pourtant l'inscription, et le
-  // parcours `apporteurs-ui/17-console-toutes-les-pages.spec.ts` passe axe sur les mêmes
-  // pages. AVANT de passer la PR en « prête » : mesurer ces 14 routes (A11Y_ROUTES, tag
-  // @a11y-mesure, voir `a11y-admin-mesure.spec.ts`) et RETIRER ci-dessous toute ligne qui
-  // porte une violation serious/critical — jamais l'inverse.
-  //
-  // Les routes à segment dynamique (fiche, relevé d'une période, challenge, demande de
-  // changement de compte) restent hors périmètre : elles demandent une donnée de seed.
-  // ═══════════════════════════════════════════════════════════════════
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs`, label: "apporteurs · liste" },
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs/entreprises`, label: "apporteurs · entreprises" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/entreprises/file-attente`,
-    label: "apporteurs · entreprises · file d'attente",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/entreprises/annulations`,
-    label: "apporteurs · entreprises · annulations",
-  },
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs/commissions`, label: "apporteurs · commissions" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/commissions/journal`,
-    label: "apporteurs · commissions · journal",
-  },
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs/releves`, label: "apporteurs · relevés" },
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs/challenges`, label: "apporteurs · challenges" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/challenges/nouveau`,
-    label: "apporteurs · challenges · nouveau",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/changements-de-compte`,
-    label: "apporteurs · changements de compte",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/changements-de-compte/nouvelle`,
-    label: "apporteurs · changements de compte · nouvelle",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/reprise-empreintes-iban`,
-    label: "apporteurs · reprise des empreintes IBAN",
-  },
-  { path: `/fr/${ADMIN_PREFIX}/apporteurs/registre`, label: "apporteurs · registre" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/apporteurs/modeles-emails`,
-    label: "apporteurs · modèles d'e-mails",
-  },
 ] as const;
 
 /**
