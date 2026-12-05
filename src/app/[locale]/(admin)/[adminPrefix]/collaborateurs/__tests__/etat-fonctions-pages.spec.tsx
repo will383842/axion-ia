@@ -1,5 +1,5 @@
 // CON-3 — encadré « État des fonctions des pages des collaborateurs » (lecture seule).
-import { render } from "@testing-library/react";
+import { renderToReadableStream } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const DEPUIS = new Date("2026-12-07T10:30:00.000Z");
@@ -36,7 +36,12 @@ async function rendre() {
     params: Promise.resolve({ locale: "fr", adminPrefix: "admin" }),
     searchParams: Promise.resolve({}),
   });
-  const { container } = render(ui);
+  // Composants serveur asynchrones : rendu serveur réel, puis lecture du HTML.
+  const flux = await renderToReadableStream(ui);
+  await flux.allReady;
+  const html = await new Response(flux).text();
+  const container = document.createElement("div");
+  container.innerHTML = html;
   const encadre = container.querySelector('[data-encadre="etat-fonctions"]');
   return { container, encadre };
 }
