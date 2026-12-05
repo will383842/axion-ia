@@ -6,7 +6,7 @@
 // Le texte n'est PAS modifiable depuis la console : le gabarit ne lit ni `texteLibre` ni `objetLibre`.
 //
 // La règle citée (`regle`) est la phrase de l'encart de l'espace, produite par la même fonction
-// (`phrasesDeLEncart`) : l'e-mail et l'encart ne peuvent pas se contredire. Titre et règle repassent par le filtre
+// (`phrasesDeLEncart`) : l'e-mail et l'encart ne peuvent pas se contredire. Titre, règle et rassurance repassent par le filtre
 // de formules avant de rendre ; une formule refusée : le gabarit rend la version SANS règle.
 //
 // Aucun délai écrit en dur (« sous 30 jours » dépend du challenge). Aucun montant dans le corps hors `regle`.
@@ -71,7 +71,8 @@ export function ApporteurChallengeAnnonceEmail({
   const regle = texte(p.regle, 2000);
   // Une formule refusée dans le titre OU la règle : version sans règle (l'étape qui envoie n'enverra pas, mais le
   // gabarit se défend seul).
-  const refuse = formulesInterdites(`${titre}\n${regle}`).length > 0;
+  const rassurance = texte(p.rassurance, 300);
+  const refuse = formulesInterdites(`${titre}\n${regle}\n${rassurance}`).length > 0;
   const avecRegle = !refuse && regle !== "";
   const titreSur = refuse ? "" : titre;
   const lienEspace = texte(p.lienEspace, 600);
@@ -93,9 +94,7 @@ export function ApporteurChallengeAnnonceEmail({
       {avecRegle ? (
         <>
           <Text style={para}>{regle}</Text>
-          <Text style={para}>
-            {`${texte(p.rassurance, 300) || c.rassurance} ${c.sansInscription}`}
-          </Text>
+          <Text style={para}>{`${rassurance || c.rassurance} ${c.sansInscription}`}</Text>
           <Text style={para}>{c.reglement}</Text>
           <Text style={para}>{c.unSeulMessage}</Text>
         </>

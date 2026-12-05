@@ -219,7 +219,12 @@ export async function constaterChallenges(maintenant: Date): Promise<number> {
   let creees = 0;
   try {
     const aujourdhui = jourParisDe(maintenant);
-    const challenges = await prisma.challengeApporteur.findMany({ where: { statut: "publie" } });
+    const challenges = await prisma.challengeApporteur.findMany({
+      where: { statut: "publie" },
+      // Seuls les champs utilisés : sans `select`, Prisma demande aussi les colonnes d'annonce et d'affiche, et le
+      // constat des primes échouerait (P2022) sur une base pas encore migrée.
+      select: { id: true, debutLe: true, finLe: true, paiementJusquAu: true, seuil: true },
+    });
     const periodeDe = (c: (typeof challenges)[number]) => ({
       finLe: jour(c.finLe),
       paiementJusquAu: c.paiementJusquAu ? jour(c.paiementJusquAu) : null,
