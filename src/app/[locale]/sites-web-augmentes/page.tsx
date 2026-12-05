@@ -41,7 +41,8 @@ import { SitesWebLandingLinks } from "@/components/services/sites-web/SitesWebLa
 import { SitesWebMethodology } from "@/components/services/sites-web/SitesWebMethodology";
 import { SitesWebContactBand } from "@/components/services/sites-web/SitesWebContactBand";
 import { SitesWebRealisations } from "@/components/services/sites-web/SitesWebRealisations";
-import { ServiceReviewsSection } from "@/components/reviews/ServiceReviewsSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 import { SitesWebWhyChooseUs } from "@/components/services/sites-web/SitesWebWhyChooseUs";
 import { SitesWebStackAdaptee } from "@/components/services/sites-web/SitesWebStackAdaptee";
 import { SitesWebWhyNow } from "@/components/services/sites-web/SitesWebWhyNow";
@@ -240,7 +241,7 @@ export default async function SitesWebAugmentesHub({ params }: Props) {
       <SitesWebRealisations isFr={isFr} />
 
       {/* AVIS CLIENTS — 6 portraits + note 5 étoiles */}
-      <ServiceReviewsSection serviceLine="sites_web_augmentes" />
+      <BlocAvis portee={PORTEES["sites-web-augmentes"]} />
 
       {/* Encart « En vidéo » (lots W3-W4, ADR 0070) : rien tant qu'aucune vidéo du thème n'est publiée. */}
       <EncartEnVideo theme="sites-web-ia" />

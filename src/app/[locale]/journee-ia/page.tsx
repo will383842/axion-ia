@@ -65,6 +65,8 @@ import {
 import { jsonLdJourneeIa } from "./jsonld";
 import s from "./journee-ia.module.css";
 
+import { BlocAvis } from "@/components/reviews/BlocAvis";
+import { PORTEES } from "@/lib/reviews/portees";
 export const revalidate = 3600;
 
 const PATH = "/journee-ia";
@@ -1007,6 +1009,8 @@ export default async function JourneeIaPage({ params }: Props) {
           </p>
         </Container>
       </section>
+
+      <BlocAvis portee={PORTEES["journee-ia"]} />
 
       <StickyMobileCta
         href={lien("journee-ia-barre")}
