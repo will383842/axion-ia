@@ -26,6 +26,7 @@ export const GROUPE_G7 = {
     "apporteur-kbis-a-deposer",
     "apporteur-pieces-a-renvoyer",
     "apporteur-photo-a-refaire",
+    "apporteur-page-invitation",
     "apporteur-dossier-refuse",
     "apporteur-dossier-a-verifier",
     "apporteur-dossier-recu",

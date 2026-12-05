@@ -34,6 +34,7 @@ export type GabaritApporteur =
   | "apporteur-dossier-recu"
   | "apporteur-kbis-a-deposer"
   | "apporteur-photo-a-refaire"
+  | "apporteur-page-invitation"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -98,6 +99,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
   "apporteur-photo-a-refaire",
+  "apporteur-page-invitation",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -168,6 +170,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
   "apporteur-photo-a-refaire",
+  // Sollicitation facultative ; jamais à une fiche retirée.
+  "apporteur-page-invitation",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
