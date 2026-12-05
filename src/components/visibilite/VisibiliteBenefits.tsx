@@ -39,7 +39,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "Un échange authentique entre un expert Axion-IA et vous, monté et diffusé sur nos canaux. Vous partagez votre vision et votre transformation par l'IA — un contenu qui vous positionne en référence de votre secteur et humanise votre marque."
         : "An authentic conversation between an Axion-IA expert and you, edited and shared on our channels. You share your vision and your AI transformation — content that positions you as a reference in your sector and humanises your brand.",
       alt: isFr
-        ? "Enregistrement d'un podcast d'entreprise — le dirigeant partage sa transformation IA avec Axion-IA"
+        ? "Micro de studio sur pied articulé, sur fond sombre : prise de son d'un podcast"
         : "Recording a corporate podcast — the executive shares their AI transformation with Axion-IA",
     },
     {
@@ -52,7 +52,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "On donne la parole à vos équipes volontaires : des témoignages vidéo sincères qui valorisent vos collaborateurs, créent une preuve sociale forte et renforcent votre marque employeur."
         : "We give the floor to your willing teams: sincere video testimonials that value your employees, build strong social proof and strengthen your employer brand.",
       alt: isFr
-        ? "Interview vidéo d'un collaborateur d'entreprise cliente — témoignage filmé par Axion-IA"
+        ? "Un interviewé en chemise bleue et casque audio face à une caméra, un autre participant casqué à droite, lumière de studio"
         : "Video interview of a client-company employee — testimonial filmed by Axion-IA",
     },
     {
@@ -67,7 +67,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "Une page co-construite avec vous : votre entreprise, votre secteur d'activité, votre histoire avec l'IA. Un contenu éditorial de qualité, optimisé SEO, hébergé sur un domaine à forte autorité — indexé par Google et cité par les IA."
         : "A page co-built with you: your company, your sector, your AI story. Quality editorial content, SEO-optimised, hosted on a high-authority domain — indexed by Google and cited by AI.",
       alt: isFr
-        ? "Page entreprise dédiée sur axion-ia.com — vitrine du secteur d'activité du client, optimisée SEO"
+        ? "Ordinateur portable affichant une page web avec un canapé jaune, posé près d'un smartphone et de documents"
         : "Dedicated company page on axion-ia.com — showcase of the client's sector, SEO-optimised",
     },
     {
@@ -82,7 +82,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "Un backlink dofollow depuis axion-ia.com transmet de l'autorité de domaine à votre site : meilleur référencement Google, plus de trafic organique. Un actif SEO durable et rare — la plupart des prestataires ne l'offrent jamais."
         : "A dofollow backlink from axion-ia.com passes domain authority to your site: better Google ranking, more organic traffic. A durable, rare SEO asset — most providers never offer it.",
       alt: isFr
-        ? "Tableau de bord d'analyse SEO — le backlink dofollow d'Axion-IA améliore le référencement du client"
+        ? "Ordinateur portable affichant un tableau de bord de statistiques : courbes, chiffres clés et graphique en anneau"
         : "SEO analytics dashboard — Axion-IA's dofollow backlink improves the client's ranking",
     },
     {
@@ -95,7 +95,7 @@ export function VisibiliteBenefits({ isFr }: { isFr: boolean }): ReactNode {
         ? "On relaie votre entreprise auprès de notre audience B2B sur LinkedIn : portée organique, notoriété auprès de dirigeants et décideurs, mise en relation avec notre réseau professionnel."
         : "We share your company with our B2B audience on LinkedIn: organic reach, awareness among executives and decision-makers, connections with our professional network.",
       alt: isFr
-        ? "Relais LinkedIn d'une entreprise cliente par Axion-IA — portée auprès d'une audience B2B de décideurs"
+        ? "Plusieurs personnes consultent leur smartphone, mains au premier plan, arrière-plan flou"
         : "LinkedIn share of a client company by Axion-IA — reach to a B2B decision-maker audience",
     },
   ];

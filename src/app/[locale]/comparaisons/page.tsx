@@ -158,7 +158,7 @@ export default async function ComparisonsListPage({ params }: Props) {
               className="hero-schema"
               ariaLabel={
                 isFr
-                  ? "Schéma comparatif : Axion-IA cabinet IA opérationnel au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
+                  ? "Schéma comparatif : Axion-IA, IA opérationnelle, au centre, encadré par 2 alternatives (SaaS générique, internalisation) — comparaison factuelle sans FUD."
                   : "Comparison diagram: Axion-IA operational AI consultancy at the centre, flanked by 2 alternatives (generic SaaS, in-house team) — factual comparison without FUD."
               }
             />

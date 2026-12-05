@@ -259,6 +259,11 @@ const EXCLUDED_FROM_INDEX: ReadonlyArray<PathnameKey> = [
   "/audit/tpe-1-jour",
   // Questionnaire du Baromètre 2027 : diffusé par lien, `noindex`, collecte permanente, sans date de fin.
   "/questionnaire-barometre-ia-2027",
+  // Vérification en ligne du 04/12/2026 : pages formulaire/utilitaire dont la balise robots est
+  // `noindex` sans condition. Le sitemap suit la balise (jamais l'inverse).
+  "/vivier-opposition",
+  "/candidature/supprimer",
+  "/completer-ma-candidature",
 ];
 
 function isSlugTemplate(key: PathnameKey): boolean {

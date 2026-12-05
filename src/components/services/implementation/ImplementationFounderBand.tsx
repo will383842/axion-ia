@@ -70,8 +70,8 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
             </h2>
             <p className="text-fg-soft mt-7 text-lg leading-relaxed">
               {isFr
-                ? "Avec Williams et son équipe, votre solution se construit dans des échanges directs et réguliers — un état d'esprit travailleur, professionnel et sympa. L'exigence dans le code, la bonne humeur dans la relation : c'est comme ça qu'on obtient des performances et un résultat optimum. Pas d'intermédiaire, pas de jargon — vous parlez à ceux qui construisent."
-                : "With Williams and his team, your solution is built through direct, regular exchanges — a hardworking, professional and friendly mindset. Rigour in the code, good vibes in the relationship: that's how we reach real performance and an optimal result. No middleman, no jargon — you talk to the people who build it."}
+                ? "Avec Williams, votre solution se construit dans des échanges directs et réguliers — un état d'esprit travailleur, professionnel et sympa. L'exigence dans le code, la bonne humeur dans la relation : c'est comme ça qu'on obtient des performances et un résultat optimum. Pas d'intermédiaire, pas de jargon — vous parlez à ceux qui construisent."
+                : "With Williams, your solution is built through direct, regular exchanges — a hardworking, professional and friendly mindset. Rigour in the code, good vibes in the relationship: that's how we reach real performance and an optimal result. No middleman, no jargon — you talk to the people who build it."}
             </p>
             <div className="border-border-strong mt-8 flex items-start gap-4 border-t pt-6">
               <span
