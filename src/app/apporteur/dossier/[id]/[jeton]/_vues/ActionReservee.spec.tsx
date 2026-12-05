@@ -21,8 +21,8 @@ describe("ActionReservee", () => {
   });
 });
 
-// Contraste : l'encart pose son PROPRE fond (blanc, #fff) et son propre texte (--color-fg,
-// #1a1815, ≈ 17:1), donc il reste lisible même posé sur un fond terracotta ou foncé. Un texte
+// Contraste : l'encart pose son PROPRE fond (blanc) et son propre texte (jeton --color-fg,
+// brun très foncé, environ 17:1), donc il reste lisible même posé sur un fond terracotta ou foncé. Un texte
 // gris (text-fg-muted) sans fond propre devenait illisible sur ces fonds.
 describe("ActionReservee — contraste", () => {
   const html = renderToStaticMarkup(<ActionReservee libelle="Déclarer une entreprise" />);
