@@ -62,6 +62,25 @@ export const CLAUSE_PAGE_EQUIPE = {
     "L'Apporteur est présenté dans l'équipe du site de la Société, rubrique « Apporteurs d'affaires », sur une page à son prénom seulement : son nom de famille n'y figure jamais. Cette page comporte la photo que l'Apporteur remet avec les pièces de son dossier et les réponses qu'il a données ; il peut la relire avant sa mise en ligne. Elle est établie pour la durée du contrat : elle est retirée du site et la photo est effacée à la fin du contrat, quelle qu'en soit la cause. L'Apporteur peut en demander le retrait à tout moment, sans délai ; ce retrait n'est pas un manquement et n'a aucun effet sur sa rémunération. Cette page ne crée aucun lien de subordination ni de représentation entre l'Apporteur et la Société. L'Apporteur confirme cette clause en cochant la case prévue à cet effet.",
 } as const;
 
+/**
+ * Article 22 ter du contrat 2.10 (nouveaux contrats seulement) : la page sur le site, version 2. Les contrats 2.8
+ * et 2.9 signés gardent leur texte. L'alinéa 6 cite l'avenant « Demandes reçues » pour dire qu'il est indépendant
+ * de l'accord de publication : aucune condition croisée n'existe dans le code.
+ */
+export const ARTICLE_22_TER_V2 = {
+  version: "article-22-ter-v2",
+  titre: "Article 22 ter — Ma page sur le site",
+  alineas: [
+    "Si l'Apporteur le souhaite, la Société le présente sur son site, dans la rubrique « Collaborateurs » de la page « Équipe », par une page à son prénom seulement, sans son nom de famille. La page comporte la photo qu'il remet, sa ville s'il la choisit, sinon son département, et ses réponses aux questions de l'écran « Ma page ». La photo publiée porte un logo discret de la Société ; l'original n'est pas modifié.",
+    "La Société peut reformuler ces réponses pour la clarté et le référencement, sans en changer le sens ni rien y inventer. Avant la mise en ligne, l'Apporteur voit sa page reformulée ; il peut la corriger, puis l'envoie à la Société. La Société peut ensuite y faire des corrections de forme ; elle ne publie aucun changement de sens sans un nouvel envoi de l'Apporteur.",
+    "La Société peut présenter la page sur ses comptes de réseaux sociaux (LinkedIn, Instagram, Facebook) et sur le compte LinkedIn de son dirigeant, avec le prénom, la photo, la ville ou le département et un lien vers la page.",
+    "L'Apporteur peut demander le retrait de sa page à tout moment, sans motif et sans délai, depuis son espace ou par écrit. La page est alors retirée du site, la photo publiée est effacée et ses présentations sont retirées des réseaux sociaux. La page est retirée à la fin du contrat, quelle qu'en soit la cause. Ce retrait n'est pas un manquement.",
+    "Lorsqu'une entreprise écrit à la Société depuis la page, la Société lui répond ; elle peut transmettre à l'Apporteur la demande et les coordonnées de l'entreprise, pour information. L'Apporteur ne les utilise qu'aux fins du présent contrat et les efface à la fin de celui-ci (article 7.7). Cette transmission n'est pas une déclaration au sens de l'article 3.2 et ne lui demande rien.",
+    "La page est facultative. Elle n'a aucun effet sur la rémunération de l'Apporteur, sauf ce que prévoit l'avenant « Demandes reçues par votre page » s'il l'a signé ; l'accord de publication et cet avenant sont indépendants l'un de l'autre. La page ne crée aucun lien de subordination ni de représentation, et ne fixe ni objectif, ni secteur, ni consigne (articles 2.2, 2.4 et 2.7).",
+    "L'Apporteur donne son accord par la case de l'écran « Ma page », datée et conservée."
+  ],
+} as const;
+
 /* ───────────────────────── Photo : ce qui « présente bien » ───────────────────────── */
 
 export interface CriterePhoto {
