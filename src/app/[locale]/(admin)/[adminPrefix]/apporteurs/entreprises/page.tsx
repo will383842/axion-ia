@@ -2,7 +2,10 @@
 // Onglets « À traiter » (réponse à donner), « Protégées », « Toutes », et le formulaire
 // de saisie à la réception de l'e-mail de l'apporteur.
 
-import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import Link from "next/link";
+
+import { AdminBadge, AdminButton, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AdminBloc } from "@/components/admin/ui/AdminBloc";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { EmailsEnvoyesDeLaFiche } from "@/components/admin/emails/EmailsEnvoyesDeLaFiche";
@@ -72,9 +75,9 @@ const ONGLETS: ReadonlyArray<{ cle: OngletPresentations; libelle: string }> = [
 
 const STATUT: Record<
   string,
-  { libelle: string; ton: "neutral" | "info" | "success" | "warning" | "destructive" }
+  { libelle: string; ton: "neutral" | "success" | "warning" | "destructive" }
 > = {
-  reservee: { libelle: "En attente de l'entreprise", ton: "info" },
+  reservee: { libelle: "En attente de l'entreprise", ton: "neutral" },
   confirmee: { libelle: "Protégée", ton: "success" },
   deja_connue: { libelle: "Déjà connue", ton: "neutral" },
   hors_champ: { libelle: "Hors champ", ton: "neutral" },
@@ -92,6 +95,7 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
   const sp = await searchParams;
   const onglet = ONGLETS.find((o) => o.cle === sp.onglet)?.cle ?? "a-traiter";
   const base = `/fr/${adminPrefix}/apporteurs/entreprises`;
+  const rattrapage = sp.rattrapage === "1";
   /** Préfixe de la console : c'est lui qui porte le journal (`/emails-envoyes`). */
   const baseAdmin = `/fr/${adminPrefix}`;
   const maintenant = new Date();
@@ -149,32 +153,38 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link
+        href={`/fr/${adminPrefix}/apporteurs`}
+        className="text-[length:var(--text-admin-sm)] font-medium text-[color:var(--color-admin-accent)] underline"
+      >
+        ← Apporteurs
+      </Link>
+
       <AdminPageHeader
         title="Entreprises présentées"
         description="Les entreprises déclarées par les apporteurs avec leur formulaire."
+        actions={
+          <div className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+            <AdminButton variant="secondary" href={`${base}/file-attente`}>
+              File d&apos;attente
+            </AdminButton>
+            <AdminButton variant="secondary" href={`${base}/annulations`}>
+              Annulations
+            </AdminButton>
+            {acces.peutEcrire ? (
+              rattrapage ? (
+                <AdminButton variant="secondary" href={`${base}?onglet=${onglet}`}>
+                  Fermer le rattrapage
+                </AdminButton>
+              ) : (
+                <AdminButton href={`${base}?onglet=${onglet}&rattrapage=1`}>
+                  Rattraper une déclaration
+                </AdminButton>
+              )
+            ) : null}
+          </div>
+        }
       />
-
-      {acces.peutEcrire ? (
-        <AdminCard as="section">
-          <details>
-            <summary className="cursor-pointer font-semibold">
-              ➕ Rattrapage d&apos;une déclaration (formulaire non enregistré)
-            </summary>
-            <div className="pt-[var(--space-admin-4)]">
-              <NouvellePresentationForm apporteurs={apporteurs} />
-            </div>
-          </details>
-        </AdminCard>
-      ) : null}
-
-      {validationActive ? (
-        <SectionRendezVous
-          propositions={propositions}
-          reservations={reservationsOuvertes}
-          peutValider={administrateur}
-          aujourdhuiLocal={toParisLocalInput(maintenant)}
-        />
-      ) : null}
 
       {retourPrestation ? (
         <p
@@ -187,6 +197,21 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
         >
           {retourPrestation.message.slice(0, 300)}
         </p>
+      ) : null}
+
+      {acces.peutEcrire && rattrapage ? (
+        <AdminBloc teinte="gris" titre="Rattraper une déclaration (formulaire non enregistré)">
+          <NouvellePresentationForm apporteurs={apporteurs} />
+        </AdminBloc>
+      ) : null}
+
+      {validationActive ? (
+        <SectionRendezVous
+          propositions={propositions}
+          reservations={reservationsOuvertes}
+          peutValider={administrateur}
+          aujourdhuiLocal={toParisLocalInput(maintenant)}
+        />
       ) : null}
 
       <AdminFilterTabs
@@ -273,28 +298,28 @@ function Carte({
         </div>
 
         <dl className="grid grid-cols-[auto_1fr] gap-x-[var(--space-admin-3)] gap-y-1 text-[length:var(--text-admin-sm)]">
-          <dt className="text-[color:var(--color-admin-fg-muted)]">👤</dt>
+          <dt className="text-[color:var(--color-admin-fg-muted)]">Contact</dt>
           <dd>
             {p.personneNom}
             {p.personneFonction ? `, ${p.personneFonction}` : ""}
           </dd>
-          <dt className="text-[color:var(--color-admin-fg-muted)]">✉️</dt>
+          <dt className="text-[color:var(--color-admin-fg-muted)]">Coordonnées</dt>
           <dd>{coordonneesAffichables(p, voitPii)}</dd>
           {p.besoin ? (
             <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">🎯</dt>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Besoin</dt>
               <dd>{p.besoin}</dd>
             </>
           ) : null}
           {p.dateEchange ? (
             <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">🤝</dt>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Échange</dt>
               <dd>Échange le {dateCourte(p.dateEchange)}</dd>
             </>
           ) : null}
           {p.protegeeJusquAt && p.statut === "confirmee" ? (
             <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">🛡️</dt>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Protection</dt>
               <dd>
                 Jusqu&apos;au {dateCourte(p.protegeeJusquAt)}
                 {p.confirmationTacite ? " (sans réponse, 30 jours)" : ""}
@@ -306,7 +331,7 @@ function Carte({
           ) : null}
           {p.adresseACorriger ? (
             <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">⚠️</dt>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Adresse</dt>
               <dd>
                 <AdminBadge tone="warning">Adresse à corriger</AdminBadge> le message de prise de
                 contact est revenu en erreur : les 30 jours ne courent pas.
@@ -315,7 +340,7 @@ function Carte({
           ) : null}
           <>
             {/* Contrat 2.6 (art. 3.1) : l'attribution porte sur l'établissement déclaré. */}
-            <dt className="text-[color:var(--color-admin-fg-muted)]">🏢</dt>
+            <dt className="text-[color:var(--color-admin-fg-muted)]">Attribution</dt>
             <dd>
               {p.etablissement.siret === null
                 ? "Toute l'entreprise (déclaration d'avant le contrat 2.6)"
@@ -328,7 +353,7 @@ function Carte({
           </>
           {p.statut === "reservee" && p.contactEnvoyeAt ? (
             <>
-              <dt className="text-[color:var(--color-admin-fg-muted)]">📨</dt>
+              <dt className="text-[color:var(--color-admin-fg-muted)]">Prise de contact</dt>
               <dd>Contactée le {dateCourte(p.contactEnvoyeAt)}</dd>
             </>
           ) : null}
@@ -355,41 +380,8 @@ function Carte({
           aujourdhui={aujourdhui}
         />
 
-        {peutEcrire && p.aTraiter ? (
-          <ReponsePresentation id={p.id} nomFamilleSuggere={nomFamilleDe(p.personneNom)} />
-        ) : null}
-
-        {peutEcrire && !p.aTraiter ? (
-          <details>
-            <summary className="cursor-pointer text-[length:var(--text-admin-sm)] font-medium">
-              Actions
-            </summary>
-            <div className="flex flex-col gap-[var(--space-admin-3)] pt-[var(--space-admin-3)]">
-              {p.statut === "reservee" && !parRendezVous ? (
-                <ConfirmerAttribution id={p.id} />
-              ) : null}
-              {p.statut === "reservee" && parRendezVous ? (
-                <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-                  Validation par rendez-vous ou par commande signée
-                </p>
-              ) : null}
-              {(p.statut === "reservee" || p.statut === "confirmee") &&
-              p.etablissement.siret !== null &&
-              !p.etablissement.entreprise ? (
-                <EtendreALEntreprise id={p.id} />
-              ) : null}
-              <ActionsPresentation
-                id={p.id}
-                peutConfirmer={p.statut === "reservee" && !parRendezVous}
-                peutDementir={p.statut === "reservee" || p.statut === "confirmee"}
-                note={p.note}
-                aujourdhui={aujourdhui}
-              />
-            </div>
-          </details>
-        ) : null}
         {!peutEcrire && p.note ? (
-          <p className="text-[length:var(--text-admin-sm)]">📝 {p.note}</p>
+          <p className="text-[length:var(--text-admin-sm)]">Note : {p.note}</p>
         ) : null}
 
         {/* Les courriers partis à l'entreprise : même tableau que les fiches d'une
@@ -405,6 +397,42 @@ function Carte({
             libelleGabarit={libelleGabaritApporteur}
           />
         ) : null}
+        {/* Pied de carte : toutes les actions, toujours au même endroit. */}
+        <div className="flex flex-col gap-[var(--space-admin-3)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)] empty:hidden">
+          {peutEcrire && p.aTraiter ? (
+            <ReponsePresentation id={p.id} nomFamilleSuggere={nomFamilleDe(p.personneNom)} />
+          ) : null}
+
+          {peutEcrire && !p.aTraiter ? (
+            <details>
+              <summary className="admin-button-secondary cursor-pointer">
+                Actions sur cette présentation
+              </summary>
+              <div className="flex flex-col gap-[var(--space-admin-3)] pt-[var(--space-admin-3)]">
+                {p.statut === "reservee" && !parRendezVous ? (
+                  <ConfirmerAttribution id={p.id} />
+                ) : null}
+                {p.statut === "reservee" && parRendezVous ? (
+                  <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                    Validation par rendez-vous ou par commande signée
+                  </p>
+                ) : null}
+                {(p.statut === "reservee" || p.statut === "confirmee") &&
+                p.etablissement.siret !== null &&
+                !p.etablissement.entreprise ? (
+                  <EtendreALEntreprise id={p.id} />
+                ) : null}
+                <ActionsPresentation
+                  id={p.id}
+                  peutConfirmer={p.statut === "reservee" && !parRendezVous}
+                  peutDementir={p.statut === "reservee" || p.statut === "confirmee"}
+                  note={p.note}
+                  aujourdhui={aujourdhui}
+                />
+              </div>
+            </details>
+          ) : null}
+        </div>
       </div>
     </AdminCard>
   );
@@ -422,15 +450,12 @@ function SectionRendezVous({
   aujourdhuiLocal: string;
 }) {
   return (
-    <AdminCard as="section">
+    <Enveloppe aTraiter={propositions.length > 0}>
       <div className="flex flex-col gap-[var(--space-admin-3)]">
-        <div>
-          <h2 className="text-[length:var(--text-admin-lg)] font-semibold">Rendez-vous proposés</h2>
-          <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
-            L&apos;outil propose, vous validez : rien n&apos;est validé tant que vous n&apos;avez
-            pas cliqué « Il a eu lieu ».
-          </p>
-        </div>
+        <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+          L&apos;outil propose, vous validez : rien n&apos;est validé tant que vous n&apos;avez pas
+          cliqué « Il a eu lieu ».
+        </p>
         {propositions.length >= LIMITE_PROPOSITIONS ? (
           <p role="status" className="text-[length:var(--text-admin-sm)]">
             Liste tronquée à {LIMITE_PROPOSITIONS} propositions : traitez les plus anciennes pour
@@ -493,6 +518,22 @@ function SectionRendezVous({
           </details>
         ) : null}
       </div>
+    </Enveloppe>
+  );
+}
+
+/** Bloc terracotta en tête quand des rendez-vous attendent une décision, carte sobre sinon. */
+function Enveloppe({ aTraiter, children }: { aTraiter: boolean; children: React.ReactNode }) {
+  return aTraiter ? (
+    <AdminBloc teinte="terracotta" titre="Rendez-vous proposés">
+      {children}
+    </AdminBloc>
+  ) : (
+    <AdminCard as="section">
+      <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
+        Rendez-vous proposés
+      </h2>
+      {children}
     </AdminCard>
   );
 }

@@ -125,7 +125,7 @@ describe("buildArticleJsonLd — urlSegment blog default", () => {
     expect(out["url"]).toMatch(/\/fr\/blog\/s$/);
   });
 
-  it("émet aiGenerated:true + additionalType (P0-5 AI Act art. 50 — deadline 2026-08-02)", () => {
+  it("n'émet ni aiGenerated ni additionalType AIGeneratedContent (décision 04/12/2026)", () => {
     const out = buildArticleJsonLd({
       title: "T",
       description: "D",
@@ -134,14 +134,13 @@ describe("buildArticleJsonLd — urlSegment blog default", () => {
       publishedAt: FIXED_DATE,
       updatedAt: FIXED_DATE,
     });
-    expect(out["aiGenerated"]).toBe(true);
-    expect(out["additionalType"]).toBe("https://schema.org/AIGeneratedContent");
-    // disambiguatingDescription doit rester (signal human-readable historique)
-    expect(out["disambiguatingDescription"]).toMatch(/AI Act EU art\. 50/);
+    expect("aiGenerated" in out).toBe(false);
+    expect("additionalType" in out).toBe(false);
+    expect(out["disambiguatingDescription"]).toMatch(/rédigé avec l'aide de l'IA/);
     expect(out["creator"]).toEqual({ "@id": expect.stringMatching(/equipe\/manon#person$/) });
   });
 
-  it("émet aiGenerated:true sur les 4 variants (Article/BlogPosting/TechArticle/NewsArticle)", () => {
+  it("n'émet aucun drapeau aiGenerated sur les variants Article/NewsArticle", () => {
     const base = {
       title: "T",
       description: "D",
@@ -156,8 +155,8 @@ describe("buildArticleJsonLd — urlSegment blog default", () => {
       sourceUrl: "https://example.com/src",
       sourceName: "Example",
     });
-    expect(article["aiGenerated"]).toBe(true);
-    expect(news["aiGenerated"]).toBe(true);
+    expect("aiGenerated" in article).toBe(false);
+    expect("aiGenerated" in news).toBe(false);
     expect(article["@type"]).toBe("Article");
     expect(news["@type"]).toBe("NewsArticle");
   });
@@ -191,7 +190,7 @@ describe("buildPersonManonJsonLd — doctrine v2.1 (zéro réseau social)", () =
     expect("sameAs" in out).toBe(false);
   });
 
-  it("émet aiGenerated: true + additionalType AIGeneratedContent (P0-5 AI Act art. 50)", () => {
+  it("n'émet ni aiGenerated ni additionalType AIGeneratedContent (décision 04/12/2026)", () => {
     const out = buildPersonManonJsonLd({
       slug: "manon",
       displayName: "Manon",
@@ -201,8 +200,8 @@ describe("buildPersonManonJsonLd — doctrine v2.1 (zéro réseau social)", () =
       knowsAbout: [],
       personaDisclaimer: null,
     });
-    expect(out["aiGenerated"]).toBe(true);
-    expect(out["additionalType"]).toBe("https://schema.org/AIGeneratedContent");
+    expect("aiGenerated" in out).toBe(false);
+    expect("additionalType" in out).toBe(false);
   });
 
   it("throw si slug !== manon (garde-fou v2.1)", () => {

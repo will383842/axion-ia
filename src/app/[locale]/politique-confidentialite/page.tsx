@@ -21,8 +21,8 @@ const SLUG = "politique-confidentialite" as const;
 // #guide-reseaux-sociaux). 27 septembre 2026 : section « Organisateurs
 // d'événements professionnels » (information art. 14, ancre stable
 // #organisateurs-evenements). 20 novembre 2026 : section « Observatoire de l'IA et Score IA TPE-PME »
-// (ancre #observatoire-ia, V2-10 PR-4). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
-const LAST_UPDATED_ISO = "2026-11-20";
+// (ancre #observatoire-ia, V2-10 PR-4). 5 décembre 2026 : section « Réseau d'apporteurs d'affaires », historique de connexion (PR 2954 et 2986). À mettre à jour à chaque révision de fond. Label affiché localisé ; `lastUpdatedIso` alimente <time dateTime>.
+const LAST_UPDATED_ISO = "2026-12-05";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -62,7 +62,7 @@ export default async function PolitiqueConfidentialite({ params }: Props) {
         {...(copy.titleEm !== undefined ? { titleEm: copy.titleEm } : {})}
         intro={copy.intro}
         sections={copy.sections}
-        lastUpdated={isFr ? "20 novembre 2026" : "November 20, 2026"}
+        lastUpdated={isFr ? "5 décembre 2026" : "December 5, 2026"}
         lastUpdatedIso={LAST_UPDATED_ISO}
         relatedLinks={[
           { href: "/sous-processeurs", label: isFr ? "Sous-processeurs" : "Sub-processors" },

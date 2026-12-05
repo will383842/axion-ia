@@ -47,6 +47,46 @@ export function lireCleVersionnee(cle: string): { documentId: string; sha256: st
 const tableAbsente = (err: unknown): boolean =>
   !!err && typeof err === "object" && (err as { code?: unknown }).code === "P2021";
 
+/** Une version déposée, telle que les deux registres la rendent. */
+export interface LigneVersion {
+  sha256: string;
+  cleR2: string;
+  taille: number;
+  deposeAt: Date;
+  deposePar: string | null;
+  retireeAt: Date | null;
+}
+
+/**
+ * Les documents dont l'identifiant n'est PAS accepté par le CHECK figé de `documents_annexes_versions` (migration
+ * `20261128110000`) : leurs versions et leurs remises vivent dans les tables NEUVES `documents_envoyes_*`
+ * (migration `20261206110000`, additive). Aujourd'hui : la fiche Loi IA. Les trois autres restent où ils sont.
+ */
+const DOCUMENTS_REGISTRE_ETENDU: ReadonlySet<string> = new Set(["fiche-loi-ia"]);
+export const estDuRegistreEtendu = (documentId: string): boolean =>
+  DOCUMENTS_REGISTRE_ETENDU.has(documentId);
+
+const SELECT_VERSION = {
+  sha256: true,
+  cleR2: true,
+  taille: true,
+  deposeAt: true,
+  deposePar: true,
+  retireeAt: true,
+} as const;
+
+/** Toutes les versions d'un document, de la plus ancienne à la plus récente. Lève (P2021 : table absente). */
+export async function listerVersions(documentId: string): Promise<LigneVersion[]> {
+  const requete = {
+    where: { documentId },
+    orderBy: { deposeAt: "asc" as const },
+    select: SELECT_VERSION,
+  };
+  return estDuRegistreEtendu(documentId)
+    ? prisma.documentEnvoyeVersion.findMany(requete)
+    : prisma.documentAnnexeVersion.findMany(requete);
+}
+
 /**
  * La plus récente des versions non retirées d'un document, ou `null` (aucune version, table absente, base en
  * panne) : l'appelant retombe alors sur la clé fixe. Ne lève jamais : un e-mail ne dépend pas de ce registre.
@@ -55,11 +95,14 @@ export async function versionCourante(
   documentId: string,
 ): Promise<{ cleR2: string; sha256: string } | null> {
   try {
-    const v = await prisma.documentAnnexeVersion.findFirst({
+    const requete = {
       where: { documentId, retireeAt: null },
-      orderBy: { deposeAt: "desc" },
+      orderBy: { deposeAt: "desc" as const },
       select: { cleR2: true, sha256: true },
-    });
+    };
+    const v = estDuRegistreEtendu(documentId)
+      ? await prisma.documentEnvoyeVersion.findFirst(requete)
+      : await prisma.documentAnnexeVersion.findFirst(requete);
     return v ? { cleR2: v.cleR2, sha256: v.sha256 } : null;
   } catch (err) {
     // Table absente : repli silencieux sur la clé fixe. Toute autre panne : repli aussi (un e-mail ne dépend pas de
@@ -98,12 +141,24 @@ export async function noterDocumentsRemis<P extends { r2Key: string }>(
         ]
       : [];
   });
-  if (data.length === 0) return;
-  try {
-    await prisma.apporteurDocumentRemis.createMany({ data, skipDuplicates: true });
-  } catch (err) {
-    if (!tableAbsente(err)) signalerErreurReseau("annexes versionnées : trace de la remise", err);
-  }
+  // Chaque registre est écrit à part : la panne ou l'absence de l'un ne prive pas l'autre de sa trace.
+  const etendu = data.filter((d) => estDuRegistreEtendu(d.documentId));
+  const origine = data.filter((d) => !estDuRegistreEtendu(d.documentId));
+  const ecrire = async (ecriture: () => Promise<unknown>) => {
+    try {
+      await ecriture();
+    } catch (err) {
+      if (!tableAbsente(err)) signalerErreurReseau("annexes versionnées : trace de la remise", err);
+    }
+  };
+  if (origine.length > 0)
+    await ecrire(() =>
+      prisma.apporteurDocumentRemis.createMany({ data: origine, skipDuplicates: true }),
+    );
+  if (etendu.length > 0)
+    await ecrire(() =>
+      prisma.documentEnvoyeRemis.createMany({ data: etendu, skipDuplicates: true }),
+    );
 }
 
 export interface ResultatDepot {
@@ -134,20 +189,18 @@ export async function deposerVersionAnnexe(
   }
   const sha256 = createHash("sha256").update(pdf).digest("hex");
   const taille = pdf.byteLength;
-  // Document que le registre n'accepte PAS encore (`versionnee: false`, CHECK figé de la migration
-  // `20261128110000_apporteurs_annexes_versionnees`) : il est déposé à sa seule clé fixe, sans
-  // version ni empreinte enregistrée, donc sans remise tracée. À retirer le jour où le registre
-  // accepte son identifiant : la ligne ci-dessous redevient alors inutile.
+  // Compatibilité : un appelant qui déclare `versionnee: false` garde le dépôt à la seule clé fixe (aucune version).
   if (doc.versionnee === false) {
     await uploadToR2(doc.cleR2, pdf, "application/pdf", { sha256 });
     return { sha256, cleR2: doc.cleR2, taille, dejaDeposee: false };
   }
   const cleR2 = cleVersionnee(doc.id, sha256);
 
-  const connue = await prisma.documentAnnexeVersion.findUnique({
-    where: { documentId_sha256: { documentId: doc.id, sha256 } },
-    select: { retireeAt: true },
-  });
+  const etendu = estDuRegistreEtendu(doc.id);
+  const cle = { documentId_sha256: { documentId: doc.id, sha256 } };
+  const connue = etendu
+    ? await prisma.documentEnvoyeVersion.findUnique({ where: cle, select: { retireeAt: true } })
+    : await prisma.documentAnnexeVersion.findUnique({ where: cle, select: { retireeAt: true } });
   if (connue) {
     if (connue.retireeAt) {
       throw new Error(
@@ -164,11 +217,13 @@ export async function deposerVersionAnnexe(
       throw new Error("Dépôt non confirmé : l'objet relu n'a pas la taille attendue.");
     }
   }
-  await prisma.documentAnnexeVersion.upsert({
-    where: { documentId_sha256: { documentId: doc.id, sha256 } },
+  const ligne = {
+    where: cle,
     create: { documentId: doc.id, sha256, cleR2, taille, deposePar: options.deposePar },
     update: {},
-  });
+  };
+  if (etendu) await prisma.documentEnvoyeVersion.upsert(ligne);
+  else await prisma.documentAnnexeVersion.upsert(ligne);
   // À retirer après une version (fenêtre app/worker) : l'ancienne clé fixe reste écrite.
   await uploadToR2(doc.cleR2, pdf, "application/pdf", { sha256 });
   return { sha256, cleR2, taille, dejaDeposee: false };

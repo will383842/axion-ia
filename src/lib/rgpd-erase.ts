@@ -3383,6 +3383,11 @@ export async function rejouerEffacements(
 export interface EraseReseauApporteurResult {
   apporteur: "aucun" | "efface" | "conserve_obligation_legale";
   presentationsAnonymisees: number;
+  /**
+   * Lignes de l'historique de connexions MISES À L'ÉCART (colonnes descriptives vidées, ligne gardée).
+   * ⚠️ Nombre à REMONTER à Will par l'appelant : rien n'est supprimé, il décide de la suite.
+   */
+  connexionsMisesAEcart?: number;
 }
 
 export async function eraseReseauApporteurForEmail(
@@ -3433,6 +3438,28 @@ export async function eraseReseauApporteurForEmail(
   } catch (err) {
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Historique de connexions à son espace (lot 7) : « on ne purge pas les personnes ». La demande
+  // d'effacement MET À L'ÉCART les lignes (empreinte d'IP, appareil, système, navigateur, pays et
+  // ville vidés, `allegee_at` posé), elle ne les SUPPRIME PAS ; l'appelant alerte Will avec le nombre.
+  // Table absente (fenêtre app/worker) : rien à mettre à l'écart.
+  let connexionsMisesAEcart = 0;
+  try {
+    const r = await prisma.apporteurConnexion.updateMany({
+      where: { apporteurId: a.id, allegeeAt: null },
+      data: {
+        ipHash: null,
+        appareil: null,
+        systeme: null,
+        navigateur: null,
+        pays: null,
+        ville: null,
+        allegeeAt: new Date(),
+      },
+    });
+    connexionsMisesAEcart = r.count;
+  } catch (err) {
+    if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
+  }
   // Les messages reçus de l'apporteur (e-mails, demandes d'aide) : supprimés dans tous les cas,
   // aucune obligation légale ne les impose (contrairement aux autofactures).
   await prisma.apporteurMessageRecu.deleteMany({
@@ -3467,6 +3494,7 @@ export async function eraseReseauApporteurForEmail(
     return {
       apporteur: "conserve_obligation_legale",
       presentationsAnonymisees: presentations.count,
+      connexionsMisesAEcart,
     };
   }
   // Dossier NON conservé par obligation légale : les PDF signés (nom tapé, identité du
@@ -3502,7 +3530,11 @@ export async function eraseReseauApporteurForEmail(
       versionLien: { increment: 1 },
     },
   });
-  return { apporteur: "efface", presentationsAnonymisees: presentations.count };
+  return {
+    apporteur: "efface",
+    presentationsAnonymisees: presentations.count,
+    connexionsMisesAEcart,
+  };
 }
 
 /** Motif posé sur un rapport avant audit mis à l'écart par une demande d'effacement. */

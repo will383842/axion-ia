@@ -7,7 +7,7 @@ import { ADMIN_PREFIX, loginAsAdmin } from "../fixtures/admin-auth";
 import { refuserCookies } from "./outillage/aides";
 import { apporteurMonde, capturer, type ApporteurMonde } from "./outillage/campagne";
 
-test.describe.configure({ timeout: 180_000 });
+test.describe.configure({ timeout: 300_000 });
 test.skip(
   process.env["APPORTEUR_BAC_A_SABLE"] !== "1",
   "bac à sable seulement : poser APPORTEUR_BAC_A_SABLE=1",
@@ -23,6 +23,8 @@ test.describe.serial("@apporteur parcours 13 — liste des apporteurs", () => {
   });
 
   test.beforeEach(async ({ page }) => {
+    // `describe.configure` ne couvre pas les crochets : la connexion peut attendre 180 s.
+    test.setTimeout(300_000);
     await refuserCookies(page);
     await loginAsAdmin(page);
   });
@@ -37,14 +39,15 @@ test.describe.serial("@apporteur parcours 13 — liste des apporteurs", () => {
       ["Refusés ou terminés", "fermes"],
       ["Actifs", "actifs"],
     ] as const) {
-      await page
-        .getByRole("link", { name: new RegExp(`^${libelle}`) })
-        .first()
-        .click();
+      // Les cartes de chiffres portent les mêmes libellés : on cible le sélecteur d'onglets
+      // (`.admin-filter-tabs`), seul porteur de `aria-current`.
+      const onglets = page.locator(".admin-filter-tabs");
+      await onglets.getByRole("link", { name: new RegExp(`^${libelle}`) }).click();
       await expect(page).toHaveURL(new RegExp(`onglet=${cle}`));
-      await expect(
-        page.getByRole("link", { name: new RegExp(`^${libelle}`) }).first(),
-      ).toHaveAttribute("aria-current", "page");
+      await expect(onglets.getByRole("link", { name: new RegExp(`^${libelle}`) })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
     }
   });
 

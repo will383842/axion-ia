@@ -100,12 +100,11 @@ describe("documents annexes à joindre", () => {
     ]);
   });
 
-  it("la fiche Loi IA est jointe à sa clé fixe, sans interroger le registre des versions", async () => {
+  it("la fiche Loi IA, sans version enregistrée, est jointe à sa clé fixe (registre interrogé, repli)", async () => {
     r2({ [LOI_IA.cleR2]: 4000 });
     expect((await documentsAnnexesAJoindre()).map((p) => p.r2Key)).toEqual([LOI_IA.cleR2]);
     expect(h.entete).toHaveBeenCalledWith(LOI_IA.cleR2);
-    // Son identifiant n'est pas (encore) accepté par `documents_annexes_versions` : rien à lire.
-    expect(h.version).not.toHaveBeenCalledWith("fiche-loi-ia");
+    expect(h.version).toHaveBeenCalledWith("fiche-loi-ia");
     expect(h.version).toHaveBeenCalledWith("fiche-commissions");
   });
 
@@ -344,10 +343,17 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
       "src/features/admin-rendezvous/issue-apporteur-envoi.ts",
       // + `annexes-versions` (point 11) : il DÉRIVE les clés immuables des versions et les note ; il ne sert rien.
       "src/features/apporteurs-reseau/annexes-versions.ts",
+      // + l'onglet « Documents envoyés aux apporteurs » (console) : l'état et le remplacement des annexes,
+      //   lus par une route ADMIN authentifiée (session + rôle, jamais publique, aucune clé au navigateur).
+      "src/features/apporteurs-reseau/documents-annexes-console.ts",
       "src/features/apporteurs-reseau/documents-joints.ts",
       "src/features/apporteurs-reseau/documents-prives.ts",
       "src/features/apporteurs-reseau/passage-quotidien.ts",
+      // + `pieces-apercu` : la liste « Ce qui part avec cet e-mail » de l'aperçu (noms, tailles, états ; aucune clé).
+      "src/features/apporteurs-reseau/pieces-apercu.ts",
       "src/features/apporteurs-reseau/signature.ts",
+      // + le suivi d'envoi de la fiche : il NOMME les pièces réellement jointes (nom de fichier → libellé) ; aucune clé.
+      "src/features/apporteurs-reseau/suivi-envoi-contrat.ts",
       "src/features/apporteurs-reseau/verification.ts",
     ]);
   });

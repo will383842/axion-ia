@@ -143,6 +143,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             href={`${base}/commissions`}
           />
         </div>
+        <p>
+          <Link href={`${base}/documents`} className="admin-button-secondary">
+            Documents envoyés aux apporteurs
+          </Link>
+        </p>
         <AdminFilterTabs
           label="Filtrer"
           current={onglet.cle}

@@ -20,7 +20,9 @@ describe("migration de la table des primes de challenge", () => {
       (d) =>
         /^\d{14}_/.test(d) &&
         d !== NOM &&
+        !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&
+        !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_apporteurs_presentation_registre") &&
         !d.endsWith("_refus_reecriture") &&
         !d.endsWith("_regroupement_articles_choisir_formation_ia") &&
@@ -36,7 +38,10 @@ describe("migration de la table des primes de challenge", () => {
         !d.endsWith("_emails_zoho_envoyes") &&
         !d.endsWith("_cible_effacement_zoho_envoyes") &&
         !d.endsWith("_neutralisation_sans_suppression") &&
-        !d.endsWith("_cible_effacement_email_outbox"),
+        !d.endsWith("_cible_effacement_email_outbox") &&
+        !d.endsWith("_documents_envoyes_versions_loi_ia") &&
+        !d.endsWith("_gsc_inspections_inspection_complete") &&
+        !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect((NOM ?? "").slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
   });

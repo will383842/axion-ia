@@ -72,9 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     locale,
     path: `/faq/par-thematique/${categorie}`,
     title: isFr
-      ? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA`
+      ? (cat.titreMeta ?? `FAQ ${cat.labelFr} · Questions fréquentes · Axion-IA`)
       : `${cat.labelEn} FAQ · Frequently asked questions · Axion-IA`,
-    description: isFr ? cat.descFr : cat.descEn,
+    description: isFr ? (cat.descriptionMeta ?? cat.descFr) : cat.descEn,
   });
   const items = visibleCategoryFaqs(await listFaqsByCategory(categorie));
   if (items.length < MIN_INDEXABLE_ITEMS) {
@@ -181,8 +181,8 @@ export default async function FaqCategoryPage({ params }: Props) {
       <Section
         titleAs="h1"
         eyebrow={isFr ? "FAQ · Thématique" : "FAQ · Topic"}
-        title={catLabel}
-        description={catDesc}
+        title={isFr ? (cat.h1 ?? catLabel) : catLabel}
+        description={isFr ? (cat.reponseDirecte ?? catDesc) : catDesc}
         media={<FaqHeroImage slot={categorie} isFr={isFr} priority />}
       >
         <div className="flex flex-col gap-6">

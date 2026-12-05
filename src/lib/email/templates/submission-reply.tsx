@@ -23,6 +23,14 @@ interface Payload {
   signature?: string;
   /** Excerpt optionnel du message original du user (style "quote" mail). */
   originalSubmissionExcerpt?: string;
+  /**
+   * La réponse part à un CANDIDAT APPORTEUR (`estApporteur(submission.details)`, posé par
+   * `replyToSubmissionAction`). Habillage apporteur : ni bouton « Réserver un appel » (l'agenda
+   * est celui des clients), ni signature de cabinet (celle de la famille apporteur, posée par le
+   * châssis), ni bandeau de confiance ; le lien d'opposition du pied s'ajoute (destinataire connu).
+   * Absent : réponse à un client, inchangée.
+   */
+  apporteur?: boolean;
 }
 
 export const submissionReplySubject = (
@@ -60,6 +68,8 @@ export function SubmissionReplyEmail({
     isEn ? "A reply from Williams." : "Une réponse de Williams.",
   );
 
+  const apporteur = p.apporteur === true;
+
   return (
     <EmailLayout
       famille="B"
@@ -67,11 +77,15 @@ export function SubmissionReplyEmail({
       title={p.subject}
       locale={locale}
       eyebrow={isEn ? "A note from Williams" : "Un mot de Williams"}
-      cta={{
-        label: isEn ? "Book a call" : "Réserver un appel",
-        href: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/appel`,
-      }}
-      trust
+      {...(apporteur
+        ? { sansReseauxSociaux: true }
+        : {
+            cta: {
+              label: isEn ? "Book a call" : "Réserver un appel",
+              href: `${process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com"}/fr/appel`,
+            },
+            trust: true,
+          })}
     >
       {paragraphs.map((para, i) => (
         <Text key={i} style={emailStyles.paragraphStyle}>
@@ -97,29 +111,33 @@ export function SubmissionReplyEmail({
         </Text>
       )}
 
-      <Hr style={{ borderColor: emailStyles.COLORS.border, margin: "28px 0 16px 0" }} />
-      {/* Lot 4 : la signature reprend la typographie du bloc signature du
+      {apporteur ? null : (
+        <>
+          <Hr style={{ borderColor: emailStyles.COLORS.border, margin: "28px 0 16px 0" }} />
+          {/* Lot 4 : la signature reprend la typographie du bloc signature du
           châssis (14 px, interligne 1,7) — deux implémentations divergeaient. */}
-      <Text
-        style={{
-          ...emailStyles.signatureStyle,
-          margin: 0,
-          fontWeight: 600,
-          fontFamily: emailStyles.SERIF,
-        }}
-      >
-        {sigName}
-      </Text>
-      {sigRest.length > 0 && (
-        <Text
-          style={{
-            ...emailStyles.signatureStyle,
-            margin: "2px 0 0 0",
-            color: emailStyles.COLORS.textMuted,
-          }}
-        >
-          {sigRest.join(" · ")}
-        </Text>
+          <Text
+            style={{
+              ...emailStyles.signatureStyle,
+              margin: 0,
+              fontWeight: 600,
+              fontFamily: emailStyles.SERIF,
+            }}
+          >
+            {sigName}
+          </Text>
+          {sigRest.length > 0 && (
+            <Text
+              style={{
+                ...emailStyles.signatureStyle,
+                margin: "2px 0 0 0",
+                color: emailStyles.COLORS.textMuted,
+              }}
+            >
+              {sigRest.join(" · ")}
+            </Text>
+          )}
+        </>
       )}
     </EmailLayout>
   );

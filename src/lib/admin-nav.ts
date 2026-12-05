@@ -434,7 +434,6 @@ export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
  * réciproque de la garde les reconnaît sans exception à écrire.
  */
 export const ADMIN_LIENS_EPINGLES = {
-  consoleEditoriale: "/console-editoriale",
   agenda: "/agenda",
   // Épinglé sous l'agenda à la demande de Will (2026-09-27) : les prochains
   // appels et leur bouton de visio, à portée de pouce sur téléphone.
@@ -444,6 +443,18 @@ export const ADMIN_LIENS_EPINGLES = {
   // AUSSI une entrée dans `buildAdminNav` (drapeau `epingle`), pour rester
   // dans la palette ⌘K et le fil d'Ariane.
   aTraiter: "/contacts/a-traiter",
+} as const;
+
+/**
+ * Liens ABSOLUS vers le Studio (AX-1, 2026-12). Constante distincte de
+ * `ADMIN_LIENS_EPINGLES` : celle-ci alimente la garde de routes (chemins
+ * relatifs) et une URL absolue la casserait. Aucun identifiant ici : ce dépôt
+ * est PUBLIC, la session est celle du navigateur.
+ */
+export const ADMIN_LIENS_STUDIO = {
+  studio: "https://studio.axion-ia.com",
+  usine: "https://studio.axion-ia.com/usine",
+  calendrier: "https://studio.axion-ia.com/calendrier",
 } as const;
 
 /** Les chemins épinglés, sous la forme que consomme la garde réciproque. */
@@ -1280,15 +1291,32 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       subGroup: "reglages",
       tier: "advanced",
     },
-    // Demande de Williams du 20/11/2026 : un onglet qui ouvre la console de
-    // l'usine à contenu (le Studio) dans un nouvel onglet du navigateur.
-    // Aucun identifiant ici : ce dépôt est PUBLIC, la session est celle du navigateur.
+    // Trois onglets « Studio » (AX-1, 2026-12) : épinglés en tête de la barre
+    // (drapeau `epingle`, donc absents des groupes), gardés ici pour ⌘K et le
+    // fil d'Ariane. Nouvel onglet du navigateur ; aucun identifiant (dépôt PUBLIC).
     {
-      href: "https://studio.axion-ia.com",
-      label: "Usine à contenu (Studio)",
-      icon: "ExternalLink",
+      href: ADMIN_LIENS_STUDIO.studio,
+      label: "Studio",
+      icon: "Clapperboard",
       group: "content",
       external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.usine,
+      label: "Usine à contenu",
+      icon: "Factory",
+      group: "content",
+      external: true,
+      epingle: true,
+    },
+    {
+      href: ADMIN_LIENS_STUDIO.calendrier,
+      label: "Calendrier éditorial",
+      icon: "CalendarRange",
+      group: "content",
+      external: true,
+      epingle: true,
     },
     { href: `${base}/blog`, label: "Blog", icon: "PenLine", group: "content" },
     { href: `${base}/categories`, label: "Catégories", icon: "Tag", group: "content" },

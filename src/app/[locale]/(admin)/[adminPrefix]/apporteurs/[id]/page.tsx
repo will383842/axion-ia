@@ -1,12 +1,14 @@
-// Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la FICHE d'un apporteur :
-// son dossier, ses pièces à vérifier, la décision (oui / à compléter / non), son contrat,
-// les entreprises qu'il a présentées (avec la date d'ajout), ses commissions, son parrain.
+// Réseau d'apporteurs (démarrage manuel, 2026-10-05) — la FICHE d'un apporteur.
+// Refonte lot 2 (2026-12-04) : un en-tête fixe (nom, statut, UNE action principale, toujours à
+// droite) et six onglets pilotés par `?onglet=`, sur le modèle de `qualiopi/clients`. Seul
+// l'onglet actif est lu. Aucune action serveur n'est modifiée : seul l'emplacement des boutons change.
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
-import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import { AdminFilterTabs } from "@/components/admin/ui/AdminFilterTabs";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { EnvoiLienDossier, ParrainEtNote } from "@/components/admin/apporteurs/fiche/BlocsFiche";
 import { ChangerRegimeTva } from "@/components/admin/apporteurs/fiche/ChangerRegimeTva";
@@ -19,6 +21,7 @@ import { lireRendezVousCalendlyDeLaFiche } from "@/features/apporteurs-reseau/re
 import { HistoriqueEmails } from "@/components/admin/apporteurs/fiche/HistoriqueEmails";
 import { RelevesMensuels } from "@/components/admin/apporteurs/fiche/RelevesMensuels";
 import { lireRelevesDeLApporteur } from "@/features/apporteurs-reseau/releve-mensuel/statistiques";
+import { CorrigerCoordonnees } from "@/components/admin/apporteurs/fiche/CorrigerCoordonnees";
 import { CorrigerNom } from "@/components/admin/apporteurs/fiche/CorrigerNom";
 import { BlocDecision } from "@/components/admin/apporteurs/fiche/BlocDecision";
 import { DecisionDossier } from "@/components/admin/apporteurs/fiche/DecisionDossier";
@@ -66,7 +69,11 @@ import {
   lirePhotoCourante,
   lireHistoriqueEmailsApporteurDetail,
 } from "@/features/apporteurs-reseau/requetes-console";
-import { STATUTS_JURIDIQUES, euros } from "@/features/apporteurs-reseau/regles";
+import {
+  STATUTS_JURIDIQUES,
+  euros,
+  piecesObligatoiresManquantes,
+} from "@/features/apporteurs-reseau/regles";
 import {
   CLE_REGISTRE_INDISPONIBLE,
   CLE_REGISTRE_RAISON,
@@ -83,6 +90,7 @@ import {
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
+  peutLireContratEtPiecesApporteur,
   peutOuvrirDossierApporteur,
   peutVoirPhotoApporteur,
 } from "@/server/auth/habilitations";
@@ -92,6 +100,7 @@ export const dynamic = "force-dynamic";
 interface PageProps {
   params: Promise<{ adminPrefix: string; id: string }>;
   searchParams: Promise<{
+    onglet?: string;
     retour?: string;
     erreur?: string;
     retrait?: string;
@@ -129,6 +138,51 @@ const LIBELLE_COMMISSION: Record<string, string> = {
   retenue: "Retenue (manquement, avoir émis)",
 };
 
+const ONGLETS = ["dossier", "contrat", "activite", "echanges", "reseau", "fin"] as const;
+type Onglet = (typeof ONGLETS)[number];
+
+const LIBELLE_ONGLET: Readonly<Record<Onglet, string>> = {
+  dossier: "Dossier et pièces",
+  contrat: "Contrat",
+  activite: "Activité",
+  echanges: "Échanges",
+  reseau: "Réseau",
+  fin: "Fin de contrat",
+};
+
+/**
+ * Anciennes adresses : aucune ne casse. `#resiliation` ne part jamais au serveur (un fragment ne
+ * quitte pas le navigateur) : les liens internes écrivent donc `?onglet=fin#resiliation`.
+ */
+const ANCIENS_ONGLETS: Readonly<Record<string, Onglet>> = {
+  resiliation: "fin",
+  commissions: "activite",
+  pieces: "dossier",
+  messages: "echanges",
+};
+
+/** Un dossier signé s'ouvre sur l'activité (l'argent), tous les autres sur le dossier. */
+function ongletParDefaut(statut: string): Onglet {
+  return statut === "signe" ? "activite" : "dossier";
+}
+
+function ongletDemande(demande: string | undefined): Onglet | null {
+  if (!demande) return null;
+  const d = ANCIENS_ONGLETS[demande] ?? demande;
+  return (ONGLETS as ReadonlyArray<string>).includes(d) ? (d as Onglet) : null;
+}
+
+/** L'unique action principale de l'en-tête : elle dépend de l'état et mène à l'onglet du geste. */
+function actionPrincipale(statut: string, base: string): { libelle: string; href: string } | null {
+  if (statut === "a_verifier")
+    return { libelle: "Vérifier le dossier", href: `${base}?onglet=dossier` };
+  if (statut === "dossier_en_cours")
+    return { libelle: "Envoyer le lien du dossier", href: `${base}?onglet=contrat` };
+  if (statut === "signe")
+    return { libelle: "Voir les commissions", href: `${base}?onglet=activite#commissions` };
+  return null;
+}
+
 function Ligne({ libelle, valeur }: { libelle: string; valeur: React.ReactNode }) {
   return (
     <div className="flex flex-wrap justify-between gap-[var(--space-admin-2)] border-b border-[color:var(--color-admin-border)] py-[var(--space-admin-2)] last:border-b-0">
@@ -138,9 +192,21 @@ function Ligne({ libelle, valeur }: { libelle: string; valeur: React.ReactNode }
   );
 }
 
+function ReserveAdmin({ quoi }: { quoi: string }) {
+  return (
+    <AdminCard as="section">
+      <p className="text-[color:var(--color-admin-fg-muted)]">
+        {quoi} : réservé à l&apos;administration.
+      </p>
+    </AdminCard>
+  );
+}
+
+const MASQUE = "Réservé aux rôles autorisés";
+
 export default async function FicheApporteurPage({ params, searchParams }: PageProps) {
   const { adminPrefix, id } = await params;
-  const { retour, erreur, retrait, retraitErreur } = await searchParams;
+  const { onglet: ongletBrut, retour, erreur, retrait, retraitErreur } = await searchParams;
   const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={`/fr/${adminPrefix}`} />;
   if (!UUID.test(id)) notFound();
@@ -148,77 +214,190 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   if (!fiche) notFound();
   const { dossier: d } = fiche;
   const base = `/fr/${adminPrefix}/apporteurs`;
+  const ficheHref = `${base}/${d.id}`;
   const baseEmails = `/fr/${adminPrefix}/emails-envoyes`;
-  const jourParisAujourdhui = jourParis(new Date());
-  const aVerifier = d.statut === "a_verifier";
-  // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
-  const [retireAt, etatSuppr, solde, siret, changementsTva, avenant] = await Promise.all([
-    retraitDe(d.id),
-    etatSuppression(d.id),
-    lireSoldeNegatif(d.id),
-    siretDe(d.id),
-    lireChangementsRegimeTva(d.id),
-    lireAvenantPourLaConsole(d.id),
-  ]);
-  // Version réellement signée, complétée par l'avenant 2.8 quand il est accepté ou enregistré.
-  // La date d'effet est lue comme partout ailleurs (`dateEffetAvenant`), en jour de Paris.
-  const versionSignee =
-    typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
-  const statutAvenant = avenant?.ligne?.statut ?? null;
-  const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
-  const libelleVersionSignee =
-    versionSignee === null
-      ? null
-      : statutAvenant === "enregistre" && effetAvenant
-        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
-        : statutAvenant === "accepte"
-          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
-          : `Contrat ${versionSignee}`;
-  // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
-  // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
-  const reservations = await lireReservations(fiche.entreprises.map((e) => e.id));
-  // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
-  // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
-  const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
-  // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
-  const messagesRecus = peutOuvrirDossierApporteur(acces.role)
-    ? await lireMessagesRecus(d.id).catch(() => [])
-    : null;
-  const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
+  // Une ancienne adresse (`?onglet=resiliation`) est redirigée vers le nom d'aujourd'hui.
+  const demande = ongletDemande(ongletBrut);
+  if (ongletBrut && demande && ongletBrut !== demande) redirect(`${ficheHref}?onglet=${demande}`);
+  const onglet: Onglet = demande ?? ongletParDefaut(d.statut);
+
   // Un compte de consultation (`reader`) ne lit pas les données personnelles de l'apporteur.
   const voitPii = peutOuvrirDossierApporteur(acces.role);
+  // Les gestes (juger, déposer, corriger, décider) : mêmes fonctions que les gardes serveur. Un
+  // bouton qui échouerait au clic n'est pas affiché. LA LECTURE du contrat et des pièces, elle,
+  // n'est jamais masquée ici (décision du 2026-12-04 : responsable qualité et secrétaire gardent
+  // l'accès en lecture) : seul `voitPii` la gouverne.
+  const peutAgir = peutEngager(acces.role, "contresigner");
+  // Contrat signé et pièces : lecture seule ouverte à la qualité et au secrétariat (04/12/2026).
+  const voitContratEtPieces = peutLireContratEtPiecesApporteur(acces.role);
   // Historique des e-mails : administrateurs seulement (les objets citent des montants, des noms).
   const voitEmails = peutVoirEmailsDesFiches(acces.role);
-  // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
-  const rendezVousCalendly = voitEmails
-    ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
-    : null;
-  const historiqueVide = { emails: [], tronque: false, adresses: [] as string[] };
-  // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
-  let panneEmails = false;
-  const historique = voitEmails
-    ? await lireHistoriqueEmailsApporteurDetail(d.id, d.email).catch(() => {
-        panneEmails = true;
-        return historiqueVide;
-      })
-    : historiqueVide;
-  // « Contrat et documents » : le suivi d'envoi est lu dans le journal des e-mails — la MÊME
-  // source que « déjà envoyé le … » — et affiché en permanence dans le bloc, sans cliquer.
-  const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
-  // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
-  // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton
-  // qui échouerait. Les autres statuts envoient, toujours après aperçu et confirmation.
-  const raisonSansEnvoi = retireAt
-    ? "Cette fiche est retirée du réseau : remettez-la dans le réseau pour envoyer."
-    : d.statut === "refuse"
-      ? "Dossier refusé : plus rien ne peut être envoyé depuis cette fiche."
-      : d.statut === "resilie"
-        ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
-        : null;
-  const suivi = await lireSuiviEnvoiContrat(d.id);
+  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
+  const peutPhoto = peutVoirPhotoApporteur(acces.role);
+  // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
+  // mène à un refus. Les autres pièces gardent leur lien.
+  const lienDe = (type: string, pieceId: string): string | null =>
+    !voitContratEtPieces || (type === "photo" && !peutPhoto)
+      ? null
+      : `${base}/${d.id}/pieces/${pieceId}`;
+
+  // En-tête (toujours lu) : SIREN, retrait, photo.
+  const [retireAt, siret, photo] = await Promise.all([
+    retraitDe(d.id),
+    siretDe(d.id),
+    peutPhoto ? lirePhotoCourante(d.id).catch(() => null) : Promise.resolve(null),
+  ]);
+  const principale = actionPrincipale(d.statut, ficheHref);
+  const nomComplet = `${d.prenom} ${d.nom}`.trim();
+
+  let contenu: React.ReactNode = null;
+  switch (onglet) {
+    case "dossier":
+      contenu = await OngletDossier({
+        fiche,
+        baseEmails,
+        siret,
+        voitPii,
+        voitEmails,
+        peutAgir,
+        role: acces.role,
+        lienDe,
+      });
+      break;
+    case "contrat":
+      contenu = await OngletContrat({
+        fiche,
+        base,
+        baseEmails,
+        retireAt,
+        voitPii,
+        voitContratEtPieces,
+        voitEmails,
+        peutAgir,
+      });
+      break;
+    case "activite":
+      contenu = await OngletActivite({
+        fiche,
+        base,
+        adminPrefix,
+        voitPii,
+        voitEmails,
+        role: acces.role,
+      });
+      break;
+    case "echanges":
+      contenu = await OngletEchanges({ fiche, adminPrefix, voitPii, voitEmails });
+      break;
+    case "reseau":
+      contenu = await OngletReseau({ fiche, base, adminPrefix });
+      break;
+    case "fin":
+      contenu = await OngletFin({
+        fiche,
+        retireAt,
+        nomComplet,
+        messages: { retour, erreur, retrait, retraitErreur },
+        ficheHref,
+      });
+      break;
+  }
+
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <Link href={base} className="text-[length:var(--text-admin-sm)] underline">
+        ← Apporteurs
+      </Link>
+      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
+        {voitPii ? (
+          <PhotoApporteur
+            apporteurId={d.id}
+            prenom={d.prenom}
+            nom={d.nom}
+            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
+            peutDeposer={peutPhoto}
+          />
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <AdminPageHeader
+            title={nomComplet || "Apporteur"}
+            meta={
+              <span className="flex flex-wrap items-center gap-[var(--space-admin-2)]">
+                <AdminBadge plein tone={TON_STATUT[d.statut]}>
+                  {LIBELLE_STATUT_APPORTEUR[d.statut]}
+                </AdminBadge>
+                {retireAt ? (
+                  <AdminBadge plein tone="neutral">
+                    Retiré du réseau
+                  </AdminBadge>
+                ) : null}
+                {d.denomination ? <span>{d.denomination}</span> : null}
+                {d.siren ? <span>SIREN {d.siren}</span> : null}
+              </span>
+            }
+            {...(principale
+              ? {
+                  actions: (
+                    <Link href={principale.href} className="admin-button-cta">
+                      {principale.libelle}
+                    </Link>
+                  ),
+                }
+              : {})}
+          />
+        </div>
+      </div>
+
+      <AdminFilterTabs
+        current={onglet}
+        options={ONGLETS.map((o) => ({
+          value: o,
+          label: LIBELLE_ONGLET[o],
+          href: `${ficheHref}?onglet=${o}`,
+        }))}
+      />
+
+      {contenu}
+    </div>
+  );
+}
+
+type Fiche = NonNullable<Awaited<ReturnType<typeof lireFicheApporteur>>>;
+
+const TON_STATUT = {
+  dossier_en_cours: "neutral",
+  a_verifier: "warning",
+  a_completer: "warning",
+  signe: "success",
+  refuse: "destructive",
+  resilie: "neutral",
+} as const;
+
+// ───────────────────────── Onglet « Dossier et pièces » ─────────────────────────
+async function OngletDossier({
+  fiche,
+  baseEmails,
+  siret,
+  voitPii,
+  voitEmails,
+  peutAgir,
+  role,
+  lienDe,
+}: {
+  fiche: Fiche;
+  baseEmails: string;
+  siret: string | null;
+  voitPii: boolean;
+  voitEmails: boolean;
+  peutAgir: boolean;
+  role: string | undefined;
+  lienDe: (type: string, pieceId: string) => string | null;
+}) {
+  const { dossier: d } = fiche;
+  const aVerifier = d.statut === "a_verifier";
   // « Demander les pièces » : dossier signé à vérifier seulement (liste lue côté serveur).
   const demandePieces: DemandePiecesAffichee | undefined =
-    aVerifier && peutEngager(acces.role, "contresigner")
+    aVerifier && peutAgir
       ? await (async () => {
           const prep = await preparerDemandePieces(d.id).catch(() => null);
           const dernier = await lireSuiviDemandePieces(d.id).catch(() => null);
@@ -231,17 +410,6 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           };
         })()
       : undefined;
-  // Page « Équipe » (lot 39) : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
-  const pageEquipe = await lirePageEquipeDeLApporteur(d.id).catch(() => null);
-  // Relevés mensuels (lot 4b', lecture seule) : mêmes rôles que le dossier (montants par apporteur).
-  const releves = voitPii ? await lireRelevesDeLApporteur(d.id) : [];
-  const MASQUE = "Réservé aux rôles autorisés";
-  // Photo (console seulement) : lue et affichée pour qui voit les données personnelles, sinon rien.
-  const peutPhoto = peutVoirPhotoApporteur(acces.role);
-  // Règle : une photo que cet écran ne peut pas afficher n'a aucun lien (null), jamais un lien qui
-  // mène à un refus. Les autres pièces gardent leur lien.
-  const lienDe = (type: string, id: string): string | null =>
-    type === "photo" && !peutPhoto ? null : `${base}/${d.id}/pieces/${id}`;
   const purgees = new Set(fiche.piecesPurgeesIds);
   const historiquePieces = voitPii
     ? (
@@ -266,7 +434,6 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         lienOuvrir: lienDe(h.type, h.id),
       }))
     : [];
-  const photo = peutPhoto ? await lirePhotoCourante(d.id).catch(() => null) : null;
   const pieces: PieceAffichee[] = d.pieces.map((p) => ({
     id: p.id,
     type: p.type,
@@ -280,6 +447,359 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
   }));
   const statut =
     STATUTS_JURIDIQUES.find((s) => s.valeur === d.statutJuridique)?.libelle ?? d.statutJuridique;
+
+  return (
+    // D1 : le fournisseur enveloppe TOUT l'onglet. Le message de « Demander les pièces » (carte
+    // des pièces) et celui de la décision (carte du haut) remontent au même endroit.
+    <BlocDecision>
+      <div className="flex flex-col gap-[var(--space-admin-5)]">
+        {aVerifier ? (
+          <AdminCard as="section" elevation={2}>
+            <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
+              Dossier signé : à vérifier
+            </h2>
+            {peutAgir ? (
+              <>
+                <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
+                  Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
+                </p>
+                <DecisionDossier
+                  apporteurId={d.id}
+                  peutJuger
+                  piecesManquantes={piecesObligatoiresManquantes(d.pieces)}
+                />
+              </>
+            ) : (
+              <p className="text-[color:var(--color-admin-fg-muted)]">
+                La décision est réservée à l&apos;administration.
+              </p>
+            )}
+          </AdminCard>
+        ) : null}
+
+        {/* Le nom du contrat correspond-il à l'entreprise ? (10/10) Registre relu à l'affichage. */}
+        {voitPii && (d.siren || siret) ? (
+          <Suspense fallback={<NomEtEntrepriseEnCours />}>
+            <NomEtEntreprise prenom={d.prenom} nom={d.nom} siren={d.siren} siret={siret} />
+          </Suspense>
+        ) : null}
+
+        {d.statut === "a_completer" && d.dernierMessage ? (
+          <AdminCard as="section">
+            <strong>Complément demandé :</strong> {d.dernierMessage}
+          </AdminCard>
+        ) : null}
+
+        <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
+          <AdminCard as="section">
+            <h2 className="mb-[var(--space-admin-2)] font-semibold">Identité et activité</h2>
+            <Ligne libelle="E-mail" valeur={voitPii ? d.email : MASQUE} />
+            <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
+            <Ligne libelle="SIREN" valeur={d.siren} />
+            {siret ? <Ligne libelle="SIRET de l'établissement" valeur={siret} /> : null}
+            {voitPii && (d.siren || siret) ? (
+              <Suspense fallback={<NomRegistreEnCours />}>
+                <NomRegistre siren={d.siren} siret={siret} />
+              </Suspense>
+            ) : null}
+            <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
+            <Ligne libelle="Statut" valeur={statut} />
+            <Ligne libelle="Code NAF" valeur={d.codeNaf} />
+            {/* Correction du nom (2026-10-08) : tant que le contrat n'est pas signé ; droit
+                « contresigner » et contrat signé revérifiés côté serveur. */}
+            {voitPii && !d.signeParApporteurAt ? (
+              <CorrigerNom
+                apporteurId={d.id}
+                prenom={d.prenom}
+                nom={d.nom}
+                peutModifier={peutAgir}
+              />
+            ) : null}
+            {/* Correction de l'e-mail, du téléphone et de l'adresse (PR 2926) : droit
+                « valider_changement_iban » (super_admin seul), revérifié côté serveur. Un dossier refusé ne se
+                corrige plus (règle du propriétaire) : le serveur le refuse, l'écran ne l'offre pas. */}
+            {voitPii && d.statut !== "refuse" && peutEngager(role, "valider_changement_iban") ? (
+              <CorrigerCoordonnees
+                apporteurId={d.id}
+                email={d.email}
+                telephone={d.telephone}
+                adresse={d.adresse}
+              />
+            ) : null}
+            {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
+              <Ligne
+                libelle="Justificatif d'immatriculation"
+                valeur={
+                  <EtatKbis
+                    raison={d.declarations[CLE_REGISTRE_RAISON]}
+                    piece={etatPieceKbis(d.pieces)}
+                  />
+                }
+              />
+            ) : null}
+          </AdminCard>
+
+          <AdminCard as="section">
+            <h2 className="mb-[var(--space-admin-2)] font-semibold">Pièces</h2>
+            {voitPii ? (
+              <PiecesVerification
+                apporteurId={d.id}
+                pieces={pieces}
+                modifiable={aVerifier || d.statut === "signe"}
+                demande={demandePieces}
+                baseEmailsEnvoyes={voitEmails ? baseEmails : null}
+                peutJuger={peutAgir}
+                peutDeposer={peutAgir && d.statut !== "refuse"}
+              />
+            ) : (
+              <p className="text-[color:var(--color-admin-fg-muted)]">
+                {pieces.length} pièce(s) au dossier. L&apos;accès aux pièces est réservé aux rôles
+                autorisés.
+              </p>
+            )}
+            {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
+          </AdminCard>
+        </div>
+      </div>
+    </BlocDecision>
+  );
+}
+
+// ───────────────────────── Onglet « Contrat » ─────────────────────────
+async function OngletContrat({
+  fiche,
+  base,
+  baseEmails,
+  retireAt,
+  voitPii,
+  voitContratEtPieces,
+  voitEmails,
+  peutAgir,
+}: {
+  fiche: Fiche;
+  base: string;
+  baseEmails: string;
+  retireAt: Date | null;
+  voitPii: boolean;
+  voitContratEtPieces: boolean;
+  voitEmails: boolean;
+  peutAgir: boolean;
+}) {
+  const { dossier: d } = fiche;
+  const jourParisAujourdhui = jourParis(new Date());
+  const [changementsTva, avenant, suivi] = await Promise.all([
+    lireChangementsRegimeTva(d.id),
+    lireAvenantPourLaConsole(d.id),
+    lireSuiviEnvoiContrat(d.id),
+  ]);
+  // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
+  // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
+  const lienPiecesOuvert = d.statut === "resilie" ? await argentEnJeu(d.id) : false;
+  // Version réellement signée, complétée par l'avenant 2.8 quand il est accepté ou enregistré.
+  const versionSignee =
+    typeof fiche.signature?.["version"] === "string" ? fiche.signature["version"] : null;
+  const statutAvenant = avenant?.ligne?.statut ?? null;
+  const effetAvenant = dateEffetAvenant(avenant?.ligne ?? null);
+  const libelleVersionSignee =
+    versionSignee === null
+      ? null
+      : statutAvenant === "enregistre" && effetAvenant
+        ? `Contrat ${versionSignee} → ${VERSION_AVENANT_CIBLE} (avenant du ${jour(effetAvenant)})`
+        : statutAvenant === "accepte"
+          ? `Contrat ${versionSignee} (avenant ${VERSION_AVENANT_CIBLE} accepté, à enregistrer)`
+          : `Contrat ${versionSignee}`;
+  const lienEspace = d.statut === "a_verifier" || d.statut === "signe";
+  // Un dossier fermé (refusé, terminé) ou une fiche retirée du réseau n'envoie plus rien :
+  // `preparerLien` le refuse côté serveur, et le bloc le DIT au lieu de montrer un bouton.
+  const raisonSansEnvoi = retireAt
+    ? "Cette fiche est retirée du réseau : remettez-la dans le réseau pour envoyer."
+    : d.statut === "refuse"
+      ? "Dossier refusé : plus rien ne peut être envoyé depuis cette fiche."
+      : d.statut === "resilie"
+        ? "Contrat terminé : plus rien ne peut être envoyé depuis cette fiche."
+        : null;
+  const compteChangeable = Boolean(retireAt) || d.statut === "resilie";
+
+  return (
+    <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">Contrat</h2>
+        <Ligne libelle="Date d'entrée" valeur={fiche.creeAt ? jourHeure(fiche.creeAt) : null} />
+        <Ligne
+          libelle="Signé par l'apporteur"
+          valeur={d.signeParApporteurAt ? jourHeure(d.signeParApporteurAt) : null}
+        />
+        <Ligne
+          libelle="Contresigné"
+          valeur={d.signeParSocieteAt ? jourHeure(d.signeParSocieteAt) : null}
+        />
+        {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
+            lue dans sa signature archivée — pas la dernière version publiée. */}
+        <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
+        <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
+          {voitContratEtPieces && fiche.aContratApporteur ? (
+            <a
+              className="admin-button-secondary"
+              href={`${base}/${d.id}/contrat?quel=apporteur`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contrat signé par l&apos;apporteur
+            </a>
+          ) : null}
+          {voitContratEtPieces && fiche.aContratSigne ? (
+            <a
+              className="admin-button-secondary"
+              href={`${base}/${d.id}/contrat?quel=signe`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contrat signé des deux parties
+            </a>
+          ) : null}
+        </div>
+        {/* Contrat et documents : le SUIVI est visible sur la fiche de tout apporteur — même
+            fermée. Les boutons ne s'affichent que si un envoi a un sens, jamais sans aperçu. */}
+        <div className="mt-[var(--space-admin-4)]">
+          <EnvoiLienDossier
+            apporteurId={d.id}
+            contratSigne={d.statut === "signe" && fiche.aContratSigne}
+            lienEspace={lienEspace}
+            suivi={suivi}
+            raisonSansEnvoi={raisonSansEnvoi}
+            baseEmailsEnvoyes={voitEmails ? baseEmails : null}
+          />
+        </div>
+        {d.statut === "resilie" && lienPiecesOuvert ? (
+          <div className="mt-[var(--space-admin-4)]">
+            <LienArchive apporteurId={d.id} />
+          </div>
+        ) : null}
+      </AdminCard>
+
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h2>
+        <BlocAvenant
+          apporteurId={d.id}
+          eligibilite={avenant?.eligibilite ?? false}
+          versionSignee={avenant?.versionSignee ?? null}
+          ligne={
+            avenant?.ligne
+              ? {
+                  statut: avenant.ligne.statut,
+                  proposeLe: jour(avenant.ligne.proposeAt),
+                  relanceLe: avenant.ligne.relanceAt ? jour(avenant.ligne.relanceAt) : null,
+                  accepteLe: avenant.ligne.accepteAt ? jour(avenant.ligne.accepteAt) : null,
+                  enregistreLe: avenant.ligne.enregistreAt
+                    ? jour(avenant.ligne.enregistreAt)
+                    : null,
+                  aPreuve: avenant.ligne.aPreuve,
+                  pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
+                }
+              : null
+          }
+          relancePossible={avenant?.relancePossible ?? false}
+          enregistrable={avenant?.enregistrable ?? false}
+        />
+      </AdminCard>
+
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">TVA et compte bancaire</h2>
+        <Ligne
+          libelle="TVA"
+          valeur={
+            d.regimeTva === "assujetti"
+              ? `Facture la TVA (${d.numeroTva ?? "numéro manquant"})`
+              : d.regimeTva
+                ? "Ne facture pas la TVA (293 B)"
+                : null
+          }
+        />
+        {/* Changement de régime après la signature (contrat 2.8, art. 4.7 et 6.3) : droit
+            « contresigner », contrat signé et date revérifiés côté serveur. */}
+        {changementsTva
+          .filter((c) => !c.annule && c.effetAu > jourParisAujourdhui)
+          .map((c) => (
+            <Ligne
+              key={c.id}
+              libelle="Changement prévu"
+              valeur={`le ${c.effetAu.split("-").reverse().join("/")} : ${
+                c.regimeTva === "assujetti"
+                  ? `facturera la TVA (${c.numeroTva ?? "numéro manquant"})`
+                  : "ne facturera plus la TVA (293 B)"
+              }`}
+            />
+          ))}
+        {voitPii && peutAgir && d.statut === "signe" ? (
+          <ChangerRegimeTva
+            apporteurId={d.id}
+            regimeActuel={d.regimeTva}
+            historique={changementsTva.map((c) => ({
+              id: c.id,
+              libelle:
+                c.regimeTva === "assujetti"
+                  ? `${c.regimeAvant === "franchise_293b" ? "Franchise → " : ""}facture la TVA${c.numeroTva ? ` (${c.numeroTva})` : ""}`
+                  : `${c.regimeAvant === "assujetti" ? "TVA → " : ""}franchise (293 B)`,
+              effetLe: c.effetAu.split("-").reverse().join("/"),
+              saisiLe: jour(c.saisiAt),
+              annule: c.annule,
+              aVenir: c.effetAu > jourParisAujourdhui,
+            }))}
+          />
+        ) : null}
+        <Ligne
+          libelle="IBAN"
+          valeur={voitPii ? d.ibanMasque : d.ibanMasque ? "•••• •••• ••••" : null}
+        />
+        {/* Parcours cassé du plan § 1.1 : la page « nouvelle » disait « ouvrez-la depuis la
+            fiche », mais la fiche n'avait aucun lien. Le paramètre lu par la page est `apporteur`. */}
+        {voitPii && peutAgir ? (
+          <div className="mt-[var(--space-admin-3)]">
+            {compteChangeable ? (
+              <Link
+                href={`${base}/changements-de-compte/nouvelle?apporteur=${d.id}`}
+                className="admin-button-secondary"
+              >
+                Changer le compte bancaire
+              </Link>
+            ) : (
+              <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                Sous contrat, l&apos;apporteur change son compte bancaire depuis son espace.
+              </p>
+            )}
+          </div>
+        ) : null}
+      </AdminCard>
+    </div>
+  );
+}
+
+// ───────────────────────── Onglet « Activité » ─────────────────────────
+async function OngletActivite({
+  fiche,
+  base,
+  adminPrefix,
+  voitPii,
+  voitEmails,
+  role,
+}: {
+  fiche: Fiche;
+  base: string;
+  adminPrefix: string;
+  voitPii: boolean;
+  voitEmails: boolean;
+  role: string | undefined;
+}) {
+  const { dossier: d } = fiche;
+  // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
+  // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
+  const [reservations, releves, pageEquipe] = await Promise.all([
+    lireReservations(fiche.entreprises.map((e) => e.id)),
+    // Relevés mensuels (lecture seule) : mêmes rôles que le dossier (montants par apporteur).
+    voitPii ? lireRelevesDeLApporteur(d.id) : Promise.resolve([]),
+    // Page « Équipe » : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
+    lirePageEquipeDeLApporteur(d.id).catch(() => null),
+  ]);
   const totalVerse = fiche.commissions
     .filter((c) => c.statut === "versee")
     .reduce((s, c) => s + (c.montantCents ?? 0), 0);
@@ -289,280 +809,6 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
 
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
-      <div className="flex flex-col gap-[var(--space-admin-4)] sm:flex-row sm:items-start">
-        {voitPii ? (
-          <PhotoApporteur
-            apporteurId={d.id}
-            prenom={d.prenom}
-            nom={d.nom}
-            lienPhoto={photo ? `${base}/${d.id}/pieces/${photo.id}` : null}
-            peutDeposer={peutPhoto}
-          />
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <AdminPageHeader
-            title={`${d.prenom} ${d.nom}`.trim() || "Apporteur"}
-            {...(d.denomination ? { description: d.denomination } : {})}
-            meta={<span className="font-semibold">{LIBELLE_STATUT_APPORTEUR[d.statut]}</span>}
-            actions={
-              <Link href={base} className="admin-button-secondary">
-                Tous les apporteurs
-              </Link>
-            }
-          />
-        </div>
-      </div>
-
-      <BlocDecision>
-        {aVerifier ? (
-          <AdminCard as="section" elevation={2}>
-            <h2 className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-lg)] font-semibold">
-              Dossier signé : à vérifier
-            </h2>
-            <p className="mb-[var(--space-admin-3)] text-[color:var(--color-admin-fg-muted)]">
-              Vérifiez chaque pièce, relisez le contrat signé, puis choisissez.
-            </p>
-            <DecisionDossier apporteurId={d.id} />
-          </AdminCard>
-        ) : null}
-      </BlocDecision>
-
-      {/* Le nom du contrat correspond-il à l'entreprise ? (10/10) Registre relu à l'affichage. */}
-      {voitPii && (d.siren || siret) ? (
-        <Suspense fallback={<NomEtEntrepriseEnCours />}>
-          <NomEtEntreprise prenom={d.prenom} nom={d.nom} siren={d.siren} siret={siret} />
-        </Suspense>
-      ) : null}
-
-      {d.statut === "a_completer" && d.dernierMessage ? (
-        <AdminCard as="section">
-          <strong>Complément demandé :</strong> {d.dernierMessage}
-        </AdminCard>
-      ) : null}
-
-      <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
-        <AdminCard as="section">
-          <h2 className="mb-[var(--space-admin-2)] font-semibold">Identité et activité</h2>
-          <Ligne libelle="E-mail" valeur={voitPii ? d.email : MASQUE} />
-          <Ligne libelle="Téléphone" valeur={voitPii ? d.telephone : MASQUE} />
-          <Ligne libelle="SIREN" valeur={d.siren} />
-          {siret ? <Ligne libelle="SIRET de l'établissement" valeur={siret} /> : null}
-          <Ligne libelle="Entreprise" valeur={d.denomination ?? "— (non déclarée)"} />
-          {voitPii && (d.siren || siret) ? (
-            <Suspense fallback={<NomRegistreEnCours />}>
-              <NomRegistre siren={d.siren} siret={siret} />
-            </Suspense>
-          ) : null}
-          <Ligne libelle="Adresse" valeur={voitPii ? d.adresse : MASQUE} />
-          <Ligne libelle="Statut" valeur={statut} />
-          <Ligne libelle="Code NAF" valeur={d.codeNaf} />
-          {/* Correction du nom (2026-10-08) : tant que le contrat n'est pas signé ; droit
-              « contresigner » et contrat signé revérifiés côté serveur. */}
-          {voitPii && !d.signeParApporteurAt ? (
-            <CorrigerNom apporteurId={d.id} prenom={d.prenom} nom={d.nom} />
-          ) : null}
-          {CLE_REGISTRE_INDISPONIBLE in d.declarations ? (
-            <Ligne
-              libelle="Justificatif d'immatriculation"
-              valeur={
-                <EtatKbis
-                  raison={d.declarations[CLE_REGISTRE_RAISON]}
-                  piece={etatPieceKbis(d.pieces)}
-                />
-              }
-            />
-          ) : null}
-          <Ligne
-            libelle="TVA"
-            valeur={
-              d.regimeTva === "assujetti"
-                ? `Facture la TVA (${d.numeroTva ?? "numéro manquant"})`
-                : d.regimeTva
-                  ? "Ne facture pas la TVA (293 B)"
-                  : null
-            }
-          />
-          {/* Changement de régime après la signature (contrat 2.8, art. 4.7 et 6.3) : droit
-              « contresigner », contrat signé et date revérifiés côté serveur. */}
-          {changementsTva
-            .filter((c) => !c.annule && c.effetAu > jourParisAujourdhui)
-            .map((c) => (
-              <Ligne
-                key={c.id}
-                libelle="Changement prévu"
-                valeur={`le ${c.effetAu.split("-").reverse().join("/")} : ${
-                  c.regimeTva === "assujetti"
-                    ? `facturera la TVA (${c.numeroTva ?? "numéro manquant"})`
-                    : "ne facturera plus la TVA (293 B)"
-                }`}
-              />
-            ))}
-          {voitPii && d.statut === "signe" ? (
-            <ChangerRegimeTva
-              apporteurId={d.id}
-              regimeActuel={d.regimeTva}
-              historique={changementsTva.map((c) => ({
-                id: c.id,
-                libelle:
-                  c.regimeTva === "assujetti"
-                    ? `${c.regimeAvant === "franchise_293b" ? "Franchise → " : ""}facture la TVA${c.numeroTva ? ` (${c.numeroTva})` : ""}`
-                    : `${c.regimeAvant === "assujetti" ? "TVA → " : ""}franchise (293 B)`,
-                effetLe: c.effetAu.split("-").reverse().join("/"),
-                saisiLe: jour(c.saisiAt),
-                annule: c.annule,
-                aVenir: c.effetAu > jourParisAujourdhui,
-              }))}
-            />
-          ) : null}
-          <Ligne
-            libelle="IBAN"
-            valeur={voitPii ? d.ibanMasque : d.ibanMasque ? "•••• •••• ••••" : null}
-          />
-        </AdminCard>
-
-        <AdminCard as="section">
-          <h2 className="mb-[var(--space-admin-2)] font-semibold">Pièces</h2>
-          {voitPii ? (
-            <PiecesVerification
-              apporteurId={d.id}
-              pieces={pieces}
-              modifiable={aVerifier || d.statut === "signe"}
-              demande={demandePieces}
-              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
-            />
-          ) : (
-            <p className="text-[color:var(--color-admin-fg-muted)]">
-              {pieces.length} pièce(s) au dossier. L&apos;accès aux pièces est réservé aux rôles
-              autorisés.
-            </p>
-          )}
-          {voitPii ? <HistoriquePieces pieces={historiquePieces} /> : null}
-        </AdminCard>
-
-        <AdminCard as="section">
-          <h2 className="mb-[var(--space-admin-2)] font-semibold">Contrat</h2>
-          <Ligne libelle="Date d'entrée" valeur={fiche.creeAt ? jourHeure(fiche.creeAt) : null} />
-          <Ligne
-            libelle="Signé par l'apporteur"
-            valeur={d.signeParApporteurAt ? jourHeure(d.signeParApporteurAt) : null}
-          />
-          <Ligne
-            libelle="Contresigné"
-            valeur={d.signeParSocieteAt ? jourHeure(d.signeParSocieteAt) : null}
-          />
-          {/* Relecture de a1 (08/10) : la version du texte RÉELLEMENT signé par cet apporteur,
-              lue dans sa signature archivée — pas la dernière version publiée. */}
-          <Ligne libelle="Version signée" valeur={libelleVersionSignee} />
-          <div className="mt-[var(--space-admin-3)] flex flex-wrap gap-[var(--space-admin-2)]">
-            {voitPii && fiche.aContratApporteur ? (
-              <a
-                className="admin-button-secondary"
-                href={`${base}/${d.id}/contrat?quel=apporteur`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Contrat signé par l&apos;apporteur
-              </a>
-            ) : null}
-            {voitPii && fiche.aContratSigne ? (
-              <a
-                className="admin-button-secondary"
-                href={`${base}/${d.id}/contrat?quel=signe`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Contrat signé des deux parties
-              </a>
-            ) : null}
-          </div>
-          {/* Contrat et documents : le SUIVI est visible sur la fiche de tout apporteur — même
-              fermée, où il ne reste que la trace de ce qui est parti. Les boutons, eux, ne
-              s'affichent que si un envoi a un sens, et jamais sans aperçu ni confirmation. */}
-          <div className="mt-[var(--space-admin-4)]">
-            <EnvoiLienDossier
-              apporteurId={d.id}
-              contratSigne={d.statut === "signe" && fiche.aContratSigne}
-              lienEspace={lienEspace}
-              suivi={suivi}
-              raisonSansEnvoi={raisonSansEnvoi}
-              baseEmailsEnvoyes={voitEmails ? baseEmails : null}
-            />
-          </div>
-          {d.statut === "resilie" && lienPiecesOuvert ? (
-            <div className="mt-[var(--space-admin-4)]">
-              <LienArchive apporteurId={d.id} />
-            </div>
-          ) : null}
-          <div className="mt-[var(--space-admin-4)] border-t border-[color:var(--color-admin-border)] pt-[var(--space-admin-3)]">
-            <h3 className="mb-[var(--space-admin-2)] font-semibold">Avenant 2.8</h3>
-            <BlocAvenant
-              apporteurId={d.id}
-              eligibilite={avenant?.eligibilite ?? false}
-              versionSignee={avenant?.versionSignee ?? null}
-              ligne={
-                avenant?.ligne
-                  ? {
-                      statut: avenant.ligne.statut,
-                      proposeLe: jour(avenant.ligne.proposeAt),
-                      relanceLe: avenant.ligne.relanceAt ? jour(avenant.ligne.relanceAt) : null,
-                      accepteLe: avenant.ligne.accepteAt ? jour(avenant.ligne.accepteAt) : null,
-                      enregistreLe: avenant.ligne.enregistreAt
-                        ? jour(avenant.ligne.enregistreAt)
-                        : null,
-                      aPreuve: avenant.ligne.aPreuve,
-                      pdfHref: avenant.ligne.pdfCle ? `${base}/${d.id}/avenant/pdf` : null,
-                    }
-                  : null
-              }
-              relancePossible={avenant?.relancePossible ?? false}
-              enregistrable={avenant?.enregistrable ?? false}
-            />
-          </div>
-        </AdminCard>
-
-        <AdminCard as="section">
-          <h2 className="mb-[var(--space-admin-2)] font-semibold">Parrainage et note</h2>
-          {fiche.filleuls.length > 0 ? (
-            <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-              Filleuls :{" "}
-              {fiche.filleuls.map((f, i) => (
-                <span key={f.id}>
-                  {i > 0 ? ", " : ""}
-                  <Link href={`${base}/${f.id}`} className="underline">
-                    {f.nom}
-                  </Link>
-                </span>
-              ))}
-            </p>
-          ) : null}
-          {fiche.submissionId ? (
-            <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
-              <Link
-                href={`/fr/${adminPrefix}/contacts/messages/${fiche.submissionId}`}
-                className="underline"
-              >
-                Voir la fiche contact
-              </Link>
-            </p>
-          ) : null}
-          <ParrainEtNote
-            apporteurId={d.id}
-            parrainId={fiche.parrainId}
-            parrainsPossibles={fiche.parrainsPossibles}
-            note={fiche.noteInterne}
-          />
-        </AdminCard>
-      </div>
-
-      {rendezVousCalendly ? (
-        <BlocRendezVousCalendly
-          lecture={rendezVousCalendly}
-          hrefBase={`/fr/${adminPrefix}/contacts/appels`}
-        />
-      ) : null}
-
-      {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
-
       <AdminCard as="section">
         <div className="mb-[var(--space-admin-3)] flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
           <h2 className="font-semibold">Entreprises présentées ({fiche.entreprises.length})</h2>
@@ -620,17 +866,102 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
         )}
       </AdminCard>
 
+      <div id="commissions" className="scroll-mt-[var(--space-admin-6)]">
+        <AdminCard as="section">
+          <div className="mb-[var(--space-admin-3)] flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
+            <h2 className="font-semibold">Commissions</h2>
+            <Link href={`${base}/commissions`} className="admin-button-secondary">
+              Toutes les commissions
+            </Link>
+          </div>
+          <p className="mb-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+            À verser {euros(totalDu)} · versé {euros(totalVerse)}
+          </p>
+          {fiche.commissions.length === 0 ? (
+            <p className="text-[color:var(--color-admin-fg-muted)]">
+              Aucune commission pour l&apos;instant.
+            </p>
+          ) : (
+            <ul className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]">
+              {fiche.commissions.map((c) => (
+                <li
+                  key={c.id}
+                  className="flex flex-wrap justify-between gap-[var(--space-admin-2)]"
+                >
+                  <span>
+                    {jour(c.creeAt)} · {c.parrainage ? "Parrainage" : c.activite}
+                    {c.palier ? ` (${c.palier})` : ""} · facture {euros(c.factureHtCents)} HT
+                  </span>
+                  <span className="font-semibold">
+                    {c.montantCents !== null ? euros(c.montantCents) : "—"} ·{" "}
+                    {LIBELLE_COMMISSION[c.statut] ?? c.statut}
+                  </span>
+                  {c.statut === "due" && c.autofactureAttenteMotif ? (
+                    <span className="w-full" style={{ color: "var(--color-admin-warning)" }}>
+                      Autofacture en attente : il manque {c.autofactureAttenteMotif}. Elle partira
+                      d&apos;elle-même dans l&apos;heure une fois la fiche complétée.
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </AdminCard>
+      </div>
+
       {voitPii ? (
         <RelevesMensuels
           base={`/fr/${adminPrefix}`}
           releves={releves}
-          peutVoirPdf={peutEngager(acces.role, "facturer")}
-          peutRectifier={peutEngager(acces.role, "facturer")}
+          peutVoirPdf={peutEngager(role, "facturer")}
+          peutRectifier={peutEngager(role, "facturer")}
         />
       ) : null}
       {pageEquipe ? (
         <BlocPageEquipe page={pageEquipe} base={`/fr/${adminPrefix}`} peutOuvrir={voitEmails} />
       ) : null}
+    </div>
+  );
+}
+
+// ───────────────────────── Onglet « Échanges » ─────────────────────────
+async function OngletEchanges({
+  fiche,
+  adminPrefix,
+  voitPii,
+  voitEmails,
+}: {
+  fiche: Fiche;
+  adminPrefix: string;
+  voitPii: boolean;
+  voitEmails: boolean;
+}) {
+  const { dossier: d } = fiche;
+  // Messages reçus (e-mails + demandes d'aide) : contenu personnel, réservé aux rôles autorisés.
+  const messagesRecus = voitPii ? await lireMessagesRecus(d.id).catch(() => []) : null;
+  // « Rendez-vous Calendly » : administrateurs seulement ; une panne de lecture est affichée.
+  const rendezVousCalendly = voitEmails
+    ? await lireRendezVousCalendlyDeLaFiche(fiche.submissionId)
+    : null;
+  // Une panne de lecture du journal ne doit pas casser la fiche : on l'affiche (« panne »).
+  let panneEmails = false;
+  const historique = voitEmails
+    ? await lireHistoriqueEmailsApporteurDetail(d.id, d.email).catch(() => {
+        panneEmails = true;
+        return { emails: [], tronque: false, adresses: [] as string[] };
+      })
+    : { emails: [], tronque: false, adresses: [] as string[] };
+
+  if (!messagesRecus && !voitEmails) return <ReserveAdmin quoi="Messages et e-mails" />;
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      {rendezVousCalendly ? (
+        <BlocRendezVousCalendly
+          lecture={rendezVousCalendly}
+          hrefBase={`/fr/${adminPrefix}/contacts/appels`}
+        />
+      ) : null}
+      {messagesRecus ? <MessagesRecus messages={messagesRecus} /> : null}
       {voitEmails ? (
         <HistoriqueEmails
           emails={historique.emails}
@@ -640,33 +971,113 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
           base={`/fr/${adminPrefix}`}
         />
       ) : null}
+    </div>
+  );
+}
 
-      <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
-        <CumulVigilance v={fiche.vigilance} />
-        {solde ? <SoldeNegatifFiche s={solde} /> : null}
-        <FinDeVie
-          apporteurId={d.id}
-          signe={d.statut === "signe"}
-          resiliationNotifiee={await lireResiliationEnCours(d.id)}
-          retour={retour?.slice(0, 400)}
-          erreur={erreur?.slice(0, 400)}
-          versees={fiche.commissions
-            .filter((c) => c.statut === "versee" && (c.montantCents ?? 0) > 0)
-            .map((c) => ({
-              id: c.id,
-              libelle: `${c.verseeAt ? jour(c.verseeAt) : jour(c.creeAt)} · ${c.parrainage ? "Parrainage" : c.activite}`,
-              montantCents: c.montantCents ?? 0,
-            }))}
+// ───────────────────────── Onglet « Réseau » ─────────────────────────
+async function OngletReseau({
+  fiche,
+  base,
+  adminPrefix,
+}: {
+  fiche: Fiche;
+  base: string;
+  adminPrefix: string;
+}) {
+  const solde = await lireSoldeNegatif(fiche.dossier.id);
+  return (
+    <div className="grid gap-[var(--space-admin-4)] lg:grid-cols-2">
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">Parrainage et note</h2>
+        {fiche.filleuls.length > 0 ? (
+          <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            Filleuls :{" "}
+            {fiche.filleuls.map((f, i) => (
+              <span key={f.id}>
+                {i > 0 ? ", " : ""}
+                <Link href={`${base}/${f.id}`} className="underline">
+                  {f.nom}
+                </Link>
+              </span>
+            ))}
+          </p>
+        ) : null}
+        {fiche.submissionId ? (
+          <p className="mb-[var(--space-admin-2)] text-[length:var(--text-admin-sm)]">
+            <Link
+              href={`/fr/${adminPrefix}/contacts/messages/${fiche.submissionId}`}
+              className="underline"
+            >
+              Voir la fiche contact
+            </Link>
+          </p>
+        ) : null}
+        <ParrainEtNote
+          apporteurId={fiche.dossier.id}
+          parrainId={fiche.parrainId}
+          parrainsPossibles={fiche.parrainsPossibles}
+          note={fiche.noteInterne}
         />
-      </div>
+      </AdminCard>
+      <CumulVigilance v={fiche.vigilance} />
+      {solde ? <SoldeNegatifFiche s={solde} /> : null}
+    </div>
+  );
+}
 
+// ───────────────────────── Onglet « Fin de contrat » (zone sensible) ─────────────────────────
+async function OngletFin({
+  fiche,
+  retireAt,
+  nomComplet,
+  messages,
+  ficheHref,
+}: {
+  fiche: Fiche;
+  retireAt: Date | null;
+  nomComplet: string;
+  messages: {
+    retour?: string | undefined;
+    erreur?: string | undefined;
+    retrait?: string | undefined;
+    retraitErreur?: string | undefined;
+  };
+  ficheHref: string;
+}) {
+  const { dossier: d } = fiche;
+  // Retirer / supprimer (2026-10-07) : l'état se relit ici, les contrôles se refont au serveur.
+  const [etatSuppr, resiliationNotifiee] = await Promise.all([
+    etatSuppression(d.id),
+    lireResiliationEnCours(d.id),
+  ]);
+  const refusSuppr = etatSuppr ? refusSuppression(etatSuppr) : "Dossier introuvable.";
+  const { retour, erreur, retrait, retraitErreur } = messages;
+  return (
+    <div className="flex flex-col gap-[var(--space-admin-5)]">
+      <FinDeVie
+        apporteurId={d.id}
+        signe={d.statut === "signe"}
+        resiliationNotifiee={resiliationNotifiee}
+        retour={retour?.slice(0, 400)}
+        erreur={erreur?.slice(0, 400)}
+        versees={fiche.commissions
+          .filter((c) => c.statut === "versee" && (c.montantCents ?? 0) > 0)
+          .map((c) => ({
+            id: c.id,
+            libelle: `${c.verseeAt ? jour(c.verseeAt) : jour(c.creeAt)} · ${c.parrainage ? "Parrainage" : c.activite}`,
+            montantCents: c.montantCents ?? 0,
+          }))}
+      />
       <RetraitDuReseau
         apporteurId={d.id}
-        nomComplet={`${d.prenom} ${d.nom}`.trim()}
+        nomComplet={nomComplet}
         sousContrat={d.statut === "signe" || d.statut === "a_verifier"}
         retireLe={retireAt ? jour(retireAt) : null}
         effaceLe={etatSuppr?.effaceLe ? jour(etatSuppr.effaceLe) : null}
         refusSuppression={refusSuppr}
+        // D2 : le lien « Résilier le contrat » ouvre l'onglet qui porte la résiliation.
+        resiliationHref={d.statut === "signe" ? `${ficheHref}?onglet=fin#resiliation` : null}
         retour={
           retrait
             ? { ok: true, message: retrait.slice(0, 400) }
@@ -675,43 +1086,6 @@ export default async function FicheApporteurPage({ params, searchParams }: PageP
               : null
         }
       />
-
-      <AdminCard as="section">
-        <div className="mb-[var(--space-admin-3)] flex flex-wrap items-center justify-between gap-[var(--space-admin-2)]">
-          <h2 className="font-semibold">
-            Commissions · à verser {euros(totalDu)} · versé {euros(totalVerse)}
-          </h2>
-          <Link href={`${base}/commissions`} className="admin-button-secondary">
-            Toutes les commissions
-          </Link>
-        </div>
-        {fiche.commissions.length === 0 ? (
-          <p className="text-[color:var(--color-admin-fg-muted)]">
-            Aucune commission pour l&apos;instant.
-          </p>
-        ) : (
-          <ul className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]">
-            {fiche.commissions.map((c) => (
-              <li key={c.id} className="flex flex-wrap justify-between gap-[var(--space-admin-2)]">
-                <span>
-                  {jour(c.creeAt)} · {c.parrainage ? "Parrainage" : c.activite}
-                  {c.palier ? ` (${c.palier})` : ""} · facture {euros(c.factureHtCents)} HT
-                </span>
-                <span className="font-semibold">
-                  {c.montantCents !== null ? euros(c.montantCents) : "—"} ·{" "}
-                  {LIBELLE_COMMISSION[c.statut] ?? c.statut}
-                </span>
-                {c.statut === "due" && c.autofactureAttenteMotif ? (
-                  <span className="w-full" style={{ color: "var(--color-admin-warning)" }}>
-                    Autofacture en attente : il manque {c.autofactureAttenteMotif}. Elle partira
-                    d&apos;elle-même dans l&apos;heure une fois la fiche complétée.
-                  </span>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </AdminCard>
     </div>
   );
 }

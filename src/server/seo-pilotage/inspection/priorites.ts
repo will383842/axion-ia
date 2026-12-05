@@ -1,9 +1,10 @@
 /**
  * Ordre de priorité de la rotation d'inspection (P5). Module PUR.
  *
- *  1. pages publiées ou modifiées depuis moins de 48 h (et pas revues depuis la modification) ;
+ *  1. pages publiées ou modifiées depuis moins de 48 h (et pas revues depuis la modification),
+ *     et pages modifiées en attente de réexploration (au plus une inspection par jour) ;
  *  2. impressions qui chutent, ou nulles depuis 14 jours (repassage au plus une fois par semaine) ;
- *  3. les 15 pages stratégiques (budget Web Vitals), chaque semaine ;
+ *  3. les pages stratégiques réelles (budget Web Vitals), chaque semaine ;
  *  4. jamais inspectées, puis les plus anciennes ;
  *  5. pages en noindex, une fois par mois.
  *
@@ -19,22 +20,27 @@ export interface CandidatInspection {
   readonly impressions14: number;
   readonly impressionsPrecedentes14: number;
   readonly noindex: boolean;
+  /** Lot 28 : page modifiée dont le robot de Google n'est pas encore repassé. */
+  readonly reexplorationAttendue?: boolean;
 }
 
-/** Les 15 pages stratégiques du budget Web Vitals (AGENTS.md), chemins FR normalisés. */
+/**
+ * Pages stratégiques : celles du budget Web Vitals (`_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`,
+ * `lighthouserc.json`) qui existent réellement comme `page.tsx`. Chemins FR normalisés.
+ * Écartés : `/fr/reserver` (tunnel retiré), `/fr/interventions` (redirigé vers `/fr/formations`),
+ * `/fr/interventions/essentielle` et `/fr/audit/flash` (aucune route). `/fr/blog` (lighthouserc) les remplace en partie.
+ * Verrouillé par `__tests__/pages-strategiques-reelles.spec.ts`.
+ */
 export const PAGES_STRATEGIQUES: ReadonlyArray<string> = [
   "/fr",
-  "/fr/interventions",
-  "/fr/interventions/essentielle",
   "/fr/audit",
-  "/fr/audit/flash",
   "/fr/implementation",
   "/fr/cas-concrets",
   "/fr/methodologie",
   "/fr/comparaisons",
   "/fr/stack-ia",
   "/fr/implantations",
-  "/fr/reserver",
+  "/fr/blog",
   "/fr/contact",
   "/fr/appel",
   "/fr/galerie",
@@ -42,6 +48,7 @@ export const PAGES_STRATEGIQUES: ReadonlyArray<string> = [
 
 const JOUR_MS = 86_400_000;
 export const FENETRE_NOUVEAUTE_MS = 48 * 3_600_000;
+export const RAPPEL_REEXPLORATION_JOURS = 1;
 export const RAPPEL_CHUTE_JOURS = 7;
 export const RAPPEL_STRATEGIQUE_JOURS = 7;
 export const RAPPEL_NOINDEX_JOURS = 30;
@@ -71,6 +78,7 @@ export function prioriteDe(c: CandidatInspection, maintenant: Date): Priorite | 
   ) {
     return 1;
   }
+  if (c.reexplorationAttendue && age >= RAPPEL_REEXPLORATION_JOURS) return 1;
   // « Nulles depuis 14 jours » suppose un passé : une page jamais affichée relève du rang 4.
   const chute =
     (c.impressions14 === 0 && c.impressionsPrecedentes14 > 0) ||

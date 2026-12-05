@@ -3,7 +3,13 @@
 
 import Link from "next/link";
 
-import { AdminBadge, AdminCard, AdminPageHeader } from "@/components/admin/ui";
+import {
+  AdminBadge,
+  AdminButton,
+  AdminCard,
+  AdminPageHeader,
+  AdminPageShell,
+} from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import {
@@ -36,27 +42,30 @@ export default async function ChangementsDeComptePage({
   const lignes = await listerDemandesConsole();
   const base = `/fr/${adminPrefix}/apporteurs/changements-de-compte`;
   return (
-    <div className="flex flex-col gap-[var(--space-admin-5)]">
+    <AdminPageShell width="wide">
       <AdminPageHeader
         title="Changements de compte bancaire"
         description="Les demandes des apporteurs. Seul le super administrateur décide."
+        actions={
+          <AdminButton
+            href={`/fr/${adminPrefix}/apporteurs/reprise-empreintes-iban`}
+            variant="secondary"
+          >
+            Reprise des empreintes IBAN
+          </AdminButton>
+        }
       />
       {etat.secretAbsent ? (
-        <p role="alert" className="text-[color:var(--color-admin-danger)]">
+        <p role="alert" className="admin-alert admin-alert-error">
           Le secret d&apos;empreinte n&apos;est pas posé sur l&apos;application : aucune demande ne
           peut s&apos;enregistrer ni se valider.
         </p>
       ) : null}
       {!etat.interrupteurAllume ? (
-        <p>
+        <p role="status" className="admin-alert admin-alert-error">
           Le service est éteint : les demandes déjà reçues restent visibles, aucune ne se valide.
         </p>
       ) : null}
-      <p>
-        <Link href={`/fr/${adminPrefix}/apporteurs/reprise-empreintes-iban`} className="underline">
-          Reprise des empreintes IBAN (super administrateur)
-        </Link>
-      </p>
       <AdminCard as="section">
         {lignes.length === 0 ? <p>Aucune demande.</p> : null}
         <ul className="flex flex-col gap-[var(--space-admin-3)]">
@@ -72,6 +81,6 @@ export default async function ChangementsDeComptePage({
           ))}
         </ul>
       </AdminCard>
-    </div>
+    </AdminPageShell>
   );
 }

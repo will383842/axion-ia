@@ -75,14 +75,6 @@ const OFFRES: readonly OffreLlms[] = [
     definition: () => DEFINITION_CARTOGRAPHIE,
   },
   {
-    cle: "/formations",
-    nom: "Formations IA",
-    section: "prestations",
-    definition: () =>
-      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
-    questionId: "ref-formation-prix",
-  },
-  {
     cle: "/implementation",
     nom: "Automatisations et mise en place",
     section: "prestations",
@@ -105,11 +97,12 @@ const OFFRES: readonly OffreLlms[] = [
     questionId: "ref-audit-contenu",
   },
   {
-    cle: "/un-a-un",
-    nom: "Coaching IA individuel",
+    cle: "/formations",
+    nom: "Formations IA",
     section: "prestations",
-    definition: () => phrase("ref-coaching", 0),
-    questionId: "ref-coaching",
+    definition: () =>
+      `Formations IA pour les équipes d’une entreprise, sur site ou à distance, de 4 heures à 2 jours, en groupe (${EFFECTIF_PLAGE_FR}) : elles changent les pratiques des équipes sur leurs propres dossiers.`,
+    questionId: "ref-formation-prix",
   },
   {
     cle: "/sites-web-augmentes",
@@ -117,6 +110,13 @@ const OFFRES: readonly OffreLlms[] = [
     section: "prestations",
     definition: () =>
       `${accrocheNav("sitesWeb")} Développement sur mesure, hébergement dans l’Union européenne.`,
+  },
+  {
+    cle: "/un-a-un",
+    nom: "Coaching IA individuel",
+    section: "prestations",
+    definition: () => phrase("ref-coaching", 0),
+    questionId: "ref-coaching",
   },
 ];
 
@@ -205,7 +205,7 @@ export function questionsCourtesLlms(siteUrl: string) {
 }
 
 /** Section « offres sur devis », identique de titre dans les deux fichiers. */
-export const TITRE_PRESTATIONS_LLMS = "## Formation, mise en place, intégration (sur devis)";
+export const TITRE_PRESTATIONS_LLMS = "## Mise en place, intégration, formation (sur devis)";
 
 /** `llms.txt` : une ligne par prestation, au format de la norme. */
 export function sectionPrestationsLlms(siteUrl: string): string {

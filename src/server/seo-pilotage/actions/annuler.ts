@@ -4,6 +4,7 @@
  * Restaure le corps ET les dates d'origine. Aucun fichier écrit.
  */
 import { Prisma } from "../../../../prisma/generated/client";
+import { estAnnulable } from "./types-mesures";
 import { CHAMP_CORPS, ConflitEcritureError, hashTexte, type AvantCorps } from "./journal";
 
 export type ResultatAnnulation =
@@ -53,6 +54,8 @@ export async function annulerModification(
   const m = await tx.seoModification.findUnique({ where: { id: modificationId } });
   if (!m) return { ok: false, motif: "introuvable" };
   if (m.etat !== "appliquee" && m.etat !== "mesuree") return { ok: false, motif: "deja_traitee" };
+  // Lot 28 : seul l'article est annulable ; tout autre type est refusé AVANT toute écriture.
+  if (!estAnnulable(m.cibleType)) return { ok: false, motif: "champ_non_gere" };
   if (m.cibleType === "article" && (m.champ === "metaTitle" || m.champ === "metaDescription")) {
     return annulerMeta(tx, m, decidePar);
   }

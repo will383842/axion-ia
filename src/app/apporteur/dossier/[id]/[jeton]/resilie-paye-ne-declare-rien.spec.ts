@@ -66,16 +66,15 @@ beforeEach(() => {
 });
 
 describe("mode restreint : les attestations seulement", () => {
-  it.each(["vigilance", "immatriculation"])("dépôt de « %s » : accepté", async (t) => {
+  it("dépôt de l'attestation de vigilance URSSAF : accepté", async () => {
     const aujourdHui = new Date().toISOString().slice(0, 10);
-    const r = await deposerPieceAction(
-      depot(t, t === "vigilance" ? { dateDelivrance: aujourdHui } : {}),
-    );
+    const r = await deposerPieceAction(depot("vigilance", { dateDelivrance: aujourdHui }));
     expect(r.ok).toBe(true);
     expect(h.deposerPiece).toHaveBeenCalled();
   });
 
-  it.each(["rib", "identite", "rc_pro"])(
+  // Décision de Williams (04/12/2026) : sur un contrat résilié, SEULE la vigilance URSSAF.
+  it.each(["immatriculation", "rib", "identite", "rc_pro"])(
     "dépôt de « %s » : refusé, rien n'est écrit",
     async (t) => {
       expect((await deposerPieceAction(depot(t))).ok).toBe(false);

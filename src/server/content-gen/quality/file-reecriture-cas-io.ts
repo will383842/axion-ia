@@ -28,6 +28,7 @@ import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { ecrireCorpsJournalise, type TxJournal } from "../../seo-pilotage/actions/journal";
 import { checkDoctrine } from "./doctrine-check";
 import { TYPE_CAS } from "./controle-cas";
+import { borneMotifRefus, consigneMotifPrecedent, SECONDES_MOTIF_REFUS } from "./motif-refus";
 import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
   executerFileReecritureCas,
@@ -77,6 +78,7 @@ export function preparerHtmlReecrit(brut: string): string {
 const cleJour = (prefixe: string, maintenant: Date) =>
   `cas-reecriture:${prefixe}:${maintenant.toISOString().slice(0, 10)}`;
 const cleEssais = (id: string) => `cas-reecriture:essais:${id}`;
+const cleMotif = (id: string) => `cas-reecriture:motif:${id}`;
 
 const texteBrut = (h: string) =>
   h
@@ -134,7 +136,15 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         const t = a.translations[0];
         if (!t || refuses.has(a.id)) continue;
         const essais = Number(await redis.get(cleEssais(a.id))) || 0;
-        lignes.push({ id: a.id, slug: t.slug, titre: t.title, html: t.body, essais });
+        const motif = borneMotifRefus(await redis.get(cleMotif(a.id)));
+        lignes.push({
+          id: a.id,
+          slug: t.slug,
+          titre: t.title,
+          html: t.body,
+          essais,
+          ...(motif ? { motifPrecedent: motif } : {}),
+        });
       }
       return lignes;
     },
@@ -150,7 +160,7 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
           jobId,
           contentType,
           role: "text",
-          systemPrompt: systemeReecritureCas(cas),
+          systemPrompt: `${systemeReecritureCas(cas)}${consigneMotifPrecedent(cas.motifPrecedent)}`,
           userPrompt: JSON.stringify({
             titre: cas.titre,
             problemesAEviter: problemes,
@@ -176,8 +186,10 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         obtenirPorteur: () => obtenirPorteur(cas.id),
         prefixeCle: "cas-reecriture",
       }),
-    consignerRefus: async ({ cas, html, raison }) =>
-      consignerRefusReecriture({
+    consignerRefus: async ({ cas, html, raison }) => {
+      // Gardé pour l'essai suivant, avant l'écriture en base : sa panne ne doit pas le perdre.
+      await redis.set(cleMotif(cas.id), borneMotifRefus(raison), "EX", SECONDES_MOTIF_REFUS);
+      await consignerRefusReecriture({
         source: "cas",
         articleId: cas.id,
         slug: cas.slug,
@@ -185,7 +197,8 @@ export function dependancesFileCas(maintenant: Date): DependancesFileCas {
         texteAvant: cas.html,
         texteApres: html,
         raison,
-      }),
+      });
+    },
   };
 }
 
@@ -204,6 +217,8 @@ export interface EntreeEcritureSure {
    * Il doit avoir été constitué pour CE même article : le texte est vérifié contre lui.
    */
   readonly dossier?: DossierPreuves;
+  /** Montants de sanctions légales tolérés (file des articles seulement). Faux par défaut. */
+  readonly sanctionsLegalesTolerees?: boolean;
   /** Méta à écrire avec le corps. Absentes : elles ne sont pas touchées. */
   readonly metaTitre?: string;
   readonly metaDescription?: string;
@@ -215,6 +230,40 @@ export interface EntreeEcritureSure {
  * (l'ancien corps est gardé dans le journal). Rend `false` à tout refus : rien n'est écrasé.
  */
 export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<boolean> {
+  return (await ecrireTexteSurPorteSureAvecMotif(e)).ecrit;
+}
+
+/** Nom d'erreur sûr pour un motif (jamais le message : il peut contenir une clé ou une réponse). */
+function nomSur(x: unknown): string {
+  const n = x instanceof Error ? x.name : "";
+  return /^[A-Za-z][A-Za-z0-9_.-]{0,59}$/.test(n) ? n : "ErreurInconnue";
+}
+
+/** Codes de constats bornés pour un motif : lettres, chiffres, `_.:-` seulement, jamais de texte d'article. */
+function codesSurs(codes: ReadonlyArray<string>): string {
+  return (
+    codes
+      .slice(0, 8)
+      .map((c) =>
+        String(c ?? "")
+          .replace(/[^A-Za-z0-9_.:-]/g, "")
+          .slice(0, 40),
+      )
+      .filter(Boolean)
+      .join(",") || "aucun"
+  );
+}
+
+export interface IssueEcritureSure {
+  readonly ecrit: boolean;
+  /** Pourquoi rien n'a été écrit : étape et codes seulement, sans contenu ni donnée personnelle. */
+  readonly motif?: string;
+}
+
+/** Comme `ecrireTexteSurPorteSure`, mais dit à quelle étape et pourquoi l'écriture a été refusée. */
+export async function ecrireTexteSurPorteSureAvecMotif(
+  e: EntreeEcritureSure,
+): Promise<IssueEcritureSure> {
   const { cas, html, maintenant, obtenirPorteur } = e;
   const cleCout = `${e.prefixeCle}:cout:${maintenant.toISOString().slice(0, 10)}`;
   const issue = await controlerMiseAJourPorte(
@@ -231,14 +280,24 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
     "mise_a_jour",
   );
   // Porte : seule une autorisation explicite écrit (retenir ET inerte = pas d'écriture).
-  if (issue.action !== "autoriser") return false;
+  if (issue.action !== "autoriser") {
+    return {
+      ecrit: false,
+      motif: `porte-qualite:${codesSurs([issue.action === "retenir" ? issue.code : issue.action])}`,
+    };
+  }
 
   const { jobId, contentType } = await obtenirPorteur();
   let coutVerif = 0;
   try {
     // Conformité (mots interdits, prix hors référentiel, tutoiement, fidélité aux sources).
     const conf = await controlerConformite(
-      { jobId, contentType, output: { title: cas.titre, bodyHtml: html } },
+      {
+        jobId,
+        contentType,
+        output: { title: cas.titre, bodyHtml: html },
+        ...(e.sanctionsLegalesTolerees === true ? { sanctionsLegalesTolerees: true } : {}),
+      },
       {
         rechercherFiches: rechercherFichesPertinentes,
         juger: jugerAvecClaude,
@@ -246,7 +305,12 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
       },
     );
     coutVerif += conf.coutUsd;
-    if (conf.decision !== "publier") return false;
+    if (conf.decision !== "publier") {
+      return {
+        ecrit: false,
+        motif: `conformite:${conf.decision}:${codesSurs(conf.constats.map((c) => c.code))}`,
+      };
+    }
     // Vérification des faits : une phrase chiffrée non confirmée par une source bloque l'écriture.
     let dossier = e.dossier;
     if (!dossier) {
@@ -260,10 +324,15 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
       dossier,
     });
     coutVerif += verif.coutUsd;
-    if (verif.aRetirer.length > 0) return false;
-  } catch {
+    if (verif.aRetirer.length > 0) {
+      return {
+        ecrit: false,
+        motif: `verification-faits:${verif.aRetirer.length}-phrases-a-retirer`,
+      };
+    }
+  } catch (err) {
     // Vérification impossible = texte NON vérifié : rien n'est écrit.
-    return false;
+    return { ecrit: false, motif: `verification-impossible:${nomSur(err)}` };
   } finally {
     if (coutVerif > 0) {
       await redis.incrbyfloat(cleCout, coutVerif);
@@ -291,10 +360,11 @@ export async function ecrireTexteSurPorteSure(e: EntreeEcritureSure): Promise<bo
         ...(e.metaDescription !== undefined ? { metaDescription: e.metaDescription } : {}),
       });
     });
-    return true;
-  } catch {
+    return { ecrit: true };
+  } catch (err) {
     // Verrou des 28 jours ou traduction absente : on n'écrase rien, l'article reste noindex.
-    return false;
+    const corpsChange = err instanceof Error && err.message === "corps modifié depuis la lecture";
+    return { ecrit: false, motif: `ecriture-base:${corpsChange ? "corps-modifie" : nomSur(err)}` };
   }
 }
 

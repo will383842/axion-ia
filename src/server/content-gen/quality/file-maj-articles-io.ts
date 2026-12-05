@@ -20,9 +20,10 @@ import { genererTexteBlogClaude } from "../providers/blog-claude";
 import { creerJobPorteur, type JobPorteur } from "../providers/job-porteur";
 import { checkDoctrine } from "./doctrine-check";
 import { indexerFaq, questionsAEviter, type QuestionPrise } from "./faq-doublons";
+import { borneMotifRefus, consigneMotifPrecedent, SECONDES_MOTIF_REFUS } from "./motif-refus";
 import { articlesAvecRefus, consignerRefusReecriture } from "./refus-reecriture-io";
 import {
-  ecrireTexteSurPorteSure,
+  ecrireTexteSurPorteSureAvecMotif,
   preparerHtmlReecrit,
   SECONDES_2_JOURS_FILE,
 } from "./file-reecriture-cas-io";
@@ -34,6 +35,7 @@ import {
   FAQ_MIN_MAJ,
   lireSortieMaj,
   majArticlesActive,
+  MAX_ESSAIS_PAR_ARTICLE,
   META_DESCRIPTION_MAX,
   META_DESCRIPTION_MIN,
   META_TITRE_MAX_SANS_MARQUE,
@@ -48,6 +50,17 @@ import {
 
 /** Plafond de coût d'UNE réécriture (job porteur). Le plafond du jour est réglé par l'env. */
 export const PLAFOND_PORTEUR_MAJ_USD = 3;
+
+/**
+ * Plafond de sortie d'une réécriture, proportionné à l'article : ~3 caractères de HTML par jeton,
+ * marge de 40 % (la réécriture peut s'allonger jusqu'à 1800 mots) et 6000 jetons pour la réflexion
+ * et les métadonnées. Appel diffusé (flux) : 24 000 reste permis. Le plafond de coût par article
+ * (porteur) et par jour reste appliqué par la réservation, calée sur ce même plafond.
+ */
+export function plafondSortieReecriture(html: string): number {
+  const estime = Math.ceil((html.length / 3) * 1.4) + 6000;
+  return Math.min(24_000, Math.max(12_000, estime));
+}
 const PREFIXE = "maj-articles";
 const TYPE_ARTICLE_BLOG = "blog_article";
 
@@ -130,11 +143,28 @@ const cleJour = (suffixe: string, maintenant: Date) =>
   `${PREFIXE}:${suffixe}:${maintenant.toISOString().slice(0, 10)}`;
 // Par campagne, sans expiration : une nouvelle campagne repart de zéro.
 const cleEssais = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:essais:${id}`;
+const cleMotif = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:motif:${id}`;
 const cleFait = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:fait:${id}`;
 const CLE_COUT_CAMPAGNE = `${PREFIXE}:${CAMPAGNE_MAJ}:cout`;
 
 const cleTrace = (id: string) => `${PREFIXE}:trace:${id}`;
+// Reprise UNIQUE après coupure par max_tokens (avant le correctif du plafond de sortie).
+const cleReprise = (id: string) => `${PREFIXE}:${CAMPAGNE_MAJ}:reprise-coupure:${id}`;
+/** Nom d'erreur tracé (`nomErreur`) d'une vérification des faits coupée par max_tokens. */
+export const ERREUR_COUPEE_MAX_TOKENS = "FactCheckClaudeError:reponse_invalide:max_tokens";
 const SECONDES_30_JOURS = 2_592_000;
+
+/** Le dernier état tracé de l'article est-il une coupure par max_tokens ? (Lecture seule.) */
+async function derniereCoupureMaxTokens(slug: string): Promise<boolean> {
+  try {
+    const brut = await redis.get(cleTrace(slug));
+    if (!brut) return false;
+    const t = JSON.parse(brut) as { statut?: unknown; erreur?: unknown };
+    return t.statut === "erreur-reecriture" && t.erreur === ERREUR_COUPEE_MAX_TOKENS;
+  } catch {
+    return false;
+  }
+}
 
 export function dependancesFileMaj(
   maintenant: Date,
@@ -205,6 +235,7 @@ export function dependancesFileMaj(
         const t = a.translations[0];
         if (!t || refuses.has(a.id)) continue;
         const fait = (await redis.get(cleFait(a.id))) !== null;
+        const motif = borneMotifRefus(await redis.get(cleMotif(a.id)));
         // Verrou des 28 jours vérifié AVANT toute dépense : l'écriture serait refusée.
         const lecteur = prisma as unknown as LecteurVerrou;
         if (!fait && (await cibleVerrouillee(lecteur, a.id, maintenant))) {
@@ -212,14 +243,33 @@ export function dependancesFileMaj(
           console.log(JSON.stringify({ evt: "maj-articles.verrouille", slug: t.slug }));
           continue;
         }
+        let essais = Number(await redis.get(cleEssais(a.id))) || 0;
+        if (!fait && essais >= MAX_ESSAIS_PAR_ARTICLE && (await derniereCoupureMaxTokens(t.slug))) {
+          // Les essais brûlés par une coupure max_tokens AVANT le correctif ne doivent pas
+          // fermer l'article pour de bon : UN essai de plus, une seule fois (marqueur NX).
+          const premiere = await redis.set(
+            cleReprise(a.id),
+            maintenant.toISOString(),
+            "EX",
+            SECONDES_30_JOURS,
+            "NX",
+          );
+          if (premiere === "OK") {
+            essais = MAX_ESSAIS_PAR_ARTICLE - 1;
+            await redis.set(cleEssais(a.id), String(essais));
+            // eslint-disable-next-line no-console
+            console.log(JSON.stringify({ evt: "maj-articles.reprise-coupure", slug: t.slug }));
+          }
+        }
         lignes.push({
           id: a.id,
           slug: t.slug,
           titre: t.title,
           html: t.body,
           intention: a.searchIntent,
-          essais: Number(await redis.get(cleEssais(a.id))) || 0,
+          essais,
           fait,
+          ...(motif ? { motifPrecedent: motif } : {}),
         });
       }
       return lignes;
@@ -273,13 +323,13 @@ export function dependancesFileMaj(
             role: "text",
             systemPrompt: `${systemeMajArticle(intention)}${consignePreuvesMaj(dossier)}${consigneQuestionsPrises(
               questionsPrises ? questionsAEviter(article.titre, article.html, questionsPrises) : [],
-            )}`,
+            )}${consigneMotifPrecedent(article.motifPrecedent)}`,
             userPrompt: JSON.stringify({
               titre: article.titre,
               intentionDeRecherche: intention,
               texteActuel: article.html,
             }),
-            maxTokens: 12000,
+            maxTokens: plafondSortieReecriture(article.html),
           },
           "ecriture",
         );
@@ -294,15 +344,22 @@ export function dependancesFileMaj(
           dossier,
         };
       } catch (e) {
-        throw avecCout(e, coutUsd);
+        // Un appel de vérification en échec a pu être payé : son coût entre dans le plafond.
+        const brut = e instanceof Error ? (e as { coutUsd?: unknown }).coutUsd : undefined;
+        const propre = typeof brut === "number" && Number.isFinite(brut) && brut > 0 ? brut : 0;
+        throw avecCout(e, coutUsd + propre);
       }
     },
     controlerDoctrine: async (html) => {
-      const r = await checkDoctrine(html, { financementPublicAutorise: false });
+      const r = await checkDoctrine(html, {
+        financementPublicAutorise: false,
+        sanctionsLegalesTolerees: true,
+      });
       return r.blockingViolations.map((v) => `${v.pattern} : ${v.reason}`);
     },
-    enregistrer: async ({ article, html, metaTitre, metaDescription, dossier }) =>
-      ecrireTexteSurPorteSure({
+    enregistrer: async ({ article, html, metaTitre, metaDescription, dossier }) => {
+      const issue = await ecrireTexteSurPorteSureAvecMotif({
+        sanctionsLegalesTolerees: true,
         cas: article,
         html,
         metaTitre,
@@ -314,9 +371,24 @@ export function dependancesFileMaj(
         prefixeCle: PREFIXE,
         // Conformité et vérification comptent aussi dans le plafond de la campagne.
         clesCoutEnPlus: [CLE_COUT_CAMPAGNE],
-      }),
-    consignerRefus: async ({ article, html, raison }) =>
-      consignerRefusReecriture({
+      });
+      if (!issue.ecrit) {
+        // Motif exact du refus : étape et codes seulement, jamais de contenu ni de donnée personnelle.
+        // eslint-disable-next-line no-console
+        console.log(
+          JSON.stringify({
+            evt: "maj-articles.non-enregistre",
+            slug: article.slug,
+            motif: issue.motif,
+          }),
+        );
+      }
+      return issue.ecrit ? true : { ecrit: false, ...(issue.motif ? { motif: issue.motif } : {}) };
+    },
+    consignerRefus: async ({ article, html, raison }) => {
+      // Gardé pour l'essai suivant, avant l'écriture en base : sa panne ne doit pas le perdre.
+      await redis.set(cleMotif(article.id), borneMotifRefus(raison), "EX", SECONDES_MOTIF_REFUS);
+      await consignerRefusReecriture({
         source: "maj_articles",
         articleId: article.id,
         slug: article.slug,
@@ -324,7 +396,8 @@ export function dependancesFileMaj(
         texteAvant: article.html,
         texteApres: html,
         raison: `[${CAMPAGNE_MAJ}] ${raison}`,
-      }),
+      });
+    },
     marquerFait: async (articleId) => {
       await redis.set(cleFait(articleId), maintenant.toISOString());
     },

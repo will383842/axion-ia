@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
   apercuLienAction,
+  apercuRenvoiContratSigneAction,
   enregistrerNoteAction,
   envoyerLienAction,
   ouvrirDossierManuelAction,
@@ -19,15 +20,19 @@ import {
   revoquerEtRenvoyerLienAction,
   type CandidatTrouve,
 } from "@/features/apporteurs-reseau/actions-apporteurs";
-import { LISTE_LIBELLES_ANNEXES } from "@/features/apporteurs-reseau/documents-annexes-libelles";
 
-import { ApercuEmail, MessageRetour, type EmailApercu } from "./ApercuEmail";
+import { useConfirmation } from "@/components/admin/ui/useConfirmation";
+import type { PiecesApercu } from "@/features/apporteurs-reseau/pieces-apercu";
+
+import { ApercuEmail, MessageRetour, PiecesQuiPartent, type EmailApercu } from "./ApercuEmail";
 
 /** Un envoi du suivi, tel que la page le passe (dates déjà lues au journal des e-mails). */
 export interface EnvoiSuivi {
   le: Date;
   /** Ligne du journal, pour « Voir l'e-mail envoyé » ; `null` juste après un envoi local. */
   emailLogId: string | null;
+  /** Pièces réellement jointes, nommées (« le livret »), lues au journal : `[]` = aucune ; absent = inconnu. */
+  pieces?: readonly string[];
 }
 
 /**
@@ -76,12 +81,18 @@ export function envoiMisEnAvant(
   return null;
 }
 
-/** « la fiche des commissions, le livret, le guide de démarrage et la fiche Loi IA ». */
-function listeDocumentsAnnexes(): string {
-  const libelles = LISTE_LIBELLES_ANNEXES;
+/** « la fiche des commissions, le livret et le guide » : les pièces réellement jointes. */
+function listePiecesJointes(libelles: readonly string[]): string {
   return libelles.length <= 1
     ? libelles.join("")
     : `${libelles.slice(0, -1).join(", ")} et ${libelles.at(-1)}`;
+}
+
+/** Ce qui a réellement quitté en pièce jointe, d'après le journal ; rien si on l'ignore. */
+function piecesDeLEnvoi(pieces: readonly string[] | undefined): string {
+  if (!pieces) return "";
+  if (pieces.length === 0) return ", sans pièce jointe";
+  return `, avec en pièces jointes : ${listePiecesJointes(pieces)}`;
 }
 
 /** La ligne d'état du bloc : « Pas encore envoyé », ou ce qui est parti et quand. */
@@ -91,7 +102,7 @@ export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): strin
   const quand = dateHeureCourte(envoi.le);
   return envoi.espace
     ? `Lien de son espace envoyé le ${quand}.`
-    : `Contrat et documents envoyés le ${quand} (${listeDocumentsAnnexes()}).`;
+    : `Lien du dossier et du contrat envoyé le ${quand}${piecesDeLEnvoi(envoi.pieces)}.`;
 }
 
 /** « Relance J+3 envoyée. » / « Relances J+3 et J+7 envoyées. » ; `null` s'il n'y en a aucune. */
@@ -147,6 +158,9 @@ export function EnvoiLienDossier({
   // Valable seulement tant que la fiche n'a pas été relue : un `suivi` neuf l'efface sans effet.
   const envoiFait = envoiFaitEtat && envoiFaitEtat.pour === suivi ? envoiFaitEtat.le : null;
   const [enCours, demarrer] = useTransition();
+  const { demander, dialogue } = useConfirmation();
+  // Renvoi du contrat signé : la liste « Ce qui part » est montrée AVANT le clic d'envoi.
+  const [piecesRenvoi, setPiecesRenvoi] = useState<PiecesApercu | null>(null);
   const apercuDemande = useRef(false);
   const suiviAffiche: SuiviEnvoi = envoiFait
     ? lienEspace
@@ -237,8 +251,9 @@ export function EnvoiLienDossier({
             <>
               {dejaEnvoyeLe ? (
                 <p role="alert" className="text-[color:var(--color-admin-warning)]">
-                  ⚠️ Contrat et documents déjà envoyés le {dejaEnvoyeLe}. Confirmez seulement si
-                  vous voulez les renvoyer.
+                  {lienEspace
+                    ? `Lien de son espace déjà envoyé le ${dejaEnvoyeLe}. Confirmez seulement si vous voulez le renvoyer.`
+                    : `Contrat et documents déjà envoyés le ${dejaEnvoyeLe}. Confirmez seulement si vous voulez les renvoyer.`}
                 </p>
               ) : null}
               <ApercuEmail
@@ -284,36 +299,65 @@ export function EnvoiLienDossier({
             </>
           )}
           {contratSigne && !email ? (
-            <div>
-              <button
-                type="button"
-                className="admin-button-secondary"
-                disabled={enCours}
-                onClick={() =>
-                  demarrer(async () => setRetour(await renvoyerContratSigneAction({ apporteurId })))
-                }
-              >
-                Renvoyer le contrat signé
-              </button>
+            <div className="flex flex-col gap-[var(--space-admin-2)]">
+              {piecesRenvoi ? <PiecesQuiPartent pieces={piecesRenvoi} /> : null}
+              <div className="flex flex-wrap gap-[var(--space-admin-2)]">
+                <button
+                  type="button"
+                  className="admin-button-secondary"
+                  disabled={enCours}
+                  onClick={() =>
+                    demarrer(async () => {
+                      if (!piecesRenvoi) {
+                        setRetour(null);
+                        const r = await apercuRenvoiContratSigneAction({ apporteurId });
+                        if (r.ok) setPiecesRenvoi(r.pieces);
+                        else setRetour(r);
+                        return;
+                      }
+                      setPiecesRenvoi(null);
+                      setRetour(await renvoyerContratSigneAction({ apporteurId }));
+                    })
+                  }
+                >
+                  {piecesRenvoi
+                    ? "Confirmer le renvoi du contrat signé"
+                    : "Renvoyer le contrat signé"}
+                </button>
+                {piecesRenvoi ? (
+                  <button
+                    type="button"
+                    className="admin-button-secondary"
+                    disabled={enCours}
+                    onClick={() => setPiecesRenvoi(null)}
+                  >
+                    Annuler
+                  </button>
+                ) : null}
+              </div>
             </div>
           ) : null}
           {lienEspace ? (
             <div>
               <button
                 type="button"
-                className="admin-button-secondary"
+                className="admin-button-danger"
                 disabled={enCours}
-                onClick={() => {
-                  if (
-                    !window.confirm(
-                      "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
-                    )
+                onClick={() =>
+                  demander(
+                    {
+                      titre: "Révoquer et renvoyer le lien",
+                      description:
+                        "L'ancien lien cessera de fonctionner immédiatement et un nouveau lien sera envoyé à l'apporteur. Continuer ?",
+                      destructif: true,
+                      libelleConfirmer: "Révoquer et renvoyer",
+                    },
+                    () =>
+                      demarrer(async () => {
+                        setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
+                      }),
                   )
-                    return;
-                  demarrer(async () => {
-                    setRetour(await revoquerEtRenvoyerLienAction({ apporteurId }));
-                  });
-                }}
+                }
               >
                 Révoquer et renvoyer le lien
               </button>
@@ -322,6 +366,7 @@ export function EnvoiLienDossier({
         </>
       )}
       <MessageRetour retour={retour} />
+      {dialogue}
     </div>
   );
 }

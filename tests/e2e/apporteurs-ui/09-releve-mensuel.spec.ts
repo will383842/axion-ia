@@ -32,7 +32,7 @@ test.describe.serial("@apporteur parcours 9 — relevé mensuel", () => {
     });
   });
 
-  test("9.1 console : la période d'octobre 2026 liste les deux relevés, en lecture seule, avec leur PDF", async ({
+  test("9.1 console : la période d'octobre 2026 liste les deux relevés, « Vérification avant envoi », avec leur PDF", async ({
     page,
   }) => {
     await loginAsAdmin(page);
@@ -43,9 +43,10 @@ test.describe.serial("@apporteur parcours 9 — relevé mensuel", () => {
     await expect(page.locator("main")).toContainText(/octobre 2026/i);
     await expect(page.locator("main")).toContainText(ra.numero);
     await expect(page.locator("main")).toContainText(rb.numero);
-    await expect(page.locator("main")).toContainText("Lecture seule");
-    // « Rien n'est envoyé sans clic » : aucune commande d'envoi ni de préparation n'est offerte.
-    await expect(page.getByRole("button", { name: /envoyer|préparer|expédier/i })).toHaveCount(0);
+    // La console a désormais un circuit d'envoi (« Préparer », « Envoyer à tous ») : l'ancien constat
+    // « lecture seule, aucune commande d'envoi » est périmé. Ce qui reste garanti : « Vérification avant
+    // envoi », et rien n'est envoyé sans clic (9.3 lit la file BullMQ).
+    await expect(page.locator("main")).toContainText("Vérification avant envoi");
     await capturer(page, "p9-02-console-releves-de-la-periode");
   });
 

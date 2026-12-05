@@ -225,7 +225,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // ⚠️ Ce fait vit AUSSI en base (`KbEntry`, upsert par
     // `prisma/seeds/content-gen/seed-kb-facts.ts`) : l'ancienne phrase y reste
     // tant que le seed n'a pas été relancé.
-    text: `${DELAI_ACCES_PHRASE} La date est convenue avec l'entreprise lors de l'appel de cadrage des besoins, gratuit et sans engagement.`,
+    text: `${DELAI_ACCES_PHRASE} La date est convenue avec l'entreprise lors du Diagnostic IA, gratuit et sans engagement.`,
     source: "Axion-IA — Délai d'accès publié sur les fiches formation",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-10-02",
@@ -234,7 +234,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   },
   {
     id: "form-032",
-    text: "Axion-IA intervient partout en France, en visio et sur site.",
+    text: "Axion-IA intervient partout en France, outre-mer compris. La Journée IA se déroule toujours dans vos locaux ; le Diagnostic IA gratuit de 45 minutes se fait en visio ou par téléphone.",
     source: "Axion-IA — Zones d'intervention 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-10-24",

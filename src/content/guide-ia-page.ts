@@ -274,9 +274,8 @@ const OUTILS_EN: ReadonlyArray<readonly [string, number]> = [
 
 const FR: TextesPageGuide = {
   meta: {
-    title: `Guide IA entreprise 2026 · PDF gratuit de ${GUIDE_IA_PAGES} pages`,
-    description:
-      "Le guide gratuit pour décider avant de déployer l'IA : usages qui marchent, coûts réels, données, AI Act, retour sur investissement, et 13 outils à recopier. Envoyé par e-mail.",
+    title: "Guide IA gratuit : décider avant de déployer",
+    description: `Guide IA gratuit : ${GUIDE_IA_PAGES} pages pour décider avant de déployer l’IA. Usages, coûts réels, données, 13 outils à recopier. Reçu par e-mail en quelques minutes.`,
   },
   filAriane: NOM_GUIDE.fr,
   hero: {
@@ -288,7 +287,7 @@ const FR: TextesPageGuide = {
     envoi: "Envoyé par e-mail dans les minutes qui suivent, gratuitement.",
     reperes: ["13 outils à recopier", "Sources publiques citées", "PME, ETI, grands groupes"],
     altCouverture:
-      "Couverture du Guide IA entreprise d'Axion-IA, édition septembre 2026 : tout ce qu'un dirigeant doit savoir avant de déployer l'intelligence artificielle, pour les TPE, PME, ETI et grands groupes.",
+      "Couverture noire du « Guide IA entreprise », édition 2026, avec une sphère orange au centre",
   },
   ensuite: {
     titre: "Ce qui se passe ensuite",
@@ -316,21 +315,21 @@ const FR: TextesPageGuide = {
         src: APERCUS_SRC[5],
         titre: "L'essentiel en une page",
         legende: "10 idées clés, et une seule chose à faire lundi matin selon votre taille.",
-        alt: "Page 5 du guide : les 10 idées clés à retenir avant de déployer l'IA, et une seule chose à faire lundi matin pour une PME, une ETI ou un grand groupe.",
+        alt: "Page 5 du guide : dix idées clés à retenir avant de déployer l'IA, présentées en dix cartes numérotées",
       },
       {
         page: 15,
         src: APERCUS_SRC[15],
         titre: "La matrice des usages par fonction",
         legende: "Par où commencer, service par service, avec la couleur des données.",
-        alt: "Page 15 du guide : tableau des usages éprouvés de l'IA par fonction de l'entreprise, avec la sensibilité des données et la difficulté de chaque usage.",
+        alt: "Page 15 du guide : tableau des usages de l'IA par fonction de l'entreprise, avec niveau de difficulté",
       },
       {
         page: 27,
         src: APERCUS_SRC[27],
         titre: "La gouvernance selon votre taille",
         legende: "Qui décide quoi, du référent de PME au comité de groupe.",
-        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, ce qui se décide au niveau du groupe et dans chaque filiale, et un modèle de registre des usages.",
+        alt: "Page 27 du guide : la gouvernance de l'IA selon la taille de l'entreprise, avec un exemple de registre des usages",
       },
       {
         page: 38,

@@ -99,7 +99,10 @@ beforeEach(() => {
     nom: "Martin",
     email: "Claire@Exemple.fr",
     siren: "732829320",
-    pieces: [{ type: "identite", statut: "conforme" }],
+    pieces: [
+      { type: "identite", statut: "conforme" },
+      { type: "rib", statut: "conforme" },
+    ],
   });
   h.appFindUnique.mockResolvedValue({
     signatureApporteur: {
