@@ -8,6 +8,7 @@
 
 "use server";
 
+import { notifierPublicationAvis } from "@/server/reviews/publication";
 import { revalidatePath, revalidateTag } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
@@ -148,6 +149,12 @@ export async function publierAvisCollaborateurAction(
       data: { premierePublicationAt: maintenant },
     });
     await journaliser(s, "collaborator_review.publish", id);
+    // M23 : e-mail à l'auteur, première publication seulement, derrière son interrupteur (éteint).
+    await notifierPublicationAvis({
+      avisId: id,
+      publicCible: "collaborateur",
+      premierePublicationAvant: avis.premierePublicationAt ?? null,
+    });
     revalider();
     return { ok: true };
   } catch (e) {

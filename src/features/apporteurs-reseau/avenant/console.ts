@@ -11,6 +11,7 @@
  * d'apporteur dans les journaux.
  */
 
+import { estDossierEssai, SIREN_SOCIETE } from "../dossier-essai";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { getObjectBufferR2 } from "@/lib/r2-storage";
@@ -38,14 +39,7 @@ import { cleContratAvenant, clePreuveAvenant, piecesDeLAvenantEnregistre } from 
 
 // ── Éligibilité ──────────────────────────────────────────────────────────
 
-/** SIREN de la Société (en-tête du contrat). Un « dossier d'essai » ouvert pendant le
- *  démarrage manuel porte ce SIREN (jamais celui d'un tiers réel) : on ne lui propose pas
- *  l'avenant. */
-export const SIREN_SOCIETE = "108018631";
-
-export function estDossierEssai(siren: string | null): boolean {
-  return siren !== null && siren.replace(/\s+/g, "") === SIREN_SOCIETE;
-}
+export { SIREN_SOCIETE, estDossierEssai };
 
 /** La version canonique signée par l'apporteur (champ `version` de sa signature archivée), ou `null`. */
 export function versionSignee(signature: unknown): string | null {
