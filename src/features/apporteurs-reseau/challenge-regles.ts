@@ -261,6 +261,50 @@ export function annonceVisible(
   return fenetre.debutMin <= c.debutLe && c.debutLe <= fenetre.debutMax;
 }
 
+/** Jours de grâce après le jour d'annonce : au-delà, l'envoi en masse deviendrait une surprise (garde de fraîcheur). */
+export const JOURS_DE_GRACE_ANNONCE = 3;
+
+/** Jour civil + `n` jours (calcul en UTC pur : un jour civil n'a pas de fuseau). */
+function plusJours(jour: string, n: number): string {
+  const d = new Date(`${jour}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Le jour où l'e-mail d'annonce d'un challenge peut partir : le PLUS TARDIF de deux jours, le jour (de Paris)
+ * de la décision d'annoncer (`annonceDecideeAt` : la publication, ou le geste explicite), et le 20 du mois qui
+ * précède le mois de son premier jour. Une seule règle pour « publié avant le 20 », « publié après le 20 » et
+ * « publié en cours de mois ».
+ *
+ * Publié après le 20, l'annonce est donc due LE JOUR MÊME de la publication : rien ici ne la repousse au
+ * lendemain (décision du dirigeant, 2026-12-05). Même règle d'ouverture que l'encart « À venir »
+ * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
+ */
+export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
+  const [a, m] = c.debutLe.split("-").map(Number) as [number, number];
+  const precedent = m === 1 ? { annee: a - 1, mois: 12 } : { annee: a, mois: m - 1 };
+  const le20 = `${precedent.annee}-${deuxChiffres(precedent.mois)}-20`;
+  const decision = jourParisDe(c.annonceDecideeAt);
+  return decision > le20 ? decision : le20;
+}
+
+/**
+ * Garde de fraîcheur : l'annonce n'est due que du jour d'annonce à trois jours après, et jamais après la
+ * fin du challenge. Passé ce délai, l'envoi en masse n'est plus automatique (il redevient un geste humain).
+ */
+export function annonceDansSaFenetre(
+  c: { debutLe: string; finLe: string; annonceDecideeAt: Date },
+  aujourdhui: string,
+): boolean {
+  const jour = jourAnnonce(c);
+  return (
+    jour <= aujourdhui &&
+    aujourdhui <= plusJours(jour, JOURS_DE_GRACE_ANNONCE) &&
+    aujourdhui <= c.finLe
+  );
+}
+
 const MOIS = [
   "janvier",
   "février",
@@ -405,13 +449,6 @@ export const DELAI_RATTRAPAGE_JOURS = 60;
 export const PREFIXE_MOTIF_PRIME_A_REPRENDRE = "[prime à reprendre]";
 /** Début du `motif` d'une prime remise à `validee` par le dirigeant. */
 export const PREFIXE_MOTIF_REPRISE_ABANDONNEE = "[reprise abandonnée]";
-
-/** Le jour qui suit `j` de `n` jours civils. */
-function plusJours(j: string, n: number): string {
-  const d = new Date(`${j}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
 
 /**
  * Le dernier jour où une prime peut encore être CRÉÉE : le lendemain de la date limite de paiement

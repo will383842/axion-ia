@@ -2428,6 +2428,14 @@ export const EXCEPTIONS_EFFACEMENT_DOSSIER: ReadonlyArray<{
   readonly motif: string;
 }> = [
   {
+    // Annonces de challenge (fiche A1) : une ligne = « cet apporteur est traité pour ce challenge ». Aucune donnée
+    // personnelle (un identifiant et l'issue d'un envoi), gardée comme les primes : c'est aussi la barrière « une seule
+    // fois » — la supprimer ne retirerait rien à la personne et rouvrirait un envoi. Lue par l'export art. 15.
+    modele: "ChallengeAnnonce",
+    motif:
+      "aucune donnée personnelle (identifiants et issue d'envoi) ; conservée : elle est la barrière « une seule fois » de l'annonce, la supprimer ferait renvoyer l'e-mail ; l'export art. 15 la restitue (`annoncesChallenge`).",
+  },
+  {
     // Chantier « Avis » (L12) : `neutraliserAvisDe` (`rgpd-avis.ts`) existe mais AUCUN parcours ne
     // l'appelle encore (ni console, ni cet effacement, ni M12 apporteur/formateur) : rattachement prévu
     // au lot L14. Jusque-là l'effacement ne touche pas ces tables ; Will traite à la main sur demande.
@@ -3516,6 +3524,9 @@ export async function eraseReseauApporteurForEmail(
     // Table pas encore migrée (fenêtre app/worker) : rien à mettre à l'écart.
     if ((err as { code?: unknown } | null)?.code !== "P2021") throw err;
   }
+  // Annonces de challenge (fiche A1) : « on ne purge pas les personnes ». La ligne ne porte ni nom ni adresse (un
+  // identifiant et l'issue d'un envoi) : elle est GARDÉE, comme les primes. Elle est aussi la barrière « une seule
+  // fois » : la supprimer ne retirerait aucune donnée personnelle et rouvrirait un envoi. Aucune écriture ici.
   await prisma.pieceApporteurContenu.deleteMany({ where: { piece: { apporteurId: a.id } } });
   await prisma.pieceApporteur.updateMany({
     where: { apporteurId: a.id },
