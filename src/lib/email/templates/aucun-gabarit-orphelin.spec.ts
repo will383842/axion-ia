@@ -153,8 +153,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
       ],
-      // LECTURE seule du journal des envois (colonne « Page » de la liste), aucun envoi ici.
-      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
       // Pages collaborateurs, B6a : le nom figure dans les trois listes d'`envois.ts` (type, enfilage,
       // coupure des envois vers l'apporteur) pour que son futur émetteur (B6b) n'ait rien à y ajouter ;
