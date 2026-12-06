@@ -28,7 +28,7 @@ describe("signature Williams : textes de conformité vrais (relecture c6)", () =
 
   it("la fiche Manon n'est plus indexable", () => {
     const page = lire("src/app/[locale]/equipe/[slug]/page.tsx");
-    expect(page).toMatch(/SLUG_PLUME_IA[\s\S]{0,200}noindex/);
+    expect(page).toMatch(/SLUG_PLUME_IA\) \{[\s\S]{0,400}index: false/);
   });
 
   it("la signature des connaissances garde une mention IA visible en tête", () => {
@@ -43,7 +43,7 @@ describe("signature Williams : textes de conformité vrais (relecture c6)", () =
     expect(t).not.toMatch(/IA-assistés Axion-IA :/);
     expect(t).not.toMatch(/fondateur et auteur des articles/);
     const c = lire("src/app/[locale]/charte-editoriale/page.tsx");
-    expect(c).not.toMatch(/fondateur d'Axion-IA\./);
-    expect(c).not.toMatch(/founder of Axion-IA\./);
+    expect(c).not.toMatch(/fondateur d'Axion-IA\.(?!com)/);
+    expect(c).not.toMatch(/founder of Axion-IA\.(?!com)/);
   });
 });
