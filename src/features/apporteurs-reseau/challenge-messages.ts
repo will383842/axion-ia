@@ -11,6 +11,7 @@ export const MESSAGES_RETOUR = {
   archive: "Challenge archivé.",
   annonce_decidee:
     "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",
+  cartes_ajoutees: "Cartes ajoutées à l'affiche. Le règlement et son empreinte n'ont pas bougé.",
 } as const;
 
 export const MESSAGES_ERREUR = {
@@ -26,6 +27,14 @@ export const MESSAGES_ERREUR = {
   cases: "Cochez toutes les cases pour publier.",
   affiche:
     "Une carte de l'affiche ne retrouve plus son article dans le règlement : corrigez le règlement ou décochez la carte, puis enregistrez.",
+  role_cartes:
+    "Ajouter des cartes à l'affiche est réservé au rôle le plus élevé (super administrateur).",
+  cartes_confirmer: "Cochez la case pour ajouter les cartes à l'affiche.",
+  cartes_pas_publie: "Seul un challenge publié peut recevoir ces cartes après coup.",
+  cartes_deja: "L'affiche de ce challenge porte déjà des cartes : rien n'est modifié.",
+  cartes_trop_recent:
+    "Ce challenge a été publié avec la fonction « cartes de l'affiche » : ses cartes se posent à la publication.",
+  cartes_reglement: "Le règlement publié ne contient pas ce que dit la carte : rien n'est ajouté.",
   confirmer_archivage: "Confirmez d'abord l'archivage.",
   pas_brouillon: "Ce challenge n'est plus un brouillon : sa règle ne peut plus être modifiée.",
   sans_date_limite: "Indiquez la date limite de paiement du client avant de publier.",

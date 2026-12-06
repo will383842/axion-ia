@@ -53,33 +53,37 @@ export function AfficheChallenge({
       className="border-border mt-5 overflow-hidden rounded-2xl border text-[17px] leading-relaxed"
     >
       <div className="bg-mocha text-mocha-fg flex items-center justify-between gap-3 px-5 py-3 text-[14px]">
-        <span className="font-serif font-medium">{m.entete.maison}</span>
-        <span className="bg-sand text-mocha rounded-full px-3 py-1 font-bold">
+        <span className="font-extrabold tracking-wide whitespace-nowrap">{m.entete.maison}</span>
+        <span className="border-terracotta-soft text-terracotta-soft rounded-full border-[1.5px] px-3 py-1 text-[12px] font-bold tracking-wider uppercase">
           {m.entete.surtitre}
         </span>
       </div>
 
-      <div className="bg-terracotta px-5 py-8 text-white">
-        <p className="text-[14px] font-bold tracking-wide uppercase">{m.hero.periode}</p>
-        <h2 id={idTitre} className="mt-2 font-serif text-[26px] font-medium">
+      <div className="bg-terracotta px-5 py-7 text-white">
+        <p className="text-terracotta-soft text-[14px] font-bold tracking-widest uppercase">
+          {m.hero.periode}
+        </p>
+        <h2 id={idTitre} className="mt-2 font-serif text-[24px] font-semibold">
           {m.hero.titre}
         </h2>
-        <p className="mt-3 flex items-baseline gap-3">
-          <span
-            className="font-serif font-medium"
-            style={{ fontSize: "clamp(56px, 18vw, 120px)", lineHeight: 1 }}
-          >
+        <p className="mt-2 flex items-baseline gap-3 font-serif font-semibold">
+          <span style={{ fontSize: "clamp(56px, 18vw, 110px)", lineHeight: 1 }}>
             {montant.valeur}
           </span>
-          {montant.mention ? (
-            <span className="font-serif text-[28px] font-medium">{montant.mention}</span>
-          ) : null}
+          {montant.mention ? <span className="text-[26px]">{montant.mention}</span> : null}
+        </p>
+        <p className="mt-3 max-w-[40ch] text-[19px] leading-snug">
+          {m.hero.pour.avant}{" "}
+          <b className="text-terracotta-deep rounded-sm bg-white px-2 whitespace-nowrap">
+            {m.hero.pour.pastille}
+          </b>{" "}
+          {m.hero.pour.apres}
         </p>
       </div>
 
       <div className="bg-bg px-5 py-6">
         <section aria-labelledby={`${idTitre}-condition`}>
-          <h3 id={`${idTitre}-condition`} className="font-serif text-[20px] font-medium">
+          <h3 id={`${idTitre}-condition`} className="font-serif text-[20px] font-semibold">
             {L.condition}
           </h3>
           {m.seuil.dessiner ? (
@@ -87,59 +91,74 @@ export function AfficheChallenge({
               {Array.from({ length: m.seuil.nombre }, (_, i) => (
                 <span
                   key={i}
-                  className="border-terracotta bg-paper h-10 w-8 rounded-sm border-x border-t-4 border-b"
-                />
+                  className="border-sand-deep bg-paper block w-9 overflow-hidden rounded-md border text-center"
+                >
+                  <i className="bg-terracotta block h-1.5" />
+                  <span className="block py-1 font-extrabold not-italic">{i + 1}</span>
+                </span>
               ))}
             </div>
           ) : null}
-          <p className="mt-3 font-bold">{m.seuil.texte}</p>
+          <p className="text-fg-muted mt-2 text-[15px]">{m.seuil.note}</p>
         </section>
 
         <section aria-labelledby={`${idTitre}-calendrier`} className="mt-6">
-          <h3 id={`${idTitre}-calendrier`} className="font-serif text-[20px] font-medium">
+          <h3 id={`${idTitre}-calendrier`} className="font-serif text-[20px] font-semibold">
             {L.calendrier}
           </h3>
-          <ol className="mt-3 grid gap-3 min-[900px]:grid-cols-2">
+          <ol className="mt-3 grid gap-3 min-[900px]:grid-cols-4">
             {m.etapes.map((e) => (
               <li
                 key={e.numero}
                 className={
                   e.numero === m.etapes.length
-                    ? "bg-mocha text-mocha-fg rounded-xl p-4"
-                    : "bg-paper border-border rounded-xl border p-4"
+                    ? "bg-mocha text-mocha-fg border-t-terracotta rounded-xl border-t-[6px] p-4"
+                    : "bg-paper border-t-mocha rounded-xl border-t-[6px] p-4"
                 }
               >
-                <p className="font-bold">
-                  {e.numero}. {e.titre}
+                <p
+                  className={
+                    e.numero === m.etapes.length
+                      ? "text-terracotta-soft text-[13px] font-extrabold tracking-wide uppercase"
+                      : "text-terracotta text-[13px] font-extrabold tracking-wide uppercase"
+                  }
+                >
+                  {e.quand}
                 </p>
-                <p className="mt-1">{e.texte}</p>
+                <p className="mt-1 text-[16px]">{e.texte}</p>
               </li>
             ))}
           </ol>
         </section>
 
         <section aria-labelledby={`${idTitre}-savoir`} className="mt-6">
-          <h3 id={`${idTitre}-savoir`} className="font-serif text-[20px] font-medium">
+          <h3 id={`${idTitre}-savoir`} className="font-serif text-[20px] font-semibold">
             {L.bonASavoir}
           </h3>
           <ul className="mt-3 grid gap-3 min-[900px]:grid-cols-2">
             {m.cartes.map((c) => (
-              <li key={c.cle} className="bg-sand rounded-xl p-4">
+              <li key={c.cle} className="bg-sand rounded-xl p-4 text-[16px]">
+                <b className="block">{c.titre}</b>
                 {c.texte}
               </li>
             ))}
           </ul>
         </section>
 
-        <p className="border-terracotta bg-paper mt-6 rounded-xl border-2 p-4 font-bold">
-          {m.rassurance}
-        </p>
+        <div className="border-terracotta bg-paper mt-6 rounded-xl border-2 p-4">
+          <p className="text-terracotta-deep font-serif text-[20px] font-semibold">
+            {m.rassurance.titre}
+          </p>
+          <p className="mt-1">{m.rassurance.texte}</p>
+        </div>
       </div>
 
-      <div className="bg-mocha text-mocha-fg flex flex-wrap items-center justify-between gap-x-6 px-5 py-3">
-        <span className="font-bold">{m.pied}</span>
+      <div className="bg-mocha text-mocha-fg flex flex-wrap items-center justify-between gap-x-6 px-5 py-3 text-[14px]">
         <span>
-          {L.question} {L.contact}
+          <b>{m.pied.titre}</b> {m.pied.texte}
+        </span>
+        <span>
+          <b>{L.question}</b> {L.contact}
         </span>
         <span className="flex flex-wrap gap-x-6">
           <Lien href={liens.reglement} texte={L.lienReglement} />

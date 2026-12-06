@@ -10,6 +10,7 @@ import { useActionState } from "react";
 import { AdminFormField } from "@/components/admin/ui/AdminFormField";
 import {
   CARTES_PROPRES,
+  CARTES_SAISISSABLES,
   LIBELLES_CARTES,
   REPERES_VIREMENT,
 } from "@/features/apporteurs-reseau/challenge-affiche-cartes";
@@ -130,7 +131,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
           Cochez ce qui est écrit dans le règlement. Chaque carte doit retrouver son article : sinon
           la publication est refusée. Quatre cartes au plus.
         </p>
-        {Object.keys(CARTES_PROPRES).map((cle) => (
+        {CARTES_SAISISSABLES.map((cle) => (
           <div key={cle} className="flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2">
               <input

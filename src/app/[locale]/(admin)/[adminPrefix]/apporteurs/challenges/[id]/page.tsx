@@ -9,12 +9,14 @@ import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApe
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { ajouterCartesAfficheAction } from "@/features/apporteurs-reseau/actions-cartes-affiche-console";
 import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
   archiverChallengeAction,
   publierChallengeAction,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { verifierAjoutCartes } from "@/features/apporteurs-reseau/challenge-affiche-ajout";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
@@ -81,6 +83,16 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
     !c.annonceDecision &&
     aujourdhui <= c.finLe &&
     peutEngager(acces.role, "decider_annonce");
+  // Fiche B6 : cartes de l'affiche d'un challenge publié avant la fonction, une seule fois.
+  const peutAjouterCartes =
+    c.statut === "publie" &&
+    peutEngager(acces.role, "ajouter_cartes_affiche") &&
+    verifierAjoutCartes({
+      statut: c.statut,
+      publieAt: c.publieAt,
+      afficheBrute: c.affiche,
+      reglement: c.reglement,
+    }).ok;
   const voirAnnonce = annonceActive && (c.statut === "brouillon" || peutDeciderAnnonce);
   const nbDestinataires = voirAnnonce
     ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
@@ -279,6 +291,16 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 <dd>{dateFr(c.paiementJusquAu)}</dd>
               </>
             ) : null}
+            {c.affiche?.horsEmpreinte ? (
+              <>
+                <dt className="font-semibold">Cartes de l&apos;affiche</dt>
+                <dd>
+                  Cartes ajoutées le{" "}
+                  {c.affiche.ajouteesLe ? dateFr(c.affiche.ajouteesLe.slice(0, 10)) : "—"} après la
+                  publication ; hors empreinte, le règlement n&apos;a pas changé.
+                </dd>
+              </>
+            ) : null}
             {c.reglementSha256 ? (
               <>
                 <dt className="font-semibold">Empreinte du règlement (SHA-256)</dt>
@@ -297,6 +319,35 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           ) : null}
         </AdminCard>
       )}
+      {peutAjouterCartes ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-3)] font-semibold">Cartes de l&apos;affiche</h2>
+          <p className="mb-[var(--space-admin-3)]">
+            Ce challenge a été publié sans les cartes de son affiche. Ce geste ajoute la carte «
+            Sous 30 jours » au calendrier (versement au plus tard 30 jours après le paiement de la
+            dernière Journée qui atteint le seuil), si le règlement publié le dit. Le règlement et
+            son empreinte ne changent pas ; le geste se pose une seule fois.
+          </p>
+          <form
+            action={ajouterCartesAfficheAction}
+            className="flex flex-col gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="id" value={c.id} />
+            <label className="flex items-start gap-2">
+              <input type="checkbox" name="confirmer" value="oui" required />
+              <span>
+                Je confirme : cette carte correspond à l&apos;article du règlement publié, et je
+                sais que le geste ne se pose qu&apos;une fois.
+              </span>
+            </label>
+            <div>
+              <button type="submit" className="admin-button">
+                Ajouter les cartes à l&apos;affiche
+              </button>
+            </div>
+          </form>
+        </AdminCard>
+      ) : null}
       {peutDeciderAnnonce ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold">Annoncer ce challenge</h2>

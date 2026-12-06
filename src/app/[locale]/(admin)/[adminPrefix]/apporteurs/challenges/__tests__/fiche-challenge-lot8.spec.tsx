@@ -54,6 +54,9 @@ vi.mock("@/features/apporteurs-reseau/actions-challenges-console", () => ({
   archiverChallengeAction: (fd: FormData) => h.archiver(fd),
   enregistrerBrouillonAction: async () => ({}),
 }));
+vi.mock("@/features/apporteurs-reseau/actions-cartes-affiche-console", () => ({
+  ajouterCartesAfficheAction: async () => undefined,
+}));
 vi.mock("@/features/apporteurs-reseau/actions-annonce-console", () => ({
   deciderAnnonceAction: async () => undefined,
 }));
