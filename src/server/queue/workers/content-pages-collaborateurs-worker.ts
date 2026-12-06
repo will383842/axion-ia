@@ -24,6 +24,13 @@ export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
     );
     return;
   }
+  if (job.data.tache === "similarite") {
+    const { executerSimilarite } =
+      await import("@/server/content-gen/pages-collaborateurs/similarite");
+    const issue = await executerSimilarite(job.data.ameliorationId);
+    console.warn(`[pages-collaborateurs-worker] similarité ${job.data.ameliorationId} : ${issue}`);
+    return;
+  }
   console.warn("[pages-collaborateurs-worker] tâche inconnue ignorée");
 }
 
