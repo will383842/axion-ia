@@ -10,6 +10,7 @@ import { MethodeCollaborateur } from "./MethodeCollaborateur";
 import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { PiedFiche } from "./PiedFiche";
+import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { BandeauAppel } from "./visuels/BandeauAppel";
@@ -188,6 +189,15 @@ export function ProfilCollaborateur({
             ville: fiche.ville,
             departement: fiche.departement,
           }}
+          v2={v2}
+        />
+      ) : null}
+      {v2 ? (
+        <ZoneCollaborateur
+          prenom={fiche.nom}
+          accord={fiche.accord}
+          ville={fiche.ville}
+          departement={fiche.departement}
           v2={v2}
         />
       ) : null}
