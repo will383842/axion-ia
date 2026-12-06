@@ -37,8 +37,30 @@ const texte = (n: number): string =>
     .slice(0, n);
 
 let dossierId = "";
+/** Vrai si CE test a créé la ville « lyon » (la base du banc peut ne pas l'avoir) : il la retire alors. */
+let villeCreee = false;
 
 async function semer(): Promise<void> {
+  // La console recalcule le lieu côté serveur depuis la table des villes : sans « lyon », la validation est refusée.
+  if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
+    await prisma.city.create({
+      data: {
+        slug: "lyon",
+        name: "Lyon",
+        population: 522_000,
+        departmentCode: "69",
+        departmentName: "Rhône",
+        regionSlug: "auvergne-rhone-alpes",
+        regionName: "Auvergne-Rhône-Alpes",
+        inseeCode: "69123",
+        latitude: 45.76,
+        longitude: 4.84,
+        populationTier: 1,
+        priority: 1,
+      },
+    });
+    villeCreee = true;
+  }
   const dossier = await prisma.apporteurReseau.create({
     data: {
       prenom: "Camille",
@@ -107,6 +129,7 @@ async function nettoyer(): Promise<void> {
     .catch(() => undefined);
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
   if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
+  if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   await rm(join(RACINE_PHOTOS, `${JETON}-256.webp`), { force: true });
   await rm(join(RACINE_PHOTOS, `${JETON}-1024.webp`), { force: true });
 }
@@ -146,14 +169,29 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
     await fiche.getByRole("button", { name: "Valider et mettre en ligne" }).click();
     // Le message de succès disparaît quand la liste « À valider » se recharge (la fiche en sort) : la preuve
     // est l'état de la fiche en base, puis ce que voit le public.
-    await expect
-      .poll(
-        async () =>
-          (await prisma.teamMember.findUnique({ where: { slug: SLUG }, select: { status: true } }))
-            ?.status,
-        { timeout: 30_000, message: "la fiche doit passer à « publie » après le clic" },
-      )
-      .toBe("publie");
+    try {
+      await expect
+        .poll(
+          async () =>
+            (
+              await prisma.teamMember.findUnique({
+                where: { slug: SLUG },
+                select: { status: true },
+              })
+            )?.status,
+          { timeout: 30_000 },
+        )
+        .toBe("publie");
+    } catch (e) {
+      const refus = await fiche
+        .getByRole("alert")
+        .allInnerTexts()
+        .catch(() => []);
+      throw new Error(
+        `la fiche n'est pas passée à « publie » ; message de la console : ${refus.join(" | ") || "(aucun)"}`,
+        { cause: e },
+      );
+    }
 
     // La page : 200, `index` et pas `noindex`.
     const reponse = await request.get(`/fr/equipe/${SLUG}`);
