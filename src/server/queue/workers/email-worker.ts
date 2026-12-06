@@ -38,6 +38,7 @@ import { demarrerSurveillanceLimite } from "./email-limite-envoi-alerte";
 import { cloturerJournal, marquerAnnule, noterTentativeEchouee } from "@/server/email/email-log";
 import { enregistrerCopieEnvoi } from "@/server/email/copie-envoi";
 import { GABARITS_A_CODE_UNIQUE } from "@/lib/email/gabarits-a-code";
+import { GABARITS_COPIE_SANS_COORDONNEES } from "@/lib/email/gabarits-copie-sans-coordonnees";
 import { codeDuPayload, erreurSansCode, payloadPourRendu } from "@/server/email/code-en-file";
 // Base seule : sûr sur le trajet du worker (cf. l'en-tête de `journal.ts`).
 import { apresEnvoiEquipe } from "@/server/equipe/apres-envoi";
@@ -524,7 +525,10 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
             // S6b : seul un e-mail à code à usage unique transmet son gabarit (code masqué).
             ...(GABARITS_A_CODE_UNIQUE.has(template)
               ? { template, codeAMasquer: codeDuPayload(template, payload) }
-              : {}),
+              : GABARITS_COPIE_SANS_COORDONNEES.has(template)
+                ? // E4a : les coordonnées d'un tiers ne sont pas conservées (le gabarit suffit à les taire).
+                  { template }
+                : {}),
           });
         } catch (e) {
           console.error(

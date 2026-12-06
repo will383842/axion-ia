@@ -6,7 +6,8 @@
  * `/equipe/williams`, le `@id` Person et le `sameAs` LinkedIn sont ceux déjà utilisés
  * ailleurs sur le site pour lui. La donnée `Article.author` en base n'est pas modifiée.
  */
-import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { BRAND, FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { WILLIAMS_PHOTO_URL } from "@/lib/seo/williams-person";
 
 export const AUTEUR_ARTICLE = {
   nom: FOUNDER.fullName,
@@ -20,13 +21,19 @@ export function slugAuteurArticle(author: string): string {
   return author === FOUNDER.fullName ? FOUNDER.slug : author.toLowerCase();
 }
 
-/** Nœud `author` du BlogPosting : Person, nom, URL de sa fiche, `sameAs` LinkedIn. */
-export function auteurArticleJsonLd(): Record<string, unknown> {
+/**
+ * Nœud `author` du BlogPosting : le même `Person` (`@id` stable) que la fiche `/equipe/williams`,
+ * avec nom, URL de la fiche, fonction, employeur (→ Organization), portrait et `sameAs`.
+ */
+export function auteurArticleJsonLd(locale: "fr" | "en" = "fr"): Record<string, unknown> {
   return {
     "@type": "Person",
     "@id": FOUNDER_PERSON_ID,
     name: FOUNDER.fullName,
     url: founderUrl(),
+    jobTitle: locale === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
+    worksFor: { "@id": `${BRAND.url}/#organization` },
+    image: WILLIAMS_PHOTO_URL,
     sameAs: [FOUNDER.linkedin],
   };
 }

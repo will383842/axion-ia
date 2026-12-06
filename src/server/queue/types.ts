@@ -209,6 +209,7 @@ export type EmailJobName =
   | "apporteur-photo-a-refaire"
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
+  | "apporteur-demande-via-page"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"
   | "apporteur-commission-avoir-client"

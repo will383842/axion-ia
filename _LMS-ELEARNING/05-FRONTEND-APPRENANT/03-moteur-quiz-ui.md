@@ -1,3 +1,5 @@
+> **Charte (2026-12-06)** : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi pour les couleurs, la typographie, la voix et le nom « Axion-IA.com ». Les couleurs et le bleu cités plus bas sont périmés : en cas d'écart, la charte gagne.
+
 # Frontend apprenant — Moteur de quiz (UI)
 
 UI **complète** du moteur de quiz côté apprenant : rendu des **12 types de questions**, soumission, **feedback configurable** (immédiat / différé + rationale), affichage du **score**, gestion des **tentatives**, **timer serveur**, **écran de résultat** et **gating** (réussite → module/leçon suivant déverrouillé). Accessibilité **WCAG 2.2 AA** intégrée (clavier, ARIA, alternative au glisser, cibles ≥ 24 px, auth accessible, timer annonçable).

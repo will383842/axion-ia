@@ -60,6 +60,8 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   role: "Seul un super administrateur peut valider ou refuser une prime.",
   inconnu: "Prime introuvable.",
   deja_decidee: "Cette prime a déjà été décidée.",
+  commission_non_gardable:
+    "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
   contrat: "Aucun contrat en cours au jour d'atteinte du seuil.",
   registre: "L'entreprise n'est pas active au registre public.",
   sous_seuil: "Le recompte est repassé sous le seuil : la prime n'est plus due.",
