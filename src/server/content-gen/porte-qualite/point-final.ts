@@ -13,6 +13,8 @@
  * Module pur : toutes les E/S sont injectées.
  */
 
+import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { texteVerifie } from "../plan-365/publication-auto";
 import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
@@ -329,16 +331,21 @@ export async function appliquerPointFinal(
     // absente pour le type = rien ne part sans humain ; le contenu reste en attente, motif lisible.
     // Un contenu validé par un humain n'est pas concerné.
     // (Posée sur le seul chemin « publiable » : un refus de la porte garde son propre motif.)
+    // Le marqueur dit « aucune réserve », pas « tout a été vérifié » : comme pour le plan 365, aucune
+    // affirmation extraite = rien de vérifié ; au plafond de l'extracteur, la suite du texte ne l'est pas.
+    const nbAffirmations = extractClaims(texteVerifie(entree.sortie)).length;
     if (
       verdict.verdict === "publiable" &&
       validePar === "" &&
-      !factCheckClaudePasse(entree.sortie)
+      (!factCheckClaudePasse(entree.sortie) ||
+        nbAffirmations === 0 ||
+        nbAffirmations >= MAX_CLAIMS_PER_ARTICLE)
     ) {
       return {
         action: "retenir",
         code: "porte_faits_non_verifies",
         raison:
-          "Aucune preuve d'une vérification des faits réussie (vérification éteinte, absente ou non aboutie pour ce type) : " +
+          "Aucune preuve d'une vérification des faits complète (éteinte, absente, non aboutie, sans affirmation vérifiée ou tronquée au plafond de l'extracteur) : " +
           "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
         verdict,
       };

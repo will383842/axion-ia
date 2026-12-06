@@ -201,6 +201,12 @@ describe("chemins de contournement : câblage dans les workers", () => {
 // ── Dérogation pour un contenu validé par un humain (décision du 2026-12-05) ───────────────
 describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont tolérés", () => {
   const PREUVE = { factCheckClaudePasse: true };
+  /** Sortie vérifiée : au moins une affirmation extraite (sinon « rien vérifié »). */
+  const verifiee = {
+    ...sortie,
+    ...PREUVE,
+    bodyHtml: `${sortie.bodyHtml}<p>Le coût moyen est de 40 % en 2025.</p>`,
+  };
   /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
   /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
   const sourcesOk = async (base: ContextePorte): Promise<ContextePorte> => ({
@@ -216,7 +222,7 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
 
   it("sans validation humaine : publie aussi (les six jamais écrits ne bloquent plus), sans trace de dérogation", async () => {
     const dd = d();
-    const r = await appliquerPointFinal({ ...entree, sortie: { ...sortie, ...PREUVE } }, dd, ON);
+    const r = await appliquerPointFinal({ ...entree, sortie: verifiee }, dd, ON);
     expect(r.action).toBe("publier");
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(ligne.decidePar).toBeUndefined();
@@ -257,6 +263,17 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
         d(),
         ON,
       );
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
+  });
+  it("SANS humain, marqueur présent mais AUCUNE affirmation extraite, ou texte tronqué au plafond : retenu", async () => {
+    const trop = Array.from({ length: 40 }, (_, i) => `Le coût est de ${i + 10} % en 2025.`).join(
+      " ",
+    );
+    const tronque = { ...verifiee, bodyHtml: `${sortie.bodyHtml}<p>${trop}</p>` };
+    const sansAffirmation = { ...sortie, ...PREUVE };
+    for (const sort of [sansAffirmation, tronque]) {
+      const r = await appliquerPointFinal({ ...entree, sortie: sort }, d(), ON);
       expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
     }
   });
