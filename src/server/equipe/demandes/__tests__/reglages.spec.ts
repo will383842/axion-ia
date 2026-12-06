@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, vi } from "vitest";
 
-import { ecrireInformation, lireInformation } from "../reglages";
+import { ecrireInformation, jjmmaaaa, lireInformation } from "../reglages";
 
 const MEMBRE = "11111111-1111-4111-8111-111111111111";
 
@@ -91,5 +91,13 @@ describe("ecrireInformation", () => {
       motif: null,
     });
     expect(tx.teamMemberEvent.create.mock.calls[0]![0].data.action).toBe("information.reprise");
+  });
+});
+
+describe("jjmmaaaa", () => {
+  it("date à l'heure de Paris, pas en UTC", () => {
+    // 23 h 30 UTC le 31/12 = 00 h 30 le 01/01 à Paris
+    expect(jjmmaaaa(new Date("2026-12-31T23:30:00Z"))).toBe("01/01/2027");
+    expect(jjmmaaaa(new Date("2026-07-14T10:00:00Z"))).toBe("14/07/2026");
   });
 });

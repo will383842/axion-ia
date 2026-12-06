@@ -3,13 +3,9 @@ import { basculerInformationAction } from "@/server/actions/equipe/information";
 import {
   LIBELLES_MOTIF_PAUSE,
   MOTIFS_PAUSE,
+  jjmmaaaa,
   type InformationEtat,
 } from "@/server/equipe/demandes/reglages";
-
-function jjmmaaaa(d: Date): string {
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
-}
 
 export function InformationDemandes({
   memberId,

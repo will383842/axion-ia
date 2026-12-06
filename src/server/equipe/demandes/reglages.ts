@@ -24,6 +24,16 @@ export function estMotifPause(v: unknown): v is MotifPause {
   return typeof v === "string" && (MOTIFS_PAUSE as readonly string[]).includes(v);
 }
 
+/** JJ/MM/AAAA à l'heure de Paris (l'administrateur lit la date de chez lui, pas en UTC). */
+export function jjmmaaaa(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(d);
+}
+
 export interface InformationEtat {
   etat: "active" | "pause";
   motif: MotifPause | null;
