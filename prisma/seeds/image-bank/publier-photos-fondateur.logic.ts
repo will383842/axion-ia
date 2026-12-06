@@ -32,7 +32,22 @@ export interface PhotoManifeste {
   alt_en?: string;
   legende_fr: string;
   legende_en?: string;
+  meta_title: string;
+  meta_description: string;
+  description: string;
+  ai_summary: string;
 }
+
+export const META_TITLE_MIN = 40;
+export const META_TITLE_MAX = 60;
+export const META_DESC_MIN = 110;
+export const META_DESC_MAX = 155;
+export const DESCRIPTION_MIN = 140;
+export const DESCRIPTION_MAX = 320;
+export const AI_SUMMARY_MIN = 100;
+export const AI_SUMMARY_MAX = 300;
+/** Seuil de `hasSubstantiveContent` (src/server/image-bank/indexabilite.ts). */
+export const SEUIL_INDEXABLE = 100;
 
 export interface Options {
   ecrire: boolean;
@@ -44,6 +59,11 @@ const MOTS_INTERDITS = [
   /générée? par ia/i,
   /ia générative/i,
   /\d\s*(€|euros?)/i,
+  /indépendant/i,
+  /cabinet/i,
+  /grenoble/i,
+  /axion-ia(?!\.com)/i,
+  /généré/i,
 ];
 
 export function slugCanonique(titre: string): string {
@@ -82,10 +102,39 @@ export function validerManifeste(manifeste: { photos?: PhotoManifeste[] }): stri
     if (p.alt_en !== undefined && (p.alt_en.length < ALT_MIN || p.alt_en.length > ALT_MAX)) {
       problemes.push(`${n} : alt EN hors ${ALT_MIN}-${ALT_MAX} caractères`);
     }
+    const bornes: [string, string | undefined, number, number][] = [
+      ["meta_title", p.meta_title, META_TITLE_MIN, META_TITLE_MAX],
+      ["meta_description", p.meta_description, META_DESC_MIN, META_DESC_MAX],
+      ["description", p.description, DESCRIPTION_MIN, DESCRIPTION_MAX],
+      ["ai_summary", p.ai_summary, AI_SUMMARY_MIN, AI_SUMMARY_MAX],
+    ];
+    for (const [champ, texte, min, max] of bornes) {
+      if (!texte || texte.length < min || texte.length > max) {
+        problemes.push(`${n} : ${champ} hors ${min}-${max} caractères`);
+      }
+    }
+    if (p.meta_title && !/Williams Jullin/.test(p.meta_title)) {
+      problemes.push(`${n} : meta_title sans « Williams Jullin »`);
+    }
+    for (const champ of ["meta_title", "meta_description"] as const) {
+      if (p[champ] && !p[champ].includes("Axion-IA.com")) {
+        problemes.push(`${n} : ${champ} sans « Axion-IA.com »`);
+      }
+    }
     for (const [champ, texte] of Object.entries(p)) {
       if (typeof texte === "string" && MOTS_INTERDITS.some((re) => re.test(texte))) {
         problemes.push(`${n} : mot interdit dans ${champ}`);
       }
+    }
+  }
+  for (const champ of ["meta_title", "meta_description", "description", "ai_summary"] as const) {
+    const vus = new Map<string, number>();
+    for (const p of photos) {
+      const t = p[champ];
+      if (!t) continue;
+      const deja = vus.get(t);
+      if (deja !== undefined) problemes.push(`${champ} identique aux photos ${deja} et ${p.numero}`);
+      else vus.set(t, p.numero);
     }
   }
   return problemes;
@@ -130,6 +179,10 @@ export interface TraductionLue {
   slug: string;
   alt: string;
   caption: string | null;
+  description: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
+  aiSummary: string | null;
   isPublished: boolean;
 }
 
@@ -145,7 +198,16 @@ export interface ImageLue {
 /** Ce que la transaction d'écriture doit poser pour une photo (mêmes champs que le service). */
 export interface PlanEcriture {
   imageId: string;
-  fr: { title: string; slug: string; alt: string; caption: string };
+  fr: {
+    title: string;
+    slug: string;
+    alt: string;
+    caption: string;
+    description: string;
+    metaTitle: string;
+    metaDescription: string;
+    aiSummary: string;
+  };
   en: { alt: string; caption?: string } | null;
   publierFr: boolean;
   poserPublishedAtImage: boolean;
@@ -237,18 +299,36 @@ export async function traiterPhotos(
         fr !== undefined &&
         fr.title === photo.titre &&
         fr.alt === photo.alt_fr &&
-        (fr.caption ?? "") === photo.legende_fr;
+        (fr.caption ?? "") === photo.legende_fr &&
+        fr.description === photo.description &&
+        fr.metaTitle === photo.meta_title &&
+        fr.metaDescription === photo.meta_description &&
+        fr.aiSummary === photo.ai_summary;
       const rienAFaire = frAJour && enAJour && dejaPubliee && image.publishedAt !== null;
       deps.afficher(
         `#${photo.numero} ${slug} trouvée:oui licence:${image.licenseType} publiée:${dejaPubliee ? "oui" : "non"}` +
           ` | alt ${identique(fr?.alt, photo.alt_fr)} légende ${identique(fr?.caption, photo.legende_fr)}` +
-          ` titre ${identique(fr?.title, photo.titre)} | ${rienAFaire ? "déjà à jour" : "à écrire"}`,
+          ` titre ${identique(fr?.title, photo.titre)}` +
+          ` metaTitle ${identique(fr?.metaTitle, photo.meta_title)} (${photo.meta_title.length})` +
+          ` metaDescription ${identique(fr?.metaDescription, photo.meta_description)} (${photo.meta_description.length})` +
+          ` description ${identique(fr?.description, photo.description)} (${photo.description.length})` +
+          ` aiSummary ${identique(fr?.aiSummary, photo.ai_summary)} (${photo.ai_summary.length})` +
+          ` | indexable:${photo.description.trim().length >= SEUIL_INDEXABLE ? "oui" : "non"} | ${rienAFaire ? "déjà à jour" : "à écrire"}`,
       );
       if (rienAFaire || !opts.ecrire) continue;
 
       const plan: PlanEcriture = {
         imageId: image.id,
-        fr: { title: photo.titre, slug: slugFr, alt: photo.alt_fr, caption: photo.legende_fr },
+        fr: {
+          title: photo.titre,
+          slug: slugFr,
+          alt: photo.alt_fr,
+          caption: photo.legende_fr,
+          description: photo.description,
+          metaTitle: photo.meta_title,
+          metaDescription: photo.meta_description,
+          aiSummary: photo.ai_summary,
+        },
         en:
           photo.alt_en && en
             ? { alt: photo.alt_en, ...(photo.legende_en ? { caption: photo.legende_en } : {}) }
