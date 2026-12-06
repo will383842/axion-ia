@@ -21,7 +21,7 @@ import type {
 import { remplirPrenom } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
-import { reponseCourte, titreFiche } from "./reponse-courte";
+import { lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -52,6 +52,42 @@ export function titreCollaborateur(prenom: string, fonction: string): string {
   const f =
     fonction.length <= place ? fonction : `${fonction.slice(0, Math.max(0, place - 1)).trimEnd()}…`;
   return `${entete}${f}${suffixe}`;
+}
+
+const META_MAX = 155;
+const MARQUE = "Axion-IA.com";
+
+/**
+ * `<title>` d'une fiche v2 : le H1 (`titreFiche`) ; au-delà de 60 caractères, sans « Axion-IA.com »
+ * (« {Prénom}, collaboratrice à {Ville} »). Titre absolu : la route n'ajoute aucun suffixe.
+ */
+export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
+  const h1 = titreFiche(f);
+  if (h1.length <= TITRE_MAX) return h1;
+  return h1.replace(` ${MARQUE}`, "");
+}
+
+/**
+ * Méta description d'une fiche v2 (155 caractères au plus) ; au-delà, sans « et comment joindre
+ * Axion-IA.com ». Accord neutre : « du réseau des collaborateurs d'Axion-IA.com ».
+ */
+export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
+  const lieu = lieuApres(f);
+  const pos = lieu ? ` ${lieu}` : "";
+  const tete =
+    f.accord === "f"
+      ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
+      : f.accord === "m"
+        ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
+        : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
+  const secteurs =
+    f.accord === "f"
+      ? "les secteurs qu'elle connaît"
+      : f.accord === "m"
+        ? "les secteurs qu'il connaît"
+        : "ses secteurs";
+  const complet = `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`;
+  return complet.length <= META_MAX ? complet : `${tete} : son parcours, ${secteurs}.`;
 }
 
 function nombreDeMots(t: string): number {
@@ -457,14 +493,19 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
     ...(v2Contenu ? { v2: v2Contenu } : {}),
-    titreSeo: titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
+    titreSeo:
+      v2Contenu && pub
+        ? titreFicheV2(pub)
+        : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
+      (v2Contenu && pub ? metaFicheV2(pub) : "") ||
       reponsePropre ||
       (fonctionPropre
         ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.`
         : `${m.firstName}, de l'équipe Axion-IA.`),
     sousTitre: fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
+    publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
     pastilles: competences.slice(0, 4),
     identite,
     ...(competences.length > 0 ? { competences } : {}),

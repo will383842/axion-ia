@@ -150,6 +150,8 @@ export interface ContenuFiche {
   sousTitre: string;
   /** Date de dernière révision éditoriale (ISO) : date visible ET `dateModified`. */
   dateMiseAJour: string;
+  /** Date (ISO) de première mise en ligne de la page : `dateCreated` du `ProfilePage`. Absente : non émise. */
+  publishedAt?: string | null;
   pastilles: ReadonlyArray<string>;
   /** Compétences / technologies renseignées par la personne (sections propres à la catégorie). */
   competences?: ReadonlyArray<string>;
