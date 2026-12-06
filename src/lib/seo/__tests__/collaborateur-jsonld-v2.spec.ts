@@ -1,31 +1,38 @@
+/**
+ * GAB-10a : nœud Person et ProfilePage d'une fiche v2 (propriétés exactes, 7 propriétés interdites).
+ */
 import { describe, expect, it } from "vitest";
-import { FOUNDER, FOUNDER_PERSON_ID } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
+import { fichePublique } from "@/lib/equipe";
 import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
-import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
+import {
+  buildPersonCollaborateurJsonLd,
+  buildProfilePageCollaborateurJsonLd,
+} from "@/lib/seo/collaborateur-jsonld";
 
 const D = new Date("2026-11-01T10:00:00Z");
+const P = new Date("2026-10-20T08:00:00Z");
 
-function membreV2(): MembrePublic {
-  const f = CAMILLE_V2;
+function membre(sur: Partial<MembrePublic> = {}): MembrePublic {
   return {
-    slug: "camille-lyon",
+    slug: "camille",
     category: "apporteur",
-    firstName: f.prenom,
+    firstName: "Camille",
     organizationName: null,
-    jobTitle: f.jobTitle,
+    jobTitle: CAMILLE_V2.jobTitle,
     headline: null,
-    bioMd: f.bioMd,
+    bioMd: CAMILLE_V2.bioMd,
     skills: [],
-    languages: [...f.languages],
-    categoryAnswers: f.categoryAnswers,
+    languages: ["Anglais"],
+    categoryAnswers: CAMILLE_V2.categoryAnswers,
     questionnaireVersion: "v2",
-    linkedinUrl: null,
-    websiteUrl: null,
+    linkedinUrl: "https://www.linkedin.com/in/camille",
+    websiteUrl: "https://exemple.invalid",
     citySlug: "lyon",
     afficherVille: true,
-    departmentCode: f.departementCode,
-    locationLabel: f.ville,
+    departmentCode: "69",
+    locationLabel: "Lyon",
     latitude: null,
     longitude: null,
     showOnMap: true,
@@ -34,24 +41,113 @@ function membreV2(): MembrePublic {
     photoUrl1024: null,
     photoAlt: null,
     photoConsentAt: null,
-    linkedinConsentAt: null,
-    publishedAt: D,
+    linkedinConsentAt: D,
+    publishedAt: P,
     updatedAt: D,
+    ...sur,
   };
 }
 
-describe("graphe d'une fiche v2 : la carte « Qui dirige » ne dédouble pas Williams (GAB-6)", () => {
-  const resolu = ficheDepuisMembre(membreV2());
-  const publique = resolu?.fiche;
-  it("aucun nœud Person au nom du fondateur, aucun nœud à son @id", () => {
-    expect(publique).toBeDefined();
-    const graphe = buildGrapheCollaborateur(publique as never, resolu?.contenu as never, {
-      indexable: true,
-    }) as ReadonlyArray<Record<string, unknown>>;
-    const personnes = graphe.filter((n) => n["@type"] === "Person");
-    for (const p of personnes) expect(p.name).not.toBe(FOUNDER.fullName);
-    expect(graphe.filter((n) => n["@id"] === FOUNDER_PERSON_ID)).toEqual([]);
-    expect(JSON.stringify(graphe)).not.toContain("home-founder-william");
-    expect(JSON.stringify(graphe)).not.toContain(FOUNDER.linkedin);
+function noeuds(m: MembrePublic) {
+  const { fiche, contenu } = ficheDepuisMembre(m);
+  const publique = fichePublique(fiche);
+  if (!publique) throw new Error("fiche refusée");
+  return {
+    publique,
+    contenu,
+    person: buildPersonCollaborateurJsonLd(publique, contenu) as Record<string, unknown>,
+    page: buildProfilePageCollaborateurJsonLd(publique, contenu) as Record<string, unknown>,
+  };
+}
+
+const INTERDITES = [
+  "sameAs",
+  "worksFor",
+  "areaServed",
+  "disambiguatingDescription",
+  "PostalAddress",
+  "email",
+  "telephone",
+  "address",
+];
+
+describe("Person v2", () => {
+  it("propriétés exactes : prénom seul, affiliation, ville + région", () => {
+    const { person, contenu } = noeuds(membre());
+    expect(person.name).toBe("Camille");
+    expect(person.givenName).toBe("Camille");
+    expect(person).not.toHaveProperty("familyName");
+    expect(person.jobTitle).toBe("Collaboratrice du réseau Axion-IA");
+    expect(person.description).toBe(noeuds(membre()).publique.reponseQui);
+    expect(person.affiliation).toEqual({ "@id": `${BRAND.url}/#organization` });
+    expect(person.workLocation).toEqual({
+      "@type": "City",
+      name: "Lyon",
+      containedInPlace: { "@type": "AdministrativeArea", name: "Auvergne-Rhône-Alpes" },
+    });
+    expect(person.knowsAbout).toEqual(contenu.v2!.secteurs.map((s) => s.nom));
+  });
+
+  it("jobTitle : « .com » absent aux trois accords (décision n° 50, fiche v3.2)", () => {
+    expect(noeuds(membre()).person.jobTitle).not.toContain(".com");
+    const hom = membre({
+      categoryAnswers: { commun: { presenteeComme: "collaborateur" }, categorie: {} },
+    });
+    expect(noeuds(hom).person.jobTitle).toBe("Collaborateur du réseau Axion-IA");
+    const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
+    expect(noeuds(n).person.jobTitle).toBe("Membre du réseau des collaborateurs d'Axion-IA");
+  });
+
+  it("knowsLanguage égal aux langues affichées", () => {
+    const { person, contenu } = noeuds(
+      membre({ categoryAnswers: { commun: { presenteeComme: "collaboratrice" }, categorie: {} } }),
+    );
+    expect(person.knowsLanguage).toEqual(contenu.v2!.langues);
+    expect(person.knowsLanguage).toEqual(["Anglais"]);
+  });
+
+  it("ville masquée : département seul, aucun nom de ville", () => {
+    const { person } = noeuds(membre({ afficherVille: false }));
+    expect(person.workLocation).toEqual({ "@type": "AdministrativeArea", name: "Rhône" });
+    expect(JSON.stringify(person)).not.toContain("Lyon");
+  });
+
+  it("région inconnue : pas de containedInPlace", () => {
+    const { person } = noeuds(membre({ departmentCode: "00" }));
+    expect(person.workLocation).toEqual({ "@type": "City", name: "Lyon" });
+  });
+
+  it("image : @id #portrait quand la photo est publique", () => {
+    const m = membre({
+      photoKind: "reelle",
+      photoUrl256: "/api/equipe/photo/j/256",
+      photoUrl1024: "/api/equipe/photo/j/1024",
+      photoConsentAt: D,
+    });
+    const { person } = noeuds(m);
+    expect((person.image as Record<string, unknown>)["@id"]).toBe(
+      `${BRAND.url}/fr/equipe/camille#portrait`,
+    );
+  });
+
+  it("aucune des propriétés interdites", () => {
+    const { person } = noeuds(membre());
+    const json = JSON.stringify(person);
+    for (const mot of INTERDITES) expect(json).not.toContain(mot);
+  });
+});
+
+describe("ProfilePage v2", () => {
+  it("dateCreated = publishedAt ; absente si null", () => {
+    expect(noeuds(membre()).page.dateCreated).toBe(P.toISOString());
+    expect(noeuds(membre({ publishedAt: null })).page).not.toHaveProperty("dateCreated");
+  });
+
+  it("mainEntity = la personne, dateModified, speakable", () => {
+    const { page } = noeuds(membre());
+    expect(page["@type"]).toBe("ProfilePage");
+    expect(page.mainEntity).toEqual({ "@id": `${BRAND.url}/fr/equipe/camille#person` });
+    expect(page.dateModified).toBe(D.toISOString());
+    expect(page).toHaveProperty("speakable");
   });
 });

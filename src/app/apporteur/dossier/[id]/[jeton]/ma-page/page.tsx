@@ -11,6 +11,7 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
+  lirePreRemplissageModifier,
   lireVuePageEquipe,
   lireVuePageEquipeV2,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
@@ -83,21 +84,39 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   // « Ma page » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
   // états gardent l'écran v1 tant que leurs fiches ne sont pas en ligne.
   if (await maPageV2Active()) {
-    const vueV2 = await lireVuePageEquipeV2(dossier);
+    let vueV2 = await lireVuePageEquipeV2(dossier);
+    const recherche = (await searchParams) ?? {};
+    // « Modifier mes réponses » : le formulaire, pré-rempli depuis la dernière réponse envoyée.
+    if (
+      recherche["modifier"] === "1" &&
+      (vueV2.etat === "apercu_pret" || vueV2.etat === "apercu_repli")
+    ) {
+      vueV2 = {
+        ...vueV2,
+        etat: "brouillon",
+        preRemplissage: vueV2.brouillon
+          ? null
+          : await lirePreRemplissageModifier(dossier, vueV2.aUnePhoto),
+      };
+    }
     if (
       vueV2.etat === "aucune" ||
       vueV2.etat === "brouillon" ||
       vueV2.etat === "refusee" ||
       vueV2.etat === "accord_a_renouveler" ||
       vueV2.etat === "retiree" ||
-      vueV2.etat === "photo_a_refaire"
+      vueV2.etat === "photo_a_refaire" ||
+      vueV2.etat === "preparation" ||
+      vueV2.etat === "apercu_pret" ||
+      vueV2.etat === "apercu_repli" ||
+      vueV2.etat === "en_relecture"
     ) {
       return (
         <MaPageV2
           dossier={dossier}
           jeton={jeton}
           vue={vueV2}
-          recherche={(await searchParams) ?? {}}
+          recherche={recherche}
           lienExemple={await lienPageExemple(lecteurPagesExemple())}
         />
       );

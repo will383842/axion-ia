@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   CARTES_PROPRES,
   afficheCanonique,
+  afficheDepuisBase,
   afficheDepuisFormulaire,
   modeleAffiche,
   validerAffiche,
@@ -34,66 +35,93 @@ const AUTRE: RegleAffiche = {
 };
 const textes = (o: unknown): string => JSON.stringify(o);
 
-describe("modeleAffiche : challenge de décembre 2026 tel que publié", () => {
-  it("rend le modèle attendu, sans délai de virement", () => {
-    expect(modeleAffiche(DECEMBRE)).toEqual({
-      entete: { surtitre: "Prime exceptionnelle", maison: "Axion-IA.com" },
+const CARTES_FIXES_MAQUETTE = [
+  {
+    cle: "pour-chacun",
+    titre: "Pour chacun",
+    texte: "Chaque apporteur qui remplit la condition reçoit la prime.",
+  },
+  {
+    cle: "en-plus",
+    titre: "En plus de vos commissions",
+    texte: "La prime s'ajoute. Une seule fois par apporteur.",
+  },
+  {
+    cle: "prix-reduit",
+    titre: "Prix réduit",
+    texte: "Une Journée IA vendue à prix réduit compte pour une.",
+  },
+  { cle: "pas-de-palier", titre: "Pas de palier", texte: "Il n'y a pas de prime intermédiaire." },
+];
+
+describe("modeleAffiche : fidèle à la maquette validée (décembre 2026)", () => {
+  const DEC_30: RegleAffiche = {
+    ...DECEMBRE,
+    titre: "Prime exceptionnelle de décembre 2026",
+    affiche: { cartes: [{ cle: "virement", params: { jours: 30, repere: "seuil" } }] },
+  };
+  it("sans carte propre : les six écarts sont comblés, sauf l'étape « Sous 30 jours »", () => {
+    expect(modeleAffiche({ ...DECEMBRE, titre: "Prime exceptionnelle de décembre 2026" })).toEqual({
+      entete: { surtitre: "Apporteurs d'affaires", maison: "Axion-IA.com" },
       hero: {
         montant: "2 000 € HT",
-        titre: "Challenge de décembre",
-        periode: "entre le 1er et le 31 décembre 2026",
+        titre: "Prime exceptionnelle de décembre 2026",
+        periode: "Du 1er au 31 décembre 2026",
+        pour: {
+          avant: "pour au moins",
+          pastille: "10 Journées IA",
+          apres: "facturées en décembre à des entreprises qui vous sont attribuées.",
+        },
       },
-      seuil: { nombre: 10, texte: "Seuil : dix Journées IA", dessiner: true },
+      seuil: {
+        nombre: 10,
+        dessiner: true,
+        note: "Les Journées IA facturées à vos entreprises. C'est la date de la facture qui compte.",
+      },
       etapes: [
-        { numero: 1, titre: "Période", texte: "entre le 1er et le 31 décembre 2026" },
+        { numero: 1, quand: "1er – 31 déc. 2026", texte: "Les Journées IA sont facturées." },
         {
           numero: 2,
-          titre: "Paiement du client",
-          texte: "Paiement du client reçu en entier au plus tard le 31 mars 2027",
+          quand: "Au plus tard le 31 mars 2027",
+          texte: "Les entreprises les ont payées en entier.",
         },
-        {
-          numero: 3,
-          titre: "Vérification",
-          texte: "Après la période, Axion-IA.com vérifie puis établit l'autofacture.",
-        },
-        { numero: 4, titre: "Virement", texte: "Virement après l'autofacture." },
+        { numero: 3, quand: "Ensuite", texte: "Axion-IA.com vérifie et établit l'autofacture." },
+        { numero: 4, quand: "Après l'autofacture", texte: "La prime est versée par virement." },
       ],
-      cartes: [
-        {
-          cle: "payees-en-entier",
-          texte:
-            "Seules comptent les Journées IA facturées dans la période et payées en entier par le client.",
-        },
-        {
-          cle: "complement",
-          texte: "La prime est un complément de commission : autofacture, TVA selon votre régime.",
-        },
-        {
-          cle: "non-cumul",
-          texte:
-            "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
-        },
-        {
-          cle: "memes-conditions",
-          texte: "Les conditions sont les mêmes pour tous les apporteurs.",
-        },
-      ],
-      rassurance:
-        "Rien n'est attendu de vous. Aucune inscription. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.",
-      pied: "Seul le règlement fait foi.",
+      cartes: CARTES_FIXES_MAQUETTE,
+      rassurance: {
+        titre: "Rien n'est attendu de vous.",
+        texte:
+          "Aucune inscription, aucun rappel. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.",
+      },
+      pied: {
+        titre: "Seul le règlement fait foi.",
+        texte: "Il se lit dans votre espace, rubrique « Challenge ».",
+      },
     });
-    expect(textes(modeleAffiche(DECEMBRE))).not.toMatch(/30 jours/);
+  });
+  it("avec la carte virement 30 jours : l'étape 4 est celle de la maquette", () => {
+    const m = modeleAffiche(DEC_30);
+    expect(m.etapes[3]).toEqual({
+      numero: 4,
+      quand: "Sous 30 jours",
+      texte: "La prime est virée, au plus tard 30 jours après le paiement de la 10e Journée.",
+    });
+    expect(m.cartes).toEqual(CARTES_FIXES_MAQUETTE);
   });
 });
 
 describe("rien de décembre ne fuit dans un autre challenge", () => {
-  it("un challenge différent ne porte ni « dix », ni « 2 000 », ni « décembre », ni « 30 jours »", () => {
+  it("un challenge différent ne porte ni « 10 », ni « 2 000 », ni « décembre », ni « 30 jours »", () => {
     const t = textes(modeleAffiche(AUTRE));
-    expect(t).not.toMatch(/dix|2 000|décembre|30 jours|1er/i);
-    expect(t).toContain("Seuil : trois Journées IA");
+    expect(t).not.toMatch(/\b10\b|dix|2 000|décembre|déc\.|30 jours|1er/i);
+    expect(t).toContain("3 Journées IA");
     expect(t).toContain("500 € HT");
-    expect(t).toContain("Virement sous 45 jours après la vérification.");
-    expect(t).toContain("20 mai 2027");
+    expect(t).toContain("Sous 45 jours");
+    expect(t).toContain("au plus tard 45 jours après la vérification");
+    expect(t).toContain("Au plus tard le 20 mai 2027");
+    expect(t).toContain("15 févr. 2027 – 15 mars 2027");
+    expect(t).toContain("entre le 15 février 2027 et le 15 mars 2027");
   });
   it("le virement est l'étape 4, pas une carte « Bon à savoir »", () => {
     const m = modeleAffiche(AUTRE);
@@ -105,13 +133,14 @@ describe("rien de décembre ne fuit dans un autre challenge", () => {
 describe("seuil", () => {
   it("seuil 1 : singulier partout", () => {
     const m = modeleAffiche({ ...DECEMBRE, seuil: 1 });
-    expect(m.seuil.texte).toBe("Seuil : une Journée IA");
+    expect(m.hero.pour.pastille).toBe("1 Journée IA");
+    expect(m.hero.pour.apres).toMatch(/^facturée /);
     expect(m.seuil.dessiner).toBe(true);
   });
   it("seuil 40 : la rangée n'est pas dessinée, le seuil reste écrit", () => {
     const m = modeleAffiche({ ...DECEMBRE, seuil: 40 });
     expect(m.seuil.dessiner).toBe(false);
-    expect(m.seuil.texte).toBe("Seuil : 40 Journées IA");
+    expect(m.hero.pour.pastille).toBe("40 Journées IA");
   });
   it("seuil 31 : dessiné ; 32 : non", () => {
     expect(modeleAffiche({ ...DECEMBRE, seuil: 31 }).seuil.dessiner).toBe(true);
@@ -120,7 +149,7 @@ describe("seuil", () => {
 });
 
 describe("cartes : ordre et plafond de quatre", () => {
-  it("les cartes cochées passent avant les phrases ; jamais plus de quatre", () => {
+  it("les cartes cochées passent avant les cartes fixes ; jamais plus de quatre", () => {
     const m = modeleAffiche({
       ...DECEMBRE,
       affiche: { cartes: [{ cle: "registre" }, { cle: "fin-contrat" }] },
@@ -128,11 +157,12 @@ describe("cartes : ordre et plafond de quatre", () => {
     expect(m.cartes.map((c) => c.cle)).toEqual([
       "registre",
       "fin-contrat",
-      "payees-en-entier",
-      "complement",
+      "pour-chacun",
+      "en-plus",
     ]);
+    expect(m.cartes.every((c) => c.titre.length > 0)).toBe(true);
   });
-  it("quatre cartes cochées : aucune phrase de complément", () => {
+  it("quatre cartes cochées : aucune carte fixe ; « une seule prime » est déjà dans « En plus »", () => {
     const m = modeleAffiche({
       ...DECEMBRE,
       affiche: {
@@ -144,7 +174,12 @@ describe("cartes : ordre et plafond de quatre", () => {
         ],
       },
     });
-    expect(m.cartes.map((c) => c.cle)).toEqual(["registre", "fin-contrat", "reprise", "une-fois"]);
+    expect(m.cartes.map((c) => c.cle)).toEqual([
+      "registre",
+      "fin-contrat",
+      "reprise",
+      "pour-chacun",
+    ]);
   });
 });
 
@@ -259,6 +294,17 @@ describe("afficheDepuisFormulaire et forme canonique", () => {
     expect(afficheDepuisFormulaire({})).toBeNull();
     expect(afficheCanonique(null)).toBeUndefined();
     expect(afficheCanonique({ cartes: [] })).toBeUndefined();
+  });
+  it("une carte ajoutée après coup (B6) est hors empreinte ; la lecture en base la garde", () => {
+    const brut = {
+      cartes: [{ cle: "virement", params: { jours: 30, repere: "seuil" } }],
+      horsEmpreinte: true,
+      ajouteesLe: "2026-12-08T10:00:00.000Z",
+      ajouteesPar: "adm-1",
+    };
+    const lue = afficheDepuisBase(brut);
+    expect(lue).toMatchObject({ horsEmpreinte: true, ajouteesPar: "adm-1" });
+    expect(afficheCanonique(lue)).toBeUndefined();
   });
   it("cases cochées dans l'ordre du catalogue", () => {
     expect(

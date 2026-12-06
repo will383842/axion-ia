@@ -1,0 +1,271 @@
+// Écran d'attente, aperçu prêt ou de repli, page d'aperçu réelle (B2c1). Prisma et lectures simulés.
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { CAMILLE_V2 } from "@/lib/equipe/__fixtures__/camille-v2";
+
+const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
+const JETON = "1a2b3c4d" + "5".repeat(24);
+const h = vi.hoisted(() => ({
+  dossier: null as Record<string, unknown> | null,
+  vue: {} as Record<string, unknown>,
+  vueV2: {} as Record<string, unknown>,
+  membre: null as Record<string, unknown> | null,
+  textes: {} as Record<string, unknown>,
+  redirect: vi.fn((u: string) => {
+    throw new Error(`REDIRECT:${u}`);
+  }),
+}));
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/navigation", () => ({
+  useParams: () => ({}),
+  useRouter: () => ({ refresh: () => undefined }),
+  usePathname: () => "/",
+  redirect: h.redirect,
+}));
+vi.mock("next/image", () => ({
+  default: ({ fill: _f, priority: _p, unoptimized, ...props }: Record<string, unknown>) => (
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    <img data-unoptimized={String(Boolean(unoptimized))} {...(props as object)} />
+  ),
+}));
+vi.mock("react-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-dom")>()),
+  preload: vi.fn(),
+}));
+// Le gabarit complet est testé ailleurs (gabarit v2) : ici on vérifie ce que l'aperçu LUI DONNE (textes, photo).
+vi.mock("@/components/equipe/ProfilCollaborateur", async () => {
+  const { PortraitCollaborateur } = await import("@/components/equipe/PortraitCollaborateur");
+  return {
+    ProfilCollaborateur: ({
+      fiche,
+      contenu,
+    }: {
+      fiche: Parameters<typeof PortraitCollaborateur>[0]["fiche"];
+      contenu: { v2?: unknown };
+    }) => (
+      <div>
+        <PortraitCollaborateur fiche={fiche} />
+        <p data-contenu>{JSON.stringify(contenu.v2)}</p>
+      </div>
+    ),
+  };
+});
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...props }: { href: string; children?: unknown }) => (
+    <a href={href} {...(props as object)}>
+      {children as never}
+    </a>
+  ),
+}));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  lireDossierParLien: vi.fn(async () => h.dossier),
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
+  maPageV2Active: vi.fn(async () => true),
+}));
+vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
+  lireVuePageEquipe: vi.fn(async () => h.vue),
+  lireVuePageEquipeV2: vi.fn(async () => h.vueV2),
+  lirePreRemplissageModifier: vi.fn(async () => null),
+  pageEquipeDemandable: vi.fn(async () => true),
+}));
+vi.mock("@/server/equipe/page-exemple-serveur", () => ({
+  lecteurPagesExemple: () => ({ slugs: async () => ["camille-lyon"], estPublie: async () => true }),
+}));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { teamMember: { findFirst: vi.fn(async () => h.membre) } },
+}));
+vi.mock("@/server/equipe/textes/lecture", () => ({
+  lireTextesEnVigueur: vi.fn(async () => h.textes),
+}));
+vi.mock("@/server/equipe/textes/demander", () => ({
+  lireEtatAmelioration: vi.fn(async () => ({ etat: "aucune", motif: null, demandeLe: null })),
+}));
+vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
+  alerterPageEquipeAttendRelecture: vi.fn(),
+}));
+vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
+vi.mock("./actions-v2", () => ({
+  enregistrerBrouillonAction: vi.fn(),
+  preparerMaPageAction: vi.fn(),
+  refuserMaPageAction: vi.fn(),
+  annulerRefusAction: vi.fn(),
+  validerApercuAction: vi.fn(),
+}));
+
+import MaPageApporteur from "./page";
+import ApercuMaPage from "./apercu/page";
+import { TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+
+const esc = (t: string): string => t.replace(/'/g, "&#x27;");
+
+const dossier = {
+  id: ID,
+  prenom: "Camille",
+  nom: "Durand",
+  statut: "signe",
+  restreint: undefined,
+  ibanMasque: "FR76 •••• 1234",
+  pieces: [],
+};
+const base = { eligible: true, slug: null, aUnePhoto: true, motifPhoto: null, prenom: "Camille" };
+
+async function rendreMaPage(): Promise<string> {
+  const el = await MaPageApporteur({
+    params: Promise.resolve({ id: ID, jeton: JETON }),
+    searchParams: Promise.resolve({}),
+  });
+  return renderToStaticMarkup(el);
+}
+async function rendreApercu(): Promise<string> {
+  const el = await ApercuMaPage({ params: Promise.resolve({ id: ID, jeton: JETON }) });
+  return renderToStaticMarkup(el);
+}
+
+const D = new Date("2026-11-01T10:00:00Z");
+const f = CAMILLE_V2;
+const membre = (statut = "en_apercu") => ({
+  id: "m1",
+  status: statut,
+  slug: "camille-lyon",
+  category: "apporteur",
+  firstName: f.prenom,
+  organizationName: null,
+  jobTitle: f.jobTitle,
+  headline: null,
+  bioMd: f.bioMd,
+  skills: [],
+  languages: [],
+  categoryAnswers: f.categoryAnswers,
+  questionnaireVersion: "v2",
+  linkedinUrl: null,
+  websiteUrl: null,
+  citySlug: "lyon",
+  afficherVille: true,
+  departmentCode: f.departementCode,
+  locationLabel: f.ville,
+  latitude: null,
+  longitude: null,
+  showOnMap: true,
+  photoKind: "reelle",
+  photoUrl256: `/api/equipe/photo/${"a".repeat(32)}/256`,
+  photoUrl1024: `/api/equipe/photo/${"a".repeat(32)}/1024`,
+  photoAlt: "x",
+  photoConsentAt: D,
+  linkedinConsentAt: null,
+  publishedAt: null,
+  updatedAt: D,
+});
+const en = (texte: string, version: string) => ({
+  texte,
+  version,
+  changeLeFond: false,
+  creeLe: D,
+});
+
+beforeEach(() => {
+  h.redirect.mockClear();
+  h.dossier = { ...dossier };
+  h.vue = { ...base, etat: "en_relecture" };
+  h.vueV2 = { ...base, etat: "apercu_pret", brouillon: null };
+  h.membre = membre();
+  h.textes = {};
+});
+
+describe("écrans de « Ma page » après « Préparer ma page »", () => {
+  it("(a) preparation : balise meta refresh et lien « Actualiser »", async () => {
+    h.vueV2 = { ...base, etat: "preparation", brouillon: null };
+    const html = await rendreMaPage();
+    expect(html).toContain('http-equiv="refresh"');
+    expect(html).toContain('content="6"');
+    expect(html).toContain(T.preparationTitre);
+    expect(html).toContain(">Actualiser<");
+    expect(html).not.toContain(esc(T.envoyer));
+  });
+
+  it("apercu_pret : les boutons dans l'ordre, textes mot pour mot", async () => {
+    const html = await rendreMaPage();
+    expect(html).toContain("Votre page est prête. Vous pouvez la regarder");
+    const i = [esc("Voir l'aperçu de ma page"), esc(T.envoyer), "Modifier mes réponses"].map((t) =>
+      html.indexOf(t),
+    );
+    expect(i.every((n) => n >= 0)).toBe(true);
+    expect(i).toEqual([...i].sort((a, b) => a - b));
+    expect(html).toContain(`/apporteur/dossier/${ID}/${JETON}/ma-page/apercu`);
+    expect(html).toContain("?modifier=1");
+    expect(html).not.toContain('http-equiv="refresh"');
+  });
+
+  it("(b) repli : le texte de repli", async () => {
+    h.vueV2 = { ...base, etat: "apercu_repli", brouillon: null };
+    const html = await rendreMaPage();
+    expect(html).toContain("La mise en forme automatique n&#x27;a pas abouti");
+    expect(html).toContain(esc(T.envoyer));
+  });
+
+  it("en_relecture : merci et « Revoir l'aperçu »", async () => {
+    h.vueV2 = { ...base, etat: "en_relecture", brouillon: null };
+    const html = await rendreMaPage();
+    expect(html).toContain("Merci. Votre page est chez Axion-IA.com.");
+    expect(html).toContain("Revoir l&#x27;aperçu");
+    expect(html).not.toContain(esc(T.envoyer));
+  });
+});
+
+describe("aperçu réel", () => {
+  it("(d) bandeau, inert, aucun JSON-LD, noindex", async () => {
+    const html = await rendreApercu();
+    expect(html).toContain("Aperçu : votre page n&#x27;est pas encore en ligne.");
+    expect(html).toMatch(/<div[^>]*\binert=""/);
+    expect(html).not.toContain("application/ld+json");
+    expect(html).toContain(esc(T.envoyer));
+    expect(html).toContain("← Revenir à Ma page");
+    const { metadata } = await import("./apercu/page");
+    expect(metadata.robots).toMatchObject({ index: false, follow: false });
+  });
+
+  it("(c) les textes en vigueur (améliorés) sont affichés", async () => {
+    h.textes = {
+      presentation: en(
+        "Zorglubix améliorée présentation de Camille pour les artisans.",
+        "amelioree",
+      ),
+    };
+    expect(await rendreApercu()).toContain("Zorglubix améliorée présentation");
+  });
+
+  it("(b) sans amélioration : les mots d'origine de la fiche", async () => {
+    const html = await rendreApercu();
+    expect(html).toContain("J&#x27;ai passé quinze ans dans le négoce de matériaux");
+  });
+
+  it("(e) photo par la route de l'espace : aucun /_next/image, jamais l'adresse publique", async () => {
+    const html = await rendreApercu();
+    expect(html).toContain(`/apporteur/dossier/${ID}/${JETON}/ma-page/photo/1024`);
+    expect(html).not.toContain("/_next/image");
+    expect(html).not.toContain("/api/equipe/photo/");
+    expect(html).toContain('data-unoptimized="true"');
+  });
+
+  it("à valider : pas de bouton d'envoi, aperçu encore visible", async () => {
+    h.membre = membre("a_valider");
+    const html = await rendreApercu();
+    expect(html).not.toContain(esc(T.envoyer));
+    expect(html).toContain("Aperçu : votre page");
+  });
+
+  it("aucune fiche à l'état d'aperçu : retour à Ma page", async () => {
+    h.membre = null;
+    await expect(rendreApercu()).rejects.toThrow(
+      `REDIRECT:/apporteur/dossier/${ID}/${JETON}/ma-page`,
+    );
+  });
+
+  it("lien faux : page neutre, aucune lecture de fiche", async () => {
+    h.dossier = null;
+    const html = await rendreApercu();
+    expect(html).not.toContain("Aperçu : votre page");
+  });
+});
