@@ -14,6 +14,7 @@ import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
+  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
