@@ -63,7 +63,7 @@ async function main(): Promise<number> {
       purger: async (etiquettes) => {
         try {
           const r = await revalidateContent({ tags: etiquettes });
-          return { ok: r.ok, raison: r.reason };
+          return r.reason ? { ok: r.ok, raison: r.reason } : { ok: r.ok };
         } catch (err) {
           return { ok: false, raison: nettoyerErreur(err) };
         }

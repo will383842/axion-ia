@@ -103,7 +103,7 @@ describe("retirerMentions (sans base)", () => {
     expect(d.ecrire).toHaveBeenCalledWith("img1", [
       { languageCode: "fr", caption: SECRET.charAt(0).toUpperCase() + SECRET.slice(1) },
     ]);
-    const etiquettes = d.purger.mock.calls[0]?.[0] ?? [];
+    const etiquettes = (d.purger.mock.calls[0] as unknown as [string[]] | undefined)?.[0] ?? [];
     expect(etiquettes).toEqual(
       expect.arrayContaining([
         "image:s-fr",
@@ -179,7 +179,9 @@ describe("retirerMentions (sans base)", () => {
       }),
     ]);
     await retirerMentions(["a"], true, d);
-    const modifs = d.ecrire.mock.calls[0]?.[1] as Array<{ languageCode: string }>;
+    const modifs = (
+      d.ecrire.mock.calls[0] as unknown as [string, Array<{ languageCode: string }>]
+    )[1];
     expect(modifs.map((m) => m.languageCode)).toEqual(["fr", "en"]);
   });
 
