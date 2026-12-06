@@ -48,6 +48,7 @@ vi.mock("@/server/actions/equipe/collaborateurs", () => ({
   retirerConsentementCollaborateur: m.retirerConsentement,
 }));
 
+vi.mock("@/server/actions/equipe/textes", () => ({ enregistrerTexteDeWill: vi.fn() }));
 vi.mock("@/server/actions/equipe/photo", () => ({
   deposerPhotoAction: m.deposerPhoto,
   retirerPhotoAction: m.retirerPhoto,
