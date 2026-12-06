@@ -19,8 +19,7 @@ const base: JudgeOutcomeInput = {
   reachedCap: false,
   doctrineCheckPassed: true,
   isRss: false,
-  // C2 : ces scénarios testent le ROUTAGE du verdict, donc partent du retour arrière explicite.
-  // Le comportement par défaut (relecture obligatoire) est prouvé dans relecture-obligatoire.spec.ts.
+  // Réglages au maximum permissif : ils n'ont plus aucun effet (relecture-obligatoire.ts).
   policies: {
     publicationSansRelectureAutorisee: true,
     factoryAutoPublishAllBlogTypes: true,
@@ -28,57 +27,65 @@ const base: JudgeOutcomeInput = {
   },
 };
 
-describe("resolveJudgeOutcome — le verdict publish n'est plus jeté", () => {
-  it("publish → approved (le coeur du fix)", () => {
-    expect(resolveJudgeOutcome(base)).toBe("approved");
+describe("resolveJudgeOutcome — le verdict publish ne publie JAMAIS (2026-12-05)", () => {
+  // Décision de Will : aucun article sans validation explicite d'une personne. Le verdict « publier »
+  // du juge range le contenu en relecture, quels que soient les réglages enregistrés en base.
+  const reglages = [
+    {},
+    { factoryAutoPublishAllBlogTypes: true, newsAutoPublish: true },
+    { publicationSansRelectureAutorisee: true },
+    {
+      publicationSansRelectureAutorisee: true,
+      factoryAutoPublishAllBlogTypes: true,
+      newsAutoPublish: true,
+    },
+  ];
+
+  it.each(reglages)("blog, réglages %j → needs_review", (policies) => {
+    expect(resolveJudgeOutcome({ ...base, policies })).toBe("needs_review");
   });
 
-  it("publish → approved même quand le cap d'itérations est atteint", () => {
-    // Le cap ne concerne que la re-génération : un article validé se publie.
-    expect(resolveJudgeOutcome({ ...base, reachedCap: true })).toBe("approved");
+  it.each(reglages)("actualité RSS, réglages %j → needs_review", (policies) => {
+    expect(resolveJudgeOutcome({ ...base, isRss: true, policies })).toBe("needs_review");
   });
 
-  it("publish sur une news → approved (toggle newsAutoPublish par défaut ON)", () => {
-    expect(resolveJudgeOutcome({ ...base, isRss: true })).toBe("approved");
+  it("cap d'itérations atteint : toujours needs_review", () => {
+    expect(resolveJudgeOutcome({ ...base, reachedCap: true })).toBe("needs_review");
+  });
+
+  it("aucune combinaison d'entrées ne produit « approved »", () => {
+    for (const verdict of ["publish", "improve", "reject"] as const) {
+      for (const judgeRan of [true, false]) {
+        for (const reachedCap of [true, false]) {
+          for (const doctrineCheckPassed of [true, false, null]) {
+            for (const isRss of [true, false]) {
+              for (const policies of reglages) {
+                expect(
+                  resolveJudgeOutcome({
+                    verdict,
+                    judgeRan,
+                    reachedCap,
+                    doctrineCheckPassed,
+                    isRss,
+                    policies,
+                  }),
+                ).not.toBe("approved");
+              }
+            }
+          }
+        }
+      }
+    }
   });
 });
 
 describe("resolveJudgeOutcome — garde-fous conservés", () => {
   it("blockingFail (doctrineCheckPassed=false) → needs_review malgré publish", () => {
-    // doctrineCheckPassed persiste `!blockingFail` : dedup sémantique, benefit-gate,
-    // plagiat, intent. Un doublon ne doit JAMAIS s'auto-publier.
     expect(resolveJudgeOutcome({ ...base, doctrineCheckPassed: false })).toBe("needs_review");
   });
 
-  it("juge absent (API down) → jamais d'auto-publication", () => {
+  it("juge absent (API down) → needs_review", () => {
     expect(resolveJudgeOutcome({ ...base, judgeRan: false })).toBe("needs_review");
-  });
-
-  it("factoryAutoPublishAllBlogTypes=false → needs_review", () => {
-    expect(
-      resolveJudgeOutcome({ ...base, policies: { factoryAutoPublishAllBlogTypes: false } }),
-    ).toBe("needs_review");
-  });
-
-  it("newsAutoPublish=false → une news validée reste en needs_review", () => {
-    expect(
-      resolveJudgeOutcome({ ...base, isRss: true, policies: { newsAutoPublish: false } }),
-    ).toBe("needs_review");
-  });
-
-  it("le toggle blog ne gouverne PAS les news", () => {
-    // Une news suit newsAutoPublish, pas factoryAutoPublishAllBlogTypes.
-    expect(
-      resolveJudgeOutcome({
-        ...base,
-        isRss: true,
-        policies: {
-          publicationSansRelectureAutorisee: true,
-          factoryAutoPublishAllBlogTypes: false,
-          newsAutoPublish: true,
-        },
-      }),
-    ).toBe("approved");
   });
 });
 
@@ -107,7 +114,7 @@ describe("resolveJudgeOutcome — comportements existants inchangés", () => {
     );
   });
 
-  it("doctrineCheckPassed=null (job ancien) ne bloque pas l'auto-publication", () => {
-    expect(resolveJudgeOutcome({ ...base, doctrineCheckPassed: null })).toBe("approved");
+  it("doctrineCheckPassed=null (job ancien) : needs_review, jamais approved", () => {
+    expect(resolveJudgeOutcome({ ...base, doctrineCheckPassed: null })).toBe("needs_review");
   });
 });

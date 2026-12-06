@@ -303,108 +303,23 @@ describe("promoteToTier1", () => {
 
 // ─── bulkApproveReviews ───────────────────────────────────────────────────────
 
-describe("bulkApproveReviews", () => {
-  it("retourne { approved: N } après upsert en boucle", async () => {
-    reviewFindManyMock.mockResolvedValue([
-      { id: "rev-1", job: { id: "job-1" } },
-      { id: "rev-2", job: { id: "job-2" } },
-    ]);
-    reviewUpdateMock.mockResolvedValue({ id: "rev-1" });
-    const result = await bulkApproveReviews(75, 50);
-    expect(result.approved).toBe(2);
-  });
-
-  it("throw ZodError si minScore hors [0,100]", async () => {
-    await expect(bulkApproveReviews(150)).rejects.toThrow();
-  });
-
-  it("Journée IA : note 95 + mention → jamais approuvée en groupe (reste en attente)", async () => {
-    reviewFindManyMock.mockResolvedValue([
-      {
-        id: "rev-ia",
-        job: {
-          id: "job-ia",
-          contentType: "blog_article",
-          outputJsonRaw: { title: "T", bodyHtml: "<p>Réservez la Journée IA.</p>" },
-          inputPayload: {},
-          campaign: null,
-        },
-      },
-      {
-        id: "rev-ok",
-        job: {
-          id: "job-ok",
-          contentType: "blog_article",
-          outputJsonRaw: { title: "T", bodyHtml: "<p>Audit IA pour PME.</p>" },
-          inputPayload: {},
-          campaign: null,
-        },
-      },
-    ]);
-    const result = await bulkApproveReviews(75);
-    expect(result.approved).toBe(1);
-    const ids = reviewUpdateManyMock.mock.calls.map(
-      (c) => (c[0] as { where: { id: string } }).where.id,
-    );
-    expect(ids).toEqual(["rev-ok"]);
-  });
-
-  it("Plan 365 : un job d'origine plan365 n'est jamais approuvé en lot (D1)", async () => {
-    reviewFindManyMock.mockResolvedValue([
-      {
-        id: "rev-plan",
-        job: {
-          id: "job-plan",
-          contentType: "blog_from_title",
-          outputJsonRaw: { title: "T", bodyHtml: "<p>Texte neutre.</p>" },
-          inputPayload: { plan365: { id: "E01" } },
-          campaign: null,
-        },
-      },
-      {
-        id: "rev-ok",
-        job: {
-          id: "job-ok",
-          contentType: "blog_article",
-          outputJsonRaw: { title: "T", bodyHtml: "<p>Audit IA pour PME.</p>" },
-          inputPayload: {},
-          campaign: null,
-        },
-      },
-    ]);
-    const result = await bulkApproveReviews(0);
-    expect(result.approved).toBe(1);
-    const ids = reviewUpdateManyMock.mock.calls.map(
-      (c) => (c[0] as { where: { id: string } }).where.id,
-    );
-    expect(ids).toEqual(["rev-ok"]);
-  });
-
-  it("Journée IA : rattachée à une campagne Journée IA → pas approuvée en groupe", async () => {
-    reviewFindManyMock.mockResolvedValue([
-      {
-        id: "rev-camp",
-        job: {
-          id: "job-camp",
-          contentType: "blog_article",
-          outputJsonRaw: { title: "T", bodyHtml: "<p>Texte neutre.</p>" },
-          inputPayload: {},
-          campaign: { name: "Campagne Journée IA" },
-        },
-      },
-    ]);
-    const result = await bulkApproveReviews(75);
-    expect(result.approved).toBe(0);
+describe("bulkApproveReviews — désactivée (2026-12-05, validation humaine article par article)", () => {
+  it.each([
+    [75, 50],
+    [0, 500],
+    [100, 1],
+  ])("refuse (minScore=%s, limit=%s) sans rien lire ni écrire", async (min, lim) => {
+    await expect(bulkApproveReviews(min, lim)).rejects.toThrow(/approbation_en_masse_desactivee/);
+    expect(reviewFindManyMock).not.toHaveBeenCalled();
+    expect(reviewUpdateMock).not.toHaveBeenCalled();
     expect(reviewUpdateManyMock).not.toHaveBeenCalled();
+    expect(activityLogMock).not.toHaveBeenCalled();
   });
 
-  it("appelle logActivity bulk-approve", async () => {
+  it("refuse même avec des fiches en attente de note 100", async () => {
     reviewFindManyMock.mockResolvedValue([{ id: "rev-1", job: { id: "job-1" } }]);
-    reviewUpdateMock.mockResolvedValue({ id: "rev-1" });
-    await bulkApproveReviews(75);
-    expect(activityLogMock).toHaveBeenCalledWith(
-      expect.objectContaining({ action: "content-gen.review.bulk-approve" }),
-    );
+    await expect(bulkApproveReviews(0)).rejects.toThrow(/approbation_en_masse_desactivee/);
+    expect(reviewUpdateManyMock).not.toHaveBeenCalled();
   });
 });
 

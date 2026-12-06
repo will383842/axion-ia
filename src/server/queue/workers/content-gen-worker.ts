@@ -19,7 +19,6 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
-import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
 import { DelayedError, Queue, Worker, type Job, UnrecoverableError } from "bullmq";
@@ -2026,23 +2025,10 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     // boucle (regénération ciblée) et publient automatiquement dès qu'une passe
     // repasse au-dessus du seuil. Comportement des types non-RSS inchangé
     // (`rssAutoPublishRequested` est faux hors RSS).
-    // Plan 365 (CONTENT_PLAN_365_PUBLICATION_AUTO) : approuvé sans humain seulement si le réglage
-    // est allumé, la vérification des faits a abouti sans réserve et il n'y a aucun blocage dur
-    // ni note sous le seuil. La porte qualité est rejouée par le worker de publication.
-    const plan365AutoRequested =
-      !isRss &&
-      !blockingFail &&
-      score >= qualityThreshold &&
-      verifierConditionsAvantPorte({
-        inputPayload,
-        contentType,
-        output: persistedOutput,
-        env: process.env,
-      }).autorise;
     let nextStatus: "quality_improving" | "approved" | "needs_review" = "needs_review";
     if (rssAutoPublishRequested) nextStatus = "approved";
     else if (eligibleQualityLoop) nextStatus = "quality_improving";
-    else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";
+    else if (fullAutoPublishRequested) nextStatus = "approved";
 
     // Dépense de CETTE exécution (coût du job + boucle qualité). Équipe allumée, le registre est
     // cumulatif sur toutes les passes du job : on prend max(somme déclarée par cette exécution,
@@ -2145,9 +2131,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
                 reviewedAt: new Date(),
                 reviewNotes: rssAutoPublishRequested
                   ? `[auto-pub RSS] score ${score} ≥ seuil ${rssAutoPublishMinScore}`
-                  : plan365AutoRequested && !fullAutoPublishRequested
-                    ? "[auto-pub plan 365] vérification des faits réussie ; porte qualité rejouée à la publication"
-                    : `[auto-pub] score ${score} ≥ seuil ${qualityThreshold}`,
+                  : `[auto-pub] score ${score} ≥ seuil ${qualityThreshold}`,
               }
             : {}),
         },

@@ -84,10 +84,11 @@ describe("worker content-gen : branchement de la chaîne éditoriale (voie API)"
     expect(debut).toBeGreaterThan(0);
     // Le fact-check Claude, la porte du point final et le choix du statut restent ceux d'avant.
     expect(SOURCE).toContain("if (factCheckClaudeActif(contentType) && !suiviEquipe) {");
-    expect(SOURCE).toContain("verifierConditionsAvantPorte({");
-    expect(SOURCE).toContain(
-      'else if (fullAutoPublishRequested || plan365AutoRequested) nextStatus = "approved";',
-    );
+    // 2026-12-05 : plus aucune approbation automatique par le plan 365 (validation humaine
+    // obligatoire) ; le choix du statut ne lit plus ni la double condition ni son drapeau.
+    expect(SOURCE).not.toContain("verifierConditionsAvantPorte");
+    expect(SOURCE).not.toContain("plan365AutoRequested");
+    expect(SOURCE).toContain('else if (fullAutoPublishRequested) nextStatus = "approved";');
   });
 
   it("test 5 : le worker ne pose jamais lui-même le marqueur du fact-check pour la chaîne", () => {

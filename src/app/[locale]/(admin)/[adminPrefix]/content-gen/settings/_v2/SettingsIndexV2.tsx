@@ -19,7 +19,7 @@ const SECTIONS: ReadonlyArray<{ href: string; label: string; description: string
   {
     href: "policies",
     label: "Policies",
-    description: "Skip-existing, plagiat, retention tier-3, RSS auto-publish",
+    description: "Skip-existing, plagiat, retention tier-3, seuil de note RSS",
   },
   {
     href: "banned-phrases",

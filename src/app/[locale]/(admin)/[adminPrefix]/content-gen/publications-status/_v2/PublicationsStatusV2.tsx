@@ -7,7 +7,7 @@ import { RefreshCw } from "lucide-react";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { formatDateFrShort } from "@/lib/format-date-fr";
-import { bulkApproveReviews, bulkRejectReviews } from "@/server/actions/content-gen/review";
+import { bulkRejectReviews } from "@/server/actions/content-gen/review";
 import { retryAllFailed } from "@/server/actions/content-gen/jobs";
 import { contentTypeLabelFr } from "@/server/content-gen/shared/admin-labels";
 import { ConfirmSubmitButton } from "@/components/admin/ui/ConfirmSubmitButton";
@@ -70,11 +70,6 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
 
   const base = `/fr/${adminPrefix}/content-gen`;
 
-  async function doBulkApprove(formData: FormData) {
-    "use server";
-    const min = Number(formData.get("minScore") ?? 75);
-    await bulkApproveReviews(min, 100);
-  }
   async function doBulkReject(formData: FormData) {
     "use server";
     const max = Number(formData.get("maxScore") ?? 50);
@@ -105,31 +100,11 @@ export async function PublicationsStatusV2({ adminPrefix }: Props): Promise<Reac
       <AdminCard className="mb-[var(--space-admin-5)]">
         <h2 className="admin-h2">Actions groupées</h2>
         <p className="admin-meta-block">
-          Traite d&apos;un coup les contenus en attente de relecture. Le score qualité va de 0 à
-          100.
+          Aucun article n&apos;est publié sans la validation explicite d&apos;une personne : il
+          n&apos;y a donc plus d&apos;approbation en masse, chaque contenu s&apos;approuve un par un
+          dans la file de relecture. Le rejet groupé reste possible. Le score qualité va de 0 à 100.
         </p>
         <div className="flex flex-wrap items-center gap-[var(--space-admin-4)]">
-          <form action={doBulkApprove} className="flex items-center gap-[var(--space-admin-2)]">
-            <label htmlFor="bulkMin" className="admin-meta">
-              Score min
-            </label>
-            <input
-              id="bulkMin"
-              type="number"
-              name="minScore"
-              defaultValue={75}
-              min={0}
-              max={100}
-              className="admin-input"
-              style={{ width: 60 }}
-            />
-            <ConfirmSubmitButton
-              className="admin-button"
-              confirmMessage="Approuver et PUBLIER en masse tous les contenus en relecture dont le score atteint le minimum saisi ? Ils seront mis en ligne à la prochaine fenêtre de publication."
-            >
-              Approuver en masse (score ≥ min)
-            </ConfirmSubmitButton>
-          </form>
           <form action={doBulkReject} className="flex items-center gap-[var(--space-admin-2)]">
             <label htmlFor="bulkMax" className="admin-meta">
               Score max
