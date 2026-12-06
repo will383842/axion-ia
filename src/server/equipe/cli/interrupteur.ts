@@ -1,17 +1,23 @@
 // Commande du pilote (INT-1) : allume ou éteint un interrupteur `equipe.*`.
 //
 //   node_modules/.bin/tsx src/server/equipe/cli/interrupteur.ts <cle> <allumer|eteindre> \
-//     --par <adresse e-mail d'un super administrateur> [--appliquer]
+//     --par <adresse e-mail d'un super administrateur> [--reglage] [--appliquer]
+//   node_modules/.bin/tsx src/server/equipe/cli/interrupteur.ts \
+//     --autoriser-forcage <adresse e-mail du compte> --par <super administrateur> [--appliquer]
 //
+// `--reglage` : la clé est un sous-réglage (ex. `equipe.examen_pages.vision`), pas une clé de la liste fermée.
 // Sans `--appliquer` : essai à blanc, rien n'est écrit. À lancer dans le conteneur worker.
 // Jamais importée par l'app ni par le worker.
 
 import { prisma } from "@/lib/prisma";
 import {
+  autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
   lireInterrupteursEquipe,
+  REGLAGES_EQUIPE,
   type CleEquipe,
+  type CleReglageEquipe,
 } from "../interrupteurs";
 
 const CLES_PAGES_PUBLIQUES: readonly CleEquipe[] = [
@@ -32,16 +38,31 @@ export async function lancer(
 ): Promise<number> {
   const args = [...argv];
   const appliquer = args.includes("--appliquer");
-  const iPar = args.indexOf("--par");
-  const par = iPar >= 0 ? args[iPar + 1] : undefined;
-  const positionnels = args.filter((a, i) => !a.startsWith("--") && (iPar < 0 || i !== iPar + 1));
+  const reglage = args.includes("--reglage");
+  const valeurDe = (option: string): string | undefined => {
+    const i = args.indexOf(option);
+    return i >= 0 ? args[i + 1] : undefined;
+  };
+  const par = valeurDe("--par");
+  const cible = valeurDe("--autoriser-forcage");
+  const valeurs = new Set([par, cible].filter((v): v is string => v !== undefined));
+  const positionnels = args.filter((a) => !a.startsWith("--") && !valeurs.has(a));
   const [cle, verbe] = positionnels;
 
-  if (!cle || !(Object.values(CLES_EQUIPE) as string[]).includes(cle)) {
-    sortie("Clé inconnue : elle doit figurer dans la liste fermée des interrupteurs equipe.*.");
-    return 1;
+  if (cible === undefined) {
+    const permises = (
+      reglage ? Object.values(REGLAGES_EQUIPE) : Object.values(CLES_EQUIPE)
+    ) as string[];
+    if (!cle || !permises.includes(cle)) {
+      sortie(
+        reglage
+          ? "Réglage inconnu : il doit figurer dans la liste des réglages equipe.*."
+          : "Clé inconnue : elle doit figurer dans la liste fermée des interrupteurs equipe.*.",
+      );
+      return 1;
+    }
   }
-  if (verbe !== "allumer" && verbe !== "eteindre") {
+  if (cible === undefined && verbe !== "allumer" && verbe !== "eteindre") {
     sortie("Action attendue : allumer ou eteindre.");
     return 1;
   }
@@ -58,7 +79,27 @@ export async function lancer(
     return 1;
   }
 
-  const cleEquipe = cle as CleEquipe;
+  if (cible !== undefined) {
+    const compte = await prisma.adminUser.findUnique({
+      where: { email: cible },
+      select: { id: true },
+    });
+    if (!compte) {
+      sortie("--autoriser-forcage doit désigner un compte existant.");
+      return 1;
+    }
+    if (!appliquer) {
+      sortie(
+        "Essai à blanc : autoriserait ce compte à publier malgré l'examen. Ajouter --appliquer pour écrire.",
+      );
+      return 0;
+    }
+    const ids = await autoriserForcage(compte.id, admin.id);
+    sortie(`Publication forcée : ${ids.length} compte(s) autorisé(s).`);
+    return 0;
+  }
+
+  const cleEquipe = cle as CleEquipe | CleReglageEquipe;
   const actif = verbe === "allumer";
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
@@ -76,7 +117,7 @@ export async function lancer(
       ? `${cle} : allumé depuis le ${formaterDate(apres.depuis)}`
       : `${cle} : éteint`,
   );
-  if (CLES_PAGES_PUBLIQUES.includes(cleEquipe)) {
+  if ((CLES_PAGES_PUBLIQUES as readonly string[]).includes(cleEquipe)) {
     sortie("Pages à revalider : /fr/equipe et les fiches publiées");
   }
   return 0;
