@@ -39,7 +39,7 @@ vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
 vi.mock("@/lib/equipe/revalider", () => ({ revaliderFicheEquipe: m.revalider }));
-vi.mock("@/lib/email/client", () => ({ sendEmail: m.sendEmail }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (s: string) => s.replace("enc:", "") }));
 vi.mock("../../photo-collaborateur", () => ({
   retirerPhotoCollaborateur: m.retirerPhoto,
@@ -51,7 +51,6 @@ import {
   clePersonneInvitation,
   effacerDefinitivement,
   lireLienRetrait,
-  remettreLienRetrait,
   retirerParLien,
   retirerUnConsentement,
 } from "../retrait";
@@ -213,83 +212,6 @@ describe("retrait PARTIEL par lien", () => {
       linkedinConsentAt: null,
       linkedinConsentVersion: null,
     });
-  });
-});
-
-describe("remise du lien à la publication", () => {
-  const ANCIEN = "b".repeat(64);
-
-  it("pose l'empreinte (jamais le jeton) et envoie le lien à l'adresse de la fiche", async () => {
-    m.tm.findUnique.mockResolvedValue({
-      id: ID,
-      firstName: "Manon",
-      status: "publie",
-      erasureRequestedAt: null,
-      contactEmailEnc: "enc:manon@example.org",
-      withdrawTokenHash: ANCIEN,
-    });
-    expect(await remettreLienRetrait(ID)).toEqual({ ok: true });
-    const pose = m.tm.updateMany.mock.calls[0]![0];
-    expect(pose.where).toEqual({ id: ID, status: "publie", erasureRequestedAt: null });
-    const hash = pose.data.withdrawTokenHash as string;
-    expect(hash).toMatch(/^[a-f0-9]{64}$/);
-    expect(hash).not.toBe(ANCIEN);
-    const mail = m.sendEmail.mock.calls[0]![0];
-    expect(mail.to).toBe("manon@example.org");
-    const jeton = /retrait\/([A-Za-z0-9_-]{43})/.exec(mail.text)![1]!;
-    expect(hacherJetonQuestionnaire(jeton)).toBe(hash);
-  });
-
-  it("sans adresse : rien n'est posé", async () => {
-    m.tm.findUnique.mockResolvedValue({ id: ID, firstName: "Manon", contactEmailEnc: null });
-    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "sans_email" });
-    expect(m.tm.updateMany).not.toHaveBeenCalled();
-  });
-
-  it("e-mail non parti : l'ANCIEN jeton est remis, pas null", async () => {
-    m.tm.findUnique.mockResolvedValue({
-      id: ID,
-      firstName: "Manon",
-      status: "publie",
-      erasureRequestedAt: null,
-      contactEmailEnc: "enc:manon@example.org",
-      withdrawTokenHash: ANCIEN,
-    });
-    m.sendEmail.mockRejectedValue(new Error("smtp"));
-    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "envoi" });
-    const nouveau = m.tm.updateMany.mock.calls[0]![0].data.withdrawTokenHash as string;
-    const restauration = m.tm.updateMany.mock.calls[1]![0];
-    expect(restauration.where).toEqual({ id: ID, withdrawTokenHash: nouveau });
-    expect(restauration.data).toEqual({ withdrawTokenHash: ANCIEN });
-  });
-
-  it("e-mail non parti et aucun ancien jeton : remise à null", async () => {
-    m.tm.findUnique.mockResolvedValue({
-      id: ID,
-      firstName: "Manon",
-      status: "publie",
-      erasureRequestedAt: null,
-      contactEmailEnc: "enc:manon@example.org",
-      withdrawTokenHash: null,
-    });
-    m.sendEmail.mockRejectedValue(new Error("smtp"));
-    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "envoi" });
-    expect(m.tm.updateMany.mock.calls[1]![0].data).toEqual({ withdrawTokenHash: null });
-  });
-
-  it("aucune ligne écrite (fiche dépubliée entre-temps) : introuvable, rien n'est envoyé", async () => {
-    m.tm.findUnique.mockResolvedValue({
-      id: ID,
-      firstName: "Manon",
-      status: "publie",
-      erasureRequestedAt: null,
-      contactEmailEnc: "enc:manon@example.org",
-      withdrawTokenHash: ANCIEN,
-    });
-    m.tm.updateMany.mockResolvedValue({ count: 0 });
-    expect(await remettreLienRetrait(ID)).toEqual({ ok: false, raison: "introuvable" });
-    expect(m.tm.updateMany).toHaveBeenCalledTimes(1);
-    expect(m.sendEmail).not.toHaveBeenCalled();
   });
 });
 

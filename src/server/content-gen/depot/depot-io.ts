@@ -23,8 +23,13 @@ import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
-import { DELAI_VERIFICATION_EN_COURS_MS, type PortsVerification } from "./verification";
+import {
+  DELAI_VERIFICATION_EN_COURS_MS,
+  texteAVerifier,
+  type PortsVerification,
+} from "./verification";
 import type { PortsReparation } from "./reparation";
+import { verificationEnCours, type PortsRemplacement } from "./remplacement";
 
 /**
  * Émission de la tâche `chaine-relecture` (lot L6b). La file reçoit UNIQUEMENT l'identifiant du job :
@@ -74,8 +79,12 @@ export function creerPortsDepot(): PortsDepot {
       });
       return lignes.map((l) => ({ titre: l.title, slug: l.slug }));
     },
-    doublonJobs: async (titre, motCle) => {
-      const r = await checkDedup({ title: titre, primaryKeyword: motCle });
+    doublonJobs: async (titre, motCle, excludeJobId) => {
+      const r = await checkDedup({
+        title: titre,
+        primaryKeyword: motCle,
+        ...(excludeJobId ? { excludeJobId } : {}),
+      });
       return { passed: r.passed, ...(r.reason ? { reason: r.reason } : {}) };
     },
     structure: async (bodyHtml) => {
@@ -242,6 +251,8 @@ async function fusionnerSortie(
   f: (sortie: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
+    // Même verrou que le remplacement de texte : lecture-modification-écriture sans écrasement.
+    await tx.$queryRaw`SELECT id FROM "content_gen_jobs" WHERE id = ${jobId} FOR UPDATE`;
     const job = await tx.contentGenJob.findUnique({
       where: { id: jobId },
       select: { outputJsonRaw: true },
@@ -295,9 +306,14 @@ export function creerPortsVerification(): PortsVerification {
         articleExiste: article !== null,
       };
     },
-    marquerDebut: async (jobId, debutLe) => {
+    marquerDebut: async (jobId, debutLe, texte) => {
       let pris = true;
       const ok = await fusionnerSortie(jobId, (sortie) => {
+        // Le texte a été remplacé depuis la lecture : ce qu'on vérifierait n'est plus le texte du job.
+        if (texte !== undefined && texteAVerifier(sortie) !== texte) {
+          pris = false;
+          return sortie;
+        }
         const v = sortie.verificationDepot as { debutLe?: unknown; finLe?: unknown } | undefined;
         if (v && typeof v.debutLe === "string" && !v.finLe) {
           const age = Date.parse(debutLe) - Date.parse(v.debutLe);
@@ -311,8 +327,10 @@ export function creerPortsVerification(): PortsVerification {
       return ok && pris;
     },
     verifier: (args) => decisionFactCheckClaude(args),
-    enregistrer: async (jobId, fusion) => {
+    enregistrer: async (jobId, fusion, texteVerifie) => {
       await fusionnerSortie(jobId, (sortie) => {
+        // Texte remplacé pendant l'appel : le verdict portait sur l'ancien, jamais posé sur le nouveau.
+        if (texteVerifie !== undefined && texteAVerifier(sortie) !== texteVerifie) return sortie;
         const frais: Record<string, unknown> = { ...sortie };
         for (const k of CLES_VERDICT) delete frais[k];
         for (const k of CLES_VERDICT) if (k in fusion.sortie) frais[k] = fusion.sortie[k];
@@ -369,6 +387,90 @@ export function creerPortsReparation(): PortsReparation {
             reserverSiLibre: async () => true,
           };
       return libelleDeclaration(await declarerIntention(ports, { jobId, motCle }));
+    },
+  };
+}
+
+/** Accès base du remplacement de texte d'un job déjà déposé (contrôles gratuits + écriture). */
+export function creerPortsRemplacement(): PortsRemplacement {
+  const {
+    creer: _creer,
+    jobExistant: _jobExistant,
+    poserCouverture: _couverture,
+    finaliser: _finaliser,
+    declarerIntention: _intention,
+    ...controles
+  } = creerPortsDepot();
+  void [_creer, _jobExistant, _couverture, _finaliser, _intention];
+  return {
+    ...controles,
+    chargerJob: creerPortsVerification().chargerJob,
+    declarer: creerPortsReparation().declarer,
+    ficheEnAttente: async (jobId) =>
+      (await prisma.reviewQueue.count({ where: { jobId, status: "pending" } })) > 0,
+    appliquer: async (jobId, d) => {
+      const maintenant = new Date();
+      const r = await prisma.$transaction(async (tx) => {
+        // Verrou de ligne : un `--verifier` ou une couverture concurrents attendent la fin de
+        // l'écriture. Une vérification qui avait lu l'ancien texte le reconnaît (`marquerDebut` et
+        // `enregistrer` comparent le texte) et ne pose aucune preuve sur le nouveau.
+        await tx.$queryRaw`SELECT id FROM "content_gen_jobs" WHERE id = ${jobId} FOR UPDATE`;
+        // Tout est relu DANS la transaction : un état qui a bougé depuis le contrôle = rien d'écrit.
+        const job = await tx.contentGenJob.findUnique({
+          where: { id: jobId },
+          select: { status: true, createdBy: true, outputJsonRaw: true },
+        });
+        const o = job?.outputJsonRaw;
+        if (
+          !job ||
+          job.createdBy !== CREATEUR_DEPOT ||
+          job.status !== "needs_review" ||
+          !o ||
+          typeof o !== "object" ||
+          Array.isArray(o)
+        )
+          return "etat_change" as const;
+        const sortie = o as Record<string, unknown>;
+        if (verificationEnCours(sortie, maintenant)) return "etat_change" as const;
+        if ((await tx.article.count({ where: { generatedByJobId: jobId } })) > 0)
+          return "etat_change" as const;
+        const fiche = await tx.reviewQueue.updateMany({
+          where: { jobId, status: "pending" },
+          data: { reviewNotes: d.note.slice(0, 1000) },
+        });
+        if (fiche.count === 0) return "etat_change" as const;
+        // Ni statut, ni file, ni coût : le texte et ses scores seulement.
+        await tx.contentGenJob.update({
+          where: { id: jobId },
+          data: {
+            outputJsonRaw: d.fusionner(sortie) as never,
+            qualityScore: d.scores.quality,
+            seoScore: d.scores.seo,
+            readabilityScore: d.scores.readability,
+            doctrineCheckPassed: d.scores.doctrinePassee,
+          },
+        });
+        return "ecrit" as const;
+      });
+      if (r === "ecrit" && d.verdictPorte) {
+        // Nouveau verdict de la porte (mode ombre) : l'ancien reste au registre. Jamais bloquant.
+        const v = d.verdictPorte;
+        await prisma.contentQualityVerdict
+          .create({
+            data: {
+              jobId,
+              contentKind: v.contentKind,
+              versionPorte: v.versionPorte,
+              mode: v.mode,
+              verdict: v.verdict,
+              note: v.note,
+              criteres: v.criteres as never,
+              seuilsFiges: v.seuilsFiges as never,
+            },
+          })
+          .catch(() => undefined);
+      }
+      return r;
     },
   };
 }
