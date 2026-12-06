@@ -47,7 +47,7 @@ describe("CGV v3 publiées : variante normale (environnement non défini)", () =
       "(délai : valeur fixée au devis ; à défaut : 60 jours) suivant le jour de la journée",
     );
     expect(t).toContain(
-      "(montant déduit : valeur fixée au devis ; à défaut : le prix HT de la journée, hors frais de déplacement) est déduit",
+      "(montant déduit : valeur fixée au devis ; à défaut : le prix HT de la journée) est déduit",
     );
   });
 
