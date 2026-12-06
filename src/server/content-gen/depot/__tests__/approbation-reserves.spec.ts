@@ -74,9 +74,9 @@ describe("approuver.ts --malgre-reserves --motif", () => {
     const appel = (p.approuver as ReturnType<typeof vi.fn>).mock.calls[0]!;
     expect(appel[0]).toBe("r1");
     expect(appel[1]).toBe("u1");
-    const opts = appel[2] as { sortie: Record<string, unknown>; notes: string };
-    expect(opts.sortie.derogationReserves).toMatchObject({ par: "u1", motif: MOTIF });
-    expect(opts.sortie.factCheckClaudePasse).toBeUndefined();
+    const opts = appel[2] as { derogation: Record<string, unknown>; notes: string };
+    expect(opts.derogation).toMatchObject({ par: "u1", motif: MOTIF });
+    expect(JSON.stringify(opts)).not.toContain("factCheckClaudePasse");
     expect(opts.notes).toMatch(/malgré les réserves/i);
     expect(p.journaliser).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -134,6 +134,7 @@ describe("approuver.ts --malgre-reserves --motif", () => {
         nonVerifiees: 1,
         phrases: ["P"],
         empreinte: "e",
+        empreinteReserves: "r",
       },
     });
     expect(e.entree.action).toBe("content-gen.review.approve-malgre-reserves");

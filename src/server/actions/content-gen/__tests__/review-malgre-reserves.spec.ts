@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const authMock = vi.fn();
 const reviewFindUnique = vi.fn();
 const reviewUpdateMany = vi.fn();
+const jobFindUnique = vi.fn();
 const jobUpdate = vi.fn();
 const activityLog = vi.fn();
 const queueAdd = vi.fn();
@@ -15,7 +16,10 @@ vi.mock("@/lib/rate-limit", () => ({
 vi.mock("@/lib/prisma", () => {
   const tx = {
     reviewQueue: { updateMany: (a: unknown) => reviewUpdateMany(a) },
-    contentGenJob: { update: (a: unknown) => jobUpdate(a) },
+    contentGenJob: {
+      update: (a: unknown) => jobUpdate(a),
+      findUnique: (a: unknown) => jobFindUnique(a),
+    },
   };
   return {
     prisma: {
@@ -45,7 +49,8 @@ vi.mock("@/server/content-gen/quality/barrieres-publication", () => ({
     v.map((x) => `${x.code}@${x.champ}`).join(", "),
 }));
 
-import { approveReviewMalgreReserves } from "../review";
+import { approveReviewMalgreReserves as approuver } from "../review";
+import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 
 const MOTIF =
   "Relu à la main : sources vues sur le site officiel, phrases gardées en connaissance.";
@@ -73,6 +78,10 @@ const fiche = (output: unknown, status = "pending") => ({
   jobId: "job-1",
   job: { id: "job-1", contentType: "blog_article", outputJsonRaw: output },
 });
+function vue(o: unknown = AVEC_RESERVE): string {
+  const a = analyserReserves(o);
+  return a.etat === "avec_reserve" ? a.empreinteReserves : "0".repeat(64);
+}
 const session = (role: string) => ({ user: { id: "u-1", email: "will@axion-ia.com", role } });
 
 beforeEach(() => {
@@ -80,6 +89,7 @@ beforeEach(() => {
   process.env.REDIS_URL = "redis://test.invalid:6379";
   authMock.mockResolvedValue(session("super_admin"));
   reviewFindUnique.mockResolvedValue(fiche(AVEC_RESERVE));
+  jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: AVEC_RESERVE });
   reviewUpdateMany.mockResolvedValue({ count: 1 });
   jobUpdate.mockResolvedValue({});
   queueAdd.mockResolvedValue({});
@@ -88,7 +98,7 @@ beforeEach(() => {
 
 describe("approveReviewMalgreReserves", () => {
   it("cas nominal : marqueur, fiche approuvée, publication enfilée, journal complet", async () => {
-    await approveReviewMalgreReserves("rev-1", MOTIF);
+    await approuver("rev-1", MOTIF, vue());
     const maj = jobUpdate.mock.calls[0]![0] as { data: { outputJsonRaw: Record<string, unknown> } };
     expect(maj.data.outputJsonRaw.derogationReserves).toMatchObject({ par: "u-1", motif: MOTIF });
     expect(maj.data.outputJsonRaw.factCheckClaudePasse).toBeUndefined();
@@ -117,7 +127,7 @@ describe("approveReviewMalgreReserves", () => {
   it("rôle insuffisant (admin, editor) : refus, rien d'écrit", async () => {
     for (const role of ["admin", "editor"]) {
       authMock.mockResolvedValue(session(role));
-      await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow();
+      await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
     }
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
@@ -125,20 +135,20 @@ describe("approveReviewMalgreReserves", () => {
 
   it("non connecté : refus", async () => {
     authMock.mockResolvedValue(null);
-    await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow();
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
   });
 
   it("motif absent ou trop court : refus", async () => {
-    await expect(approveReviewMalgreReserves("rev-1", "")).rejects.toThrow(/motif/i);
-    await expect(approveReviewMalgreReserves("rev-1", "ok pour moi")).rejects.toThrow(/motif/i);
+    await expect(approuver("rev-1", "", vue())).rejects.toThrow(/motif/i);
+    await expect(approuver("rev-1", "ok pour moi", vue())).rejects.toThrow(/motif/i);
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
   it("affirmation contredite : refus", async () => {
     const o = JSON.parse(JSON.stringify(AVEC_RESERVE));
     o.barrieresRelecture[0].detail.contredites = 1;
-    reviewFindUnique.mockResolvedValue(fiche(o));
-    await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow(/contredite/i);
+    jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: o });
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/contredite/i);
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
@@ -150,29 +160,49 @@ describe("approveReviewMalgreReserves", () => {
         barrieresRelecture: [{ code: "fact-check-claude", detail: { erreur: true } }],
       },
     ]) {
-      reviewFindUnique.mockResolvedValue(fiche(o));
-      await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow();
+      jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: o });
+      await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
     }
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 
   it("garde échouée (interdit de publication dans le texte) : refus avant écriture", async () => {
     doctrine.mockReturnValue([{ code: "PRIX", champ: "corps", extrait: "1 490 €" }]);
-    await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow(/interdit/i);
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/interdit/i);
     expect(reviewUpdateMany).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
+  it("réserves changées entre l'affichage et l'envoi : refus, rien d'écrit", async () => {
+    const autre = JSON.parse(JSON.stringify(AVEC_RESERVE));
+    autre.barrieresRelecture[0].detail.non_verifiees = 6;
+    jobFindUnique.mockResolvedValue({ contentType: "blog_article", outputJsonRaw: autre });
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/changé/i);
+    expect(reviewUpdateMany).not.toHaveBeenCalled();
+    expect(jobUpdate).not.toHaveBeenCalled();
+  });
+
+  it("empreinte absente ou mal formée : refus", async () => {
+    await expect(approuver("rev-1", MOTIF, "")).rejects.toThrow();
+  });
+
+  it("journal : l'identifiant de fiche (cuid) n'est jamais passé en target_id (UUID)", async () => {
+    await approuver("rev-1", MOTIF, vue());
+    const j = activityLog.mock.calls[0]![0] as { targetId: unknown; changes: { reviewId: string } };
+    expect(j.targetId).toBeNull();
+    expect(j.changes.reviewId).toBe("rev-1");
+  });
+
   it("fiche déjà traitée (course) : refus, aucun marqueur conservé, rien d'enfilé", async () => {
     reviewUpdateMany.mockResolvedValue({ count: 0 });
-    await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow();
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow();
     expect(jobUpdate).not.toHaveBeenCalled();
     expect(queueAdd).not.toHaveBeenCalled();
   });
 
   it("sans file de publication : refus avant toute écriture", async () => {
     delete process.env.REDIS_URL;
-    await expect(approveReviewMalgreReserves("rev-1", MOTIF)).rejects.toThrow(/file/i);
+    await expect(approuver("rev-1", MOTIF, vue())).rejects.toThrow(/file/i);
     expect(reviewUpdateMany).not.toHaveBeenCalled();
   });
 });

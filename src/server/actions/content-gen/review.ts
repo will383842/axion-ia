@@ -57,6 +57,8 @@ const ReviewPageSchema = z.number().int().min(1).max(100_000);
 const ScoreSchema = z.number().min(0).max(100);
 const LimitSchema = z.number().int().min(1).max(500);
 
+const UUID_JOURNAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue`;
 }
@@ -279,10 +281,17 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
  * qualité et ses contrôles écrits) : cette action ne publie rien elle-même. La mention IA de l'article
  * publié n'est pas concernée.
  */
-export async function approveReviewMalgreReserves(id: string, motif: string): Promise<void> {
+export async function approveReviewMalgreReserves(
+  id: string,
+  motif: string,
+  empreinteReservesVue: string,
+): Promise<void> {
   const session = await requireAdmin();
   if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
   ReviewIdSchema.parse(id);
+  if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
+    throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
+  }
   if (typeof motif !== "string" || motif.length > MOTIF_MAX_CARACTERES * 2) {
     throw new Error("motif invalide");
   }
@@ -302,30 +311,35 @@ export async function approveReviewMalgreReserves(id: string, motif: string): Pr
     });
     if (!review) throw new Error("review_not_found");
     if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
-    const sortie = review.job.outputJsonRaw;
     const maintenant = new Date();
-    const d = demanderDerogation({
-      sortie,
-      role: session.role,
-      userId: session.userId,
-      email: session.email,
-      motif,
-      maintenant,
-    });
-    if (!d.ok) throw new Error(d.raison);
-    // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
-    const brut = sortie as Record<string, unknown>;
-    const fautes = controlerSurfacePublication(brut, {
-      actualite: review.job.contentType === "blog_from_rss",
-      financementPublicAutorise: financementPublicAutoriseAujourdhui(),
-    });
-    if (fautes.length > 0) {
-      throw new Error(
-        `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
-      );
-    }
-    // Fiche approuvée ET marqueur posé, ou rien : une fiche déjà transitionnée n'écrit aucun marqueur.
-    const approuvee = await prisma.$transaction(async (tx) => {
+    // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
+    // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
+    const issue = await prisma.$transaction(async (tx) => {
+      const frais = await tx.contentGenJob.findUnique({
+        where: { id: review.job.id },
+        select: { contentType: true, outputJsonRaw: true },
+      });
+      const sortie = frais?.outputJsonRaw;
+      const d = demanderDerogation({
+        sortie,
+        role: session.role,
+        userId: session.userId,
+        email: session.email,
+        motif,
+        maintenant,
+        empreinteReservesVue,
+      });
+      if (!d.ok) throw new Error(d.raison);
+      // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
+      const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
+        actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
+        financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+      });
+      if (fautes.length > 0) {
+        throw new Error(
+          `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
+        );
+      }
       const res = await tx.reviewQueue.updateMany({
         where: { id, status: "pending" },
         data: {
@@ -335,25 +349,29 @@ export async function approveReviewMalgreReserves(id: string, motif: string): Pr
           reviewedAt: maintenant,
         },
       });
-      if (res.count === 0) return false;
+      if (res.count === 0) return null;
       await tx.contentGenJob.update({
         where: { id: review.job.id },
         data: { outputJsonRaw: d.sortie as never },
       });
-      return true;
+      return d.derogation;
     });
-    if (!approuvee) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    const derogation = issue;
     await enqueuePublish(id, true);
     await logActivity({
       session,
       action: "content-gen.review.approve-malgre-reserves",
       targetType: "ReviewQueue",
-      targetId: id,
+      // `target_id` est un @db.Uuid et la fiche porte un cuid : un cuid ferait lever l'écriture (avalée).
+      targetId: UUID_JOURNAL.test(id) ? id : null,
       changes: {
         transition: "pending→approved",
-        motif: d.derogation.motif,
-        phrasesNonVerifiees: d.derogation.phrases,
-        nonVerifiees: d.derogation.nonVerifiees,
+        reviewId: id,
+        jobId: review.job.id,
+        motif: derogation.motif,
+        phrasesNonVerifiees: derogation.phrases,
+        nonVerifiees: derogation.nonVerifiees,
         userId: session.userId,
         email: session.email,
         le: maintenant.toISOString(),

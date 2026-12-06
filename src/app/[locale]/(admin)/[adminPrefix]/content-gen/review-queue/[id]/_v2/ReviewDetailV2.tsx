@@ -87,7 +87,11 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     "use server";
     // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
     if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
-    await approveReviewMalgreReserves(id, String(formData.get("motif") ?? ""));
+    await approveReviewMalgreReserves(
+      id,
+      String(formData.get("motif") ?? ""),
+      String(formData.get("reserves") ?? ""),
+    );
   }
   const session = await auth();
   const reserves =
@@ -278,6 +282,7 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
                 ))}
               </ul>
             ) : null}
+            <input type="hidden" name="reserves" value={reserves.empreinteReserves} />
             <div className="admin-field">
               <label htmlFor="reserves-motif" className="admin-label">
                 Motif (obligatoire, 30 caractères au moins) : il sera enregistré avec votre nom et

@@ -128,6 +128,30 @@ describe("demanderDerogation", () => {
   });
 });
 
+describe("réserves changées / vérification en cours (relecture c6)", () => {
+  it("vérification en cours (début sans fin) : pas une réserve", () => {
+    const s = sortieAvecReserve({ verificationDepot: { debutLe: "2026-12-06T09:00:00Z" } });
+    expect(analyserReserves(s).etat).toBe("pas_de_reserve");
+  });
+  it("empreinte des réserves vues différente : refus", () => {
+    const r = demande(sortieAvecReserve(), { empreinteReservesVue: "0".repeat(64) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.code).toBe("reserves_changees");
+    const a = analyserReserves(sortieAvecReserve());
+    if (a.etat !== "avec_reserve") throw new Error("inattendu");
+    expect(demande(sortieAvecReserve(), { empreinteReservesVue: a.empreinteReserves }).ok).toBe(
+      true,
+    );
+  });
+  it("nouvelle vérification après l'approbation (autres réserves) : marqueur ignoré", () => {
+    const r = demande(sortieAvecReserve());
+    if (!r.ok) throw new Error("inattendu");
+    const s = r.sortie as ReturnType<typeof sortieAvecReserve>;
+    (s.barrieresRelecture[0]!.detail as Record<string, unknown>).non_verifiees = 6;
+    expect(derogationReservesValide(s, "u-1")).toBeNull();
+  });
+});
+
 describe("derogationReservesValide (relue par le point final)", () => {
   const fait = () => {
     const r = demande(sortieAvecReserve());

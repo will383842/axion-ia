@@ -48,15 +48,16 @@ export interface PortsApprobation {
   readonly fileDisponible: () => boolean;
   /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
   /**
-   * `options` seulement pour « publier malgré les réserves » : la sortie du job enrichie du marqueur
-   * et la note de la fiche, écrites avec l'approbation (même transaction côté ports réels).
+   * `options` seulement pour « publier malgré les réserves » : le marqueur et la note de la fiche,
+   * écrits avec l'approbation (même transaction côté ports réels, qui relisent la sortie fraîche du job
+   * et refusent si les réserves ont changé depuis l'analyse).
    */
   readonly approuver: (
     reviewId: string,
     validateurId: string,
     options?: {
       readonly jobId: string;
-      readonly sortie: unknown;
+      readonly derogation: DerogationReserves;
       readonly notes: string;
     },
   ) => Promise<boolean>;
@@ -141,7 +142,6 @@ export async function approuverJobDepose(
 
   // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).
   let derogation: DerogationReserves | null = null;
-  let sortieMarquee: unknown = null;
   if (entree.malgreReserves) {
     const d = demanderDerogation({
       sortie: job.sortie,
@@ -153,7 +153,6 @@ export async function approuverJobDepose(
     });
     if (!d.ok) return refus(sujet.id, cle, [d.raison]);
     derogation = d.derogation;
-    sortieMarquee = d.sortie;
   }
 
   // Information, jamais un contournement : le worker tranche seul à la publication.
@@ -181,7 +180,7 @@ export async function approuverJobDepose(
   const ok = derogation
     ? await ports.approuver(job.review.id, v.id, {
         jobId: job.id,
-        sortie: sortieMarquee,
+        derogation,
         notes: resumeDerogation(derogation).slice(0, 1000),
       })
     : await ports.approuver(job.review.id, v.id);

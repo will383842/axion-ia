@@ -32,10 +32,17 @@ export interface DerogationReserves {
   readonly phrases: ReadonlyArray<string>;
   /** Empreinte du texte jugé : un texte modifié depuis annule la dérogation. */
   readonly empreinte: string;
+  /** Empreinte des réserves vues par la personne : une nouvelle vérification l'annule. */
+  readonly empreinteReserves: string;
 }
 
 export type ReservesFaits =
-  | { readonly etat: "avec_reserve"; readonly nonVerifiees: number; readonly phrases: string[] }
+  | {
+      readonly etat: "avec_reserve";
+      readonly nonVerifiees: number;
+      readonly phrases: string[];
+      readonly empreinteReserves: string;
+    }
   | { readonly etat: "contredite" }
   | { readonly etat: "pas_de_reserve" };
 
@@ -54,6 +61,9 @@ export function analyserReserves(sortie: unknown): ReservesFaits {
   const b = barrieres.map(obj).find((x) => x?.code === CODE_BARRIERE_FAITS);
   const d = obj(b?.detail);
   if (!d || d.erreur === true) return { etat: "pas_de_reserve" };
+  // Vérification en cours (début sans fin) : le verdict enregistré est celui d'avant.
+  const v = obj(s.verificationDepot);
+  if (v && v.finLe === undefined) return { etat: "pas_de_reserve" };
   const constats = Array.isArray(d.constats) ? d.constats.map(obj) : [];
   if (constats.some((c) => c?.statut === "refutee")) return { etat: "contredite" };
   const { contredites, non_verifiees: non } = d;
@@ -68,7 +78,10 @@ export function analyserReserves(sortie: unknown): ReservesFaits {
     .filter((c) => c?.statut === "non-verifiee" && typeof c.affirmation === "string")
     .slice(0, MAX_PHRASES)
     .map((c) => (c!.affirmation as string).slice(0, MAX_PHRASE));
-  return { etat: "avec_reserve", nonVerifiees: non, phrases };
+  const empreinteReserves = createHash("sha256")
+    .update(JSON.stringify([non, phrases]))
+    .digest("hex");
+  return { etat: "avec_reserve", nonVerifiees: non, phrases, empreinteReserves };
 }
 
 /** Empreinte du texte vérifié (mêmes champs que `texteAVerifier` du dépôt). */
@@ -85,7 +98,7 @@ export type ResultatDemande =
   | { readonly ok: true; readonly derogation: DerogationReserves; readonly sortie: unknown }
   | {
       readonly ok: false;
-      readonly code: "role" | "motif" | "contredite" | "pas_de_reserve";
+      readonly code: "role" | "motif" | "contredite" | "pas_de_reserve" | "reserves_changees";
       readonly raison: string;
     };
 
@@ -97,6 +110,8 @@ export function demanderDerogation(a: {
   readonly email: string;
   readonly motif: string;
   readonly maintenant: Date;
+  /** Empreinte des réserves affichées à la personne ; si elle a changé depuis, refus. */
+  readonly empreinteReservesVue?: string;
 }): ResultatDemande {
   if (a.role !== "super_admin") {
     return { ok: false, code: "role", raison: "Réservé au rôle super_admin." };
@@ -126,6 +141,14 @@ export function demanderDerogation(a: {
         "La vérification des faits n'a pas rendu « avec réserve » (absente, en erreur, déjà réussie ou de forme inconnue) : rien à déroger.",
     };
   }
+  if (a.empreinteReservesVue !== undefined && a.empreinteReservesVue !== r.empreinteReserves) {
+    return {
+      ok: false,
+      code: "reserves_changees",
+      raison:
+        "Les réserves ont changé depuis l'affichage (nouvelle vérification) : relisez-les, puis recommencez.",
+    };
+  }
   const derogation: DerogationReserves = {
     par: a.userId,
     parEmail: a.email,
@@ -134,6 +157,7 @@ export function demanderDerogation(a: {
     nonVerifiees: r.nonVerifiees,
     phrases: r.phrases,
     empreinte: empreinteTexte(a.sortie),
+    empreinteReserves: r.empreinteReserves,
   };
   return {
     ok: true,
@@ -159,6 +183,7 @@ export function derogationReservesValide(
   if (m.empreinte !== empreinteTexte(s)) return null;
   const r = analyserReserves(s);
   if (r.etat !== "avec_reserve") return null;
+  if (m.empreinteReserves !== r.empreinteReserves) return null;
   return {
     par: m.par,
     parEmail: typeof m.parEmail === "string" ? m.parEmail : "",
@@ -167,6 +192,7 @@ export function derogationReservesValide(
     nonVerifiees: r.nonVerifiees,
     phrases: r.phrases,
     empreinte: m.empreinte as string,
+    empreinteReserves: r.empreinteReserves,
   };
 }
 
