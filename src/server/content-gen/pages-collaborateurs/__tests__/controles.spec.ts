@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest";
+import { controlerSection, retenirSections, type CodeConstat } from "../controles";
+
+const O =
+  "Je suis conseillère dans le bâtiment depuis longtemps. Je présente Axion-IA.com aux dirigeants de ma région.";
+const opts = { max: 800, villePropre: "Lyon" };
+const c = (id: string, a: string, o = O, p = opts) => controlerSection(id, o, a, p);
+
+describe("controlerSection : un cas par constat", () => {
+  const cas: Array<[CodeConstat, () => CodeConstat[]]> = [
+    ["vide", () => c("presentation", "   ")],
+    ["trop_long", () => c("presentation", O + " " + O)],
+    ["trop_court", () => c("presentation", "Je suis conseillère.")],
+    ["chiffre_nouveau", () => c("presentation", O.replace("longtemps", "12 ans"))],
+    ["prix", () => c("presentation", O + " Le prix est ouvert.")],
+    ["coordonnee", () => c("presentation", O + " Écrivez à a@b.fr")],
+    ["mot_interdit", () => c("presentation", O.replace("conseillère", "commerciale"))],
+    ["grenoble", () => c("presentation", O.replace("ma région", "Grenoble"))],
+    ["tutoiement", () => c("presentation", O + " Tu sais que tes projets, tu les réussis.")],
+    ["mention_ia", () => c("presentation", O + " Texte générée par IA.")],
+    ["balise", () => c("presentation", O + " <b>x</b>")],
+    ["question_interdite", () => c("terrain_phrase", "x")],
+    ["section_inconnue", () => c("apport", "x")],
+  ];
+  for (const [code, f] of cas) {
+    it(`${code}`, () => expect(f()).toContain(code));
+  }
+
+  it("« 490 € » ⇒ prix", () => expect(c("presentation", O + " 490 €")).toContain("prix"));
+  it("« générée par IA » ⇒ mention_ia", () =>
+    expect(c("presentation", O + " Page générée par IA")).toContain("mention_ia"));
+  it("Grenoble sur une fiche de Grenoble : permis", () => {
+    expect(
+      c("presentation", O.replace("ma région", "Grenoble"), O, {
+        max: 800,
+        villePropre: "Grenoble",
+      }),
+    ).not.toContain("grenoble");
+  });
+  it("un texte fidèle passe", () => {
+    expect(
+      c(
+        "presentation",
+        O.replace("longtemps", "depuis des années").replace("depuis depuis", "depuis"),
+      ),
+    ).toEqual([]);
+  });
+  it("origine courte : pas de trop_court", () => {
+    expect(
+      controlerSection("intitule", "Conseillère à Lyon", "Conseillère", {
+        max: 120,
+        villePropre: "Lyon",
+      }),
+    ).not.toContain("trop_court");
+  });
+});
+
+describe("retenirSections", () => {
+  it("garde l'origine de la seule section fautive", () => {
+    const origine = {
+      presentation: O,
+      chemin_ia: "Un client artisan a gagné du temps avec un outil d'IA et cela m'a donné envie.",
+    };
+    const amelioree = {
+      presentation: O + " 490 €",
+      chemin_ia:
+        "Un client artisan a gagné du temps avec un outil d'IA, et cela m'a vraiment donné envie.",
+      terrain_phrase: "x",
+      inconnue: "y",
+    };
+    const r = retenirSections(origine, amelioree, { villePropre: "Lyon" });
+    expect(r.retenues["presentation"]).toBe(O);
+    expect(r.retenues["chemin_ia"]).toBe(amelioree.chemin_ia);
+    expect(r.constats["presentation"]).toContain("prix");
+    expect(r.constats["terrain_phrase"]).toEqual(["question_interdite"]);
+    expect(r.constats["inconnue"]).toEqual(["section_inconnue"]);
+    expect(r.retenues).not.toHaveProperty("terrain_phrase");
+    expect(r.retenues).not.toHaveProperty("inconnue");
+  });
+  it("une section oubliée par le modèle garde l'origine", () => {
+    const r = retenirSections({ presentation: O }, {}, { villePropre: null });
+    expect(r.retenues["presentation"]).toBe(O);
+    expect(r.constats["presentation"]).toEqual(["vide"]);
+  });
+  it("une section vide à l'origine n'est pas retenue", () => {
+    expect(
+      retenirSections({ presentation: "" }, { presentation: "x" }, { villePropre: null }).retenues,
+    ).toEqual({});
+  });
+});
