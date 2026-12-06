@@ -51,16 +51,23 @@ describe("etatRappel : une ligne par règle (T-E1)", () => {
     });
   });
 
-  it.each(["archivee", "opposition", "repondu_ailleurs"])("1 · relancesMotif %s → termine (arret)", (m) => {
-    expect(etatRappel(ligne({ relancesMotif: m }), CONTEXTE, PENDANT)).toMatchObject({
-      phase: "termine",
-      motifFin: "arret",
-    });
-  });
+  it.each(["archivee", "opposition", "repondu_ailleurs"])(
+    "1 · relancesMotif %s → termine (arret)",
+    (m) => {
+      expect(etatRappel(ligne({ relancesMotif: m }), CONTEXTE, PENDANT)).toMatchObject({
+        phase: "termine",
+        motifFin: "arret",
+      });
+    },
+  );
 
   it("1 · relance2At posée ET rappel d'Axion-IA.com → termine (relances_finies)", () => {
     const e = etatRappel(
-      ligne({ relance2At: paris("2026-12-16T10:00"), rappelAxionAt: APRES, rappelAxionIssue: "pas_joint" }),
+      ligne({
+        relance2At: paris("2026-12-16T10:00"),
+        rappelAxionAt: APRES,
+        rappelAxionIssue: "pas_joint",
+      }),
       CONTEXTE,
       paris("2026-12-17T10:00"),
     );
@@ -82,7 +89,11 @@ describe("etatRappel : une ligne par règle (T-E1)", () => {
   });
 
   it("2 · rappelAxionIssue joint → rappele par axion", () => {
-    const e = etatRappel(ligne({ rappelAxionAt: PENDANT, rappelAxionIssue: "joint" }), CONTEXTE, PENDANT);
+    const e = etatRappel(
+      ligne({ rappelAxionAt: PENDANT, rappelAxionIssue: "joint" }),
+      CONTEXTE,
+      PENDANT,
+    );
     expect(e).toMatchObject({ phase: "rappele", rang: 5, rappelePar: "axion" });
   });
 
@@ -97,17 +108,24 @@ describe("etatRappel : une ligne par règle (T-E1)", () => {
   });
 
   it("3 · pas_joint → relance, sous-état j2_prevue", () => {
-    const e = etatRappel(ligne({ rappelAxionAt: APRES, rappelAxionIssue: "pas_joint" }), CONTEXTE, APRES);
+    const e = etatRappel(
+      ligne({ rappelAxionAt: APRES, rappelAxionIssue: "pas_joint" }),
+      CONTEXTE,
+      APRES,
+    );
     expect(e).toMatchObject({ phase: "relance", rang: 4, sousEtat: "j2_prevue" });
   });
 
   it("3 · pas_joint + relance1At → j2_envoyee ; + relance2At → termine (relances_finies)", () => {
     const base = { rappelAxionAt: APRES, rappelAxionIssue: "pas_joint" as const };
     const maintenant = paris("2026-12-17T10:00");
-    expect(etatRappel(ligne({ ...base, relance1At: APRES }), CONTEXTE, maintenant).sousEtat).toBe("j2_envoyee");
-    expect(etatRappel(ligne({ ...base, relance1At: APRES, relance2At: APRES }), CONTEXTE, maintenant).phase).toBe(
-      "termine",
+    expect(etatRappel(ligne({ ...base, relance1At: APRES }), CONTEXTE, maintenant).sousEtat).toBe(
+      "j2_envoyee",
     );
+    expect(
+      etatRappel(ligne({ ...base, relance1At: APRES, relance2At: APRES }), CONTEXTE, maintenant)
+        .phase,
+    ).toBe("termine");
   });
 
   it("4 · fenêtre ouverte → fenetre, avec le reste en minutes ouvrées", () => {
@@ -143,7 +161,11 @@ describe("etatRappel : cas particuliers", () => {
 
   it("repriseAt posé pendant la fenêtre (Will reprend la main) → axion_maintenant, début = repriseAt", () => {
     const reprise = paris("2026-12-07T11:30");
-    const e = etatRappel(ligne({ repriseAt: reprise, repriseMotif: "will" }), CONTEXTE, paris("2026-12-07T12:00"));
+    const e = etatRappel(
+      ligne({ repriseAt: reprise, repriseMotif: "will" }),
+      CONTEXTE,
+      paris("2026-12-07T12:00"),
+    );
     expect(e.phase).toBe("axion_maintenant");
     expect(e.debutTour).toEqual(reprise);
     expect(e.minutesOuvreesTourAxion).toBe(30);

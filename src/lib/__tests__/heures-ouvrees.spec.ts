@@ -33,7 +33,9 @@ describe("heures ouvrées : ajouterMinutesOuvrees (T-C1)", () => {
 
   it("9 h pile compte comme ouvert", () => {
     // 10 h à Paris = 09:00Z en hiver.
-    expect(ajouterMinutesOuvrees(paris("2026-12-08T09:00"), 60).toISOString()).toBe("2026-12-08T09:00:00.000Z");
+    expect(ajouterMinutesOuvrees(paris("2026-12-08T09:00"), 60).toISOString()).toBe(
+      "2026-12-08T09:00:00.000Z",
+    );
   });
 });
 

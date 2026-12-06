@@ -29,7 +29,8 @@ describe("T-G2 : aucune mesure de la personne", () => {
   it("le type EtatRappel n'a aucune clé de durée autre que les deux permises", () => {
     const bloc = /export interface EtatRappel\s*\{([\s\S]*?)\n\}/.exec(source);
     expect(bloc, "interface EtatRappel introuvable").not.toBeNull();
-    const cles = [...(bloc as RegExpExecArray)[1].matchAll(/^\s*(\w+)\??\s*:/gm)].map((m) => m[1]);
+    const corps = (bloc as RegExpExecArray)[1] ?? "";
+    const cles = [...corps.matchAll(/^\s*(\w+)\??\s*:/gm)].map((m) => String(m[1]));
     expect(cles.length).toBeGreaterThan(5);
     const durees = cles.filter((c) => /delai|minutes|duree|moyenne|taux/i.test(c));
     expect(durees.sort()).toEqual(["minutesOuvreesRestantes", "minutesOuvreesTourAxion"]);
