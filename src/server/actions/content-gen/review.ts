@@ -9,6 +9,16 @@
 
 "use server";
 
+import {
+  MOTIF_MAX_CARACTERES,
+  demanderDerogation,
+  resumeDerogation,
+} from "@/server/content-gen/fact-check/derogation-reserves";
+import {
+  controlerSurfacePublication,
+  resumerViolations,
+} from "@/server/content-gen/quality/barrieres-publication";
+import { financementPublicAutoriseAujourdhui } from "@/server/content-gen/quality/doctrine-check";
 import { exigeRelectureHumaine } from "@/server/content-gen/quality/relecture-journee-ia";
 import { relectureExigeeParOrigine } from "@/server/content-gen/quality/relecture-obligatoire";
 import { publicationSansPreuveFactCheck } from "@/server/content-gen/fact-check/fact-check-claude-drapeau";
@@ -46,6 +56,8 @@ const ReviewNotesRequiredSchema = z.string().min(1).max(5000);
 const ReviewPageSchema = z.number().int().min(1).max(100_000);
 const ScoreSchema = z.number().min(0).max(100);
 const LimitSchema = z.number().int().min(1).max(500);
+
+const UUID_JOURNAL = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function adminBase(): string {
   return `/fr/${process.env.ADMIN_URL_PREFIX ?? "admin"}/content-gen/review-queue`;
@@ -253,6 +265,123 @@ export async function approveReview(id: string, notes?: string): Promise<void> {
     revalidatePath(adminBase());
   } catch (e) {
     Sentry.captureException(e, { tags: { area: "content-gen", action: "approveReview" } });
+    throw e;
+  }
+}
+
+/**
+ * « Publier malgré les réserves » (décision de Will, 2026-12-06). Réservé au super_admin, avec un motif
+ * écrit, et SEULEMENT si la vérification des faits a rendu « avec réserve » (0 affirmation contredite,
+ * au moins une non vérifiée). Jamais si une affirmation est contredite, si la vérification n'a pas eu lieu
+ * ou si le texte porte un interdit de publication.
+ *
+ * Le marqueur `derogationReserves` est écrit dans la sortie du job (JSON existant, aucune migration) en
+ * même temps que l'approbation ; la preuve `factCheckClaudePasse` n'est JAMAIS posée. Le worker de
+ * publication rejoue TOUTES les autres gardes (coupe-circuit, fenêtre horaire, plafond du jour, porte
+ * qualité et ses contrôles écrits) : cette action ne publie rien elle-même. La mention IA de l'article
+ * publié n'est pas concernée.
+ */
+export async function approveReviewMalgreReserves(
+  id: string,
+  motif: string,
+  empreinteReservesVue: string,
+): Promise<void> {
+  const session = await requireAdmin();
+  if (session.role !== "super_admin") throw new Error("forbidden : réservé au super_admin");
+  ReviewIdSchema.parse(id);
+  if (typeof empreinteReservesVue !== "string" || !/^[0-9a-f]{64}$/.test(empreinteReservesVue)) {
+    throw new Error("Réserves non confirmées à l'écran : rechargez la page.");
+  }
+  if (typeof motif !== "string" || motif.length > MOTIF_MAX_CARACTERES * 2) {
+    throw new Error("motif invalide");
+  }
+  try {
+    if (!process.env.REDIS_URL) {
+      throw new Error(
+        "File de publication injoignable (REDIS_URL absent) : rien n'est approuvé, la fiche resterait approuvée sans publication.",
+      );
+    }
+    const review = await prisma.reviewQueue.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        status: true,
+        job: { select: { id: true, contentType: true, outputJsonRaw: true } },
+      },
+    });
+    if (!review) throw new Error("review_not_found");
+    if (review.status !== "pending") throw new ReviewAlreadyTransitionedError(review.status);
+    const maintenant = new Date();
+    // Tout est relu et décidé DANS la transaction, sur la sortie fraîche du job : une vérification
+    // terminée entre l'affichage et l'envoi annule la demande, et seule la clé du marqueur est ajoutée.
+    const issue = await prisma.$transaction(async (tx) => {
+      const frais = await tx.contentGenJob.findUnique({
+        where: { id: review.job.id },
+        select: { contentType: true, outputJsonRaw: true },
+      });
+      const sortie = frais?.outputJsonRaw;
+      const d = demanderDerogation({
+        sortie,
+        role: session.role,
+        userId: session.userId,
+        email: session.email,
+        motif,
+        maintenant,
+        empreinteReservesVue,
+      });
+      if (!d.ok) throw new Error(d.raison);
+      // Interdit de publication : refus d'emblée (le worker le rejoue de toute façon).
+      const fautes = controlerSurfacePublication(sortie as Record<string, unknown>, {
+        actualite: (frais?.contentType ?? review.job.contentType) === "blog_from_rss",
+        financementPublicAutorise: financementPublicAutoriseAujourdhui(),
+      });
+      if (fautes.length > 0) {
+        throw new Error(
+          `Interdit de publication dans le texte (${resumerViolations(fautes)}) : la dérogation ne s'applique pas.`,
+        );
+      }
+      const res = await tx.reviewQueue.updateMany({
+        where: { id, status: "pending" },
+        data: {
+          status: "approved",
+          reviewedBy: session.userId,
+          reviewNotes: resumeDerogation(d.derogation).slice(0, 5000),
+          reviewedAt: maintenant,
+        },
+      });
+      if (res.count === 0) return null;
+      await tx.contentGenJob.update({
+        where: { id: review.job.id },
+        data: { outputJsonRaw: d.sortie as never },
+      });
+      return d.derogation;
+    });
+    if (!issue) throw new ReviewAlreadyTransitionedError(await readReviewStatus(id));
+    const derogation = issue;
+    await enqueuePublish(id, true);
+    await logActivity({
+      session,
+      action: "content-gen.review.approve-malgre-reserves",
+      targetType: "ReviewQueue",
+      // `target_id` est un @db.Uuid et la fiche porte un cuid : un cuid ferait lever l'écriture (avalée).
+      targetId: UUID_JOURNAL.test(id) ? id : null,
+      changes: {
+        transition: "pending→approved",
+        reviewId: id,
+        jobId: review.job.id,
+        motif: derogation.motif,
+        phrasesNonVerifiees: derogation.phrases,
+        nonVerifiees: derogation.nonVerifiees,
+        userId: session.userId,
+        email: session.email,
+        le: maintenant.toISOString(),
+      },
+    });
+    revalidatePath(adminBase());
+  } catch (e) {
+    Sentry.captureException(e, {
+      tags: { area: "content-gen", action: "approveReviewMalgreReserves" },
+    });
     throw e;
   }
 }

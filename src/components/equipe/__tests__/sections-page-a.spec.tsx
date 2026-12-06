@@ -1,0 +1,146 @@
+import { describe, expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { fichePublique } from "@/lib/equipe";
+import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
+import { CAMILLE_V2, type FicheV2Fixture } from "@/lib/equipe/__fixtures__/camille-v2";
+import { THOMAS_V2 } from "@/lib/equipe/__fixtures__/thomas-v2";
+import { ProfilCollaborateur } from "../ProfilCollaborateur";
+
+vi.mock("next/image", () => ({
+  default: ({ fill: _f, priority: _p, ...props }: Record<string, unknown>) => (
+    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
+    <img {...(props as object)} />
+  ),
+}));
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...props }: { href: string; children?: unknown }) => (
+    <a href={href} {...(props as object)}>
+      {children as never}
+    </a>
+  ),
+}));
+
+const D = new Date("2026-11-01T10:00:00Z");
+
+function membre(
+  f: FicheV2Fixture,
+  ajouts: Record<string, string> = {},
+  sur: Partial<MembrePublic> = {},
+) {
+  return {
+    slug: f.prenom.toLowerCase(),
+    category: "apporteur",
+    firstName: f.prenom,
+    organizationName: null,
+    jobTitle: f.jobTitle,
+    headline: null,
+    bioMd: f.bioMd,
+    skills: [],
+    languages: [...f.languages],
+    categoryAnswers: {
+      commun: f.categoryAnswers.commun,
+      categorie: { ...f.categoryAnswers.categorie, ...ajouts },
+    },
+    questionnaireVersion: "v2",
+    linkedinUrl: null,
+    websiteUrl: null,
+    citySlug: f.ville.toLowerCase(),
+    afficherVille: true,
+    departmentCode: f.departementCode,
+    locationLabel: f.ville,
+    latitude: null,
+    longitude: null,
+    showOnMap: true,
+    photoKind: "avatar",
+    photoUrl256: null,
+    photoUrl1024: null,
+    photoAlt: null,
+    photoConsentAt: null,
+    linkedinConsentAt: null,
+    publishedAt: D,
+    updatedAt: D,
+    ...sur,
+  } as MembrePublic;
+}
+
+function rendre(m: MembrePublic, anneeArrivee?: number) {
+  const { fiche, contenu } = ficheDepuisMembre(
+    m,
+    anneeArrivee !== undefined ? { anneeArrivee } : {},
+  );
+  const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+  const c = vue.container;
+  const titres = (n: string) =>
+    Array.from(c.querySelectorAll(n)).map((h) => (h.textContent ?? "").replace(/\s+/g, " ").trim());
+  return { c, h2: titres("h2"), h3: titres("h3"), h4: titres("h4") };
+}
+
+describe("GAB-4a : sections de la personne (1)", () => {
+  it("camille-v2 : ordre et titres, accord féminin", () => {
+    const r = rendre(membre(CAMILLE_V2), 2026);
+    const ids = ["presentation", "parcours", "secteurs", "chemin-ia"].map((i) =>
+      r.c.querySelector(`#${i}`),
+    );
+    expect(ids.every(Boolean)).toBe(true);
+    const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
+    expect(
+      ordre.filter((i) => ["presentation", "parcours", "secteurs", "chemin-ia"].includes(i)),
+    ).toEqual(["presentation", "parcours", "secteurs", "chemin-ia"]);
+    expect(r.h2).toEqual(
+      expect.arrayContaining([
+        "Qui est Camille ?",
+        "Le parcours de Camille",
+        "Les secteurs que Camille connaît",
+        "Comment Camille est venue à l'IA",
+      ]),
+    );
+    expect(r.h3).toEqual(
+      expect.arrayContaining([
+        "En bref",
+        "Avant Axion-IA.com",
+        "Dans le réseau Axion-IA.com depuis 2026",
+        "Artisans du bâtiment",
+        "Négoce de matériaux",
+      ]),
+    );
+    expect(r.h4).toHaveLength(2);
+    expect(r.c.textContent).toContain("Collaboratrice du réseau Axion-IA.com");
+    expect(r.c.textContent).toContain("Le travail est réalisé par Axion-IA.com.");
+    expect(r.c.querySelectorAll("[data-origine='personne']").length).toBeGreaterThan(5);
+  });
+
+  it("thomas-v2 : accord masculin, langues", () => {
+    const r = rendre(membre(THOMAS_V2));
+    expect(r.h2).toContain("Comment Thomas est venu à l'IA");
+    expect(r.c.textContent).toContain("Collaborateur du réseau Axion-IA.com");
+    expect(r.c.textContent).toContain("Langues :anglais, espagnol");
+    expect(r.h4).toHaveLength(4);
+    expect(r.c.querySelectorAll("#secteurs h3")).toHaveLength(3);
+  });
+
+  it("chemin_ia vide : H2 absent ; année absente : H3 absent ; réseaux vides : ligne absente", () => {
+    const r = rendre(membre(CAMILLE_V2, { chemin_ia: "" }));
+    expect(r.h2.some((t) => t.startsWith("Comment Camille"))).toBe(false);
+    expect(r.h3.some((t) => t.startsWith("Dans le réseau"))).toBe(false);
+    expect(r.c.textContent).not.toContain("Réseaux :");
+    expect(r.c.textContent).not.toContain("Langues :");
+  });
+
+  it("aucun mot interdit, plan sans saut de niveau", () => {
+    const r = rendre(membre(THOMAS_V2), 2025);
+    const t = r.c.textContent ?? "";
+    for (const mot of ["couvre", "secteur attribué", "responsable de", "premier échange"]) {
+      expect(t).not.toContain(mot);
+    }
+    expect(r.c.querySelectorAll("h1")).toHaveLength(1);
+    for (const h4 of Array.from(r.c.querySelectorAll("h4"))) {
+      expect(h4.closest("section")?.querySelector("h3")).not.toBeNull();
+    }
+  });
+
+  it("fiche v1 : inchangée (pas de section v2)", () => {
+    const m = membre(CAMILLE_V2, {}, { questionnaireVersion: null });
+    const r = rendre(m);
+    expect(r.c.querySelector("#presentation")).toBeNull();
+  });
+});
