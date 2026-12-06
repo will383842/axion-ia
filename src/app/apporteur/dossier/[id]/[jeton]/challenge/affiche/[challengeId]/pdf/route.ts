@@ -10,6 +10,7 @@ import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
 import { lireAfficheChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { dispositionDemandee } from "@/lib/content-disposition";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -45,8 +46,8 @@ export async function GET(
     const vue = await lireAfficheChallenge(challengeId, jourParis(new Date()));
     if (!vue) return introuvable();
     const octets = await rendreAffichePdf(modeleAffiche(vue));
-    const telecharger = new URL(requete.url).searchParams.get("dl") === "1";
-    return reponsePdf(octets, vue.debutLe, telecharger);
+    const disposition = dispositionDemandee(requete.url);
+    return reponsePdf(octets, vue.debutLe, disposition);
   } catch {
     return introuvable();
   }

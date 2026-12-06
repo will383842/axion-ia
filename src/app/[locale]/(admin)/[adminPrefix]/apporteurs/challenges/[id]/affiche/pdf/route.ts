@@ -9,6 +9,7 @@ import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
 import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
+import { dispositionDemandee } from "@/lib/content-disposition";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { refuserSiHorsConsole } from "@/server/auth/garde-route-console";
 import { peutConsulter } from "@/server/auth/habilitations";
@@ -47,8 +48,8 @@ export async function GET(
   const vue = vueDeChallenge(c);
   try {
     const octets = await rendreAffichePdf(modeleAffiche(vue));
-    const telecharger = new URL(req.url).searchParams.get("dl") === "1";
-    return reponsePdf(octets, vue.debutLe, telecharger);
+    const disposition = dispositionDemandee(req.url);
+    return reponsePdf(octets, vue.debutLe, disposition);
   } catch {
     return refus(404, "Affiche introuvable.");
   }

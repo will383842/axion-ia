@@ -7,6 +7,7 @@
 import { type DocumentProps, Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 
 import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
+import { enTeteContentDisposition, type DispositionFichier } from "@/lib/content-disposition";
 import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 
 import type { ModeleAffiche } from "./challenge-affiche";
@@ -227,12 +228,16 @@ export function rendreAffichePdf(modele: ModeleAffiche): Promise<Buffer> {
 }
 
 /** Réponse PDF : privée, non indexée, nom de fichier clair. `?dl=1` force l'enregistrement. */
-export function reponsePdf(octets: Buffer, debutLe: string, telecharger: boolean): Response {
+export function reponsePdf(
+  octets: Buffer,
+  debutLe: string,
+  disposition: DispositionFichier,
+): Response {
   return new Response(new Uint8Array(octets), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${telecharger ? "attachment" : "inline"}; filename="${nomFichierAffiche(debutLe)}"`,
+      "Content-Disposition": enTeteContentDisposition(disposition, nomFichierAffiche(debutLe)),
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
       "Referrer-Policy": "same-origin",
