@@ -9,6 +9,7 @@ import { HeroCollaborateur } from "./HeroCollaborateur";
 import { MethodeCollaborateur } from "./MethodeCollaborateur";
 import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
+import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { BandeauAppel } from "./visuels/BandeauAppel";
@@ -208,6 +209,15 @@ export function ProfilCollaborateur({
           villes={villes}
           {...(presence.phraseLieu ? { phraseLieu: presence.phraseLieu } : {})}
           lienIndex={{ href: "/implantations", libelle: "Toutes les implantations d'Axion-IA" }}
+        />
+      ) : null}
+
+      {contenu.v2 ? (
+        <BlocAvis
+          portee={{ genre: "tous" }}
+          titre="Ce que disent les clients d'Axion-IA.com"
+          ton="chaud"
+          chapeau={`Des avis sur les prestations d'Axion-IA.com. Ils ne portent pas sur ${fiche.nom}.`}
         />
       ) : null}
 

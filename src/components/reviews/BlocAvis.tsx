@@ -19,13 +19,20 @@ import type { PorteeBloc } from "@/lib/reviews/portees";
 export async function BlocAvis({
   portee,
   titre = "Ce que disent nos clients",
+  ton,
+  chapeau,
 }: {
   portee: PorteeBloc;
   titre?: string;
+  /** `"chaud"` : liens en terracotta foncé au lieu du bleu par défaut (pages d'équipe). */
+  ton?: "chaud";
+  /** Phrase sous le H2 (facultative). */
+  chapeau?: string;
 }) {
   const { items, total, portee: retenue } = await avisPourBloc(portee);
   if (items.length === 0) return null;
 
+  const classeLien = `${ton === "chaud" ? "text-terracotta-deep" : "text-primary"} font-medium underline`;
   const titreAffiche = retenue === "departement" ? "Avis de clients du département" : titre;
   // La facette n'existe qu'à partir de FACET_MIN_COUNT avis, pour UNE seule prestation.
   const offreUnique =
@@ -35,6 +42,7 @@ export async function BlocAvis({
   return (
     <Section tone="sand">
       <h2 className="font-serif text-2xl font-semibold md:text-3xl">{titreAffiche}</h2>
+      {chapeau ? <p className="text-fg-soft mt-3 max-w-3xl leading-relaxed">{chapeau}</p> : null}
       <ul className="mt-6 grid list-none gap-6 p-0 md:grid-cols-2 lg:grid-cols-3">
         {items.slice(0, 3).map((r) => (
           <li key={r.id}>
@@ -43,7 +51,7 @@ export async function BlocAvis({
         ))}
       </ul>
       <p className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-        <Link href="/avis/charte" className="text-primary font-medium underline">
+        <Link href="/avis/charte" className={classeLien}>
           Comment nous contrôlons les avis
         </Link>
         {lienFacette ? (
@@ -52,12 +60,12 @@ export async function BlocAvis({
               pathname: "/avis/service/[service]",
               params: { service: slugFacetteOffre(lienFacette) },
             }}
-            className="text-primary font-medium underline"
+            className={classeLien}
           >
             Voir tous les avis →
           </Link>
         ) : (
-          <Link href="/avis" className="text-primary font-medium underline">
+          <Link href="/avis" className={classeLien}>
             Voir tous les avis →
           </Link>
         )}
