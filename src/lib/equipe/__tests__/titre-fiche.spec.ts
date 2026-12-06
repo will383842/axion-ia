@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
-import { ficheDepuisMembre, type MembrePublic } from "../depuis-membre";
+import { ficheDepuisMembre, metaFicheV2, type MembrePublic } from "../depuis-membre";
 import { titreFiche } from "../reponse-courte";
 import { fichePublique } from "../regles";
 
@@ -58,7 +58,8 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
     expect(
       pub.reponseQui.startsWith("Camille est une collaboratrice du réseau Axion-IA.com à Lyon."),
     ).toBe(true);
-    expect(contenu.metaDescription).toBe(pub.reponseQui);
+    // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.
+    expect(contenu.metaDescription).toBe(metaFicheV2(pub));
   });
   it("ville masquée : l'alt dit le département", () => {
     const { fiche } = ficheDepuisMembre(membre({ afficherVille: false }));
