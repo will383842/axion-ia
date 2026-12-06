@@ -140,10 +140,10 @@ export function baseSlug(parts: readonly (string | null | undefined)[]): string 
     .slice(0, 100);
 }
 
-/** Candidats dans l'ordre : base, base-catégorie, puis base-2, base-3… */
-export function candidatsSlug(base: string, category: string, max = 20): string[] {
+/** Candidats dans l'ordre : base, puis base-2, base-3… (jamais la catégorie, W7). */
+export function candidatsSlug(base: string, max = 20): string[] {
   const racine = base === "" ? "collaborateur" : base;
-  const out = [racine, `${racine}-${category.replace(/_/g, "-")}`];
+  const out = [racine];
   for (let i = 2; out.length < max; i++) out.push(`${racine}-${i}`);
   return out.map((s) => s.slice(0, 120));
 }
