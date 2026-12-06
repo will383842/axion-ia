@@ -20,6 +20,8 @@ const h = vi.hoisted(() => ({
   file: Promise.resolve() as Promise<void>,
   /** Pause dans les mouvements d'argent : sans verrou, l'autre geste s'y glisse. */
   pause: false,
+  /** Ligne de reprise déjà posée sur la commission (échec partiel d'une confirmation). */
+  repriseLiee: null as { id: string } | null,
 }));
 
 const remettreAZero = () => {
@@ -59,6 +61,7 @@ const remettreAZero = () => {
   h.reponse = {};
   h.file = Promise.resolve();
   h.pause = false;
+  h.repriseLiee = null;
 };
 // Les horloges sont fausses ici : on cède la main par micro-tâches, pas par `setTimeout`.
 const cede = async () => {
@@ -105,6 +108,7 @@ vi.mock("../resiliation", () => ({
     return h.reponse["reprise"] ?? { ok: true, message: "ok", repriseId: "rep-1" };
   }),
   verifierReprise: vi.fn(),
+  PREFIXE_PALIER_REPRISE: "reprise-de:",
 }));
 vi.mock("../avoir-client", () => ({
   prevenirAjustement: vi.fn(async (...args: unknown[]) => {
@@ -162,6 +166,7 @@ vi.mock("@/lib/prisma", () => {
     commissionApporteur: {
       findUnique: async ({ where }: { where: { id: string } }) =>
         where.id === h.commission["id"] ? { ...h.commission } : null,
+      findFirst: async () => h.repriseLiee,
     },
     activityLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
@@ -354,4 +359,76 @@ describe("garder et confirmer la reprise, lancés à la même seconde", () => {
       expect(incoherente).toBe(false);
     });
   }
+});
+
+describe("échec partiel : l'argent a bougé, la prime est restée « à reprendre »", () => {
+  it("garder est refusé, avec un message clair, si la commission est annulée", async () => {
+    h.commission["statut"] = "annulee";
+    const r = await garderPrime(PRIME, "geste commercial");
+    expect(r).toMatchObject({ ok: false, code: "commission_non_gardable" });
+    expect(r.ok === false && r.message).toContain("plus gardable");
+    expect(h.prime["statut"]).toBe("a_reprendre");
+    expect(appel("leverGelPrime")).toHaveLength(0);
+  });
+
+  it("garder est refusé si la commission est retenue", async () => {
+    h.commission["statut"] = "retenue";
+    expect(await garderPrime(PRIME, "geste commercial")).toMatchObject({
+      ok: false,
+      code: "commission_non_gardable",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+  });
+
+  it("garder est refusé si la commission versée a déjà une reprise liée", async () => {
+    h.commission["statut"] = "versee";
+    h.repriseLiee = { id: "rep-1" };
+    expect(await garderPrime(PRIME, "geste commercial")).toMatchObject({
+      ok: false,
+      code: "commission_non_gardable",
+    });
+    expect(h.prime["statut"]).toBe("a_reprendre");
+    expect(appel("leverGelPrime")).toHaveLength(0);
+  });
+
+  it("garder reste possible sur une commission versée sans reprise", async () => {
+    h.commission["statut"] = "versee";
+    expect((await garderPrime(PRIME, "geste commercial")).ok).toBe(true);
+    expect(h.prime["statut"]).toBe("validee");
+  });
+
+  it("confirmer rejoué : reprise déjà posée, jamais une seconde, et la prime se termine", async () => {
+    h.commission["statut"] = "versee";
+    h.repriseLiee = { id: "rep-1" };
+    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    expect(r.ok).toBe(true);
+    expect(appel("enregistrerReprise")).toHaveLength(0);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+
+  it("une panne de l'e-mail d'avis n'empêche pas d'écrire le statut (reprise)", async () => {
+    const { prevenirAjustement } = await import("../avoir-client");
+    vi.mocked(prevenirAjustement).mockRejectedValueOnce(new Error("relais en panne"));
+    h.commission["statut"] = "versee";
+    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    expect(r.ok).toBe(true);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+
+  it("une panne de l'e-mail d'avis n'empêche pas d'écrire le statut (annulation)", async () => {
+    const { prevenirAjustement } = await import("../avoir-client");
+    vi.mocked(prevenirAjustement).mockRejectedValueOnce(new Error("relais en panne"));
+    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    expect(r.ok).toBe(true);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
+
+  it("une panne de l'e-mail d'avis n'empêche pas d'écrire le statut (retenue)", async () => {
+    const { prevenirRetenue } = await import("../avoir-client");
+    vi.mocked(prevenirRetenue).mockRejectedValueOnce(new Error("relais en panne"));
+    h.commission["autofactureNumero"] = "AF-1";
+    const r = await confirmerReprisePrime(PRIME, "client remboursé");
+    expect(r.ok).toBe(true);
+    expect(h.prime["statut"]).toBe("reprise");
+  });
 });
