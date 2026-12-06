@@ -55,6 +55,9 @@ export const TEXTES_MA_PAGE_V2 = {
   refusRevenir: "Revenir",
   refusEtat: (date: Date) =>
     `Vous avez indiqué ne pas souhaiter de page le ${JOUR_PARIS.format(date)}. Nous ne vous en reparlerons pas.`,
+  accordTitre: "Votre page attend un nouvel accord",
+  accordTexte:
+    "Nous avons fait évoluer les pages et leur accord de publication. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
   refusAnnuler: "Finalement, je souhaite créer ma page",
   erreurs: {
     prenom: "Indiquez votre prénom seulement, sans votre nom de famille.",
