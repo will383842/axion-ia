@@ -259,6 +259,10 @@ import {
   ApporteurCoordonneesCorrigeesEmail,
   apporteurCoordonneesSubject,
 } from "./apporteur-coordonnees";
+import {
+  ApporteurPageInvitationEmail,
+  apporteurPageInvitationSubject,
+} from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
   ApporteurDemandeViaPageEmail,
@@ -765,6 +769,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-coordonnees-corrigees": {
     subject: apporteurCoordonneesSubject,
     component: ApporteurCoordonneesCorrigeesEmail,
+  },
+  "apporteur-page-invitation": {
+    subject: apporteurPageInvitationSubject,
+    component: ApporteurPageInvitationEmail,
   },
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
