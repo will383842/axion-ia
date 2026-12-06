@@ -84,7 +84,8 @@ describe("fiches.json : l'expression a disparu", () => {
       for (const c of CHAMPS_REECRITS) {
         const max = LONGUEURS_MAX[c];
         const v = f[c];
-        if (max !== null && typeof v === "string") expect(v.length, `${s} ${c}`).toBeLessThanOrEqual(max);
+        if (max !== null && typeof v === "string")
+          expect(v.length, `${s} ${c}`).toBeLessThanOrEqual(max);
       }
     }
   });
@@ -267,7 +268,9 @@ describe("reecrireChamps (sans base)", () => {
   });
 
   it("un champ contrôlé qui contient l'expression est signalé (échec), sans écriture", async () => {
-    const { d } = deps(async () => [ligne({ description: "Propre.", embeddedText: "Mise en situation" })]);
+    const { d } = deps(async () => [
+      ligne({ description: "Propre.", embeddedText: "Mise en situation" }),
+    ]);
     const b = await reecrireChamps(["a"], SRC, true, d);
     expect(d.ecrire).not.toHaveBeenCalled();
     expect(b.echecs).toBe(1);

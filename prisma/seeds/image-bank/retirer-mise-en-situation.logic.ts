@@ -393,7 +393,9 @@ export async function reecrireChamps(
         d.afficher(`   ${c.champ} : ${etat} (${c.avant} car.${suite})`);
       }
       for (const s of plan.signales) {
-        d.afficher(`   ${s} : contient encore l'expression, sans source dans fiches.json → signalé`);
+        d.afficher(
+          `   ${s} : contient encore l'expression, sans source dans fiches.json → signalé`,
+        );
         echecs++;
       }
       if (plan.refus.length > 0) {
