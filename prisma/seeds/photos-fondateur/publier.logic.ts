@@ -24,7 +24,12 @@ export interface Options {
   verifierHttp: string | null;
 }
 
-const MOTS_INTERDITS = [/mise en situation/i, /générée? par ia/i, /ia générative/i, /\d\s*(€|euros?)/i];
+const MOTS_INTERDITS = [
+  /mise en situation/i,
+  /générée? par ia/i,
+  /ia générative/i,
+  /\d\s*(€|euros?)/i,
+];
 
 export function slugCanonique(titre: string): string {
   return ensureAsciiSlug(titre);
@@ -88,7 +93,9 @@ export function tronquer(texte: string | null | undefined, n = 40): string {
 
 /** Vérifie une page publique : 200, Person présent, ni license ni creativecommons. */
 export function analyserPage(statut: number, corps: string): { ok: boolean; detail: string } {
-  const jsonld = [...corps.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)]
+  const jsonld = [
+    ...corps.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi),
+  ]
     .map((m) => m[1])
     .join("\n");
   const code200 = statut === 200;

@@ -10,13 +10,17 @@ import {
   type PhotoManifeste,
 } from "../../../prisma/seeds/photos-fondateur/publier.logic";
 
-const manifeste = JSON.parse(readFileSync(join(__dirname, "../../../prisma/seeds/photos-fondateur/manifeste.json"), "utf8")) as {
+const manifeste = JSON.parse(
+  readFileSync(join(__dirname, "../../../prisma/seeds/photos-fondateur/manifeste.json"), "utf8"),
+) as {
   photos: PhotoManifeste[];
 };
 
 describe("manifeste des photos du fondateur", () => {
   it("contient les 7 numéros attendus et passe la garde", () => {
-    expect(manifeste.photos.map((p) => p.numero).sort((a, b) => a - b)).toEqual([...NUMEROS_ATTENDUS]);
+    expect(manifeste.photos.map((p) => p.numero).sort((a, b) => a - b)).toEqual([
+      ...NUMEROS_ATTENDUS,
+    ]);
     expect(validerManifeste(manifeste)).toEqual([]);
   });
   it("refuse un alt trop court ou trop long", () => {
@@ -26,7 +30,12 @@ describe("manifeste des photos du fondateur", () => {
     expect(validerManifeste(m)).toHaveLength(2);
   });
   it("refuse les mots interdits et les montants", () => {
-    for (const mauvais of ["Mise en situation de l'atelier", "image générée par IA", "IA générative", "dès 500 €"]) {
+    for (const mauvais of [
+      "Mise en situation de l'atelier",
+      "image générée par IA",
+      "IA générative",
+      "dès 500 €",
+    ]) {
       const m = structuredClone(manifeste);
       m.photos[2]!.legende_fr = mauvais;
       expect(validerManifeste(m).length).toBeGreaterThan(0);
@@ -55,10 +64,13 @@ describe("arguments", () => {
 
 describe("nettoyage des erreurs", () => {
   it("ne garde que nom, code et première ligne tronquée", () => {
-    const err = Object.assign(new Error(`${"a".repeat(500)}\nvaleur secrète: alt='texte' SELECT *`), {
-      name: "PrismaClientKnownRequestError",
-      code: "P2000",
-    });
+    const err = Object.assign(
+      new Error(`${"a".repeat(500)}\nvaleur secrète: alt='texte' SELECT *`),
+      {
+        name: "PrismaClientKnownRequestError",
+        code: "P2000",
+      },
+    );
     const s = nettoyerErreur(err);
     expect(s).toContain("PrismaClientKnownRequestError");
     expect(s).toContain("P2000");

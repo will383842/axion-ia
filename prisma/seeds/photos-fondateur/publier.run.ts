@@ -23,9 +23,9 @@ import {
 
 async function main(): Promise<number> {
   const opts = analyserArguments(process.argv.slice(2));
-  const manifeste = JSON.parse(
-    readFileSync(join(__dirname, "manifeste.json"), "utf8"),
-  ) as { photos: PhotoManifeste[] };
+  const manifeste = JSON.parse(readFileSync(join(__dirname, "manifeste.json"), "utf8")) as {
+    photos: PhotoManifeste[];
+  };
   const problemes = validerManifeste(manifeste);
   if (problemes.length > 0) {
     for (const p of problemes) console.error(`[photos-fondateur] manifeste refusé : ${p}`);
@@ -33,9 +33,8 @@ async function main(): Promise<number> {
   }
 
   const { prisma } = await import("../../../src/lib/prisma");
-  const { imageBankService } = await import(
-    "../../../src/server/image-bank/services/image-bank.service"
-  );
+  const { imageBankService } =
+    await import("../../../src/server/image-bank/services/image-bank.service");
   console.log(
     opts.ecrire
       ? "[photos-fondateur] MODE ÉCRITURE (la barrière seoScore ≥ 80 de l'action console est contournée volontairement)"
@@ -54,13 +53,22 @@ async function main(): Promise<number> {
             id: true,
             licenseType: true,
             translations: {
-              select: { languageCode: true, title: true, slug: true, alt: true, caption: true, isPublished: true },
+              select: {
+                languageCode: true,
+                title: true,
+                slug: true,
+                alt: true,
+                caption: true,
+                isPublished: true,
+              },
             },
           },
         });
         const image = lignes[0];
         if (lignes.length !== 1 || !image) {
-          console.log(`#${photo.numero} ${slug} trouvée:non (${lignes.length} résultat) → signalée, rien créé`);
+          console.log(
+            `#${photo.numero} ${slug} trouvée:non (${lignes.length} résultat) → signalée, rien créé`,
+          );
           echecs++;
           continue;
         }
@@ -109,7 +117,10 @@ async function main(): Promise<number> {
           select: {
             slug: true,
             licenseType: true,
-            translations: { where: { languageCode: "fr" }, select: { isPublished: true, alt: true, slug: true } },
+            translations: {
+              where: { languageCode: "fr" },
+              select: { isPublished: true, alt: true, slug: true },
+            },
           },
         });
         const t = apres?.translations[0];
