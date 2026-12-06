@@ -42,6 +42,11 @@ describe("cgv-archives", () => {
     const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
     expect(sha).toBe("8179aecd6519eb4c3456f09f36aba1858246d04b7a661c2b72d6acad2e2a9841");
   });
+  it("la version 2026-11-30 est archivée à l'identique (empreinte du cliquet de cette version)", () => {
+    const fr = CGV_ARCHIVES["2026-11-30"].fr;
+    const sha = createHash("sha256").update(JSON.stringify(fr), "utf8").digest("hex");
+    expect(sha).toBe("e26c43f0d48ada7eb7727fdd8396cc75ab2bc37c16c4715b1f555674017e0104");
+  });
   it("texteArchiveCgv rend le libellé de la version 2026-11-19", () => {
     expect(texteArchiveCgv("2026-11-19")?.libelle).toBe("19 novembre 2026");
   });

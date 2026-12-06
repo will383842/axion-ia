@@ -616,6 +616,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Inviter à créer sa page » (puis, en V1b, deux jours après la contresignature ; rappels à 5 et 12 jours)",
+    destinataire: "l'apporteur signé",
+    source: null,
+  },
   "apporteur-photo-a-refaire": {
     categorie: "recrutement",
     quand:

@@ -85,15 +85,19 @@ describe("autres faits AI Act relus (relecture Opus)", () => {
   });
 });
 
-describe("cible PME, aucune mention de Grenoble", () => {
-  it("aucune fiche ne vise les ETI (texte du fait)", () => {
-    const fautifs = TOUS.filter((f) => /(^|[^a-zA-Z])ETI([^a-zA-Z]|$)/.test(f.text)).map(
-      (f) => f.id,
-    );
+describe("toutes les organisations, aucune mention de Grenoble", () => {
+  it("aucune fiche ne ferme le public (« PME seulement », « jamais ETI »)", () => {
+    const fautifs = TOUS.filter((f) =>
+      /PME seulement|seulement (?:les |aux )?PME|jamais (?:les |aux )?(?:ETI|grands groupes)/i.test(
+        f.text,
+      ),
+    ).map((f) => f.id);
     expect(fautifs).toEqual([]);
   });
-  it("audit-054 : plus d'offre « Audit ETI »", () => {
-    expect(parId("audit-054").text).not.toMatch(/ETI|audit-strategique-eti/);
+  it("audit-054 : l'offre d'audit reste sur devis et ne cible pas une seule taille", () => {
+    const { text } = parId("audit-054");
+    expect(text).toContain("sur devis");
+    expect(text).not.toMatch(/\bPME\b|\bTPE\b|seulement|uniquement|jamais/i);
   });
   it("aucune fiche ne mentionne Grenoble", () => {
     const fautifs = TOUS.filter((f) => /grenobl/i.test(`${f.text} ${f.source} ${f.sourceUrl}`)).map(
