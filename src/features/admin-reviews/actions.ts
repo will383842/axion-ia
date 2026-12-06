@@ -22,6 +22,7 @@ import { storeReviewPhotoPublic, deleteReviewPhotoPublic } from "@/server/review
 import { getServiceLine } from "@/lib/reviews/service-lines";
 import { estMotifRefus } from "@/lib/reviews/motifs-refus";
 import { notifierRefusAvisClient } from "@/server/reviews/refus";
+import { notifierPublicationAvis } from "@/server/reviews/publication";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { auth } from "@/auth";
 import type { Prisma, CustomerReviewStatus } from "../../../prisma/generated/client";
@@ -261,6 +262,12 @@ export async function publishReviewAction(
     const updated = await setStatus(id, "published", session, extra);
     if (!updated) return { ok: false, error: "Transition impossible." };
     await logActivity(session, "review.publish", id, { rating: updated.rating });
+    // M23 : e-mail à l'auteur, première publication seulement, derrière son interrupteur (éteint).
+    await notifierPublicationAvis({
+      avisId: id,
+      publicCible: "client",
+      premierePublicationAvant: current.premierePublicationAt ?? null,
+    });
     revalidateAndPing(publicPaths(updated), "review-publish");
     revalidatePath(adminPath("fr", "avis"));
     return { ok: true };

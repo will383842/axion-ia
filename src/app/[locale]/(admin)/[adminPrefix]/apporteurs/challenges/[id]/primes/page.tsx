@@ -10,6 +10,8 @@ import { AdminBadge, AdminCard, AdminPageHeader, AdminTable } from "@/components
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
+  confirmerReprisePrimeAction,
+  garderPrimeAction,
   refuserPrimeAction,
   relancerConstatAction,
   validerPrimeAction,
@@ -47,6 +49,8 @@ const TON_STATUT: Readonly<Record<string, "neutral" | "warning" | "success" | "d
 const MESSAGES_RETOUR: Readonly<Record<string, string>> = {
   validee: "Prime validée : la commission part au prochain passage horaire.",
   refusee: "Prime refusée.",
+  reprise: "Reprise confirmée : la commission de la prime est reprise, l'apporteur est prévenu.",
+  gardee: "Prime gardée : la commission reprend son cours.",
   constat: "Constat relancé.",
 };
 
@@ -62,7 +66,12 @@ const MESSAGES_ERREUR: Readonly<Record<string, string>> = {
   litige: "Une commission retenue est en litige.",
   challenge_annule: "Ce challenge a été archivé avant de commencer : aucune prime n'est due.",
   source: "Le recompte est indisponible.",
+  constat_source:
+    "Le constat n'a pas pu être relancé : une source de données est indisponible. Aucune prime n'a été modifiée. Réessayez plus tard.",
+  constat_technique: "Le constat n'a pas pu être relancé. Réessayez plus tard.",
   motif: "Indiquez un motif de 3 à 300 caractères.",
+  compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
+  reprise_impossible: "La reprise n'a pas pu être enregistrée.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -161,6 +170,11 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
           {texte(sp.erreur, MESSAGES_ERREUR)}
         </p>
       ) : null}
+      <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+        Une prime « à reprendre » a sa commission gelée. Confirmer la reprise l&apos;annule, la
+        retient ou la déduit de la prochaine autofacture, selon qu&apos;elle a été facturée ou
+        virée.
+      </p>
       <AdminCard as="section">
         <AdminTable
           columns={colonnes}
@@ -203,6 +217,46 @@ export default async function PrimesChallengePage({ params, searchParams }: Page
                           Refuser
                         </button>
                       </form>
+                    </div>
+                  ) : l.statut === "a_reprendre" ? (
+                    <div className="flex flex-wrap items-start justify-end gap-[var(--space-admin-3)]">
+                      {[
+                        {
+                          action: confirmerReprisePrimeAction,
+                          bouton: "Confirmer la reprise",
+                          classe: "admin-button-danger",
+                        },
+                        {
+                          action: garderPrimeAction,
+                          bouton: "Garder la prime",
+                          classe: "admin-button",
+                        },
+                      ].map((f) => (
+                        <form
+                          key={f.bouton}
+                          action={f.action}
+                          className="flex items-center gap-[var(--space-admin-2)]"
+                        >
+                          <input type="hidden" name="id" value={l.id} />
+                          <input type="hidden" name="challengeId" value={id} />
+                          <label className="sr-only" htmlFor={`motif-${f.bouton}-${l.id}`}>
+                            Motif : {f.bouton}
+                          </label>
+                          <input
+                            id={`motif-${f.bouton}-${l.id}`}
+                            type="text"
+                            name="motif"
+                            required
+                            minLength={3}
+                            maxLength={300}
+                            placeholder="Motif"
+                            className="admin-input"
+                          />
+                          <button type="submit" className={f.classe}>
+                            {f.bouton}
+                          </button>
+                        </form>
+                      ))}
                     </div>
                   ) : null,
               }

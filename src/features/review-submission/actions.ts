@@ -9,6 +9,7 @@
 
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { LIMITE_DEPOT_PAR_IP } from "@/lib/reviews/config";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashIp } from "@/lib/security/ip-hash";
@@ -58,8 +59,8 @@ export async function submitReviewAction(
 ): Promise<ReviewSubmissionState> {
   const ip = await getClientIp();
 
-  // 1. Débit : 2 avis / 10 min / IP
-  const rl = await checkRateLimit(`review-submit:${ip}`, { limit: 2, windowSec: 600 });
+  // 1. Débit (M17) : 10 avis / heure / IP
+  const rl = await checkRateLimit(`review-submit:${ip}`, LIMITE_DEPOT_PAR_IP);
   if (!rl.allowed) return { ok: false, error: "Trop de tentatives. Réessayez plus tard." };
 
   // 2. Leurre (robot → succès silencieux)

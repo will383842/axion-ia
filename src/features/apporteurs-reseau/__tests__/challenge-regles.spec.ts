@@ -119,6 +119,7 @@ describe("validerSaisie", () => {
     const r = validerSaisie(BONNE);
     expect(r.ok && Object.keys(r.valeur).sort()).toEqual(
       [
+        "affiche",
         "critere",
         "debutLe",
         "finLe",
@@ -176,6 +177,56 @@ describe("dates et montants", () => {
   ])("l'empreinte change quand %s change", (_n, modif) => {
     expect(empreinteChallenge({ ...REGLE, ...modif })).not.toBe(empreinteChallenge(REGLE));
   });
+  it("🔴 sans carte, l'empreinte est CELLE D'AUJOURD'HUI, caractère pour caractère", () => {
+    // Valeur écrite en dur à partir du code d'avant l'affiche : jamais recalculée par le code testé.
+    const ATTENDU = createHash("sha256")
+      .update(
+        '{"titre":"T","debutLe":"2026-12-01","finLe":"2026-12-31","paiementJusquAu":null,"produit":"journee-ia","critere":"facturees_dans_la_periode","seuil":10,"primeHtCents":200000,"reglement":"R"}',
+      )
+      .digest("hex");
+    expect(empreinteChallenge(REGLE)).toBe(ATTENDU);
+    expect(empreinteChallenge({ ...REGLE, affiche: null })).toBe(ATTENDU);
+    expect(empreinteChallenge({ ...REGLE, affiche: { cartes: [] } })).toBe(ATTENDU);
+  });
+  it("l'empreinte avec cartes change si une carte ou un paramètre change", () => {
+    const v = (jours: number, cle = "virement") => ({
+      ...REGLE,
+      affiche: { cartes: [{ cle, params: { jours, repere: "autofacture" as const } }] },
+    });
+    const base = empreinteChallenge(v(30));
+    expect(base).not.toBe(empreinteChallenge(REGLE));
+    expect(empreinteChallenge(v(45))).not.toBe(base);
+    expect(empreinteChallenge({ ...REGLE, affiche: { cartes: [{ cle: "registre" }] } })).not.toBe(
+      empreinteChallenge({ ...REGLE, affiche: { cartes: [{ cle: "une-fois" }] } }),
+    );
+    // L'ordre des clés du paramètre ne change pas l'empreinte.
+    const inverse = {
+      ...REGLE,
+      affiche: {
+        cartes: [{ cle: "virement", params: { repere: "autofacture" as const, jours: 30 } }],
+      },
+    };
+    expect(empreinteChallenge(inverse)).toBe(base);
+  });
+  it("validerSaisie : cartes du formulaire contrôlées contre le règlement", () => {
+    const brut = {
+      titre: "T",
+      debutLe: "2026-12-01",
+      finLe: "2026-12-31",
+      paiementJusquAu: "2027-01-31",
+      produit: "journee-ia",
+      critere: "facturees_dans_la_periode",
+      seuil: "10",
+      primeHt: "2000",
+      reglement: "Rien n'est attendu de vous. Une seule prime.",
+    };
+    const ok = validerSaisie({ ...brut, "carte_une-fois": "oui" });
+    expect(ok).toMatchObject({ ok: true, valeur: { affiche: { cartes: [{ cle: "une-fois" }] } } });
+    const ko = validerSaisie({ ...brut, carte_registre: "oui" });
+    expect(ko.ok).toBe(false);
+    if (!ko.ok) expect(ko.erreurs.join(" ")).toContain("registre");
+    expect(validerSaisie(brut)).toMatchObject({ ok: true, valeur: { affiche: null } });
+  });
   it("verifierEmpreinteChallenge : vrai si intacte, faux si altérée ou absente", () => {
     const sha = empreinteChallenge(REGLE);
     expect(verifierEmpreinteChallenge({ ...REGLE, reglementSha256: sha })).toBe(true);
@@ -202,6 +253,24 @@ describe("visibilité (jours civils de Paris, bornes incluses)", () => {
     expect(reglementVisible(c, "2027-02-01")).toBe(true);
     expect(reglementVisible({ ...c, statut: "brouillon" }, "2026-12-10")).toBe(false);
     expect(reglementVisible({ ...c, statut: "archive" }, "2027-02-01")).toBe(true);
+  });
+  it("règlement lisible SANS INTERRUPTION dès le 20 du mois précédant le début", () => {
+    // Début le 15 janvier : le 5 janvier est dans le mois du début, avant le 15. Rien ne doit se refermer.
+    const quinze = { statut: "publie" as const, debutLe: "2027-01-15" };
+    expect(reglementVisible(quinze, "2026-12-19")).toBe(false);
+    for (const jour of [
+      "2026-12-20",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-05",
+      "2027-01-15",
+      "2027-03-01",
+    ])
+      expect(reglementVisible(quinze, jour)).toBe(true);
+    // Début en mars : le 20 février ouvre, y compris en année non bissextile ; le 19 février non.
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-02-19")).toBe(false);
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-02-20")).toBe(true);
+    expect(reglementVisible({ statut: "publie", debutLe: "2027-03-10" }, "2027-03-02")).toBe(true);
   });
   it("classement de la liste", () => {
     expect(etatDansLaListe({ ...c, statut: "brouillon" }, "2026-12-10")).toBe("brouillon");
@@ -253,5 +322,19 @@ describe("texte de l'encart", () => {
     expect(seuilUn).toContain("au moins une Journée IA a été facturée");
     expect(seuilUn).toContain("et payée en entier");
     expect(seuilUn).not.toContain("payées");
+  });
+});
+
+describe("F5 : lecture des anciennes preuves", () => {
+  it("une preuve sans `journeesDevis` ni `factureCleId` reste une preuve valide", () => {
+    const ancienne: import("../challenge-constat").PreuveJournee = {
+      factureId: "F1",
+      numero: "FA-1",
+      jourFacture: "2026-12-10",
+      journees: 2,
+      payeeIntegralementLe: "2026-12-20",
+    };
+    expect(ancienne.journeesDevis).toBeUndefined();
+    expect(ancienne.factureCleId).toBeUndefined();
   });
 });

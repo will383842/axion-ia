@@ -99,6 +99,15 @@ export interface ExportReseauApporteur {
       readonly ville: string | null;
     }>;
   };
+  /** Réponses en cours de « Ma page » (jamais le chemin de la photo). `null` : aucun dossier, aucune ligne ou table absente. */
+  readonly pageBrouillon: {
+    readonly reponses: unknown;
+    readonly afficherVille: boolean;
+    readonly photoEnregistree: boolean;
+    readonly majAt: Date;
+  } | null;
+  /** Refus de page, avec sa date d'annulation éventuelle. */
+  readonly pageRefus: { readonly refuseAt: Date; readonly annuleAt: Date | null } | null;
   readonly presenteePar: ReadonlyArray<{
     readonly entreprise: string;
     readonly nom: string;
@@ -129,7 +138,8 @@ function preuveDeSignature(json: unknown): PreuveSignatureExport | null {
 
 export async function exporterReseauApporteurPour(email: string): Promise<ExportReseauApporteur> {
   const empreinte = hashEmailForLookup(email);
-  if (!empreinte) return { apporteur: null, presenteePar: [] };
+  if (!empreinte)
+    return { apporteur: null, presenteePar: [], pageBrouillon: null, pageRefus: null };
   const [a, presentee] = await Promise.all([
     prisma.apporteurReseau.findUnique({
       where: { emailHash: empreinte },
@@ -239,6 +249,23 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
         throw e;
       })
     : [];
+  // Pages des collaborateurs (M1a) : tables pas encore migrées (fenêtre app/worker) : `null`.
+  const brouillon = a
+    ? await Promise.resolve(
+        prisma.teamPageBrouillon.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
+  const refus = a
+    ? await Promise.resolve(
+        prisma.teamPageRefus.findUnique({ where: { apporteurId: a.id } }),
+      ).catch((e: unknown) => {
+        if (estTableAbsente(e)) return null;
+        throw e;
+      })
+    : null;
   // Annonces de challenge (fiche A1) : table pas encore migrée (fenêtre app/worker) : liste vide.
   const annonces = a
     ? await Promise.resolve(
@@ -253,6 +280,15 @@ export async function exporterReseauApporteurPour(email: string): Promise<Export
       })
     : [];
   return {
+    pageBrouillon: brouillon
+      ? {
+          reponses: brouillon.reponses,
+          afficherVille: brouillon.afficherVille,
+          photoEnregistree: brouillon.photoChemin !== null,
+          majAt: brouillon.majAt,
+        }
+      : null,
+    pageRefus: refus ? { refuseAt: refus.refuseAt, annuleAt: refus.annuleAt } : null,
     apporteur: a
       ? {
           annoncesChallenge: annonces.map((x) => ({ issue: x.issue, creeLe: x.creeAt })),

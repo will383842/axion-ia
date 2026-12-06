@@ -122,14 +122,14 @@ export const LIEN_VILLES = { href: LIENS.implantations, nom: "Voir nos implantat
 export const HUB_GENERAL_FR: ContenuHub = {
   h1: "Banque d’images sur l’IA : libres de droits, licence CC BY",
   titre: "Banque d'images sur l'IA pour TPE et PME, licence CC BY",
-  meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations, mise en place. CC BY, auteur à citer, sauf logos Axion-IA (droits réservés).",
+  meta: "Des visuels pour expliquer l’IA à votre équipe : Journée IA, audit, formations. CC BY, auteur à citer, sauf logos Axion-IA et images à droits réservés.",
   intro:
-    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA, tous droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
+    "Vous entendez parler de l'IA partout, sans savoir par où commencer dans votre entreprise ? Cette banque d'images montre simplement des situations de travail et des pistes concrètes. Elle vient d'Axion IA SAS, start-up française. Avec ses collaborateurs, elle accompagne les TPE et les PME partout en France. Les visuels parlent de la Journée IA, des formations, de l'audit, de la mise en place et du coaching. Chaque image est réutilisable sous licence Creative Commons CC BY, sauf les logos d'Axion-IA et les images à droits réservés. Téléchargez-la pour une réunion, un article ou votre site, puis citez le crédit affiché sur sa page.",
   faq: [
     {
       question: "Puis-je utiliser ces images pour mon entreprise ?",
       answer:
-        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
+        "Oui, y compris pour un usage commercial, sauf les logos d'Axion IA, tous droits réservés, et les images à droits réservés. Pour les autres images, la licence CC BY demande de citer l'auteur : reprenez le crédit de la page de l'image avec un lien vers elle.",
     },
     {
       question: "Par où commencer quand on découvre l'IA ?",
@@ -148,9 +148,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   audits: {
     h1: "Audit IA : les images pour voir où part votre temps",
     titre: "Audit IA en images pour TPE et PME, licence CC BY",
-    meta: "Où votre équipe perd-elle du temps ? Parcourez les visuels sur l'audit IA d'Axion-IA, pensés pour les TPE et PME, à réutiliser en citant l'auteur.",
+    meta: "Où votre équipe perd-elle du temps ? Parcourez les visuels sur l'audit IA d'Axion-IA, pensés pour les TPE et PME, à créditer, hors images à droits réservés.",
     intro:
-      "Vos journées filent entre les devis, les relances et les papiers, sans savoir quoi alléger d'abord ? Les visuels de cette rubrique expliquent la démarche d'un audit IA. On regarde comment votre équipe travaille, tâche par tâche. On repère ensuite les pistes où l'IA peut l'aider, puis on les classe par priorité. Le rapport estime ce que chaque piste peut vous faire gagner, d'après votre entreprise. Rien de technique à préparer : vous racontez votre quotidien, avec vos mots. Réutilisez ces images pour présenter la démarche à vos associés ou à votre équipe, en citant l'auteur.",
+      "Vos journées filent entre les devis, les relances et les papiers, sans savoir quoi alléger d'abord ? Les visuels de cette rubrique expliquent la démarche d'un audit IA. On regarde comment votre équipe travaille, tâche par tâche. On repère ensuite les pistes où l'IA peut l'aider, puis on les classe par priorité. Le rapport estime ce que chaque piste peut vous faire gagner, d'après votre entreprise. Rien de technique à préparer : vous racontez votre quotidien, avec vos mots. Réutilisez ces images pour présenter la démarche à vos associés ou à votre équipe, en citant l'auteur. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Que regarde un audit IA ?",
@@ -172,9 +172,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   implementations: {
     h1: "Mise en place de l'IA : des images pour comprendre",
     titre: "Mise en place de l'IA en images, licence CC BY",
-    meta: "Comment l'IA prend-elle sa place dans une petite entreprise ? Des visuels sur la mise en place sur mesure, à réutiliser librement en citant l'auteur.",
+    meta: "Comment l'IA prend-elle sa place dans une petite entreprise ? Des visuels sur la mise en place sur mesure, à créditer, hors images à droits réservés.",
     intro:
-      "Vous avez repéré une tâche pénible, mais personne chez vous n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur de vrais dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY.",
+      "Vous avez repéré une tâche pénible, mais personne chez vous n'a le temps de changer la façon de faire ? Cette rubrique illustre la mise en place sur mesure. Nous partons d'un besoin précis, par exemple préparer des réponses aux clients ou classer des documents. L'outil est réglé pour votre métier et s'ajoute, quand c'est possible, aux logiciels que vous utilisez déjà. Votre équipe l'essaie sur de vrais dossiers, puis garde la main sur ce qui part. Ces images aident à expliquer ce chemin à vos salariés. Vous pouvez les reprendre sous licence Creative Commons CC BY. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Faut-il changer de logiciels ?",
@@ -195,9 +195,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   interventions: {
     h1: "Formations IA : des images pour vos équipes",
     titre: "Formations IA en images pour TPE et PME, licence CC BY",
-    meta: "Envie que vos salariés essaient l'IA sur leurs vrais dossiers ? Découvrez les visuels sur nos formations et interventions, à réutiliser avec crédit.",
+    meta: "Envie que vos salariés essaient l'IA sur leurs vrais dossiers ? Les visuels de nos formations, à créditer en les reprenant, hors images à droits réservés.",
     intro:
-      "Certains salariés essaient l'IA dans leur coin, d'autres n'osent pas : comment avancer ensemble ? Les visuels réunis ici parlent de formations et d'interventions en entreprise. Chacun apprend à se servir d'un outil comme ChatGPT ou Claude sur les documents de son métier. On apprend aussi à relire une réponse et à protéger les informations sensibles. Avec la Journée IA, l'audit a lieu le matin et la formation l'après-midi, dans vos locaux. Chaque participant reçoit une attestation. Ces images peuvent annoncer une réunion interne ou illustrer un article, à condition de citer leur auteur.",
+      "Certains salariés essaient l'IA dans leur coin, d'autres n'osent pas : comment avancer ensemble ? Les visuels réunis ici parlent de formations et d'interventions en entreprise. Chacun apprend à se servir d'un outil comme ChatGPT ou Claude sur les documents de son métier. On apprend aussi à relire une réponse et à protéger les informations sensibles. Avec la Journée IA, l'audit a lieu le matin et la formation l'après-midi, dans vos locaux. Chaque participant reçoit une attestation. Ces images peuvent annoncer une réunion interne ou illustrer un article, à condition de citer leur auteur. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Les débutants peuvent-ils suivre une formation IA ?",
@@ -218,9 +218,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   "un-a-un": {
     h1: "Coaching individuel IA : les images pour le dirigeant",
     titre: "Coaching individuel IA en images, licence CC BY",
-    meta: "Vous voulez apprendre à votre rythme, sur vos propres sujets ? Les visuels du coaching individuel Axion-IA, à reprendre librement en citant l'auteur.",
+    meta: "Vous voulez apprendre à votre rythme, sur vos propres sujets ? Les visuels du coaching individuel Axion-IA, à créditer, hors images à droits réservés.",
     intro:
-      "Vous préférez poser vos questions au calme, sans votre équipe, avant de décider quoi que ce soit ? Cette rubrique rassemble les images consacrées au coaching individuel. En tête à tête, on part de vos dossiers du moment. Un courrier délicat, une offre à préparer, des chiffres à relire. Vous essayez, vous corrigez, puis vous retenez les gestes qui vous servent vraiment. L'IA vient en appui, la décision reste la vôtre. Pour en parler autour de vous, reprenez ces visuels sous licence Creative Commons CC BY, avec leur crédit.",
+      "Vous préférez poser vos questions au calme, sans votre équipe, avant de décider quoi que ce soit ? Cette rubrique rassemble les images consacrées au coaching individuel. En tête à tête, on part de vos dossiers du moment. Un courrier délicat, une offre à préparer, des chiffres à relire. Vous essayez, vous corrigez, puis vous retenez les gestes qui vous servent vraiment. L'IA vient en appui, la décision reste la vôtre. Pour en parler autour de vous, reprenez ces visuels sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
     faq: [
       {
         question: "À qui s'adresse le coaching individuel ?",
@@ -242,14 +242,14 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   graphique: {
     h1: "Infographies et schémas sur l'IA en entreprise",
     titre: "Infographies sur l'IA en entreprise, licence CC BY",
-    meta: "Un schéma aide à expliquer l'IA en réunion. Parcourez nos infographies pour les TPE et PME, à télécharger et à réutiliser en créditant leur auteur.",
+    meta: "Un schéma aide à expliquer l'IA en réunion. Parcourez nos infographies pour les TPE et PME, à télécharger et à créditer, hors images à droits réservés.",
     intro:
-      "Comment expliquer l'IA à une équipe sans long discours ni mots compliqués ? Un schéma clair suffit souvent à lancer la discussion. Cette rubrique regroupe des infographies sur l'organisation du travail, les étapes d'un projet et les points de vigilance. Affichez-en une en réunion, glissez-la dans un support ou ajoutez-la à un article. Lisez-la avec votre équipe, puis comparez avec votre propre façon de faire. Les images sont proposées sous licence Creative Commons CC BY. Vous pouvez les adapter, en créditant leur auteur et en signalant vos changements.",
+      "Comment expliquer l'IA à une équipe sans long discours ni mots compliqués ? Un schéma clair suffit souvent à lancer la discussion. Cette rubrique regroupe des infographies sur l'organisation du travail, les étapes d'un projet et les points de vigilance. Affichez-en une en réunion, glissez-la dans un support ou ajoutez-la à un article. Lisez-la avec votre équipe, puis comparez avec votre propre façon de faire. Les images sont proposées sous licence Creative Commons CC BY. Vous pouvez les adapter, en créditant leur auteur et en signalant vos changements. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Puis-je modifier une infographie ?",
         answer:
-          "Oui. La licence Creative Commons CC BY permet de l'adapter. Citez l'auteur et indiquez que vous l'avez modifiée.",
+          "Oui. La licence Creative Commons CC BY permet de l'adapter, sauf les images à droits réservés. Citez l'auteur et indiquez que vous l'avez modifiée.",
       },
       {
         question: "Puis-je l'ajouter à une présentation interne ?",
@@ -288,9 +288,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   proposition: {
     h1: "Ce que nous proposons aux TPE et PME, en images",
     titre: "Nos propositions en images pour les dirigeants",
-    meta: "Que propose Axion-IA aux dirigeants ? Journée IA, audit, formations, mise en place et coaching présentés en images, à réutiliser avec leur crédit.",
+    meta: "Que propose Axion-IA aux dirigeants ? Journée IA, audit, formations, mise en place et coaching présentés en images, à créditer, hors images à droits réservés.",
     intro:
-      "Qu'est-ce qu'une entreprise comme la vôtre peut attendre, concrètement, d'un accompagnement sur l'IA ? Cette rubrique résume en images ce qu'Axion-IA propose. La Journée IA réunit un audit le matin et la formation de vos équipes l'après-midi, dans vos locaux. Elle est pensée pour les TPE et les PME de 2 à 250 salariés. Les autres prestations existent seules : audit, formations, mise en place sur mesure ou coaching individuel. Le but : moins de tâches répétitives et plus de temps pour votre métier. Reprenez ces visuels pour en discuter avec vos associés, en citant leur auteur.",
+      "Qu'est-ce qu'une entreprise comme la vôtre peut attendre, concrètement, d'un accompagnement sur l'IA ? Cette rubrique résume en images ce qu'Axion-IA propose. La Journée IA réunit un audit le matin et la formation de vos équipes l'après-midi, dans vos locaux. Elle est pensée pour les TPE et les PME de 2 à 250 salariés. Les autres prestations existent seules : audit, formations, mise en place sur mesure ou coaching individuel. Le but : moins de tâches répétitives et plus de temps pour votre métier. Reprenez ces visuels pour en discuter avec vos associés, en citant leur auteur. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Faut-il prendre toutes les prestations ?",
@@ -310,9 +310,9 @@ export const HUB_PAR_MODULE_FR: Readonly<Record<Module, ContenuHub>> = {
   ville: {
     h1: "L'IA près de chez vous : les images par ville",
     titre: "Images par ville sur l'IA en entreprise, licence CC BY",
-    meta: "Votre entreprise est loin d'une grande métropole ? Nous venons partout en France. Parcourez les visuels par ville, réutilisables en citant l'auteur.",
+    meta: "Votre entreprise est loin d'une grande métropole ? Nous venons partout en France. Parcourez les visuels par ville, à créditer, hors images à droits réservés.",
     intro:
-      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre start-up française intervient partout en France, outre-mer compris, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit.",
+      "Vous vous demandez si un accompagnement sur l'IA peut venir jusqu'à votre atelier, votre boutique ou vos bureaux ? Cette rubrique réunit les visuels liés à des villes et à leurs environs. Une image porte le nom d'un lieu, mais l'accompagnement n'est pas réservé à ces villes. Notre start-up française intervient partout en France, outre-mer compris, avec ses collaborateurs. La Journée IA se déroule dans les locaux de votre entreprise. Vous préparez une présentation locale ou un article sur votre territoire ? Reprenez ces images sous licence Creative Commons CC BY, avec leur crédit. Les images à droits réservés font exception.",
     faq: [
       {
         question: "Ma commune n'apparaît pas : pouvez-vous venir ?",

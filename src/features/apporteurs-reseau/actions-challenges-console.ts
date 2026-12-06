@@ -3,7 +3,8 @@
 // Écrire un challenge engage de l'argent (une prime) : même garde que la facturation
 // (`peutEngager(role, "facturer")`, super-admin et admin). Écran éteint (interrupteur) = refus.
 // Chaque geste est tracé au journal d'audit (qui, quand, quoi), sans jamais bloquer le geste.
-// Aucun e-mail, aucun message à un apporteur ne part d'ici.
+// Aucun e-mail, aucun message à un apporteur ne part d'ici : la publication DÉCIDE de l'annonce
+// (colonne `annonce_decision`), le worker l'envoie.
 
 "use server";
 
@@ -23,9 +24,12 @@ import {
   modifierBrouillon,
   publierChallenge,
 } from "./challenge-donnees";
+import { CARTES_PROPRES } from "./challenge-affiche-cartes";
 import { validerSaisie } from "./challenge-regles";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
+import { challengesAnnonceActifs } from "./interrupteur-challenges-annonce";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
+import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 import { erreurNeutre } from "./nom-erreur-neutre";
 
 export type EtatFormulaireChallenge =
@@ -42,6 +46,9 @@ const CHAMPS_CHALLENGE = [
   "seuil",
   "primeHt",
   "reglement",
+  "virementJours",
+  "virementRepere",
+  ...Object.keys(CARTES_PROPRES).map((k) => `carte_${k}`),
 ] as const;
 
 type Session = { ok: true; adminId: string } | { ok: false; code: CodeErreur; message: string };
@@ -131,15 +138,26 @@ export async function publierChallengeAction(fd: FormData): Promise<void> {
   if (!s.ok) return retourne(s.code);
   if (!UUID.test(id)) return redirect(`${liste()}?erreur=inconnu`);
   if (!["case1", "case2", "case3"].every((k) => texte(fd, k) === "oui")) return retourne("cases");
+  // L'annonce par e-mail est décidée ICI, côté serveur (jamais d'après le navigateur) : les deux
+  // interrupteurs allumés ET la case cochée. Un interrupteur éteint : publié, décision vide.
+  const annonceAutorisee = challengesAnnonceActifs() && challengesEspaceActifs();
+  if (annonceAutorisee && texte(fd, "case5") !== "oui") return retourne("cases");
   // Le `redirect` lève une exception : il reste HORS du `try`, sinon le `catch` l'avalerait.
   let code: CodeErreur | null = null;
   try {
     const r = await publierChallenge(id, s.adminId, texte(fd, "version"), {
       aujourdhui: jourParis(new Date()),
       confirmeDejaCommence: texte(fd, "case4") === "oui",
+      annoncer: annonceAutorisee,
+      confirmeAffiche: texte(fd, "case5") === "oui",
     });
-    if (r.ok) await tracer("challenge_apporteur.publie", id, s.adminId, {});
-    else code = r.code;
+    if (r.ok) {
+      await tracer("challenge_apporteur.publie", id, s.adminId, {});
+      if (annonceAutorisee)
+        await tracer("challenge_apporteur.annonce_decidee", id, s.adminId, {
+          origine: "publication",
+        });
+    } else code = r.code;
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {
       tags: { action: "apporteurs-challenge-publier" },

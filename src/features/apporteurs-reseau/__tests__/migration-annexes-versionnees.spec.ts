@@ -24,6 +24,8 @@ describe("migration apporteurs_annexes_versionnees", () => {
       // Les migrations postérieures (annulations de rendez-vous PR D, purge RGPD PR N, numéros de pièces) viennent après : on ne compare qu'aux précédentes.
       (d) =>
         /^\d{14}_/.test(d) &&
+        !d.endsWith("_equipe_pages_v1a") &&
+        !d.endsWith("_pages_collaborateurs_v1b") &&
         d !== DOSSIER &&
         !d.endsWith("_apporteurs_annulations_rendez_vous") &&
         !d.endsWith("_apporteurs_purge_rgpd") &&

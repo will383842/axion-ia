@@ -38,6 +38,7 @@ import {
   modifierBrouillon,
   publierChallenge,
   archiverChallenge,
+  deciderAnnonce,
 } from "../challenge-donnees";
 import { empreinteChallenge } from "../challenge-regles";
 
@@ -270,7 +271,84 @@ describe("publication", () => {
   });
 });
 
+describe("A5 : la publication décide de l'annonce", () => {
+  it("avec annoncer : a_envoyer, l'auteur et l'instant de la publication, dans la MÊME écriture", async () => {
+    await publierChallenge(ID, "adm-1", MAJ.toISOString(), { ...OPTS, annoncer: true });
+    const d = h.updateMany.mock.calls[0]![0].data;
+    expect(d.annonceDecision).toBe("a_envoyer");
+    expect(d.annonceDecideePar).toBe("adm-1");
+    expect(d.annonceDecideeAt).toBeInstanceOf(Date);
+    expect(d.annonceDecideeAt).toBe(d.publieAt);
+  });
+  it("sans annoncer (ou interrupteur éteint) : aucune décision n'est écrite", async () => {
+    await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    const d = h.updateMany.mock.calls[0]![0].data;
+    expect(Object.keys(d).filter((k) => k.startsWith("annonce"))).toEqual([]);
+  });
+});
+
+describe("A6 : décider l'annonce d'un challenge déjà publié", () => {
+  const publie = (o: Record<string, unknown> = {}) => ({
+    id: ID,
+    statut: "publie",
+    annonceDecision: null,
+    finLe: j("2026-12-31"),
+    ...o,
+  });
+  it("écrit a_envoyer, avec garde atomique sur la décision vide", async () => {
+    h.findUnique.mockResolvedValueOnce(publie());
+    expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toEqual({ ok: true });
+    const a = h.updateMany.mock.calls[0]![0];
+    expect(a.where).toEqual({ id: ID, statut: "publie", annonceDecision: null });
+    expect(a.data).toMatchObject({ annonceDecision: "a_envoyer", annonceDecideePar: "adm-1" });
+    expect(a.data.annonceDecideeAt).toBeInstanceOf(Date);
+  });
+  it("décision déjà posée : refus, rien d'écrit", async () => {
+    h.findUnique.mockResolvedValueOnce(publie({ annonceDecision: "envoyee" }));
+    expect(await deciderAnnonce(ID, "adm-1", "2026-12-05")).toMatchObject({
+      ok: false,
+      code: "annonce_deja_decidee",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("challenge terminé : refus, rien d'écrit", async () => {
+    h.findUnique.mockResolvedValueOnce(publie());
+    expect(await deciderAnnonce(ID, "adm-1", "2027-01-01")).toMatchObject({
+      ok: false,
+      code: "annonce_impossible",
+    });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("brouillon, archivé ou inconnu : refus", async () => {
+    for (const l of [publie({ statut: "brouillon" }), publie({ statut: "archive" }), null]) {
+      h.findUnique.mockResolvedValueOnce(l);
+      expect(await deciderAnnonce(ID, "a", "2026-12-05")).toMatchObject({ ok: false });
+    }
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("double clic : la deuxième écriture ne touche rien, donc refus (une seule décision)", async () => {
+    h.findUnique.mockResolvedValue(publie());
+    h.updateMany.mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
+    const [a, b] = await Promise.all([
+      deciderAnnonce(ID, "adm-1", "2026-12-05"),
+      deciderAnnonce(ID, "adm-1", "2026-12-05"),
+    ]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+  });
+});
+
 describe("archivage et lectures", () => {
+  it("archiver un challenge dont l'annonce est a_envoyer l'annule (annulee)", async () => {
+    await archiverChallenge(ID);
+    const b = h.updateMany.mock.calls[1]![0];
+    expect(b.where).toEqual({ id: ID, annonceDecision: "a_envoyer" });
+    expect(b.data).toEqual({ annonceDecision: "annulee" });
+  });
+  it("rien archivé : la décision n'est pas touchée", async () => {
+    h.count = 0;
+    await archiverChallenge(ID);
+    expect(h.updateMany).toHaveBeenCalledTimes(1);
+  });
   it("archive un publié seulement", async () => {
     await archiverChallenge(ID);
     const a = h.updateMany.mock.calls[0]![0];
@@ -408,5 +486,88 @@ describe("archivage et lectures", () => {
     expect(w.statut).toBe("publie");
     expect(w.debutLe).toEqual({ lte: j(aujourdhui) });
     expect(w.finLe).toEqual({ gte: j(aujourdhui) });
+  });
+});
+
+describe("affiche : cartes figées avec la règle (B2)", () => {
+  const REGLEMENT =
+    "Rien n'est attendu de vous. Virement sous 30 jours. Une seule prime par apporteur.";
+  const CARTES = {
+    cartes: [
+      { cle: "virement", params: { jours: 30, repere: "autofacture" } },
+      { cle: "une-fois" },
+    ],
+  };
+  const avecCartes = (extra: Record<string, unknown> = {}) => {
+    h.ligne = { ...brouillon(), reglement: REGLEMENT, affiche: CARTES, ...extra };
+  };
+
+  it("modifier les cartes d'un challenge publié : refus pas_brouillon", async () => {
+    h.count = 0;
+    const r = await modifierBrouillon(ID, {
+      titre: "T",
+      debutLe: "2026-12-01",
+      finLe: "2026-12-31",
+      paiementJusquAu: null,
+      produit: "journee-ia",
+      critere: "facturees_dans_la_periode",
+      seuil: 1,
+      primeHtCents: 100,
+      reglement: "R",
+      affiche: { cartes: [{ cle: "une-fois" }] },
+    });
+    expect(r).toMatchObject({ ok: false, code: "pas_brouillon" });
+    expect(h.updateMany.mock.calls[0]![0].where).toEqual({ id: ID, statut: "brouillon" });
+    expect(h.updateMany.mock.calls[0]![0].data.affiche).toEqual({
+      cartes: [{ cle: "une-fois" }],
+    });
+  });
+  it("sans carte, la colonne reçoit NULL SQL (Prisma.DbNull), jamais un JSON « null »", async () => {
+    await modifierBrouillon(ID, { reglement: "R" } as never);
+    const v = h.updateMany.mock.calls[0]![0].data.affiche;
+    expect(v).not.toBeNull();
+    expect(String(v)).toMatch(/DbNull/);
+  });
+  it("publication avec cartes sans la case : refus « cases », rien n'est écrit", async () => {
+    avecCartes();
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toMatchObject({ ok: false, code: "cases" });
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("publication avec cartes et la case : l'empreinte couvre les cartes", async () => {
+    avecCartes();
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), {
+      ...OPTS,
+      confirmeAffiche: true,
+    });
+    expect(r).toEqual({ ok: true });
+    expect(h.updateMany.mock.calls[0]![0].data.reglementSha256).toBe(
+      empreinteChallenge({
+        titre: "Challenge de test",
+        debutLe: "2026-12-01",
+        finLe: "2026-12-31",
+        paiementJusquAu: "2027-01-15",
+        produit: "journee-ia",
+        critere: "facturees_dans_la_periode",
+        seuil: 10,
+        primeHtCents: 200_000,
+        reglement: REGLEMENT,
+        affiche: CARTES as never,
+      }),
+    );
+  });
+  it("sans carte : la case n'est pas exigée et l'empreinte est celle d'aujourd'hui", async () => {
+    h.ligne = { ...brouillon(), affiche: null };
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), OPTS);
+    expect(r).toEqual({ ok: true });
+  });
+  it("🔴 le contrôle des cartes est rejoué dans la transaction : le règlement a pu changer", async () => {
+    avecCartes({ reglement: "Rien n'est attendu de vous. Une seule prime." });
+    const r = await publierChallenge(ID, "adm-1", MAJ.toISOString(), {
+      ...OPTS,
+      confirmeAffiche: true,
+    });
+    expect(r).toMatchObject({ ok: false, code: "affiche" });
+    expect(h.updateMany).not.toHaveBeenCalled();
   });
 });

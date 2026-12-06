@@ -9,13 +9,19 @@ import { EncartApercu } from "@/components/admin/apporteurs/challenges/EncartApe
 import { FormulaireChallenge } from "@/components/admin/apporteurs/challenges/FormulaireChallenge";
 import { AdminCard, AdminPageHeader } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
+import { deciderAnnonceAction } from "@/features/apporteurs-reseau/actions-annonce-console";
 import {
   archiverChallengeAction,
   publierChallengeAction,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
+import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
+import { challengesAnnonceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-annonce";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import {
+  jourAnnonce,
   LIBELLE_CRITERE,
   LIBELLE_PRODUIT,
   montantEnLettres,
@@ -51,6 +57,38 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
   const retour = `/fr/${adminPrefix}/apporteurs/challenges`;
   // Les primes n'existent que pour un challenge publié ; la page des primes a ses propres gardes.
   const lienPrimes = c.statut !== "brouillon" && challengesPrimesActifs();
+  // L'annonce par e-mail : DÉCIDÉE ici (publication ou geste A6), ENVOYÉE par le worker. Les deux
+  // interrupteurs doivent être allumés sur le site, sinon rien n'est proposé.
+  const annonceActive = challengesAnnonceActifs() && challengesEspaceActifs();
+  const maintenant = new Date();
+  const aAnnoncer = {
+    id: c.id,
+    titre: c.titre,
+    debutLe: c.debutLe,
+    finLe: c.finLe,
+    paiementJusquAu: c.paiementJusquAu,
+    produit: c.produit,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    annonceDecideeAt: null,
+  };
+  const peutDeciderAnnonce =
+    annonceActive &&
+    c.statut === "publie" &&
+    !c.annonceDecision &&
+    aujourdhui <= c.finLe &&
+    peutEngager(acces.role, "decider_annonce");
+  const voirAnnonce = annonceActive && (c.statut === "brouillon" || peutDeciderAnnonce);
+  const nbDestinataires = voirAnnonce
+    ? await compterDestinataires(aAnnoncer, maintenant).catch(() => null)
+    : null;
+  const jourEnvoi = dateFr(jourAnnonce({ debutLe: c.debutLe, annonceDecideeAt: maintenant }));
+  const nbEnvoyes =
+    c.annonceDecision === "envoyee"
+      ? await prisma.challengeAnnonce
+          .count({ where: { challengeId: c.id, issue: "envoye" } })
+          .catch(() => 0)
+      : 0;
   const nbPrimes = lienPrimes
     ? await prisma.challengePrime
         .count({ where: { challengeId: c.id, statut: "a_valider" } })
@@ -100,6 +138,14 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 seuil: String(c.seuil),
                 primeHt: String(c.primeHtCents / 100),
                 reglement: c.reglement,
+                ...Object.fromEntries(
+                  (c.affiche?.cartes ?? []).map((x) => [`carte_${x.cle}`, "oui"]),
+                ),
+                virementJours: String(
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.jours ?? "",
+                ),
+                virementRepere:
+                  c.affiche?.cartes.find((x) => x.cle === "virement")?.params?.repere ?? "",
               }}
             />
           </AdminCard>
@@ -123,6 +169,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 debutLe: c.debutLe,
                 finLe: c.finLe,
                 paiementJusquAu: c.paiementJusquAu,
+                affiche: null, // l'aperçu de l'affiche en console vient avec B5
               }}
             />
             <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
@@ -146,12 +193,46 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 <input type="checkbox" name="case3" value="oui" required />
                 <span>Les conditions sont les mêmes pour tous les apporteurs.</span>
               </label>
+              {c.affiche ? (
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="case5" value="oui" required />
+                  <span>Chaque carte de l&apos;affiche correspond à un article du règlement.</span>
+                </label>
+              ) : null}
               {c.debutLe < aujourdhui ? (
                 <label className="flex items-start gap-2">
                   <input type="checkbox" name="case4" value="oui" required />
                   <span>Je publie un challenge déjà commencé.</span>
                 </label>
               ) : null}
+              {annonceActive ? (
+                <fieldset className="mt-[var(--space-admin-2)] flex flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
+                  <legend className="px-1 font-semibold">Annonce par e-mail</legend>
+                  <p>
+                    Envoi prévu le {jourEnvoi}
+                    {nbDestinataires !== null
+                      ? `, à ${nbDestinataires} apporteur${nbDestinataires > 1 ? "s" : ""} sous contrat.`
+                      : "."}
+                  </p>
+                  <p>
+                    <Link
+                      href={`/fr/${adminPrefix}/emails/gabarits/apporteur-challenge-annonce`}
+                      className="underline"
+                    >
+                      Voir l&apos;e-mail
+                    </Link>
+                  </p>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" name="case5" value="oui" required />
+                    <span>
+                      Je sais qu&apos;un e-mail d&apos;annonce partira aux apporteurs sous contrat
+                      le {jourEnvoi}, une seule fois.
+                    </span>
+                  </label>
+                </fieldset>
+              ) : (
+                <p>Aucun e-mail d&apos;annonce ne partira pour ce challenge.</p>
+              )}
               <div>
                 <button type="submit" className="admin-button">
                   Publier le challenge
@@ -173,6 +254,11 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                     : "Ce challenge est archivé : il n'est plus visible des apporteurs. Les droits déjà nés restent acquis."
                 : "Ce challenge est un brouillon : seul un administrateur peut le modifier."}
           </p>
+          {c.statut !== "brouillon" ? (
+            <p className="mt-[var(--space-admin-3)]" data-testid="etat-annonce">
+              {libelleEtatAnnonce(c, nbEnvoyes)}
+            </p>
+          ) : null}
           <dl className="mt-[var(--space-admin-3)] grid gap-1">
             <dt className="font-semibold">Condition</dt>
             <dd>
@@ -196,6 +282,37 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           </pre>
         </AdminCard>
       )}
+      {peutDeciderAnnonce ? (
+        <AdminCard as="section">
+          <h2 className="mb-[var(--space-admin-3)] font-semibold">Annoncer ce challenge</h2>
+          <p className="mb-[var(--space-admin-3)]">
+            Ce challenge a été publié sans annonce par e-mail. Vous pouvez décider de
+            l&apos;annoncer maintenant : l&apos;e-mail partira au prochain passage du matin, une
+            seule fois par apporteur.{" "}
+            <Link
+              href={`/fr/${adminPrefix}/emails/gabarits/apporteur-challenge-annonce`}
+              className="underline"
+            >
+              Voir l&apos;e-mail
+            </Link>
+          </p>
+          <form action={deciderAnnonceAction} className="flex flex-col gap-[var(--space-admin-2)]">
+            <input type="hidden" name="id" value={c.id} />
+            <label className="flex items-start gap-2">
+              <input type="checkbox" name="confirmer" value="oui" required />
+              <span>
+                Je décide d&apos;envoyer maintenant l&apos;annonce de ce challenge à{" "}
+                {nbDestinataires ?? "tous les"} apporteurs. Elle ne partira qu&apos;une fois.
+              </span>
+            </label>
+            <div>
+              <button type="submit" className="admin-button">
+                Annoncer ce challenge
+              </button>
+            </div>
+          </form>
+        </AdminCard>
+      ) : null}
       {c.statut === "publie" && peutEcrire ? (
         <AdminCard as="section">
           <h2 className="mb-[var(--space-admin-3)] font-semibold text-[color:var(--color-admin-accent)]">

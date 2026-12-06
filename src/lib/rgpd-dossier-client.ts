@@ -58,6 +58,10 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
       "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
   },
   {
+    modele: "TeamMemberTexte",
+    motif: "textes de la page publique d'un collaborateur, exportés avec sa fiche `TeamMember`.",
+  },
+  {
     modele: "TeamQuestionnaireInvite",
     motif:
       "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",
@@ -81,6 +85,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     modele: "ApporteurAvenant",
     motif:
       "avenant au contrat proposé à l'apporteur (#2512, lot S1) : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec la page d'acceptation et le bloc « Mes documents » (lots S2 et S6).",
+  },
+  {
+    modele: "TeamPageAvenant",
+    motif:
+      "avenant « Demandes reçues par votre page » proposé à l'apporteur : table créée vide par M1b ; son export (art. 15) est livré avec la page d'acceptation (E9a).",
   },
   {
     modele: "ApporteurIbanHistorique",

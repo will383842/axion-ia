@@ -5,17 +5,20 @@
  * vues de l'espace (`VueEncartChallenge`, `VueReglementChallenge`) n'ont aucun champ propre à une
  * personne. Un brouillon n'est lu que par la console.
  */
+import { Prisma } from "../../../prisma/generated/client";
+
 import { prisma } from "@/lib/prisma";
 
+import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
-  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
   periodesSeChevauchent,
+  reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
   type SaisieChallenge,
@@ -45,6 +48,8 @@ export interface VueEncartChallenge {
   debutLe: string;
   finLe: string;
   paiementJusquAu: string | null;
+  /** Cartes de l'affiche figées à la publication ; null si aucune. */
+  affiche: Affiche | null;
 }
 
 /** Ce que la page du règlement reçoit : le texte publié. */
@@ -81,6 +86,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
       seuil: true,
       primeHtCents: true,
       paiementJusquAu: true,
+      affiche: true,
       debutLe: true,
       finLe: true,
     },
@@ -95,6 +101,7 @@ export async function lireEncartChallenge(aujourdhui: string): Promise<VueEncart
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
@@ -119,6 +126,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
       seuil: true,
       primeHtCents: true,
       paiementJusquAu: true,
+      affiche: true,
       debutLe: true,
       finLe: true,
     },
@@ -133,6 +141,7 @@ export async function lireAnnonceChallenge(aujourdhui: string): Promise<VueEncar
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
@@ -229,12 +238,13 @@ export async function lireReglementChallenge(
     },
   });
   if (!c || !estLisible(c)) return null;
-  // Le premier jour est jugé ici (fonction pure) : un challenge annoncé (publié, premier jour dans
-  // la fenêtre d'annonce) a un règlement lisible avant de commencer ; un archivé n'est jamais annoncé.
-  const debutLe = enJour(c.debutLe);
+  // Le premier jour est jugé ici (fonction pure) : lisible dès le 20 du mois précédant le début, sans
+  // interruption jusqu'au début et après (un archivé avant son début a déjà été écarté par estLisible).
   if (
-    debutLe > aujourdhui &&
-    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+    !reglementVisible(
+      { statut: c.statut as StatutChallenge, debutLe: enJour(c.debutLe) },
+      aujourdhui,
+    )
   )
     return null;
   return {
@@ -243,6 +253,51 @@ export async function lireReglementChallenge(
     debutLe: enJour(c.debutLe),
     finLe: enJour(c.finLe),
     arreteLe: c.statut === "archive" && c.archiveAt ? jourDeParis(c.archiveAt) : null,
+  };
+}
+
+/**
+ * La règle d'UN challenge lisible (même contrôle que le règlement : publié ou archivé, jamais un
+ * brouillon, premier jour passé ou annoncé), pour la page A4. Rien d'un apporteur n'est lu.
+ */
+export async function lireAfficheChallenge(
+  id: string,
+  aujourdhui: string,
+): Promise<VueEncartChallenge | null> {
+  const c = await prisma.challengeApporteur.findFirst({
+    where: { id, statut: { in: ["publie", "archive"] }, publieAt: { not: null } },
+    select: {
+      id: true,
+      titre: true,
+      produit: true,
+      seuil: true,
+      primeHtCents: true,
+      paiementJusquAu: true,
+      affiche: true,
+      debutLe: true,
+      finLe: true,
+      statut: true,
+      publieAt: true,
+      archiveAt: true,
+    },
+  });
+  if (!c || !estLisible(c)) return null;
+  const debutLe = enJour(c.debutLe);
+  if (
+    debutLe > aujourdhui &&
+    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+  )
+    return null;
+  return {
+    id: c.id,
+    titre: c.titre,
+    produit: c.produit as ProduitChallenge,
+    seuil: c.seuil,
+    primeHtCents: c.primeHtCents,
+    debutLe,
+    finLe: enJour(c.finLe),
+    paiementJusquAu: c.paiementJusquAu ? enJour(c.paiementJusquAu) : null,
+    affiche: afficheDepuisBase(c.affiche),
   };
 }
 
@@ -289,6 +344,10 @@ export interface ChallengeConsole extends SaisieChallenge {
   version: string;
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
+  /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
+  annonceDecision: string | null;
+  annonceDecideeAt: Date | null;
+  annonceTermineeAt: Date | null;
 }
 
 type Ligne = {
@@ -302,12 +361,16 @@ type Ligne = {
   seuil: number;
   primeHtCents: number;
   reglement: string;
+  affiche?: unknown;
   reglementSha256: string | null;
   statut: string;
   publieAt: Date | null;
   creeAt: Date;
   majAt: Date;
   archiveAt?: Date | null;
+  annonceDecision?: string | null;
+  annonceDecideeAt?: Date | null;
+  annonceTermineeAt?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -322,12 +385,16 @@ function versConsole(c: Ligne): ChallengeConsole {
     seuil: c.seuil,
     primeHtCents: c.primeHtCents,
     reglement: c.reglement,
+    affiche: afficheDepuisBase(c.affiche),
     reglementSha256: c.reglementSha256,
     statut: c.statut as StatutChallenge,
     publieAt: c.publieAt,
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    annonceDecision: c.annonceDecision ?? null,
+    annonceDecideeAt: c.annonceDecideeAt ?? null,
+    annonceTermineeAt: c.annonceTermineeAt ?? null,
   };
 }
 
@@ -354,6 +421,8 @@ const donnees = (s: SaisieChallenge) => ({
   seuil: s.seuil,
   primeHtCents: s.primeHtCents,
   reglement: s.reglement,
+  // Colonne Json? : « aucune carte » est un NULL SQL, jamais le JSON « null ».
+  affiche: s.affiche && s.affiche.cartes.length ? (s.affiche as object) : Prisma.DbNull,
 });
 
 /** Crée un BROUILLON (rien n'est visible d'un apporteur). */
@@ -383,6 +452,13 @@ export interface OptionsPublication {
   aujourdhui: string;
   /** Case « Je publie un challenge déjà commencé », revérifiée par l'action. */
   confirmeDejaCommence: boolean;
+  /**
+   * L'annonce par e-mail est DÉCIDÉE avec la publication (fiche A5) : `a_envoyer`, l'auteur et
+   * l'instant de la publication sont écrits dans la même écriture. Absent ou faux : décision vide.
+   */
+  annoncer?: boolean;
+  /** Case « Chaque carte de l'affiche correspond à un article du règlement », revérifiée ici. */
+  confirmeAffiche?: boolean;
 }
 
 /**
@@ -406,6 +482,11 @@ export async function publierChallenge(
       if (c.majAt.toISOString() !== version) return refus("modifie");
       // Sans date limite, le constat ne crée aucune prime : on ne publie pas une règle sans issue.
       if (c.paiementJusquAu === null) return refus("sans_date_limite");
+      // Cartes de l'affiche : rejouées ICI (le règlement a pu changer depuis l'enregistrement) et
+      // confirmées par la case, qui n'est exigée que s'il y a des cartes.
+      const cartes = validerAffiche(c.affiche, c.reglement);
+      if (!cartes.ok) return refus("affiche");
+      if (cartes.valeur && !options.confirmeAffiche) return refus("cases");
       const moi = { debutLe: enJour(c.debutLe), finLe: enJour(c.finLe) };
       if (moi.finLe < options.aujourdhui) return refus("termine");
       if (moi.debutLe < options.aujourdhui && !options.confirmeDejaCommence)
@@ -424,12 +505,20 @@ export async function publierChallenge(
           )
       )
         return refus("chevauche");
+      const maintenant = new Date();
       const r = await tx.challengeApporteur.updateMany({
         where: { id, statut: "brouillon" },
         data: {
           statut: "publie",
-          publieAt: new Date(),
+          publieAt: maintenant,
           publiePar: auteur,
+          ...(options.annoncer
+            ? {
+                annonceDecision: "a_envoyer",
+                annonceDecideePar: auteur,
+                annonceDecideeAt: maintenant,
+              }
+            : {}),
           reglementSha256: empreinteChallenge({
             titre: c.titre,
             debutLe: moi.debutLe,
@@ -440,6 +529,7 @@ export async function publierChallenge(
             seuil: c.seuil,
             primeHtCents: c.primeHtCents,
             reglement: c.reglement,
+            affiche: cartes.valeur,
           }),
         },
       });
@@ -449,11 +539,47 @@ export async function publierChallenge(
   );
 }
 
-/** Archive un challenge publié (les droits déjà nés restent acquis) : il disparaît de l'espace. */
+/**
+ * Archive un challenge publié (les droits déjà nés restent acquis) : il disparaît de l'espace. Si son
+ * annonce était encore à envoyer, elle est annulée dans la même transaction : un challenge archivé
+ * n'est jamais annoncé.
+ */
 export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "publie" },
-    data: { statut: "archive", archiveAt: new Date() },
+  return prisma.$transaction(async (tx) => {
+    const r = await tx.challengeApporteur.updateMany({
+      where: { id, statut: "publie" },
+      data: { statut: "archive", archiveAt: new Date() },
+    });
+    if (r.count !== 1) return refus("pas_archivable");
+    await tx.challengeApporteur.updateMany({
+      where: { id, annonceDecision: "a_envoyer" },
+      data: { annonceDecision: "annulee" },
+    });
+    return { ok: true } as const;
   });
-  return r.count === 1 ? { ok: true } : refus("pas_archivable");
+}
+
+/**
+ * Décide l'annonce d'un challenge publié avant la fonction (fiche A6). N'ENVOIE RIEN : écrit la
+ * décision `a_envoyer`, que le worker lira au passage suivant. Refus si le challenge n'est pas publié,
+ * si sa période est terminée ou si une décision existe déjà ; l'écriture garde la décision vide (un
+ * double clic n'écrit qu'une fois).
+ */
+export async function deciderAnnonce(
+  id: string,
+  auteur: string,
+  aujourdhui: string,
+): Promise<ResultatEcriture> {
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id },
+    select: { statut: true, annonceDecision: true, finLe: true },
+  });
+  if (!c || c.statut !== "publie" || enJour(c.finLe) < aujourdhui)
+    return refus("annonce_impossible");
+  if (c.annonceDecision) return refus("annonce_deja_decidee");
+  const r = await prisma.challengeApporteur.updateMany({
+    where: { id, statut: "publie", annonceDecision: null },
+    data: { annonceDecision: "a_envoyer", annonceDecideePar: auteur, annonceDecideeAt: new Date() },
+  });
+  return r.count === 1 ? { ok: true } : refus("annonce_deja_decidee");
 }

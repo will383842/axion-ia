@@ -287,8 +287,8 @@ export default async function GalleryIndexPage({
           {filters.module === "logo"
             ? MENTION_LOGO_DROITS_RESERVES
             : locale === "fr"
-              ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0`
-              : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0`}
+              ? `${total} image${total > 1 ? "s" : ""} libres de droits · CC BY 4.0 (hors logos et images à droits réservés)`
+              : `${total} royalty-free image${total > 1 ? "s" : ""} · CC BY 4.0 (excluding logos and reserved-rights images)`}
         </p>
       </header>
 
@@ -460,6 +460,7 @@ function versHubImage(i: ImageLue) {
   return {
     id: i.id,
     slug: i.translations[0]?.slug ?? i.id,
+    slugCanonique: i.slug,
     // filePath = source de vérité du contentUrl JSON-LD (cf. buildGalleryHubGraph).
     filePath: i.filePath,
     width: i.width,
@@ -784,7 +785,7 @@ async function pageHubEnSections(locale: "fr" | "en") {
       <header className="mb-8">
         <h1 className="mb-2 text-3xl font-bold text-gray-900">{h1}</h1>
         <p className="text-base text-gray-600">
-          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos) · CC BY 4.0`}
+          {`${totalLibres} image${totalLibres > 1 ? "s" : ""} libres de droits (hors logos et images à droits réservés) · CC BY 4.0`}
         </p>
       </header>
 

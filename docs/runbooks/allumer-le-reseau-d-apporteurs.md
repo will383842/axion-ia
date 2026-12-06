@@ -22,6 +22,8 @@ lue par les deux se pose sur les deux.
 | `APPORTEUR_MES_COMMISSIONS_ENABLED`                 | app                              | Page « Mes commissions » et téléchargement des factures.                                                                           |
 | `APPORTEUR_CHALLENGES_CONSOLE_ENABLED`              | app                              | Challenges : écrans de la console.                                                                                                 |
 | `APPORTEUR_CHALLENGES_ESPACE_ENABLED`               | app                              | Challenges visibles dans l'espace. ⛔ Ne pas allumer tant qu'aucun chemin ne verse la prime (point 4 de #2464).                    |
+| `APPORTEUR_CHALLENGES_ANNONCE_ENABLED`              | app **et** worker                | Annonce d'un challenge par e-mail (une seule fois par personne). Éteint par défaut.                                                |
+| `APPORTEUR_CHALLENGES_PRIMES_ENABLED`               | app **et** worker                | Constat des primes de challenge (étape « constat-primes » du worker). Éteint par défaut.                                           |
 | `APPORTEUR_CHANGEMENT_IBAN_ENABLED`                 | app (après #2453)                | Changement de RIB par l'apporteur. Voir `apporteurs-changement-iban-retour-arriere.md`.                                            |
 | `RESERVATION_DIRECTE_ACTIVE`                        | app                              | Formulaire de réservation directe et liens de rendez-vous.                                                                         |
 | `PII_ENCRYPTION_KEY`                                | app **et** worker, **identique** | Chiffre IBAN et pièces. Une valeur différente rend les données illisibles d'un côté.                                               |
@@ -41,6 +43,15 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    `APPORTEUR_CHANGEMENT_IBAN_ENABLED` (après #2453) ; redémarrer l'app.
 4. **Challenges en dernier** : `APPORTEUR_CHALLENGES_CONSOLE_ENABLED`, puis
    `…_ESPACE_ENABLED` seulement quand une prime peut réellement être versée.
+   **Annonce d'un challenge** : n'allumer `APPORTEUR_CHALLENGES_ANNONCE_ENABLED` que si
+   `APPORTEUR_CHALLENGES_ESPACE_ENABLED` est allumé : l'e-mail mène à l'onglet Challenge. Allumer sur le
+   worker **et** sur le site. Éteindre l'un des deux suffit à tout arrêter : plus aucune publication ne
+   décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
+   (cible « les-deux », imposée). Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
+   (le règlement publié doit porter une date limite de paiement).
+   **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
+   (super administrateur) décide l'annonce par un geste explicite, bouton « Annoncer ce challenge » sur la
+   fiche, avec case de confirmation. L'e-mail part ensuite du worker, une seule fois par apporteur.
 5. **Retour arrière** : retirer la variable (ou la passer à autre chose que `true`) et
    redémarrer. Aucune donnée n'est effacée.
 

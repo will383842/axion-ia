@@ -9,6 +9,11 @@ import { useActionState } from "react";
 
 import { AdminFormField } from "@/components/admin/ui/AdminFormField";
 import {
+  CARTES_PROPRES,
+  LIBELLES_CARTES,
+  REPERES_VIREMENT,
+} from "@/features/apporteurs-reseau/challenge-affiche-cartes";
+import {
   enregistrerBrouillonAction,
   type EtatFormulaireChallenge,
 } from "@/features/apporteurs-reseau/actions-challenges-console";
@@ -24,6 +29,10 @@ export interface ValeursChallenge {
   seuil: string;
   primeHt: string;
   reglement: string;
+  /** Cartes cochées de l'affiche : `carte_<clé>` = « oui », `virementJours`, `virementRepere`. */
+  [carte: `carte_${string}`]: string | undefined;
+  virementJours?: string;
+  virementRepere?: string;
 }
 
 export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) {
@@ -31,8 +40,10 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
     enregistrerBrouillonAction,
     { etat: "initial" },
   );
-  const v = (k: keyof ValeursChallenge): string =>
-    etat.etat === "erreur" ? (etat.valeurs[k] ?? "") : (initial[k] ?? "");
+  const v = (k: string): string =>
+    etat.etat === "erreur"
+      ? (etat.valeurs[k] ?? "")
+      : ((initial as unknown as Record<string, string | undefined>)[k] ?? "");
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-4)]">
       {initial.id ? <input type="hidden" name="id" value={initial.id} /> : null}
@@ -69,7 +80,7 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
           name="paiementJusquAu"
           type="date"
           defaultValue={v("paiementJusquAu")}
-          hint="Facultatif. Écrit dans le règlement seulement."
+          hint="Obligatoire pour publier. Fixe jusqu'à quand le paiement du client compte pour la prime."
         />
       </div>
       <div className="grid gap-[var(--space-admin-4)] md:grid-cols-4">
@@ -113,6 +124,52 @@ export function FormulaireChallenge({ initial }: { initial: ValeursChallenge }) 
         defaultValue={v("reglement")}
         hint="Texte publié tel quel. Il dit que rien n'est attendu de l'apporteur. Figé à la publication."
       />
+      <fieldset className="flex flex-col gap-[var(--space-admin-2)] rounded-lg border p-3">
+        <legend className="px-1 font-semibold">Cartes de l&apos;affiche (facultatif)</legend>
+        <p className="text-[length:var(--text-admin-sm)]">
+          Cochez ce qui est écrit dans le règlement. Chaque carte doit retrouver son article : sinon
+          la publication est refusée. Quatre cartes au plus.
+        </p>
+        {Object.keys(CARTES_PROPRES).map((cle) => (
+          <div key={cle} className="flex flex-wrap items-center gap-2">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                name={`carte_${cle}`}
+                value="oui"
+                defaultChecked={v(`carte_${cle}`) === "oui"}
+              />
+              <span>{LIBELLES_CARTES[cle]}</span>
+            </label>
+            {cle === "virement" ? (
+              <>
+                <input
+                  type="number"
+                  name="virementJours"
+                  min={1}
+                  max={180}
+                  aria-label="Délai de virement en jours"
+                  className="w-20 rounded border px-2 py-1"
+                  defaultValue={v("virementJours")}
+                />
+                <span>jours après</span>
+                <select
+                  name="virementRepere"
+                  aria-label="Point de départ du délai"
+                  className="rounded border px-2 py-1"
+                  defaultValue={v("virementRepere") || "autofacture"}
+                >
+                  {Object.entries(REPERES_VIREMENT).map(([val, lib]) => (
+                    <option key={val} value={val}>
+                      {lib}
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : null}
+          </div>
+        ))}
+      </fieldset>
       <div>
         <button type="submit" disabled={enCours} className="admin-button">
           {enCours ? "Enregistrement…" : "Enregistrer le brouillon"}
