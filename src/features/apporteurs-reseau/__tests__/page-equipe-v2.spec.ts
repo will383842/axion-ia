@@ -22,6 +22,8 @@ const m = vi.hoisted(() => ({
   depot: vi.fn(),
   traiter: vi.fn(),
   telegram: vi.fn(),
+  origine: vi.fn(),
+  ameliorer: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -57,6 +59,8 @@ vi.mock("@/server/equipe/photo-collaborateur", () => ({
 }));
 vi.mock("../donnees", () => ({ lireDossierParLien: m.dossier }));
 vi.mock("../retrait", () => ({ retraitDe: m.retrait }));
+vi.mock("@/server/equipe/textes/ecrire", () => ({ ecrireTextesOrigine: m.origine }));
+vi.mock("@/server/equipe/textes/demander", () => ({ demanderAmelioration: m.ameliorer }));
 vi.mock("../alerte-telegram", () => ({ alerterPageEquipeAttendRelecture: m.telegram }));
 
 import { demanderMaPage } from "../page-equipe";
@@ -126,6 +130,8 @@ beforeEach(() => {
   m.traiter.mockResolvedValue({ ok: true, avertissements: [] });
   m.depot.mockResolvedValue({ ok: true, slug: "camille" });
   m.telegram.mockResolvedValue("envoye");
+  m.origine.mockResolvedValue(3);
+  m.ameliorer.mockResolvedValue({ ok: true, id: "a1" });
 });
 
 describe("demanderMaPage en v2", () => {
@@ -142,6 +148,94 @@ describe("demanderMaPage en v2", () => {
     expect(data.categoryAnswers.commun).toEqual({ presenteeComme: "collaboratrice" });
     expect(data.categoryAnswers.categorie.chemin_ia).toHaveLength(130);
     expect(m.telegram).not.toHaveBeenCalled();
+  });
+
+  it("RED-1c : les textes d'origine sont rangés dans la transaction, puis l'amélioration est demandée après", async () => {
+    const ordre: string[] = [];
+    m.origine.mockImplementation(async () => {
+      ordre.push("origine");
+      return 3;
+    });
+    m.ev.create.mockImplementation(async () => {
+      ordre.push("evenement");
+      return {};
+    });
+    m.ameliorer.mockImplementation(async () => {
+      ordre.push("amelioration");
+      return { ok: true, id: "a1" };
+    });
+    await demanderMaPage(demandeV2() as never);
+    expect(ordre).toEqual(["origine", "evenement", "amelioration"]);
+    const [tx, memberId, plat] = m.origine.mock.calls[0]!;
+    expect(tx).toHaveProperty("teamMember");
+    expect(memberId).toBe("fiche-1");
+    expect(plat).toMatchObject({
+      intitule: "Je fais connaître Axion-IA.com aux dirigeants",
+      chemin_ia: longue(130),
+      etape_1_texte: longue(60),
+    });
+    expect(m.ameliorer).toHaveBeenCalledWith({
+      memberId: "fiche-1",
+      origine: "envoi_reponses",
+      demandePar: "personne",
+    });
+  });
+
+  it("RED-1c : un échec de la demande d'amélioration ne change pas le résultat ok", async () => {
+    m.ameliorer.mockRejectedValue(new Error("redis"));
+    const r = await demanderMaPage(demandeV2() as never);
+    expect(r).toMatchObject({ ok: true, memberId: "fiche-1", appliquee: true });
+    m.ameliorer.mockResolvedValue({ ok: false, motif: "eteint" });
+    expect(await demanderMaPage(demandeV2({ ip: "203.0.113.10" }) as never)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it("RED-1c : fiche déjà publiée (rien appliqué) : aucun texte rangé, aucune amélioration", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      status: "publie",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      withdrawnAt: null,
+      photoStoragePath: "x",
+      photoRefusMotif: null,
+      apporteurReseauId: ID,
+    });
+    const r = await demanderMaPage(demandeV2() as never);
+    expect(r).toMatchObject({ ok: true, appliquee: false });
+    expect(m.origine).not.toHaveBeenCalled();
+    expect(m.ameliorer).not.toHaveBeenCalled();
+  });
+
+  it("RED-1c : en v1, rien n'est rangé ni demandé", async () => {
+    const r = await demanderMaPage(
+      demandeV2({
+        questionnaire: "v1",
+        versionAccord: "v1",
+        statutApresEnvoi: "a_valider",
+        reponse: {
+          commun: {
+            prenom: "Camille",
+            lieu: "Lyon",
+            intitule: "Je présente Axion IA",
+            presentation: longue(320),
+            apport: "Je mets en relation.",
+            langues: [],
+          },
+          categorie: {
+            metier_precedent: "Comptable",
+            entreprises_connues: "PME",
+            pourquoi_axion: "Utile",
+            premier_echange: "Un café",
+            promesse: "Une mise en relation",
+          },
+        },
+      }) as never,
+    );
+    expect(r).toMatchObject({ ok: true });
+    expect(m.origine).not.toHaveBeenCalled();
+    expect(m.ameliorer).not.toHaveBeenCalled();
   });
 
   it("la preuve d'accord utilise le formulaire v2", async () => {
