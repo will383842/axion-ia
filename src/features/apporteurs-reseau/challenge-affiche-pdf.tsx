@@ -4,16 +4,18 @@
 // factures et le plan de production. Même modèle pur que la page HTML (`modeleAffiche`) : aucun
 // texte ne vient d'ailleurs, aucune donnée d'apporteur n'entre ici.
 
-import { pdf, Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { type DocumentProps, Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 
-import { QUALIOPI_BRAND_FONTS as F, brandColor } from "@/server/qualiopi/brand/brand-tokens";
-import { assainirEspacesPdf } from "@/server/qualiopi/documents/base-layout";
-import { registerQualiopiPdfFonts } from "@/server/qualiopi/documents/fonts";
+import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
+import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
 
 import type { ModeleAffiche } from "./challenge-affiche";
 import { LIBELLES_AFFICHE as L, separerMontant } from "./challenge-affiche-libelles";
 
-registerQualiopiPdfFonts();
+// Polices de marque enregistrées à l'import de `registre-pdf` ; AUCUN import direct du domaine
+// Qualiopi ici (garde `qualiopi:isolation-check`).
+const F = { serif: "Fraunces", sans: "Manrope" } as const;
+const brandColor = (jeton: keyof typeof COULEURS_MARQUE): string => COULEURS_MARQUE[jeton];
 
 const MOIS = [
   "janvier",
@@ -147,9 +149,13 @@ const s = StyleSheet.create({
   },
 });
 
-const t = assainirEspacesPdf;
+const t = (v: string): string => txt(v);
 
-export function AffichePdf({ modele: m }: { modele: ModeleAffiche }): React.JSX.Element {
+export function AffichePdf({
+  modele: m,
+}: {
+  modele: ModeleAffiche;
+}): React.ReactElement<DocumentProps> {
   const montant = separerMontant(m.hero.montant);
   return (
     <Document title={t(`${m.hero.titre} — ${m.entete.maison}`)} author={t(m.entete.maison)}>
@@ -216,16 +222,8 @@ export function AffichePdf({ modele: m }: { modele: ModeleAffiche }): React.JSX.
 }
 
 /** Les octets du PDF (une page A4). */
-export async function rendreAffichePdf(modele: ModeleAffiche): Promise<Buffer> {
-  const flux = await pdf(<AffichePdf modele={modele} />).toBuffer();
-  return new Promise<Buffer>((resolve, reject) => {
-    const morceaux: Buffer[] = [];
-    flux.on("data", (m: Buffer | Uint8Array) =>
-      morceaux.push(Buffer.isBuffer(m) ? m : Buffer.from(m)),
-    );
-    flux.on("end", () => resolve(Buffer.concat(morceaux)));
-    flux.on("error", reject);
-  });
+export function rendreAffichePdf(modele: ModeleAffiche): Promise<Buffer> {
+  return enBuffer(AffichePdf({ modele }));
 }
 
 /** Réponse PDF : privée, non indexée, nom de fichier clair. `?dl=1` force l'enregistrement. */
