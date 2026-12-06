@@ -328,7 +328,10 @@ describe("textes de page (meta, description, résumé)", () => {
     n.photos[1]!.meta_title = "Williams Jullin, fondateur : entretien en établissement";
     expect(validerManifeste(n).some((p) => p.includes("Axion-IA.com"))).toBe(true);
     const o = cloner();
-    o.photos[2]!.meta_description = o.photos[2]!.meta_description.replaceAll("Axion-IA.com", "le site");
+    o.photos[2]!.meta_description = o.photos[2]!.meta_description.replaceAll(
+      "Axion-IA.com",
+      "le site",
+    );
     expect(validerManifeste(o).length).toBeGreaterThan(0);
   });
   it("refuse les mots interdits dans les nouveaux champs", () => {
@@ -360,7 +363,10 @@ describe("textes de page (meta, description, résumé)", () => {
     for (const champ of champs) {
       const m = cloner();
       m.photos[1]![champ] = m.photos[0]![champ];
-      expect(validerManifeste(m).some((p) => p.includes("identique")), champ).toBe(true);
+      expect(
+        validerManifeste(m).some((p) => p.includes("identique")),
+        champ,
+      ).toBe(true);
     }
   });
   it("la description suffit à rendre la page indexable (≥ 100 caractères)", () => {

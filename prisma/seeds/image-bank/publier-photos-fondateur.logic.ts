@@ -133,7 +133,8 @@ export function validerManifeste(manifeste: { photos?: PhotoManifeste[] }): stri
       const t = p[champ];
       if (!t) continue;
       const deja = vus.get(t);
-      if (deja !== undefined) problemes.push(`${champ} identique aux photos ${deja} et ${p.numero}`);
+      if (deja !== undefined)
+        problemes.push(`${champ} identique aux photos ${deja} et ${p.numero}`);
       else vus.set(t, p.numero);
     }
   }
