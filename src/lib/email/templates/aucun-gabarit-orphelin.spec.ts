@@ -126,6 +126,17 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
+      // A5a : le crochet « après l'accord du relais » nomme les deux gabarits de l'équipe pour
+      // faire ses écritures ; leur émetteur (A5b) n'existe pas encore.
+      "src/server/equipe/apres-envoi.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+      ],
+      // Libellés de la console des envois (`LIBELLE_TEMPLATE_EMAIL`) : un nom en clé, pas un appelant.
+      "src/server/email/outbox-policy.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+      ],
       "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };

@@ -18,8 +18,7 @@ export interface SectionPageDef {
 export const SECTIONS_PAGE: readonly SectionPageDef[] = [
   {
     id: "intitule",
-    titre:
-      "{Prénom}, {collaboratrice indépendante|collaborateur indépendant} du réseau Axion-IA.com à {Lieu}",
+    titre: "{Prénom}, {collaboratrice|collaborateur} du réseau Axion-IA.com à {Lieu}",
     questions: ["intitule"],
     ameliorable: true,
   },
