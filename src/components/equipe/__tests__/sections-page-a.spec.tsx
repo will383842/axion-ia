@@ -131,7 +131,11 @@ describe("GAB-4a : sections de la personne (1)", () => {
 
   it("aucun mot interdit, plan sans saut de niveau", () => {
     const r = rendre(membre(THOMAS_V2), 2025);
-    const t = r.c.textContent ?? "";
+    // « Comment se passe la mise en relation » (GAB-4b) porte le texte fixe « premier échange » :
+    // le contrôle de GAB-4a ne vise que ses propres sections.
+    const clone = r.c.cloneNode(true) as HTMLElement;
+    clone.querySelector("#mise-en-relation")?.remove();
+    const t = clone.textContent ?? "";
     for (const mot of ["couvre", "secteur attribué", "responsable de", "premier échange"]) {
       expect(t).not.toContain(mot);
     }

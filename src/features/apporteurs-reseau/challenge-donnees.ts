@@ -9,6 +9,7 @@ import { Prisma } from "../../../prisma/generated/client";
 
 import { prisma } from "@/lib/prisma";
 
+import { verifierAjoutCartes } from "./challenge-affiche-ajout";
 import { afficheDepuisBase, validerAffiche, type Affiche } from "./challenge-affiche-cartes";
 import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
@@ -583,4 +584,45 @@ export async function deciderAnnonce(
     data: { annonceDecision: "a_envoyer", annonceDecideePar: auteur, annonceDecideeAt: new Date() },
   });
   return r.count === 1 ? { ok: true } : refus("annonce_deja_decidee");
+}
+
+/**
+ * Fiche B6 : pose les cartes « propres » d'un challenge DÉJÀ publié. N'écrit QUE la colonne
+ * `affiche` : ni le règlement, ni l'empreinte SHA-256, ni le statut, ni l'annonce. Les cartes sont
+ * marquées hors empreinte, avec la date et l'auteur du geste. Le contrôle contre le règlement publié
+ * est celui de la publication ; l'écriture exige une colonne encore vide (un double clic, ou un
+ * second appel, n'écrit rien).
+ */
+export async function ajouterCartesAChallengePublie(
+  id: string,
+  auteur: string,
+): Promise<ResultatEcriture> {
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id },
+    select: { statut: true, publieAt: true, affiche: true, reglement: true },
+  });
+  if (!c) return refus("inconnu");
+  const v = verifierAjoutCartes({
+    statut: c.statut,
+    publieAt: c.publieAt,
+    afficheBrute: c.affiche,
+    reglement: c.reglement,
+  });
+  if (!v.ok) return refus(v.code);
+  const r = await prisma.challengeApporteur.updateMany({
+    where: {
+      id,
+      statut: "publie",
+      OR: [{ affiche: { equals: Prisma.DbNull } }, { affiche: { equals: Prisma.JsonNull } }],
+    },
+    data: {
+      affiche: {
+        ...v.valeur,
+        horsEmpreinte: true,
+        ajouteesLe: new Date().toISOString(),
+        ajouteesPar: auteur,
+      } as object,
+    },
+  });
+  return r.count === 1 ? { ok: true } : refus("cartes_deja");
 }

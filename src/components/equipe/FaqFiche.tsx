@@ -12,17 +12,25 @@ export interface QuestionFaqFiche {
  * non). Questions en H3 ; l'`id` de la question est l'ancre du `details`. `data-faq-q` et
  * `data-faq-a` sont lus par le `speakable` du `FAQPage` ; pas de `data-answer` (réservé au héros).
  */
-export function FaqFiche({ items }: { items: ReadonlyArray<QuestionFaqFiche> }) {
+export function FaqFiche({
+  items,
+  questionsEnTitre = true,
+}: {
+  items: ReadonlyArray<QuestionFaqFiche>;
+  /** `false` (fiches v2) : la question reste dans le `summary`, sans titre `h3`. */
+  questionsEnTitre?: boolean;
+}) {
   if (items.length === 0) return null;
+  const Question = questionsEnTitre ? "h3" : "span";
   return (
     <ul role="list" className="grid gap-3">
       {items.map((item) => (
         <li key={item.id}>
           <details id={item.id} className="group border-border bg-paper rounded-2xl border">
             <summary className="text-fg focus-visible:outline-terracotta flex min-h-11 cursor-pointer list-none items-start justify-between gap-4 rounded-2xl px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2">
-              <h3 data-faq-q className="flex-1 text-base leading-snug font-semibold">
+              <Question data-faq-q className="flex-1 text-base leading-snug font-semibold">
                 {item.question}
-              </h3>
+              </Question>
               <Plus
                 aria-hidden="true"
                 focusable="false"
