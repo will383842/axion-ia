@@ -87,6 +87,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
     if (
       vueV2.etat === "aucune" ||
       vueV2.etat === "brouillon" ||
+      vueV2.etat === "refusee" ||
       vueV2.etat === "retiree" ||
       vueV2.etat === "photo_a_refaire"
     ) {

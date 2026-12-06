@@ -7,6 +7,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
+import { refusActif } from "./page-equipe-refus";
 
 import type { DossierVue } from "./donnees";
 import { peutDemanderSaPage } from "./page-equipe-regles";
@@ -73,11 +74,13 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
 }
 
 /** Les états de l'écran « Ma page » v2 : ceux de la v1, plus le brouillon et l'aperçu chez la personne. */
-export type EtatPageEquipeV2 = EtatPageEquipe | "brouillon" | "en_apercu";
+export type EtatPageEquipeV2 = EtatPageEquipe | "brouillon" | "en_apercu" | "refusee";
 
 export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
   readonly etat: EtatPageEquipeV2;
   readonly brouillon: BrouillonLu | null;
+  /** Date du refus actif (« Je ne souhaite pas de page »), sinon `null`. */
+  readonly refusDepuis?: Date | null;
 }
 
 /** `lireVuePageEquipe` + le brouillon + les états `brouillon` (pas de fiche, brouillon présent) et `en_apercu`. */
@@ -85,6 +88,11 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
   const vue = await lireVuePageEquipe(dossier);
   if (!vue.eligible) return { ...vue, brouillon: null };
   const brouillon = await lireBrouillon(dossier.id).catch(() => null);
+  // Refus actif et aucune fiche non retirée : l'écran dédié. Le brouillon est gardé (lu, jamais effacé).
+  if (vue.etat === "aucune" || vue.etat === "retiree") {
+    const refus = await refusActif(dossier.id).catch(() => null);
+    if (refus) return { ...vue, etat: "refusee", brouillon, refusDepuis: refus.depuis };
+  }
   if (vue.etat === "aucune") {
     return { ...vue, etat: brouillon ? "brouillon" : "aucune", brouillon };
   }
