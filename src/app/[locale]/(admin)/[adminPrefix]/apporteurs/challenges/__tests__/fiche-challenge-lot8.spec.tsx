@@ -152,6 +152,20 @@ describe("Fiche d'un challenge (lot 8)", () => {
     expect((h.publier.mock.calls[0]![0] as FormData).get("id")).toBe(ID);
   });
 
+  it("aperçu de l'affiche : brouillon ET publié, la version enregistrée, aucun lien vers l'espace", async () => {
+    for (const statut of ["brouillon", "publie"]) {
+      h.statut = statut;
+      const r = render(await Fiche({ params, searchParams: sp }));
+      const apercu = screen.getByRole("region", { name: "Aperçu de l'affiche" });
+      expect(apercu.textContent).toContain("Challenge fictif");
+      const hrefs = Array.from(apercu.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+      expect(hrefs).toEqual([`/fr/admin/apporteurs/challenges/${ID}/affiche`]);
+      // L'encart texte reste en dessous (l'accueil de l'espace l'affiche toujours).
+      expect(screen.getByRole("group", { name: "Aperçu de l'encart de l'espace" })).toBeTruthy();
+      r.unmount();
+    }
+  });
+
   it("lien de retour uniforme au-dessus de l'en-tête", async () => {
     render(await Fiche({ params, searchParams: sp }));
     expect(screen.getByRole("link", { name: "← Challenges" }).getAttribute("href")).toBe(
