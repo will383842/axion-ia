@@ -44,6 +44,7 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_avis_collaborateurs_invitations",
       "_equipe_pages_v1a",
       "_pages_collaborateurs_v1b",
+      "_equipe_examen_pages",
       "_apporteurs_challenges_annonce_affiche",
       "_seo_meta_v3_galerie_citation",
     ];
