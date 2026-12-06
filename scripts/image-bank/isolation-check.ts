@@ -33,8 +33,7 @@
  * Usage : `pnpm image-bank:isolation-check` (à ajouter package.json).
  */
 
-import { execSync } from "node:child_process";
-import path from "node:path";
+import { lireFichierOuNull, listerFichiers } from "../ci/fichiers-suivis";
 
 const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/server\/image-bank\//,
@@ -297,62 +296,28 @@ function looksLikeImageBank(filePath: string, content: string): boolean {
     .some((ligne) => EST_ARETE.test(ligne) && IMAGE_BANK_MARKERS.some((m) => ligne.includes(m)));
 }
 
-function listStagedFiles(): string[] {
-  try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACMR", {
-      encoding: "utf8",
-    });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
-function listAllTrackedFiles(): string[] {
-  try {
-    const out = execSync("git ls-files", {
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
 async function main(): Promise<void> {
   const mode = process.argv.includes("--staged") ? "staged" : "all";
-  const files = mode === "staged" ? listStagedFiles() : listAllTrackedFiles();
+  const files = listerFichiers(mode);
 
   const violations: Array<{ file: string; reason: string }> = [];
   const exceptionsUtilisees = new Set<string>();
 
   for (const f of files) {
     if (isPathAllowed(f)) continue;
-    try {
-      const content = await import("node:fs").then((m) =>
-        m.promises.readFile(path.join(process.cwd(), f), "utf8"),
-      );
-      if (!looksLikeImageBank(f, content)) continue;
+    const content = await lireFichierOuNull(process.cwd(), f, mode);
+    if (content === null) continue;
+    if (!looksLikeImageBank(f, content)) continue;
 
-      const normalized = f.replace(/\\/g, "/");
-      if (CONSOMMATEURS_ASSUMES.has(normalized)) {
-        exceptionsUtilisees.add(normalized);
-        continue;
-      }
-      violations.push({
-        file: f,
-        reason: "Importe le module image-bank hors des zones dédiées (§ 7.1)",
-      });
-    } catch {
-      // unreadable / binary → skip
+    const normalized = f.replace(/\\/g, "/");
+    if (CONSOMMATEURS_ASSUMES.has(normalized)) {
+      exceptionsUtilisees.add(normalized);
+      continue;
     }
+    violations.push({
+      file: f,
+      reason: "Importe le module image-bank hors des zones dédiées (§ 7.1)",
+    });
   }
 
   // Une exception qui ne correspond plus à rien est une garde desserrée pour
