@@ -40,6 +40,7 @@ import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
+import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
@@ -149,6 +150,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const profile = resolu.profil;
   const libelleAuteur = profile.slug === SLUG_PLUME_IA ? LIBELLE_PLUME_IA : profile.jobTitle;
+  // La plume IA ne signe plus aucun article (signature = Williams Jullin) : sa fiche reste
+  // servie mais sort de l'index (déjà absente du sitemap).
+  if (profile.slug === SLUG_PLUME_IA) {
+    return {
+      ...(await buildProductMetadata({
+        locale,
+        path: `/equipe/${slug}`,
+        title: `${profile.displayName} · ${libelleAuteur} · Axion-IA.com`,
+        description: `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com.`,
+        alternates: { fr: `/equipe/${slug}` },
+      })),
+      robots: { index: false, follow: true },
+    };
+  }
   return buildProductMetadata({
     locale,
     path: `/equipe/${slug}`,
@@ -215,6 +230,8 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
+        {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
+        <TransparenceIaAuteur />
         {/* Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une autre personne. */}
         <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
       </>

@@ -10,7 +10,7 @@
  *   1. Mission éditoriale (cabinet IA opérationnel B2B)
  *   2. Process de revue (contrôles automatiques bloquants, file de relecture humaine ciblée)
  *   3. Sources & autorités externes (Légifrance, AI Act, INSEE, MIT)
- *   4. Transparence IA (Manon AI-author, AI Act art. 50 disclosure)
+ *   4. Transparence IA (IA générative, signature de l'auteur, AI Act art. 50)
  *   5. Fact-check & vérification
  *   6. Corrections (lien /corrections)
  *   7. Indépendance éditoriale (pas de sponsoring caché)
@@ -126,7 +126,7 @@ export default async function CharteEditorialePage({ params }: Props) {
           id: "contenus-ia",
           question: "Vos contenus sont-ils écrits par une IA ?",
           answer:
-            "Nos contenus éditoriaux sont rédigés avec l'assistance d'IA générative, sous la persona « Manon », puis publiés après des contrôles automatiques bloquants. La relecture humaine n'est pas systématique avant publication : elle intervient quand ces contrôles bloquent un article, et à tout moment sur signalement. Cette assistance IA est divulguée (AI Act art. 50) sur chaque article et sur la page persona dédiée.",
+            "Nos contenus éditoriaux sont rédigés avec l'assistance d'IA générative, sous la signature de Williams Jullin, puis publiés après des contrôles automatiques bloquants. La relecture humaine n'est pas systématique avant publication : elle intervient quand ces contrôles bloquent un article, et à tout moment sur signalement. Cette assistance IA est divulguée (AI Act art. 50) sur chaque article et sur la page de l'auteur.",
         },
         {
           id: "signaler-erreur",
@@ -152,7 +152,7 @@ export default async function CharteEditorialePage({ params }: Props) {
           id: "contenus-ia",
           question: "Is your content written by an AI?",
           answer:
-            "Our editorial content is drafted with generative AI assistance under the « Manon » persona, then published after blocking automated checks. Human review is not systematic before publication: it applies when those checks block an article, and at any time when an error is reported. This AI assistance is disclosed (EU AI Act art. 50) on every article and on the dedicated persona page.",
+            "Our editorial content is drafted with generative AI assistance under the byline of Williams Jullin, then published after blocking automated checks. Human review is not systematic before publication: it applies when those checks block an article, and at any time when an error is reported. This AI assistance is disclosed (EU AI Act art. 50) on every article and on the author's page.",
         },
         {
           id: "signaler-erreur",
@@ -232,8 +232,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>
             {isFr
-              ? "Chaque article passe par un pipeline éditorial en 5 étapes : briefing (intention de recherche + cible), recherche (base de connaissances interne + sources externes datées), rédaction (IA générative, sous le nom de plume « Manon »), contrôles automatiques bloquants, puis publication. Après la mise en ligne : vérification factuelle des chiffres, mises à jour et corrections sur signalement."
-              : "Every article goes through a 5-step editorial pipeline: briefing (search intent + target), research (internal knowledge base + dated external sources), drafting (generative AI, under the pen-name « Manon »), blocking automated checks, then publication. After going live: factual verification of figures, updates, and corrections when errors are reported."}
+              ? "Chaque article passe par un pipeline éditorial en 5 étapes : briefing (intention de recherche + cible), recherche (base de connaissances interne + sources externes datées), rédaction (IA générative, sous la signature de Williams Jullin), contrôles automatiques bloquants, puis publication. Après la mise en ligne : vérification factuelle des chiffres, mises à jour et corrections sur signalement."
+              : "Every article goes through a 5-step editorial pipeline: briefing (search intent + target), research (internal knowledge base + dated external sources), drafting (generative AI, under the byline of Williams Jullin), blocking automated checks, then publication. After going live: factual verification of figures, updates, and corrections when errors are reported."}
           </p>
           <p>
             {isFr
@@ -273,8 +273,8 @@ export default async function CharteEditorialePage({ params }: Props) {
         <Container className="text-fg max-w-3xl space-y-5 text-lg leading-relaxed">
           <p>
             {isFr
-              ? "Nos contenus éditoriaux sont rédigés avec l'aide de l'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) sous le nom de plume « Manon » — personnage éditorial fictif d'Axion-IA. Chaque article passe par des contrôles automatisés avant publication. Nous ne relisons pas chaque article avant sa mise en ligne : la relecture humaine intervient lorsque les contrôles bloquent un article (il attend alors dans une file de relecture), puis sur signalement d'une erreur."
-              : 'Our editorial content is written with the help of AI (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) under the pen-name "Manon" — a fictional editorial character of Axion-IA. Every article goes through automated checks before publication. We do not read every article before it goes live: human review applies when the checks block an article (it then waits in a review queue), and when an error is reported.'}
+              ? "Nos contenus éditoriaux sont rédigés avec l'aide de l'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) sous la signature de Williams Jullin, fondateur d'Axion-IA.com. Chaque article passe par des contrôles automatisés avant publication. Nous ne relisons pas chaque article avant sa mise en ligne : la relecture humaine intervient lorsque les contrôles bloquent un article (il attend alors dans une file de relecture), puis sur signalement d'une erreur."
+              : "Our editorial content is written with the help of AI (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) under the byline of Williams Jullin, founder of Axion-IA.com. Every article goes through automated checks before publication. We do not read every article before it goes live: human review applies when the checks block an article (it then waits in a review queue), and when an error is reported."}
           </p>
           <p>
             {isFr
@@ -290,10 +290,10 @@ export default async function CharteEditorialePage({ params }: Props) {
             </Link>{" "}
             ·{" "}
             <Link
-              href={"/equipe/manon" as never}
+              href={"/equipe/williams" as never}
               className="text-terracotta-deep hover:text-terracotta underline underline-offset-4"
             >
-              {isFr ? "→ Page persona Manon" : "→ Manon persona page"}
+              {isFr ? "→ Page de l'auteur, Williams Jullin" : "→ Author page, Williams Jullin"}
             </Link>{" "}
             ·{" "}
             <Link

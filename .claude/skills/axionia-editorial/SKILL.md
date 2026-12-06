@@ -1,6 +1,6 @@
 ---
 name: axionia-editorial
-description: Pièges et conventions de la console éditoriale d'Axion-IA (modèles Ed*, amorçage, import LinkedIn, calendrier). À charger avant toute intervention sur `src/server/editorial/**`, `prisma/seeds/editorial/**`, les modèles `Ed*` du schéma Prisma, ou les routes `/[adminPrefix]/console-editoriale/**`.
+description: Pièges et conventions de la console éditoriale d'Axion-IA.com (modèles Ed*, amorçage, import LinkedIn, calendrier). À charger avant toute intervention sur `src/server/editorial/**`, `prisma/seeds/editorial/**`, les modèles `Ed*` du schéma Prisma, ou les routes `/[adminPrefix]/console-editoriale/**`.
 ---
 
 > Interface retirée le 2026-12 (PLAN-CONSOLE-ONGLETS-COMPTES) ; données et export conservés ; le calendrier éditorial vit dans le Studio.

@@ -9,6 +9,7 @@ vi.mock("next-intl", () => ({
 vi.mock("next-intl/server", () => ({ setRequestLocale: vi.fn() }));
 vi.mock("@/i18n/routing", () => ({ routing: { locales: ["fr", "en"], pathnames: {} } }));
 vi.mock("@/components/equipe/ProfilCollaborateur", () => ({ ProfilCollaborateur: () => null }));
+vi.mock("@/components/equipe/TransparenceIaAuteur", () => ({ TransparenceIaAuteur: () => null }));
 vi.mock("@/components/epingles/InfographiesDeLaPage", () => ({ InfographiesDeLaPage: () => null }));
 vi.mock("@/components/marketing/JsonLd", () => ({ JsonLd: () => null }));
 vi.mock("@/components/marketing/JsonLdGraph", () => ({ JsonLdGraph: () => null }));

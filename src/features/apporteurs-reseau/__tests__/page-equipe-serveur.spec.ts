@@ -148,6 +148,16 @@ describe("contrat signé 2.8 : la case de « Ma page » suffit (aucun avenant)",
     });
     expect(data.pageClauseAccordAt).toBeInstanceOf(Date);
   });
+  it("adresse : ville de la fiche et case cochée → prénom-ville ; case non cochée → prénom-département", async () => {
+    m.city.findMany.mockResolvedValue([
+      { slug: "lyon", name: "Lyon", departmentCode: "69", latitude: 45.76, longitude: 4.83 },
+    ]);
+    await demanderMaPage(demande({ afficherVille: true }) as never);
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-lyon");
+    m.tm.create.mockClear();
+    await demanderMaPage(demande({ afficherVille: false }) as never);
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
+  });
   it("sans case cochée : refus, rien n'est écrit", async () => {
     const r = await demanderMaPage(demande({ accord: false }) as never);
     expect(r).toMatchObject({ ok: false, motif: "accord" });
