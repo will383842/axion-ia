@@ -57,6 +57,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
     });
     expect(a.orderBy).toEqual({ debutLe: "asc" });
     expect(Object.keys(a.select).sort()).toEqual([
+      "affiche",
       "debutLe",
       "finLe",
       "id",
@@ -76,6 +77,7 @@ describe("lireAnnonceChallenge : la fenêtre d'annonce commande la requête", ()
       debutLe: "2026-12-01",
       finLe: "2026-12-31",
       paiementJusquAu: null,
+      affiche: null,
     });
   });
   it("le 20 décembre : la fenêtre vise janvier de l'année suivante", async () => {
@@ -118,6 +120,12 @@ describe("lireReglementChallenge : un règlement annoncé est lisible (P1)", () 
   it("le même, lu le 19 décembre : introuvable", async () => {
     h.findFirst.mockResolvedValueOnce(lisible());
     expect(await lireReglementChallenge(ID, "2026-12-19")).toBeNull();
+  });
+  it("début le 15 janvier, lu le 5 janvier : le règlement reste lisible (aucune coupure)", async () => {
+    h.findFirst.mockResolvedValueOnce(
+      lisible({ debutLe: j("2027-01-15"), finLe: j("2027-01-31") }),
+    );
+    expect(await lireReglementChallenge(ID, "2027-01-05")).toMatchObject({ debutLe: "2027-01-15" });
   });
   it("brouillon : introuvable à toute date", async () => {
     for (const jour of ["2026-12-20", "2027-01-15"]) {
