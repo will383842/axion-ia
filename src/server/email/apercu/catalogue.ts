@@ -633,6 +633,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "equipe-questionnaire-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
+    destinataire: "la personne invitée",
+    source: null,
+  },
+  "equipe-page-en-ligne": {
+    categorie: "recrutement",
+    quand:
+      "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
+    destinataire: "la personne dont la fiche est publiée",
+    source: null,
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:

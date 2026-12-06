@@ -37,6 +37,8 @@ import { WILLIAMS_FONCTION } from "@/content/equipe/williams";
 import { buildPersonManonJsonLd } from "@/lib/seo-content-gen-factories";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
+import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
+import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
@@ -218,7 +220,9 @@ export default async function PublicAuthorPage({ params }: Props) {
             ]}
           />
         </Container>
-        <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+        <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
+          <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+        </FicheAvecPalette>
       </>
     );
   }

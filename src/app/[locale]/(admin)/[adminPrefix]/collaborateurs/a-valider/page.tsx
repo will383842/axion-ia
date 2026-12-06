@@ -15,6 +15,12 @@ import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
+import {
+  BlocAmeliorationTextes,
+  formaterDollars,
+  libelleEtatAmelioration,
+  lireAmeliorationsDesFiches,
+} from "@/components/admin/collaborateurs/BlocAmeliorationTextes";
 import { TEAM_CATEGORIES, evaluerIndexabilite } from "@/lib/equipe/donnees";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
@@ -82,6 +88,9 @@ export default async function AValiderPage({
     fiches = null; // table absente (migration en attente) : dit plus bas.
   }
 
+  const superAdmin = acces.role === "super_admin";
+  const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
+
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -93,6 +102,7 @@ export default async function AValiderPage({
           ← Retour aux collaborateurs
         </Link>
       </p>
+      <BlocAmeliorationTextes retour={`${retour}/a-valider`} superAdmin={superAdmin} />
       {fiches === null ? (
         <p>Indisponible (migration en attente ?).</p>
       ) : fiches.length === 0 ? (
@@ -114,6 +124,9 @@ export default async function AValiderPage({
                 {m.firstName} ·{" "}
                 {TEAM_CATEGORIES.find((c) => c.slug === m.category)?.singulier ?? m.category}
               </h2>
+              <p>
+                {`Amélioration : ${libelleEtatAmelioration(ameliorations[m.id]?.etat ?? null)} · coût de ce mois : ${formaterDollars(ameliorations[m.id]?.coutMois ?? 0)}`}
+              </p>
 
               <section aria-label="Comparaison">
                 <table className="w-full text-left">
