@@ -8,11 +8,11 @@ import {
   nettoyerErreur,
   validerManifeste,
   type PhotoManifeste,
-} from "../../../prisma/seeds/image-bank/publier-photos-fondateur.logic";
+} from "../../../../prisma/seeds/image-bank/publier-photos-fondateur.logic";
 
 const manifeste = JSON.parse(
   readFileSync(
-    join(__dirname, "../../../prisma/seeds/image-bank/manifeste-photos-fondateur.json"),
+    join(__dirname, "../../../../prisma/seeds/image-bank/manifeste-photos-fondateur.json"),
     "utf8",
   ),
 ) as {
