@@ -126,3 +126,15 @@ export function localiserDansDepartement(code: string | null | undefined): strin
   }
   return `dans ${nom}`;
 }
+
+/**
+ * « du Rhône », « de l'Isère », « de la Savoie », « des Alpes-Maritimes », « de Paris » : la forme
+ * qui suit « de » devant un nom de département ; code inconnu : `null`.
+ */
+export function duDepartement(code: string | null | undefined): string | null {
+  const nom = nomDepartement(code);
+  if (!nom) return null;
+  if (/^le /.test(nom)) return `du ${nom.slice(3)}`;
+  if (/^les /.test(nom)) return `des ${nom.slice(4)}`;
+  return `de ${nom}`;
+}
