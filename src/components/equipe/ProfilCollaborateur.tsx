@@ -6,6 +6,7 @@ import { AvantApres, PorteEntree, Rassurance } from "./BlocsTransformation";
 import { CitationsTerrain } from "./CitationsTerrain";
 import { FaqFiche } from "./FaqFiche";
 import { HeroCollaborateur } from "./HeroCollaborateur";
+import { RepereCollaborateur } from "./RepereCollaborateur";
 import { MethodeCollaborateur } from "./MethodeCollaborateur";
 import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
@@ -125,6 +126,9 @@ export function ProfilCollaborateur({
           ? { pastillesDetaillees: contenu.pastillesDetaillees }
           : {})}
       />
+      {fiche.categorie === "apporteur" && contenu.v2 ? (
+        <RepereCollaborateur v2={contenu.v2} />
+      ) : null}
 
       <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
         <GrilleEnBref
