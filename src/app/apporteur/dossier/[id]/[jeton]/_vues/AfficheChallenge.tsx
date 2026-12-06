@@ -17,10 +17,15 @@ export interface LiensAffiche {
   /** `null` en console : le lien porte le jeton de l'apporteur, il devient un texte inerte. */
   reglement: string | null;
   a4: string | null;
+  /** Adresse du PDF (`.../pdf`). `null` : pas de bouton (console : aperçu inerte). */
+  pdf?: string | null;
 }
 
 const LIEN =
   "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 font-bold underline underline-offset-4";
+
+const BOUTON =
+  "bg-terracotta inline-flex min-h-[48px] items-center rounded-full px-6 font-bold text-white";
 
 function Lien({ href, texte }: { href: string | null; texte: string }) {
   if (href === null)
@@ -162,7 +167,23 @@ export function AfficheChallenge({
         </span>
         <span className="flex flex-wrap gap-x-6">
           <Lien href={liens.reglement} texte={L.lienReglement} />
-          <Lien href={liens.a4} texte={L.lienA4} />
+          {liens.pdf ? (
+            <>
+              <a href={liens.pdf} target="_blank" rel="noopener" className={BOUTON}>
+                {L.ouvrirPdf}
+              </a>
+              <a href={`${liens.pdf}?dl=1`} className={LIEN}>
+                {L.telechargerPdf}
+              </a>
+              {liens.a4 ? (
+                <a href={liens.a4} className={LIEN}>
+                  {L.lienPageWeb}
+                </a>
+              ) : null}
+            </>
+          ) : (
+            <Lien href={liens.a4} texte={L.lienA4} />
+          )}
         </span>
       </div>
     </article>

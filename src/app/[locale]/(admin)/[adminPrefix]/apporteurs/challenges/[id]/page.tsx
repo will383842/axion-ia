@@ -119,9 +119,20 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         liens={{ reglement: null, a4: null }}
         idTitre="titre-apercu-affiche"
       />
-      <p className="mt-[var(--space-admin-2)]">
+      <p className="mt-[var(--space-admin-2)] flex flex-wrap items-center gap-[var(--space-admin-3)]">
+        <a
+          href={`${retour}/${c.id}/affiche/pdf`}
+          className="bg-terracotta rounded-full px-5 py-2 font-bold text-white"
+          target="_blank"
+          rel="noopener"
+        >
+          Ouvrir le PDF
+        </a>
+        <a href={`${retour}/${c.id}/affiche/pdf?dl=1`} className="underline">
+          Télécharger
+        </a>
         <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
-          Ouvrir l&apos;affiche A4
+          Version page web (A4, secours)
         </a>
       </p>
     </section>

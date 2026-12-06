@@ -162,7 +162,9 @@ describe("Fiche d'un challenge (lot 8)", () => {
       const apercu = screen.getByRole("region", { name: "Aperçu de l'affiche" });
       expect(apercu.textContent).toContain("Challenge fictif");
       const hrefs = Array.from(apercu.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-      expect(hrefs).toEqual([`/fr/admin/apporteurs/challenges/${ID}/affiche`]);
+      const base = `/fr/admin/apporteurs/challenges/${ID}/affiche`;
+      expect(hrefs).toEqual([`${base}/pdf`, `${base}/pdf?dl=1`, base]);
+      expect(screen.getByText("Ouvrir le PDF")).toBeTruthy();
       // L'encart texte reste en dessous (l'accueil de l'espace l'affiche toujours).
       expect(screen.getByRole("group", { name: "Aperçu de l'encart de l'espace" })).toBeTruthy();
       r.unmount();
