@@ -7,8 +7,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ensureAsciiSlug } from "../../../src/server/image-bank/utils/slug";
 
-// Le paquet est en ES modules : `__dirname` n'existe pas sous tsx.
-const ICI = fileURLToPath(new URL(".", import.meta.url));
+// Le paquet est en ES modules : `__dirname` n'existe pas sous tsx. Sous vitest, `import.meta.url`
+// n'est pas toujours une URL `file:` : repli sur le dossier connu, depuis la racine du dépôt.
+function dossierDuModule(): string {
+  try {
+    if (import.meta.url.startsWith("file:")) return fileURLToPath(new URL(".", import.meta.url));
+  } catch {
+    // repli ci-dessous
+  }
+  return join(process.cwd(), "prisma", "seeds", "image-bank");
+}
+const ICI = dossierDuModule();
 export const CHEMIN_MANIFESTE = join(ICI, "manifeste-photos-fondateur.json");
 
 export const NUMEROS_ATTENDUS = [4, 8, 10, 11, 12, 13, 14] as const;
