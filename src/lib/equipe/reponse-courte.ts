@@ -13,7 +13,7 @@ const MOTS_MAX = 60;
 const PLAFOND_DEPUIS = 60;
 
 /** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
-function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
+export function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
   if (f.ville) return `à ${f.ville}`;
   return localiserDansDepartement(f.departement);
 }

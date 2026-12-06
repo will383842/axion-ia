@@ -35,11 +35,15 @@ import { SITE_URL, buildProductMetadata } from "@/lib/seo";
 import { FOUNDER } from "@/lib/brand";
 import { WILLIAMS_FONCTION } from "@/content/equipe/williams";
 import { buildPersonManonJsonLd } from "@/lib/seo-content-gen-factories";
-import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
+import {
+  buildGrapheCollaborateur,
+  buildProfilePageAuteurJsonLd,
+} from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
+import { titreFiche } from "@/lib/equipe/reponse-courte";
 import { TransparenceIaAuteur } from "@/components/equipe/TransparenceIaAuteur";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
@@ -136,6 +140,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: contenu.titreSeo,
       description: contenu.metaDescription,
       alternates: { fr: `/equipe/${publique.slug}` },
+      // GAB-10a (fiche v2) : page de personne, FR seulement. L'image de partage dédiée vient de
+      // GAB-10b : tant qu'elle n'est pas fusionnée, aucune `ogImage` n'est passée.
+      ...(contenu.v2
+        ? {
+            ogType: "profile" as const,
+            profil: { prenom: publique.nom },
+            seulementFr: true,
+            ogImageAlt: titreFiche(publique),
+          }
+        : {}),
     });
     // Indexée seulement si la règle d'indexation est satisfaite ; sinon visible mais `noindex, follow`.
     return {
@@ -275,6 +289,7 @@ export default async function PublicAuthorPage({ params }: Props) {
   return (
     <>
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
+      {personJsonLd ? <JsonLd data={buildProfilePageAuteurJsonLd(profile)} /> : null}
       {/* VIS / E-E-A-T — fil d'ariane (+ BreadcrumbList JSON-LD) : la fiche
           auteur était la seule page détail sans breadcrumb. Niveau unique
           (Accueil > Auteur) car il n'existe pas d'index /equipe. */}

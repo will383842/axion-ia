@@ -184,7 +184,16 @@ interface ProductSeoInput {
    * d'article (blog/actualites/guides/connaissances/centre-aide) passent
    * "article" pour un og:type correct (preview sociale + signal éditorial).
    */
-  ogType?: "website" | "article";
+  ogType?: "website" | "article" | "profile";
+  /**
+   * Page d'une personne (`ogType === "profile"`) : émis en `openGraph.firstName`, JAMAIS `lastName`.
+   */
+  profil?: { prenom: string };
+  /**
+   * Page servie en français seulement : n'ajoute jamais `en` aux `languages` des alternates,
+   * même quand l'anglais est rallumé.
+   */
+  seulementFr?: boolean;
   /**
    * SEO news 2026 — métadonnées OpenGraph `article:*` (émises UNIQUEMENT si
    * `ogType==="article"`). Lues par Facebook/LinkedIn/crawlers news pour la
@@ -382,6 +391,8 @@ export async function buildProductMetadata({
   ogAccent,
   ogImageAlt,
   ogType = "website",
+  profil,
+  seulementFr,
   article,
   rssFeed,
 }: ProductSeoInput): Promise<Metadata> {
@@ -487,7 +498,7 @@ export async function buildProductMetadata({
     fr: `/fr${frNorm}`,
     "x-default": `/fr${frNorm}`,
   };
-  if (!enDisabled) {
+  if (!enDisabled && !seulementFr) {
     languages.en = `/en${enNorm}`;
   }
   // SEO news 2026 — auteurs/keywords Next Metadata (redondance signal) + flux RSS
@@ -504,6 +515,7 @@ export async function buildProductMetadata({
           ...(articleTags.length > 0 ? { tags: articleTags } : {}),
         }
       : {};
+  const ogProfilFields = ogType === "profile" && profil ? { firstName: profil.prenom } : {};
   return {
     title: resolvedTitle,
     description: metaDescription,
@@ -543,6 +555,7 @@ export async function buildProductMetadata({
         },
       ],
       ...ogArticleFields,
+      ...ogProfilFields,
     },
     twitter: {
       card: "summary_large_image",
