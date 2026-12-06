@@ -208,9 +208,11 @@ describe("soumettreQuestionnaire", () => {
     await soumettreQuestionnaire(entree());
     expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-annecy");
     m.tm.create.mockClear();
-    m.city.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
-      { departmentName: "Rhône", departmentCode: "69", latitude: 45.7, longitude: 4.8 },
-    ]);
+    m.city.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { departmentName: "Rhône", departmentCode: "69", latitude: 45.7, longitude: 4.8 },
+      ]);
     await soumettreQuestionnaire(
       entree({ reponse: reponse({ commun: { ...reponse().commun, lieu: "Rhône" } }) }),
     );
