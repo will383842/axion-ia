@@ -8,6 +8,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
 
@@ -45,6 +46,7 @@ export default async function CollaborateurPage({
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
       <CollaborateurForm key={initial.version} initial={initial} />
+      <ChiffresPage memberId={m.id} slug={m.slug} publiee={m.status === "publie"} />
       <section className="mt-8" aria-label="Journal">
         <h2 className="text-lg font-semibold">Journal</h2>
         <ul className="mt-2 space-y-1">
