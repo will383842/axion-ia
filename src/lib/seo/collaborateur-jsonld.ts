@@ -71,13 +71,13 @@ export function buildAreaServed(
 /** Pages internes vers lesquelles la fiche de Williams pointe (toutes présentes dans le routage). */
 const LIENS_SIGNIFICATIFS = ["/journee-ia", "/implementation", "/formations", "/equipe"] as const;
 
-/** « Collaboratrice du réseau Axion-IA » / « Collaborateur du réseau Axion-IA.com » / accord neutre. */
+/** `jobTitle` sans « .com » (décision n° 50) : « Collaboratrice / Collaborateur du réseau Axion-IA » ou accord neutre. */
 function jobTitleV2(accord: FichePublique["accord"]): string {
   return accord === "f"
     ? "Collaboratrice du réseau Axion-IA"
     : accord === "m"
-      ? "Collaborateur du réseau Axion-IA.com"
-      : "Membre du réseau des collaborateurs d'Axion-IA.com";
+      ? "Collaborateur du réseau Axion-IA"
+      : "Membre du réseau des collaborateurs d'Axion-IA";
 }
 
 /** Nom d'un département sans article (« le Rhône » → « Rhône »). */
