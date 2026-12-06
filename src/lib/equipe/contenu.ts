@@ -108,6 +108,11 @@ export interface QuestionFiche {
   id: string;
   question: string;
   answer: string;
+  /**
+   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « commun » = texte
+   * commun d'Axion-IA.com (jamais balisé). Absent : fiche v1 ou dirigeant (comportement inchangé).
+   */
+  origine?: "personne" | "commun";
 }
 
 /**
@@ -145,6 +150,8 @@ export interface ContenuFiche {
   sousTitre: string;
   /** Date de dernière révision éditoriale (ISO) : date visible ET `dateModified`. */
   dateMiseAJour: string;
+  /** Date (ISO) de première mise en ligne de la page : `dateCreated` du `ProfilePage`. Absente : non émise. */
+  publishedAt?: string | null;
   pastilles: ReadonlyArray<string>;
   /** Compétences / technologies renseignées par la personne (sections propres à la catégorie). */
   competences?: ReadonlyArray<string>;

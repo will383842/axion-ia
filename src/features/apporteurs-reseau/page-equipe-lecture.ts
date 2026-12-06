@@ -5,6 +5,7 @@ import "server-only";
  * Lecture seule. Aucun nom de famille, aucun chemin de fichier, aucune adresse n'en sort.
  */
 import { prisma } from "@/lib/prisma";
+import { lireEtatAmelioration } from "@/server/equipe/textes/demander";
 
 import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
 import { refusActif } from "./page-equipe-refus";
@@ -76,7 +77,16 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
 
 /** Les états de l'écran « Ma page » v2 : ceux de la v1, plus le brouillon et l'aperçu chez la personne. */
 export type EtatPageEquipeV2 =
-  EtatPageEquipe | "brouillon" | "en_apercu" | "refusee" | "accord_a_renouveler";
+  | EtatPageEquipe
+  | "brouillon"
+  | "preparation"
+  | "apercu_repli"
+  | "apercu_pret"
+  | "refusee"
+  | "accord_a_renouveler";
+
+/** Au-delà de 180 s d'amélioration « en cours », l'aperçu montre les mots d'origine (repli). */
+export const DELAI_PREPARATION_MS = 180_000;
 
 export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
   readonly etat: EtatPageEquipeV2;
@@ -121,9 +131,26 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
         preRemplissage: brouillon ? null : await preRemplirDepuisV1(f, vue.aUnePhoto),
       };
     }
-    if (f?.status === "en_apercu") return { ...vue, etat: "en_apercu", brouillon };
+    if (f?.status === "en_apercu") return { ...vue, etat: await etatApercu(f.id), brouillon };
   }
   return { ...vue, brouillon };
+}
+
+/**
+ * Fiche `en_apercu` : `preparation` (amélioration en attente ou en cours depuis moins de 180 s), `apercu_repli`
+ * (échec, repli, amélioration éteinte, ou en cours depuis 180 s ou plus : textes d'origine), `apercu_pret` (faite ou aucune).
+ */
+async function etatApercu(
+  memberId: string,
+): Promise<"preparation" | "apercu_repli" | "apercu_pret"> {
+  const a = await lireEtatAmelioration(memberId).catch(() => null);
+  if (!a) return "apercu_pret";
+  if (a.etat === "repli" || a.etat === "eteinte") return "apercu_repli";
+  if (a.etat === "en_attente" || a.etat === "en_cours") {
+    const depuis = a.demandeLe ? Date.now() - a.demandeLe.getTime() : 0;
+    return depuis >= DELAI_PREPARATION_MS ? "apercu_repli" : "preparation";
+  }
+  return "apercu_pret";
 }
 
 /** Réponses de la dernière soumission v1 de la fiche, au format v2. Aucune ligne n'est modifiée ni supprimée. */
@@ -141,6 +168,51 @@ async function preRemplirDepuisV1(
   if (!derniere) return null;
   return {
     reponses: reponsesV2DepuisV1(derniere.answers),
+    afficherVille: f.afficherVille,
+    aUnePhoto,
+    photoAvertissement: null,
+    majAt: new Date(),
+  };
+}
+
+/**
+ * « Modifier mes réponses » depuis l'aperçu : les réponses de la dernière soumission v2, à plat (identifiant de
+ * question → texte), pour pré-remplir le formulaire. Lecture seule ; jamais lu comme brouillon.
+ */
+export async function lirePreRemplissageModifier(
+  dossier: DossierVue,
+  aUnePhoto: boolean,
+): Promise<BrouillonLu | null> {
+  const f = await prisma.teamMember
+    .findUnique({
+      where: { apporteurReseauId: dossier.id },
+      select: { id: true, afficherVille: true },
+    })
+    .catch(() => null);
+  if (!f) return null;
+  const derniere = await prisma.teamQuestionnaireSubmission
+    .findFirst({
+      where: { memberId: f.id, questionnaireVersion: "v2" },
+      orderBy: { submittedAt: "desc" },
+      select: { answers: true },
+    })
+    .catch(() => null);
+  if (!derniere) return null;
+  const racine = derniere.answers as Record<string, unknown> | null;
+  const objet = (v: unknown): Record<string, unknown> =>
+    v !== null && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
+  const reponses: Record<string, string> = {};
+  for (const bloc of [objet(racine?.["commun"]), objet(racine?.["categorie"])]) {
+    for (const [cle, v] of Object.entries(bloc)) {
+      if (typeof v === "string" && v.trim() !== "") reponses[cle] = v.trim();
+      else if (Array.isArray(v) && cle === "langues") {
+        const l = v.filter((x): x is string => typeof x === "string" && x.trim() !== "");
+        if (l.length > 0) reponses[cle] = l.join(", ");
+      }
+    }
+  }
+  return {
+    reponses,
     afficherVille: f.afficherVille,
     aUnePhoto,
     photoAvertissement: null,

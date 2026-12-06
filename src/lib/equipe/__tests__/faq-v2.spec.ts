@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
+import { CAMILLE_V2 } from "../__fixtures__/camille-v2";
+import type { FicheV2Fixture } from "../__fixtures__/camille-v2";
+import { THOMAS_V2 } from "../__fixtures__/thomas-v2";
+import { fichePublique } from "../index";
+import { ficheDepuisMembre, type MembrePublic } from "../depuis-membre";
+
+const D = new Date("2026-11-01T10:00:00Z");
+
+function membre(f: FicheV2Fixture, retirer: string[] = [], accord?: string): MembrePublic {
+  const categorie = { ...f.categoryAnswers.categorie };
+  for (const id of retirer) delete categorie[id];
+  return {
+    slug: f.prenom.toLowerCase(),
+    category: "apporteur",
+    firstName: f.prenom,
+    organizationName: null,
+    jobTitle: f.jobTitle,
+    headline: null,
+    bioMd: f.bioMd,
+    skills: [],
+    languages: [...f.languages],
+    categoryAnswers: {
+      commun: { presenteeComme: accord ?? f.categoryAnswers.commun.presenteeComme },
+      categorie,
+    },
+    questionnaireVersion: "v2",
+    linkedinUrl: null,
+    websiteUrl: null,
+    citySlug: f.ville.toLowerCase(),
+    afficherVille: true,
+    departmentCode: f.departementCode,
+    locationLabel: f.ville,
+    latitude: null,
+    longitude: null,
+    showOnMap: true,
+    photoKind: "avatar",
+    photoUrl256: null,
+    photoUrl1024: null,
+    photoAlt: null,
+    photoConsentAt: null,
+    linkedinConsentAt: null,
+    publishedAt: D,
+    updatedAt: D,
+  };
+}
+
+const SECTEURS = [
+  "secteur_1_nom",
+  "secteur_1_phrase",
+  "secteur_2_nom",
+  "secteur_2_phrase",
+  "secteur_3_nom",
+  "secteur_3_phrase",
+];
+
+function graphe(m: MembrePublic, indexable: boolean) {
+  const { fiche, contenu } = ficheDepuisMembre(m);
+  const pub = fichePublique(fiche);
+  if (!pub) throw new Error("fiche refusée");
+  return buildGrapheCollaborateur(pub, contenu, { indexable }) as ReadonlyArray<
+    Record<string, unknown>
+  >;
+}
+const faqPage = (g: ReadonlyArray<Record<string, unknown>>) =>
+  g.find((n) => n["@type"] === "FAQPage") as
+    { mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }> } | undefined;
+
+describe("FAQ v2 (GAB-8)", () => {
+  it("libellés exacts, accord féminin (Camille)", () => {
+    const { contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    expect(contenu.faq.map((q) => q.question)).toEqual([
+      "Pourquoi Camille a-t-elle choisi de travailler avec Axion-IA.com ?",
+      "Comment Camille est-elle venue à l'IA ?",
+      "Quels secteurs Camille connaît-elle ?",
+      "Comment joindre Camille ?",
+    ]);
+    expect(contenu.faq.map((q) => q.origine)).toEqual([
+      "personne",
+      "personne",
+      "personne",
+      "commun",
+    ]);
+    expect(contenu.faq[3]!.answer).toBe(
+      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    );
+  });
+
+  it("accord masculin (Thomas) : il, venu", () => {
+    const q = ficheDepuisMembre(membre(THOMAS_V2)).contenu.faq.map((x) => x.question);
+    expect(q[0]).toBe("Pourquoi Thomas a-t-il choisi de travailler avec Axion-IA.com ?");
+    expect(q[1]).toBe("Comment Thomas est-il venu à l'IA ?");
+    expect(q[2]).toBe("Quels secteurs Thomas connaît-il ?");
+  });
+
+  it("accord neutre : le prénom remplace le pronom", () => {
+    const q = ficheDepuisMembre(membre(CAMILLE_V2, [], "autre")).contenu.faq.map((x) => x.question);
+    expect(q[0]).toBe("Pourquoi Camille a choisi de travailler avec Axion-IA.com ?");
+    expect(q.join(" ")).not.toMatch(/-elle|-il|venue|venu /);
+  });
+
+  it("réponses = réponses de la personne ; secteurs « nom : phrase » ; question sans réponse retirée", () => {
+    const r = ficheDepuisMembre(membre(CAMILLE_V2));
+    const brut = CAMILLE_V2.categoryAnswers.categorie;
+    expect(r.contenu.faq[0]!.answer).toBe(r.contenu.v2!.pourquoiAxion);
+    expect(r.contenu.faq[2]!.answer).toContain(`${brut["secteur_1_nom"]} : `);
+    const sans = ficheDepuisMembre(membre(CAMILLE_V2, ["chemin_ia", ...SECTEURS])).contenu.faq;
+    expect(sans.map((q) => q.id)).toEqual(["faq-pourquoi-axion", "faq-joindre"]);
+  });
+
+  it("les ancres des questions ne doublent aucun id de section de la page (id DOM unique)", () => {
+    const ids = ficheDepuisMembre(membre(CAMILLE_V2)).contenu.faq.map((q) => q.id);
+    for (const sec of ["presentation", "parcours", "secteurs", "chemin-ia", "faq"]) {
+      expect(ids).not.toContain(sec);
+    }
+  });
+
+  it("3 réponses → FAQPage à 3 entrées, la question 4 n'y est jamais", () => {
+    const f = faqPage(graphe(membre(CAMILLE_V2), true));
+    expect(f?.mainEntity).toHaveLength(3);
+    expect(f!.mainEntity.map((e) => e.name)).not.toContain("Comment joindre Camille ?");
+  });
+
+  it("2 réponses → pas de FAQPage ; non indexable → pas de FAQPage", () => {
+    expect(faqPage(graphe(membre(CAMILLE_V2, ["chemin_ia"]), true))).toBeUndefined();
+    expect(faqPage(graphe(membre(CAMILLE_V2), false))).toBeUndefined();
+  });
+
+  it("H2 « Questions fréquentes sur {Prénom} » par défaut (aucun en-tête propre)", () => {
+    const { contenu } = ficheDepuisMembre(membre(CAMILLE_V2));
+    expect(contenu.entetes?.["faq"]).toBeUndefined();
+  });
+});

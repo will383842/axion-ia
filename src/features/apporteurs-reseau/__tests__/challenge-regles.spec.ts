@@ -218,10 +218,13 @@ describe("dates et montants", () => {
       critere: "facturees_dans_la_periode",
       seuil: "10",
       primeHt: "2000",
-      reglement: "Rien n'est attendu de vous. Une seule prime.",
+      reglement: "Rien n'est attendu de vous. Si le contrat est en cours, la prime reste due.",
     };
-    const ok = validerSaisie({ ...brut, "carte_une-fois": "oui" });
-    expect(ok).toMatchObject({ ok: true, valeur: { affiche: { cartes: [{ cle: "une-fois" }] } } });
+    const ok = validerSaisie({ ...brut, "carte_fin-contrat": "oui" });
+    expect(ok).toMatchObject({
+      ok: true,
+      valeur: { affiche: { cartes: [{ cle: "fin-contrat" }] } },
+    });
     const ko = validerSaisie({ ...brut, carte_registre: "oui" });
     expect(ko.ok).toBe(false);
     if (!ko.ok) expect(ko.erreurs.join(" ")).toContain("registre");
