@@ -8,16 +8,16 @@
  *  - LinkedIn seulement avec consentement LinkedIn daté et URL https ;
  *  - aucun e-mail : la ligne publique n'en porte pas.
  */
-import { getVilleCore } from "@/content/villes/core";
+import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { CATEGORIES } from "./categories";
-import type { CleIcone, ContenuFiche, EnteteSection, SectionFiche } from "./contenu";
+import type { CleIcone, ContenuFiche, ContenuV2, EnteteSection, SectionFiche } from "./contenu";
 import { remplirPrenom } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categoriePublique } from "./depuis-membre-categorie";
-import { estTextePropre, fichePublique } from "./regles";
-import type { FicheCollaborateur, PhotoCollaborateur } from "./types";
+import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
+import type { Accord, FicheCollaborateur, PhotoCollaborateur } from "./types";
 import type { FicheComplete } from "./adaptateurs";
 
 export type { EnteteSection };
@@ -160,7 +160,99 @@ function photoAdressee(m: MembrePublic): Partial<PhotoCollaborateur> {
   };
 }
 
-export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
+function objet(v: unknown): Record<string, unknown> {
+  return typeof v === "object" && v !== null && !Array.isArray(v)
+    ? (v as Record<string, unknown>)
+    : {};
+}
+
+/** Accord de la personne : `commun.presenteeComme` « collaboratrice » → f, « collaborateur » → m, sinon n. */
+export function accordDe(m: Pick<MembrePublic, "categoryAnswers">): Accord {
+  const p = objet(objet(m.categoryAnswers)["commun"])["presenteeComme"];
+  return p === "collaboratrice" ? "f" : p === "collaborateur" ? "m" : "n";
+}
+
+export interface OptionsFiche {
+  /** Textes en vigueur par identifiant de QUESTION (`lireTextesEnVigueur`, TXT-1). */
+  textes?: Readonly<Record<string, string>>;
+  anneeArrivee?: number;
+}
+
+/** Les réponses v2 : texte en vigueur, sinon réponse brute ; chaque texte passe la règle de la fiche publique. */
+function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): ContenuV2 {
+  const brutes = objet(objet(m.categoryAnswers)["categorie"]);
+  const textes = options.textes ?? {};
+  const ficheDeGrenoble = /grenobl/i.test(ville) && estLieuPropre(ville);
+  const propre = (t: string): boolean => (ficheDeGrenoble ? estLieuPropre(t) : estTextePropre(t));
+  const brut = (id: string): string => {
+    const v = brutes[id];
+    return typeof v === "string" ? v.trim() : "";
+  };
+  const colonne = (id: string): string =>
+    id === "intitule"
+      ? m.jobTitle.trim()
+      : id === "presentation"
+        ? (m.bioMd ?? "").trim()
+        : brut(id);
+  /** Texte d'une question améliorable ou modifiable : en vigueur d'abord, sinon réponse brute. */
+  const texte = (id: string): string | undefined => {
+    const t = (textes[id] ?? "").trim() || colonne(id);
+    return t !== "" && propre(t) ? t : undefined;
+  };
+  /** Réponse lue TOUJOURS brute (périodes, `terrain_*`). */
+  const propreBrut = (id: string): string | undefined => {
+    const t = brut(id);
+    return t !== "" && propre(t) ? t : undefined;
+  };
+
+  const etapes: ContenuV2["etapes"] = [];
+  for (let n = 1; n <= 4; n++) {
+    const periode = propreBrut(`etape_${n}_periode`);
+    const t = texte(`etape_${n}_texte`);
+    if (!periode || !t) continue;
+    const annee = /\d{4}/.exec(periode)?.[0];
+    etapes.push({ periode, texte: t, ...(annee ? { annee: Number(annee) } : {}) });
+  }
+  const secteurs: ContenuV2["secteurs"] = [];
+  for (let n = 1; n <= 3; n++) {
+    const nom = texte(`secteur_${n}_nom`);
+    const phrase = texte(`secteur_${n}_phrase`);
+    if (nom && phrase) secteurs.push({ nom, phrase });
+  }
+  const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
+    .map(propreBrut)
+    .filter((t): t is string => t !== undefined);
+  const langues = m.languages.map((l) => l.trim()).filter((l) => l !== "" && propre(l));
+
+  const region = m.departmentCode ? getRegionByDepartement(m.departmentCode) : undefined;
+  const villeIndexee =
+    m.citySlug && villePublique(m) && isVilleIndexable(m.citySlug) && region
+      ? { slug: m.citySlug, regionSlug: region.slug }
+      : null;
+
+  const champs: Array<[string, string | undefined]> = [
+    ["intitule", texte("intitule")],
+    ["presentation", texte("presentation")],
+    ["reseaux", texte("reseaux")],
+    ["cheminIa", texte("chemin_ia")],
+    ["pourquoiAxion", texte("pourquoi_axion")],
+    ["zone", texte("zone")],
+    ["regionAime", texte("region_aime")],
+  ];
+  return {
+    ...Object.fromEntries(champs.filter(([, v]) => v !== undefined)),
+    langues,
+    etapes,
+    secteurs,
+    citations,
+    ...(options.anneeArrivee !== undefined ? { anneeArrivee: options.anneeArrivee } : {}),
+    ...(region ? { regionNom: region.nameFr, regionSlug: region.slug } : {}),
+    villeIndexee,
+  };
+}
+
+export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): FicheComplete {
+  const v2 = m.category === "apporteur" && m.questionnaireVersion === "v2";
   const photoOk =
     m.photoKind === "reelle" &&
     m.photoConsentAt !== null &&
@@ -177,7 +269,7 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
     categorie: categoriePublique(m.category),
     prenom: m.firstName,
     estDirigeantPrincipal: false,
-    accord: "n",
+    accord: v2 ? accordDe(m) : "n",
     fonction: m.jobTitle,
     reponseQui: reponse,
     afficherSurCarte: m.showOnMap,
@@ -293,6 +385,7 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
+    ...(v2 ? { v2: contenuV2(m, villePropre, options) } : {}),
     titreSeo: titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
       reponsePropre ||

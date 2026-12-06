@@ -4,9 +4,6 @@
 // d'effacement et si `photoAffichable` le permet. Une seule adresse valide par photo (version ET mot).
 // Le chemin disque ne vient jamais du nom demandé : il est reconstruit par `nomDisque`.
 
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
-
 import { prisma } from "@/lib/prisma";
 import { photoAffichable } from "@/lib/equipe/photo-publique";
 import {
@@ -17,7 +14,8 @@ import {
   versionPhoto,
 } from "@/lib/equipe/photo-adresse";
 import { racinePublique } from "@/server/equipe/photo-collaborateur";
-import { jetonDeUrl, nomDisque, type LargeurPhoto } from "@/server/equipe/photo-variantes";
+import { lireVariantePublique } from "@/server/equipe/photo-logo";
+import { jetonDeUrl, type LargeurPhoto } from "@/server/equipe/photo-variantes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,9 +60,12 @@ export async function GET(
       const jeton = jetonDeUrl(m.photoUrl256);
       if (!jeton || versionPhoto(jeton) !== nom.version) return NON_TROUVE();
       if (nom.mot !== motPhoto(accordPourPhoto(m.categoryAnswers))) return NON_TROUVE();
-      // Le logo n'est pas servi ici : l'interrupteur de C2 le branchera.
-      const octets = await readFile(
-        join(racinePublique(), nomDisque(jeton, nom.largeur as LargeurPhoto, nom.format, false)),
+      // Logo Axion-IA.com : variante `-l` si `equipe.logo_photo` est allumé (C2), sinon sans logo.
+      const octets = await lireVariantePublique(
+        racinePublique(),
+        jeton,
+        nom.largeur as LargeurPhoto,
+        nom.format,
       );
       return new Response(new Uint8Array(octets), {
         headers: {

@@ -1,0 +1,50 @@
+/**
+ * Worker BullMQ de la file `equipe-textes` (pages des collaborateurs) : amélioration des textes.
+ * TOUJOURS démarré, ÉTEINT par défaut : sans l'interrupteur `equipe.redaction_auto`, la tâche ne lit
+ * rien et n'appelle rien. `concurrency: 1`, `attempts: 1` (côté file) : aucune boucle de relance.
+ * Aucun nom, aucun texte dans les journaux : des identifiants techniques.
+ *
+ * Marqueur de déploiement (`grep` dans le conteneur du worker) : `content-pages-collaborateurs-worker`.
+ */
+import { Worker, type Job } from "bullmq";
+
+import { captureWorkerError } from "@/server/queue/lib/sentry-worker";
+import { EQUIPE_TEXTES_QUEUE_NAME, type EquipeTextesJobData } from "@/server/queue/types";
+
+export { EQUIPE_TEXTES_QUEUE_NAME };
+
+export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
+  if (job.data.tache === "ameliorer") {
+    // Import PARESSEUX : Prisma et le client du modèle ne se chargent qu'au premier passage.
+    const { executerAmelioration } =
+      await import("@/server/content-gen/pages-collaborateurs/ameliorer");
+    const issue = await executerAmelioration(job.data.ameliorationId);
+    console.warn(
+      `[pages-collaborateurs-worker] amélioration ${job.data.ameliorationId} : ${issue}`,
+    );
+    return;
+  }
+  console.warn("[pages-collaborateurs-worker] tâche inconnue ignorée");
+}
+
+let workerInstance: Worker<EquipeTextesJobData> | null = null;
+
+export function startPagesCollaborateursWorker(): Worker<EquipeTextesJobData> {
+  if (workerInstance) return workerInstance;
+  const redisUrl = process.env.REDIS_URL;
+  if (!redisUrl) {
+    throw new Error("REDIS_URL not set — content-pages-collaborateurs-worker cannot start");
+  }
+  workerInstance = new Worker<EquipeTextesJobData>(EQUIPE_TEXTES_QUEUE_NAME, processJob, {
+    connection: { url: redisUrl },
+    concurrency: 1,
+    lockDuration: 120_000,
+    removeOnComplete: { count: 200 },
+    removeOnFail: { count: 200 },
+  });
+  workerInstance.on("failed", (job, err) => {
+    console.error(`[pages-collaborateurs-worker] job ${job?.id} failed`);
+    captureWorkerError("pages-collaborateurs", EQUIPE_TEXTES_QUEUE_NAME, job, err);
+  });
+  return workerInstance;
+}

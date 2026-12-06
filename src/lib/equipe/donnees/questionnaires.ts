@@ -639,8 +639,8 @@ export function getQuestionnaire(categorie: TeamCategory, version: string): Ques
 // ─── Schémas Zod ────────────────────────────────────────────────────────────────
 
 /** Texte brut : pas de balise HTML, pas de caractère de contrôle (sauf retour à la ligne). */
-const SANS_HTML = /^[^<>]*$/;
-const SANS_CONTROLE =
+export const SANS_HTML = /^[^<>]*$/;
+export const SANS_CONTROLE =
   /^[^\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200E\u200F\u202A-\u202E\u2066-\u2069]*$/;
 
 function texte(min: number, max: number) {

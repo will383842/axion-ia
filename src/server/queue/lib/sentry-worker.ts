@@ -50,6 +50,7 @@ import { sanitizeJobData, sansAdresse } from "./sanitize-job-data";
  * Match les tags Sentry pour groupage cohérent dashboards.
  */
 export type WorkerName =
+  | "pages-collaborateurs"
   | "publish"
   | "gen"
   | "orchestrator"
