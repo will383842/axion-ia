@@ -60,7 +60,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
   // ── Publics cibles ───────────────────────────────────────────────────────
   {
     id: "form-006",
-    text: "Formations Axion-IA adaptées à 5 profils : dirigeants de PME (décision stratégique), managers (pilotage équipe IA), marketing (génération de contenu), commerciaux (prospection IA) et RH (recrutement + administration).",
+    text: "Formations Axion-IA adaptées à 5 profils : dirigeants (de TPE, de PME, d'ETI ou direction d'un grand groupe ; décision stratégique), managers (pilotage équipe IA), marketing (génération de contenu), commerciaux (prospection IA) et RH (recrutement + administration).",
     source: "Axion-IA — Catalogue formations 2026",
     sourceUrl: "https://axion-ia.com/interventions-formations",
     verifiedAt: "2026-05-01",
@@ -153,7 +153,7 @@ export const KB_INTERVENTIONS_FORMATIONS: readonly KbFact[] = [
     // R7 (08/11/2026) : l'offre mise en avant, seul prix public. Texte repris de la
     // page /journee-ia (`src/app/[locale]/journee-ia/contenu.ts`), sans la garantie.
     id: "form-081",
-    text: `La Journée IA d'Axion-IA, pour les TPE et PME : une journée dans vos locaux, partout en France. Le matin, nous regardons service par service ce qui prend du temps et nous le repérons avec vos heures ; l'après-midi, pendant 4 heures de formation, vos équipes apprennent sur leurs vrais dossiers ce qu'on confie à l'IA et ce qu'on garde. Vos 3 à 5 priorités sont écrites dans le rapport détaillé (vos gains chiffrés et les tâches à automatiser, classées par rentabilité), remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés avec un plan d'action sur 90 jours, et chaque personne formée repart avec une attestation. {{price:journee-ia|flat}} la journée, dans vos locaux. On commence, si vous le souhaitez, par un Diagnostic IA gratuit et facultatif de 45 minutes, en visio ou par téléphone, sans engagement.`,
+    text: `La Journée IA d'Axion-IA, pour les organisations de toute taille, des TPE aux administrations et services de l'État : une journée dans vos locaux, partout en France. Le matin, nous regardons service par service ce qui prend du temps et nous le repérons avec vos heures ; l'après-midi, pendant 4 heures de formation, vos équipes apprennent sur leurs vrais dossiers ce qu'on confie à l'IA et ce qu'on garde. Vos 3 à 5 priorités sont écrites dans le rapport détaillé (vos gains chiffrés et les tâches à automatiser, classées par rentabilité), remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés avec un plan d'action sur 90 jours, et chaque personne formée repart avec une attestation. {{price:journee-ia|flat}} la journée, dans vos locaux. On commence, si vous le souhaitez, par un Diagnostic IA gratuit et facultatif de 45 minutes, en visio ou par téléphone, sans engagement.`,
     source: "Axion-IA — La Journée IA",
     sourceUrl: "https://axion-ia.com/fr/journee-ia",
     verifiedAt: "2026-11-18",

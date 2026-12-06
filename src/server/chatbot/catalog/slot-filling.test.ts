@@ -75,6 +75,8 @@ describe("T-37 extraction — précision ≥ 95 % sur fixtures variées", () => 
     ["le plus complet possible", { tri: "prix_desc" }],
     ["pour une PME", { audience: "pme" }],
     ["pour une ETI", { audience: "eti" }],
+    ["pour une mairie", { audience: "administration" }],
+    ["pour un ministère", { audience: "administration" }],
     ["créer un SaaS avec IA", { vertical: "sites-web" }],
     ["déployer un projet IA", { vertical: "implementation" }],
     [

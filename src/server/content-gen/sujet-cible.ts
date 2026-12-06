@@ -2,9 +2,10 @@
  * Filtre de sujets hors cible — avant génération d'un article de blog.
  *
  * Audit blog/RAG du 24/10/2026 : des articles sortaient sur des sujets qui ne
- * visent pas la cible d'Axion-IA (dirigeant de TPE/PME qui entend parler d'IA
- * sans savoir par où commencer) : ETI et grands groupes, luxe, « devenir
- * formateur », sujets sans rapport avec l'IA.
+ * visent pas la cible d'Axion-IA (décideur d'une organisation, de la TPE à
+ * l'administration, qui entend parler d'IA sans savoir par où commencer) : luxe,
+ * « devenir formateur », sujets sans rapport avec l'IA. Les ETI, les grands groupes
+ * et le secteur public ne sont PAS écartés : le public est toutes les organisations.
  *
  * Module PUR (aucun import, aucune base, aucun réseau) : il ne fait que rendre un
  * verdict sur un mot-clé. Il n'écrit, ne supprime et ne déplace rien ; c'est
@@ -14,8 +15,7 @@
  * (`quality/dedup-guard`, `dedup/`, `paires-similaires`, `anti-duplicate-check`).
  */
 
-export type RaisonSujetEcarte =
-  "eti_hors_cible" | "grand_groupe" | "luxe" | "devenir_formateur" | "grenoble" | "sans_lien_ia";
+export type RaisonSujetEcarte = "luxe" | "devenir_formateur" | "grenoble" | "sans_lien_ia";
 
 export type VerdictSujet =
   { readonly accepte: true } | { readonly accepte: false; readonly raison: RaisonSujetEcarte };
@@ -39,18 +39,6 @@ function normaliser(texte: string): string {
 function mots(alternatives: string): RegExp {
   return new RegExp(`(?<![a-z0-9])(?:${alternatives})(?![a-z0-9])`);
 }
-
-// Le sujet vise bien une petite structure : un mot « ETI » à côté ne le rend pas
-// hors cible (« formation IA pour TPE, PME et ETI » reste un sujet TPE/PME).
-const VISE_PETITE_STRUCTURE = mots(
-  "tpe|pme|tpe pme|petites? entreprises?|tres petites? entreprises?|artisans?|commercants?|independants?|freelances?|auto entrepreneurs?|dirigeants? de (?:tpe|pme|petite entreprise)",
-);
-
-const ETI = mots("eti|etis|entreprises? de taille intermediaire");
-
-const GRAND_GROUPE = mots(
-  "grands? groupes?|grands? comptes?|grandes? entreprises?|grandes? organisations?|cac 40|cac40|sbf 120|fortune 500|multinationales?|groupes? internationaux|comex de grands? groupes?",
-);
 
 const LUXE = mots("luxe|haute couture|joaillerie|haute joaillerie|yachts?|jets? prives?");
 
@@ -89,10 +77,6 @@ export function evaluerSujetCible(mot: string): VerdictSujet {
   if (GRENOBLE.test(t)) return { accepte: false, raison: "grenoble" };
   if (DEVENIR_FORMATEUR.test(t)) return { accepte: false, raison: "devenir_formateur" };
   if (LUXE.test(t)) return { accepte: false, raison: "luxe" };
-
-  const vise = VISE_PETITE_STRUCTURE.test(t);
-  if (!vise && GRAND_GROUPE.test(t)) return { accepte: false, raison: "grand_groupe" };
-  if (!vise && ETI.test(t)) return { accepte: false, raison: "eti_hors_cible" };
 
   if (!LIEN_IA.test(t)) return { accepte: false, raison: "sans_lien_ia" };
   return { accepte: true };

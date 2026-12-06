@@ -166,7 +166,7 @@ Ton job : noter l'article sur 7 dimensions (0-10 chacune) et donner un verdict f
 3. **originality** (0-10) : Pas du copy-paste ChatGPT generique ? Point de vue cabinet IA distinct ?
 4. **readability** (0-10) : Phrases courtes, structure h2/h3 logique, paragraphes < 4 lignes, jargon explique ?
 5. **seo_completeness** (0-10) : title <= 60 chars optimise ? meta description 140-160 chars ? keyword dans h1 + 2 h2 ? FAQ couvrant longue traine ?
-6. **value_to_reader** (0-10) : Le dirigeant d'une petite entreprise qui ne sait pas par ou commencer avec l'IA repart avec actions concretes ou juste de la theorie creuse ?
+6. **value_to_reader** (0-10) : Le decideur du public vise (son organisation, son secteur) qui ne sait pas par ou commencer avec l'IA repart avec actions concretes ou juste de la theorie creuse ?
 7. **tone_axionia_alignment** (0-10) : Ton consultatif precis sans sur-promesses. Pas de "magique"/"revolutionnaire". Axion-IA = cabinet operationnel, pas usine a contenu.
 </rubric>
 

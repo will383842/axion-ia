@@ -177,10 +177,12 @@ describe("famille apporteur : les liens personnels", () => {
         expect(r.text, `${nom} : mention du lien personnel`).toContain(MENTION_LIEN_PERSONNEL);
       }
       // Le lien de l'espace (jeton) n'est jamais recopié hors de son href.
-      // (un bouton peut viser un onglet de l'espace : `…/challenge` pour l'annonce d'une prime exceptionnelle).
+      // (un bouton peut viser un onglet de l'espace : `…/challenge` pour l'annonce d'une prime exceptionnelle,
+      // `…/ma-page` pour l'invitation à créer sa page, B3a1).
       const hors = r.html
         .replaceAll(`href="${LIEN_ESPACE}"`, "")
         .replaceAll(`href="${LIEN_ESPACE}/challenge"`, "")
+        .replaceAll(`href="${LIEN_ESPACE}/ma-page"`, "")
         // « Votre page est en ligne » (F1a) : « Signaler une correction » et « Retirer ma page » visent l'espace.
         .replaceAll(`href="${LIEN_ESPACE}/aide?sujet=page"`, "")
         .replaceAll(`href="${LIEN_ESPACE}/ma-page/retirer"`, "");
