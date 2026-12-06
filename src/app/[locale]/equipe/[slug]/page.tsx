@@ -43,7 +43,7 @@ import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
 import { LIBELLE_PLUME_IA, SLUG_PLUME_IA } from "@/lib/seo/plume-ia";
 import { cache } from "react";
 import {
-  lireReperesFiche as lireReperesSansCache,
+  lireReperesFiche,
   resoudreFicheEquipe as resoudreSansCache,
 } from "@/lib/equipe/collaborateurs";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
@@ -59,7 +59,6 @@ import {
 
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
-const lireReperesFiche = cache(lireReperesSansCache);
 
 /** Fiche d'un membre publié : textes en vigueur et année d'arrivée lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
