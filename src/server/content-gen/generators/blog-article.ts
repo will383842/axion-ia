@@ -4,7 +4,8 @@
  * Différences vs blog-from-keywords :
  * - primaryKeyword optionnel (synthétisé depuis anchorVilleSlug + templateVariant)
  * - Angle "mise en pratique / retour terrain" plutôt que ciblage keyword pur
- * - Audience B2B : PME (et TPE) de France — format conseil opérationnel
+ * - Audience B2B : toutes les organisations de France (TPE, PME, ETI, grands groupes,
+ *   administrations) ; un public précis par article — format conseil opérationnel
  *
  * ARCHITECTURE 3-APPELS (2026-06-25) — voir audit content-gen profond.
  * Le mono-appel JSON faisait écrire le modèle court (~400 mots, finish_reason
@@ -109,6 +110,14 @@ const SYSTEM_PROMPT_EXPAND = injectBrandVoice(
   "section",
 );
 
+/** Libellé de public dans le sujet synthétisé : la taille réelle, jamais ramenée à « PME ». */
+const LIBELLE_AUDIENCE_SUJET: Readonly<Record<string, string>> = {
+  TPE: " pour TPE",
+  PME: " pour PME",
+  ETI: " pour ETI",
+  GRANDE_ENTREPRISE: " pour grands groupes",
+};
+
 function synthesizeTopic(input: GeneratorBaseInput): string {
   if (input.primaryKeyword) return input.primaryKeyword;
 
@@ -119,7 +128,7 @@ function synthesizeTopic(input: GeneratorBaseInput): string {
         ? "implémentation IA"
         : "déploiement de l'IA";
 
-  const audience = input.targetAudienceSize === "TPE" ? " pour TPE" : " pour PME";
+  const audience = LIBELLE_AUDIENCE_SUJET[input.targetAudienceSize ?? "PME"] ?? " pour PME";
 
   const geo = input.anchorVilleSlug
     ? ` à ${input.anchorVilleSlug.replace(/-/g, " ")}`
@@ -137,7 +146,7 @@ export const blogArticleGenerator: Generator = {
     const topic = synthesizeTopic(input);
     const safeTopic = escapeLlmInput(topic, { maxLen: 140 });
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
-    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize, "PME"), {
+    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize), {
       maxLen: 30,
     });
     const sectorTagSlugs = input.kbSectorTagSlugs ?? [];

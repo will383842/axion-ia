@@ -32,7 +32,7 @@ beforeEach(() => {
 describe("selectKeywordRich — filtre de sujets hors cible", () => {
   it("passe au candidat suivant quand le premier est hors cible", async () => {
     queryRawMock
-      .mockResolvedValueOnce(ligne("audit IA stratégique ETI"))
+      .mockResolvedValueOnce(ligne("audit IA pour joaillerie de luxe"))
       .mockResolvedValueOnce(ligne("IA pour marque de luxe France"))
       .mockResolvedValueOnce(ligne("audit IA pour TPE"));
 
@@ -59,7 +59,7 @@ describe("selectKeywordRich — filtre de sujets hors cible", () => {
   });
 
   it("n'interroge pas plus de 8 fois la base si tout est hors cible, puis se replie", async () => {
-    queryRawMock.mockResolvedValue(ligne("audit IA stratégique ETI"));
+    queryRawMock.mockResolvedValue(ligne("audit IA pour joaillerie de luxe"));
 
     const r = await selectKeywordRich({ vertical: "audits" });
 
