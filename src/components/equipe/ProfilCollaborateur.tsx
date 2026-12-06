@@ -10,6 +10,8 @@ import { MethodeCollaborateur } from "./MethodeCollaborateur";
 import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { PiedFiche } from "./PiedFiche";
+import { ZoneCollaborateur } from "./ZoneCollaborateur";
+import { SectionsPersonneA } from "./SectionsPersonneA";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { GrilleEnBref } from "./visuels/GrilleEnBref";
@@ -84,7 +86,8 @@ export function ProfilCollaborateur({
 }) {
   const jeton = jetonsDe(fiche.categorie).forme;
   const reponsePersonnelle = Boolean(contenu.entetes?.["en-bref"]?.reponse);
-  const blocsCommuns = fiche.estDirigeantPrincipal || (indexable && reponsePersonnelle);
+  const v2 = contenu.v2;
+  const blocsCommuns = !v2 && (fiche.estDirigeantPrincipal || (indexable && reponsePersonnelle));
   const chiffres = contenu.chiffresCles ?? [];
   const actionsAppel = contenu.appelFinal.actions;
   const versAppel =
@@ -178,7 +181,27 @@ export function ProfilCollaborateur({
           {...(contenu.porteEntree.chiffres ? { chiffres: contenu.porteEntree.chiffres } : {})}
         />
       ) : null}
-      {contenu.sectionsCategorie ? (
+      {v2 ? (
+        <SectionsPersonneA
+          personne={{
+            prenom: fiche.nom,
+            accord: fiche.accord,
+            ville: fiche.ville,
+            departement: fiche.departement,
+          }}
+          v2={v2}
+        />
+      ) : null}
+      {v2 ? (
+        <ZoneCollaborateur
+          prenom={fiche.nom}
+          accord={fiche.accord}
+          ville={fiche.ville}
+          departement={fiche.departement}
+          v2={v2}
+        />
+      ) : null}
+      {!v2 && contenu.sectionsCategorie ? (
         <SectionsCategorie
           fiche={fiche}
           sections={contenu.sectionsCategorie}
@@ -188,7 +211,7 @@ export function ProfilCollaborateur({
       {contenu.services ? (
         <MetiersCollaborateur donnees={contenu.services} {...avec(contenu, "services")} />
       ) : null}
-      {contenu.parcours ? (
+      {!v2 && contenu.parcours ? (
         <ParcoursSection donnees={contenu.parcours} {...avec(contenu, "parcours")} />
       ) : null}
       {contenu.citations ? (
@@ -217,13 +240,15 @@ export function ProfilCollaborateur({
         </SectionFiche>
       ) : null}
 
-      <BandeauAppel
-        titre={contenu.appelFinal.titre}
-        texte={contenu.appelFinal.texte}
-        {...(versAppel ? { reassurance: REASSURANCE_APPEL } : {})}
-      >
-        <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" />
-      </BandeauAppel>
+      {v2 ? null : (
+        <BandeauAppel
+          titre={contenu.appelFinal.titre}
+          texte={contenu.appelFinal.texte}
+          {...(versAppel ? { reassurance: REASSURANCE_APPEL } : {})}
+        >
+          <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" />
+        </BandeauAppel>
+      )}
 
       <PiedFiche liens={contenu.liensInternes} />
     </>
