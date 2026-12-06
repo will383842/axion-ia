@@ -45,14 +45,19 @@ export interface PortsVerification {
   readonly maintenant: () => Date;
   readonly chargerJob: (cle: string) => Promise<JobDepose | null>;
   /** Pose le marqueur « en cours » ; `false` si une vérification est déjà en cours. */
-  readonly marquerDebut: (jobId: string, debutLe: string) => Promise<boolean>;
+  readonly marquerDebut: (jobId: string, debutLe: string, texte?: string) => Promise<boolean>;
   /** Appel payant (injectable : les tests n'appellent jamais le réseau). */
   readonly verifier: (args: {
     readonly jobId: string;
     readonly contentType: string;
     readonly texte: string;
   }) => Promise<DecisionFactCheckClaude>;
-  readonly enregistrer: (jobId: string, fusion: FusionVerdict) => Promise<void>;
+  /** `texteVerifie` : le texte réellement vérifié ; si le job a changé depuis, la preuve n'est PAS posée. */
+  readonly enregistrer: (
+    jobId: string,
+    fusion: FusionVerdict,
+    texteVerifie?: string,
+  ) => Promise<void>;
 }
 
 export interface FusionVerdict {
@@ -188,7 +193,8 @@ export async function verifierJobDepose(
       ]);
     }
   }
-  if (!(await ports.marquerDebut(job.id, maintenant.toISOString()))) {
+  const texte = texteAVerifier(job.sortie);
+  if (!(await ports.marquerDebut(job.id, maintenant.toISOString(), texte))) {
     return refus(sujet.id, cle, ["une vérification est déjà en cours sur ce job"]);
   }
 
@@ -197,7 +203,7 @@ export async function verifierJobDepose(
     decision = await ports.verifier({
       jobId: job.id,
       contentType: job.contentType,
-      texte: texteAVerifier(job.sortie),
+      texte,
     });
   } catch (e) {
     // Fail-closed, comme la génération : jamais « vérifié » sur une erreur.
@@ -213,7 +219,7 @@ export async function verifierJobDepose(
     };
   }
   const fusion = fusionnerVerdict(job.sortie, decision, ports.maintenant());
-  await ports.enregistrer(job.id, fusion);
+  await ports.enregistrer(job.id, fusion, texte);
   return {
     issue: fusion.passe ? "verifie" : "reserve",
     id: sujet.id,

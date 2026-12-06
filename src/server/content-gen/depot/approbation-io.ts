@@ -9,9 +9,15 @@ import { prisma } from "@/lib/prisma";
 import { CONTENT_GEN_JOB_OPTIONS } from "../queue/job-options";
 import { resolveReenqueueAction } from "../queue/reenqueue-policy";
 import { ecrireJournalActivite } from "../shared/activity-log-writer";
+import {
+  CLE_DEROGATION_RESERVES,
+  derogationReservesValide,
+} from "../fact-check/derogation-reserves";
 import { entreeJournalApprobation, type PortsApprobation } from "./approbation";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+class ReservesChangees extends Error {}
 
 export function creerPortsApprobation(): PortsApprobation {
   return {
@@ -52,17 +58,48 @@ export function creerPortsApprobation(): PortsApprobation {
       return u ? { id: u.id, email: u.email, role: u.role, actif: u.status === "active" } : null;
     },
     fileDisponible: () => Boolean(process.env.REDIS_URL),
-    approuver: async (reviewId, validateurId) => {
-      const r = await prisma.reviewQueue.updateMany({
-        where: { id: reviewId, status: "pending" },
-        data: {
-          status: "approved",
-          reviewedBy: validateurId,
-          reviewNotes: "[approbation en ligne de commande, dépôt]",
-          reviewedAt: new Date(),
-        },
-      });
-      return r.count > 0;
+    approuver: async (reviewId, validateurId, options) => {
+      const approuverFiche = (client: Pick<typeof prisma, "reviewQueue">) =>
+        client.reviewQueue.updateMany({
+          where: { id: reviewId, status: "pending" },
+          data: {
+            status: "approved",
+            reviewedBy: validateurId,
+            reviewNotes: options?.notes ?? "[approbation en ligne de commande, dépôt]",
+            reviewedAt: new Date(),
+          },
+        });
+      if (!options) return (await approuverFiche(prisma)).count > 0;
+      // Malgré les réserves : fiche approuvée ET marqueur posé, ou rien (annulation si la fiche a bougé).
+      return prisma
+        .$transaction(async (tx) => {
+          const r = await approuverFiche(tx);
+          if (r.count === 0) return false;
+          // Sortie fraîche : une vérification terminée depuis l'analyse change l'empreinte des réserves
+          // et annule tout (la transaction est abandonnée), seule la clé du marqueur est ajoutée.
+          const frais = await tx.contentGenJob.findUnique({
+            where: { id: options.jobId },
+            select: { outputJsonRaw: true },
+          });
+          const brut = frais?.outputJsonRaw;
+          const base =
+            brut && typeof brut === "object" && !Array.isArray(brut)
+              ? (brut as Record<string, unknown>)
+              : null;
+          const marquee = base ? { ...base, [CLE_DEROGATION_RESERVES]: options.derogation } : null;
+          if (!marquee || !derogationReservesValide(marquee, validateurId)) {
+            throw new ReservesChangees();
+          }
+          await tx.contentGenJob.update({
+            where: { id: options.jobId },
+            data: { outputJsonRaw: marquee as never },
+          });
+          return true;
+        })
+        .catch((e: unknown) => {
+          if (e instanceof ReservesChangees) return false;
+          throw e;
+        });
     },
     enfiler: async (reviewId) => {
       const queue = new Queue("content-publish", {
