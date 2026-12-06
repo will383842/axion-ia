@@ -90,9 +90,9 @@ describe("lot Mise en situation — données", () => {
     expect(new Set(FICHES.map((f) => f.slug)).size).toBe(7);
   });
 
-  it("chaque légende commence par « Mise en situation » et tient dans la colonne", () => {
+  it("aucune légende ne commence par « Mise en situation » et chacune tient dans la colonne", () => {
     for (const f of FICHES) {
-      expect(f.fiche.caption.startsWith("Mise en situation")).toBe(true);
+      expect(/^\s*Mise en situation/i.test(f.fiche.caption)).toBe(false);
       expect(f.fiche.caption.length).toBeLessThanOrEqual(500);
     }
   });

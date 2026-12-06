@@ -64,6 +64,7 @@
     "content-gen:seed-templates": "tsx prisma/seeds/content-gen/seed-campaign-templates-standalone.ts",
     "content-gen:seed-cities": "tsx prisma/seeds/cities/seed-cities.ts",
     "db:seed:cities-order": "tsx scripts/seed-city-generation-order.ts",
+    "galerie:retirer-mise-en-situation": "tsx prisma/seeds/image-bank/retirer-mise-en-situation.run.ts",
     "content-gen:seed-kb": "tsx prisma/seeds/content-gen/seed-kb-facts.run.ts",
     "photos-fondateur:publier": "tsx prisma/seeds/image-bank/publier-photos-fondateur.run.ts",
     "content-gen:seed-keywords": "tsx prisma/seeds/content-gen/seed-keywords.ts",
