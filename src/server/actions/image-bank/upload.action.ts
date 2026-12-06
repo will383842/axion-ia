@@ -28,6 +28,11 @@ import { DEFAULT_LICENSE_URL } from "@/server/image-bank/constants";
 import { resolveCreditHolder } from "@/server/image-bank/services/image-seo.service";
 import { pageUrlFor } from "@/server/image-bank/utils/paths";
 import { copyrightNoticeBanque, xmpBanque } from "@/server/image-bank/xmp-banque";
+import {
+  champsLicenceImport,
+  LICENCE_TOUS_DROITS_RESERVES,
+  mentionDroitsReserves,
+} from "@/server/image-bank/droits-reserves";
 
 // Dossiers sources Axion-IA → module DB auto-détecté
 const SOURCE_FOLDERS = [
@@ -67,6 +72,10 @@ const UploadSchema = z.object({
   source_folder: z.enum(SOURCE_FOLDERS).optional(),
   target_city: z.string().max(80).optional(),
   sourceType: z.enum(["local", "upload", "ai_generated"]).default("upload"),
+  // Facultatifs : sans eux, l'import reste CC BY 4.0, crédité « Axion IA SAS » (inchangé).
+  licenseType: z.enum(["cc-by-4.0", LICENCE_TOUS_DROITS_RESERVES]).optional(),
+  copyrightHolder: z.string().max(255).optional(),
+  photographerName: z.string().max(255).optional(),
 });
 
 export type UploadActionResult =
@@ -106,16 +115,20 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
     // Mêmes valeurs que le JSON-LD de la fiche (`creditText`, `copyrightNotice`, `license`) ;
     // l'année est celle de la création, donc celle de `copyrightYear` (publishedAt ?? createdAt).
     const slugFiche = slugifyAscii(meta.title);
-    const titulaire = resolveCreditHolder(undefined);
+    const droitsReserves = meta.licenseType === LICENCE_TOUS_DROITS_RESERVES;
+    const titulaire = resolveCreditHolder(meta.copyrightHolder);
     const imported = await imageImportService.importImage({
       buffer,
       mimetype: file.type,
       originalFilename: file.name,
       xmp: xmpBanque({
         creditText: titulaire,
-        copyrightNotice: copyrightNoticeBanque(titulaire, new Date().getFullYear()),
-        licenseUrl: DEFAULT_LICENSE_URL,
+        copyrightNotice: droitsReserves
+          ? mentionDroitsReserves(titulaire, new Date().getFullYear(), "fr")
+          : copyrightNoticeBanque(titulaire, new Date().getFullYear()),
+        ...(droitsReserves ? { droitsReserves: true } : { licenseUrl: DEFAULT_LICENSE_URL }),
         ficheUrl: pageUrlFor(SITE_URL, "fr", slugFiche),
+        ...(meta.photographerName ? { createur: meta.photographerName } : {}),
       }),
     });
 
@@ -153,6 +166,7 @@ export async function uploadImageAction(formData: FormData): Promise<UploadActio
         fileHash: imported.fileHash,
         slug: slugifyAscii(meta.title),
         ...(meta.keywordsPrimary ? { keywordsPrimary: meta.keywordsPrimary } : {}),
+        ...champsLicenceImport(meta),
         sourceType: isLogo ? "local" : meta.sourceType,
         isAiGenerated: meta.sourceType === "ai_generated",
         ...(meta.categoryId ? { categoryId: meta.categoryId } : {}),

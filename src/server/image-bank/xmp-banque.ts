@@ -21,8 +21,10 @@ export interface CreditBanque {
   readonly creditText: string;
   /** Même valeur que `copyrightNotice` du JSON-LD (ex. « © 2026 Axion IA SAS — Licence CC BY 4.0 »). */
   readonly copyrightNotice: string;
-  /** URL de la licence (ex. https://creativecommons.org/licenses/by/4.0/). */
-  readonly licenseUrl: string;
+  /** URL de la licence (ex. https://creativecommons.org/licenses/by/4.0/). Absente si droits réservés. */
+  readonly licenseUrl?: string;
+  /** Tous droits réservés : ni `WebStatement`, mais `Marked` et `UsageTerms`. */
+  readonly droitsReserves?: boolean;
   /** URL absolue de la fiche de l'image. */
   readonly ficheUrl: string;
   /** Créateur ; à défaut, `creditText`. */
@@ -41,7 +43,12 @@ export function xmpBanque(c: CreditBanque): string {
     `<dc:creator><rdf:Seq><rdf:li>${echapper(c.createur ?? c.creditText)}</rdf:li></rdf:Seq></dc:creator>`,
     `<photoshop:Credit>${echapper(c.creditText)}</photoshop:Credit>`,
     alt("dc:rights", c.copyrightNotice),
-    `<xmpRights:WebStatement>${echapper(c.licenseUrl)}</xmpRights:WebStatement>`,
+    ...(c.droitsReserves || !c.licenseUrl
+      ? [
+          "<xmpRights:Marked>True</xmpRights:Marked>",
+          alt("xmpRights:UsageTerms", "Tous droits réservés"),
+        ]
+      : [`<xmpRights:WebStatement>${echapper(c.licenseUrl)}</xmpRights:WebStatement>`]),
     `<plus:Licensor><rdf:Seq><rdf:li rdf:parseType="Resource"><plus:LicensorURL>${echapper(c.ficheUrl)}</plus:LicensorURL></rdf:li></rdf:Seq></plus:Licensor>`,
     "</rdf:Description>",
     "</rdf:RDF>",

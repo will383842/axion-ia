@@ -109,7 +109,11 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
           ],
           ["factures", "/factures", [/Mes factures/, /Aucune facture pour l'instant/]],
           ["aide", "/aide", [/Besoin d'aide/, /Votre question porte sur/, /Envoyer mon message/]],
-          ["ma-page", "/ma-page", [/Ma page sur le site/, /Votre photo \(obligatoire\)/]],
+          [
+            "ma-page",
+            "/ma-page",
+            [/Ma page sur le site/, /Votre photo \(nécessaire pour publier la page\)/],
+          ],
         ];
         for (const [cle, chemin, attendus] of ATTENDU) {
           await ouvrir(page, chemin);

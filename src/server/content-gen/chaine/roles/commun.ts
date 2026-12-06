@@ -274,8 +274,9 @@ export const REGLES_MARQUE_PROMPT = [
   "Aucun faux témoignage, aucun cas client inventé, aucun résultat chiffré attribué à Axion-IA, aucun client ni partenaire nommé.",
   "Aucun prix barré ni ancien prix ; aucune mention de frais de déplacement, d'hébergement ou de repas.",
   "Aucun avocat cité ni « relecture avocat ».",
+  "Aucune promesse sur les marchés publics ou les appels d'offres.",
   "Appel à l'action unique : le Diagnostic IA gratuit de 45 minutes sans engagement, par la page contact. Jamais de lien /appel, de Calendly, de réservation ou de paiement en ligne.",
-  "Public : dirigeants de PME (environ 80 %) et de TPE (environ 20 %). Axion-IA s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
+  "Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans pourcentage ni priorité ; écris pour LE PUBLIC VISÉ par ce contenu et son secteur. Axion-IA s'occupe de la mise en place : ne jamais conseiller au lecteur de la faire seul.",
 ].join("\n- ");
 
 const MOTIFS_MARQUE: ReadonlyArray<readonly [string, RegExp]> = [
