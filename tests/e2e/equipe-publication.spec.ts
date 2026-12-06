@@ -112,6 +112,8 @@ async function nettoyer(): Promise<void> {
 }
 
 test.describe("mise en ligne d'une page de collaborateur", () => {
+  // Budget déclaré : la connexion admin (Argon2id) seule peut dépasser les 30 s par défaut sous quatre workers.
+  test.describe.configure({ timeout: 300_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeAll(async () => {
     await nettoyer();
