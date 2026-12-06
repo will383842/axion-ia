@@ -247,6 +247,8 @@ async function fusionnerSortie(
   f: (sortie: Record<string, unknown>) => Record<string, unknown>,
 ): Promise<boolean> {
   return prisma.$transaction(async (tx) => {
+    // Même verrou que le remplacement de texte : lecture-modification-écriture sans écrasement.
+    await tx.$queryRaw`SELECT id FROM "content_gen_jobs" WHERE id = ${jobId} FOR UPDATE`;
     const job = await tx.contentGenJob.findUnique({
       where: { id: jobId },
       select: { outputJsonRaw: true },
@@ -398,6 +400,9 @@ export function creerPortsRemplacement(): PortsRemplacement {
     appliquer: async (jobId, d) => {
       const maintenant = new Date();
       const r = await prisma.$transaction(async (tx) => {
+        // Verrou de ligne : un `--verifier` ou une couverture concurrents attendent la fin de
+        // l'écriture (et relisent ensuite le nouveau texte), jamais d'écrasement croisé.
+        await tx.$queryRaw`SELECT id FROM "content_gen_jobs" WHERE id = ${jobId} FOR UPDATE`;
         // Tout est relu DANS la transaction : un état qui a bougé depuis le contrôle = rien d'écrit.
         const job = await tx.contentGenJob.findUnique({
           where: { id: jobId },

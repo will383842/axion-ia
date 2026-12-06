@@ -140,6 +140,32 @@ describe("remplacerTexteDepose", () => {
     expect(appliquer).not.toHaveBeenCalled();
   });
 
+  it("idempotente sur la vraie base : JSONB réordonne les clés des objets", async () => {
+    const premiere = ports();
+    await remplacerTexteDepose(premiere.p, PLAN, entree());
+    const [, d] = premiere.appliquer.mock.calls[0] as unknown as [
+      string,
+      { fusionner: (f: Record<string, unknown>) => Record<string, unknown> },
+    ];
+    const relu = (v: unknown): unknown =>
+      Array.isArray(v)
+        ? v.map(relu)
+        : v && typeof v === "object"
+          ? Object.fromEntries(
+              Object.entries(v as Record<string, unknown>)
+                .sort(([a], [b]) => (a < b ? 1 : -1))
+                .map(([k, x]) => [k, relu(x)]),
+            )
+          : v;
+    const { p, appliquer } = ports(
+      {},
+      { ...JOB, sortie: relu(d.fusionner(ANCIENNE)) as Record<string, unknown> },
+    );
+    const r = await remplacerTexteDepose(p, PLAN, entree());
+    expect(r.issue).toBe("deja_a_jour");
+    expect(appliquer).not.toHaveBeenCalled();
+  });
+
   it("refuse (rien d'écrit) : sujet inconnu, job inconnu, pas un dépôt manuel", async () => {
     for (const [pp, e] of [
       [ports().p, entree({ id: "E99" })],

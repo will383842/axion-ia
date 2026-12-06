@@ -109,8 +109,20 @@ const refus = (id: string, cle: string, motifs: string[], avertissements: string
     intention: null,
   }) satisfies RapportRemplacement;
 
+/** Forme canonique : clés triées récursivement (JSONB de Postgres réordonne les clés des objets). */
+function canonique(v: unknown): unknown {
+  if (Array.isArray(v)) return v.map(canonique);
+  if (v && typeof v === "object") {
+    return Object.fromEntries(
+      Object.entries(v as Record<string, unknown>)
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([k, x]) => [k, canonique(x)]),
+    );
+  }
+  return v ?? null;
+}
 const egal = (a: unknown, b: unknown): boolean =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  JSON.stringify(canonique(a)) === JSON.stringify(canonique(b));
 
 export function aUnePreuveDeVerification(sortie: Record<string, unknown>): boolean {
   return (
@@ -146,6 +158,7 @@ export function fusionnerRemplacement(
   const historique = Array.isArray(ancienne["textesRemplaces"]) ? ancienne["textesRemplaces"] : [];
   const avant: Record<string, unknown> = { remplaceLe: maintenant };
   for (const k of CHAMPS_TEXTE) if (ancienne[k] !== undefined) avant[k] = ancienne[k];
+  for (const k of CLES_VERIFICATION) if (ancienne[k] !== undefined) avant[k] = ancienne[k];
 
   const { depotManuel: nouveauDepot, ...reste } = nouvelle;
   for (const k of CLES_COUVERTURE) if (k in ancienne) delete (reste as Record<string, unknown>)[k];
@@ -156,8 +169,11 @@ export function fusionnerRemplacement(
       ? (ancienne["depotManuel"] as Record<string, unknown>)
       : {};
   fusion["depotManuel"] = {
-    ...(nouveauDepot as Record<string, unknown> | undefined),
     ...ancienDepot,
+    // Provenance d'origine gardée (`depotLe`), mais le mot-clé est celui du fichier qui fait foi.
+    ...(nouveauDepot && typeof nouveauDepot === "object" && "motCleFichier" in nouveauDepot
+      ? { motCleFichier: (nouveauDepot as Record<string, unknown>)["motCleFichier"] }
+      : {}),
     remplaceLe: maintenant,
   };
   // La chaîne d'origine (relecture déjà faite) est celle de l'ancien texte : gardée telle quelle.
