@@ -207,6 +207,7 @@ export type EmailJobName =
   | "apporteur-coordonnees-corrigees"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
+  | "apporteur-demande-via-page"
   // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
   | "apporteur-page-invitation"
   | "apporteur-commission-avoir-client"

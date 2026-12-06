@@ -16,6 +16,7 @@ import {
 } from "@/features/apporteurs-reseau/actions-challenges-console";
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { vueDeChallenge } from "@/features/apporteurs-reseau/challenge-vue-console";
 import { libelleEtatAnnonce } from "@/features/apporteurs-reseau/etat-annonce-console";
 import { compterDestinataires } from "@/features/apporteurs-reseau/etape-annonce-challenge";
 import { challengesAnnonceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-annonce";
@@ -27,8 +28,10 @@ import {
   montantEnLettres,
 } from "@/features/apporteurs-reseau/challenge-regles";
 import { messageErreur, messageRetour } from "@/features/apporteurs-reseau/challenge-messages";
+import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
 import { challengesConsoleActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-console";
 import { challengesPrimesActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-primes";
+import { AfficheChallenge } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/AfficheChallenge";
 import { prisma } from "@/lib/prisma";
 import { peutEngager } from "@/server/auth/habilitations";
 import { gardePage } from "@/server/auth/garde-page";
@@ -95,6 +98,23 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
         .catch(() => 0)
     : 0;
 
+  const vue = vueDeChallenge(c);
+  // Aperçu de l'affiche : la dernière version enregistrée, liens inertes (rien vers l'espace).
+  const apercuAffiche = (
+    <section aria-label="Aperçu de l'affiche">
+      <AfficheChallenge
+        modele={modeleAffiche(vue)}
+        liens={{ reglement: null, a4: null }}
+        idTitre="titre-apercu-affiche"
+      />
+      <p className="mt-[var(--space-admin-2)]">
+        <a href={`${retour}/${c.id}/affiche`} className="underline" target="_blank" rel="noopener">
+          Ouvrir l&apos;affiche A4
+        </a>
+      </p>
+    </section>
+  );
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-5)]">
       <Link href={retour} className="text-[length:var(--text-admin-sm)] underline">
@@ -159,19 +179,8 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
                 Indiquez la date limite de paiement du client avant de publier.
               </p>
             ) : null}
-            <EncartApercu
-              vue={{
-                id: c.id,
-                titre: c.titre,
-                produit: c.produit,
-                seuil: c.seuil,
-                primeHtCents: c.primeHtCents,
-                debutLe: c.debutLe,
-                finLe: c.finLe,
-                paiementJusquAu: c.paiementJusquAu,
-                affiche: null, // l'aperçu de l'affiche en console vient avec B5
-              }}
-            />
+            {apercuAffiche}
+            <EncartApercu vue={vue} />
             <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
               {c.reglement}
             </pre>
@@ -280,6 +289,12 @@ export default async function ChallengePage({ params, searchParams }: PageProps)
           <pre className="mt-[var(--space-admin-3)] max-h-80 overflow-auto rounded-lg border p-3 whitespace-pre-wrap">
             {c.reglement}
           </pre>
+          {c.statut !== "brouillon" ? (
+            <>
+              {apercuAffiche}
+              <EncartApercu vue={vue} />
+            </>
+          ) : null}
         </AdminCard>
       )}
       {peutDeciderAnnonce ? (
