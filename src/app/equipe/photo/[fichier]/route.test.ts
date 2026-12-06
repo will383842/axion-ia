@@ -1,0 +1,180 @@
+/**
+ * @vitest-environment node
+ */
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const m = vi.hoisted(() => ({ findFirst: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findFirst: m.findFirst } } }));
+
+const racine = mkdtempSync(join(tmpdir(), "equipe-photo-route-"));
+process.env["TEAM_PHOTO_PUBLIC_PATH"] = racine;
+const J = "1a2b3c4d" + "e".repeat(24);
+writeFileSync(join(racine, `${J}-p1024.webp`), "octets-webp");
+writeFileSync(join(racine, `${J}-p1024.avif`), "octets-avif");
+writeFileSync(join(racine, `${J}-p1024-l.webp`), "octets-avec-logo");
+
+import { GET } from "./route";
+
+const NOM = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024";
+const appel = (fichier: string) =>
+  GET(new Request("http://x"), { params: Promise.resolve({ fichier }) });
+
+const ok = {
+  slug: "camille-lyon",
+  status: "publie",
+  category: "apporteur",
+  photoKind: "reelle",
+  photoConsentAt: new Date(),
+  erasureRequestedAt: null,
+  photoUrl256: `/api/equipe/photo/${J}/256`,
+  photoUrl1024: `/api/equipe/photo/${J}/1024`,
+  apporteurReseauId: "app-1",
+  photoValideeAt: new Date(),
+  categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
+};
+const ancienSlugUniquement = () =>
+  m.findFirst.mockImplementation(
+    async (q: { where: { slug?: string; previousSlugs?: unknown } }) =>
+      q.where.previousSlugs ? { ...ok, slug: "camille-nantes" } : null,
+  );
+
+beforeEach(() => {
+  m.findFirst.mockReset();
+  delete process.env["DATABASE_URL"];
+});
+afterAll(() => rmSync(racine, { recursive: true, force: true }));
+
+describe("GET /equipe/photo/[fichier]", () => {
+  it("(1) fiche publiée : 200, image/webp, octets du bon fichier, cache court", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM}.webp`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/webp");
+    expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("octets-webp");
+    // la variante avec logo n'est pas servie tant que C2 n'est pas branchée
+  });
+
+  it("(2) avif : image/avif", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    const r = await appel(`${NOM}.avif`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/avif");
+    expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("octets-avif");
+  });
+
+  it.each([
+    ["fiche retirée", { status: "retire" }],
+    ["effacement demandé", { erasureRequestedAt: new Date() }],
+    ["photo non validée", { photoValideeAt: null }],
+    ["sans consentement", { photoConsentAt: null }],
+    ["photo avatar", { photoKind: "avatar" }],
+    ["sans jeton lisible", { photoUrl256: null }],
+  ])("(3) 404 : %s", async (_n, over) => {
+    m.findFirst.mockResolvedValue({ ...ok, ...over });
+    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+  });
+
+  it("(3 bis) fiche inconnue : 404", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+  });
+
+  it("(4) version fausse : 404", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM.replace("1a2b3c4d", "ffffffff")}.webp`)).status).toBe(404);
+  });
+
+  it("(5) mot faux : 404 (une seule adresse par photo)", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM.replace("collaboratrice", "collaborateur")}.webp`)).status).toBe(
+      404,
+    );
+    m.findFirst.mockResolvedValue({ ...ok, categoryAnswers: {} });
+    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+  });
+
+  it.each([
+    ["../../etc/passwd"],
+    [`${NOM}.webp/../x`],
+    [`Camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp`],
+    [`${NOM}.png`],
+    [""],
+  ])("(6) 404 sans requête en base : %s", async (nom) => {
+    expect((await appel(nom)).status).toBe(404);
+    expect(m.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("(7) base stub : 404 sans requête", async () => {
+    process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
+    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+    expect(m.findFirst).not.toHaveBeenCalled();
+  });
+
+  it("base en erreur : 404", async () => {
+    m.findFirst.mockRejectedValue(new Error("P2021"));
+    expect((await appel(`${NOM}.webp`)).status).toBe(404);
+  });
+
+  it("fichier absent du disque : 404", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    expect((await appel(`${NOM.replace("-1024", "-640")}.webp`)).status).toBe(404);
+  });
+
+  it("la requête ne sélectionne que des fiches publiées sans effacement", async () => {
+    m.findFirst.mockResolvedValue(ok);
+    await appel(`${NOM}.webp`);
+    expect(m.findFirst.mock.calls[0]?.[0].where).toEqual({
+      slug: "camille-lyon",
+      status: "publie",
+      erasureRequestedAt: null,
+    });
+  });
+});
+
+describe("ancienne adresse après un changement de ville", () => {
+  const ancien = "camille-lyon-collaboratrice-axion-ia-1a2b3c4d-1024.webp";
+
+  it("même version, même mot : 301 vers la nouvelle adresse", async () => {
+    ancienSlugUniquement();
+    const r = await appel(ancien);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe(
+      "/equipe/photo/camille-nantes-collaboratrice-axion-ia-1a2b3c4d-1024.webp",
+    );
+    expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
+    const q = m.findFirst.mock.calls[1]?.[0];
+    expect(q.where).toEqual({
+      previousSlugs: { has: "camille-lyon" },
+      status: "publie",
+      erasureRequestedAt: null,
+    });
+  });
+
+  it("autre version (photo remplacée) : 404", async () => {
+    ancienSlugUniquement();
+    expect((await appel(ancien.replace("1a2b3c4d", "00000000"))).status).toBe(404);
+  });
+
+  it("mot faux : 404", async () => {
+    ancienSlugUniquement();
+    expect((await appel(ancien.replace("collaboratrice", "collaborateur"))).status).toBe(404);
+  });
+
+  it("fiche retirée : 404", async () => {
+    m.findFirst.mockResolvedValue(null);
+    expect((await appel(ancien)).status).toBe(404);
+  });
+
+  it("photo non affichable : 404", async () => {
+    m.findFirst.mockImplementation(async (q: { where: { previousSlugs?: unknown } }) =>
+      q.where.previousSlugs ? { ...ok, slug: "camille-nantes", photoValideeAt: null } : null,
+    );
+    expect((await appel(ancien)).status).toBe(404);
+  });
+});

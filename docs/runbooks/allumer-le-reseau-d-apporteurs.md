@@ -49,6 +49,9 @@ L'alerte « entreprise présentée » a son propre salon : `TELEGRAM_CHAT_ID_PRE
    décide d'une annonce, plus aucun envoi ne part. Se pose par le workflow `coolify-drapeau.yml`
    (cible « les-deux », imposée). Pour le constat des primes, voir `APPORTEUR_CHALLENGES_PRIMES_ENABLED`
    (le règlement publié doit porter une date limite de paiement).
+   **Un challenge publié avant la fonction** n'est jamais annoncé tout seul : le rôle le plus élevé
+   (super administrateur) décide l'annonce par un geste explicite, bouton « Annoncer ce challenge » sur la
+   fiche, avec case de confirmation. L'e-mail part ensuite du worker, une seule fois par apporteur.
 5. **Retour arrière** : retirer la variable (ou la passer à autre chose que `true`) et
    redémarrer. Aucune donnée n'est effacée.
 
