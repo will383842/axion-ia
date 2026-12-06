@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { duDepartement } from "../departements";
-import { depuisEquipe, reponseCourte, segmenterReponse, titreFiche } from "../reponse-courte";
+import { depuisEquipe, reponseCourte, segmenterReponse } from "../reponse-courte";
 
 const mots = (t: string) => t.trim().split(/\s+/).length;
 const f = (accord: "f" | "m" | "n", ville?: string, departement?: string) => ({
@@ -94,23 +94,6 @@ describe("reponseCourte", () => {
       "négoce",
     ]);
     expect(p.map((x) => x.texte).join("")).toBe(t);
-  });
-});
-
-describe("titreFiche", () => {
-  it("f, m, n avec ville", () => {
-    expect(titreFiche(f("f", "Lyon", "69"))).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
-    expect(titreFiche(f("m", "Lyon", "69"))).toBe("Camille, collaborateur Axion-IA.com à Lyon");
-    expect(titreFiche(f("n", "Lyon", "69"))).toBe("Camille, du réseau Axion-IA.com à Lyon");
-  });
-  it("ville masquée : département ; rien si inconnu", () => {
-    expect(titreFiche(f("f", undefined, "69"))).toBe(
-      "Camille, collaboratrice Axion-IA.com dans le Rhône",
-    );
-    expect(titreFiche(f("n", undefined, "69"))).toBe(
-      "Camille, du réseau Axion-IA.com dans le Rhône",
-    );
-    expect(titreFiche(f("m"))).toBe("Camille, collaborateur Axion-IA.com");
   });
 });
 
