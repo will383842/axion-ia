@@ -469,9 +469,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: v2Contenu
-      ? faqV2(prenomPublic, fiche.accord, v2Contenu)
-      : [...faqPersonne, ...faqModele],
+    faq: v2Contenu ? faqV2(prenomPublic, fiche.accord, v2Contenu) : [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:
