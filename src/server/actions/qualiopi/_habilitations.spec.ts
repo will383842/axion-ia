@@ -86,9 +86,14 @@ describe("requireHabilitation — refus côté serveur", () => {
     for (const role of ["super_admin", "admin"]) {
       connecteComme(role);
       for (const acte of ACTES_ENGAGEANTS) {
-        // `valider_changement_iban` et `valider_prime` : le `super_admin` seul (règle du dirigeant) ;
-        // `admin` y est refusé, ce que verrouille `habilitations.spec.ts`.
-        if (role === "admin" && (acte === "valider_changement_iban" || acte === "valider_prime")) {
+        // `valider_changement_iban`, `valider_prime` et `decider_annonce` : le `super_admin` seul (règle
+        // du dirigeant) ; `admin` y est refusé, ce que verrouille `habilitations.spec.ts`.
+        if (
+          role === "admin" &&
+          (acte === "valider_changement_iban" ||
+            acte === "valider_prime" ||
+            acte === "decider_annonce")
+        ) {
           await expect(requireHabilitation(acte)).rejects.toThrow(/^forbidden: /);
           continue;
         }

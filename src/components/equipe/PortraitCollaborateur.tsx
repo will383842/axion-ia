@@ -1,10 +1,14 @@
 import Image from "next/image";
+import { preload } from "react-dom";
 import type { FichePublique } from "@/lib/equipe";
 import { AvatarInitiales } from "./AvatarInitiales";
 
 /**
  * Vraie photo seulement si elle porte un consentement daté ; sinon avatar à initiales.
- * Le conteneur `aspect-square` réserve la place : CLS 0.
+ * Le conteneur réserve la place (4:5, ou carré avec `carre`) : CLS 0.
+ *
+ * Photo à adresse lisible (`photo.variantes`) : `<picture>` AVIF puis WebP, dimensions réelles, jamais
+ * l'optimiseur `/_next/image`. Sans `variantes` : rendu historique, carré.
  */
 export function PortraitCollaborateur({
   fiche,
@@ -12,6 +16,7 @@ export function PortraitCollaborateur({
   priority = false,
   className,
   decoratif = false,
+  carre = false,
 }: {
   fiche: Pick<FichePublique, "nom" | "initiales" | "categorie" | "photo">;
   sizes?: string;
@@ -19,25 +24,64 @@ export function PortraitCollaborateur({
   className?: string;
   /** Nom écrit à côté : photo `alt=""`, avatar masqué aux lecteurs d'écran. */
   decoratif?: boolean;
+  /** Cartes et mini-fiches : variante carrée 256 px (avec `variantes` seulement). */
+  carre?: boolean;
 }) {
   const photo =
     fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
       ? fiche.photo
       : null;
+  const variantes = photo?.variantes;
+  if (photo && variantes && priority && !carre) {
+    // Élément LCP : l'image est demandée avant le HTML qui la suit.
+    preload(photo.src, {
+      as: "image",
+      fetchPriority: "high",
+      imageSrcSet: variantes.avif,
+      imageSizes: sizes,
+      type: "image/avif",
+    });
+  }
+  const forme = photo && variantes && !carre ? "aspect-[4/5]" : "aspect-square";
   return (
     <div
-      className={`relative aspect-square overflow-hidden rounded-3xl${className ? ` ${className}` : ""}`}
+      className={`relative ${forme} overflow-hidden rounded-3xl${className ? ` ${className}` : ""}`}
     >
-      {photo ? (
+      {photo && variantes ? (
+        <picture>
+          <source
+            type="image/avif"
+            srcSet={carre ? variantes.carre256Avif : variantes.avif}
+            sizes={carre ? undefined : sizes}
+          />
+          <source
+            type="image/webp"
+            srcSet={carre ? variantes.carre256 : variantes.webp}
+            sizes={carre ? undefined : sizes}
+          />
+          <img
+            src={carre ? variantes.carre256 : photo.src}
+            width={carre ? 256 : photo.largeur}
+            height={carre ? 256 : photo.hauteur}
+            alt={decoratif ? "" : photo.alt}
+            decoding="async"
+            fetchPriority={priority ? "high" : "auto"}
+            loading={priority ? "eager" : "lazy"}
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        </picture>
+      ) : photo ? (
         <Image
           src={photo.src}
           alt={decoratif ? "" : photo.alt}
           fill
           sizes={sizes}
           priority={priority}
-          // Photos servies par notre route (`/api/equipe/photo/…`) : jamais via l'optimiseur, dont
-          // le cache d'un an survivrait à un retrait de photo (cf. photo-publique.ts).
-          unoptimized={photo.src.startsWith("/api/equipe/photo/")}
+          // Photos servies par nos routes (`/api/equipe/photo/…`, `/equipe/photo/…`) : jamais via
+          // l'optimiseur, dont le cache d'un an survivrait à un retrait de photo (cf. photo-publique.ts).
+          unoptimized={
+            photo.src.startsWith("/api/equipe/photo/") || photo.src.startsWith("/equipe/photo/")
+          }
           className="object-cover"
         />
       ) : (

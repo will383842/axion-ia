@@ -60,4 +60,13 @@ describe("SECTIONS_PAGE", () => {
     expect(src).not.toMatch(/from\s+["'][^"']*(src\/)?server\//);
     expect(src).not.toMatch(/@\/server/);
   });
+
+  it("(n) aucun mot interdit côté clients (décision n° 63) dans les titres de section", () => {
+    for (const s of SECTIONS_PAGE) {
+      expect(s.titre, s.id).not.toMatch(/ind[ée]pendant|freelance|apporteur d'affaires/i);
+    }
+    expect(SECTIONS_PAGE[0]!.titre).toBe(
+      "{Prénom}, {collaboratrice|collaborateur} du réseau Axion-IA.com à {Lieu}",
+    );
+  });
 });

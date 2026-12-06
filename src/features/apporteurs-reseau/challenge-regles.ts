@@ -229,7 +229,16 @@ export function reglementVisible(
   aujourdhui: string,
 ): boolean {
   if (c.statut !== "publie" && c.statut !== "archive") return false;
-  return c.debutLe <= aujourdhui || annonceVisible(c, aujourdhui);
+  // SANS INTERRUPTION : ouvert le 20 du mois précédant le début, et jamais refermé ensuite (un début le
+  // 15 janvier reste lisible le 5 janvier, alors que la fenêtre de l'encart « À venir » est close).
+  return aujourdhui >= ouvertureReglement(c.debutLe);
+}
+
+/** « AAAA-MM-20 » du mois qui précède le mois du premier jour : le jour où l'annonce, et le règlement, s'ouvrent. */
+export function ouvertureReglement(debutLe: string): string {
+  const [a, m] = debutLe.split("-").map(Number) as [number, number];
+  const precedent = m === 1 ? { annee: a - 1, mois: 12 } : { annee: a, mois: m - 1 };
+  return `${precedent.annee}-${deuxChiffres(precedent.mois)}-20`;
 }
 
 const JOURS_DU_MOIS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
@@ -302,9 +311,7 @@ function plusJours(jour: string, n: number): string {
  * (`fenetreAnnonce`) : l'e-mail et l'encart apparaissent le même jour.
  */
 export function jourAnnonce(c: { debutLe: string; annonceDecideeAt: Date }): string {
-  const [a, m] = c.debutLe.split("-").map(Number) as [number, number];
-  const precedent = m === 1 ? { annee: a - 1, mois: 12 } : { annee: a, mois: m - 1 };
-  const le20 = `${precedent.annee}-${deuxChiffres(precedent.mois)}-20`;
+  const le20 = ouvertureReglement(c.debutLe);
   const decision = jourParisDe(c.annonceDecideeAt);
   return decision > le20 ? decision : le20;
 }
