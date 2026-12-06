@@ -415,6 +415,7 @@ export function fichePublique(
       hauteur: f.photo.hauteur,
       alt: propre(f.photo.alt) ?? `Portrait de ${nom}`,
       consentementLe: f.photo.consentementLe ?? null,
+      ...(f.photo.variantes ? { variantes: f.photo.variantes } : {}),
     };
   }
   if (f.metiers) {

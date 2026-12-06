@@ -308,33 +308,39 @@ async function geler(p: { id: string; commissionId: string | null }, maintenant:
     });
 }
 
+/**
+ * Lève le SEUL gel automatique d'une prime à reprendre (préfixe `[prime à reprendre]`), avec trace.
+ * Une suspension saisie à la main, ou posée par une autre règle, n'est jamais levée.
+ */
+export async function leverGelPrime(
+  p: { id: string; commissionId: string | null },
+  maintenant: Date,
+): Promise<void> {
+  if (!p.commissionId) return;
+  const avant = await prisma.commissionApporteur.findMany({ where: { id: p.commissionId } });
+  const ligne = avant[0] as { litigeDepuis?: Date | null; litigeMotif?: string | null } | undefined;
+  const motif = ligne?.litigeMotif ?? "";
+  const depuis = ligne?.litigeDepuis ? new Date(ligne.litigeDepuis.getTime()) : null;
+  if (!depuis || !motif.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE)) return;
+  const u = await prisma.commissionApporteur.updateMany({
+    where: { id: p.commissionId, litigeMotif: motif },
+    data: { litigeDepuis: null, litigeMotif: null },
+  });
+  if (u.count === 1)
+    await tracerCommission("commission_apporteur.suspension_levee", p.commissionId, {
+      suspendueDepuis: depuis.toISOString(),
+      leveeLe: maintenant.toISOString(),
+      motif,
+      primeId: p.id,
+    });
+}
+
 /** Le compte est remonté : la prime redevient due et SEUL le gel automatique est levé. */
 async function remettreValidee(
   p: { id: string; commissionId: string | null },
   maintenant: Date,
 ): Promise<void> {
-  if (p.commissionId) {
-    const avant = await prisma.commissionApporteur.findMany({
-      where: { id: p.commissionId },
-    });
-    const ligne = avant[0] as
-      { litigeDepuis?: Date | null; litigeMotif?: string | null } | undefined;
-    const motif = ligne?.litigeMotif ?? "";
-    const depuis = ligne?.litigeDepuis ? new Date(ligne.litigeDepuis.getTime()) : null;
-    if (depuis && motif.startsWith(PREFIXE_MOTIF_PRIME_A_REPRENDRE)) {
-      const u = await prisma.commissionApporteur.updateMany({
-        where: { id: p.commissionId, litigeMotif: motif },
-        data: { litigeDepuis: null, litigeMotif: null },
-      });
-      if (u.count === 1)
-        await tracerCommission("commission_apporteur.suspension_levee", p.commissionId, {
-          suspendueDepuis: depuis.toISOString(),
-          leveeLe: maintenant.toISOString(),
-          motif,
-          primeId: p.id,
-        });
-    }
-  }
+  await leverGelPrime(p, maintenant);
   await prisma.challengePrime.update({ where: { id: p.id }, data: { statut: "validee" } });
 }
 

@@ -27,7 +27,7 @@
 
 import { phrasePiecesJointes } from "./_annexes-jointes";
 import { Text } from "@react-email/components";
-import type { ReactElement } from "react";
+import { Fragment, type ReactElement } from "react";
 
 import { EmailLayout, emailStyles } from "./_layout";
 import { assemblerParagraphes, listeTexte } from "../texte-par-defaut";
@@ -916,8 +916,15 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
           <Text style={intertitre}>Le challenge du mois</Text>
           <Text style={emailStyles.paragraphStyle}>{challenge.titre}</Text>
           <Text style={emailStyles.paragraphStyle}>{challenge.periode}</Text>
-          <Text style={{ ...emailStyles.paragraphStyle, whiteSpace: "pre-line" }}>
-            {challenge.reglement}
+          {/* Un <br> par retour à la ligne : le HTML ET la version texte les gardent (un simple
+              « pre-line » n'agit que sur le HTML ; le texte brut recollait les lignes). */}
+          <Text style={emailStyles.paragraphStyle}>
+            {challenge.reglement.split("\n").map((ligne, i) => (
+              <Fragment key={i}>
+                {i > 0 ? <br /> : null}
+                {ligne}
+              </Fragment>
+            ))}
           </Text>
         </>
       ) : null}
