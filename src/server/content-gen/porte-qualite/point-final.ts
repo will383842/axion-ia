@@ -13,7 +13,10 @@
  * Module pur : toutes les E/S sont injectées.
  */
 
+import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
+import { texteVerifie } from "../plan-365/publication-auto";
 import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
+import { derogationReservesValide, resumeDerogation } from "../fact-check/derogation-reserves";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
   contenuDepuisSortie,
@@ -85,7 +88,13 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
   return { statut: "ok", raison: null };
 }
 
-/** Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05). */
+/**
+ * Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05).
+ * Depuis la tolérance des six contrôles jamais écrits (`non-branches.ts`), plus aucun identifiant
+ * absent ne produit de motif : cette voie ne sert plus qu'à un verdict sous le seuil de publication
+ * SANS motif. La preuve des faits n'est pas demandée à un contenu validé par un humain ; elle l'est à toute
+ * publication SANS humain (garde « porte_faits_non_verifies » dans `appliquerPointFinal`).
+ */
 export interface DerogationHumaine {
   readonly par: string;
   readonly motif: string;
@@ -122,7 +131,10 @@ export type ResultatDerogation =
 
 /**
  * Dérogation pour un contenu VALIDÉ PAR UN HUMAIN. Toutes les conditions, sinon refus :
- *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie) ;
+ *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie), OU un
+ *     super_admin a posé le marqueur « publier malgré les réserves » (`derogationReserves`, décision
+ *     du 2026-12-06) : seul cas où la preuve manque, et seulement si la vérification a rendu « avec
+ *     réserve » (0 contredite). Le marqueur ne simule jamais la preuve ;
  *  2. aucun critère de la porte n'est en « echec » ;
  *  3. les seuls motifs restants sont des critères JAMAIS ÉCRITS (`criteresAbsents`) : un critère
  *     écrit mais non évalué, des réglages illisibles, une table absente… bloquent toujours ;
@@ -132,10 +144,16 @@ export type ResultatDerogation =
 export function evaluerDerogationHumaine(
   verdict: VerdictPorte,
   sortie: unknown,
+  validePar?: string | null,
 ): ResultatDerogation {
   const refus = (r: string): ResultatDerogation => ({ accordee: false, refus: r });
   if (verdict.verdict === "publiable") return refus("verdict déjà publiable : pas de dérogation");
-  if (!factCheckClaudePasse(sortie)) return refus("vérification des faits absente ou non réussie");
+  const reserves = factCheckClaudePasse(sortie)
+    ? null
+    : derogationReservesValide(sortie, validePar);
+  if (!factCheckClaudePasse(sortie) && !reserves) {
+    return refus("vérification des faits absente ou non réussie");
+  }
   const echecs = verdict.criteres.filter((c) => c.statut === "echec").map((c) => c.id);
   if (echecs.length > 0) return refus(`critère(s) en échec : ${echecs.join(", ")}`);
   const absents = new Set(verdict.criteresAbsents);
@@ -156,7 +174,9 @@ export function evaluerDerogationHumaine(
     accordee: true,
     criteresTolerees: tolerees,
     motif:
-      `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}` +
+      (reserves
+        ? `${resumeDerogation(reserves)}. Aucun critère en échec, note ${verdict.note} ≥ ${seuil}`
+        : `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}`) +
       (tolerees.length > 0
         ? `. Critères jamais écrits au registre : ${tolerees.join(", ")}.`
         : ". Aucun critère manquant ; note sous le seuil de publication seulement."),
@@ -277,9 +297,17 @@ export async function appliquerPointFinal(
     const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
     const derogation =
       validePar !== "" && reglagesLisibles && verdict.verdict !== "publiable"
-        ? evaluerDerogationHumaine(verdict, entree.sortie)
+        ? evaluerDerogationHumaine(verdict, entree.sortie, validePar)
         : null;
     const accordee = derogation !== null && derogation.accordee ? derogation : null;
+    // Dérogation « malgré les réserves » : consignée au verdict même quand la porte dit « publiable »
+    // (la décision humaine sur des faits non vérifiés doit se lire dans le verdict, jamais s'effacer).
+    const reservesPosees =
+      validePar !== "" && !factCheckClaudePasse(entree.sortie)
+        ? derogationReservesValide(entree.sortie, validePar)
+        : null;
+    const motifConsigne =
+      accordee?.motif ?? (reservesPosees ? resumeDerogation(reservesPosees) : null);
     try {
       const ligne = ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel");
       await deps.ecrireVerdict(
@@ -291,9 +319,15 @@ export async function appliquerPointFinal(
                 toleres: verdict.motifs.map((m) => ({ id: m.id, raison: m.raison })),
               },
               decidePar: validePar.slice(0, 255),
-              motifDerogation: accordee.motif.slice(0, 600),
+              motifDerogation: (motifConsigne ?? accordee.motif).slice(0, 600),
             }
-          : ligne,
+          : reservesPosees && motifConsigne
+            ? {
+                ...ligne,
+                decidePar: validePar.slice(0, 255),
+                motifDerogation: motifConsigne.slice(0, 600),
+              }
+            : ligne,
       );
     } catch (e) {
       // Échec fermé : pas de trace du verdict, pas de publication.
@@ -305,6 +339,41 @@ export async function appliquerPointFinal(
         action: "retenir",
         code: absente ? "porte_table_absente" : "porte_ecriture_impossible",
         raison: "Le verdict de la porte n'a pas pu être enregistré : publication refusée.",
+      };
+    }
+    // Échec fermé : des réglages illisibles ne laissent rien passer. Avant la décision du 2026-12-05,
+    // les six contrôles jamais écrits bloquaient en toute circonstance et couvraient ce cas ; ils ne
+    // bloquent plus, donc la garde est posée ici, explicitement.
+    if (!reglagesLisibles) {
+      return {
+        action: "retenir",
+        code: "porte_reglages_illisibles",
+        raison: "Réglages de la porte illisibles : publication refusée.",
+        verdict,
+      };
+    }
+    // Relecture c6, point 1 : toute publication SANS relecture humaine exige la preuve d'une
+    // vérification des faits réussie (marqueur écrit par le fact-check). Vérification éteinte ou
+    // absente pour le type = rien ne part sans humain ; le contenu reste en attente, motif lisible.
+    // Un contenu validé par un humain n'est pas concerné.
+    // (Posée sur le seul chemin « publiable » : un refus de la porte garde son propre motif.)
+    // Le marqueur dit « aucune réserve », pas « tout a été vérifié » : comme pour le plan 365, aucune
+    // affirmation extraite = rien de vérifié ; au plafond de l'extracteur, la suite du texte ne l'est pas.
+    const nbAffirmations = extractClaims(texteVerifie(entree.sortie)).length;
+    if (
+      verdict.verdict === "publiable" &&
+      validePar === "" &&
+      (!factCheckClaudePasse(entree.sortie) ||
+        nbAffirmations === 0 ||
+        nbAffirmations >= MAX_CLAIMS_PER_ARTICLE)
+    ) {
+      return {
+        action: "retenir",
+        code: "porte_faits_non_verifies",
+        raison:
+          "Aucune preuve d'une vérification des faits complète (éteinte, absente, non aboutie, sans affirmation vérifiée ou tronquée au plafond de l'extracteur) : " +
+          "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
+        verdict,
       };
     }
     if (verdict.verdict === "publiable") return { action: "publier", verdict };

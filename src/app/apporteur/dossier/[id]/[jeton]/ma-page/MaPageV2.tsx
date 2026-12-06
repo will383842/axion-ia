@@ -1,0 +1,174 @@
+// « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
+// Les écrans des autres états (aperçu, relecture, en ligne…) restent ceux de la v1 tant que leurs fiches ne sont
+// pas en ligne : `page.tsx` ne rend ce composant que pour les états « formulaire ».
+
+import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
+import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+
+import { EspaceCadre } from "../EspaceCadre";
+
+import { annulerRefusAction, refuserMaPageAction } from "./actions-v2";
+import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
+import { TEXTES_PAGE as T1 } from "./textes";
+import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
+
+/** Les codes `?e=` reconnus, dans l'ordre reçu, sans doublon. */
+export function codesErreur(recherche: Record<string, string | string[] | undefined>): string[] {
+  const brut = recherche["e"];
+  const texte = Array.isArray(brut) ? brut.join(",") : (brut ?? "");
+  const codes: string[] = [];
+  for (const c of texte.split(",")) {
+    if (Object.hasOwn(T.erreurs, c) && !codes.includes(c)) codes.push(c);
+  }
+  return codes;
+}
+
+const BOUTON_PLEIN =
+  "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[17px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const BOUTON_CONTOUR =
+  "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const LIEN_DISCRET =
+  "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[16px] font-bold underline underline-offset-4";
+
+export function MaPageV2({
+  dossier,
+  jeton,
+  vue,
+  recherche,
+  lienExemple,
+}: {
+  dossier: DossierVue;
+  jeton: string;
+  vue: VuePageEquipeV2;
+  recherche: Record<string, string | string[] | undefined>;
+  /** Adresse de « Voir un exemple de page » (EXEMPLE-1). */
+  lienExemple: string;
+}) {
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  const erreurs = codesErreur(recherche);
+  const brouillonOk = recherche["ok"] === "brouillon";
+  const peutRefuser = vue.etat === "aucune" || vue.etat === "brouillon";
+  const confirmerRefus = peutRefuser && recherche["refus"] === "1";
+  const champsCaches = (
+    <>
+      <input type="hidden" name="id" value={dossier.id} />
+      <input type="hidden" name="jeton" value={jeton} />
+    </>
+  );
+
+  // Refus actif : un écran dédié, réversible. Le brouillon reste en base ; il réapparaît après « Finalement… ».
+  if (vue.etat === "refusee") {
+    return (
+      <EspaceCadre
+        actif="accueil"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={T1.titre}
+      >
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          <p className="text-[17px] font-bold">
+            {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
+          </p>
+        </section>
+        <form action={annulerRefusAction} className="mt-5">
+          {champsCaches}
+          <button type="submit" className={BOUTON_PLEIN}>
+            {T.refusAnnuler}
+          </button>
+        </form>
+        <a
+          href={base}
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+        >
+          {T1.retour}
+        </a>
+      </EspaceCadre>
+    );
+  }
+
+  return (
+    <EspaceCadre
+      actif="accueil"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={T1.titre}
+    >
+      <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      {peutRefuser && !confirmerRefus ? (
+        <a href={`${base}/ma-page?refus=1`} className={LIEN_DISCRET}>
+          {T.refuserLien}
+        </a>
+      ) : null}
+      {confirmerRefus ? (
+        <form
+          action={refuserMaPageAction}
+          className="bg-sand mt-4 rounded-2xl p-4"
+          aria-labelledby="refus-confirmation"
+        >
+          {champsCaches}
+          <p id="refus-confirmation" className="text-[16px] leading-relaxed">
+            {T.refusConfirmation}
+          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <button type="submit" className={BOUTON_PLEIN}>
+              {T.refusBouton}
+            </button>
+            <a href={`${base}/ma-page`} className={BOUTON_CONTOUR}>
+              {T.refusRevenir}
+            </a>
+          </div>
+        </form>
+      ) : null}
+      {vue.brouillon ? (
+        <p className="bg-sand mt-4 rounded-xl p-3 text-[16px]">{T.reprise(vue.brouillon.majAt)}</p>
+      ) : null}
+      {brouillonOk ? (
+        <p role="status" className="bg-sage-soft mt-4 rounded-xl p-3 text-[16px] font-semibold">
+          {T.brouillonOk}
+        </p>
+      ) : null}
+      {erreurs.length > 0 ? (
+        <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[16px]">
+          <p className="font-semibold">{T.manque}</p>
+          <ul className="mt-1 list-disc pl-5">
+            {erreurs.map((c) => (
+              <li key={c}>
+                {ANCRE_ERREUR_V2[c] ? (
+                  <a href={ANCRE_ERREUR_V2[c]} className="underline underline-offset-2">
+                    {T.erreurs[c]}
+                  </a>
+                ) : (
+                  T.erreurs[c]
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      {vue.etat === "accord_a_renouveler" ? (
+        <section className="bg-sand mt-4 rounded-2xl p-4" aria-labelledby="accord-a-renouveler">
+          <h2 id="accord-a-renouveler" className="font-serif text-[20px] font-medium">
+            {T.accordTitre}
+          </h2>
+          <p className="mt-1 text-[16px] leading-relaxed">{T.accordTexte}</p>
+        </section>
+      ) : null}
+      <FormulaireMaPageV2
+        id={dossier.id}
+        jeton={jeton}
+        brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
+        lienExemple={lienExemple}
+      />
+      <a
+        href={base}
+        className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+      >
+        {T1.retour}
+      </a>
+    </EspaceCadre>
+  );
+}

@@ -86,6 +86,11 @@ const FICHIERS = fichiersSource(RACINE);
  * pour pourquoi ce n'est pas l'appel littéral qui est cherché.
  */
 const APPELANTS = new Map<string, Set<string>>();
+// F1a : `envois.ts` NOMME `apporteur-page-en-ligne` (type, liste des gabarits, liste « vers l'apporteur ») sans
+// l'émettre encore. L'émetteur (PUB-1b) retire cette exemption en posant `source` et en sortant le nom des dormants.
+const NOMME_SANS_ENVOYER: Readonly<Record<string, readonly string[]>> = {
+  "apporteur-page-en-ligne": ["features/apporteurs-reseau/envois.ts"],
+};
 for (const f of FICHIERS) {
   // 🔴 Le catalogue lui-meme nomme les 44 gabarits ET cite `enqueueEmail` dans
   // sa documentation : sans cette exclusion, il se compte comme leur emetteur,
@@ -100,6 +105,7 @@ for (const f of FICHIERS) {
   for (const m of source.matchAll(/["']([a-z][a-z0-9-]{4,})["']/g)) {
     const nom = m[1];
     if (!nom) continue;
+    if (NOMME_SANS_ENVOYER[nom]?.includes(relatif)) continue;
     const set = APPELANTS.get(nom) ?? new Set<string>();
     set.add(relatif);
     APPELANTS.set(nom, set);
@@ -145,12 +151,15 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
-      // B3a1 : `envois.ts` NOMME le gabarit dans ses listes (type, liste, « vers l'apporteur »)
-      // sans l'émettre ; l'émetteur arrive avec B3a2, qui retirera cette exemption.
-      const NOMME_SANS_ENVOYER: Readonly<Record<string, string>> = {
+      // `envois.ts` NOMME ces gabarits dans ses listes sans les envoyer (B3a1, B6a) ; il appelle `enqueueEmail` pour
+      // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
+      const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
+        "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
         "apporteur-page-invitation": "features/apporteurs-reseau/envois.ts",
       };
-      const reels = [...(APPELANTS.get(nom) ?? [])].filter((f) => NOMME_SANS_ENVOYER[nom] !== f);
+      const reels = [...(APPELANTS.get(nom) ?? [])].filter(
+        (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
+      );
       expect(
         reels,
         `« ${nom} » est affiché comme dormant dans la console alors qu'il est ` +
@@ -169,14 +178,15 @@ describe("le catalogue décrit le code réel", () => {
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
+      // F1a : sans émetteur avant PUB-1b.
+      "apporteur-page-en-ligne",
       // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
       "apporteur-page-invitation",
+      // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
+      "apporteur-page-precisions",
       "cancellation-confirmed-by-user",
       // E7a : sans émetteur avant E7b.
       "entreprise-demande-page-relance",
-      // A5a : sans émetteur avant A5b.
-      "equipe-page-en-ligne",
-      "equipe-questionnaire-invitation",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",

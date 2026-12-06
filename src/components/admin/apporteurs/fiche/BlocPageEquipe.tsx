@@ -17,6 +17,7 @@ const ETAT: Record<EtatPageEquipe, string> = {
   aucune: "Aucune page demandée",
   en_relecture: "En relecture (à valider dans la console)",
   brouillon: "Brouillon (non publiée)",
+  apercu_personne: "Aperçu chez l'apporteur (pas encore envoyé à la console)",
   en_ligne: "En ligne",
   retiree: "Retirée",
 };
@@ -106,6 +107,9 @@ export function BlocPageEquipe({
           </>
         ) : null}
       </dl>
+      {page.refusLe ? (
+        <p className="mt-1">A indiqué ne pas souhaiter de page (le {JOUR(page.refusLe)}).</p>
+      ) : null}
       {peutOuvrir && apporteurId && page.etat === "aucune" ? (
         <RelierFicheEquipe apporteurId={apporteurId} candidats={candidats} />
       ) : null}

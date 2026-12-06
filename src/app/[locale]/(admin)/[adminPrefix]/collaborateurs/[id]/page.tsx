@@ -11,6 +11,8 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
+import { InformationDemandes } from "@/components/admin/collaborateurs/InformationDemandes";
+import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -20,10 +22,13 @@ export const metadata: Metadata = {
 
 export default async function CollaborateurPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string; id: string }>;
+  searchParams: Promise<{ information?: string }>;
 }) {
   const { locale, adminPrefix, id } = await params;
+  const { information: issueInformation } = await searchParams;
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -41,11 +46,19 @@ export default async function CollaborateurPage({
     take: 50,
     select: { id: true, action: true, actor: true, createdAt: true },
   });
+  const information = await lireInformation(m.id);
   const initial = ficheInitiale(m);
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
       <CollaborateurForm key={initial.version} initial={initial} />
+      <InformationDemandes
+        memberId={m.id}
+        locale={locale}
+        adminPrefix={adminPrefix}
+        etat={information}
+        issue={issueInformation}
+      />
       <ChiffresPage memberId={m.id} slug={m.slug} publiee={m.status === "publie"} />
       <section className="mt-8" aria-label="Journal">
         <h2 className="text-lg font-semibold">Journal</h2>

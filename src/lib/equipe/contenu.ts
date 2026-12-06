@@ -110,7 +110,34 @@ export interface QuestionFiche {
   answer: string;
 }
 
+/**
+ * Contenu v2 d'une fiche de collaborateur : les réponses de « Ma page » v2, dans le texte en vigueur
+ * (sinon la réponse brute). Un champ vide est absent : sans réponse, pas de section.
+ */
+export interface ContenuV2 {
+  intitule?: string;
+  presentation?: string;
+  langues: string[];
+  reseaux?: string;
+  /** 1 à 4 étapes, gardées seulement si période ET texte. `annee` = premier nombre à 4 chiffres de la période. */
+  etapes: Array<{ periode: string; texte: string; annee?: number }>;
+  /** 1 à 3 secteurs, gardés seulement si nom ET phrase. */
+  secteurs: Array<{ nom: string; phrase: string }>;
+  cheminIa?: string;
+  pourquoiAxion?: string;
+  zone?: string;
+  regionAime?: string;
+  /** Les `terrain_*` non vides, dans l'ordre, toujours en réponse brute. */
+  citations: string[];
+  anneeArrivee?: number;
+  regionNom?: string;
+  regionSlug?: string;
+  villeIndexee?: { slug: string; regionSlug: string } | null;
+}
+
 export interface ContenuFiche {
+  /** Réponses v2 de « Ma page » ; absent pour une fiche v1 ou une autre catégorie. */
+  v2?: ContenuV2;
   /** `<title>` sans suffixe de marque. */
   titreSeo: string;
   metaDescription: string;

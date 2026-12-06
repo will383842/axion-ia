@@ -34,7 +34,8 @@ import {
   type TeamCategory,
   type Question,
 } from "@/lib/equipe/donnees";
-import { baseSlug, candidatsSlug, slugSchema } from "@/lib/equipe/console/schemas";
+import { candidatsSlug, slugSchema } from "@/lib/equipe/console/schemas";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import {
   deposerPhotoCollaborateur,
   retirerPhotoCollaborateur,
@@ -189,8 +190,8 @@ async function slugLibre(tx: Tx, slug: string): Promise<boolean> {
   return (await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } })) === null;
 }
 
-export async function premierSlugLibre(tx: Tx, base: string, categorie: string): Promise<string> {
-  for (const c of candidatsSlug(base, categorie)) {
+export async function premierSlugLibre(tx: Tx, base: string): Promise<string> {
+  for (const c of candidatsSlug(base)) {
     if (!slugSchema.safeParse(c).success) continue;
     if (await slugLibre(tx, c)) return c;
   }
@@ -334,13 +335,14 @@ export async function soumettreQuestionnaire(
           });
           if (r.count !== 1) throw new Abandon("neutre");
         } else {
-          const ville = lieu.citySlug
-            ? lieu.locationLabel.replace(/\s*\(.*\)$/, "")
-            : lieu.locationLabel;
+          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
           const nouveauSlug = await premierSlugLibre(
             tx,
-            baseSlug([v.commun.prenom, ville]),
-            invite.category,
+            racineSlugPage(v.commun.prenom, {
+              ville: villeDuLieu,
+              codeDepartement: lieu.departmentCode,
+              afficherVille: true,
+            }) ?? "collaborateur",
           );
           const cree = await tx.teamMember.create({
             data: { slug: nouveauSlug, category: invite.category, ...donnees, showOnMap: false },

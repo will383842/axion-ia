@@ -4,6 +4,7 @@
  */
 
 import { calculerNote } from "./note";
+import { estNonBrancheTolere, RAISON_NON_BRANCHE } from "./non-branches";
 import { CLASSES_PAR_ID, CRITERES, IDS_BLOQUANTS_PREVUS } from "./registre";
 import { ReglagesPorteSchema, VERSION_PORTE } from "./reglages";
 import type {
@@ -74,6 +75,7 @@ export function evaluerPorteAvec(
         },
       ],
       criteresAbsents: idsAttendus.filter((id) => !registre.some((c) => c.id === id)),
+      nonBranchesToleres: [],
       // Réglages bruts tels que reçus : ce sont eux qui ont été refusés, pas des valeurs par défaut.
       seuilsFiges: contexte.reglages,
     };
@@ -100,7 +102,13 @@ export function evaluerPorteAvec(
     }));
   // Un bloquant prévu mais absent n'a pas été évalué : non évalué = bloque (§ 3, règle 2),
   // et le refus est enregistré avec son critère (§ 5.1).
+  // Exception fermée (décision du 2026-12-05) : les six contrôles jamais écrits sont consignés, sans bloquer.
+  const nonBranchesToleres: { id: string; raison: string }[] = [];
   for (const id of criteresAbsents) {
+    if (estNonBrancheTolere(id)) {
+      nonBranchesToleres.push({ id, raison: RAISON_NON_BRANCHE });
+      continue;
+    }
     motifs.push({
       id,
       classe: CLASSES_PAR_ID[id] ?? "dur",
@@ -127,6 +135,7 @@ export function evaluerPorteAvec(
     criteres,
     motifs,
     criteresAbsents,
+    nonBranchesToleres,
     seuilsFiges: reglages,
   };
 }

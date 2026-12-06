@@ -198,19 +198,19 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande de type « audit »",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "implementation-confirmed": {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande de type « implémentation »",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "contact-confirmed": {
     categorie: "rendez-vous",
     quand: "Formulaire /contact envoyé, demande générale",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "cancellation-confirmed-by-user": {
     categorie: "rendez-vous",
@@ -435,7 +435,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "commerce",
     quand: "Formulaire /contact envoyé, demande de devis",
     destinataire: "le demandeur",
-    source: "features/unified-contact/actions.ts",
+    source: "features/unified-contact/traiter.ts",
   },
   "payment-link": {
     categorie: "commerce",
@@ -630,6 +630,18 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la photo est refusée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-precisions": {
+    categorie: "recrutement",
+    quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
+    destinataire: "l'apporteur dont la page est relue",
+    source: null,
+  },
+  "apporteur-page-en-ligne": {
+    categorie: "recrutement",
+    quand: "Mise en ligne d'une page d'apporteur par la console",
+    destinataire: "le collaborateur dont la page est mise en ligne",
+    source: null,
+  },
   "apporteur-demande-via-page": {
     categorie: "recrutement",
     quand:
@@ -652,14 +664,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
     destinataire: "la personne invitée",
-    source: null,
+    source: "server/equipe/questionnaire/inviter.ts",
   },
   "equipe-page-en-ligne": {
     categorie: "recrutement",
     quand:
       "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
     destinataire: "la personne dont la fiche est publiée",
-    source: null,
+    source: "server/equipe/retrait/retrait.ts",
   },
   "apporteur-non-commissionne": {
     categorie: "recrutement",

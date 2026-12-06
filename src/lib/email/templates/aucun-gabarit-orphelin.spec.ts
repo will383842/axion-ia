@@ -132,9 +132,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "equipe-questionnaire-invitation",
         "equipe-page-en-ligne",
       ],
-      // B3a1 : le gabarit est NOMMÉ dans les listes d'envois de l'apporteur (type, liste, « vers
-      // l'apporteur ») sans être émis ; l'émetteur arrive avec B3a2.
-      "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-invitation"],
       // Libellés de la console des envois (`LIBELLE_TEMPLATE_EMAIL`) : un nom en clé, pas un appelant
       // (A5a : gabarits de l'équipe ; B3a1 : gabarit d'invitation des pages).
       "src/server/email/outbox-policy.ts": [
@@ -143,15 +140,25 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-page-invitation",
         // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
         "entreprise-demande-page-relance",
+        "apporteur-page-precisions",
+        "apporteur-page-en-ligne",
       ],
+      // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
+      // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
+      "src/features/apporteurs-reseau/envois.ts": [
+        "apporteur-page-invitation",
+        "apporteur-page-precisions",
+        "apporteur-page-en-ligne",
+      ],
+      // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
+      // envoyée ; le nom est un filtre de lecture, pas un envoi.
+      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
         // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.
         "entreprise-demande-page-relance",
       ],
-      // LECTURE seule du journal des envois (colonne « Page » de la liste), aucun envoi ici.
-      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>

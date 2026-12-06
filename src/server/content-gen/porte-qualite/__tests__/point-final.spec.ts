@@ -111,7 +111,7 @@ describe("B17 : un report, jamais un refus", () => {
 });
 
 describe("allumé : échec fermé", () => {
-  it("écrit un verdict « reel » et retient tant que le registre est incomplet", async () => {
+  it("écrit un verdict « reel » et retient quand des sources réelles sont indisponibles (B05, B06, B13)", async () => {
     const d = deps();
     const r = await appliquerPointFinal(entree, d, ON);
     expect(r.action).toBe("retenir");
@@ -201,6 +201,12 @@ describe("chemins de contournement : câblage dans les workers", () => {
 // ── Dérogation pour un contenu validé par un humain (décision du 2026-12-05) ───────────────
 describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont tolérés", () => {
   const PREUVE = { factCheckClaudePasse: true };
+  /** Sortie vérifiée : au moins une affirmation extraite (sinon « rien vérifié »). */
+  const verifiee = {
+    ...sortie,
+    ...PREUVE,
+    bodyHtml: `${sortie.bodyHtml}<p>Le coût moyen est de 40 % en 2025.</p>`,
+  };
   /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
   /** Sources réelles « ok » : seuls les critères absents du registre restent en motif. */
   const sourcesOk = async (base: ContextePorte): Promise<ContextePorte> => ({
@@ -214,45 +220,68 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     deps({}, { enrichirContexte: sourcesOk, ...surcharge });
   const humain = { ...entree, validePar: "admin-1" };
 
-  it("sans validation humaine : retenu comme avant (même avec la preuve des faits)", async () => {
+  it("sans validation humaine : publie aussi (les six jamais écrits ne bloquent plus), sans trace de dérogation", async () => {
     const dd = d();
-    const r = await appliquerPointFinal({ ...entree, sortie: { ...sortie, ...PREUVE } }, dd, ON);
-    expect(r.action).toBe("retenir");
-    for (const vide of [undefined, null, "", "   "]) {
-      const r2 = await appliquerPointFinal(
-        { ...entree, sortie: { ...sortie, ...PREUVE }, validePar: vide },
-        d(),
-        ON,
-      );
-      expect(r2.action).toBe("retenir");
-    }
+    const r = await appliquerPointFinal({ ...entree, sortie: verifiee }, dd, ON);
+    expect(r.action).toBe("publier");
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
     expect(ligne.decidePar).toBeUndefined();
   });
 
-  it("validé par un humain + faits vérifiés + seulement des critères absents : publie, dérogation tracée", async () => {
+  it("validé par un humain, les six jamais écrits seuls : le verdict est publiable, aucune dérogation à tracer", async () => {
     const dd = d();
     const r = await appliquerPointFinal({ ...humain, sortie: { ...sortie, ...PREUVE } }, dd, ON);
     expect(r.action).toBe("publier");
     if (r.action !== "publier") throw new Error("inattendu");
-    expect(r.verdict.verdict).not.toBe("publiable");
-    expect(r.derogation?.par).toBe("admin-1");
-    expect(r.derogation?.criteresTolerees).toEqual(r.verdict.criteresAbsents);
+    expect(r.verdict.verdict).toBe("publiable");
+    expect(r.derogation).toBeUndefined();
     const ligne = dd.ecrireVerdict.mock.calls[0]![0] as unknown as Record<string, unknown>;
-    expect(ligne.decidePar).toBe("admin-1");
-    expect(String(ligne.motifDerogation)).toContain("Validé par un humain");
-    expect(ligne.verdict).toBe(r.verdict.verdict);
+    expect(ligne.decidePar).toBeUndefined();
+    expect(JSON.stringify(ligne.criteres)).toContain("pas encore branché");
   });
 
-  it("REFUS : vérification des faits absente", async () => {
+  it("un contenu validé par un humain garde son comportement : publié sans preuve des faits", async () => {
     const r = await appliquerPointFinal({ ...humain }, d(), ON);
+    expect(r.action).toBe("publier");
+  });
+
+  // Relecture c6, point 1 : SANS humain, la preuve des faits est exigée par la porte elle-même,
+  // même quand la vérification des faits est éteinte pour le type (aucun marqueur dans la sortie).
+  it("SANS humain et SANS preuve des faits (vérification éteinte ou absente) : retenu, motif lisible", async () => {
+    const dd = d();
+    const r = await appliquerPointFinal({ ...entree }, dd, ON);
     expect(r.action).toBe("retenir");
-    const r2 = await appliquerPointFinal(
-      { ...humain, sortie: { ...sortie, factCheckClaudePasse: false } },
-      d(),
-      ON,
+    if (r.action !== "retenir") throw new Error("inattendu");
+    expect(r.code).toBe("porte_faits_non_verifies");
+    expect(r.raison).toMatch(/vérification des faits/i);
+    expect(r.raison).toMatch(/relecture humaine/i);
+  });
+  it("SANS humain, preuve des faits présente mais fausse (non vrai exact) : retenu", async () => {
+    for (const v of ["true", 1, null]) {
+      const r = await appliquerPointFinal(
+        { ...entree, sortie: { ...sortie, factCheckClaudePasse: v } },
+        d(),
+        ON,
+      );
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
+  });
+  it("SANS humain, marqueur présent mais AUCUNE affirmation extraite, ou texte tronqué au plafond : retenu", async () => {
+    const trop = Array.from({ length: 40 }, (_, i) => `Le coût est de ${i + 10} % en 2025.`).join(
+      " ",
     );
-    expect(r2.action).toBe("retenir");
+    const tronque = { ...verifiee, bodyHtml: `${sortie.bodyHtml}<p>${trop}</p>` };
+    const sansAffirmation = { ...sortie, ...PREUVE };
+    for (const sort of [sansAffirmation, tronque]) {
+      const r = await appliquerPointFinal({ ...entree, sortie: sort }, d(), ON);
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
+  });
+  it("validePar vide ou blanc = pas d'humain : la preuve des faits est exigée", async () => {
+    for (const validePar of ["", "   ", null, undefined]) {
+      const r = await appliquerPointFinal({ ...entree, validePar }, d(), ON);
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
   });
 
   it("REFUS : un critère en échec (B01 : doctrine)", async () => {

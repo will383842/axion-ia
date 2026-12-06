@@ -44,6 +44,8 @@ const ENCART_EXEMPLE = phrasesDeLEncart({
 });
 
 export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
+  // `apporteur-page-en-ligne` (F1a) : adresse de la page de démonstration, sur le site (le gabarit refuse un autre hôte).
+  adresse: `${SITE_URL}/fr/equipe/camille-lyon`,
   amountTtc: "1 450,00 €",
   appels: 12,
   auditType: "Audit IA",
@@ -292,6 +294,11 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
 export const VARIANTES_EXEMPLE: Readonly<
   Record<string, Readonly<Record<string, Readonly<Record<string, unknown>>>>>
 > = {
+  // F1a : les deux paragraphes facultatifs de « Votre page est en ligne » sont visibles à l'aperçu.
+  "apporteur-page-en-ligne": {
+    "corrections-de-forme": { modifieeSurLeFond: true },
+    "avec-avenant": { informationDemandes: "avec_avenant" },
+  },
   // Lot L11b-ux — F23 chiffrée : le montant avant « J'accepte ».
   "formateur-mission-proposee": {
     honoraires: {
@@ -347,6 +354,14 @@ export const VARIANTES_EXEMPLE: Readonly<
   "apporteur-invitation-relance": {
     j7: { etape: "j7" },
     offre: { offreEmploi: "Chargé de projet IA" },
+  },
+  "apporteur-page-precisions": {
+    "avec-photo": {
+      motifs: [
+        "Votre présentation pourrait en dire un peu plus sur vous : votre parcours, ce qui vous plaît.",
+      ],
+      photoMotif: "La photo est nette et bien éclairée",
+    },
   },
   "apporteur-invitation-appel": {
     offre: { offreEmploi: "Chargé de projet IA" },

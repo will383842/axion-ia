@@ -20,12 +20,18 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { demanderAmelioration } from "@/server/equipe/textes/demander";
+import { ecrireTextesOrigine } from "@/server/equipe/textes/ecrire";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
-import { TEAM_CONSENT_VERSION_COURANTE, schemaReponse } from "@/lib/equipe/donnees";
-import { baseSlug } from "@/lib/equipe/console/schemas";
+import {
+  TEAM_CONSENT_VERSION_COURANTE,
+  controlerGroupesV2,
+  schemaReponse,
+} from "@/lib/equipe/donnees";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import {
   Abandon,
   PHOTO_QUESTIONNAIRE_MAX_OCTETS,
@@ -73,6 +79,10 @@ export interface DemandePage {
   readonly afficherVille?: boolean;
   /** Version de l'accord : « v1 » (défaut, clause du contrat) ou « v2 » (accord autonome). */
   readonly versionAccord?: "v1" | "v2";
+  /** Questionnaire de la réponse : « v1 » (défaut) ou « v2 » (« Ma page » v2). */
+  readonly questionnaire?: "v1" | "v2";
+  /** Statut de la fiche après l'envoi : « a_valider » (défaut) ou « en_apercu » (la personne relit sa page). */
+  readonly statutApresEnvoi?: "a_valider" | "en_apercu";
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -84,6 +94,8 @@ export type ResultatDemandePage =
   | {
       readonly ok: true;
       readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec";
+      /** Identifiant de la fiche écrite ou retrouvée. */
+      readonly memberId: string;
       /** Faux : fiche déjà publiée, rien n'a été modifié (aucune relecture à promettre). */
       readonly appliquee: boolean;
       /** Avertissements sur la photo reçue (« petite », « floue ») : jamais bloquants. */
@@ -160,7 +172,11 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         : "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».",
     );
   }
-  const schema = schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
+  const questionnaire = entree.questionnaire ?? QUESTIONNAIRE_APPORTEUR;
+  const questionnaireV2 = questionnaire === "v2";
+  const schema = questionnaireV2
+    ? schemaReponse("apporteur", "v2")
+    : schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
   if (!schema) return refus("erreur", MESSAGE_PAGE_INDISPONIBLE);
   const brut =
     entree.reponse && typeof entree.reponse === "object" && !Array.isArray(entree.reponse)
@@ -177,7 +193,25 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
       "Certaines réponses sont incomplètes ou invalides. Vérifiez le formulaire.",
     );
   }
-  const v = parse.data;
+  // Forme commune aux deux versions : la v2 n'a pas `apport` (elle porte `presenteeComme`).
+  const v = parse.data as {
+    commun: {
+      prenom: string;
+      lieu: string;
+      intitule: string;
+      presentation: string;
+      langues: string[];
+      apport?: string;
+      presenteeComme?: string;
+    };
+    categorie: Record<string, string | undefined>;
+  };
+  if (questionnaireV2 && controlerGroupesV2(v.categorie).length > 0) {
+    return refus(
+      "invalide",
+      "Certaines réponses sont incomplètes ou invalides. Vérifiez le formulaire.",
+    );
+  }
   const prenom = prenomPourLaPage(v.commun.prenom, `${dossier.prenom} ${dossier.nom}`);
   if (!prenom.ok) {
     return refus("prenom", "Indiquez votre prénom seulement, sans votre nom de famille.");
@@ -218,6 +252,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   const personKey =
     emailHash ?? createHash("sha256").update(`apporteur-page:${dossier.id}`).digest("hex");
   const avecPhoto = entree.photo !== null;
+  const statutApresEnvoi = entree.statutApresEnvoi ?? "a_valider";
 
   const transaction = () =>
     prisma.$transaction(async (tx) => {
@@ -263,13 +298,15 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
       if (!existant || !publiee) {
         const lieu = await resoudreLieu(t, v.commun.lieu);
         const donnees = {
-          status: "a_valider",
+          status: statutApresEnvoi,
           firstName: prenom.prenom,
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
-          categoryAnswers: { commun: { apport: v.commun.apport }, categorie: v.categorie },
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          categoryAnswers: questionnaireV2
+            ? { commun: { presenteeComme: v.commun.presenteeComme }, categorie: v.categorie }
+            : { commun: { apport: v.commun.apport }, categorie: v.categorie },
+          questionnaireVersion: questionnaire,
           ...lieu,
           afficherVille: entree.afficherVille === true,
           apporteurReseauId: dossier.id,
@@ -312,13 +349,30 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           });
           if (r.count !== 1) throw new Abandon("indisponible");
         } else {
-          const nouveauSlug = await premierSlugLibre(t, baseSlug([prenom.prenom]), "apporteur");
+          const villeDuLieu = lieu.citySlug ? lieu.locationLabel.replace(/\s*\(.*\)$/, "") : null;
+          const nouveauSlug = await premierSlugLibre(
+            t,
+            racineSlugPage(prenom.prenom, {
+              ville: villeDuLieu,
+              codeDepartement: lieu.departmentCode,
+              afficherVille: entree.afficherVille === true,
+            }) ?? "collaborateur",
+          );
           const cree = await t.teamMember.create({
             data: { slug: nouveauSlug, category: "apporteur", ...donnees, showOnMap: false },
             select: { id: true },
           });
           memberId = cree.id;
         }
+      }
+      // Textes d'origine, question par question (TXT-1), dans la MÊME transaction que la fiche. Seulement si la
+      // demande est appliquée : une fiche déjà publiée ne change pas. Les non-textes (langues…) sont ignorés par TXT-1.
+      if (questionnaireV2 && !publiee) {
+        const plat: Record<string, string> = {};
+        for (const [cle, valeur] of Object.entries({ ...v.commun, ...v.categorie })) {
+          if (typeof valeur === "string") plat[cle] = valeur;
+        }
+        await ecrireTextesOrigine(tx, memberId, plat);
       }
       // Plus de double chemin : l'invitation e-mail encore active pour la même adresse est révoquée (plan, PR 3, §5).
       if (emailHash) {
@@ -333,7 +387,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         data: {
           memberId,
           category: "apporteur",
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          questionnaireVersion: questionnaire,
           tokenHash: createHash("sha256").update(randomBytes(32)).digest("hex"),
           emailHash,
           expiresAt: maintenant,
@@ -347,7 +401,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         data: {
           inviteId: trace.id,
           memberId,
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          questionnaireVersion: questionnaire,
           answers: {
             ...v,
             clause: { version: versionClause, at: maintenant.toISOString() },
@@ -391,7 +445,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           actor: ACTEUR,
           // Aucun contenu, aucun nom, aucune adresse : des faits.
           details: {
-            version: QUESTIONNAIRE_APPORTEUR,
+            version: questionnaire,
             photo_jointe: avecPhoto,
             clause: versionClause,
             accord: accord.version,
@@ -493,10 +547,21 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }
   }
 
+  // 5 bis. Amélioration automatique des textes (RED-1c) : APRÈS la transaction, sans jamais bloquer l'envoi.
+  // La fiche reste « en_apercu » ; l'alerte à Will part au clic « C'est bon pour moi », pas ici.
+  if (questionnaireV2 && effet.appliquee) {
+    await demanderAmelioration({
+      memberId: effet.memberId,
+      origine: "envoi_reponses",
+      demandePar: "personne",
+    }).catch(() => undefined);
+  }
+
   // 6. Alerte « Apporteurs » : prénom + initiale seulement ; fail-soft, jamais bloquante.
   // Seulement si la demande a été appliquée : une fiche déjà publiée n'attend aucune relecture.
   // Et seulement si la photo n'a pas échoué : la fiche est alors revenue en arrière, rien à relire.
-  if (effet.appliquee && photo !== "echec") {
+  // En v2 la fiche est « en_apercu » : l'alerte part plus tard, au clic « C'est bon pour moi ».
+  if (effet.appliquee && photo !== "echec" && statutApresEnvoi === "a_valider") {
     await alerterPageEquipeAttendRelecture({
       memberId: effet.memberId,
       prenom: dossier.prenom,
@@ -504,5 +569,11 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }).catch(() => undefined);
   }
 
-  return { ok: true, photo, appliquee: effet.appliquee, avertissementsPhoto };
+  return {
+    ok: true,
+    photo,
+    memberId: effet.memberId,
+    appliquee: effet.appliquee,
+    avertissementsPhoto,
+  };
 }

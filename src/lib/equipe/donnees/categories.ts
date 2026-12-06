@@ -27,8 +27,11 @@ export function estCategorieEquipe(valeur: unknown): valeur is TeamCategory {
   return typeof valeur === "string" && (TEAM_CATEGORY_SLUGS as readonly string[]).includes(valeur);
 }
 
-/** brouillon (créé à la main) | a_valider (créé par questionnaire) | publie | retire. */
-export const TEAM_STATUSES = ["brouillon", "a_valider", "publie", "retire"] as const;
+/**
+ * brouillon (créé à la main) | a_valider (créé par questionnaire) | en_apercu (la personne relit l'aperçu de sa page ;
+ * jamais publiée seule) | publie | retire.
+ */
+export const TEAM_STATUSES = ["brouillon", "a_valider", "en_apercu", "publie", "retire"] as const;
 export type TeamStatus = (typeof TEAM_STATUSES)[number];
 
 export function estStatutEquipe(valeur: unknown): valeur is TeamStatus {
