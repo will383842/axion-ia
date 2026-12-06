@@ -105,7 +105,7 @@ export const DOCUMENTS_REMIS: readonly DocumentRemis[] = [
   {
     cle: "charte",
     titre: "La charte de marque",
-    description: "Les règles à suivre quand vous parlez d'Axion-IA.",
+    description: "Les règles à suivre quand vous parlez d'Axion-IA.com.",
     action: "Ouvrir la charte",
     chemin: (espace) => `${espace}/charte`,
     visible: (c) => c.sousContrat,

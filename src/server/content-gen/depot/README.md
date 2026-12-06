@@ -240,3 +240,41 @@ bouton de la console. Réservé au super_admin ; motif de 30 caractères au moin
 la fiche ; accepté seulement si la vérification des faits est « avec réserve » (aucune affirmation contredite, une ou
 plusieurs non vérifiées). Le marqueur `derogationReserves` est posé dans la sortie du job ; `factCheckClaudePasse`
 reste faux. Le worker rejoue toutes les autres gardes.
+
+## Remplacer le texte d'un job déjà déposé (version corrigée)
+
+Pour corriger un article déjà déposé (dépôt manuel, `needs_review`, fiche de relecture en attente)
+**sans créer de second job** (même clé `plan365:v1:<id>`) :
+
+```bash
+# essai à blanc (par défaut) : mêmes contrôles que le dépôt, n'écrit rien
+docker exec -i <worker> node_modules/.bin/tsx src/server/content-gen/depot/remplacer.ts \
+  --id E02 < article-corrige.md
+# remplacement réel
+docker exec -i <worker> node_modules/.bin/tsx src/server/content-gen/depot/remplacer.ts \
+  --id E02 --ecrire < article-corrige.md
+# puis, si la vérification des faits est allumée (appel payant, explicite)
+docker exec <worker> node_modules/.bin/tsx src/server/content-gen/depot/deposer.ts --id E02 --verifier
+```
+
+- **Contrôles gratuits identiques au dépôt** (même code, `preparerDepot`) sur le nouveau texte :
+  interdits de publication, format, liens internes, slug (déjà publié), doublon de titre (le job
+  lui-même est écarté), barrières de relecture, scores, verdict de la porte (nouvelle ligne en mode
+  ombre ; l'ancienne reste).
+- **Refus** (code `2`, rien d'écrit) : sujet ou job inconnu, job qui n'est pas un dépôt manuel,
+  publié ou plus `needs_review`, plus de fiche de relecture en attente, vérification des faits en
+  cours (30 minutes), texte absent ou refusé par les contrôles. L'état est relu **dans la transaction
+  d'écriture** : s'il a bougé entre le contrôle et l'écriture, rien n'est écrit.
+- **Écrit** : le texte et ses dérivés dans `outputJsonRaw`, les scores du job, une note sur la fiche
+  de relecture. **Inchangés** : statut, file, coût, couverture (`heroImage*`), provenance
+  (`depotManuel.depotLe`), `chaine`. Aucune publication, aucune migration.
+- **Vérification des faits invalidée** : le marqueur `factCheckClaudePasse`, `sourcesFactCheck`,
+  `coutFactCheckUsd`, `verificationDepot` et la barrière `fact-check-claude` portaient sur l'ancien
+  texte ; ils sont retirés, la vérification se relance sur le nouveau (`deposer.ts --id X --verifier`).
+  Sans elle, la publication retombe sur les règles d'un job non vérifié.
+- **Historique** : l'ancien texte (titre, méta, slug, réponse, corps, FAQ, tags, avis, apports) est
+  ajouté à `outputJsonRaw.textesRemplaces` (avec `remplaceLe`), jamais publié.
+- **Apports B07 / intention B05** : réécrits comme `reparer.ts` (`apportsMarques` du nouveau texte,
+  intention redéclarée au registre).
+- **Idempotente** : le même texte relancé répond « déjà à jour » et n'écrit rien. Le titre publié reste
+  celui du plan.

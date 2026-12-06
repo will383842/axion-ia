@@ -68,6 +68,8 @@ export interface PortsDepot {
   readonly doublonJobs: (
     titre: string,
     motCle: string,
+    /** Job déjà déposé à écarter de la comparaison (remplacement de texte). */
+    excludeJobId?: string,
   ) => Promise<{ passed: boolean; reason?: string }>;
   /**
    * Structure H2/H3 contre les articles publiés (SimHash, gratuit). L'empreinte est gardée dans
@@ -150,23 +152,39 @@ export function trouverSujet(
   return plan.find((s) => s.id === id.trim());
 }
 
-export async function deposerArticle(
-  ports: PortsDepot,
-  plan: ReadonlyArray<SujetPlan365>,
-  entree: { readonly id: string; readonly markdown: string; readonly ecrire: boolean },
-): Promise<RapportDepot> {
-  const sujet = trouverSujet(plan, entree.id);
-  if (!sujet) return refus(entree.id, "", [`sujet inconnu du plan 365 : « ${entree.id} »`]);
-  const cle = cleIdempotencePlan365(sujet.id);
+/** Ports des contrôles gratuits seuls (lecture) : ceux que le remplacement de texte réutilise. */
+export type PortsControles = Omit<PortsDepot, "creer" | "jobExistant">;
 
-  const existant = await ports.jobExistant(cle);
-  if (existant) {
-    return refus(sujet.id, cle, [
-      `la clé ${cle} existe déjà (job ${existant.id}, état « ${existant.status} ») : jamais deux fois`,
-    ]);
-  }
+/** Tout ce que le dépôt calcule avant d'écrire (gratuit) ; réutilisé par le remplacement de texte. */
+export interface PreparationDepot {
+  readonly sujet: SujetPlan365;
+  readonly cle: string;
+  readonly sortieComplete: Record<string, unknown>;
+  readonly scores: DonneesCreationDepot["scores"];
+  readonly verdictPorte: LigneVerdictEcrite | null;
+  readonly base: {
+    readonly id: string;
+    readonly cle: string;
+    readonly motifs: string[];
+    readonly barrieres: string[];
+    readonly avertissements: string[];
+    readonly resume: NonNullable<RapportDepot["resume"]>;
+  };
+}
 
-  const lecture = lireDepotMarkdown(entree.markdown);
+/**
+ * Lecture du markdown + mêmes contrôles gratuits que le dépôt. Refus : un `RapportDepot`
+ * (`issue: "refuse"`). `excludeJobId` : le job déjà déposé, écarté du contrôle de doublon de titre
+ * (remplacement de texte).
+ */
+export async function preparerDepot(
+  ports: PortsControles,
+  sujet: SujetPlan365,
+  cle: string,
+  markdown: string,
+  excludeJobId?: string,
+): Promise<RapportDepot | PreparationDepot> {
+  const lecture = lireDepotMarkdown(markdown);
   if (!lecture.ok) return refus(sujet.id, cle, lecture.erreurs);
   const { article } = lecture;
   const avertissements = [...lecture.avertissements];
@@ -252,7 +270,7 @@ export async function deposerArticle(
   }
 
   // 2. Doublons : titre contre les jobs récents.
-  const dedup = await ports.doublonJobs(titre, sujet.question);
+  const dedup = await ports.doublonJobs(titre, sujet.question, excludeJobId);
   if (!dedup.passed) {
     return refus(
       sujet.id,
@@ -408,13 +426,44 @@ export async function deposerArticle(
     avertissements,
     resume,
   };
+  return {
+    sujet,
+    cle,
+    sortieComplete,
+    scores: { quality, seo: seo.score, readability: readability.score, doctrinePassee: !blocage },
+    verdictPorte,
+    base,
+  };
+}
+
+export async function deposerArticle(
+  ports: PortsDepot,
+  plan: ReadonlyArray<SujetPlan365>,
+  entree: { readonly id: string; readonly markdown: string; readonly ecrire: boolean },
+): Promise<RapportDepot> {
+  const sujet = trouverSujet(plan, entree.id);
+  if (!sujet) return refus(entree.id, "", [`sujet inconnu du plan 365 : « ${entree.id} »`]);
+  const cle = cleIdempotencePlan365(sujet.id);
+
+  const existant = await ports.jobExistant(cle);
+  if (existant) {
+    return refus(sujet.id, cle, [
+      `la clé ${cle} existe déjà (job ${existant.id}, état « ${existant.status} ») : jamais deux fois`,
+    ]);
+  }
+
+  const prep = await preparerDepot(ports, sujet, cle, entree.markdown);
+  if ("issue" in prep) return prep;
+  const { sortieComplete, scores, verdictPorte, base } = prep;
+  const { avertissements } = base;
+  const titre = sujet.question;
   if (!entree.ecrire) return { issue: "essai", ...base };
 
   const r = await ports.creer({
     cle,
     sujet,
     sortie: sortieComplete,
-    scores: { quality, seo: seo.score, readability: readability.score, doctrinePassee: !blocage },
+    scores,
     verdictPorte,
   });
   if (r === "deja_present") {
