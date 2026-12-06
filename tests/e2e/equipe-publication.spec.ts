@@ -10,7 +10,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 
-import { expect, test } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
@@ -155,6 +155,35 @@ async function nettoyer(): Promise<void> {
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
 }
 
+async function retirerParLaConsole(page: Page, request: APIRequestContext): Promise<void> {
+  const fiche = await prisma.teamMember.findUnique({
+    where: { slug: SLUG },
+    select: { id: true, status: true },
+  });
+  if (!fiche || fiche.status !== "publie") return;
+  await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/${fiche.id}`, {
+    waitUntil: "domcontentloaded",
+  });
+  await page.getByRole("button", { name: "Dépublier maintenant" }).click();
+  await expect
+    .poll(
+      async () =>
+        (await prisma.teamMember.findUnique({ where: { slug: SLUG }, select: { status: true } }))
+          ?.status,
+      { timeout: 30_000 },
+    )
+    .toBe("retire");
+  await expect
+    .poll(
+      async () => (await (await request.get("/fr/equipe")).text()).includes(`/fr/equipe/${SLUG}`),
+      {
+        timeout: 30_000,
+        message: "la liste publique ne doit plus montrer la fiche retirée",
+      },
+    )
+    .toBe(false);
+}
+
 test.describe("mise en ligne d'une page de collaborateur", () => {
   // Budget déclaré : la connexion admin (Argon2id) seule peut dépasser les 30 s par défaut sous quatre workers.
   test.describe.configure({ timeout: 300_000 });
@@ -214,22 +243,29 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
       );
     }
 
-    // La page : 200, `index` et pas `noindex`.
-    const reponse = await request.get(`/fr/equipe/${SLUG}`);
-    expect(reponse.status()).toBe(200);
-    const html = await reponse.text();
-    const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
-    expect(robots).toContain("index");
-    expect(robots).not.toContain("noindex");
+    try {
+      // La page : 200, `index` et pas `noindex`.
+      const reponse = await request.get(`/fr/equipe/${SLUG}`);
+      expect(reponse.status()).toBe(200);
+      const html = await reponse.text();
+      const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
+      expect(robots).toContain("index");
+      expect(robots).not.toContain("noindex");
 
-    // Le plan du site.
-    const plan = await request.get("/sitemap/pages.xml");
-    expect(plan.status()).toBe(200);
-    expect(await plan.text()).toContain(`/fr/equipe/${SLUG}`);
+      // Le plan du site.
+      const plan = await request.get("/sitemap/pages.xml");
+      expect(plan.status()).toBe(200);
+      expect(await plan.text()).toContain(`/fr/equipe/${SLUG}`);
 
-    // La liste ET la carte.
-    const liste = await (await request.get("/fr/equipe")).text();
-    const liens = liste.match(new RegExp(`href="/fr/equipe/${SLUG}"`, "g")) ?? [];
-    expect(liens.length).toBeGreaterThanOrEqual(2);
+      // La liste ET la carte.
+      const liste = await (await request.get("/fr/equipe")).text();
+      const liens = liste.match(new RegExp(`href="/fr/equipe/${SLUG}"`, "g")) ?? [];
+      expect(liens.length).toBeGreaterThanOrEqual(2);
+    } finally {
+      // Le test rend la base et le cache comme il les a trouvés : la fiche est retirée PAR LA CONSOLE (ce qui
+      // invalide la liste publique). Sans cela, la page en cache garderait le lien vers une photo qui n'existe
+      // plus, et le test voisin `public-routes` verrait un 404 sur `/fr/equipe`.
+      await retirerParLaConsole(page, request);
+    }
   });
 });
