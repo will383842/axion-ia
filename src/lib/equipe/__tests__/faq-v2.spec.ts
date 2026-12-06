@@ -106,7 +106,14 @@ describe("FAQ v2 (GAB-8)", () => {
     expect(r.contenu.faq[0]!.answer).toBe(r.contenu.v2!.pourquoiAxion);
     expect(r.contenu.faq[2]!.answer).toContain(`${brut["secteur_1_nom"]} : `);
     const sans = ficheDepuisMembre(membre(CAMILLE_V2, ["chemin_ia", ...SECTEURS])).contenu.faq;
-    expect(sans.map((q) => q.id)).toEqual(["pourquoi-axion", "joindre"]);
+    expect(sans.map((q) => q.id)).toEqual(["faq-pourquoi-axion", "faq-joindre"]);
+  });
+
+  it("les ancres des questions ne doublent aucun id de section de la page (id DOM unique)", () => {
+    const ids = ficheDepuisMembre(membre(CAMILLE_V2)).contenu.faq.map((q) => q.id);
+    for (const sec of ["presentation", "parcours", "secteurs", "chemin-ia", "faq"]) {
+      expect(ids).not.toContain(sec);
+    }
   });
 
   it("3 réponses → FAQPage à 3 entrées, la question 4 n'y est jamais", () => {

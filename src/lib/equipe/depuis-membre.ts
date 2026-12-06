@@ -274,7 +274,7 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
   const faq: QuestionFiche[] = [];
   if (v2.pourquoiAxion) {
     faq.push({
-      id: "pourquoi-axion",
+      id: "faq-pourquoi-axion",
       question: pronom
         ? `Pourquoi ${prenom} a-t-${pronom} choisi de travailler avec Axion-IA.com ?`
         : `Pourquoi ${prenom} a choisi de travailler avec Axion-IA.com ?`,
@@ -284,7 +284,7 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
   }
   if (v2.cheminIa) {
     faq.push({
-      id: "chemin-ia",
+      id: "faq-chemin-ia",
       question: pronom
         ? `Comment ${prenom} est-${pronom} ${venu} à l'IA ?`
         : `Quel est le chemin de ${prenom} vers l'IA ?`,
@@ -294,7 +294,7 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
   }
   if (v2.secteurs.length > 0) {
     faq.push({
-      id: "secteurs",
+      id: "faq-secteurs",
       question: pronom
         ? `Quels secteurs ${prenom} connaît-${pronom} ?`
         : `Quels sont les secteurs que connaît ${prenom} ?`,
@@ -303,7 +303,7 @@ export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFi
     });
   }
   faq.push({
-    id: "joindre",
+    id: "faq-joindre",
     question: `Comment joindre ${prenom} ?`,
     answer:
       "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
