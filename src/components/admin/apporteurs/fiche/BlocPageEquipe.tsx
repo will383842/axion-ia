@@ -107,6 +107,9 @@ export function BlocPageEquipe({
           </>
         ) : null}
       </dl>
+      {page.refusLe ? (
+        <p className="mt-1">A indiqué ne pas souhaiter de page (le {JOUR(page.refusLe)}).</p>
+      ) : null}
       {peutOuvrir && apporteurId && page.etat === "aucune" ? (
         <RelierFicheEquipe apporteurId={apporteurId} candidats={candidats} />
       ) : null}
