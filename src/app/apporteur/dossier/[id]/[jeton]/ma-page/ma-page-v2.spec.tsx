@@ -174,10 +174,14 @@ describe("textes de « Ma page » v2", () => {
 
   it("(g) lien « Voir un exemple de page » en tête, nouvel onglet, avant les pastilles", async () => {
     const html = await rendre();
-    const m = html.match(/<a [^>]*href="\/fr\/equipe\/camille-lyon"[^>]*>Voir un exemple de page<\/a>/);
+    const m = html.match(
+      /<a [^>]*href="\/fr\/equipe\/camille-lyon"[^>]*>Voir un exemple de page<\/a>/,
+    );
     expect(m).not.toBeNull();
     expect(m![0]).toContain('target="_blank"');
     expect(m![0]).toContain('rel="noopener"');
-    expect(html.indexOf("Voir un exemple de page")).toBeLessThan(html.indexOf("Les groupes de questions"));
+    expect(html.indexOf("Voir un exemple de page")).toBeLessThan(
+      html.indexOf("Les groupes de questions"),
+    );
   });
 });
