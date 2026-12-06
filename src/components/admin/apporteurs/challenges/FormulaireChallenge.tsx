@@ -9,7 +9,6 @@ import { useActionState } from "react";
 
 import { AdminFormField } from "@/components/admin/ui/AdminFormField";
 import {
-  CARTES_PROPRES,
   CARTES_SAISISSABLES,
   LIBELLES_CARTES,
   REPERES_VIREMENT,
