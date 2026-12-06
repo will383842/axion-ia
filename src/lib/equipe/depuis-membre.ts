@@ -14,6 +14,7 @@ import type { CleIcone, ContenuFiche, ContenuV2, EnteteSection, SectionFiche } f
 import { remplirPrenom } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
+import { reponseCourte, titreFiche } from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -291,10 +292,19 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
 
   // Tout texte du contenu passe par le même filtre que la fiche publique (formulations interdites,
   // fragments de nom de famille) : jamais une valeur brute de la base.
-  const pub = fichePublique(fiche);
+  const pubBase = fichePublique(fiche);
+  const villePropre = villeAffichable(pubBase?.ville) ?? "";
+  const v2Contenu = v2 ? contenuV2(m, villePropre, options) : undefined;
+  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` reprend le titre
+  // (jamais `photoAlt`) ; la fiche publique, la méta description et le JSON-LD héritent de cette phrase.
+  let pub = pubBase;
+  if (v2Contenu && pubBase) {
+    fiche.reponseQui = reponseCourte(pubBase, v2Contenu);
+    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: titreFiche(pubBase) };
+    pub = fichePublique(fiche);
+  }
   const fonctionPropre = pub?.fonction ?? "";
   const reponsePropre = pub?.reponseQui ?? "";
-  const villePropre = villeAffichable(pub?.ville) ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 
   const identite: Array<{ terme: string; valeur: string; icone?: CleIcone }> = [];
@@ -385,7 +395,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
-    ...(v2 ? { v2: contenuV2(m, villePropre, options) } : {}),
+    ...(v2Contenu ? { v2: v2Contenu } : {}),
     titreSeo: titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
       reponsePropre ||

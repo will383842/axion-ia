@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { Cta } from "@/components/marketing/Cta";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
+import { depuisEquipe } from "@/lib/equipe/reponse-courte";
 
 /**
  * Boutons d'action de la fiche (héros et appel final). Une catégorie qui déclare ses boutons
@@ -11,12 +12,15 @@ export function ActionsFiche({
   contenu,
   emplacement,
   fond = "clair",
+  contact,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
   emplacement: "hero" | "cta";
   /** Fond sous les boutons : choisit les variantes et l'anneau de focus (jamais le bleu de `Button`). */
   fond?: "clair" | "fonce" | "terracotta";
+  /** Collaborateur du réseau : quand la page de contact de la personne existe, le bouton plein y mène. */
+  contact?: { href: string; libelle: string };
 }) {
   const primaire = fond === "terracotta" ? "secondary" : "terracotta";
   const anneau =
@@ -27,6 +31,32 @@ export function ActionsFiche({
         : "focus-visible:ring-mocha-fg focus-visible:ring-offset-terracotta-deep";
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
+  if (fiche.categorie === "apporteur" && contenu.v2) {
+    const depuis = depuisEquipe(fiche.slug);
+    return (
+      <>
+        <Cta
+          href={contact?.href ?? `/contact?depuis=${depuis}`}
+          variant={primaire}
+          size="lg"
+          className={anneau}
+          track={suivi("contact")}
+        >
+          {contact?.libelle ?? "Écrire à Axion-IA.com"}
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Cta>
+        <Cta
+          href={`/appel?depuis=${depuis}`}
+          variant="outline"
+          size="lg"
+          className={anneau}
+          track={suivi("appel")}
+        >
+          Réserver un appel avec Axion-IA.com
+        </Cta>
+      </>
+    );
+  }
   if (actions && actions.length > 0) {
     return (
       <>

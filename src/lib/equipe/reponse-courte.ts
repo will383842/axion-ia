@@ -1,0 +1,131 @@
+/**
+ * Haut de la page d'un collaborateur du réseau (module PUR) : titre, réponse courte, repère d'origine
+ * pour Axion-IA.com. Une seule source pour le `<h1>`, l'`alt` et la légende de la photo, le titre de
+ * lien de `llms.txt` et `ogImageAlt`.
+ */
+import type { ContenuV2 } from "./contenu";
+import { duDepartement, localiserDansDepartement } from "./departements";
+import type { FichePublique } from "./types";
+
+type Lieu = Pick<FichePublique, "nom" | "accord" | "ville" | "departement">;
+
+const MOTS_MAX = 60;
+const PLAFOND_DEPUIS = 60;
+
+/** « à Lyon », « dans le Rhône », ou `null` si ni ville ni département connus. */
+function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null {
+  if (f.ville) return `à ${f.ville}`;
+  return localiserDansDepartement(f.departement);
+}
+
+/**
+ * H1 de la fiche : « Camille, collaboratrice Axion-IA.com à Lyon » ; ville masquée : « … dans le Rhône » ;
+ * accord neutre : « Camille, du réseau Axion-IA.com à Lyon ».
+ */
+export function titreFiche(f: Lieu): string {
+  const lieu = lieuApres(f);
+  const base =
+    f.accord === "f"
+      ? `${f.nom}, collaboratrice Axion-IA.com`
+      : f.accord === "m"
+        ? `${f.nom}, collaborateur Axion-IA.com`
+        : `${f.nom}, du réseau Axion-IA.com`;
+  return lieu ? `${base} ${lieu}` : base;
+}
+
+/** Libellé de la pastille au-dessus du H1. */
+export function libellePastille(accord: Lieu["accord"]): string {
+  return accord === "f"
+    ? "Collaboratrice · réseau Axion-IA.com"
+    : accord === "m"
+      ? "Collaborateur · réseau Axion-IA.com"
+      : "Collaborateur(trice) · réseau Axion-IA.com";
+}
+
+/** `?depuis=` de l'emplacement : « equipe-{slug} », 60 caractères au plus, sans tiret final. */
+export function depuisEquipe(slug: string): string {
+  return `equipe-${slug}`.slice(0, PLAFOND_DEPUIS).replace(/-+$/, "");
+}
+
+/** « de Lyon », « du Mans », « d'Annecy » : la ville après « de ». */
+function deVille(ville: string): string {
+  if (/^Le /.test(ville)) return `du ${ville.slice(3)}`;
+  if (/^Les /.test(ville)) return `des ${ville.slice(4)}`;
+  if (/^[AEIOUYÀÂÉÈÊÎÔÛH]/.test(ville)) return `d'${ville}`;
+  return `de ${ville}`;
+}
+
+/** Le nom d'un secteur dans une phrase : minuscule initiale, sauf sigle (« BTP », « IA »). */
+export function formeSecteur(nom: string): string {
+  const n = nom.trim();
+  return /^\p{Lu}\p{Ll}/u.test(n) ? n.charAt(0).toLocaleLowerCase("fr") + n.slice(1) : n;
+}
+
+function liste(noms: ReadonlyArray<string>): string {
+  if (noms.length <= 1) return noms.join("");
+  return `${noms.slice(0, -1).join(", ")} et ${noms[noms.length - 1]}`;
+}
+
+function nombreDeMots(t: string): number {
+  return t.trim().split(/\s+/).filter(Boolean).length;
+}
+
+function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
+  const lieu = lieuApres(f);
+  const dep = duDepartement(f.departement);
+  const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
+  const premiere =
+    f.accord === "n"
+      ? `${f.nom}, du réseau Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
+      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} du réseau Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+  const zones: string[] = [];
+  if (f.ville) zones.push(deVille(f.ville));
+  if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
+  const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
+  const deuxieme = `${pronom} met en relation les dirigeants de TPE et de PME${zone} avec Axion-IA.com, start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
+  const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
+  const derniere = "Pour en parler, écrivez à Axion-IA.com depuis cette page.";
+  return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");
+}
+
+/** Secteurs cités, dans l'ordre : 3 au plus, réduits un par un (jamais un nom coupé) au-delà de 60 mots. */
+function secteursCites(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string[] {
+  const noms = contenu.secteurs.slice(0, 3).map((s) => formeSecteur(s.nom));
+  while (noms.length > 1 && nombreDeMots(assembler(f, noms)) > MOTS_MAX) noms.pop();
+  return noms;
+}
+
+/**
+ * Réponse courte (40 à 60 mots) de la page : une phrase qui dit qui, où, ce qu'Axion-IA.com fait,
+ * et comment en parler. Fonction pure, appelée une fois par `ficheDepuisMembre`.
+ */
+export function reponseCourte(f: Lieu, contenu: Pick<ContenuV2, "secteurs">): string {
+  return assembler(f, secteursCites(f, contenu));
+}
+
+/**
+ * Découpe la réponse courte : les noms de secteurs (propres à la personne) d'un côté, les mots fixes
+ * (communs) de l'autre. La concaténation des morceaux redonne exactement le texte.
+ */
+export function segmenterReponse(
+  texte: string,
+  contenu: Pick<ContenuV2, "secteurs">,
+): Array<{ texte: string; personne: boolean }> {
+  const marque = " connaît bien ";
+  const debut = texte.indexOf(marque);
+  const morceaux: Array<{ texte: string; personne: boolean }> = [];
+  let curseur = 0;
+  if (debut >= 0) {
+    let lecture = debut + marque.length;
+    for (const s of contenu.secteurs.slice(0, 3)) {
+      const forme = formeSecteur(s.nom);
+      const i = texte.indexOf(forme, lecture);
+      if (i < 0) continue;
+      if (i > curseur) morceaux.push({ texte: texte.slice(curseur, i), personne: false });
+      morceaux.push({ texte: forme, personne: true });
+      curseur = lecture = i + forme.length;
+    }
+  }
+  if (curseur < texte.length) morceaux.push({ texte: texte.slice(curseur), personne: false });
+  return morceaux;
+}
