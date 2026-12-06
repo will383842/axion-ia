@@ -55,6 +55,16 @@ function ports(over: Partial<PortsVerification> = {}, job: JobDepose | null = JO
   return { p, verifier, enregistrer, marquerDebut };
 }
 
+describe("verifierJobDepose : texte transmis aux ports (course avec un remplacement)", () => {
+  it("passe le texte lu à marquerDebut et à enregistrer, pour que le port refuse un texte changé", async () => {
+    const { p, marquerDebut, enregistrer } = ports();
+    await verifierJobDepose(p, [SUJET], { id: "E01" });
+    const texte = texteAVerifier(SORTIE);
+    expect(marquerDebut).toHaveBeenCalledWith("j1", expect.any(String), texte);
+    expect(enregistrer).toHaveBeenCalledWith("j1", expect.anything(), texte);
+  });
+});
+
 describe("verifierJobDepose", () => {
   it("vérifie, enregistre la preuve et les sources au même endroit qu'un job généré", async () => {
     const { p, verifier, enregistrer } = ports();

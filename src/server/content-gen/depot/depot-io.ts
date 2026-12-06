@@ -23,7 +23,11 @@ import { decisionFactCheckClaude } from "../fact-check/fact-check-claude";
 import { MARQUEUR_FACT_CHECK_CLAUDE } from "../fact-check/fact-check-claude-drapeau";
 import { logStep } from "../shared/generation-log";
 import { CREATEUR_DEPOT, type PortsDepot } from "./depot";
-import { DELAI_VERIFICATION_EN_COURS_MS, type PortsVerification } from "./verification";
+import {
+  DELAI_VERIFICATION_EN_COURS_MS,
+  texteAVerifier,
+  type PortsVerification,
+} from "./verification";
 import type { PortsReparation } from "./reparation";
 import { verificationEnCours, type PortsRemplacement } from "./remplacement";
 
@@ -302,9 +306,14 @@ export function creerPortsVerification(): PortsVerification {
         articleExiste: article !== null,
       };
     },
-    marquerDebut: async (jobId, debutLe) => {
+    marquerDebut: async (jobId, debutLe, texte) => {
       let pris = true;
       const ok = await fusionnerSortie(jobId, (sortie) => {
+        // Le texte a été remplacé depuis la lecture : ce qu'on vérifierait n'est plus le texte du job.
+        if (texte !== undefined && texteAVerifier(sortie) !== texte) {
+          pris = false;
+          return sortie;
+        }
         const v = sortie.verificationDepot as { debutLe?: unknown; finLe?: unknown } | undefined;
         if (v && typeof v.debutLe === "string" && !v.finLe) {
           const age = Date.parse(debutLe) - Date.parse(v.debutLe);
@@ -318,8 +327,10 @@ export function creerPortsVerification(): PortsVerification {
       return ok && pris;
     },
     verifier: (args) => decisionFactCheckClaude(args),
-    enregistrer: async (jobId, fusion) => {
+    enregistrer: async (jobId, fusion, texteVerifie) => {
       await fusionnerSortie(jobId, (sortie) => {
+        // Texte remplacé pendant l'appel : le verdict portait sur l'ancien, jamais posé sur le nouveau.
+        if (texteVerifie !== undefined && texteAVerifier(sortie) !== texteVerifie) return sortie;
         const frais: Record<string, unknown> = { ...sortie };
         for (const k of CLES_VERDICT) delete frais[k];
         for (const k of CLES_VERDICT) if (k in fusion.sortie) frais[k] = fusion.sortie[k];
@@ -401,7 +412,8 @@ export function creerPortsRemplacement(): PortsRemplacement {
       const maintenant = new Date();
       const r = await prisma.$transaction(async (tx) => {
         // Verrou de ligne : un `--verifier` ou une couverture concurrents attendent la fin de
-        // l'écriture (et relisent ensuite le nouveau texte), jamais d'écrasement croisé.
+        // l'écriture. Une vérification qui avait lu l'ancien texte le reconnaît (`marquerDebut` et
+        // `enregistrer` comparent le texte) et ne pose aucune preuve sur le nouveau.
         await tx.$queryRaw`SELECT id FROM "content_gen_jobs" WHERE id = ${jobId} FOR UPDATE`;
         // Tout est relu DANS la transaction : un état qui a bougé depuis le contrôle = rien d'écrit.
         const job = await tx.contentGenJob.findUnique({
