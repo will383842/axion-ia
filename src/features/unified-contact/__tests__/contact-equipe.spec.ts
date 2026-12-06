@@ -21,6 +21,7 @@ const h = vi.hoisted(() => ({
   interrupteur: vi.fn(),
   resoudre: vi.fn(),
   membreFind: vi.fn(),
+  fichePublique: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -66,6 +67,10 @@ vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn()
 
 vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: h.interrupteur }));
 vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: h.resoudre }));
+vi.mock("@/lib/equipe/depuis-membre", () => ({
+  ficheDepuisMembre: () => ({ fiche: { slug: "marie-lyon" } }),
+}));
+vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
 
 import { submitContactEquipeAction } from "../actions-equipe";
 import { submitUnifiedContactAction } from "../actions";
@@ -105,6 +110,7 @@ beforeEach(() => {
   h.enqueueEmail.mockResolvedValue({ enqueued: true });
   h.syncCrm.mockResolvedValue(undefined);
   h.interrupteur.mockResolvedValue(true);
+  h.fichePublique.mockReturnValue({ slug: "marie-lyon" });
   h.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
   h.membreFind.mockResolvedValue({
     id: "m-1",
@@ -132,6 +138,14 @@ describe("contact depuis la page d'un collaborateur", () => {
       status: "publie",
       erasureRequestedAt: null,
     });
+  });
+
+  it("(2 bis) fiche que la page publique refuse (fichePublique null ou slug réécrit) : refus", async () => {
+    h.fichePublique.mockReturnValue(null);
+    expect((await submitContactEquipeAction("marie-lyon", ETAT, formulaire())).ok).toBe(false);
+    h.fichePublique.mockReturnValue({ slug: "autre" });
+    expect((await submitContactEquipeAction("marie-lyon", ETAT, formulaire())).ok).toBe(false);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
   });
 
   it("(3) `source=equipe:autre` sur /contact : la chaîne reste une chaîne, rien n'est rattaché", async () => {

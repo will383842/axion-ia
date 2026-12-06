@@ -6,6 +6,8 @@
 
 import { prisma } from "@/lib/prisma";
 import { resoudreFicheEquipe } from "@/lib/equipe/collaborateurs";
+import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
+import { fichePublique } from "@/lib/equipe/regles";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { traiterContactUnifie, type UnifiedContactState } from "./traiter";
 
@@ -25,6 +27,16 @@ export async function submitContactEquipeAction(
   // La fiche doit être publiée (même résolution que la page publique).
   const fiche = await resoudreFicheEquipe(slug).catch(() => null);
   if (!fiche || fiche.type !== "membre" || fiche.membre.slug !== slug) return NON_DISPONIBLE;
+
+  // Même contrôle que `[slug]/page.tsx` : une fiche que la page publique refuse (404) n'accepte rien.
+  try {
+    const { fiche: complete } = ficheDepuisMembre(fiche.membre);
+    const publique = fichePublique(complete);
+    if (!publique || publique.slug !== complete.slug || publique.slug !== slug)
+      return NON_DISPONIBLE;
+  } catch {
+    return NON_DISPONIBLE;
+  }
 
   // `resoudreFicheEquipe` ne rend pas l'identifiant : lecture directe, base stub ⇒ refus.
   const membre = await prisma.teamMember
