@@ -14,6 +14,7 @@ import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
+import { SectionsPersonneB } from "./SectionsPersonneB";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { GrilleEnBref } from "./visuels/GrilleEnBref";
@@ -198,12 +199,26 @@ export function ProfilCollaborateur({
         />
       ) : null}
       {v2 ? (
+        <SectionsPersonneB
+          personne={{ prenom: fiche.nom, accord: fiche.accord }}
+          v2={v2}
+          partie="avant-zone"
+        />
+      ) : null}
+      {v2 ? (
         <ZoneCollaborateur
           prenom={fiche.nom}
           accord={fiche.accord}
           ville={fiche.ville}
           departement={fiche.departement}
           v2={v2}
+        />
+      ) : null}
+      {v2 ? (
+        <SectionsPersonneB
+          personne={{ prenom: fiche.nom, accord: fiche.accord }}
+          v2={v2}
+          partie="apres-zone"
         />
       ) : null}
       {!v2 && contenu.sectionsCategorie ? (
