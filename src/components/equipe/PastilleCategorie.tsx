@@ -7,10 +7,13 @@ import { FormeCategorie } from "./FormeCategorie";
 export function PastilleCategorie({
   categorie,
   pluriel = false,
+  libelle,
   className,
 }: {
   categorie: Categorie;
   pluriel?: boolean;
+  /** Remplace le libellé de la catégorie (pastille « Collaboratrice · réseau Axion-IA.com »). */
+  libelle?: string;
   className?: string;
 }) {
   const def = CATEGORIES[categorie];
@@ -21,7 +24,7 @@ export function PastilleCategorie({
       style={{ color: varCss(j.fort) }}
     >
       <FormeCategorie forme={def.forme} couleur={varCss(j.forme)} />
-      {pluriel ? def.libellePluriel : def.libelleSingulier}
+      {libelle ?? (pluriel ? def.libellePluriel : def.libelleSingulier)}
     </span>
   );
 }

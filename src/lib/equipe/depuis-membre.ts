@@ -10,10 +10,18 @@
  */
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { CATEGORIES } from "./categories";
-import type { CleIcone, ContenuFiche, ContenuV2, EnteteSection, SectionFiche } from "./contenu";
+import type {
+  CleIcone,
+  ContenuFiche,
+  ContenuV2,
+  EnteteSection,
+  QuestionFiche,
+  SectionFiche,
+} from "./contenu";
 import { remplirPrenom } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
+import { lieuApres, reponseCourte, titreFiche } from "./reponse-courte";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { estLieuPropre, estTextePropre, fichePublique } from "./regles";
@@ -44,6 +52,42 @@ export function titreCollaborateur(prenom: string, fonction: string): string {
   const f =
     fonction.length <= place ? fonction : `${fonction.slice(0, Math.max(0, place - 1)).trimEnd()}…`;
   return `${entete}${f}${suffixe}`;
+}
+
+const META_MAX = 155;
+const MARQUE = "Axion-IA.com";
+
+/**
+ * `<title>` d'une fiche v2 : le H1 (`titreFiche`) ; au-delà de 60 caractères, sans « Axion-IA.com »
+ * (« {Prénom}, collaboratrice à {Ville} »). Titre absolu : la route n'ajoute aucun suffixe.
+ */
+export function titreFicheV2(f: Parameters<typeof titreFiche>[0]): string {
+  const h1 = titreFiche(f);
+  if (h1.length <= TITRE_MAX) return h1;
+  return h1.replace(` ${MARQUE}`, "");
+}
+
+/**
+ * Méta description d'une fiche v2 (155 caractères au plus) ; au-delà, sans « et comment joindre
+ * Axion-IA.com ». Accord neutre : « du réseau des collaborateurs d'Axion-IA.com ».
+ */
+export function metaFicheV2(f: Parameters<typeof titreFiche>[0]): string {
+  const lieu = lieuApres(f);
+  const pos = lieu ? ` ${lieu}` : "";
+  const tete =
+    f.accord === "f"
+      ? `${f.nom}, collaboratrice du réseau ${MARQUE}${pos}`
+      : f.accord === "m"
+        ? `${f.nom}, collaborateur du réseau ${MARQUE}${pos}`
+        : `${f.nom}, du réseau des collaborateurs d'${MARQUE}${pos}`;
+  const secteurs =
+    f.accord === "f"
+      ? "les secteurs qu'elle connaît"
+      : f.accord === "m"
+        ? "les secteurs qu'il connaît"
+        : "ses secteurs";
+  const complet = `${tete} : son parcours, ${secteurs} et comment joindre ${MARQUE}.`;
+  return complet.length <= META_MAX ? complet : `${tete} : son parcours, ${secteurs}.`;
 }
 
 function nombreDeMots(t: string): number {
@@ -251,6 +295,60 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
   };
 }
 
+/** Fin de phrase : un point est ajouté seulement si la réponse n'en porte pas déjà un. */
+function avecPoint(t: string): string {
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
+}
+
+/**
+ * FAQ d'une fiche v2 : 4 questions, dont 3 répondues par la personne (réponses de `contenu.v2`) ;
+ * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
+ * Accord « n » : le prénom remplace le pronom (jamais d'accord deviné).
+ */
+export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFiche[] {
+  const pronom = accord === "f" ? "elle" : accord === "m" ? "il" : null;
+  const venu = accord === "f" ? "venue" : "venu";
+  const faq: QuestionFiche[] = [];
+  if (v2.pourquoiAxion) {
+    faq.push({
+      id: "faq-pourquoi-axion",
+      question: pronom
+        ? `Pourquoi ${prenom} a-t-${pronom} choisi de travailler avec Axion-IA.com ?`
+        : `Pourquoi ${prenom} a choisi de travailler avec Axion-IA.com ?`,
+      answer: v2.pourquoiAxion,
+      origine: "personne",
+    });
+  }
+  if (v2.cheminIa) {
+    faq.push({
+      id: "faq-chemin-ia",
+      question: pronom
+        ? `Comment ${prenom} est-${pronom} ${venu} à l'IA ?`
+        : `Quel est le chemin de ${prenom} vers l'IA ?`,
+      answer: v2.cheminIa,
+      origine: "personne",
+    });
+  }
+  if (v2.secteurs.length > 0) {
+    faq.push({
+      id: "faq-secteurs",
+      question: pronom
+        ? `Quels secteurs ${prenom} connaît-${pronom} ?`
+        : `Quels sont les secteurs que connaît ${prenom} ?`,
+      answer: v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)).join(" "),
+      origine: "personne",
+    });
+  }
+  faq.push({
+    id: "faq-joindre",
+    question: `Comment joindre ${prenom} ?`,
+    answer:
+      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    origine: "commun",
+  });
+  return faq;
+}
+
 export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): FicheComplete {
   const v2 = m.category === "apporteur" && m.questionnaireVersion === "v2";
   const photoOk =
@@ -291,10 +389,19 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
 
   // Tout texte du contenu passe par le même filtre que la fiche publique (formulations interdites,
   // fragments de nom de famille) : jamais une valeur brute de la base.
-  const pub = fichePublique(fiche);
+  const pubBase = fichePublique(fiche);
+  const villePropre = villeAffichable(pubBase?.ville) ?? "";
+  const v2Contenu = v2 ? contenuV2(m, villePropre, options) : undefined;
+  // GAB-2 : la réponse courte et le titre sont assemblés UNE fois, ici ; `photo.alt` reprend le titre
+  // (jamais `photoAlt`) ; la fiche publique, la méta description et le JSON-LD héritent de cette phrase.
+  let pub = pubBase;
+  if (v2Contenu && pubBase) {
+    fiche.reponseQui = reponseCourte(pubBase, v2Contenu);
+    if (fiche.photo) fiche.photo = { ...fiche.photo, alt: titreFiche(pubBase) };
+    pub = fichePublique(fiche);
+  }
   const fonctionPropre = pub?.fonction ?? "";
   const reponsePropre = pub?.reponseQui ?? "";
-  const villePropre = villeAffichable(pub?.ville) ?? "";
   const propre = (t: string): boolean => estTextePropre(t);
 
   const identite: Array<{ terme: string; valeur: string; icone?: CleIcone }> = [];
@@ -385,20 +492,25 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
 
   const contenu: ContenuFiche & ExtensionContenuR2c2 = {
     ...extension,
-    ...(v2 ? { v2: contenuV2(m, villePropre, options) } : {}),
-    titreSeo: titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
+    ...(v2Contenu ? { v2: v2Contenu } : {}),
+    titreSeo:
+      v2Contenu && pub
+        ? titreFicheV2(pub)
+        : titreCollaborateur(pub?.nom ?? m.firstName.trim(), fonctionPropre),
     metaDescription:
+      (v2Contenu && pub ? metaFicheV2(pub) : "") ||
       reponsePropre ||
       (fonctionPropre
         ? `${m.firstName}, ${fonctionPropre} chez Axion-IA.`
         : `${m.firstName}, de l'équipe Axion-IA.`),
     sousTitre: fonctionPropre,
     dateMiseAJour: m.updatedAt.toISOString(),
+    publishedAt: m.publishedAt ? m.publishedAt.toISOString() : null,
     pastilles: competences.slice(0, 4),
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: [...faqPersonne, ...faqModele],
+    faq: v2Contenu ? faqV2(prenomPublic, fiche.accord, v2Contenu) : [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:

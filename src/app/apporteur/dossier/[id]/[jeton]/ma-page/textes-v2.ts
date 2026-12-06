@@ -100,6 +100,24 @@ export const TEXTES_MA_PAGE_V2 = {
     indisponible:
       "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
   } as Record<string, string>,
+  preparationTitre: "Nous préparons votre page",
+  preparationTexte:
+    "Nous mettons vos réponses en forme, sans en changer le sens. Cela prend en général moins d'une minute. Cette page se met à jour toute seule.",
+  actualiser: "Actualiser",
+  apercuPret:
+    "Votre page est prête. Vous pouvez la regarder, la corriger si vous le souhaitez, puis l'envoyer à Axion-IA.com.",
+  apercuRepli:
+    "La mise en forme automatique n'a pas abouti. Votre page est montrée avec vos mots, tels que vous les avez écrits. Vous pouvez redemander une mise en forme, ou l'envoyer telle quelle.",
+  voirApercu: "Voir l'aperçu de ma page",
+  envoyer: "C'est bon pour moi, envoyer à Axion-IA.com",
+  corriger: "Corriger un texte",
+  redemander: "Redemander une amélioration",
+  modifier: "Modifier mes réponses",
+  enRelecture:
+    "Merci. Votre page est chez Axion-IA.com. Nous vous écrivons dès qu'elle est en ligne.",
+  revoirApercu: "Revoir l'aperçu",
+  bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
+  revenir: "← Revenir à Ma page",
 } as const;
 
 /** Question (ou groupe) vers laquelle un code d'erreur renvoie : `#q-<id>` ou `#groupe-<groupe>`. */

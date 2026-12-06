@@ -22,9 +22,18 @@ export interface CarteAffiche {
 }
 export interface Affiche {
   cartes: CarteAffiche[];
+  /**
+   * Posé SEULEMENT par le geste de la fiche B6 (cartes ajoutées à un challenge déjà publié) : ces
+   * cartes ne sont pas dans l'empreinte SHA-256 de la règle, qui reste celle de la publication.
+   */
+  horsEmpreinte?: true;
+  ajouteesLe?: string;
+  ajouteesPar?: string;
 }
 
 interface DefCarte {
+  /** Titre gras de la carte « Bon à savoir ». */
+  titre: string;
   /** Texte rendu, à partir des paramètres déjà validés. */
   texte: (p: CarteAffiche["params"]) => string;
   /** Erreur de paramètres, ou null. */
@@ -40,6 +49,7 @@ const sansParams = (p: CarteAffiche["params"]): string | null =>
 
 export const CARTES_PROPRES: Record<string, DefCarte> = {
   virement: {
+    titre: "Virement",
     texte: (p) =>
       `Virement sous ${p?.jours} jours après ${REPERES_VIREMENT[p?.repere as RepereVirement]}.`,
     verifier: (p) => {
@@ -53,6 +63,7 @@ export const CARTES_PROPRES: Record<string, DefCarte> = {
     attendu: (p) => `« ${p?.jours} jours »`,
   },
   registre: {
+    titre: "Entreprise active",
     texte: () =>
       "Aucune prime si votre entreprise n'est pas active au registre public au moment de la vérification.",
     verifier: sansParams,
@@ -60,6 +71,7 @@ export const CARTES_PROPRES: Record<string, DefCarte> = {
     attendu: () => "« registre »",
   },
   "fin-contrat": {
+    titre: "Contrat en cours",
     texte: () =>
       "La prime reste due si votre contrat était en cours le jour où le seuil a été atteint.",
     verifier: sansParams,
@@ -67,6 +79,7 @@ export const CARTES_PROPRES: Record<string, DefCarte> = {
     attendu: () => "« contrat » et « en cours »",
   },
   reprise: {
+    titre: "Remboursement",
     texte: () =>
       "Si une Journée est remboursée après le versement et que le nombre retombe sous le seuil, la prime est reprise (article 4.5 du contrat).",
     verifier: sansParams,
@@ -74,6 +87,7 @@ export const CARTES_PROPRES: Record<string, DefCarte> = {
     attendu: () => "« repris »",
   },
   "une-fois": {
+    titre: "Une seule prime",
     texte: () => "Une seule prime par apporteur.",
     verifier: sansParams,
     motifs: () => [/une seule/i],
@@ -88,6 +102,14 @@ export const LIBELLES_CARTES: Record<string, string> = {
   reprise: "Reprise en cas de remboursement",
   "une-fois": "Une seule prime par apporteur",
 };
+
+/**
+ * Les cartes que le formulaire propose. « Une seule prime par apporteur » n'y est plus : la carte
+ * fixe « En plus de vos commissions » le dit déjà (la clé reste lisible pour les règles déjà saisies).
+ */
+export const CARTES_SAISISSABLES: string[] = Object.keys(CARTES_PROPRES).filter(
+  (k) => k !== "une-fois",
+);
 
 export type ResultatAffiche =
   { ok: true; valeur: Affiche | null } | { ok: false; erreurs: string[] };
@@ -147,6 +169,20 @@ export function validerAffiche(brut: unknown, reglement: string): ResultatAffich
  * Lit les cartes lues en base, SANS contrôle du règlement : forme défensive. Illisible → `null`.
  */
 export function afficheDepuisBase(brut: unknown): Affiche | null {
+  const base = lireCartes(brut);
+  if (!base) return null;
+  const m = brut as { horsEmpreinte?: unknown; ajouteesLe?: unknown; ajouteesPar?: unknown };
+  return m.horsEmpreinte === true
+    ? {
+        ...base,
+        horsEmpreinte: true,
+        ...(typeof m.ajouteesLe === "string" ? { ajouteesLe: m.ajouteesLe } : {}),
+        ...(typeof m.ajouteesPar === "string" ? { ajouteesPar: m.ajouteesPar } : {}),
+      }
+    : base;
+}
+
+function lireCartes(brut: unknown): Affiche | null {
   const r = validerAffiche(brut, "\u0000");
   if (r.ok) return r.valeur;
   // Un motif absent n'est pas une corruption : on relit les cartes connues telles quelles.
@@ -164,7 +200,7 @@ export function afficheDepuisBase(brut: unknown): Affiche | null {
 /** Les cartes cochées dans le formulaire (champs `carte_<clé>`, `virementJours`, `virementRepere`). */
 export function afficheDepuisFormulaire(brut: Record<string, string | undefined>): Affiche | null {
   const cartes: CarteAffiche[] = [];
-  for (const cle of Object.keys(CARTES_PROPRES)) {
+  for (const cle of CARTES_SAISISSABLES) {
     if ((brut[`carte_${cle}`] ?? "") !== "oui") continue;
     if (cle === "virement")
       cartes.push({
@@ -181,7 +217,8 @@ export function afficheDepuisFormulaire(brut: Record<string, string | undefined>
 
 /** Forme canonique (clés ordonnées) pour l'empreinte ; `undefined` quand il n'y a aucune carte. */
 export function afficheCanonique(a: Affiche | null | undefined): Affiche | undefined {
-  if (!a || a.cartes.length === 0) return undefined;
+  // Les cartes ajoutées après coup (B6) sont HORS empreinte : la règle publiée ne change pas.
+  if (!a || a.cartes.length === 0 || a.horsEmpreinte) return undefined;
   return {
     cartes: a.cartes.map((c): CarteAffiche => {
       const { jours, repere } = c.params ?? {};

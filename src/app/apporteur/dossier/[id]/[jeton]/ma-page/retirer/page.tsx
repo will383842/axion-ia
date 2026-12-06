@@ -44,7 +44,10 @@ export default async function RetirerMaPage({ params }: PageProps) {
   const vue = (await maPageV2Active()) ? await lireVuePageEquipeV2(dossier) : null;
   const retirable =
     vue !== null &&
-    (vue.etat === "en_ligne" || vue.etat === "en_apercu" || vue.etat === "en_relecture");
+    (vue.etat === "en_ligne" ||
+      vue.etat === "apercu_pret" ||
+      vue.etat === "apercu_repli" ||
+      vue.etat === "en_relecture");
   if (!retirable) {
     return (
       <Coquille>

@@ -404,7 +404,13 @@ export async function traiterContactUnifie(
       },
       payload: {
         ...(data.subType ? { subType: data.subType } : {}),
-        ...(data.source ? { source: data.source } : {}),
+        // Demande venue d'une page de collaborateur : une origine lisible, jamais `source`
+        // (`equipe:<slug>` contient le prénom) ni aucune autre donnée du collaborateur.
+        ...(equipe
+          ? { origine: "page-collaborateur" }
+          : data.source
+            ? { source: data.source }
+            : {}),
         ...(Object.keys(funnel).length > 0 ? { funnel } : {}),
       },
     });

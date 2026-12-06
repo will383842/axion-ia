@@ -151,7 +151,15 @@ export type ActeEngageant =
    * l'e-mail part ensuite du worker, une seule fois par apporteur. Un message à tout le réseau ne se
    * décide pas à plusieurs niveaux de rôle : `admin` ne peut pas le poser.
    */
-  | "decider_annonce";
+  | "decider_annonce"
+  /**
+   * Ajouter à l'affiche d'un challenge DÉJÀ publié ses cartes « propres » (fiche B6). Le geste ne
+   * touche ni le règlement ni son empreinte SHA-256 ; il se pose une seule fois.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL, comme `decider_annonce` : ce
+   * que voient les apporteurs d'un challenge publié ne se corrige pas à plusieurs niveaux de rôle.
+   */
+  | "ajouter_cartes_affiche";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -330,6 +338,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   valider_changement_iban: ["super_admin"],
   valider_prime: ["super_admin"],
   decider_annonce: ["super_admin"],
+  ajouter_cartes_affiche: ["super_admin"],
 };
 
 /**
@@ -377,6 +386,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
     "acte réservé au rôle le plus élevé (super administrateur).",
   decider_annonce:
     "Annoncer un challenge par e-mail à tout le réseau d'apporteurs ne se décide qu'une fois : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  ajouter_cartes_affiche:
+    "Ajouter des cartes à l'affiche d'un challenge déjà publié change ce que voient les apporteurs : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
 };
 
