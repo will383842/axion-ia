@@ -21,9 +21,7 @@ export interface Options {
 }
 
 export type ResultatLegende =
-  | { etat: "inchangee"; legende: string }
-  | { etat: "retiree"; legende: string }
-  | { etat: "vide" };
+  { etat: "inchangee"; legende: string } | { etat: "retiree"; legende: string } | { etat: "vide" };
 
 export function analyserArguments(argv: string[]): Options {
   const opts: Options = { ecrire: false };
