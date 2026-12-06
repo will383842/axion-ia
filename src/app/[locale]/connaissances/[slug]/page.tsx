@@ -22,10 +22,10 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { prisma } from "@/lib/prisma";
 import { buildProductMetadata, buildBreadcrumbJsonLd, SITE_URL } from "@/lib/seo";
-import { LIBELLE_PLUME_IA } from "@/lib/seo/plume-ia";
-import { buildArticleJsonLd, buildPersonManonJsonLd } from "@/lib/seo-content-gen-factories";
+import { FOUNDER } from "@/lib/brand";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
+import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
 import { fetchPublicKbBySlug } from "@/lib/knowledge/public-fetch";
 import { findRedirectFromHistory } from "@/lib/knowledge/slug-history";
 import { getServiceForEntrySlug } from "@/lib/knowledge/readers";
@@ -125,17 +125,11 @@ export default async function ConnaissanceDetail({ params }: Props) {
   // KB V4.1 Service Binding — service rattaché (tag service:*) → CTA + Offer.
   const service = await getServiceForEntrySlug(slug);
 
-  // E-E-A-T (doctrine v2.1) — attribution à Manon (persona éditoriale IA
-  // disclosed), JAMAIS Will (anti-trompeur). Le byline visible + le node
+  // E-E-A-T — attribution à l'auteur réel, Williams Jullin : le byline visible et le nœud
   // Person JSON-LD résolvent l'`@id` author/creator posé par buildArticleJsonLd.
-  // Stub-safe : au build (stub.invalid) → null → byline fallback "Manon" + pas
-  // de node Person (l'ISR runtime le réhydrate).
-  const author = await prisma.authorProfile
-    .findUnique({ where: { slug: "manon" } })
-    .catch(() => null);
-  const personJsonLd = author?.slug === "manon" ? buildPersonManonJsonLd(author) : null;
-  const authorName = author?.displayName ?? "Manon";
-  const authorTitle = author ? LIBELLE_PLUME_IA : null;
+  const personJsonLd = buildPersonWilliamsJsonLd(locale);
+  const authorName = FOUNDER.fullName;
+  const authorTitle = FOUNDER.jobTitleFr;
 
   const publishedStr = formatDate(entry.publishedAt);
   const updatedStr = formatDate(entry.updatedAt);
@@ -246,12 +240,23 @@ export default async function ConnaissanceDetail({ params }: Props) {
               <>
                 Par{" "}
                 <Link
-                  href={{ pathname: "/equipe/[slug]", params: { slug: "manon" } }}
+                  href={{ pathname: "/equipe/[slug]", params: { slug: FOUNDER.slug } }}
                   className="text-terracotta-deep font-medium underline-offset-2 hover:underline"
                 >
                   {authorName}
                 </Link>
                 {authorTitle ? <>, {authorTitle}</> : null}
+              </>
+              <>
+                {" "}
+                · rédigé avec l&apos;aide de l&apos;IA (
+                <Link
+                  href="/transparence"
+                  className="text-terracotta-deep underline-offset-2 hover:underline"
+                >
+                  transparence
+                </Link>
+                )
               </>
               {publishedStr ? <> · publié le {publishedStr}</> : null}
               {updatedStr && updatedStr !== publishedStr ? (

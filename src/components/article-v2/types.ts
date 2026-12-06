@@ -14,7 +14,6 @@ import type { TermesGlossaireLies } from "@/components/marketing/TermesGlossaire
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
 import type { BylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
-import type { getManonByline } from "@/lib/seo/manon-person";
 
 /** Liste des codes de gabarit : le contrôle « téléphone » (tests/e2e) boucle dessus. */
 export { GABARITS_ARTICLE } from "@/server/content-gen/blog/gabarits";
@@ -42,7 +41,7 @@ export interface ArticleGabaritProps {
   readonly tldr: string | null;
   readonly filAriane: ReadonlyArray<{ readonly href: string; readonly label: string }>;
   readonly auteurHref: string;
-  readonly bylineManon: Awaited<ReturnType<typeof getManonByline>>;
+  readonly bylineAuteur: BylineAuteurArticle;
   readonly emettreJsonLdAuteur: boolean;
   readonly sourcesVerifiees: Date | null;
   readonly villeAncree: { readonly href: string; readonly nom: string } | null;

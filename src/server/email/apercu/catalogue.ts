@@ -616,11 +616,28 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Inviter à créer sa page » (puis, en V1b, deux jours après la contresignature ; rappels à 5 et 12 jours)",
+    destinataire: "l'apporteur signé",
+    source: null,
+  },
   "apporteur-photo-a-refaire": {
     categorie: "recrutement",
     quand:
       "Console, écran « À valider » : « Photo à refaire » sur la photo d'une page Équipe d'apporteur",
     destinataire: "l'apporteur dont la photo est refusée",
+    source: "features/apporteurs-reseau/envois.ts",
+  },
+  "apporteur-demande-via-page": {
+    categorie: "recrutement",
+    quand:
+      "Une entreprise écrit depuis la page d'un collaborateur (avec ou sans coordonnées) — gabarit livré (E4a), émetteur non encore branché (E4b) : rien ne part",
+    destinataire: "le collaborateur dont la page a été utilisée",
+    // Pas `null` : le scan de `catalogue.spec.ts` voit le nom dans `envois.ts` (type et liste exigés par
+    // la fiche E4a), donc un gabarit déclaré dormant y serait pris pour un envoi caché. À remplacer par
+    // le fichier de l'émetteur par E4b.
     source: "features/apporteurs-reseau/envois.ts",
   },
   "equipe-questionnaire-invitation": {

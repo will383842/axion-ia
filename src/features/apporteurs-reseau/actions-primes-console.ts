@@ -37,7 +37,7 @@ import {
   seuilAtteint,
 } from "./challenge-regles";
 import { retenir } from "./manquement";
-import { enregistrerReprise } from "./resiliation";
+import { enregistrerReprise, PREFIXE_PALIER_REPRISE } from "./resiliation";
 import { demanderVigilance, statutApresVigilance } from "./commissions";
 import { challengesConsoleActifs } from "./interrupteur-challenges-console";
 import { challengesPrimesActifs } from "./interrupteur-challenges-primes";
@@ -66,6 +66,7 @@ export type CodeErreurPrime =
   | "motif"
   | "compte_remonte"
   | "reprise_impossible"
+  | "commission_non_gardable"
   | "technique";
 
 export type ResultatPrime = { ok: true } | { ok: false; code: CodeErreurPrime; message: string };
@@ -89,6 +90,8 @@ const MESSAGES: Record<CodeErreurPrime, string> = {
   motif: "Indiquez un motif de 3 à 300 caractères.",
   compte_remonte: "Le compte a remonté : la prime est de nouveau due.",
   reprise_impossible: "La reprise n'a pas pu être enregistrée.",
+  commission_non_gardable:
+    "La commission de cette prime n'est plus gardable (annulée, retenue ou déjà reprise) : confirmez la reprise pour terminer la prime.",
   technique: "Validation impossible. Réessayez.",
 };
 
@@ -409,6 +412,34 @@ export async function refuserPrimeAction(fd: FormData): Promise<void> {
 type Tx = Prisma.TransactionClient;
 
 /**
+ * Une panne de l'e-mail d'avis ne doit JAMAIS faire échouer l'écriture du statut : l'argent a déjà
+ * bougé, et une erreur ici laisserait la prime « à reprendre » avec une commission déjà annulée.
+ */
+async function sansBloquer(envoi: () => Promise<unknown>): Promise<void> {
+  try {
+    await envoi();
+  } catch (err) {
+    Sentry.captureException(erreurNeutre(err, "apporteurs"), {
+      tags: { action: "apporteurs-prime-avis-email" },
+    });
+  }
+}
+
+/** La ligne de reprise déjà posée sur cette commission versée, s'il y en a une (relue sous verrou). */
+async function repriseLiee(
+  tx: Tx,
+  commission: { id: string; apporteurId: string },
+): Promise<{ id: string } | null> {
+  return tx.commissionApporteur.findFirst({
+    where: {
+      apporteurId: commission.apporteurId,
+      palier: `${PREFIXE_PALIER_REPRISE}${commission.id}`,
+    },
+    select: { id: true },
+  });
+}
+
+/**
  * RÉSERVE la ligne prime le temps d'une décision (« garder » ou « confirmer la reprise »).
  * Les deux gestes partent de `a_reprendre` et vont dans des sens opposés : sans verrou, lancés à la
  * même seconde, l'un annulait la commission pendant que l'autre marquait la prime gardée (prime
@@ -475,7 +506,7 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
       if (!relue || relue.statut !== "a_reprendre") return { fin: refus("deja_decidee") };
       const maintenant = new Date();
       const commission = relue.commissionId
-        ? await prisma.commissionApporteur.findUnique({ where: { id: relue.commissionId } })
+        ? await tx.commissionApporteur.findUnique({ where: { id: relue.commissionId } })
         : null;
       let argent: "rien" | "annulee" | "retenue" | "reprise" = "rien";
       if (commission) {
@@ -487,25 +518,36 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           message,
         });
         if (commission.statut === "versee") {
-          const r = await enregistrerReprise({
-            commissionId: commission.id,
-            apporteurId: prime.apporteurId,
-            demandeeCents: montant,
-            motif: m,
-            annulationLe,
-            maintenant,
-          });
-          if (!r.ok) return { fin: echec(r.message) };
+          // Rejeu après un échec partiel : la reprise est déjà posée (l'argent a bougé, seule
+          // l'écriture du statut a échoué). On la reconnaît et on TERMINE la prime : jamais deux
+          // reprises du même argent, jamais une prime bloquée sur « reprise impossible ».
+          const deja = await repriseLiee(tx, commission);
+          let repriseId: string | undefined = deja?.id;
+          if (!deja) {
+            const r = await enregistrerReprise({
+              commissionId: commission.id,
+              apporteurId: prime.apporteurId,
+              demandeeCents: montant,
+              motif: m,
+              annulationLe,
+              maintenant,
+            });
+            if (!r.ok) return { fin: echec(r.message) };
+            repriseId = r.repriseId;
+          }
           argent = "reprise";
-          await prevenirAjustement({
-            apporteurId: prime.apporteurId,
-            ligneId: commission.id,
-            type: "reprise",
-            avantCents: montant,
-            reprisCents: montant,
-            annulationLe,
-            ...(r.repriseId ? { repriseId: r.repriseId } : {}),
-          });
+          const reprise = repriseId;
+          await sansBloquer(() =>
+            prevenirAjustement({
+              apporteurId: prime.apporteurId,
+              ligneId: commission.id,
+              type: "reprise",
+              avantCents: montant,
+              reprisCents: montant,
+              annulationLe,
+              ...(reprise ? { repriseId: reprise } : {}),
+            }),
+          );
         } else if (commission.statut === "due" && commission.autofactureNumero) {
           const r = await retenir(
             {
@@ -524,18 +566,21 @@ export async function confirmerReprisePrime(id: string, motif: string): Promise<
           if (!r.ok || !r.numero)
             return { fin: echec(r.avertissement ?? "La retenue n'a pas pu être enregistrée.") };
           argent = "retenue";
-          await prevenirRetenue(commission.apporteurId, r.numero, r.avoir);
+          const numeroAvoir = r.numero;
+          await sansBloquer(() => prevenirRetenue(commission.apporteurId, numeroAvoir, r.avoir));
         } else if (["a_qualifier", "due", "en_attente_vigilance"].includes(commission.statut)) {
           const r = await annulerCommission(commission.id, m, s.adminId);
           if (!r.ok) return { fin: echec(r.message) };
           argent = "annulee";
-          await prevenirAjustement({
-            apporteurId: prime.apporteurId,
-            ligneId: commission.id,
-            type: "annulee",
-            avantCents: montant,
-            annulationLe,
-          });
+          await sansBloquer(() =>
+            prevenirAjustement({
+              apporteurId: prime.apporteurId,
+              ligneId: commission.id,
+              type: "annulee",
+              avantCents: montant,
+              annulationLe,
+            }),
+          );
         } else if (commission.statut !== "annulee" && commission.statut !== "retenue") {
           return {
             fin: echec(
@@ -589,6 +634,21 @@ export async function garderPrime(id: string, motif: string): Promise<ResultatPr
       // annulée ou retenue, et rien ne doit être levé ni gardé.
       const relue = await tx.challengePrime.findUnique({ where: { id } });
       if (!relue || relue.statut !== "a_reprendre") return { fin: refus("deja_decidee") };
+      // L'argent a pu bouger avant (échec partiel d'une confirmation : commission annulée, retenue
+      // ou reprise, prime restée « à reprendre ») : on ne garde alors RIEN, on le dit clairement.
+      if (relue.commissionId) {
+        const commission = await tx.commissionApporteur.findUnique({
+          where: { id: relue.commissionId },
+        });
+        if (commission) {
+          const perdue =
+            commission.statut === "annulee" ||
+            commission.statut === "retenue" ||
+            commission.statut === "reprise" ||
+            (commission.statut === "versee" && (await repriseLiee(tx, commission)) !== null);
+          if (perdue) return { fin: refus("commission_non_gardable") };
+        }
+      }
       // Le gel est levé d'abord : une prime gardée dont la commission resterait gelée ne serait plus
       // reprise par aucun passage.
       await leverGelPrime({ id: relue.id, commissionId: relue.commissionId }, maintenant);

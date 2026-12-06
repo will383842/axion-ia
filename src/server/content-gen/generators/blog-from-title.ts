@@ -142,7 +142,7 @@ export const blogFromTitleGenerator: Generator = {
     const mandatoryTitle = input.primaryKeyword;
     const safeTitle = escapeLlmInput(mandatoryTitle, { maxLen: 140 });
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
-    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize, "PME"), {
+    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize), {
       maxLen: 30,
     });
     const sectorTagSlugs = input.kbSectorTagSlugs ?? [];

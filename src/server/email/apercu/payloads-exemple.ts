@@ -47,11 +47,13 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   amountTtc: "1 450,00 €",
   appels: 12,
   auditType: "Audit IA",
+  avecCoordonnees: true,
   bodyMarkdown: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
   bookingId: "demo-0000",
   budget: "10 000 – 25 000 €",
   calendlyUrl: "https://exemple.invalid/lien-de-demonstration",
   cancelUrl: "https://exemple.invalid/lien-de-demonstration",
+  demandeId: "demo-demande-0000",
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
@@ -336,6 +338,12 @@ export const VARIANTES_EXEMPLE: Readonly<
     j7: { etape: "j7" },
     vsl: { variante: "vsl" },
   },
+  "apporteur-page-invitation": {
+    // Le texte #1 (invitation) est déjà l'aperçu par défaut : une variante identique ferait rougir `famille-apporteur-habillage-commun`.
+    "rappel-1": { variante: "invitation", rappel: 1 },
+    "rappel-2": { variante: "invitation", rappel: 2 },
+    "accord-v2": { variante: "accord_v2" },
+  },
   "apporteur-invitation-relance": {
     j7: { etape: "j7" },
     offre: { offreEmploi: "Chargé de projet IA" },
@@ -349,6 +357,21 @@ export const VARIANTES_EXEMPLE: Readonly<
   },
   "apporteur-attribution-confirmee": {
     prolongee: { variante: "prolongee" },
+  },
+  // E4a : #17 (sans coordonnées) ; la variante par défaut est #7 (avec coordonnées, valeurs fictives).
+  "apporteur-demande-via-page": {
+    "avec-coordonnees": {
+      entreprise: "Entreprise Exemple",
+      siret: "000 000 000 00000",
+      contactNom: "Alex Exemple",
+      contactTelephone: "00 00 00 00 00",
+      contactEmail: "contact@exemple.invalid",
+      ville: "Lyon",
+      message: "Bonjour, nous aimerions parler d'un projet.",
+      rappelSouhaite: true,
+      fenetreFin: "15/12",
+    },
+    "sans-coordonnees": { avecCoordonnees: false },
   },
   // Demande de pièces de vigilance : la relance (« Petit rappel », objet distinct) et le
   // renouvellement semestriel de l'attestation ont chacun leur texte.

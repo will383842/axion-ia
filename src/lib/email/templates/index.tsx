@@ -259,7 +259,15 @@ import {
   ApporteurCoordonneesCorrigeesEmail,
   apporteurCoordonneesSubject,
 } from "./apporteur-coordonnees";
+import {
+  ApporteurPageInvitationEmail,
+  apporteurPageInvitationSubject,
+} from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
+import {
+  ApporteurDemandeViaPageEmail,
+  apporteurDemandeViaPageSubject,
+} from "./apporteur-demande-via-page";
 import {
   EquipePageEnLigneEmail,
   EquipeQuestionnaireInvitationEmail,
@@ -762,9 +770,17 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCoordonneesSubject,
     component: ApporteurCoordonneesCorrigeesEmail,
   },
+  "apporteur-page-invitation": {
+    subject: apporteurPageInvitationSubject,
+    component: ApporteurPageInvitationEmail,
+  },
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
+  },
+  "apporteur-demande-via-page": {
+    subject: apporteurDemandeViaPageSubject,
+    component: ApporteurDemandeViaPageEmail,
   },
   // A5a : livrés au worker AVANT leurs émetteurs (A5b).
   "equipe-questionnaire-invitation": {

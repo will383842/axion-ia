@@ -26,6 +26,7 @@ export const GROUPE_G7 = {
     "apporteur-kbis-a-deposer",
     "apporteur-pieces-a-renvoyer",
     "apporteur-photo-a-refaire",
+    "apporteur-page-invitation",
     "apporteur-dossier-refuse",
     "apporteur-dossier-a-verifier",
     "apporteur-dossier-recu",
@@ -58,6 +59,7 @@ export const GROUPE_G7 = {
     "apporteur-virement-fait",
     "apporteur-lien-espace",
     "apporteur-demande-avis",
+    "apporteur-demande-via-page",
     // Annonce d'un challenge (A2). Dettes : `nonMigre` et `salutationHorsOuverture` seulement, comme les 48 autres
     // gabarits du groupe (le châssis n'émet pas `data-destinataire` et sépare lui-même la salutation) ; aucune autre.
     "apporteur-challenge-annonce",
@@ -90,6 +92,8 @@ export const GROUPE_G7 = {
       "apporteur-kbis-a-deposer",
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
+      "apporteur-demande-via-page",
+      "apporteur-page-invitation",
       "apporteur-dossier-refuse",
       "apporteur-dossier-a-verifier",
       "apporteur-dossier-recu",
@@ -150,6 +154,8 @@ export const GROUPE_G7 = {
       "apporteur-kbis-a-deposer",
       "apporteur-pieces-a-renvoyer",
       "apporteur-photo-a-refaire",
+      "apporteur-demande-via-page",
+      "apporteur-page-invitation",
       "apporteur-dossier-refuse",
       "apporteur-dossier-recu",
       "apporteur-non-commissionne",

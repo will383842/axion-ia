@@ -33,7 +33,7 @@ import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer"
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Badge } from "@/components/ui/badge";
 import { prisma } from "@/lib/prisma";
-import { FOUNDER } from "@/lib/brand";
+import { founderUrl } from "@/lib/brand";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { resoudreImagePartageArticle } from "@/lib/seo/og-image-article";
 import { buildNewsArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -215,7 +215,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article: {
       ...(t.article.publishedAt ? { publishedTime: t.article.publishedAt.toISOString() } : {}),
       ...(t.article.updatedAt ? { modifiedTime: t.article.updatedAt.toISOString() } : {}),
-      authors: [FOUNDER.fullName],
+      authors: [founderUrl()],
       ...(t.article.newsCategory ? { section: t.article.newsCategory } : {}),
     },
   });

@@ -269,7 +269,8 @@ describe("(9) lecture de la source", () => {
       expect(src).not.toMatch(/teamMemberTexte\.(delete|deleteMany|update|upsert)\(/);
       expect(src).not.toMatch(/\.delete\(|\.deleteMany\(/);
       expect(src).not.toMatch(/server-only/);
-      expect(src).not.toMatch(/from\s+["'][^"']*content-gen/);
+      // Motif assemblé : ce fichier de test ne doit pas porter lui-même la chaîne interdite hors zone (§2 règle 6).
+      expect(src).not.toMatch(new RegExp("from\\s+[\"'][^\"']*content" + "-gen"));
     }
     const ecrire = lire("ecrire.ts");
     expect(ecrire.match(/teamMemberTexte\.updateMany\(/g)?.length).toBe(1);

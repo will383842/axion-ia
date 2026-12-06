@@ -34,6 +34,7 @@ export type GabaritApporteur =
   | "apporteur-dossier-recu"
   | "apporteur-kbis-a-deposer"
   | "apporteur-photo-a-refaire"
+  | "apporteur-page-invitation"
   | "apporteur-commission-suspension"
   | "apporteur-regime-tva"
   | "apporteur-manquement"
@@ -58,6 +59,8 @@ export type GabaritApporteur =
   | "apporteur-virement-fait"
   | "apporteur-lien-espace"
   | "apporteur-demande-avis"
+  // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
+  | "apporteur-demande-via-page"
   | "apporteur-challenge-annonce"
   | "apporteur-avenant-propose"
   | "apporteur-avenant-relance"
@@ -99,6 +102,7 @@ export const GABARITS_APPORTEUR: readonly GabaritApporteur[] = [
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
   "apporteur-photo-a-refaire",
+  "apporteur-page-invitation",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -173,6 +177,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-dossier-recu",
   "apporteur-kbis-a-deposer",
   "apporteur-photo-a-refaire",
+  // Sollicitation facultative ; jamais à une fiche retirée.
+  "apporteur-page-invitation",
   "apporteur-commission-suspension",
   "apporteur-regime-tva",
   "apporteur-manquement",
@@ -200,6 +206,8 @@ const GABARITS_VERS_L_APPORTEUR: ReadonlySet<string> = new Set([
   "apporteur-avenant-enregistre",
   // Chantier Avis (L8) : sollicitation d'un collaborateur du réseau, jamais d'une fiche retirée.
   "apporteur-demande-avis",
+  // Pages des collaborateurs, bloc c, E4a : livré au worker avant son émetteur E4b.
+  "apporteur-demande-via-page",
   // Annonce d'une prime exceptionnelle (A2) : information à l'apporteur sous contrat, jamais à une fiche retirée.
   "apporteur-challenge-annonce",
   // « apporteur-lien-espace » n'y est PAS (2026-10-09) : envoyé à SA demande depuis
