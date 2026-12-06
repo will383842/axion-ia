@@ -105,9 +105,12 @@ describe("seuils du registre dérivés des réglages", () => {
 });
 
 describe("API publique", () => {
-  it("evaluerPorte n'accepte aucune option : toujours B01 à B16 exigés, donc jamais publiable au squelette", () => {
+  it("evaluerPorte n'accepte aucune option : toujours B01 à B16 exigés ; les six jamais écrits sont consignés sans bloquer", () => {
     expect(evaluerBrut.length).toBe(2);
-    expect(evaluerBrut(contenuValide(), contexteValide()).verdict).toBe("bloque");
+    expect(evaluerBrut(contenuValide(), contexteValide()).verdict).toBe("publiable");
+    expect(evaluerBrut(contenuValide({ titre: "IA à Grenoble" }), contexteValide()).verdict).toBe(
+      "bloque",
+    );
   });
   it("même avec un registre vide, les attendus par défaut ne sont pas vides", () => {
     const v = evaluerPorteAvec(contenuValide(), contexteValide(), { registre: [] });
@@ -125,17 +128,14 @@ describe("décision", () => {
     expect(v.seuilsFiges).toEqual(REGLAGES_PAR_DEFAUT);
     expect(v.criteres.map((c) => c.id)).toEqual(CRITERES.map((c) => c.id));
   });
-  it("critères prévus mais absents du registre (B02, B16…) : non évalués, donc bloque", () => {
+  it("critères prévus mais absents du registre (B02, B16…) : consignés « pas encore branché », ne bloquent plus (décision du 2026-12-05)", () => {
     const v = evaluerBrut(contenuValide(), contexteValide());
     expect(v.criteresAbsents).toContain("B02");
     expect(v.criteresAbsents).toContain("B16");
     expect(v.criteresAbsents).not.toContain("B01");
-    expect(v.verdict).toBe("bloque");
-    expect(v.motifs.find((m) => m.id === "B02")).toMatchObject({
-      statut: "non_evalue",
-      classe: "dur",
-    });
-    expect(v.motifs.find((m) => m.id === "B16")?.classe).toBe("corrigeable");
+    expect(v.motifs).toEqual([]);
+    expect(v.verdict).toBe("publiable");
+    expect(v.nonBranchesToleres?.find((m) => m.id === "B02")?.raison).toMatch(/pas encore branché/);
   });
   it("un bloquant dur (Grenoble) donne bloque", () => {
     const v = evaluerPorte(contenuValide({ titre: "IA à Grenoble" }), contexteValide());

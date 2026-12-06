@@ -259,6 +259,7 @@ import {
   ApporteurCoordonneesCorrigeesEmail,
   apporteurCoordonneesSubject,
 } from "./apporteur-coordonnees";
+import { ApporteurPageEnLigneEmail, apporteurPageEnLigneSubject } from "./apporteur-page-en-ligne";
 import {
   ApporteurPageInvitationEmail,
   apporteurPageInvitationSubject,
@@ -785,6 +786,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-page-precisions": {
     subject: apporteurPagePrecisionsSubject,
     component: ApporteurPagePrecisionsEmail,
+  },
+  // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b).
+  "apporteur-page-en-ligne": {
+    subject: apporteurPageEnLigneSubject,
+    component: ApporteurPageEnLigneEmail,
   },
   "apporteur-demande-via-page": {
     subject: apporteurDemandeViaPageSubject,

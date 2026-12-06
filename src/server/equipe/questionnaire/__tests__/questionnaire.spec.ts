@@ -45,7 +45,7 @@ vi.mock("../../photo-collaborateur", () => ({
 }));
 
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../jeton";
-import { lireInvitation, soumettreQuestionnaire } from "../questionnaire";
+import { lireInvitation, premierSlugLibre, soumettreQuestionnaire } from "../questionnaire";
 
 const JETON = genererJetonQuestionnaire();
 const HASH = hacherJetonQuestionnaire(JETON);
@@ -153,6 +153,20 @@ describe("lireInvitation : message neutre identique", () => {
   });
 });
 
+describe("premierSlugLibre", () => {
+  it("homonyme au même endroit : marie-lyon pris → marie-lyon-2", async () => {
+    const tx = {
+      teamMember: {
+        findFirst: vi.fn(async ({ where }: { where: { OR: { slug?: string }[] } }) =>
+          where.OR[0]!.slug === "marie-lyon" ? { id: "x" } : null,
+        ),
+      },
+      authorProfile: { findUnique: vi.fn(async () => null) },
+    };
+    expect(await premierSlugLibre(tx as never, "marie-lyon")).toBe("marie-lyon-2");
+  });
+});
+
 describe("soumettreQuestionnaire", () => {
   it("envoi appliqué : l'alerte « page à relire » part une fois, avec le prénom seul", async () => {
     const r = await soumettreQuestionnaire(entree());
@@ -186,6 +200,23 @@ describe("soumettreQuestionnaire", () => {
     expect(evenements.find((e) => e.formRef === "team-profile-attestation")!.consentVersion).toBe(
       "team-attestation-v1",
     );
+  });
+  it("adresse : ville connue → prénom-ville ; département saisi → prénom-département (jamais le numéro)", async () => {
+    m.city.findMany.mockResolvedValueOnce([
+      { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    await soumettreQuestionnaire(entree());
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-annecy");
+    m.tm.create.mockClear();
+    m.city.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        { departmentName: "Rhône", departmentCode: "69", latitude: 45.7, longitude: 4.8 },
+      ]);
+    await soumettreQuestionnaire(
+      entree({ reponse: reponse({ commun: { ...reponse().commun, lieu: "Rhône" } }) }),
+    );
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
   });
   it("trace un consentement par case cochée (photo, LinkedIn)", async () => {
     await soumettreQuestionnaire(

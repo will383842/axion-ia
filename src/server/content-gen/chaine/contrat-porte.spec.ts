@@ -646,8 +646,23 @@ describe("publicationAutorisee (échec fermé)", () => {
 
   it("refuse une sortie « publiable » où des bloquants manquent (critère absent ≠ critère réussi)", () => {
     expect(publicationAutorisee({ etat: "ok", sortie: brut("publiable", [], 90) })).toBe(false);
-    const sans16 = CRITERES_BLOQUANTS.filter((b) => b !== "B16").map(ok);
-    expect(publicationAutorisee({ etat: "ok", sortie: brut("publiable", sans16, 90) })).toBe(false);
+    const sans01 = CRITERES_BLOQUANTS.filter((b) => b !== "B01").map(ok);
+    expect(publicationAutorisee({ etat: "ok", sortie: brut("publiable", sans01, 90) })).toBe(false);
+    // Décision du 2026-12-05 : les six contrôles jamais écrits, ABSENTS de la sortie, ne bloquent pas.
+    const sansLesSix = CRITERES_BLOQUANTS.filter(
+      (b) => !["B02", "B04", "B09", "B10", "B12", "B16"].includes(b),
+    ).map(ok);
+    expect(publicationAutorisee({ etat: "ok", sortie: brut("publiable", sansLesSix, 90) })).toBe(
+      true,
+    );
+    // PRÉSENT dans la sortie (donc écrit), l'un des six est jugé : non évalué = bloque de nouveau.
+    const b09NonEvalue = [
+      ...sansLesSix,
+      { id: "B09" as const, etat: "non_evalue" as const, preuve: "", raison: "source" },
+    ];
+    expect(publicationAutorisee({ etat: "ok", sortie: brut("publiable", b09NonEvalue, 90) })).toBe(
+      false,
+    );
     expect(
       publicationAutorisee({
         etat: "ok",

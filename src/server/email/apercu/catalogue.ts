@@ -636,6 +636,12 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la page est relue",
     source: null,
   },
+  "apporteur-page-en-ligne": {
+    categorie: "recrutement",
+    quand: "Mise en ligne d'une page d'apporteur par la console",
+    destinataire: "le collaborateur dont la page est mise en ligne",
+    source: null,
+  },
   "apporteur-demande-via-page": {
     categorie: "recrutement",
     quand:

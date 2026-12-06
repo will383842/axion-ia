@@ -70,6 +70,8 @@ export const GROUPE_G7 = {
     "vivier-information",
     "equipe-questionnaire-invitation",
     "equipe-page-en-ligne",
+    // Pages des collaborateurs, F1a (livré au worker avant son émetteur).
+    "apporteur-page-en-ligne",
   ] as const,
   dettes: {
     nonMigre: [
@@ -134,6 +136,8 @@ export const GROUPE_G7 = {
       // Annonce d'un challenge (A2) : la seule dette est `nonMigre`, que le châssis ne sait pas encore lever
       // (`data-destinataire` n'est émis nulle part) ; aucune autre règle n'est violée.
       "apporteur-challenge-annonce",
+      // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
+      "apporteur-page-en-ligne",
     ],
     salutationHorsOuverture: [
       "equipe-questionnaire-invitation",
@@ -196,6 +200,8 @@ export const GROUPE_G7 = {
       // Annonce d'un challenge (A2) : comme tout gabarit apporteur, la salutation ouvre le corps ; le châssis de la
       // famille apporteur la sépare seul (« habillage commun »), ce que le cliquet mesure comme une dette.
       "apporteur-challenge-annonce",
+      // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
+      "apporteur-page-en-ligne",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
