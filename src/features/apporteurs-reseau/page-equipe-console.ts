@@ -11,7 +11,8 @@ import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
 import { texteMotifRefusPhoto } from "./page-equipe-regles";
 
-export type EtatPageEquipe = "aucune" | "en_relecture" | "en_ligne" | "retiree" | "brouillon";
+export type EtatPageEquipe =
+  "aucune" | "en_relecture" | "en_ligne" | "retiree" | "brouillon" | "apercu_personne";
 
 export interface PageEquipeDeLApporteur {
   readonly etat: EtatPageEquipe;
@@ -67,9 +68,11 @@ export function pageEquipeDepuisLigne(l: Ligne | null): PageEquipeDeLApporteur {
       ? "en_ligne"
       : l.status === "a_valider"
         ? "en_relecture"
-        : l.status === "retire"
-          ? "retiree"
-          : "brouillon";
+        : l.status === "en_apercu"
+          ? "apercu_personne"
+          : l.status === "retire"
+            ? "retiree"
+            : "brouillon";
   const photo =
     l.photoEtat === "a_valider" || l.photoEtat === "validee" || l.photoEtat === "a_refaire"
       ? l.photoEtat

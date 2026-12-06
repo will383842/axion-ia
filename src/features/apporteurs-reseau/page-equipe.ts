@@ -24,7 +24,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
-import { TEAM_CONSENT_VERSION_COURANTE, schemaReponse } from "@/lib/equipe/donnees";
+import {
+  TEAM_CONSENT_VERSION_COURANTE,
+  controlerGroupesV2,
+  schemaReponse,
+} from "@/lib/equipe/donnees";
 import { baseSlug } from "@/lib/equipe/console/schemas";
 import {
   Abandon,
@@ -73,6 +77,10 @@ export interface DemandePage {
   readonly afficherVille?: boolean;
   /** Version de l'accord : « v1 » (défaut, clause du contrat) ou « v2 » (accord autonome). */
   readonly versionAccord?: "v1" | "v2";
+  /** Questionnaire de la réponse : « v1 » (défaut) ou « v2 » (« Ma page » v2). */
+  readonly questionnaire?: "v1" | "v2";
+  /** Statut de la fiche après l'envoi : « a_valider » (défaut) ou « en_apercu » (la personne relit sa page). */
+  readonly statutApresEnvoi?: "a_valider" | "en_apercu";
   readonly ip: string;
   readonly userAgent: string | null;
 }
@@ -84,6 +92,8 @@ export type ResultatDemandePage =
   | {
       readonly ok: true;
       readonly photo: "aucune" | "deposee" | "non-appliquee" | "echec";
+      /** Identifiant de la fiche écrite ou retrouvée. */
+      readonly memberId: string;
       /** Faux : fiche déjà publiée, rien n'a été modifié (aucune relecture à promettre). */
       readonly appliquee: boolean;
       /** Avertissements sur la photo reçue (« petite », « floue ») : jamais bloquants. */
@@ -160,7 +170,11 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         : "Cochez la case pour confirmer la clause « Ma page dans l'équipe ».",
     );
   }
-  const schema = schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
+  const questionnaire = entree.questionnaire ?? QUESTIONNAIRE_APPORTEUR;
+  const questionnaireV2 = questionnaire === "v2";
+  const schema = questionnaireV2
+    ? schemaReponse("apporteur", "v2")
+    : schemaReponse("apporteur", QUESTIONNAIRE_APPORTEUR);
   if (!schema) return refus("erreur", MESSAGE_PAGE_INDISPONIBLE);
   const brut =
     entree.reponse && typeof entree.reponse === "object" && !Array.isArray(entree.reponse)
@@ -177,7 +191,25 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
       "Certaines réponses sont incomplètes ou invalides. Vérifiez le formulaire.",
     );
   }
-  const v = parse.data;
+  // Forme commune aux deux versions : la v2 n'a pas `apport` (elle porte `presenteeComme`).
+  const v = parse.data as {
+    commun: {
+      prenom: string;
+      lieu: string;
+      intitule: string;
+      presentation: string;
+      langues: string[];
+      apport?: string;
+      presenteeComme?: string;
+    };
+    categorie: Record<string, string | undefined>;
+  };
+  if (questionnaireV2 && controlerGroupesV2(v.categorie).length > 0) {
+    return refus(
+      "invalide",
+      "Certaines réponses sont incomplètes ou invalides. Vérifiez le formulaire.",
+    );
+  }
   const prenom = prenomPourLaPage(v.commun.prenom, `${dossier.prenom} ${dossier.nom}`);
   if (!prenom.ok) {
     return refus("prenom", "Indiquez votre prénom seulement, sans votre nom de famille.");
@@ -218,6 +250,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   const personKey =
     emailHash ?? createHash("sha256").update(`apporteur-page:${dossier.id}`).digest("hex");
   const avecPhoto = entree.photo !== null;
+  const statutApresEnvoi = entree.statutApresEnvoi ?? "a_valider";
 
   const transaction = () =>
     prisma.$transaction(async (tx) => {
@@ -263,13 +296,15 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
       if (!existant || !publiee) {
         const lieu = await resoudreLieu(t, v.commun.lieu);
         const donnees = {
-          status: "a_valider",
+          status: statutApresEnvoi,
           firstName: prenom.prenom,
           jobTitle: v.commun.intitule,
           bioMd: v.commun.presentation,
           languages: v.commun.langues,
-          categoryAnswers: { commun: { apport: v.commun.apport }, categorie: v.categorie },
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          categoryAnswers: questionnaireV2
+            ? { commun: { presenteeComme: v.commun.presenteeComme }, categorie: v.categorie }
+            : { commun: { apport: v.commun.apport }, categorie: v.categorie },
+          questionnaireVersion: questionnaire,
           ...lieu,
           afficherVille: entree.afficherVille === true,
           apporteurReseauId: dossier.id,
@@ -333,7 +368,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         data: {
           memberId,
           category: "apporteur",
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          questionnaireVersion: questionnaire,
           tokenHash: createHash("sha256").update(randomBytes(32)).digest("hex"),
           emailHash,
           expiresAt: maintenant,
@@ -347,7 +382,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
         data: {
           inviteId: trace.id,
           memberId,
-          questionnaireVersion: QUESTIONNAIRE_APPORTEUR,
+          questionnaireVersion: questionnaire,
           answers: {
             ...v,
             clause: { version: versionClause, at: maintenant.toISOString() },
@@ -391,7 +426,7 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           actor: ACTEUR,
           // Aucun contenu, aucun nom, aucune adresse : des faits.
           details: {
-            version: QUESTIONNAIRE_APPORTEUR,
+            version: questionnaire,
             photo_jointe: avecPhoto,
             clause: versionClause,
             accord: accord.version,
@@ -496,7 +531,8 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
   // 6. Alerte « Apporteurs » : prénom + initiale seulement ; fail-soft, jamais bloquante.
   // Seulement si la demande a été appliquée : une fiche déjà publiée n'attend aucune relecture.
   // Et seulement si la photo n'a pas échoué : la fiche est alors revenue en arrière, rien à relire.
-  if (effet.appliquee && photo !== "echec") {
+  // En v2 la fiche est « en_apercu » : l'alerte part plus tard, au clic « C'est bon pour moi ».
+  if (effet.appliquee && photo !== "echec" && statutApresEnvoi === "a_valider") {
     await alerterPageEquipeAttendRelecture({
       memberId: effet.memberId,
       prenom: dossier.prenom,
@@ -504,5 +540,11 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
     }).catch(() => undefined);
   }
 
-  return { ok: true, photo, appliquee: effet.appliquee, avertissementsPhoto };
+  return {
+    ok: true,
+    photo,
+    memberId: effet.memberId,
+    appliquee: effet.appliquee,
+    avertissementsPhoto,
+  };
 }

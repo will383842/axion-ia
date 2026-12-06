@@ -9,7 +9,11 @@ import type { Metadata } from "next";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { lireVuePageEquipe } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import {
+  lireVuePageEquipe,
+  lireVuePageEquipeV2,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
 import {
   CLAUSE_PAGE_EQUIPE,
   CRITERES_PHOTO,
@@ -21,6 +25,7 @@ import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { FormulairePage } from "./FormulairePage";
+import { MaPageV2 } from "./MaPageV2";
 import { TEXTES_PAGE as T } from "./textes";
 
 export const dynamic = "force-dynamic";
@@ -33,12 +38,13 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
-export default async function MaPageApporteur({ params }: PageProps) {
+export default async function MaPageApporteur({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
@@ -69,6 +75,27 @@ export default async function MaPageApporteur({ params }: PageProps) {
         </a>
       </EspaceCadre>
     );
+  }
+
+  // « Ma page » v2 (interrupteur `equipe.ma_page_v2`) : formulaire pour les états « à remplir » ; les autres
+  // états gardent l'écran v1 tant que leurs fiches ne sont pas en ligne.
+  if (await maPageV2Active()) {
+    const vueV2 = await lireVuePageEquipeV2(dossier);
+    if (
+      vueV2.etat === "aucune" ||
+      vueV2.etat === "brouillon" ||
+      vueV2.etat === "retiree" ||
+      vueV2.etat === "photo_a_refaire"
+    ) {
+      return (
+        <MaPageV2
+          dossier={dossier}
+          jeton={jeton}
+          vue={vueV2}
+          recherche={(await searchParams) ?? {}}
+        />
+      );
+    }
   }
 
   const questions = QUESTIONNAIRES.apporteur.v1!.questions.map((q) => ({

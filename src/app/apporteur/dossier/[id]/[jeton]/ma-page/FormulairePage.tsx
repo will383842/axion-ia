@@ -11,6 +11,7 @@ import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 import { demanderMaPageAction } from "./actions";
+import { reduire } from "./reduire-photo";
 import { TEXTES_PAGE as T } from "./textes";
 
 export interface QuestionPage {
@@ -18,32 +19,6 @@ export interface QuestionPage {
   readonly libelle: string;
   readonly obligatoire: boolean;
   readonly max: number;
-}
-
-const COTE_MAX = 1600;
-const OCTETS_MAX = 5 * 1024 * 1024;
-
-/** Réduit la photo (côté long 1600 px, JPEG) ; en cas d'échec, garde l'original s'il passe la limite. */
-async function reduire(f: File): Promise<File | null> {
-  try {
-    const img = await createImageBitmap(f, { imageOrientation: "from-image" });
-    const k = Math.min(1, COTE_MAX / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = Math.round(img.width * k);
-    c.height = Math.round(img.height * k);
-    const ctx = c.getContext("2d");
-    if (ctx) {
-      // Fond blanc : un PNG transparent deviendrait noir en JPEG.
-      ctx.fillStyle = "white";
-      ctx.fillRect(0, 0, c.width, c.height);
-      ctx.drawImage(img, 0, 0, c.width, c.height);
-    }
-    const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.88));
-    if (blob && blob.size > 0) return new File([blob], "photo.jpg", { type: "image/jpeg" });
-  } catch {
-    /* navigateur sans réduction : l'original part tel quel s'il est assez léger */
-  }
-  return f.size <= OCTETS_MAX ? f : null;
 }
 
 const champ =

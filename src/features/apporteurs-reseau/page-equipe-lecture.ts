@@ -6,6 +6,8 @@ import "server-only";
  */
 import { prisma } from "@/lib/prisma";
 
+import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
+
 import type { DossierVue } from "./donnees";
 import { peutDemanderSaPage } from "./page-equipe-regles";
 import { retraitDe } from "./retrait";
@@ -68,4 +70,30 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
   // Fiche à valider sans photo ni motif : l'apporteur doit en envoyer une, jamais attendre une relecture.
   if (f.status !== "publie" && !f.photoStoragePath) return { ...base, etat: "photo_a_refaire" };
   return { ...base, etat: f.status === "publie" ? "en_ligne" : "en_relecture" };
+}
+
+/** Les états de l'écran « Ma page » v2 : ceux de la v1, plus le brouillon et l'aperçu chez la personne. */
+export type EtatPageEquipeV2 = EtatPageEquipe | "brouillon" | "en_apercu";
+
+export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
+  readonly etat: EtatPageEquipeV2;
+  readonly brouillon: BrouillonLu | null;
+}
+
+/** `lireVuePageEquipe` + le brouillon + les états `brouillon` (pas de fiche, brouillon présent) et `en_apercu`. */
+export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageEquipeV2> {
+  const vue = await lireVuePageEquipe(dossier);
+  if (!vue.eligible) return { ...vue, brouillon: null };
+  const brouillon = await lireBrouillon(dossier.id).catch(() => null);
+  if (vue.etat === "aucune") {
+    return { ...vue, etat: brouillon ? "brouillon" : "aucune", brouillon };
+  }
+  if (vue.etat === "en_relecture") {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: dossier.id },
+      select: { status: true },
+    });
+    if (f?.status === "en_apercu") return { ...vue, etat: "en_apercu", brouillon };
+  }
+  return { ...vue, brouillon };
 }
