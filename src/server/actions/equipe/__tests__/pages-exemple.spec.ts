@@ -84,4 +84,24 @@ describe("enregistrerPagesExempleAction", () => {
     expect(r.ok).toBe(false);
     expect(m.ss.upsert).not.toHaveBeenCalled();
   });
+
+  it("une page est « en ligne » seulement si publiée, sans effacement demandé, accord donné", async () => {
+    session("super_admin");
+    await enregistrerPagesExempleAction(null, fd("paul-nantes"));
+    expect(m.tm.findFirst.mock.calls[0]![0].where).toEqual({
+      slug: "paul-nantes",
+      status: "publie",
+      erasureRequestedAt: null,
+      publicationConsentAt: { not: null },
+    });
+  });
+
+  it("adresse de forme invalide : refus sans lire la base", async () => {
+    session("super_admin");
+    m.tm.findFirst.mockResolvedValue({ id: "t" });
+    const r = await enregistrerPagesExempleAction(null, fd("a_b"));
+    expect(r).toEqual({ ok: false, erreur: "Cette page n'est pas en ligne : a_b" });
+    expect(m.tm.findFirst).not.toHaveBeenCalled();
+    expect(m.ss.upsert).not.toHaveBeenCalled();
+  });
 });
