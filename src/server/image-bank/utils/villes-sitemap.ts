@@ -36,7 +36,11 @@ export const REGION_LABELS: Readonly<Record<string, string>> = {
 };
 
 /** Génère un bloc <url> Google Image Sitemap pour une ville. */
-export function buildVilleUrlBlock(v: VilleData, imageSlug: string): string {
+export function buildVilleUrlBlock(
+  v: VilleData,
+  imageSlug: string,
+  opts: { droitsReserves?: boolean } = {},
+): string {
   const region = REGION_LABELS[v.region] ?? v.region;
   const dept = v.departementLabel ?? v.departement;
   // V-11 P1-1 audit 2026-05-22 — Auparavant `/fr/ia-${v.slug}` (route inexistante)
@@ -57,8 +61,7 @@ export function buildVilleUrlBlock(v: VilleData, imageSlug: string): string {
       <image:title>${title}</image:title>
       <image:caption>${caption}</image:caption>
       <image:geo_location>${geo}</image:geo_location>
-      <image:license>${VILLES_LICENSE_URL}</image:license>
-    </image:image>
+${opts.droitsReserves ? "" : `      <image:license>${VILLES_LICENSE_URL}</image:license>\n`}    </image:image>
   </url>`;
 }
 
@@ -77,6 +80,8 @@ export function buildVillesSitemapXml(
   villes: ReadonlyArray<VilleData>,
   getImageSlug: (v: VilleData) => string,
   comment: string,
+  /** Image sous « tous droits réservés » : aucune `image:license` (jamais l'URL CC BY). */
+  estReservee: (imageSlug: string) => boolean = () => false,
 ): string {
   const byRegion = groupByRegion(villes);
   const urlBlocks: string[] = [];
@@ -85,7 +90,11 @@ export function buildVillesSitemapXml(
     const label = REGION_LABELS[region] ?? region;
     urlBlocks.push(`  <!-- === ${label.toUpperCase()} === -->`);
     for (const v of regionVilles) {
-      urlBlocks.push(buildVilleUrlBlock(v, getImageSlug(v)));
+      urlBlocks.push(
+        buildVilleUrlBlock(v, getImageSlug(v), {
+          droitsReserves: estReservee(getImageSlug(v)),
+        }),
+      );
     }
   }
 

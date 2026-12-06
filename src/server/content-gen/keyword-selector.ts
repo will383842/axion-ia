@@ -52,7 +52,7 @@ function selectFromMemory(vertical: string): string | null {
   if (source.length === 0) return null;
   const cle = pool.length > 0 ? mod : "__all";
   // Les sujets hors cible (cf. sujet-cible.ts) sont sautés ; si tout le pool est
-  // hors cible on rend null plutôt qu'un sujet ETI / luxe.
+  // hors cible on rend null plutôt qu'un sujet de luxe.
   for (let essai = 0; essai < source.length; essai++) {
     const idx = (inMemoryCounters.get(cle) ?? 0) % source.length;
     inMemoryCounters.set(cle, idx + 1);
