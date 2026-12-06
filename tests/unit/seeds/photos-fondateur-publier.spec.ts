@@ -21,14 +21,14 @@ describe("manifeste des photos du fondateur", () => {
   });
   it("refuse un alt trop court ou trop long", () => {
     const m = structuredClone(manifeste);
-    m.photos[0].alt_fr = "court";
-    m.photos[1].alt_fr = "x".repeat(126);
+    m.photos[0]!.alt_fr = "court";
+    m.photos[1]!.alt_fr = "x".repeat(126);
     expect(validerManifeste(m)).toHaveLength(2);
   });
   it("refuse les mots interdits et les montants", () => {
     for (const mauvais of ["Mise en situation de l'atelier", "image générée par IA", "IA générative", "dès 500 €"]) {
       const m = structuredClone(manifeste);
-      m.photos[2].legende_fr = mauvais;
+      m.photos[2]!.legende_fr = mauvais;
       expect(validerManifeste(m).length).toBeGreaterThan(0);
     }
   });

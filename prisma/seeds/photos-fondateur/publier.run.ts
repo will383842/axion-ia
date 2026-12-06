@@ -58,12 +58,12 @@ async function main(): Promise<number> {
             },
           },
         });
-        if (lignes.length !== 1) {
+        const image = lignes[0];
+        if (lignes.length !== 1 || !image) {
           console.log(`#${photo.numero} ${slug} trouvée:non (${lignes.length} résultat) → signalée, rien créé`);
           echecs++;
           continue;
         }
-        const image = lignes[0];
         const fr = image.translations.find((t) => t.languageCode === "fr");
         const en = image.translations.find((t) => t.languageCode === "en");
         const dejaPubliee = fr?.isPublished === true;
@@ -98,7 +98,7 @@ async function main(): Promise<number> {
             title: en.title,
             slug: en.slug,
             alt: photo.alt_en,
-            caption: photo.legende_en,
+            ...(photo.legende_en ? { caption: photo.legende_en } : {}),
           });
         }
         // 8. publication FR si pas déjà faite
