@@ -8,7 +8,9 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const m = vi.hoisted(() => ({ findFirst: vi.fn() }));
-vi.mock("@/lib/prisma", () => ({ prisma: { teamMember: { findFirst: m.findFirst } } }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: { teamMember: { findFirst: m.findFirst }, siteSetting: { findMany: async () => [] } },
+}));
 
 const racine = mkdtempSync(join(tmpdir(), "equipe-photo-route-"));
 process.env["TEAM_PHOTO_PUBLIC_PATH"] = racine;
@@ -57,7 +59,7 @@ describe("GET /equipe/photo/[fichier]", () => {
     expect(r.headers.get("cache-control")).toBe("public, max-age=300, s-maxage=300");
     expect(r.headers.get("x-content-type-options")).toBe("nosniff");
     expect(Buffer.from(await r.arrayBuffer()).toString()).toBe("octets-webp");
-    // la variante avec logo n'est pas servie tant que C2 n'est pas branchée
+    // interrupteur du logo éteint (aucun réglage) : la variante avec logo n'est pas servie
   });
 
   it("(2) avif : image/avif", async () => {
