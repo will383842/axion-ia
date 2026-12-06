@@ -20,6 +20,8 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
+import { demanderAmelioration } from "@/server/equipe/textes/demander";
+import { ecrireTextesOrigine } from "@/server/equipe/textes/ecrire";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
@@ -363,6 +365,15 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           memberId = cree.id;
         }
       }
+      // Textes d'origine, question par question (TXT-1), dans la MÊME transaction que la fiche. Seulement si la
+      // demande est appliquée : une fiche déjà publiée ne change pas. Les non-textes (langues…) sont ignorés par TXT-1.
+      if (questionnaireV2 && !publiee) {
+        const plat: Record<string, string> = {};
+        for (const [cle, valeur] of Object.entries({ ...v.commun, ...v.categorie })) {
+          if (typeof valeur === "string") plat[cle] = valeur;
+        }
+        await ecrireTextesOrigine(tx, memberId, plat);
+      }
       // Plus de double chemin : l'invitation e-mail encore active pour la même adresse est révoquée (plan, PR 3, §5).
       if (emailHash) {
         await t.teamQuestionnaireInvite.updateMany({
@@ -534,6 +545,16 @@ export async function demanderMaPage(entree: DemandePage): Promise<ResultatDeman
           .catch(() => undefined);
       }
     }
+  }
+
+  // 5 bis. Amélioration automatique des textes (RED-1c) : APRÈS la transaction, sans jamais bloquer l'envoi.
+  // La fiche reste « en_apercu » ; l'alerte à Will part au clic « C'est bon pour moi », pas ici.
+  if (questionnaireV2 && effet.appliquee) {
+    await demanderAmelioration({
+      memberId: effet.memberId,
+      origine: "envoi_reponses",
+      demandePar: "personne",
+    }).catch(() => undefined);
   }
 
   // 6. Alerte « Apporteurs » : prénom + initiale seulement ; fail-soft, jamais bloquante.

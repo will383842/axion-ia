@@ -16,6 +16,7 @@
 import { extractClaims, MAX_CLAIMS_PER_ARTICLE } from "../fact-check/claims-extractor";
 import { texteVerifie } from "../plan-365/publication-auto";
 import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
+import { derogationReservesValide, resumeDerogation } from "../fact-check/derogation-reserves";
 import { CLE_COUPE_CIRCUIT } from "./coupe-circuit";
 import {
   contenuDepuisSortie,
@@ -130,7 +131,10 @@ export type ResultatDerogation =
 
 /**
  * Dérogation pour un contenu VALIDÉ PAR UN HUMAIN. Toutes les conditions, sinon refus :
- *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie) ;
+ *  1. la vérification des faits a réussi (preuve `factCheckClaudePasse` dans la sortie), OU un
+ *     super_admin a posé le marqueur « publier malgré les réserves » (`derogationReserves`, décision
+ *     du 2026-12-06) : seul cas où la preuve manque, et seulement si la vérification a rendu « avec
+ *     réserve » (0 contredite). Le marqueur ne simule jamais la preuve ;
  *  2. aucun critère de la porte n'est en « echec » ;
  *  3. les seuls motifs restants sont des critères JAMAIS ÉCRITS (`criteresAbsents`) : un critère
  *     écrit mais non évalué, des réglages illisibles, une table absente… bloquent toujours ;
@@ -140,10 +144,16 @@ export type ResultatDerogation =
 export function evaluerDerogationHumaine(
   verdict: VerdictPorte,
   sortie: unknown,
+  validePar?: string | null,
 ): ResultatDerogation {
   const refus = (r: string): ResultatDerogation => ({ accordee: false, refus: r });
   if (verdict.verdict === "publiable") return refus("verdict déjà publiable : pas de dérogation");
-  if (!factCheckClaudePasse(sortie)) return refus("vérification des faits absente ou non réussie");
+  const reserves = factCheckClaudePasse(sortie)
+    ? null
+    : derogationReservesValide(sortie, validePar);
+  if (!factCheckClaudePasse(sortie) && !reserves) {
+    return refus("vérification des faits absente ou non réussie");
+  }
   const echecs = verdict.criteres.filter((c) => c.statut === "echec").map((c) => c.id);
   if (echecs.length > 0) return refus(`critère(s) en échec : ${echecs.join(", ")}`);
   const absents = new Set(verdict.criteresAbsents);
@@ -164,7 +174,9 @@ export function evaluerDerogationHumaine(
     accordee: true,
     criteresTolerees: tolerees,
     motif:
-      `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}` +
+      (reserves
+        ? `${resumeDerogation(reserves)}. Aucun critère en échec, note ${verdict.note} ≥ ${seuil}`
+        : `Validé par un humain, faits vérifiés, aucun critère en échec, note ${verdict.note} ≥ ${seuil}`) +
       (tolerees.length > 0
         ? `. Critères jamais écrits au registre : ${tolerees.join(", ")}.`
         : ". Aucun critère manquant ; note sous le seuil de publication seulement."),
@@ -285,9 +297,17 @@ export async function appliquerPointFinal(
     const validePar = typeof entree.validePar === "string" ? entree.validePar.trim() : "";
     const derogation =
       validePar !== "" && reglagesLisibles && verdict.verdict !== "publiable"
-        ? evaluerDerogationHumaine(verdict, entree.sortie)
+        ? evaluerDerogationHumaine(verdict, entree.sortie, validePar)
         : null;
     const accordee = derogation !== null && derogation.accordee ? derogation : null;
+    // Dérogation « malgré les réserves » : consignée au verdict même quand la porte dit « publiable »
+    // (la décision humaine sur des faits non vérifiés doit se lire dans le verdict, jamais s'effacer).
+    const reservesPosees =
+      validePar !== "" && !factCheckClaudePasse(entree.sortie)
+        ? derogationReservesValide(entree.sortie, validePar)
+        : null;
+    const motifConsigne =
+      accordee?.motif ?? (reservesPosees ? resumeDerogation(reservesPosees) : null);
     try {
       const ligne = ligneDepuisVerdict(entree.jobId, contenu, verdict, "reel");
       await deps.ecrireVerdict(
@@ -299,9 +319,15 @@ export async function appliquerPointFinal(
                 toleres: verdict.motifs.map((m) => ({ id: m.id, raison: m.raison })),
               },
               decidePar: validePar.slice(0, 255),
-              motifDerogation: accordee.motif.slice(0, 600),
+              motifDerogation: (motifConsigne ?? accordee.motif).slice(0, 600),
             }
-          : ligne,
+          : reservesPosees && motifConsigne
+            ? {
+                ...ligne,
+                decidePar: validePar.slice(0, 255),
+                motifDerogation: motifConsigne.slice(0, 600),
+              }
+            : ligne,
       );
     } catch (e) {
       // Échec fermé : pas de trace du verdict, pas de publication.

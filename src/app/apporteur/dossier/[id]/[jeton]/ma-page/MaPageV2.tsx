@@ -149,10 +149,18 @@ export function MaPageV2({
           </ul>
         </div>
       ) : null}
+      {vue.etat === "accord_a_renouveler" ? (
+        <section className="bg-sand mt-4 rounded-2xl p-4" aria-labelledby="accord-a-renouveler">
+          <h2 id="accord-a-renouveler" className="font-serif text-[20px] font-medium">
+            {T.accordTitre}
+          </h2>
+          <p className="mt-1 text-[16px] leading-relaxed">{T.accordTexte}</p>
+        </section>
+      ) : null}
       <FormulaireMaPageV2
         id={dossier.id}
         jeton={jeton}
-        brouillon={vue.brouillon}
+        brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
       />
       <a

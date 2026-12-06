@@ -102,3 +102,21 @@ export function questionsAmeliorables(): string[] {
     s.questions.filter((id) => !(s.questionsNonAmeliorables ?? []).includes(id)),
   );
 }
+
+/**
+ * Titre d'une section, `{Prénom}` et les variantes `{féminin|masculin}` remplis.
+ * Accord « f » : première variante ; « m » ou « n » : seconde.
+ */
+export function titreDeSection(
+  id: SectionPage,
+  prenom: string,
+  accord: "f" | "m" | "n",
+  lieu = "",
+): string {
+  const def = SECTIONS_PAGE.find((s) => s.id === id);
+  if (!def) return "";
+  return def.titre
+    .replace(/\{Prénom\}/g, prenom)
+    .replace(/\{Lieu\}/g, lieu)
+    .replace(/\{([^{}|]+)\|([^{}|]+)\}/g, (_m, f: string, m: string) => (accord === "f" ? f : m));
+}

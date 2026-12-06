@@ -376,6 +376,7 @@ export async function discoverNewCalendlyEvents(
       ...(utm.utmMedium ? { utmMedium: utm.utmMedium } : {}),
       ...(utm.utmCampaign ? { utmCampaign: utm.utmCampaign } : {}),
       ...(utm.utmContent ? { utmContent: utm.utmContent } : {}),
+      ...(utm.utmTerm ? { utmTerm: utm.utmTerm } : {}),
       rawPayload: ev as never,
     };
 
