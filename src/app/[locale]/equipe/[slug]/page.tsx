@@ -136,6 +136,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         locale,
         path: `/equipe/${slug}`,
         title: `${profile.displayName} · ${libelleAuteur} · Axion-IA.com`,
+        description: `${profile.displayName}, ${libelleAuteur}. ${profile.displayName} est un personnage éditorial fictif d'Axion-IA.com.`,
         alternates: { fr: `/equipe/${slug}` },
       })),
       robots: { index: false, follow: true },
