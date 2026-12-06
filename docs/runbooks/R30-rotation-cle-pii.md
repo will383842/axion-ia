@@ -3,16 +3,38 @@
 > Chantier #2464, point 27. Script : `scripts/securite/rotation-cle-pii.ts`. Registre : `src/lib/pii-colonnes-chiffrees.ts`.
 > Dépôt public : aucune clé, aucune valeur dans ce fichier. Les clés vivent dans Coolify et dans le coffre du fondateur.
 
-## ⛔ À lire en premier : l'ancienne clé ne peut PAS être retirée tant que tout le dépôt n'est pas couvert
+## ⛔ À lire en premier : l'ancienne clé ne peut PAS être retirée tant que tout n'est pas réécrit
 
-`PII_ENCRYPTION_KEY` chiffre **toute** l'application (des dizaines de fichiers), pas seulement les apporteurs.
-Le registre ne couvre aujourd'hui que **les tables d'apporteurs** (`apporteurs_reseau`, `presentations_entreprise`,
-`apporteur_messages_recus`, `pieces_apporteur_contenus`, `apporteur_changements_iban`, `apporteur_changements_iban_rib`,
-`apporteur_iban_historique`). Le reste du dépôt entre dans le même registre dans un lot à part.
+`PII_ENCRYPTION_KEY` chiffre **toute** l'application, pas seulement les apporteurs.
 
-Conséquence : le script peut afficher « 0 à traiter » alors que d'autres tables sont encore chiffrées avec l'ancienne
-clé. **Retirer l'ancienne clé avant que le registre soit global rend ces données illisibles pour toujours.**
-La phase D est interdite tant que le registre n'est pas déclaré global.
+**Blocage 1, état après PR-2** : le registre couvre maintenant les tables d'apporteurs ET les autres colonnes relevées
+dans le schéma et le code (soumissions, candidatures, podcast, formateurs, stagiaires, notes client, comptes rendus,
+tour de France, audit terrain, 2FA des administrateurs, pièces binaires AXB1…). Il reste **trois familles lues et
+comptées par le script, mais PAS réécrites** : colonnes JSON (`rapportAvantAudit.propositionsFiche`, `setting.value`,
+`questionnaire.reponses`) et colonne à clé primaire composée (`transcriptionSegment.texte`, ignorée, signalée « IGNORÉE »).
+Leur réécriture est reportée à PR-3. Le script écrit « NON RÉÉCRITE » dans le journal.
+
+Conséquence : tant que ces colonnes portent du chiffré sous l'ancienne clé, **retirer l'ancienne clé les rend illisibles
+pour toujours.** La phase D reste interdite jusqu'à PR-3. Hors base, deux chiffrés ne sont pas couverts non plus : les
+codes à usage unique en file (Redis, durée courte, expirent d'eux-mêmes) et les morceaux de son visio (R2, à traiter
+à part). Voir l'en-tête de `src/lib/pii-colonnes-chiffrees.ts`.
+
+### Inventaire (lecture seule) : à lancer avant la phase C et avant la phase D
+
+`pnpm tsx scripts/securite/inventaire-colonnes-chiffrees.ts` (avec `DATABASE_URL`, sans clé). Il compte, par
+`table.colonne`, les valeurs qui commencent par `enc:v1:` ou `enc:v2:`, celles qui les contiennent, et les binaires
+`AXB1`. Il n'affiche que des noms et des comptes. Il sort en **code 1** si une colonne porte du chiffré sans figurer
+au registre, ou si une entrée du registre ne correspond à aucun champ du schéma. Dans ce cas : ajouter la colonne au
+registre (après avoir vérifié son AAD dans le code qui écrit), jamais l'ignorer.
+
+### Mode contrôle : prouver que la rotation ne change aucun clair
+
+`pnpm tsx scripts/securite/rotation-cle-pii.ts --controle` (incompatible avec `--appliquer`, n'écrit rien). Pour
+chaque colonne : nombre de valeurs lisibles et empreinte SHA-256 de tous les clairs, triés par identifiant, calculée en
+mémoire ; plus une « EMPREINTE GLOBALE ». Rien de clair n'est affiché. Les valeurs illisibles sont comptées, jamais
+hachées. **Lancer le contrôle juste avant la phase C et juste après : les empreintes doivent être identiques**, même
+si tous les chiffrés ont changé. `PII_CONTROLE_SEL` (facultatif, valeur secrète jetable) transforme l'empreinte en
+HMAC pour qu'elle ne permette pas de tester des clairs devinés ; la poser identique avant et après, ne pas la conserver.
 
 ## Blocage 2 LEVÉ (PR-1) : les quatre empreintes HMAC lisent `PII_EMPREINTE_SECRET`
 
@@ -66,12 +88,17 @@ Depuis un clone du dépôt, avec `DATABASE_URL` de production, `PII_ENCRYPTION_K
    `20261128201000_apporteurs_rotation_rib` doit être en ligne (sortie du garde des RIB joints).
    Le script remet `majAt` (`@updatedAt`) tel quel sur `apporteur_reseau` et `presentation_entreprise` : la rotation
    n'est pas une activité de la personne et ne doit pas remettre à zéro le compteur d'inactivité de la purge RGPD.
-5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre.
+   Quand une table a un champ `@updatedAt` ou équivalent (`majAt` du registre), il est remis tel quel. Si une ligne
+   a été mise à jour en SQL brut (`now()`), la comparaison à la milliseconde peut produire un « conflit » : sans
+   danger (rien n'est écrasé, la ligne est listée par identifiant) ; relancer.
+5. Rejouer l'essai : il doit afficher **0 `lecture` et 0 `illisibles`** pour chaque table du registre réécrivable.
+6. Relancer `--controle` : empreintes identiques à celles d'avant.
 
 ## Phase D — Retirer l'ancienne clé (SEULEMENT si tout le registre global est à 0)
 
-Conditions, toutes : le registre couvre **tout le dépôt** (voir l'avertissement en tête) ; l'essai affiche 0 `lecture`
-et 0 `illisibles` sur **toutes** les tables ; plus aucune ligne n'a été écrite avec l'ancienne clé depuis la phase B.
+Conditions, toutes : l'inventaire sort sans erreur ; les colonnes JSON et à clé composée sont réécrites (PR-3) ; l'essai
+affiche 0 `lecture` et 0 `illisibles` sur **toutes** les tables, sans ligne « NON RÉÉCRITE » ni « IGNORÉE » restante ;
+les empreintes de `--controle` sont identiques à celles d'avant ; plus aucune ligne n'a été écrite avec l'ancienne clé depuis la phase B.
 
 1. Retirer l'ancienne clé de `PII_ENCRYPTION_KEYS_LECTURE` sur app et worker, redémarrer.
 2. Garder l'ancienne clé **hors ligne** (coffre) un an : une sauvegarde antérieure à la phase B n'est lisible qu'avec elle.
