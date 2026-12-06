@@ -152,8 +152,6 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
       ],
-      // LECTURE seule du journal des envois (colonne « Page » de la liste), aucun envoi ici.
-      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
