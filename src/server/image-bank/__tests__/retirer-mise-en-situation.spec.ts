@@ -4,7 +4,7 @@ import {
   analyserArguments,
   nettoyerErreur,
   retirerPrefixe,
-} from "../../../prisma/seeds/image-bank/retirer-mise-en-situation.logic";
+} from "../../../../prisma/seeds/image-bank/retirer-mise-en-situation.logic";
 
 describe("retirerPrefixe", () => {
   it("retire le préfixe et remet la majuscule", () => {
