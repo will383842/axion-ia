@@ -1,0 +1,167 @@
+// MISE EN LIGNE D'UNE PAGE DE COLLABORATEUR (PUB-1a), COMME UN VRAI UTILISATEUR DANS UN NAVIGATEUR.
+// DONNÉES ENTIÈREMENT FICTIVES — aucune requête vers la production, aucun envoi réel.
+//
+//   graine : fiche « à valider » (Camille, Lyon, 69), liée à un dossier fictif, photo validée, accord v2 ;
+//   console : « Valider et mettre en ligne » ;
+//   public : la page répond 200, robots `index` (pas `noindex`), plan du site, liste et carte la montrent.
+//
+// Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `apporteur-parcours-complet`).
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+
+import { PrismaClient } from "../../prisma/generated/client/index.js";
+import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
+
+const prisma = new PrismaClient();
+
+const SLUG = "camille-lyon";
+const JETON = `e2e${randomUUID().replaceAll("-", "").slice(0, 16)}`;
+const ACCORD_V2 = "team-publication-apporteur-v2";
+const PHOTO_DEMO = join(
+  process.cwd(),
+  "public/images/axion-ia-williams-jullin-discussion-atelier-bureau-thumb.webp",
+);
+
+/** Même résolution que `racinePublique()` (hors production : `.reviews-media/equipe`). */
+const RACINE_PHOTOS = resolve(
+  process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(process.cwd(), ".reviews-media", "equipe"),
+);
+
+const texte = (n: number): string =>
+  "Je rencontre des dirigeants de PME et je les aide à voir où l'IA leur fait gagner du temps. "
+    .repeat(10)
+    .slice(0, n);
+
+let dossierId = "";
+
+async function semer(): Promise<void> {
+  const dossier = await prisma.apporteurReseau.create({
+    data: {
+      prenom: "Camille",
+      nom: "Exemplaire",
+      email: `camille.pub1a.${Date.now()}@exemple.invalid`,
+      emailHash: randomUUID().replaceAll("-", "").padEnd(64, "0"),
+    },
+    select: { id: true },
+  });
+  dossierId = dossier.id;
+
+  const source = await readFile(PHOTO_DEMO);
+  await mkdir(RACINE_PHOTOS, { recursive: true });
+  await writeFile(
+    join(RACINE_PHOTOS, `${JETON}-256.webp`),
+    await sharp(source).resize(256, 256, { fit: "cover" }).webp().toBuffer(),
+  );
+  await writeFile(
+    join(RACINE_PHOTOS, `${JETON}-1024.webp`),
+    await sharp(source).resize(1024, 1280, { fit: "cover" }).webp().toBuffer(),
+  );
+
+  const maintenant = new Date();
+  await prisma.teamMember.create({
+    data: {
+      slug: SLUG,
+      category: "apporteur",
+      status: "a_valider",
+      firstName: "Camille",
+      jobTitle: "Je fais connaître Axion-IA.com aux dirigeants de PME",
+      bioMd: texte(320),
+      languages: ["français"],
+      questionnaireVersion: "v2",
+      categoryAnswers: {
+        commun: { presenteeComme: "collaboratrice" },
+        categorie: {
+          etape_1_periode: "2009 – 2024",
+          etape_1_texte: "Cheffe d'agence dans le négoce de matériaux, à Vénissieux",
+          chemin_ia: texte(130),
+        },
+      },
+      citySlug: "lyon",
+      departmentCode: "69",
+      locationLabel: "Lyon (69)",
+      afficherVille: true,
+      // Sans CARTE-1, la carte lit encore les coordonnées.
+      latitude: 45.76,
+      longitude: 4.84,
+      publicationConsentAt: maintenant,
+      publicationConsentVersion: ACCORD_V2,
+      consentSource: "questionnaire",
+      photoKind: "reelle",
+      photoEtat: "validee",
+      photoConsentAt: maintenant,
+      photoValideeAt: maintenant,
+      photoUrl256: `/api/equipe/photo/${JETON}/256`,
+      photoUrl1024: `/api/equipe/photo/${JETON}/1024`,
+      apporteurReseauId: dossierId,
+    },
+  });
+}
+
+async function nettoyer(): Promise<void> {
+  await prisma.teamMemberEvent
+    .deleteMany({ where: { member: { slug: SLUG } } })
+    .catch(() => undefined);
+  await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
+  if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
+  await rm(join(RACINE_PHOTOS, `${JETON}-256.webp`), { force: true });
+  await rm(join(RACINE_PHOTOS, `${JETON}-1024.webp`), { force: true });
+}
+
+test.describe("mise en ligne d'une page de collaborateur", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+  test.beforeAll(async () => {
+    await nettoyer();
+    await semer();
+  });
+  test.afterAll(async () => {
+    await nettoyer();
+    await prisma.$disconnect();
+  });
+
+  test("Will valide : la page est en ligne, indexable, dans le plan du site, la liste et la carte", async ({
+    page,
+    request,
+  }) => {
+    try {
+      await loginAsAdmin(page);
+    } catch (e) {
+      if (baseSemeeAttendue()) throw e;
+      test.skip(true, "Base non semée : connexion admin impossible.");
+    }
+
+    // Avant : la page n'existe pas pour le public.
+    expect((await request.get(`/fr/equipe/${SLUG}`)).status()).toBe(404);
+
+    await page.goto(`/fr/${ADMIN_PREFIX}/collaborateurs/a-valider`, {
+      waitUntil: "domcontentloaded",
+    });
+    const fiche = page.locator("article").filter({ hasText: "Camille" }).first();
+    await expect(fiche).toBeVisible();
+    await fiche.getByRole("button", { name: "Valider et mettre en ligne" }).click();
+    await expect(
+      page.getByText("Page en ligne. Cache vidé, plan du site et liste à jour."),
+    ).toBeVisible();
+
+    // La page : 200, `index` et pas `noindex`.
+    const reponse = await request.get(`/fr/equipe/${SLUG}`);
+    expect(reponse.status()).toBe(200);
+    const html = await reponse.text();
+    const robots = html.match(/<meta name="robots" content="([^"]*)"/)?.[1] ?? "";
+    expect(robots).toContain("index");
+    expect(robots).not.toContain("noindex");
+
+    // Le plan du site.
+    const plan = await request.get("/sitemap/pages.xml");
+    expect(plan.status()).toBe(200);
+    expect(await plan.text()).toContain(`/fr/equipe/${SLUG}`);
+
+    // La liste ET la carte.
+    const liste = await (await request.get("/fr/equipe")).text();
+    const liens = liste.match(new RegExp(`href="/fr/equipe/${SLUG}"`, "g")) ?? [];
+    expect(liens.length).toBeGreaterThanOrEqual(2);
+  });
+});

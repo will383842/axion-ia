@@ -60,6 +60,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
 
 const existant = (over: Record<string, unknown> = {}) => ({
   id: ID,
+  apporteurReseauId: null,
   slug: "julie",
   status: "brouillon",
   category: "developpeur",
