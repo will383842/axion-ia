@@ -80,6 +80,7 @@ import { startChatbotIngestWorker } from "./workers/chatbot-ingest-worker";
 // Chantier visio (PR 4) — balayage du dossier client (sous DOSSIER_BALAYAGE_ENABLED) et de l'enregistreur (toujours).
 import { startVisioBalayageWorker } from "./workers/visio-balayage-worker";
 import { startAvisWorker } from "./workers/avis-worker";
+import { startPagesCollaborateursWorker } from "./workers/content-pages-collaborateurs-worker";
 import { startSeoPilotageWorker } from "./workers/seo-pilotage-worker";
 import { startChaineSuiviWorker } from "./workers/content-suivi-worker";
 import { startChaineAnalyseWorker } from "./workers/content-chaine-analyse-worker";
@@ -218,6 +219,9 @@ async function main() {
     // défaut : sans interrupteur `avis.demandes.*` allumé (et date `depuis`), le passage ne crée ni
     // n'envoie rien ; table absente (worker plus récent que la migration) ⇒ journal, aucun envoi.
     startAvisWorker(),
+    // Pages des collaborateurs (RED-1b) — TOUJOURS démarré, ÉTEINT par défaut : sans
+    // `equipe.redaction_auto` la tâche ne lit rien et n'appelle rien.
+    startPagesCollaborateursWorker(),
     // Pilotage SEO (P4) — TOUJOURS démarré, ÉTEINT par défaut : sans `CONTENT_PILOTAGE_SEO="true"`
     // chaque tâche sort sans rien lire ni appeler ; une table absente (fenêtre app/worker) fait sauter.
     // Panel GEO (P11) injecté ici (zone du contenu automatisé) : éteint par défaut, trois verrous.

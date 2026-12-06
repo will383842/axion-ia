@@ -519,3 +519,14 @@ export interface SiteRouteDiscoveryJobData {
 export interface SiteRouteGscJobData {
   tick: string;
 }
+
+/**
+ * Pages des collaborateurs — file `equipe-textes`. Charge sans contenu ni nom ; `tache` libre :
+ * `ameliorer` aujourd'hui, `similarite` en V1b ; une valeur inconnue est journalisée et ignorée.
+ */
+export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
+
+export interface EquipeTextesJobData {
+  readonly tache: string;
+  readonly ameliorationId: string;
+}

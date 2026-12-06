@@ -43,6 +43,7 @@ import {
 } from "@/server/seo-pilotage/planification";
 import { AVIS_INVITATIONS_JOB_NAME, AVIS_QUEUE_NAME } from "@/lib/reviews/demandes-avis";
 import { getBullConnection, isBullmqDisabled } from "./connection";
+import { EQUIPE_TEXTES_QUEUE_NAME } from "./types";
 import { resoudreMode, garerPourValidation } from "@/server/email/outbox-service";
 import { verdictAvantEnvoi, signalerRetenue, type MotifRetenue } from "@/server/email/suppression";
 import { estSollicitationSoumiseAOpposition } from "@/server/email/verdict-envoi";
@@ -81,6 +82,7 @@ import type {
   AlertesClientsCronJobData,
   VisioBalayageJobData,
   AvisJobData,
+  EquipeTextesJobData,
   SeoPilotageJobData,
   ChaineAnalyseJobData,
   ChaineSuiviJobData,
@@ -410,6 +412,22 @@ export const casReecritureQueue: Queue<FileReecritureCasJobData> | null = connec
         attempts: 1,
         removeOnComplete: { age: 24 * 3600, count: 50 },
         removeOnFail: { age: 7 * 24 * 3600, count: 100 },
+      },
+    })
+  : null;
+
+/**
+ * Pages des collaborateurs — file `equipe-textes` (amélioration des textes ; similarité en V1b).
+ * Aucun cron : une tâche par demande. `attempts: 1` : une boucle d'erreurs coûterait de l'argent.
+ */
+export const equipeTextesQueue: Queue<EquipeTextesJobData> | null = connection
+  ? new Queue<EquipeTextesJobData>(EQUIPE_TEXTES_QUEUE_NAME, {
+      connection,
+      defaultJobOptions: {
+        ...defaultJobOptions,
+        attempts: 1,
+        removeOnComplete: { age: 24 * 3600, count: 200 },
+        removeOnFail: { age: 7 * 24 * 3600, count: 200 },
       },
     })
   : null;
