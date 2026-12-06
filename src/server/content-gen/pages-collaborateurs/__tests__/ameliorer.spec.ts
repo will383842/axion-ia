@@ -197,6 +197,19 @@ describe("executerAmelioration", () => {
     );
   });
 
+  it("(8b) plafond atteint avant le contrôle : un seul appel au modèle, repli plafond_mois", async () => {
+    const { db, modele, deps } = fabrique();
+    heureux(modele);
+    verifierPlafonds
+      .mockResolvedValueOnce({ ok: true })
+      .mockResolvedValueOnce({ ok: false, motif: "plafond_mois" });
+    expect(await executerAmelioration("a1", deps)).toBe("repli");
+    expect(modele).toHaveBeenCalledTimes(1);
+    expect(db.teamPageAmelioration.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: expect.objectContaining({ motif: "plafond_mois" }) }),
+    );
+  });
+
   it("(9) deuxième exécution du même id : ignoree", async () => {
     const { modele, deps, db } = fabrique({ etat: "terminee" });
     expect(await executerAmelioration("a1", deps)).toBe("ignoree");
