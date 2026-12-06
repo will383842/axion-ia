@@ -28,17 +28,24 @@ describe("generators/ : Manon est une plume IA déclarée", () => {
   );
 });
 
-describe("generators/ : cible PME, pas ETI ni grandes entreprises", () => {
-  it("blog-article ne vise ni « PME/ETI » ni « ETI/GE »", () => {
+describe("generators/ : toutes les organisations, sans étiquette collée", () => {
+  it("blog-article ne colle ni « PME/ETI » ni « ETI/GE »", () => {
     const s = lire("blog-article.ts");
     expect(s).not.toContain("PME/ETI");
     expect(s).not.toContain("ETI/GE");
   });
 
-  it("ville-hub-copy n'a plus de persona ETI ni grandes entreprises", () => {
+  it("ville-hub-copy porte les personas ETI, grand groupe et administration", () => {
     const s = lire("ville-hub-copy.ts");
-    expect(s).not.toMatch(/\*\*ETI\*\*/);
-    expect(s).not.toMatch(/\*\*Grandes entreprises\*\*/);
+    expect(s).toMatch(/\*\*ETI\*\*/);
+    expect(s).toMatch(/\*\*Grand groupe\*\*/);
+    expect(s).toMatch(/\*\*Administration, collectivité ou service de l'État\*\*/);
+  });
+
+  it("blog-article ne force plus « pour PME » quand la taille est ETI ou grand groupe", () => {
+    const s = lire("blog-article.ts");
+    expect(s).toContain("LIBELLE_AUDIENCE_SUJET");
+    expect(s).not.toMatch(/=== "TPE" \? " pour TPE" : " pour PME"/);
   });
 });
 

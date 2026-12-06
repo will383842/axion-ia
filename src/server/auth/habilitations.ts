@@ -143,7 +143,15 @@ export type ActeEngageant =
    * litige) que la fraude vise : l'acte d'une seule personne. Un `admin` voit la prime et ne peut ni
    * la valider ni la refuser.
    */
-  | "valider_prime";
+  | "valider_prime"
+  /**
+   * Décider l'envoi de l'annonce par e-mail d'un challenge DÉJÀ publié avant la fonction (fiche A6).
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. Le geste écrit la décision ;
+   * l'e-mail part ensuite du worker, une seule fois par apporteur. Un message à tout le réseau ne se
+   * décide pas à plusieurs niveaux de rôle : `admin` ne peut pas le poser.
+   */
+  | "decider_annonce";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -321,6 +329,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   // Règle du dirigeant : rôle le plus élevé. `admin` n'y figure PAS, volontairement.
   valider_changement_iban: ["super_admin"],
   valider_prime: ["super_admin"],
+  decider_annonce: ["super_admin"],
 };
 
 /**
@@ -365,6 +374,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
     "acte réservé au rôle le plus élevé (super administrateur).",
   valider_prime:
     "Valider une prime de challenge fait sortir de l'argent vers un apporteur : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  decider_annonce:
+    "Annoncer un challenge par e-mail à tout le réseau d'apporteurs ne se décide qu'une fois : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
 };
 

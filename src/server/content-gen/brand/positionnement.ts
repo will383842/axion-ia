@@ -15,13 +15,14 @@ import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 export const MARQUEUR_POSITIONNEMENT = "POSITIONNEMENT AXION-IA";
 
 /** Lignes communes : forme interdite et fond interdit (bloqué automatiquement). */
-const LIGNES_INTERDITS = `Cible : les PME ; écrire « PME » dans un titre et « TPE et PME » dans le texte (permis). Ne présentez jamais les offres comme destinées aux entreprises de taille intermédiaire ni aux grands groupes.
+const LIGNES_INTERDITS = `Public : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité. Chaque texte parle à un public précis, avec ses mots. Écrire « PME » dans un titre seulement si le texte vise vraiment des PME ; jamais « PME seulement ».
+Promesse interdite : aucune promesse sur les marchés publics ou les appels d'offres (ni gain, ni aide à y répondre, ni avantage).
 Forme interdite : l'étiquette abrégée qui colle « TPE » et « PME » par une barre oblique ou un tiret, tout slogan, la phrase « vous entendez parler d'IA partout… nous si » ou sa paraphrase proche, la même accroche que d'autres articles. Suis l'ANGLE D'ENTRÉE donné dans la consigne.
 Fond interdit (bloqué automatiquement, l'article part en relecture), y compris dans le titre, la méta, la réponse directe, la FAQ, le point clé et l'avis : Qualiopi ; CPF, Mon Compte Formation, RNCP ; financement « à 100 % », « intégral » ou « gratuit » ; OPCO ou France Travail ; partenariat, label ou client nommé ; cas client, témoignage ou résultat chiffré attribué à Axion-IA ; statistique attribuée à Axion-IA ; « garanti », « sans risque » ; une ville comme base d'Axion-IA (Axion-IA intervient partout en France) ; Grenoble ; réservation ou paiement en ligne ; TVA non facturée.`;
 
 export const BLOC_POSITIONNEMENT = `## ${MARQUEUR_POSITIONNEMENT} — À FAIRE SENTIR, JAMAIS À RÉCITER
 Message principal d'Axion-IA, à faire sentir sans le réciter : « Le partenaire IA de bout en bout des PME : on chiffre, on forme, on met en place. »
-Lecteur : dirigeant d'une petite ou moyenne entreprise française. Il entend parler d'IA partout et ne sait pas par où commencer. Il cherche du temps gagné, de la marge ou du chiffre d'affaires, pas de la théorie.
+Lecteur : le décideur du public visé par l'article (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État). Il entend parler d'IA partout et ne sait pas par où commencer. Il cherche du temps gagné, de la marge ou du chiffre d'affaires, pas de la théorie.
 Sujet de fond : le DÉPLOIEMENT concret de l'IA dans l'entreprise (quels usages, dans quel ordre, avec quel effort), jamais l'IA en général.
 La démarche d'Axion-IA, à faire comprendre par le fond de l'article et non par un encart publicitaire : un Diagnostic IA gratuit de 45 minutes, sans engagement, en visio ou par téléphone ; l'offre phare, « La Journée IA » : un audit de l'entreprise le matin (en général de deux à quatre heures), la formation des équipes l'après-midi, des gains repérés et classés par priorité pendant la journée, puis le rapport complet, qui les chiffre en heures et en euros, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés (jamais de prix en chiffres, ni d'acompte, ni de frais de déplacement) ; seules durées chiffrées autorisées : l'audit (deux à quatre heures), la formation de 4 heures l'après-midi, le rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés et le Diagnostic IA de 45 minutes ; une liste priorisée, d'abord ce qui apporte le plus de valeur pour l'effort et ce qui se met en place le plus vite ; puis un déploiement étendu étape par étape. Axion-IA s'occupe de la mise en place : ne suggère jamais au lecteur de le faire seul.
 Montre, n'annonce pas : un métier précis, une tâche réelle, un outil nommé, un ordre de grandeur honnête d'effort, un premier pas possible cette semaine.
@@ -30,7 +31,7 @@ Un seul appel à l'action, en fin d'article : proposer le Diagnostic IA gratuit 
 
 export const BLOC_POSITIONNEMENT_ACTUALITE = `## ${MARQUEUR_POSITIONNEMENT} — ACTUALITÉ
 ${LIGNES_INTERDITS}
-Termine par un court paragraphe sur ce que l'actualité change concrètement pour une entreprise de quelques dizaines de personnes, et le premier usage raisonnable à envisager, sans promotion.`;
+Termine par un court paragraphe sur ce que l'actualité change concrètement pour le public visé par l'article (la taille et le secteur de l'organisation), et le premier usage raisonnable à envisager, sans promotion.`;
 
 /** Les 8 angles d'entrée possibles pour ouvrir un article. */
 export const ANGLES_ENTREE: readonly string[] = [
@@ -71,11 +72,10 @@ export function consigneAngle(graine: string): string {
 }
 
 /**
- * Taille d'audience envoyée aux prompts : les offres publiques visent les PME
- * (et les TPE), jamais les ETI ni les grandes entreprises (audit d'harmonie du
- * 08/11/2026). ETI et grande entreprise sont ramenées à « PME ».
+ * Taille d'audience envoyée aux prompts : la taille réelle (TPE, PME, ETI,
+ * GRANDE_ENTREPRISE), sans ordre de priorité. Le défaut ne sert que si la taille
+ * est absente.
  */
 export function taillePourPrompt(taille: string | undefined, defaut = "PME"): string {
-  if (taille === "ETI" || taille === "GRANDE_ENTREPRISE") return "PME";
   return taille ?? defaut;
 }

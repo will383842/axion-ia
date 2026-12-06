@@ -23,6 +23,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { isQualiopiCertificationObtenue } from "@/server/qualiopi/config/flag";
 import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiopi/_guards";
+import { refusFraisJourneeIa } from "@/server/qualiopi/devis/journee-ia-sans-deplacement";
 import {
   conditionsAvecJourneeIa,
   entreeDevisClassiqueSchema,
@@ -119,6 +120,11 @@ export async function modifierDevisClassiqueBrouillonAction(
   }
   // Journée IA : clé présente = la colonne et le paragraphe imprimé suivent la case (clé absente
   // de `conditions` : on part du texte enregistré, sans l'effacer). Clé `journeeIa` absente = rien.
+  if (v.journeeIa === true) {
+    // Le prix de la Journée IA comprend le déplacement (CGV art. 47.5) : aucune ligne de frais.
+    const refus = refusFraisJourneeIa(v.lignes);
+    if (refus !== null) return { error: refus };
+  }
   if (v.journeeIa !== undefined) {
     const base = conditions !== undefined ? conditions : actuel.conditionsParticulieres;
     const r = conditionsAvecJourneeIa(base, v.journeeIa);

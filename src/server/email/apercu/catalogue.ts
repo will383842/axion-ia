@@ -623,6 +623,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur dont la photo est refusée",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "equipe-questionnaire-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
+    destinataire: "la personne invitée",
+    source: null,
+  },
+  "equipe-page-en-ligne": {
+    categorie: "recrutement",
+    quand:
+      "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
+    destinataire: "la personne dont la fiche est publiée",
+    source: null,
+  },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
     quand:
@@ -995,9 +1009,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "avis-publie": {
     categorie: "divers",
     quand:
-      "Avis publié après modération — gabarit livré (L8), émetteur non encore branché : rien ne part",
+      "Avis publié après modération (déclenché par server/reviews/publication.ts) — première publication seulement, derrière l'interrupteur « avis.publication.notifier » (éteint par défaut)",
     destinataire: "l'auteur de l'avis",
-    source: null,
+    source: "server/reviews/envoi-avis.ts",
   },
   "roi-report": {
     categorie: "divers",

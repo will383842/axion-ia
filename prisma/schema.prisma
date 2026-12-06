@@ -19925,9 +19925,9 @@ model TeamMember {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  invites     TeamQuestionnaireInvite[]
-  submissions TeamQuestionnaireSubmission[]
-  events      TeamMemberEvent[]
+  invites       TeamQuestionnaireInvite[]
+  submissions   TeamQuestionnaireSubmission[]
+  events        TeamMemberEvent[]
   textes        TeamMemberTexte[]
   ameliorations TeamPageAmelioration[]
 
@@ -20142,6 +20142,139 @@ model TeamPageControle {
 
   @@index([memberId, publieLe])
   @@map("team_page_controles")
+}
+
+/// Trace des invitations à créer sa page. Sans clé étrangère.
+/// rgpd: technique — trace des invitations facultatives à créer sa page (dates, rang, résultat d'envoi) ; aucun nom, e-mail ni téléphone ; conservée avec le dossier
+model TeamPageInvitation {
+  id          String   @id @default(uuid()) @db.Uuid
+  apporteurId String   @map("apporteur_id") @db.Uuid
+  /// 0 invitation, 1 et 2 rappels.
+  rang        Int      @db.SmallInt
+  /// `invitation` | `accord_v2`
+  variante    String   @db.VarChar(12)
+  /// `auto` | `console` | `groupe`
+  source      String   @db.VarChar(10)
+  jobId       String   @unique @map("job_id") @db.VarChar(120)
+  /// Valeur de `ResultatEnvoi` ou motif.
+  resultat    String   @db.VarChar(20)
+  enfileeAt   DateTime @map("enfilee_at") @db.Timestamptz(3)
+  /// `systeme` ou identifiant d'administrateur.
+  parId       String   @map("par_id") @db.VarChar(64)
+
+  @@index([apporteurId, rang])
+  @@map("team_page_invitations")
+}
+
+/// Demande reçue par une page de collaborateur : une demande = une `Submission`. Sans clé étrangère.
+/// rgpd: technique — identifiants, SIRET/SIREN de l'établissement, dates et états ; aucun nom, e-mail, téléphone ni message (la personne est dans submissions, traitée par eraseSubmissionsForEmail)
+model TeamMemberDemande {
+  id                  String    @id @default(uuid()) @db.Uuid
+  submissionId        String    @unique @map("submission_id") @db.Uuid
+  memberId            String    @map("member_id") @db.Uuid
+  /// Copie de `TeamMember.apporteurReseauId` au moment de la demande.
+  apporteurId         String?   @map("apporteur_id") @db.Uuid
+  siret               String?   @db.Char(14)
+  siren               String?   @db.Char(9)
+  rappelSouhaite      Boolean   @default(false) @map("rappel_souhaite")
+  /// Motif fermé : `avec_coordonnees` | `sans_coordonnees_deja_suivie` | `sans_coordonnees_sans_siret` | `non_envoye_pause` | `non_envoye_accord_manquant` | `non_envoye_interrupteur` | `non_envoye_opposition` | `non_envoye_erreur`
+  informe             String    @db.VarChar(40)
+  transmiseAt         DateTime? @map("transmise_at") @db.Timestamptz(3)
+  avenantPageId       String?   @map("avenant_page_id") @db.Uuid
+  fenetreFinAt        DateTime? @map("fenetre_fin_at") @db.Timestamptz(3)
+  fenetreRetireeAt    DateTime? @map("fenetre_retiree_at") @db.Timestamptz(3)
+  fenetreRetireeMotif String?   @map("fenetre_retiree_motif")
+  rappelAxionAt       DateTime? @map("rappel_axion_at") @db.Timestamptz(3)
+  /// Identifiant d'administrateur, jamais un nom.
+  rappelAxionPar      String?   @map("rappel_axion_par") @db.VarChar(64)
+  /// `joint` | `pas_joint`
+  rappelAxionIssue    String?   @map("rappel_axion_issue") @db.VarChar(20)
+  relance1At          DateTime? @map("relance1_at") @db.Timestamptz(3)
+  relance2At          DateTime? @map("relance2_at") @db.Timestamptz(3)
+  relancesArreteesAt  DateTime? @map("relances_arretees_at") @db.Timestamptz(3)
+  /// `visio` | `joint` | `repondu_ailleurs` | `archivee` | `opposition` | `interrupteur`
+  relancesMotif       String?   @map("relances_motif") @db.VarChar(30)
+  /// Id `cuid` de `calendly_events`.
+  calendlyEventId     String?   @map("calendly_event_id")
+  presentationId      String?   @map("presentation_id") @db.Uuid
+  declareeAt          DateTime? @map("declaree_at") @db.Timestamptz(3)
+  /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
+  issue               String    @default("en_cours") @db.VarChar(20)
+  issueAt             DateTime? @map("issue_at") @db.Timestamptz(3)
+  creeAt              DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt               DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@index([memberId, creeAt])
+  @@index([siren])
+  @@index([apporteurId])
+  @@index([rappelAxionAt])
+  @@index([presentationId])
+  @@index([calendlyEventId])
+  @@map("team_member_demandes")
+}
+
+/// Réglage d'information d'une page. Aucune ligne = « active ». Sans clé étrangère.
+/// rgpd: technique — réglage d'information d'une page (état, motif fermé, date, identifiant d'administrateur) ; aucune donnée de contact
+model TeamMemberReglage {
+  memberId    String   @id @map("member_id") @db.Uuid
+  /// `active` | `pause`
+  information String   @default("active") @db.VarChar(10)
+  /// `demande_collaborateur` | `fin_de_contrat` | `choix_commercial`
+  motif       String?  @db.VarChar(30)
+  depuisAt    DateTime @map("depuis_at") @db.Timestamptz(3)
+  parId       String   @map("par_id") @db.VarChar(64)
+  majAt       DateTime @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  @@map("team_member_reglages")
+}
+
+/// Affectation forcée d'une entreprise à un apporteur. Sans clé étrangère.
+/// rgpd: technique — geste de Williams : SIREN/SIRET, identifiants, motif écrit par l'administrateur, dates ; aucun nom, e-mail ni téléphone
+model ApporteurAffectationForcee {
+  id                      String    @id @default(uuid()) @db.Uuid
+  apporteurId             String    @map("apporteur_id") @db.Uuid
+  siren                   String    @db.Char(9)
+  siret                   String?   @db.Char(14)
+  /// La présentation créée.
+  presentationId          String    @unique @map("presentation_id") @db.Uuid
+  demandeId               String?   @map("demande_id") @db.Uuid
+  /// Obligatoire, au moins 15 caractères (vérifiés par l'application) ; jamais un nom ni une coordonnée.
+  motif                   String
+  parId                   String    @map("par_id") @db.VarChar(64)
+  autreOccupant           Boolean   @default(false) @map("autre_occupant")
+  autreOccupantConfirmeAt DateTime? @map("autre_occupant_confirme_at") @db.Timestamptz(3)
+  creeAt                  DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+
+  @@index([apporteurId])
+  @@index([siren])
+  @@map("apporteur_affectations_forcees")
+}
+
+/// Avenant « Demandes reçues par votre page » proposé à l'apporteur. Sans clé étrangère.
+/// rgpd: dossier-client — avenant « Demandes reçues par votre page » et preuve de son acceptation (texte figé signé par la personne, empreinte, dates, IP hachée) ; pièce contractuelle, même traitement qu'ApporteurAvenant
+model TeamPageAvenant {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  /// « demandes-page-v1 »
+  version     String    @db.VarChar(40)
+  /// Texte rempli, figé.
+  texte       String
+  texteSha256 String    @map("texte_sha256") @db.Char(64)
+  /// `propose` | `accepte` | `decline` | `retire`
+  statut      String    @default("propose") @db.VarChar(16)
+  proposeAt   DateTime  @default(now()) @map("propose_at") @db.Timestamptz(3)
+  accepteAt   DateTime? @map("accepte_at") @db.Timestamptz(3)
+  declineAt   DateTime? @map("decline_at") @db.Timestamptz(3)
+  retireAt    DateTime? @map("retire_at") @db.Timestamptz(3)
+  /// IP hachée, navigateur, case cochée.
+  preuve      Json?
+  pdfCle      String?   @map("pdf_cle")
+  creeAt      DateTime  @default(now()) @map("cree_at") @db.Timestamptz(3)
+  majAt       DateTime  @default(now()) @updatedAt @map("maj_at") @db.Timestamptz(3)
+
+  /// Index unique PARTIEL hors schéma (migration.sql) : apporteur_id WHERE statut IN ('propose', 'accepte').
+  @@index([apporteurId])
+  @@map("team_page_avenants")
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

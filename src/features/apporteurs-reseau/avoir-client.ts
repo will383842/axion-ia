@@ -240,7 +240,7 @@ export async function prevenirRetenue(apporteurId: string, numeroAvoir: string, 
 }
 
 /** Ce que l'apporteur apprend d'un ajustement fait APRÈS l'avoir du client (art. 4.5), sans pièce jointe. */
-interface AjustementAnnonce {
+export interface AjustementAnnonce {
   /** L'apporteur à prévenir (le PARRAIN pour une part de parrainage). */
   apporteurId: string;
   ligneId: string;
@@ -261,7 +261,7 @@ interface AjustementAnnonce {
  * à l'heure), donc un second passage sur le même état n'envoie rien. Le motif interne (qui porte
  * des montants) n'est jamais transmis ; le payload ne porte que des chaînes.
  */
-async function prevenirAjustement(e: AjustementAnnonce): Promise<void> {
+export async function prevenirAjustement(e: AjustementAnnonce): Promise<void> {
   try {
     const jobBrut =
       e.type === "reduite"

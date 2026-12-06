@@ -32,6 +32,11 @@ import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import { FOUNDER, FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { cleanImageTitle } from "../utils/title";
 import { imageEstUnLogo, MENTION_LOGO_DROITS_RESERVES } from "@/content/galerie/classement";
+import {
+  estPhotoFondateur,
+  estSousDroitsReserves,
+  mentionDroitsReserves,
+} from "../droits-reserves";
 
 /**
  * Titulaire des droits tel qu'affiché PARTOUT (JSON-LD, mention FR, ligne
@@ -50,8 +55,12 @@ export function resolveCreditHolder(raw?: string | null): string {
  * Vrai seulement si l'image porte le portrait de Williams. Aucune collection
  * « Fondateur » n'existe aujourd'hui : toujours faux (décision de Will, 02/12).
  */
-export function imageShowsFounder(_image: Pick<ImageAsset, "id">): boolean {
-  return false;
+export function imageShowsFounder(image: {
+  slug?: string | null;
+  slugCanonique?: string | null;
+  licenseType?: string | null;
+}): boolean {
+  return estPhotoFondateur(image);
 }
 
 /** Champs d'`ImageAsset` dont dépendent le crédit et la licence. */
@@ -65,6 +74,8 @@ export type SourceLicence = {
   createdAt: Date;
   /** Sert à reconnaître un logo (classement de la galerie) : jamais de licence libre pour lui. */
   slug?: string | null;
+  /** Slug canonique (celui de l'image, pas de sa traduction) : reconnaît une photo du fondateur. */
+  slugCanonique?: string | null;
   module?: string | null;
 };
 
@@ -95,6 +106,9 @@ export function proprietesLicence(args: {
   const referenceDate = image.publishedAt ?? image.updatedAt ?? image.createdAt;
   // Logo d'Axion IA : tous droits réservés. Ni licence, ni page d'acquisition, ni crédit à reprendre.
   const logo = imageEstUnLogo(image);
+  // Photo sous « tous droits réservés » (ex. photos du fondateur) : mêmes règles que le logo pour
+  // la licence (aucune `license`, aucune `acquireLicensePage`), mais le crédit reste donné.
+  const reservee = estSousDroitsReserves(image);
   return {
     // Créateur : la Person « Williams Jullin » seulement si l'image porte son
     // portrait ; sinon l'Organization (même @id que le graphe).
@@ -117,14 +131,18 @@ export function proprietesLicence(args: {
     copyrightYear: referenceDate.getFullYear(),
     copyrightNotice: logo
       ? `© ${referenceDate.getFullYear()} ${creditHolder} — ${MENTION_LOGO_DROITS_RESERVES}`
-      : buildCopyrightNotice(image, referenceDate, args.locale),
+      : reservee
+        ? mentionDroitsReserves(creditHolder, referenceDate.getFullYear(), args.locale)
+        : buildCopyrightNotice(image, referenceDate, args.locale),
     ...(logo
       ? {}
-      : {
-          license: image.licenseUrl || DEFAULT_LICENSE_URL,
-          acquireLicensePage: args.pageUrl,
-          creditText: creditHolder,
-        }),
+      : reservee
+        ? { creditText: creditHolder }
+        : {
+            license: image.licenseUrl || DEFAULT_LICENSE_URL,
+            acquireLicensePage: args.pageUrl,
+            creditText: creditHolder,
+          }),
   };
 }
 
@@ -187,7 +205,7 @@ export class ImageSeoService {
       // Créateur : la Person « Williams Jullin » seulement si l'image porte son
       // portrait ; sinon l'Organization (même @id que le graphe).
       ...proprietesLicence({
-        image: { ...image, slug: translation.slug },
+        image: { ...image, slug: translation.slug, slugCanonique: image.slug },
         locale: lang,
         pageUrl,
         organizationId: this.config.organizationId,
