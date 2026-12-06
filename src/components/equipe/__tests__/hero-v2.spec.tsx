@@ -133,7 +133,9 @@ describe("GAB-2 : haut de page v2", () => {
     expect(
       container.querySelector('a[data-cta$="hero-contact"]')?.parentElement?.className,
     ).toContain("order-4");
-    expect(container.querySelector("h1")?.className).toContain("break-words");
+    const classesH1 = (container.querySelector("h1")?.className ?? "").split(/\s+/);
+    expect(classesH1).toContain("break-words");
+    expect(classesH1).toContain("text-mocha-fg");
   });
 
   it("collaborateur (thomas-v2) : pastille et titre au masculin", () => {
