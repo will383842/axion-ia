@@ -550,7 +550,8 @@ describe("strategeBrief (R2)", () => {
     );
     expect(vu!.modele).toBe("claude-opus-5-5");
     expect(vu!.user).toContain("<donnees_non_fiables");
-    expect(vu!.system).toContain("dirigeants de PME");
+    expect(vu!.system).toContain("toutes les organisations (TPE, PME, ETI, grands groupes");
+    expect(vu!.system).not.toContain("80 % des lecteurs");
     expect(vu!.outils).toEqual(["web_search", "web_fetch"]);
   });
   it("une page lue ne compte qu'une fois : la même URL listée trois fois ne donne pas une mesure", async () => {

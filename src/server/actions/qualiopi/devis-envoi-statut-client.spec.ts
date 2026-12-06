@@ -111,3 +111,31 @@ describe("sendDevisAction — statut du client", () => {
     expect(note).not.toMatch(/statut|rétrograd|client actif/i);
   });
 });
+
+describe("sendDevisAction — Journée IA sans frais de déplacement", () => {
+  it("refuse l'envoi d'un devis Journée IA d'avant qui porte une ligne de frais (ex. une révision), avec un message clair", async () => {
+    h.findUnique.mockResolvedValue({
+      ...(await h.findUnique()),
+      journeeIa: true,
+      lignes: [
+        { designation: "Journée IA", quantite: 1, prixUnitaireHtCents: 149000 },
+        { designation: "Frais de déplacement", quantite: 1, prixUnitaireHtCents: 20000 },
+      ],
+    });
+    const r = await sendDevisAction(ID);
+    expect("error" in r).toBe(true);
+    expect("error" in r ? r.error : "").toMatch(/Journée IA comprend le déplacement/);
+    expect(h.devisUpdateMany).not.toHaveBeenCalled();
+    expect(h.emettre).not.toHaveBeenCalled();
+  });
+
+  it("envoie un devis Journée IA sans ligne de frais", async () => {
+    h.findUnique.mockResolvedValue({
+      ...(await h.findUnique()),
+      journeeIa: true,
+      lignes: [{ designation: "Journée IA, déplacement compris", quantite: 1 }],
+    });
+    const r = await sendDevisAction(ID);
+    expect("data" in r).toBe(true);
+  });
+});

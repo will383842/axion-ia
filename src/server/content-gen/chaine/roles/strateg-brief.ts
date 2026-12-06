@@ -20,6 +20,7 @@ import { z } from "zod";
 import { slugify } from "@/lib/slug";
 import { ORIGINES_QUESTION, briefSchema, type Brief, type Question } from "../../equipe/brief";
 import type { CodeRefus } from "../codes-refus";
+import { PROFILS_BESOIN, type ProfilBesoin } from "./chercheur-besoins";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -77,7 +78,7 @@ const sortieSchema = z
     motCle: texte(200).optional(),
     h1: texte(200).optional(),
     lecteur: z
-      .object({ profil: z.enum(["pme", "tpe"]), metier: texte(200) })
+      .object({ profil: z.enum(PROFILS_BESOIN), metier: texte(200) })
       .strict()
       .optional(),
     angleUnique: texte(500).optional(),
@@ -181,7 +182,7 @@ export interface StructureBrief {
   readonly intention: (typeof INTENTIONS_RECHERCHE)[number];
   readonly gabaritCible: Gabarit;
   readonly h1: string;
-  readonly lecteur: { readonly profil: "pme" | "tpe"; readonly metier: string };
+  readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   readonly angleUnique: string;
   readonly lacunesConcurrents: ReadonlyArray<string>;
   readonly pagesLues: ReadonlyArray<PageLue>;
@@ -265,7 +266,7 @@ const CONSIGNE_SANS_NOTE = [
 ].join("\n");
 
 const SYSTEM = [
-  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour des DIRIGEANTS DE PME (environ 80 % des lecteurs) et de TPE (environ 20 %). Ce sont de vraies questions de dirigeants : concrètes, décisionnelles, sans jargon.",
+  "Tu es le stratège de brief d'une équipe éditoriale qui écrit pour les décideurs de toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État), sans ordre de priorité ; chaque brief vise un public et un secteur précis (profil du lecteur : tpe, pme, eti, grand_groupe ou public). Ce sont de vraies questions de décideurs : concrètes, décisionnelles, sans jargon.",
   "Lis avec web_search puis web_fetch les 5 premières pages de résultats pour la question. Note pour chacune son format : " +
     FORMATS_OBSERVES.join(", ") +
     ". Tu ne comptes ni mots ni URL : le code le fait.",
