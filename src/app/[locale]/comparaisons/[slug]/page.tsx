@@ -14,7 +14,8 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { ArticleFaq } from "@/components/content-gen/ArticleFaq";
 import { getComparison, getAllComparisonSlugs, type ComparisonI18n } from "@/content/comparaisons";
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
 
 interface Props {
@@ -74,7 +75,7 @@ export default async function ComparisonPage({ params }: Props) {
     answer: pick(f.answer),
   }));
 
-  // JSON-LD Article enrichi (vs l'ancien minimal sans auteur) : auteur Manon par
+  // JSON-LD Article enrichi (vs l'ancien minimal sans auteur) : auteur Williams Jullin par
   // @id (Person co-émis), dateModified réelle, Speakable pointant la réponse
   // directe. BreadcrumbList émis par <Breadcrumbs>, FAQPage par <ArticleFaq>.
   const articleJsonLd = {
@@ -86,14 +87,14 @@ export default async function ComparisonPage({ params }: Props) {
     url: `${SITE_URL}/${locale}/comparaisons/${slug}`,
     datePublished: updatedAt,
     dateModified: updatedAt,
-    author: { "@id": `${SITE_URL}/${locale}/equipe/manon#person` },
+    author: { "@id": FOUNDER_PERSON_ID },
     publisher: { "@id": `${SITE_URL}/#organization` },
     speakable: {
       "@type": "SpeakableSpecification",
       cssSelector: ["[data-answer]"],
     },
   } as const;
-  const personJsonLd = await getManonPersonJsonLd();
+  const personJsonLd = buildPersonWilliamsJsonLd(locale);
 
   const breadcrumbItems = [
     { href: "/comparaisons", label: isFr ? "Comparaisons" : "Comparisons" },

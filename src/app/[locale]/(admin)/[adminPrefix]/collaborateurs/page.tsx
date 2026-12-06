@@ -12,6 +12,9 @@ import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PointCarteSwitch } from "@/components/admin/collaborateurs/PointCarteSwitch";
+import { EtatInterrupteursEquipe } from "@/components/admin/collaborateurs/EtatInterrupteursEquipe";
+import { ReglagePagesExemple } from "@/components/admin/collaborateurs/ReglagePagesExemple";
+import { CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 import {
   InvitationsQuestionnaire,
   type LigneInvitation,
@@ -34,7 +37,12 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams: Promise<{ categorie?: string; statut?: string }>;
+  searchParams: Promise<{
+    categorie?: string;
+    statut?: string;
+    exemple?: string;
+    exemple_erreur?: string;
+  }>;
 }
 
 const LIBELLE_STATUT: Record<string, string> = {
@@ -80,6 +88,22 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
         title="Collaborateurs"
         description="Fiches publiques de l'équipe. Une fiche ne se publie qu'avec l'accord de la personne."
         actions={<AdminButton href={`${base}/nouveau`}>Nouvelle fiche</AdminButton>}
+      />
+      <details data-encadre="etat-fonctions" className="mb-4">
+        <summary className="cursor-pointer font-medium">
+          État des fonctions des pages des collaborateurs
+        </summary>
+        <p className="my-2">
+          Ces fonctions s&apos;allument et s&apos;éteignent sur votre demande à Claude. Rien ne se
+          change depuis cet écran.
+        </p>
+        <EtatInterrupteursEquipe cles={Object.values(CLES_EQUIPE)} />
+      </details>
+      <ReglagePagesExemple
+        peutEcrire={acces.role === "super_admin"}
+        retour={base}
+        enregistre={sp.exemple === "ok"}
+        erreur={sp.exemple_erreur}
       />
       <InvitationsQuestionnaire
         categories={TEAM_CATEGORIES.map((c) => ({ slug: c.slug, libelle: c.singulier }))}

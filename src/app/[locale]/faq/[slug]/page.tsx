@@ -31,7 +31,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { buildProductMetadata, SITE_URL, truncateMetaDescription } from "@/lib/seo";
 import { resolvePriceTokensDeep } from "@/content/pricing-tokens";
 import { buildQAPageJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
 import { listFaqs, isFaqItemIndexable, type FaqItem } from "@/lib/knowledge/readers";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
@@ -178,8 +178,8 @@ export default async function FaqEntryPage({ params }: Props) {
     parentArticleUrl: `${SITE_URL}/${loc}/faq`,
     aiGenerated: isAutoGen,
   });
-  // VIS-05 — co-émet le nœud Person Manon pour résoudre l'author @id du QAPage.
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (creator du QAPage).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.

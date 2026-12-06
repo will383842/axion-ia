@@ -80,8 +80,9 @@ import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pric
 // BlogPosting (type correct + author @id résolu + AI Act + image hero).
 import { faqPageUnique } from "@/components/content-gen/faq-page-unique";
 import { buildBlogPostingEquipeJsonLd } from "@/lib/seo-content-gen-factories";
-import { FOUNDER } from "@/lib/brand";
+import { FOUNDER, founderUrl } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 import { AUTEUR_ARTICLE, auteurArticleJsonLd, slugAuteurArticle } from "@/lib/blog/auteur-article";
 import { prefixerLiensInternes } from "@/lib/content/liens-internes";
 import { dateLisible } from "@/lib/date-lisible";
@@ -167,7 +168,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ...((view.updatedAt ?? view.publishedAt)
         ? { modifiedTime: view.updatedAt ?? view.publishedAt }
         : {}),
-      ...(view.author ? { authors: [view.author] } : {}),
+      ...(view.author ? { authors: [founderUrl()] } : {}),
       ...(view.category ? { section: view.category } : {}),
       ...(view.tags.length > 0 ? { tags: [...view.tags] } : {}),
     },
@@ -472,7 +473,7 @@ export default async function BlogArticle({ params }: Props) {
         urlSegment: "blog",
         wordCount,
         // Auteur : Williams Jullin (Person, URL de sa fiche, sameAs LinkedIn), plus la persona.
-        auteur: auteurArticleJsonLd(),
+        auteur: auteurArticleJsonLd(loc),
         ...(heroImageAbs
           ? {
               imageUrl: heroImageAbs,
@@ -613,7 +614,7 @@ export default async function BlogArticle({ params }: Props) {
         tldr={tldrText}
         filAriane={breadcrumbItems}
         auteurHref={authorHref}
-        bylineManon={null}
+        bylineAuteur={bylineAuteurArticle(loc)}
         emettreJsonLdAuteur={!isDbHtml}
         sourcesVerifiees={sourcesVerifiees}
         villeAncree={

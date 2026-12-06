@@ -20,7 +20,7 @@ import {
 } from "@/lib/help-articles/reader";
 import { buildProductMetadata, SITE_EDITORIAL_DATE, buildQAPageJsonLd } from "@/lib/seo";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
-import { getManonPersonJsonLd } from "@/lib/seo/manon-person";
+import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { splitTitleEm } from "@/lib/title";
 
 interface Props {
@@ -107,8 +107,8 @@ export default async function HelpArticlePage({ params }: Props) {
     datePublished: SITE_EDITORIAL_DATE,
   });
 
-  // VIS-05 — co-émet le nœud Person Manon (résout l'author @id de l'Article factory).
-  const personJsonLd = await getManonPersonJsonLd();
+  // VIS-05 — co-émet le nœud Person de Williams Jullin (auteur des articles).
+  const personJsonLd = buildPersonWilliamsJsonLd(loc);
 
   // Breadcrumb visuel + JSON-LD intégré (composant unique). L'item "Accueil"
   // est ajouté automatiquement par le composant.

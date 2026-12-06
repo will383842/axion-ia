@@ -8,14 +8,6 @@ import { evaluerSujetCible } from "../sujet-cible";
 import type { RaisonSujetEcarte } from "../sujet-cible";
 
 const REFUSES: ReadonlyArray<readonly [string, RaisonSujetEcarte]> = [
-  ["audit IA stratégique ETI", "eti_hors_cible"],
-  ["cabinet IA ETI France programme transformation", "eti_hors_cible"],
-  ["faut-il un Chief AI Officer dans une ETI ?", "eti_hors_cible"],
-  ["IA pour les entreprises de taille intermédiaire", "eti_hors_cible"],
-  ["gouvernance IA dans un grand groupe", "grand_groupe"],
-  ["cabinet IA grands comptes France", "grand_groupe"],
-  ["automatisation IA pour les entreprises du CAC 40", "grand_groupe"],
-  ["stratégie IA d'une multinationale", "grand_groupe"],
   ["IA pour marque de luxe France", "luxe"],
   ["audit IA maison mode luxe", "luxe"],
   ["comment devenir formateur en intelligence artificielle", "devenir_formateur"],
@@ -26,6 +18,13 @@ const REFUSES: ReadonlyArray<readonly [string, RaisonSujetEcarte]> = [
 ];
 
 const ACCEPTES: ReadonlyArray<string> = [
+  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne sont plus écartés.
+  "audit IA stratégique ETI",
+  "faut-il un Chief AI Officer dans une ETI ?",
+  "IA pour les entreprises de taille intermédiaire",
+  "gouvernance IA dans un grand groupe",
+  "automatisation IA pour les entreprises du CAC 40",
+  "formation IA pour les agents d'une collectivité",
   "audit IA pour TPE",
   "formation IA équipe commerce de proximité",
   "par où commencer avec ChatGPT dans ma PME ?",
@@ -65,7 +64,7 @@ describe("evaluerSujetCible — cas limites", () => {
   });
 
   it("ignore la casse et les accents", () => {
-    expect(evaluerSujetCible("AUDIT IA ÉTI").accepte).toBe(false);
+    expect(evaluerSujetCible("AUDIT IA POUR MAISON DE HAUTE COUTURE").accepte).toBe(false);
     expect(evaluerSujetCible("Formation IA à GRENOBLE").accepte).toBe(false);
   });
 

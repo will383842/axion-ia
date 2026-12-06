@@ -1,7 +1,7 @@
 /**
- * R5 · Expert métier critique, « le dirigeant de PME exigeant » (conception § 3 ; PR C8). Modèle : Opus.
+ * R5 · Expert métier critique, « le décideur exigeant du public visé » (conception § 3 ; PR C8). Modèle : Opus.
  *
- * Il lit le texte comme un dirigeant de PME du secteur ciblé, sans indulgence, sur une grille de
+ * Il lit le texte comme un décideur du public visé (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration), dans le secteur ciblé, sans indulgence, sur une grille de
  * 6 questions. INDÉPENDANT du rédacteur par instruction et par contexte : il ne reçoit que le
  * texte final et le titre, jamais le brief détaillé ni le raisonnement de R4 (parade au « juge
  * partial »). Le modèle note ; le CODE tranche :
@@ -16,6 +16,7 @@
 
 import { z } from "zod";
 import type { CodeRefus } from "../codes-refus";
+import type { ProfilBesoin } from "./chercheur-besoins";
 import {
   CONSIGNE_DONNEES,
   REGLES_MARQUE_PROMPT,
@@ -42,7 +43,7 @@ export type CodeRefusExpert = (typeof CODES_EXPERT)[number];
 
 export interface EntreeExpert {
   readonly titre: string;
-  readonly lecteur: { readonly profil: "pme" | "tpe"; readonly metier: string };
+  readonly lecteur: { readonly profil: ProfilBesoin; readonly metier: string };
   /** Secteur du dirigeant à incarner (ex. « services », « BTP »). */
   readonly secteur: string;
   readonly directAnswer: string;
@@ -70,6 +71,15 @@ export type ResultatExpert =
       readonly codeRefus: CodeRefusExpert | null;
     }
   | { readonly verdict: "illisible"; readonly raison: string };
+
+/** Libellé du lecteur critique selon le public visé. */
+const LIBELLE_LECTEUR: Readonly<Record<ProfilBesoin, string>> = {
+  tpe: "dirigeant de TPE",
+  pme: "dirigeant de PME",
+  eti: "dirigeant d'ETI",
+  grand_groupe: "membre de la direction d'un grand groupe",
+  public: "responsable d'une administration ou d'un service de l'État",
+};
 
 const note = z.number().int().min(1).max(5);
 const sortieSchema = z
@@ -115,7 +125,7 @@ const sansBalises = (h: string) =>
     .trim();
 
 const SYSTEM = [
-  "Tu es un dirigeant de PME du secteur indiqué, exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
+  "Tu es un décideur du secteur indiqué, au profil du lecteur indiqué (dirigeant de TPE, de PME ou d'ETI, direction d'un grand groupe, responsable d'une administration ou d'un service de l'État), exigeant et sans indulgence. Tu lis un article qu'on te soumet. Tu ne connais pas le raisonnement de son auteur : tu juges le texte seul.",
   "Note de 1 à 5 chaque question : q1 apprends-tu quelque chose que tu ne savais pas ? q2 sais-tu quoi décider ou quoi demander cette semaine ? (Axion-IA s'occupe de la mise en place : un texte qui suggère de la faire seul est mauvais) q3 tout ordre de grandeur cité est-il crédible et sourcé ? (jamais un résultat chiffré attribué à Axion-IA) q4 un conseiller sensé dirait-il la même chose ? q5 y a-t-il du remplissage ? (5 = aucun) q6 que manque-t-il pour décider ? (5 = rien).",
   "Verdict : ok, reecrire (corrections localisées : section = index du H2 en partant de 0, ou directAnswer, faq, global ; probleme ; attendu) ou abandonner (texte irrécupérable). Une note inférieure à 3 sur q1 ou q3 refuse l'article.",
   "Règles de marque à faire respecter :\n- " + REGLES_MARQUE_PROMPT,
@@ -129,7 +139,7 @@ function userExpert(e: EntreeExpert, mesures: ReadonlyArray<Correction>): string
     ? mesures.map((c) => `- section ${c.section} : ${c.probleme} (${c.attendu})`).join("\n")
     : "(aucune anomalie mesurée)";
   return [
-    `Lecteur : ${e.lecteur.profil === "tpe" ? "dirigeant de TPE" : "dirigeant de PME"}, ${e.lecteur.metier}. Secteur : ${e.secteur}.`,
+    `Lecteur : ${LIBELLE_LECTEUR[e.lecteur.profil]}, ${e.lecteur.metier}. Secteur : ${e.secteur}.`,
     `Titre : ${e.titre}`,
     encadrerDonnees("reponse-directe", e.directAnswer),
     encadrerDonnees("article", e.bodyHtml),

@@ -145,7 +145,12 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
-      const reels = [...(APPELANTS.get(nom) ?? [])];
+      // B3a1 : `envois.ts` NOMME le gabarit dans ses listes (type, liste, « vers l'apporteur »)
+      // sans l'émettre ; l'émetteur arrive avec B3a2, qui retirera cette exemption.
+      const NOMME_SANS_ENVOYER: Readonly<Record<string, string>> = {
+        "apporteur-page-invitation": "features/apporteurs-reseau/envois.ts",
+      };
+      const reels = [...(APPELANTS.get(nom) ?? [])].filter((f) => NOMME_SANS_ENVOYER[nom] !== f);
       expect(
         reels,
         `« ${nom} » est affiché comme dormant dans la console alors qu'il est ` +
@@ -164,6 +169,8 @@ describe("le catalogue décrit le code réel", () => {
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
+      // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
+      "apporteur-page-invitation",
       "cancellation-confirmed-by-user",
       // E7a : sans émetteur avant E7b.
       "entreprise-demande-page-relance",

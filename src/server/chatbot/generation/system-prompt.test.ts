@@ -61,6 +61,7 @@ describe("T-07 assembleSystemPrompt", () => {
     const p = defaultRules();
     expect(p).toContain("start-up française fondée par Williams Jullin");
     expect(p).toContain("de l'artisan au grand groupe");
+    expect(p).toContain("administrations et services de l'État");
     expect(p).toContain("outre-mer compris");
     expect(p).not.toContain("TPE/PME");
     expect(p).toMatch(/vouvoie/i);

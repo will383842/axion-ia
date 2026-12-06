@@ -170,8 +170,8 @@ describe("chercherBesoins (R1)", () => {
   });
 });
 
-describe("selectionnerBesoins : environ 80 % de PME et 20 % de TPE", () => {
-  const b = (profil: "pme" | "tpe", force: number, i: number): BesoinPropose => ({
+describe("selectionnerBesoins : tous les publics, sans pourcentage fixe", () => {
+  const b = (profil: BesoinPropose["profil"], force: number, i: number): BesoinPropose => ({
     question: `Question ${profil} ${i} ?`,
     source: "dirigeant-pme",
     sourceRef: "x",
@@ -185,21 +185,27 @@ describe("selectionnerBesoins : environ 80 % de PME et 20 % de TPE", () => {
   const pool = [
     ...Array.from({ length: 12 }, (_, i) => b("pme", 5 - (i % 5), i)),
     ...Array.from({ length: 6 }, (_, i) => b("tpe", 5 - (i % 5), i)),
+    ...Array.from({ length: 4 }, (_, i) => b("eti", 5 - (i % 5), i)),
+    ...Array.from({ length: 3 }, (_, i) => b("grand_groupe", 5 - (i % 5), i)),
+    ...Array.from({ length: 3 }, (_, i) => b("public", 5 - (i % 5), i)),
   ];
-  it("tire 8 PME et 2 TPE sur 10, les plus fortes d'abord", () => {
+  it("alterne les publics : aucun n'est écarté, aucun ratio fixe", () => {
     const r = selectionnerBesoins(pool, 10);
     expect(r.choisis).toHaveLength(10);
-    expect(r.choisis.filter((x) => x.profil === "tpe")).toHaveLength(2);
-    expect(r.choisis.filter((x) => x.profil === "pme")).toHaveLength(8);
+    for (const p of ["tpe", "pme", "eti", "grand_groupe", "public"] as const) {
+      expect(r.choisis.some((x) => x.profil === p)).toBe(true);
+    }
     expect(r.ecart).toBe(false);
   });
-  it("complète avec l'autre profil et signale l'écart quand un profil manque", () => {
+  it("complète avec ce qui existe quand un seul public reste", () => {
     const r = selectionnerBesoins(
       pool.filter((x) => x.profil === "pme"),
       10,
     );
     expect(r.choisis).toHaveLength(10);
-    expect(r.ecart).toBe(true);
+    expect(r.ecart).toBe(false);
+    const r2 = selectionnerBesoins([...pool.filter((x) => x.profil === "pme"), b("eti", 1, 99)], 3);
+    expect(r2.choisis.some((x) => x.profil === "eti")).toBe(true);
   });
   it("ne retient que les besoins nouveaux", () => {
     const r = selectionnerBesoins([{ ...b("pme", 5, 1), statut: "couvert" }], 5);

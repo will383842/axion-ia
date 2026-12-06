@@ -50,6 +50,10 @@ export function lireFaqFiche(valeur: unknown): FaqFiche[] | null {
   return liste;
 }
 
+/** Texte de fiche qui annonce une licence libre ou une réutilisation permise. */
+const ANNONCE_REUTILISATION =
+  /cc[\s-]?by|creative\s*commons|réutilis|reus(e|able)|librement|libre d'utilisation|free to use|royalty/i;
+
 const normaliser = (texte: string) => texte.trim().toLocaleLowerCase("fr").replace(/\s+/g, " ");
 
 function sansDoublons(items: ImageFaqItem[]): ImageFaqItem[] {
@@ -79,16 +83,25 @@ export function buildImageFaqItems(args: {
   faqFiche?: FaqFiche[] | null;
   /** Logo d'Axion IA : aucune question de réutilisation libre, une seule phrase de droits. */
   droitsReserves?: string | null;
+  /** Objet de la question de refus : « logo » (défaut) ou « image » (image réservée, hors logo). */
+  objetReserve?: "logo" | "image";
 }): ImageFaqItem[] {
   const { attribution, licenseLabel, locale, faqFiche, droitsReserves } = args;
 
   if (droitsReserves) {
-    const base = (faqFiche ?? []).map((q) => ({ question: q.question, answer: q.reponse }));
+    const image = args.objetReserve === "image";
+    // Image réservée : une réponse de fiche qui annonce une licence libre ou une réutilisation
+    // serait fausse, on ne la reprend pas.
+    const base = (faqFiche ?? [])
+      .filter((q) => !image || !ANNONCE_REUTILISATION.test(`${q.question} ${q.reponse}`))
+      .map((q) => ({ question: q.question, answer: q.reponse }));
+    const objetFr = image ? "cette image" : "ce logo";
+    const objetEn = image ? "this image" : "this logo";
     return sansDoublons([
       ...base,
       locale === "en"
-        ? { question: "Can I reuse this logo?", answer: droitsReserves }
-        : { question: "Puis-je réutiliser ce logo ?", answer: droitsReserves },
+        ? { question: `Can I reuse ${objetEn}?`, answer: droitsReserves }
+        : { question: `Puis-je réutiliser ${objetFr} ?`, answer: droitsReserves },
     ]);
   }
 

@@ -1,6 +1,6 @@
 # Charte Axion-IA.com : le document unique
 
-**Version 3.1, 05/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
+**Version 3.2, 06/12/2026.** C'est la seule source de vérité pour tout ce qu'on crée ou modifie : site, e-mails, PDF, documents commerciaux, réseaux sociaux, vidéos, console, Studio, imprimés. Toutes les autres chartes sont vidées et renvoient ici (liste au § 22).
 
 - Copie dans le dépôt du site : `docs/charte/CHARTE-AXION-IA-COM.md`, avec la **page visuelle** `docs/charte/charte-axion-ia-com.html` (chaque recette et chaque bloc montrés en vrai) et les aperçus `docs/charte/apercus/`.
 - Original : dans un dépôt interne.
@@ -4064,7 +4064,12 @@ Chaque support a sa mini-grille. Ce qui est marqué **[À VALIDER]** est une pro
 
 ### 13.1 Pages du site
 
-- **Format** : de 320 px à 1920 px ; contrôle à 360 × 740 et 1440 × 900. Largeur de contenu 1320 px.
+- **Mobile d’abord** : on dessine et on écrit d’abord pour le téléphone, puis on élargit. Rien d’essentiel n’existe seulement sur grand écran.
+- **Format** : parfait à toute largeur de 320 px à 2560 px. Contrôle par captures à 320, 360, 390, 768, 1024, 1280, 1440, 1920 et 2560 px de large. Largeur de contenu 1320 px (1520 px dès 1600 px), centrée.
+- **Ordinateurs portables de 13 à 14 pouces** : contrôle à 1366 × 768, 1440 × 900 et 1536 × 864. Titre, réponse et bouton principal visibles sans faire défiler ; rien de coupé en hauteur.
+- **Écrans de 15 à 17 pouces** : contrôle à 1600 × 900 et 1920 × 1080. Le contenu occupe l’écran sans grand vide ; aucune image agrandie au-delà de sa taille.
+- **Très grands écrans (2560 px et plus)** : contenu centré, lignes de lecture bornées (62 caractères au plus), aplats de fond d’un bord à l’autre.
+- **Partout** : aucun débordement horizontal ; cibles tactiles de 44 px au moins ; rien de coupé en paysage sur téléphone ; texte agrandi à 200 % sans perte.
 - **Marges** : gouttière 16 px (téléphone), 32 px (tablette), 48 px (ordinateur).
 - **Fonds** : § 6. **Texte** : corps 16 px au moins, légendes 14 px au moins.
 - **Logo** : en-tête, à gauche, 44 px de haut ; rappel au pied.
@@ -4284,6 +4289,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 2.0     | 05/12/2026 | Finition : 22 détails modernes du hub inventoriés (aperçu, code, usage, maximum) ; mot d'accent en Fraunces italique de couleur (correction) ; voix et ton ; logo complet ; photos et illustrations ; icônes ; déclinaisons par support (10) ; accessibilité ; gouvernance ; garde-fous proposés ; absorption de la PR #3054 ; anciennes chartes vidées.                                                       |
 | 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
+| 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
 
 ---
 

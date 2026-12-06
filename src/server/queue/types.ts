@@ -209,6 +209,8 @@ export type EmailJobName =
   | "apporteur-photo-a-refaire"
   | "apporteur-demande-via-page"
   | "entreprise-demande-page-relance"
+  // Pages collaborateurs, B3a1 : livré au worker AVANT son émetteur (B3a2).
+  | "apporteur-page-invitation"
   | "apporteur-commission-avoir-client"
   | "apporteur-non-commissionne"
   | "apporteur-contrat-signe"
