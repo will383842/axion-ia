@@ -239,7 +239,7 @@ export const LIBELLES_INTERRUPTEURS: Record<
     eteint: "bouton absent",
   },
   [CLES_EQUIPE.logoPhoto]: {
-    nom: "Logo sur la photo",
+    nom: "Logo Axion-IA.com sur les photos publiées",
     allume: "logo Axion-IA.com en bas à droite des variantes publiques (10 %)",
     eteint: "photo sans logo",
   },

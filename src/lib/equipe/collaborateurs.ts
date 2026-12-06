@@ -101,6 +101,28 @@ export function getPublishedMember(slug: string): Promise<MembrePublic | null> {
   });
 }
 
+/**
+ * Repères de la fiche publique hors colonnes de `TeamMember` : identifiant (pour lire les textes en vigueur)
+ * et année d'arrivée (contresignature du contrat). Tolérant au stub et à la table absente.
+ */
+export function lireReperesFiche(
+  slug: string,
+): Promise<{ memberId: string; anneeArrivee: number | null } | null> {
+  return ouVide<{ memberId: string; anneeArrivee: number | null } | null>(null, async () => {
+    const m = await prisma.teamMember.findFirst({
+      where: { slug, ...PUBLIE },
+      select: { id: true, apporteurReseauId: true },
+    });
+    if (!m) return null;
+    if (!m.apporteurReseauId) return { memberId: m.id, anneeArrivee: null };
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: m.apporteurReseauId },
+      select: { signeParSocieteAt: true },
+    });
+    return { memberId: m.id, anneeArrivee: a?.signeParSocieteAt?.getFullYear() ?? null };
+  });
+}
+
 export function listPublishedMembers(): Promise<MembrePublic[]> {
   return ouVide<MembrePublic[]>([], async () => {
     const l = await prisma.teamMember.findMany({

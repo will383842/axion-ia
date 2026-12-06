@@ -207,6 +207,8 @@ export type EmailJobName =
   | "apporteur-coordonnees-corrigees"
   // Lot 39, PR 6 : la photo de la page « Équipe » est à refaire (refus d'un administrateur).
   | "apporteur-photo-a-refaire"
+  // Pages collaborateurs, B6a : livré au worker AVANT son émetteur (B6b).
+  | "apporteur-page-precisions"
   // Pages des collaborateurs, F1a : livré au worker AVANT son émetteur (PUB-1b ; repli : equipe-page-en-ligne).
   | "apporteur-page-en-ligne"
   | "apporteur-demande-via-page"
@@ -520,4 +522,15 @@ export interface SiteRouteDiscoveryJobData {
 
 export interface SiteRouteGscJobData {
   tick: string;
+}
+
+/**
+ * Pages des collaborateurs — file `equipe-textes`. Charge sans contenu ni nom ; `tache` libre :
+ * `ameliorer` aujourd'hui, `similarite` en V1b ; une valeur inconnue est journalisée et ignorée.
+ */
+export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
+
+export interface EquipeTextesJobData {
+  readonly tache: string;
+  readonly ameliorationId: string;
 }
