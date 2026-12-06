@@ -104,7 +104,12 @@ const SELECT_LIGNE = {
  * PART : pendant la fenêtre app/worker, elles n'existent pas encore en base, et
  * leur absence ne doit pas empêcher l'enrichissement du reste.
  */
-const SELECT_TYPE_RDV = { typeRendezVous: true, eventTypeUri: true, utmContent: true } as const;
+const SELECT_TYPE_RDV = {
+  typeRendezVous: true,
+  eventTypeUri: true,
+  utmContent: true,
+  utmTerm: true,
+} as const;
 
 export type EnrichOutcome =
   | {
@@ -180,6 +185,7 @@ export async function enrichCalendlyEvent(
     typeRendezVous: TypeRendezVous | "formateur" | null;
     eventTypeUri: string | null;
     utmContent: string | null;
+    utmTerm: string | null;
   } | null;
   // Vrai pendant la fenêtre app/worker : la migration du lot « Types de
   // rendez-vous » n'est pas passée, on n'écrit donc pas ses colonnes.
@@ -198,7 +204,7 @@ export async function enrichCalendlyEvent(
         select: SELECT_LIGNE,
       });
       row = sansType
-        ? { ...sansType, typeRendezVous: null, eventTypeUri: null, utmContent: null }
+        ? { ...sansType, typeRendezVous: null, eventTypeUri: null, utmContent: null, utmTerm: null }
         : null;
     }
   } catch (e) {
@@ -332,6 +338,7 @@ export async function enrichCalendlyEvent(
     }
     if (typeRendezVous !== row.typeRendezVous) data["typeRendezVous"] = typeRendezVous;
     if (row.utmContent == null && utm.utmContent) data["utmContent"] = utm.utmContent;
+    if (row.utmTerm == null && utm.utmTerm) data["utmTerm"] = utm.utmTerm;
   }
   // Les UTM de l'iframe priment : on ne complète que ce qui est vide.
   if (row.utmSource == null && utm.utmSource) data["utmSource"] = utm.utmSource;
