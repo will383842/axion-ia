@@ -19933,6 +19933,7 @@ model TeamMember {
   events        TeamMemberEvent[]
   textes        TeamMemberTexte[]
   ameliorations TeamPageAmelioration[]
+  examens       TeamPageExamen[]
 
   @@index([status, category])
   @@index([status, showOnMap])
@@ -20123,6 +20124,87 @@ model TeamPageAmelioration {
   @@index([etat])
   @@index([nature, memberId, creeLe])
   @@map("team_page_ameliorations")
+}
+
+/// Un examen d'une page de collaborateur avant sa mise en ligne : états, verdict, codes, coûts. Supprimé en cascade avec la fiche.
+/// rgpd: dossier-client
+model TeamPageExamen {
+  id                String     @id @default(uuid()) @db.Uuid
+  memberId          String     @map("member_id") @db.Uuid
+  member            TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  /// `a_valider` | `console`
+  declencheur       String     @db.VarChar(24)
+  /// `systeme` ou identifiant d'administrateur, jamais un nom.
+  demandePar        String     @map("demande_par") @db.VarChar(64)
+  /// `en_attente` | `en_cours` | `termine` | `eteint`
+  etat              String     @db.VarChar(20)
+  /// `prete` | `a_refaire` | `bloquee` | `non_rendu`
+  verdict           String?    @db.VarChar(16)
+  /// `texte` | `gabarit` | `photo` | `personne` | `indexation` (liste ouverte : le worker peut en connaître plus que l'app)
+  cause             String?    @db.VarChar(16)
+  /// Code court (`plafond_page`, `sans_progres`, `delai`, `refus`…).
+  motif             String?    @db.VarChar(40)
+  /// Passages des spécialistes (1 à 3).
+  tours             Int        @default(0) @db.SmallInt
+  /// 0 à 2.
+  reprises          Int        @default(0) @db.SmallInt
+  /// Codes de l'étage 0 seulement.
+  codesGardes       Json?      @map("codes_gardes")
+  /// `[{ section, code, gravite }]` : codes seulement.
+  raisons           Json?
+  /// Texte de l'arbitre pour l'administrateur ; peut citer jusqu'à 12 mots de la page.
+  precisionArbitre  String?    @map("precision_arbitre") @db.VarChar(300)
+  /// SHA-256 du dossier sur lequel porte le verdict.
+  empreinteDossier  String?    @map("empreinte_dossier") @db.VarChar(64)
+  /// Identifiants des lignes `team_member_textes` `proposition` écrites par l'examen.
+  propositions      Json?
+  versionsConsignes String?    @map("versions_consignes") @db.VarChar(120)
+  /// Copie de la somme de l'examen ; la loi reste `team_page_ameliorations`.
+  coutUsd           Decimal    @default(0) @map("cout_usd") @db.Decimal(10, 4)
+  /// Code court, jamais de contenu.
+  erreur            String?    @db.VarChar(200)
+  forceLe           DateTime?  @map("force_le") @db.Timestamptz(3)
+  /// Identifiant d'administrateur.
+  forcePar          String?    @map("force_par") @db.VarChar(64)
+  /// Motif écrit par l'administrateur (20 caractères au moins, vérifié par l'application).
+  forceMotif        String?    @map("force_motif")
+  creeLe            DateTime   @default(now()) @map("cree_le") @db.Timestamptz(3)
+  commenceLe        DateTime?  @map("commence_le") @db.Timestamptz(3)
+  termineLe         DateTime?  @map("termine_le") @db.Timestamptz(3)
+
+  avis TeamPageAvis[]
+
+  @@index([memberId, creeLe])
+  @@index([etat])
+  @@map("team_page_examens")
+}
+
+/// Un avis d'un agent, à un tour d'examen. Disparaît en cascade avec l'examen.
+/// rgpd: technique — codes et coûts d'un avis automatique, aucun texte de la personne
+model TeamPageAvis {
+  id            String         @id @default(uuid()) @db.Uuid
+  examenId      String         @map("examen_id") @db.Uuid
+  examen        TeamPageExamen @relation(fields: [examenId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  /// `gardes` | `seo` | `geo` | `images` | `arbitre` | `reprise`
+  agent         String         @db.VarChar(16)
+  /// 1 à 3.
+  tour          Int            @db.SmallInt
+  /// Faux = non rendu.
+  rendu         Boolean
+  motif         String?        @db.VarChar(40)
+  /// `{ "<section>": ["code"], "page": ["code"] }` : codes seulement.
+  codes         Json?
+  /// `{ "<section>": 1..5 }`
+  notes         Json?
+  codesInconnus Int            @default(0) @map("codes_inconnus") @db.SmallInt
+  modele        String?        @db.VarChar(40)
+  jetonsEntree  Int            @default(0) @map("jetons_entree")
+  jetonsSortie  Int            @default(0) @map("jetons_sortie")
+  coutUsd       Decimal        @default(0) @map("cout_usd") @db.Decimal(10, 4)
+  creeLe        DateTime       @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@index([examenId, tour])
+  @@map("team_page_avis")
 }
 
 /// Contrôle HTTP d'une page après sa mise en ligne. Sans clé étrangère : la ligne survit à l'effacement.
