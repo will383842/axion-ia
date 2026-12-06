@@ -19,7 +19,8 @@ import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-
 const prisma = new PrismaClient();
 
 const SLUG = "camille-lyon";
-const JETON = `e2e${randomUUID().replaceAll("-", "").slice(0, 16)}`;
+/** 32 caractères hexadécimaux : la route photo refuse tout autre jeton (404). */
+const JETON = randomUUID().replaceAll("-", "");
 const ACCORD_V2 = "team-publication-apporteur-v2";
 const PHOTO_DEMO = join(
   process.cwd(),
