@@ -3,7 +3,7 @@
  *
  * Essai à blanc par défaut (aucune écriture). `--ecrire` applique.
  * Usage : `pnpm photos-fondateur:publier [--ecrire] [--verifier-http <urlBase>]`
- *         ou `node_modules/.bin/tsx prisma/seeds/photos-fondateur/publier.run.ts …`
+ *         ou `node_modules/.bin/tsx prisma/seeds/image-bank/publier-photos-fondateur.run.ts …`
  *
  * La barrière `seoScore ≥ 80` est dans l'action console, pas dans le service : elle est ici
  * contournée volontairement. Ne touche à aucune page ni à aucune autre image.
@@ -19,11 +19,13 @@ import {
   tronquer,
   validerManifeste,
   type PhotoManifeste,
-} from "./publier.logic";
+} from "./publier-photos-fondateur.logic";
 
 async function main(): Promise<number> {
   const opts = analyserArguments(process.argv.slice(2));
-  const manifeste = JSON.parse(readFileSync(join(__dirname, "manifeste.json"), "utf8")) as {
+  const manifeste = JSON.parse(
+    readFileSync(join(__dirname, "manifeste-photos-fondateur.json"), "utf8"),
+  ) as {
     photos: PhotoManifeste[];
   };
   const problemes = validerManifeste(manifeste);
