@@ -41,6 +41,23 @@ let dossierId = "";
 /** Vrai si CE test a créé la ville « lyon » (la base du banc peut ne pas l'avoir) : il la retire alors. */
 let villeCreee = false;
 
+/** `<jeton>-p1024[-l].avif|webp`, `-p640`, `-c256` (carré), plus `-256.webp` et `-1024.webp` hérités. */
+function nomsPhoto(): string[] {
+  const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
+  for (const gabarit of ["p1024", "p640", "c256"]) {
+    for (const format of ["avif", "webp"]) {
+      for (const logo of ["", "-l"]) noms.push(`${JETON}-${gabarit}${logo}.${format}`);
+    }
+  }
+  return noms;
+}
+
+function dimensionsDe(nom: string): [number, number] {
+  if (nom.includes("-p1024") || nom.endsWith("-1024.webp")) return [1024, 1280];
+  if (nom.includes("-p640")) return [640, 800];
+  return [256, 256];
+}
+
 async function semer(): Promise<void> {
   // La console recalcule le lieu côté serveur depuis la table des villes : sans « lyon », la validation est refusée.
   if (!(await prisma.city.findUnique({ where: { slug: "lyon" }, select: { id: true } }))) {
@@ -75,14 +92,18 @@ async function semer(): Promise<void> {
 
   const source = await readFile(PHOTO_DEMO);
   await mkdir(RACINE_PHOTOS, { recursive: true });
-  await writeFile(
-    join(RACINE_PHOTOS, `${JETON}-256.webp`),
-    await sharp(source).resize(256, 256, { fit: "cover" }).webp().toBuffer(),
-  );
-  await writeFile(
-    join(RACINE_PHOTOS, `${JETON}-1024.webp`),
-    await sharp(source).resize(1024, 1280, { fit: "cover" }).webp().toBuffer(),
-  );
+  // Les 14 fichiers de la photo (12 variantes + 2 hérités), mêmes noms que `tousLesNomsDisque` : la page
+  // publique demande les variantes AVIF et WebP, pas seulement les fichiers hérités.
+  for (const nom of nomsPhoto()) {
+    const [largeur, hauteur] = dimensionsDe(nom);
+    const image = sharp(source).resize(largeur, hauteur, { fit: "cover" });
+    await writeFile(
+      join(RACINE_PHOTOS, nom),
+      await (
+        nom.endsWith(".avif") ? image.avif({ quality: 40, effort: 0 }) : image.webp()
+      ).toBuffer(),
+    );
+  }
 
   const maintenant = new Date();
   await prisma.teamMember.create({
@@ -131,8 +152,7 @@ async function nettoyer(): Promise<void> {
   await prisma.teamMember.deleteMany({ where: { slug: SLUG } });
   if (dossierId) await prisma.apporteurReseau.deleteMany({ where: { id: dossierId } });
   if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
-  await rm(join(RACINE_PHOTOS, `${JETON}-256.webp`), { force: true });
-  await rm(join(RACINE_PHOTOS, `${JETON}-1024.webp`), { force: true });
+  for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
 }
 
 test.describe("mise en ligne d'une page de collaborateur", () => {
