@@ -1,0 +1,93 @@
+/** Textes de l'écran « Ma page » v2 (questions, brouillon, messages d'erreur). Français simple. */
+const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+
+export const TEXTES_MA_PAGE_V2 = {
+  intro:
+    "Si vous le souhaitez, Axion-IA.com vous présente sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Elle est facultative. Avant toute mise en ligne, vous la voyez telle qu'elle sera publiée.",
+  reprise: (date: Date) =>
+    `Vous aviez commencé le ${JOUR_PARIS.format(date)} : vos réponses sont gardées.`,
+  brouillonOk: "Vos réponses sont enregistrées. Vous pouvez revenir quand vous voulez.",
+  necessaire: "nécessaire pour publier la page",
+  facultatif: "facultatif",
+  voirPageExemple: "Voir un exemple de page",
+  voirExemple: "Voir un exemple",
+  exemple: "Exemple :",
+  aEviter: "À éviter :",
+  exemplesPhoto: "Trois exemples de bonne photo",
+  photoTitre: "Votre photo",
+  photoEnregistree: "Votre photo est enregistrée. Vous pouvez la changer.",
+  photoChoisir: "Choisir ou prendre une photo",
+  photoChanger: "Changer de photo",
+  photoPreparation: "Préparation de la photo…",
+  photoAlt: "Aperçu de votre photo",
+  avertissementFloue:
+    "Votre photo semble un peu floue. Vous pouvez en choisir une plus nette, ou la garder : Axion-IA.com la regarde avant toute mise en ligne.",
+  avertissementPetite:
+    "Votre photo est un peu petite : elle risque d'être floue sur un grand écran. Vous pouvez la garder, ou en choisir une plus grande.",
+  boutonBrouillon: "Enregistrer et continuer plus tard",
+  boutonPreparer: "Préparer ma page",
+  sousBouton:
+    "Nous mettons vos réponses en forme, puis vous voyez votre page avant de l'envoyer à Axion-IA.com.",
+  manque: "Il manque quelques éléments pour préparer votre page :",
+  pastilles: {
+    photo: "Photo",
+    vous: "Vous",
+    presentation: "Présentation",
+    parcours: "Parcours",
+    secteurs: "Secteurs",
+    ia: "IA",
+    region: "Région",
+    terrain: "Terrain",
+    pour_finir: "Pour finir",
+    accord: "Accord",
+  },
+  collaboratrice: "Collaboratrice",
+  collaborateur: "Collaborateur",
+  refuserLien: "Je ne souhaite pas de page",
+  erreurs: {
+    prenom: "Indiquez votre prénom seulement, sans votre nom de famille.",
+    presenteeComme: "Choisissez « Collaboratrice » ou « Collaborateur ».",
+    lieu: "Indiquez votre ville ou votre département, sans adresse.",
+    intitule: "Pour publier la page, écrivez une phrase pour vous présenter.",
+    presentation: "Pour publier la page, votre présentation doit faire au moins 300 caractères.",
+    etape: "Pour publier la page, indiquez au moins une étape de votre parcours, avec sa période.",
+    secteur: "Pour publier la page, indiquez au moins un secteur, avec une phrase.",
+    chemin_ia: "Pour publier la page, cette réponse doit faire au moins 120 caractères.",
+    pourquoi_axion: "Pour publier la page, cette réponse doit faire au moins 80 caractères.",
+    photo_manque: "Ajoutez votre photo : elle est nécessaire pour publier votre page.",
+    photo_format: "Cette photo n'a pas pu être lue. Choisissez une photo JPEG, PNG ou WebP.",
+    photo_petite:
+      "Cette photo est trop petite (moins de 400 pixels de côté). Choisissez-en une plus grande.",
+    photo_lourde:
+      "Cette photo dépasse 5 Mo. Choisissez-en une plus légère, ou prenez-la depuis votre téléphone : elle sera réduite toute seule.",
+    accord: "Pour publier votre page, cochez la case de l'accord de publication.",
+    limite: "Trop de tentatives. Réessayez dans une heure : vos réponses sont gardées.",
+    erreur:
+      "Votre page n'a pas pu être enregistrée de notre côté. Réessayez dans quelques minutes : vos réponses sont gardées.",
+    indisponible:
+      "Cette demande n'est pas disponible pour le moment. Si vous pensez qu'il s'agit d'une erreur, écrivez-nous depuis votre espace.",
+  } as Record<string, string>,
+} as const;
+
+/** Question (ou groupe) vers laquelle un code d'erreur renvoie : `#q-<id>` ou `#groupe-<groupe>`. */
+export const ANCRE_ERREUR_V2: Record<string, string> = {
+  prenom: "#q-prenom",
+  presenteeComme: "#q-presenteeComme",
+  lieu: "#q-lieu",
+  intitule: "#q-intitule",
+  presentation: "#q-presentation",
+  etape: "#q-etape_1_periode",
+  secteur: "#q-secteur_1_nom",
+  chemin_ia: "#q-chemin_ia",
+  pourquoi_axion: "#q-pourquoi_axion",
+  photo_manque: "#groupe-photo",
+  photo_format: "#groupe-photo",
+  photo_petite: "#groupe-photo",
+  photo_lourde: "#groupe-photo",
+  accord: "#groupe-accord",
+};

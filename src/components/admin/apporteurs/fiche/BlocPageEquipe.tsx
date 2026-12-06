@@ -17,6 +17,7 @@ const ETAT: Record<EtatPageEquipe, string> = {
   aucune: "Aucune page demandée",
   en_relecture: "En relecture (à valider dans la console)",
   brouillon: "Brouillon (non publiée)",
+  apercu_personne: "Aperçu chez l'apporteur (pas encore envoyé à la console)",
   en_ligne: "En ligne",
   retiree: "Retirée",
 };
