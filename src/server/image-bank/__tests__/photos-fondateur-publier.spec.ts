@@ -232,6 +232,8 @@ describe("traiterPhotos", () => {
   it("6. l'échec d'une photo n'empêche pas les suivantes", async () => {
     const d = deps([[image()]]);
     vi.mocked(d.ecrire).mockRejectedValueOnce(new Error("boom\nvaleur secrète"));
+    const deuxiemeAlt = manifeste.photos[1]?.alt_fr ?? "";
+    vi.mocked(d.relireFr).mockResolvedValueOnce({ isPublished: true, alt: deuxiemeAlt, slug: "s" });
     const r = await traiterPhotos(manifeste.photos.slice(0, 2), { ecrire: true }, d);
     expect(r.echecs).toBe(1);
     expect(r.ecritures).toBe(1);
