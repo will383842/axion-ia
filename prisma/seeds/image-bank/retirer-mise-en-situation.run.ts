@@ -1,28 +1,62 @@
 /**
- * Retire le préfixe « Mise en situation : » de la légende des 7 fiches historiques.
+ * Retire l'expression « mise en situation » des champs publics FR des 7 fiches historiques.
  *
- * Essai à blanc par défaut (aucune écriture). `--ecrire` applique. Idempotent.
- * Usage : `pnpm galerie:retirer-mise-en-situation [--ecrire]`
+ * Essai à blanc par défaut (aucune écriture) : par fiche et par champ, « contient / ne contient
+ * plus » et les longueurs, jamais le texte. `--ecrire` applique. Idempotent.
+ * Usage : `node_modules/.bin/tsx prisma/seeds/image-bank/retirer-mise-en-situation.run.ts [--ecrire]
+ *         [--fiches=/chemin/fiches.json]`
  *
- * Ne touche qu'aux 7 slugs listés dans la logique, et qu'au champ `caption` de la traduction.
+ * Le texte neuf vient de `docs/image-bank/williams/fiches.json` (par défaut, relatif à ce fichier ;
+ * `--fiches=` si le dossier `docs` n'est pas dans l'image). Ne touche qu'aux 7 slugs de la logique,
+ * qu'à la locale fr, et qu'aux champs texte de la traduction : ni licence, ni crédit, ni
+ * publication, ni autres locales.
  * N'appelle PAS le service de la banque d'images : sa purge de cache lève hors d'une requête
- * Next. Écriture directe par Prisma (transaction), puis purge de cache en meilleur effort par la
- * route interne de revalidation. Une simple légende n'envoie rien à IndexNow (le service ne le
- * fait pas pour une édition de traduction).
+ * Next. Écriture directe par Prisma, puis purge de cache en meilleur effort (revalidateContent,
+ * qui ne lève jamais ici). Une édition de texte n'envoie rien à IndexNow.
  */
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import {
   SLUGS_CONCERNES,
-  analyserArguments,
+  analyserArgumentsReecriture,
+  indexerSources,
   nettoyerErreur,
-  retirerMentions,
+  reecrireChamps,
+  type ChampReecrit,
+  type TraductionFr,
 } from "./retirer-mise-en-situation.logic";
 
+const CHEMIN_FICHES_DEFAUT = fileURLToPath(
+  new URL("../../../docs/image-bank/williams/fiches.json", import.meta.url),
+);
+
+const SELECTION_FR = {
+  slug: true,
+  title: true,
+  alt: true,
+  caption: true,
+  description: true,
+  aiSummary: true,
+  metaTitle: true,
+  metaDescription: true,
+  ogTitle: true,
+  ogDescription: true,
+  embedTitle: true,
+  embeddedText: true,
+  faq: true,
+  liens: true,
+} as const;
+
 async function main(): Promise<number> {
-  const opts = analyserArguments(process.argv.slice(2));
+  const opts = analyserArgumentsReecriture(process.argv.slice(2));
   console.log(
     opts.ecrire
       ? "[mise-en-situation] MODE ÉCRITURE"
       : "[mise-en-situation] ESSAI À BLANC : rien n'est écrit (ajouter --ecrire pour appliquer)",
+  );
+
+  const sources = indexerSources(
+    JSON.parse(readFileSync(opts.fiches ?? CHEMIN_FICHES_DEFAUT, "utf8")) as unknown,
   );
 
   let prisma: Awaited<typeof import("../../../src/lib/prisma")>["prisma"] | undefined;
@@ -32,33 +66,36 @@ async function main(): Promise<number> {
     const { revalidateContent } =
       await import("../../../src/server/content-gen/shared/revalidate-content");
 
-    const bilan = await retirerMentions(SLUGS_CONCERNES, opts.ecrire, {
-      lire: (slug) =>
-        db.imageAsset.findMany({
+    const bilan = await reecrireChamps(SLUGS_CONCERNES, sources, opts.ecrire, {
+      lire: async (slug) => {
+        const images = await db.imageAsset.findMany({
           where: { slug },
           select: {
             id: true,
             deletedAt: true,
             isActive: true,
-            translations: { select: { languageCode: true, slug: true, caption: true } },
+            translations: { where: { languageCode: "fr" }, select: SELECTION_FR },
           },
-        }),
-      ecrire: async (imageId, modifs) => {
-        await db.$transaction(
-          modifs.map((m) =>
-            db.imageAssetTranslation.update({
-              where: { imageId_languageCode: { imageId, languageCode: m.languageCode } },
-              data: { caption: m.caption },
-            }),
-          ),
-        );
-      },
-      relire: async (imageId, langue) => {
-        const t = await db.imageAssetTranslation.findUnique({
-          where: { imageId_languageCode: { imageId, languageCode: langue } },
-          select: { caption: true },
         });
-        return t?.caption ?? null;
+        return images.map((i) => ({
+          id: i.id,
+          deletedAt: i.deletedAt,
+          isActive: i.isActive,
+          fr: (i.translations[0] as TraductionFr | undefined) ?? null,
+        }));
+      },
+      ecrire: async (imageId, modifs) => {
+        await db.imageAssetTranslation.update({
+          where: { imageId_languageCode: { imageId, languageCode: "fr" } },
+          data: modifs as Partial<Record<ChampReecrit, string>>,
+        });
+      },
+      relire: async (imageId) => {
+        const t = await db.imageAssetTranslation.findUnique({
+          where: { imageId_languageCode: { imageId, languageCode: "fr" } },
+          select: SELECTION_FR,
+        });
+        return (t as TraductionFr | null) ?? null;
       },
       purger: async (etiquettes) => {
         try {
@@ -71,7 +108,7 @@ async function main(): Promise<number> {
       afficher: (ligne) => console.log(ligne),
     });
     console.log(
-      `[mise-en-situation] terminé, ${bilan.ecrites} légende(s) écrite(s), ${bilan.echecs} échec(s)/signalement(s).`,
+      `[mise-en-situation] terminé, ${bilan.ecrites} champ(s) écrit(s), ${bilan.echecs} échec(s)/signalement(s).`,
     );
     return bilan.echecs > 0 ? 1 : 0;
   } finally {
