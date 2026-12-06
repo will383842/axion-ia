@@ -144,11 +144,10 @@ export interface ArticleJsonLdInput {
  * NewsArticle) produits par le content generator. Permet aux crawlers de
  * machine-lire que le contenu est IA-assisté et supervisé.
  *
- * `Article.creator` pointe vers la persona Manon (`@id` Person) qui porte
- * elle-même `aiGenerated=true` (AuthorProfile.aiGenerated) et le disclaimer
- * humain visible côté UX (cf. `/equipe/manon`). `disambiguatingDescription`
- * = phrase courte AEO-friendly. `usageInfo` pointe vers la politique
- * confidentialité section IA générative pour traçabilité réglementaire.
+ * La divulgation machine-lisible est portée par `disambiguatingDescription`
+ * (phrase courte AEO-friendly) et `usageInfo` (→ /transparence, la politique
+ * qui consolide l'art. 50). `creator` désigne l'auteur signataire réel
+ * (Williams Jullin) : il double `author` et ne porte pas la divulgation.
  */
 const AI_DISCLAIMER_FR =
   "Contenu éditorial rédigé avec l'aide de l'IA puis contrôlé automatiquement avant publication. Voir /transparence.";
@@ -430,7 +429,9 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
   const aiActFields = input.aiGenerated
     ? {
         disambiguatingDescription: input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN,
-        usageInfo: `${SITE_URL}/${input.locale}/equipe/williams`,
+        usageInfo: `${SITE_URL}/${input.locale}/transparence`,
+        // `creator` double `author` (même personne réelle) : la divulgation machine-lisible
+        // est portée par `disambiguatingDescription` + `usageInfo` ci-dessus.
         creator: { "@id": FOUNDER_PERSON_ID },
       }
     : {};

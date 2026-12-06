@@ -52,10 +52,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: isFr ? "/transparence" : "/transparency",
     title: isFr
       ? "Transparence sur l’usage de l’IA"
-      : "AI transparency — EU AI Act art. 50 · Axion-IA",
+      : "AI transparency — EU AI Act art. 50 · Axion-IA.com",
     description: isFr
-      ? "Contenus éditoriaux IA-assistés Axion-IA : politique de transparence conforme AI Act EU 2024/1689, signature de l'auteur, sous-processeurs IA, droits RGPD."
-      : "Axion-IA AI-assisted editorial content: transparency policy under EU AI Act 2024/1689, author byline, AI sub-processors, GDPR rights.",
+      ? "Contenus éditoriaux IA-assistés Axion-IA.com : politique de transparence conforme AI Act EU 2024/1689, signature de l'auteur, sous-processeurs IA, droits RGPD."
+      : "Axion-IA.com AI-assisted editorial content: transparency policy under EU AI Act 2024/1689, author byline, AI sub-processors, GDPR rights.",
     alternates: { fr: "/transparence", en: "/transparency" },
   });
 }
@@ -89,8 +89,8 @@ export default async function TransparencePage({ params }: Props) {
         {
           href: "/equipe/williams",
           label: isFr
-            ? "Williams Jullin, fondateur et auteur des articles"
-            : "Williams Jullin, founder and author of the articles",
+            ? "Williams Jullin, auteur signataire des articles"
+            : "Williams Jullin, signing author of the articles",
         },
       ],
     },
@@ -98,8 +98,8 @@ export default async function TransparencePage({ params }: Props) {
       icon: Sparkles,
       title: isFr ? "Auteur signataire — détail éditorial" : "Signing author — editorial detail",
       body: isFr
-        ? "Williams Jullin, fondateur d'Axion-IA, est l'auteur signataire des articles du site ; sa fiche est publiée sur /equipe/williams. La voix éditoriale des contenus est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette voix est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
-        : "Williams Jullin, founder of Axion-IA, is the signing author of the site's articles; his profile is published at /equipe/williams. The editorial voice of the content is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This voice is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
+        ? "Williams Jullin, fondateur d'Axion-IA.com, est l'auteur signataire des articles du site ; sa fiche est publiée sur /equipe/williams. La voix éditoriale des contenus est codifiée en SSOT versionné dans le repo : ton consultatif, accessible mais rigoureux, première personne du pluriel privilégiée. Sources prioritaires : INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Vocabulaire canonique : « IA » (pas « AI »), « Machine Learning (ML) ». Mots interdits : « révolutionner », « disruptif », « next-gen », « game-changer », « magique », « révolutionnaire », « garanti ». Aucun prix en dur, aucun délai chiffré, aucun numéro de téléphone — contact@axion-ia.com uniquement. Cette voix est injectée dans le system prompt de chacun des 9 générateurs (blog-article, blog-from-keywords, blog-from-title, blog-from-rss, comparison, faq-standalone, guide-pilier, landing-ville, qa-derived) et fait l'objet d'un test de couverture vitest qui interdit toute régression silencieuse."
+        : "Williams Jullin, founder of Axion-IA.com, is the signing author of the site's articles; his profile is published at /equipe/williams. The editorial voice of the content is codified in a versioned SSOT in the repository: consultative tone, accessible yet rigorous, first-person plural preferred. Priority sources: INSEE, DARES, BPI France, France Num, ANSSI, CNIL, AI Act EUR-Lex. Canonical vocabulary: « IA » (not « AI »), « Machine Learning (ML) ». Forbidden words: « revolutionize », « disruptive », « next-gen », « game-changer », « magical », « guaranteed ». No hardcoded prices, no quantified delays, no phone number — contact@axion-ia.com only. This voice is injected into the system prompt of each of the 9 generators and is covered by a vitest test that prevents silent regressions.",
       links: [
         {
           href: "/equipe/williams",

@@ -247,6 +247,17 @@ export default async function ConnaissanceDetail({ params }: Props) {
                 </Link>
                 {authorTitle ? <>, {authorTitle}</> : null}
               </>
+              <>
+                {" "}
+                · rédigé avec l&apos;aide de l&apos;IA (
+                <Link
+                  href="/transparence"
+                  className="text-terracotta-deep underline-offset-2 hover:underline"
+                >
+                  transparence
+                </Link>
+                )
+              </>
               {publishedStr ? <> · publié le {publishedStr}</> : null}
               {updatedStr && updatedStr !== publishedStr ? (
                 <> · mis à jour le {updatedStr}</>

@@ -724,7 +724,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         {
           title: "IA générative et transparence (AI Act EU)",
           body:
-            "Certains contenus éditoriaux du site (articles signés Williams Jullin, fiches de villes, FAQ) sont rédigés avec l'aide de modèles d'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) puis soumis à des contrôles automatisés avant publication — vérification factuelle, contrôle éditorial et alignement doctrine. La relecture humaine n'est pas systématique. Conformément à l'article 50 du Règlement européen sur l'IA (AI Act 2024/1689), la nature IA-assistée de ces contenus est divulguée publiquement — voir la fiche transparence sur /equipe/manon." +
+            "Certains contenus éditoriaux du site (articles signés Williams Jullin, fiches de villes, FAQ) sont rédigés avec l'aide de modèles d'IA (OpenAI GPT-4o pour la rédaction, Perplexity Sonar pour la vérification factuelle) puis soumis à des contrôles automatisés avant publication — vérification factuelle, contrôle éditorial et alignement doctrine. La relecture humaine n'est pas systématique. Conformément à l'article 50 du Règlement européen sur l'IA (AI Act 2024/1689), la nature IA-assistée de ces contenus est divulguée publiquement — voir la page /transparence." +
             CN_FR.iaGenerativeIA +
             " Vous pouvez vous opposer à tout traitement de vos données par un modèle IA (RGPD art. 21) en écrivant à contact@axion-ia.com.",
         },
@@ -858,7 +858,7 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         {
           title: "Generative AI and transparency (EU AI Act)",
           body:
-            "Certain editorial content on the site (articles signed by Williams Jullin, city pages, FAQs) is written by generative AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) and then subjected to automated checks before publication — fact-checking, editorial control and doctrine alignment. Human review is not systematic. In accordance with article 50 of the EU AI Act (2024/1689), the AI-assisted nature of this content is publicly disclosed — see the transparency notice at /equipe/manon." +
+            "Certain editorial content on the site (articles signed by Williams Jullin, city pages, FAQs) is written by generative AI models (OpenAI GPT-4o for drafting, Perplexity Sonar for fact-checking) and then subjected to automated checks before publication — fact-checking, editorial control and doctrine alignment. Human review is not systematic. In accordance with article 50 of the EU AI Act (2024/1689), the AI-assisted nature of this content is publicly disclosed — see the transparency notice at /transparence." +
             CN_EN.iaGenerativeIA +
             " You may object to any processing of your data by an AI model (GDPR art. 21) by writing to contact@axion-ia.com.",
         },
