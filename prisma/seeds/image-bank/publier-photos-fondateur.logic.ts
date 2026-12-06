@@ -42,7 +42,7 @@ export const META_TITLE_MIN = 40;
 export const META_TITLE_MAX = 60;
 export const META_DESC_MIN = 110;
 export const META_DESC_MAX = 155;
-export const DESCRIPTION_MIN = 140;
+export const DESCRIPTION_MIN = 100;
 export const DESCRIPTION_MAX = 320;
 export const AI_SUMMARY_MIN = 100;
 export const AI_SUMMARY_MAX = 300;
@@ -59,7 +59,7 @@ const MOTS_INTERDITS = [
   /générée? par ia/i,
   /ia générative/i,
   /\d\s*(€|euros?)/i,
-  /indépendant/i,
+  /ind[ée]pendant/i,
   /cabinet/i,
   /grenoble/i,
   /axion-ia(?!\.com)/i,
@@ -183,6 +183,8 @@ export interface TraductionLue {
   description: string | null;
   metaTitle: string | null;
   metaDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
   aiSummary: string | null;
   isPublished: boolean;
 }
@@ -207,6 +209,8 @@ export interface PlanEcriture {
     description: string;
     metaTitle: string;
     metaDescription: string;
+    ogTitle: string;
+    ogDescription: string;
     aiSummary: string;
   };
   en: { alt: string; caption?: string } | null;
@@ -250,6 +254,14 @@ export function etiquettesCache(slugFr: string, publication: boolean, aussiEn: b
   if (aussiEn) t.push("image-bank:en");
   if (publication) t.push("image-bank-gallery:fr", "image-bank-sitemap");
   return t;
+}
+
+/** Même règle que `hasSubstantiveContent` (indexabilite.ts) : description ou résumé ≥ SEUIL_INDEXABLE. */
+function indexable(t: { description?: string | null; aiSummary?: string | null }): boolean {
+  return (
+    (t.description?.trim().length ?? 0) >= SEUIL_INDEXABLE ||
+    (t.aiSummary?.trim().length ?? 0) >= SEUIL_INDEXABLE
+  );
 }
 
 const identique = (a: string | null | undefined, b: string): string =>
@@ -304,6 +316,8 @@ export async function traiterPhotos(
         fr.description === photo.description &&
         fr.metaTitle === photo.meta_title &&
         fr.metaDescription === photo.meta_description &&
+        fr.ogTitle === photo.meta_title &&
+        fr.ogDescription === photo.meta_description &&
         fr.aiSummary === photo.ai_summary;
       const rienAFaire = frAJour && enAJour && dejaPubliee && image.publishedAt !== null;
       deps.afficher(
@@ -312,9 +326,11 @@ export async function traiterPhotos(
           ` titre ${identique(fr?.title, photo.titre)}` +
           ` metaTitle ${identique(fr?.metaTitle, photo.meta_title)} (${photo.meta_title.length})` +
           ` metaDescription ${identique(fr?.metaDescription, photo.meta_description)} (${photo.meta_description.length})` +
+          ` ogTitle ${identique(fr?.ogTitle, photo.meta_title)} (${photo.meta_title.length})` +
+          ` ogDescription ${identique(fr?.ogDescription, photo.meta_description)} (${photo.meta_description.length})` +
           ` description ${identique(fr?.description, photo.description)} (${photo.description.length})` +
           ` aiSummary ${identique(fr?.aiSummary, photo.ai_summary)} (${photo.ai_summary.length})` +
-          ` | indexable:${photo.description.trim().length >= SEUIL_INDEXABLE ? "oui" : "non"} | ${rienAFaire ? "déjà à jour" : "à écrire"}`,
+          ` | indexable:${indexable({ description: photo.description, aiSummary: photo.ai_summary }) ? "oui" : "non"} | ${rienAFaire ? "déjà à jour" : "à écrire"}`,
       );
       if (rienAFaire || !opts.ecrire) continue;
 
@@ -328,6 +344,8 @@ export async function traiterPhotos(
           description: photo.description,
           metaTitle: photo.meta_title,
           metaDescription: photo.meta_description,
+          ogTitle: photo.meta_title,
+          ogDescription: photo.meta_description,
           aiSummary: photo.ai_summary,
         },
         en:
@@ -341,9 +359,15 @@ export async function traiterPhotos(
       ecritures++;
 
       // Après la transaction : cache et IndexNow, meilleur effort, sans jamais faire échouer l'écriture.
+      // Page déjà publiée mais non indexable avant (texte trop court), indexable maintenant : elle
+      // entre au plan du site d'images, donc purge du plan et IndexNow comme pour une publication.
+      const devientIndexable =
+        dejaPubliee &&
+        !indexable({ description: fr?.description, aiSummary: fr?.aiSummary }) &&
+        indexable({ description: photo.description, aiSummary: photo.ai_summary });
       const etiquettes = etiquettesCache(
         slugFr,
-        plan.publierFr || plan.poserPublishedAtImage,
+        plan.publierFr || plan.poserPublishedAtImage || devientIndexable,
         plan.en !== null,
       );
       const purge = await deps.purger(etiquettes);
@@ -352,7 +376,7 @@ export async function traiterPhotos(
           `   cache à purger (${(purge.reason ?? "inconnu").slice(0, 80)}) : ${etiquettes.join(", ")}`,
         );
       }
-      if (!dejaPubliee) await deps.indexNow(slugFr);
+      if (!dejaPubliee || devientIndexable) await deps.indexNow(slugFr);
 
       const relu = await deps.relireFr(image.id);
       const ok = relu?.isPublished === true && relu.alt === photo.alt_fr;

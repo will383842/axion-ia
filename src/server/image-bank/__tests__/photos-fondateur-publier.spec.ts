@@ -113,6 +113,8 @@ function textesMeta(p: PhotoManifeste) {
     description: p.description,
     metaTitle: p.meta_title,
     metaDescription: p.meta_description,
+    ogTitle: p.meta_title,
+    ogDescription: p.meta_description,
     aiSummary: p.ai_summary,
   };
 }
@@ -134,6 +136,8 @@ function image(sur: Partial<ImageLue> = {}, frSur: Record<string, unknown> = {})
         description: null,
         metaTitle: null,
         metaDescription: null,
+        ogTitle: null,
+        ogDescription: null,
         aiSummary: null,
         isPublished: false,
         ...frSur,
@@ -304,7 +308,9 @@ describe("textes de page (meta, description, résumé)", () => {
       expect(p.meta_title.length).toBeLessThanOrEqual(60);
       expect(p.meta_description.length).toBeGreaterThanOrEqual(110);
       expect(p.meta_description.length).toBeLessThanOrEqual(155);
-      expect(p.description.length).toBeGreaterThanOrEqual(140);
+      expect(p.description.length).toBeGreaterThanOrEqual(100);
+      // Au moins 100 caractères propres à la photo, hors phrase d'attribution.
+      expect(p.description.replace(" Williams Jullin a fondé Axion-IA.com.", "").length).toBeGreaterThanOrEqual(100);
       expect(p.description.length).toBeLessThanOrEqual(320);
       expect(p.ai_summary.length).toBeGreaterThanOrEqual(100);
       expect(p.ai_summary.length).toBeLessThanOrEqual(300);
@@ -332,7 +338,7 @@ describe("textes de page (meta, description, résumé)", () => {
       "Axion-IA.com",
       "le site",
     );
-    expect(validerManifeste(o).length).toBeGreaterThan(0);
+    expect(validerManifeste(o).some((p) => p.includes("meta_description sans"))).toBe(true);
   });
   it("refuse les mots interdits dans les nouveaux champs", () => {
     for (const mauvais of [
@@ -351,7 +357,10 @@ describe("textes de page (meta, description, résumé)", () => {
         // Remplace la fin du texte : la longueur reste dans les bornes, seul le mot interdit fait rougir.
         const base = m.photos[3]![champ];
         m.photos[3]![champ] = `${base.slice(0, base.length - mauvais.length - 1)} ${mauvais}`;
-        expect(validerManifeste(m).length, `${champ} / ${mauvais}`).toBeGreaterThan(0);
+        expect(
+          validerManifeste(m).some((p) => p.includes(`mot interdit dans ${champ}`)),
+          `${champ} / ${mauvais}`,
+        ).toBe(true);
       }
     }
   });
@@ -403,7 +412,7 @@ describe("textes de page (meta, description, résumé)", () => {
             title: photo.titre,
             alt: photo.alt_fr,
             caption: photo.legende_fr,
-            description: "ancienne description générée",
+            description: `${photo.description} Ancienne version.`,
             isPublished: true,
           },
         ),
@@ -414,6 +423,82 @@ describe("textes de page (meta, description, résumé)", () => {
     const plan = vi.mocked(d.ecrire).mock.calls[0]![0];
     expect(plan.publierFr).toBe(false);
     expect(plan.fr.description).toBe(photo.description);
+    expect(d.indexNow).not.toHaveBeenCalled();
+  });
+  it("--ecrire : ogTitle et ogDescription reprennent meta_title et meta_description", async () => {
+    const d = deps([[image()]]);
+    await traiterPhotos([photo], { ecrire: true }, d);
+    const plan = vi.mocked(d.ecrire).mock.calls[0]![0];
+    expect(plan.fr.ogTitle).toBe(photo.meta_title);
+    expect(plan.fr.ogDescription).toBe(photo.meta_description);
+  });
+  it("l'essai affiche identique/différent et longueurs pour ogTitle et ogDescription", async () => {
+    const d = deps([[image({}, { ogTitle: "ancien og", ogDescription: photo.meta_description })]]);
+    await traiterPhotos([photo], { ecrire: false }, d);
+    const tout = d.sortie.join("\n");
+    expect(tout).toMatch(/ogTitle différent\(\d+→\d+\) \(\d+\)/);
+    expect(tout).toMatch(/ogDescription identique \(\d+\)/);
+    expect(tout).not.toContain("ancien og");
+  });
+  it("un ogTitle ou ogDescription différent suffit à déclencher l'écriture", async () => {
+    for (const champ of ["ogTitle", "ogDescription"] as const) {
+      const d = deps([
+        [
+          image(
+            { publishedAt: new Date() },
+            {
+              title: photo.titre,
+              alt: photo.alt_fr,
+              caption: photo.legende_fr,
+              ...textesMeta(photo),
+              [champ]: "autre",
+              isPublished: true,
+            },
+          ),
+        ],
+      ]);
+      await traiterPhotos([photo], { ecrire: true }, d);
+      expect(d.ecrire, champ).toHaveBeenCalledTimes(1);
+    }
+  });
+  it("page déjà publiée devenue indexable : purge du plan du site d'images et IndexNow", async () => {
+    const d = deps([
+      [
+        image(
+          { publishedAt: new Date() },
+          {
+            title: photo.titre,
+            alt: photo.alt_fr,
+            caption: photo.legende_fr,
+            description: "trop court",
+            aiSummary: null,
+            isPublished: true,
+          },
+        ),
+      ],
+    ]);
+    await traiterPhotos([photo], { ecrire: true }, d);
+    expect(vi.mocked(d.purger).mock.calls[0]![0]).toContain("image-bank-sitemap");
+    expect(d.indexNow).toHaveBeenCalledWith("slug-fr-different");
+  });
+  it("page déjà publiée et déjà indexable : ni purge du plan ni IndexNow", async () => {
+    const d = deps([
+      [
+        image(
+          { publishedAt: new Date() },
+          {
+            title: photo.titre,
+            alt: photo.alt_fr,
+            caption: photo.legende_fr,
+            description: `${photo.description} (ancienne version)`,
+            isPublished: true,
+          },
+        ),
+      ],
+    ]);
+    await traiterPhotos([photo], { ecrire: true }, d);
+    expect(d.ecrire).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(d.purger).mock.calls[0]![0]).not.toContain("image-bank-sitemap");
     expect(d.indexNow).not.toHaveBeenCalled();
   });
   it("un seul champ différent suffit à déclencher l'écriture", async () => {

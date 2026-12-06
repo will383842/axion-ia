@@ -60,6 +60,8 @@ async function main(): Promise<number> {
               description: true,
               metaTitle: true,
               metaDescription: true,
+              ogTitle: true,
+              ogDescription: true,
               aiSummary: true,
               isPublished: true,
             },
