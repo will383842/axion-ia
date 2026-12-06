@@ -5,7 +5,7 @@
  * Usage : `pnpm galerie:retirer-mise-en-situation [--ecrire]`
  *
  * Ne touche qu'aux 7 slugs listés dans la logique, et qu'au champ `caption` de la traduction.
- * N'appelle PAS le service de la banque d'images : son `revalidateTag` lève hors d'une requête
+ * N'appelle PAS le service de la banque d'images : sa purge de cache lève hors d'une requête
  * Next. Écriture directe par Prisma (transaction), puis purge de cache en meilleur effort par la
  * route interne de revalidation. Une simple légende n'envoie rien à IndexNow (le service ne le
  * fait pas pour une édition de traduction).
