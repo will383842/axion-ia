@@ -108,6 +108,11 @@ export interface QuestionFiche {
   id: string;
   question: string;
   answer: string;
+  /**
+   * Fiche v2 : « personne » = réponse de la personne (balisable `FAQPage`), « commun » = texte
+   * commun d'Axion-IA.com (jamais balisé). Absent : fiche v1 ou dirigeant (comportement inchangé).
+   */
+  origine?: "personne" | "commun";
 }
 
 /**
