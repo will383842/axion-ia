@@ -183,6 +183,23 @@ describe("enregistrerTexteDeWill", () => {
     expect(m.revalider).toHaveBeenCalledWith("camille-lyon");
   });
 
+  it("fiche publiée : un changement de sens est refusé, rien n'est écrit ; une correction de forme passe", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ status: "publie" }));
+    const r = await enregistrerTexteDeWill(ID, "presentation", "Un autre texte.", true);
+    expect(r).toEqual({
+      ok: false,
+      erreur:
+        "La page est en ligne : un changement de sens n'y est pas permis. Corrigez seulement la forme, ou retirez la page.",
+    });
+    expect(m.ecrire).not.toHaveBeenCalled();
+    expect(m.ev.create).not.toHaveBeenCalled();
+    expect(m.revalider).not.toHaveBeenCalled();
+    expect(await enregistrerTexteDeWill(ID, "presentation", "Un autre texte.", false)).toEqual({
+      ok: true,
+    });
+    expect(m.ecrire).toHaveBeenCalledTimes(1);
+  });
+
   it("« Grenoble » passe pour la fiche d'une personne de Grenoble seulement", async () => {
     const t = "Je travaille à Grenoble avec les dirigeants.";
     m.tm.findUnique.mockResolvedValue(fiche({ citySlug: "lyon", locationLabel: "Lyon (69)" }));

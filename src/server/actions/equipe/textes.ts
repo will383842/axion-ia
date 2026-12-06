@@ -127,6 +127,15 @@ export async function enregistrerTexteDeWill(
       erreur: "La personne relit encore l'aperçu : attendez qu'elle l'envoie.",
     };
   }
+  // Sur une page en ligne, seules les corrections de forme sont permises : un changement de sens ne
+  // doit jamais arriver en ligne sans que la personne l'ait relu (R9 C1).
+  if (fiche.status === "publie" && changeLeFond === true) {
+    return {
+      ok: false,
+      erreur:
+        "La page est en ligne : un changement de sens n'y est pas permis. Corrigez seulement la forme, ou retirez la page.",
+    };
+  }
   if (!STATUTS_PERMIS.has(fiche.status)) {
     return { ok: false, erreur: "Cette fiche n'est pas modifiable dans son état actuel." };
   }
