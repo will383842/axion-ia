@@ -259,11 +259,21 @@ import {
   ApporteurCoordonneesCorrigeesEmail,
   apporteurCoordonneesSubject,
 } from "./apporteur-coordonnees";
+import {
+  ApporteurPageInvitationEmail,
+  apporteurPageInvitationSubject,
+} from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
   ApporteurPagePrecisionsEmail,
   apporteurPagePrecisionsSubject,
 } from "./apporteur-page-precisions";
+import {
+  EquipePageEnLigneEmail,
+  EquipeQuestionnaireInvitationEmail,
+  equipePageEnLigneSubject,
+  equipeQuestionnaireInvitationSubject,
+} from "./equipe-collaborateur";
 import {
   ApporteurResiliationEffectiveEmail,
   apporteurResiliationEffectiveSubject,
@@ -760,6 +770,10 @@ const TEMPLATES: TemplateMap = {
     subject: apporteurCoordonneesSubject,
     component: ApporteurCoordonneesCorrigeesEmail,
   },
+  "apporteur-page-invitation": {
+    subject: apporteurPageInvitationSubject,
+    component: ApporteurPageInvitationEmail,
+  },
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
@@ -767,6 +781,15 @@ const TEMPLATES: TemplateMap = {
   "apporteur-page-precisions": {
     subject: apporteurPagePrecisionsSubject,
     component: ApporteurPagePrecisionsEmail,
+  },
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  "equipe-questionnaire-invitation": {
+    subject: equipeQuestionnaireInvitationSubject,
+    component: EquipeQuestionnaireInvitationEmail,
+  },
+  "equipe-page-en-ligne": {
+    subject: equipePageEnLigneSubject,
+    component: EquipePageEnLigneEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,

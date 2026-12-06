@@ -616,6 +616,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     destinataire: "l'apporteur, sur son ancienne ET sur sa nouvelle adresse",
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-page-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, fiche apporteur : « Inviter à créer sa page » (puis, en V1b, deux jours après la contresignature ; rappels à 5 et 12 jours)",
+    destinataire: "l'apporteur signé",
+    source: null,
+  },
   "apporteur-photo-a-refaire": {
     categorie: "recrutement",
     quand:
@@ -627,6 +634,20 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "recrutement",
     quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
     destinataire: "l'apporteur dont la page est relue",
+    source: null,
+  },
+  "equipe-questionnaire-invitation": {
+    categorie: "recrutement",
+    quand:
+      "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
+    destinataire: "la personne invitée",
+    source: null,
+  },
+  "equipe-page-en-ligne": {
+    categorie: "recrutement",
+    quand:
+      "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
+    destinataire: "la personne dont la fiche est publiée",
     source: null,
   },
   "apporteur-non-commissionne": {

@@ -1,63 +1,61 @@
-// VUE « CHALLENGE » (plan ACCES-ESPACE-APPORTEUR, lot 5) : la règle d'un challenge publié, et RIEN
-// D'AUTRE, partagée entre l'espace de l'apporteur et la vue administrateur (lecture seule).
+// VUE « CHALLENGE » (plan ACCES-ESPACE-APPORTEUR, lot 5 ; affiche : plan challenge-affiche, B3).
 //
-// Mode `apporteur` : rendu identique à l'ancienne page. Mode `console` : la règle affichée est la
-// même, mais les liens de règlement (qui portent le jeton) deviennent des `LienInerte`.
-// Composant SERVEUR, aucune lecture de donnée d'apporteur.
+// L'AFFICHE du challenge en cours, puis, dès le 20, celle du challenge à venir sous l'intertitre
+// « À venir ». Partagée entre l'espace de l'apporteur et la vue administrateur (lecture seule).
+// Mode `apporteur` : liens vers le règlement et la page A4. Mode `console` : les liens (qui
+// portent le jeton) deviennent des `LienInerte`. Composant SERVEUR, aucune donnée d'apporteur.
 
+import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
+import { LIBELLES_AFFICHE } from "@/features/apporteurs-reseau/challenge-affiche-libelles";
 import type { VueEncartChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { phrasesDeLEncart } from "@/features/apporteurs-reseau/challenge-regles";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 
-import { EncartChallenge, LienReglementsPasses } from "../challenge/EncartChallenge";
+import { LienReglementsPasses, type AfficheEspace } from "../challenge/EncartChallenge";
 
+import { AfficheChallenge, type LiensAffiche } from "./AfficheChallenge";
 import { estConsole, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 
+function afficher(ctx: ContexteEspace, v: VueEncartChallenge, idTitre: string): React.JSX.Element {
+  const liens: LiensAffiche = estConsole(ctx)
+    ? { reglement: null, a4: null }
+    : {
+        reglement: `${ctx.base}/challenge/reglement/${v.id}`,
+        a4: `${ctx.base}/challenge/affiche/${v.id}`,
+      };
+  return <AfficheChallenge modele={modeleAffiche(v)} liens={liens} idTitre={idTitre} />;
+}
+
 export function VueChallenge({
   ctx,
-  vue,
+  affiche,
 }: {
   ctx: ContexteEspace;
-  vue: VueEncartChallenge | null;
+  affiche: AfficheEspace | null;
 }): React.JSX.Element {
-  if (!estConsole(ctx)) {
-    return (
-      <>
-        {vue ? (
-          <EncartChallenge vue={vue} id={ctx.id} jeton={ctx.jeton} />
-        ) : (
-          <p className="text-fg-soft mt-4 text-[16px]">Aucun challenge en cours.</p>
-        )}
-        <LienReglementsPasses id={ctx.id} jeton={ctx.jeton} />
-      </>
-    );
-  }
-  const p = vue ? phrasesDeLEncart(vue) : null;
+  const enCours = affiche?.enCours ?? null;
+  const aVenir = affiche?.aVenir ?? null;
   return (
     <>
-      {vue && p ? (
-        <section
-          aria-labelledby="titre-challenge"
-          className="border-border bg-paper mt-5 rounded-2xl border p-5 text-[17px] leading-relaxed"
-        >
-          <h2 id="titre-challenge" className="font-serif text-[22px] font-medium">
-            {vue.titre}
-          </h2>
-          <p className="text-fg-soft mt-2">{p.principale}</p>
-          <p className="text-fg-soft mt-2">{p.rassurance}</p>
-          <p className="mt-3 min-h-[48px] text-[17px] font-bold">
-            <LienInerte texte="Lire le règlement →" />
-          </p>
-        </section>
-      ) : (
-        <p className="text-fg-soft mt-4 text-[16px]">Aucun challenge en cours.</p>
-      )}
-      {challengesEspaceActifs() ? (
-        <p className="mt-3 min-h-[48px] text-[17px] font-bold">
-          <LienInerte texte="Règlements des challenges passés →" />
-        </p>
+      {enCours ? afficher(ctx, enCours, "titre-challenge") : null}
+      {aVenir ? (
+        <div className="mt-8">
+          <p className="font-serif text-[22px] font-medium">{LIBELLES_AFFICHE.avenir}</p>
+          {afficher(ctx, aVenir, "titre-challenge-avenir")}
+        </div>
       ) : null}
+      {!enCours && !aVenir ? (
+        <p className="text-fg-soft mt-4 text-[16px]">{LIBELLES_AFFICHE.aucun}</p>
+      ) : null}
+      {estConsole(ctx) ? (
+        challengesEspaceActifs() ? (
+          <p className="mt-3 min-h-[48px] text-[17px] font-bold">
+            <LienInerte texte="Règlements des challenges passés →" />
+          </p>
+        ) : null
+      ) : (
+        <LienReglementsPasses id={ctx.id} jeton={ctx.jeton} />
+      )}
     </>
   );
 }

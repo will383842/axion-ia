@@ -241,11 +241,18 @@ const OBJETS_HORS_BORNE: Record<string, string> = {
   "apporteur-compte-demande-bloquee": MOTIF_COMPTE,
   "apporteur-compte-refuse": MOTIF_COMPTE,
   "apporteur-compte-expire": MOTIF_COMPTE,
+  "apporteur-page-invitation":
+    "Objets validés mot pour mot (pages des collaborateurs, e-mails #1, #2 et #5) : ils disent " +
+    "« Votre page sur le site » dès le début, lisible une fois tronqué sur mobile.",
   "vivier-information":
     "Notice juridique dont le texte est validé (doctrine CNIL « CVthèque ») : " +
     "sa reformulation fabriquerait un second texte non validé, sur lequel " +
     "reposerait la licéité d'un traitement. Tronqué sur mobile, l'objet reste " +
     "compréhensible (« Votre candidature chez Axion-IA — conservatio… »).",
+  "equipe-questionnaire-invitation":
+    "Objet repris mot pour mot de l'envoi direct existant (« Votre page sur " +
+    "Axion-IA.com : quelques questions », 48 caractères), avec « Axion-IA.com » exigé " +
+    "partout dans ce chantier : le début (« Votre page sur Axion-IA.com ») reste lisible tronqué.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",

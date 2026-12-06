@@ -178,7 +178,7 @@ describe("famille apporteur : les liens personnels", () => {
       }
       // Le lien de l'espace (jeton) n'est jamais recopié hors de son href.
       // (un bouton peut viser un onglet de l'espace : `…/challenge` pour l'annonce d'une prime exceptionnelle,
-      // `…/ma-page` pour « Ma page »).
+      // `…/ma-page` pour l'invitation à créer sa page, B3a1).
       const hors = r.html
         .replaceAll(`href="${LIEN_ESPACE}"`, "")
         .replaceAll(`href="${LIEN_ESPACE}/challenge"`, "")

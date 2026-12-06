@@ -134,7 +134,7 @@ export const comparisonGenerator: Generator = {
     const topic = input.primaryKeyword ?? "comparatif solutions IA entreprise";
     const safeTopic = escapeLlmInput(topic, { maxLen: 120 });
     const safeIntent = escapeLlmInput(input.targetSearchIntent, { maxLen: 30 });
-    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize, "PME"), {
+    const safeAudienceSize = escapeLlmInput(taillePourPrompt(input.targetAudienceSize), {
       maxLen: 30,
     });
     const sectorTagSlugs = input.kbSectorTagSlugs ?? [];

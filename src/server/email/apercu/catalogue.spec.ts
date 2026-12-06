@@ -145,10 +145,11 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
-      // `envois.ts` NOMME ce gabarit dans ses listes sans l'envoyer (B6a) ; il appelle `enqueueEmail` pour
+      // `envois.ts` NOMME ces gabarits dans ses listes sans les envoyer (B3a1, B6a) ; il appelle `enqueueEmail` pour
       // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
       const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
         "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
+        "apporteur-page-invitation": "features/apporteurs-reseau/envois.ts",
       };
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
         (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
@@ -171,9 +172,14 @@ describe("le catalogue décrit le code réel", () => {
     expect([...DORMANTS].sort(), "la liste des gabarits dormants a changé").toEqual([
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
+      // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
+      "apporteur-page-invitation",
       // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
       "apporteur-page-precisions",
       "cancellation-confirmed-by-user",
+      // A5a : sans émetteur avant A5b.
+      "equipe-page-en-ligne",
+      "equipe-questionnaire-invitation",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",

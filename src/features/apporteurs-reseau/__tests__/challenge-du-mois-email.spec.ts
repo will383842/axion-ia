@@ -108,10 +108,25 @@ describe("bloc « Le challenge du mois » dans l'e-mail du contrat", () => {
       },
     });
     const m = r.html.match(
-      /<p[^>]*style="[^"]*white-space:\s*pre-line[^"]*"[^>]*>(Première ligne[^<]*Troisième ligne du règlement\.)<\/p>/,
+      /<p[^>]*>(Première ligne du règlement\.(?:<br\s*\/?>)Deuxième ligne du règlement\.(?:<br\s*\/?>)Troisième ligne du règlement\.)<\/p>/,
     );
     expect(m).not.toBeNull();
-    expect(m![1]!.split("\n")).toHaveLength(3);
+    expect(m![1]!.split(/<br\s*\/?>/)).toHaveLength(3);
+  });
+
+  it("règlement de trois lignes : trois lignes aussi dans la version texte", async () => {
+    const r = await renderEmailTemplate("apporteur-dossier-lien", "fr", {
+      ...base,
+      challengeDuMois: {
+        titre: "Prime exceptionnelle de décembre",
+        periode: "entre le 1er et le 31 décembre 2026",
+        reglement:
+          "Première ligne du règlement.\nDeuxième ligne du règlement.\nTroisième ligne du règlement.",
+      },
+    });
+    expect(r.text).toContain(
+      "Première ligne du règlement.\nDeuxième ligne du règlement.\nTroisième ligne du règlement.",
+    );
   });
 
   it("sans challenge dans le payload : aucun bloc", async () => {

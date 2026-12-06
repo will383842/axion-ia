@@ -55,6 +55,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
+  expireLe: "2026-12-19T10:00:00.000Z",
+  inviteId: "00000000-0000-4000-8000-000000000000",
+  memberId: "00000000-0000-4000-8000-000000000001",
   cancellationWindow: "14 jours",
   candidatures: 3,
   changeNote: "Bonjour, voici le message d'exemple utilisé pour l'aperçu de ce gabarit.",
@@ -332,6 +335,12 @@ export const VARIANTES_EXEMPLE: Readonly<
   "lead-apporteur-relance": {
     j7: { etape: "j7" },
     vsl: { variante: "vsl" },
+  },
+  "apporteur-page-invitation": {
+    // Le texte #1 (invitation) est déjà l'aperçu par défaut : une variante identique ferait rougir `famille-apporteur-habillage-commun`.
+    "rappel-1": { variante: "invitation", rappel: 1 },
+    "rappel-2": { variante: "invitation", rappel: 2 },
+    "accord-v2": { variante: "accord_v2" },
   },
   "apporteur-invitation-relance": {
     j7: { etape: "j7" },

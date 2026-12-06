@@ -126,14 +126,37 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       // Rappels d'invitation arrêtés le 26/10/2026 (gabarit dormant) : ces deux fichiers le NOMMENT
       // sans l'envoyer — la règle de classement des envois (`verdict-envoi.ts`) et la constante lue
       // par le code des rappels, gardé tel quel (`relance-invitation.ts`).
-      "src/server/email/verdict-envoi.ts": ["apporteur-invitation-relance"],
+      // A5a : le crochet « après l'accord du relais » nomme les deux gabarits de l'équipe pour
+      // faire ses écritures ; leur émetteur (A5b) n'existe pas encore.
+      "src/server/equipe/apres-envoi.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+      ],
+      // B3a1 : le gabarit est NOMMÉ dans les listes d'envois de l'apporteur (type, liste, « vers
+      // l'apporteur ») sans être émis ; l'émetteur arrive avec B3a2.
+      "src/features/apporteurs-reseau/envois.ts": [
+        "apporteur-page-invitation",
+        "apporteur-page-precisions",
+      ],
+      // Libellés de la console des envois (`LIBELLE_TEMPLATE_EMAIL`) : un nom en clé, pas un appelant
+      // (A5a : gabarits de l'équipe ; B3a1 : gabarit d'invitation des pages).
+      "src/server/email/outbox-policy.ts": [
+        "equipe-questionnaire-invitation",
+        "equipe-page-en-ligne",
+        "apporteur-page-invitation",
+        "apporteur-page-precisions",
+      ],
+      // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation
+      // envoyée ; le nom est un filtre de lecture, pas un envoi.
+      "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
+      "src/server/email/verdict-envoi.ts": [
+        "apporteur-invitation-relance",
+        "apporteur-page-invitation",
+      ],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
       // Pages collaborateurs, B6a : le nom figure dans les trois listes d'`envois.ts` (type, enfilage,
       // coupure des envois vers l'apporteur) pour que son futur émetteur (B6b) n'ait rien à y ajouter ;
       // il n'y est PAS envoyé : aucun `enqueueEmail` ne le porte.
-      "src/features/apporteurs-reseau/envois.ts": ["apporteur-page-precisions"],
-      // …et le libellé de la boîte d'envoi (`LIBELLE_TEMPLATE_EMAIL`) le nomme sans l'envoyer.
-      "src/server/email/outbox-policy.ts": ["apporteur-page-precisions"],
     };
     const exempte = (fichier: string, nom: string): boolean =>
       Object.entries(EXEMPTIONS).some(
