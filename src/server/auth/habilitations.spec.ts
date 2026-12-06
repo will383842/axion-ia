@@ -24,6 +24,7 @@ import {
 
 /** Les actes que seul le `super_admin` peut poser (règle du dirigeant) : une liste fermée, vérifiée ci-dessous. */
 const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
+  "decider_annonce",
   "valider_changement_iban",
   "valider_prime",
 ];
@@ -144,6 +145,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
       "attester",
       "conclure_devis",
       "contresigner",
+      "decider_annonce",
       "deposer_demande_financeur",
       "ecrire_email_manuel",
       "facturer",

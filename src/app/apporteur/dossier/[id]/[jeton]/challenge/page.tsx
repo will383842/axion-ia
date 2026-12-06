@@ -16,7 +16,7 @@ import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteu
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
-import { lireEncartPourEspace } from "./EncartChallenge";
+import { lireAffichePourEspace } from "./EncartChallenge";
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 import { TEXTES } from "../textes";
@@ -54,7 +54,7 @@ export default async function ChallengePage({
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const vue = await lireEncartPourEspace();
+  const affiche = await lireAffichePourEspace();
 
   return (
     <EspaceCadre
@@ -65,7 +65,7 @@ export default async function ChallengePage({
       prenom={dossier.prenom}
       titre={TITRE}
     >
-      <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} vue={vue} />
+      <VueChallenge ctx={{ mode: "apporteur", id: dossier.id, jeton, base }} affiche={affiche} />
     </EspaceCadre>
   );
 }

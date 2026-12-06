@@ -11,6 +11,7 @@
 
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { LIMITE_DEPOT_PAR_IP, LIMITE_DEPOT_PAR_JETON } from "@/lib/reviews/config";
 import { decryptPii } from "@/lib/pii-crypto";
 import { hashIp } from "@/lib/security/ip-hash";
 import { parseLocale } from "@/lib/schemas/locale";
@@ -72,8 +73,8 @@ export async function deposerAvisInvitation(formData: FormData): Promise<Resulta
   // 3. Débit : 5 envois / h par jeton, 10 / h par IP (M17).
   const ip = await getClientIp();
   const [parJeton, parIp] = await Promise.all([
-    checkRateLimit(`review-invit:${inv.id}`, { limit: 5, windowSec: 3600 }),
-    checkRateLimit(`review-invit-ip:${ip}`, { limit: 10, windowSec: 3600 }),
+    checkRateLimit(`review-invit:${inv.id}`, LIMITE_DEPOT_PAR_JETON),
+    checkRateLimit(`review-invit-ip:${ip}`, LIMITE_DEPOT_PAR_IP),
   ]);
   if (!parJeton.allowed || !parIp.allowed) {
     return refus("trop-de-tentatives", "Trop de tentatives. Réessayez dans une heure.");

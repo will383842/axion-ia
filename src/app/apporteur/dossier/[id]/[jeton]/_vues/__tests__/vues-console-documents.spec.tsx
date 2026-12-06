@@ -115,7 +115,7 @@ describe("Documents en console", () => {
 
 describe("Challenge en console", () => {
   it("montre la même règle, sans lien de règlement ni jeton", () => {
-    const page = html(<VueChallenge ctx={CONSOLE} vue={null} />);
+    const page = html(<VueChallenge ctx={CONSOLE} affiche={null} />);
     estLectureSeule(page);
     expect(page).toContain("Aucun challenge en cours.");
     expect(page).toContain("data-lien-inerte");
@@ -123,7 +123,7 @@ describe("Challenge en console", () => {
   });
 
   it("côté apporteur, les liens de règlement portent le jeton (garde inverse)", () => {
-    const page = html(<VueChallenge ctx={APPORTEUR} vue={null} />);
+    const page = html(<VueChallenge ctx={APPORTEUR} affiche={null} />);
     expect(page).toContain(`${APPORTEUR.base}/challenge/reglements`);
   });
 });
