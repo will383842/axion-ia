@@ -94,23 +94,6 @@ export const ABOUT_TEAM = [
       bio: "More than thirty years running companies, AI applied to business since 2023.",
     },
   },
-  // City Domination 2026-05-18 P1-13 (audit A11 P0) — Manon EN bio.
-  // Persona éditoriale IA d'Axion-IA, transparence AI Act EU art. 50.
-  // Doctrine v2.1 : zéro réseau social, supervision humaine, contenus IA-assistés.
-  // Cf. /equipe/manon (FR) + /team/manon (EN) + AiContentDisclaimer composant.
-  {
-    id: "manon",
-    fr: {
-      name: "Manon",
-      role: "Plume éditoriale IA · supervision humaine",
-      bio: "Manon est un personnage éditorial fictif d'Axion-IA. Contenus rédigés avec l'aide de l'IA.",
-    },
-    en: {
-      name: "Manon",
-      role: "AI editorial author · human supervision",
-      bio: "Manon is a fictional editorial character of Axion-IA. Content written with the help of AI.",
-    },
-  },
 ] as const;
 
 /**

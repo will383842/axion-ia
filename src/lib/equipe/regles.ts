@@ -1,4 +1,5 @@
 import { CATEGORIES } from "./categories";
+import { nomDepartement } from "./departements";
 import type { FicheCollaborateur, FichePublique } from "./types";
 
 /** Seul le dirigeant principal est nommé en entier. Son slug est figé. */
@@ -274,6 +275,26 @@ export function estLieuPropre(texte: string | null | undefined): boolean {
     t.length > 0 &&
     !FORMULATIONS_INTERDITES.filter((re) => re.source !== "grenobl").some((re) => re.test(t))
   );
+}
+
+/**
+ * Racine du slug d'une page : `prenom-ville` (ville affichée), sinon `prenom-departement`.
+ * // W7 : /fr/equipe/prenom-ville ; ville masquée → département ; jamais la catégorie. Figé après la 1re mise en ligne, sauf changement de ville (D10).
+ */
+export function racineSlugPage(
+  prenom: string,
+  lieu: { ville: string | null; codeDepartement: string | null; afficherVille: boolean },
+): string | null {
+  const p = slugifier(prenom);
+  if (!p) return null;
+  let base = p;
+  const nomDep = nomDepartement(lieu.codeDepartement);
+  if (lieu.afficherVille && estLieuPropre(lieu.ville) && slugifier(lieu.ville)) {
+    base = `${p}-${slugifier(lieu.ville)}`;
+  } else if (nomDep) {
+    base = `${p}-${slugifier(nomDep.replace(/^(?:l'|le |la |les )/i, ""))}`;
+  }
+  return base.slice(0, 100).replace(/-+$/, "");
 }
 
 const DATE_ISO = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/;

@@ -550,9 +550,7 @@ export default async function About({ params }: Props) {
             name: m[loc].name,
             role: m[loc].role,
             bio: m[loc].bio,
-            // Photo réelle du fondateur sur la carte Will. Manon = persona
-            // éditoriale IA (transparence AI Act art. 50) → aucun portrait
-            // humain, avatar initiale conservé pour ne pas induire en erreur.
+            // Photo réelle du fondateur sur la carte Will.
             ...(m.id === "will"
               ? {
                   photoUrl: "/illustrations/home-founder-william.avif",
@@ -684,8 +682,8 @@ export default async function About({ params }: Props) {
       {/* FAQ AEO — entité Axion-IA (siège, ancienneté, périmètre) + FAQPage
          JSON-LD auto via FaqAccordion.
 
-         `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite Manon,
-         la persona éditoriale IA. Ces réponses parlent du siège, de
+         `faqAuthorId` : sans lui, la factory `buildFaqJsonLd` crédite la persona
+         éditoriale par défaut. Ces réponses parlent du siège, de
          l'ancienneté et du périmètre de l'entreprise, signées par son fondateur —
          les attribuer à une persona générée détruit exactement le signal
          E-E-A-T que la page « À propos » existe pour poser. */}

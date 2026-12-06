@@ -28,7 +28,7 @@
  *
  * Pattern : bloc compact terracotta-soft, placé en bas d'article (après
  * le body et avant CtaBlock), avec lien vers /transparence (hub IA Act
- * EU + persona Manon + sous-processeurs IA).
+ * EU + auteur signataire + sous-processeurs IA).
  *
  * Server component pur — pas de hook, pas de state, bundle impact ~0.
  *

@@ -10,7 +10,7 @@
  *    interdit d'indexer.
  * 2. **GEO-131** — l'inverse : `/ressources` répond 200, est indexable, et
  *    n'était déclarée dans AUCUN sitemap.
- * 3. **GEO-145** — `/fr/equipe/manon`, page CIBLE du `@id` du nœud `Person` de
+ * 3. **GEO-145** — `/fr/equipe/williams` (auteur des articles), page CIBLE du `@id` du nœud `Person` de
  *    tout le JSON-LD éditorial, absente des sitemaps alors que
  *    `/fr/equipe/williams` y est.
  * 4. **GEO-147** — un sub-sitemap `guides` redondant, à une seule URL déjà
@@ -95,31 +95,17 @@ describe("pages.xml — ce qui est indexable y entre (GEO-131)", () => {
 });
 
 describe("fiches d'équipe — le graphe d'entité ne reste pas ouvert (GEO-145)", () => {
-  for (const slug of ["williams", "manon"]) {
+  for (const slug of ["williams"]) {
     it(`/fr/equipe/${slug} est déclarée explicitement`, () => {
       expect(
         SITEMAP.includes(`/fr/equipe/${slug}`),
         `la fiche ${slug} n'est plus déclarée. Le template /equipe/[slug] étant ` +
           `exclu (slug template), ces URLs ne sont découvrables QUE par cette ` +
-          `déclaration explicite — et celle de Manon est la cible du @id Person ` +
+          `déclaration explicite — et celle de Williams est la cible du @id Person ` +
           `de tout le JSON-LD éditorial.`,
       ).toBe(true);
     });
   }
-
-  it("le profil `manon` reste ACTIF dans le seed — sinon la page 404", () => {
-    // `/equipe/manon` est DB-dépendante (contrairement à `williams`, codé en
-    // dur) : `page.tsx` fait `notFound()` si le profil est absent ou inactif.
-    // Déclarer dans un sitemap une URL qui peut 404 est pire que ne pas la
-    // déclarer. Cette assertion lie la déclaration à sa précondition.
-    const seed = source("prisma/seeds/content-gen/author-profile.ts");
-    expect(seed).toContain('slug: "manon"');
-    expect(
-      /isActive:\s*true/.test(seed),
-      "le seed ne déclare plus le profil comme actif : `/fr/equipe/manon` " +
-        "répondrait 404 alors que le sitemap la déclare.",
-    ).toBe(true);
-  });
 });
 
 describe("sub-sitemaps — pas de doublon à une URL (GEO-147)", () => {

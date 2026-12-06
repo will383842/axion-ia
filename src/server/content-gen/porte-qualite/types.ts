@@ -179,5 +179,10 @@ export interface VerdictPorte {
   readonly motifs: ReadonlyArray<MotifRefus>;
   /** Critères bloquants prévus au § 4.1 mais pas encore dans le registre (squelette Q2). */
   readonly criteresAbsents: ReadonlyArray<string>;
+  /**
+   * Parmi `criteresAbsents`, les six contrôles jamais écrits (liste fermée, `non-branches.ts`) :
+   * « non évalué, pas encore branché » est consigné ici et ne produit PAS de motif.
+   */
+  readonly nonBranchesToleres?: ReadonlyArray<{ readonly id: string; readonly raison: string }>;
   readonly seuilsFiges: ReglagesPorte;
 }
