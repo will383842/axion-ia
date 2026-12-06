@@ -234,9 +234,37 @@ describe("dérogation humaine : seuls les critères JAMAIS ÉCRITS sont toléré
     expect(JSON.stringify(ligne.criteres)).toContain("pas encore branché");
   });
 
-  it("la porte seule n'exige pas la vérification des faits : c'est la condition du plan 365 (publication-auto.ts)", async () => {
+  it("un contenu validé par un humain garde son comportement : publié sans preuve des faits", async () => {
     const r = await appliquerPointFinal({ ...humain }, d(), ON);
     expect(r.action).toBe("publier");
+  });
+
+  // Relecture c6, point 1 : SANS humain, la preuve des faits est exigée par la porte elle-même,
+  // même quand la vérification des faits est éteinte pour le type (aucun marqueur dans la sortie).
+  it("SANS humain et SANS preuve des faits (vérification éteinte ou absente) : retenu, motif lisible", async () => {
+    const dd = d();
+    const r = await appliquerPointFinal({ ...entree }, dd, ON);
+    expect(r.action).toBe("retenir");
+    if (r.action !== "retenir") throw new Error("inattendu");
+    expect(r.code).toBe("porte_faits_non_verifies");
+    expect(r.raison).toMatch(/vérification des faits/i);
+    expect(r.raison).toMatch(/relecture humaine/i);
+  });
+  it("SANS humain, preuve des faits présente mais fausse (non vrai exact) : retenu", async () => {
+    for (const v of ["true", 1, null]) {
+      const r = await appliquerPointFinal(
+        { ...entree, sortie: { ...sortie, factCheckClaudePasse: v } },
+        d(),
+        ON,
+      );
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
+  });
+  it("validePar vide ou blanc = pas d'humain : la preuve des faits est exigée", async () => {
+    for (const validePar of ["", "   ", null, undefined]) {
+      const r = await appliquerPointFinal({ ...entree, validePar }, d(), ON);
+      expect(r).toMatchObject({ action: "retenir", code: "porte_faits_non_verifies" });
+    }
   });
 
   it("REFUS : un critère en échec (B01 : doctrine)", async () => {

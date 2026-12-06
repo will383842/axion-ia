@@ -89,7 +89,8 @@ export function evaluerB17(e: EntreeB17): ResultatB17 {
  * Dérogation accordée à un contenu validé par un humain (décision du propriétaire, 2026-12-05).
  * Depuis la tolérance des six contrôles jamais écrits (`non-branches.ts`), plus aucun identifiant
  * absent ne produit de motif : cette voie ne sert plus qu'à un verdict sous le seuil de publication
- * SANS motif. La preuve des faits n'y est plus demandée pour les six (verdict déjà publiable).
+ * SANS motif. La preuve des faits n'est pas demandée à un contenu validé par un humain ; elle l'est à toute
+ * publication SANS humain (garde « porte_faits_non_verifies » dans `appliquerPointFinal`).
  */
 export interface DerogationHumaine {
   readonly par: string;
@@ -320,6 +321,25 @@ export async function appliquerPointFinal(
         action: "retenir",
         code: "porte_reglages_illisibles",
         raison: "Réglages de la porte illisibles : publication refusée.",
+        verdict,
+      };
+    }
+    // Relecture c6, point 1 : toute publication SANS relecture humaine exige la preuve d'une
+    // vérification des faits réussie (marqueur écrit par le fact-check). Vérification éteinte ou
+    // absente pour le type = rien ne part sans humain ; le contenu reste en attente, motif lisible.
+    // Un contenu validé par un humain n'est pas concerné.
+    // (Posée sur le seul chemin « publiable » : un refus de la porte garde son propre motif.)
+    if (
+      verdict.verdict === "publiable" &&
+      validePar === "" &&
+      !factCheckClaudePasse(entree.sortie)
+    ) {
+      return {
+        action: "retenir",
+        code: "porte_faits_non_verifies",
+        raison:
+          "Aucune preuve d'une vérification des faits réussie (vérification éteinte, absente ou non aboutie pour ce type) : " +
+          "publication sans relecture humaine refusée, le contenu attend une relecture humaine.",
         verdict,
       };
     }
