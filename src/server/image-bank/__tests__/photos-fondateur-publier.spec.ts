@@ -310,7 +310,9 @@ describe("textes de page (meta, description, résumé)", () => {
       expect(p.meta_description.length).toBeLessThanOrEqual(155);
       expect(p.description.length).toBeGreaterThanOrEqual(100);
       // Au moins 100 caractères propres à la photo, hors phrase d'attribution.
-      expect(p.description.replace(" Williams Jullin a fondé Axion-IA.com.", "").length).toBeGreaterThanOrEqual(100);
+      expect(
+        p.description.replace(" Williams Jullin a fondé Axion-IA.com.", "").length,
+      ).toBeGreaterThanOrEqual(100);
       expect(p.description.length).toBeLessThanOrEqual(320);
       expect(p.ai_summary.length).toBeGreaterThanOrEqual(100);
       expect(p.ai_summary.length).toBeLessThanOrEqual(300);
