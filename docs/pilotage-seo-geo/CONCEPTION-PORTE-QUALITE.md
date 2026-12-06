@@ -162,8 +162,8 @@ Chaque critère est mesurable, a un identifiant stable (`B01`…), une preuve en
 ## 5. Décision finale
 
 ```
-publiable  = aucun bloquant (dur, corrigeable ou dérogeable non levé)  ET  note ≥ seuil  ET  B16 favorable
-bloque     = au moins un bloquant « dur »  OU  note < 70  OU  critère bloquant non évalué (sauf exceptions : Search Console, § 7.3 ; B04 non évalué = relecture humaine, § 4.1)
+publiable  = aucun bloquant (dur, corrigeable ou dérogeable non levé)  ET  note ≥ seuil  ET  B16 favorable s'il est écrit (§ 5.2)
+bloque     = au moins un bloquant « dur »  OU  note < 70  OU  critère bloquant ÉCRIT non évalué (sauf exceptions : Search Console, § 7.3 ; et les six contrôles jamais écrits, § 5.2)
 a_corriger = tout le reste : bloquant « corrigeable » ou « dérogeable » seul, ou 70 ≤ note < seuil
 reporte    = seul B17 échoue (plafond du jour atteint ou coupe-circuit) : statut en attente, aucun verdict de refus, pas de réécriture, exclu du taux de refus ; B17 illisible = report, jamais blocage
 ```
@@ -192,6 +192,25 @@ Les colonnes « Dérogation humaine » du tableau 4.1 doivent concorder avec cet
 
 - **Approbation groupée** : exclut tout contenu `bloque` ou `a_corriger`. Plus jamais de validation par la note seule.
 - **Relecture humaine échantillon** : voir § 6.4.
+
+### 5.2 Exception du 2026-12-05 : six contrôles jamais écrits ne bloquent plus (décision de Will, 22 h)
+
+**Liste explicite et fermée : B02, B04, B09, B10, B12, B16** (`porte-qualite/non-branches.ts`, figée, testée). Tant qu'un de ces contrôles n'est pas écrit au registre, son « **non évalué, pas encore branché** » est **consigné dans le verdict** (`nonBranchesToleres`, aussi dans l'enveloppe écrite en base, sans migration) mais ne produit plus de motif de refus. Conséquence : le verdict devient `publiable` quand tous les contrôles ÉCRITS (B01, B03, B05, B06, B07, B08, B11 et ses sous-règles, B13, B14, B15) réussissent et que la note atteint le seuil.
+
+Ce que la règle **ne fait pas** :
+
+- **Aucun autre « non évalué » n'est toléré** : source indisponible d'un contrôle écrit (ex. B06 sans voisins sémantiques), erreur d'un contrôle, réglages illisibles = `bloque`, comme avant.
+- **Un des six qui devient écrit rebloque de lui-même** : il est évalué comme n'importe quel autre ; non évalué ou en échec, il bloque. Quand on l'écrit, on le retire de la liste (un test échoue si un des six est écrit au registre alors qu'il figure encore dans la liste ; un contrôle écrit seulement sous forme de sous-critères, ex. B12a, ne retire pas le parent toléré : le retirer à la main).
+- Aucun seuil d'un contrôle écrit, aucun plafond, aucune migration ne change. La **vérification des faits** reste exigée pour la publication automatique du plan 365 (hors porte). `reviewedBy` n'est jamais renseigné par l'automatique ; la **mention IA** des articles reste affichée (testé).
+- Le contrat de la chaîne (`chaine/contrat-porte.ts`) suit la même liste : un des six ABSENT de la sortie ne bloque pas ; présent dans la sortie, il est jugé.
+
+**Risques assumés par la décision (à accepter en connaissance de cause)** : B02 (faits chiffrés sourcés), B04 (exactitude réglementaire) et B09 (sources primaires) sont les trois contrôles de fond qui protègent le plus contre une erreur juridique ou factuelle publiée.
+
+1. **Plan 365** : ils sont remplacés par la seule vérification des faits générale, qui reste une condition dure (`publication-auto.ts`).
+2. **Hors plan 365, sans humain (refermé, relecture c6)** : le point final (`appliquerPointFinal`) exige la preuve d'une vérification des faits réussie (marqueur `factCheckClaudePasse` dans la sortie, au moins une affirmation extraite, moins de `MAX_CLAIMS_PER_ARTICLE` : mêmes règles que le plan 365) pour TOUTE publication sans relecture humaine, **porte allumée (`CONTENT_PORTE_QUALITE=true`)**. Porte éteinte, le point final est inerte et rien de tout cela ne joue (comme avant cette décision). Vérification des faits éteinte ou absente pour le type (ex. `blog_from_rss`), marqueur absent ou différent de `true` exact : le contenu est retenu (code `porte_faits_non_verifies`, motif lisible « publication sans relecture humaine refusée, le contenu attend une relecture humaine ») et reste en attente. Porte allumée, plus aucun chemin sans humain ne publie sans B02, B04, B09 **et** sans vérification des faits complète. La garde ne s'applique qu'au chemin « publiable » : un refus de la porte garde son propre motif.
+3. **Contenu validé par un humain** : garde son comportement, la preuve des faits ne lui est pas demandée (le verdict est `publiable` sans elle ; une validation humaine n'est jamais simulée). `evaluerDerogationHumaine` n'est plus atteignable que pour « note sous le seuil de publication sans aucun motif » : les seuls identifiants absents attendus sont les six, qui ne produisent plus de motif.
+
+Estimation d'écriture de chacun : voir la PR et le § 15 (Q3 pour B02, B04, B09).
 
 ## 6. Vérification des faits
 

@@ -56,7 +56,7 @@ const refuse = (refus: RefusPublicationAuto): DecisionPublicationAuto => ({
 const OK: DecisionPublicationAuto = { autorise: true, refus: null };
 
 /** Texte soumis à la vérification des faits par le worker de génération (mêmes champs, même ordre). */
-function texteVerifie(output: unknown): string {
+export function texteVerifie(output: unknown): string {
   const o = (typeof output === "object" && output !== null ? output : {}) as Record<
     string,
     unknown
