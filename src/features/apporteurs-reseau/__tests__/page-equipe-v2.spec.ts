@@ -170,6 +170,26 @@ describe("demanderMaPage en v2", () => {
     expect(m.telegram).not.toHaveBeenCalled();
   });
 
+  it("accord à renouveler : fiche a_valider en v1 → accord v2 enregistré, statut en_apercu, rien supprimé", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: "fiche-1",
+      status: "a_valider",
+      category: "apporteur",
+      erasureRequestedAt: null,
+      withdrawnAt: null,
+      photoStoragePath: "x",
+      photoRefusMotif: null,
+      apporteurReseauId: ID,
+      publicationConsentVersion: TEAM_CONSENT_VERSIONS.publication.apporteurV1.version,
+    });
+    const r = await demanderMaPage(demandeV2({ photo: null }) as never);
+    expect(r).toMatchObject({ ok: true, appliquee: true });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.publicationConsentVersion).toBe("team-publication-apporteur-v2");
+    expect(data.status).toBe("en_apercu");
+    expect(m.sub.create).toHaveBeenCalledTimes(1);
+  });
+
   it("groupe incomplet (étape sans texte) : refus avant tout effet", async () => {
     const r = await demanderMaPage(
       demandeV2({ reponse: reponseV2({ etape_2_periode: "2021" }) }) as never,
