@@ -27,6 +27,9 @@ vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
   lireVuePageEquipe: vi.fn(async () => h.vue),
   lireVuePageEquipeV2: vi.fn(async () => h.vueV2),
 }));
+vi.mock("@/server/equipe/page-exemple-serveur", () => ({
+  lecteurPagesExemple: () => ({ slugs: async () => ["camille-lyon"], estPublie: async () => true }),
+}));
 vi.mock("./actions", () => ({ demanderMaPageAction: vi.fn() }));
 vi.mock("./actions-v2", () => ({
   enregistrerBrouillonAction: vi.fn(),
@@ -167,5 +170,14 @@ describe("textes de « Ma page » v2", () => {
       expect(formulesInterdites(t)).toEqual([]);
       expect(t).not.toMatch(/Axion-IA(?!\.com)/);
     }
+  });
+
+  it("(g) lien « Voir un exemple de page » en tête, nouvel onglet, avant les pastilles", async () => {
+    const html = await rendre();
+    const m = html.match(/<a [^>]*href="\/fr\/equipe\/camille-lyon"[^>]*>Voir un exemple de page<\/a>/);
+    expect(m).not.toBeNull();
+    expect(m![0]).toContain('target="_blank"');
+    expect(m![0]).toContain('rel="noopener"');
+    expect(html.indexOf("Voir un exemple de page")).toBeLessThan(html.indexOf("Les groupes de questions"));
   });
 });

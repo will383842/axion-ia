@@ -27,11 +27,14 @@ export function MaPageV2({
   jeton,
   vue,
   recherche,
+  lienExemple,
 }: {
   dossier: DossierVue;
   jeton: string;
   vue: VuePageEquipeV2;
   recherche: Record<string, string | string[] | undefined>;
+  /** Adresse de « Voir un exemple de page » (EXEMPLE-1). */
+  lienExemple: string;
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -72,7 +75,12 @@ export function MaPageV2({
           </ul>
         </div>
       ) : null}
-      <FormulaireMaPageV2 id={dossier.id} jeton={jeton} brouillon={vue.brouillon} />
+      <FormulaireMaPageV2
+        id={dossier.id}
+        jeton={jeton}
+        brouillon={vue.brouillon}
+        lienExemple={lienExemple}
+      />
       <a
         href={base}
         className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"

@@ -14,6 +14,7 @@ export const TEXTES_MA_PAGE_V2 = {
   brouillonOk: "Vos réponses sont enregistrées. Vous pouvez revenir quand vous voulez.",
   necessaire: "nécessaire pour publier la page",
   facultatif: "facultatif",
+  voirPageExemple: "Voir un exemple de page",
   voirExemple: "Voir un exemple",
   exemple: "Exemple :",
   aEviter: "À éviter :",

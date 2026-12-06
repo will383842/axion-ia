@@ -129,10 +129,12 @@ export function FormulaireMaPageV2({
   id,
   jeton,
   brouillon,
+  lienExemple,
 }: {
   id: string;
   jeton: string;
   brouillon: BrouillonLu | null;
+  lienExemple: string;
 }) {
   const reponses = brouillon?.reponses ?? {};
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
@@ -145,6 +147,17 @@ export function FormulaireMaPageV2({
     <form action={preparerMaPageAction} encType="multipart/form-data" className="mt-6 grid gap-8">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="jeton" value={jeton} />
+
+      <p>
+        <a
+          href={lienExemple}
+          target="_blank"
+          rel="noopener"
+          className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+        >
+          {T.voirPageExemple}
+        </a>
+      </p>
 
       <nav aria-label="Les groupes de questions" className="flex flex-wrap gap-2">
         {GROUPES.map((g) => (

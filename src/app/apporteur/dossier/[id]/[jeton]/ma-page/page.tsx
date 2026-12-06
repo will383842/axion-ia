@@ -25,6 +25,9 @@ import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
 
 import { FormulairePage } from "./FormulairePage";
+import { lienPageExemple } from "@/lib/equipe/page-exemple";
+import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
+
 import { MaPageV2 } from "./MaPageV2";
 import { TEXTES_PAGE as T } from "./textes";
 
@@ -93,6 +96,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           jeton={jeton}
           vue={vueV2}
           recherche={(await searchParams) ?? {}}
+          lienExemple={await lienPageExemple(lecteurPagesExemple())}
         />
       );
     }
