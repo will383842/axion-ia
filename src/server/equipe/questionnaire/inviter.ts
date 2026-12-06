@@ -13,13 +13,16 @@ import "server-only";
  *  - idempotent : une fois le message parti, les invitations actives plus anciennes (ni utilisées, ni
  *    révoquées) pour la même adresse et la même catégorie sont révoquées ; si l'envoi échoue, le lien
  *    précédent reste valable ;
- *  - l'e-mail part en envoi DIRECT (aucun job BullMQ), une seule fois par invitation ;
+ *  - l'e-mail part par la file `emails` ; le lien nouveau ne remplace les anciens qu'après l'accord du
+ *    relais (`src/server/equipe/apres-envoi.ts`) ;
  *  - l'adresse est chiffrée (`encryptPii`) pour pouvoir « Renvoyer » ; l'empreinte sert aux recherches ;
  *  - si l'adresse correspond déjà à une fiche, l'envoi est journalisé dans `TeamMemberEvent`
  *    (sans adresse ni jeton) ; sinon la ligne d'invitation elle-même est la trace.
  */
 import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/email/client";
+import { enqueueEmail } from "@/server/queue/queues";
+import { lienPageExemple } from "@/lib/equipe/page-exemple";
+import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
 import { encryptPii, decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import {
@@ -110,7 +113,7 @@ export async function inviterCollaborateur(
   const maintenant = new Date();
   const expireLe = new Date(maintenant.getTime() + VALIDITE_INVITATION_JOURS * JOUR_MS);
 
-  const { inviteId, creeLe, membreId } = await prisma.$transaction(async (tx) => {
+  const { inviteId } = await prisma.$transaction(async (tx) => {
     const membre = await tx.teamMember.findFirst({
       where: { contactEmailHash: empreinte, category: demande.categorie },
       select: { id: true },
@@ -130,55 +133,43 @@ export async function inviterCollaborateur(
       },
       select: { id: true, createdAt: true },
     });
-    return { inviteId: invite.id, creeLe: invite.createdAt, membreId: membre?.id ?? null };
+    return { inviteId: invite.id };
   });
 
-  const mail = composerEmailInvitation({ prenom, lien: lienQuestionnaire(jeton), expireLe });
+  // Page d'exemple (EXEMPLE-1) : une erreur de lecture ne bloque JAMAIS l'envoi.
+  let lienExemple: string | undefined;
   try {
-    await sendEmail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+    lienExemple = await lienPageExemple(lecteurPagesExemple(), true);
   } catch {
+    lienExemple = undefined;
+  }
+  const r = await enqueueEmail(
+    "equipe-questionnaire-invitation",
+    email,
+    "fr",
+    {
+      ...(prenom ? { prenom } : {}),
+      lien: lienQuestionnaire(jeton),
+      expireLe: expireLe.toISOString(),
+      inviteId,
+      ...(lienExemple ? { lienExemple } : {}),
+    },
+    {
+      entityType: "TeamQuestionnaireInvite",
+      entityId: inviteId,
+      jobId: `equipe-questionnaire-invitation-${inviteId}`,
+    },
+  ).catch(() => ({ enqueued: false as const }));
+  // Un e-mail garé en validation (`retenu`) est accepté : il partira après approbation.
+  if (!r.enqueued && !("retenu" in r && r.retenu)) {
     // Rien n'est parti : on retire la nouvelle ligne, et le lien précédent (s'il existe) reste valable.
     await prisma.teamQuestionnaireInvite
       .update({ where: { id: inviteId }, data: { revokedAt: new Date() } })
       .catch(() => undefined);
     return { ok: false, raison: "envoi" };
   }
-
-  // Le message est parti : tout ce qui suit ne doit plus faire échouer l'appel (sinon un nouvel essai
-  // enverrait un second e-mail). On remplace les invitations actives PLUS ANCIENNES ; avec deux envois
-  // simultanés, seule la plus récente reste active.
-  let remplacees = 0;
-  try {
-    await prisma.teamQuestionnaireInvite.update({
-      where: { id: inviteId },
-      data: { sentAt: new Date() },
-    });
-    const anciennes = await prisma.teamQuestionnaireInvite.updateMany({
-      where: {
-        emailHash: empreinte,
-        category: demande.categorie,
-        id: { not: inviteId },
-        createdAt: { lt: creeLe },
-        usedAt: null,
-        revokedAt: null,
-      },
-      data: { revokedAt: new Date() },
-    });
-    remplacees = anciennes.count;
-    if (membreId) {
-      await prisma.teamMemberEvent.create({
-        data: {
-          memberId: membreId,
-          action: "invitation_envoyee",
-          actor: acteur,
-          details: { categorie: demande.categorie, source: demande.source, remplacees },
-        },
-      });
-    }
-  } catch {
-    console.error("[equipe] invitation envoyée, écritures de suivi en échec");
-  }
-  return { ok: true, inviteId, remplacees };
+  // Les invitations plus anciennes sont remplacées par le worker, après l'accord du relais.
+  return { ok: true, inviteId, remplacees: 0 };
 }
 
 /** Révoque une invitation encore active (ni utilisée, ni déjà révoquée). */
