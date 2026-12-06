@@ -13,6 +13,30 @@ export const QUESTIONNAIRE_VERSION_COURANTE = "v1";
 
 export type QuestionIndexabilite = "exemple" | "parcours";
 
+/** Groupes d'écran de « Ma page » (questionnaire v2). */
+export type GroupeMaPage =
+  | "photo"
+  | "vous"
+  | "presentation"
+  | "parcours"
+  | "secteurs"
+  | "ia"
+  | "region"
+  | "terrain"
+  | "pour_finir";
+
+/** Sections de la page publique d'un collaborateur : une section = une ou plusieurs questions. */
+export type SectionPage =
+  | "intitule"
+  | "presentation"
+  | "parcours"
+  | "secteurs"
+  | "chemin_ia"
+  | "pourquoi_axion"
+  | "zone"
+  | "region_aime"
+  | "terrain";
+
 export interface Question {
   readonly id: string;
   readonly libelle: string;
@@ -22,13 +46,38 @@ export interface Question {
   readonly terrain?: boolean;
   /** Compte pour l'élément « exemple concret » ou « parcours » de la règle d'indexation. */
   readonly indexabilite?: QuestionIndexabilite;
+  /** Questionnaire v2 : aide affichée sous le champ. */
+  readonly aide?: string;
+  /** Questionnaire v2 : exemple de bonne réponse. */
+  readonly exemple?: string;
+  /** Questionnaire v2 : ce qu'il vaut mieux éviter d'écrire. */
+  readonly aEviter?: string;
+  /** Questionnaire v2 : groupe d'écran. */
+  readonly groupe?: GroupeMaPage;
+  /** Questionnaire v2 : longueur minimale d'une réponse nécessaire. */
+  readonly min?: number;
+  /** Questionnaire v2 : section de la page publique alimentée par la question. */
+  readonly section?: SectionPage;
 }
 
 const q = (
   id: string,
   libelle: string,
   obligatoire: boolean,
-  options: Partial<Pick<Question, "max" | "terrain" | "indexabilite">> = {},
+  options: Partial<
+    Pick<
+      Question,
+      | "max"
+      | "terrain"
+      | "indexabilite"
+      | "aide"
+      | "exemple"
+      | "aEviter"
+      | "groupe"
+      | "min"
+      | "section"
+    >
+  > = {},
 ): Question => ({ id, libelle, obligatoire, max: options.max ?? 600, ...options });
 
 export const QUESTIONS_COMMUNES_V1 = {
@@ -265,13 +314,316 @@ export interface Questionnaire {
   readonly questions: readonly Question[];
 }
 
+// ─── Questionnaire v2 « Ma page » (apporteur) ───────────────────────────────────
+
+type OptionsV2 = Partial<
+  Pick<Question, "max" | "min" | "terrain" | "indexabilite" | "section" | "obligatoire">
+>;
+
+/** Une question v2 : les textes (libellé, aide, exemple, « à éviter ») sont posés tels quels. */
+const qv2 = (
+  id: string,
+  groupe: GroupeMaPage,
+  libelle: string,
+  textes: { aide?: string; exemple?: string; aEviter?: string },
+  o: OptionsV2 = {},
+): Question => {
+  const { obligatoire = false, max = 600, ...reste } = o;
+  return { id, libelle, obligatoire, max, groupe, ...textes, ...reste };
+};
+
+const AIDE_PERIODE = "L'année de début et de fin, ou « depuis ».";
+
+function etapeV2(n: 1 | 2 | 3 | 4): Question[] {
+  const requise = n === 1;
+  return [
+    qv2(
+      `etape_${n}_periode`,
+      "parcours",
+      "Période",
+      { aide: AIDE_PERIODE, exemple: "2009 – 2024", aEviter: "Longtemps" },
+      { max: 30, obligatoire: requise, section: "parcours" },
+    ),
+    qv2(
+      `etape_${n}_texte`,
+      "parcours",
+      "Ce que vous faisiez, et où",
+      {
+        exemple: "Cheffe d'agence dans le négoce de matériaux, à Vénissieux",
+        aEviter: "Plein de choses dans le commerce",
+      },
+      {
+        max: 160,
+        obligatoire: requise,
+        ...(requise ? { min: PARCOURS_MIN_V2 } : {}),
+        indexabilite: "parcours",
+        section: "parcours",
+      },
+    ),
+  ];
+}
+
+function secteurV2(n: 1 | 2 | 3): Question[] {
+  const requis = n === 1;
+  return [
+    qv2(
+      `secteur_${n}_nom`,
+      "secteurs",
+      "Secteur",
+      { exemple: "Artisans du bâtiment", aEviter: "Tous secteurs" },
+      { max: 60, obligatoire: requis, section: "secteurs" },
+    ),
+    qv2(
+      `secteur_${n}_phrase`,
+      "secteurs",
+      "Ce que vous en connaissez, en une ou deux phrases",
+      {
+        aide: "Ce que vous avez vu de leur quotidien, sans nom d'entreprise ni de personne.",
+        exemple:
+          "Je connais leurs journées : chantier le matin, devis le soir. Beaucoup me disent manquer de temps pour répondre aux appels d'offres.",
+        aEviter: "Je peux leur faire gagner beaucoup d'argent.",
+      },
+      { max: 240, obligatoire: requis, indexabilite: "exemple", section: "secteurs" },
+    ),
+  ];
+}
+
+/** Longueur minimale de l'étape 1 (= `PARCOURS_MIN_CARACTERES` d'`indexabilite.ts`, sinon la page resterait `noindex`). */
+const PARCOURS_MIN_V2 = 20;
+
+/** Titres et aides des groupes d'écran de « Ma page » (lus par B2b). */
+export const GROUPES_MA_PAGE_V2: Record<GroupeMaPage, { titre: string; aide?: string }> = {
+  photo: { titre: "Votre photo" },
+  vous: { titre: "Vous" },
+  presentation: { titre: "Votre présentation" },
+  parcours: {
+    titre: "Votre parcours, en une à quatre étapes datées",
+    aide: "Vos métiers ou expériences d'avant, du plus ancien au plus récent. Une étape suffit pour publier.",
+  },
+  secteurs: { titre: "Les secteurs que vous connaissez le mieux (un à trois)" },
+  ia: { titre: "L'IA et Axion-IA.com" },
+  region: { titre: "Votre région" },
+  terrain: { titre: "Ce que vous entendez sur le terrain (facultatif)" },
+  pour_finir: { titre: "Pour finir (facultatif)" },
+};
+
+export const VERSION_MA_PAGE = "v2";
+
+/** Les questions communes de la v2 (apporteur), dans l'ordre de la page. */
+export const QUESTIONS_COMMUNES_APPORTEUR_V2: readonly Question[] = [
+  qv2(
+    "prenom",
+    "vous",
+    "Votre prénom, tel que vous voulez le voir sur votre page",
+    {
+      aide: "Votre prénom seulement : votre nom de famille n'apparaît jamais.",
+      exemple: "Camille",
+      aEviter: "Camille Martin (le nom de famille n'est jamais publié)",
+    },
+    { max: 80, obligatoire: true },
+  ),
+  qv2(
+    "presenteeComme",
+    "vous",
+    "Sur votre page, vous êtes présenté(e) comme :",
+    {
+      aide: "Ce choix sert à accorder les phrases de votre page et à choisir ses couleurs.",
+    },
+    { max: 12, obligatoire: true },
+  ),
+  qv2(
+    "lieu",
+    "vous",
+    "Votre ville ou votre département",
+    {
+      aide: "Jamais d'adresse ni de numéro de rue.",
+      exemple: "Lyon",
+      aEviter: "12 rue de la République, Lyon",
+    },
+    { max: 120, obligatoire: true },
+  ),
+  qv2(
+    "intitule",
+    "vous",
+    "Une phrase pour vous présenter",
+    {
+      aide: "Elle apparaît sous votre prénom dans la liste des collaborateurs et sur la carte.",
+      exemple:
+        "Ancienne cheffe d'agence dans le bâtiment, je fais connaître Axion-IA.com aux dirigeants du Rhône.",
+      aEviter: "La meilleure experte IA de Lyon, résultats garantis.",
+    },
+    { max: 120, obligatoire: true, section: "intitule" },
+  ),
+  qv2(
+    "presentation",
+    "presentation",
+    "Présentez-vous en quelques lignes (300 à 800 caractères)",
+    {
+      aide: "Écrivez comme vous parleriez à un dirigeant que vous rencontrez : qui vous êtes, ce que vous avez fait, ce qui vous plaît.",
+      exemple:
+        "J'ai passé quinze ans dans le négoce de matériaux, d'abord au comptoir puis comme cheffe d'agence. J'y ai vu des artisans et des dirigeants de PME perdre des soirées entières sur leurs devis et leurs relances. Depuis 2026, je leur fais connaître Axion-IA.com, une start-up française qui aide les entreprises à se servir de l'IA au quotidien. J'aime les échanges simples, autour d'un café, où l'on part de ce qui coince vraiment dans la journée.",
+      aEviter:
+        "Experte en intelligence artificielle, je vous garantis 30 % de temps gagné dès le premier mois.",
+    },
+    { max: 800, min: 300, obligatoire: true, section: "presentation" },
+  ),
+  qv2(
+    "langues",
+    "pour_finir",
+    "Les langues que vous parlez, en plus du français (séparées par une virgule)",
+    { exemple: "anglais, italien", aEviter: "anglais niveau C2, certificat n° …" },
+    { max: 200, section: "presentation" },
+  ),
+];
+
+/** Les autres questions de la v2 (apporteur) : jamais une question commune (schéma strict). */
+export const QUESTIONS_APPORTEUR_V2: readonly Question[] = [
+  ...etapeV2(1),
+  ...etapeV2(2),
+  ...etapeV2(3),
+  ...etapeV2(4),
+  ...secteurV2(1),
+  ...secteurV2(2),
+  ...secteurV2(3),
+  qv2(
+    "chemin_ia",
+    "ia",
+    "Ce qui vous a amené(e) à vous intéresser à l'IA",
+    {
+      aide: "Un moment, une rencontre, un problème que vous avez vu : quelques phrases suffisent (120 caractères au moins).",
+      exemple:
+        "En 2025, j'ai vu un client artisan préparer en dix minutes un devis qui lui prenait une soirée, avec un outil d'IA qu'il avait appris à utiliser. Je me suis dit que beaucoup d'entreprises autour de moi passaient à côté, simplement parce que personne ne leur avait montré par où commencer.",
+      aEviter: "L'IA, c'est l'avenir, tout le monde va s'y mettre.",
+    },
+    { max: 600, min: 120, obligatoire: true, indexabilite: "exemple", section: "chemin_ia" },
+  ),
+  qv2(
+    "pourquoi_axion",
+    "ia",
+    "Pourquoi avez-vous choisi de travailler avec Axion-IA.com ?",
+    {
+      aide: "Ce qui vous a convaincu(e), avec vos mots. Cette réponse donne son titre à une partie de votre page : « Pourquoi {Prénom} a choisi de travailler avec Axion-IA.com ».",
+      exemple:
+        "Parce que j'ai rencontré l'équipe et que j'ai aimé sa façon de parler simplement de l'IA. Je sais à qui je présente les dirigeants que je connais, et c'est important pour moi.",
+      aEviter:
+        "Parce que c'est la meilleure entreprise d'IA de France et que ses prix sont imbattables.",
+    },
+    { max: 600, min: 80, obligatoire: true, section: "pourquoi_axion" },
+  ),
+  qv2(
+    "region_aime",
+    "region",
+    "Ce que vous aimez dans votre région",
+    {
+      aide: "Un lieu, une habitude, une façon de travailler : ce qui vous attache à votre coin.",
+      exemple:
+        "Les Monts du Lyonnais le week-end, et ce tissu de petites entreprises familiales où tout le monde se connaît.",
+      aEviter: "La région est très bien.",
+    },
+    { max: 400, section: "region_aime" },
+  ),
+  qv2(
+    "zone",
+    "region",
+    "Où intervenez-vous habituellement ? (vous pouvez le changer quand vous voulez)",
+    {
+      aide: "Les villes ou le coin où vous rencontrez des dirigeants. Ce n'est pas un secteur réservé : vous restez libre d'aller où vous voulez.",
+      exemple: "Lyon, l'Est lyonnais et le Nord-Isère",
+      aEviter: "Toute la France",
+    },
+    { max: 200, section: "zone" },
+  ),
+  qv2(
+    "terrain_phrase",
+    "terrain",
+    "Quelle phrase entendez-vous le plus souvent chez les dirigeants quand vous parlez d'IA ?",
+    {
+      aide: "Rapportée mot pour mot, sans nom.",
+      exemple: "« L'IA, c'est pour les grandes entreprises, pas pour nous. »",
+      aEviter: "M. Durand, de la société X, m'a dit…",
+    },
+    { max: 600, terrain: true, section: "terrain" },
+  ),
+  qv2(
+    "terrain_temps_perdu",
+    "terrain",
+    "Quelle tâche voyez-vous le plus souvent faire perdre du temps aux entreprises ?",
+    {
+      exemple: "Recopier les mêmes informations d'un devis à une facture, puis dans un tableau.",
+      aEviter: "Tout.",
+    },
+    { max: 600, terrain: true, section: "terrain" },
+  ),
+  qv2(
+    "terrain_comprendre",
+    "terrain",
+    "Qu'aimeriez-vous qu'un dirigeant comprenne en une phrase sur l'IA ?",
+    {
+      exemple: "Qu'on peut commencer petit, sur une tâche qui agace tout le monde.",
+      aEviter: "Que l'IA va remplacer tout le monde.",
+    },
+    { max: 600, terrain: true, section: "terrain" },
+  ),
+  qv2(
+    "reseaux",
+    "pour_finir",
+    "Associations, clubs ou réseaux d'entreprises dont vous faites partie",
+    {
+      aide: "Seulement ceux dont vous faites partie aujourd'hui.",
+      exemple: "Club des entrepreneurs de l'Ouest lyonnais",
+      aEviter: "Un club que vous avez quitté",
+    },
+    { max: 300, section: "presentation" },
+  ),
+];
+
+/** Identifiants des deux tableaux dans l'ordre de l'écran « Ma page » v2. */
+export const ORDRE_AFFICHAGE_MA_PAGE_V2: readonly string[] = [
+  "prenom",
+  "presenteeComme",
+  "lieu",
+  "intitule",
+  "presentation",
+  "etape_1_periode",
+  "etape_1_texte",
+  "etape_2_periode",
+  "etape_2_texte",
+  "etape_3_periode",
+  "etape_3_texte",
+  "etape_4_periode",
+  "etape_4_texte",
+  "secteur_1_nom",
+  "secteur_1_phrase",
+  "secteur_2_nom",
+  "secteur_2_phrase",
+  "secteur_3_nom",
+  "secteur_3_phrase",
+  "chemin_ia",
+  "pourquoi_axion",
+  "region_aime",
+  "zone",
+  "terrain_phrase",
+  "terrain_temps_perdu",
+  "terrain_comprendre",
+  "langues",
+  "reseaux",
+];
+
+export const CASE_AFFICHER_VILLE_V2 = {
+  libelle: "Afficher ma ville sur la page (sinon, seul mon département apparaît)",
+  aide: "Avec votre prénom, une petite ville peut suffire à vous reconnaître : c'est vous qui choisissez.",
+} as const;
+
 function questionnairesV1(categorie: TeamCategory): Record<string, Questionnaire> {
   return { v1: { version: "v1", categorie, questions: QUESTIONS_CATEGORIE_V1[categorie] } };
 }
 
 export const QUESTIONNAIRES: Record<TeamCategory, Record<string, Questionnaire>> = {
   direction: questionnairesV1("direction"),
-  apporteur: questionnairesV1("apporteur"),
+  apporteur: {
+    ...questionnairesV1("apporteur"),
+    v2: { version: "v2", categorie: "apporteur", questions: QUESTIONS_APPORTEUR_V2 },
+  },
   developpeur: questionnairesV1("developpeur"),
   specialiste_ia: questionnairesV1("specialiste_ia"),
   partenaire: questionnairesV1("partenaire"),
@@ -362,18 +714,71 @@ export const schemaConsentementsV1 = z
   })
   .strict();
 
+// ─── Schémas et règles de la v2 « Ma page » (apporteur) ─────────────────────────
+
+export const schemaCommunApporteurV2 = z
+  .object({
+    prenom: texte(1, 80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
+    presenteeComme: z.enum(["collaboratrice", "collaborateur"]),
+    lieu: texte(1, 120).regex(SANS_CHIFFRE, "Ville ou département, jamais d'adresse"),
+    intitule: texte(1, 120),
+    presentation: texte(300, 800),
+    langues: z.array(texte(1, 40)).max(8).default([]),
+  })
+  .strict();
+
+/** Accord de publication seul : pas de LinkedIn proposé en v2. */
+export const schemaConsentementsApporteurV2 = z
+  .object({
+    publication: z.literal(true),
+    photo: z.boolean(),
+    linkedin: z.literal(false),
+  })
+  .strict();
+
+const estRemplie = (v: unknown): boolean => typeof v === "string" && v.trim() !== "";
+
+/**
+ * Règles de groupe de la v2, en CODES d'erreur : une étape (1 à 4) = période + texte, les deux
+ * remplis ou les deux vides, l'étape 1 est nécessaire ; un secteur (1 à 3) = nom + phrase, idem.
+ */
+export function controlerGroupesV2(categorie: Record<string, string | undefined>): string[] {
+  const codes: string[] = [];
+  const groupe = (prefixe: string, n: number, champs: [string, string], code: string) => {
+    for (let i = 1; i <= n; i += 1) {
+      const a = estRemplie(categorie[`${prefixe}_${i}_${champs[0]}`]);
+      const b = estRemplie(categorie[`${prefixe}_${i}_${champs[1]}`]);
+      const incomplet = (i === 1 && !(a && b)) || a !== b;
+      if (incomplet && !codes.includes(code)) codes.push(code);
+    }
+  };
+  groupe("etape", 4, ["periode", "texte"], "etape");
+  groupe("secteur", 3, ["nom", "phrase"], "secteur");
+  return codes;
+}
+
 function schemaCategorie(questions: readonly Question[]) {
   const forme: Record<string, z.ZodTypeAny> = {};
   for (const question of questions) {
     forme[question.id] = question.obligatoire
-      ? texte(1, question.max)
+      ? texte(question.min ?? 1, question.max)
       : texte(0, question.max).optional();
   }
   return z.object(forme).strict();
 }
 
+function schemaReponseV2Apporteur() {
+  return z
+    .object({
+      commun: schemaCommunApporteurV2,
+      categorie: schemaCategorie(QUESTIONS_APPORTEUR_V2),
+      consentements: schemaConsentementsApporteurV2,
+    })
+    .strict();
+}
+
 /** Schéma complet d'une réponse, ou `null` si la catégorie ou la version est inconnue. */
-export function schemaReponse(categorie: TeamCategory, version: string) {
+function construireSchemaReponseV1(categorie: TeamCategory, version: string) {
   const questionnaire = getQuestionnaire(categorie, version);
   if (questionnaire === null) return null;
   return z
@@ -392,4 +797,22 @@ export function schemaReponse(categorie: TeamCategory, version: string) {
         });
       }
     });
+}
+
+type SchemaReponseV1 = NonNullable<ReturnType<typeof construireSchemaReponseV1>>;
+
+/**
+ * Schéma complet d'une réponse, ou `null` si la catégorie ou la version est inconnue.
+ * `("apporteur", "v2")` rend le schéma v2. Pour toute autre valeur de `version` connue seulement à
+ * l'exécution, le type reste celui de la v1 : les appelants actuels (v1 seulement) n'ont pas à
+ * changer ; l'écran v2 (fiche suivante) appelle la forme littérale.
+ */
+export function schemaReponse(
+  categorie: "apporteur",
+  version: "v2",
+): ReturnType<typeof schemaReponseV2Apporteur>;
+export function schemaReponse(categorie: TeamCategory, version: string): SchemaReponseV1 | null;
+export function schemaReponse(categorie: TeamCategory, version: string) {
+  if (categorie === "apporteur" && version === "v2") return schemaReponseV2Apporteur();
+  return construireSchemaReponseV1(categorie, version);
 }

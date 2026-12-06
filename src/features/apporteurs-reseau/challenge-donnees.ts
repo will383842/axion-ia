@@ -14,11 +14,11 @@ import { MESSAGES_ERREUR, type CodeErreur } from "./challenge-messages";
 import { challengesEspaceActifs } from "./interrupteur-challenges-espace";
 
 import {
-  annonceVisible,
   empreinteChallenge,
   fenetreAnnonce,
   periodeEnLettres,
   periodesSeChevauchent,
+  reglementVisible,
   type CritereChallenge,
   type ProduitChallenge,
   type SaisieChallenge,
@@ -238,12 +238,13 @@ export async function lireReglementChallenge(
     },
   });
   if (!c || !estLisible(c)) return null;
-  // Le premier jour est jugé ici (fonction pure) : un challenge annoncé (publié, premier jour dans
-  // la fenêtre d'annonce) a un règlement lisible avant de commencer ; un archivé n'est jamais annoncé.
-  const debutLe = enJour(c.debutLe);
+  // Le premier jour est jugé ici (fonction pure) : lisible dès le 20 du mois précédant le début, sans
+  // interruption jusqu'au début et après (un archivé avant son début a déjà été écarté par estLisible).
   if (
-    debutLe > aujourdhui &&
-    !annonceVisible({ statut: c.statut as StatutChallenge, debutLe }, aujourdhui)
+    !reglementVisible(
+      { statut: c.statut as StatutChallenge, debutLe: enJour(c.debutLe) },
+      aujourdhui,
+    )
   )
     return null;
   return {
@@ -343,6 +344,10 @@ export interface ChallengeConsole extends SaisieChallenge {
   version: string;
   /** Jour de Paris de l'archivage ; null si non archivé. */
   archiveLe?: string | null;
+  /** Décision d'annonce par e-mail : vide = jamais d'annonce (voir `etat-annonce-console.ts`). */
+  annonceDecision: string | null;
+  annonceDecideeAt: Date | null;
+  annonceTermineeAt: Date | null;
 }
 
 type Ligne = {
@@ -363,6 +368,9 @@ type Ligne = {
   creeAt: Date;
   majAt: Date;
   archiveAt?: Date | null;
+  annonceDecision?: string | null;
+  annonceDecideeAt?: Date | null;
+  annonceTermineeAt?: Date | null;
 };
 
 function versConsole(c: Ligne): ChallengeConsole {
@@ -384,6 +392,9 @@ function versConsole(c: Ligne): ChallengeConsole {
     creeAt: c.creeAt,
     version: c.majAt.toISOString(),
     archiveLe: c.archiveAt ? jourDeParis(c.archiveAt) : null,
+    annonceDecision: c.annonceDecision ?? null,
+    annonceDecideeAt: c.annonceDecideeAt ?? null,
+    annonceTermineeAt: c.annonceTermineeAt ?? null,
   };
 }
 
@@ -441,6 +452,11 @@ export interface OptionsPublication {
   aujourdhui: string;
   /** Case « Je publie un challenge déjà commencé », revérifiée par l'action. */
   confirmeDejaCommence: boolean;
+  /**
+   * L'annonce par e-mail est DÉCIDÉE avec la publication (fiche A5) : `a_envoyer`, l'auteur et
+   * l'instant de la publication sont écrits dans la même écriture. Absent ou faux : décision vide.
+   */
+  annoncer?: boolean;
   /** Case « Chaque carte de l'affiche correspond à un article du règlement », revérifiée ici. */
   confirmeAffiche?: boolean;
 }
@@ -489,12 +505,20 @@ export async function publierChallenge(
           )
       )
         return refus("chevauche");
+      const maintenant = new Date();
       const r = await tx.challengeApporteur.updateMany({
         where: { id, statut: "brouillon" },
         data: {
           statut: "publie",
-          publieAt: new Date(),
+          publieAt: maintenant,
           publiePar: auteur,
+          ...(options.annoncer
+            ? {
+                annonceDecision: "a_envoyer",
+                annonceDecideePar: auteur,
+                annonceDecideeAt: maintenant,
+              }
+            : {}),
           reglementSha256: empreinteChallenge({
             titre: c.titre,
             debutLe: moi.debutLe,
@@ -515,11 +539,47 @@ export async function publierChallenge(
   );
 }
 
-/** Archive un challenge publié (les droits déjà nés restent acquis) : il disparaît de l'espace. */
+/**
+ * Archive un challenge publié (les droits déjà nés restent acquis) : il disparaît de l'espace. Si son
+ * annonce était encore à envoyer, elle est annulée dans la même transaction : un challenge archivé
+ * n'est jamais annoncé.
+ */
 export async function archiverChallenge(id: string): Promise<ResultatEcriture> {
-  const r = await prisma.challengeApporteur.updateMany({
-    where: { id, statut: "publie" },
-    data: { statut: "archive", archiveAt: new Date() },
+  return prisma.$transaction(async (tx) => {
+    const r = await tx.challengeApporteur.updateMany({
+      where: { id, statut: "publie" },
+      data: { statut: "archive", archiveAt: new Date() },
+    });
+    if (r.count !== 1) return refus("pas_archivable");
+    await tx.challengeApporteur.updateMany({
+      where: { id, annonceDecision: "a_envoyer" },
+      data: { annonceDecision: "annulee" },
+    });
+    return { ok: true } as const;
   });
-  return r.count === 1 ? { ok: true } : refus("pas_archivable");
+}
+
+/**
+ * Décide l'annonce d'un challenge publié avant la fonction (fiche A6). N'ENVOIE RIEN : écrit la
+ * décision `a_envoyer`, que le worker lira au passage suivant. Refus si le challenge n'est pas publié,
+ * si sa période est terminée ou si une décision existe déjà ; l'écriture garde la décision vide (un
+ * double clic n'écrit qu'une fois).
+ */
+export async function deciderAnnonce(
+  id: string,
+  auteur: string,
+  aujourdhui: string,
+): Promise<ResultatEcriture> {
+  const c = await prisma.challengeApporteur.findUnique({
+    where: { id },
+    select: { statut: true, annonceDecision: true, finLe: true },
+  });
+  if (!c || c.statut !== "publie" || enJour(c.finLe) < aujourdhui)
+    return refus("annonce_impossible");
+  if (c.annonceDecision) return refus("annonce_deja_decidee");
+  const r = await prisma.challengeApporteur.updateMany({
+    where: { id, statut: "publie", annonceDecision: null },
+    data: { annonceDecision: "a_envoyer", annonceDecideePar: auteur, annonceDecideeAt: new Date() },
+  });
+  return r.count === 1 ? { ok: true } : refus("annonce_deja_decidee");
 }

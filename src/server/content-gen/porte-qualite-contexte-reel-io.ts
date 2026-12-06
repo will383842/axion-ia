@@ -10,6 +10,7 @@ import { ARTICLE_EMBEDDING_COLUMN } from "./dedup/embedding-provider";
 import { buildVoyageEmbeddingText } from "./dedup/texte-a-vectoriser";
 import { texteDe, nettoyer } from "./porte-qualite/html";
 import { contenuDepuisSortie } from "./porte-qualite/observation";
+import { vecteursDeLaFile } from "./vecteurs-file";
 import { cosinus } from "./porte-qualite/semantique";
 import { chargerCarteRequetes } from "./strategie/carte-requetes-source";
 import { completerContexteReel, type PortsContexteReel } from "./porte-qualite/contexte-reel";
@@ -27,6 +28,15 @@ function urlSite(): string {
   return process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://axion-ia.com";
 }
 
+/** Texte envoyé à Voyage : le même pour le brouillon, la file et les articles publiés. */
+function texteVoyageDe(contenu: ContenuPorte): string {
+  return buildVoyageEmbeddingText({
+    title: contenu.titre,
+    metaDescription: contenu.metaDescription,
+    bodyText: texteDe(nettoyer(contenu.corpsHtml)),
+  });
+}
+
 /**
  * Vecteur du brouillon, calculé comme celui des articles publiés (même texte, même fournisseur) :
  * VOYAGE, toujours (OpenAI n'est plus utilisé, quel que soit `CONTENT_EMBEDDING_PROVIDER`).
@@ -34,16 +44,9 @@ function urlSite(): string {
 async function vecteurDuBrouillon(
   contenu: ContenuPorte,
 ): Promise<{ vecteur: ReadonlyArray<number>; colonne: string }> {
-  const bodyText = texteDe(nettoyer(contenu.corpsHtml));
   const arret = await readKillSwitchFailSafe();
   if (arret.active) throw new Error("coupure d'urgence des embeddings active");
-  const r = await embedVoyage(
-    buildVoyageEmbeddingText({
-      title: contenu.titre,
-      metaDescription: contenu.metaDescription,
-      bodyText,
-    }),
-  );
+  const r = await embedVoyage(texteVoyageDe(contenu));
   if (!r || r.embedding.length !== VOYAGE_EMBEDDING_DIMENSION) {
     throw new Error("embedding Voyage indisponible");
   }
@@ -95,12 +98,19 @@ const STATUTS_EN_FILE = [
   "approved",
   "publishing",
 ] as const;
-const FILE_MAX = 15;
+/**
+ * Borne de sécurité de la file (relevée de 15 à 300 : la file de production compte ~80 jobs
+ * `needs_review`, anciens compris, qu'on ne supprime ni ne change de statut). Au-delà : « indisponible ».
+ */
+export const FILE_MAX = 300;
 
 /**
- * Contenus EN FILE (pas encore publiés, donc sans vecteur en base) : leur texte est vectorisé
- * comme le brouillon. Trop nombreux, ou un seul vecteur impossible : on lève (« indisponible »),
- * jamais un « ok » calculé sur une partie du corpus (B06 : publié OU en file).
+ * Contenus EN FILE (pas encore publiés, donc sans vecteur en base). Comparaison COMPLÈTE : tout
+ * le corpus en file, sans échantillon ni exclusion d'ancienneté. Le job en cours est seul exclu
+ * (il n'est pas son propre voisin) ; deux jobs au même sujet (anciennes versions, clés
+ * d'idempotence différentes) restent tous deux comparés. Les textes sont vectorisés PAR LOTS
+ * (`vecteursDeLaFile`, cache mémoire). Trop nombreux, ou un seul vecteur manquant : on lève
+ * (« indisponible »), jamais un « ok » calculé sur une partie du corpus (B06 : publié OU en file).
  */
 async function voisinsEnFile(
   jobId: string,
@@ -112,21 +122,22 @@ async function voisinsEnFile(
     take: FILE_MAX + 1,
   });
   if (jobs.length > FILE_MAX) throw new Error(`plus de ${FILE_MAX} contenus en file`);
-  const out: VoisinSemantique[] = [];
+  const avecTexte: Array<{ id: string; texte: string }> = [];
   for (const j of jobs) {
     const autre = contenuDepuisSortie("blog_article", j.outputJsonRaw);
     if (!autre) continue; // pas encore de texte : rien à doubler
-    const v = await vecteurDuBrouillon(autre);
-    const c = cosinus(vecteur, v.vecteur);
-    out.push({
-      id: j.id,
-      type: "contenu_en_file",
-      url: null,
-      etat: "en_file",
-      cosinus: c ?? Number.NaN, // illisible : B06 le tient pour « non évalué »
-    });
+    avecTexte.push({ id: j.id, texte: texteVoyageDe(autre) });
   }
-  return out;
+  if (avecTexte.length === 0) return [];
+  const vecteurs = await vecteursDeLaFile(avecTexte.map((x) => x.texte));
+  return avecTexte.map((x, i) => ({
+    id: x.id,
+    type: "contenu_en_file",
+    url: null,
+    etat: "en_file" as const,
+    // illisible : B06 le tient pour « non évalué »
+    cosinus: cosinus(vecteur, vecteurs[i]!) ?? Number.NaN,
+  }));
 }
 
 export function portsContexteReel(): PortsContexteReel {
