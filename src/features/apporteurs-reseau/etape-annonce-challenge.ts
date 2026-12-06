@@ -238,7 +238,7 @@ export async function etapeAnnonceChallenge(maintenant: Date): Promise<void> {
     const lot = aTraiter.slice(0, PLAFOND_ANNONCES_PAR_PASSAGE);
     if (aTraiter.length > lot.length)
       await alerteInterne({
-        jobId: `challenge-annonce-plafond:${c.id}:${aujourdhui}`,
+        jobId: `challenge-annonce-plafond-${c.id}-${aujourdhui}`,
         code: "challenge_annonce_plafond",
         titre: "Annonce d'un challenge : suite au prochain passage",
         message: `Plus de ${PLAFOND_ANNONCES_PAR_PASSAGE} personnes à informer : le reste part au passage suivant, une seule fois par personne.`,

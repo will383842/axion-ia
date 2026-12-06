@@ -22,6 +22,7 @@ describe("migration des annulations de rendez-vous", () => {
       (d) =>
         /^\d{14}_/.test(d) &&
         !d.endsWith("_equipe_pages_v1a") &&
+        !d.endsWith("_pages_collaborateurs_v1b") &&
         d !== nom &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&

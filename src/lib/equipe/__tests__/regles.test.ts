@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   elementsDistinctifs,
   estIndexable,
+  estLieuPropre,
   estTextePropre,
   fichePublique as fichePubliqueBrute,
   initiales,
@@ -241,11 +242,25 @@ describe("durcissements (relecture)", () => {
   it("Williams n'a jamais de point sur la carte", () => {
     expect(fichePublique({ ...williams, afficherSurCarte: true }).afficherSurCarte).toBe(false);
   });
-  it("ville ou texte interdit écartés de la sortie et du slug", () => {
+  it("ville de Grenoble gardée, texte interdit écarté, slug avec la ville", () => {
     const f = fiche({ ville: "Grenoble", fonction: "Expert à 100 euros" });
-    expect(fichePublique(f).ville).toBeUndefined();
+    expect(fichePublique(f).ville).toBe("Grenoble");
     expect(fichePublique(f).fonction).toBe("");
-    expect(slugCollaborateur("Camille", "Grenoble", ["camille"])).toBe("camille-2");
+    expect(slugCollaborateur("Camille", "Grenoble", ["camille"])).toBe("camille-grenoble");
+  });
+  it("texte libre : Grenoble écarté hors Grenoble, gardé dans une fiche de Grenoble", () => {
+    const texte = "J'habite Grenoble depuis dix ans.";
+    expect(fichePublique(fiche({ ville: "Lyon", reponseQui: texte })).reponseQui).toBe("");
+    expect(fichePublique(fiche({ ville: "Grenoble", reponseQui: texte })).reponseQui).toBe(texte);
+  });
+  it("fiche de Grenoble : « 100 € » reste écarté (seul le motif Grenoble est levé)", () => {
+    const p = fichePublique(fiche({ ville: "Grenoble", reponseQui: "Grenoble, 100 € la séance." }));
+    expect(p.reponseQui).toBe("");
+  });
+  it("estLieuPropre lève seulement le motif Grenoble", () => {
+    expect(estLieuPropre("Grenoble")).toBe(true);
+    expect(estLieuPropre("Grenoble 100 €")).toBe(false);
+    expect(estTextePropre("Grenoble")).toBe(false);
   });
   it("textes publiés sans le nom de famille", () => {
     const f = fiche({
@@ -397,8 +412,13 @@ describe("validerPrenom", () => {
 });
 
 describe("repli chef-lieu", () => {
-  it("ville écartée : ni ville ni département (le chef-lieu la redonnerait)", () => {
+  it("Grenoble / 38 : ville et département gardés", () => {
     const p = fichePubliqueBrute(fiche({ ville: "Grenoble", departement: "38" }));
+    expect(p?.ville).toBe("Grenoble");
+    expect(p?.departement).toBe("38");
+  });
+  it("ville qui contient le nom de famille : ni ville ni département", () => {
+    const p = fichePubliqueBrute(fiche({ ville: "Dupont-Martin-sur-Seine", departement: "38" }));
     expect(p?.ville).toBeUndefined();
     expect(p?.departement).toBeUndefined();
   });
