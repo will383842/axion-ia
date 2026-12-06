@@ -274,4 +274,42 @@ describe("executerAmelioration", () => {
     expect(message).not.toContain("Texte de Will");
     expect(message).not.toContain('id="zone"');
   });
+
+  it("(DUP-1a) interrupteur anti-doublon allumé : similarité écrite sur la même ligne", async () => {
+    const { db, modele, deps } = fabrique();
+    heureux(modele);
+    const calcul = vi.fn().mockResolvedValue({ max: 0.42, voisinId: "m9" });
+    Object.assign(deps, {
+      interrupteurAntiDoublon: vi.fn().mockResolvedValue(true),
+      calculerSimilarite: calcul,
+    });
+    expect(await executerAmelioration("a1", deps)).toBe("terminee");
+    expect(calcul).toHaveBeenCalledWith("m1");
+    expect(db.teamPageAmelioration.update).toHaveBeenLastCalledWith({
+      where: { id: "a1" },
+      data: { similariteMax: 0.42, similariteVoisinId: "m9" },
+    });
+  });
+
+  it("(DUP-1a) interrupteur anti-doublon éteint : aucun calcul", async () => {
+    const { modele, deps } = fabrique();
+    heureux(modele);
+    const calcul = vi.fn();
+    Object.assign(deps, {
+      interrupteurAntiDoublon: vi.fn().mockResolvedValue(false),
+      calculerSimilarite: calcul,
+    });
+    await executerAmelioration("a1", deps);
+    expect(calcul).not.toHaveBeenCalled();
+  });
+
+  it("(DUP-1a) un calcul en échec ne change pas l'issue", async () => {
+    const { modele, deps } = fabrique();
+    heureux(modele);
+    Object.assign(deps, {
+      interrupteurAntiDoublon: vi.fn().mockResolvedValue(true),
+      calculerSimilarite: vi.fn().mockRejectedValue(new Error("boom")),
+    });
+    expect(await executerAmelioration("a1", deps)).toBe("terminee");
+  });
 });

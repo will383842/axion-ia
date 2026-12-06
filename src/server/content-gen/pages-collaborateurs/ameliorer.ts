@@ -28,6 +28,7 @@ import {
 } from "./consigne";
 import { retenirSections, type CodeConstat } from "./controles";
 import { questionsEnvoyeesAuModele } from "./questions-envoyees";
+import { calculerSimilarite, reponsesBrutes } from "./similarite";
 
 export type IssueAmelioration = "terminee" | "terminee_partielle" | "repli" | "ignoree";
 
@@ -35,6 +36,10 @@ export interface DepsAmelioration {
   db: typeof prisma;
   appelerModele: (a: AppelModele) => Promise<ReponseModele>;
   interrupteurActif: () => Promise<boolean>;
+  /** Interrupteur `equipe.anti_doublon` ; absent = lu en base. */
+  interrupteurAntiDoublon?: () => Promise<boolean>;
+  /** Calcul de similarité ; absent = `calculerSimilarite`. */
+  calculerSimilarite?: typeof calculerSimilarite;
 }
 
 const defaut = (): DepsAmelioration => ({
@@ -62,19 +67,6 @@ function objet(v: unknown): Record<string, unknown> {
   return typeof v === "object" && v !== null && !Array.isArray(v)
     ? (v as Record<string, unknown>)
     : {};
-}
-
-function reponsesBrutes(m: {
-  jobTitle: string;
-  bioMd: string | null;
-  categoryAnswers: unknown;
-}): Record<string, string> {
-  const cat = objet(objet(m.categoryAnswers)["categorie"]);
-  const r: Record<string, string> = {};
-  for (const [k, v] of Object.entries(cat)) if (typeof v === "string") r[k] = v;
-  r["intitule"] = m.jobTitle ?? "";
-  r["presentation"] = m.bioMd ?? "";
-  return r;
 }
 
 /** Forme attendue : `{"sections": {...}}` ; l'objet nu est toléré. */
@@ -344,6 +336,23 @@ export async function executerAmelioration(
         },
       });
     });
+    // 12. similarité (DUP-1a) : sur la même ligne, jamais bloquant
+    if (etat === "terminee" || etat === "terminee_partielle") {
+      try {
+        const actif = deps.interrupteurAntiDoublon
+          ? await deps.interrupteurAntiDoublon()
+          : await interrupteurEquipeActif("equipe.anti_doublon");
+        if (actif) {
+          const { max, voisinId } = await (deps.calculerSimilarite ?? calculerSimilarite)(m.id);
+          await db.teamPageAmelioration.update({
+            where: { id: ameliorationId },
+            data: { similariteMax: max, similariteVoisinId: voisinId },
+          });
+        }
+      } catch {
+        console.warn("[pages-collaborateurs] similarité non calculée");
+      }
+    }
     return etat;
   } catch (e) {
     // 11. toute exception : repli, code court, puis relance à BullMQ (aucune nouvelle tentative)
