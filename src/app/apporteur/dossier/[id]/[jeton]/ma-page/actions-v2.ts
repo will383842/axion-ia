@@ -16,6 +16,7 @@ import { getClientIp, getClientUserAgent } from "@/lib/client-ip";
 import { lireDossierParLien, type DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
+import { retirerPageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-retrait";
 import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import {
   codePhoto,
@@ -296,4 +297,19 @@ async function traiterPreparation(fd: FormData): Promise<string> {
 
 export async function preparerMaPageAction(fd: FormData): Promise<void> {
   redirect(await traiterPreparation(fd));
+}
+
+/** « Oui, retirer ma page » : la fonction unique de retrait, motif « personne » (immédiat). */
+export async function retirerMaPageAction(fd: FormData): Promise<void> {
+  const { ctx, retour } = await contexte(fd);
+  if (!ctx) redirect(retour);
+  try {
+    const r = await retirerPageEquipeDeLApporteur(ctx.dossier.id, "personne");
+    if (r.etat === "retiree" || r.etat === "aucune_fiche")
+      redirect(`${ctx.base}/ma-page?ok=retiree`);
+  } catch (e) {
+    if (typeof e === "object" && e !== null && "digest" in e) throw e; // la redirection de Next
+    signalerErreur();
+  }
+  redirect(`${ctx.base}/ma-page?e=erreur`);
 }

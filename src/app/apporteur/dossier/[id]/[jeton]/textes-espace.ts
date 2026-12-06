@@ -5,6 +5,7 @@
 export const ONGLETS = {
   accueil: "Accueil",
   entreprises: "Entreprises",
+  mapage: "Ma page",
   commissions: "Commissions",
   stats: "Stats",
   challenge: "Challenge",
