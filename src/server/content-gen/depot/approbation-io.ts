@@ -52,17 +52,28 @@ export function creerPortsApprobation(): PortsApprobation {
       return u ? { id: u.id, email: u.email, role: u.role, actif: u.status === "active" } : null;
     },
     fileDisponible: () => Boolean(process.env.REDIS_URL),
-    approuver: async (reviewId, validateurId) => {
-      const r = await prisma.reviewQueue.updateMany({
-        where: { id: reviewId, status: "pending" },
-        data: {
-          status: "approved",
-          reviewedBy: validateurId,
-          reviewNotes: "[approbation en ligne de commande, dépôt]",
-          reviewedAt: new Date(),
-        },
+    approuver: async (reviewId, validateurId, options) => {
+      const approuverFiche = (client: Pick<typeof prisma, "reviewQueue">) =>
+        client.reviewQueue.updateMany({
+          where: { id: reviewId, status: "pending" },
+          data: {
+            status: "approved",
+            reviewedBy: validateurId,
+            reviewNotes: options?.notes ?? "[approbation en ligne de commande, dépôt]",
+            reviewedAt: new Date(),
+          },
+        });
+      if (!options) return (await approuverFiche(prisma)).count > 0;
+      // Malgré les réserves : fiche approuvée ET marqueur posé, ou rien (annulation si la fiche a bougé).
+      return prisma.$transaction(async (tx) => {
+        const r = await approuverFiche(tx);
+        if (r.count === 0) return false;
+        await tx.contentGenJob.update({
+          where: { id: options.jobId },
+          data: { outputJsonRaw: options.sortie as never },
+        });
+        return true;
       });
-      return r.count > 0;
     },
     enfiler: async (reviewId) => {
       const queue = new Queue("content-publish", {

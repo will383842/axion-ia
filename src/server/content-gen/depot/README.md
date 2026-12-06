@@ -232,3 +232,11 @@ docker exec -i <worker> node_modules/.bin/tsx src/server/content-gen/depot/repar
 
 Sans fichier, seule l'intention (B05) est déclarée. La commande ne change ni le corps, ni le
 statut, ni la file de relecture : le job se republie ensuite comme d'habitude (`approuver.ts`).
+
+## Publier malgré les réserves (2026-12-06)
+
+`approuver.ts --id E01 --par will@axion-ia.com --malgre-reserves --motif "…" [--ecrire]` : mêmes règles que le
+bouton de la console. Réservé au super_admin ; motif de 30 caractères au moins, consigné au journal d'activité et sur
+la fiche ; accepté seulement si la vérification des faits est « avec réserve » (aucune affirmation contredite, une ou
+plusieurs non vérifiées). Le marqueur `derogationReserves` est posé dans la sortie du job ; `factCheckClaudePasse`
+reste faux. Le worker rejoue toutes les autres gardes.

@@ -11,6 +11,11 @@
  */
 
 import { factCheckClaudePasse } from "../fact-check/fact-check-claude-drapeau";
+import {
+  demanderDerogation,
+  resumeDerogation,
+  type DerogationReserves,
+} from "../fact-check/derogation-reserves";
 import { cleIdempotencePlan365 } from "../plan-365/plan-365";
 import type { SujetPlan365 } from "../plan-365/types";
 import { CREATEUR_DEPOT, trouverSujet } from "./depot";
@@ -42,13 +47,26 @@ export interface PortsApprobation {
   /** La file de publication est joignable (Redis configuré). Sans elle, on n'approuve pas. */
   readonly fileDisponible: () => boolean;
   /** `pending → approved` atomique (`updateMany` sur le statut) ; `false` si déjà transitionnée. */
-  readonly approuver: (reviewId: string, validateurId: string) => Promise<boolean>;
+  /**
+   * `options` seulement pour « publier malgré les réserves » : la sortie du job enrichie du marqueur
+   * et la note de la fiche, écrites avec l'approbation (même transaction côté ports réels).
+   */
+  readonly approuver: (
+    reviewId: string,
+    validateurId: string,
+    options?: {
+      readonly jobId: string;
+      readonly sortie: unknown;
+      readonly notes: string;
+    },
+  ) => Promise<boolean>;
   readonly enfiler: (reviewId: string) => Promise<"enfile" | "deja_en_vol">;
   readonly journaliser: (args: {
     readonly reviewId: string;
     readonly validateurId: string;
     readonly jobId: string;
     readonly cle: string;
+    readonly derogation?: DerogationReserves;
   }) => Promise<void>;
 }
 
@@ -67,7 +85,13 @@ export interface RapportApprobation {
 export async function approuverJobDepose(
   ports: PortsApprobation,
   plan: ReadonlyArray<SujetPlan365>,
-  entree: { readonly id: string; readonly par: string; readonly ecrire: boolean },
+  entree: {
+    readonly id: string;
+    readonly par: string;
+    readonly ecrire: boolean;
+    /** `--malgre-reserves --motif` : super_admin seulement, vérification « avec réserve » seulement. */
+    readonly malgreReserves?: { readonly motif: string };
+  },
 ): Promise<RapportApprobation> {
   const sujet = trouverSujet(plan, entree.id);
   const refus = (id: string, cle: string, motifs: string[]): RapportApprobation => ({
@@ -99,6 +123,11 @@ export async function approuverJobDepose(
   const v = await ports.trouverValidateur(entree.par.trim());
   if (!v) return refus(sujet.id, cle, [`validateur introuvable : « ${entree.par} »`]);
   if (!v.actif) return refus(sujet.id, cle, [`le compte de ${v.email} n'est pas actif`]);
+  if (entree.malgreReserves && v.role !== "super_admin") {
+    return refus(sujet.id, cle, [
+      `${v.email} (rôle ${v.role}) ne peut pas publier malgré les réserves : super_admin requis`,
+    ]);
+  }
   if (!ROLES_VALIDATEUR.includes(v.role)) {
     return refus(sujet.id, cle, [
       `${v.email} (rôle ${v.role}) ne peut pas approuver : ${ROLES_VALIDATEUR.join(", ")} requis`,
@@ -110,9 +139,30 @@ export async function approuverJobDepose(
     ]);
   }
 
+  // « Malgré les réserves » : mêmes règles que le bouton de la console (module partagé).
+  let derogation: DerogationReserves | null = null;
+  let sortieMarquee: unknown = null;
+  if (entree.malgreReserves) {
+    const d = demanderDerogation({
+      sortie: job.sortie,
+      role: v.role,
+      userId: v.id,
+      email: v.email,
+      motif: entree.malgreReserves.motif,
+      maintenant: new Date(),
+    });
+    if (!d.ok) return refus(sujet.id, cle, [d.raison]);
+    derogation = d.derogation;
+    sortieMarquee = d.sortie;
+  }
+
   // Information, jamais un contournement : le worker tranche seul à la publication.
   const avertissements: string[] = [];
-  if (!factCheckClaudePasse(job.sortie)) {
+  if (derogation) {
+    avertissements.push(
+      `publication malgré ${derogation.nonVerifiees} affirmation(s) non vérifiée(s), sous la responsabilité de ${v.email} : le worker rejoue toutes les autres gardes`,
+    );
+  } else if (!factCheckClaudePasse(job.sortie)) {
     avertissements.push(
       "aucune preuve de vérification des faits sur ce job : la porte qualité retiendra l'article (relancer avec deposer.ts --id … --verifier AVANT d'approuver)",
     );
@@ -128,11 +178,24 @@ export async function approuverJobDepose(
       validateur: v.email,
     };
   }
-  if (!(await ports.approuver(job.review.id, v.id))) {
+  const ok = derogation
+    ? await ports.approuver(job.review.id, v.id, {
+        jobId: job.id,
+        sortie: sortieMarquee,
+        notes: resumeDerogation(derogation).slice(0, 1000),
+      })
+    : await ports.approuver(job.review.id, v.id);
+  if (!ok) {
     return refus(sujet.id, cle, ["la fiche a changé d'état entre-temps : rien n'est fait"]);
   }
   const enfile = await ports.enfiler(job.review.id);
-  await ports.journaliser({ reviewId: job.review.id, validateurId: v.id, jobId: job.id, cle });
+  await ports.journaliser({
+    reviewId: job.review.id,
+    validateurId: v.id,
+    jobId: job.id,
+    cle,
+    ...(derogation ? { derogation } : {}),
+  });
   return {
     issue: "approuve",
     id: sujet.id,
@@ -173,6 +236,7 @@ export function entreeJournalApprobation(a: {
   readonly validateurId: string;
   readonly jobId: string;
   readonly cle: string;
+  readonly derogation?: DerogationReserves;
 }) {
   return {
     acteur: {
@@ -181,7 +245,9 @@ export function entreeJournalApprobation(a: {
       userAgent: null,
     },
     entree: {
-      action: "content-gen.review.approve",
+      action: a.derogation
+        ? "content-gen.review.approve-malgre-reserves"
+        : "content-gen.review.approve",
       targetType: "ReviewQueue",
       targetId: UUID_JOURNAL.test(a.reviewId) ? a.reviewId : null,
       changes: {
@@ -191,6 +257,15 @@ export function entreeJournalApprobation(a: {
         validateurId: a.validateurId,
         jobId: a.jobId,
         cle: a.cle,
+        ...(a.derogation
+          ? {
+              motif: a.derogation.motif,
+              phrasesNonVerifiees: a.derogation.phrases,
+              nonVerifiees: a.derogation.nonVerifiees,
+              derogationLe: a.derogation.le,
+              derogationPar: a.derogation.par,
+            }
+          : {}),
       },
     },
   };

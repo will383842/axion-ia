@@ -10,10 +10,12 @@ import { prisma } from "@/lib/prisma";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
 import {
   approveReview,
+  approveReviewMalgreReserves,
   promoteToTier1,
   rejectReview,
   requestEdits,
 } from "@/server/actions/content-gen/review";
+import { analyserReserves } from "@/server/content-gen/fact-check/derogation-reserves";
 import { createPreviewToken } from "@/server/content-gen/shared/preview-token";
 import {
   REVIEW_STATUS_LABELS_FR,
@@ -81,6 +83,18 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
     "use server";
     await approveReview(id, formData.get("notes") ? String(formData.get("notes")) : undefined);
   }
+  async function approveDespiteReserves(formData: FormData) {
+    "use server";
+    // Le serveur revérifie tout (rôle, motif, réserves) : la case à cocher n'est qu'une confirmation à l'écran.
+    if (formData.get("confirme") !== "oui") throw new Error("confirmation_requise");
+    await approveReviewMalgreReserves(id, String(formData.get("motif") ?? ""));
+  }
+  const session = await auth();
+  const reserves =
+    review.status === "pending" &&
+    (session?.user as { role?: string } | undefined)?.role === "super_admin"
+      ? analyserReserves(review.job.outputJsonRaw)
+      : null;
   async function reject(formData: FormData) {
     "use server";
     await rejectReview(id, String(formData.get("notes") ?? ""));
@@ -242,6 +256,55 @@ export async function ReviewDetailV2({ review }: Props): Promise<React.ReactElem
             Approuver et publier (visible sur Google)
           </button>
         </form>
+
+        {reserves && reserves.etat === "avec_reserve" ? (
+          <form
+            action={approveDespiteReserves}
+            className="mb-[var(--space-admin-6)]"
+            aria-labelledby="reserves-titre"
+          >
+            <h3 id="reserves-titre" className="admin-h2">
+              Publier malgré les réserves
+            </h3>
+            <p className="admin-meta-block">
+              La vérification des faits n&apos;a contredit aucune affirmation, mais{" "}
+              <strong>{reserves.nonVerifiees}</strong> n&apos;ont pas pu être vérifiée(s)
+              {reserves.phrases.length > 0 ? " :" : "."}
+            </p>
+            {reserves.phrases.length > 0 ? (
+              <ul className="admin-meta-block">
+                {reserves.phrases.map((phrase) => (
+                  <li key={phrase}>« {phrase} »</li>
+                ))}
+              </ul>
+            ) : null}
+            <div className="admin-field">
+              <label htmlFor="reserves-motif" className="admin-label">
+                Motif (obligatoire, 30 caractères au moins) : il sera enregistré avec votre nom et
+                la date
+              </label>
+              <textarea
+                id="reserves-motif"
+                name="motif"
+                rows={3}
+                minLength={30}
+                maxLength={1000}
+                required
+                className="admin-input"
+              />
+            </div>
+            <label className="admin-label" htmlFor="reserves-confirme">
+              <input id="reserves-confirme" type="checkbox" name="confirme" value="oui" required />{" "}
+              Je confirme : cet article sera publié sous ma responsabilité, avec ces affirmations
+              non vérifiées. La mention IA reste affichée sur l&apos;article, et tous les autres
+              contrôles d&apos;Axion-IA.com (doctrine, coupe-circuit, fenêtre horaire, plafond du
+              jour, porte qualité) s&apos;appliquent encore.
+            </label>
+            <button type="submit" className="admin-button-ghost">
+              Publier malgré les réserves
+            </button>
+          </form>
+        ) : null}
 
         <form action={promote} className="mb-[var(--space-admin-6)]">
           <p className="admin-meta-block">
