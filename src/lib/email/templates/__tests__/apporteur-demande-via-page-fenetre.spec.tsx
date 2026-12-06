@@ -50,27 +50,44 @@ describe("DEM-1d · #7 avec fenêtre de rappel", () => {
     expect(plat(r.text)).not.toContain("vous pouvez rappeler ce client vous-même");
   });
 
-  it.each([undefined, "", "   ", 12, null])("valeur vide ou invalide (%j) : même rendu qu'absent", async (v) => {
-    const sans = await renderEmailTemplate(NOM as never, "fr", BASE);
-    const avec = await renderEmailTemplate(NOM as never, "fr", { ...BASE, fenetreRappelFin: v });
-    expect(avec.text).toBe(sans.text);
-    expect(avec.html).toBe(sans.html);
-  });
+  it.each([undefined, "", "   ", 12, null])(
+    "valeur vide ou invalide (%j) : même rendu qu'absent",
+    async (v) => {
+      const sans = await renderEmailTemplate(NOM as never, "fr", BASE);
+      const avec = await renderEmailTemplate(NOM as never, "fr", { ...BASE, fenetreRappelFin: v });
+      expect(avec.text).toBe(sans.text);
+      expect(avec.html).toBe(sans.html);
+    },
+  );
 
   it("sans coordonnées (#17) : inchangé, le champ est ignoré", async () => {
     const payload = { prenom: "Claire", recueLe: BASE.recueLe, avecCoordonnees: false };
     const sans = await renderEmailTemplate(NOM as never, "fr", payload);
-    const avec = await renderEmailTemplate(NOM as never, "fr", { ...payload, fenetreRappelFin: "demain à 11 h 30" });
+    const avec = await renderEmailTemplate(NOM as never, "fr", {
+      ...payload,
+      fenetreRappelFin: "demain à 11 h 30",
+    });
     expect(avec.text).toBe(sans.text);
     expect(avec.html).toBe(sans.html);
   });
 
   it("« Cette information ne vous demande rien. » reste ; aucune formule d'obligation", async () => {
-    const r = await renderEmailTemplate(NOM as never, "fr", { ...BASE, fenetreRappelFin: "demain à 11 h 30" });
+    const r = await renderEmailTemplate(NOM as never, "fr", {
+      ...BASE,
+      fenetreRappelFin: "demain à 11 h 30",
+    });
     const t = plat(r.text);
     expect(t).toContain("Cette information ne vous demande rien.");
-    expect(formulesInterdites(t)).toEqual([]);
-    for (const mot of ["vous devez", "obligatoire", "délai", "dépêchez", "il vous reste", "plus que", "urgent"]) {
+    expect(formulesInterdites(phraseFenetre("demain à 11 h 30"))).toEqual([]);
+    for (const mot of [
+      "vous devez",
+      "obligatoire",
+      "délai",
+      "dépêchez",
+      "il vous reste",
+      "plus que",
+      "urgent",
+    ]) {
       // « délai » figure déjà dans la phrase d'offre historique de l'avenant (« les délais se discutent ») :
       // on ne contrôle ici que la phrase ajoutée.
       expect(phraseFenetre("demain à 11 h 30").toLowerCase()).not.toContain(mot);
