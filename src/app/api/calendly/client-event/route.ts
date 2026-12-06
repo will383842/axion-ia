@@ -64,6 +64,7 @@ const ClientEventSchema = z.object({
   utmMedium: z.string().max(100).optional(),
   // Le type choisi sur /appel (lot L2) — facultatif, ajouté le 2026-10-04.
   utmContent: z.string().max(100).optional(),
+  utmTerm: z.string().max(100).optional(),
   referrer: z.string().max(500).optional(),
   pageUrl: z.string().url().max(500),
 });
@@ -298,6 +299,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         ...(parsed.data.utmCampaign ? { utmCampaign: parsed.data.utmCampaign } : {}),
         ...(parsed.data.utmMedium ? { utmMedium: parsed.data.utmMedium } : {}),
         ...(parsed.data.utmContent ? { utmContent: parsed.data.utmContent } : {}),
+        ...(parsed.data.utmTerm ? { utmTerm: parsed.data.utmTerm } : {}),
         ...(parsed.data.referrer ? { referrer: parsed.data.referrer } : {}),
         // _ipHash : trace de la provenance (le rejet « même IP < 60 s » est
         // retiré le 15/10, la clé reste pour l'audit d'abus).
