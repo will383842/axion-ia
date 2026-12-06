@@ -32,7 +32,7 @@ describe("la clé écrite est celle que l'effacement cherche", () => {
     const producteurs = [
       "src/features/commercial-application/lead-actions.ts",
       "src/features/commercial-application/actions.ts",
-      "src/features/unified-contact/actions.ts",
+      "src/features/unified-contact/traiter.ts",
       "src/features/roi-report/actions.ts",
     ];
     const consommateurs = ["src/lib/rgpd-erase.ts", "src/app/api/gdpr-export/route.ts"];

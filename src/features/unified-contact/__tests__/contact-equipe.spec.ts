@@ -1,0 +1,195 @@
+// @vitest-environment node
+
+/**
+ * [E1a] Le formulaire de la sous-page : rattachement décidé par le serveur, `source` écrasé,
+ * SIRET invalide ignoré, interrupteur lu.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { luhnValid } from "@/lib/siret";
+
+const h = vi.hoisted(() => ({
+  submissionCreate: vi.fn(),
+  attachmentCreateMany: vi.fn(),
+  signerEnvoiDirectR2: vi.fn(),
+  isR2Configured: vi.fn(() => true),
+  notify: vi.fn(),
+  enqueueEmail: vi.fn(),
+  checkRateLimit: vi.fn(),
+  verifyTurnstile: vi.fn(),
+  syncCrm: vi.fn(),
+  interrupteur: vi.fn(),
+  resoudre: vi.fn(),
+  membreFind: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "user-agent": "vitest" }),
+  cookies: async () => ({ get: () => undefined }),
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    submission: { create: h.submissionCreate },
+    teamMember: { findFirst: h.membreFind },
+    submissionAttachment: {
+      createMany: h.attachmentCreateMany,
+      aggregate: async () => ({ _sum: { tailleOctets: 0 } }),
+    },
+  },
+}));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+vi.mock("@/lib/r2-storage", () => ({
+  signerEnvoiDirectR2: h.signerEnvoiDirectR2,
+  isR2Configured: h.isR2Configured,
+}));
+vi.mock("@/server/careers/clamav", () => ({ analyserFlux: vi.fn() }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.enqueueEmail }));
+vi.mock("@/server/crm-sync", () => ({ syncFormSubmissionToCrm: h.syncCrm }));
+vi.mock("@/lib/consents", () => ({
+  CONSENT_FORM_REFS: { unifiedContact: "unified-contact" },
+  recordConsentEvent: vi.fn(),
+}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: h.checkRateLimit }));
+vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: h.verifyTurnstile }));
+vi.mock("@/lib/pii-crypto", () => ({
+  encryptPii: (v: string) => `enc:${v}`,
+  decryptPii: (v: string) => v,
+  PII_DECRYPT_PLACEHOLDER: "[encrypted — key missing]",
+  isDecryptedEmailUsable: () => true,
+}));
+vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "iphash" }));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emailhash" }));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
+vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn() }));
+
+vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: h.interrupteur }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: h.resoudre }));
+
+import { submitContactEquipeAction } from "../actions-equipe";
+import { submitUnifiedContactAction } from "../actions";
+
+function siretDeTest(): string {
+  for (let i = 0; i < 10; i++) {
+    const c = `1234567890123${i}`;
+    if (luhnValid(c)) return c;
+  }
+  throw new Error("aucun SIRET de test");
+}
+
+function formulaire(extra: Record<string, string> = {}): FormData {
+  const fd = new FormData();
+  fd.set("type", "audit");
+  fd.set("prenom", "Camille");
+  fd.set("nomFamille", "Exemple");
+  fd.set("email", "camille@example.invalid");
+  fd.set("telephone", "+33 6 39 98 12 34");
+  fd.set("ville", "Lyon");
+  fd.set("message", "Bonjour, une question.");
+  fd.set("locale", "fr");
+  fd.set("consent", "true");
+  for (const [k, v] of Object.entries(extra)) fd.set(k, v);
+  return fd;
+}
+
+const ETAT = { ok: false as const, error: "" };
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.isR2Configured.mockReturnValue(true);
+  h.checkRateLimit.mockResolvedValue({ allowed: true });
+  h.verifyTurnstile.mockResolvedValue(true);
+  h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: new Date() });
+  h.notify.mockResolvedValue({ ok: true });
+  h.enqueueEmail.mockResolvedValue({ enqueued: true });
+  h.syncCrm.mockResolvedValue(undefined);
+  h.interrupteur.mockResolvedValue(true);
+  h.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
+  h.membreFind.mockResolvedValue({
+    id: "m-1",
+    apporteurReseauId: "a-1",
+    firstName: "Marie",
+    publicationConsentVersion: "team-publication-apporteur-v2",
+  });
+});
+
+describe("contact depuis la page d'un collaborateur", () => {
+  it("(1) slug inconnu : refus, aucune Submission", async () => {
+    h.resoudre.mockResolvedValue(null);
+    const r = await submitContactEquipeAction("inconnu", ETAT, formulaire());
+    expect(r.ok).toBe(false);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
+  it("(2) fiche retirée : refus, aucune Submission", async () => {
+    h.membreFind.mockResolvedValue(null);
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
+    expect(r.ok).toBe(false);
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+    expect(h.membreFind.mock.calls[0]![0].where).toMatchObject({
+      slug: "marie-lyon",
+      status: "publie",
+      erasureRequestedAt: null,
+    });
+  });
+
+  it("(3) `source=equipe:autre` sur /contact : la chaîne reste une chaîne, rien n'est rattaché", async () => {
+    const r = await submitUnifiedContactAction(ETAT, formulaire({ source: "equipe:autre" }));
+    expect(r).toEqual({ ok: true, submissionId: "sub-1" });
+    const d = h.submissionCreate.mock.calls[0]![0].data.details;
+    expect(d.source).toBe("equipe:autre");
+    expect(d).not.toHaveProperty("equipe");
+    expect(h.membreFind).not.toHaveBeenCalled();
+  });
+
+  it("(4) slug valide : source forcée, SIRET valide rangé, invalide absent", async () => {
+    const siret = siretDeTest();
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({
+        source: "equipe:pirate",
+        siret: siret.replace(/(\d{3})(\d{3})(\d{3})(\d{5})/, "$1 $2 $3 $4"),
+        rappelSouhaite: "on",
+      }),
+    );
+    expect(r).toMatchObject({
+      ok: true,
+      equipe: { prenom: "Marie", informe: false, avecCoordonnees: false, rappelSouhaite: true },
+    });
+    const d = h.submissionCreate.mock.calls[0]![0].data.details;
+    expect(d.source).toBe("equipe:marie-lyon");
+    expect(d.equipe).toEqual({ slug: "marie-lyon", siret, rappelSouhaite: true });
+
+    h.submissionCreate.mockClear();
+    await submitContactEquipeAction("marie-lyon", ETAT, formulaire({ siret: "123" }));
+    const d2 = h.submissionCreate.mock.calls[0]![0].data.details;
+    expect(d2.equipe).toEqual({ slug: "marie-lyon", rappelSouhaite: false });
+    expect(d2.equipe).not.toHaveProperty("siret");
+  });
+
+  it("(5) interrupteur éteint : refus", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
+    expect(r).toEqual({
+      ok: false,
+      error: "Ce formulaire n'est pas disponible. Écrivez-nous depuis la page Contact.",
+    });
+    expect(h.interrupteur).toHaveBeenCalledWith("equipe.contact_page");
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
+  it("(6) leurre rempli : succès muet, aucune écriture", async () => {
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire({ website: "x" }));
+    expect(r).toEqual({ ok: true, submissionId: "" });
+    expect(h.submissionCreate).not.toHaveBeenCalled();
+  });
+
+  it("le formulaire reçu n'est pas modifié et aucune coordonnée du collaborateur n'est rendue", async () => {
+    const fd = formulaire({ source: "equipe:pirate" });
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, fd);
+    expect(fd.get("source")).toBe("equipe:pirate");
+    expect(JSON.stringify(r)).not.toMatch(/a-1|m-1|apporteur/);
+  });
+});

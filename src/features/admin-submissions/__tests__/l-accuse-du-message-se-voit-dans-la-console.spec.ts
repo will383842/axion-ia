@@ -236,7 +236,7 @@ describe("une seule table des accusés, lue par les formulaires ET par la consol
   });
 
   it("chaque gabarit que le formulaire /contact peut envoyer est cherché par la console", () => {
-    const source = lire("src/features/unified-contact/actions.ts");
+    const source = lire("src/features/unified-contact/traiter.ts");
     const debut = source.indexOf("function emailTemplateFor(");
     const corps = source.slice(debut, source.indexOf("\n}\n", debut));
     const renvoyes = [...corps.matchAll(/return "([a-z-]+)";/g)].map((m) => m[1]);
@@ -258,7 +258,7 @@ describe("une seule table des accusés, lue par les formulaires ET par la consol
 
   it("chaque formulaire qui accuse réception LIE l'accusé à son message dès l'envoi", () => {
     for (const f of [
-      "src/features/unified-contact/actions.ts",
+      "src/features/unified-contact/traiter.ts",
       "src/features/commercial-application/actions.ts",
       "src/features/commercial-application/lead-actions.ts",
       "src/features/roi-report/actions.ts",
