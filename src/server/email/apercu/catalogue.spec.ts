@@ -151,12 +151,15 @@ describe("le catalogue décrit le code réel", () => {
     "%s : déclaré dormant, et vraiment sans appelant",
     (nom) => {
       if ((nom as string) === "(aucun)") return;
-      // B3a1 : `envois.ts` NOMME le gabarit dans ses listes (type, liste, « vers l'apporteur »)
-      // sans l'émettre ; l'émetteur arrive avec B3a2, qui retirera cette exemption.
-      const NOMME_SANS_ENVOYER: Readonly<Record<string, string>> = {
+      // `envois.ts` NOMME ces gabarits dans ses listes sans les envoyer (B3a1, B6a) ; il appelle `enqueueEmail` pour
+      // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
+      const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
+        "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
         "apporteur-page-invitation": "features/apporteurs-reseau/envois.ts",
       };
-      const reels = [...(APPELANTS.get(nom) ?? [])].filter((f) => NOMME_SANS_ENVOYER[nom] !== f);
+      const reels = [...(APPELANTS.get(nom) ?? [])].filter(
+        (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
+      );
       expect(
         reels,
         `« ${nom} » est affiché comme dormant dans la console alors qu'il est ` +
@@ -179,6 +182,8 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-page-en-ligne",
       // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
       "apporteur-page-invitation",
+      // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
+      "apporteur-page-precisions",
       "cancellation-confirmed-by-user",
       // A5a : sans émetteur avant A5b.
       "equipe-page-en-ligne",

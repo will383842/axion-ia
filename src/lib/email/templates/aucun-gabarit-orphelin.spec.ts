@@ -138,11 +138,14 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "equipe-questionnaire-invitation",
         "equipe-page-en-ligne",
         "apporteur-page-invitation",
+        "apporteur-page-precisions",
         "apporteur-page-en-ligne",
       ],
-      // F1a : `envois.ts` nomme `apporteur-page-en-ligne` (type, listes) ; son émetteur (PUB-1b) n'existe pas encore.
+      // B3a1 + B6a + F1a : `envois.ts` NOMME les gabarits de l'apporteur (type, listes) sans les émettre ;
+      // les émetteurs arrivent avec B3a2, B6b et PUB-1b.
       "src/features/apporteurs-reseau/envois.ts": [
         "apporteur-page-invitation",
+        "apporteur-page-precisions",
         "apporteur-page-en-ligne",
       ],
       // Console des apporteurs (CON-2b, #3095) : LIT `email_logs` pour afficher la dernière invitation

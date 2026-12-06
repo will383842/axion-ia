@@ -204,8 +204,10 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 107 : `equipe-collaborateur` (deux gabarits dans un fichier ; pages des collaborateurs, A5a) ;
     // champs `prenom`, `lien`, `expireLe`, `inviteId`, `memberId` ; `lienExemple` et `jetonHash` facultatifs.
     // RELEVÉ À 108 : `apporteur-page-invitation` (pages des collaborateurs, B3a1) ; champs tous facultatifs.
+    // RELEVÉ À 109 : `apporteur-page-precisions` (pages des collaborateurs, B6a) ; champs tous facultatifs.
     // RELEVÉ À 109 : `apporteur-page-en-ligne` (pages des collaborateurs, F1a) ; champ `adresse` exigé, les autres facultatifs.
-    expect(tous.length).toBe(109);
+    // RELEVÉ À 110 : fusion B6a + F1a (deux gabarits ajoutés en parallèle).
+    expect(tous.length).toBe(110);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {
