@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette — affiche du challenge (A4)</title>
+<style>
+  @page { size: A4; margin: 0; }
+  :root { --terra:#b04016; --terra-fonce:#8a2f0f; --mocha:#251f1b; --creme:#f6f1e7; --sable:#ebe1cd; --blanc:#fff; --doux:#5b4f47; --peche:#ffc9a8; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { background:#d9d2c5; font-family:"Segoe UI",Inter,system-ui,sans-serif; color:var(--mocha); padding:24px 0; }
+  .page { width:210mm; height:297mm; margin:0 auto; background:var(--creme); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.18); }
+  @media print { body { background:none; padding:0; } .page { box-shadow:none; } }
+  h1,h2,.serif { font-family:Fraunces,Georgia,"Times New Roman",serif; font-weight:600; }
+  .tete { background:var(--mocha); color:var(--blanc); padding:4mm 13mm; display:flex; justify-content:space-between; align-items:center; }
+  .marque { font-weight:800; letter-spacing:.14em; font-size:14pt; }
+  .marque span { color:#ff8f5e; }
+  .pastille { border:1.5px solid var(--peche); color:var(--peche); border-radius:99px; padding:1.6mm 4mm; font-size:9pt; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .hero { background:linear-gradient(150deg,var(--terra) 0%,var(--terra-fonce) 100%); color:var(--blanc); padding:8mm 13mm 9mm; position:relative; }
+  .hero::after { content:""; position:absolute; right:-28mm; top:-30mm; width:95mm; height:95mm; border:11mm solid rgba(255,255,255,.08); border-radius:50%; }
+  .sur { font-size:11pt; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:var(--peche); }
+  h1 { font-size:21pt; margin-top:2mm; }
+  .montant { font-size:92pt; line-height:1; margin-top:2mm; letter-spacing:-.02em; white-space:nowrap; }
+  .montant small { font-size:24pt; margin-left:3mm; }
+  .pour { font-size:17pt; line-height:1.35; margin-top:3mm; max-width:160mm; }
+  .pour b { background:var(--blanc); color:var(--terra-fonce); padding:0 2.5mm; border-radius:1.5mm; white-space:nowrap; }
+  .corps { flex:1 0 auto; padding:6mm 13mm 0; display:flex; flex-direction:column; gap:5.5mm; }
+  h2 { font-size:14pt; margin-bottom:2.5mm; }
+  .dix { display:grid; grid-template-columns:repeat(10,1fr); gap:2.2mm; }
+  .jour { background:var(--blanc); border-radius:2mm; overflow:hidden; text-align:center; border:1px solid #e0d5c0; }
+  .jour i { display:block; height:3.2mm; background:var(--terra); }
+  .jour span { display:block; font-style:normal; font-weight:800; font-size:12pt; padding:2.2mm 0; }
+  .note { font-size:9.5pt; color:var(--doux); margin-top:2mm; }
+  .etapes { display:grid; grid-template-columns:repeat(4,1fr); gap:3mm; }
+  .etape { background:var(--blanc); border-radius:3mm; padding:3mm 3.5mm; border-top:2.2mm solid var(--mocha); }
+  .etape:last-child { background:var(--mocha); color:var(--blanc); border-top-color:var(--terra); }
+  .etape .quand { font-size:9pt; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--terra); }
+  .etape:last-child .quand { color:var(--peche); }
+  .etape p { font-size:10.5pt; line-height:1.35; margin-top:1.8mm; }
+  .regles { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+  .regle { background:var(--sable); border-radius:3mm; padding:3.2mm 4mm; font-size:10.5pt; line-height:1.35; }
+  .regle b { display:block; font-size:11.5pt; margin-bottom:.8mm; }
+  .libre { margin:0 13mm; border:2px solid var(--terra); border-radius:3mm; background:var(--blanc); padding:3mm 5mm; }
+  .libre b { font-family:Fraunces,Georgia,serif; font-size:14pt; color:var(--terra-fonce); display:block; }
+  .libre p { font-size:10.5pt; line-height:1.4; margin-top:1mm; }
+  .pied { margin-top:4mm; background:var(--mocha); color:#e8ded2; padding:4mm 13mm; display:flex; justify-content:space-between; gap:8mm; font-size:9pt; line-height:1.45; }
+  .pied b { color:var(--blanc); }
+</style>
+</head>
+<body>
+<!-- Tout ce qui est entre {{ }} dans le futur gabarit vient du formulaire de la console :
+     titre, dates, dernier jour de paiement, produit, seuil, prime. -->
+<main class="page">
+  <header class="tete">
+    <div class="marque">AXION<span>·</span>IA</div>
+    <div class="pastille">Apporteurs d'affaires</div>
+  </header>
+
+  <section class="hero">
+    <div class="sur">Du 1er au 31 décembre 2026</div>
+    <h1>Prime exceptionnelle de décembre 2026</h1>
+    <div class="montant serif">2 000 €<small>HT</small></div>
+    <p class="pour">pour au moins <b>10 Journées IA</b> facturées en décembre à des entreprises qui vous sont attribuées.</p>
+  </section>
+
+  <div class="corps">
+    <section>
+      <h2>La condition</h2>
+      <div class="dix">
+        <div class="jour"><i></i><span>1</span></div><div class="jour"><i></i><span>2</span></div><div class="jour"><i></i><span>3</span></div><div class="jour"><i></i><span>4</span></div><div class="jour"><i></i><span>5</span></div>
+        <div class="jour"><i></i><span>6</span></div><div class="jour"><i></i><span>7</span></div><div class="jour"><i></i><span>8</span></div><div class="jour"><i></i><span>9</span></div><div class="jour"><i></i><span>10</span></div>
+      </div>
+      <p class="note">Les Journées IA facturées à vos entreprises. C'est la date de la facture qui compte.</p>
+    </section>
+
+    <section>
+      <h2>Le calendrier</h2>
+      <div class="etapes">
+        <div class="etape"><div class="quand">1er – 31 déc. 2026</div><p>Les Journées IA sont facturées.</p></div>
+        <div class="etape"><div class="quand">Au plus tard le 31 mars 2027</div><p>Les entreprises les ont payées en entier.</p></div>
+        <div class="etape"><div class="quand">Ensuite</div><p>Axion IA vérifie et établit l'autofacture.</p></div>
+        <div class="etape"><div class="quand">Sous 30 jours</div><p>La prime est virée, au plus tard 30 jours après le paiement de la 10e Journée.</p></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Bon à savoir</h2>
+      <div class="regles">
+        <div class="regle"><b>Pour chacun</b>Chaque apporteur qui remplit la condition reçoit la prime.</div>
+        <div class="regle"><b>En plus de vos commissions</b>La prime s'ajoute. Une seule fois par apporteur.</div>
+        <div class="regle"><b>Prix réduit</b>Une Journée vendue à prix réduit compte pour une.</div>
+        <div class="regle"><b>Pas de palier</b>Il n'y a pas de prime intermédiaire.</div>
+      </div>
+    </section>
+  </div>
+
+  <section class="libre">
+    <b>Rien n'est attendu de vous.</b>
+    <p>Aucune inscription, aucun classement, aucun rappel. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.</p>
+  </section>
+
+  <footer class="pied">
+    <div><b>Seul le règlement fait foi.</b><br>Il se lit dans votre espace, rubrique « Challenge ».</div>
+    <div style="text-align:right"><b>Une question ?</b><br>contact@axion-ia.com</div>
+  </footer>
+</main>
+</body>
+</html>
