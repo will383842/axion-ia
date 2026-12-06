@@ -22,13 +22,12 @@
 
 import {
   detecterInterditsSurface,
-  normaliserPourControle,
   raisonInterdit,
   type CodeInterdit,
 } from "../contenu/interdits-publication";
 
-/** Codes de violation d'une fiche : ceux de la doctrine + la cible « ETI ». */
-export type CodeViolationFiche = CodeInterdit | "eti-hors-cible";
+/** Codes de violation d'une fiche : ceux de la doctrine. */
+export type CodeViolationFiche = CodeInterdit;
 
 export interface ViolationFiche {
   readonly champ: string;
@@ -36,12 +35,6 @@ export interface ViolationFiche {
   readonly extrait: string;
   readonly raison: string;
 }
-
-export const RAISON_ETI =
-  "Cible ETI / grands groupes : Axion-IA s'adresse à toutes les tailles d'entreprise.";
-
-// Texte normalisé (minuscules, sans accents) : bornes de mot explicites.
-const ETI_RE = /(?<![a-z0-9])(?:etis?|entreprises? de taille intermediaire)(?![a-z0-9])/;
 
 /**
  * Contrôle les champs d'une fiche. `financementPublicAutorise: false` : par défaut
@@ -63,34 +56,8 @@ export function verifierDoctrineFiche(
     raison: raisonInterdit(d.code),
   }));
 
-  // La cible « ETI » n'est PAS un blocage : la règle n'est pas une doctrine écrite et
-  // elle refusait des titres de sources réels (« Dirigeants de PME et ETI »).
-  // Voir `avertissementsCible` (informatif).
-  return out;
-}
-
-/**
- * Avertissements NON bloquants : champs qui mentionnent la cible ETI. Jamais utilisé
- * pour refuser une fiche ; à l'usage de l'éditeur qui veut relire.
- */
-export function avertissementsCible(
-  champs: Readonly<Record<string, string | null | undefined>>,
-): ReadonlyArray<ViolationFiche> {
-  const out: ViolationFiche[] = [];
-  for (const [champ, valeur] of Object.entries(champs)) {
-    if (!valeur) continue;
-    const n = normaliserPourControle(valeur);
-    const m = ETI_RE.exec(n);
-    if (m) {
-      const de = Math.max(0, m.index - 25);
-      out.push({
-        champ,
-        code: "eti-hors-cible",
-        extrait: n.slice(de, m.index + m[0].length + 25).trim(),
-        raison: RAISON_ETI,
-      });
-    }
-  }
+  // Le public est toutes les organisations : ETI, grands groupes et secteur public ne
+  // sont ni bloqués ni signalés.
   return out;
 }
 

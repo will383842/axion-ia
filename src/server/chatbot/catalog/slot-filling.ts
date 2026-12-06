@@ -164,6 +164,12 @@ function extractAudience(msg: string): SearchSlots["audience"] {
   if (/\btpe\b|très petite|tres petite|petite entreprise/i.test(msg)) return "tpe";
   if (/grande entreprise|grand groupe|grand compte|grandes entreprises/i.test(msg))
     return "grande-entreprise";
+  if (
+    /mairie|collectivit|minist[eè]re|h[oô]pital|universit|administration|service de l.[ée]tat|pr[eé]fecture/i.test(
+      msg,
+    )
+  )
+    return "administration";
   return undefined;
 }
 

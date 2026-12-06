@@ -7,6 +7,7 @@ import "server-only";
  * fermé, rendu en phrase), date de l'accord, cause d'un retrait. Ni nom, ni adresse, ni contenu des réponses.
  */
 import { prisma } from "@/lib/prisma";
+import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
 import { texteMotifRefusPhoto } from "./page-equipe-regles";
 
@@ -128,4 +129,117 @@ export async function lireFichesEquipeALier(): Promise<FicheEquipeALier[]> {
     take: 50,
   });
   return lignes.map((l) => ({ id: l.id, prenom: l.firstName, slug: l.slug, statut: l.status }));
+}
+
+// ── Colonne « Page » de la liste des apporteurs (CON-2b) : lecture seule, lectures groupées ──
+
+export type EtatColonnePageCle =
+  | "en_ligne"
+  | "retiree"
+  | "a_valider"
+  | "en_apercu"
+  | "photo_a_refaire"
+  | "refus"
+  | "invitee"
+  | "pas_invitee";
+
+export interface EtatColonnePage {
+  readonly etat: EtatColonnePageCle;
+  readonly libelle: string;
+  readonly le?: Date;
+}
+
+const LIBELLES_COLONNE: Record<Exclude<EtatColonnePageCle, "invitee">, string> = {
+  en_ligne: "En ligne",
+  retiree: "Retirée",
+  a_valider: "À valider",
+  en_apercu: "Aperçu en relecture",
+  photo_a_refaire: "Photo à refaire",
+  refus: "Ne souhaite pas de page",
+  pas_invitee: "Pas invitée",
+};
+
+/** Une table pas encore migrée (fenêtre app/worker) = aucune ligne. */
+async function tolerant<T>(lecture: () => Promise<T[]>): Promise<T[]> {
+  try {
+    return await lecture();
+  } catch (e) {
+    if (estTableAbsente(e)) return [];
+    throw e;
+  }
+}
+
+function jourMois(d: Date): string {
+  return d.toLocaleDateString("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+  });
+}
+
+/**
+ * Où en est la page de chaque apporteur : au plus trois requêtes pour toute la liste (fiche,
+ * refus, dernière invitation envoyée). Priorité : en ligne, retirée, à valider, aperçu en relecture,
+ * photo à refaire, refus, invitée, pas invitée. Aucun état « ouvert » : aucun suivi de lecture.
+ */
+export async function lirePagesEquipeDesApporteurs(
+  ids: string[],
+): Promise<Record<string, EtatColonnePage>> {
+  const sortie: Record<string, EtatColonnePage> = {};
+  if (ids.length === 0) return sortie;
+
+  const [membres, refus, envois] = await Promise.all([
+    tolerant(() =>
+      prisma.teamMember.findMany({
+        where: { apporteurReseauId: { in: ids } },
+        select: { apporteurReseauId: true, status: true, photoEtat: true },
+      }),
+    ),
+    tolerant(() =>
+      prisma.teamPageRefus.findMany({
+        where: { apporteurId: { in: ids }, annuleAt: null },
+        select: { apporteurId: true, annuleAt: true },
+      }),
+    ),
+    tolerant(() =>
+      prisma.emailLog.findMany({
+        where: {
+          template: "apporteur-page-invitation",
+          entityType: "ApporteurReseau",
+          entityId: { in: ids },
+          status: "sent",
+        },
+        orderBy: { sentAt: "desc" },
+        select: { entityId: true, sentAt: true },
+      }),
+    ),
+  ]);
+
+  const fiche = new Map(membres.map((m) => [m.apporteurReseauId, m]));
+  const refuse = new Set(refus.filter((r) => r.annuleAt === null).map((r) => r.apporteurId));
+  const dernierEnvoi = new Map<string, Date>();
+  for (const e of envois) {
+    if (e.entityId && e.sentAt && !dernierEnvoi.has(e.entityId)) {
+      dernierEnvoi.set(e.entityId, e.sentAt);
+    }
+  }
+
+  for (const id of ids) {
+    const m = fiche.get(id);
+    const simple = (etat: Exclude<EtatColonnePageCle, "invitee">): EtatColonnePage => ({
+      etat,
+      libelle: LIBELLES_COLONNE[etat],
+    });
+    if (m?.status === "publie") sortie[id] = simple("en_ligne");
+    else if (m?.status === "retire") sortie[id] = simple("retiree");
+    else if (m?.status === "a_valider") sortie[id] = simple("a_valider");
+    else if (m?.status === "en_apercu") sortie[id] = simple("en_apercu");
+    else if (m?.photoEtat === "a_refaire") sortie[id] = simple("photo_a_refaire");
+    else if (refuse.has(id)) sortie[id] = simple("refus");
+    else if (dernierEnvoi.has(id)) {
+      const le = dernierEnvoi.get(id)!;
+      sortie[id] = { etat: "invitee", libelle: `Invitée le ${jourMois(le)}`, le };
+    } else sortie[id] = simple("pas_invitee");
+  }
+  return sortie;
 }

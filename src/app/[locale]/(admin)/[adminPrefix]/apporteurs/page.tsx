@@ -27,6 +27,7 @@ import {
 } from "@/features/apporteurs-reseau/requetes-console";
 import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
+import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -117,6 +118,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
     `${base}?onglet=${cle}${q ? `&q=${encodeURIComponent(q)}` : ""}`;
   const avenants =
     onglet.cle === "actifs" ? await lireAvenantsDesApporteurs(lignes.map((l) => l.id)) : {};
+
+  const pagesEquipe =
+    onglet.cle === "actifs" ? await lirePagesEquipeDesApporteurs(lignes.map((l) => l.id)) : {};
 
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
   return (
@@ -227,6 +231,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                   <th className={`${enTete} text-right`}>Versé</th>
                   <th className={enTete}>Entrée</th>
                   <th className={enTete}>Contrat depuis</th>
+                  {onglet.cle === "actifs" ? <th className={enTete}>Page</th> : null}
                   {onglet.cle === "actifs" ? <th className={enTete}>Avenant</th> : null}
                 </tr>
               </thead>
@@ -266,6 +271,9 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
                     </td>
                     <td className={cellule}>{fr(a.creeAt)}</td>
                     <td className={cellule}>{fr(a.signeParSocieteAt ?? a.creeAt)}</td>
+                    {onglet.cle === "actifs" ? (
+                      <td className={cellule}>{pagesEquipe[a.id]?.libelle ?? "—"}</td>
+                    ) : null}
                     {onglet.cle === "actifs" ? (
                       <td className={cellule}>
                         {avenants[a.id]

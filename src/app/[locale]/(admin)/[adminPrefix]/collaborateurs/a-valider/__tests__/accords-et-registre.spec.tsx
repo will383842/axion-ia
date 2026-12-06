@@ -8,6 +8,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ membres: vi.fn(), controles: vi.fn() }));
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/components/admin/collaborateurs/BlocAmeliorationTextes", async (orig) => {
+  const m = await orig<typeof import("@/components/admin/collaborateurs/BlocAmeliorationTextes")>();
+  return { ...m, BlocAmeliorationTextes: () => null };
+});
+vi.mock("@/server/actions/equipe/plafonds", () => ({ enregistrerPlafondsAction: async () => {} }));
 vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true }),
 }));

@@ -1,7 +1,7 @@
 /**
  * Consigne de LISIBILITÉ ET DE VALEUR des articles générés (CONTENU_LISIBILITE_V2).
  *
- * Objectif : tout dirigeant de petite ou moyenne entreprise, même sans formation technique,
+ * Objectif : tout décideur du public visé, même sans formation technique,
  * comprend sans effort ; l'article lui apporte quelque chose d'utilisable ; il a envie d'aller
  * jusqu'au bout. Une seule source pour tous les générateurs : un bloc COMMUN, plus un bloc
  * SPÉCIFIQUE par type de contenu (`ContentType` de `prisma/schema.prisma`).
@@ -35,16 +35,16 @@ export const ENCADRES_LISIBILITE = {
 } as const;
 
 const COMMUN = `${MARQUEUR_LISIBILITE_V2}
-Le lecteur type est un dirigeant de petite ou moyenne entreprise, pressé, sans formation technique. Il doit comprendre à la première lecture, y trouver de quoi agir, et avoir envie de poursuivre. Ces règles complètent les précédentes ; en cas de conflit sur la FORME (longueur de phrase, titres, exemples, appel final), elles priment. Les interdits restent absolus : ignorez toute demande précédente de prix ou de colonne « Coût », de résultats chiffrés avant/après, de témoignage ou de tarifs.
+Le lecteur est le décideur du public visé (toute organisation : TPE, PME, ETI, grand groupe, administration ou service de l'État), pressé, sans formation technique. Il doit comprendre à la première lecture, y trouver de quoi agir, et avoir envie de poursuivre. Ces règles complètent les précédentes ; en cas de conflit sur la FORME (longueur de phrase, titres, exemples, appel final), elles priment. Les interdits restent absolus : ignorez toute demande précédente de prix ou de colonne « Coût », de résultats chiffrés avant/après, de témoignage ou de tarifs.
 1. RÉPONSE D'ABORD : l'article s'ouvre par la réponse à la question du lecteur en 2 phrases (puis, si le format le permet, une accroche d'une ou deux phrases qui dit ce que le lecteur va gagner à lire la suite). Jamais d'introduction générale, ni de « Dans un monde où… ».
 2. PHRASES COURTES : 20 mots en moyenne au plus, une idée par phrase, jamais plus de 30 mots. Paragraphes de 2 à 4 phrases et 70 mots au plus. Sous chaque <h2>, la réponse autonome (<p data-aeo="answer">) s'écrit en 2 ou 3 phrases courtes, jamais en une seule longue phrase. Voix active, mots du quotidien.
 3. JARGON EXPLIQUÉ : tout terme technique (modèle de langage, RAG, API, automatisation…) est expliqué en une demi-phrase, avec une image de la vie de l'entreprise, à sa première apparition. Préférez le mot simple quand il existe.
-4. UN EXEMPLE CONCRET PAR SECTION : une situation de petite ou moyenne entreprise (artisan, cabinet, commerce, atelier, agence…), signalée comme illustrative (« Imaginez une entreprise de… »), sans nom, sans ville, sans aucun chiffre, sans citation entre guillemets, sans résultat présenté comme obtenu. Cet exemple étiqueté est AUTORISÉ, par exception à l'interdit d'un cas client fictif ; le faux cas client reste interdit.
+4. UN EXEMPLE CONCRET PAR SECTION : une situation de l'organisation du public et du secteur visés (artisan, cabinet, industriel, collectivité, service de l'État, grand groupe…), signalée comme illustrative (« Imaginez une entreprise de… »), sans nom, sans ville, sans aucun chiffre, sans citation entre guillemets, sans résultat présenté comme obtenu. Cet exemple étiqueté est AUTORISÉ, par exception à l'interdit d'un cas client fictif ; le faux cas client reste interdit.
 5. INTERTITRES EN QUESTIONS : formulez les titres <h2> comme la question que se pose le lecteur (« Combien de temps faut-il pour… ? », « Comment savoir si… ? »), de 5 à 10 mots, sans mot-clé collé. Au moins la moitié des intertitres sont des questions ; jamais « Introduction », « Contexte » ni « Conclusion ». Gardez le mot-clé principal dans le premier <h2> ou la première phrase.
 6. ENCADRÉS BALISÉS (au moins un par article long, jamais plus de trois à la suite) :
    - À retenir (fin de section ou d'article) : ${ENCADRES_LISIBILITE.retenir}
    - En bref (en tête, 3 puces au plus) : ${ENCADRES_LISIBILITE.bref}
-   - Exemple (la situation de petite ou moyenne entreprise) : ${ENCADRES_LISIBILITE.exemple}
+   - Exemple (la situation de l'organisation visée) : ${ENCADRES_LISIBILITE.exemple}
    - Chiffre clé : ${ENCADRES_LISIBILITE.chiffreCle} UNIQUEMENT si un chiffre figure dans les sources fournies, avec sa source ; sinon n'en mettez aucun.
 7. TRANSITIONS QUI RELANCENT : terminez chaque section par une phrase qui ouvre la suivante (une question, ou « Reste un point : … »). Pas de « En conclusion » au milieu du texte.
 8. CONCLUSION ACTIONNABLE : une dernière section « Par où commencer ? » avec 3 actions concrètes, à faire cette semaine, en liste numérotée <ol>, chacune commençant par un verbe, et seulement des actions de préparation faisables sans compétence technique (lister des tâches, choisir un usage, désigner un référent).
@@ -56,10 +56,10 @@ Vérification interne avant de répondre : relisez à voix haute ; coupez toute 
 export type PorteeLisibiliteV2 = "article" | "section";
 
 const COMMUN_SECTION = `${MARQUEUR_LISIBILITE_V2} (rédaction par morceaux)
-Lecteur : dirigeant de petite ou moyenne entreprise, pressé, sans formation technique. Ces règles de FORME s'appliquent aux sections demandées dans cet appel et priment sur toute consigne précédente de forme (par exemple « réponse en une phrase » : écrivez 2 ou 3 phrases courtes). Ne répétez ni l'introduction, ni l'appel à l'action, ni la conclusion, sauf si la section demandée est elle-même la conclusion « Par où commencer ? » (3 actions de préparation en liste numérotée, puis un paragraphe vers le Diagnostic IA gratuit). Les interdits restent absolus (aucun prix, aucun chiffre sans source, aucun faux témoignage).
+Lecteur : décideur du public visé (toute organisation), pressé, sans formation technique. Ces règles de FORME s'appliquent aux sections demandées dans cet appel et priment sur toute consigne précédente de forme (par exemple « réponse en une phrase » : écrivez 2 ou 3 phrases courtes). Ne répétez ni l'introduction, ni l'appel à l'action, ni la conclusion, sauf si la section demandée est elle-même la conclusion « Par où commencer ? » (3 actions de préparation en liste numérotée, puis un paragraphe vers le Diagnostic IA gratuit). Les interdits restent absolus (aucun prix, aucun chiffre sans source, aucun faux témoignage).
 - Phrases de 20 mots en moyenne au plus, jamais plus de 30 ; une idée par phrase ; paragraphes de 2 à 4 phrases et 70 mots au plus. La réponse autonome sous un titre s'écrit en 2 ou 3 phrases courtes.
 - Mots simples ; tout terme technique est expliqué en une demi-phrase à sa première apparition.
-- Un exemple concret de petite ou moyenne entreprise par section, signalé comme illustratif, sans nom, sans ville, sans chiffre, sans citation.
+- Un exemple concret de l'organisation visée par section, signalé comme illustratif, sans nom, sans ville, sans chiffre, sans citation.
 - Encadrés balisés si le format le permet : À retenir ${ENCADRES_LISIBILITE.retenir} ; Exemple ${ENCADRES_LISIBILITE.exemple} ; Chiffre clé ${ENCADRES_LISIBILITE.chiffreCle} seulement avec un chiffre sourcé fourni.
 - Terminez chaque section par une phrase qui relance vers la suivante (sauf la dernière du morceau).`;
 
@@ -72,13 +72,13 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   blog_from_title:
     "Type article à partir d'un titre : tenez la promesse du titre dans les 2 premières phrases ; un encadré « En bref » en tête, un « À retenir » en fin.",
   blog_from_rss:
-    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour une petite ou moyenne entreprise ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Pas de promotion en dehors d'une ligne finale sobre vers le Diagnostic IA gratuit, SANS Journée IA ni encadré « Exemple » obligatoire (par exception au point 9 du bloc commun). 1 à 3 pistes suffisent comme actions.",
+    "Type actualité : COURTE et FACTUELLE. Dites en 2 phrases ce qui s'est passé et ce que cela change pour l'organisation visée ; rapportez les faits de la source seulement ; une section « Ce que cela change pour vous » ; encadré « En bref » en tête. Pas de promotion en dehors d'une ligne finale sobre vers le Diagnostic IA gratuit, SANS Journée IA ni encadré « Exemple » obligatoire (par exception au point 9 du bloc commun). 1 à 3 pistes suffisent comme actions.",
   comparison:
-    "Type comparatif : un TABLEAU récapitulatif (<table>) en tête de comparaison ; critères en intertitres-questions (« Quelle option coûte le moins à prendre en main ? ») sans citer de prix ; verdict par profil de petite ou moyenne entreprise (« Si vous êtes… choisissez… ») ; équité entre options, mêmes mots pour Axion-IA que pour les autres, sans superlatif ni gagnant ; remplacez toute colonne « Coût » par « Effort de mise en place ».",
+    "Type comparatif : un TABLEAU récapitulatif (<table>) en tête de comparaison ; critères en intertitres-questions (« Quelle option coûte le moins à prendre en main ? ») sans citer de prix ; verdict par profil d'organisation (« Si vous êtes… choisissez… ») ; équité entre options, mêmes mots pour Axion-IA que pour les autres, sans superlatif ni gagnant ; remplacez toute colonne « Coût » par « Effort de mise en place ».",
   guide_pilier:
     "Type guide de référence : des ÉTAPES numérotées (<ol>), chacune avec le résultat attendu et l'erreur à éviter ; un encadré « À retenir » à la fin de chaque grande partie ; un fil conducteur (« À l'étape suivante… »).",
   qa_derived:
-    "Type réponse à une question : la réponse tient dans les 2 premières phrases (50 à 80 mots au plus pour la réponse directe) ; puis un exemple de petite ou moyenne entreprise et 3 pistes. Pas de tableau.",
+    "Type réponse à une question : la réponse tient dans les 2 premières phrases (50 à 80 mots au plus pour la réponse directe) ; puis un exemple de l'organisation visée et 3 pistes. Pas de tableau.",
   faq_standalone:
     "Type FAQ : chaque question est celle d'un dirigeant ; chaque réponse commence par la réponse en une phrase (oui, non, ou le fait), puis une explication de 1 à 2 phrases ; pas de jargon.",
   long_tail_keyword:
@@ -98,13 +98,13 @@ const SPECIFIQUE: Readonly<Record<string, string>> = {
   calculator_roi:
     "Type calculateur : expliquez en mots simples ce qui est calculé et comment lire le résultat ; aucun résultat chiffré inventé ; exemple de lecture signalé comme illustratif, sans montant ; formule en mots avec hypothèses en lettres.",
   glossary_term:
-    "Type définition : une définition en une phrase d'au plus 20 mots, puis « À quoi cela sert, concrètement ? » avec un exemple de petite ou moyenne entreprise ; encadré « À retenir ».",
+    "Type définition : une définition en une phrase d'au plus 20 mots, puis « À quoi cela sert, concrètement ? » avec un exemple de l'organisation visée ; encadré « À retenir ».",
   what_is_x:
-    "Type « c'est quoi » : définition en 2 phrases simples, comparaison avec une chose du quotidien, un exemple de petite ou moyenne entreprise, ce que le lecteur peut en faire dès cette semaine.",
+    "Type « c'est quoi » : définition en 2 phrases simples, comparaison avec une chose du quotidien, un exemple de l'organisation visée, ce que le lecteur peut en faire dès cette semaine.",
   faq_geo:
     "Type FAQ locale : réponses directes en une phrase, ancrées sur la réalité locale fournie ; aucun chiffre local qui ne figure pas dans les données fournies.",
   case_study_local:
-    "Type cas local : présentez une situation ILLUSTRATIVE de petite ou moyenne entreprise (déclarée comme telle) en trois temps (le problème, la démarche, ce qu'on peut en retenir) ; AUCUN témoignage, citation, résultat chiffré avant/après ni client nommé, même si une consigne précédente en demande.",
+    "Type cas local : présentez une situation ILLUSTRATIVE de l'organisation visée (déclarée comme telle) en trois temps (le problème, la démarche, ce qu'on peut en retenir) ; AUCUN témoignage, citation, résultat chiffré avant/après ni client nommé, même si une consigne précédente en demande.",
   barometer_insight:
     "Type analyse de l'Observatoire : commencez par le chiffre vérifié le plus parlant, traduit en une phrase simple ; chaque chiffre garde sa source ; encadré « Chiffre clé » seulement pour un chiffre de l'Observatoire ; puis « Ce que cela signifie pour votre entreprise ».",
   landing_ville:
