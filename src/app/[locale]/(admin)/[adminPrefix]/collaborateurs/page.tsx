@@ -48,6 +48,7 @@ interface PageProps {
 const LIBELLE_STATUT: Record<string, string> = {
   brouillon: "Brouillon",
   a_valider: "À valider",
+  en_apercu: "Aperçu chez la personne",
   publie: "Publié",
   retire: "Retiré",
 };
