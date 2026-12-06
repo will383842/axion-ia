@@ -265,7 +265,7 @@ describe("FAQPage : l'auteur est le fondateur, jamais la persona", () => {
 
   it("actualités : metadata et flux RSS signent le fondateur", () => {
     expect(lire("src/app/[locale]/actualites/[slug]/page.tsx")).toContain(
-      "authors: [FOUNDER.fullName]",
+      "authors: [founderUrl()]",
     );
     const feed = lire("src/app/[locale]/actualites/feed.xml/route.ts");
     expect(feed).toContain("const creator = FOUNDER.fullName;");

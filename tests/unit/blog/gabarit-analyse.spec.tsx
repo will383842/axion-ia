@@ -54,7 +54,6 @@ const GEN = ["content", "gen"].join("-");
 for (const m of [
   "@/components/nav/Breadcrumbs",
   "@/components/marketing/AnswerCard",
-  "@/components/knowledge/public/AuthorByline",
   "@/components/qualiopi/QualiopiContentBadge",
   `@/components/${GEN}/ArticleFaq`,
   `@/components/${GEN}/ArticleSources`,
@@ -76,6 +75,13 @@ for (const m of [
   });
 }
 
+vi.doMock("@/components/knowledge/public/AuthorByline", () => ({
+  AuthorByline: (p: { authorName: string; authorSlug?: string | null }) => (
+    <p data-signature-auteur>
+      <a href={`/equipe/${p.authorSlug}`}>{p.authorName}</a>
+    </p>
+  ),
+}));
 import type { ArticleGabaritProps } from "@/components/article-v2/types";
 
 const { ArticleGabarit } = await import("@/components/article-v2/ArticleGabarit");
@@ -90,7 +96,7 @@ function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProp
       slug: "projets-ia",
       title: "Pourquoi tant de projets d’IA s’arrêtent",
       category: "Stratégie",
-      author: "Manon",
+      author: "Williams Jullin",
       publishedAt: "2026-01-02",
       updatedAt: "2026-02-03",
       readingTime: "6 min",
@@ -112,8 +118,15 @@ function props(surcharge: Partial<ArticleGabaritProps> = {}): ArticleGabaritProp
     titre: { lead: "Pourquoi tant de projets", em: "s’arrêtent" },
     tldr: "Réponse courte.",
     filAriane: [{ href: "/blog", label: "Blog" }],
-    auteurHref: "/equipe/manon",
-    bylineManon: null,
+    auteurHref: "/equipe/williams",
+    bylineAuteur: {
+      nom: "Williams Jullin",
+      slug: "williams",
+      href: "/equipe/williams",
+      avatarUrl: "/illustrations/home-founder-william.avif",
+      linkedinUrl: "https://www.linkedin.com/in/williamsjullin/",
+      bio: "Fondateur & CEO d'Axion-IA",
+    },
     emettreJsonLdAuteur: false,
     sourcesVerifiees: null,
     villeAncree: null,
@@ -240,5 +253,14 @@ describe("GabaritAnalyse", () => {
     ]) {
       expect(readFileSync(f, "utf8")).not.toMatch(/["']use client["']/);
     }
+  });
+});
+
+describe("GabaritAnalyse : signature d'auteur", () => {
+  it("rend la signature de Williams Jullin avec le lien vers sa fiche, jamais « Manon »", () => {
+    const h = rendre(props());
+    expect(h).toContain("data-signature-auteur");
+    expect(h).toContain('<a href="/equipe/williams">Williams Jullin</a>');
+    expect(h).not.toContain("Manon");
   });
 });

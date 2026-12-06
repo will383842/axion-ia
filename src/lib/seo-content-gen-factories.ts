@@ -13,6 +13,7 @@
 
 import type { AuthorProfile } from "../../prisma/generated/client";
 import { LIBELLE_PLUME_IA } from "@/lib/seo/plume-ia";
+import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { buildPersonManonSameAs } from "@/lib/seo/wikidata-sameas";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 
@@ -143,11 +144,10 @@ export interface ArticleJsonLdInput {
  * NewsArticle) produits par le content generator. Permet aux crawlers de
  * machine-lire que le contenu est IA-assisté et supervisé.
  *
- * `Article.creator` pointe vers la persona Manon (`@id` Person) qui porte
- * elle-même `aiGenerated=true` (AuthorProfile.aiGenerated) et le disclaimer
- * humain visible côté UX (cf. `/equipe/manon`). `disambiguatingDescription`
- * = phrase courte AEO-friendly. `usageInfo` pointe vers la politique
- * confidentialité section IA générative pour traçabilité réglementaire.
+ * La divulgation machine-lisible est portée par `disambiguatingDescription`
+ * (phrase courte AEO-friendly) et `usageInfo` (→ /transparence, la politique
+ * qui consolide l'art. 50). `creator` désigne l'auteur signataire réel
+ * (Williams Jullin) : il double `author` et ne porte pas la divulgation.
  */
 const AI_DISCLAIMER_FR =
   "Contenu éditorial rédigé avec l'aide de l'IA puis contrôlé automatiquement avant publication. Voir /transparence.";
@@ -206,10 +206,10 @@ function buildArticleBase(
     datePublished: new Date(input.publishedAt).toISOString(),
     dateModified: new Date(input.updatedAt).toISOString(),
     author: input.auteur ?? {
-      "@id": input.authorIdRef ?? `${SITE_URL}/fr/equipe/manon#person`,
+      "@id": input.authorIdRef ?? FOUNDER_PERSON_ID,
     },
     // Audit B5 P1-3 — AI Act art. 50 machine-readable disclosure.
-    ...(input.auteur ? {} : { creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` } }),
+    ...(input.auteur ? {} : { creator: { "@id": FOUNDER_PERSON_ID } }),
     // Décision du 04/12/2026 : aucun drapeau « généré par IA » dans le JSON-LD.
     disambiguatingDescription: aiDisclaimer,
     usageInfo: transparencyUrl,
@@ -429,8 +429,10 @@ export function buildQAPageJsonLd(input: QAPageJsonLdInput): Record<string, unkn
   const aiActFields = input.aiGenerated
     ? {
         disambiguatingDescription: input.locale === "fr" ? AI_DISCLAIMER_FR : AI_DISCLAIMER_EN,
-        usageInfo: `${SITE_URL}/${input.locale}/equipe/manon`,
-        creator: { "@id": `${SITE_URL}/fr/equipe/manon#person` },
+        usageInfo: `${SITE_URL}/${input.locale}/transparence`,
+        // `creator` double `author` (même personne réelle) : la divulgation machine-lisible
+        // est portée par `disambiguatingDescription` + `usageInfo` ci-dessus.
+        creator: { "@id": FOUNDER_PERSON_ID },
       }
     : {};
   return {

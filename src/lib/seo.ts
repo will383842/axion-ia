@@ -507,7 +507,17 @@ export async function buildProductMetadata({
   return {
     title: resolvedTitle,
     description: metaDescription,
-    ...(articleAuthors.length > 0 ? { authors: articleAuthors.map((name) => ({ name })) } : {}),
+    // `<meta name="author">` porte le NOM (jamais une URL) ; l'URL de la page d'auteur
+    // va dans `url`. L'URL seule ne sert qu'à `article:author` (Open Graph, ci-dessus).
+    ...(articleAuthors.length > 0
+      ? {
+          authors: articleAuthors.map((auteur) =>
+            /^https?:\/\//.test(auteur)
+              ? { name: FOUNDER.fullName, url: auteur }
+              : { name: auteur },
+          ),
+        }
+      : {}),
     ...(articleTags.length > 0 ? { keywords: articleTags } : {}),
     alternates: {
       canonical: `/${locale}${pathNorm}`,
@@ -842,7 +852,7 @@ export function buildFaqJsonLd({
   items,
   speakable = true,
   dateModified,
-  authorId = `${SITE_URL}/fr/equipe/manon#person`,
+  authorId = FOUNDER_PERSON_ID,
 }: FaqJsonLdInput) {
   // Auto-injection Speakable (audit perfection 2026-05-12) — chaque FAQ est
   // désormais éligible Google Assistant / Alexa quand un utilisateur demande
