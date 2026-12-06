@@ -75,7 +75,7 @@ export function HeroCollaborateur({
               />
             </span>
             <div className={`lg:mt-5${ordre(2)}`}>
-              <h1 className={`display-editorial text-mocha-fg${v2 ? "break-words" : "mt-5"}`}>
+              <h1 className={`display-editorial text-mocha-fg ${v2 ? "break-words" : "mt-5"}`}>
                 {v2 ? (
                   <>
                     <span data-origine="personne">{fiche.nom}</span>
