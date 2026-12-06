@@ -10,7 +10,14 @@
  */
 import { getRegionByDepartement, getVilleCore, isVilleIndexable } from "@/content/villes/core";
 import { CATEGORIES } from "./categories";
-import type { CleIcone, ContenuFiche, ContenuV2, EnteteSection, SectionFiche } from "./contenu";
+import type {
+  CleIcone,
+  ContenuFiche,
+  ContenuV2,
+  EnteteSection,
+  QuestionFiche,
+  SectionFiche,
+} from "./contenu";
 import { remplirPrenom } from "./modeles-categorie";
 import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
@@ -252,6 +259,60 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
   };
 }
 
+/** Fin de phrase : un point est ajouté seulement si la réponse n'en porte pas déjà un. */
+function avecPoint(t: string): string {
+  return /[.!?…]$/.test(t) ? t : `${t}.`;
+}
+
+/**
+ * FAQ d'une fiche v2 : 4 questions, dont 3 répondues par la personne (réponses de `contenu.v2`) ;
+ * une question sans réponse est retirée. La 4e (« Comment joindre ») est un texte commun.
+ * Accord « n » : le prénom remplace le pronom (jamais d'accord deviné).
+ */
+export function faqV2(prenom: string, accord: Accord, v2: ContenuV2): QuestionFiche[] {
+  const pronom = accord === "f" ? "elle" : accord === "m" ? "il" : null;
+  const venu = accord === "f" ? "venue" : "venu";
+  const faq: QuestionFiche[] = [];
+  if (v2.pourquoiAxion) {
+    faq.push({
+      id: "faq-pourquoi-axion",
+      question: pronom
+        ? `Pourquoi ${prenom} a-t-${pronom} choisi de travailler avec Axion-IA.com ?`
+        : `Pourquoi ${prenom} a choisi de travailler avec Axion-IA.com ?`,
+      answer: v2.pourquoiAxion,
+      origine: "personne",
+    });
+  }
+  if (v2.cheminIa) {
+    faq.push({
+      id: "faq-chemin-ia",
+      question: pronom
+        ? `Comment ${prenom} est-${pronom} ${venu} à l'IA ?`
+        : `Quel est le chemin de ${prenom} vers l'IA ?`,
+      answer: v2.cheminIa,
+      origine: "personne",
+    });
+  }
+  if (v2.secteurs.length > 0) {
+    faq.push({
+      id: "faq-secteurs",
+      question: pronom
+        ? `Quels secteurs ${prenom} connaît-${pronom} ?`
+        : `Quels sont les secteurs que connaît ${prenom} ?`,
+      answer: v2.secteurs.map((s) => avecPoint(`${s.nom} : ${s.phrase}`)).join(" "),
+      origine: "personne",
+    });
+  }
+  faq.push({
+    id: "faq-joindre",
+    question: `Comment joindre ${prenom} ?`,
+    answer:
+      "Écrivez à Axion-IA.com depuis cette page ou réservez un appel avec Axion-IA.com. Axion-IA.com vous répond et organise la suite.",
+    origine: "commun",
+  });
+  return faq;
+}
+
 export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): FicheComplete {
   const v2 = m.category === "apporteur" && m.questionnaireVersion === "v2";
   const photoOk =
@@ -408,7 +469,7 @@ export function ficheDepuisMembre(m: MembrePublic, options: OptionsFiche = {}): 
     identite,
     ...(competences.length > 0 ? { competences } : {}),
     ...(sectionsCategorie.length > 0 ? { sectionsCategorie } : {}),
-    faq: [...faqPersonne, ...faqModele],
+    faq: v2Contenu ? faqV2(prenomPublic, fiche.accord, v2Contenu) : [...faqPersonne, ...faqModele],
     appelFinal: {
       titre: "Parlons de votre projet",
       texte:

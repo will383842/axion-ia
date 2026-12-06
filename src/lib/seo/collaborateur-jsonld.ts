@@ -174,12 +174,14 @@ export function buildGrapheCollaborateur(
   contenu: ContenuFiche,
   { indexable }: { indexable: boolean },
 ): ReadonlyArray<Noeud> {
-  const faq = contenu.faq;
+  // Fiche v2 : seules les réponses de la personne sont balisées, et seulement s'il y en a au moins 3.
+  const faq = contenu.v2 ? contenu.faq.filter((q) => q.origine === "personne") : contenu.faq;
+  const seuilFaq = contenu.v2 ? 3 : 1;
   return [
     buildPersonCollaborateurJsonLd(fiche, contenu),
     buildProfilePageCollaborateurJsonLd(fiche, contenu),
     buildBreadcrumbCollaborateurJsonLd(fiche),
-    ...(indexable && faq.length > 0
+    ...(indexable && faq.length >= seuilFaq
       ? [
           {
             ...(buildFaqJsonLd({
