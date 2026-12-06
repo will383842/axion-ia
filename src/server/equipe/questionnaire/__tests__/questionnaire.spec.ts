@@ -201,6 +201,21 @@ describe("soumettreQuestionnaire", () => {
       "team-attestation-v1",
     );
   });
+  it("adresse : ville connue → prénom-ville ; département saisi → prénom-département (jamais le numéro)", async () => {
+    m.city.findMany.mockResolvedValueOnce([
+      { slug: "annecy", name: "Annecy", departmentCode: "74", latitude: 45.9, longitude: 6.12 },
+    ]);
+    await soumettreQuestionnaire(entree());
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-annecy");
+    m.tm.create.mockClear();
+    m.city.findMany.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { departmentName: "Rhône", departmentCode: "69", latitude: 45.7, longitude: 4.8 },
+    ]);
+    await soumettreQuestionnaire(
+      entree({ reponse: reponse({ commun: { ...reponse().commun, lieu: "Rhône" } }) }),
+    );
+    expect(m.tm.create.mock.calls[0]![0].data.slug).toBe("julie-rhone");
+  });
   it("trace un consentement par case cochée (photo, LinkedIn)", async () => {
     await soumettreQuestionnaire(
       entree({
