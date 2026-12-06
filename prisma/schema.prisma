@@ -4777,6 +4777,9 @@ model CalendlyEvent {
   /// Rempli par l'iframe quand la page le transmet, et recopié du `tracking` de
   /// l'invité Calendly au sondage / à l'enrichissement quand il est vide.
   utmContent            String?             @map("utm_content") @db.VarChar(100)
+  /// `utm_term` de la réservation (emplacement du bouton, `depuis`). Colonne posée
+  /// par la migration pages_collaborateurs_v1b ; nullable, jamais reprise sur les anciennes lignes.
+  utmTerm               String?             @map("utm_term") @db.VarChar(100)
   referrer              String?             @db.VarChar(500)
   /// Match manuel par Will via admin (lien vers une Submission existante).
   linkedSubmissionId    String?             @map("linked_submission_id") @db.Uuid
