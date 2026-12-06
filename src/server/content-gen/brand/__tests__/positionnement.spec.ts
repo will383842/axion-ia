@@ -67,17 +67,21 @@ describe("bloc de positionnement", () => {
     expect(BLOC_POSITIONNEMENT).toContain("Diagnostic IA gratuit de 45 minutes, sans engagement");
   });
 
-  it("cible les PME et autorise « TPE et PME » dans le texte", () => {
-    expect(BLOC_POSITIONNEMENT).toContain("TPE et PME");
-    expect(BLOC_POSITIONNEMENT_ACTUALITE).toContain("TPE et PME");
+  it("vise toutes les organisations, sans ordre de priorité, et refuse « PME seulement »", () => {
+    for (const bloc of [BLOC_POSITIONNEMENT, BLOC_POSITIONNEMENT_ACTUALITE]) {
+      expect(bloc).toContain(
+        "toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État)",
+      );
+      expect(bloc).toContain("sans ordre de priorité");
+      expect(bloc).toContain("jamais « PME seulement »");
+      expect(bloc).not.toContain("Ne présentez jamais les offres comme destinées");
+    }
   });
 
-  it("n'écrit ni prix en chiffres, ni 30 minutes, ni ETI, ni grandes entreprises dans l'offre", () => {
+  it("n'écrit ni prix en chiffres ni 30 minutes dans l'offre", () => {
     for (const bloc of [BLOC_POSITIONNEMENT, BLOC_POSITIONNEMENT_ACTUALITE]) {
       expect(bloc).not.toMatch(/\d\s*(?:€|euros?|EUR)/i);
       expect(bloc).not.toMatch(/30\s*(?:minutes|min)\b/i);
-      expect(bloc).not.toMatch(/\bETI\b/);
-      expect(bloc.toLowerCase()).not.toContain("grandes entreprises");
     }
   });
 

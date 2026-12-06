@@ -20,7 +20,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Offre Axion-IA implémentations ───────────────────────────────────────
   {
     id: "impl-001",
-    text: "Axion-IA conçoit et déploie des chatbots IA métier pour les PME : traitement des demandes clients, FAQ dynamique, assistance interne RH/finance — basés sur Claude API (Anthropic) avec base de connaissance RAG.",
+    text: "Axion-IA conçoit et déploie des chatbots IA métier pour les organisations (entreprises, administrations) : traitement des demandes clients, FAQ dynamique, assistance interne RH/finance — basés sur Claude API (Anthropic) avec base de connaissance RAG.",
     source: "Axion-IA — Catalogue implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
