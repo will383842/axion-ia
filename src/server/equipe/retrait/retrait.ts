@@ -22,7 +22,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 
 import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/email/client";
+import { enqueueEmail } from "@/server/queue/queues";
+import { hacherJetonEquipe } from "@/lib/equipe/jeton-pur";
 import { decryptPii } from "@/lib/pii-crypto";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
@@ -49,9 +50,6 @@ export function lienRetrait(jeton: string): string {
   return `${base}/fr/equipe/retrait/${jeton}`;
 }
 
-const echapper = (s: string): string =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
 /** Clé de personne des preuves de consentement : empreinte d'e-mail, ou celle de l'invitation. */
 export function clePersonneInvitation(inviteId: string): string {
   return createHash("sha256").update(`team-invite:${inviteId}`).digest("hex");
@@ -70,51 +68,39 @@ export async function remettreLienRetrait(
   try {
     const m = await prisma.teamMember.findUnique({
       where: { id: memberId },
-      select: { id: true, firstName: true, contactEmailEnc: true, withdrawTokenHash: true },
+      select: { id: true, firstName: true, contactEmailEnc: true },
     });
     if (!m) return { ok: false, raison: "introuvable" };
     if (!m.contactEmailEnc) return { ok: false, raison: "sans_email" };
     const adresse = decryptPii(m.contactEmailEnc);
     if (!adresse || !adresse.includes("@")) return { ok: false, raison: "sans_email" };
-    const jeton = genererJetonQuestionnaire();
-    const nouveauHash = hacherJetonQuestionnaire(jeton);
-    // Fiche non publiée ou en cours d'effacement : rien à poser. La condition est dans le where
-    // pour couvrir une dépublication concurrente ; « 0 ligne écrite » vaut fiche introuvable.
-    const pose = await prisma.teamMember.updateMany({
+    // Fiche non publiée ou en cours d'effacement : rien à envoyer. Le jeton nouveau n'est posé QUE
+    // par le worker, après l'accord du relais (`apres-envoi.ts`) : l'ancien lien reste valable
+    // tant que le nouvel e-mail n'est pas réellement parti.
+    const publiee = await prisma.teamMember.findFirst({
       where: { id: m.id, status: "publie", erasureRequestedAt: null },
-      data: { withdrawTokenHash: nouveauHash },
+      select: { id: true },
     });
-    if (pose.count !== 1) return { ok: false, raison: "introuvable" };
-    const lien = lienRetrait(jeton);
-    const salut = `Bonjour ${m.firstName},`;
-    const corps =
-      "Votre page est maintenant en ligne sur le site d'Axion-IA. Vous pouvez la retirer, ou ne retirer que votre photo ou votre lien LinkedIn, quand vous voulez, en un clic. Ce lien est personnel : ne le partagez pas.";
-    try {
-      await sendEmail({
-        to: adresse,
-        subject: "Votre page sur Axion-IA est en ligne",
-        html: `<p>${echapper(salut)}</p><p>${echapper(corps)}</p><p><a href="${echapper(lien)}">Retirer ma page ou une partie</a></p><p>L'équipe Axion-IA</p>`,
-        text: `${salut}\n\n${corps}\n\nRetirer ma page ou une partie : ${lien}\n\nL'équipe Axion-IA`,
-      });
-    } catch {
-      // Envoi raté : on remet l'ANCIEN jeton (et non null s'il existait), seulement si notre
-      // écriture est toujours en place. Un échec de restauration n'est jamais propagé.
-      await prisma.teamMember
-        .updateMany({
-          where: { id: m.id, withdrawTokenHash: nouveauHash },
-          data: { withdrawTokenHash: m.withdrawTokenHash ?? null },
-        })
-        .catch((e) =>
-          console.error(
-            "[equipe-retrait] restauration du jeton échouée",
-            (e as { code?: unknown })?.code,
-          ),
-        );
-      return { ok: false, raison: "envoi" };
-    }
-    await prisma.teamMemberEvent
-      .create({ data: { memberId: m.id, action: "lien_retrait_envoye", actor: "systeme" } })
-      .catch(() => undefined);
+    if (!publiee) return { ok: false, raison: "introuvable" };
+    const jeton = genererJetonQuestionnaire();
+    const r = await enqueueEmail(
+      "equipe-page-en-ligne",
+      adresse,
+      "fr",
+      {
+        prenom: m.firstName,
+        lien: lienRetrait(jeton),
+        memberId: m.id,
+        jetonHash: hacherJetonEquipe(jeton),
+      },
+      {
+        entityType: "TeamMember",
+        entityId: m.id,
+        jobId: `equipe-page-en-ligne-${m.id}-${Date.now()}`,
+      },
+    );
+    // Un e-mail garé en validation (`retenu`) est accepté : il partira après approbation.
+    if (!r.enqueued && !r.retenu) return { ok: false, raison: "envoi" };
     return { ok: true };
   } catch {
     return { ok: false, raison: "envoi" };

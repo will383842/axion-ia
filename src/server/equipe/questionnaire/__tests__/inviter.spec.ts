@@ -11,7 +11,11 @@ const m = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/email/client", () => ({ sendEmail: m.send }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.send }));
+vi.mock("@/server/equipe/page-exemple-serveur", () => ({ lecteurPagesExemple: () => ({}) }));
+vi.mock("@/lib/equipe/page-exemple", () => ({
+  lienPageExemple: async () => "https://axion-ia.com/fr/equipe/williams",
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamQuestionnaireInvite: m.inv,
@@ -32,7 +36,7 @@ beforeEach(() => {
   m.inv.create.mockResolvedValue({ id: "inv-1", createdAt: new Date() });
   m.inv.update.mockResolvedValue({});
   m.tm.findFirst.mockResolvedValue(null);
-  m.send.mockResolvedValue({ messageId: "x" });
+  m.send.mockResolvedValue({ enqueued: true });
 });
 
 describe("inviterCollaborateur", () => {
@@ -46,16 +50,16 @@ describe("inviterCollaborateur", () => {
     });
     expect(r).toEqual({ ok: true, inviteId: "inv-1", remplacees: 0 });
     expect(m.send).toHaveBeenCalledTimes(1);
-    const mail = m.send.mock.calls[0]![0] as { to: string; text: string; html: string };
-    expect(mail.to).toBe("julie@example.com");
-    expect(mail.text).toMatch(/https:\/\/axion-ia\.com\/fr\/equipe\/questionnaire\/[\w-]{43}/);
-    expect(mail.text).not.toMatch(/€|euro|commission/i);
+    const [nom, to, , charge] = m.send.mock.calls[0]! as [string, string, string, { lien: string }];
+    expect(nom).toBe("equipe-questionnaire-invitation");
+    expect(to).toBe("julie@example.com");
+    expect(charge.lien).toMatch(/https:\/\/axion-ia\.com\/fr\/equipe\/questionnaire\/[\w-]{43}/);
   });
 
   it("ne stocke jamais le jeton en clair ni l'adresse en clair dans la ligne", async () => {
     await inviterCollaborateur({ categorie: "apporteur", email: "a@b.fr", source: "console" });
     const data = m.inv.create.mock.calls[0]![0].data as Record<string, unknown>;
-    const lien = (m.send.mock.calls[0]![0] as { text: string }).text.match(
+    const lien = (m.send.mock.calls[0]![3] as { lien: string }).lien.match(
       /questionnaire\/([\w-]{43})/,
     )![1]!;
     expect(data.tokenHash).toBe(hacherJetonQuestionnaire(lien));
@@ -67,24 +71,14 @@ describe("inviterCollaborateur", () => {
     expect(data.questionnaireVersion).toBe("v1");
   });
 
-  it("révoque l'invitation active du même e-mail et de la même catégorie (idempotence)", async () => {
-    m.inv.updateMany.mockResolvedValue({ count: 1 });
+  it("ne révoque aucune ancienne invitation côté application (c'est le worker, après l'accord du relais)", async () => {
     const r = await inviterCollaborateur({
       categorie: "partenaire",
       email: "p@q.fr",
       source: "console",
     });
-    expect(r).toMatchObject({ ok: true, remplacees: 1 });
-    const w = m.inv.updateMany.mock.calls[0]![0].where;
-    expect(w).toMatchObject({
-      category: "partenaire",
-      usedAt: null,
-      revokedAt: null,
-      id: { not: "inv-1" },
-    });
-    expect(w.createdAt.lt).toBeInstanceOf(Date);
-    expect(w.emailHash).toMatch(/^[0-9a-f]{64}$/);
-    expect(m.inv.updateMany.mock.calls[0]![0].data.revokedAt).toBeInstanceOf(Date);
+    expect(r).toEqual({ ok: true, inviteId: "inv-1", remplacees: 0 });
+    expect(m.inv.updateMany).not.toHaveBeenCalled();
   });
 
   it("refuse une adresse ou une catégorie invalide sans rien écrire ni envoyer", async () => {
@@ -117,30 +111,6 @@ describe("inviterCollaborateur", () => {
     expect(m.inv.update.mock.calls[0]![0].where).toEqual({ id: "inv-1" });
     expect(m.inv.update.mock.calls[0]![0].data.revokedAt).toBeInstanceOf(Date);
     expect(m.inv.updateMany).not.toHaveBeenCalled();
-  });
-
-  it("une écriture de suivi en échec après l'envoi ne fait pas échouer l'appel", async () => {
-    m.inv.update.mockRejectedValue(new Error("db"));
-    const r = await inviterCollaborateur({
-      categorie: "direction",
-      email: "d@e.fr",
-      source: "console",
-    });
-    expect(r).toMatchObject({ ok: true });
-    expect(m.send).toHaveBeenCalledTimes(1);
-  });
-
-  it("journalise un événement quand l'adresse correspond à une fiche", async () => {
-    m.tm.findFirst.mockResolvedValue({ id: "mem-1" });
-    await inviterCollaborateur({
-      categorie: "developpeur",
-      email: "a@b.fr",
-      source: "console",
-      acteur: "adm",
-    });
-    const ev = m.ev.create.mock.calls[0]![0].data;
-    expect(ev).toMatchObject({ memberId: "mem-1", action: "invitation_envoyee", actor: "adm" });
-    expect(JSON.stringify(ev)).not.toContain("a@b.fr");
   });
 });
 
@@ -176,6 +146,6 @@ describe("revoquer / renvoyer", () => {
       source: "console",
     });
     expect(await renvoyerInvitation("i", "adm")).toMatchObject({ ok: true });
-    expect((m.send.mock.calls[0]![0] as { to: string }).to).toBe("j@k.fr");
+    expect(m.send.mock.calls[0]![1]).toBe("j@k.fr");
   });
 });
