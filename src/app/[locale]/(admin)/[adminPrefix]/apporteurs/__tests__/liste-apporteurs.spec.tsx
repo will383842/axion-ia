@@ -19,6 +19,9 @@ vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/ProposerAvenantATous", () => ({
   ProposerAvenantATous: () => <p>contenu-avenant</p>,
 }));
+vi.mock("@/features/apporteurs-reseau/page-equipe-console", () => ({
+  lirePagesEquipeDesApporteurs: async () => ({}),
+}));
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
   lireAvenantsDesApporteurs: async () => ({ a1: { statut: "propose", relancePossible: true } }),
 }));

@@ -28,6 +28,7 @@ import {
 import { ensureAsciiSlug } from "../utils/slug";
 import { visuelsSansPrix } from "@/lib/galerie/retirer-prix-affiches";
 import { SANS_IMAGES_RETIREES } from "@/lib/galerie/images-retirees";
+import { LICENCE_TOUS_DROITS_RESERVES } from "../droits-reserves";
 
 export interface CreateImageInput {
   /**
@@ -112,7 +113,11 @@ export class ImageBankService {
         data: {
           ...image,
           licenseType: image.licenseType ?? DEFAULT_LICENSE_TYPE,
-          licenseUrl: image.licenseUrl ?? DEFAULT_LICENSE_URL,
+          // Image sous « tous droits réservés » : aucune URL de licence (jamais celle de CC BY).
+          licenseUrl:
+            image.licenseType === LICENCE_TOUS_DROITS_RESERVES
+              ? null
+              : (image.licenseUrl ?? DEFAULT_LICENSE_URL),
           copyrightHolder: image.copyrightHolder ?? DEFAULT_COPYRIGHT_HOLDER,
           sourceType: image.sourceType ?? "local",
           targetLanguages: image.targetLanguages ?? [initialTranslation.languageCode],
