@@ -11,6 +11,7 @@ import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { PiedFiche } from "./PiedFiche";
 import { SectionsCategorie } from "./SectionsCategorie";
+import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { GrilleEnBref } from "./visuels/GrilleEnBref";
 import { PartoutEnFrance } from "./visuels/PartoutEnFrance";
@@ -215,6 +216,10 @@ export function ProfilCollaborateur({
         <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
           <FaqFiche items={contenu.faq} />
         </SectionFiche>
+      ) : null}
+
+      {contenu.v2 ? (
+        <ServicesEtDirection v2={contenu.v2} {...(fiche.ville ? { ville: fiche.ville } : {})} />
       ) : null}
 
       <BandeauAppel
