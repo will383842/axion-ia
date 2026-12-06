@@ -35,7 +35,7 @@ async function main(): Promise<number> {
           select: {
             id: true,
             translations: {
-              select: { languageCode: true, title: true, slug: true, caption: true },
+              select: { languageCode: true, title: true, slug: true, alt: true, caption: true },
             },
           },
         });
@@ -66,6 +66,7 @@ async function main(): Promise<number> {
             languageCode: lang as "fr" | "en",
             title: tr.title,
             slug: tr.slug,
+            alt: tr.alt ?? "",
             caption: r.legende,
           });
           const relue = await prisma.imageAssetTranslation.findUnique({
