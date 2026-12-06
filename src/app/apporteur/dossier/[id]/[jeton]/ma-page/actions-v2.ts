@@ -27,6 +27,7 @@ import {
   lireVuePageEquipe,
   pageEquipeDemandable,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
@@ -323,4 +324,20 @@ export async function annulerRefusAction(fd: FormData): Promise<void> {
     redirect(`${ctx.base}/ma-page?e=erreur`);
   }
   redirect(`${ctx.base}/ma-page`);
+}
+
+/**
+ * « C'est bon pour moi, envoyer à Axion-IA.com » : SEUL endroit où `en_apercu` devient `a_valider`.
+ * Un second clic ne fait rien (pas de seconde alerte).
+ */
+export async function validerApercuAction(fd: FormData): Promise<void> {
+  const { ctx, retour } = await contexte(fd);
+  if (!ctx) redirect(retour);
+  try {
+    await validerApercu(ctx.dossier);
+  } catch {
+    signalerErreur();
+    redirect(`${ctx.base}/ma-page?e=erreur`);
+  }
+  redirect(`${ctx.base}/ma-page?ok=envoye`);
 }

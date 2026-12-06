@@ -79,8 +79,11 @@ export function PortraitCollaborateur({
           priority={priority}
           // Photos servies par nos routes (`/api/equipe/photo/…`, `/equipe/photo/…`) : jamais via
           // l'optimiseur, dont le cache d'un an survivrait à un retrait de photo (cf. photo-publique.ts).
+          // Aperçu dans l'espace : adresse à jeton, jamais dans le cache de l'optimiseur.
           unoptimized={
-            photo.src.startsWith("/api/equipe/photo/") || photo.src.startsWith("/equipe/photo/")
+            photo.src.startsWith("/api/equipe/photo/") ||
+            photo.src.startsWith("/equipe/photo/") ||
+            photo.src.startsWith("/apporteur/dossier/")
           }
           className="object-cover"
         />
