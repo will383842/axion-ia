@@ -843,9 +843,9 @@ export const SUBPROCESSORS: ReadonlyArray<Subprocessor> = [
     location: "San Francisco, USA",
     serversLocation: "USA (option EU data residency Tier 4+ Enterprise)",
     purposeFr:
-      "Génération de contenu éditorial (GPT-4o text + GPT-image-1 V2) pour les Articles signés Manon. Prompts éditoriaux uniquement — aucune donnée client n'est transmise dans les prompts (cf. doctrine § 0.5 master prompt content-gen + helper `pii-safe.ts`). Option Zero Data Retention (ZDR) activée en prod.",
+      "Génération de contenu éditorial (GPT-4o text + GPT-image-1 V2) pour les articles signés Williams Jullin. Prompts éditoriaux uniquement — aucune donnée client n'est transmise dans les prompts (cf. doctrine § 0.5 master prompt content-gen + helper `pii-safe.ts`). Option Zero Data Retention (ZDR) activée en prod.",
     purposeEn:
-      "Editorial content generation (GPT-4o text + GPT-image-1 V2) for articles signed by Manon. Editorial prompts only — no client data sent in prompts (master prompt § 0.5 + `pii-safe.ts` helper). Zero Data Retention (ZDR) enabled in prod.",
+      "Editorial content generation (GPT-4o text + GPT-image-1 V2) for articles signed by Williams Jullin. Editorial prompts only — no client data sent in prompts (master prompt § 0.5 + `pii-safe.ts` helper). Zero Data Retention (ZDR) enabled in prod.",
     dataCategoriesFr:
       "Prompts éditoriaux (titre, intent SEO, ville/région cible) + chunks KB `public` uniquement. Refus dur sur chunks `confidential`/`secret` (`EmbeddingConfidentialityRefusal`).",
     dataCategoriesEn:
