@@ -657,14 +657,14 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     quand:
       "Console, Collaborateurs : « Envoyer le questionnaire » (catégories autres qu'apporteur)",
     destinataire: "la personne invitée",
-    source: null,
+    source: "server/equipe/questionnaire/inviter.ts",
   },
   "equipe-page-en-ligne": {
     categorie: "recrutement",
     quand:
       "Publication d'une fiche collaborateur qui a une adresse e-mail (lien personnel de retrait)",
     destinataire: "la personne dont la fiche est publiée",
-    source: null,
+    source: "server/equipe/retrait/retrait.ts",
   },
   "apporteur-non-commissionne": {
     categorie: "recrutement",
