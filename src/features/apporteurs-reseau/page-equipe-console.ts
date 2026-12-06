@@ -9,6 +9,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
+import { refusActif } from "./page-equipe-refus";
 import { texteMotifRefusPhoto } from "./page-equipe-regles";
 
 export type EtatPageEquipe =
@@ -30,6 +31,8 @@ export interface PageEquipeDeLApporteur {
   readonly retireLe: Date | null;
   /** `personne` | `fin_contrat` | `retrait_reseau` (ou autre valeur écrite par la console). */
   readonly retirePar: string | null;
+  /** Date du refus actif « Je ne souhaite pas de page », sinon `null` (absent = `null`). */
+  readonly refusLe?: Date | null;
 }
 
 interface Ligne {
@@ -112,7 +115,8 @@ export async function lirePageEquipeDeLApporteur(
       withdrawnBy: true,
     },
   });
-  return pageEquipeDepuisLigne(l);
+  const refus = await refusActif(apporteurId).catch(() => null);
+  return { ...pageEquipeDepuisLigne(l), refusLe: refus?.depuis ?? null };
 }
 
 export interface FicheEquipeALier {

@@ -49,6 +49,16 @@ export const TEXTES_MA_PAGE_V2 = {
   collaboratrice: "Collaboratrice",
   collaborateur: "Collaborateur",
   refuserLien: "Je ne souhaite pas de page",
+  refusConfirmation:
+    "Vous ne souhaitez pas de page ? C'est votre choix, et il n'a aucune conséquence. Nous ne vous enverrons plus de message à ce sujet. Vous pourrez changer d'avis à tout moment.",
+  refusBouton: "Je ne souhaite pas de page",
+  refusRevenir: "Revenir",
+  refusEtat: (date: Date) =>
+    `Vous avez indiqué ne pas souhaiter de page le ${JOUR_PARIS.format(date)}. Nous ne vous en reparlerons pas.`,
+  accordTitre: "Votre page attend un nouvel accord",
+  accordTexte:
+    "Nous avons fait évoluer les pages et leur accord de publication. Vos réponses sont gardées. Quelques questions nouvelles complètent la page ; vous la voyez ensuite telle qu'elle sera publiée, avant de l'envoyer.",
+  refusAnnuler: "Finalement, je souhaite créer ma page",
   erreurs: {
     prenom: "Indiquez votre prénom seulement, sans votre nom de famille.",
     presenteeComme: "Choisissez « Collaboratrice » ou « Collaborateur ».",
