@@ -54,8 +54,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       ? "Transparence sur l’usage de l’IA"
       : "AI transparency — EU AI Act art. 50 · Axion-IA.com",
     description: isFr
-      ? "Contenus éditoriaux IA-assistés Axion-IA.com : politique de transparence conforme AI Act EU 2024/1689, signature de l'auteur, sous-processeurs IA, droits RGPD."
-      : "Axion-IA.com AI-assisted editorial content: transparency policy under EU AI Act 2024/1689, author byline, AI sub-processors, GDPR rights.",
+      ? "Contenus IA-assistés d'Axion-IA.com : transparence AI Act EU 2024/1689, signature de l'auteur, sous-processeurs IA, droits RGPD."
+      : "Axion-IA.com AI-assisted content: transparency under EU AI Act 2024/1689, author byline, AI sub-processors, GDPR rights.",
     alternates: { fr: "/transparence", en: "/transparency" },
   });
 }
