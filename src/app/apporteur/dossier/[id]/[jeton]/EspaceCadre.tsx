@@ -15,6 +15,7 @@ import { ONGLETS, TEXTES_ESPACE, type Onglet } from "./textes-espace";
 const ICONES: Record<Onglet, string> = {
   accueil: "M3 11l9-8 9 8v10h-6v-6H9v6H3z",
   entreprises: "M4 21V5h10v16M14 9h6v12M8 9h2M8 13h2M8 17h2",
+  mapage: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
   commissions: "M12 3v18M17 7H9.5a3 3 0 000 6h5a3 3 0 010 6H6",
   stats: "M4 20V10M10 20V4M16 20v-7M2 20h20",
   challenge: "M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 6h3v2a3 3 0 01-3 3M7 6H4v2a3 3 0 003 3",
@@ -29,6 +30,7 @@ const QUITTER = "M15 3h5v18h-5M10 17l5-5-5-5M15 12H3";
 const SUFFIXES: Record<Onglet, string> = {
   accueil: "",
   entreprises: "/entreprises",
+  mapage: "/ma-page",
   commissions: "/mes-commissions",
   stats: "/stats",
   challenge: "/challenge",
@@ -51,7 +53,7 @@ function chemins(base: string, contexte?: ContexteEspace): Record<Onglet, string
  */
 export function ongletsVisibles(): Onglet[] {
   const commissions = mesCommissionsActive();
-  const onglets: Onglet[] = ["accueil", "entreprises"];
+  const onglets: Onglet[] = ["accueil", "entreprises", "mapage"];
   if (commissions) onglets.push("commissions", "stats");
   if (challengesEspaceActifs()) onglets.push("challenge");
   onglets.push("documents");
@@ -201,8 +203,8 @@ export function EspaceCadre(p: {
   const lien = (o: Onglet): string | null =>
     enConsole && ongletsSansLien.includes(o) ? null : CHEMIN[o];
   const visibles = ongletsVisibles();
-  // Les onglets du bas : tout sauf factures et aide (six au plus, toujours).
-  const dansLeBas = visibles.filter((o) => o !== "factures" && o !== "aide");
+  // Les onglets du bas : tout sauf factures, aide et « Ma page » (six au plus, toujours).
+  const dansLeBas = visibles.filter((o) => o !== "factures" && o !== "aide" && o !== "mapage");
   const DEUX_RANGEES = dansLeBas.length >= 5 ? DEUX_RANGEES_CLASSES : "";
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
@@ -263,6 +265,15 @@ export function EspaceCadre(p: {
               className="flex h-11 w-11 items-center justify-center"
             >
               {icone(ICONES.factures, "h-6 w-6")}
+            </a>
+          ) : null}
+          {lien("mapage") !== null ? (
+            <a
+              href={lien("mapage") ?? undefined}
+              aria-label={ONGLETS.mapage}
+              className="flex h-11 w-11 items-center justify-center"
+            >
+              {icone(ICONES.mapage, "h-6 w-6")}
             </a>
           ) : null}
           {lien("aide") !== null ? (
