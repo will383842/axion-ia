@@ -7,9 +7,11 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 
 import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
+import { refusActif } from "./page-equipe-refus";
+import { reponsesV2DepuisV1 } from "./page-equipe-v1-vers-v2";
+import { aAccordPageV2, peutDemanderSaPage } from "./page-equipe-regles";
 
 import type { DossierVue } from "./donnees";
-import { peutDemanderSaPage } from "./page-equipe-regles";
 import { retraitDe } from "./retrait";
 
 export type EtatPageEquipe = "aucune" | "en_relecture" | "en_ligne" | "photo_a_refaire" | "retiree";
@@ -73,11 +75,19 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
 }
 
 /** Les états de l'écran « Ma page » v2 : ceux de la v1, plus le brouillon et l'aperçu chez la personne. */
-export type EtatPageEquipeV2 = EtatPageEquipe | "brouillon" | "en_apercu";
+export type EtatPageEquipeV2 =
+  EtatPageEquipe | "brouillon" | "en_apercu" | "refusee" | "accord_a_renouveler";
 
 export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
   readonly etat: EtatPageEquipeV2;
   readonly brouillon: BrouillonLu | null;
+  /** Date du refus actif (« Je ne souhaite pas de page »), sinon `null`. */
+  readonly refusDepuis?: Date | null;
+  /**
+   * État `accord_a_renouveler`, sans brouillon : les réponses v1 de la fiche, remises en forme v2, pour pré-remplir
+   * le formulaire. Jamais lu comme brouillon (aucune phrase de reprise).
+   */
+  readonly preRemplissage?: BrouillonLu | null;
 }
 
 /** `lireVuePageEquipe` + le brouillon + les états `brouillon` (pas de fiche, brouillon présent) et `en_apercu`. */
@@ -85,15 +95,55 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
   const vue = await lireVuePageEquipe(dossier);
   if (!vue.eligible) return { ...vue, brouillon: null };
   const brouillon = await lireBrouillon(dossier.id).catch(() => null);
+  // Refus actif et aucune fiche non retirée : l'écran dédié. Le brouillon est gardé (lu, jamais effacé).
+  if (vue.etat === "aucune" || vue.etat === "retiree") {
+    const refus = await refusActif(dossier.id).catch(() => null);
+    if (refus) return { ...vue, etat: "refusee", brouillon, refusDepuis: refus.depuis };
+  }
   if (vue.etat === "aucune") {
     return { ...vue, etat: brouillon ? "brouillon" : "aucune", brouillon };
   }
   if (vue.etat === "en_relecture") {
     const f = await prisma.teamMember.findUnique({
       where: { apporteurReseauId: dossier.id },
-      select: { status: true },
+      select: { id: true, status: true, publicationConsentVersion: true, afficherVille: true },
     });
+    // Page qui attend encore avec l'accord v1 : « Ma page » la fait préparer comme les autres.
+    if (
+      f &&
+      (f.status === "a_valider" || f.status === "en_apercu" || f.status === "brouillon") &&
+      !aAccordPageV2(f)
+    ) {
+      return {
+        ...vue,
+        etat: "accord_a_renouveler",
+        brouillon,
+        preRemplissage: brouillon ? null : await preRemplirDepuisV1(f, vue.aUnePhoto),
+      };
+    }
     if (f?.status === "en_apercu") return { ...vue, etat: "en_apercu", brouillon };
   }
   return { ...vue, brouillon };
+}
+
+/** Réponses de la dernière soumission v1 de la fiche, au format v2. Aucune ligne n'est modifiée ni supprimée. */
+async function preRemplirDepuisV1(
+  f: { id: string; afficherVille: boolean },
+  aUnePhoto: boolean,
+): Promise<BrouillonLu | null> {
+  const derniere = await prisma.teamQuestionnaireSubmission
+    .findFirst({
+      where: { memberId: f.id, questionnaireVersion: "v1" },
+      orderBy: { submittedAt: "desc" },
+      select: { answers: true },
+    })
+    .catch(() => null);
+  if (!derniere) return null;
+  return {
+    reponses: reponsesV2DepuisV1(derniere.answers),
+    afficherVille: f.afficherVille,
+    aUnePhoto,
+    photoAvertissement: null,
+    majAt: new Date(),
+  };
 }

@@ -27,6 +27,7 @@ import {
   lireVuePageEquipe,
   pageEquipeDemandable,
 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { annulerRefus, enregistrerRefus } from "@/features/apporteurs-reseau/page-equipe-refus";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import {
   QUESTIONS_APPORTEUR_V2,
@@ -296,4 +297,30 @@ async function traiterPreparation(fd: FormData): Promise<string> {
 
 export async function preparerMaPageAction(fd: FormData): Promise<void> {
   redirect(await traiterPreparation(fd));
+}
+
+/** « Je ne souhaite pas de page » : le refus est écrit, rien d'autre (le brouillon est gardé, aucun e-mail). */
+export async function refuserMaPageAction(fd: FormData): Promise<void> {
+  const { ctx, retour } = await contexte(fd);
+  if (!ctx) redirect(retour);
+  try {
+    await enregistrerRefus(ctx.dossier.id, "espace");
+  } catch {
+    signalerErreur();
+    redirect(`${ctx.base}/ma-page?e=erreur`);
+  }
+  redirect(`${ctx.base}/ma-page`);
+}
+
+/** « Finalement, je souhaite créer ma page » : le refus n'est plus actif ; le brouillon réapparaît. */
+export async function annulerRefusAction(fd: FormData): Promise<void> {
+  const { ctx, retour } = await contexte(fd);
+  if (!ctx) redirect(retour);
+  try {
+    await annulerRefus(ctx.dossier.id);
+  } catch {
+    signalerErreur();
+    redirect(`${ctx.base}/ma-page?e=erreur`);
+  }
+  redirect(`${ctx.base}/ma-page`);
 }

@@ -72,7 +72,7 @@ const liste = (s: string): string[] =>
 export function messageLienRetrait(statut: string): string {
   if (statut === "echec_envoi") {
     return (
-      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti. " +
+      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi. " +
       "Renvoyez-le avec le bouton « Renvoyer le lien » ci-dessous. En attendant, la personne peut " +
       "vous écrire pour demander le retrait, que vous ferez depuis cette fiche."
     );
