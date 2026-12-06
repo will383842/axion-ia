@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { PHRASES_TOUJOURS_VRAIES } from "../challenge-affiche";
-import { fenetreDeConstat, journeeCompte, periodesSeChevauchent } from "../challenge-regles";
+import { fenetreDeConstat, journeeCompte } from "../challenge-regles";
 
 const AR = join(__dirname, "..");
 const lire = (f: string) => readFileSync(join(AR, f), "utf8");
@@ -49,12 +49,35 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
       /apporteurReseau\.(update|upsert|delete)|challengePrime|commissionApporteur|manquement|resiliation/i,
     );
   },
-  "memes-conditions": () => {
+  "pour-chacun": () => {
     // Le modèle du challenge n'a ni seuil individuel ni liste de personnes.
     const schema = readFileSync(join(RACINE, "prisma", "schema.prisma"), "utf8");
     const bloc = schema.slice(schema.indexOf("model ChallengeApporteur {"));
     const corps = bloc.slice(0, bloc.indexOf("\n}"));
     expect(corps).not.toMatch(/apporteurId|apporteur_id|destinataire|participant/i);
+  },
+  "en-plus": () => {
+    // La prime validée devient une commission : elle suit l'autofacture et le relevé…
+    expect(lire("actions-primes-console.ts")).toMatch(/commissionApporteur\.create/);
+    // … et une seule prime par apporteur et par challenge (contrainte en base).
+    const schema = readFileSync(join(RACINE, "prisma", "schema.prisma"), "utf8");
+    const bloc = schema.slice(schema.indexOf("model ChallengePrime {"));
+    expect(bloc.slice(0, bloc.indexOf("\n}"))).toMatch(/@@unique\(\[challengeId, apporteurId\]\)/);
+  },
+  "prix-reduit": () => {
+    // Net réduit mais positif : la Journée compte (D-7) ; net nul (offerte, remboursée) : non.
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 50_000 })).toBe(true);
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 1 })).toBe(true);
+    expect(journeeCompte({ ...JOURNEE, netHtCents: 0 })).toBe(false);
+  },
+  "pas-de-palier": () => {
+    // Une règle = un seuil et une prime ; aucune colonne de palier, de tranche ni de prime intermédiaire.
+    const schema = readFileSync(join(RACINE, "prisma", "schema.prisma"), "utf8");
+    const bloc = schema.slice(schema.indexOf("model ChallengeApporteur {"));
+    const corps = bloc.slice(0, bloc.indexOf("\n}"));
+    expect(corps.match(/^\s+seuil\s/gm)).toHaveLength(1);
+    expect(corps.match(/^\s+primeHtCents\s/gm)).toHaveLength(1);
+    expect(corps).not.toMatch(/palier|tranche|intermediaire|intermédiaire/i);
   },
   "payees-en-entier": () => {
     expect(journeeCompte(JOURNEE)).toBe(true);
@@ -62,21 +85,6 @@ const FONDEMENTS: Record<keyof typeof PHRASES_TOUJOURS_VRAIES, () => void> = {
     expect(journeeCompte({ ...JOURNEE, payeeIntegralementLe: "2027-04-01" })).toBe(false); // payée trop tard
     expect(journeeCompte({ ...JOURNEE, jourFacture: "2027-01-02" })).toBe(false); // hors période
     expect(journeeCompte({ ...JOURNEE, netHtCents: 0 })).toBe(false); // offerte ou remboursée
-  },
-  complement: () => {
-    // La prime validée devient une commission : elle suit l'autofacture et le relevé.
-    expect(lire("actions-primes-console.ts")).toMatch(/commissionApporteur\.create/);
-  },
-  "non-cumul": () => {
-    expect(
-      periodesSeChevauchent(
-        { debutLe: "2026-12-01", finLe: "2026-12-31" },
-        { debutLe: "2026-12-31", finLe: "2027-01-31" },
-      ),
-    ).toBe(true);
-    const donnees = lire("challenge-donnees.ts");
-    expect(donnees).toMatch(/periodesSeChevauchent/);
-    expect(donnees).toMatch(/refus\("chevauche"\)/);
   },
   verification: () => {
     const c = { finLe: "2026-12-31", paiementJusquAu: "2027-03-31" };

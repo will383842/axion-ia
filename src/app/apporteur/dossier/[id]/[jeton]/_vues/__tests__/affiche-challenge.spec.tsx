@@ -46,20 +46,26 @@ describe("l'affiche de l'espace", () => {
     expect(texte(h)).not.toMatch(/\d+ sur \d+|%|dernier jour/i);
   });
 
-  it("les cases : exactement `seuil`, mêmes classes, parent aria-hidden, phrase hors du parent", () => {
+  it("les cases : exactement `seuil`, numérotées de 1 à N, mêmes classes, parent aria-hidden", () => {
     const h = rendre();
     const bloc = /<div aria-hidden="true"[^>]*>(.*?)<\/div>/.exec(h)!;
-    const cases = [...bloc[1]!.matchAll(/<span class="([^"]*)"><\/span>/g)];
+    const cases = [
+      ...bloc[1]!.matchAll(
+        /<span class="([^"]*)"><i class="[^"]*"><\/i><span class="[^"]*">(\d+)<\/span><\/span>/g,
+      ),
+    ];
     expect(cases).toHaveLength(10);
     expect(new Set(cases.map((c) => c[1])).size).toBe(1);
-    expect(texte(bloc[1]!)).toBe("");
-    expect(texte(h)).toContain("Seuil : dix Journées IA");
+    expect(cases.map((c) => c[2])).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+    // Le seuil est écrit hors du parent masqué : la phrase sous le montant et la note.
+    expect(texte(h)).toContain("pour au moins 10 Journées IA facturées en décembre");
+    expect(texte(h)).toContain("C'est la date de la facture qui compte.");
   });
 
-  it("seuil 40 : pas de rangée, la phrase reste", () => {
+  it("seuil 40 : pas de rangée, le seuil reste écrit", () => {
     const h = rendre({ ...DECEMBRE, seuil: 40 });
     expect(h).not.toContain('aria-hidden="true"');
-    expect(texte(h)).toContain("Seuil : 40 Journées IA");
+    expect(texte(h)).toContain("pour au moins 40 Journées IA");
   });
 
   it("tout le texte du modèle est dans le HTML, et rien d'autre que les libellés fixes", () => {
@@ -70,11 +76,16 @@ describe("l'affiche de l'espace", () => {
       m.entete.surtitre,
       m.hero.periode,
       m.hero.titre,
-      m.seuil.texte,
-      ...m.etapes.flatMap((e) => [e.titre, e.texte]),
-      ...m.cartes.map((c) => c.texte),
-      m.rassurance,
-      m.pied,
+      m.hero.pour.avant,
+      m.hero.pour.pastille,
+      m.hero.pour.apres,
+      m.seuil.note,
+      ...m.etapes.flatMap((e) => [e.quand, e.texte]),
+      ...m.cartes.flatMap((c) => [c.titre, c.texte]),
+      m.rassurance.titre,
+      m.rassurance.texte,
+      m.pied.titre,
+      m.pied.texte,
     ];
     let reste = t;
     for (const a of attendus) {
@@ -83,7 +94,7 @@ describe("l'affiche de l'espace", () => {
     }
     for (const l of Object.values(LIBELLES_AFFICHE)) reste = reste.replace(l, "");
     // Reste : montant, numéros d'étapes, ponctuation. Aucun mot hors du modèle.
-    reste = reste.replace(/2 000 €|HT|\d\./g, "");
+    reste = reste.replace(/2 000 €|HT|\d+/g, "");
     expect(reste.replace(/[\s.]/g, "")).toBe("");
   });
 

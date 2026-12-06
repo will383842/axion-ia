@@ -28,7 +28,7 @@ vi.mock("@/server/auth/garde-page", () => ({
 }));
 vi.mock("@/server/auth/habilitations", () => ({
   peutEngager: (role: string, acte: string) =>
-    acte === "decider_annonce" ? role === "super_admin" : true,
+    acte === "decider_annonce" || acte === "ajouter_cartes_affiche" ? role === "super_admin" : true,
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-console", () => ({
   challengesConsoleActifs: () => true,
@@ -40,6 +40,9 @@ vi.mock("@/features/apporteurs-reseau/actions-challenges-console", () => ({
   publierChallengeAction: async () => undefined,
   archiverChallengeAction: async () => undefined,
   enregistrerBrouillonAction: async () => ({}),
+}));
+vi.mock("@/features/apporteurs-reseau/actions-cartes-affiche-console", () => ({
+  ajouterCartesAfficheAction: async () => undefined,
 }));
 vi.mock("@/features/apporteurs-reseau/actions-annonce-console", () => ({
   deciderAnnonceAction: async () => undefined,

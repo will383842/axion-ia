@@ -11,14 +11,21 @@
  *     (`challenge-affiche-phrases-vraies.spec.ts` lie chacune à son assertion) ;
  *  3. des cartes « propres à ce challenge » : liste FERMÉE, cochées par l'administrateur, figées
  *     avec la règle. Aucun texte libre. Chaque carte doit retrouver un motif dans le règlement.
+ *
+ * La mise en page est celle de la maquette validée (`docs/maquettes/affiche-challenge-a4.html`) :
+ * phrase sous le montant, cases numérotées, calendrier daté, quatre cartes titrées.
  */
-import { CARTES_MAX, CARTES_PROPRES, type Affiche } from "./challenge-affiche-cartes";
+import {
+  CARTES_MAX,
+  CARTES_PROPRES,
+  type Affiche,
+  type CarteAffiche,
+} from "./challenge-affiche-cartes";
 import {
   LIBELLE_PRODUIT,
   LIBELLE_PRODUIT_PLURIEL,
   jourEnLettres,
   montantEnLettres,
-  nombreEnLettres,
   periodeEnLettres,
   type ProduitChallenge,
 } from "./challenge-regles";
@@ -26,24 +33,32 @@ import {
 export * from "./challenge-affiche-cartes";
 
 export const MARQUE = "Axion-IA.com";
-/** Au-delà, la ligne de cases n'est pas dessinée (le seuil reste écrit). */
+/** Au-delà, la ligne de cases n'est pas dessinée (le seuil reste écrit dans la phrase du montant). */
 export const SEUIL_DESSINABLE_MAX = 31;
 
+const RIEN_ATTENDU_TITRE = "Rien n'est attendu de vous.";
+const RIEN_ATTENDU_TEXTE =
+  "Aucune inscription, aucun rappel. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.";
+
+/** Les phrases vraies pour tout challenge ; chacune a son fondement dans le code (test dédié). */
 export const PHRASES_TOUJOURS_VRAIES = {
-  "rien-attendu":
-    "Rien n'est attendu de vous. Aucune inscription. Ne pas obtenir cette prime ne change rien à votre contrat ni à vos commissions.",
-  "memes-conditions": "Les conditions sont les mêmes pour tous les apporteurs.",
-  "payees-en-entier":
-    "Seules comptent les Journées IA facturées dans la période et payées en entier par le client.",
-  complement: "La prime est un complément de commission : autofacture, TVA selon votre régime.",
-  "non-cumul":
-    "Cette prime ne se cumule pas avec une autre prime de challenge sur la même période.",
-  verification: "Après la période, Axion-IA.com vérifie puis établit l'autofacture.",
+  "rien-attendu": `${RIEN_ATTENDU_TITRE} ${RIEN_ATTENDU_TEXTE}`,
+  "pour-chacun": "Chaque apporteur qui remplit la condition reçoit la prime.",
+  "en-plus": "La prime s'ajoute. Une seule fois par apporteur.",
+  "prix-reduit": "Une Journée vendue à prix réduit compte pour une.",
+  "pas-de-palier": "Il n'y a pas de prime intermédiaire.",
+  "payees-en-entier": "Les entreprises les ont payées en entier.",
+  verification: "Axion-IA.com vérifie et établit l'autofacture.",
   "fait-foi": "Seul le règlement fait foi.",
 } as const;
 
-/** Phrases qui complètent les cartes jusqu'à quatre, dans cet ordre. */
-const COMPLEMENTS = ["payees-en-entier", "complement", "non-cumul", "memes-conditions"] as const;
+/** Les quatre cartes « Bon à savoir » de la maquette, dans l'ordre, après les cartes propres. */
+const CARTES_FIXES = [
+  { cle: "pour-chacun", titre: "Pour chacun" },
+  { cle: "en-plus", titre: "En plus de vos commissions" },
+  { cle: "prix-reduit", titre: "Prix réduit" },
+  { cle: "pas-de-palier", titre: "Pas de palier" },
+] as const;
 
 export interface RegleAffiche {
   titre: string;
@@ -58,68 +73,150 @@ export interface RegleAffiche {
 
 export interface ModeleAffiche {
   entete: { surtitre: string; maison: string };
-  hero: { montant: string; titre: string; periode: string };
-  seuil: { nombre: number; texte: string; dessiner: boolean };
-  etapes: Array<{ numero: number; titre: string; texte: string }>;
-  cartes: Array<{ cle: string; texte: string }>;
-  rassurance: string;
-  pied: string;
+  hero: {
+    montant: string;
+    titre: string;
+    /** « Du 1er au 31 décembre 2026 ». */
+    periode: string;
+    /** « pour au moins [10 Journées IA] facturées en décembre à des entreprises … ». */
+    pour: { avant: string; pastille: string; apres: string };
+  };
+  /** Les cases sont numérotées de 1 à `nombre` ; elles ne se remplissent jamais. */
+  seuil: { nombre: number; dessiner: boolean; note: string };
+  etapes: Array<{ numero: number; quand: string; texte: string }>;
+  cartes: Array<{ cle: string; titre: string; texte: string }>;
+  rassurance: { titre: string; texte: string };
+  pied: { titre: string; texte: string };
 }
 
-function texteSeuil(seuil: number, produit: ProduitChallenge): string {
-  if (seuil === 1) return `Seuil : une ${LIBELLE_PRODUIT[produit]}`;
-  const n = seuil <= 20 ? nombreEnLettres(seuil) : String(seuil);
-  return `Seuil : ${n} ${LIBELLE_PRODUIT_PLURIEL[produit]}`;
+const MOIS_COURTS = [
+  "janv.",
+  "févr.",
+  "mars",
+  "avr.",
+  "mai",
+  "juin",
+  "juil.",
+  "août",
+  "sept.",
+  "oct.",
+  "nov.",
+  "déc.",
+];
+
+function parties(j: string): { a: number; m: number; d: number } {
+  const [a, m, d] = j.split("-").map(Number) as [number, number, number];
+  return { a, m, d };
+}
+const premier = (d: number): string => (d === 1 ? "1er" : String(d));
+const memeMois = (x: string, y: string): boolean => x.slice(0, 7) === y.slice(0, 7);
+
+/** « Du 1er au 31 décembre 2026 » (ou « Du 15 novembre 2026 au 15 janvier 2027 »). */
+export function periodeDuAu(debutLe: string, finLe: string): string {
+  return memeMois(debutLe, finLe)
+    ? `Du ${premier(parties(debutLe).d)} au ${jourEnLettres(finLe, true)}`
+    : `Du ${jourEnLettres(debutLe, true)} au ${jourEnLettres(finLe, true)}`;
+}
+
+/** « 1er – 31 déc. 2026 » : la période, en tête de la première étape du calendrier. */
+export function periodeCourte(debutLe: string, finLe: string): string {
+  const d = parties(debutLe);
+  const f = parties(finLe);
+  if (memeMois(debutLe, finLe)) return `${premier(d.d)} – ${f.d} ${MOIS_COURTS[f.m - 1]} ${f.a}`;
+  return `${premier(d.d)} ${MOIS_COURTS[d.m - 1]} ${d.a} – ${f.d} ${MOIS_COURTS[f.m - 1]} ${f.a}`;
+}
+
+/** « en décembre » quand la période tient dans un mois, sinon « entre le … et le … ». */
+function quandFacturees(debutLe: string, finLe: string): string {
+  return memeMois(debutLe, finLe)
+    ? `en ${jourEnLettres(finLe, false).split(" ")[1]}`
+    : periodeEnLettres(debutLe, finLe);
+}
+
+function texteVirement(
+  c: RegleAffiche,
+  p: CarteAffiche["params"],
+): { quand: string; texte: string } {
+  // « Journée IA » → « Journée » : la maquette écrit « la 10e Journée ».
+  const unite = LIBELLE_PRODUIT[c.produit].split(" ")[0]!;
+  const depart =
+    p?.repere === "seuil"
+      ? `le paiement de la ${c.seuil === 1 ? unite : `${c.seuil}e ${unite}`}`
+      : p?.repere === "verification"
+        ? "la vérification"
+        : "l'autofacture";
+  return {
+    quand: `Sous ${p?.jours} jours`,
+    texte: `La prime est virée, au plus tard ${p?.jours} jours après ${depart}.`,
+  };
 }
 
 /** Le modèle de l'affiche : une fonction de la règle publiée, et de rien d'autre. */
 export function modeleAffiche(c: RegleAffiche): ModeleAffiche {
   const propres = (c.affiche?.cartes ?? []).filter((x) => Object.hasOwn(CARTES_PROPRES, x.cle));
   const virement = propres.find((x) => x.cle === "virement");
-  // Le virement est l'étape 4 du calendrier : il ne refait pas une carte « Bon à savoir ».
-  const cartes = propres
-    .filter((x) => x.cle !== "virement")
+  // Le virement est l'étape 4 du calendrier ; « une seule prime » est dans la carte « En plus ».
+  const cartes: ModeleAffiche["cartes"] = propres
+    .filter((x) => x.cle !== "virement" && x.cle !== "une-fois")
     .slice(0, CARTES_MAX)
     .map((x) => ({
       cle: x.cle,
+      titre: CARTES_PROPRES[x.cle]!.titre,
       texte: CARTES_PROPRES[x.cle]!.texte(x.params),
     }));
-  for (const cle of COMPLEMENTS) {
+  for (const f of CARTES_FIXES) {
     if (cartes.length >= CARTES_MAX) break;
-    cartes.push({ cle, texte: PHRASES_TOUJOURS_VRAIES[cle] });
+    cartes.push({
+      cle: f.cle,
+      titre: f.titre,
+      texte:
+        f.cle === "prix-reduit"
+          ? `Une ${LIBELLE_PRODUIT[c.produit]} vendue à prix réduit compte pour une.`
+          : PHRASES_TOUJOURS_VRAIES[f.cle],
+    });
   }
+  const produit = c.seuil === 1 ? LIBELLE_PRODUIT[c.produit] : LIBELLE_PRODUIT_PLURIEL[c.produit];
+  const dernier = virement
+    ? texteVirement(c, virement.params)
+    : { quand: "Après l'autofacture", texte: "La prime est versée par virement." };
   return {
-    entete: { surtitre: "Prime exceptionnelle", maison: MARQUE },
+    entete: { surtitre: "Apporteurs d'affaires", maison: MARQUE },
     hero: {
       montant: `${montantEnLettres(c.primeHtCents)} HT`,
       titre: c.titre,
-      periode: periodeEnLettres(c.debutLe, c.finLe),
+      periode: periodeDuAu(c.debutLe, c.finLe),
+      pour: {
+        avant: "pour au moins",
+        pastille: `${c.seuil} ${produit}`,
+        apres: `${c.seuil === 1 ? "facturée" : "facturées"} ${quandFacturees(c.debutLe, c.finLe)} à des entreprises qui vous sont attribuées.`,
+      },
     },
     seuil: {
       nombre: c.seuil,
-      texte: texteSeuil(c.seuil, c.produit),
       dessiner: c.seuil >= 1 && c.seuil <= SEUIL_DESSINABLE_MAX,
+      note: `Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} facturées à vos entreprises. C'est la date de la facture qui compte.`,
     },
     etapes: [
-      { numero: 1, titre: "Période", texte: periodeEnLettres(c.debutLe, c.finLe) },
+      {
+        numero: 1,
+        quand: periodeCourte(c.debutLe, c.finLe),
+        texte: `Les ${LIBELLE_PRODUIT_PLURIEL[c.produit]} sont facturées.`,
+      },
       {
         numero: 2,
-        titre: "Paiement du client",
-        texte: c.paiementJusquAu
-          ? `Paiement du client reçu en entier au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}`
-          : "Paiement du client reçu en entier",
+        quand: c.paiementJusquAu
+          ? `Au plus tard le ${jourEnLettres(c.paiementJusquAu, true)}`
+          : "Puis",
+        texte: PHRASES_TOUJOURS_VRAIES["payees-en-entier"],
       },
-      { numero: 3, titre: "Vérification", texte: PHRASES_TOUJOURS_VRAIES.verification },
-      {
-        numero: 4,
-        titre: "Virement",
-        texte: virement
-          ? CARTES_PROPRES["virement"]!.texte(virement.params)
-          : "Virement après l'autofacture.",
-      },
+      { numero: 3, quand: "Ensuite", texte: PHRASES_TOUJOURS_VRAIES.verification },
+      { numero: 4, ...dernier },
     ],
     cartes,
-    rassurance: PHRASES_TOUJOURS_VRAIES["rien-attendu"],
-    pied: PHRASES_TOUJOURS_VRAIES["fait-foi"],
+    rassurance: { titre: RIEN_ATTENDU_TITRE, texte: RIEN_ATTENDU_TEXTE },
+    pied: {
+      titre: PHRASES_TOUJOURS_VRAIES["fait-foi"],
+      texte: "Il se lit dans votre espace, rubrique « Challenge ».",
+    },
   };
 }
