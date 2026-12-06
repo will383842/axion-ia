@@ -29,7 +29,6 @@ description: >-
 
 > **Charte (2026-12-06)** : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi pour les couleurs, la typographie, la voix et le nom « Axion-IA.com ». Les couleurs et le bleu cités plus bas sont périmés : en cas d'écart, la charte gagne.
 
-
 # Skill — Axion-IA LMS Authoring (outil auteur + IA pédagogique + médias)
 
 > Périmètre : **créer et générer le contenu** des cours e-learning. Tout ce qui concerne
