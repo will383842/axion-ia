@@ -141,10 +141,14 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "equipe-questionnaire-invitation",
         "equipe-page-en-ligne",
         "apporteur-page-invitation",
+        // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
+        "entreprise-demande-page-relance",
       ],
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
+        // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.
+        "entreprise-demande-page-relance",
       ],
       // LECTURE seule du journal des envois (colonne « Page » de la liste), aucun envoi ici.
       "src/features/apporteurs-reseau/page-equipe-console.ts": ["apporteur-page-invitation"],
