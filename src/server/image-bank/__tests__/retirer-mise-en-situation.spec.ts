@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   SLUGS_CONCERNES,
@@ -209,11 +209,10 @@ describe("retirerMentions (sans base)", () => {
 
 describe("script d'exécution (ES module, tsx)", () => {
   it("ne dépend ni de __dirname ni de require, et n'appelle pas le service", () => {
-    // Même mécanisme que le run : chemin construit depuis import.meta.url.
-    const ici = fileURLToPath(new URL(".", import.meta.url));
-    const dossier = `${ici}../../../../prisma/seeds/image-bank/`;
+    // Sous vitest, `import.meta.url` n'est pas une URL `file:` : on part de la racine du dépôt.
+    const dossier = join(process.cwd(), "prisma/seeds/image-bank");
     for (const f of ["retirer-mise-en-situation.run.ts", "retirer-mise-en-situation.logic.ts"]) {
-      const src = readFileSync(`${dossier}${f}`, "utf8");
+      const src = readFileSync(join(dossier, f), "utf8");
       expect(src).not.toMatch(/__dirname|__filename|\brequire\(/);
       expect(src).not.toMatch(/imageBankService|from "next\/cache"|revalidateTag/);
     }
