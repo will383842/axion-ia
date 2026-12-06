@@ -134,6 +134,14 @@ describe("RED-3 : actions de console", () => {
     expect(r.startsWith("//")).toBe(false);
   });
 
+  it("retour « /\\evil » refusé (le navigateur lit « /\\ » comme « // »)", async () => {
+    const r = await cible(
+      relancerAmeliorationAction(form({ memberId: ID, retour: "/\\evil.test" })),
+    );
+    expect(r.startsWith("/\\")).toBe(false);
+    expect(r.startsWith("//")).toBe(false);
+  });
+
   it("garder crée une ligne `will` et écarte la proposition ; jamais d'écrasement", async () => {
     const r = await cible(garderPropositionAction(form({ texteId: TID, retour: "/c" })));
     expect(m.ecrire).toHaveBeenCalledWith(

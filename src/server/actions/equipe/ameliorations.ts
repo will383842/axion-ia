@@ -27,7 +27,9 @@ async function adminOuRefus(): Promise<AdministrateurEquipe | null> {
 /** Chemin relatif de la console seulement (jamais une adresse extérieure). */
 function cheminRetour(fd: FormData): string {
   const brut = String(fd.get("retour") ?? "");
-  return brut.startsWith("/") && !brut.startsWith("//") ? brut.split("?")[0]! : "/";
+  return brut.startsWith("/") && !brut.startsWith("//") && !brut.includes("\\")
+    ? brut.split("?")[0]!
+    : "/";
 }
 
 function aller(retour: string, resultat: string): never {
