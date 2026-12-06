@@ -32,6 +32,22 @@ export async function lireEncartPourEspace(): Promise<VueEncartChallenge | null>
   }
 }
 
+/** Ce que l'onglet Challenge affiche : le challenge en cours, puis (dès le 20) celui à venir. */
+export interface AfficheEspace {
+  enCours: VueEncartChallenge | null;
+  aVenir: VueEncartChallenge | null;
+}
+
+/**
+ * Lecture pour l'onglet Challenge, même tolérance : éteint ou illisible = `null`. Aucune donnée
+ * d'apporteur n'est lue. Chaque lecture échoue seule (l'une ne masque pas l'autre).
+ */
+export async function lireAffichePourEspace(): Promise<AfficheEspace | null> {
+  if (!challengesEspaceActifs()) return null;
+  const [enCours, aVenir] = await Promise.all([lireEncartPourEspace(), lireAnnoncePourEspace()]);
+  return { enCours, aVenir };
+}
+
 /** Composant SYNCHRONE : la vue vient de `lireEncartPourEspace`. */
 export function EncartChallenge({
   vue,

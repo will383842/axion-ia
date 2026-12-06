@@ -9,6 +9,8 @@ export const MESSAGES_RETOUR = {
   brouillon: "Brouillon enregistré. Rien n'est visible des apporteurs.",
   publie: "Challenge publié. Son règlement ne peut plus être modifié.",
   archive: "Challenge archivé.",
+  annonce_decidee:
+    "Annonce décidée : l'e-mail partira au prochain passage du matin, une seule fois par apporteur.",
 } as const;
 
 export const MESSAGES_ERREUR = {
@@ -16,6 +18,11 @@ export const MESSAGES_ERREUR = {
   session: "Session expirée : reconnectez-vous.",
   role: "Seul un administrateur peut gérer les challenges.",
   inconnu: "Challenge inconnu.",
+  role_annonce: "Annoncer un challenge est réservé au rôle le plus élevé (super administrateur).",
+  annonce_deja_decidee: "La décision d'annoncer ce challenge est déjà prise : rien n'est modifié.",
+  annonce_impossible:
+    "Ce challenge ne peut plus être annoncé : il n'est pas publié, ou sa période est terminée.",
+  annonce_eteinte: "L'annonce par e-mail est éteinte : rien ne peut être décidé.",
   cases: "Cochez toutes les cases pour publier.",
   affiche:
     "Une carte de l'affiche ne retrouve plus son article dans le règlement : corrigez le règlement ou décochez la carte, puis enregistrez.",

@@ -12,10 +12,12 @@ import { getVilleCore } from "@/content/villes/core";
 import { CATEGORIES } from "./categories";
 import type { CleIcone, ContenuFiche, EnteteSection, SectionFiche } from "./contenu";
 import { remplirPrenom } from "./modeles-categorie";
+import { accordPourPhoto, adressePhoto } from "./photo-adresse";
 import { phraseLieu, villeAffichable } from "./presence";
+import { jetonDeUrl } from "@/server/equipe/photo-variantes";
 import { categoriePublique } from "./depuis-membre-categorie";
 import { estTextePropre, fichePublique } from "./regles";
-import type { FicheCollaborateur } from "./types";
+import type { FicheCollaborateur, PhotoCollaborateur } from "./types";
 import type { FicheComplete } from "./adaptateurs";
 
 export type { EnteteSection };
@@ -135,6 +137,29 @@ export function villePublique(
   return libelle === "" ? null : libelle;
 }
 
+/**
+ * Collaborateur du réseau : adresse lisible (portrait 4:5, 1024 × 1280) et variantes. Les autres catégories,
+ * ou un jeton illisible, gardent l'ancien chemin (`/api/equipe/photo/…`, carré).
+ */
+function photoAdressee(m: MembrePublic): Partial<PhotoCollaborateur> {
+  if (m.category !== "apporteur") return {};
+  const jeton = jetonDeUrl(m.photoUrl1024);
+  if (!jeton) return {};
+  const e = { slug: m.slug, accord: accordPourPhoto(m.categoryAnswers), jeton };
+  const srcset = (f: "webp" | "avif") =>
+    `${adressePhoto(e, 640, f)} 640w, ${adressePhoto(e, 1024, f)} 1024w`;
+  return {
+    src: adressePhoto(e, 1024, "webp"),
+    hauteur: 1280,
+    variantes: {
+      webp: srcset("webp"),
+      avif: srcset("avif"),
+      carre256: adressePhoto(e, 256, "webp"),
+      carre256Avif: adressePhoto(e, 256, "avif"),
+    },
+  };
+}
+
 export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
   const photoOk =
     m.photoKind === "reelle" &&
@@ -166,6 +191,7 @@ export function ficheDepuisMembre(m: MembrePublic): FicheComplete {
             hauteur: 1024,
             alt: (m.photoAlt ?? "").trim() || `Portrait de ${m.firstName}`,
             consentementLe: (m.photoConsentAt as Date).toISOString(),
+            ...photoAdressee(m),
           },
         }
       : {}),
