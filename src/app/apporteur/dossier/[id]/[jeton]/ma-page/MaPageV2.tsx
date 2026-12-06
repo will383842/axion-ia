@@ -1,13 +1,13 @@
 // « Ma page » v2 (composant SERVEUR) : intro, reprise du brouillon, messages d'erreur, formulaire.
-// Les écrans des autres états (aperçu, relecture, en ligne…) restent ceux de la v1 tant que leurs fiches ne sont
-// pas en ligne : `page.tsx` ne rend ce composant que pour les états « formulaire ».
+// États rendus ici : formulaire, refus, et (B2c1) attente, aperçu prêt ou de repli, en relecture. Les autres états
+// (en ligne…) restent ceux de la v1 tant que leurs fiches ne sont pas en ligne.
 
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
 
 import { EspaceCadre } from "../EspaceCadre";
 
-import { annulerRefusAction, refuserMaPageAction } from "./actions-v2";
+import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import { TEXTES_PAGE as T1 } from "./textes";
 import { ANCRE_ERREUR_V2, TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
@@ -78,6 +78,80 @@ export function MaPageV2({
             {T.refusAnnuler}
           </button>
         </form>
+        <a
+          href={base}
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+        >
+          {T1.retour}
+        </a>
+      </EspaceCadre>
+    );
+  }
+
+  // B2c1 : attente, aperçu prêt ou de repli, en relecture.
+  if (
+    vue.etat === "preparation" ||
+    vue.etat === "apercu_pret" ||
+    vue.etat === "apercu_repli" ||
+    vue.etat === "en_relecture"
+  ) {
+    return (
+      <EspaceCadre
+        actif="accueil"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={T1.titre}
+      >
+        {vue.etat === "preparation" ? (
+          <>
+            <meta httpEquiv="refresh" content="6" />
+            <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+              <h2 className="font-serif text-[20px] font-medium">{T.preparationTitre}</h2>
+              <p className="mt-1 text-[16px] leading-relaxed">{T.preparationTexte}</p>
+            </section>
+            <a href={`${base}/ma-page`} className={LIEN_DISCRET}>
+              {T.actualiser}
+            </a>
+          </>
+        ) : vue.etat === "en_relecture" ? (
+          <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+            <p className="text-[17px] font-bold">{T.enRelecture}</p>
+            <a href={`${base}/ma-page/apercu`} className={LIEN_DISCRET}>
+              {T.revoirApercu}
+            </a>
+          </section>
+        ) : (
+          <>
+            <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+              <p className="text-[17px] leading-relaxed font-bold">
+                {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
+              </p>
+            </section>
+            {erreurs.length > 0 ? (
+              <div role="alert" className="bg-terracotta-soft mt-4 rounded-xl p-3 text-[16px]">
+                {erreurs.map((c) => (
+                  <p key={c}>{T.erreurs[c]}</p>
+                ))}
+              </div>
+            ) : null}
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <a href={`${base}/ma-page/apercu`} className={BOUTON_CONTOUR}>
+                {T.voirApercu}
+              </a>
+              <form action={validerApercuAction}>
+                {champsCaches}
+                <button type="submit" className={BOUTON_PLEIN}>
+                  {T.envoyer}
+                </button>
+              </form>
+            </div>
+            <a href={`${base}/ma-page?modifier=1`} className={LIEN_DISCRET}>
+              {T.modifier}
+            </a>
+          </>
+        )}
         <a
           href={base}
           className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
