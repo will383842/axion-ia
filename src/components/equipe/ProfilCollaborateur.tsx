@@ -213,7 +213,7 @@ export function ProfilCollaborateur({
 
       {contenu.faq.length > 0 ? (
         <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
-          <FaqFiche items={contenu.faq} />
+          <FaqFiche items={contenu.faq} questionsEnTitre={!contenu.v2} />
         </SectionFiche>
       ) : null}
 
