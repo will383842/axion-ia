@@ -22,6 +22,7 @@ function afficher(ctx: ContexteEspace, v: VueEncartChallenge, idTitre: string): 
     : {
         reglement: `${ctx.base}/challenge/reglement/${v.id}`,
         a4: `${ctx.base}/challenge/affiche/${v.id}`,
+        pdf: `${ctx.base}/challenge/affiche/${v.id}/pdf`,
       };
   return <AfficheChallenge modele={modeleAffiche(v)} liens={liens} idTitre={idTitre} />;
 }

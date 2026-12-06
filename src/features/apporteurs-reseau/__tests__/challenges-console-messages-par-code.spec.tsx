@@ -14,6 +14,9 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/server/auth/garde-page", () => ({
   gardePage: async () => ({ autorise: true, role: "admin" }),
 }));
+vi.mock("../actions-cartes-affiche-console", () => ({
+  ajouterCartesAfficheAction: async () => undefined,
+}));
 vi.mock("../actions-annonce-console", () => ({ deciderAnnonceAction: async () => undefined }));
 vi.mock("../etape-annonce-challenge", () => ({ compterDestinataires: async () => 0 }));
 vi.mock("../actions-challenges-console", () => ({
