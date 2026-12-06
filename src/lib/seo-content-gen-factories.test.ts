@@ -137,7 +137,7 @@ describe("buildArticleJsonLd — urlSegment blog default", () => {
     expect("aiGenerated" in out).toBe(false);
     expect("additionalType" in out).toBe(false);
     expect(out["disambiguatingDescription"]).toMatch(/rédigé avec l'aide de l'IA/);
-    expect(out["creator"]).toEqual({ "@id": expect.stringMatching(/equipe\/manon#person$/) });
+    expect(out["creator"]).toEqual({ "@id": expect.stringMatching(/equipe\/williams#person$/) });
   });
 
   it("n'émet aucun drapeau aiGenerated sur les variants Article/NewsArticle", () => {

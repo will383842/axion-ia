@@ -7,6 +7,8 @@ import type { Locale } from "@/i18n/routing";
 import type { GabaritArticle } from "@/server/content-gen/blog/gabarits";
 import type { ArticleGabaritProps } from "@/components/article-v2/types";
 import type { BlogArticleView } from "@/server/content-gen/blog/loader";
+import { AUTEUR_ARTICLE } from "@/lib/blog/auteur-article";
+import { bylineAuteurArticle } from "@/lib/blog/auteur-article-byline";
 
 const PARAGRAPHE =
   "Une petite équipe gagne du temps quand chaque tâche répétitive a un responsable, un outil et une règle simple. Cet exemple sert uniquement à contrôler la mise en page : il ne décrit aucun client réel.";
@@ -40,7 +42,7 @@ export function propsExempleArticle(gabarit: GabaritArticle, locale: Locale): Ar
     publishedAt: "2026-03-10",
     updatedAt: "2026-04-02",
     readingTime: "6 min",
-    author: "Manon",
+    author: AUTEUR_ARTICLE.nom,
     category: "Cas d'usage",
     categorySlug: null,
     villeSlug: null,
@@ -93,7 +95,7 @@ export function propsExempleArticle(gabarit: GabaritArticle, locale: Locale): Ar
       { href: "/blog", label: "Blog" },
     ],
     auteurHref: "/equipe",
-    bylineManon: null,
+    bylineAuteur: bylineAuteurArticle("fr"),
     emettreJsonLdAuteur: false,
     sourcesVerifiees: null,
     villeAncree: null,

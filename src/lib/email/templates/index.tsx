@@ -269,6 +269,10 @@ import {
   apporteurPagePrecisionsSubject,
 } from "./apporteur-page-precisions";
 import {
+  ApporteurDemandeViaPageEmail,
+  apporteurDemandeViaPageSubject,
+} from "./apporteur-demande-via-page";
+import {
   EquipePageEnLigneEmail,
   EquipeQuestionnaireInvitationEmail,
   equipePageEnLigneSubject,
@@ -781,6 +785,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-page-precisions": {
     subject: apporteurPagePrecisionsSubject,
     component: ApporteurPagePrecisionsEmail,
+  },
+  "apporteur-demande-via-page": {
+    subject: apporteurDemandeViaPageSubject,
+    component: ApporteurDemandeViaPageEmail,
   },
   // A5a : livrés au worker AVANT leurs émetteurs (A5b).
   "equipe-questionnaire-invitation": {

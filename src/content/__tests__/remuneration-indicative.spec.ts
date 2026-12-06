@@ -362,6 +362,8 @@ const GABARITS_APRES_SIGNATURE: readonly string[] = [
   "apporteur-demarrage.tsx",
   // Chantier Avis (L8) : demande d'avis à un collaborateur SIGNÉ ; aucun barème ni montant.
   "apporteur-demande-avis.tsx",
+  // Pages des collaborateurs (E4a) : demande reçue par la page d'un collaborateur SIGNÉ ; aucun barème ni montant.
+  "apporteur-demande-via-page.tsx",
   // Alerte INTERNE (2026-10-05) : aucun barème, destinataire Williams.
   "apporteur-declaration-recue.tsx",
   // 2026-10-08 : l'attribution confirmée / la protection prolongée — envoyé à un apporteur

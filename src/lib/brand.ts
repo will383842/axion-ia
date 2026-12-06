@@ -102,9 +102,9 @@ export const FOUNDER = {
   /** Slug de la page d'autorité d'entité (`/equipe/williams`). */
   slug: "williams",
   /** Fonction FR — jobTitle JSON-LD. */
-  jobTitleFr: "Fondateur & CEO d'Axion-IA",
+  jobTitleFr: "Fondateur & CEO d'Axion-IA.com",
   /** Fonction EN. */
-  jobTitleEn: "Founder & CEO of Axion-IA",
+  jobTitleEn: "Founder & CEO of Axion-IA.com",
   /** Variante courte « · » pour les sous-titres de carte. */
   roleLineFr: "Fondateur & CEO · Axion-IA",
   roleLineEn: "Founder & CEO · Axion-IA",

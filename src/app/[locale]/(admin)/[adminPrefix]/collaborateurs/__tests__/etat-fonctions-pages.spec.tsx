@@ -19,6 +19,9 @@ vi.mock("@/features/dossier-client/acces", () => ({
 vi.mock("@/components/admin/collaborateurs/InvitationsQuestionnaire", () => ({
   InvitationsQuestionnaire: () => null,
 }));
+vi.mock("@/components/admin/collaborateurs/ReglagePagesExemple", () => ({
+  ReglagePagesExemple: () => null,
+}));
 vi.mock("@/components/admin/collaborateurs/PointCarteSwitch", () => ({
   PointCarteSwitch: () => null,
 }));

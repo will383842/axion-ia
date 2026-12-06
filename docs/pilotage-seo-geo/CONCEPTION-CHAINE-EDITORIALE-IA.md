@@ -1,3 +1,5 @@
+> **Charte (2026-12-06)** : `docs/charte/CHARTE-AXION-IA-COM.md` fait foi pour les couleurs, la typographie, la voix et le nom « Axion-IA.com ». Les couleurs et le bleu cités plus bas sont périmés : en cas d'écart, la charte gagne.
+
 # Conception : chaîne éditoriale IA qui crée la qualité à la source
 
 > Phase de conception, 27/11/2026. **Aucun code sous `src/` ni `prisma/` n'est écrit dans cette phase.**
