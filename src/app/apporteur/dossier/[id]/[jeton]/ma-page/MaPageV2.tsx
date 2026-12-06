@@ -7,6 +7,7 @@ import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-l
 
 import { EspaceCadre } from "../EspaceCadre";
 
+import { annulerRefusAction, refuserMaPageAction } from "./actions-v2";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import type { QrPage } from "./qr-page";
 import { TEXTES_PAGE as T1 } from "./textes";
@@ -22,6 +23,13 @@ export function codesErreur(recherche: Record<string, string | string[] | undefi
   }
   return codes;
 }
+
+const BOUTON_PLEIN =
+  "bg-terracotta hover:bg-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl px-6 text-[17px] font-bold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const BOUTON_CONTOUR =
+  "border-terracotta text-terracotta-deep hover:bg-terracotta-soft focus-visible:outline-terracotta inline-flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 px-6 text-[17px] font-bold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-solid sm:w-auto";
+const LIEN_DISCRET =
+  "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[16px] font-bold underline underline-offset-4";
 
 export function MaPageV2({
   dossier,
@@ -44,6 +52,47 @@ export function MaPageV2({
   const erreurs = codesErreur(recherche);
   const brouillonOk = recherche["ok"] === "brouillon";
   const retiree = recherche["ok"] === "retiree";
+  const peutRefuser = vue.etat === "aucune" || vue.etat === "brouillon";
+  const confirmerRefus = peutRefuser && recherche["refus"] === "1";
+  const champsCaches = (
+    <>
+      <input type="hidden" name="id" value={dossier.id} />
+      <input type="hidden" name="jeton" value={jeton} />
+    </>
+  );
+
+  // Refus actif : un écran dédié, réversible. Le brouillon reste en base ; il réapparaît après « Finalement… ».
+  if (vue.etat === "refusee") {
+    return (
+      <EspaceCadre
+        actif="mapage"
+        base={base}
+        id={dossier.id}
+        jeton={jeton}
+        prenom={dossier.prenom}
+        titre={T1.titre}
+      >
+        <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
+          <p className="text-[17px] font-bold">
+            {vue.refusDepuis ? T.refusEtat(vue.refusDepuis) : T.refusEtat(new Date())}
+          </p>
+        </section>
+        <form action={annulerRefusAction} className="mt-5">
+          {champsCaches}
+          <button type="submit" className={BOUTON_PLEIN}>
+            {T.refusAnnuler}
+          </button>
+        </form>
+        <a
+          href={base}
+          className="text-terracotta-deep mt-8 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+        >
+          {T1.retour}
+        </a>
+      </EspaceCadre>
+    );
+  }
+
   if (enLigne) {
     const L = T.enLigne;
     const lien =
@@ -104,6 +153,31 @@ export function MaPageV2({
       titre={T1.titre}
     >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
+      {peutRefuser && !confirmerRefus ? (
+        <a href={`${base}/ma-page?refus=1`} className={LIEN_DISCRET}>
+          {T.refuserLien}
+        </a>
+      ) : null}
+      {confirmerRefus ? (
+        <form
+          action={refuserMaPageAction}
+          className="bg-sand mt-4 rounded-2xl p-4"
+          aria-labelledby="refus-confirmation"
+        >
+          {champsCaches}
+          <p id="refus-confirmation" className="text-[16px] leading-relaxed">
+            {T.refusConfirmation}
+          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+            <button type="submit" className={BOUTON_PLEIN}>
+              {T.refusBouton}
+            </button>
+            <a href={`${base}/ma-page`} className={BOUTON_CONTOUR}>
+              {T.refusRevenir}
+            </a>
+          </div>
+        </form>
+      ) : null}
       {vue.brouillon ? (
         <p className="bg-sand mt-4 rounded-xl p-3 text-[16px]">{T.reprise(vue.brouillon.majAt)}</p>
       ) : null}
@@ -135,10 +209,18 @@ export function MaPageV2({
           </ul>
         </div>
       ) : null}
+      {vue.etat === "accord_a_renouveler" ? (
+        <section className="bg-sand mt-4 rounded-2xl p-4" aria-labelledby="accord-a-renouveler">
+          <h2 id="accord-a-renouveler" className="font-serif text-[20px] font-medium">
+            {T.accordTitre}
+          </h2>
+          <p className="mt-1 text-[16px] leading-relaxed">{T.accordTexte}</p>
+        </section>
+      ) : null}
       <FormulaireMaPageV2
         id={dossier.id}
         jeton={jeton}
-        brouillon={vue.brouillon}
+        brouillon={vue.brouillon ?? vue.preRemplissage ?? null}
         lienExemple={lienExemple}
       />
       <a

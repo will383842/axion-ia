@@ -6,6 +6,9 @@ import { CAMILLE_V2, type FicheV2Fixture } from "@/lib/equipe/__fixtures__/camil
 import { THOMAS_V2 } from "@/lib/equipe/__fixtures__/thomas-v2";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
 
+// BlocAvis est un composant serveur asynchrone (lecture des avis) : hors de portée du rendu de test.
+vi.mock("@/components/reviews/BlocAvis", () => ({ BlocAvis: () => null }));
+
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, ...props }: Record<string, unknown>) => (
     // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
