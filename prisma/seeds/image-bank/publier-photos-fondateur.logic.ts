@@ -1,8 +1,15 @@
 /**
  * Logique pure du script de publication des photos du fondateur (sans base, sans service).
- * Importable par les tests ; `publier.run.ts` assemble le tout.
+ * Importable par les tests ; `publier-photos-fondateur.run.ts` assemble le tout.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { ensureAsciiSlug } from "../../../src/server/image-bank/utils/slug";
+
+// Le paquet est en ES modules : `__dirname` n'existe pas sous tsx.
+const ICI = fileURLToPath(new URL(".", import.meta.url));
+export const CHEMIN_MANIFESTE = join(ICI, "manifeste-photos-fondateur.json");
 
 export const NUMEROS_ATTENDUS = [4, 8, 10, 11, 12, 13, 14] as const;
 export const LICENCE_ATTENDUE = "all-rights-reserved";
@@ -11,7 +18,6 @@ export const ALT_MAX = 125;
 
 export interface PhotoManifeste {
   numero: number;
-  fichier: string;
   titre: string;
   alt_fr: string;
   alt_en?: string;
@@ -105,4 +111,212 @@ export function analyserPage(statut: number, corps: string): { ok: boolean; deta
     ok: code200 && person && sansLicence,
     detail: `200:${code200 ? "oui" : "non"} Person:${person ? "oui" : "non"} sansLicence:${sansLicence ? "oui" : "non"}`,
   };
+}
+
+// ───────────────────────── Boucle principale (dépendances injectées) ─────────────────────────
+
+export interface TraductionLue {
+  languageCode: string;
+  title: string;
+  slug: string;
+  alt: string;
+  caption: string | null;
+  isPublished: boolean;
+}
+
+export interface ImageLue {
+  id: string;
+  licenseType: string;
+  isActive: boolean;
+  deletedAt: Date | null;
+  publishedAt: Date | null;
+  translations: TraductionLue[];
+}
+
+/** Ce que la transaction d'écriture doit poser pour une photo (mêmes champs que le service). */
+export interface PlanEcriture {
+  imageId: string;
+  fr: { title: string; slug: string; alt: string; caption: string };
+  en: { alt: string; caption?: string } | null;
+  publierFr: boolean;
+  poserPublishedAtImage: boolean;
+}
+
+export interface RelectureFr {
+  isPublished: boolean;
+  alt: string;
+  slug: string;
+}
+
+export interface ResultatPurge {
+  ok: boolean;
+  reason?: string;
+}
+
+export interface Dependances {
+  /** Images dont le slug canonique vaut `slug` (toutes, y compris supprimées). */
+  lire: (slug: string) => Promise<ImageLue[]>;
+  /** Une seule transaction ; lève si elle échoue. */
+  ecrire: (plan: PlanEcriture) => Promise<void>;
+  /** Purge du cache, meilleur effort : ne lève jamais (rend un résultat). */
+  purger: (etiquettes: string[]) => Promise<ResultatPurge>;
+  /** IndexNow, meilleur effort : ne lève jamais. */
+  indexNow: (slugFr: string) => Promise<void>;
+  relireFr: (imageId: string) => Promise<RelectureFr | null>;
+  afficher: (ligne: string) => void;
+  afficherErreur: (ligne: string) => void;
+}
+
+export interface BilanPublication {
+  echecs: number;
+  ecritures: number;
+}
+
+/** Étiquettes de cache à purger après publication/écriture (mêmes que le service d'images). */
+export function etiquettesCache(slugFr: string, publication: boolean, aussiEn: boolean): string[] {
+  const t = [`image:${slugFr}`, "image-bank:fr"];
+  if (aussiEn) t.push("image-bank:en");
+  if (publication) t.push("image-bank-gallery:fr", "image-bank-sitemap");
+  return t;
+}
+
+const identique = (a: string | null | undefined, b: string): string =>
+  (a ?? "") === b ? "identique" : `différent(${(a ?? "").length}→${b.length})`;
+
+export async function traiterPhotos(
+  photos: PhotoManifeste[],
+  opts: { ecrire: boolean },
+  deps: Dependances,
+): Promise<BilanPublication> {
+  let echecs = 0;
+  let ecritures = 0;
+  for (const photo of photos) {
+    const slug = slugCanonique(photo.titre);
+    try {
+      const lignes = await deps.lire(slug);
+      const image = lignes[0];
+      if (lignes.length !== 1 || !image) {
+        deps.afficher(
+          `#${photo.numero} ${slug} trouvée:non (${lignes.length} résultat) → signalée, rien créé`,
+        );
+        echecs++;
+        continue;
+      }
+      if (image.deletedAt !== null || !image.isActive) {
+        deps.afficher(
+          `#${photo.numero} ${slug} REFUS (image ${image.deletedAt !== null ? "supprimée" : "inactive"}) → rien écrit`,
+        );
+        echecs++;
+        continue;
+      }
+      if (image.licenseType !== LICENCE_ATTENDUE) {
+        deps.afficher(
+          `#${photo.numero} ${slug} REFUS (licence ${image.licenseType}, attendue ${LICENCE_ATTENDUE}) → rien écrit`,
+        );
+        echecs++;
+        continue;
+      }
+      const fr = image.translations.find((t) => t.languageCode === "fr");
+      const en = image.translations.find((t) => t.languageCode === "en");
+      const dejaPubliee = fr?.isPublished === true;
+      const slugFr = fr?.slug ?? slug;
+      const enAJour =
+        !photo.alt_en ||
+        !en ||
+        (en.alt === photo.alt_en && (!photo.legende_en || en.caption === photo.legende_en));
+      const frAJour =
+        fr !== undefined &&
+        fr.title === photo.titre &&
+        fr.alt === photo.alt_fr &&
+        (fr.caption ?? "") === photo.legende_fr;
+      const rienAFaire = frAJour && enAJour && dejaPubliee && image.publishedAt !== null;
+      deps.afficher(
+        `#${photo.numero} ${slug} trouvée:oui licence:${image.licenseType} publiée:${dejaPubliee ? "oui" : "non"}` +
+          ` | alt ${identique(fr?.alt, photo.alt_fr)} légende ${identique(fr?.caption, photo.legende_fr)}` +
+          ` titre ${identique(fr?.title, photo.titre)} | ${rienAFaire ? "déjà à jour" : "à écrire"}`,
+      );
+      if (rienAFaire || !opts.ecrire) continue;
+
+      const plan: PlanEcriture = {
+        imageId: image.id,
+        fr: { title: photo.titre, slug: slugFr, alt: photo.alt_fr, caption: photo.legende_fr },
+        en:
+          photo.alt_en && en
+            ? { alt: photo.alt_en, ...(photo.legende_en ? { caption: photo.legende_en } : {}) }
+            : null,
+        publierFr: !dejaPubliee,
+        poserPublishedAtImage: image.publishedAt === null,
+      };
+      await deps.ecrire(plan);
+      ecritures++;
+
+      // Après la transaction : cache et IndexNow, meilleur effort, sans jamais faire échouer l'écriture.
+      const etiquettes = etiquettesCache(
+        slugFr,
+        plan.publierFr || plan.poserPublishedAtImage,
+        plan.en !== null,
+      );
+      const purge = await deps.purger(etiquettes);
+      if (!purge.ok) {
+        deps.afficher(
+          `   cache à purger (${(purge.reason ?? "inconnu").slice(0, 80)}) : ${etiquettes.join(", ")}`,
+        );
+      }
+      if (!dejaPubliee) await deps.indexNow(slugFr);
+
+      const relu = await deps.relireFr(image.id);
+      const ok = relu?.isPublished === true && relu.alt === photo.alt_fr;
+      deps.afficher(
+        `   relu : publiée=${relu?.isPublished ? "oui" : "non"} alt ${relu ? identique(relu.alt, photo.alt_fr) : "absent"} ${ok ? "OK" : "ÉCART"}`,
+      );
+      if (!ok) echecs++;
+    } catch (err) {
+      deps.afficherErreur(`#${photo.numero} ${slug} ÉCHEC : ${nettoyerErreur(err)}`);
+      echecs++;
+    }
+  }
+  return { echecs, ecritures };
+}
+
+export interface DependancesHttp {
+  lire: (slug: string) => Promise<ImageLue[]>;
+  recuperer: (url: string) => Promise<{ statut: number; corps: string }>;
+  afficher: (ligne: string) => void;
+  afficherErreur: (ligne: string) => void;
+}
+
+/** Vérifie `/fr/galerie/<slug de la traduction FR>` (peut différer du slug canonique de l'image). */
+export async function verifierPages(
+  photos: PhotoManifeste[],
+  base: string,
+  deps: DependancesHttp,
+): Promise<number> {
+  let echecs = 0;
+  for (const photo of photos) {
+    const slug = slugCanonique(photo.titre);
+    try {
+      const lignes = await deps.lire(slug);
+      const slugFr =
+        lignes.length === 1
+          ? lignes[0]?.translations.find((t) => t.languageCode === "fr")?.slug
+          : undefined;
+      if (!slugFr) {
+        deps.afficher(`http #${photo.numero} ${slug} non (traduction FR introuvable)`);
+        echecs++;
+        continue;
+      }
+      const rep = await deps.recuperer(`${base}/fr/galerie/${slugFr}`);
+      const r = analyserPage(rep.statut, rep.corps);
+      deps.afficher(`http #${photo.numero} ${slugFr} ${r.ok ? "oui" : "non"} (${r.detail})`);
+      if (!r.ok) echecs++;
+    } catch (err) {
+      deps.afficherErreur(`http #${photo.numero} ÉCHEC : ${nettoyerErreur(err)}`);
+      echecs++;
+    }
+  }
+  return echecs;
+}
+
+export function lireManifeste(chemin: string = CHEMIN_MANIFESTE): { photos: PhotoManifeste[] } {
+  return JSON.parse(readFileSync(chemin, "utf8")) as { photos: PhotoManifeste[] };
 }

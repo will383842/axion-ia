@@ -3,160 +3,144 @@
  *
  * Essai à blanc par défaut (aucune écriture). `--ecrire` applique.
  * Usage : `pnpm photos-fondateur:publier [--ecrire] [--verifier-http <urlBase>]`
- *         ou `node_modules/.bin/tsx prisma/seeds/image-bank/publier-photos-fondateur.run.ts …`
  *
- * La barrière `seoScore ≥ 80` est dans l'action console, pas dans le service : elle est ici
- * contournée volontairement. Ne touche à aucune page ni à aucune autre image.
+ * Le script n'appelle PAS le service d'images : ses méthodes appellent `revalidateTag`, qui lève hors
+ * d'une requête Next. Il écrit par Prisma dans une transaction (mêmes champs que le service), puis
+ * purge le cache par la route interne de revalidation, en meilleur effort.
+ * La barrière `seoScore ≥ 80` est dans l'action console : elle est contournée volontairement.
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import {
-  LICENCE_ATTENDUE,
   analyserArguments,
-  analyserPage,
+  lireManifeste,
   nettoyerErreur,
-  slugCanonique,
-  tronquer,
+  traiterPhotos,
   validerManifeste,
-  type PhotoManifeste,
+  verifierPages,
+  type Dependances,
+  type ImageLue,
 } from "./publier-photos-fondateur.logic";
+
+type Prisma = typeof import("../../../src/lib/prisma").prisma;
 
 async function main(): Promise<number> {
   const opts = analyserArguments(process.argv.slice(2));
-  const manifeste = JSON.parse(
-    readFileSync(join(__dirname, "manifeste-photos-fondateur.json"), "utf8"),
-  ) as {
-    photos: PhotoManifeste[];
-  };
+  const manifeste = lireManifeste();
   const problemes = validerManifeste(manifeste);
   if (problemes.length > 0) {
     for (const p of problemes) console.error(`[photos-fondateur] manifeste refusé : ${p}`);
     return 1;
   }
 
-  const { prisma } = await import("../../../src/lib/prisma");
-  const { imageBankService } =
-    await import("../../../src/server/image-bank/services/image-bank.service");
-  console.log(
-    opts.ecrire
-      ? "[photos-fondateur] MODE ÉCRITURE (la barrière seoScore ≥ 80 de l'action console est contournée volontairement)"
-      : "[photos-fondateur] ESSAI À BLANC : rien n'est écrit (ajouter --ecrire pour appliquer)",
-  );
-
-  let echecs = 0;
-  const publiees: string[] = [];
+  let prisma: Prisma | null = null;
   try {
-    for (const photo of manifeste.photos) {
-      const slug = slugCanonique(photo.titre);
-      try {
-        const lignes = await prisma.imageAsset.findMany({
-          where: { slug },
-          select: {
-            id: true,
-            licenseType: true,
-            translations: {
-              select: {
-                languageCode: true,
-                title: true,
-                slug: true,
-                alt: true,
-                caption: true,
-                isPublished: true,
-              },
+    prisma = (await import("../../../src/lib/prisma")).prisma;
+    const db = prisma;
+    console.log(
+      opts.ecrire
+        ? "[photos-fondateur] MODE ÉCRITURE (la barrière seoScore ≥ 80 de l'action console est contournée volontairement)"
+        : "[photos-fondateur] ESSAI À BLANC : rien n'est écrit (ajouter --ecrire pour appliquer)",
+    );
+
+    const lire = async (slug: string): Promise<ImageLue[]> =>
+      db.imageAsset.findMany({
+        where: { slug },
+        select: {
+          id: true,
+          licenseType: true,
+          isActive: true,
+          deletedAt: true,
+          publishedAt: true,
+          translations: {
+            select: {
+              languageCode: true,
+              title: true,
+              slug: true,
+              alt: true,
+              caption: true,
+              isPublished: true,
             },
           },
-        });
-        const image = lignes[0];
-        if (lignes.length !== 1 || !image) {
-          console.log(
-            `#${photo.numero} ${slug} trouvée:non (${lignes.length} résultat) → signalée, rien créé`,
-          );
-          echecs++;
-          continue;
-        }
-        const fr = image.translations.find((t) => t.languageCode === "fr");
-        const en = image.translations.find((t) => t.languageCode === "en");
-        const dejaPubliee = fr?.isPublished === true;
-        const conforme = image.licenseType === LICENCE_ATTENDUE;
-        const action = !conforme
-          ? "REFUS (licence)"
-          : `textes FR${photo.alt_en && en ? "+EN" : ""}${dejaPubliee ? "" : " + publier"}`;
-        console.log(
-          `#${photo.numero} ${slug} trouvée:oui licence:${image.licenseType} publiée:${dejaPubliee ? "oui" : "non"}` +
-            ` | actuel alt="${tronquer(fr?.alt)}" lég="${tronquer(fr?.caption)}" titre="${tronquer(fr?.title)}"` +
-            ` | manifeste alt="${tronquer(photo.alt_fr)}" lég="${tronquer(photo.legende_fr)}" | ${action}`,
-        );
-        if (!conforme) {
-          echecs++;
-          continue;
-        }
-        if (!opts.ecrire) continue;
+        },
+      });
 
-        // 7. textes du manifeste (FR ; EN seulement si une ligne EN existe déjà : jamais créée ici)
-        await imageBankService.upsertTranslation({
-          imageId: image.id,
-          languageCode: "fr",
-          title: photo.titre,
-          slug: fr?.slug ?? slug,
-          alt: photo.alt_fr,
-          caption: photo.legende_fr,
-        });
-        if (photo.alt_en && en) {
-          await imageBankService.upsertTranslation({
-            imageId: image.id,
-            languageCode: "en",
-            title: en.title,
-            slug: en.slug,
-            alt: photo.alt_en,
-            ...(photo.legende_en ? { caption: photo.legende_en } : {}),
+    const deps: Dependances = {
+      lire,
+      ecrire: async (plan) => {
+        await db.$transaction(async (tx) => {
+          await tx.imageAssetTranslation.upsert({
+            where: { imageId_languageCode: { imageId: plan.imageId, languageCode: "fr" } },
+            update: { ...plan.fr, imageId: plan.imageId, languageCode: "fr" },
+            create: { ...plan.fr, imageId: plan.imageId, languageCode: "fr", isPublished: false },
           });
-        }
-        // 8. publication FR si pas déjà faite
-        if (!dejaPubliee) await imageBankService.publish(image.id, "fr");
-        // 9. relecture
-        const apres = await prisma.imageAsset.findUnique({
-          where: { id: image.id },
-          select: {
-            slug: true,
-            licenseType: true,
-            translations: {
-              where: { languageCode: "fr" },
-              select: { isPublished: true, alt: true, slug: true },
-            },
-          },
+          if (plan.en) {
+            await tx.imageAssetTranslation.update({
+              where: { imageId_languageCode: { imageId: plan.imageId, languageCode: "en" } },
+              data: { alt: plan.en.alt, ...(plan.en.caption ? { caption: plan.en.caption } : {}) },
+            });
+          }
+          if (plan.publierFr) {
+            await tx.imageAssetTranslation.update({
+              where: { imageId_languageCode: { imageId: plan.imageId, languageCode: "fr" } },
+              data: { isPublished: true, publishedAt: new Date() },
+            });
+          }
+          if (plan.poserPublishedAtImage) {
+            await tx.imageAsset.updateMany({
+              where: { id: plan.imageId, publishedAt: null },
+              data: { publishedAt: new Date() },
+            });
+          }
         });
-        const t = apres?.translations[0];
-        const ok = t?.isPublished === true && t.alt === photo.alt_fr;
-        console.log(
-          `   relu : slug=${apres?.slug} publiée=${t?.isPublished ? "oui" : "non"} licence=${apres?.licenseType} alt="${tronquer(t?.alt, 60)}" ${ok ? "OK" : "ÉCART"}`,
-        );
-        if (!ok) echecs++;
-        else publiees.push(t.slug);
-      } catch (err) {
-        console.error(`#${photo.numero} ${slug} ÉCHEC : ${nettoyerErreur(err)}`);
-        echecs++;
-      }
-    }
-
-    if (opts.verifierHttp) {
-      for (const photo of manifeste.photos) {
-        const slug = slugCanonique(photo.titre);
+      },
+      purger: async (etiquettes) => {
         try {
-          const rep = await fetch(`${opts.verifierHttp}/fr/galerie/${slug}`);
-          const r = analyserPage(rep.status, await rep.text());
-          console.log(`http #${photo.numero} ${slug} ${r.ok ? "oui" : "non"} (${r.detail})`);
-          if (!r.ok) echecs++;
+          const { revalidateContent } =
+            await import("../../../src/server/content-gen/shared/revalidate-content");
+          return await revalidateContent({ tags: etiquettes });
         } catch (err) {
-          console.error(`http #${photo.numero} ÉCHEC : ${nettoyerErreur(err)}`);
-          echecs++;
+          return { ok: false, reason: nettoyerErreur(err) };
         }
-      }
+      },
+      indexNow: async (slugFr) => {
+        try {
+          const { contentIndexNowQueue } = await import("../../../src/server/queue/queues");
+          if (!contentIndexNowQueue) return;
+          const site = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
+          await contentIndexNowQueue.add(`indexnow-image-${slugFr}`, {
+            urls: [`${site}/fr/galerie/${slugFr}`],
+            origin: "image-bank-publish",
+          });
+        } catch (err) {
+          console.warn(`[photos-fondateur] IndexNow non posé : ${nettoyerErreur(err)}`);
+        }
+      },
+      relireFr: async (imageId) =>
+        db.imageAssetTranslation.findUnique({
+          where: { imageId_languageCode: { imageId, languageCode: "fr" } },
+          select: { isPublished: true, alt: true, slug: true },
+        }),
+      afficher: (l) => console.log(l),
+      afficherErreur: (l) => console.error(l),
+    };
+
+    const bilan = await traiterPhotos(manifeste.photos, { ecrire: opts.ecrire }, deps);
+    let echecs = bilan.echecs;
+    if (opts.verifierHttp) {
+      echecs += await verifierPages(manifeste.photos, opts.verifierHttp, {
+        lire,
+        recuperer: async (url) => {
+          const rep = await fetch(url);
+          return { statut: rep.status, corps: await rep.text() };
+        },
+        afficher: (l) => console.log(l),
+        afficherErreur: (l) => console.error(l),
+      });
     }
+    console.log(`[photos-fondateur] terminé, ${echecs} échec(s)/signalement(s).`);
+    return echecs > 0 ? 1 : 0;
   } finally {
-    await prisma.$disconnect().catch(() => undefined);
+    await prisma?.$disconnect().catch(() => undefined);
   }
-  console.log(`[photos-fondateur] terminé, ${echecs} échec(s)/signalement(s).`);
-  return echecs > 0 ? 1 : 0;
 }
 
 main()
