@@ -23,6 +23,7 @@ import {
 } from "@/components/admin/collaborateurs/BlocAmeliorationTextes";
 import { TEAM_CATEGORIES, evaluerIndexabilite } from "@/lib/equipe/donnees";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
+import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
 
 export const dynamic = "force-dynamic";
@@ -90,6 +91,14 @@ export default async function AValiderPage({
 
   const superAdmin = acces.role === "super_admin";
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
+  // Textes section par section : seulement pour une fiche v2 (CON-1b).
+  const textesParFiche = new Map(
+    await Promise.all(
+      (fiches ?? [])
+        .filter(({ m }) => m.questionnaireVersion === "v2")
+        .map(async ({ m }) => [m.id, await chargerTextesConsole(m)] as const),
+    ),
+  );
 
   return (
     <AdminPageShell width="wide">
@@ -266,6 +275,7 @@ export default async function AValiderPage({
                 key={m.updatedAt.toISOString()}
                 initial={ficheInitiale(m)}
                 modeValidation
+                textes={textesParFiche.get(m.id)}
               />
             </article>
           );

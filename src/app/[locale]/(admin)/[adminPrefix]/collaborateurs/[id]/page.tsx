@@ -6,6 +6,7 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
+import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
@@ -48,10 +49,12 @@ export default async function CollaborateurPage({
   });
   const information = await lireInformation(m.id);
   const initial = ficheInitiale(m);
+  // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
+  const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
-      <CollaborateurForm key={initial.version} initial={initial} />
+      <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
       <InformationDemandes
         memberId={m.id}
         locale={locale}
@@ -60,16 +63,18 @@ export default async function CollaborateurPage({
         issue={issueInformation}
       />
       <ChiffresPage memberId={m.id} slug={m.slug} publiee={m.status === "publie"} />
-      <section className="mt-8" aria-label="Journal">
-        <h2 className="text-lg font-semibold">Journal</h2>
-        <ul className="mt-2 space-y-1">
-          {journal.map((e) => (
-            <li key={e.id}>
-              {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} · {e.action} · {e.actor}
-            </li>
-          ))}
-        </ul>
-      </section>
+      {textes ? null : (
+        <section className="mt-8" aria-label="Journal">
+          <h2 className="text-lg font-semibold">Journal</h2>
+          <ul className="mt-2 space-y-1">
+            {journal.map((e) => (
+              <li key={e.id}>
+                {e.createdAt.toISOString().slice(0, 16).replace("T", " ")} · {e.action} · {e.actor}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </AdminPageShell>
   );
 }

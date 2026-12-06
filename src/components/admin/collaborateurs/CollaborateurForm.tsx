@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { NOTE_PREUVE_MIN as NOTE_REFUS_MIN } from "@/lib/equipe/console/schemas";
 import { AdminButton } from "@/components/admin/ui/AdminButton";
 import { AdminBadge } from "@/components/admin/ui/AdminBadge";
+import { TextesDeLaPage } from "./TextesDeLaPage";
+import type { TextesConsole } from "./textes-de-la-page-donnees";
 import { TEAM_CATEGORIES, evaluerIndexabilite } from "@/lib/equipe/donnees";
 import {
   creerCollaborateur,
@@ -100,8 +102,11 @@ export function messagePhotosNonSupprimees(n: number): string {
 export function CollaborateurForm({
   initial,
   modeValidation = false,
+  textes,
 }: {
   initial: FicheInitiale;
+  /** Fiche v2 : textes de la page, section par section (CON-1b). */
+  textes?: TextesConsole | undefined;
   /** Écran « À valider » : les trois décisions remplacent « Publier » (pas de consentement saisi ici). */
   modeValidation?: boolean;
 }) {
@@ -410,17 +415,21 @@ export function CollaborateurForm({
           />
           {err("headline")}
         </label>
-        <label className="flex flex-col gap-1">
-          Présentation ({f.bioMd.trim().length} caractères ; 300 au moins pour compter dans
-          l&apos;indexation)
-          <textarea
-            rows={8}
-            value={f.bioMd}
-            maxLength={2000}
-            onChange={(e) => maj("bioMd", e.target.value)}
-          />
-          {err("bioMd")}
-        </label>
+        {textes ? (
+          <p>Les textes de la page se modifient section par section, plus bas.</p>
+        ) : (
+          <label className="flex flex-col gap-1">
+            Présentation ({f.bioMd.trim().length} caractères ; 300 au moins pour compter dans
+            l&apos;indexation)
+            <textarea
+              rows={8}
+              value={f.bioMd}
+              maxLength={2000}
+              onChange={(e) => maj("bioMd", e.target.value)}
+            />
+            {err("bioMd")}
+          </label>
+        )}
         <label className="flex flex-col gap-1">
           Compétences (séparées par des virgules)
           <input value={f.skills} onChange={(e) => maj("skills", e.target.value)} />
@@ -873,6 +882,15 @@ export function CollaborateurForm({
           </section>
         ) : null}
       </aside>
+      {textes && initial.id ? (
+        <div className="lg:col-span-full">
+          <TextesDeLaPage
+            memberId={initial.id}
+            sections={textes.sections}
+            evenements={textes.evenements}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
