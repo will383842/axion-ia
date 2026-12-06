@@ -265,6 +265,10 @@ import {
 } from "./apporteur-page-invitation";
 import { ApporteurPhotoARefaireEmail, apporteurPhotoARefaireSubject } from "./apporteur-photo";
 import {
+  ApporteurDemandeViaPageEmail,
+  apporteurDemandeViaPageSubject,
+} from "./apporteur-demande-via-page";
+import {
   EquipePageEnLigneEmail,
   EquipeQuestionnaireInvitationEmail,
   equipePageEnLigneSubject,
@@ -773,6 +777,10 @@ const TEMPLATES: TemplateMap = {
   "apporteur-photo-a-refaire": {
     subject: apporteurPhotoARefaireSubject,
     component: ApporteurPhotoARefaireEmail,
+  },
+  "apporteur-demande-via-page": {
+    subject: apporteurDemandeViaPageSubject,
+    component: ApporteurDemandeViaPageEmail,
   },
   // A5a : livrés au worker AVANT leurs émetteurs (A5b).
   "equipe-questionnaire-invitation": {

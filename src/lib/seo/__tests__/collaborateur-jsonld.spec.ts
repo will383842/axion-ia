@@ -54,7 +54,7 @@ describe("garde d'entité — Williams Jullin", () => {
       "Consultant et formateur en intelligence artificielle d'entreprise",
     );
     expect(p.disambiguatingDescription).toBe(
-      "Fondateur & CEO d'Axion-IA — Spécialiste de l'intelligence artificielle en entreprise",
+      "Fondateur & CEO d'Axion-IA.com — Spécialiste de l'intelligence artificielle en entreprise",
     );
   });
 

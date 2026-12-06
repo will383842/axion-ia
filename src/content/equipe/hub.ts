@@ -56,7 +56,7 @@ export const HUB_STATUT_LIGNE =
 export const HUB_APPORTEURS_LIEN = "Rejoindre le réseau Axion-IA.com";
 
 export const HUB_TRANSPARENCE_TEXTE =
-  "Transparence : une partie des contenus publiés sur ce site est rédigée par Manon, un personnage éditorial fictif d'Axion-IA. Manon n'est pas une collaboratrice : elle est déclarée comme telle et ne figure pas dans la liste de l'équipe.";
+  "Transparence : une partie des contenus publiés sur ce site est rédigée avec l'aide de l'IA et signée par son auteur, Williams Jullin, fondateur d'Axion-IA.com.";
 
 export const HUB_FAQ_TITRE = "Questions fréquentes sur l'équipe d'Axion-IA";
 

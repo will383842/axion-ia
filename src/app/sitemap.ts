@@ -933,21 +933,8 @@ function buildPagesSitemap(
     changeFrequency: "monthly",
     priority: 0.8,
   });
-  // GEO-145 (audit GEO/AEO 2026-08-14) — `/fr/equipe/manon` manquait, alors que
-  // c'est la page CIBLE du `@id` du noeud `Person` porte par tout le JSON-LD
-  // editorial (1 500+ fiches). Un `@id` d'auteur qui pointe une URL qu'aucun
-  // sitemap ne declare laisse le graphe d'entite ouvert.
-  //
-  // Le profil vient de la base (`AuthorProfile`, seed `content-gen`), contrairement
-  // a `williams` qui est code en dur — donc cette URL depend d'un profil ACTIF.
-  // Verifie en production le 2026-08-16 : `GET /fr/equipe/manon` repond 200.
-  // Garde : `tests/unit/seo/sitemap-hygiene.spec.ts` verrouille le seed actif.
-  entries.push({
-    url: `${SITE_URL}/fr/equipe/manon`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.6,
-  });
+  // L'auteur des articles est Williams Jullin : la cible du `@id` d'auteur est sa fiche, déjà
+  // déclarée plus haut (`/fr/equipe/williams`).
   // Fiches des collaborateurs publiés : SEULES les indexables (`evaluerIndexabilite`).
   // Une fiche `noindex` reste visible sur le hub mais n'entre jamais ici. Base stub : liste vide.
   for (const f of fichesEquipe) {
