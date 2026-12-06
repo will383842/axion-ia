@@ -162,7 +162,7 @@ describe("publication : lien de retrait non parti", () => {
 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent(
-      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti.",
+      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi.",
     );
     expect(alerte).not.toHaveTextContent("console");
     // Le statut est mis à jour localement : le renvoi est proposé sans rechargement.
@@ -177,7 +177,7 @@ describe("publication : lien de retrait non parti", () => {
     await u.click(screen.getByRole("button", { name: "Valider et mettre en ligne" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'est pas parti.",
+      "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi.",
     );
     expect(screen.getByRole("button", { name: "Renvoyer le lien" })).toBeInTheDocument();
   });

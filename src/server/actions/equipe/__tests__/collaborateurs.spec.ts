@@ -21,7 +21,7 @@ const m = vi.hoisted(() => ({
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
-vi.mock("@/lib/email/client", () => ({ sendEmail: m.sendEmail }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.sendEmail }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
     teamMember: m.tm,
@@ -107,7 +107,7 @@ beforeEach(() => {
   m.tm.update.mockResolvedValue({});
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
-  m.sendEmail.mockResolvedValue({ messageId: "message-1" });
+  m.sendEmail.mockResolvedValue({ enqueued: true });
 });
 
 describe("droits : administrateur seulement, dans CHAQUE action", () => {
@@ -613,7 +613,7 @@ describe("renvoyer le lien de retrait", () => {
     expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 
-  it("renvoi réussi : nouveau jeton posé puis e-mail envoyé", async () => {
+  it("renvoi réussi : e-mail mis en file, jeton posé seulement par le worker", async () => {
     m.tm.findUnique.mockResolvedValue({
       id: ID,
       firstName: "Julie",
@@ -622,16 +622,16 @@ describe("renvoyer le lien de retrait", () => {
       contactEmailEnc: "julie@example.org",
       withdrawTokenHash: null,
     });
+    m.tm.findFirst.mockResolvedValue({ id: ID });
     const r = await renvoyerLienRetraitCollaborateur(ID);
     expect(r).toEqual({ ok: true });
-    const pose = m.tm.updateMany.mock.calls[0]![0];
-    expect(pose.where).toEqual({ id: ID, status: "publie", erasureRequestedAt: null });
-    expect(pose.data.withdrawTokenHash).toMatch(/^[a-f0-9]{64}$/);
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.sendEmail).toHaveBeenCalledTimes(1);
-    expect(m.sendEmail.mock.calls[0]![0].to).toBe("julie@example.org");
+    expect(m.sendEmail.mock.calls[0]![1]).toBe("julie@example.org");
+    expect(m.sendEmail.mock.calls[0]![3].jetonHash).toMatch(/^[a-f0-9]{64}$/);
   });
 
-  it("échec d'envoi au renvoi : l'ancien jeton est remis, pas null", async () => {
+  it("échec d'enfilage au renvoi : l'ancien jeton reste en base", async () => {
     const ANCIEN = "a".repeat(64);
     m.tm.findUnique.mockResolvedValue({
       id: ID,
@@ -641,19 +641,15 @@ describe("renvoyer le lien de retrait", () => {
       contactEmailEnc: "julie@example.org",
       withdrawTokenHash: ANCIEN,
     });
-    m.sendEmail.mockRejectedValue(new Error("smtp"));
+    m.sendEmail.mockResolvedValue({ enqueued: false });
+    m.tm.findFirst.mockResolvedValue({ id: ID });
     const r = await renvoyerLienRetraitCollaborateur(ID);
     expect(r).toEqual({
       ok: false,
       erreur:
         "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
     });
-    const restauration = m.tm.updateMany.mock.calls[1]![0];
-    expect(restauration.where).toEqual({
-      id: ID,
-      withdrawTokenHash: expect.stringMatching(/^[a-f0-9]{64}$/),
-    });
-    expect(restauration.data).toEqual({ withdrawTokenHash: ANCIEN });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 });
 
