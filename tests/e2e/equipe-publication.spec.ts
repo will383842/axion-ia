@@ -144,9 +144,16 @@ test.describe("mise en ligne d'une page de collaborateur", () => {
     const fiche = page.locator("article").filter({ hasText: "Camille" }).first();
     await expect(fiche).toBeVisible();
     await fiche.getByRole("button", { name: "Valider et mettre en ligne" }).click();
-    await expect(
-      page.getByText("Page en ligne. Cache vidé, plan du site et liste à jour."),
-    ).toBeVisible();
+    // Le message de succès disparaît quand la liste « À valider » se recharge (la fiche en sort) : la preuve
+    // est l'état de la fiche en base, puis ce que voit le public.
+    await expect
+      .poll(
+        async () =>
+          (await prisma.teamMember.findUnique({ where: { slug: SLUG }, select: { status: true } }))
+            ?.status,
+        { timeout: 30_000, message: "la fiche doit passer à « publie » après le clic" },
+      )
+      .toBe("publie");
 
     // La page : 200, `index` et pas `noindex`.
     const reponse = await request.get(`/fr/equipe/${SLUG}`);
