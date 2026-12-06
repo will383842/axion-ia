@@ -8,6 +8,7 @@ import { type DocumentProps, Document, Page, StyleSheet, Text, View } from "@rea
 
 import { enBuffer, txt } from "@/features/conformite-rgpd/registre-pdf";
 import { COULEURS_MARQUE } from "@/lib/brand/couleurs-marque";
+import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
 
 import type { ModeleAffiche } from "./challenge-affiche";
 import { LIBELLES_AFFICHE as L, separerMontant } from "./challenge-affiche-libelles";
@@ -286,7 +287,10 @@ export function reponsePdf(octets: Buffer, debutLe: string, telecharger: boolean
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `${telecharger ? "attachment" : "inline"}; filename="${nomFichierAffiche(debutLe)}"`,
+      "Content-Disposition": enTeteContentDisposition(
+        telecharger ? ENREGISTREMENT : CONSULTATION,
+        nomFichierAffiche(debutLe),
+      ),
       "Cache-Control": "private, no-store",
       "X-Robots-Tag": "noindex, nofollow, noarchive",
       "Referrer-Policy": "same-origin",
