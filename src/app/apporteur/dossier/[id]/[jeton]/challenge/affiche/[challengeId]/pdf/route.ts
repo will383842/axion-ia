@@ -1,0 +1,54 @@
+// L'AFFICHE A4 d'un challenge EN PDF (une page), RÉSERVÉE aux apporteurs sous contrat signé.
+//
+// `/apporteur/dossier/<id>/<jeton>/challenge/affiche/<challengeId>/pdf` : PDF d'une feuille A4.
+// Même garde que le règlement : interrupteur de l'espace, identifiant valide, lien personnel
+// valide, dossier signé, hors mode restreint, lien d'exemple exclu, challenge lisible. Tout autre
+// cas : 404 neutre, sans rien dire du cas. Jamais en cache partagé, jamais indexée.
+
+import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
+import { modeleAffiche } from "@/features/apporteurs-reseau/challenge-affiche";
+import { rendreAffichePdf, reponsePdf } from "@/features/apporteurs-reseau/challenge-affiche-pdf";
+import { lireAfficheChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { dispositionDemandee } from "@/lib/content-disposition";
+import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const ENTETES_PRIVES = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "Referrer-Policy": "same-origin",
+} as const;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const introuvable = (): Response =>
+  new Response("Page introuvable.", {
+    status: 404,
+    headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+  });
+
+export async function GET(
+  requete: Request,
+  { params }: { params: Promise<{ id: string; jeton: string; challengeId: string }> },
+): Promise<Response> {
+  const { id, jeton, challengeId } = await params;
+  if (!challengesEspaceActifs()) return introuvable();
+  if (id.toLowerCase() === ID_DOSSIER_EXEMPLE || !UUID.test(challengeId)) return introuvable();
+  try {
+    const dossier = await lireDossierParLien(id, jeton);
+    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+      return introuvable();
+    const vue = await lireAfficheChallenge(challengeId, jourParis(new Date()));
+    if (!vue) return introuvable();
+    const octets = await rendreAffichePdf(modeleAffiche(vue));
+    const disposition = dispositionDemandee(requete.url);
+    return reponsePdf(octets, vue.debutLe, disposition);
+  } catch {
+    return introuvable();
+  }
+}
