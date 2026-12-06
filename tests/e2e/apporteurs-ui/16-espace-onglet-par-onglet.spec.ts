@@ -109,7 +109,11 @@ test.describe("@apporteur parcours 16 — espace, téléphone", () => {
           ],
           ["factures", "/factures", [/Mes factures/, /Aucune facture pour l'instant/]],
           ["aide", "/aide", [/Besoin d'aide/, /Votre question porte sur/, /Envoyer mon message/]],
-          ["ma-page", "/ma-page", [/Ma page sur le site/, /Votre photo \(obligatoire\)/]],
+          [
+            "ma-page",
+            "/ma-page",
+            [/Ma page sur le site/, /Votre photo \(nécessaire pour publier la page\)/],
+          ],
         ];
         for (const [cle, chemin, attendus] of ATTENDU) {
           await ouvrir(page, chemin);
@@ -235,7 +239,9 @@ test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", (
     const b = apporteurMonde("page-refus");
     await refuserCookies(page);
     await page.goto(`${b.lien}/ma-page`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Votre photo (obligatoire)")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Votre photo (nécessaire pour publier la page)")).toBeVisible({
+      timeout: 60_000,
+    });
     await remplir(page);
     await page.getByRole("checkbox", { name: /Je confirme la clause/ }).check();
     await page.getByRole("button", { name: "Envoyer ma page pour relecture" }).click();
@@ -258,7 +264,9 @@ test.describe("@apporteur parcours 16 — « Ma page sur le site » (390 px)", (
     const b = apporteurMonde("page-ok");
     await refuserCookies(page);
     await page.goto(`${b.lien}/ma-page`, { waitUntil: "domcontentloaded" });
-    await expect(page.getByText("Votre photo (obligatoire)")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Votre photo (nécessaire pour publier la page)")).toBeVisible({
+      timeout: 60_000,
+    });
     await remplir(page);
     await page.locator("input[name=photo]").setInputFiles({
       name: "moi.png",

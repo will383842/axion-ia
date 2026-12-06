@@ -14,7 +14,6 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  avertissementsCible,
   checkTranslationBannedWords,
   ficheDestineeAuPublic,
   verifierDoctrineTraduction,
@@ -107,10 +106,11 @@ describe("doctrine à l'entrée (audit knowledge 08/11/2026)", () => {
     expect(r.fieldViolations.map((v) => v.code)).toContain("grenoble");
   });
 
-  it("ne bloque PAS la cible ETI (titres de sources réels) mais l'avertit", () => {
+  it("ne bloque ni ne signale la cible ETI : le public est toutes les organisations", () => {
     const texte = "Baromètre Bpifrance Le Lab — Dirigeants de PME et ETI";
-    expect(verifierDoctrineTraduction({ title: texte }).valid).toBe(true);
-    expect(avertissementsCible({ title: texte }).map((v) => v.code)).toContain("eti-hors-cible");
+    const r = verifierDoctrineTraduction({ title: texte });
+    expect(r.valid).toBe(true);
+    expect(r.fieldViolations).toEqual([]);
   });
 
   it("ficheDestineeAuPublic : public/client + confidentialité publique seulement", () => {
