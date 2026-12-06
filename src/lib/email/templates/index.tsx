@@ -269,6 +269,12 @@ import {
   apporteurDemandeViaPageSubject,
 } from "./apporteur-demande-via-page";
 import {
+  EquipePageEnLigneEmail,
+  EquipeQuestionnaireInvitationEmail,
+  equipePageEnLigneSubject,
+  equipeQuestionnaireInvitationSubject,
+} from "./equipe-collaborateur";
+import {
   ApporteurResiliationEffectiveEmail,
   apporteurResiliationEffectiveSubject,
 } from "./apporteur-resiliation-effective";
@@ -775,6 +781,15 @@ const TEMPLATES: TemplateMap = {
   "entreprise-demande-page-relance": {
     subject: entrepriseDemandePageRelanceSubject,
     component: EntrepriseDemandePageRelanceEmail,
+  },
+  // A5a : livrés au worker AVANT leurs émetteurs (A5b).
+  "equipe-questionnaire-invitation": {
+    subject: equipeQuestionnaireInvitationSubject,
+    component: EquipeQuestionnaireInvitationEmail,
+  },
+  "equipe-page-en-ligne": {
+    subject: equipePageEnLigneSubject,
+    component: EquipePageEnLigneEmail,
   },
   "apporteur-contrat-signe": {
     subject: apporteurContratSigneSubject,

@@ -167,6 +167,9 @@ describe("le catalogue décrit le code réel", () => {
       "cancellation-confirmed-by-user",
       // E7a : sans émetteur avant E7b.
       "entreprise-demande-page-relance",
+      // A5a : sans émetteur avant A5b.
+      "equipe-page-en-ligne",
+      "equipe-questionnaire-invitation",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",

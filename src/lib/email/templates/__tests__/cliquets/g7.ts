@@ -67,9 +67,13 @@ export const GROUPE_G7 = {
     "apporteur-avenant-relance",
     "apporteur-avenant-enregistre",
     "vivier-information",
+    "equipe-questionnaire-invitation",
+    "equipe-page-en-ligne",
   ] as const,
   dettes: {
     nonMigre: [
+      "equipe-questionnaire-invitation",
+      "equipe-page-en-ligne",
       "apporteur-demande-avis",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
@@ -130,6 +134,8 @@ export const GROUPE_G7 = {
       "apporteur-challenge-annonce",
     ],
     salutationHorsOuverture: [
+      "equipe-questionnaire-invitation",
+      "equipe-page-en-ligne",
       "apporteur-demande-avis",
       "apporteur-file-attente-premier-rang",
       "apporteur-echange-confirme",
@@ -191,7 +197,7 @@ export const GROUPE_G7 = {
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la
     // signature est celle de la famille (2026-12, habillage apporteur).
-    signatureDansLeCorps: [],
+    signatureDansLeCorps: ["equipe-questionnaire-invitation", "equipe-page-en-ligne"],
     // E7a : « Une simple question ? Répondez à cet e-mail. » est le texte validé de la relance.
     repondezDansLeCorps: ["entreprise-demande-page-relance"],
     // « apporteur-issue-retenu » retiré : sa règle 2.8 ne porte plus de délai « dans les 60 jours » (le cliquet se resserre).

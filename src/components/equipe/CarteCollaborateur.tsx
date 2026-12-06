@@ -20,6 +20,7 @@ export function CarteCollaborateur({
         fiche={fiche}
         sizes="96px"
         decoratif
+        carre
         className="h-24 w-24 shrink-0 rounded-2xl"
       />
       <div className="min-w-0">

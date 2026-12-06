@@ -199,10 +199,12 @@ describe("le jeu de données d'exemple couvre tous les gabarits", () => {
     // RELEVÉ À 100 : `apporteur-coordonnees-corrigees` (apporteurs, lot L8), adresse e-mail corrigée depuis la console ;
     // champs `prenom`, `pourAdresse`, `autreAdresse` et `demandeCompteAnnulee` facultatifs.
     // RELEVÉ À 104 : `apporteur-demande-avis`, `avis-demande-client`, `avis-refuse`, `avis-publie` (chantier Avis, L8) ; champs tous facultatifs.
-    // RELEVÉ À 105 : `apporteur-demande-via-page` (pages des collaborateurs, E4a) ; champs requis `prenom`, `avecCoordonnees`, `recueLe`, `demandeId`.
-    // RELEVÉ À 106 : `apporteur-challenge-annonce` (annonce d'un challenge, fiche A2) ; champs tous facultatifs.
-    // RELEVÉ À 107 : `entreprise-demande-page-relance` (pages des collaborateurs, E7a) ; champs requis : aucun hors `etape`, `submissionId`, `recueLe` déjà connus.
-    expect(tous.length).toBe(107);
+    // RELEVÉ À 105 : `apporteur-challenge-annonce` (annonce d'un challenge, fiche A2) ; champs tous facultatifs.
+    // RELEVÉ À 106 : `equipe-collaborateur` (deux gabarits dans un fichier ; pages des collaborateurs, A5a) ;
+    // champs `prenom`, `lien`, `expireLe`, `inviteId`, `memberId` ; `lienExemple` et `jetonHash` facultatifs.
+    // RELEVÉ À 107 : `apporteur-demande-via-page` (pages des collaborateurs, E4a) ; champs requis `prenom`, `avecCoordonnees`, `recueLe`, `demandeId`.
+    // RELEVÉ À 108 : `entreprise-demande-page-relance` (pages des collaborateurs, E7a) ; champs requis : aucun hors `etape`, `submissionId`, `recueLe` déjà connus.
+    expect(tous.length).toBe(108);
   });
 
   it.each(tous.map((g) => g.nom))("%s : tous ses champs requis ont une valeur d'exemple", (nom) => {
