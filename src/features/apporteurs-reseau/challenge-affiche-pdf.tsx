@@ -43,110 +43,148 @@ const c = {
   creme: brandColor("bg"),
   papier: brandColor("paper"),
   sable: brandColor("sand"),
+  bord: brandColor("sand-deep"),
   mocha: brandColor("mocha"),
   mochaTexte: brandColor("mocha-fg"),
   terra: brandColor("terracotta"),
   terraFonce: brandColor("terracotta-deep"),
-  peche: brandColor("terracotta-soft"),
+  peche: "#ffcfb0",
+  doux: brandColor("fg-muted"),
 };
 
+// Mêmes proportions que la maquette validée (marges de 13 mm = 37 pt, hero, cases, calendrier,
+// quatre cartes titrées, encadré, pied).
 const s = StyleSheet.create({
-  page: { backgroundColor: c.creme, fontFamily: F.sans, color: c.mocha, fontSize: 9 },
-  bandeau: {
+  page: { backgroundColor: c.creme, fontFamily: F.sans, color: c.mocha, fontSize: 10.5 },
+  tete: {
     backgroundColor: c.mocha,
-    color: c.mochaTexte,
+    color: "#ffffff",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingVertical: 14,
-    paddingHorizontal: 34,
-    fontSize: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 37,
   },
+  marque: { fontFamily: F.sans, fontWeight: "bold", fontSize: 14 },
   pastille: {
-    backgroundColor: c.peche,
-    color: c.mocha,
-    borderRadius: 12,
-    paddingVertical: 3,
+    borderWidth: 1.5,
+    borderColor: c.peche,
+    color: c.peche,
+    borderRadius: 14,
+    paddingVertical: 4,
     paddingHorizontal: 11,
-    fontFamily: F.sans,
+    fontSize: 9,
     fontWeight: "bold",
+    letterSpacing: 0.8,
+    textTransform: "uppercase",
   },
-  serif: { fontFamily: F.serif },
   hero: {
     backgroundColor: c.terra,
     color: "#ffffff",
-    paddingTop: 34,
-    paddingBottom: 30,
-    paddingHorizontal: 34,
+    paddingTop: 23,
+    paddingBottom: 20,
+    paddingHorizontal: 37,
   },
-  periode: { fontSize: 9.5, fontWeight: "bold", letterSpacing: 1.2, textTransform: "uppercase" },
-  titre: { fontFamily: F.serif, fontSize: 22, marginTop: 8 },
-  montantLigne: { flexDirection: "row", alignItems: "flex-end", marginTop: 10 },
-  montant: { fontFamily: F.serif, fontSize: 84, lineHeight: 1 },
-  mention: { fontFamily: F.serif, fontSize: 26, marginLeft: 8, marginBottom: 8 },
-  section: { paddingHorizontal: 34, marginTop: 17 },
-  h2: { fontFamily: F.serif, fontSize: 15, marginBottom: 8 },
+  sur: {
+    fontSize: 11,
+    fontWeight: "bold",
+    letterSpacing: 1.6,
+    textTransform: "uppercase",
+    color: c.peche,
+  },
+  titre: { fontFamily: F.serif, fontWeight: "bold", fontSize: 21, marginTop: 6 },
+  montantLigne: { flexDirection: "row", alignItems: "flex-end", marginTop: 6 },
+  montant: { fontFamily: F.serif, fontWeight: "bold", fontSize: 84, lineHeight: 1 },
+  mention: {
+    fontFamily: F.serif,
+    fontWeight: "bold",
+    fontSize: 24,
+    marginLeft: 8,
+    marginBottom: 10,
+  },
+  pour: { fontSize: 17, lineHeight: 1.35, marginTop: 9, maxWidth: 454 },
+  pastilleBlanche: { backgroundColor: "#ffffff", color: c.terraFonce, fontWeight: "bold" },
+  corps: { paddingHorizontal: 37, paddingTop: 11 },
+  section: { marginBottom: 11 },
+  h2: { fontFamily: F.serif, fontWeight: "bold", fontSize: 14, marginBottom: 5 },
   cases: { flexDirection: "row", flexWrap: "wrap" },
-  caseVide: {
-    width: 25,
-    height: 34,
+  caseJour: {
+    width: 40.5,
     backgroundColor: c.papier,
     borderWidth: 1,
-    borderColor: c.sable,
-    borderTopWidth: 3.4,
-    borderTopColor: c.terra,
-    borderRadius: 3,
-    marginRight: 6,
+    borderColor: c.bord,
+    borderRadius: 6,
+    overflow: "hidden",
+    marginRight: 6.2,
     marginBottom: 6,
   },
-  seuil: { fontWeight: "bold", fontSize: 11, marginTop: 4 },
+  caseBandeau: { height: 9, backgroundColor: c.terra },
+  caseNumero: { fontWeight: "bold", fontSize: 12, textAlign: "center", paddingVertical: 6 },
+  note: { fontSize: 9.5, color: c.doux, marginTop: 4 },
   etapes: { flexDirection: "row" },
   etape: {
     flex: 1,
     backgroundColor: c.papier,
-    borderWidth: 1,
-    borderColor: c.sable,
-    borderRadius: 6,
-    padding: 10,
-    marginRight: 8,
-    lineHeight: 1.4,
+    borderTopWidth: 6.2,
+    borderTopColor: c.mocha,
+    borderRadius: 8,
+    paddingVertical: 8.5,
+    paddingHorizontal: 10,
+    marginRight: 8.5,
   },
-  etapeFin: { backgroundColor: c.mocha, borderColor: c.mocha, color: c.mochaTexte, marginRight: 0 },
-  etapeTitre: { fontWeight: "bold", fontSize: 10, marginBottom: 3 },
+  etapeFin: {
+    backgroundColor: c.mocha,
+    borderTopColor: c.terra,
+    color: "#ffffff",
+    marginRight: 0,
+  },
+  quand: {
+    fontSize: 9,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    color: c.terra,
+  },
+  quandFin: { color: c.peche },
+  etapeTexte: { fontSize: 10.5, lineHeight: 1.35, marginTop: 5 },
   cartes: { flexDirection: "row", flexWrap: "wrap" },
   carte: {
-    width: "48.5%",
+    width: "48.7%",
     backgroundColor: c.sable,
-    borderRadius: 6,
-    padding: 11,
-    marginBottom: 8,
-    lineHeight: 1.4,
-    fontSize: 9.5,
-  },
-  rassurance: {
-    marginHorizontal: 34,
-    marginTop: 12,
-    borderWidth: 1.7,
-    borderColor: c.terra,
-    borderRadius: 6,
-    padding: 12,
-    fontWeight: "bold",
+    borderRadius: 8,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    marginBottom: 6,
     fontSize: 10.5,
-    lineHeight: 1.4,
+    lineHeight: 1.35,
   },
+  carteTitre: { fontWeight: "bold", fontSize: 11.5, marginBottom: 2 },
+  libre: {
+    marginHorizontal: 37,
+    borderWidth: 2,
+    borderColor: c.terra,
+    borderRadius: 8,
+    backgroundColor: c.papier,
+    paddingVertical: 9,
+    paddingHorizontal: 14,
+  },
+  libreTitre: { fontFamily: F.serif, fontWeight: "bold", fontSize: 14, color: c.terraFonce },
+  libreTexte: { fontSize: 10.5, lineHeight: 1.4, marginTop: 3 },
   pied: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
     backgroundColor: c.mocha,
-    color: c.mochaTexte,
+    color: "#e8ded2",
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingVertical: 14,
-    paddingHorizontal: 34,
-    fontSize: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 37,
+    fontSize: 9,
+    lineHeight: 1.45,
   },
+  piedGras: { color: "#ffffff", fontWeight: "bold" },
 });
 
 const t = (v: string): string => txt(v);
@@ -159,62 +197,78 @@ export function AffichePdf({
   const montant = separerMontant(m.hero.montant);
   return (
     <Document title={t(`${m.hero.titre} — ${m.entete.maison}`)} author={t(m.entete.maison)}>
-      <Page size="A4" style={s.page} wrap={false}>
-        <View style={s.bandeau}>
-          <Text style={s.serif}>{t(m.entete.maison)}</Text>
+      <Page size="A4" style={s.page}>
+        <View style={s.tete}>
+          <Text style={s.marque}>{t(m.entete.maison)}</Text>
           <Text style={s.pastille}>{t(m.entete.surtitre)}</Text>
         </View>
         <View style={s.hero}>
-          <Text style={s.periode}>{t(m.hero.periode)}</Text>
+          <Text style={s.sur}>{t(m.hero.periode)}</Text>
           <Text style={s.titre}>{t(m.hero.titre)}</Text>
           <View style={s.montantLigne}>
             <Text style={s.montant}>{t(montant.valeur)}</Text>
             {montant.mention ? <Text style={s.mention}>{t(montant.mention)}</Text> : null}
           </View>
+          <Text style={s.pour}>
+            {t(m.hero.pour.avant)}{" "}
+            <Text style={s.pastilleBlanche}> {t(m.hero.pour.pastille)} </Text>{" "}
+            {t(m.hero.pour.apres)}
+          </Text>
         </View>
-        <View style={s.section}>
-          <Text style={s.h2}>{L.condition}</Text>
-          {m.seuil.dessiner ? (
-            <View style={s.cases}>
-              {Array.from({ length: m.seuil.nombre }, (_, i) => (
-                <View key={i} style={s.caseVide} />
+        <View style={s.corps}>
+          <View style={s.section}>
+            <Text style={s.h2}>{L.condition}</Text>
+            {m.seuil.dessiner ? (
+              <View style={s.cases}>
+                {Array.from({ length: m.seuil.nombre }, (_, i) => (
+                  <View key={i} style={s.caseJour}>
+                    <View style={s.caseBandeau} />
+                    <Text style={s.caseNumero}>{i + 1}</Text>
+                  </View>
+                ))}
+              </View>
+            ) : null}
+            <Text style={s.note}>{t(m.seuil.note)}</Text>
+          </View>
+          <View style={s.section}>
+            <Text style={s.h2}>{L.calendrier}</Text>
+            <View style={s.etapes}>
+              {m.etapes.map((e) => {
+                const fin = e.numero === m.etapes.length;
+                return (
+                  <View key={e.numero} style={fin ? [s.etape, s.etapeFin] : s.etape}>
+                    <Text style={fin ? [s.quand, s.quandFin] : s.quand}>{t(e.quand)}</Text>
+                    <Text style={s.etapeTexte}>{t(e.texte)}</Text>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+          <View style={s.section}>
+            <Text style={s.h2}>{L.bonASavoir}</Text>
+            <View style={s.cartes}>
+              {m.cartes.map((k, i) => (
+                <View key={k.cle} style={[s.carte, i % 2 === 0 ? { marginRight: "2.6%" } : {}]}>
+                  <Text style={s.carteTitre}>{t(k.titre)}</Text>
+                  <Text>{t(k.texte)}</Text>
+                </View>
               ))}
             </View>
-          ) : null}
-          <Text style={s.seuil}>{t(m.seuil.texte)}</Text>
-        </View>
-        <View style={s.section}>
-          <Text style={s.h2}>{L.calendrier}</Text>
-          <View style={s.etapes}>
-            {m.etapes.map((e) => (
-              <View
-                key={e.numero}
-                style={e.numero === m.etapes.length ? [s.etape, s.etapeFin] : s.etape}
-              >
-                <Text style={s.etapeTitre}>
-                  {e.numero}. {t(e.titre)}
-                </Text>
-                <Text>{t(e.texte)}</Text>
-              </View>
-            ))}
           </View>
         </View>
-        <View style={s.section}>
-          <Text style={s.h2}>{L.bonASavoir}</Text>
-          <View style={s.cartes}>
-            {m.cartes.map((k, i) => (
-              <Text key={k.cle} style={[s.carte, i % 2 === 0 ? { marginRight: "3%" } : {}]}>
-                {t(k.texte)}
-              </Text>
-            ))}
-          </View>
+        <View style={s.libre}>
+          <Text style={s.libreTitre}>{t(m.rassurance.titre)}</Text>
+          <Text style={s.libreTexte}>{t(m.rassurance.texte)}</Text>
         </View>
-        <Text style={s.rassurance}>{t(m.rassurance)}</Text>
-        <View style={s.pied} fixed>
-          <Text>{t(m.pied)}</Text>
-          <Text>
-            {L.question} {L.contact}
-          </Text>
+        <View style={s.pied}>
+          <View>
+            <Text style={s.piedGras}>{t(m.pied.titre)}</Text>
+            <Text>{t(m.pied.texte)}</Text>
+          </View>
+          <View>
+            <Text style={[s.piedGras, { textAlign: "right" }]}>{L.question}</Text>
+            <Text>{L.contact}</Text>
+          </View>
         </View>
       </Page>
     </Document>
