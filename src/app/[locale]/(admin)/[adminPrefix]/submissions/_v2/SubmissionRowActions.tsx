@@ -112,6 +112,10 @@ export function SubmissionRowActions({
       if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
         const m = (res as { message?: unknown }).message;
         if (typeof m === "string") setError(m);
+      } else if (res && typeof res === "object") {
+        // Succès avec une consigne à lire (ex. échange Calendly prévu à décommander).
+        const av = (res as { ok?: unknown; avertissement?: unknown }).avertissement;
+        if ((res as { ok?: unknown }).ok === true && typeof av === "string" && av) setError(av);
       }
       router.refresh();
     });

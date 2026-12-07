@@ -116,6 +116,21 @@ describe("corbeille", () => {
     expect(r.ok).toBe(true);
     expect(r.details).toEqual([{ id: A, ok: true }]);
   });
+  it("🔴 le lot écarte les doublons : une fiche passée deux fois n'est traitée qu'une fois", async () => {
+    const r = await bulkCorbeilleCandidatsAction([A, A]);
+    expect(r.details).toEqual([{ id: A, ok: true }]);
+    expect(updateMany).toHaveBeenCalledTimes(1);
+  });
+  it("🔴 le lot : l'échec d'une fiche n'interrompt pas les suivantes, et rend { id, ok, raison }", async () => {
+    const B = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+    lock.mockRejectedValueOnce(new Error("base indisponible"));
+    const r = await bulkCorbeilleCandidatsAction([A, B]);
+    expect(r.ok).toBe(false);
+    expect(r.details).toHaveLength(2);
+    expect(r.details[0]).toMatchObject({ id: A, ok: false });
+    expect(r.details[0]?.raison).toMatch(/réessayez/);
+    expect(r.details[1]).toEqual({ id: B, ok: true });
+  });
   it("la restauration journalise submission.restored, seulement si la fiche était à la corbeille", async () => {
     expect(await restoreSubmissionAction(A)).toEqual({ ok: true });
     const trace = logCreate.mock.calls[0]?.[0] as { data: Record<string, unknown> };

@@ -29,6 +29,7 @@ import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien, bilanDesPieces, piecesDuContratSigne } from "./documents-joints";
 import { lireChallengeDuMois } from "./challenge-donnees";
 import { lireDossier } from "./donnees";
+import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { alerterContresignature } from "./alerte-telegram";
 import { apercu } from "./apercu-envoi";
 import { piecesApercuContresignature, piecesApercuRenvoiContrat } from "./pieces-apercu";
@@ -1393,17 +1394,30 @@ export async function ouvrirDossierManuel(e: {
   const candidature = trouvee && !relie ? trouvee : null;
   let a: { id: string };
   try {
-    a = await prisma.apporteurReseau.create({
-      data: {
-        ...(candidature ? { submissionId: candidature.id } : {}),
-        prenom: encryptPii(e.prenom.trim()),
-        nom: encryptPii(e.nom.trim()),
-        email: encryptPii(email),
-        emailHash: hash,
-        telephone: e.telephone?.trim() ? encryptPii(e.telephone.trim()) : null,
+    // Même transaction et même verrou de ligne que l'ouverture depuis la candidature : la fiche
+    // liée ne part pas à la corbeille ou à l'effacement pendant la création, et une fiche (liée ou
+    // de même empreinte) restée à la corbeille en sort.
+    a = await prisma.$transaction(
+      async (tx) => {
+        if (candidature) {
+          await tx.$queryRaw`SELECT id FROM submissions WHERE id = ${candidature.id}::uuid FOR UPDATE`;
+        }
+        const cree = await tx.apporteurReseau.create({
+          data: {
+            ...(candidature ? { submissionId: candidature.id } : {}),
+            prenom: encryptPii(e.prenom.trim()),
+            nom: encryptPii(e.nom.trim()),
+            email: encryptPii(email),
+            emailHash: hash,
+            telephone: e.telephone?.trim() ? encryptPii(e.telephone.trim()) : null,
+          },
+          select: { id: true },
+        });
+        await sortirCandidatDeLaCorbeille(tx, cree.id);
+        return cree;
       },
-      select: { id: true },
-    });
+      { timeout: 15_000 },
+    );
   } catch (err) {
     // Deux clics, deux onglets : l'adresse vient d'être prise (unicité de `emailHash`).
     const doublon = await prisma.apporteurReseau.findUnique({

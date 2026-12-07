@@ -593,14 +593,20 @@ export async function bulkCorbeilleCandidatsAction(ids: string[]): Promise<{
     };
   }
   const details: { id: string; ok: boolean; raison?: string; avertissement?: string }[] = [];
-  for (const id of parsed.data) {
-    const r = await mettreUneFicheALaCorbeille(userId, id);
-    details.push({
-      id,
-      ok: r.ok,
-      ...(r.message ? { raison: r.message } : {}),
-      ...(r.avertissement ? { avertissement: r.avertissement } : {}),
-    });
+  // Doublons écartés ; un échec isolé n'interrompt pas le lot (comme `bulkEffacerCandidatsAction`).
+  for (const id of new Set(parsed.data)) {
+    try {
+      const r = await mettreUneFicheALaCorbeille(userId, id);
+      details.push({
+        id,
+        ok: r.ok,
+        ...(r.message ? { raison: r.message } : {}),
+        ...(r.avertissement ? { avertissement: r.avertissement } : {}),
+      });
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "bulkCorbeilleCandidatsAction" } });
+      details.push({ id, ok: false, raison: "Mise à la corbeille impossible : réessayez." });
+    }
   }
   if (details.some((d) => d.ok)) rafraichirApresCorbeille();
   return { ok: details.every((d) => d.ok), details };
