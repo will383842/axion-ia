@@ -75,6 +75,7 @@ import {
   avecConsigneLisibiliteV2,
   type PorteeLisibiliteV2,
 } from "@/server/content-gen/brand/consigne-lisibilite";
+import { avecConsigneConviction } from "@/server/content-gen/brand/guide-conviction";
 
 // ─── Blocs brand voice par persona ───────────────────────────────────────────
 
@@ -167,14 +168,19 @@ export function injectBrandVoice(
 ): string {
   // Lisibilité V2 (CONTENU_LISIBILITE_V2) : ajoutée à la FIN, y compris quand la persona est déjà là.
   // Éteint, `avecConsigneLisibiliteV2` rend le prompt tel quel : identique à l'existant.
+  // Guide de conviction (CONTENU_GUIDE_CONVICTION_V1) : ajouté APRÈS la lisibilité. Éteint, rend le prompt tel quel.
   if (systemPrompt.includes("PERSONA & BRAND VOICE")) {
-    return avecConsigneLisibiliteV2(systemPrompt, contentType, process.env, portee);
+    return avecConsigneConviction(
+      avecConsigneLisibiliteV2(systemPrompt, contentType, process.env, portee),
+    );
   }
-  return avecConsigneLisibiliteV2(
-    `${systemPrompt}\n\n${BV_MANON_CONSULTANTE}`,
-    contentType,
-    process.env,
-    portee,
+  return avecConsigneConviction(
+    avecConsigneLisibiliteV2(
+      `${systemPrompt}\n\n${BV_MANON_CONSULTANTE}`,
+      contentType,
+      process.env,
+      portee,
+    ),
   );
 }
 
