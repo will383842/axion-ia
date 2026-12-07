@@ -22,6 +22,7 @@ vi.mock("@/features/admin-rendezvous/issue-apporteur-actions", () => ({
 }));
 
 import { BoutonContratLigne } from "../BoutonContratLigne";
+import { AnnonceContratListe } from "../AnnonceContratListe";
 
 beforeEach(() => {
   cleanup();
@@ -72,5 +73,22 @@ describe("BoutonContratLigne", () => {
     fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
     expect(envoyer).not.toHaveBeenCalled();
     expect(apercu).not.toHaveBeenCalled();
+  });
+
+  it("après l'envoi, la confirmation reste au niveau de la liste même si la ligne disparaît", async () => {
+    const { unmount } = render(
+      <>
+        <AnnonceContratListe />
+        <BoutonContratLigne calendlyEventId="evt_9" nom="Jeanne Martin" />
+      </>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer le contrat" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voir l'aperçu de l'e-mail" }));
+    fireEvent.click(await screen.findByRole("button", { name: /Confirmer/ }));
+    await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
+    const zone = await screen.findByTestId("annonce-contrat-liste");
+    await waitFor(() => expect(zone.textContent).toContain("Dossier ouvert. Lien envoyé."));
+    expect(zone.getAttribute("role")).toBe("status");
+    unmount();
   });
 });

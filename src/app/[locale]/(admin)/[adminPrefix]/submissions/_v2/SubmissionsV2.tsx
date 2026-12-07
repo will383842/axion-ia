@@ -28,6 +28,7 @@ import {
   listApporteursParEtapeAction,
 } from "@/features/admin-submissions/actions";
 import { SubmissionFilters } from "../SubmissionFilters";
+import { AnnonceContratListe } from "@/components/admin/contacts/AnnonceContratListe";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -341,7 +342,7 @@ export async function SubmissionsV2({
     ? [
         {
           value: "tous",
-          label: "Tous",
+          label: "Toutes les étapes",
           href: hrefEtape(null),
           count: Object.values(parEtape.compteurs).reduce((a, b) => a + b, 0),
         },
@@ -425,6 +426,11 @@ export async function SubmissionsV2({
             calendlyEventId={echangeRetenuId}
             nom={[prenom, nom].filter(Boolean).join(" ") || "ce candidat"}
           />
+        ) : null}
+        {etape.type === "retenu-sans-contrat" && peutEnvoyerContrat && !echangeRetenuId ? (
+          <Link href={lienDetail(s)} className="admin-link relative z-[2] self-start">
+            Envoyer depuis la fiche
+          </Link>
         ) : null}
         {etape.type === "retenu-sans-contrat" && !peutEnvoyerContrat ? (
           <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
@@ -568,6 +574,7 @@ export async function SubmissionsV2({
       <div className="mb-[var(--space-admin-4)]">
         <AdminFilterTabs options={tabOptions} current={currentTab} label="Vue" />
       </div>
+      {parEtape ? <AnnonceContratListe /> : null}
       {parEtape ? (
         <div className="mb-[var(--space-admin-4)]">
           <AdminFilterTabs options={etapeOptions} current={groupeCourant ?? "tous"} label="Étape" />

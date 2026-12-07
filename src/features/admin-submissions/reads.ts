@@ -248,8 +248,8 @@ const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>)
  * laisse vingt ans de marge, et le jour où il serait atteint la liste serait
  * TRONQUÉE, pas fausse.
  *
- * Avec une recherche libre, les lignes restent à plat (la recherche se fait en
- * mémoire sur le texte déchiffré), comme avant.
+ * Avec une recherche libre, on filtre d'abord en mémoire (texte déchiffré), puis on
+ * regroupe de la même façon : les compteurs comptent des personnes.
  */
 export async function listerPersonnesApporteurs(
   parsed: ListSubmissionsInput,
@@ -263,15 +263,17 @@ export async function listerPersonnesApporteurs(
     select: SELECT_LISTE,
   });
 
-  if (searchQ) {
-    return lignes.map(mapRow).filter((r) => matchSubmissionSearch(r, searchQ));
-  }
+  // Avec une recherche, on filtre d'abord les lignes (texte déchiffré), puis on
+  // regroupe par personne comme sans recherche : les compteurs comptent des personnes.
+  const retenues = searchQ
+    ? lignes.filter((l) => matchSubmissionSearch(mapRow(l), searchQ))
+    : lignes;
 
   // Clé : l'empreinte quand elle existe, l'identifiant sinon. 🔑 Se replier
   // sur l'id isole la ligne au lieu de la confondre avec les autres orphelines
   // — une personne de trop vaut mieux que deux personnes fondues en une.
-  const groupes = new Map<string, typeof lignes>();
-  for (const l of lignes) {
+  const groupes = new Map<string, typeof retenues>();
+  for (const l of retenues) {
     const cle = l.contactEmailHash ?? `id:${l.id}`;
     const g = groupes.get(cle);
     if (g) g.push(l);

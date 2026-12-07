@@ -37,6 +37,7 @@ export function BoutonOuvrirDossierContrat({
   secondaire = false,
   creerAvant = false,
   onDemarre,
+  onEnvoye,
 }: {
   readonly calendlyEventId: string;
   readonly libelle?: string;
@@ -44,6 +45,8 @@ export function BoutonOuvrirDossierContrat({
   readonly creerAvant?: boolean;
   /** Appelé au lancement de la création : le parent garde alors le parcours monté. */
   readonly onDemarre?: () => void;
+  /** Appelé après un envoi réussi, avec le message du serveur (la liste le garde affiché). */
+  readonly onEnvoye?: (message: string) => void;
 }): React.ReactElement {
   const router = useRouter();
   const [apercu, setApercu] = useState<ApercuContratApporteur | null>(null);
@@ -97,6 +100,7 @@ export function BoutonOuvrirDossierContrat({
       if (r.etat === "ok") {
         setEnvoye(true);
         setRetour(r);
+        onEnvoye?.(r.message);
         router.refresh();
       } else if (r.etat === "erreur" && ficheCreee) {
         setRetour({ etat: "erreur", message: avecFicheCreee(r.message) });

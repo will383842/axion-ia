@@ -10,11 +10,11 @@
 //
 // L'étape suit le parcours, et rien d'autre :
 //
-//   Candidat → Lien envoyé → Échange réservé → Échange fait → Retenu →
+//   Candidat → Lien envoyé le JJ/MM → Échange réservé → Échange fait → Retenu →
 //   Contrat envoyé le JJ/MM → Dossier signé (à vérifier) →
 //   Contrat contresigné le JJ/MM ; ou Non retenu / Absent.
 //
-// « Lien envoyé » : le lien de réservation de l'échange est parti, la personne
+// « Lien envoyé le JJ/MM » (mot de Will, 2026-10-07 ; ex-« Invité ») : le lien de réservation de l'échange est parti, la personne
 // n'a pas encore réservé. Tout le monde ne le reçoit pas : qui ne l'a jamais
 // reçu reste « Candidat », et la RAISON s'affiche en petit dessous quand une
 // donnée existante la dit (dossier à compléter, opposition, refus de l'envoi
@@ -213,7 +213,7 @@ export function libelleEtapeSuivi(e: EtapeSuivi): string {
     case "candidat":
       return "Candidat";
     case "lien-envoye":
-      return `Invité le ${jourMois(e.le)}${e.annule ? " · échange annulé" : ""}`;
+      return `Lien envoyé le ${jourMois(e.le)}${e.annule ? " · échange annulé" : ""}`;
     case "echange-reserve":
       return e.le ? `Échange réservé le ${jourMois(e.le)}` : "Échange réservé";
     case "echange-fait":
@@ -313,8 +313,9 @@ export function groupeEtape(e: EtapeSuivi): GroupeEtape {
     case "retenu":
       return "a-envoyer";
     case "echange-reserve":
-    case "echange-reporte":
       return "echanges-a-venir";
+    // Un report n'a pas encore de nouveau créneau : c'est une action à faire.
+    case "echange-reporte":
     case "echange-fait":
     case "absent":
       return "a-noter";
