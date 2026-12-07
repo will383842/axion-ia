@@ -142,14 +142,14 @@ export interface PointCarteMembre {
   afficherVille: boolean;
   locationLabel: string | null;
   departmentCode: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export function listMapPoints(): Promise<PointCarteMembre[]> {
   return ouVide<PointCarteMembre[]>([], async () => {
     const l = await prisma.teamMember.findMany({
-      where: { ...PUBLIE, showOnMap: true, latitude: { not: null }, longitude: { not: null } },
+      where: { ...PUBLIE, showOnMap: true },
       select: {
         slug: true,
         firstName: true,
@@ -163,10 +163,7 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
       },
       orderBy: [{ sortOrder: "asc" }, { firstName: "asc" }],
     });
-    return l.filter(
-      (p): p is typeof p & { latitude: number; longitude: number } =>
-        p.latitude !== null && p.longitude !== null,
-    );
+    return l;
   });
 }
 
