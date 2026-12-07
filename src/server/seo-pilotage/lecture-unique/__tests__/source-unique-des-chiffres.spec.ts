@@ -44,6 +44,32 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     ],
   },
   {
+    nom: "dépenses (SQL brut FROM cost_ledger)",
+    re: /FROM\s+"?cost_ledger"?/,
+    canoniques: [],
+    // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
+    dette: [
+      "src/server/content-gen/providers/blog-claude-ledger.ts",
+      "src/server/content-gen/plan-365/plan-365-io.ts",
+      "src/server/seo-pilotage/alertes/tache.ts",
+    ],
+  },
+  {
+    nom: "dépenses (costLedger.findMany sommé côté JS)",
+    re: /costLedger\.findMany\b/,
+    canoniques: [],
+    dette: [
+      "src/server/content-gen/chaine/vue-console-io.ts",
+      "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
+    ],
+  },
+  {
+    nom: "clics Google (SQL brut FROM gsc_page_jours)",
+    re: /FROM\s+"?gsc_page_jours"?/,
+    canoniques: [],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
@@ -89,7 +115,7 @@ describe("source unique des chiffres", () => {
         expect(perimes, "Retire-les de la dette : le calcul a été redirigé.").toEqual([]);
       });
 
-      it("le module canonique porte bien le calcul", () => {
+      it.skipIf(m.canoniques.length === 0)("le module canonique porte bien le calcul", () => {
         for (const c of m.canoniques) expect(contenant).toContain(c);
       });
     });

@@ -22,7 +22,8 @@ export interface DashboardKpis {
   readonly published7d: number;
   readonly failed7d: number;
   readonly pendingReview: number;
-  readonly costSpent7dUsd: number;
+  /** `null` = lecture impossible (jamais 0 $ : une panne n'est pas une absence de dépense). */
+  readonly costSpent7dUsd: number | null;
   readonly avgQualityScore7d: number | null;
   readonly plagiarismBlocks7d: number;
   readonly activeQueue: {
@@ -95,7 +96,7 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
       0,
     ),
     safeCount(prisma.reviewQueue.count({ where: { status: "pending" } }), 0),
-    safeCount(lireDepensesUsd(prisma, { depuis: sevenDaysAgo }), 0),
+    safeCount<number | null>(lireDepensesUsd(prisma, { depuis: sevenDaysAgo }), null),
     safeCount(
       prisma.contentGenJob.aggregate({
         _avg: { qualityScore: true },
