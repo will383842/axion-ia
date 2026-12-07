@@ -40,7 +40,8 @@ import { finDuNiemeJourParis } from "./regles";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
-import { versReservationProvisoire } from "./regle-attribution";
+import { optionsFenetre, versReservationProvisoire } from "./regle-attribution";
+import { lireFenetrePage, lireFenetrePageDuRendezVous, type DbFenetre } from "./fenetre-page";
 import {
   type MotifRendezVousRefuse,
   finDeProtectionRendezVous,
@@ -102,6 +103,10 @@ const MESSAGES_MOTIF: Readonly<Record<MotifRendezVousRefuse, string>> = {
     "Ce rendez-vous a été pris plus de 60 jours après la saisie : la réservation était terminée.",
   pas_encore_tenu: "Ce rendez-vous n'a pas encore eu lieu : on ne valide qu'un rendez-vous tenu.",
   tenu_avant_prise: "La date du rendez-vous tenu précède sa prise : saisie incohérente.",
+  tenu_avant_declaration:
+    "Ce rendez-vous a eu lieu avant la déclaration : il ne la valide pas (avenant Demandes reçues par votre page).",
+  non_fixe_a_l_avance:
+    "Ce rendez-vous n'a pas été fixé à l'avance : il ne valide pas la déclaration (avenant Demandes reçues par votre page).",
 };
 
 export function messageMotifRefuse(motif: MotifRendezVousRefuse): string {
@@ -337,6 +342,12 @@ export async function validerParRendezVous(
           reserveeJusquAt: reservation.reserveeJusquAt,
           prisAt,
           tenuAt,
+          // E9b : la levée ne vaut que pour la visio réservée par Calendly et rattachée à la demande.
+          fenetrePage: await lireFenetrePageDuRendezVous(
+            p.id,
+            e.rendezVousCle,
+            tx as unknown as DbFenetre,
+          ),
           maintenant,
         });
         if (!recevable.ok) throw new Refus(MESSAGES_MOTIF[recevable.motif]);
@@ -378,11 +389,14 @@ export async function validerParRendezVous(
         // elle ne peut être que conservée en attente, jamais validée contre la Société. Évalué à la
         // date de réception : c'est l'antériorité qui compte, pas l'état du jour.
         const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+        // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
+        const fenetreDemande = await lireFenetrePage(p.id, tx as unknown as DbFenetre);
         if (
           await priseEnChargeSocieteOccupe(
             { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
             p.recueAt,
             tx as unknown as DbSociete,
+            optionsFenetre(fenetreDemande, p.recueAt),
           )
         )
           throw new Refus(MESSAGE_SOCIETE_PREMIERE);

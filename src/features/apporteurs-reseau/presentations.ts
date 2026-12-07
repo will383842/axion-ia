@@ -54,7 +54,13 @@ import { idsPriseDeContactRebondie } from "./rebonds";
 import { presentationOccupe, versReservationProvisoire } from "./regle-attribution";
 import { ajouterMois, finDeProtection } from "./regles";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
-import { finReservation, regleDe, type RegleAttribution } from "./regle-attribution";
+import {
+  finReservation,
+  optionsFenetre,
+  regleDe,
+  type FenetrePage,
+  type RegleAttribution,
+} from "./regle-attribution";
 import {
   enregistrerReservation,
   lireIdsEnGrace,
@@ -69,6 +75,7 @@ import { avoirEuUneFinDOccupationDepuisLEcartement } from "./file-attente-rang-s
 import { ordreDeFile } from "./file-attente-regles";
 import { MESSAGE_SOCIETE_PREMIERE } from "./validation-rendez-vous";
 import { lireAutresOccupants, priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
 
 // ── Signalements avant de répondre ───────────────────────────────────────
 
@@ -79,8 +86,8 @@ export type Signalement =
       statut: "reservee" | "confirmee";
       jusquAu: Date | null;
     }
-  | { type: "facture_recente"; nombre: number }
-  | { type: "devis_recent"; nombre: number }
+  | { type: "facture_recente"; nombre: number; posterieureA?: Date }
+  | { type: "devis_recent"; nombre: number; posterieurA?: Date }
   | { type: "devis_signe_non_facture"; nombre: number };
 
 /** Un devis signé est-il entièrement facturé ? (factures hors avoirs, brouillons et annulées) */
@@ -104,6 +111,8 @@ export async function lireSignalements(
   saufId?: string,
   /** Contrat 2.6 : l'établissement visé ; absent = toute l'entreprise (comportement d'avant). */
   etablissement: Etablissement = { siret: null, entreprise: false, exclus: [] },
+  /** E9b : demande venue d'une page ; les devis et factures émis APRÈS cette date sont signalés inopposables. */
+  fenetre?: { ouverteAt: Date },
 ): Promise<Signalement[]> {
   const out: Signalement[] = [];
   const enGrace = await lireIdsEnGrace(maintenant);
@@ -158,38 +167,66 @@ export async function lireSignalements(
   }
   const clientId = { in: clients.map((c) => c.id) };
   if (clients.length === 0) return out;
-  const [factures, devisRecents, devisSignes] = await Promise.all([
-    prisma.factureFormation.count({
-      where: {
-        clientId,
-        avoirDeId: null,
-        statut: { in: [...STATUTS_FACTURE_EMISE] },
-        emiseAt: { gte: ajouterMois(maintenant, -24) },
-      },
-    }),
-    prisma.devis.count({
-      where: {
-        clientId,
-        statut: { not: "brouillon" },
-        OR: [
-          { sentAt: { gte: ajouterMois(maintenant, -6) } },
-          { sentAt: null, createdAt: { gte: ajouterMois(maintenant, -6) } },
-        ],
-      },
-    }),
-    prisma.devis.findMany({
-      where: { clientId, acceptedAt: { not: null } },
-      select: {
-        montantTotalHtCents: true,
-        facturesFormation: {
-          where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
-          select: { montantHtCents: true },
+  const ouverteAt = fenetre?.ouverteAt;
+  const [factures, devisRecents, facturesPosterieures, devisPosterieurs, devisSignes] =
+    await Promise.all([
+      prisma.factureFormation.count({
+        where: {
+          clientId,
+          avoirDeId: null,
+          statut: { in: [...STATUTS_FACTURE_EMISE] },
+          emiseAt: { gte: ajouterMois(maintenant, -24) },
         },
-      },
-    }),
-  ]);
-  if (factures > 0) out.push({ type: "facture_recente", nombre: factures });
-  if (devisRecents > 0) out.push({ type: "devis_recent", nombre: devisRecents });
+      }),
+      prisma.devis.count({
+        where: {
+          clientId,
+          statut: { not: "brouillon" },
+          OR: [
+            { sentAt: { gte: ajouterMois(maintenant, -6) } },
+            { sentAt: null, createdAt: { gte: ajouterMois(maintenant, -6) } },
+          ],
+        },
+      }),
+      ouverteAt
+        ? prisma.factureFormation.count({
+            where: {
+              clientId,
+              avoirDeId: null,
+              statut: { in: [...STATUTS_FACTURE_EMISE] },
+              emiseAt: { gt: ouverteAt },
+            },
+          })
+        : Promise.resolve(0),
+      ouverteAt
+        ? prisma.devis.count({
+            where: {
+              clientId,
+              statut: { not: "brouillon" },
+              OR: [{ sentAt: { gt: ouverteAt } }, { sentAt: null, createdAt: { gt: ouverteAt } }],
+            },
+          })
+        : Promise.resolve(0),
+      prisma.devis.findMany({
+        where: { clientId, acceptedAt: { not: null } },
+        select: {
+          montantTotalHtCents: true,
+          facturesFormation: {
+            where: { avoirDeId: null, statut: { notIn: ["brouillon", "annulee"] } },
+            select: { montantHtCents: true },
+          },
+        },
+      }),
+    ]);
+  // E9b : les émis après la transmission restent AFFICHÉS, mais à part et marqués inopposables.
+  const facturesAvant = Math.max(0, factures - facturesPosterieures);
+  const devisAvant = Math.max(0, devisRecents - devisPosterieurs);
+  if (facturesAvant > 0) out.push({ type: "facture_recente", nombre: facturesAvant });
+  if (devisAvant > 0) out.push({ type: "devis_recent", nombre: devisAvant });
+  if (ouverteAt && facturesPosterieures > 0)
+    out.push({ type: "facture_recente", nombre: facturesPosterieures, posterieureA: ouverteAt });
+  if (ouverteAt && devisPosterieurs > 0)
+    out.push({ type: "devis_recent", nombre: devisPosterieurs, posterieurA: ouverteAt });
   const nonFactures = devisSignes.filter((d) =>
     devisSigneNonFacture({
       montantTotalHtCents: d.montantTotalHtCents,
@@ -200,6 +237,17 @@ export async function lireSignalements(
   return out;
 }
 
+/** E9b : « — postérieur à la transmission du JJ/MM : inopposable (avenant …) », heure de Paris. */
+function suffixePosterieur(d: Date | undefined): string {
+  if (!d) return "";
+  const jj = d.toLocaleDateString("fr-FR", {
+    day: "2-digit",
+    month: "2-digit",
+    timeZone: "Europe/Paris",
+  });
+  return ` — postérieur à la transmission du ${jj} : inopposable (avenant Demandes reçues par votre page)`;
+}
+
 export function libelleSignalement(s: Signalement): string {
   switch (s.type) {
     case "deja_presentee":
@@ -207,9 +255,9 @@ export function libelleSignalement(s: Signalement): string {
         ? `Déjà présentée par ${s.apporteur} (en attente de réponse)`
         : `Déjà présentée par ${s.apporteur}, protégée${s.jusquAu ? ` jusqu'au ${dateCourte(s.jusquAu)}` : ""}`;
     case "facture_recente":
-      return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois`;
+      return `Déjà cliente : ${s.nombre} facture(s) ces 24 derniers mois${suffixePosterieur(s.posterieureA)}`;
     case "devis_recent":
-      return `${s.nombre} devis émis ces 6 derniers mois`;
+      return `${s.nombre} devis émis ces 6 derniers mois${suffixePosterieur(s.posterieurA)}`;
     case "devis_signe_non_facture":
       return `${s.nombre} devis signé(s) pas encore entièrement facturé(s)`;
   }
@@ -304,7 +352,7 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
 export async function creerPresentation(
   s: SaisiePresentation,
   maintenant: Date = new Date(),
-  options: { refuserSiFerme?: boolean } = {},
+  options: { refuserSiFerme?: boolean; fenetrePage?: FenetrePage | null } = {},
 ): Promise<
   | {
       ok: true;
@@ -420,6 +468,7 @@ export async function creerPresentation(
         { siren, siret, entreprise: entiere },
         recueAt,
         tx as unknown as DbSociete,
+        optionsFenetre(options.fenetrePage, recueAt),
       );
       const c = await tx.presentationEntreprise.create({
         data: {
@@ -742,6 +791,9 @@ async function refusBienRecu(
   // G (art. 3.5) : une prise en charge VIVANTE de la Société occupe le périmètre ; « Bien reçu »
   // laisserait l'apporteur et la Société sur la même entreprise.
   const perimetre = (await lireEtablissements([presentationId])).get(presentationId)!;
+  // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
+  const fenetre = await lireFenetrePage(presentationId, db as unknown as DbFenetre);
+  const optionsPage = optionsFenetre(fenetre, p.recueAt);
   // Le verrou advisory par SIREN est pris par l'appelant, en toute première requête de la
   // transaction (`appliquerReponse`) : pris ici, après une lecture, il serait posé sur un snapshot figé.
   if (
@@ -749,6 +801,7 @@ async function refusBienRecu(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
       maintenant,
       db as unknown as DbSociete,
+      optionsPage,
     )
   )
     return MESSAGE_PRISE_EN_CHARGE_SOCIETE;
@@ -759,6 +812,7 @@ async function refusBienRecu(
       { siren: p.siren, siret: perimetre.siret, entreprise: perimetre.entreprise },
       p.recueAt,
       db as unknown as DbSociete,
+      optionsPage,
     )
   )
     return MESSAGE_SOCIETE_PREMIERE;

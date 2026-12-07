@@ -67,6 +67,7 @@ import { alerterConflitRattrapage, rattrapageEnConflit } from "./conflit-rattrap
 import { envoyer } from "./envois";
 import { passerFileAttente } from "./file-attente";
 import { priseEnChargeSocieteOccupe, type DbSociete } from "./occupation";
+import { lireFenetrePage, type DbFenetre } from "./fenetre-page";
 import { passerPrisesEnCharge } from "./prise-en-charge-societe";
 import { noterDocumentsRemis } from "./annexes-versions";
 import { annexesDeLEnvoiDuLien } from "./documents-joints";
@@ -78,6 +79,7 @@ import {
   dateEffetAvenant,
   DELAI_MINIMAL_BASCULE_JOURS,
   finDeProtectionRendezVous,
+  optionsFenetre,
   reservationOccupe,
 } from "./regle-attribution";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
@@ -312,6 +314,8 @@ export function presentationPourEtablissement<T extends PresentationProtegee>(
   siret: string | null,
   /** L7 : date d'émission du devis, pour la SEULE validation d'une réservation (jamais la commission). */
   devisEmisAt?: Date | null,
+  /** E9b : présentations dont une fenêtre de page rend ce devis inopposable (sa date d'émission est ignorée). */
+  devisInopposablePour?: ReadonlySet<string>,
 ): { presentation: T } | { aAttribuer: true; candidats: T[] } | null {
   const couvrantes = candidates
     .filter((p) =>
@@ -321,7 +325,7 @@ export function presentationPourEtablissement<T extends PresentationProtegee>(
         confirmee: p.confirmeeAt !== null,
         protegeeJusquAt: p.protegeeJusquAt,
         reservation: p.reservation ?? null,
-        devisEmisAt: devisEmisAt ?? null,
+        devisEmisAt: devisInopposablePour?.has(p.id) ? null : (devisEmisAt ?? null),
       }),
     )
     .map((p) => ({ p, recueAt: p.recueAt, etablissement: etablissements.get(p.id) ?? AVANT_2_6 }));
@@ -1715,13 +1719,26 @@ async function etapeCommandeSignee(maintenant: Date, bilan: BilanPassageReseau):
     const candidates = (index.get(d.client.siren ?? "") ?? []).filter(
       (c) => !hors30Jours || c.reservation,
     );
+    const emisAt = await dateEmissionDevis(d);
+    // E9b : un devis émis à partir de l'ouverture d'une fenêtre de page n'est pas opposable à la
+    // déclaration reçue dans cette fenêtre ; une commande signée AVANT la saisie n'est jamais couverte.
+    const inopposables = new Set<string>();
+    if (emisAt) {
+      for (const c of candidates) {
+        if (!c.reservation) continue;
+        const f = await lireFenetrePage(c.id);
+        if (f && optionsFenetre(f, c.recueAt) && emisAt.getTime() >= f.ouverteAt.getTime())
+          inopposables.add(c.id);
+      }
+    }
     const qui = presentationPourEtablissement(
       candidates,
       etablissements,
       d.acceptedAt!,
       siretDeLaCommande({ devisSiret: siretsDevis.get(d.id), clientSiret: d.client.siret }),
       // L7 : la date d'émission ne sert qu'à la validation d'une réservation (jamais la commission).
-      await dateEmissionDevis(d),
+      emisAt,
+      inopposables,
     );
     // À attribuer : l'annonce attend le choix de Williams (aucune donnée ne part à l'aveugle).
     if (!qui || "aAttribuer" in qui) continue;
@@ -1859,11 +1876,14 @@ async function validerParCommande(
       // prise en charge de la Société est postérieure : elle ne se valide jamais contre elle, pas
       // non plus par un devis signé. Évalué à la date de réception, avant toute écriture.
       const perim = (await lireEtablissements([p.id], tx)).get(p.id)!;
+      // E9b : ce que la Société a enregistré après la transmission de la demande n'est pas opposable.
+      const fenetre = await lireFenetrePage(p.id, tx as unknown as DbFenetre);
       if (
         await priseEnChargeSocieteOccupe(
           { siren: p.siren, siret: perim.siret, entreprise: perim.entreprise },
           p.recueAt,
           tx as unknown as DbSociete,
+          optionsFenetre(fenetre, p.recueAt),
         )
       ) {
         issue.societePremiere = true;
