@@ -459,7 +459,7 @@ export default async function CarrieresHubPage({
           </h2>
           <p className="text-fg-muted mt-3 max-w-3xl">
             {isFr
-              ? "Beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur partout en France. On accueille des talents un peu partout :"
+              ? "Siège à Grenoble, missions partout en France. Beaucoup de postes sont en remote ou hybride, et nos formateurs interviennent par secteur partout en France. On accueille des talents un peu partout :"
               : "Many roles are remote or hybrid, and our trainers work by sector across France. We welcome talent all over:"}
           </p>
           {/* Disponibilité des postes — discret (décision de Will, 2026-10-11) :
