@@ -48,6 +48,14 @@ export function HeroCollaborateur({
   const nomEnDeuxTemps = fiche.estDirigeantPrincipal && mots.length >= 2;
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
+  // Assemblées par `join` : le formateur de classes retire l'espace en tête d'un fragment de gabarit.
+  const classesPastille = [
+    "bg-bg inline-flex w-fit rounded-full px-3 py-1",
+    v2 ? "-rotate-2 motion-reduce:rotate-0" : "",
+    ordre(1).trim(),
+  ]
+    .filter(Boolean)
+    .join(" ");
   const preuves: ReadonlyArray<{ libelle: string; icone?: string }> = (
     pastillesDetaillees && pastillesDetaillees.length > 0
       ? pastillesDetaillees
@@ -68,9 +76,7 @@ export function HeroCollaborateur({
               v2 ? "contents lg:col-start-1 lg:row-start-1 lg:block" : "max-w-2xl lg:max-w-none"
             }
           >
-            <span
-              className={`bg-bg inline-flex w-fit rounded-full px-3 py-1${v2 ? " -rotate-2 motion-reduce:rotate-0" : ""}${ordre(1)}`}
-            >
+            <span className={classesPastille}>
               <PastilleCategorie
                 categorie={fiche.categorie}
                 {...(v2 ? { libelle: libellePastille(fiche.accord) } : {})}
