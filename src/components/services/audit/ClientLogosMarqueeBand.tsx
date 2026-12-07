@@ -70,7 +70,7 @@ export function ClientLogosMarqueeBand({ isFr }: ClientLogosMarqueeBandProps): R
               >
                 <Image
                   src={logo.src}
-                  alt={isClone ? "" : `Logo ${logo.name} — client Axion-IA`}
+                  alt={isClone ? "" : `Logo ${logo.name} — client Axion-IA.com`}
                   width={logo.width ?? 180}
                   height={logo.height ?? 60}
                   loading="lazy"

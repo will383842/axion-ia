@@ -3,13 +3,17 @@
  * plus le bouton « Relancer l'examen ». Composant SERVEUR, formulaires natifs, aucun JavaScript client.
  * Posé juste au-dessus de « Visible par Google ? », donc avant le bouton de mise en ligne.
  *
- * Le formulaire de forçage (« Publier quand même ») est fourni par l'appelant dans `forcage` ; il n'est rendu
- * que pour une personne autorisée et seulement pour « à refaire », « non rendu » et « périmé » : jamais pour
- * « bloquée ».
+ * Le formulaire « Publier quand même » n'est rendu que pour une personne autorisée et seulement pour « à refaire »,
+ * « non rendu » et « périmé » : jamais pour « bloquée ». Le serveur revérifie tout au clic.
  */
 import type { ReactNode } from "react";
 
-import { relancerExamenAction } from "@/server/actions/equipe/examen";
+import {
+  publierQuandMemeAction,
+  relancerExamenAction,
+  retenirEtPublierAction,
+} from "@/server/actions/equipe/examen";
+import { estCodeRaison, phraseDeRaison } from "@/server/equipe/examen/libelles";
 import {
   nombreDePropositions,
   type EtatExamen,
@@ -47,7 +51,28 @@ const RESULTATS: Record<string, string> = {
   "mise-en-forme": "Une mise en forme est en cours : réessayez dans quelques minutes.",
   indisponible: "Examen indisponible pour le moment.",
   refus: "Action réservée.",
+  reserve: "Action réservée.",
+  motif:
+    "Le motif (20 caractères au moins) et la case « J'ai lu les raisons de la relecture » sont nécessaires.",
+  changee: "La page a changé : relancez l'examen.",
+  bloquee: "Mise en ligne impossible.",
+  prete: "La page est prête : mettez-la en ligne normalement.",
+  incomplete: "La page n'est pas assez complète pour être mise en ligne.",
+  forcee: "Page en ligne malgré l'avis de la relecture. Motif enregistré.",
+  publiee: "Page en ligne.",
+  "non-publiee": "La page n'a pas pu être mise en ligne : voir le message de la fiche.",
 };
+
+/** Résultat d'une action : un code de la liste ci-dessus, ou `garde-<code>` (étage 0 rejoué au clic). */
+export function messageDeResultat(resultat: string | undefined): string | null {
+  if (!resultat) return null;
+  if (resultat.startsWith("garde-")) {
+    const code = resultat.slice("garde-".length);
+    const phrase = estCodeRaison(code) ? phraseDeRaison(code) : null;
+    return phrase ? `Mise en ligne impossible : ${phrase}` : null;
+  }
+  return RESULTATS[resultat] ?? null;
+}
 
 const AVEC_RELANCE: ReadonlySet<EtatExamen> = new Set([
   "aucun",
@@ -75,6 +100,47 @@ function pluriel(n: number, un: string, plusieurs: string): string {
   return `${n} ${n > 1 ? plusieurs : un}`;
 }
 
+/** « Publier quand même » : formulaire natif, réservé aux personnes autorisées (posé par `ExamenPage`). */
+function BlocForcage({
+  memberId,
+  retour,
+  examenId,
+}: {
+  memberId: string;
+  retour: string;
+  examenId: string;
+}) {
+  return (
+    <form action={publierQuandMemeAction} className="space-y-2" aria-label="Publier quand même">
+      <input type="hidden" name="memberId" value={memberId} />
+      <input type="hidden" name="examenId" value={examenId} />
+      <input type="hidden" name="retour" value={retour} />
+      <h4 className="font-semibold">Publier quand même</h4>
+      <p>
+        Les interdits (accord, consentement à l&apos;image, refus ou retrait de la personne, numéros
+        d&apos;entreprise, coordonnées, mots interdits) restent vérifiés au moment du clic.
+      </p>
+      <label className="block">
+        Motif (obligatoire, 20 caractères au moins)
+        <textarea
+          name="motif"
+          required
+          minLength={20}
+          maxLength={500}
+          rows={3}
+          className="block w-full border"
+        />
+      </label>
+      <label className="block">
+        <input type="checkbox" name="lu" required /> J&apos;ai lu les raisons de la relecture
+      </label>
+      <button type="submit" className="bg-terracotta px-3 py-1 text-sm text-white">
+        Publier quand même
+      </button>
+    </form>
+  );
+}
+
 export function ExamenPage({
   memberId,
   retour,
@@ -82,7 +148,6 @@ export function ExamenPage({
   examen,
   raisons,
   peutForcer,
-  forcage,
   resultat,
 }: {
   memberId: string;
@@ -91,9 +156,8 @@ export function ExamenPage({
   etat: EtatExamen;
   examen: ExamenLu | null;
   raisons: readonly RaisonAffichee[];
-  /** Vrai si l'administrateur connecté peut publier malgré l'avis. */
+  /** Vrai si l'administrateur connecté peut publier malgré l'avis (réglage `equipe.publication_forcee.autorises`). */
   peutForcer: boolean;
-  forcage?: ReactNode;
   /** Valeur de `?examen=` après une action. */
   resultat?: string | undefined;
 }) {
@@ -191,7 +255,9 @@ export function ExamenPage({
   const reserve =
     AVEC_FORCAGE.has(etat) &&
     (peutForcer ? (
-      (forcage ?? null)
+      examen ? (
+        <BlocForcage memberId={memberId} retour={retour} examenId={examen.id} />
+      ) : null
     ) : (
       <p>Seul le dirigeant peut mettre en ligne une page que la relecture déconseille.</p>
     ));
@@ -200,7 +266,7 @@ export function ExamenPage({
     <section aria-label="Examen avant mise en ligne" className="space-y-2">
       {etat === "en_cours" ? <meta httpEquiv="refresh" content="10" /> : null}
       <h3 className="font-semibold">Examen avant mise en ligne</h3>
-      {resultat && RESULTATS[resultat] ? <p role="status">{RESULTATS[resultat]}</p> : null}
+      {messageDeResultat(resultat) ? <p role="status">{messageDeResultat(resultat)}</p> : null}
       {ligne}
       {detail}
       {AVEC_RELANCE.has(etat) ? (
@@ -209,6 +275,15 @@ export function ExamenPage({
           <input type="hidden" name="retour" value={retour} />
           <button type="submit" className="border-terracotta border px-3 py-1 text-sm">
             Relancer l&apos;examen
+          </button>
+        </form>
+      ) : null}
+      {etat === "prete_retravaillee" ? (
+        <form action={retenirEtPublierAction}>
+          <input type="hidden" name="memberId" value={memberId} />
+          <input type="hidden" name="retour" value={retour} />
+          <button type="submit" className="bg-terracotta px-3 py-1 text-sm text-white">
+            Retenir les textes retravaillés et mettre en ligne
           </button>
         </form>
       ) : null}

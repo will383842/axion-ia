@@ -6,7 +6,11 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/server/actions/equipe/examen", () => ({ relancerExamenAction: async () => {} }));
+vi.mock("@/server/actions/equipe/examen", () => ({
+  relancerExamenAction: async () => {},
+  publierQuandMemeAction: async () => {},
+  retenirEtPublierAction: async () => {},
+}));
 
 import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-textes-interdits";
 import { PHRASES_RAISONS } from "@/server/equipe/examen/libelles";
@@ -21,6 +25,7 @@ import {
 
 const T0 = new Date("2026-12-07T10:00:00Z");
 const examen = (o: Partial<ExamenLu> = {}): ExamenLu => ({
+  id: "22222222-2222-4222-8222-222222222222",
   etat: "termine",
   verdict: "prete",
   motif: null,
@@ -148,13 +153,13 @@ describe("ExamenPage : phrases mot pour mot", () => {
   });
   it("bloquée : raisons de l'étage 0, aucun forçage", () => {
     const x = examen({ verdict: "bloquee", codesGardes: ["siren", "consentement_image"] });
-    const h = rendre("bloquee", x, { peutForcer: true, forcage: <form id="f" /> });
+    const h = rendre("bloquee", x, { peutForcer: true });
     const t = texte(h);
     expect(t).toContain("Bloquée");
     expect(t).toContain("Mise en ligne impossible :");
     expect(t).toContain("Un numéro SIREN ou SIRET apparaît dans la page.");
     expect(t).toContain("Le consentement à l'image n'est pas enregistré.");
-    expect(h).not.toContain('id="f"');
+    expect(h).not.toContain("Publier quand même");
     expect(t).not.toContain("Seul le dirigeant");
   });
   it("non rendu, motifs en mots", () => {
@@ -208,13 +213,12 @@ describe("ExamenPage : boutons", () => {
     expect(rendre("en_cours", examen({ etat: "en_cours" }))).not.toContain("Relancer");
   });
   it("forçage : jamais pour un admin non autorisé, seulement pour à refaire / non rendu / périmé", () => {
-    const f = <form id="forcage" />;
     for (const e of ["a_refaire", "non_rendu", "perime"] as const) {
-      expect(rendre(e, examen(), { peutForcer: false, forcage: f })).not.toContain('id="forcage"');
-      expect(rendre(e, examen(), { peutForcer: true, forcage: f })).toContain('id="forcage"');
+      expect(rendre(e, examen(), { peutForcer: false })).not.toContain("Publier quand même");
+      expect(rendre(e, examen(), { peutForcer: true })).toContain("Publier quand même");
     }
     for (const e of ["prete", "bloquee", "eteint", "en_cours"] as const) {
-      expect(rendre(e, examen(), { peutForcer: true, forcage: f })).not.toContain('id="forcage"');
+      expect(rendre(e, examen(), { peutForcer: true })).not.toContain("Publier quand même");
     }
   });
   it("résultat d'une action (?examen=)", () => {

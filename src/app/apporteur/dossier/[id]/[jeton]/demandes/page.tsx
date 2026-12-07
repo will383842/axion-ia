@@ -1,0 +1,95 @@
+// « Demandes reçues » : les demandes écrites depuis la page de la personne, et ce qu'Axion-IA.com
+// en fait. `/apporteur/dossier/<id>/<jeton>/demandes` : même lien personnel que l'espace.
+//
+//   · lien faux ou révoqué, dossier non signé, mode restreint → 404 neutre ;
+//   · interrupteur `equipe.fenetre_rappel` éteint → 404 neutre (rien n'existe encore) ;
+//   · le lien d'EXEMPLE de l'aperçu de la console → l'écran d'exemple, jamais un 404.
+
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
+import { TEXTES } from "../textes";
+import { fenetreRappelAllumee, lireDemandesPourEspace } from "./lecture";
+import { TEXTES_DEMANDES } from "./textes-demandes";
+import type { DemandeEspace } from "./types";
+import { VueDemandes } from "./VueDemandes";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Demandes reçues — Axion-IA.com",
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "same-origin",
+};
+
+export default async function DemandesPage({
+  params,
+}: {
+  params: Promise<{ id: string; jeton: string }>;
+}) {
+  const { id, jeton } = await params;
+  if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) {
+    return (
+      <Coquille>
+        <EcranEtat
+          pastilleTexte={TEXTES.exemplePastille}
+          titre={TEXTES.exempleTitre}
+          ligne={TEXTES.exempleLigne}
+        />
+      </Coquille>
+    );
+  }
+  const dossier = await lireDossierParLien(id, jeton);
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
+  if (!(await fenetreRappelAllumee())) notFound();
+
+  const maintenant = new Date();
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  let demandes: DemandeEspace[] | null = null;
+  try {
+    demandes = await lireDemandesPourEspace(dossier.id, maintenant);
+  } catch {
+    demandes = null;
+  }
+
+  return (
+    <EspaceCadre
+      actif="mapage"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={TEXTES_DEMANDES.titre}
+    >
+      <div className="mt-4">
+        {demandes === null ? (
+          <p className="bg-paper border-border rounded-2xl border p-4 text-[17px]">
+            {TEXTES_DEMANDES.erreur}
+          </p>
+        ) : (
+          <VueDemandes
+            demandes={demandes}
+            maintenant={maintenant}
+            id={dossier.id}
+            jeton={jeton}
+            base={base}
+          />
+        )}
+        <p className="mt-6 text-[17px] font-bold">
+          <a
+            href={base}
+            className="text-terracotta-deep inline-flex min-h-[48px] items-center underline underline-offset-4"
+          >
+            {TEXTES_DEMANDES.retour}
+          </a>
+        </p>
+      </div>
+    </EspaceCadre>
+  );
+}

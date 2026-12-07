@@ -52,13 +52,13 @@ describe("JSON-LD du BlogPosting : l'auteur est Williams Jullin", () => {
     auteur: auteurArticleJsonLd(),
   });
 
-  it("author est un Person nommé, avec l'URL de sa fiche et son sameAs LinkedIn", () => {
+  it("author est un Person nommé, avec l'URL de sa fiche et ses profils sociaux en sameAs", () => {
     expect(ld["@type"]).toBe("BlogPosting");
     expect(ld["author"]).toMatchObject({
       "@type": "Person",
       name: "Williams Jullin",
       url: `${BRAND.url}/fr/equipe/williams`,
-      sameAs: [FOUNDER.linkedin],
+      sameAs: [...FOUNDER.profilsSociaux],
     });
   });
 
@@ -210,7 +210,10 @@ describe("guides et actualités : signés Williams Jullin", () => {
 
   it("NewsArticle : Person complet, plus de creator ni de renvoi à la fiche de la persona", () => {
     const ld = buildNewsArticleJsonLd({ ...base, auteur: auteurArticleJsonLd() });
-    expect(ld["author"]).toMatchObject({ "@id": FOUNDER_PERSON_ID, sameAs: [FOUNDER.linkedin] });
+    expect(ld["author"]).toMatchObject({
+      "@id": FOUNDER_PERSON_ID,
+      sameAs: [...FOUNDER.profilsSociaux],
+    });
     expect(ld["creator"]).toBeUndefined();
     const txt = JSON.stringify(ld);
     expect(txt.toLowerCase()).not.toContain("manon");
