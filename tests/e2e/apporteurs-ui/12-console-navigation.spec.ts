@@ -98,6 +98,11 @@ test.describe("12 · menu latéral : entrée « Visibilité »", () => {
     test.setTimeout(300_000);
     await loginAsAdmin(page);
     await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs`, { waitUntil: "domcontentloaded" });
+    // La barre latérale est un accordéon : le groupe de 1er niveau est un bouton, replié tant que la
+    // page courante n'en fait pas partie. On l'ouvre, puis on suit le lien qu'il contient.
+    const groupe = page.getByRole("button", { name: "Visibilité", exact: true });
+    await expect(groupe).toBeVisible();
+    if ((await groupe.getAttribute("aria-expanded")) === "false") await groupe.click();
     const lien = page.getByRole("link", { name: "Visibilité", exact: true }).first();
     await expect(lien).toBeVisible();
     await lien.click();
