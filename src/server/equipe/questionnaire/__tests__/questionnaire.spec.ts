@@ -162,8 +162,27 @@ describe("premierSlugLibre", () => {
         ),
       },
       authorProfile: { findUnique: vi.fn(async () => null) },
+      teamMemberRedirection: { findUnique: vi.fn().mockResolvedValue(null) },
     };
     expect(await premierSlugLibre(tx as never, "marie-lyon")).toBe("marie-lyon-2");
+  });
+
+  it("D9 : une adresse retirée (empreinte présente) n'est jamais redonnée", async () => {
+    process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
+    const empreintes: string[] = [];
+    const tx = {
+      teamMember: { findFirst: vi.fn(async () => null) },
+      authorProfile: { findUnique: vi.fn(async () => null) },
+      teamMemberRedirection: {
+        // la première adresse proposée est « retirée », la suivante est libre
+        findUnique: vi.fn(async ({ where }: { where: { empreinte: string } }) => {
+          empreintes.push(where.empreinte);
+          return empreintes.length === 1 ? { id: "r1" } : null;
+        }),
+      },
+    };
+    expect(await premierSlugLibre(tx as never, "marie-lyon")).toBe("marie-lyon-2");
+    delete process.env["PII_EMPREINTE_SECRET"];
   });
 });
 

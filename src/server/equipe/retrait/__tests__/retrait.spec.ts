@@ -15,6 +15,8 @@ const m = vi.hoisted(() => ({
   ce: { createMany: vi.fn(), deleteMany: vi.fn() },
   inv: { findMany: vi.fn(), deleteMany: vi.fn() },
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
+  red: { findUnique: vi.fn(), createMany: vi.fn() },
+  signaler: vi.fn(),
   rate: vi.fn(),
   turnstile: vi.fn(),
   retirerPhoto: vi.fn(),
@@ -31,10 +33,12 @@ vi.mock("@/lib/prisma", () => {
     consentEvent: m.ce,
     teamQuestionnaireInvite: m.inv,
     teamQuestionnaireSubmission: m.sub,
+    teamMemberRedirection: m.red,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
 });
+vi.mock("@/server/equipe/publier", () => ({ signalerFicheAuxMoteurs: m.signaler }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
@@ -68,6 +72,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   afficherVille: true,
   firstName: "Manon",
   status: "publie",
+  publishedAt: new Date("2026-11-01T10:00:00Z"),
   erasureRequestedAt: null,
   photoKind: "reelle",
   photoConsentAt: new Date(),
@@ -92,6 +97,9 @@ const entree = (over: Record<string, unknown> = {}) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
+  m.red.createMany.mockResolvedValue({ count: 1 });
+  m.signaler.mockResolvedValue(false);
   m.rate.mockResolvedValue({ allowed: true });
   m.turnstile.mockResolvedValue(true);
   m.tm.findUnique.mockResolvedValue(fiche());
@@ -339,5 +347,75 @@ describe("effacement RÉEL", () => {
     m.tm.findUnique.mockResolvedValue(null);
     expect((await effacerDefinitivement(demande())).ok).toBe(false);
     expect(m.tm.delete).not.toHaveBeenCalled();
+  });
+});
+
+describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le slug)", () => {
+  const empreintes = () =>
+    m.red.createMany.mock.calls.map(
+      (c) => c[0] as { data: Array<{ empreinte: string; motif: string }> },
+    );
+
+  it("retrait total par lien : une empreinte de 64 hexadécimaux, sans le slug, puis les moteurs sont prévenus", async () => {
+    await retirerParLien(entree());
+    const calls = empreintes();
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.data[0]!.empreinte).toMatch(/^[0-9a-f]{64}$/);
+    expect(calls[0]!.data[0]!.motif).toBe("retrait");
+    expect(JSON.stringify(m.red.createMany.mock.calls)).not.toContain("manon");
+    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array));
+  });
+
+  it("retrait de la photo ou de LinkedIn seul : aucune empreinte, aucun signalement", async () => {
+    await retirerParLien(entree({ portee: "photo" }));
+    await retirerParLien(entree({ portee: "linkedin" }));
+    expect(m.red.createMany).not.toHaveBeenCalled();
+    expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("fiche jamais publiée : aucune empreinte", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ publishedAt: null }));
+    await retirerParLien(entree());
+    expect(m.red.createMany).not.toHaveBeenCalled();
+  });
+
+  it("retrait d'un consentement « total » par la console : empreinte et signalement ; « linkedin » : rien", async () => {
+    await retirerUnConsentement({ memberId: ID, consentement: "total", acteur: "adm" });
+    expect(empreintes()).toHaveLength(1);
+    expect(m.signaler).toHaveBeenCalledTimes(1);
+    m.red.createMany.mockClear();
+    m.signaler.mockClear();
+    await retirerUnConsentement({ memberId: ID, consentement: "linkedin", acteur: "adm" });
+    expect(m.red.createMany).not.toHaveBeenCalled();
+    expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("course perdue (aucune ligne modifiée) : aucune empreinte", async () => {
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    await retirerParLien(entree());
+    expect(m.red.createMany).not.toHaveBeenCalled();
+  });
+
+  it("effacement : une empreinte « effacement » écrite avant la suppression ; le slug n'apparaît que dans les chemins de revalidation", async () => {
+    const ordre: string[] = [];
+    m.red.createMany.mockImplementation(async () => {
+      ordre.push("empreinte");
+      return { count: 1 };
+    });
+    m.tm.delete.mockImplementation(async () => {
+      ordre.push("delete");
+      return {};
+    });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(ordre).toEqual(["empreinte", "delete"]);
+    expect(empreintes()[0]!.data[0]!.motif).toBe("effacement");
+    const ecritures = JSON.stringify([
+      m.red.createMany.mock.calls,
+      m.ev.create.mock.calls,
+      m.ev.deleteMany.mock.calls,
+      m.ce.deleteMany.mock.calls,
+      m.tm.delete.mock.calls,
+    ]);
+    expect(ecritures).not.toContain("manon-lyon");
   });
 });

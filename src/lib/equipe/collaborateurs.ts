@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
+import { estSlugRedirige } from "./redirections";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -174,6 +175,8 @@ export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
+  | { type: "deplace"; slug: string }
+  | { type: "retire" }
   | null;
 
 function lireAuteur(slug: string) {
@@ -182,13 +185,22 @@ function lireAuteur(slug: string) {
 
 /**
  * Ordre de résolution de `/equipe/[slug]` : (1) « williams » STATIQUE (jamais la base) ;
- * (2) `TeamMember` publié ; (3) `AuthorProfile` actif (Manon) ; sinon null (404).
+ * (2) `TeamMember` publié ; (2 bis) ancienne adresse d'un membre publié (`deplace`) ; (3) `AuthorProfile`
+ * actif (Manon) ; (4) adresse d'une page retirée ou effacée (`retire`, par empreinte) ; sinon null (404).
  */
 export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeResolue> {
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
   const membre = await getPublishedMember(slug);
   if (membre) return { type: "membre", membre };
+  const actuel = await ouVide<{ slug: string } | null>(null, () =>
+    prisma.teamMember.findFirst({
+      where: { previousSlugs: { has: slug }, ...PUBLIE },
+      select: { slug: true },
+    }),
+  );
+  if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };
+  if (await estSlugRedirige(prisma, slug)) return { type: "retire" };
   return null;
 }

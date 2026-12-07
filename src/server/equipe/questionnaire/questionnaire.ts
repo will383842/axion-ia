@@ -22,6 +22,7 @@ import { revalidatePath } from "next/cache";
 
 import { alerterPageEquipeAttendRelecture } from "@/features/apporteurs-reseau/alerte-telegram";
 import { prisma } from "@/lib/prisma";
+import { estSlugRedirige } from "@/lib/equipe/redirections";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
@@ -119,6 +120,7 @@ const refus = (
 export type Tx = Pick<
   typeof prisma,
   | "teamMember"
+  | "teamMemberRedirection"
   | "teamMemberEvent"
   | "teamQuestionnaireInvite"
   | "teamQuestionnaireSubmission"
@@ -187,6 +189,7 @@ async function slugLibre(tx: Tx, slug: string): Promise<boolean> {
     select: { id: true },
   });
   if (pris) return false;
+  if (await estSlugRedirige(tx, slug)) return false;
   return (await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } })) === null;
 }
 
