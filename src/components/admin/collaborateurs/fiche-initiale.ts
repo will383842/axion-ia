@@ -5,9 +5,11 @@ import type { FicheInitiale } from "./CollaborateurForm";
 
 export function ficheInitiale(
   m: NonNullable<Awaited<ReturnType<typeof prisma.teamMember.findUnique>>>,
+  similariteMax: number | null = null,
 ): FicheInitiale {
   return {
     id: m.id,
+    similariteMax,
     version: m.updatedAt.toISOString(),
     status: m.status,
     publishedAt: m.publishedAt !== null,
