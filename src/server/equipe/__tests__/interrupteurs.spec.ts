@@ -35,7 +35,12 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  CLE_AUTORISES_FORCAGE,
   CLES_EQUIPE,
+  examenVisionActif,
+  LIBELLES_INTERRUPTEURS,
+  lireAutorisesForcage,
+  REGLAGES_EQUIPE,
   ecrireInterrupteurEquipe,
   interrupteurEquipeActif,
   lireInterrupteursEquipe,
@@ -140,9 +145,59 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 21 clés, toutes préfixées equipe.", () => {
+it("(10) 22 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(21);
+  expect(v.length).toBe(22);
+  expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");
+});
+
+describe("RED-4c : examen des pages, vision, forçage", () => {
+  const ligne = (key: string, value: unknown) => ({
+    key,
+    value,
+    updatedAt: new Date(),
+    updatedByAdminId: null,
+  });
+  const allume = { actif: true, depuis: "2026-12-01T10:00:00.000Z" };
+
+  beforeEach(() => {
+    h.lignes = [];
+    h.erreur = false;
+    viderCacheInterrupteursEquipe();
+  });
+
+  it("clé absente ⇒ examen éteint", async () => {
+    expect(await interrupteurEquipeActif(CLES_EQUIPE.examenPages)).toBe(false);
+  });
+  it("l'examen a un libellé", () => {
+    expect(LIBELLES_INTERRUPTEURS[CLES_EQUIPE.examenPages].nom).toBe(
+      "Examen des pages avant mise en ligne",
+    );
+  });
+  it("vision : éteinte même si seul le sous-réglage est allumé", async () => {
+    h.lignes = [ligne(REGLAGES_EQUIPE.examenPagesVision, allume)];
+    expect(await examenVisionActif()).toBe(false);
+  });
+  it("vision : allumée seulement avec l'examen allumé", async () => {
+    h.lignes = [
+      ligne(CLES_EQUIPE.examenPages, allume),
+      ligne(REGLAGES_EQUIPE.examenPagesVision, allume),
+    ];
+    expect(await examenVisionActif()).toBe(true);
+  });
+  it("autorisés : absent, vide ou illisible ⇒ personne", async () => {
+    expect(await lireAutorisesForcage()).toEqual([]);
+    h.lignes = [ligne(CLE_AUTORISES_FORCAGE, { adminIds: [] })];
+    expect(await lireAutorisesForcage()).toEqual([]);
+    for (const v of ["x", null, [1], { adminIds: "a" }, { adminIds: ["a", 2] }]) {
+      h.lignes = [ligne(CLE_AUTORISES_FORCAGE, v)];
+      expect(await lireAutorisesForcage()).toEqual([]);
+    }
+  });
+  it("autorisés : liste lue", async () => {
+    h.lignes = [ligne(CLE_AUTORISES_FORCAGE, { adminIds: ["u-1"] })];
+    expect(await lireAutorisesForcage()).toEqual(["u-1"]);
+  });
 });

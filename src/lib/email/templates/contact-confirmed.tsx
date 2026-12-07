@@ -13,7 +13,49 @@ interface Payload {
   prenom?: string;
   nomFamille?: string;
   submissionId: string;
+  /** [E2] Demande venue de la page d'un collaborateur : accusé fusionné (champ facultatif). */
+  equipe?: EquipePayload;
 }
+
+interface EquipePayload {
+  prenom: string;
+  accord?: "f" | "m";
+  informe: boolean;
+  rappelSouhaite: boolean;
+  /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
+  depuis: string;
+}
+
+/** Lecture défensive du champ `equipe` (jamais de confiance à la charge). */
+function lireEquipe(v: unknown): EquipePayload | null {
+  if (!v || typeof v !== "object") return null;
+  const e = v as Record<string, unknown>;
+  if (typeof e.prenom !== "string" || e.prenom === "") return null;
+  if (typeof e.depuis !== "string" || e.depuis === "") return null;
+  return {
+    prenom: e.prenom,
+    ...(e.accord === "f" || e.accord === "m" ? { accord: e.accord } : {}),
+    informe: e.informe === true,
+    rappelSouhaite: e.rappelSouhaite === true,
+    depuis: e.depuis,
+  };
+}
+
+/** Textes de l'accusé fusionné (§14.3, #13). */
+const EQUIPE_FR = {
+  objet: "Axion-IA.com a bien reçu votre message",
+  recu: "Axion-IA.com a bien reçu votre message et vous répond.",
+  informe: (prenom: string, accord: "f" | "m" | undefined) =>
+    accord === "f"
+      ? `${prenom}, collaboratrice du réseau Axion-IA.com, en est informée.`
+      : accord === "m"
+        ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
+        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
+  rappel: (prenom: string, accord: "f" | "m" | undefined) =>
+    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. Axion-IA.com vous rappelle dans tous les cas.`,
+  question: "Une simple question ? Répondez à cet e-mail.",
+  cta: "Réserver un appel (45 min, gratuit)",
+} as const;
 
 const COPY = {
   fr: {
@@ -52,8 +94,12 @@ const COPY = {
   },
 } as const;
 
-export const contactConfirmedSubject = (locale: Locale, _p: Record<string, unknown>): string =>
-  locale === "fr" ? "Message bien reçu" : "Message received";
+export const contactConfirmedSubject = (locale: Locale, p: Record<string, unknown>): string =>
+  locale === "fr"
+    ? lireEquipe(p["equipe"])
+      ? EQUIPE_FR.objet
+      : "Message bien reçu"
+    : "Message received";
 
 export function ContactConfirmedEmail({
   locale,
@@ -64,6 +110,8 @@ export function ContactConfirmedEmail({
 }) {
   const p = payload as unknown as Payload;
   const t = COPY[locale];
+  // EN désactivé (AGENTS.md) : l'accusé fusionné n'existe qu'en français, l'anglais garde son texte.
+  const equipe = locale === "fr" ? lireEquipe(p.equipe) : null;
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
   return (
     <EmailLayout
@@ -77,12 +125,25 @@ export function ContactConfirmedEmail({
       // directement par notre calendrier de réservation ») atterrissait sur
       // autre chose. La page de réservation du site est `/appel`.
       cta={{
-        label: t.cta,
-        href: `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
+        label: equipe ? EQUIPE_FR.cta : t.cta,
+        href: equipe
+          ? `${baseUrl}/fr/appel?depuis=${equipe.depuis}`
+          : `${baseUrl}/${locale === "en" ? "en/book-a-call" : "fr/appel"}?depuis=email-contact`,
       }}
       locale={locale}
     >
-      <Text style={emailStyles.paragraphStyle}>{t.body}</Text>
+      <Text style={emailStyles.paragraphStyle}>
+        {equipe
+          ? equipe.informe
+            ? `${EQUIPE_FR.recu} ${EQUIPE_FR.informe(equipe.prenom, equipe.accord)}`
+            : EQUIPE_FR.recu
+          : t.body}
+      </Text>
+      {equipe?.informe && equipe.rappelSouhaite ? (
+        <Text style={emailStyles.paragraphStyle}>
+          {EQUIPE_FR.rappel(equipe.prenom, equipe.accord)}
+        </Text>
+      ) : null}
       <PiecesJointesRecues locale={locale} payload={payload} />
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.refRow(p.submissionId)}
@@ -90,7 +151,7 @@ export function ContactConfirmedEmail({
       <Text style={emailStyles.paragraphStyle}>
         {salutation(p, locale)}
         <br />
-        {t.next}
+        {equipe ? EQUIPE_FR.question : t.next}
       </Text>
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
         {t.pasVous}

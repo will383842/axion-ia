@@ -159,7 +159,7 @@ describe("publication : lien de retrait non parti", () => {
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
 
-    await u.click(screen.getByRole("button", { name: "Publier" }));
+    await u.click(screen.getByRole("button", { name: "Mettre en ligne" }));
 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent(
@@ -175,7 +175,7 @@ describe("publication : lien de retrait non parti", () => {
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "a_valider" })} modeValidation />);
 
-    await u.click(screen.getByRole("button", { name: "Valider et publier" }));
+    await u.click(screen.getByRole("button", { name: "Valider et mettre en ligne" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi.",
@@ -188,7 +188,7 @@ describe("publication : lien de retrait non parti", () => {
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
 
-    await u.click(screen.getByRole("button", { name: "Publier" }));
+    await u.click(screen.getByRole("button", { name: "Mettre en ligne" }));
 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent(
@@ -202,7 +202,7 @@ describe("publication : lien de retrait non parti", () => {
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "brouillon" })} />);
 
-    await u.click(screen.getByRole("button", { name: "Publier" }));
+    await u.click(screen.getByRole("button", { name: "Mettre en ligne" }));
 
     const alerte = await screen.findByRole("alert");
     expect(alerte).toHaveTextContent(
@@ -219,7 +219,7 @@ describe("renvoi du lien : échec d'envoi", () => {
     const u = userEvent.setup();
     render(<CollaborateurForm initial={fiche({ status: "a_valider" })} modeValidation />);
 
-    await u.click(screen.getByRole("button", { name: "Valider et publier" }));
+    await u.click(screen.getByRole("button", { name: "Valider et mettre en ligne" }));
     await screen.findByRole("button", { name: "Renvoyer le lien" });
     await u.click(screen.getByRole("button", { name: "Renvoyer le lien" }));
 

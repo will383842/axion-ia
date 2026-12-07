@@ -29,9 +29,25 @@ export const CLES_EQUIPE = {
   chiffresPage: "equipe.chiffres_page",
   listePourStudio: "equipe.liste_pour_studio",
   etatPostsStudio: "equipe.etat_posts_studio",
+  examenPages: "equipe.examen_pages",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
+
+/**
+ * Réglages hors de la liste fermée : même valeur JSON qu'un interrupteur, éteints par défaut,
+ * posés par la même commande (option `--reglage`). Ils ne figurent pas dans `CLES_EQUIPE`.
+ */
+export const REGLAGES_EQUIPE = {
+  /** Regard visuel de la photo ; lu seulement si `equipe.examen_pages` est allumé. */
+  examenPagesVision: "equipe.examen_pages.vision",
+} as const;
+
+export type CleReglageEquipe = (typeof REGLAGES_EQUIPE)[keyof typeof REGLAGES_EQUIPE];
+type CleLue = CleEquipe | CleReglageEquipe;
+
+/** Réglage (valeur `{ "adminIds": ["<uuid>"] }`) : qui peut publier une page malgré l'examen. */
+export const CLE_AUTORISES_FORCAGE = "equipe.publication_forcee.autorises";
 
 export interface EtatInterrupteur {
   actif: boolean;
@@ -78,7 +94,7 @@ function lireValeur(value: unknown): { actif: boolean; depuis: Date | null } {
 }
 
 /** Un seul `findMany` pour toutes les clés demandées (hors cache). Jamais d'exception. */
-export async function lireInterrupteursEquipe<K extends CleEquipe>(
+export async function lireInterrupteursEquipe<K extends CleLue>(
   cles: readonly K[],
   db: Db = prisma,
 ): Promise<Readonly<Record<K, EtatInterrupteur>>> {
@@ -120,9 +136,73 @@ export async function lireInterrupteursEquipe<K extends CleEquipe>(
   return resultat;
 }
 
-export async function interrupteurEquipeActif(cle: CleEquipe, db: Db = prisma): Promise<boolean> {
+export async function interrupteurEquipeActif(cle: CleLue, db: Db = prisma): Promise<boolean> {
   const etats = await lireInterrupteursEquipe([cle], db);
   return etats[cle].actif;
+}
+
+/** Vision de la photo : vrai seulement si l'examen ET son sous-réglage sont allumés. */
+export async function examenVisionActif(db: Db = prisma): Promise<boolean> {
+  const etats = await lireInterrupteursEquipe(
+    [CLES_EQUIPE.examenPages, REGLAGES_EQUIPE.examenPagesVision],
+    db,
+  );
+  return etats[CLES_EQUIPE.examenPages].actif && etats[REGLAGES_EQUIPE.examenPagesVision].actif;
+}
+
+/** Lit la liste brute de `{ "adminIds": [...] }` ; tout ce qui n'est pas lisible = personne. */
+export function adminIdsDepuisValeur(value: unknown): string[] {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return [];
+  const ids = (value as { adminIds?: unknown }).adminIds;
+  if (!Array.isArray(ids)) return [];
+  if (!ids.every((i) => typeof i === "string" && i.length > 0)) return [];
+  return [...new Set(ids as string[])];
+}
+
+/** Identifiants autorisés à forcer une mise en ligne. Vide, absent, illisible, erreur ou build = personne. */
+export async function lireAutorisesForcage(db: Db = prisma): Promise<string[]> {
+  if (isStubBuild()) return [];
+  try {
+    const l = await db.siteSetting.findUnique({
+      where: { key: CLE_AUTORISES_FORCAGE },
+      select: { value: true },
+    });
+    return adminIdsDepuisValeur(l?.value);
+  } catch {
+    return [];
+  }
+}
+
+/** Ajoute un compte à la liste des autorisés (commande du pilote seulement). */
+export async function autoriserForcage(adminId: string, par: string | null): Promise<string[]> {
+  const avant = await prisma.siteSetting.findUnique({
+    where: { key: CLE_AUTORISES_FORCAGE },
+    select: { value: true },
+  });
+  const adminIds = [...new Set([...adminIdsDepuisValeur(avant?.value), adminId])];
+  const commun = {
+    category: "general" as const,
+    description: "Chantier pages des collaborateurs — " + CLE_AUTORISES_FORCAGE,
+    updatedByAdminId: par,
+  };
+  await prisma.siteSetting.upsert({
+    where: { key: CLE_AUTORISES_FORCAGE },
+    create: { key: CLE_AUTORISES_FORCAGE, value: { adminIds }, ...commun },
+    update: { value: { adminIds }, ...commun },
+  });
+  try {
+    await prisma.activityLog.create({
+      data: {
+        adminUserId: par,
+        action: "equipe.forcage.autorise",
+        targetType: "site_setting",
+        changes: { cle: CLE_AUTORISES_FORCAGE },
+      },
+    });
+  } catch {
+    // Journal en échec : ignoré.
+  }
+  return adminIds;
 }
 
 /**
@@ -130,7 +210,7 @@ export async function interrupteurEquipeActif(cle: CleEquipe, db: Db = prisma): 
  * éteint → allumé et gardé sinon. `adminId` nul = commande du pilote.
  */
 export async function ecrireInterrupteurEquipe(
-  cle: CleEquipe,
+  cle: CleLue,
   actif: boolean,
   adminId: string | null,
   maintenant: Date = new Date(),
@@ -277,5 +357,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
     nom: "État des posts du Studio",
     allume: "G6 accepte",
     eteint: "503",
+  },
+  [CLES_EQUIPE.examenPages]: {
+    nom: "Examen des pages avant mise en ligne",
+    allume:
+      "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
+    eteint:
+      "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
   },
 };

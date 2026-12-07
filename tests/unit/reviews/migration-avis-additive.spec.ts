@@ -71,6 +71,7 @@ describe("migration avis : strictement additive", () => {
           /^\d{14}_/.test(d) &&
           !d.endsWith("_equipe_pages_v1a") &&
           !d.endsWith("_pages_collaborateurs_v1b") &&
+          !d.endsWith("_equipe_examen_pages") &&
           !d.endsWith("_apporteurs_challenges_annonce_affiche"),
       )
       .sort();

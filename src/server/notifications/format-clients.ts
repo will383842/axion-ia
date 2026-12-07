@@ -316,6 +316,7 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
         ligne("Périmètre", p.scope),
         "",
         ligne("Source", p.source),
+        ligne("Page de", p.pageDe),
         ligne("Page", p.pageUrl),
         ligne("UTM", utm(p)),
         ligne("Ville d'origine", p.referrerCity),
