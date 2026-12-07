@@ -1619,19 +1619,28 @@ jobs:
       # Pages services × villes (5 gabarits × villes publiables) — préchauffage ET contrôle.
       # Ces pages ne sont PLUS prérendues au build : elles sont fabriquées à la demande, avec
       # l'état RÉEL de VILLES_PORTE_QUALITE_ACTIVE (lu à l'exécution). Cette étape les appelle
-      # après la mise en ligne (le déploiement a purgé Cloudflare : chaque GET est un rendu
-      # d'origine) et ÉCHOUE si l'une est en erreur ou porte `noindex` (balise ou en-tête) :
-      # c'est le défaut des 190 pages servies noindex alors que le plan les annonçait.
-      # Aucun retour arrière automatique : l'échec alerte, un humain décide.
+      # après la mise en ligne et ÉCHOUE si l'une est en erreur ou porte `noindex` (balise ou
+      # en-tête) : c'est le défaut des 190 pages servies noindex alors que le plan les annonçait.
+      # L'étape « Warm full indexable surface from sitemap » a déjà balayé ces URL (elles sont à
+      # l'index du plan, dans la limite de son plafond) : ici on ne chauffe pas, on CONTRÔLE ; la
+      # plupart des GET sont donc servis par le cache, seuls les rendus expirés vont à l'origine.
+      # Aucun retour arrière automatique : l'échec alerte (Telegram, via /api/internal/deploy-notify
+      # et REVALIDATE_SECRET, comme le job `notify`) et un humain décide. Alerte best-effort : son
+      # propre échec ne change pas le verdict de l'étape. Le job `warm` reste hors de `notify`
+      # (best-effort, il ne rend pas le verdict du déploiement) : d'où l'alerte directe ici.
       # Drapeau éteint : les sous-plans n'existent pas (404) → rien à contrôler, pas d'échec.
       - name: Préchauffage + contrôle des pages services × villes
+        # Plafond dur : 8 min (≈ 190 pages, 4 à la fois, 15 s max par requête, un deuxième essai).
+        timeout-minutes: 8
         run: |
           set -uo pipefail
           tmp=$(mktemp -d)
           UA="AxionIA-CacheWarmer/1.0"
           : > "${tmp}/urls.txt"
           for svc in audit interventions implementation un-a-un sites-web-augmentes; do
-            code=$(curl -sS -m 30 -A "${UA}" -o "${tmp}/sm.xml" -w '%{http_code}' "${SITE}/sitemap/services-villes-${svc}.xml" || echo 000)
+            # `-w` écrit déjà « 000 » quand curl échoue : un `|| echo 000` donnerait « 000000 ».
+            code=$(curl -sS -m 30 -A "${UA}" -o "${tmp}/sm.xml" -w '%{http_code}' "${SITE}/sitemap/services-villes-${svc}.xml") || true
+            code="${code:-000}"
             if [ "${code}" != "200" ]; then
               echo "::notice::Sous-plan services-villes-${svc} : HTTP ${code} — absent (interrupteur éteint ?), rien à contrôler."
               continue
@@ -1648,7 +1657,8 @@ jobs:
           controler() {
             url="$1"
             hdr="$(mktemp)"; body="$(mktemp)"
-            code=$(curl -sS -m 40 -A "AxionIA-CacheWarmer/1.0" -D "${hdr}" -o "${body}" -w '%{http_code}' "${url}" || echo 000)
+            code=$(curl -sS -m 15 -A "AxionIA-CacheWarmer/1.0" -D "${hdr}" -o "${body}" -w '%{http_code}' "${url}") || true
+            code="${code:-000}"
             err=""
             if [ "${code}" != "200" ]; then
               err="HTTP ${code}"
@@ -1668,6 +1678,26 @@ jobs:
           if [ "${n}" -gt 0 ]; then
             head -n 50 "${tmp}/ecarts.txt" | while IFS= read -r l; do echo "::error::${l}"; done
             echo "::error::${n}/${total} pages services × villes en écart (non 200 ou noindex). Pas de retour arrière automatique."
+            # Alerte Telegram (même route et même secret que `notify` ; best-effort, jamais bloquante).
+            # ⚠️ Le service refuse un champ de plus de 40 caractères : libellés courts.
+            if [ -n "${REVALIDATE_SECRET:-}" ]; then
+              payload=$(jq -nc \
+                --arg sha "${GITHUB_SHA:0:8}" \
+                --arg branch "${GITHUB_REF_NAME}" \
+                --arg actor "${GITHUB_ACTOR}" \
+                --arg subject "Pages services × villes en écart : ${n}/${total} (non 200 ou noindex). Voir le job warm." \
+                --arg deployResult "warm : ${n} pages en écart" \
+                --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+                '{success:false,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:"success",deployResult:$deployResult,runUrl:$runUrl}')
+              acode=$(curl -sS -o /dev/null -w '%{http_code}' -m 20 \
+                -X POST "${SITE}/api/internal/deploy-notify" \
+                -H "Content-Type: application/json" \
+                -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+                --data "${payload}") || true
+              echo "Alerte Telegram : HTTP ${acode:-000}"
+            else
+              echo "::warning::REVALIDATE_SECRET absent — alerte Telegram ignorée."
+            fi
             exit 1
           fi
           echo "::notice::${total}/${total} pages services × villes : 200, aucun noindex."

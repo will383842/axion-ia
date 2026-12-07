@@ -42,4 +42,30 @@ describe("deploy-coolify.yml — contrôle des pages services × villes", () => 
     expect(warm).toContain("needs: deploy");
     expect(warm.indexOf("Préchauffage + contrôle des pages services × villes")).toBeGreaterThan(0);
   });
+
+  it("borne la durée : curl -m 15 par page et 8 minutes sur l'étape", () => {
+    expect(ETAPE).toContain("timeout-minutes: 8");
+    expect(ETAPE).toMatch(/curl -sS -m 15 [^\n]*-D "\$\{hdr\}"/);
+    expect(ETAPE).not.toMatch(/-m 40/);
+  });
+
+  it("alerte Telegram en cas d'écart, avec la route et le secret déjà utilisés par notify", () => {
+    const ecart = ETAPE.slice(ETAPE.indexOf("pages services × villes en écart"));
+    expect(ecart).toContain("/api/internal/deploy-notify");
+    expect(ecart).toContain("X-Revalidate-Secret: ${REVALIDATE_SECRET}");
+    expect(ecart).toContain("success:false");
+    // l'alerte précède l'échec de l'étape
+    expect(ecart.indexOf("deploy-notify")).toBeLessThan(ecart.indexOf("exit 1"));
+    // libellé court : le service refuse plus de 40 caractères
+    expect(ecart).toContain('--arg deployResult "warm : ${n} pages en écart"');
+  });
+
+  it("ne fabrique plus le code « 000000 » quand curl échoue", () => {
+    expect(ETAPE).not.toMatch(/-w '%\{http_code\}'[^\n]*\|\| echo 000/);
+    expect(ETAPE).toContain('code="${code:-000}"');
+  });
+
+  it("ne prétend plus que chaque GET est un rendu d'origine", () => {
+    expect(WORKFLOW).not.toContain("chaque GET est un rendu");
+  });
 });
