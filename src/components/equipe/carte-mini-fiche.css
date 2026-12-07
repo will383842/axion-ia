@@ -1,15 +1,15 @@
 /*
- * Petite fiche de la carte (équipe.mini_fiche_carte) : CSS seulement, aucun JavaScript.
+ * Petite fiche de la carte (equipe.mini_fiche_carte) : CSS global simple (un module CSS ferait entrer du JavaScript dans le chunk client de /equipe), aucun JavaScript.
  * Souris et clavier : survol et focus ; écran tactile : un bouton radio caché, le premier appui ouvre la fiche.
  * Le point n'utilise ni transform ni overflow : la feuille du bas (sous 600 px) reste fixe par rapport à l'écran.
  */
-.calque {
+.carte-mini-fiche__calque {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.point {
+.carte-mini-fiche__point {
   position: absolute;
   width: 44px;
   height: 44px;
@@ -17,7 +17,7 @@
   pointer-events: auto;
 }
 
-.cible {
+.carte-mini-fiche__cible {
   display: flex;
   width: 44px;
   height: 44px;
@@ -26,17 +26,17 @@
   cursor: pointer;
 }
 
-.cible:focus-visible {
+.carte-mini-fiche__cible:focus-visible {
   outline: 2.5px solid var(--color-mocha);
   outline-offset: -2px;
 }
 
-.radio:focus-visible + .tactile {
+.carte-mini-fiche__radio:focus-visible + .carte-mini-fiche__tactile {
   outline: 2.5px solid var(--color-mocha);
   outline-offset: -2px;
 }
 
-.bulle {
+.carte-mini-fiche__bulle {
   position: absolute;
   z-index: 20;
   display: none;
@@ -55,46 +55,46 @@
   top: 0;
 }
 
-.versGauche .bulle {
+.carte-mini-fiche__vers-gauche .carte-mini-fiche__bulle {
   left: auto;
   right: 100%;
 }
 
-.versHaut .bulle {
+.carte-mini-fiche__vers-haut .carte-mini-fiche__bulle {
   top: auto;
   bottom: 0;
 }
 
-.entete {
+.carte-mini-fiche__entete {
   display: flex;
   align-items: center;
   gap: 0.625rem;
 }
 
-.photo {
+.carte-mini-fiche__photo {
   width: 64px;
   height: 64px;
   flex: none;
   object-fit: cover;
 }
 
-.prenom {
+.carte-mini-fiche__prenom {
   display: block;
   font-weight: 600;
 }
 
-.role,
-.ligne {
+.carte-mini-fiche__role,
+.carte-mini-fiche__ligne {
   display: block;
   color: var(--color-fg-soft);
 }
 
-.ligne {
+.carte-mini-fiche__ligne {
   margin-top: 0.5rem;
   color: var(--color-fg);
 }
 
-.voir {
+.carte-mini-fiche__voir {
   display: inline-block;
   margin-top: 0.5rem;
   color: var(--color-fg);
@@ -104,23 +104,23 @@
 }
 
 @media (hover: hover) {
-  .tactile,
-  .radio {
+  .carte-mini-fiche__tactile,
+  .carte-mini-fiche__radio {
     display: none;
   }
 
-  .point:hover .bulle,
-  .point:focus-within .bulle {
+  .carte-mini-fiche__point:hover .carte-mini-fiche__bulle,
+  .carte-mini-fiche__point:focus-within .carte-mini-fiche__bulle {
     display: block;
   }
 }
 
 @media (hover: none) {
-  .souris {
+  .carte-mini-fiche__souris {
     display: none;
   }
 
-  .radio {
+  .carte-mini-fiche__radio {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -132,14 +132,14 @@
     padding: 0;
   }
 
-  .radio:checked ~ .bulle {
+  .carte-mini-fiche__radio:checked ~ .carte-mini-fiche__bulle {
     display: block;
   }
 }
 
 /* Sous 600 px : feuille ancrée en bas de l'écran, lisible à toute largeur. */
 @media (max-width: 599px) {
-  .bulle {
+  .carte-mini-fiche__bulle {
     position: fixed;
     left: 1rem;
     right: 1rem;
@@ -148,8 +148,8 @@
     width: auto;
   }
 
-  .versGauche .bulle,
-  .versHaut .bulle {
+  .carte-mini-fiche__vers-gauche .carte-mini-fiche__bulle,
+  .carte-mini-fiche__vers-haut .carte-mini-fiche__bulle {
     left: 1rem;
     right: 1rem;
     top: auto;
@@ -158,12 +158,12 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .bulle {
-    animation: apparition 120ms ease-out;
+  .carte-mini-fiche__bulle {
+    animation: carte-mini-fiche-apparition 120ms ease-out;
   }
 }
 
-@keyframes apparition {
+@keyframes carte-mini-fiche-apparition {
   from {
     opacity: 0;
   }
