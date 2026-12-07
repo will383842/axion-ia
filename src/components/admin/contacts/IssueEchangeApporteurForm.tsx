@@ -103,27 +103,21 @@ export function IssueEchangeApporteurForm({
 
   function barreEnvoi(issue: IssueApporteur) {
     return (
-        <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-          <button
-            type="submit"
-            name="issue"
-            value={issue}
-            className="admin-button"
-            disabled={occupe}
-          >
-            {enCours
-              ? "Envoi…"
-              : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[issue].toLowerCase()}`}
-          </button>
-          <button
-            type="button"
-            className="admin-button-secondary"
-            onClick={() => setApercu(null)}
-            disabled={occupe}
-          >
-            Annuler
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+        <button type="submit" name="issue" value={issue} className="admin-button" disabled={occupe}>
+          {enCours
+            ? "Envoi…"
+            : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[issue].toLowerCase()}`}
+        </button>
+        <button
+          type="button"
+          className="admin-button-secondary"
+          onClick={() => setApercu(null)}
+          disabled={occupe}
+        >
+          Annuler
+        </button>
+      </div>
     );
   }
 

@@ -123,8 +123,8 @@ describe("liste « Liens de cet e-mail » : jamais de code brut (07/12/2026)", (
     const { extraireLiens } = await import("../apercu-lecteur");
     const html =
       '<a href="https://axion-ia.com/x"><span><!--[if mso]><i hidden>&#8202;&#8202;</i><![endif]--></span>' +
-      '<span>Compléter mon dossier et signer mon contrat</span>' +
-      '<span><!--[if mso]><i hidden>&#8202;&#8203;</i><![endif]--></span></a>';
+      "<span>Compléter mon dossier et signer mon contrat</span>" +
+      "<span><!--[if mso]><i hidden>&#8202;&#8203;</i><![endif]--></span></a>";
     const liens = extraireLiens(html);
     expect(liens).toHaveLength(1);
     expect(liens[0]?.texte).toBe("Compléter mon dossier et signer mon contrat");

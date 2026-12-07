@@ -27,8 +27,16 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 const PIECES = [
-  { filename: "Fiche-des-commissions-Axion-IA.pdf", r2Key: "k/fiche.pdf", contentType: "application/pdf" },
-  { filename: "Livret-apporteur-Axion-IA.pdf", r2Key: "k/livret.pdf", contentType: "application/pdf" },
+  {
+    filename: "Fiche-des-commissions-Axion-IA.pdf",
+    r2Key: "k/fiche.pdf",
+    contentType: "application/pdf",
+  },
+  {
+    filename: "Livret-apporteur-Axion-IA.pdf",
+    r2Key: "k/livret.pdf",
+    contentType: "application/pdf",
+  },
 ];
 const preparer = vi.fn();
 vi.mock("../issue-apporteur-envoi", () => ({
