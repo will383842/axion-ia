@@ -60,6 +60,7 @@ import {
   sectionRubriquesGalerieLlms,
 } from "@/app/_llms/rubriques-galerie";
 import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
+import { collaborateursPourLlms, sectionCollaborateursLlms } from "@/app/_llms/collaborateurs";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -93,6 +94,12 @@ export async function GET() {
     return [];
   });
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL);
+  // LLMS-1 : toutes les fiches indexables, éteint par défaut (`equipe.llms_collaborateurs`).
+  const sectionCollaborateurs = sectionCollaborateursLlms(
+    await collaborateursPourLlms(),
+    SITE_URL,
+    Infinity,
+  );
   const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
   const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";
   const [rubriquesGalerie, imagesPhares] = await Promise.all([
@@ -200,7 +207,7 @@ ${FACTURATION_LLMS}
 
 Organisme de formation : ${MENTION_DECLARATION_OF}
 
-## Actualités IA
+${sectionCollaborateurs}## Actualités IA
 
 Axion-IA publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
 

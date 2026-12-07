@@ -1,0 +1,129 @@
+// @vitest-environment node
+/**
+ * [LLMS-1] Les collaborateurs dans `llms.txt` : filtre du plan du site, format de la norme, plafond de 30 lignes.
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({ actif: true, membres: [] as unknown[] }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  interrupteurEquipeActif: async (cle: string) => cle === "equipe.llms_collaborateurs" && h.actif,
+}));
+vi.mock("@/lib/equipe/collaborateurs", () => ({ listPublishedMembers: async () => h.membres }));
+
+import type { MembrePublic } from "@/lib/equipe/depuis-membre";
+import { collaborateursPourLlms, sectionCollaborateursLlms } from "../collaborateurs";
+
+const SITE = "https://axion-ia.com";
+const LIEN_NORME = /^- \[[^\]]+\]\(https:\/\/axion-ia\.com[^)\s]*\): \S/;
+
+const membre = (p: Partial<MembrePublic> & { slug: string }): MembrePublic => ({
+  category: "developpeur",
+  firstName: p.slug.charAt(0).toUpperCase() + p.slug.slice(1),
+  organizationName: null,
+  jobTitle: "Développeuse",
+  headline: "Elle construit des outils pour les TPE.",
+  bioMd: "x".repeat(320),
+  skills: ["a", "b", "c"],
+  languages: [],
+  categoryAnswers: null,
+  questionnaireVersion: null,
+  linkedinUrl: null,
+  websiteUrl: "https://exemple.fr",
+  citySlug: null,
+  afficherVille: true,
+  departmentCode: null,
+  locationLabel: null,
+  latitude: null,
+  longitude: null,
+  showOnMap: false,
+  photoKind: "reelle",
+  photoUrl256: "https://x/256.avif",
+  photoUrl1024: "https://x/1024.avif",
+  photoAlt: null,
+  photoConsentAt: new Date("2026-10-01"),
+  linkedinConsentAt: null,
+  publishedAt: new Date("2026-11-01"),
+  updatedAt: new Date("2026-11-02"),
+  ...p,
+});
+
+const lettres = "abcdefghijklmnopqrstuvwxyz".split("");
+const nom = (i: number) => `${lettres[Math.floor(i / 26)]}${lettres[i % 26]}ne`;
+
+beforeEach(() => {
+  h.actif = true;
+  h.membres = [];
+});
+
+describe("collaborateursPourLlms", () => {
+  it("interrupteur éteint : liste vide, la base n'est pas lue", async () => {
+    h.actif = false;
+    h.membres = [membre({ slug: "camille" })];
+    expect(await collaborateursPourLlms()).toEqual([]);
+  });
+
+  it("fiche non indexable absente ; fiche indexable présente, ordre alphabétique des prénoms", async () => {
+    h.membres = [
+      membre({ slug: "zoe" }),
+      membre({
+        slug: "pauvre",
+        photoKind: "avatar",
+        photoConsentAt: null,
+        bioMd: null,
+        skills: [],
+        websiteUrl: null,
+        photoUrl256: null,
+        photoUrl1024: null,
+      }),
+      membre({ slug: "camille" }),
+    ];
+    const l = await collaborateursPourLlms();
+    expect(l.map((x) => x.slug)).toEqual(["camille", "zoe"]);
+  });
+});
+
+describe("sectionCollaborateursLlms", () => {
+  const trois = () =>
+    Array.from({ length: 3 }, (_, i) => ({
+      slug: nom(i),
+      titre: `${nom(i)}, du réseau Axion-IA.com`,
+      genre: "collaboratrice" as const,
+    }));
+
+  it("liste vide : rien", () => {
+    expect(sectionCollaborateursLlms([], SITE, 30)).toBe("");
+  });
+
+  it("format de la norme, titre de section et ligne de la liste, mot pour mot", () => {
+    const t = sectionCollaborateursLlms(trois(), SITE, 30);
+    const lignes = t.trim().split("\n");
+    expect(lignes[0]).toBe("## Collaborateurs du réseau");
+    expect(lignes[1]).toBe("");
+    expect(lignes[2]).toBe(
+      "- [Les collaborateurs d’Axion-IA.com](https://axion-ia.com/fr/equipe): le réseau de collaborateurs d’Axion-IA.com, partout en France, avec la carte.",
+    );
+    const personnes = lignes.slice(3);
+    expect(personnes).toHaveLength(3);
+    for (const l of [...lignes.slice(2)]) expect(l).toMatch(LIEN_NORME);
+    expect(personnes[0]).toBe(
+      "- [aane, du réseau Axion-IA.com](https://axion-ia.com/fr/equipe/aane): collaboratrice du réseau Axion-IA.com ; met en relation les dirigeants de TPE et de PME avec Axion-IA.com.",
+    );
+  });
+
+  it("31 fiches : 30 lignes de personnes dans llms.txt, 31 dans llms-full.txt", () => {
+    const liste = Array.from({ length: 31 }, (_, i) => ({
+      slug: nom(i),
+      titre: `${nom(i)}, du réseau Axion-IA.com`,
+      genre: "collaborateur" as const,
+    }));
+    const court = sectionCollaborateursLlms(liste, SITE, 30).trim().split("\n");
+    expect(court.filter((l) => l.includes("/fr/equipe/"))).toHaveLength(30);
+    const complet = sectionCollaborateursLlms(liste, SITE, Infinity).trim().split("\n");
+    expect(complet.filter((l) => l.includes("/fr/equipe/"))).toHaveLength(31);
+  });
+
+  it("aucun mot interdit côté client", () => {
+    const t = sectionCollaborateursLlms(trois(), SITE, 30);
+    expect(t).not.toMatch(/indépendant|freelance|apporteur d['’]affaires|implantations|linkedin/i);
+  });
+});
