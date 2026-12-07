@@ -100,6 +100,11 @@ export const TEXTES_MA_PAGE_V2 = {
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
   revenir: "← Revenir à Ma page",
+  corrigerAide: "Corrigez ce que vous voulez. Votre texte d'origine est gardé.",
+  corrigerEnregistrer: "Enregistrer mes corrections",
+  corrigerRevenir: "← Revenir à l'aperçu",
+  corrigerTropLong:
+    "Un texte était trop long : il n'a pas été enregistré. Raccourcissez-le, puis réessayez.",
 } as const;
 
 /** Question (ou groupe) vers laquelle un code d'erreur renvoie : `#q-<id>` ou `#groupe-<groupe>`. */
