@@ -36,8 +36,8 @@ export const COPY_CHALLENGE_ANNONCE = {
   subject: "Annonce d'une prime exceptionnelle",
   preview: "La règle et le règlement sont dans votre espace.",
   titreParDefaut: "Prime exceptionnelle",
-  annonce: (titre: string) => `Axion-IA annonce une prime exceptionnelle : ${titre}.`,
-  annonceSansTitre: "Axion-IA annonce une prime exceptionnelle.",
+  annonce: (titre: string) => `Axion-IA.com annonce une prime exceptionnelle : ${titre}.`,
+  annonceSansTitre: "Axion-IA.com annonce une prime exceptionnelle.",
   rassurance:
     "Rien n'est attendu de vous : ne pas l'obtenir ne change rien à votre contrat ni à vos commissions.",
   sansInscription: "Aucune inscription n'est demandée.",

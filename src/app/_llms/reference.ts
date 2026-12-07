@@ -294,5 +294,5 @@ export function sectionGlossaireLlms(siteUrl: string): string {
  * rien n'est ajouté ici. Les deux exports sont ceux que la page déclare en `DataDownload`.
  */
 export function ligneObservatoireLlms(siteUrl: string): string {
-  return `- [${STUDY_NAME_FR}](${siteUrl}/fr/observatoire-ia): étude Axion-IA auprès de dirigeants répondants, échantillon volontaire, questionnaire de ${STUDY_QUESTION_COUNT} questions, données ouvertes ${STUDY_LICENSE_LABEL}. Export CSV : ${siteUrl}/api/observatoire/export-csv. Export JSON : ${siteUrl}/api/observatoire/export-json.`;
+  return `- [${STUDY_NAME_FR}](${siteUrl}/fr/observatoire-ia): étude Axion-IA.com auprès de dirigeants répondants, échantillon volontaire, questionnaire de ${STUDY_QUESTION_COUNT} questions, données ouvertes ${STUDY_LICENSE_LABEL}. Export CSV : ${siteUrl}/api/observatoire/export-csv. Export JSON : ${siteUrl}/api/observatoire/export-json.`;
 }
