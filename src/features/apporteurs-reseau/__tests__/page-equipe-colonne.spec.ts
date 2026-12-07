@@ -8,8 +8,9 @@ const h = vi.hoisted(() => ({
   membres: [] as Array<{ apporteurReseauId: string; status: string; photoEtat: string }>,
   refus: [] as Array<{ apporteurId: string; annuleAt: Date | null }>,
   mails: [] as Array<{ entityId: string; sentAt: Date | null }>,
-  appels: { m: 0, r: 0, e: 0 },
-  erreurs: { m: false, r: false, e: false },
+  invits: [] as Array<{ apporteurId: string; enfileeAt: Date }>,
+  appels: { m: 0, r: 0, e: 0, i: 0 },
+  erreurs: { m: false, r: false, e: false, i: false },
 }));
 const absente = () => Object.assign(new Error("absente"), { code: "P2021" });
 
@@ -27,6 +28,13 @@ vi.mock("@/lib/prisma", () => ({
         h.appels.r++;
         if (h.erreurs.r) throw absente();
         return h.refus;
+      },
+    },
+    teamPageInvitation: {
+      findMany: async () => {
+        h.appels.i++;
+        if (h.erreurs.i) throw absente();
+        return h.invits;
       },
     },
     emailLog: {
@@ -51,8 +59,9 @@ beforeEach(() => {
   h.membres = [];
   h.refus = [];
   h.mails = [];
-  h.appels = { m: 0, r: 0, e: 0 };
-  h.erreurs = { m: false, r: false, e: false };
+  h.invits = [];
+  h.appels = { m: 0, r: 0, e: 0, i: 0 };
+  h.erreurs = { m: false, r: false, e: false, i: false };
 });
 
 describe("lirePagesEquipeDesApporteurs", () => {
@@ -65,6 +74,14 @@ describe("lirePagesEquipeDesApporteurs", () => {
     const r = await lirePagesEquipeDesApporteurs(["a"]);
     expect(r.a).toMatchObject({ etat: "invitee", libelle: "Invitée le 07/12" });
     expect(r.a!.le).toBeInstanceOf(Date);
+  });
+  it("[CON-2c] registre des invitations : date de mise en file, devant le repli", async () => {
+    h.invits = [{ apporteurId: "a", enfileeAt: new Date("2026-12-08T09:00:00Z") }];
+    h.mails = [{ entityId: "a", sentAt: new Date("2026-12-01T10:00:00Z") }];
+    expect((await lirePagesEquipeDesApporteurs(["a"])).a).toMatchObject({
+      etat: "invitee",
+      libelle: "Invitée le 08/12",
+    });
   });
   it("refus actif", async () => {
     h.mails = [{ entityId: "a", sentAt: new Date() }];
@@ -117,18 +134,18 @@ describe("lirePagesEquipeDesApporteurs", () => {
       libelle: "En ligne",
     });
   });
-  it("trois requêtes au plus pour N apporteurs, une clé par identifiant", async () => {
+  it("quatre requêtes au plus pour N apporteurs, une clé par identifiant", async () => {
     const ids = ["a", "b", "c", "d"];
     const r = await lirePagesEquipeDesApporteurs(ids);
     expect(Object.keys(r).sort()).toEqual(ids);
-    expect(h.appels).toEqual({ m: 1, r: 1, e: 1 });
+    expect(h.appels).toEqual({ m: 1, r: 1, e: 1, i: 1 });
   });
   it("aucun identifiant : aucune requête", async () => {
     expect(await lirePagesEquipeDesApporteurs([])).toEqual({});
-    expect(h.appels).toEqual({ m: 0, r: 0, e: 0 });
+    expect(h.appels).toEqual({ m: 0, r: 0, e: 0, i: 0 });
   });
   it("table absente (P2021) : traitée comme aucune ligne", async () => {
-    h.erreurs = { m: true, r: true, e: true };
+    h.erreurs = { m: true, r: true, e: true, i: true };
     expect((await lirePagesEquipeDesApporteurs(["a"])).a!.etat).toBe("pas_invitee");
   });
 });

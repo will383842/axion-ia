@@ -8,6 +8,7 @@ import {
   etatEmailEntreprise,
   etatVisio,
   jourOuvreDe,
+  lireDemande,
   lireDemandesPages,
   libelleDelaiRappel,
   libelleRappel,
@@ -228,5 +229,62 @@ describe("lecture de la liste [E3]", () => {
     const json = JSON.stringify(r);
     expect(json).not.toMatch(/"(moyenne|taux|rang|delaiCollaborateur)"/);
     expect(json).not.toContain("Jullin");
+  });
+});
+
+describe("« Avant de rappeler » [E3, relecture]", () => {
+  it("liste aussi les demandes antérieures du même SIREN, même sans adresse connue", async () => {
+    const creeAt = new Date("2026-12-05T10:00:00Z");
+    const demande = {
+      id: "d2",
+      submissionId: "s2",
+      memberId: "m1",
+      apporteurId: null,
+      rappelSouhaite: true,
+      informe: "avec_coordonnees",
+      transmiseAt: null,
+      rappelAxionAt: null,
+      rappelAxionPar: null,
+      rappelAxionIssue: null,
+      calendlyEventId: null,
+      presentationId: null,
+      declareeAt: null,
+      issue: "en_cours",
+      creeAt,
+      siren: "123456789",
+      relance1At: null,
+      relance2At: null,
+      relancesArreteesAt: null,
+      relancesMotif: null,
+      fenetreFinAt: null,
+      fenetreRetireeAt: null,
+      issueAt: null,
+    };
+    const antérieure = { id: "d1", submissionId: "s1", creeAt: new Date("2026-12-01T10:00:00Z") };
+    const db = {
+      teamMemberDemande: {
+        findUnique: async () => demande,
+        findMany: async (a: { where: { siren?: string; id?: unknown } }) =>
+          a.where.siren === "123456789" ? [antérieure] : [demande],
+      },
+      submission: {
+        findUnique: async () => ({ details: {}, contactEmailHash: null }),
+        findMany: async (a: { where: { id?: { in?: string[] } } }) =>
+          (a.where.id?.in ?? []).map((id) => ({
+            id,
+            companyName: id === "s1" ? "Société Un" : "Société Deux",
+            submittedAt: id === "s1" ? antérieure.creeAt : creeAt,
+          })),
+      },
+      teamMember: {
+        findMany: async () => [
+          { id: "m1", slug: "m", firstName: "Marie", locationLabel: null, status: "publie" },
+        ],
+      },
+      emailLog: { findMany: async () => [] },
+      calendlyEvent: { findMany: async () => [] },
+    };
+    const f = await lireDemande("d2", new Date("2026-12-07T10:00:00Z"), db as never);
+    expect(f?.anterieures.map((a) => a.texte)).toEqual(["Société Un"]);
   });
 });

@@ -62,10 +62,13 @@ import {
 import {
   CLE_ACCUSE_DIFFERE,
   accordDuMembre,
+  fenetreRappelAllumee,
   payloadAccuseContact,
   type EquipeAccuse,
 } from "@/server/contact/accuse-contact";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
+import { instantRappelAxion, jourRappelEcran, jourRappelEmail } from "@/lib/equipe/jour-rappel";
+import type { IssueEquipe } from "@/lib/equipe/reussite-client";
 
 /** Rattachement à la page d'un collaborateur, décidé côté serveur (jamais lu du navigateur). */
 export interface EquipeResolue {
@@ -77,12 +80,7 @@ export interface EquipeResolue {
 }
 
 /** Ce que l'écran de confirmation de la sous-page peut savoir (aucune coordonnée du collaborateur). */
-export interface IssueEquipe {
-  prenom: string;
-  informe: boolean;
-  avecCoordonnees: boolean;
-  rappelSouhaite: boolean;
-}
+export type { IssueEquipe };
 
 export type UnifiedContactState =
   | {
@@ -359,10 +357,14 @@ export async function traiterContactUnifie(
     // 6 ante. Page d'un collaborateur : enregistrement de la demande (corps provisoire, cf. E2).
     // Jamais bloquant : la demande est déjà en base.
     let issueEquipe: IssueEquipe | null = null;
+    let rappelLe: string | undefined;
     if (equipe) {
       let informe = false;
+      // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
+      // à la réception, rien n'est encore transmis : `informe` ne peut pas en tenir lieu.
+      let avecCoordonnees = false;
       try {
-        ({ informe } = await enregistrerDemandePage({
+        ({ informe, avecCoordonnees } = await enregistrerDemandePage({
           submissionId: submission.id,
           membre: {
             id: equipe.memberId,
@@ -384,6 +386,12 @@ export async function traiterContactUnifie(
         });
       }
       issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
+      // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
+      if (rappelSouhaite && (await fenetreRappelAllumee())) {
+        const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
+        issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
+        rappelLe = jourRappelEmail(quand);
+      }
     }
 
     // 6bis. Synchro CRM (lot L2) — outbox locale, best-effort, JAMAIS bloquante.
@@ -529,6 +537,7 @@ export async function traiterContactUnifie(
             informe: issueEquipe.informe,
             rappelSouhaite: issueEquipe.rappelSouhaite,
             depuis: depuisEmailEquipe(equipe.slug),
+            ...(rappelLe ? { rappelLe } : {}),
           };
         }
         await enqueueEmail(

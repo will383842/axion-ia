@@ -11,8 +11,9 @@
  *
  * ⚠️ L'interrupteur est lu au DÉMARRAGE : les appelants calculent leurs prompts au chargement du
  * module. Après tout changement de la variable, redémarrer le site ET le worker.
- * Non branchés à cette couche (suite éventuelle) : `blog-from-rss`, `v7-phase8-shared` et
- * `ville-hub-copy` n'appellent pas `avecConsigneConviction`.
+ * Appelants : `injectBrandVoice`, `template-resolver`, `blog-from-rss`, `v7-phase8-shared`
+ * (`composerSystemPromptPhase8`, doctrine commune des générateurs v7-phase8) et `ville-hub-copy`.
+ * Non couverts : le chatbot (éteint, hors périmètre) et tout prompt qui ne passe par aucun de ceux-là.
  */
 
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
