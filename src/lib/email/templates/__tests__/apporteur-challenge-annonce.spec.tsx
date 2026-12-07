@@ -45,7 +45,7 @@ describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
     expect(html).toContain("Prime exceptionnelle de janvier 2027");
     expect(text).toContain("Bonjour Claire,");
     expect(text).toContain(
-      "Axion-IA annonce une prime exceptionnelle : Prime exceptionnelle de janvier 2027.",
+      "Axion-IA.com annonce une prime exceptionnelle : Prime exceptionnelle de janvier 2027.",
     );
     expect(text).toContain(CHARGE.regle);
     expect(text).toContain(
@@ -58,7 +58,7 @@ describe("apporteur-challenge-annonce : le texte du plan, mot pour mot", () => {
       "Ce message est le seul que vous recevrez au sujet de cette prime. Il n'y aura ni rappel ni relance.",
     );
     expect(text).toContain("Lire le règlement dans mon espace");
-    expect(text).toContain("Axion-IA");
+    expect(text).toContain("Axion-IA.com");
     expect(text).not.toMatch(/Axion IA/);
   });
   it("le bouton vise l'onglet Challenge de l'espace ; sans lienEspace, pas de bouton", async () => {

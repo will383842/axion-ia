@@ -40,7 +40,7 @@ describe("apporteur-lien-espace", () => {
       lien: LIEN,
     });
     expect(text).toContain(
-      "Voici le lien de votre espace d'apporteur Axion-IA, comme vous l'avez demandé.",
+      "Voici le lien de votre espace d'apporteur Axion-IA.com, comme vous l'avez demandé.",
     );
     expect(text).toContain(
       "Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail.",

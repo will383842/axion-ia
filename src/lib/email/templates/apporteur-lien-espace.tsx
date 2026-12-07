@@ -28,7 +28,7 @@ export const COPY_LIEN_ESPACE = {
   preview: "Votre lien personnel, à garder dans vos favoris.",
   title: "Votre espace d'apporteur",
   bonjour: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
-  texte: "Voici le lien de votre espace d'apporteur Axion-IA, comme vous l'avez demandé.",
+  texte: "Voici le lien de votre espace d'apporteur Axion-IA.com, comme vous l'avez demandé.",
   texteConsole: "Voici le lien de votre espace d'apporteur Axion-IA.",
   favoris:
     "Ajoutez la page à vos favoris, ou à l'écran d'accueil de votre téléphone, pour la retrouver en un geste.",

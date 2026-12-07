@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
+
+// Nom public complet (charte § 0) : « Axion-IA.com », jamais « Axion-IA » seul.
+const NOM_PUBLIC = `${BRAND.name}.com`;
 import { ROUTES } from "@/lib/routes";
 
 // Web App Manifest — `app/manifest.ts` Next 16 file convention.
@@ -13,8 +16,8 @@ import { ROUTES } from "@/lib/routes";
 // pointe sur la home racine, le routing locale prend le relais).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${BRAND.name} — ${BRAND.taglineFr.charAt(0).toUpperCase()}${BRAND.taglineFr.slice(1)}`,
-    short_name: BRAND.name,
+    name: `${NOM_PUBLIC} — ${BRAND.taglineFr.charAt(0).toUpperCase()}${BRAND.taglineFr.slice(1)}`,
+    short_name: NOM_PUBLIC,
     // Audit GEO 2026-11-11 : même positionnement que llms.txt et les données structurées.
     description: BRAND.sloganFr,
     start_url: ROUTES.home,
