@@ -5,7 +5,9 @@ import type { MembreIndexable } from "../indexabilite";
 const LONG = "x".repeat(300);
 
 function membre(
-  surcharge: Partial<MembreIndexable & { apporteurReseauId: string | null; photoValideeAt: Date | null }> = {},
+  surcharge: Partial<
+    MembreIndexable & { apporteurReseauId: string | null; photoValideeAt: Date | null }
+  > = {},
 ) {
   return {
     category: "developpeur",
@@ -57,7 +59,7 @@ describe("visibiliteGoogle", () => {
   });
 
   it("deux éléments propres seulement : non, « il manque … »", () => {
-    const r = visibiliteGoogle(membre({ skills: [], languages: ["français"] }), {
+    const r = visibiliteGoogle(membre({ skills: [] }), {
       adresseValide: true,
     });
     expect(r.visible).toBe(false);

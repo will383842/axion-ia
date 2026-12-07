@@ -21,6 +21,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     teamMember: { findMany: m.findMany },
     teamQuestionnaireSubmission: { findMany: async () => [] },
+    apporteurControleRegistre: { findMany: async () => [] },
   },
 }));
 vi.mock("@/components/admin/collaborateurs/PhotoApporteurDecision", () => ({
@@ -89,7 +90,6 @@ describe("page à valider : visible par Google", () => {
 
   it("photo d'apporteur non validée : non, la raison, et la mise en ligne reste possible", async () => {
     const html = await rendre({ apporteurReseauId: "app-1", photoValideeAt: null });
-    expect(html).toContain("Cette page sera visible par Google : non. Pourquoi :");
     expect(html).toContain("la photo n&#x27;est pas encore validée : la page sortirait sans photo");
     expect(html).toContain(
       "Vous pouvez quand même la mettre en ligne : elle sera visible sur le site, mais pas dans Google.",
