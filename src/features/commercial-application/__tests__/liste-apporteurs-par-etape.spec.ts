@@ -22,7 +22,7 @@ vi.mock("../etape-apporteur-liste", () => ({
   lireMotifsSansLien: (...a: unknown[]) => motifs(...a),
 }));
 
-import { listerApporteursParEtape } from "../liste-apporteurs-par-etape";
+import { listerApporteursParEtape, listerCandidatsParOnglet } from "../liste-apporteurs-par-etape";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 import type { SuiviInvitation } from "@/lib/commercial-application/relance-invitation";
 
@@ -32,6 +32,8 @@ function personne(id: string, jour: number) {
     unifiedType: "recrutement",
     subType: CANDIDATURE_COMMERCIALE_SUBTYPE,
     sansSuiteAt: null,
+    contactName: `Nom ${id}`,
+    contactEmail: `${id}@exemple.fr`,
     submittedAt: new Date(`2026-11-${String(jour).padStart(2, "0")}T10:00:00Z`),
   };
 }
@@ -117,5 +119,34 @@ describe("listerApporteursParEtape", () => {
     const r = await listerApporteursParEtape({}, null, MAINTENANT);
     expect(r.compteursIncomplets).toBe(true);
     expect(r.items).toHaveLength(4);
+  });
+});
+
+describe("listerCandidatsParOnglet", () => {
+  it("« À faire » réunit les retenus et les nouveaux/sans nouvelles, les plus urgents d'abord", async () => {
+    const r = await listerCandidatsParOnglet({}, "a-faire", {}, MAINTENANT);
+    // a, b : contrat à envoyer (b plus ancien) ; c : lien depuis le 03/11 (> 14 j) ; d : nouveau.
+    expect(r.items.map((i) => i.id)).toEqual(["b", "a", "d", "c"]);
+    expect(r.compteurs["a-faire"]).toBe(4);
+    expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
+    expect(r.compteurs["sans-nouvelles"]).toBe(1);
+    expect(r.compteurs["nouveaux"]).toBe(1);
+  });
+
+  it("un onglet étape ne montre que son étape, les compteurs restent ceux de la vue", async () => {
+    const r = await listerCandidatsParOnglet({}, "nouveaux", {}, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["d"]);
+    expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
+  });
+
+  it("le filtre « Tests » repère sans retirer des compteurs", async () => {
+    personnes.mockResolvedValue([
+      { ...personne("a", 1), contactName: "test-will", contactEmail: "w@exemple.fr" },
+      personne("b", 2),
+    ]);
+    const r = await listerCandidatsParOnglet({}, "a-faire", { seulementTests: true }, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["a"]);
+    expect(r.nombreTests).toBe(1);
+    expect(r.compteurs["a-faire"]).toBe(2);
   });
 });
