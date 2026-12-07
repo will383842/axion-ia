@@ -172,8 +172,6 @@ describe("le catalogue décrit le code réel", () => {
       // Rappels d'invitation arrêtés le 26/10/2026 : plus aucun passage ne les programme.
       "apporteur-invitation-relance",
       "cancellation-confirmed-by-user",
-      // E7a : sans émetteur avant E7b.
-      "entreprise-demande-page-relance",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",
