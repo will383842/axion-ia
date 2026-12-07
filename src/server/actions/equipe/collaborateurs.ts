@@ -10,6 +10,7 @@
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
@@ -393,6 +394,7 @@ export async function modifierCollaborateur(
   const v = parse.data;
   const maintenant = new Date();
   let aRevalider: string | null = null;
+  let extras: string[] = [];
   try {
     const res = await prisma.$transaction(async (tx) => {
       const actuel = await tx.teamMember.findUnique({ where: { id: idOk.data } });
@@ -500,10 +502,19 @@ export async function modifierCollaborateur(
           details: { champs: touches, evenements: consent.changes },
         },
       });
-      if (actuel.status === "publie") aRevalider = slug;
+      if (actuel.status === "publie") {
+        aRevalider = slug;
+        // L-REG : l'ancienne ET la nouvelle région / ville (le lieu a pu changer).
+        extras = [
+          ...new Set([
+            ...cheminsZoneCollaborateur(actuel),
+            ...cheminsZoneCollaborateur({ ...lieu, afficherVille: actuel.afficherVille }),
+          ]),
+        ];
+      }
       return { ok: true as const, slug };
     });
-    if (res.ok && aRevalider) await revalider(aRevalider);
+    if (res.ok && aRevalider) await revalider(aRevalider, extras);
     return res;
   } catch (e) {
     if (estConflitUnique(e))
@@ -546,10 +557,18 @@ export async function depublierCollaborateur(
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   let aRevalider: string | null = null;
+  let extras: string[] = [];
   const res = await prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({
       where: { id: idOk.data },
-      select: { id: true, slug: true, status: true },
+      select: {
+        id: true,
+        slug: true,
+        status: true,
+        citySlug: true,
+        departmentCode: true,
+        afficherVille: true,
+      },
     });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
     if (m.status !== "publie") return { ok: false as const, erreur: "La fiche n'est pas publiée." };
@@ -563,9 +582,10 @@ export async function depublierCollaborateur(
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
     aRevalider = m.slug;
+    extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) await revalider(aRevalider);
+  if (res.ok && aRevalider) await revalider(aRevalider, extras);
   return res;
 }
 

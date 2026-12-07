@@ -543,6 +543,32 @@ describe("publier / dépublier", () => {
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe");
   });
 
+  it("L-REG : la dépublication purge aussi la région et la ville, pas la ville masquée", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      citySlug: "rennes",
+      departmentCode: "35",
+      afficherVille: true,
+    });
+    await depublierCollaborateur(ID);
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+    m.revalidatePath.mockClear();
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      citySlug: "rennes",
+      departmentCode: "35",
+      afficherVille: false,
+    });
+    await depublierCollaborateur(ID);
+    expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
+    expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+  });
+
   it("ne dépublie pas une fiche qui n'est pas publiée", async () => {
     m.tm.findUnique.mockResolvedValue({ id: ID, slug: "julie", status: "brouillon" });
     expect((await depublierCollaborateur(ID)).ok).toBe(false);

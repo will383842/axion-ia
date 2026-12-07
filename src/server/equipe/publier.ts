@@ -14,6 +14,7 @@ import {
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { pingIndexNow } from "@/lib/indexnow";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
@@ -63,6 +64,7 @@ export async function publierFicheEquipe(
   maintenant: Date = new Date(),
 ): Promise<ResultatPublication> {
   let aRevalider: { slug: string; apporteurReseauId: string | null } | null = null;
+  let zone: string[] = [];
   const res = await prisma.$transaction(async (tx) => {
     const m = await tx.teamMember.findUnique({ where: { id: memberId } });
     if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
@@ -124,13 +126,15 @@ export async function publierFicheEquipe(
       },
     });
     aRevalider = { slug: m.slug, apporteurReseauId: m.apporteurReseauId };
+    // L-REG : les pages de région et de ville de la personne se mettent à jour avec la sienne.
+    zone = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug, apporteurReseauId: m.apporteurReseauId };
   });
   if (!res.ok || !aRevalider) return res.ok ? { ok: false, erreur: "Fiche introuvable." } : res;
 
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
-  const inv = await revaliderFicheEquipe(res.slug);
-  const moteurs = await signalerFicheAuxMoteurs(res.slug);
+  const inv = await revaliderFicheEquipe(res.slug, zone);
+  const moteurs = await signalerFicheAuxMoteurs(res.slug, zone);
   await prisma.teamMemberEvent
     .create({
       data: {

@@ -30,6 +30,7 @@ import { verifyTurnstile } from "@/lib/turnstile";
 import { hashIp } from "@/lib/security/ip-hash";
 import { notify } from "@/server/notifications";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { purgerFichiers, retirerPhotoCollaborateur } from "../photo-collaborateur";
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../questionnaire/jeton";
@@ -190,6 +191,8 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
 
   const m = await trouverParJeton(entree.jeton);
   if (!m) return { ok: false, motif: "neutre" };
+  // L-REG : région et ville lues AVANT l'écriture.
+  const zone = cheminsZoneCollaborateur(m);
   const maintenant = new Date();
 
   if (portee === "photo") {
@@ -248,7 +251,7 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
     if (!ok) return { ok: false, motif: "neutre" };
   }
   await tracerRetraitConsentement(m, portee, maintenant);
-  await invaliderSansCasser(m.slug);
+  await invaliderSansCasser(m.slug, zone);
   await alerterAdministrateur(portee);
   return { ok: true, portee };
 }
@@ -309,6 +312,8 @@ export async function retirerUnConsentement(entree: {
   const m = await prisma.teamMember.findUnique({ where: { id: id.data } });
   if (!m) return { ok: false, erreur: "Fiche introuvable." };
   if (m.erasureRequestedAt) return { ok: false, erreur: "Fiche en cours d'effacement." };
+  // L-REG : région et ville lues AVANT l'écriture.
+  const zone = cheminsZoneCollaborateur(m);
   const maintenant = new Date();
   if (entree.consentement === "photo") {
     const r = await retirerPhotoCollaborateur({ memberId: m.id, acteur: entree.acteur });
@@ -345,7 +350,7 @@ export async function retirerUnConsentement(entree: {
     if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   }
   await tracerRetraitConsentement(m, entree.consentement, maintenant);
-  await invaliderSansCasser(m.slug);
+  await invaliderSansCasser(m.slug, zone);
   return { ok: true, slug: m.slug };
 }
 
@@ -368,6 +373,8 @@ export async function effacerDefinitivement(entree: {
   if (!id.success) return { ok: false, erreur: "Identifiant invalide." };
   const m = await prisma.teamMember.findUnique({ where: { id: id.data } });
   if (!m) return { ok: false, erreur: "Fiche introuvable." };
+  // L-REG : région et ville lues AVANT la suppression de la fiche.
+  const zone = cheminsZoneCollaborateur(m);
   const maintenant = new Date();
   let demande = m.erasureRequestedAt ?? maintenant;
   if (entree.demandeLe) {
@@ -481,14 +488,14 @@ export async function effacerDefinitivement(entree: {
       erreur: "Effacement non terminé (fiche modifiée ou déjà effacée) : rechargez et réessayez.",
     };
   }
-  await invaliderSansCasser(m.slug);
+  await invaliderSansCasser(m.slug, zone);
   return { ok: true, photosNonSupprimees: fichiersRestants.length };
 }
 
 /** Une erreur d'invalidation ne casse jamais l'action de retrait. */
-async function invaliderSansCasser(slug: string): Promise<void> {
+async function invaliderSansCasser(slug: string, zone: ReadonlyArray<string> = []): Promise<void> {
   try {
-    await revaliderFicheEquipe(slug);
+    await revaliderFicheEquipe(slug, zone);
   } catch {
     console.warn("[equipe] invalidation en échec");
   }
