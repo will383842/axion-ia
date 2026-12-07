@@ -13,7 +13,15 @@ import type { Metadata } from "next";
 
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
-import { OUTILS_RESERVES } from "@/features/apporteurs-reseau/outils-communication";
+import {
+  OUTILS_RESERVES,
+  textePageEnLigne,
+} from "@/features/apporteurs-reseau/outils-communication";
+import {
+  lireAccordPage,
+  lireVuePageEquipe,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
+import { SITE_URL } from "@/lib/site-url";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranEtat } from "../Coquille";
@@ -50,6 +58,12 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
   }
   const nomComplet = `${dossier.prenom} ${dossier.nom}`.trim();
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  // [F2b] Page en ligne : un texte court et facultatif avec son adresse. Lecture jamais bloquante.
+  const vuePage = await lireVuePageEquipe(dossier).catch(() => null);
+  const textePage =
+    vuePage?.etat === "en_ligne" && vuePage.slug
+      ? textePageEnLigne(await lireAccordPage(dossier), `${SITE_URL}/fr/equipe/${vuePage.slug}`)
+      : null;
 
   return (
     <EspaceCadre
@@ -65,6 +79,32 @@ export default async function OutilsCommunicationPage({ params }: PageProps) {
         copiez-les, sans rien retoucher. La mention « apporteur d&apos;affaires indépendant » y
         figure déjà.
       </p>
+      {textePage ? (
+        <section
+          className="bg-paper border-border mt-5 rounded-2xl border p-4"
+          aria-labelledby="page-en-ligne"
+        >
+          <h2 id="page-en-ligne" className="font-serif text-[20px] font-medium">
+            Ma page sur le site
+          </h2>
+          <p className="mt-1 text-[16px]">
+            Un texte prêt à publier, si vous le souhaitez. Vous pouvez le modifier librement.
+          </p>
+          <textarea
+            readOnly
+            rows={4}
+            value={textePage}
+            aria-label="Texte prêt à publier"
+            className="border-border bg-sand mt-3 w-full rounded-xl border p-3 text-[16px]"
+          />
+          <a
+            href={`${base}/ma-page`}
+            className="text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[17px] font-bold underline underline-offset-4"
+          >
+            Mon QR code et ma page
+          </a>
+        </section>
+      ) : null}
       <OutilsCommunication nomComplet={nomComplet} lienCharte={`${base}/charte`} />
       <a
         href={base}

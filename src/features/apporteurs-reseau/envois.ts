@@ -371,9 +371,6 @@ export async function envoyerPhotoARefaire(e: {
   });
 }
 
-// Remplacée par E9a (V1b) : voir sa fiche.
-export const INFORMATION_DEMANDES_V1A = "aucune" as const;
-
 /**
  * « Votre page est en ligne » (#6, PUB-1b) — seul émetteur du gabarit `apporteur-page-en-ligne`. Une mise en file par
  * mise en ligne : la clé d'idempotence porte la fiche et `validatedAt` (une republication repart). `gabaritRepli` :
