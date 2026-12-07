@@ -132,6 +132,7 @@ function imagePortraitV2(
     creditText: `${fiche.nom} / Axion-IA.com`,
     copyrightNotice: `© ${fiche.nom}. Photo publiée par Axion-IA.com avec son accord.`,
     representativeOfPage: true,
+    ...(photo.consentementLe ? { dateCreated: photo.consentementLe } : {}),
     ...(lieu ? { contentLocation: lieu } : {}),
   };
 }
