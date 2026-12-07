@@ -1,3 +1,4 @@
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { themeDeCategorieBlog } from "@/server/videos/encarts";
@@ -644,12 +645,14 @@ export default async function BlogArticle({ params }: Props) {
       <div className="reading-progress" aria-hidden="true" />
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion. */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/blog/${slug}`}
-        title={`${view.title} (markdown)`}
-      />
+      {paliersIndexable(view.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/blog/${slug}`}
+          title={`${view.title} (markdown)`}
+        />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>

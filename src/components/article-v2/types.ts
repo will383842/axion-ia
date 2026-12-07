@@ -76,6 +76,8 @@ export interface DateActualite {
  */
 export interface ArticleActualiteProps {
   readonly locale: Locale;
+  /** H3 : `<link rel="alternate" type="text/markdown">` seulement si la page est indexable (tier 1). */
+  readonly lienMarkdown?: boolean;
   readonly slug: string;
   readonly titre: { readonly lead: string; readonly em?: string | undefined };
   readonly titreComplet: string;
@@ -130,6 +132,8 @@ export interface EtapeGuide {
  */
 export interface ArticleGuidePilierProps {
   readonly locale: Locale;
+  /** H3 : `<link rel="alternate" type="text/markdown">` seulement si la page est indexable (tier 1). */
+  readonly lienMarkdown?: boolean;
   readonly slug: string;
   readonly titreComplet: string;
   readonly titre: { readonly lead: string; readonly em?: string | undefined };

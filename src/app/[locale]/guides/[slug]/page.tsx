@@ -12,6 +12,7 @@
  *   rendus on-demand au premier hit puis cachés 1h).
  */
 
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -222,6 +223,7 @@ export default async function GuidePiliersPage({ params }: Props) {
     return (
       <GabaritGuidePilier
         locale="fr"
+        lienMarkdown={paliersIndexable(guide.tier)}
         slug={slug}
         titreComplet={guide.title}
         titre={{ lead: titreParts.lead, em: titreParts.em }}
@@ -275,12 +277,14 @@ export default async function GuidePiliersPage({ params }: Props) {
       <div className="reading-progress" aria-hidden="true" />
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion (parité /blog). */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/guides/${slug}`}
-        title={`${guide.title} (markdown)`}
-      />
+      {paliersIndexable(guide.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/guides/${slug}`}
+          title={`${guide.title} (markdown)`}
+        />
+      ) : null}
 
       <JsonLd data={jsonLd} />
       {/* BreadcrumbList : émis une seule fois, par <Breadcrumbs> ci-dessous (avec « Accueil »). */}
