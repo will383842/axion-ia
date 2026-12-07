@@ -437,7 +437,7 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
