@@ -75,6 +75,47 @@ describe("BoutonContratLigne", () => {
     expect(apercu).not.toHaveBeenCalled();
   });
 
+  it("le bouton × (fermer la fenêtre) ferme la fenêtre sans rien envoyer", async () => {
+    render(<BoutonContratLigne calendlyEventId="evt_9" nom="Jeanne Martin" />);
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer le contrat" }));
+    await screen.findByText("Contrat pour Jeanne Martin");
+    fireEvent.click(screen.getByRole("button", { name: "Fermer la fenêtre" }));
+    await waitFor(() => expect(screen.queryByText("Contrat pour Jeanne Martin")).toBeNull());
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("Échap ferme la fenêtre", async () => {
+    render(<BoutonContratLigne calendlyEventId="evt_9" nom="Jeanne Martin" />);
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer le contrat" }));
+    const titre = await screen.findByText("Contrat pour Jeanne Martin");
+    // Échap : le navigateur ferme le <dialog> et émet « close » ; jsdom ne le fait pas seul.
+    const dialogue = titre.closest("dialog")!;
+    fireEvent.keyDown(dialogue, { key: "Escape" });
+    fireEvent(dialogue, new Event("cancel", { cancelable: true }));
+    fireEvent(dialogue, new Event("close"));
+    await waitFor(() => expect(screen.queryByText("Contrat pour Jeanne Martin")).toBeNull());
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
+  it("🔴 un double clic sur Confirmer n'envoie qu'une fois (bouton désactivé pendant l'envoi)", async () => {
+    let terminer: (v: unknown) => void = () => {};
+    envoyer.mockImplementation(() => new Promise((r) => (terminer = r)));
+    render(<BoutonContratLigne calendlyEventId="evt_9" nom="Jeanne Martin" />);
+    fireEvent.click(screen.getByRole("button", { name: "Envoyer le contrat" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Voir l'aperçu de l'e-mail" }));
+    const confirmer = (await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!;
+    fireEvent.click(confirmer);
+    fireEvent.click(confirmer);
+    await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(
+        (screen.getAllByRole("button", { name: /Envoi…/ })[0] as HTMLButtonElement).disabled,
+      ).toBe(true),
+    );
+    terminer({ etat: "ok", message: "Dossier ouvert. Lien envoyé." });
+    expect(envoyer).toHaveBeenCalledTimes(1);
+  });
+
   it("après l'envoi, la confirmation reste au niveau de la liste même si la ligne disparaît", async () => {
     const { unmount } = render(
       <>
