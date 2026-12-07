@@ -61,7 +61,11 @@ vi.mock("@/components/admin/collaborateurs/examen-donnees", async (orig) => {
 vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
   peutForcerPublication: async () => ex.forcer,
 }));
-vi.mock("@/server/actions/equipe/examen", () => ({ relancerExamenAction: async () => {} }));
+vi.mock("@/server/actions/equipe/examen", () => ({
+  relancerExamenAction: async () => {},
+  publierQuandMemeAction: async () => {},
+  retenirEtPublierAction: async () => {},
+}));
 
 import AValiderPage from "../page";
 

@@ -9,12 +9,12 @@
  */
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/prisma";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { demanderAmelioration, type OrigineDemande } from "@/server/equipe/textes/demander";
-import { changerStatutTexte, ecrireTexte } from "@/server/equipe/textes/ecrire";
+import { changerStatutTexte } from "@/server/equipe/textes/ecrire";
+import { retenirProposition } from "@/server/equipe/textes/retenir";
 
 async function adminOuRefus(): Promise<AdministrateurEquipe | null> {
   try {
@@ -76,43 +76,9 @@ export async function garderPropositionAction(fd: FormData): Promise<void> {
   const id = idSchema.safeParse(fd.get("texteId"));
   if (!id.success) aller(retour, "indisponible");
 
-  const ligne = await prisma.teamMemberTexte.findUnique({
-    where: { id: id.data },
-    select: {
-      id: true,
-      memberId: true,
-      section: true,
-      statut: true,
-      texte: true,
-      member: { select: { slug: true, status: true } },
-    },
-  });
-  if (!ligne || ligne.statut !== "proposition") aller(retour, "indisponible");
-
-  await prisma.$transaction(async (tx) => {
-    await ecrireTexte(
-      {
-        memberId: ligne.memberId,
-        section: ligne.section,
-        version: "will",
-        statut: "en_vigueur",
-        texte: ligne.texte,
-        auteur: admin.userId,
-        changeLeFond: false,
-      },
-      tx,
-    );
-    await changerStatutTexte(ligne.id, "proposition", "ecartee", tx);
-    await tx.teamMemberEvent.create({
-      data: {
-        memberId: ligne.memberId,
-        action: "texte_version_retenue",
-        actor: admin.userId,
-        details: { section: ligne.section },
-      },
-    });
-  });
-  if (ligne.member.status === "publie") await revaliderFicheEquipe(ligne.member.slug);
+  const retenue = await retenirProposition(id.data, admin.userId);
+  if (!retenue) aller(retour, "indisponible");
+  if (retenue.publiee) await revaliderFicheEquipe(retenue.slug);
   aller(retour, "gardee");
 }
 
