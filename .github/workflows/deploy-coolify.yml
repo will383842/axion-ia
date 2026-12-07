@@ -1629,7 +1629,11 @@ jobs:
       # propre échec ne change pas le verdict de l'étape. Le job `warm` reste hors de `notify`
       # (best-effort, il ne rend pas le verdict du déploiement) : d'où l'alerte directe ici.
       # Drapeau éteint : les sous-plans n'existent pas (404) → rien à contrôler, pas d'échec.
+      # ⚠️ Concurrence : le groupe `warm-edge-cache` est en `cancel-in-progress: true` — un `warm` plus
+      # récent annule le contrôle en cours, donc son alerte, sans le signaler. Acceptable : le nouveau
+      # run recontrôle les mêmes pages.
       - name: Préchauffage + contrôle des pages services × villes
+        id: controle-villes
         # Plafond dur : 8 min (≈ 190 pages, 4 à la fois, 15 s max par requête, un deuxième essai).
         timeout-minutes: 8
         run: |
@@ -1678,29 +1682,46 @@ jobs:
           if [ "${n}" -gt 0 ]; then
             head -n 50 "${tmp}/ecarts.txt" | while IFS= read -r l; do echo "::error::${l}"; done
             echo "::error::${n}/${total} pages services × villes en écart (non 200 ou noindex). Pas de retour arrière automatique."
-            # Alerte Telegram (même route et même secret que `notify` ; best-effort, jamais bloquante).
-            # ⚠️ Le service refuse un champ de plus de 40 caractères : libellés courts.
-            if [ -n "${REVALIDATE_SECRET:-}" ]; then
-              payload=$(jq -nc \
-                --arg sha "${GITHUB_SHA:0:8}" \
-                --arg branch "${GITHUB_REF_NAME}" \
-                --arg actor "${GITHUB_ACTOR}" \
-                --arg subject "Pages services × villes en écart : ${n}/${total} (non 200 ou noindex). Voir le job warm." \
-                --arg deployResult "warm : ${n} pages en écart" \
-                --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
-                '{success:false,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:"success",deployResult:$deployResult,runUrl:$runUrl}')
-              acode=$(curl -sS -o /dev/null -w '%{http_code}' -m 20 \
-                -X POST "${SITE}/api/internal/deploy-notify" \
-                -H "Content-Type: application/json" \
-                -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
-                --data "${payload}") || true
-              echo "Alerte Telegram : HTTP ${acode:-000}"
-            else
-              echo "::warning::REVALIDATE_SECRET absent — alerte Telegram ignorée."
-            fi
+            # Résumé pour l'étape d'alerte ci-dessous (l'alerte vit hors de cette étape : elle doit
+            # aussi partir quand l'étape est tuée par son délai de 8 min, cas d'une origine lente).
+            echo "${n} pages en écart sur ${total}" > "${RUNNER_TEMP}/warm-villes-resume.txt"
             exit 1
           fi
           echo "::notice::${total}/${total} pages services × villes : 200, aucun noindex."
+
+      # Alerte du contrôle ci-dessus : écart constaté OU étape tuée par son délai (le résumé manque alors).
+      # Best-effort : son propre échec ne change rien au verdict. Le site est EN LIGNE : le libellé le dit.
+      # ⚠️ `sha` porte le suffixe « -warm » : la route déduplique sur `deploy-{ok|ko}-{sha}` pendant
+      # 600 s ; avec le `sha` nu, cette alerte avalerait celle du job `notify` (échec du worker).
+      # ⚠️ Le service refuse un champ de plus de 40 caractères (`deployResult`) : libellés courts.
+      - name: Alerte du contrôle services × villes
+        if: failure() && steps.controle-villes.outcome == 'failure'
+        run: |
+          set -uo pipefail
+          if [ -z "${REVALIDATE_SECRET:-}" ]; then
+            echo "::warning::REVALIDATE_SECRET absent — alerte Telegram ignorée."
+            exit 0
+          fi
+          resume="contrôle interrompu (délai ou erreur)"
+          court="warm : contrôle interrompu"
+          if [ -s "${RUNNER_TEMP}/warm-villes-resume.txt" ]; then
+            resume="$(cat "${RUNNER_TEMP}/warm-villes-resume.txt")"
+            court="warm : ${resume%% sur *}"
+          fi
+          payload=$(jq -nc \
+            --arg sha "${GITHUB_SHA:0:8}-warm" \
+            --arg branch "${GITHUB_REF_NAME}" \
+            --arg actor "${GITHUB_ACTOR}" \
+            --arg subject "Site EN LIGNE — contrôle SEO : pages services × villes, ${resume} (non 200 ou noindex). Voir le job warm." \
+            --arg deployResult "${court:0:40}" \
+            --arg runUrl "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            '{success:false,sha:$sha,branch:$branch,actor:$actor,subject:$subject,buildResult:"success",deployResult:$deployResult,runUrl:$runUrl}')
+          acode=$(curl -sS -o /dev/null -w '%{http_code}' -m 20 \
+            -X POST "${SITE}/api/internal/deploy-notify" \
+            -H "Content-Type: application/json" \
+            -H "X-Revalidate-Secret: ${REVALIDATE_SECRET}" \
+            --data "${payload}") || true
+          echo "Alerte Telegram : HTTP ${acode:-000}"
 
   # ══════════════════════════════════════════════════════════════════════════
   # notify — annonce Telegram du résultat du déploiement (2026-07-29)
