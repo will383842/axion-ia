@@ -17,10 +17,16 @@ const m = vi.hoisted(() => ({
   city: { findUnique: vi.fn(), findMany: vi.fn(), groupBy: vi.fn() },
   ap: { findUnique: vi.fn() },
   sendEmail: vi.fn(),
+  red: { findUnique: vi.fn(), createMany: vi.fn() },
+  signaler: vi.fn(),
   maPageV2: vi.fn(),
   modifieeSurLeFond: vi.fn(),
   envoyerPageEnLigne: vi.fn(),
   dossier: { findUnique: vi.fn() },
+}));
+vi.mock("@/server/equipe/publier", async (orig) => ({
+  ...(await orig<typeof import("@/server/equipe/publier")>()),
+  signalerFicheAuxMoteurs: m.signaler,
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
@@ -45,6 +51,7 @@ vi.mock("@/lib/prisma", () => {
     teamMemberEvent: m.ev,
     city: m.city,
     authorProfile: m.ap,
+    teamMemberRedirection: m.red,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -126,6 +133,10 @@ beforeEach(() => {
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
   m.sendEmail.mockResolvedValue({ enqueued: true });
+  process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
+  m.red.findUnique.mockResolvedValue(null);
+  m.red.createMany.mockResolvedValue({ count: 1 });
+  m.signaler.mockResolvedValue(false);
   m.maPageV2.mockResolvedValue(false);
   m.modifieeSurLeFond.mockResolvedValue(false);
   m.envoyerPageEnLigne.mockResolvedValue("envoye");
@@ -309,6 +320,13 @@ describe("slug unique", () => {
       { slug: "julie-annecy" },
       { previousSlugs: { has: "julie-annecy" } },
     ]);
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+
+  it("D9 : refuse un slug dont l'empreinte existe (page retirée ou effacée)", async () => {
+    m.red.findUnique.mockResolvedValue({ id: "r1" });
+    const r = await creerCollaborateur(fiche({ slug: "julie-annecy" }));
+    expect(r.ok).toBe(false);
     expect(m.tm.create).not.toHaveBeenCalled();
   });
 
@@ -681,6 +699,41 @@ describe("publier / dépublier", () => {
     await depublierCollaborateur(ID);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
     expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+  });
+
+  it("D9 : la dépublication note l'empreinte de l'adresse dans la transaction, puis prévient les moteurs", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: new Date("2026-11-01"),
+    });
+    await depublierCollaborateur(ID);
+    expect(m.red.createMany).toHaveBeenCalledTimes(1);
+    const arg = m.red.createMany.mock.calls[0]![0];
+    expect(arg.data[0].empreinte).toMatch(/^[0-9a-f]{64}$/);
+    expect(arg.data[0].motif).toBe("retrait");
+    expect(JSON.stringify(arg)).not.toContain("julie");
+    expect(m.signaler).toHaveBeenCalledWith("julie", expect.any(Array));
+  });
+
+  it("D9 : fiche jamais publiée ou retrait refusé → aucune empreinte", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: null,
+    });
+    await depublierCollaborateur(ID);
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: new Date(),
+    });
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    await depublierCollaborateur(ID);
+    expect(m.red.createMany).not.toHaveBeenCalled();
   });
 
   it("ne dépublie pas une fiche qui n'est pas publiée", async () => {

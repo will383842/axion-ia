@@ -28,6 +28,7 @@ import { join, resolve } from "node:path";
 
 import { revaliderFicheDepuisLeWorker } from "@/lib/equipe/revalider-distant";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
+import { noterRedirection } from "@/lib/equipe/redirections";
 import { prisma } from "@/lib/prisma";
 import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-variantes";
 
@@ -228,6 +229,10 @@ async function mettreALEcart(
       },
     });
     if (r.count !== 1) return false;
+    // D9 : l'adresse d'une page publiée au moins une fois n'est jamais redonnée (empreinte seule).
+    if (m.publishedAt !== null) {
+      await noterRedirection(tx, m.slug, motif === "fin_contrat" ? "fin_contrat" : "retrait");
+    }
     await tx.teamMemberEvent.create({
       data: {
         memberId: m.id,

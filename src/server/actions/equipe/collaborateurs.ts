@@ -15,6 +15,7 @@ import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
+import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
 import {
   NOTE_PREUVE_MIN,
   candidatsSlug,
@@ -24,7 +25,7 @@ import {
   slugSchema,
 } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { publierFicheEquipe } from "@/server/equipe/publier";
+import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne, INFORMATION_DEMANDES_V1A } from "@/features/apporteurs-reseau/envois";
@@ -54,7 +55,10 @@ function arrondi2(n: number): number {
 
 const revalider = revaliderFicheEquipe;
 
-type Tx = Pick<typeof prisma, "teamMember" | "teamMemberEvent" | "city" | "authorProfile">;
+type Tx = Pick<
+  typeof prisma,
+  "teamMember" | "teamMemberEvent" | "city" | "authorProfile" | "teamMemberRedirection"
+>;
 
 interface Lieu {
   citySlug: string | null;
@@ -122,6 +126,7 @@ async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<bool
     select: { id: true },
   });
   if (pris) return false;
+  if (await estSlugRedirige(tx, slug)) return false;
   const auteur = await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } });
   return auteur === null;
 }
@@ -621,6 +626,7 @@ export async function depublierCollaborateur(
         id: true,
         slug: true,
         status: true,
+        publishedAt: true,
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
@@ -637,11 +643,16 @@ export async function depublierCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
+    if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) await revalider(aRevalider, extras);
+  if (res.ok && aRevalider) {
+    await revalider(aRevalider, extras);
+    // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
+    await signalerFicheAuxMoteurs(aRevalider, extras).catch(() => false);
+  }
   return res;
 }
 
