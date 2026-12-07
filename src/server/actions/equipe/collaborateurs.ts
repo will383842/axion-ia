@@ -112,6 +112,11 @@ async function resoudreLieu(
   return SANS_LIEU;
 }
 
+/** Nom de la ville d'un lieu (sans le code du département), ou null. */
+function villeDe(l: { citySlug: string | null; locationLabel: string | null }): string | null {
+  return l.citySlug !== null ? (l.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
+}
+
 /** Libre = ni slug ni ancien slug d'une autre fiche, ni slug d'AuthorProfile (réservés : déjà refusés). */
 async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<boolean> {
   const pris = await tx.teamMember.findFirst({
@@ -398,8 +403,10 @@ export async function modifierCollaborateur(
   }
   const v = parse.data;
   const maintenant = new Date();
-  let aRevalider: string | null = null;
+  const aRevalider: string[] = [];
   let extras: string[] = [];
+  let slugFinal: string | null = null;
+  let ancienneAdresse: string | null = null;
   try {
     const res = await prisma.$transaction(async (tx) => {
       const actuel = await tx.teamMember.findUnique({ where: { id: idOk.data } });
@@ -434,11 +441,43 @@ export async function modifierCollaborateur(
       if ("erreur" in consent) return { ok: false as const, erreur: consent.erreur };
 
       let slug = actuel.slug;
+      // D10 : une page en ligne d'un collaborateur change d'adresse avec sa ville (W7).
+      let changementAdresse = false;
+      if (
+        actuel.publishedAt !== null &&
+        actuel.category === "apporteur" &&
+        (!v.slug || v.slug === actuel.slug)
+      ) {
+        const racineNouvelle = racineSlugPage(actuel.firstName, {
+          ville: villeDe(lieu),
+          codeDepartement: lieu.departmentCode,
+          afficherVille: actuel.afficherVille,
+        });
+        const racineActuelle = racineSlugPage(actuel.firstName, {
+          ville: villeDe({
+            citySlug: actuel.citySlug,
+            locationLabel: actuel.locationLabel,
+          }),
+          codeDepartement: actuel.departmentCode,
+          afficherVille: actuel.afficherVille,
+        });
+        const lieuChange =
+          actuel.citySlug !== lieu.citySlug || actuel.departmentCode !== lieu.departmentCode;
+        if (racineNouvelle !== null && racineNouvelle !== racineActuelle && lieuChange) {
+          const libre = await premierSlugLibre(tx, racineNouvelle, actuel.id);
+          if (libre === null) {
+            return { ok: false as const, erreur: "Aucun slug libre trouvé." };
+          }
+          slug = libre;
+          changementAdresse = true;
+        }
+      }
       if (v.slug && v.slug !== actuel.slug) {
         if (actuel.publishedAt !== null) {
           return {
             ok: false as const,
-            erreur: "Le slug est figé après la première publication.",
+            erreur:
+              "L'adresse est figée après la première mise en ligne, sauf changement de ville.",
             champs: { slug: "Figé" },
           };
         }
@@ -480,6 +519,7 @@ export async function modifierCollaborateur(
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
           slug,
+          ...(changementAdresse ? { previousSlugs: { push: actuel.slug } } : {}),
           category: v.category,
           firstName: v.firstName,
           organizationName: v.organizationName,
@@ -499,6 +539,16 @@ export async function modifierCollaborateur(
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
       }
+      if (changementAdresse) {
+        await tx.teamMemberEvent.create({
+          data: {
+            memberId: actuel.id,
+            action: "changement_adresse",
+            actor: admin.userId,
+            details: {},
+          },
+        });
+      }
       await tx.teamMemberEvent.create({
         data: {
           memberId: actuel.id,
@@ -508,7 +558,12 @@ export async function modifierCollaborateur(
         },
       });
       if (actuel.status === "publie") {
-        aRevalider = slug;
+        aRevalider.push(slug);
+        if (changementAdresse) {
+          aRevalider.push(actuel.slug);
+          slugFinal = slug;
+          ancienneAdresse = actuel.slug;
+        }
         // L-REG : l'ancienne ET la nouvelle région / ville (le lieu a pu changer).
         extras = [
           ...new Set([
@@ -519,7 +574,19 @@ export async function modifierCollaborateur(
       }
       return { ok: true as const, slug };
     });
-    if (res.ok && aRevalider) await revalider(aRevalider, extras);
+    if (res.ok) {
+      // Ancienne adresse d'abord (elle redirige désormais), puis la nouvelle.
+      const ordre = ancienneAdresse
+        ? [ancienneAdresse, ...aRevalider.filter((s) => s !== ancienneAdresse)]
+        : aRevalider;
+      for (const s of ordre) await revalider(s, extras);
+      if (slugFinal && ancienneAdresse) {
+        await signalerFicheAuxMoteurs(slugFinal, [
+          `/fr/equipe/${ancienneAdresse}`,
+          ...extras,
+        ]).catch(() => false);
+      }
+    }
     return res;
   } catch (e) {
     if (estConflitUnique(e))
