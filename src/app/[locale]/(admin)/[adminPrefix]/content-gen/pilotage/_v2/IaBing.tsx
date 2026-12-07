@@ -1,0 +1,189 @@
+// Onglet « IA et Bing » : visites des robots d'IA, Bing par page et par semaine, envois IndexNow
+// par jour. Composants serveur, courbes SVG rendues côté serveur (AdminCourbe) : +0 Ko de
+// JavaScript client. Une source illisible s'écrit « indisponible », une série sans relevé « pas
+// encore de relevé », un relevé trop ancien « périmé » : jamais un zéro ni un faux vert.
+
+import { AdminCard, AdminEmptyState, AdminTable } from "@/components/admin/ui";
+import type { AdminTableColumn } from "@/components/admin/ui";
+import { AdminFeu } from "@/components/admin/ui/AdminFeu";
+import { AdminCourbe } from "@/components/admin/ui/charts";
+import type {
+  BingSemaines,
+  IndexNowJours,
+  RobotsIa,
+} from "@/server/seo-pilotage/lecture-unique/ia-bing";
+
+const nf = new Intl.NumberFormat("fr-FR");
+const nombre = (n: number): string => nf.format(n);
+const decimal = (n: number): string =>
+  new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(n);
+const jourCourt = (iso: string): string => {
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "UTC" });
+};
+
+const FAMILLES: Readonly<Record<string, string>> = {
+  entrainement: "Apprentissage",
+  recherche: "Recherche",
+  utilisateur: "À la demande d'une personne",
+};
+
+function Indisponible({ titre }: { readonly titre: string }) {
+  return (
+    <AdminCard>
+      <h3 className="text-base font-semibold">{titre}</h3>
+      <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+        <AdminFeu etat="indisponible" /> La donnée n&apos;a pas pu être lue pour l&apos;instant. Ce
+        n&apos;est pas un zéro.
+      </p>
+    </AdminCard>
+  );
+}
+
+export function RobotsIaBloc({ donnees }: { readonly donnees: RobotsIa | null }) {
+  const titre = "Visites des robots d'IA";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  const colonnes: AdminTableColumn<RobotsIa["parRobot"][number]>[] = [
+    { key: "robot", header: "Robot", cell: (l) => <strong>{l.robot}</strong> },
+    { key: "fam", header: "Rôle", cell: (l) => FAMILLES[l.famille] ?? l.famille },
+    { key: "n", header: "Passages", align: "right", cell: (l) => nombre(l.total) },
+  ];
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Passages des robots des IA sur le site, par jour, sur les {donnees.jours.length} derniers
+          jours finis. Source : relevé Cloudflare.
+        </p>
+        {donnees.etat === "vide" ? (
+          <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+        ) : donnees.perime ? (
+          <AdminFeu etat="perime" />
+        ) : (
+          <AdminFeu etat="ok" />
+        )}
+        {donnees.dernierReleve !== null ? (
+          <p className="admin-meta-block">Dernier relevé : {jourCourt(donnees.dernierReleve)}</p>
+        ) : null}
+        <AdminCourbe
+          titre="Passages des robots d'IA par jour"
+          series={[{ nom: "Passages", valeurs: donnees.parJour }]}
+          etiquettes={donnees.jours.map(jourCourt)}
+          vide="Pas encore de relevé des robots d'IA."
+        />
+        {donnees.parRobot.length > 0 ? (
+          <AdminTable
+            columns={colonnes}
+            rows={[...donnees.parRobot]}
+            getRowId={(l) => l.robot}
+            caption={`Passages par robot sur ${donnees.jours.length} jours`}
+          />
+        ) : null}
+      </div>
+    </AdminCard>
+  );
+}
+
+export function BingBloc({ donnees }: { readonly donnees: BingSemaines | null }) {
+  const titre = "Bing, page par page";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  const colonnes: AdminTableColumn<BingSemaines["pages"][number]>[] = [
+    { key: "page", header: "Page", cell: (l) => <span className="break-all">{l.page}</span> },
+    { key: "c", header: "Clics", align: "right", cell: (l) => nombre(l.clics) },
+    { key: "i", header: "Affichages", align: "right", cell: (l) => nombre(l.impressions) },
+    {
+      key: "p",
+      header: "Position moyenne",
+      align: "right",
+      cell: (l) => (l.position === null ? "indisponible" : decimal(l.position)),
+    },
+  ];
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Clics et affichages dans Bing, semaine par semaine ({donnees.semaines.length} dernières
+          semaines relevées).
+        </p>
+        {donnees.etat === "vide" ? (
+          <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+        ) : donnees.perime ? (
+          <AdminFeu etat="perime" />
+        ) : (
+          <AdminFeu etat="ok" />
+        )}
+        {donnees.derniereSemaine !== null ? (
+          <p className="admin-meta-block">
+            Dernière semaine relevée : celle du {jourCourt(donnees.derniereSemaine)}
+          </p>
+        ) : null}
+        <AdminCourbe
+          titre="Bing : clics et affichages par semaine"
+          series={[
+            { nom: "Clics", valeurs: donnees.clics },
+            { nom: "Affichages", valeurs: donnees.impressions },
+          ]}
+          axeSecondaire
+          etiquettes={donnees.semaines.map(jourCourt)}
+          vide="Pas encore de relevé Bing."
+        />
+        {donnees.etat === "ok" ? (
+          <AdminTable
+            columns={colonnes}
+            rows={[...donnees.pages]}
+            getRowId={(l) => l.page}
+            caption="Pages les plus cliquées dans Bing, dernière semaine relevée"
+            emptyState={<AdminEmptyState title="Aucune page" description="Rien à afficher ici." />}
+          />
+        ) : null}
+      </div>
+    </AdminCard>
+  );
+}
+
+export function IndexNowJoursBloc({ donnees }: { readonly donnees: IndexNowJours | null }) {
+  const titre = "Envois IndexNow par jour";
+  if (donnees === null) return <Indisponible titre={titre} />;
+  return (
+    <AdminCard>
+      <div className="space-y-3">
+        <h3 className="text-base font-semibold">{titre}</h3>
+        <p className="admin-meta-block">
+          Pages signalées aux moteurs à la publication, sur les {donnees.jours.length} derniers
+          jours. Un jour sans envoi vaut 0 ; un envoi non parti (clé absente, file indisponible) est
+          compté à part.
+        </p>
+        {donnees.etat === "vide" ? (
+          <AdminFeu etat="indisponible" libelle="Pas encore de relevé" />
+        ) : donnees.totalEchecs > 0 ? (
+          <AdminFeu
+            etat="attention"
+            libelle={`${donnees.totalEchecs} envoi${donnees.totalEchecs > 1 ? "s" : ""} non parti${donnees.totalEchecs > 1 ? "s" : ""}`}
+          />
+        ) : (
+          <AdminFeu etat="ok" />
+        )}
+        <AdminCourbe
+          titre="Envois IndexNow par jour"
+          series={[
+            { nom: "Envois", valeurs: donnees.envois },
+            { nom: "Non partis", valeurs: donnees.echecs },
+          ]}
+          etiquettes={donnees.jours.map(jourCourt)}
+          vide="Pas encore d'envoi IndexNow dans le journal."
+        />
+        {donnees.etat === "ok" ? (
+          <p className="admin-meta-block">
+            Total sur la période : {nombre(donnees.totalEnvois)} envoi
+            {donnees.totalEnvois > 1 ? "s" : ""}, {nombre(donnees.totalEchecs)} non parti
+            {donnees.totalEchecs > 1 ? "s" : ""}.
+          </p>
+        ) : null}
+      </div>
+    </AdminCard>
+  );
+}
