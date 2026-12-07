@@ -34,7 +34,7 @@ export const COPY_DEMANDE_AVIS_COLLABORATEUR = {
     preview: "Facultatif, deux minutes, sans effet sur votre contrat.",
     title: "Votre avis nous intéresse",
     intro:
-      "Votre contrat de collaboration avec Axion-IA est signé des deux côtés. Merci de votre confiance.",
+      "Votre contrat de collaboration avec Axion-IA.com est signé des deux côtés. Merci de votre confiance.",
     corps:
       "Si vous le souhaitez, vous pouvez dire en quelques lignes pourquoi vous nous avez rejoints et comment la collaboration se présente. Cela prend deux minutes.",
   },

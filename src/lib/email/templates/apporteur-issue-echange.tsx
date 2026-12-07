@@ -79,13 +79,13 @@ export const COPY_ISSUE_ECHANGE = {
           ? `Nous vous avons attendu pour notre échange en visio du ${date}. Aucun souci : un imprévu arrive à tout le monde.`
           : "Nous vous avons attendu pour notre échange en visio. Aucun souci : un imprévu arrive à tout le monde.",
       reprendre:
-        "Si le réseau d'apporteurs d'affaires d'Axion-IA vous intéresse toujours, choisissez simplement un nouveau créneau avec le bouton ci-dessous : 15 minutes suffisent.",
+        "Si le réseau d'apporteurs d'affaires d'Axion-IA.com vous intéresse toujours, choisissez simplement un nouveau créneau avec le bouton ci-dessous : 15 minutes suffisent.",
       sinon:
         "Et si ce n'est plus d'actualité pour vous, vous n'avez rien à faire : nous ne vous relancerons pas.",
       cta: "Choisir un nouveau créneau",
     },
     retenu: {
-      subject: "Bienvenue parmi les apporteurs d'Axion-IA",
+      subject: "Bienvenue parmi les apporteurs d'Axion-IA.com",
       title: "Bienvenue dans le réseau",
       preview:
         "Merci pour notre échange : votre dossier à compléter et vos documents à jour, en un clic.",
@@ -94,7 +94,7 @@ export const COPY_ISSUE_ECHANGE = {
       fonctionnementTitre: "Comment ça marche",
       fonctionnement: [
         "Vous nous mettez en relation avec une entreprise qui a un besoin : formation à l'IA, audit ou intégration.",
-        "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours ; elle est alors commissionnée pendant la durée prévue à compter de ce rendez-vous ou de cette commande. Nous gérons tout le reste : rendez-vous, devis et réalisation.",
+        "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours ; elle est alors commissionnée pendant la durée prévue à compter de ce rendez-vous ou de cette commande. Nous gérons tout le reste : rendez-vous, devis et réalisation.",
         // Seul le montant Journée IA est cité (décision de Will du 27/11/2026) ; le reste vit dans le contrat et la fiche des commissions.
         "Vous touchez une commission quand l'entreprise a payé l'intégralité de sa commande. Pour une Journée IA, votre commission est, à titre indicatif, de 500 € HT par journée, au prorata du prix effectivement payé. Pour nos autres prestations, les montants sont dans votre contrat et dans la fiche des commissions ci-dessous ; votre contrat fait foi.",
       ],
@@ -170,22 +170,22 @@ export const COPY_ISSUE_ECHANGE = {
           ? `We waited for you for our video call on ${date}. No worries: something unexpected happens to everyone.`
           : "We waited for you for our video call. No worries: something unexpected happens to everyone.",
       reprendre:
-        "If Axion-IA's business introducer network still interests you, simply choose a new slot with the button below: 15 minutes is enough.",
+        "If Axion-IA.com's business introducer network still interests you, simply choose a new slot with the button below: 15 minutes is enough.",
       sinon:
         "And if it is no longer relevant for you, there is nothing to do: we will not remind you.",
       cta: "Choose a new slot",
     },
     retenu: {
-      subject: "Welcome to Axion-IA's introducer network",
+      subject: "Welcome to Axion-IA.com's introducer network",
       title: "Welcome to the network",
       preview:
         "Thank you for our call: your file to complete and your up-to-date documents, in one click.",
       merci:
-        "Thank you for our call. We are delighted to welcome you to Axion-IA's network of independent business introducers.",
+        "Thank you for our call. We are delighted to welcome you to Axion-IA.com's network of independent business introducers.",
       fonctionnementTitre: "How it works",
       fonctionnement: [
         "You put us in touch with a company that has a need: AI training, audit or integration.",
-        "The company is reserved for you for 60 days from your declaration. It is attributed to you as soon as its first meeting with us is booked during those 60 days (even if it takes place later; a meeting cancelled by Axion-IA counts as held), or as soon as it signs an order during those 60 days; it is then commissioned for the agreed period from that meeting or that order. We handle everything else: meetings, quote and delivery.",
+        "The company is reserved for you for 60 days from your declaration. It is attributed to you as soon as its first meeting with us is booked during those 60 days (even if it takes place later; a meeting cancelled by Axion-IA.com counts as held), or as soon as it signs an order during those 60 days; it is then commissioned for the agreed period from that meeting or that order. We handle everything else: meetings, quote and delivery.",
         "You earn a commission once the company has paid its order in full. For an AI Day, your commission is, for information only, €500 excl. VAT per day, pro rata to the price actually paid. For our other services, the amounts are in your agreement and in the commission sheet below; your agreement prevails.",
       ],
       statutTitre: "Your status",
