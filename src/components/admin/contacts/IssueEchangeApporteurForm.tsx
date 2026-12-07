@@ -101,9 +101,33 @@ export function IssueEchangeApporteurForm({
     });
   }
 
+  function barreEnvoi(issue: IssueApporteur) {
+    return (
+      <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
+        <button type="submit" name="issue" value={issue} className="admin-button" disabled={occupe}>
+          {enCours
+            ? "Envoi…"
+            : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[issue].toLowerCase()}`}
+        </button>
+        <button
+          type="button"
+          className="admin-button-secondary"
+          onClick={() => setApercu(null)}
+          disabled={occupe}
+        >
+          Annuler
+        </button>
+      </div>
+    );
+  }
+
   const apercuPret = apercu?.etat === "apercu" && apercu.issue === choix ? apercu : null;
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-3)]">
+      {/* 🔑 Bouton par défaut NEUTRE : sans lui, Entrée dans un champ déclenche la soumission
+          implicite par le premier bouton submit (« Reporté ») et efface note et phrase.
+          Un bouton par défaut désactivé bloque la soumission implicite. */}
+      <button type="submit" disabled hidden aria-hidden="true" tabIndex={-1} />
       <input type="hidden" name="calendlyEventId" value={calendlyEventId} />
       {/* 🔑 L'issue voyage sur le bouton soumetteur, jamais dans un champ
           caché : un champ caché passerait AVANT la valeur du bouton
@@ -276,32 +300,14 @@ export function IssueEchangeApporteurForm({
                   ⚠️ {apercuPret.alerte}
                 </p>
               ) : null}
+              {/* Le bouton d'envoi est AUSSI en haut : l'aperçu est long, on ne le cherche plus. */}
+              {barreEnvoi(apercuPret.issue)}
               <LecteurEmail
                 apercu={apercuPret.email.apercu}
                 titre={`Aperçu : ${apercuPret.email.sujet}`}
                 liensOuvrables
               />
-              <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-                <button
-                  type="submit"
-                  name="issue"
-                  value={apercuPret.issue}
-                  className="admin-button"
-                  disabled={occupe}
-                >
-                  {enCours
-                    ? "Envoi…"
-                    : `Envoyer et enregistrer : ${LIBELLE_ISSUE_APPORTEUR[apercuPret.issue].toLowerCase()}`}
-                </button>
-                <button
-                  type="button"
-                  className="admin-button-secondary"
-                  onClick={() => setApercu(null)}
-                  disabled={occupe}
-                >
-                  Annuler
-                </button>
-              </div>
+              {barreEnvoi(apercuPret.issue)}
             </>
           ) : (
             <>
