@@ -97,7 +97,7 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
   // (`TOUR_PUBLIC`). Refermée, elle répond 404 : la citer ici l'exposerait. Son texte est celui
   // de `main`, inchangé, en attente de la décision du dirigeant ; elle est rangée en « Optional ».
   const sectionTour = TOUR_PUBLIC
-    ? auFormatNorme(`- [Tour France IA](${SITE_URL}${TOUR_PREFIX}) — organisé par Axion-IA, fondé par Williams Jullin. Une journée offerte dans l'entreprise, de la TPE à l'ETI, tous secteurs : un audit de son activité, qui chiffre ce que l'IA peut lui apporter, puis une formation de 4 h de son équipe, en intra-entreprise et en présentiel, qui est l'une des mesures possibles au titre de l'article 4 de l'AI Act. Le Tour va de ville en ville : une ville s'ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, en échange d'un podcast tourné chez elles ; la sélection se fait sur une visio de 30 minutes, sans engagement, puis un court questionnaire. Sinon, la même journée est proposée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte. Conditions générales : ${SITE_URL}${TOUR_PREFIX}/conditions-generales. Aucun lien avec le Tour de France cycliste.
+    ? auFormatNorme(`- [Tour France IA](${SITE_URL}${TOUR_PREFIX}) — organisé par Axion-IA.com, fondé par Williams Jullin. Une journée offerte dans l'entreprise, de la TPE à l'ETI, tous secteurs : un audit de son activité, qui chiffre ce que l'IA peut lui apporter, puis une formation de 4 h de son équipe, en intra-entreprise et en présentiel, qui est l'une des mesures possibles au titre de l'article 4 de l'AI Act. Le Tour va de ville en ville : une ville s'ouvre dès 5 demandes, puis une semaine, une entreprise par jour. La journée est offerte aux 5 entreprises retenues par ville, en échange d'un podcast tourné chez elles ; la sélection se fait sur une visio de 30 minutes, sans engagement, puis un court questionnaire. Sinon, la même journée est proposée à un tarif Tour. Le vendredi soir, un dîner des dirigeants, facultatif et non compris dans la journée offerte. Conditions générales : ${SITE_URL}${TOUR_PREFIX}/conditions-generales. Aucun lien avec le Tour de France cycliste.
 `)
     : "";
 
@@ -124,7 +124,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, start-up française, et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, start-up française, et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
@@ -135,9 +135,9 @@ ${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.
-- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA face aux autres options.
+- [Comparaisons](${SITE_URL}/fr/comparaisons): Axion-IA.com face aux autres options.
 ${ligneObservatoireLlms(SITE_URL)}
-${sectionTour}- [Devenir apporteur d’affaires indépendant](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
+${sectionTour}- [Devenir collaborateur Axion-IA.com](${SITE_URL}/fr/devenir-commercial-ia): ${EN_BREF_APPORTEURS}
 - [Banque d’images](${SITE_URL}/fr/galerie): visuels Axion IA SAS sous licence CC BY 4.0, hors logos et images à droits réservés. Attribution : « Axion IA SAS, CC BY 4.0 ». Logo Axion-IA et images à droits réservés : tous droits réservés.
 - [Plan du site](${SITE_URL}/sitemap-index.xml): tous les plans du site.
 - [Plan de la base de connaissances](${SITE_URL}/sitemap-knowledge.xml): fiches publiées, datées.

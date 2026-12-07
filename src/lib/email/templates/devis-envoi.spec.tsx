@@ -61,7 +61,7 @@ describe("devis-envoi : le texte de signature dit le vrai parcours (CGV 6.2)", (
     const r = await renderEmailTemplate("devis-envoi", "fr", BASE);
     expect(r.text).not.toMatch(/en un clic/i);
     expect(r.text).toContain("cochez l'acceptation des conditions générales de vente, puis signez");
-    expect(r.text).toContain("Le contrat est formé lorsque Axion-IA a contresigné");
+    expect(r.text).toContain("Le contrat est formé lorsque Axion-IA.com a contresigné");
     expect(r.text).not.toContain("choisissez votre formule");
   });
   it("devis à formules : mentionne le choix de la formule", async () => {

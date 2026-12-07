@@ -12,7 +12,7 @@ import { fichePublique } from "@/lib/equipe/regles";
 import type { ContenuFiche } from "@/lib/equipe/contenu";
 import type { FichePublique } from "@/lib/equipe/types";
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "./page-equipe-regles";
-import { lireEtatAmelioration } from "@/server/equipe/textes/demander";
+import { demanderSimilarite, lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
@@ -151,5 +151,7 @@ export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: b
     prenom: dossier.prenom,
     nom: dossier.nom,
   }).catch(() => undefined);
+  // [DUP-1b] Ressemblance avec les autres pages, mesurée avant la relecture (ne lève jamais).
+  await demanderSimilarite(f.id, "apercu_valide");
   return { appliquee: true };
 }
