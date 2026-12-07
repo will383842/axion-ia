@@ -2,12 +2,15 @@
  * Réseau d'apporteurs — le SUIVI d'envoi du contrat et des documents, pour la fiche de la
  * console : ce qui est déjà parti, quand, et les relances automatiques qui ont suivi.
  *
- * Source de vérité : la MÊME que « Lien déjà envoyé le … » (`verification.ts`,
- * `dernierLienEnvoyeLe`) — le journal des e-mails (`EmailLog`), en LECTURE SEULE. Aucune table
- * nouvelle, aucune migration : la trace existe déjà. Comme là-bas, on lit `createdAt` (et non
- * `sentAt`) pour que le suivi et l'avertissement de l'aperçu ne se contredisent jamais, et on
- * retient les lignes `pending` comme `sent` : une ligne en attente est un envoi engagé, que le
- * worker ne rejouera pas.
+ * Source de vérité : le journal des e-mails (`EmailLog`), en LECTURE SEULE. Aucune table
+ * nouvelle, aucune migration : la trace existe déjà.
+ *
+ * Deux lectures, deux règles (2026-12-07) :
+ *   · l'AFFICHAGE « Contrat envoyé le JJ/MM » suit `lireContratEnvoyeLe` : envois réellement
+ *     partis (`status = 'sent'`, `sent_at`), hors rappels — la même date que la liste, le détail
+ *     du rendez-vous et l'agenda. Un envoi seulement `pending` s'affiche « En cours d'envoi » ;
+ *   · l'ANTI-DOUBLE-ENVOI de l'aperçu (`verification.ts`, `dernierLienEnvoyeLe`) compte, lui, les
+ *     lignes `pending` (envoi engagé que le worker ne rejouera pas) : il ne change pas.
  */
 
 import "server-only";
@@ -17,6 +20,7 @@ import type { EmailLogStatus } from "../../../prisma/generated/client";
 import { prisma } from "@/lib/prisma";
 
 import { DOCUMENTS_ANNEXES } from "./documents-joints";
+import { lireContratEnvoyeLeUn } from "./contrat-envoye-le";
 import { PREFIXE_JOB_RAPPEL_DOSSIER } from "./passage-quotidien";
 
 /** Gabarit du lien du dossier : il porte la fiche des commissions, le livret et le guide. */
@@ -77,10 +81,10 @@ export function libellePiece(nomFichier: string): string {
 
 /** Un envoi retrouvé au journal, tel que la fiche l'affiche. */
 export interface EnvoiTrace {
-  /** Date de la ligne du journal. */
+  /** Date d'envoi (`sent_at`, règle unique de `lireContratEnvoyeLe`). */
   le: Date;
-  /** Ligne du journal : « Voir l'e-mail envoyé ». */
-  emailLogId: string;
+  /** Ligne du journal : « Voir l'e-mail envoyé » ; `null` si l'envoi est journalisé sur une autre fiche. */
+  emailLogId: string | null;
   /**
    * Pièces réellement jointes, lues dans la copie de l'e-mail (`EmailLogContent`), nommées pour
    * la console (« le livret » ; le nom de fichier brut si inconnu). `[]` = parti sans pièce
@@ -92,6 +96,8 @@ export interface EnvoiTrace {
 export interface SuiviEnvoiContrat {
   /** Dernier envoi du contrat ET des documents annexes (lien du dossier, ou « Retenu »). */
   envoiDossier: EnvoiTrace | null;
+  /** Un envoi du dossier est engagé (`pending`) mais pas encore parti : « En cours d'envoi ». */
+  envoiDossierEnCours: boolean;
   /** Dernier envoi du lien de son espace (dossier signé). */
   envoiEspace: EnvoiTrace | null;
   /** Relances du dossier déjà parties, en jours (3 et/ou 7). */
@@ -117,7 +123,7 @@ export function joursDuRappel(jobId: string | null): number | null {
 export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviEnvoiContrat> {
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: apporteurId },
-    select: { submissionId: true },
+    select: { submissionId: true, emailHash: true },
   });
   const lignes = await prisma.emailLog.findMany({
     where: {
@@ -151,17 +157,28 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
       id: true,
       template: true,
       jobId: true,
+      status: true,
+      sentAt: true,
       createdAt: true,
       contenu: { select: { attachmentNames: true } },
     },
   });
-  const trace = (l: (typeof lignes)[number]): EnvoiTrace => ({
-    le: l.createdAt,
+  const trace = (l: (typeof lignes)[number], le: Date): EnvoiTrace => ({
+    le,
     emailLogId: l.id,
     ...(l.contenu ? { pieces: l.contenu.attachmentNames.map(libellePiece) } : {}),
   });
   const duDossier = lignes.filter((l) => l.template !== GABARIT_LIEN_ESPACE);
-  const origine = duDossier.find((l) => !(l.jobId ?? "").startsWith(PREFIXE_JOB_RAPPEL_DOSSIER));
+  const origines = duDossier.filter((l) => !(l.jobId ?? "").startsWith(PREFIXE_JOB_RAPPEL_DOSSIER));
+  // La date : règle unique. La ligne montrée : le dernier envoi parti de ce journal, s'il y en a.
+  const dateEnvoi = await lireContratEnvoyeLeUn({
+    apporteurId,
+    submissionIds: a?.submissionId ? [a.submissionId] : [],
+    emailHash: a?.emailHash ?? null,
+  });
+  const partis = origines.filter((l) => l.status === "sent" && l.sentAt);
+  const montree =
+    partis.find((l) => l.sentAt?.getTime() === dateEnvoi?.getTime()) ?? partis[0] ?? null;
   const espace = lignes.find((l) => l.template === GABARIT_LIEN_ESPACE);
   const relances = [
     ...new Set(
@@ -172,8 +189,13 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     ),
   ].sort((x, y) => x - y);
   return {
-    envoiDossier: origine ? trace(origine) : null,
-    envoiEspace: espace ? trace(espace) : null,
+    envoiDossier: dateEnvoi
+      ? montree
+        ? trace(montree, dateEnvoi)
+        : { le: dateEnvoi, emailLogId: null }
+      : null,
+    envoiDossierEnCours: !dateEnvoi && origines.some((l) => l.status === "pending"),
+    envoiEspace: espace ? trace(espace, espace.sentAt ?? espace.createdAt) : null,
     relances,
   };
 }

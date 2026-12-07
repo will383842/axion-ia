@@ -12,6 +12,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   apporteur: vi.fn(),
   lignes: vi.fn(),
+  dateEnvoi: vi.fn(),
+}));
+
+// La DATE affichée vient de la règle unique (`lireContratEnvoyeLe`), testée à part.
+vi.mock("../contrat-envoye-le", () => ({
+  lireContratEnvoyeLeUn: (...a: unknown[]) => h.dateEnvoi(...a),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -36,11 +42,16 @@ type Ligne = {
   template: string;
   jobId: string | null;
   createdAt: Date;
+  status?: string;
+  sentAt?: Date | null;
   contenu?: { attachmentNames: string[] } | null;
 };
 
+// Par défaut, une ligne du journal est un envoi PARTI : `sent`, `sent_at` = `created_at`.
 const ligne = (o: Partial<Ligne> & Pick<Ligne, "id" | "template" | "createdAt">): Ligne => ({
   jobId: null,
+  status: "sent",
+  sentAt: o.createdAt,
   ...o,
 });
 
@@ -51,6 +62,21 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.apporteur.mockResolvedValue({ submissionId: null });
   h.lignes.mockResolvedValue([]);
+  // La règle unique, rejouée sur les lignes lues : envois partis, hors relances et hors espace.
+  h.dateEnvoi.mockImplementation(async () => {
+    const dernier = h.lignes.mock.results.at(-1);
+    const lues: Ligne[] = dernier ? await dernier.value : [];
+    const dates = lues
+      .filter(
+        (l) =>
+          l.template !== "apporteur-lien-espace" &&
+          l.status === "sent" &&
+          l.sentAt &&
+          !(l.jobId ?? "").startsWith("apporteur-dossier-rappel-"),
+      )
+      .map((l) => (l.sentAt as Date).getTime());
+    return dates.length ? new Date(Math.max(...dates)) : null;
+  });
 });
 
 describe("les pièces réellement jointes, lues dans la copie de l'e-mail", () => {
@@ -197,5 +223,36 @@ describe("lireSuiviEnvoiContrat", () => {
     expect(call.where.status).toEqual({ in: ["pending", "sent"] });
     expect(call.orderBy).toEqual({ createdAt: "desc" });
     expect(call.take).toBeGreaterThanOrEqual(20);
+  });
+});
+
+describe("« Contrat envoyé le » : seulement ce qui est PARTI", () => {
+  it("une ligne en attente n'est jamais datée : « en cours d'envoi »", async () => {
+    h.lignes.mockResolvedValue([
+      ligne({
+        id: "p",
+        template: "apporteur-dossier-lien",
+        createdAt: T("2026-10-05T09:00:00Z"),
+        status: "pending",
+        sentAt: null,
+      }),
+    ]);
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier).toBeNull();
+    expect(s.envoiDossierEnCours).toBe(true);
+  });
+
+  it("la date est `sent_at`, pas `created_at`", async () => {
+    h.lignes.mockResolvedValue([
+      ligne({
+        id: "o",
+        template: "apporteur-dossier-lien",
+        createdAt: T("2026-10-05T09:00:00Z"),
+        sentAt: T("2026-10-05T09:07:00Z"),
+      }),
+    ]);
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier?.le).toEqual(T("2026-10-05T09:07:00Z"));
+    expect(s.envoiDossier?.emailLogId).toBe("o");
   });
 });

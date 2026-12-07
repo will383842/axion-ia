@@ -27,6 +27,7 @@ import Link from "next/link";
 import type { AgendaItem } from "@/features/admin-agenda/types";
 import { semaineDe, quantieme, type CleJour } from "@/features/admin-agenda/calendrier";
 import { couleurDe, fondDe } from "./teinte-agenda";
+import { formatDateFrShort } from "@/lib/format-date-fr";
 
 const HEURE_DEBUT = 7;
 const HEURE_FIN = 21;
@@ -197,7 +198,11 @@ export function AgendaSemaine({
                     <Link
                       key={it.key}
                       href={it.detailHref ?? url(cle)}
-                      title={`${heureCourte(it.debut)} – ${heureCourte(it.fin)} · ${it.titre}`}
+                      title={`${heureCourte(it.debut)} – ${heureCourte(it.fin)} · ${it.titre}${
+                        it.contratEnvoyeLe
+                          ? ` · Contrat envoyé le ${formatDateFrShort(it.contratEnvoyeLe)}`
+                          : ""
+                      }`}
                       className={`absolute inset-x-[2px] flex flex-col overflow-hidden rounded-[var(--radius-admin-sm)] px-[3px] py-[1px] text-[length:var(--text-admin-xs)] leading-tight hover:brightness-95 ${
                         it.annule ? "line-through opacity-60" : ""
                       }`}

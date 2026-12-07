@@ -43,6 +43,8 @@ export interface EnvoiSuivi {
 export interface SuiviEnvoi {
   /** Dernier envoi du contrat ET des documents annexes. */
   envoiDossier: EnvoiSuivi | null;
+  /** Envoi engagé mais pas encore parti : « En cours d'envoi » (jamais de date). */
+  envoiDossierEnCours?: boolean;
   /** Dernier envoi du lien de son espace (dossier signé). */
   envoiEspace: EnvoiSuivi | null;
   /** Relances déjà parties, en jours (3 et/ou 7). */
@@ -99,7 +101,8 @@ function piecesDeLEnvoi(pieces: readonly string[] | undefined): string {
 /** La ligne d'état du bloc : « Pas encore envoyé », ou ce qui est parti et quand. */
 export function libelleSuiviEnvoi(suivi: SuiviEnvoi, lienEspace: boolean): string {
   const envoi = envoiMisEnAvant(suivi, lienEspace);
-  if (!envoi) return "Pas encore envoyé.";
+  if (!envoi)
+    return suivi.envoiDossierEnCours && !lienEspace ? "En cours d'envoi." : "Pas encore envoyé.";
   const quand = dateHeureCourte(envoi.le);
   return envoi.espace
     ? `Lien de son espace envoyé le ${quand}.`

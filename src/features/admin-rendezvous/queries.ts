@@ -14,6 +14,7 @@ import type { PublicRdv, RdvAVenir, RdvFilters, RdvPasse, UnifiedRdv } from "./t
 import { etatRendezVous, invitesSupplementaires, momentVisio } from "./visio";
 import type { PointLu } from "./point";
 import { entrepriseEtBesoin, reponsesFormulaire } from "./a-venir";
+import { lireContratEnvoyeLe } from "@/features/apporteurs-reseau/contrat-envoye-le";
 
 export const CAL_SELECT = {
   id: true,
@@ -343,10 +344,25 @@ export async function listRendezVousPasses(
         lte: maintenant,
       },
     },
-    select: { ...CAL_SELECT, suivi: SUIVI_SELECT },
+    select: { ...CAL_SELECT, linkedSubmissionId: true, suivi: SUIVI_SELECT },
     orderBy: [{ startTime: "desc" }],
     take: 500,
-  })) as LigneAvecSuivi[];
+  })) as (LigneAvecSuivi & { linkedSubmissionId?: string | null })[];
+
+  // « Contrat envoyé le JJ/MM » : UNE lecture groupée pour les échanges apporteur rattachés.
+  const aDater = events.filter(
+    (e) => e.linkedSubmissionId && fromCalendly(e).typeRendezVous === "apporteur",
+  );
+  let datesContrat = new Map<string, Date>();
+  if (aDater.length > 0) {
+    try {
+      datesContrat = await lireContratEnvoyeLe(
+        aDater.map((e) => ({ cle: e.id, submissionIds: [e.linkedSubmissionId as string] })),
+      );
+    } catch {
+      // Information accessoire : la liste s'affiche sans la date plutôt que de tomber.
+    }
+  }
 
   const rows = events.flatMap((e): RdvPasse[] => {
     if (!e.startTime || e.status === "canceled") return [];
@@ -356,6 +372,7 @@ export async function listRendezVousPasses(
         ...fromCalendly(e),
         entreprise: entrepriseEtBesoin(reponsesFormulaire(e.rawPayload)).entreprise,
         suivi: suiviAffiche(e.suivi),
+        ...(datesContrat.has(e.id) ? { contratEnvoyeLe: datesContrat.get(e.id) as Date } : {}),
       },
     ];
   });
