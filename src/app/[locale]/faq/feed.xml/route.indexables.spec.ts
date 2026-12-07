@@ -76,7 +76,7 @@ describe("feed FAQ — aucune URL noindex, les indexables restent", () => {
     for (const slug of indexables) expect(liens).toContain(slug);
   });
 
-  it("lit par listIndexableFaqs : requête filtrée en base, sans plafond `take`", async () => {
+  it("lit par listIndexableFaqsCompletes : requête filtrée en base, sans plafond `take`", async () => {
     requetes.length = 0;
     await GET(new Request("https://axion-ia.com/fr/faq/feed.xml"), {
       params: Promise.resolve({ locale: "fr" }),
@@ -86,5 +86,15 @@ describe("feed FAQ — aucune URL noindex, les indexables restent", () => {
       expect(q).not.toHaveProperty("take");
       expect(q).toMatchObject({ where: { status: "published" } });
     }
+  });
+
+  it("garde les champs question et réponse des Q/R de la base (titre et description non vides)", async () => {
+    const res = await GET(new Request("https://axion-ia.com/fr/faq/feed.xml"), {
+      params: Promise.resolve({ locale: "fr" }),
+    });
+    const xml = await res.text();
+    const bloc = xml.split("<item>").find((b) => b.includes("/fr/faq/track-b-promue")) ?? "";
+    expect(bloc).toContain("<title>Question track-b-promue</title>");
+    expect(bloc).toContain("<description>Réponse</description>");
   });
 });
