@@ -20857,6 +20857,8 @@ model EpingleReception {
 // (migration 20261208090000) : Prisma ne sait pas l'exprimer. Aucune adresse en clair.
 // ============================================================
 
+/// Adresses interdites de réservation : haché SHA-256 de l'adresse normalisée, champ chiffré optionnel, motif.
+/// rgpd: technique — migration seule, aucune lecture ni écriture dans cette PR ; export art. 15 et effacement à traiter avec la PR qui branche la console (le haché reste pseudonymisé, pas anonyme)
 model InterdictionReservation {
   id           String    @id @default(uuid()) @db.Uuid
   emailHash    String    @map("email_hash") @db.VarChar(64)
