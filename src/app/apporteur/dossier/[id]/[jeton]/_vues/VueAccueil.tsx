@@ -47,6 +47,8 @@ import {
 import { ContratLisible } from "../ContratLisible";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { TEXTES_PAGE } from "../ma-page/textes";
+import { lireAccueilDemandes } from "../demandes/lecture";
+import { TEXTES_DEMANDES } from "../demandes/textes-demandes";
 import { Coquille, EcranEtat } from "../Coquille";
 import { DepotPiece } from "../DepotPiece";
 import { DossierEnLigne, type DossierPublic } from "../DossierEnLigne";
@@ -277,6 +279,7 @@ export async function VueAccueil({
       stats,
       prochainRdv,
       pagePossible,
+      demandesAccueil,
     ] = await Promise.all([
       // Les attestations ne sont « demandées » qu'à l'approche du seuil : avant, pas de dépôt proposé.
       vigilanceDemandeeA(dossier.id),
@@ -294,6 +297,11 @@ export async function VueAccueil({
       lireProchainRendezVous(dossier.id, maintenant),
       // « Ma page sur le site » : proposée seulement si la clause est en vigueur pour ce contrat.
       pageEquipeDemandable(dossier),
+      // DEM-1e : lien et encart seulement pour la personne elle-même, et seulement si
+      // `equipe.fenetre_rappel` est allumé (éteint : le HTML d'avant, à l'identique).
+      contexte.mode === "apporteur"
+        ? lireAccueilDemandes(dossier.id, maintenant)
+        : Promise.resolve(null),
     ]);
 
     // Le virement annoncé le plus proche : celui dont l'échéance vient en premier.
@@ -320,6 +328,16 @@ export async function VueAccueil({
         prenom={dossier.prenom}
         titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
       >
+        {/* 0. DEM-1e : un encart neutre quand une fenêtre de rappel est ouverte. Aucun nombre. */}
+        {demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur" ? (
+          <p className="bg-paper border-border mt-4 rounded-2xl border p-4 text-[16px]">
+            {TEXTES_DEMANDES.accueilEncart}{" "}
+            <a href={`${base}/demandes`} className={LIEN}>
+              {TEXTES_DEMANDES.accueilEncartLien}
+            </a>
+          </p>
+        ) : null}
+
         {/* 1. Les alertes, en haut, là où elles étaient déjà : préavis, vigilance et dépôt. */}
         {vigilance || fin ? (
           <section className="mt-4 grid gap-3">
@@ -496,6 +514,13 @@ export async function VueAccueil({
                 {TEXTES_PAGE.accueilBouton}
               </a>
             )}
+            {demandesAccueil?.lien && contexte.mode === "apporteur" ? (
+              <p className="mt-2">
+                <a href={`${base}/demandes`} className={LIEN}>
+                  {TEXTES_DEMANDES.accueilLien}
+                </a>
+              </p>
+            ) : null}
           </section>
         ) : null}
 
