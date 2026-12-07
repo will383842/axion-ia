@@ -125,7 +125,7 @@ function controlerChamp(
     }
   }
   // Sources publiques citées par le texte par défaut du justificatif (pas un lien personnel).
-  if (ADRESSE.test(valeur.replace(SOURCES_PUBLIQUES, ""))) {
+  if (ADRESSE.test(valeur.replace(SOURCES_PUBLIQUES, "").replace(/Axion-IA\.com(?!\/)/g, ""))) {
     return "Aucune adresse web dans un modèle : le lien personnel se place avec {lien}, il ne s'écrit jamais dans le texte.";
   }
   if (MONTANT.test(valeur)) return "Aucun prix ni montant dans un modèle d'e-mail.";
