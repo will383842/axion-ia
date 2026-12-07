@@ -182,7 +182,7 @@ describe("V2-1 contrôle de cohérence du plan", () => {
       fetchImpl,
       maintenant: horloge,
       pause: async () => {},
-      budgetMs: 150_000,
+      budgetMs: 300_000,
       concurrence: 1,
     });
     expect(r1.issue === "fait" && r1.termine).toBe(false);
@@ -200,6 +200,58 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     });
     expect(r2.issue === "fait" && r2.termine).toBe(true);
     expect(m.lire().total).toBe(5);
+  });
+
+  it("budget des URL épuisé : les liens internes gardent leur part et sont quand même contrôlés", async () => {
+    const m = prismaMemoire();
+    let t = MAINTENANT.getTime();
+    const { fetchImpl: brut, appels } = reponses(PLAN);
+    // Dès que la première page du plan est lue, 90 % du budget est consommé (URL : 80 %, liens : jusqu'à 100 %).
+    const fetchImpl = (async (u: string | URL, init?: RequestInit) => {
+      const r = await brut(u, init);
+      if (String(u) === `${BASE}/fr/ok` && (init?.method ?? "GET") === "GET") t += 90_000;
+      return r;
+    }) as unknown as typeof fetch;
+    const r = await tacheCoherencePlan({
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl,
+      maintenant: () => new Date(t),
+      pause: async () => {},
+      budgetMs: 100_000,
+      concurrence: 1,
+    });
+    expect(r.issue === "fait" && r.termine).toBe(false);
+    expect(appels.filter((a) => a.startsWith("HEAD "))).toHaveLength(2);
+    expect(m.lire()).toMatchObject({ curseur: 1, liens: { verifies: 2, casses: 1, rediriges: 1 } });
+  });
+
+  it("contrôle de la veille jamais terminé : alerte « incomplet » une fois, trace dans l'historique", async () => {
+    const m = prismaMemoire({
+      leJour: "2026-12-07",
+      termine: false,
+      curseur: 2,
+      total: 5,
+      ok: 1,
+      ecarts: [],
+      historique: [],
+    });
+    const alerter = vi.fn().mockResolvedValue(true);
+    await tacheCoherencePlan({
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      alerter,
+      fetchImpl: reponses(PLAN).fetchImpl,
+      maintenant: () => MAINTENANT,
+      pause: async () => {},
+    });
+    const titres = alerter.mock.calls.map((c) => c[0].titre as string);
+    expect(titres.some((x) => x.includes("incomplet"))).toBe(true);
+    expect(m.lire().historique).toEqual(
+      expect.arrayContaining([expect.objectContaining({ leJour: "2026-12-07", incomplet: true })]),
+    );
   });
 
   it("débit borné : jamais plus de 2 requêtes simultanées", async () => {

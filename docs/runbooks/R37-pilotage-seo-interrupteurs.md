@@ -98,6 +98,17 @@ ligne « fait » apparaît avant de passer au suivant.
    semaines de mesures propres : `CONTENT_PILOTAGE_ALERTES` (e-mail),
    `INDEXATION_CANONIQUE_ALERT_ENABLED` (Telegram), `SOURCES_SITE_INDEXNOW_ENABLED` (IndexNow).
 
+## Cohérence du plan (`SEO_COHERENCE_PLAN_ENABLED`) : à savoir au premier allumage
+
+- **Premier contrôle** : aucun contrôle précédent n'existe, donc toutes les incohérences sont « nouvelles ».
+  Une seule alerte Telegram part à la fin, avec 5 exemples au plus (pas un déluge). Les jours suivants,
+  seules les nouvelles sont signalées.
+- **Contrôle incomplet** : si les passages de la nuit n'atteignent pas la fin du plan (~17 600 URL), le
+  jour suivant alerte « contrôle du … incomplet » une fois et l'historique garde une ligne `incomplet`.
+- **Liens internes** : 20 % du budget de chaque passage leur est réservé ; chaque passage contrôle les liens
+  des pages qu'il vient de lire.
+- **Liste tronquée** : au-delà de 500 écarts, l'alerte le dit ; les « nouveaux » peuvent alors osciller.
+
 ## Si quelque chose tourne mal
 
 Éteindre l'interrupteur concerné (`valeur=false`, même cible). Pour tout arrêter d'un coup :

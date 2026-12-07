@@ -13,6 +13,7 @@
  * Alerte Telegram (technique, `MONITORING_ALERT`) à la fin du contrôle seulement : « nouvelle incohérence »
  * = écart absent du dernier contrôle terminé. Des motifs fixes et des chemins du site : aucune donnée perso.
  */
+import { createHash } from "node:crypto";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { SITE_URL } from "@/lib/seo";
 import { analyserRobots, estAutorise, type GroupeRobots } from "../hote/robots-txt";
@@ -34,6 +35,8 @@ export const CONCURRENCE = 2;
 export const PAUSE_ENTRE_REQUETES_MS = 150;
 export const DELAI_REQUETE_MS = 10_000;
 export const BUDGET_PASSAGE_MS = 20 * 60_000;
+/** Part du budget d'un passage réservée aux URL du plan ; le reste est GARANTI aux liens internes. */
+export const PART_BUDGET_URLS = 0.8;
 export const LIENS_MAX_PAR_PAGE = 100;
 export const LIENS_CIBLES_MAX_PAR_PASSAGE = 3_000;
 const HISTORIQUE_JOURS = 14;
@@ -52,6 +55,8 @@ export interface ResumeJour {
   readonly total: number;
   readonly ok: number;
   readonly ecarts: number;
+  /** Vrai si le contrôle du jour n'a pas atteint la fin du plan (curseur < total). */
+  readonly incomplet?: boolean;
 }
 
 export interface EtatCoherence {
@@ -60,10 +65,12 @@ export interface EtatCoherence {
   /** Index de la prochaine URL à contrôler dans la liste du plan. */
   readonly curseur: number;
   readonly total: number;
+  /** Empreinte du plan lu au premier passage du jour : un changement en cours de jour décale le curseur. */
+  readonly empreinte?: string;
   readonly ok: number;
   readonly parMotif: Readonly<Record<string, number>>;
   readonly parSousPlan: Readonly<Record<string, { total: number; ecarts: number }>>;
-  /** Au plus 500, les premiers rencontrés. */
+  /** Au plus 500, les premiers rencontrés (au-delà : liste tronquée, signalée dans l'alerte). */
   readonly ecarts: ReadonlyArray<Ecart>;
   readonly liens: {
     readonly verifies: number;
@@ -225,10 +232,44 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   if (precedent?.leJour === jour && precedent.termine) {
     return { issue: "saute", motif: "deja_fait" };
   }
-  const etat: EtatCoherence = precedent?.leJour === jour ? precedent : etatVide(jour, precedent);
+  let etat: EtatCoherence = precedent?.leJour === jour ? precedent : etatVide(jour, precedent);
+
+  // Un contrôle de la veille jamais terminé ne doit pas disparaître en silence : trace dans
+  // l'historique (`incomplet`) et alerte une seule fois (le jour de départ est remis à zéro ensuite).
+  if (precedent && precedent.leJour !== jour && !precedent.termine && precedent.total > 0) {
+    etat = {
+      ...etat,
+      historique: [
+        ...etat.historique.filter((h) => h.leJour !== precedent.leJour),
+        {
+          leJour: precedent.leJour,
+          total: precedent.total,
+          ok: precedent.ok,
+          ecarts: precedent.ecarts.length,
+          incomplet: true,
+        },
+      ].slice(-HISTORIQUE_JOURS),
+    };
+    if (deps.alerter) {
+      await deps.alerter({
+        titre: `Plan du site ↔ pages : contrôle du ${precedent.leJour} incomplet`,
+        detail: `Le contrôle n'a couvert que ${precedent.curseur} URL sur ${precedent.total} avant la fin des passages de la nuit. Les écarts de ce jour ne sont pas comparés. Voir le débit (2 voies) ou le budget par passage.`,
+        cle: `seo-coherence-plan-incomplet:${precedent.leJour}`,
+      });
+    }
+  }
 
   const plan = await listerPlan(f, base);
   if (plan === null || plan.length === 0) return { issue: "saute", motif: "plan_illisible" };
+  const empreinte = createHash("sha1")
+    .update(plan.map((p) => p.url).join("\n"))
+    .digest("hex");
+  if (etat.empreinte && etat.empreinte !== empreinte && etat.curseur > 0) {
+    // Plan modifié entre deux passages du même jour : le curseur peut décaler de quelques URL.
+    console.warn(
+      `[seo-pilotage] coherence-plan : le plan a changé en cours de jour (curseur ${etat.curseur}), quelques URL peuvent être sautées ou refaites`,
+    );
+  }
 
   const robotsTxt = await lireTexte(f, `${base}/robots.txt`);
   const groupes: ReadonlyArray<GroupeRobots> = robotsTxt ? analyserRobots(robotsTxt).groupes : [];
@@ -295,8 +336,11 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   let prochain = curseur;
   const fin = plan.length;
   const termineDansBudget = (): boolean => maintenant().getTime() - debut >= budgetMs;
+  // Les URL du plan s'arrêtent avant la fin du budget : le reste est réservé aux liens internes.
+  const budgetUrlsEpuise = (): boolean =>
+    maintenant().getTime() - debut >= budgetMs * PART_BUDGET_URLS;
   const voie = async (): Promise<void> => {
-    while (prochain < fin && !termineDansBudget()) {
+    while (prochain < fin && !budgetUrlsEpuise()) {
       const i = prochain++;
       await verifierUne(plan[i]!);
       controlees += 1;
@@ -310,6 +354,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   // Liens internes : chaque cible une fois par passage, HEAD, hors budget des URL déjà vues du plan.
   const etaitSurLePlan = new Set(plan.map((p) => normaliserUrl(p.url)));
   let aVerifier = 0;
+  const clesVues = new Set(ecarts.map(cleEcart));
   for (const [cible, source] of ciblesAFaire) {
     if (aVerifier >= LIENS_CIBLES_MAX_PAR_PASSAGE || termineDansBudget()) break;
     // Une cible du plan est déjà jugée par le contrôle des URL du plan : pas de double compte.
@@ -328,12 +373,14 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     const redirige = [301, 302, 303, 307, 308].includes(r.statut);
     if (!casse && !redirige) continue;
     const motif: Motif = casse ? "lien_casse" : "lien_redirige";
+    const ecart: Ecart = { url: source, motif, cible, detail: String(r.statut) };
+    // Le même lien (nav, pied de page) revient d'un passage à l'autre : un seul écart, un seul compte.
+    if (clesVues.has(cleEcart(ecart))) continue;
+    clesVues.add(cleEcart(ecart));
     if (casse) liensCasses += 1;
     else liensRediriges += 1;
     nombre(motif);
-    if (ecarts.length < ECARTS_MAX) {
-      ecarts.push({ url: source, motif, cible, detail: String(r.statut) });
-    }
+    if (ecarts.length < ECARTS_MAX) ecarts.push(ecart);
   }
 
   const termine = curseur >= fin;
@@ -346,7 +393,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     dernieresCles = ecarts.map(cleEcart);
     historique = [
       ...etat.historique.filter((h) => h.leJour !== jour),
-      { leJour: jour, total: fin, ok, ecarts: ecarts.length },
+      { leJour: jour, total: fin, ok, ecarts: ecarts.length, incomplet: false },
     ].slice(-HISTORIQUE_JOURS);
     if (nouveaux > 0 && deps.alerter) {
       const exemples = nouvelles
@@ -355,7 +402,11 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
         .join(" ; ");
       await deps.alerter({
         titre: `Plan du site ↔ pages : ${nouveaux} nouvelle(s) incohérence(s)`,
-        detail: `${nouveaux} écart(s) absent(s) du contrôle précédent sur ${fin} URL du plan. Exemples : ${exemples}. Détail : console, onglet Indexation.`,
+        detail:
+          `${nouveaux} écart(s) absent(s) du contrôle précédent sur ${fin} URL du plan. Exemples : ${exemples}. Détail : console, onglet Indexation.` +
+          (ecarts.length >= ECARTS_MAX
+            ? ` Liste tronquée à ${ECARTS_MAX} écarts : les « nouveaux » dépendent de l'ordre de rencontre et peuvent osciller.`
+            : ""),
         cle: `seo-coherence-plan:${jour}`,
       });
     }
@@ -366,6 +417,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
     termine,
     curseur,
     total: fin,
+    empreinte,
     ok,
     parMotif,
     parSousPlan,
