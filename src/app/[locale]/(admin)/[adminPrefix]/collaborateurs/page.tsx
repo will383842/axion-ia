@@ -22,6 +22,7 @@ import {
 } from "@/components/admin/collaborateurs/InvitationsQuestionnaire";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import {
   TEAM_CATEGORIES,
   TEAM_STATUSES,
@@ -208,8 +209,8 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
   );
 }
 
-function lire(categorie: string | undefined, statut: string | undefined) {
-  return prisma.teamMember.findMany({
+async function lire(categorie: string | undefined, statut: string | undefined) {
+  const lignes = await prisma.teamMember.findMany({
     where: { ...(categorie ? { category: categorie } : {}), ...(statut ? { status: statut } : {}) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     take: 500,
@@ -236,6 +237,9 @@ function lire(categorie: string | undefined, statut: string | undefined) {
       websiteUrl: true,
     },
   });
+  // [DUP-1b] Une requête de plus pour toute la liste ; carte vide si `equipe.anti_doublon` est éteint.
+  const similarites = await lireSimilarites(lignes.map((l) => l.id));
+  return lignes.map((l) => ({ ...l, similariteMax: similarites.get(l.id) ?? null }));
 }
 
 const JOUR = (d: Date) => d.toISOString().slice(0, 10);

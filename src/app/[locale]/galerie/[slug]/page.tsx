@@ -104,9 +104,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     // au-delà des ~60 signes utiles.
     title: { absolute: cleanImageTitle(tr.metaTitle ?? tr.title) },
     description: tr.metaDescription ?? tr.caption ?? tr.alt,
-    authors: [{ name: "Axion-IA", url: siteUrl }],
-    creator: "Axion-IA",
-    publisher: "Axion-IA",
+    authors: [{ name: "Axion-IA.com", url: siteUrl }],
+    creator: "Axion-IA.com",
+    publisher: "Axion-IA.com",
     ...(metaKeywords.length > 0 ? { keywords: metaKeywords } : {}),
     ...(tr.image.module ? { category: tr.image.module } : {}),
     alternates: {
@@ -895,7 +895,7 @@ function getModuleContext(
       href: `/${locale}/audit`,
       label: "AI Audits",
       blurb:
-        "This visual illustrates Axion-IA's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
+        "This visual illustrates Axion-IA.com's AI audit approach: mapping your processes, spotting automatable tasks and quantifying ROI before any deployment.",
       cta: "Explore AI audit",
     },
     implementations: {
@@ -909,14 +909,14 @@ function getModuleContext(
       href: `/${locale}/interventions`,
       label: "Interventions & training",
       blurb:
-        "This visual illustrates Axion-IA's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
+        "This visual illustrates Axion-IA.com's AI interventions and training: upskilling your teams on Claude and operational AI, on-site or remote.",
       cta: "See interventions",
     },
     "un-a-un": {
       href: `/${locale}/interventions/individuel`,
       label: "One-to-one coaching",
       blurb:
-        "This visual illustrates one-to-one coaching: an Axion-IA expert by your side to embed AI into your work, at your pace.",
+        "This visual illustrates one-to-one coaching: an Axion-IA.com expert by your side to embed AI into your work, at your pace.",
       cta: "One-to-one coaching",
     },
   };

@@ -411,6 +411,10 @@ export const VARIANTES_EXEMPLE: Readonly<
     "11.1-apporteur": { fondement: "11.1-apporteur" },
     "12.5": { fondement: "12.5" },
   },
+  // F3 : la phrase « page retirée » est visible à l'aperçu.
+  "apporteur-resiliation-effective": {
+    "page-retiree": { pageRetiree: true },
+  },
   "apporteur-manquement": {
     parrain: { parrain: true },
     "avoir-seul": { avoirSeul: true },

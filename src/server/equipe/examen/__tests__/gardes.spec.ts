@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
+import { CODES_GARDE, gardesLegales, type CodeGarde, type EtatGardes } from "../gardes";
+import { CODES_RAISONS } from "../libelles";
+
+const D = new Date("2026-12-01T10:00:00Z");
+const APRES = new Date("2026-12-02T10:00:00Z");
+
+function propre(sur: Partial<EtatGardes> = {}): EtatGardes {
+  return {
+    status: "a_valider",
+    apporteurReseauId: "11111111-1111-4111-8111-111111111111",
+    publicationConsentVersion: TEAM_CONSENT_VERSIONS.publication.apporteurV2.version,
+    publicationConsentAt: D,
+    withdrawnAt: null,
+    erasureRequestedAt: null,
+    photoKind: "reelle",
+    photoConsentAt: D,
+    photoValideeAt: D,
+    refusActif: false,
+    textesPersonne: ["J'accompagne les artisans du bâtiment à Lyon depuis deux ans."],
+    textesPage: ["Camille, collaboratrice Axion-IA.com à Lyon"],
+    villePropre: "Lyon",
+    ...sur,
+  };
+}
+
+/** Un état qui déclenche CE code (et lui seul en général). */
+const DECLENCHEURS: Record<CodeGarde, Partial<EtatGardes>> = {
+  accord_publication: { publicationConsentVersion: "team-publication-apporteur-v1" },
+  apercu_en_cours: { status: "en_apercu" },
+  consentement_image: { photoValideeAt: null },
+  refus_page: { refusActif: true },
+  retrait_effacement: { erasureRequestedAt: D },
+  siren: { textesPersonne: ["Mon entreprise : SIRET 123 456 789 00012."] },
+  coordonnee: { textesPersonne: ["Écrivez-moi : camille@example.test"] },
+  mot_interdit: { textesPage: ["Camille, apporteur d'affaires à Lyon"] },
+  mention_ia: { textesPage: ["Texte généré par IA"] },
+  prix: { textesPersonne: ["Une journée à 1 490 € HT."] },
+};
+
+describe("étage 0 · les interdits", () => {
+  it("la liste des codes est celle des phrases de Will, sans trou", () => {
+    expect(Object.keys(DECLENCHEURS).sort()).toEqual([...CODES_GARDE].sort());
+    for (const c of CODES_GARDE) expect(CODES_RAISONS).toContain(c);
+  });
+
+  it("une page propre passe", () => {
+    expect(gardesLegales(propre())).toEqual({ ok: true });
+  });
+
+  for (const code of CODES_GARDE) {
+    it(`${code} : un cas qui le déclenche, un cas propre`, () => {
+      const r = gardesLegales(propre(DECLENCHEURS[code]));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.codes).toContain(code);
+      const autre = gardesLegales(propre());
+      expect(autre.ok).toBe(true);
+    });
+  }
+
+  it("consentement_image : photo réelle sans consentement daté", () => {
+    const r = gardesLegales(propre({ photoConsentAt: null, apporteurReseauId: null }));
+    expect(r).toEqual({ ok: false, codes: ["consentement_image"] });
+  });
+
+  it("retrait_effacement : fiche retirée dont l'accord n'est pas plus récent que le retrait", () => {
+    expect(gardesLegales(propre({ withdrawnAt: APRES }))).toEqual({
+      ok: false,
+      codes: ["retrait_effacement"],
+    });
+    expect(gardesLegales(propre({ withdrawnAt: new Date("2026-11-01T00:00:00Z") }))).toEqual({
+      ok: true,
+    });
+  });
+
+  it("2 · « SIRET 123 456 789 00012 » et « 12345678900012 » ⇒ siren ; « 2024 » ⇒ rien", () => {
+    for (const t of ["SIRET 123 456 789 00012", "12345678900012", "123 456 789", "RCS 1234"]) {
+      const r = gardesLegales(propre({ textesPage: [t] }));
+      expect(r).toEqual({ ok: false, codes: ["siren"] });
+    }
+    for (const t of ["En 2024, j'ai changé de métier.", "Appelez le 06 12 34 56 78"]) {
+      expect(gardesLegales(propre({ textesPage: [t] }))).not.toEqual(
+        expect.objectContaining({ codes: expect.arrayContaining(["siren"]) }),
+      );
+    }
+    expect(gardesLegales(propre({ textesPage: ["En 2024, j'ai changé de métier."] }))).toEqual({
+      ok: true,
+    });
+  });
+
+  it("coordonnée : un téléphone, un lien ou un réseau social dans les textes de la personne", () => {
+    for (const t of ["06 12 34 56 78", "https://exemple.test/moi", "Retrouvez-moi sur LinkedIn"]) {
+      const r = gardesLegales(propre({ textesPersonne: [t] }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.codes).toContain("coordonnee");
+    }
+  });
+
+  it("mot interdit : « indépendante » et « freelance » côté client", () => {
+    for (const t of ["Collaboratrice indépendante à Lyon", "Je suis freelance"]) {
+      const r = gardesLegales(propre({ textesPersonne: [t] }));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.codes).toContain("mot_interdit");
+    }
+  });
+
+  it("Grenoble n'est interdit que hors de la ville propre", () => {
+    const t = ["Je connais bien Grenoble."];
+    const hors = gardesLegales(propre({ textesPersonne: t, villePropre: "Lyon" }));
+    expect(hors.ok).toBe(false);
+    expect(gardesLegales(propre({ textesPersonne: t, villePropre: "Grenoble" }))).toEqual({
+      ok: true,
+    });
+  });
+
+  it("les codes sont rendus dans l'ordre de la liste fermée", () => {
+    const r = gardesLegales(
+      propre({ ...DECLENCHEURS.prix, ...DECLENCHEURS.refus_page, ...DECLENCHEURS.apercu_en_cours }),
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.codes).toEqual(CODES_GARDE.filter((c) => r.codes.includes(c)));
+      expect(r.codes).toEqual(["apercu_en_cours", "refus_page", "prix"]);
+    }
+  });
+});
+
+describe("codesDeTextes (reprise, section par section)", () => {
+  it("rend les codes qui ne dépendent que des textes", async () => {
+    const { codesDeTextes } = await import("../gardes");
+    expect(codesDeTextes(["Appelez le 06 12 34 56 78"], [], null)).toEqual(["coordonnee"]);
+    expect(codesDeTextes(["Une phrase propre."], [], null)).toEqual([]);
+    expect(codesDeTextes([], ["SIREN 123456789"], null)).toEqual(["siren"]);
+  });
+});

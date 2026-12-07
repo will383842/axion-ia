@@ -69,7 +69,9 @@ describe("relance — provenance indirecte", () => {
 describe("relance — autres provenances : texte d'origine", () => {
   it("sans provenance : « candidature … retenue »", async () => {
     const { lu } = await rendu("fr", "j3");
-    expect(lu).toContain("candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue");
+    expect(lu).toContain(
+      "candidature au réseau d'apporteurs d'affaires d'Axion-IA.com est retenue",
+    );
   });
 
   it("provenance directe : texte d'origine (variante `indirecte` seulement pour une adresse reçue d'ailleurs)", async () => {
