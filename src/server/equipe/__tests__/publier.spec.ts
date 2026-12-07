@@ -47,6 +47,8 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   status: "a_valider",
   apporteurReseauId: "dossier-1",
   departmentCode: "69",
+  citySlug: "lyon",
+  afficherVille: true,
   showOnMap: false,
   publicationConsentAt: new Date("2026-12-01T10:00:00Z"),
   publicationConsentVersion: V2,
@@ -173,7 +175,11 @@ describe("publierFicheEquipe", () => {
     m.tm.findUnique.mockResolvedValue(fiche());
     m.actif.mockResolvedValue(true);
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
-    expect(m.revalider).toHaveBeenCalledWith("camille-lyon");
+    // L-REG : la région et la ville de la personne sont purgées avec sa page.
+    expect(m.revalider).toHaveBeenCalledWith("camille-lyon", [
+      "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/lyon",
+    ]);
     expect(m.ordre).toEqual(["revalider", "ping"]);
     expect(r).toMatchObject({ ok: true, moteursPrevenus: true });
     const signal = m.ev.create.mock.calls.find(
