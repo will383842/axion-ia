@@ -5,6 +5,7 @@ import "server-only";
  * Lecture seule. Aucun nom de famille, aucun chemin de fichier, aucune adresse n'en sort.
  */
 import { prisma } from "@/lib/prisma";
+import { accordDe } from "@/lib/equipe/depuis-membre";
 import { lireEtatAmelioration } from "@/server/equipe/textes/demander";
 
 import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
@@ -79,6 +80,19 @@ export async function lireVuePageEquipe(dossier: DossierVue): Promise<VuePageEqu
   // Fiche à valider sans photo ni motif : l'apporteur doit en envoyer une, jamais attendre une relecture.
   if (f.status !== "publie" && !f.photoStoragePath) return { ...base, etat: "photo_a_refaire" };
   return { ...base, etat: f.status === "publie" ? "en_ligne" : "en_relecture" };
+}
+
+/** [F2b] Accord de la mention : « f » si la personne se présente comme collaboratrice, sinon « m ». */
+export async function lireAccordPage(dossier: DossierVue): Promise<"m" | "f"> {
+  try {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: dossier.id },
+      select: { categoryAnswers: true },
+    });
+    return f && accordDe({ categoryAnswers: f.categoryAnswers }) === "f" ? "f" : "m";
+  } catch {
+    return "m";
+  }
 }
 
 /** Les états de l'écran « Ma page » v2 : ceux de la v1, plus le brouillon et l'aperçu chez la personne. */

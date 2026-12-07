@@ -20,6 +20,13 @@ vi.mock("@/components/admin/apporteurs/fiche/BlocsFiche", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/ProposerAvenantATous", () => ({
   ProposerAvenantATous: () => <p>contenu-avenant</p>,
 }));
+vi.mock("@/server/actions/equipe/page-equipe-invitation-groupee", () => ({
+  envoyerInvitationsSelectionFormAction: async () => undefined,
+}));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { invitationGroupee: "equipe.invitation_groupee" },
+  interrupteurEquipeActif: async () => false,
+}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-console", () => ({
   lirePagesEquipeDesApporteurs: async () => ({}),
 }));
