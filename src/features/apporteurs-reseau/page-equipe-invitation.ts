@@ -153,9 +153,10 @@ const DELAI_CONTRESIGNATURE_MS = 48 * 60 * 60 * 1000;
 const MAX_PAR_PASSAGE = 10;
 const ECART_ENVOIS_MS = 6 * 60 * 1000;
 
-/** Écrit la ligne de rang 0. Une ligne déjà là pour ce `jobId` (course, rejeu) n'est pas une erreur. */
-export async function noterInvitationRang0(l: {
+/** Écrit la ligne d'un rang (0 invitation, 1 et 2 rappels). Une ligne déjà là pour ce `jobId` n'est pas une erreur. */
+export async function noterInvitationRang(l: {
   apporteurId: string;
+  rang: 0 | 1 | 2;
   variante: "invitation" | "accord_v2";
   source: "auto" | "console";
   jobId: string;
@@ -167,7 +168,7 @@ export async function noterInvitationRang0(l: {
     await prisma.teamPageInvitation.create({
       data: {
         apporteurId: l.apporteurId,
-        rang: 0,
+        rang: l.rang,
         variante: l.variante,
         source: l.source,
         jobId: l.jobId,
@@ -182,6 +183,9 @@ export async function noterInvitationRang0(l: {
     throw e;
   }
 }
+
+export const noterInvitationRang0 = (l: Omit<Parameters<typeof noterInvitationRang>[0], "rang">) =>
+  noterInvitationRang({ ...l, rang: 0 });
 
 /**
  * [B3b] Étape du passage quotidien : l'invitation #1 part deux jours après la contresignature, seulement pour un
@@ -248,6 +252,93 @@ export async function passerInvitationsAutomatiques(
   } catch (e) {
     // Table pas encore posée (M1b non déployée) : rien à faire, sans bruit.
     if (estTableAbsente(e)) return { envoyees: 0, ecartees: {} };
+    throw e;
+  }
+  return bilan;
+}
+
+const JOUR_MS = 24 * 60 * 60 * 1000;
+/** Premier rappel 5 jours après l'invitation, dernier 12 jours après : puis plus rien (W8). */
+const RAPPEL_1_APRES_MS = 5 * JOUR_MS;
+const RAPPEL_2_APRES_MS = 12 * JOUR_MS;
+
+/**
+ * [B4] Étape du passage quotidien : deux rappels au plus (J+5, J+12 après l'invitation), puis plus rien.
+ * Un rappel ne part que si l'invitation de rang 0 est réellement partie (journal d'e-mail « sent », lu par le `job_id`
+ * de sa ligne). Invitation manuelle (`console`) ou automatique : mêmes rappels ; invitation de V1a sans ligne : aucun.
+ * Les exclusions sont celles d'`eligibiliteInvitationPage` (préavis, refus, page demandée, brouillon…) ; une exclusion
+ * n'écrit rien. Un seul rang par personne et par passage : jamais deux sollicitations le même jour.
+ * Rattrapage tardif : sans ligne de rang 1 et passé J+12, c'est le rappel 1 qui part (le 2 attend un autre jour).
+ */
+export async function passerRappelsInvitation(
+  maintenant: Date,
+): Promise<{ envoyes: number; ecartees: Record<string, number> }> {
+  const bilan = { envoyes: 0, ecartees: {} as Record<string, number> };
+  if (!(await interrupteurEquipeActif(CLES_EQUIPE.rappels))) return bilan;
+
+  try {
+    const lignes = await prisma.teamPageInvitation.findMany({
+      where: { variante: "invitation", rang: { in: [0, 1, 2] } },
+      orderBy: { enfileeAt: "asc" },
+      select: { apporteurId: true, rang: true, jobId: true, enfileeAt: true },
+    });
+    const parPersonne = new Map<string, Map<number, (typeof lignes)[number]>>();
+    for (const l of lignes) {
+      const rangs = parPersonne.get(l.apporteurId) ?? new Map();
+      rangs.set(l.rang, l);
+      parPersonne.set(l.apporteurId, rangs);
+    }
+
+    const aEnvoyer: { apporteurId: string; rappel: 1 | 2; jobIdRang0: string }[] = [];
+    for (const [apporteurId, rangs] of parPersonne) {
+      const r0 = rangs.get(0);
+      if (!r0 || rangs.has(2)) continue;
+      const age = maintenant.getTime() - r0.enfileeAt.getTime();
+      if (!rangs.has(1)) {
+        if (age >= RAPPEL_1_APRES_MS)
+          aEnvoyer.push({ apporteurId, rappel: 1, jobIdRang0: r0.jobId });
+      } else if (age >= RAPPEL_2_APRES_MS) {
+        aEnvoyer.push({ apporteurId, rappel: 2, jobIdRang0: r0.jobId });
+      }
+    }
+    if (aEnvoyer.length === 0) return bilan;
+
+    const parties = await prisma.emailLog.findMany({
+      where: { jobId: { in: aEnvoyer.map((c) => c.jobIdRang0) }, status: "sent" },
+      select: { jobId: true },
+    });
+    const jobsPartis = new Set(parties.map((p) => p.jobId));
+
+    let i = 0;
+    for (const c of aEnvoyer) {
+      if (i >= MAX_PAR_PASSAGE) break;
+      if (!jobsPartis.has(c.jobIdRang0)) continue;
+      const r = await envoyerInvitationPage({
+        apporteurId: c.apporteurId,
+        variante: "invitation",
+        rappel: c.rappel,
+        maintenant,
+        delaiMs: i * ECART_ENVOIS_MS,
+      });
+      if (typeof r === "string") {
+        bilan.ecartees[r] = (bilan.ecartees[r] ?? 0) + 1;
+        continue;
+      }
+      await noterInvitationRang({
+        apporteurId: c.apporteurId,
+        rang: c.rappel,
+        variante: "invitation",
+        source: "auto",
+        jobId: r.jobId,
+        resultat: r.resultat,
+        enfileeAt: maintenant,
+        parId: "systeme",
+      });
+      if (r.resultat === "envoye") bilan.envoyes += 1;
+      i += 1;
+    }
+  } catch (e) {
+    if (estTableAbsente(e)) return { envoyes: 0, ecartees: {} };
     throw e;
   }
   return bilan;
