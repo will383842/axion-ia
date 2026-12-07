@@ -28,8 +28,8 @@ const STATUTS: Readonly<
   indisponible: { tone: "destructive", texte: "Indisponible" },
 };
 const MODES: Readonly<Record<string, string>> = {
-  cloud: "Routine habituelle",
-  actions: "Secours",
+  routine: "Routine habituelle",
+  secours: "Secours (crédits API)",
 };
 const TONS_ETAT: Readonly<Record<EtatLecture, "success" | "warning" | "destructive">> = {
   rien_a_signaler: "success",
@@ -38,8 +38,8 @@ const TONS_ETAT: Readonly<Record<EtatLecture, "success" | "warning" | "destructi
 };
 const CHAMP = "rounded border border-[color:var(--color-admin-border)] px-2 py-1 text-sm w-full";
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
-const euros = (n: number): string =>
-  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(n);
+const dollars = (n: number): string =>
+  new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(n);
 
 export async function EquipeSeo() {
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -86,7 +86,7 @@ export async function EquipeSeo() {
       key: "e",
       header: "Coût",
       align: "right",
-      cell: (l) => (l.coutEur === null ? "non indiqué" : euros(l.coutEur)),
+      cell: (l) => (l.coutUsd === null ? "non indiqué" : dollars(l.coutUsd)),
     },
   ];
   const lecture = equipe.lectureMensuelle;

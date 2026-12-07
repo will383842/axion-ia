@@ -2,8 +2,7 @@
  * Prix des modèles Claude 5.5 (table de l'adaptateur Anthropic + client claude-search)
  * et modèle par défaut du fournisseur anthropic.
  *
- * Haiku 5.5 : prix NON connu — le calcul de coût doit échouer proprement,
- * jamais renvoyer un chiffre inventé.
+ * Haiku 5.5 : deux tranches (0,10/0,50 $ jusqu'à 100 000 jetons, 0,50/2,50 $ au-delà).
  */
 
 import { describe, expect, it, vi } from "vitest";
@@ -37,8 +36,19 @@ describe("computeCost (anthropic.ts)", () => {
     expect(computeCost("claude-sonnet-5-5", 0, 0, 0, M)).toBeCloseTo(2.5, 10);
   });
 
-  it("claude-haiku-5-5 : prix inconnu, le calcul échoue proprement", () => {
-    expect(() => computeCost("claude-haiku-5-5", 1000, 1000, 0, 0)).toThrow(/prix inconnu/i);
+  it("claude-haiku-5-5 : tranche basse 0,10 $ / 0,50 $ jusqu'à 100 000 jetons", () => {
+    expect(computeCost("claude-haiku-5-5", 100_000, 0, 0, 0)).toBeCloseTo(0.01, 10);
+    expect(computeCost("claude-haiku-5-5", 0, M, 0, 0)).toBeCloseTo(0.5, 10);
+  });
+
+  it("claude-haiku-5-5 : tranche haute 0,50 $ / 2,50 $ au-delà de 100 000 jetons d'entrée", () => {
+    expect(computeCost("claude-haiku-5-5", 100_001, 0, 0, 0)).toBeCloseTo(0.0500005, 9);
+    expect(computeCost("claude-haiku-5-5", 200_000, M, 0, 0)).toBeCloseTo(0.1 + 2.5, 10);
+    // la lecture de cache compte dans la taille de la requête
+    expect(computeCost("claude-haiku-5-5-20261201", 1, 0, 100_000, 0)).toBeCloseTo(
+      0.0000005 + 100_000 * (0.025 / M),
+      10,
+    );
   });
 
   it("anciens modèles inchangés", () => {

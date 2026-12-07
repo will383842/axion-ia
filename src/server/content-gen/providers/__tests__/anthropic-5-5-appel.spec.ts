@@ -36,7 +36,6 @@ vi.mock("../../lib/config-reader", () => ({
 }));
 
 import { anthropicProvider } from "../anthropic";
-import { ProviderError } from "../IProvider";
 import { claudeSearch } from "@/server/clients/claude-search";
 
 async function* flux() {
@@ -95,17 +94,15 @@ describe("anthropicProvider.generate : température", () => {
   });
 });
 
-describe("anthropicProvider.generate : Haiku 5.5 sans prix", () => {
+describe("anthropicProvider.generate : Haiku 5.5 a un prix", () => {
   it.each(["claude-haiku-5-5", "claude-haiku-5-5-20261115"])(
-    "%s : ProviderError non retryable AVANT plafond de coût et appel réseau",
+    "%s : n'est plus refusé pour « prix inconnu » (plafond vérifié, appel émis)",
     async (m) => {
       configModel = m;
       const err = await anthropicProvider.generate(req).catch((e: unknown) => e);
-      expect(err).toBeInstanceOf(ProviderError);
-      expect((err as ProviderError).retryable).toBe(false);
-      expect((err as ProviderError).message).toMatch(/prix inconnu/i);
-      expect(assertCostCapAvailable).not.toHaveBeenCalled();
-      expect(create).not.toHaveBeenCalled();
+      expect(String((err as Error | undefined)?.message ?? "")).not.toMatch(/prix inconnu/i);
+      expect(assertCostCapAvailable).toHaveBeenCalled();
+      expect(create).toHaveBeenCalled();
     },
   );
 });

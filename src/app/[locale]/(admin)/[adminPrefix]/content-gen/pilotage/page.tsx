@@ -18,7 +18,7 @@ import { ONGLETS, PilotageV2 } from "./_v2/PilotageV2";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Pilotage SEO & IA | Axion-IA Admin",
+  title: "Pilotage SEO & IA | Axion-IA.com",
   robots: { index: false, follow: false },
 };
 
