@@ -164,7 +164,10 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               className={css.radio}
               aria-describedby={`mf-${f.slug}`}
             />
-            <label htmlFor={`mf-r-${f.slug}`} className={`${css.cible} ${css.tactile} rounded-full`}>
+            <label
+              htmlFor={`mf-r-${f.slug}`}
+              className={`${css.cible} ${css.tactile} rounded-full`}
+            >
               <span className="sr-only">{nom}</span>
               {forme}
             </label>
