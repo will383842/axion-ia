@@ -91,7 +91,11 @@ import { injectBodyImages } from "@/server/content-gen/images/inject-body-images
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
-import { resolveNewArticleSlug, slugAsciiArticle } from "@/server/content-gen/lib/new-article-slug";
+import {
+  refreshRenommeLeSlug,
+  resolveNewArticleSlug,
+  slugAsciiArticle,
+} from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
 // passe par ce helper idempotent pour garantir le 301 (au lieu d'un 404) sur
@@ -868,8 +872,7 @@ async function executePublishPipeline(
   // Rename effectif sur refresh : le generator a proposé un slug différent de
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
-  const refreshSlugChanged =
-    refreshPreservedSlug !== null && regeneratedSlug !== refreshPreservedSlug;
+  const refreshSlugChanged = refreshRenommeLeSlug(refreshPreservedSlug, regeneratedSlug);
   const slugCandidate = refreshSlugChanged
     ? regeneratedSlug
     : (refreshPreservedSlug ?? regeneratedSlug);

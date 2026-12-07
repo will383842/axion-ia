@@ -40,7 +40,8 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { findArticleSlugRedirect, recordSlugChange } from "../slug-history";
-import { SLUG_COLONNE_MAX, slugAsciiArticle } from "../lib/new-article-slug";
+import { decoderSlugUrl } from "@/lib/slug";
+import { refreshRenommeLeSlug, SLUG_COLONNE_MAX, slugAsciiArticle } from "../lib/new-article-slug";
 
 const clientEnMemoire = {
   articleSlugHistory: {
@@ -74,6 +75,23 @@ describe("slug d'actualité accentué → ASCII : 301 de l'ancien vers le nouvea
     expect(redirection?.isNews).toBe(true);
   });
 
+  it("l'URL réellement demandée par Google (%-encodée) retrouve la redirection", async () => {
+    const ancien = "plan-trump-autorégulation-tech-risques-ia";
+    const nouveau = "plan-trump-autoregulation-tech-risques-ia";
+    articles.set("a2", { status: "published", isNews: true, templateVariant: null, slug: nouveau });
+    await recordSlugChange(
+      { articleId: "a2", oldSlug: ancien.normalize("NFC"), newSlug: nouveau, locale: "fr" },
+      clientEnMemoire as never,
+    );
+    for (const brut of [
+      "plan-trump-autor%C3%A9gulation-tech-risques-ia",
+      "plan-trump-autore%CC%81gulation-tech-risques-ia",
+    ]) {
+      const r = await findArticleSlugRedirect(decoderSlugUrl(brut), "fr");
+      expect(r?.newSlug).toBe(nouveau);
+    }
+  });
+
   it("aucune historisation quand le slug ASCII ne change pas", async () => {
     const avant = historique.length;
     const slug = slugAsciiArticle("deja-ascii", "Titre", "r");
@@ -103,5 +121,17 @@ describe("slugAsciiArticle — ne renomme jamais un slug déjà ASCII", () => {
   it("un slug ASCII au-delà de 255 passe par slugify (borne de la colonne)", () => {
     const trop = "a".repeat(300);
     expect(slugAsciiArticle(trop, "Titre", "r").length).toBeLessThanOrEqual(80);
+  });
+
+  it("refresh : un slug ASCII conservé n'est jamais renommé, même si le générateur en propose un autre", () => {
+    expect(refreshRenommeLeSlug("mon-slug-propre", "autre-slug")).toBe(false);
+    expect(refreshRenommeLeSlug("mon-slug-propre", "mon-slug-propre")).toBe(false);
+    expect(refreshRenommeLeSlug(null, "nouveau")).toBe(false);
+  });
+
+  it("refresh : un slug accentué conservé est renommé vers le slug ASCII", () => {
+    expect(
+      refreshRenommeLeSlug("plan-trump-autorégulation-ia", "plan-trump-autoregulation-ia"),
+    ).toBe(true);
   });
 });
