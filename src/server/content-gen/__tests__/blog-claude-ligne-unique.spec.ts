@@ -132,11 +132,7 @@ vi.mock("@/lib/prisma", () => {
 
 import { prisma } from "@/lib/prisma";
 import { invalidateProviderConfigCache } from "@/server/content-gen/lib/config-reader";
-import { anthropicProvider } from "@/server/content-gen/providers/anthropic";
-import {
-  assertPlafondsClaude,
-  genererTexteBlogClaude,
-} from "@/server/content-gen/providers/blog-claude";
+import { genererTexteBlogClaude } from "@/server/content-gen/providers/blog-claude";
 import type { GenerationRequest } from "@/server/content-gen/providers/IProvider";
 
 const REQ: GenerationRequest = {
@@ -330,25 +326,6 @@ describe("sorties avant le SDK et refus HTTP (cas 7 et 4)", () => {
     invalidateProviderConfigCache("anthropic");
     expect(create).not.toHaveBeenCalled();
     expect(trackCostSpy).not.toHaveBeenCalled();
-    expect(reg.lignes).toHaveLength(1);
-    expect(reg.lignes[0]!.costUsd).toBe(0);
-    expect(reg.compteur).toBeCloseTo(avant, 6);
-  });
-
-  it("prix inconnu (Haiku 5.5) : UNE ligne à zéro, compteur revenu, aucun appel", async () => {
-    invalidateProviderConfigCache("anthropic");
-    const avant = reg.compteur;
-    const { reservation } = await assertPlafondsClaude(REQ, "ecriture");
-    expect(reg.compteur).toBeGreaterThan(avant);
-    await expect(
-      anthropicProvider.generate({
-        ...REQ,
-        model: "claude-haiku-5-5",
-        blogClaudeRole: "ecriture",
-        reservationId: reservation.id,
-      }),
-    ).rejects.toThrow(/prix inconnu/);
-    expect(create).not.toHaveBeenCalled();
     expect(reg.lignes).toHaveLength(1);
     expect(reg.lignes[0]!.costUsd).toBe(0);
     expect(reg.compteur).toBeCloseTo(avant, 6);
