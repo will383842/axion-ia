@@ -157,7 +157,7 @@ describe("Server Action « Renvoyer le contrat signé »", () => {
 
 describe("e-mail « contrat signé » : phrase « Ma page sur le site » (PR 7)", () => {
   const PHRASE =
-    "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.";
+    "Si vous le souhaitez, vous pouvez créer votre page sur le site d&#x27;Axion-IA.com depuis votre espace, rubrique « Ma page ». Elle est facultative.";
 
   it("présente seulement quand la fonction page équipe est allumée", async () => {
     expect(await html({ contactName: "Claire", pageEquipeProposee: true })).toContain(PHRASE);

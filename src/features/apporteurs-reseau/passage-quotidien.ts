@@ -382,6 +382,7 @@ type NomEtape =
   | "emails-notification-resiliation"
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
+  | "pages-equipe-invitations"
   | "a-verifier-en-retard"
   | "annonce-challenge"
   | "demandes-compte-expirees";
@@ -448,6 +449,14 @@ async function passer(
     [
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
+    ],
+    // [B3b] Invitation à créer sa page, 2 jours après la contresignature (éteinte par défaut : `equipe.invitation_auto`).
+    [
+      "pages-equipe-invitations",
+      async () => {
+        const { passerInvitationsAutomatiques } = await import("./page-equipe-invitation");
+        await passerInvitationsAutomatiques(maintenant);
+      },
     ],
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
     ["a-verifier-en-retard", async () => void (await alerterAVerifierEnRetard(maintenant))],

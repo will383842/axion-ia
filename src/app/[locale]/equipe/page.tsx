@@ -80,7 +80,7 @@ export default async function HubEquipePage({ params }: Props) {
   const hub = construireHubEquipe(membres, points);
   const { sections, fichesCarte, indexables } = hub;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
-  const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: hub.williamsSurCarte }).total;
+  const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: false }).total;
 
   return (
     <>
@@ -117,7 +117,7 @@ export default async function HubEquipePage({ params }: Props) {
               <CarteFrance
                 fiches={fichesCarte}
                 idTitre="equipe-carte-titre"
-                avecDirigeant={hub.williamsSurCarte}
+                avecDirigeant={false}
                 hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
               />
             </div>

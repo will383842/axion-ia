@@ -140,6 +140,20 @@ describe("publierFicheEquipe", () => {
     expect(m.tm.updateMany.mock.calls[1]![0].data.showOnMap).toBe(false);
   });
 
+  it("republication d'une fiche déjà publiée une fois : showOnMap inchangé (retrait par Will respecté)", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      fiche({ publishedAt: new Date("2026-11-01T10:00:00Z"), showOnMap: false }),
+    );
+    await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.showOnMap).toBe(false);
+  });
+
+  it("département vide ou d'espaces : pas de point", async () => {
+    m.tm.findUnique.mockResolvedValue(fiche({ departmentCode: "  " }));
+    await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+    expect(m.tm.updateMany.mock.calls[0]![0].data.showOnMap).toBe(false);
+  });
+
   it("fiche hors apporteur : showOnMap inchangé, accord v1 accepté", async () => {
     m.tm.findUnique.mockResolvedValue(
       fiche({ apporteurReseauId: null, publicationConsentVersion: V1, showOnMap: true }),
