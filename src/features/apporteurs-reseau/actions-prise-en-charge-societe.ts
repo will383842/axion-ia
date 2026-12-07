@@ -98,6 +98,8 @@ const MESSAGES_REFUS: Record<string, string> = {
   pris_apres_reservation: "Les 60 jours sont passés : le rendez-vous ne peut plus être pris.",
   pas_de_rendez_vous_pris: "Aucun rendez-vous n'a été noté comme pris.",
   pas_encore_tenu: "Le rendez-vous n'a pas encore eu lieu.",
+  tenu_avant_declaration: "Le rendez-vous a eu lieu avant la déclaration.",
+  non_fixe_a_l_avance: "Le rendez-vous n'a pas été fixé à l'avance.",
   tenu_avant_prise: "Le rendez-vous est antérieur à sa prise.",
 };
 
