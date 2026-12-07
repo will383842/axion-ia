@@ -13,6 +13,10 @@ import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
 import { hhMm, jjmm, lireDemandesPages, LIBELLES_ISSUE } from "@/server/equipe/demandes/console";
 import { changerIssueForm, noterRappelForm } from "@/server/actions/equipe/demandes";
+import { FileRappel } from "@/components/admin/collaborateurs/FileRappel";
+import { RafraichirFile } from "@/components/admin/collaborateurs/RafraichirFile";
+import { lireFileRappel } from "@/server/equipe/demandes/file-rappel";
+import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -45,6 +49,55 @@ export default async function DemandesDesPagesPage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={base} />;
 
   const maintenant = new Date();
+
+  // Fenêtre de rappel allumée : la liste devient la file de rappel, triée par urgence.
+  const fenetreAllumee = (await lireInterrupteursEquipe([CLES_EQUIPE.fenetreRappel]))[
+    CLES_EQUIPE.fenetreRappel
+  ].actif;
+  if (fenetreAllumee) {
+    let file: Awaited<ReturnType<typeof lireFileRappel>> | null = null;
+    let visios: Awaited<ReturnType<typeof lireDemandesPages>>["lignes"] = [];
+    try {
+      file = await lireFileRappel(maintenant);
+      visios = (await lireDemandesPages({}, maintenant)).lignes.filter((l) => l.id === null);
+    } catch {
+      file = null;
+    }
+    return (
+      <AdminPageShell width="wide">
+        <AdminPageHeader
+          title="Demandes reçues"
+          description="Les messages laissés sur les pages des collaborateurs. Les plus urgents sont en haut."
+        />
+        <RafraichirFile />
+        <p className="mb-4">
+          <Link className="underline" href={`${base}/collaborateurs`}>
+            ← Retour aux collaborateurs
+          </Link>
+        </p>
+        {file === null ? (
+          <p role="alert">
+            La file n&apos;a pas pu être lue. Rechargez la page ; si cela continue, prévenez Claude.
+          </p>
+        ) : (
+          <FileRappel file={file} base={`${base}/collaborateurs`} />
+        )}
+        {visios.length > 0 ? (
+          <section className="mt-8">
+            <h2 className="mb-2 text-lg font-semibold">Visios réservées depuis une page</h2>
+            <ul className="space-y-1">
+              {visios.map((v, i) => (
+                <li key={i}>
+                  {jjmm(v.recueAt)} à {hhMm(v.recueAt)} — {v.origine} · {v.entreprise} · {v.visio}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </AdminPageShell>
+    );
+  }
+
   let resultat: Awaited<ReturnType<typeof lireDemandesPages>> | null = null;
   let pages: Array<{ id: string; firstName: string; locationLabel: string | null }> = [];
   try {
