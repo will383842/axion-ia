@@ -100,6 +100,8 @@ export const TEXTES_MA_PAGE_V2 = {
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
   revenir: "← Revenir à Ma page",
+  precisionsTitre: "Axion-IA.com vous propose quelques précisions :",
+  precisionsMot: "Un mot de Williams : ",
   corrigerAide: "Corrigez ce que vous voulez. Votre texte d'origine est gardé.",
   corrigerEnregistrer: "Enregistrer mes corrections",
   corrigerRevenir: "← Revenir à l'aperçu",

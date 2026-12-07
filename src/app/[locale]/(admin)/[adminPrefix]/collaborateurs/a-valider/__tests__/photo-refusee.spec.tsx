@@ -13,6 +13,7 @@ vi.mock("@/components/admin/collaborateurs/BlocAmeliorationTextes", async (orig)
   return { ...m, BlocAmeliorationTextes: () => null };
 });
 vi.mock("@/server/actions/equipe/plafonds", () => ({ enregistrerPlafondsAction: async () => {} }));
+vi.mock("@/server/actions/equipe/precisions", () => ({ demanderPrecisionsAction: async () => {} }));
 vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: async () => ({ autorise: true }),
 }));
