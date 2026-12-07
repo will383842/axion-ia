@@ -11,8 +11,10 @@
  * qu'à la locale fr, et qu'aux champs texte de la traduction : ni licence, ni crédit, ni
  * publication, ni autres locales.
  * N'appelle PAS le service de la banque d'images : sa purge de cache lève hors d'une requête
- * Next. Écriture directe par Prisma, puis purge de cache en meilleur effort (revalidateContent,
- * qui ne lève jamais ici). Une édition de texte n'envoie rien à IndexNow.
+ * Next. Écriture directe par Prisma, puis purge de cache en meilleur effort (revalidateContent, qui ne lève jamais ici ;
+ * étiquettes ET chemins `/fr/galerie/<slug>` et `/fr/galerie`, car seuls les chemins purgent Cloudflare).
+ * Les champs faq, liens et embeddedText contenant encore l'expression ne sont pas réécrits par ce
+ * script : ils sont signalés, à corriger à la main. Une édition de texte n'envoie rien à IndexNow.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -97,9 +99,9 @@ async function main(): Promise<number> {
         });
         return (t as TraductionFr | null) ?? null;
       },
-      purger: async (etiquettes) => {
+      purger: async (etiquettes, chemins) => {
         try {
-          const r = await revalidateContent({ tags: etiquettes });
+          const r = await revalidateContent({ tags: etiquettes, paths: chemins });
           return r.reason ? { ok: r.ok, raison: r.reason } : { ok: r.ok };
         } catch (err) {
           return { ok: false, raison: nettoyerErreur(err) };

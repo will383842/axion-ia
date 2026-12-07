@@ -202,6 +202,7 @@ describe("reecrireChamps (sans base)", () => {
       expect.arrayContaining(["image:s-fr", "image-bank:fr", "image-bank-gallery:fr"]),
     );
     expect(etiquettes.join()).not.toContain(":en");
+    expect(d.purger.mock.calls[0]).toEqual([etiquettes, ["/fr/galerie/s-fr", "/fr/galerie"]]);
     expect(b).toEqual({ echecs: 0, ecrites: 1 });
     expect(sortie.join("\n")).not.toContain("D neuf");
   });

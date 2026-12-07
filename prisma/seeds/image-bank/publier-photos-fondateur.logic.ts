@@ -235,7 +235,7 @@ export interface Dependances {
   /** Une seule transaction ; lève si elle échoue. */
   ecrire: (plan: PlanEcriture) => Promise<void>;
   /** Purge du cache, meilleur effort : ne lève jamais (rend un résultat). */
-  purger: (etiquettes: string[]) => Promise<ResultatPurge>;
+  purger: (etiquettes: string[], chemins: string[]) => Promise<ResultatPurge>;
   /** IndexNow, meilleur effort : ne lève jamais. */
   indexNow: (slugFr: string) => Promise<void>;
   relireFr: (imageId: string) => Promise<RelectureFr | null>;
@@ -370,7 +370,9 @@ export async function traiterPhotos(
         plan.publierFr || plan.poserPublishedAtImage || devientIndexable,
         plan.en !== null,
       );
-      const purge = await deps.purger(etiquettes);
+      // Chemins sans domaine, avec locale : seuls `paths` déclenchent la purge Cloudflare.
+      const chemins = [`/fr/galerie/${slugFr}`, "/fr/galerie"];
+      const purge = await deps.purger(etiquettes, chemins);
       if (!purge.ok) {
         deps.afficher(
           `   cache à purger (${(purge.reason ?? "inconnu").slice(0, 80)}) : ${etiquettes.join(", ")}`,

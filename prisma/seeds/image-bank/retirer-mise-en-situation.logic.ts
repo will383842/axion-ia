@@ -199,7 +199,7 @@ export const CHAMPS_REECRITS = [
 ] as const;
 export type ChampReecrit = (typeof CHAMPS_REECRITS)[number];
 
-/** Champs publics sans source dans `fiches.json` : contrôlés et signalés, jamais réécrits. */
+/** Champs publics non réécrits par ce script : contrôlés et signalés, à corriger à la main. */
 export const CHAMPS_CONTROLES = ["embeddedText", "faq", "liens"] as const;
 export type ChampControle = (typeof CHAMPS_CONTROLES)[number];
 
@@ -267,7 +267,10 @@ export interface DependancesReecriture {
   /** Écrit les champs listés de la traduction FR, en UNE écriture. Rien d'autre. */
   ecrire: (imageId: string, modifs: ModificationChamps) => Promise<void>;
   relire: (imageId: string) => Promise<TraductionFr | null>;
-  purger: (etiquettes: string[]) => Promise<{ ok: boolean; raison?: string }>;
+  purger: (
+    etiquettes: string[],
+    chemins: string[],
+  ) => Promise<{ ok: boolean; raison?: string }>;
   afficher: (ligne: string) => void;
 }
 
@@ -394,7 +397,7 @@ export async function reecrireChamps(
       }
       for (const s of plan.signales) {
         d.afficher(
-          `   ${s} : contient encore l'expression, sans source dans fiches.json → signalé`,
+          `   ${s} : contient encore l'expression, non réécrit par ce script, à corriger à la main → signalé`,
         );
         echecs++;
       }
@@ -416,7 +419,9 @@ export async function reecrireChamps(
         else echecs++;
       }
       const etiquettes = etiquettesCache([{ langue: "fr", slug: fiche.fr.slug }]);
-      const purge = await d.purger(etiquettes);
+      // Chemins sans domaine, avec locale : seuls `paths` déclenchent la purge Cloudflare.
+      const chemins = [`/fr/galerie/${fiche.fr.slug}`, "/fr/galerie"];
+      const purge = await d.purger(etiquettes, chemins);
       if (!purge.ok) {
         d.afficher(
           `   cache à purger (${purge.raison ?? "raison inconnue"}) : ${etiquettes.join(", ")}`,
