@@ -37,10 +37,6 @@ const SRC = join(RACINE, "src");
 const EXCEPTIONS: ReadonlyArray<{ prefixe: string; raison: string }> = [
   { prefixe: "src/app/[locale]/implantations/", raison: "chantier villes/régions" },
   { prefixe: "src/components/ville/", raison: "chantier villes/régions" },
-  {
-    prefixe: "src/components/sections/VilleServicePageTemplate.tsx",
-    raison: "gabarit des pages ville × service (chantier villes/régions)",
-  },
   { prefixe: "src/app/[locale]/audit/", raison: "chantier audit/formations/tarifs" },
   { prefixe: "src/components/services/audit/", raison: "chantier audit/formations/tarifs" },
 ];
