@@ -23,6 +23,7 @@ import type {
   SiteRouteQuality,
 } from "../../../../../../prisma/generated/client";
 import { TriangleAlert } from "lucide-react";
+import { LienVisibilite } from "@/components/admin/LienVisibilite";
 
 export const dynamic = "force-dynamic";
 
@@ -80,6 +81,11 @@ export default async function SiteExplorerPage({ params, searchParams }: PagePro
             Catalogue vivant des URLs publiques — indexabilité live, feu de revue &amp; GSC (admin
             &amp; API exclus)
           </p>
+          <LienVisibilite
+            adminPrefix={adminPrefix}
+            onglet="google"
+            texte="Clics, affichages et positions :"
+          />
         </div>
         <div className="flex items-center gap-3">
           {stats.anomaliesHigh > 0 && (
