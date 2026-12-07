@@ -9,34 +9,45 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
-import { composerSystemPromptBlogFromRss } from "../blog-from-rss";
+import { composerSystemPromptBlogFromRss, SYSTEM_PROMPT_BASE } from "../blog-from-rss";
 import { composerSystemPromptPhase8 } from "../v7-phase8-shared";
-import { composerSystemPromptVilleHub } from "../ville-hub-copy";
+import { composerSystemPromptVilleHub, VILLE_HUB_SYSTEM_PROMPT } from "../ville-hub-copy";
+import { consigneJourneeIAForcee } from "../../knowledge/journee-ia-fiche";
 import { consigneLisibiliteV2 } from "../../brand/consigne-lisibilite";
 import { getBrandVoiceForContentType } from "../../brand/brand-voice";
+import { MARQUEUR_LISIBILITE_V2 } from "../../brand/consigne-lisibilite";
 import { MARQUEUR_GUIDE_CONVICTION } from "../../brand/guide-conviction";
 
 const ETEINT = { CONTENU_GUIDE_CONVICTION_V1: "false" };
 const ALLUME = { CONTENU_GUIDE_CONVICTION_V1: "true" };
+const LISIB_ET_CONVICTION = {
+  CONTENU_LISIBILITE_V2: "true",
+  CONTENU_GUIDE_CONVICTION_V1: "true",
+};
+/** Le marqueur de conviction arrive une fois, après le bloc de lisibilité. */
+function verifieOrdre(prompt: string) {
+  expect(compte(prompt)).toBe(1);
+  expect(prompt).toContain(MARQUEUR_LISIBILITE_V2);
+  expect(prompt.indexOf(MARQUEUR_GUIDE_CONVICTION)).toBeGreaterThan(
+    prompt.lastIndexOf(MARQUEUR_LISIBILITE_V2),
+  );
+}
 const compte = (s: string) => s.split(MARQUEUR_GUIDE_CONVICTION).length - 1;
 
 describe("blog-from-rss", () => {
   it("éteint : identique à la valeur sans la couche", () => {
     const sans = composerSystemPromptBlogFromRss(ETEINT);
     expect(compte(sans)).toBe(0);
-    expect(sans.endsWith(consigneLisibiliteV2("blog_from_rss", ETEINT))).toBe(true);
-    expect(
-      sans.endsWith(
-        getBrandVoiceForContentType("blog_from_rss") +
-          consigneLisibiliteV2("blog_from_rss", ETEINT),
-      ),
-    ).toBe(true);
+    expect(sans).toBe(`${SYSTEM_PROMPT_BASE}${consigneLisibiliteV2("blog_from_rss", ETEINT)}`);
   });
   it("allumé : marqueur exactement une fois, début inchangé", () => {
     const sans = composerSystemPromptBlogFromRss(ETEINT);
     const avec = composerSystemPromptBlogFromRss(ALLUME);
     expect(compte(avec)).toBe(1);
     expect(avec.startsWith(sans)).toBe(true);
+  });
+  it("lisibilité + conviction : conviction après lisibilité, une seule fois", () => {
+    verifieOrdre(composerSystemPromptBlogFromRss(LISIB_ET_CONVICTION));
   });
 });
 
@@ -55,13 +66,21 @@ describe("v7-phase8-shared", () => {
     const une = composerSystemPromptPhase8("BASE", slug, "", ALLUME);
     expect(compte(composerSystemPromptPhase8(une, slug, "", ALLUME))).toBe(1);
   });
+  it("lisibilité + conviction : conviction après lisibilité, une seule fois", () => {
+    verifieOrdre(composerSystemPromptPhase8("BASE", slug, "", LISIB_ET_CONVICTION));
+  });
 });
 
 describe("ville-hub-copy", () => {
   it("éteint : aucune trace de la couche, et prompt stable", () => {
     const sans = composerSystemPromptVilleHub(ETEINT);
     expect(compte(sans)).toBe(0);
-    expect(composerSystemPromptVilleHub(ETEINT)).toBe(sans);
+    expect(sans).toBe(
+      `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville", ETEINT)}${consigneJourneeIAForcee()}`,
+    );
+  });
+  it("lisibilité + conviction : conviction après lisibilité, une seule fois", () => {
+    verifieOrdre(composerSystemPromptVilleHub(LISIB_ET_CONVICTION));
   });
   it("allumé : marqueur exactement une fois, début inchangé", () => {
     const sans = composerSystemPromptVilleHub(ETEINT);

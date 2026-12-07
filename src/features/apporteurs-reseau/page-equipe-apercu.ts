@@ -12,6 +12,7 @@ import { fichePublique } from "@/lib/equipe/regles";
 import type { ContenuFiche } from "@/lib/equipe/contenu";
 import type { FichePublique } from "@/lib/equipe/types";
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "./page-equipe-regles";
+import { demanderExamen } from "@/server/equipe/examen/demander";
 import { demanderSimilarite, lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
@@ -153,5 +154,9 @@ export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: b
   }).catch(() => undefined);
   // [DUP-1b] Ressemblance avec les autres pages, mesurée avant la relecture (ne lève jamais).
   await demanderSimilarite(f.id, "apercu_valide");
+  // Examen avant mise en ligne : APRÈS la transaction, jamais bloquant (éteint : aucune ligne, aucune tâche).
+  await demanderExamen({ memberId: f.id, declencheur: "a_valider", demandePar: "systeme" }).catch(
+    () => undefined,
+  );
   return { appliquee: true };
 }

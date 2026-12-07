@@ -1,0 +1,107 @@
+"use server";
+
+/**
+ * [E3] Gestes de la console « Demandes des pages » : « Noter le rappel » et « Changer l'issue ».
+ * Rôle administrateur revérifié dans chaque geste, avant tout accès base. Chaque geste écrit une
+ * ligne `TeamMemberEvent` (identifiant d'administrateur, jamais un nom). Aucun envoi.
+ */
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { prisma } from "@/lib/prisma";
+import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
+import { ISSUES } from "@/server/equipe/demandes/console";
+
+export type ResultatDemande = { ok: true; message: string } | { ok: false; erreur: string };
+
+const ERREUR_ACCES = "Accès réservé aux administrateurs.";
+const idSchema = z.string().uuid();
+
+async function adminOuRefus(): Promise<AdministrateurEquipe | null> {
+  try {
+    return await exigerAdministrateur();
+  } catch {
+    return null;
+  }
+}
+
+async function trace(memberId: string, action: string, actor: string, demandeId: string) {
+  try {
+    await prisma.teamMemberEvent.create({
+      data: { memberId, action, actor, details: { demandeId } },
+    });
+  } catch {
+    // La trace manque, le geste est écrit : on ne le défait pas.
+  }
+}
+
+export async function noterRappelDemande(
+  demandeId: string,
+  issue: "joint" | "pas_joint",
+  maintenant: Date = new Date(),
+): Promise<ResultatDemande> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const id = idSchema.safeParse(demandeId);
+  if (!id.success || (issue !== "joint" && issue !== "pas_joint")) {
+    return { ok: false, erreur: "Demande illisible." };
+  }
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true },
+    });
+    if (!d) return { ok: false, erreur: "Demande introuvable." };
+    const n = await prisma.teamMemberDemande.updateMany({
+      where: { id: id.data, rappelAxionAt: null },
+      data: { rappelAxionAt: maintenant, rappelAxionPar: admin.userId, rappelAxionIssue: issue },
+    });
+    if (n.count !== 1) return { ok: false, erreur: "Le rappel est déjà noté." };
+    await trace(d.memberId, "demande.rappel", admin.userId, id.data);
+    revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes", "page");
+    return { ok: true, message: "Rappel noté." };
+  } catch {
+    return { ok: false, erreur: "Le rappel n'a pas pu être noté." };
+  }
+}
+
+export async function changerIssueDemande(
+  demandeId: string,
+  issue: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatDemande> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const id = idSchema.safeParse(demandeId);
+  const valeur = z.enum(ISSUES).safeParse(issue);
+  if (!id.success || !valeur.success) return { ok: false, erreur: "Demande illisible." };
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true },
+    });
+    if (!d) return { ok: false, erreur: "Demande introuvable." };
+    await prisma.teamMemberDemande.update({
+      where: { id: id.data },
+      data: { issue: valeur.data, issueAt: maintenant },
+    });
+    await trace(d.memberId, "demande.issue", admin.userId, id.data);
+    revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes", "page");
+    return { ok: true, message: "Issue enregistrée." };
+  } catch {
+    return { ok: false, erreur: "L'issue n'a pas pu être enregistrée." };
+  }
+}
+
+/** Enveloppes de formulaire (retour vide) : le résultat est relu à l'affichage suivant. */
+export async function noterRappelForm(formData: FormData): Promise<void> {
+  const issue = formData.get("issue") === "pas_joint" ? "pas_joint" : "joint";
+  await noterRappelDemande(String(formData.get("demandeId") ?? ""), issue);
+}
+
+export async function changerIssueForm(formData: FormData): Promise<void> {
+  await changerIssueDemande(
+    String(formData.get("demandeId") ?? ""),
+    String(formData.get("issue") ?? ""),
+  );
+}

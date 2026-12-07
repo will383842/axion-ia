@@ -72,7 +72,7 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
-const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
+export const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.

@@ -138,8 +138,8 @@ describe("hub équipe — habillage (HUB-1b)", () => {
   });
 
   it("cible tactile de 44 px pour chaque point de la surcouche de la carte", () => {
-    const css = lire("src/components/equipe/carte-mini-fiche.module.css");
-    expect(css).toMatch(/\.point\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
+    const css = lire("src/components/equipe/carte-mini-fiche-css.ts");
+    expect(css).toMatch(/\.carte-mini-fiche__point\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
   });
 
   it("aucune animation : rien de transition ni d'animation dans la carte de personne", () => {

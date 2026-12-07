@@ -30,6 +30,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     message: "aucun dossier",
   })),
 }));
+vi.mock("@/features/apporteurs-reseau/documents-joints", () => ({
+  annexesDeLEnvoiDuLien: async () => ({ attachments: [], payload: {} }),
+}));
 vi.mock("@/features/apporteurs-reseau/jeton", () => ({ urlDossierExemple: () => "https://ex/x" }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallengeDuMois: async () => h.challenge,

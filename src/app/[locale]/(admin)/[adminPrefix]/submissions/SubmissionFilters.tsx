@@ -75,6 +75,8 @@ export function SubmissionFilters({
     // Corbeille (2026-07-10) — passthrough caché : conserve l'onglet Corbeille
     // (deleted=true) quand on applique un filtre depuis cette vue.
     deleted: initial.deleted ?? "false",
+    // Liste apporteurs : conserve l'onglet « Étape » quand on applique un filtre.
+    etape: initial.etape ?? "",
   });
 
   function handleSubmit(e: React.FormEvent) {

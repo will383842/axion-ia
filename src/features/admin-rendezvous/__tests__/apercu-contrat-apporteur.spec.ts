@@ -38,6 +38,19 @@ const masque = vi.fn();
 vi.mock("@/features/apporteurs-reseau/apercu-masque", () => ({
   apercuMasque: (...a: unknown[]) => masque(...a),
 }));
+const PIECES = [
+  {
+    filename: "Livret-apporteur-Axion-IA.pdf",
+    r2Key: "k/livret.pdf",
+    contentType: "application/pdf",
+  },
+];
+vi.mock("@/features/apporteurs-reseau/documents-joints", () => ({
+  annexesDeLEnvoiDuLien: async () => ({
+    attachments: PIECES,
+    payload: { annexesJointes: ["livret"] },
+  }),
+}));
 vi.mock("@/features/apporteurs-reseau/jeton", () => ({ urlDossierExemple: () => "https://ex/x" }));
 
 import { apercuContratApporteurAction } from "../apercu-contrat-apporteur";
@@ -100,8 +113,16 @@ describe("apercuContratApporteurAction", () => {
       "fr",
       expect.any(Object),
       "lea@x.fr",
+      expect.any(Array),
     );
     expect(ouvrir).toHaveBeenCalledWith("sub_1", { creer: false });
     aucuneEcriture();
+  });
+
+  it("l'aperçu reçoit les pièces jointes et la liste des annexes de l'envoi réel", async () => {
+    await apercuContratApporteurAction({ calendlyEventId: "evt_1" });
+    const args = masque.mock.calls[0] as unknown[];
+    expect(args[2]).toMatchObject({ annexesJointes: ["livret"] });
+    expect(args[4]).toEqual(PIECES);
   });
 });

@@ -7,7 +7,7 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 import { FormeCategorie } from "./FormeCategorie";
 import { libelleRole } from "./libelle-role";
 import { PastilleCategorie } from "./PastilleCategorie";
-import css from "./carte-mini-fiche.module.css";
+import { CSS_MINI_FICHE } from "./carte-mini-fiche-css";
 
 const TAILLE_FORME = 16;
 const RAYON_CIBLE = 12;
@@ -144,9 +144,9 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
             key={f.slug}
             className={[
               "carte-mini-fiche",
-              css.point,
-              x > LARGEUR_CARTE / 2 ? css.versGauche : "",
-              y > HAUTEUR_CARTE / 2 ? css.versHaut : "",
+              "carte-mini-fiche__point",
+              x > LARGEUR_CARTE / 2 ? "carte-mini-fiche__vers-gauche" : "",
+              y > HAUTEUR_CARTE / 2 ? "carte-mini-fiche__vers-haut" : "",
             ]
               .filter(Boolean)
               .join(" ")}
@@ -156,12 +156,12 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               type="radio"
               name="carte-mini-fiche"
               id={`mf-r-${f.slug}`}
-              className={css.radio}
+              className={"carte-mini-fiche__radio"}
               aria-describedby={`mf-${f.slug}`}
             />
             <label
               htmlFor={`mf-r-${f.slug}`}
-              className={`${css.cible} ${css.tactile} rounded-full`}
+              className={`carte-mini-fiche__cible carte-mini-fiche__tactile rounded-full`}
             >
               <span className="sr-only">{nom}</span>
               {forme}
@@ -170,12 +170,12 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               href={href(f.slug)}
               aria-label={nom}
               aria-describedby={`mf-${f.slug}`}
-              className={`${css.cible} ${css.souris} rounded-full`}
+              className={`carte-mini-fiche__cible carte-mini-fiche__souris rounded-full`}
             >
               {forme}
             </a>
-            <div role="tooltip" id={`mf-${f.slug}`} className={css.bulle}>
-              <span className={css.entete}>
+            <div role="tooltip" id={`mf-${f.slug}`} className={"carte-mini-fiche__bulle"}>
+              <span className={"carte-mini-fiche__entete"}>
                 {photo ? (
                   // eslint-disable-next-line @next/next/no-img-element -- adresse lisible déjà optimisée (carré 256)
                   <img
@@ -185,19 +185,21 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
                     height={64}
                     loading="lazy"
                     decoding="async"
-                    className={`${css.photo} rounded-full`}
+                    className={`carte-mini-fiche__photo rounded-full`}
                   />
                 ) : null}
                 <span>
-                  <span className={css.prenom}>{f.nom}</span>
-                  <span className={css.role}>{role}</span>
-                  <span className={css.role}>
+                  <span className={"carte-mini-fiche__prenom"}>{f.nom}</span>
+                  <span className={"carte-mini-fiche__role"}>{role}</span>
+                  <span className={"carte-mini-fiche__role"}>
                     {lieu ?? (f.categorie === "apporteur" ? "" : lieuAmas)}
                   </span>
                 </span>
               </span>
-              {f.ligneCarte ? <span className={css.ligne}>{f.ligneCarte}</span> : null}
-              <a href={href(f.slug)} className={css.voir}>
+              {f.ligneCarte ? (
+                <span className={"carte-mini-fiche__ligne"}>{f.ligneCarte}</span>
+              ) : null}
+              <a href={href(f.slug)} className={"carte-mini-fiche__voir"}>
                 Voir la page
               </a>
             </div>
@@ -301,8 +303,9 @@ export function CarteFrance({
       {miniFiches ? (
         // Le calque HTML est un FRÈRE du cadre (`overflow-hidden`), pas son enfant : la fiche n'est jamais rognée.
         <div className="relative mx-auto w-full max-w-4xl">
+          <style>{CSS_MINI_FICHE}</style>
           {cadre}
-          <div className={css.calque}>
+          <div className={"carte-mini-fiche__calque"}>
             {[...metropole, ...outreMer].map((a) => (
               <MiniFichesDeAmas key={a.ancre + (a.outreMer ?? "")} amas={a} href={hrefFiche} />
             ))}
