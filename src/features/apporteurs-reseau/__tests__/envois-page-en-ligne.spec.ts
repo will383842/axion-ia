@@ -26,6 +26,7 @@ vi.mock("@/server/email/envoi-monde", async (orig) => ({
   retirerEnvoiEchoue: vi.fn().mockResolvedValue(undefined),
 }));
 
+import { SITE_URL } from "@/lib/site-url";
 import { envoyerPageEnLigne, INFORMATION_DEMANDES_V1A } from "../envois";
 
 const base = {
@@ -54,7 +55,7 @@ describe("envoyerPageEnLigne", () => {
     expect(dest).toBe("camille@exemple.invalid");
     expect(payload).toMatchObject({
       prenom: "Camille",
-      adresse: expect.stringMatching(/^https:\/\/.+\/fr\/equipe\/camille-lyon$/),
+      adresse: `${SITE_URL}/fr/equipe/camille-lyon`,
       modifieeSurLeFond: false,
       informationDemandes: "aucune",
       gabaritRepli: "equipe-page-en-ligne",

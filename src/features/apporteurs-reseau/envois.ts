@@ -25,6 +25,7 @@ import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
 import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
 import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
+import { SITE_URL } from "@/lib/site-url";
 
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
@@ -367,6 +368,41 @@ export async function envoyerPhotoARefaire(e: {
     jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
     payload: { prenom: e.prenom, motif: e.motif },
     ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
+  });
+}
+
+// Remplacée par E9a (V1b) : voir sa fiche.
+export const INFORMATION_DEMANDES_V1A = "aucune" as const;
+
+/**
+ * « Votre page est en ligne » (#6, PUB-1b) — seul émetteur du gabarit `apporteur-page-en-ligne`. Une mise en file par
+ * mise en ligne : la clé d'idempotence porte la fiche et `validatedAt` (une republication repart). `gabaritRepli` :
+ * gabarit ancien, rendu sans lien à jeton, qui reste vrai. « Signaler une correction » et « Retirer ma page » passent
+ * par `lienEspace` (ajouté par `avecLienEspace`) : aucun lien à jeton nouveau dans la charge.
+ */
+export async function envoyerPageEnLigne(e: {
+  apporteurId: string;
+  memberId: string;
+  destinataire: string;
+  prenom: string;
+  slug: string;
+  validatedAt: Date;
+  modifieeSurLeFond: boolean;
+  informationDemandes: "aucune" | "sans_avenant" | "avec_avenant";
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-page-en-ligne",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-page-en-ligne-${e.memberId}-${e.validatedAt.getTime()}`,
+    payload: {
+      prenom: e.prenom,
+      adresse: `${SITE_URL}/fr/equipe/${e.slug}`,
+      modifieeSurLeFond: e.modifieeSurLeFond,
+      informationDemandes: e.informationDemandes,
+      gabaritRepli: "equipe-page-en-ligne",
+    },
   });
 }
 

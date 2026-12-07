@@ -70,6 +70,12 @@ const liste = (s: string): string[] =>
 
 /** Message d'avertissement (role="alert") quand le lien personnel de retrait n'a pas pu être posé. */
 export function messageLienRetrait(statut: string): string {
+  if (statut === "email_page_en_ligne") {
+    return "Page en ligne. L'e-mail « Votre page est en ligne » est mis en file.";
+  }
+  if (statut === "email_page_en_ligne_echec") {
+    return "Page en ligne, mais l'e-mail « Votre page est en ligne » n'a pas pu être mis en file.";
+  }
   if (statut === "echec_envoi") {
     return (
       "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi. " +

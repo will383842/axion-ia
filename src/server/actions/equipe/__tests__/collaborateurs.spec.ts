@@ -129,7 +129,10 @@ beforeEach(() => {
   m.maPageV2.mockResolvedValue(false);
   m.modifieeSurLeFond.mockResolvedValue(false);
   m.envoyerPageEnLigne.mockResolvedValue("envoye");
-  m.dossier.findUnique.mockResolvedValue({ prenom: "Camille", email: "enc:camille@exemple.invalid" });
+  m.dossier.findUnique.mockResolvedValue({
+    prenom: "Camille",
+    email: "enc:camille@exemple.invalid",
+  });
 });
 
 describe("droits : administrateur seulement, dans CHAQUE action", () => {
