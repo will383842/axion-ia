@@ -144,11 +144,11 @@ describe("generateMetadata fiche v2", () => {
     expect(m.alternates?.canonical).toBe("/fr/equipe/camille");
   });
 
-  it("image de partage : alt = H1 ; aucune ogImage dédiée tant que GAB-10b n'est pas fusionnée", async () => {
+  it("image de partage : alt = H1 ; image dédiée /api/og/equipe/{slug} (GAB-10b)", async () => {
     const m = await meta();
     const images = (m.openGraph as { images: Array<{ url: string; alt: string }> }).images;
     expect(images[0]!.alt).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
-    expect(images[0]!.url).not.toContain("/api/og/equipe/");
+    expect(images[0]!.url).toMatch(/\/api\/og\/equipe\/camille$/);
   });
 
   it("titre, méta : jamais « formation IA » ni « Journée IA » + ville", async () => {
