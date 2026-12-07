@@ -49,6 +49,8 @@ import {
   type ResultatEnvoiIssue,
 } from "./issue-apporteur-envoi";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
+import { refusSiDossierOuvert } from "./dossier-ouvert";
+import { trouverFicheDuRendezVous } from "@/server/calendly/rattachement-orphelins";
 import { envoyerLien } from "@/features/apporteurs-reseau/verification";
 import {
   adresseConfirmee,
@@ -103,33 +105,37 @@ function peutRetenirUnApporteur(role: string | null | undefined): boolean {
 const REFUS_RETENIR =
   "« Retenu » et l'ouverture du dossier sont réservés à l'administrateur : ils ouvrent un contrat.";
 
-const REFUS_DOSSIER_OUVERT =
-  "Un contrat est déjà ouvert pour cette personne : fermez d'abord le dossier depuis sa fiche apporteur.";
-const STATUTS_DOSSIER_OUVERT = ["dossier_en_cours", "a_verifier", "signe"];
-
-/**
- * « Non retenu » alors qu'un dossier d'apporteur est ouvert (dossier en cours, à vérifier, signé) :
- * REFUSÉ. Un contrat ouvert se ferme depuis la fiche apporteur, par une personne, jamais en effet
- * de bord d'un classement. Lecture seule (`creer: false`) : rien n'est ouvert ni écrit.
- */
-async function refusSiDossierOuvert(ficheId: string): Promise<string | null> {
-  const dossier = await ouvrirDossierDepuisCandidature(ficheId, { creer: false });
-  return dossier.ok && STATUTS_DOSSIER_OUVERT.includes(dossier.statut)
-    ? REFUS_DOSSIER_OUVERT
-    : null;
+/** L'issue DÉJÀ enregistrée pour CE rendez-vous (avant l'écriture du nouveau point), ou `null`. */
+async function issueDejaEnregistree(calendlyEventId: string): Promise<string | null> {
+  try {
+    const avant = await prisma.rendezVousSuivi.findUnique({
+      where: { calendlyEventId },
+      select: { issue: true },
+    });
+    return avant?.issue ?? null;
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "issue-avant" } });
+    return null;
+  }
 }
 
 /**
- * Changement d'avis : une issue qui ne clôt pas (« Retenu », « À revoir »…) sur une fiche que
- * « Non retenu » a classée « Sans suite » la remet en cours — transition `remettre` existante
- * (désarchive, retire la marque `sansSuiteAt`). Sans cela, la fiche « Retenue » restait archivée.
+ * Changement d'avis : « Retenu » ou « À revoir » enregistré sur un échange que « Non retenu »
+ * avait classé remet en cours la fiche classée « Sans suite » — transition `remettre` existante
+ * (désarchive, retire la marque `sansSuiteAt`). Rien d'autre ne la rouvre :
+ *   · une autre issue (« Absent », « Reporté »…) ne touche pas la fiche ;
+ *   · un « Sans suite » MANUEL, ou posé par un autre échange, n'est pas défait : seul le « Non
+ *     retenu » de CE rendez-vous l'est (`issueAvant`).
  * `details` absent : on le lit. Rend la phrase à ajouter au message (vide si rien à faire).
  */
 async function remettreSiSansSuite(
   ficheId: string,
   adminId: string,
+  issue: IssueApporteur,
+  issueAvant: string | null,
   details?: unknown,
 ): Promise<string> {
+  if ((issue !== "retenu" && issue !== "a_revoir") || issueAvant !== "non_retenu") return "";
   try {
     let d = details;
     if (d === undefined) {
@@ -149,6 +155,24 @@ async function remettreSiSansSuite(
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "remettre" } });
     return " ⚠️ La fiche est peut-être restée « Sans suite » : vérifiez-la depuis ses gestes.";
   }
+}
+
+/**
+ * Classe « Sans suite » APRÈS un dernier contrôle du dossier : un contrat a pu s'ouvrir entre le
+ * premier contrôle et l'écriture (deux onglets). Rend la phrase à ajouter au message.
+ */
+async function classerSansSuiteSiLibre(ficheId: string, adminId: string): Promise<string> {
+  try {
+    const refus = await refusSiDossierOuvert(ficheId);
+    if (refus) return ` ⚠️ La fiche n'est PAS classée « Sans suite » : ${refus}`;
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-ouvert" } });
+    return " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
+  }
+  const t = await appliquerTransition(ficheId, "sans-suite", adminId);
+  return t.ok
+    ? " Fiche classée « Sans suite »."
+    : " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
 }
 
 /** L'aperçu de l'e-mail que partira — rien n'est écrit, rien n'est envoyé. */
@@ -270,6 +294,18 @@ async function enregistrerSansEmail(
   if (!estRendezVousApporteur(evt)) {
     return { etat: "erreur", message: "Ce rendez-vous n'est pas un échange apporteur." };
   }
+  // « Non retenu » refusé si un dossier est ouvert : contrôle en LECTURE, AVANT tout rattachement
+  // (la fiche d'un orphelin se cherche sans rien écrire).
+  if (classeSansSuite(saisie.issue)) {
+    try {
+      const ficheLue = evt.linkedSubmissionId ?? (await trouverFicheDuRendezVous(evt.id));
+      const refus = ficheLue ? await refusSiDossierOuvert(ficheLue) : null;
+      if (refus) return { etat: "erreur", message: refus };
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-ouvert" } });
+      return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
+    }
+  }
   // Orphelin : rattachement automatique (adresse confirmée) avant de classer.
   let noteRattachement = "";
   if (!evt.linkedSubmissionId) {
@@ -277,15 +313,7 @@ async function enregistrerSansEmail(
     evt.linkedSubmissionId = r.ficheId;
     noteRattachement = r.note;
   }
-  if (classeSansSuite(saisie.issue) && evt.linkedSubmissionId) {
-    try {
-      const refus = await refusSiDossierOuvert(evt.linkedSubmissionId);
-      if (refus) return { etat: "erreur", message: refus };
-    } catch (err) {
-      Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-ouvert" } });
-      return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
-    }
-  }
+  const issueAvant = await issueDejaEnregistree(evt.id);
   try {
     await prisma.rendezVousSuivi.upsert({
       where: { calendlyEventId: evt.id },
@@ -298,12 +326,14 @@ async function enregistrerSansEmail(
   }
   let classement = "";
   if (classeSansSuite(saisie.issue) && evt.linkedSubmissionId) {
-    const t = await appliquerTransition(evt.linkedSubmissionId, "sans-suite", qui.id);
-    classement = t.ok
-      ? " Fiche classée « Sans suite »."
-      : " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
-  } else if (!classeSansSuite(saisie.issue) && evt.linkedSubmissionId) {
-    classement = await remettreSiSansSuite(evt.linkedSubmissionId, qui.id);
+    classement = await classerSansSuiteSiLibre(evt.linkedSubmissionId, qui.id);
+  } else if (evt.linkedSubmissionId) {
+    classement = await remettreSiSansSuite(
+      evt.linkedSubmissionId,
+      qui.id,
+      saisie.issue,
+      issueAvant,
+    );
   }
   try {
     await prisma.activityLog.create({
@@ -397,6 +427,18 @@ export async function enregistrerIssueApporteurAction(
     };
   }
 
+  // 🔑 « Non retenu » : dernier contrôle sur la fiche RETENUE par la préparation (après rattachement).
+  if (classeSansSuite(saisie.issue) && prep.fiche) {
+    try {
+      const refus = await refusSiDossierOuvert(prep.fiche.id);
+      if (refus) return { etat: "erreur", message: refus };
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-ouvert" } });
+      return { etat: "erreur", message: "L'enregistrement a échoué. Réessayez dans un instant." };
+    }
+  }
+  const issueAvant = await issueDejaEnregistree(saisie.calendlyEventId);
+
   try {
     await prisma.rendezVousSuivi.upsert({
       where: { calendlyEventId: saisie.calendlyEventId },
@@ -418,12 +460,15 @@ export async function enregistrerIssueApporteurAction(
   // de l'invitation, retrait des rappels « ton dossier t'attend »).
   let classement = "";
   if (classeSansSuite(saisie.issue) && prep.fiche) {
-    const t = await appliquerTransition(prep.fiche.id, "sans-suite", qui.id);
-    classement = t.ok
-      ? " Fiche classée « Sans suite »."
-      : " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
-  } else if (!classeSansSuite(saisie.issue) && prep.fiche) {
-    classement = await remettreSiSansSuite(prep.fiche.id, qui.id, prep.fiche.details);
+    classement = await classerSansSuiteSiLibre(prep.fiche.id, qui.id);
+  } else if (prep.fiche) {
+    classement = await remettreSiSansSuite(
+      prep.fiche.id,
+      qui.id,
+      saisie.issue,
+      issueAvant,
+      prep.fiche.details,
+    );
   }
   // « Retenu » : plus aucun « ton dossier t'attend ». Les rappels de
   // l'invitation, eux, sont déjà arrêtés par la réservation de l'échange.
@@ -489,8 +534,12 @@ export async function ouvrirDossierEtEnvoyerLienAction(input: {
   if (!peutRetenirUnApporteur(qui.role)) return { etat: "erreur", message: REFUS_RETENIR };
   const evt = await prisma.calendlyEvent.findUnique({
     where: { id: input.calendlyEventId },
-    select: { id: true, linkedSubmissionId: true },
+    select: { id: true, linkedSubmissionId: true, eventTypeName: true, typeRendezVous: true },
   });
+  // Un appel CLIENT (ou tout autre rendez-vous) n'ouvre jamais un contrat d'apporteur.
+  if (evt && !estRendezVousApporteur(evt)) {
+    return { etat: "erreur", message: "Ce rendez-vous n'est pas un échange apporteur." };
+  }
   let ficheId = evt?.linkedSubmissionId ?? null;
   if (evt && !ficheId) ficheId = (await rattacherSiOrphelin(evt.id, qui)).ficheId;
   if (!evt || !ficheId) {

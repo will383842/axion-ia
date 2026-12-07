@@ -180,12 +180,23 @@ export async function listRendezVousDeLaPersonne(submissionId: string): Promise<
     });
     ids = [submissionId, ...lignes.map((l) => l.id).filter((id) => id !== submissionId)];
   }
-  const parFiche = await Promise.all(ids.map((id) => listRendezVousDeFiche(id)));
-  const rows = parFiche.flat();
-  rows.sort(
-    (a, b) => (b.startTime ?? b.createdAt).getTime() - (a.startTime ?? a.createdAt).getTime(),
+  const events = await prisma.calendlyEvent.findMany({
+    where: { linkedSubmissionId: { in: ids } },
+    select: { ...CAL_SELECT, linkedSubmissionId: true },
+    orderBy: [{ startTime: "desc" }, { capturedAt: "desc" }],
+    take: 40,
+  });
+  const rows = (events as (CalendlyEventRow & { linkedSubmissionId: string | null })[]).map(
+    (e) => ({ rdv: fromCalendly(e), surLaFiche: e.linkedSubmissionId === submissionId }),
   );
-  return rows;
+  // Les échanges de LA fiche affichée d'abord, puis ceux des autres lignes ; du plus récent au plus ancien.
+  rows.sort(
+    (a, b) =>
+      Number(b.surLaFiche) - Number(a.surLaFiche) ||
+      (b.rdv.startTime ?? b.rdv.createdAt).getTime() -
+        (a.rdv.startTime ?? a.rdv.createdAt).getTime(),
+  );
+  return rows.map((r) => r.rdv);
 }
 
 /**

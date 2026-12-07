@@ -19,6 +19,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/fr/adm/${p}` }));
 
 import { listRendezVousDeLaPersonne } from "../queries";
+import { echangeAOuvrir } from "../echange-a-ouvrir";
 
 function evt(id: string, lie: string) {
   return {
@@ -42,9 +43,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   subFindUnique.mockResolvedValue({ contactEmailHash: "h1" });
   subFindMany.mockResolvedValue([{ id: "sub_affichee" }, { id: "sub_autre" }]);
-  findMany.mockImplementation(async (arg: { where: { linkedSubmissionId: string } }) =>
-    arg.where.linkedSubmissionId === "sub_autre" ? [evt("evt_autre", "sub_autre")] : [],
-  );
+  findMany.mockResolvedValue([evt("evt_autre", "sub_autre")]);
 });
 
 describe("listRendezVousDeLaPersonne", () => {
@@ -56,13 +55,42 @@ describe("listRendezVousDeLaPersonne", () => {
     });
   });
 
-  it("sans empreinte d'adresse : la fiche seule", async () => {
-    subFindUnique.mockResolvedValue({ contactEmailHash: null });
+  it("🔴 UNE seule requête sur tous les rendez-vous de la personne", async () => {
     await listRendezVousDeLaPersonne("sub_affichee");
-    expect(subFindMany).not.toHaveBeenCalled();
     expect(findMany).toHaveBeenCalledTimes(1);
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({
-      where: { linkedSubmissionId: "sub_affichee" },
+      where: { linkedSubmissionId: { in: ["sub_affichee", "sub_autre"] } },
     });
+  });
+
+  it("l'échange de la fiche affichée passe avant ceux des autres lignes", async () => {
+    findMany.mockResolvedValue([evt("evt_autre", "sub_autre"), evt("evt_ici", "sub_affichee")]);
+    const rdvs = await listRendezVousDeLaPersonne("sub_affichee");
+    expect(rdvs.map((r) => r.sourceRecordId)).toEqual(["evt_ici", "evt_autre"]);
+  });
+
+  it.each([null, ""])("empreinte vide (%j) : la fiche seule", async (hash) => {
+    subFindUnique.mockResolvedValue({ contactEmailHash: hash });
+    await listRendezVousDeLaPersonne("sub_affichee");
+    expect(subFindMany).not.toHaveBeenCalled();
+    expect(findMany.mock.calls[0]?.[0]).toMatchObject({
+      where: { linkedSubmissionId: { in: ["sub_affichee"] } },
+    });
+  });
+});
+
+describe("échange d'où part l'ouverture du contrat", () => {
+  const rdv = (id: string, typeRendezVous: string, status = "scheduled") =>
+    ({ source: "calendly", sourceRecordId: id, typeRendezVous, status }) as never;
+
+  it("🔴 un appel client plus récent de la même personne n'est pas retenu", () => {
+    expect(echangeAOuvrir([rdv("evt_client", "audit"), rdv("evt_apporteur", "apporteur")])).toBe(
+      "evt_apporteur",
+    );
+  });
+
+  it("aucun échange apporteur : rien", () => {
+    expect(echangeAOuvrir([rdv("evt_client", "audit")])).toBeNull();
+    expect(echangeAOuvrir([rdv("evt_x", "apporteur", "canceled")])).toBeNull();
   });
 });

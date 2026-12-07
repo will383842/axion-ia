@@ -16,6 +16,8 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 const db = {
   evenement: null as Record<string, unknown> | null,
   details: {} as Record<string, unknown>,
+  /** L'issue déjà enregistrée pour CE rendez-vous (avant le nouvel enregistrement). */
+  issueAvant: null as string | null,
 };
 const upsert = vi.fn();
 const preparer = vi.fn();
@@ -23,7 +25,10 @@ vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evenement) },
     submission: { findUnique: vi.fn(async () => ({ details: db.details })) },
-    rendezVousSuivi: { upsert: (...a: unknown[]) => upsert(...a) },
+    rendezVousSuivi: {
+      upsert: (...a: unknown[]) => upsert(...a),
+      findUnique: vi.fn(async () => (db.issueAvant ? { issue: db.issueAvant } : null)),
+    },
     activityLog: { create: vi.fn(async () => ({})) },
   },
 }));
@@ -52,6 +57,7 @@ vi.mock("@/server/calendly/rattachement-orphelins", () => ({
 import {
   apercuIssueApporteurAction,
   enregistrerIssueApporteurAction,
+  ouvrirDossierEtEnvoyerLienAction,
 } from "../issue-apporteur-actions";
 
 const INITIAL = { etat: "initial" } as const;
@@ -86,6 +92,7 @@ beforeEach(() => {
     linkedSubmissionId: "sub_1",
   };
   db.details = {};
+  db.issueAvant = "non_retenu";
   upsert.mockResolvedValue({});
   appliquerTransition.mockResolvedValue({ ok: true });
   preparer.mockResolvedValue(prep());
@@ -95,18 +102,42 @@ beforeEach(() => {
 const OUVERT = { ok: true, apporteurId: "a1", versionLien: 1, email: "x", prenom: "X" };
 
 describe("B3 : « Retenu » après « Non retenu »", () => {
+  const SANS_SUITE = { sansSuiteAt: "2026-12-01T10:00:00.000Z" };
+
   it("🔴 enregistrement avec e-mail : la fiche classée sans suite est remise en cours", async () => {
-    preparer.mockResolvedValue(prep({ sansSuiteAt: "2026-12-01T10:00:00.000Z" }));
+    preparer.mockResolvedValue(prep(SANS_SUITE));
     const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issue: "retenu" }));
     expect(r.etat).toBe("ok");
     expect(appliquerTransition).toHaveBeenCalledWith("sub_1", "remettre", "adm_1");
   });
 
   it("🔴 « Noter retenu sans envoyer » : même remise en cours", async () => {
-    db.details = { sansSuiteAt: "2026-12-01T10:00:00.000Z" };
+    db.details = SANS_SUITE;
     const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
     expect(r.etat).toBe("ok");
     expect(appliquerTransition).toHaveBeenCalledWith("sub_1", "remettre", "adm_1");
+  });
+
+  it("« À revoir » après « Non retenu » la remet aussi en cours", async () => {
+    db.details = SANS_SUITE;
+    await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "a_revoir" }));
+    expect(appliquerTransition).toHaveBeenCalledWith("sub_1", "remettre", "adm_1");
+  });
+
+  it("🔴 « Absent » sur une fiche « Sans suite » ne la rouvre pas", async () => {
+    db.details = SANS_SUITE;
+    await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "absent" }));
+    expect(appliquerTransition).not.toHaveBeenCalled();
+  });
+
+  it("🔴 « Sans suite » manuel + « Retenu » sur un autre échange (pas de « Non retenu » ici) : pas rouverte", async () => {
+    db.details = SANS_SUITE;
+    db.issueAvant = null;
+    await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
+    expect(appliquerTransition).not.toHaveBeenCalled();
+    db.issueAvant = "absent";
+    await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
+    expect(appliquerTransition).not.toHaveBeenCalled();
   });
 
   it("une fiche qui n'est pas « Sans suite » n'est pas touchée", async () => {
@@ -117,13 +148,16 @@ describe("B3 : « Retenu » après « Non retenu »", () => {
 });
 
 describe("B4 : « Non retenu » refusé si un dossier est ouvert", () => {
-  it.each(["dossier_en_cours", "a_verifier", "signe"])("🔴 %s : aperçu refusé", async (statut) => {
-    dossier.mockResolvedValue({ ...OUVERT, statut });
-    const r = await apercuIssueApporteurAction({ calendlyEventId: "evt_1", issue: "non_retenu" });
-    expect(r).toMatchObject({ etat: "erreur" });
-    expect(r.etat === "erreur" && r.message).toMatch(REFUS);
-    expect(dossier).toHaveBeenCalledWith("sub_1", { creer: false });
-  });
+  it.each(["dossier_en_cours", "a_completer", "a_verifier", "signe"])(
+    "🔴 %s : aperçu refusé",
+    async (statut) => {
+      dossier.mockResolvedValue({ ...OUVERT, statut });
+      const r = await apercuIssueApporteurAction({ calendlyEventId: "evt_1", issue: "non_retenu" });
+      expect(r).toMatchObject({ etat: "erreur" });
+      expect(r.etat === "erreur" && r.message).toMatch(REFUS);
+      expect(dossier).toHaveBeenCalledWith("sub_1", { creer: false });
+    },
+  );
 
   it("🔴 enregistrement avec e-mail refusé : rien n'est écrit, rien n'est classé", async () => {
     dossier.mockResolvedValue({ ...OUVERT, statut: "signe" });
@@ -142,6 +176,21 @@ describe("B4 : « Non retenu » refusé si un dossier est ouvert", () => {
     expect(r.etat === "erreur" && r.message).toMatch(REFUS);
     expect(upsert).not.toHaveBeenCalled();
     expect(appliquerTransition).not.toHaveBeenCalled();
+  });
+
+  it("un dossier refusé ou résilié ne bloque pas", async () => {
+    dossier.mockResolvedValue({ ...OUVERT, statut: "resilie" });
+    const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "non_retenu" }));
+    expect(r.etat).toBe("ok");
+  });
+
+  it("🔴 un contrat ouvert entre le contrôle et l'écriture : la fiche n'est PAS classée", async () => {
+    dossier
+      .mockResolvedValueOnce({ ok: false, message: "Aucun dossier." })
+      .mockResolvedValueOnce({ ...OUVERT, statut: "dossier_en_cours" });
+    const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "non_retenu" }));
+    expect(appliquerTransition).not.toHaveBeenCalled();
+    expect(r.etat === "ok" && r.message).toMatch(/PAS classée/);
   });
 
   it("sans dossier ouvert, « Non retenu » passe et classe la fiche", async () => {
@@ -168,5 +217,20 @@ describe("B6 : la confirmation se contrôle avant d'ouvrir le dossier", () => {
     expect(
       preparer.mock.calls.some((c) => (c[0] as { ouvrirDossier?: boolean }).ouvrirDossier),
     ).toBe(true);
+  });
+});
+
+describe("B7 : un appel client n'ouvre jamais un contrat", () => {
+  it("🔴 « Ouvrir le dossier et envoyer le lien » refuse un rendez-vous qui n'est pas un échange apporteur", async () => {
+    db.evenement = {
+      id: "evt_1",
+      eventTypeName: "Audit client (30 min)",
+      typeRendezVous: "audit",
+      linkedSubmissionId: "sub_1",
+    };
+    const r = await ouvrirDossierEtEnvoyerLienAction({ calendlyEventId: "evt_1" });
+    expect(r).toMatchObject({ etat: "erreur" });
+    expect(r.etat === "erreur" && r.message).toMatch(/pas un échange apporteur/);
+    expect(dossier).not.toHaveBeenCalled();
   });
 });
