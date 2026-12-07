@@ -306,9 +306,9 @@ export default async function UnAUnHubPage({ params }: Props) {
         ctas={
           <>
             <Cta
-              href="/appel?depuis=page-coaching"
+              href="/appel"
               size="lg"
-              className="bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
+              className="plausible-event-name=Appel+clic plausible-event-depuis=page-coaching bg-primary text-primary-fg hover:bg-primary-hover shadow-[0_8px_24px_-8px_rgba(26,77,217,0.6)] hover:shadow-[0_12px_32px_-8px_rgba(26,77,217,0.7)]"
               track="un-a-un-hero-book-call"
             >
               {isFr ? "Réserver un appel" : "Book a call"}

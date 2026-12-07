@@ -165,8 +165,8 @@ export default async function Home({ params }: HomeProps) {
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
                   prefetch={false}
-                  href={{ pathname: "/appel", query: { depuis: "accueil-hero" } }}
-                  className={`${BOUTON_PLEIN} sm:whitespace-nowrap`}
+                  href="/appel"
+                  className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-hero ${BOUTON_PLEIN} sm:whitespace-nowrap`}
                 >
                   <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                   Je réserve un appel
@@ -350,8 +350,8 @@ export default async function Home({ params }: HomeProps) {
               <p className="text-fg-soft text-[15px]">{appel.franchise}</p>
               <Link
                 prefetch={false}
-                href={{ pathname: "/appel", query: { depuis: "accueil-bloc-appel" } }}
-                className={BOUTON_PLEIN}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-bloc-appel ${BOUTON_PLEIN}`}
               >
                 <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
                 Réserver un appel
@@ -386,8 +386,8 @@ export default async function Home({ params }: HomeProps) {
               <span aria-hidden="true">·</span>
               <Link
                 prefetch={false}
-                href={{ pathname: "/appel", query: { depuis: "accueil-en-bref" } }}
-                className={`${LIEN} inline-flex min-h-11 items-center`}
+                href="/appel"
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-en-bref ${LIEN} inline-flex min-h-11 items-center`}
               >
                 {enBref.lienDiagnostic}
               </Link>
@@ -707,8 +707,8 @@ export default async function Home({ params }: HomeProps) {
           <div className="mt-8">
             <Link
               prefetch={false}
-              href={{ pathname: "/appel", query: { depuis: "accueil-final" } }}
-              className={`${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
+              href="/appel"
+              className={`plausible-event-name=Appel+clic plausible-event-depuis=accueil-final ${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
             >
               <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
               Réserver un appel
@@ -747,7 +747,8 @@ export default async function Home({ params }: HomeProps) {
 
       {/* Barre collante mobile : apparaît après 600 px de défilement, se retire en bas. */}
       <StickyMobileCta
-        href="/appel?depuis=accueil-mobile"
+        href="/appel"
+        evenementDepuis="accueil-mobile"
         label="Échanger 45 min — sans engagement"
         track="home-sticky-mobile"
         threshold={600}

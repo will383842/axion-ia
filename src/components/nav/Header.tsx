@@ -207,10 +207,10 @@ export async function Header() {
               </span>
               <Link
                 prefetch={false}
-                href={{ pathname: ROUTES.appel, query: { depuis: "entete-megamenu" } }}
+                href={ROUTES.appel}
                 data-cta="header-megamenu-appel"
                 data-cta-tracking="cta_header_book_call_click"
-                className="text-terracotta hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 items-center rounded-sm font-semibold whitespace-nowrap underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                className="plausible-event-name=Appel+clic plausible-event-depuis=entete-megamenu text-terracotta hover:text-terracotta-deep focus-visible:ring-terracotta inline-flex min-h-11 items-center rounded-sm font-semibold whitespace-nowrap underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
               >
                 {isFr ? "ou réservez un appel" : "or book a call"}
               </Link>
@@ -243,11 +243,11 @@ export async function Header() {
           </Link>
           <Link
             prefetch={false}
-            href={{ pathname: ROUTES.appel, query: { depuis: "entete" } }}
+            href={ROUTES.appel}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary"
             data-cta-tracking="cta_header_book_call_click"
-            className={`${btnBarrePrimaire} h-11 px-5 text-base`}
+            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete ${btnBarrePrimaire} h-11 px-5 text-base`}
           >
             <CalendarDays className="h-4 w-4" aria-hidden="true" />
             <span>{t("cta.bookCall")}</span>
@@ -261,11 +261,11 @@ export async function Header() {
         <div className="nav:hidden ml-auto flex items-center gap-2">
           <Link
             prefetch={false}
-            href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
+            href={ROUTES.appel}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary-compact"
             data-cta-tracking="cta_header_book_call_click"
-            className={`${btnBarrePrimaire} h-11 px-4 text-[15px]`}
+            className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnBarrePrimaire} h-11 px-4 text-[15px]`}
           >
             <CalendarDays className="h-4 w-4 max-[379px]:hidden" aria-hidden="true" />
             <span className="lg:hidden">{isFr ? "Réserver" : "Book"}</span>
@@ -275,11 +275,11 @@ export async function Header() {
             <nav aria-label={t("nav.primaryLabel")} className="flex flex-col">
               <Link
                 prefetch={false}
-                href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
+                href={ROUTES.appel}
                 aria-label={t("cta.bookCallAria")}
                 data-cta="header-mobile-primary"
                 data-cta-tracking="cta_header_book_call_click"
-                className={`${btnPrimaire} mb-2 min-h-12 w-full px-5 text-base`}
+                className={`plausible-event-name=Appel+clic plausible-event-depuis=entete-mobile ${btnPrimaire} mb-2 min-h-12 w-full px-5 text-base`}
               >
                 <CalendarDays className="h-5 w-5" aria-hidden="true" />
                 <span>{t("cta.bookCall")}</span>

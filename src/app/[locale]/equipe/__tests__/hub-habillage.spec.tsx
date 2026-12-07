@@ -104,7 +104,8 @@ describe("hub équipe — habillage (HUB-1b)", () => {
 
   it("les deux liens du haut : la carte seulement s'il y a des points, l'appel toujours", async () => {
     const html = await rendre();
-    expect(html).toContain('href="/appel?depuis=equipe-hub"');
+    expect(html).toContain('href="/appel"');
+    expect(html).toContain("plausible-event-depuis=equipe-hub");
     expect(html).not.toContain('href="#equipe-carte-titre"');
   });
 
