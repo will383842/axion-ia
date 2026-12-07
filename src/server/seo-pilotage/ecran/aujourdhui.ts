@@ -150,6 +150,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: false,
   },
   {
+    cle: "stats-exploration-gsc",
+    libelle: "Statistiques d'exploration de Google (export)",
+    cadence: "chaque lundi",
+    quotidienne: false,
+  },
+  {
     cle: "controle-images",
     libelle: "Contrôle des images",
     cadence: "chaque lundi",

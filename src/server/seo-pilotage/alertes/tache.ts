@@ -23,7 +23,9 @@ import {
   alertesCollecte,
   alertesDepense,
   alertesDesindexation,
+  alertesExploration,
   alertesPagesEnPanne,
+  type StatsExplorationLues,
   type Alerte,
   type Depense,
   type LigneInspection,
@@ -192,6 +194,29 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     return lignes;
   });
 
+  const statsExploration = await sans<StatsExplorationLues | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: "exploration_stats_gsc" },
+    });
+    const v = ligne?.value as {
+      importeLe?: unknown;
+      comparaison?: {
+        baisse?: unknown;
+        courante?: { demandes?: unknown };
+        precedente?: { demandes?: unknown };
+      } | null;
+    } | null;
+    const c = v?.comparaison;
+    if (!v || !c || typeof v.importeLe !== "string") return null;
+    if (typeof c.baisse !== "number") return null;
+    return {
+      importeLe: v.importeLe,
+      baisse: c.baisse,
+      courante: Number(c.courante?.demandes ?? 0),
+      precedente: Number(c.precedente?.demandes ?? 0),
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -201,6 +226,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesPagesEnPanne(pages),
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
+    ...alertesExploration(statsExploration, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
   ];

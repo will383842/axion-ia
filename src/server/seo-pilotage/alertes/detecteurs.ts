@@ -119,6 +119,36 @@ export interface Depense {
   readonly plafondMoisUsd: number;
 }
 
+/** Instantané `exploration_stats_gsc` (H12), déjà lu : seuls les nombres de la comparaison. */
+export interface StatsExplorationLues {
+  readonly importeLe: string;
+  readonly baisse: number | null;
+  readonly courante: number;
+  readonly precedente: number;
+}
+
+/** Un import plus vieux que cela ne dit plus rien de l'état actuel : on se tait. */
+export const FRAICHEUR_STATS_EXPLORATION_JOURS = 10;
+/** H12 : baisse des demandes d'exploration de Google (7 j contre 7 j), en proportion. */
+export const SEUIL_BAISSE_EXPLORATION_ALERTE = 0.3;
+
+export function alertesExploration(s: StatsExplorationLues | null, maintenant: Date): Alerte[] {
+  if (!s || s.baisse === null) return [];
+  const t = Date.parse(s.importeLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_STATS_EXPLORATION_JOURS * 86_400_000) return [];
+  if (s.baisse <= SEUIL_BAISSE_EXPLORATION_ALERTE) return [];
+  return [
+    {
+      cle: "baisse-exploration",
+      titre: "Google explore beaucoup moins le site",
+      quoi: `Les demandes d'exploration de Google ont baissé de ${pct(s.baisse)} sur les 7 derniers jours de l'export (${s.courante} contre ${s.precedente} la semaine d'avant).`,
+      action:
+        "Dans la Search Console (Paramètres → Statistiques d'exploration), regarder l'état de l'hôte, les erreurs serveur et le temps de réponse ; vérifier que robots.txt n'a pas changé.",
+    },
+  ];
+}
+
 export function alertesDepense(d: Depense | null): Alerte[] {
   if (!d) return [];
   const sortie: Alerte[] = [];

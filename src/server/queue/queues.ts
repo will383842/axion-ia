@@ -15,6 +15,7 @@ import {
   PATTERN_SEO_CITABILITE,
   PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_EXPLORATION_DOSSIERS,
+  PATTERN_SEO_STATS_EXPLORATION_GSC,
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_PROPOSITIONS_MAJ,
@@ -2062,6 +2063,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "tendances-indexation",
         pattern: PATTERN_SEO_TENDANCES,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // H12 : à la FIN, avant les alertes qui la lisent. Éteinte par `EXPLORATION_STATS_GSC_ENABLED`.
+      {
+        tache: "stats-exploration-gsc",
+        pattern: PATTERN_SEO_STATS_EXPLORATION_GSC,
         tz: FUSEAU_SEO_PILOTAGE,
       },
       // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.
