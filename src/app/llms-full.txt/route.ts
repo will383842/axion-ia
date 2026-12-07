@@ -194,9 +194,9 @@ ${faqBlock}
 
 ${CAS_CONCRETS_AFFICHES ? `## Cas concrets\n\n${caseBlock}\n\n` : ""}${sectionAvis}## Qui sommes-nous, contact
 
-Axion-IA est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
+Axion-IA.com est une start-up française fondée en 2026 par ${FOUNDER.fullName}, son dirigeant ; ses collaborateurs interviennent dans les locaux des entreprises.
 
-- [À propos](${SITE_URL}/fr/a-propos): Axion-IA, sa fondation et sa façon de travailler.
+- [À propos](${SITE_URL}/fr/a-propos): Axion-IA.com, sa fondation et sa façon de travailler.
 - [${FOUNDER.fullName}, fondateur et dirigeant](${ficheFondateurLlms(SITE_URL)}): fiche du fondateur. Profil LinkedIn : ${FOUNDER.linkedin}. Page LinkedIn de l’entreprise : ${COORDONNEES_PUBLIQUES.linkedinEntreprise}.
 ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Contact](${SITE_URL}/fr/contact): ${COORDONNEES_PUBLIQUES.contactEmail}.
@@ -209,13 +209,13 @@ Organisme de formation : ${MENTION_DECLARATION_OF}
 
 ${sectionCollaborateurs}## Actualités IA
 
-Axion-IA publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
+Axion-IA.com publie une veille sur l’IA pour les dirigeants : chaque article est daté, et sa date fait foi. Aucune cadence de publication n’est promise.
 
 - [Actualités IA](${SITE_URL}/fr/actualites): tous les articles.
 - [Flux RSS des actualités](${SITE_URL}/fr/actualites/feed.xml): les derniers articles.
 - Version texte de chaque article : ${SITE_URL}/api/markdown/actualites/{slug}
 
-${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau d'apporteurs d'affaires indépendants
+${sectionRubriquesGalerieLlms(rubriquesGalerie, SITE_URL)}${sectionImagesPharesLlms(imagesPhares, SITE_URL)}## Réseau de collaborateurs Axion-IA.com
 
 ${EN_BREF_APPORTEURS}
 

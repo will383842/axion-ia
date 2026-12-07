@@ -20,6 +20,8 @@ export const PRESENTATION_MIN_CARACTERES = 300;
 export const COMPETENCES_MIN = 3;
 export const EXEMPLE_MIN_CARACTERES = 120;
 export const PARCOURS_MIN_CARACTERES = 20;
+/** Même valeur que `SEUIL_SIMILARITE` (DUP-1a) : un test les compare. 30 % ou plus de ressemblance = `noindex`. */
+export const SEUIL_SIMILARITE_INDEXATION = 0.3;
 
 /** Ce que la fonction lit d'une fiche : un sous-ensemble de `TeamMember`, sans identité ni contact. */
 export interface MembreIndexable {
@@ -36,6 +38,8 @@ export interface MembreIndexable {
   readonly linkedinUrl: string | null;
   readonly linkedinConsentAt: Date | null;
   readonly websiteUrl: string | null;
+  /** Plus forte ressemblance mesurée avec une autre page (0 à 1) ; absent ou `null` = pas de mesure (DUP-1b). */
+  readonly similariteMax?: number | null | undefined;
 }
 
 export type ElementPropre =
@@ -129,6 +133,13 @@ export function evaluerIndexabilite(membre: MembreIndexable): ResultatIndexabili
       .join(" ; ");
     manque.push(
       `${reste} élément${reste > 1 ? "s" : ""} propre${reste > 1 ? "s" : ""} à la personne parmi : ${restants}`,
+    );
+  }
+
+  const similarite = membre.similariteMax ?? 0;
+  if (similarite >= SEUIL_SIMILARITE_INDEXATION) {
+    manque.push(
+      `un texte trop proche de celui d'une autre page du site (${Math.round(similarite * 100)} %) : retouchez la présentation ou le parcours`,
     );
   }
 

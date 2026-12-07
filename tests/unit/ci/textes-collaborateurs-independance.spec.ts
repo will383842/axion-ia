@@ -6,6 +6,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { motsInterdits, type ProfilTexte } from "@/lib/equipe/garde-independance";
+import { COPY_RESILIATION_EFFECTIVE } from "@/lib/email/templates/apporteur-resiliation-effective";
 import { MODELES } from "@/lib/equipe/modeles-categorie";
 import { TEXTES_PAGE } from "@/app/apporteur/dossier/[id]/[jeton]/ma-page/textes";
 
@@ -41,6 +42,12 @@ function textesModeleApporteur(): string[] {
 export const TEXTES_SOUS_GARDE: Source[] = [
   { nom: "TEXTES_PAGE (Ma page)", profil: "prive", textes: aplatirTextesPage },
   { nom: "MODELES.apporteur", profil: "public", textes: textesModeleApporteur },
+  // F3 : phrase « page retirée » de l'e-mail de fin de contrat (#9).
+  {
+    nom: "e-mail fin de contrat : page retirée",
+    profil: "prive",
+    textes: () => [COPY_RESILIATION_EFFECTIVE.page],
+  },
 ];
 
 describe("textes des collaborateurs : indépendance", () => {
