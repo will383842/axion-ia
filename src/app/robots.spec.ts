@@ -205,13 +205,10 @@ describe("robots.txt — piège à robots /appel (548 580 requêtes IA en 7 jour
     }
   });
 
-  it("laisse crawlables /fr/appel, ses variantes à paramètres simples et les pages d'offre nues", () => {
+  it("laisse crawlables /fr/appel (nue) et les pages d'offre nues", () => {
     for (const url of [
       "/fr/appel",
       "/fr/appel/",
-      "/fr/appel?depuis=entete",
-      "/fr/appel?depuis=pied",
-      "/fr/appel?rdv=diagnostic&depuis=pied",
       "/en/book-a-call",
       "/fr/appel/formateur",
       "/fr/appel/apporteur",
@@ -219,6 +216,59 @@ describe("robots.txt — piège à robots /appel (548 580 requêtes IA en 7 jour
       "/fr",
     ]) {
       expect(autorise(url), `${url} doit rester crawlable`).toBe(true);
+    }
+  });
+});
+
+describe("robots.txt — H1 : variantes /appel? et requêtes ?_rsc= (bloquant)", () => {
+  it("laisse /fr/appel autorisée", () => {
+    expect(autorise("/fr/appel")).toBe(true);
+  });
+
+  it("interdit /fr/appel?depuis=… et toute variante à paramètres de /appel", () => {
+    for (const url of [
+      "/fr/appel?depuis=x",
+      "/fr/appel?depuis=entete",
+      "/fr/appel?rdv=diagnostic&depuis=pied",
+    ]) {
+      expect(autorise(url), `${url} doit être interdit`).toBe(false);
+    }
+  });
+
+  it("interdit les requêtes ?_rsc= et &_rsc=", () => {
+    for (const url of ["/fr?_rsc=x", "/fr/blog?_rsc=x", "/fr/x?a=1&_rsc=y"]) {
+      expect(autorise(url), `${url} doit être interdit`).toBe(false);
+    }
+  });
+
+  it("n'interdit aucune page du plan du site (échantillon représentatif)", () => {
+    for (const url of [
+      "/fr",
+      "/fr/",
+      "/fr/a-propos",
+      "/fr/formations",
+      "/fr/blog",
+      "/fr/blog/un-article",
+      "/fr/actualites",
+      "/fr/guides",
+      "/fr/cas-concrets",
+      "/fr/centre-aide",
+      "/fr/faq",
+      "/fr/ressources",
+      "/fr/galerie",
+      "/fr/implantations",
+      "/fr/implantations/guadeloupe",
+      "/fr/observatoire-ia",
+      "/fr/appel",
+      "/fr/appel/formateur",
+      "/fr/contact",
+      "/fr/mentions-legales",
+      "/en/about",
+      "/llms.txt",
+      "/sitemap-index.xml",
+      "/api/markdown/blog/un-article",
+    ]) {
+      expect(autorise(url), `${url} doit rester autorisée`).toBe(true);
     }
   });
 });
