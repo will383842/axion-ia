@@ -55,6 +55,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
   "demandes-reprise": true,
+  "demandes-pages": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -78,6 +79,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   }
   if (est("demandes-reprise")) {
     await passerReprise();
+    return;
+  }
+  if (est("demandes-pages")) {
+    await passerDemandesPages();
     return;
   }
   const type = est("invitation-auto")
@@ -293,6 +298,17 @@ async function passerReprise(): Promise<void> {
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());
   if (r.reprises > 0) console.warn(`[demandes-reprise] ${r.reprises} demande(s) reprise(s)`);
+}
+
+/** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */
+async function passerDemandesPages(): Promise<void> {
+  const { passerRelancesDemandesPages } = await import("@/server/equipe/demandes/relances");
+  const r = await passerRelancesDemandesPages(new Date());
+  if (r.envoyees > 0 || r.arretees > 0) {
+    console.warn(
+      `[demandes-pages] ${r.envoyees} relance(s) mise(s) en file, ${r.arretees} arrêtée(s)`,
+    );
+  }
 }
 
 async function passerReponses(): Promise<void> {
