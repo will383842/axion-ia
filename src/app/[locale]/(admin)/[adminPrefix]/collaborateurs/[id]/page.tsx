@@ -15,6 +15,8 @@ import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { InformationDemandes } from "@/components/admin/collaborateurs/InformationDemandes";
+import { PostsReseaux } from "@/components/admin/collaborateurs/PostsReseaux";
+import { lirePostsDeLaFiche } from "@/server/equipe/posts/lecture";
 import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +52,7 @@ export default async function CollaborateurPage({
     select: { id: true, action: true, actor: true, createdAt: true },
   });
   const information = await lireInformation(m.id);
+  const posts = await lirePostsDeLaFiche(m.id);
   const initial = ficheInitiale(m);
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
@@ -64,6 +67,13 @@ export default async function CollaborateurPage({
         adminPrefix={adminPrefix}
         etat={information}
         issue={issueInformation}
+      />
+      <PostsReseaux
+        memberId={m.id}
+        locale={locale}
+        adminPrefix={adminPrefix}
+        enLigne={m.status === "publie"}
+        lignes={posts}
       />
       <ChiffresPage memberId={m.id} slug={m.slug} publiee={m.status === "publie"} />
       {textes ? null : (

@@ -9,6 +9,7 @@
  *  - chaque changement = une ligne de `TeamMemberEvent` (champs touchés, jamais de contenu personnel) ;
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
+import { redirect } from "next/navigation";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
@@ -796,4 +797,34 @@ export async function renvoyerLienRetraitCollaborateur(id: unknown): Promise<Res
     erreur:
       "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
   };
+}
+
+// ───────────────────────── Posts à retirer à la main (G7) ─────────────────────────
+
+/** « Je l'ai retiré » : date et auteur du retrait manuel d'un post paru, une ligne au journal de la fiche. */
+export async function marquerPostRetireAction(fd: FormData): Promise<void> {
+  const admin = await adminOuRefus();
+  if (!admin) throw new Error("forbidden");
+  const id = fd.get("id");
+  const postId = fd.get("postId");
+  if (typeof id !== "string" || !idSchema.safeParse(id).success)
+    throw new Error("identifiant invalide");
+  if (typeof postId !== "string" || !idSchema.safeParse(postId).success)
+    throw new Error("identifiant invalide");
+  const prefixe = String(fd.get("adminPrefix") ?? "");
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(prefixe)) throw new Error("préfixe invalide");
+  const fiche = `/${fd.get("locale") === "en" ? "en" : "fr"}/${prefixe}/collaborateurs/${id}`;
+  const acteur = admin.userId.slice(0, 64);
+  const maintenant = new Date();
+  await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.teamPagePost.updateMany({
+      where: { id: postId, memberId: id, etat: "publie", retireAMainLe: null },
+      data: { retireAMainLe: maintenant, retireAMainPar: acteur, majLe: maintenant },
+    });
+    if (ecrit.count !== 1) return;
+    await tx.teamMemberEvent.create({
+      data: { memberId: id, action: "post_retire_a_la_main", actor: acteur },
+    });
+  });
+  redirect(`${fiche}?posts=ok`);
 }
