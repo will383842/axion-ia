@@ -1,11 +1,13 @@
-// Écran « Pilotage SEO & IA » (P8) — LECTURE SEULE, mode observation.
+// Écran « Visibilité » (ex-« Pilotage SEO & IA », P8) — 7 onglets, lecture seule sauf « Équipe ».
 // Composants serveur. Une valeur inconnue s'écrit « indisponible », jamais 0.
 
 import Link from "next/link";
 import {
   AdminBadge,
+  AdminBreadcrumbs,
   AdminCard,
   AdminEmptyState,
+  AdminFilterTabs,
   AdminPageHeader,
   AdminPageShell,
   AdminTable,
@@ -30,23 +32,16 @@ import type { PropositionMaj } from "@/server/content-gen/quality/source-opportu
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
+import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { IndexNowBloc } from "./IndexNowBloc";
+import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
+import { VisitesIA } from "./VisitesIA";
+import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
-export const ONGLETS = [
-  { cle: "aujourdhui", libelle: "Aujourd'hui" },
-  { cle: "ensemble", libelle: "Résultats par type de page" },
-  { cle: "pages", libelle: "Pages du site" },
-  { cle: "requetes", libelle: "Recherches des internautes" },
-  { cle: "opportunites", libelle: "Pistes d'amélioration" },
-  { cle: "propositions", libelle: "À valider" },
-  { cle: "en_mesure", libelle: "Changements publiés" },
-  { cle: "indexation", libelle: "Pages présentes dans Google" },
-  { cle: "moteurs_ia", libelle: "Citations par les IA" },
-  { cle: "sante", libelle: "Fiabilité des chiffres" },
-  { cle: "equipe", libelle: "Rapports de l'équipe" },
-] as const;
-type CleOnglet = (typeof ONGLETS)[number]["cle"];
+export { ONGLETS, ANCIENS_ONGLETS, resoudreOnglet } from "./onglets";
+export type { CleOnglet } from "./onglets";
 
 const TYPES: Readonly<Record<string, string>> = {
   article: "Articles",
@@ -463,20 +458,54 @@ const RESULTATS: Readonly<Record<string, string>> = {
 
 interface Props {
   readonly modele: ModelePilotage;
-  /** Chargé seulement pour les onglets « Propositions » et « En mesure » (`null` = indisponible). */
+  /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
-  /** Lot 22 : mises à jour d'articles à valider (onglet Propositions). */
+  /** Lot 22 : mises à jour d'articles à valider (onglet Équipe). */
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
   readonly sitemaps?: SitemapsEcran | null | undefined;
-  /** Onglet « Aujourd'hui » : vue déjà construite (`null` = illisible). */
+  /** Onglet « Santé » : vue du jour déjà construite (`null` = illisible). */
   readonly aujourdhui?: VueAujourdhui | null | undefined;
+  /** Onglet « Santé » : site réclamé chez Google et Bing. */
+  readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
+  /** Onglet « Prospects » : cadre d'audience. */
+  readonly audience?: DonneesAudience | undefined;
+  /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
+  readonly indexNowConfigure?: boolean | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
-  /** Filtre de l'onglet « Pages du site ». */
+  /** Filtre de la liste des pages (onglet « Google »). */
   readonly type?: string | undefined;
+}
+
+function Section({
+  id,
+  titre,
+  children,
+}: {
+  readonly id: string;
+  readonly titre: string;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <h2 id={id} className="text-lg font-semibold">
+        {titre}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function BientotDisponible({ titre }: { readonly titre: string }) {
+  return (
+    <AdminEmptyState
+      title="Bientôt disponible"
+      description={`${titre} : cet onglet sera rempli dans une prochaine mise à jour. Rien n'est perdu, rien n'est à faire ici pour l'instant.`}
+    />
+  );
 }
 
 export function PilotageV2({
@@ -486,32 +515,39 @@ export function PilotageV2({
   indexation = null,
   sitemaps = null,
   aujourdhui = null,
+  verifications = [],
+  audience,
+  indexNowConfigure = false,
   resultat,
   adminPrefix,
   onglet,
   type,
 }: Props) {
   const base = `/fr/${adminPrefix}/content-gen/pilotage`;
+  const filAriane = (
+    <AdminBreadcrumbs
+      items={[{ label: "Console", href: `/fr/${adminPrefix}` }, { label: "Visibilité" }]}
+    />
+  );
   if (modele.etat === "eteint") {
     return (
       <AdminPageShell>
-        <AdminPageHeader title="Pilotage SEO & IA" />
+        <AdminPageHeader title="Visibilité" breadcrumbs={filAriane} />
         <AdminEmptyState
-          title="Pilotage éteint"
+          title="Suivi éteint"
           description="Le suivi des résultats dans Google n'est pas activé sur ce serveur. Rien n'est collecté, rien n'est modifié."
         />
       </AdminPageShell>
     );
   }
-  const actif: CleOnglet = ONGLETS.some((o) => o.cle === onglet)
-    ? (onglet as CleOnglet)
-    : "aujourdhui";
+  const actif = resoudreOnglet(onglet);
   const etat = ETATS_SOURCE[modele.source.etat];
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title="Pilotage SEO & IA"
-        description="Comment le site se comporte dans Google. Seuls les onglets « À valider » et « Changements publiés » permettent d'agir, et tout changement du site demande une confirmation."
+        title="Visibilité"
+        breadcrumbs={filAriane}
+        description="Comment le site se comporte dans Google, Bing et les IA. Seul l'onglet « Équipe » permet d'agir, et tout changement du site demande une confirmation."
         meta={
           <span className="flex flex-wrap items-center gap-2">
             <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
@@ -524,45 +560,86 @@ export function PilotageV2({
           </span>
         }
       />
-      <nav aria-label="Sections du pilotage" className="mb-4 flex flex-wrap gap-2 text-sm">
-        {ONGLETS.map((o) => (
-          <Link
-            key={o.cle}
-            href={`${base}?onglet=${o.cle}`}
-            aria-current={o.cle === actif ? "page" : undefined}
-            className={
-              o.cle === actif
-                ? "rounded bg-[color:var(--color-admin-accent)] px-3 py-1 font-semibold text-white"
-                : "rounded border border-[color:var(--color-admin-accent)] px-3 py-1 text-[color:var(--color-admin-accent)]"
-            }
-          >
-            {o.libelle}
-          </Link>
-        ))}
-      </nav>
+      <AdminFilterTabs
+        label="Sections de la visibilité"
+        className="mb-4"
+        current={actif}
+        options={ONGLETS.map((o) => ({
+          value: o.cle,
+          label: o.libelle,
+          href: `${base}?onglet=${o.cle}`,
+        }))}
+      />
       {resultat && RESULTATS[resultat] ? (
         <p role="status" className="mb-3 text-sm font-semibold">
           {RESULTATS[resultat]}
         </p>
       ) : null}
-      {actif === "aujourdhui" ? (
-        aujourdhui === null ? (
-          <Indisponible quoi="Le résumé du jour" />
-        ) : (
-          <Aujourdhui vue={aujourdhui} base={base} />
-        )
+      {actif === "sante" ? (
+        <div className="space-y-8">
+          <Section id="sec-aujourdhui" titre="Aujourd'hui">
+            {aujourdhui === null ? (
+              <Indisponible quoi="Le résumé du jour" />
+            ) : (
+              <Aujourdhui vue={aujourdhui} base={base} />
+            )}
+          </Section>
+          <VerificationsMoteurs verifications={verifications} />
+          <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
+            <Sante modele={modele} sitemaps={sitemaps} />
+          </Section>
+        </div>
       ) : null}
-      {actif === "ensemble" ? <VueEnsemble modele={modele} /> : null}
-      {actif === "pages" ? <Pages lignes={modele.pages} base={base} type={type} /> : null}
-      {actif === "requetes" ? <Requetes lignes={modele.requetes} /> : null}
-      {actif === "opportunites" ? <Opportunites lignes={modele.opportunites} /> : null}
-      {actif === "propositions" ? <Propositions lignes={decisions?.propositions ?? null} /> : null}
-      {actif === "propositions" ? <MajArticles donnees={majArticles} /> : null}
-      {actif === "en_mesure" ? <EnMesure lignes={decisions?.enMesure ?? null} /> : null}
-      {actif === "indexation" ? <Indexation donnees={indexation} /> : null}
-      {actif === "moteurs_ia" ? <MoteursIa /> : null}
-      {actif === "equipe" ? <EquipeSeo /> : null}
-      {actif === "sante" ? <Sante modele={modele} sitemaps={sitemaps} /> : null}
+      {actif === "prospects" ? (
+        <div className="space-y-8">
+          {audience ? <AudienceSite audience={audience} /> : null}
+          <BientotDisponible titre="Les prospects venus des recherches" />
+        </div>
+      ) : null}
+      {actif === "google" ? (
+        <div className="space-y-8">
+          <Section id="sec-resultats" titre="Résultats par type de page">
+            <VueEnsemble modele={modele} />
+          </Section>
+          <Section id="sec-pages" titre="Pages du site">
+            <Pages lignes={modele.pages} base={base} type={type} />
+          </Section>
+          <Section id="sec-recherches" titre="Recherches des internautes">
+            <Requetes lignes={modele.requetes} />
+          </Section>
+          <Section id="sec-trouvees" titre="Pages présentes dans Google">
+            <Indexation donnees={indexation} />
+          </Section>
+        </div>
+      ) : null}
+      {actif === "exploration" ? <BientotDisponible titre="L'exploration du site" /> : null}
+      {actif === "ia-bing" ? (
+        <div className="space-y-8">
+          <Section id="sec-citabilite" titre="Note de citabilité">
+            <MoteursIa />
+          </Section>
+          <VisitesIA />
+          <IndexNowBloc cleConfiguree={indexNowConfigure} />
+        </div>
+      ) : null}
+      {actif === "equipe" ? (
+        <div className="space-y-8">
+          <Section id="sec-pistes" titre="Pistes d'amélioration">
+            <Opportunites lignes={modele.opportunites} />
+          </Section>
+          <Section id="sec-avalider" titre="À valider">
+            <Propositions lignes={decisions?.propositions ?? null} />
+            <MajArticles donnees={majArticles} />
+          </Section>
+          <Section id="sec-publies" titre="Changements publiés">
+            <EnMesure lignes={decisions?.enMesure ?? null} />
+          </Section>
+          <Section id="sec-rapports" titre="Rapports de l'équipe">
+            <EquipeSeo />
+          </Section>
+        </div>
+      ) : null}
+      {actif === "depenses" ? <BientotDisponible titre="Les dépenses" /> : null}
     </AdminPageShell>
   );
 }

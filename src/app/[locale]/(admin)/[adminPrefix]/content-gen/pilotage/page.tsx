@@ -1,6 +1,8 @@
 /**
- * Console — « Pilotage SEO & IA » (P8). Lecture seule, sauf les onglets « Propositions » et « En mesure » (actions réservées aux admins).
- * Server Component, force-dynamic, noindex. Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
+ * Console — « Visibilité » (ex-« Pilotage SEO & IA », P8). 7 onglets ; lecture seule, sauf l'onglet « Équipe »
+ * (actions réservées aux admins). Cible aussi des anciennes adresses `analytics`, `keyword-tracking` et
+ * `keyword-strategy` (redirections 308). Server Component, force-dynamic, noindex.
+ * Éteint sauf `CONTENT_PILOTAGE_SEO=true`.
  */
 
 import type { Metadata } from "next";
@@ -13,18 +15,49 @@ import {
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
+import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
-import { ONGLETS, PilotageV2 } from "./_v2/PilotageV2";
+import { resoudreOnglet } from "./_v2/onglets";
+import { PilotageV2 } from "./_v2/PilotageV2";
+import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Pilotage SEO & IA | Axion-IA.com",
+  title: "Visibilité | Axion-IA.com",
   robots: { index: false, follow: false },
 };
 
 interface PageProps {
   params: Promise<{ locale: string; adminPrefix: string }>;
   searchParams: Promise<{ onglet?: string; type?: string; resultat?: string }>;
+}
+
+/** État des balises de vérification posées sur le site (lecture des réglages, aucun calcul). */
+function lireVerifications(): ReadonlyArray<VerificationMoteur> {
+  return [
+    {
+      nom: "Google",
+      ok: Boolean(env.GOOGLE_SITE_VERIFICATION),
+      detail: env.GOOGLE_SITE_VERIFICATION
+        ? "Balise de vérification posée : à confirmer dans la Search Console."
+        : "Balise de vérification absente (variable GOOGLE_SITE_VERIFICATION).",
+      lien: "https://search.google.com/search-console?resource_id=sc-domain%3Aaxion-ia.com",
+    },
+    {
+      nom: "Bing",
+      ok: Boolean(env.BING_SITE_VERIFICATION),
+      detail: env.BING_SITE_VERIFICATION
+        ? "Balise de vérification posée."
+        : "Balise de vérification absente (variable BING_SITE_VERIFICATION).",
+      lien: "https://www.bing.com/webmasters/home",
+    },
+    {
+      nom: "Pinterest",
+      ok: true,
+      detail: "Balise de vérification posée en dur dans le site (aucune variable).",
+      lien: "https://www.pinterest.com/axion_ia/",
+    },
+  ];
 }
 
 export default async function PilotageSeoPage({ params, searchParams }: PageProps) {
@@ -44,18 +77,26 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       />
     );
   }
-  const modele = await chargerPilotageSeo({ type: sp.onglet === "pages" ? sp.type : undefined });
-  const decisions =
-    sp.onglet === "propositions" || sp.onglet === "en_mesure" ? await chargerDecisionsSeo() : null;
-  const majArticles = sp.onglet === "propositions" ? await chargerMajArticlesAValider() : null;
-  const indexation = sp.onglet === "indexation" ? await chargerIndexationSeo() : null;
-  const sitemaps = sp.onglet === "sante" ? await chargerSitemapsSeo() : null;
-  // Onglet absent ou inconnu : l'écran retombe sur « Aujourd'hui » (même règle que PilotageV2).
-  const surAujourdhui = !ONGLETS.some((o) => o.cle === sp.onglet) || sp.onglet === "aujourdhui";
+  // Ancien ou nouvel onglet : un seul onglet à ouvrir (cf. `ANCIENS_ONGLETS`).
+  const ouvert = resoudreOnglet(sp.onglet);
+  const modele = await chargerPilotageSeo({ type: ouvert === "google" ? sp.type : undefined });
+  const decisions = ouvert === "equipe" ? await chargerDecisionsSeo() : null;
+  const majArticles = ouvert === "equipe" ? await chargerMajArticlesAValider() : null;
+  const indexation = ouvert === "google" ? await chargerIndexationSeo() : null;
+  const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
-    surAujourdhui && modele.etat === "actif"
+    ouvert === "sante" && modele.etat === "actif"
       ? await chargerAujourdhui(modele.source).catch(() => null)
       : null;
+  const verifications = ouvert === "sante" ? lireVerifications() : undefined;
+  const audience =
+    ouvert === "prospects"
+      ? {
+          lienPartage: env.PLAUSIBLE_SHARED_LINK,
+          domaine: env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? "axion-ia.com",
+          adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
+        }
+      : undefined;
   return (
     <PilotageV2
       modele={modele}
@@ -64,6 +105,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       sitemaps={sitemaps}
       decisions={decisions}
       majArticles={majArticles}
+      verifications={verifications}
+      audience={audience}
+      indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

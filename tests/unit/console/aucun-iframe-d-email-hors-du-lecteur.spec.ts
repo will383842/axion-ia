@@ -75,7 +75,7 @@ function fichiers(dossier: string): string[] {
 const EXCEPTIONS = new Set<string>([
   "src/components/admin/ui/LecteurEmail.tsx",
   "src/components/admin/visio/CompteRenduVisio.tsx",
-  `${A}/analytics/_v2/AnalyticsV2.tsx`,
+  `${A}/content-gen/pilotage/_v2/AudienceSite.tsx`,
   `${A}/connaissances/[id]/apercu/_v2/ConnaissancesApercuV2.tsx`,
   // Dossier du générateur de contenu : nom coupé en deux, la garde d'isolation
   // des zones refuse le nom entier hors de ses zones dédiées.

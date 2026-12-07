@@ -284,7 +284,7 @@ export function buildCspHeader({
     // (import de kit + uploads admin documents-interventions). Sans ça, la CSP
     // bloque le PUT du fichier vers le stockage (fix 2026-06-13).
     // `plausible.axion-ia.com` autorisé pour l'embed dashboard dans
-    // /fr/{prefix}/analytics (Plausible "Shared link" iframe).
+    // /fr/{prefix}/content-gen/pilotage?onglet=prospects (Plausible "Shared link" iframe).
     // `calendly.com` + `*.calendly.com` autorisés pour l'embed booking inline
     // sur /appel — le widget Calendly charge des iframes enfants sur des
     // sous-domaines (event.calendly.com, calendar.calendly.com) qui doivent

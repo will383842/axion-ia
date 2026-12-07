@@ -21,12 +21,9 @@
 import { useActionState } from "react";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 
-export interface PingResult {
-  ok: boolean;
-  status: number;
-  message: string;
-  urlsPinged: number;
-}
+import type { PingResult } from "@/server/actions/content-gen/indexnow-ping";
+
+export type { PingResult };
 
 interface Props {
   action: () => Promise<PingResult>;
