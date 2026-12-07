@@ -176,7 +176,7 @@ export function TextesDeLaPage({
   const racine = /^(\/[^/]+\/[^/]+\/collaborateurs)(?:\/|$)/.exec(usePathname() ?? "")?.[1];
   const apercuHref = racine ? `${racine}/${memberId}/apercu` : null;
   return (
-    <div className="space-y-6" aria-label="Textes de la page">
+    <div id="textes-de-la-page" className="space-y-6" aria-label="Textes de la page">
       <LienApercu href={apercuHref} />
       {sections.map((s) => (
         <section key={s.id} aria-label={s.titre} className="space-y-3">
