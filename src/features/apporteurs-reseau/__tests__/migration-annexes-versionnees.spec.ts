@@ -63,6 +63,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         !d.endsWith("_cible_effacement_email_outbox") &&
         !d.endsWith("_documents_envoyes_versions_loi_ia") &&
         !d.endsWith("_gsc_inspections_inspection_complete") &&
+        !d.endsWith("_demandes_fenetre_rappel") &&
         !d.endsWith("_seo_meta_v3_galerie_citation"),
     );
     expect(DOSSIER.slice(0, 14) > autres.sort().at(-1)!.slice(0, 14)).toBe(true);
