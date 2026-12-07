@@ -259,7 +259,7 @@ describe("enregistrerDemandePage [E2]", () => {
 
   it("[DEM-1f] informerCollaborateur qui lève : reprise sans fenêtre, demande conservée", async () => {
     h.informer.mockRejectedValueOnce(new Error("file"));
-    expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
+    expect(await enregistrerDemandePage(args())).toEqual({ informe: false, avecCoordonnees: true });
     expect(h.reprise).toHaveBeenCalledTimes(1);
   });
 
