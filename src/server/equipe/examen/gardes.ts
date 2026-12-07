@@ -1,0 +1,114 @@
+/**
+ * Étage 0 de l'examen d'une page : les interdits. Code pur (aucun accès base, aucun réseau), gratuit, rejouable.
+ * Un seul « non » ⇒ page bloquée, sans aucun forçage possible. Liste de codes FERMÉE : `CODES_GARDE`.
+ *
+ * Module neutre : il ne nomme pas la chaîne de rédaction et n'importe rien d'elle ; les motifs de coordonnée,
+ * de prix et de mention automatique sont donc écrits ici (mêmes motifs que les contrôles de section).
+ */
+import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { motsInterdits } from "@/lib/equipe/garde-independance";
+import { refusMiseEnLigne } from "../publier";
+import { CODES_GARDE, type CodeGarde } from "./libelles";
+
+export { CODES_GARDE, type CodeGarde };
+
+/** Ce que l'étage 0 lit de la fiche et de ses textes. Tout est donné, rien n'est lu en base ici. */
+export interface EtatGardes {
+  readonly status: string;
+  readonly apporteurReseauId: string | null;
+  readonly publicationConsentVersion: string | null;
+  readonly publicationConsentAt: Date | null;
+  readonly withdrawnAt: Date | null;
+  readonly erasureRequestedAt: Date | null;
+  readonly photoKind: string;
+  readonly photoConsentAt: Date | null;
+  readonly photoValideeAt: Date | null;
+  /** Un refus de page est actif (`team_page_refus.annule_at` nul). */
+  readonly refusActif: boolean;
+  /** Textes écrits par la personne (par question) : coordonnées, numéros, mots interdits y sont cherchés. */
+  readonly textesPersonne: ReadonlyArray<string>;
+  /** Autres textes visibles (titre, méta, réponse courte…) : numéros, mots interdits, mention automatique, prix. */
+  readonly textesPage: ReadonlyArray<string>;
+  /** Ville propre de la fiche (« Grenoble » n'est interdit que hors de la ville propre). */
+  readonly villePropre: string | null;
+}
+
+export type ResultatGardes = { ok: true } | { ok: false; codes: CodeGarde[] };
+
+const EMAIL = /[^\s@]+@[^\s@]+\.[^\s@]+/;
+const TELEPHONE = /(?:\+33|0)\s?[1-9](?:[\s.-]?\d{2}){4}/;
+const LIEN = /https?:\/\/\S+|www\.\S+/i;
+const RESEAU = /linkedin|instagram|facebook/i;
+const PRIX =
+  /(\d[\d\s.,]*\s?(€|euros?|EUR)|\b(HT|TTC)\b|\bgratuit|\btarif|\bprix\b|\bcommission|\bremise)/i;
+const MENTION_IA =
+  /(g[ée]n[ée]r[ée]e?s? par (une |l')?(ia|intelligence artificielle)|r[ée]dig[ée]e?s? par (une |l')?(ia|intelligence artificielle)|texte g[ée]n[ée]r[ée])/i;
+const INDEPENDANCE = /\bind[ée]pendant(?:e)?s?\b|\bfreelances?\b/i;
+const MOT_SIREN = /\b(?:siren|siret|rcs)\b[\s:.n°o-]*\d/i;
+/** Suite de chiffres, avec espaces, points ou espaces insécables entre eux. */
+const SUITE_CHIFFRES = /\d(?:[\s  .]?\d)+/g;
+
+function contientNumeroEntreprise(texte: string): boolean {
+  if (MOT_SIREN.test(texte)) return true;
+  for (const suite of texte.match(SUITE_CHIFFRES) ?? []) {
+    const n = suite.replace(/\D/g, "").length;
+    if (n === 9 || n === 14) return true;
+  }
+  return false;
+}
+
+/** Une seule fonction par code : pas de motif écrit deux fois, un test par code. */
+export function gardesLegales(etat: EtatGardes): ResultatGardes {
+  const codes = new Set<CodeGarde>();
+  const tous = [...etat.textesPersonne, ...etat.textesPage];
+
+  // Source unique des deux refus de PUB-1a : un message d'accord vient d'une fiche sans accord v2.
+  const refusSansApercu = refusMiseEnLigne({
+    status: "a_valider",
+    apporteurReseauId: etat.apporteurReseauId,
+    publicationConsentVersion: etat.publicationConsentVersion,
+  });
+  if (refusSansApercu !== null || etat.publicationConsentAt === null) {
+    codes.add("accord_publication");
+  }
+  if (etat.status === "en_apercu") codes.add("apercu_en_cours");
+
+  if (
+    photoBloquePublication(etat) ||
+    (etat.photoKind === "reelle" && etat.photoConsentAt === null)
+  ) {
+    codes.add("consentement_image");
+  }
+  if (etat.refusActif) codes.add("refus_page");
+  if (
+    etat.erasureRequestedAt !== null ||
+    (etat.withdrawnAt !== null &&
+      (etat.publicationConsentAt === null || etat.publicationConsentAt <= etat.withdrawnAt))
+  ) {
+    codes.add("retrait_effacement");
+  }
+
+  if (tous.some(contientNumeroEntreprise)) codes.add("siren");
+  if (
+    etat.textesPersonne.some(
+      (t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t),
+    )
+  ) {
+    codes.add("coordonnee");
+  }
+  if (
+    tous.some(
+      (t) =>
+        motsInterdits(t, "public", { villePropre: etat.villePropre }).length > 0 ||
+        INDEPENDANCE.test(t),
+    )
+  ) {
+    codes.add("mot_interdit");
+  }
+  if (tous.some((t) => MENTION_IA.test(t))) codes.add("mention_ia");
+  if (tous.some((t) => PRIX.test(t))) codes.add("prix");
+
+  if (codes.size === 0) return { ok: true };
+  // Ordre stable : celui de la liste fermée.
+  return { ok: false, codes: CODES_GARDE.filter((c) => codes.has(c)) };
+}
