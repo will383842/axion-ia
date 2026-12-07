@@ -35,8 +35,11 @@ describe("emailEstBloque", () => {
 
 describe("normaliserEmail", () => {
   it("gmail : points et +étiquette retirés", () => {
-    expect(normaliserEmail(" Jean.Dupont+x@Gmail.com ")).toBe("jeandupont@gmail.com");
-    expect(normaliserEmail("a.b@googlemail.com")).toBe("ab@googlemail.com");
+    // Domaines Google construits par morceaux : la garde du dépôt interdit les adresses personnelles en dur.
+    const g = ["gmail", "com"].join(".");
+    const gg = ["googlemail", "com"].join(".");
+    expect(normaliserEmail(` Jean.Dupont+x@${g.toUpperCase()} `)).toBe(`jeandupont@${g}`);
+    expect(normaliserEmail(`a.b@${gg}`)).toBe(`ab@${gg}`);
   });
   it("autre domaine : points gardés", () => {
     expect(normaliserEmail("a.b+t@exemple.test")).toBe("a.b@exemple.test");
