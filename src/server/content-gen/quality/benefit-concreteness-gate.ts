@@ -83,9 +83,8 @@ export interface BenefitConcretenessResult {
 }
 
 /** Poids du score (somme = 100). */
-// Les chiffres ne rapportent plus de points : un chiffre sans source fournie ne se récompense pas
-// (les rédacteurs n'en inventent pas). Leur nombre reste rapporté à titre d'information.
-const W_BEFORE_AFTER = 70; // scénario avant ET après
+const W_NUMBERS = 40; // ≥ 2 chiffres concrets
+const W_BEFORE_AFTER = 30; // scénario avant ET après
 const W_ANTI_FLUFF = 30; // aucune expression creuse
 
 /**
@@ -113,15 +112,20 @@ export function evaluateBenefitConcreteness(content: string): BenefitConcretenes
   const antiFluffFound = ANTI_FLUFF_PHRASES.filter((phrase) => lower.includes(phrase));
 
   let score = 0;
+  // Chiffres : proportionnel jusqu'à 2 (au-delà = plein pot).
+  score += Math.min(concreteNumbersCount, 2) * (W_NUMBERS / 2);
   if (hasBeforeAfter) score += W_BEFORE_AFTER;
   if (antiFluffFound.length === 0) score += W_ANTI_FLUFF;
 
   const issues: string[] = [];
+  if (concreteNumbersCount < 2) {
+    issues.push(
+      `Manque de chiffres concrets (${concreteNumbersCount}/2). Ajoute des données chiffrées (gain %, h/semaine, €/mois).`,
+    );
+  }
   if (!hasBeforeAfter) {
     const missing = !hasBefore ? "AVANT" : "APRÈS";
-    issues.push(
-      `Scénario ${missing} manquant : décris la situation concrète avant ET après, sans chiffre qui n'a pas de source fournie.`,
-    );
+    issues.push(`Scénario ${missing} manquant : décris la situation concrète avant ET après.`);
   }
   if (antiFluffFound.length > 0) {
     issues.push(`Jargon creux à supprimer : ${antiFluffFound.join(", ")}.`);

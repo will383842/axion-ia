@@ -14,7 +14,11 @@ describe("consigne des rédacteurs : aucun gain non sourcé", () => {
       const prompt = serializePainContextForPrompt(e);
       expect(prompt).not.toMatch(/bénéfice chiffré/i);
       expect(prompt).not.toContain(e.benefitMeasured);
+      expect(prompt).not.toMatch(/gain chiffré|150 premiers mots|puis la preuve ou le chiffre/i);
       expect(prompt).toMatch(/aucun chiffre sans source fournie/);
+      expect(prompt).toMatch(
+        /ILLUSTRATIONS : ne jamais les présenter comme un gain obtenu ou promis/,
+      );
       expect(prompt).toContain(e.beforeScenario);
     },
   );

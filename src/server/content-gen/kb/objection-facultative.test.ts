@@ -97,6 +97,7 @@ KPI QUI PARLE À CE CLIENT : ${ctx.kpiLabel}
 3. Traiter l'objection principale dans le corps du texte
 4. JAMAIS : "innovant", "révolutionnaire", "puissant", "solution IA", "intelligence artificielle de pointe"
 5. TOUJOURS : nommer la tâche concrète, puis ce qui change avant / après ; aucun chiffre sans source fournie
+6. Les durées et chiffres des scénarios, du KPI et de la réponse à l'objection sont des ILLUSTRATIONS : ne jamais les présenter comme un gain obtenu ou promis ; aucun chiffre de gain sans source fournie
 `.trim();
 
   it("aucun prompt ne reçoit « undefined » ni de bloc objection vide", () => {
@@ -118,7 +119,8 @@ KPI QUI PARLE À CE CLIENT : ${ctx.kpiLabel}
     expect(s).not.toContain("Traiter l'objection principale");
     expect(s).toContain("\n3. JAMAIS :");
     expect(s).toContain("\n4. TOUJOURS :");
-    expect(s).not.toMatch(/^5\. /m);
+    expect(s).toContain("\n5. Les durées et chiffres");
+    expect(s).not.toMatch(/^6\. /m);
   });
 
   it("une entrée qui a la paire rend le prompt attendu (sans bénéfice chiffré), octet pour octet", () => {
