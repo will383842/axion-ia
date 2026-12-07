@@ -84,11 +84,9 @@ export function codesDeTextes(
   return CODES_GARDE.filter((c) => codes.has(c));
 }
 
-/** Une seule fonction par code : pas de motif écrit deux fois, un test par code. */
+/** Étage 0 : les dix codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
 export function gardesLegales(etat: EtatGardes): ResultatGardes {
   const codes = new Set<CodeGarde>();
-  const tous = [...etat.textesPersonne, ...etat.textesPage];
-
   // Source unique des deux refus de PUB-1a : un message d'accord vient d'une fiche sans accord v2.
   const refusSansApercu = refusMiseEnLigne({
     status: "a_valider",
