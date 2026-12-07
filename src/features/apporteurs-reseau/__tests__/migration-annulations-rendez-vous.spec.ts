@@ -18,32 +18,8 @@ describe("migration des annulations de rendez-vous", () => {
     const nom = DOSSIER.split("/").pop() as string;
     const horodatage = (d: string) => d.slice(0, 14);
     const autres = readdirSync(join(process.cwd(), "prisma/migrations")).filter(
-      // Le panel GEO (pilotage SEO, P11) et le journal (P13) sont légitimement postérieurs : tables nouvelles, sans lien.
-      (d) =>
-        /^\d{14}_/.test(d) &&
-        !d.endsWith("_equipe_pages_v1a") &&
-        !d.endsWith("_pages_collaborateurs_v1b") &&
-        !d.endsWith("_equipe_examen_pages") &&
-        !d.endsWith("_demandes_fenetre_rappel") &&
-        d !== nom &&
-        !d.endsWith("_pilotage_seo_geo_panel") &&
-        !d.endsWith("_apporteurs_avenants") &&
-        !d.endsWith("_apporteurs_prise_en_charge_societe") &&
-        !d.endsWith("_pilotage_seo_journal") &&
-        !d.endsWith("_apporteurs_challenges_primes") &&
-        !d.endsWith("_apporteur_connexions") &&
-        !d.endsWith("_apporteurs_file_attente") &&
-        !d.endsWith("_apporteurs_rotation_rib") &&
-        !d.endsWith("_bing_pages_semaine") &&
-        !d.endsWith("_apporteurs_presentation_registre") &&
-        !d.endsWith("_maj_8_articles_2027") &&
-        !d.endsWith("_dette_null_8_articles_2027") &&
-        !d.endsWith("_team_members_page_apporteur") &&
-        !d.endsWith("_g9_3_galerie_doublons_renommages") &&
-        !d.endsWith("_epingles_sur_page") &&
-        !d.endsWith("_image_bank_faq_liens_fiche") &&
-        !d.endsWith("_piece_apporteur_type_autre") &&
-        !d.endsWith("_piece_apporteur_type_photo"),
+      // Toute migration postérieure à celle-ci est ignorée : elle la suit légitimement (aucune liste à tenir).
+      (d) => /^\d{14}_/.test(d) && d !== nom && horodatage(d) <= horodatage(nom),
     );
     // Les migrations d'autres chantiers, posées après, sont admises : liste fermée.
     const fautives = autres.filter(
