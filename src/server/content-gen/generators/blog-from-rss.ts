@@ -56,6 +56,7 @@ import { logStep } from "../shared/generation-log";
 import type { Generator, GeneratorBaseInput, GeneratorOutput } from "./types";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
 import { consigneJourneeIA } from "../knowledge/journee-ia-fiche";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
@@ -71,7 +72,7 @@ const QUALITY_THRESHOLD = 55;
 const MAX_QUALITY_ITERATIONS = 2;
 const BUDGET_CAP_USD = 0.1;
 
-const SYSTEM_PROMPT = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
+const SYSTEM_PROMPT_BASE = `Tu es un journaliste expert en IA produisant un article d'actualité en français optimisé SEO/AEO 2026.
 Règles absolues :
 - Introduction : commence par l'information elle-même, pas par "Chez Axion-IA" — l'intro est centrée sur l'actu.
 - Style journalistique : réactif, factuel, contextuel. Explique l'info, donne le contexte marché, puis impact concret pour les entreprises françaises de toutes tailles, en nuançant selon la taille quand c'est pertinent.
@@ -96,7 +97,19 @@ Règles absolues :
 - "expertTake": 1 à 2 phrases = prise de position d'expert (perspective/insight concret), SANS statistique inventée, signée par l'expert nommé dans le prompt utilisateur.
 - Output JSON strict : { title, metaTitle, metaDescription, slug, directAnswer, bodyHtml, faq:[{q,a}], tags, keyTakeaway, expertTake }
 
-${getBrandVoiceForContentType("blog_from_rss")}${consigneLisibiliteV2("blog_from_rss")}`;
+${getBrandVoiceForContentType("blog_from_rss")}`;
+
+/** Prompt système complet : base + lisibilité V2 + guide de conviction (idempotent, no-op éteint). */
+export function composerSystemPromptBlogFromRss(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${SYSTEM_PROMPT_BASE}${consigneLisibiliteV2("blog_from_rss", env)}`,
+    env,
+  );
+}
+
+const SYSTEM_PROMPT = composerSystemPromptBlogFromRss();
 
 export const blogFromRssGenerator: Generator = {
   contentType: "blog_from_rss",
