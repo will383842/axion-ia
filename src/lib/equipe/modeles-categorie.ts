@@ -273,7 +273,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
           "{prenom} fait connaître Axion-IA.com à des dirigeants et présente la Journée IA ; Axion-IA.com établit le devis et réalise la mission.",
         paragraphes: [
           "{prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
-          "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA et ne remet pas de devis : ce travail est celui d'Axion-IA.",
+          "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA.com et ne remet pas de devis : ce travail est celui d'Axion-IA.com.",
         ],
       },
       {
@@ -318,7 +318,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "message-recu",
         titre: "Vous avez reçu un message de {prenom}",
         cout: "Un doute sur la personne qui écrit et sur ce qui vous est proposé.",
-        action: "Écrire directement à Axion-IA pour poser la question, sans intermédiaire.",
+        action: "Écrire directement à Axion-IA pour poser la question, avec un interlocuteur unique.",
         gain: "Une réponse claire de l'équipe, et la liberté de décider.",
         icone: "lien",
       },
@@ -374,7 +374,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "direct",
         question: "Puis-je contacter Axion-IA sans passer par {prenom} ?",
         answer:
-          "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, sans intermédiaire.",
+          "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, avec un interlocuteur unique.",
       },
       {
         id: "doute",

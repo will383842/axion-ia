@@ -79,7 +79,7 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
 }
 
 const TITRES_RELATION = [
-  "Comment se passe la mise en relation",
+  "Comment se passe le premier échange",
   "1. Vous écrivez à Axion-IA.com",
   "2. Axion-IA.com vous répond",
   "3. Axion-IA.com réalise l'accompagnement",
@@ -99,7 +99,7 @@ describe("GAB-4b : sections de la personne (2)", () => {
         "Pourquoi Camille a choisi de travailler avec Axion-IA.com",
         "Ce que Camille aime dans sa région",
         "Ce que Camille entend sur le terrain",
-        "Comment se passe la mise en relation",
+        "Comment se passe le premier échange",
       ]),
     );
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);

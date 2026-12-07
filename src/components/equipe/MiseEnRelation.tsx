@@ -37,7 +37,7 @@ export function MiseEnRelation({ variante = "v1a" }: { variante?: VarianteMiseEn
           id="mise-en-relation-titre"
           className="max-w-3xl font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight tracking-tight"
         >
-          Comment se passe la mise en relation
+          Comment se passe le premier échange
         </h2>
         <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-3">
           {ETAPES_V1A.map((e) => (

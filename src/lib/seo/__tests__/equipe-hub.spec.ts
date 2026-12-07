@@ -29,7 +29,7 @@ const TOUS_LES_TEXTES = [
 describe("hub /fr/equipe — textes", () => {
   it("réponse de tête : start-up française, TPE et PME, partout en France", () => {
     expect(HUB_REPONSE).toBe(
-      "Axion-IA est une start-up française fondée par Williams Jullin. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous avez un interlocuteur unique, toujours le même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.",
+      "Axion-IA.com est une start-up française fondée par Williams Jullin. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous avez un interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.",
     );
   });
 

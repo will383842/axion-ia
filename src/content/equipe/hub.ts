@@ -12,20 +12,20 @@ import type { FicheCollaborateur } from "@/lib/equipe";
 /** Date de dernière révision ÉDITORIALE du hub. À bouger à la main, seulement si le texte change. */
 export const HUB_DATE_MAJ = "2026-12-05";
 
-export const HUB_TITRE = "L'équipe d'Axion-IA";
+export const HUB_TITRE = "L'équipe d'Axion-IA.com";
 
-export const HUB_META_TITRE = "L’équipe d’Axion-IA : le fondateur et les collaborateurs";
+export const HUB_META_TITRE = "L’équipe d’Axion-IA.com : le fondateur et les collaborateurs";
 
 export const HUB_META_DESCRIPTION =
-  "Qui travaille chez Axion-IA ? Williams Jullin, fondateur, et des collaborateurs. Interlocuteur unique, équipe complète, partout en France.";
+  "Qui travaille chez Axion-IA.com ? Williams Jullin, fondateur, et des collaborateurs. Interlocuteur unique, équipe complète, partout en France.";
 
 /** Réponse auto-portante (AEO) : première phrase = nom + nature + cible + périmètre. */
-export const HUB_REPONSE = `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous avez un interlocuteur unique, toujours le même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;
+export const HUB_REPONSE = `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous avez un interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;
 
 export const HUB_TRAVAIL_TITRE = "Comment l'équipe travaille avec vous";
 
 export const HUB_TRAVAIL_INTRO =
-  "Vous avez un interlocuteur unique, toujours le même. Plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale. Vous parlez de votre métier et de vos clients ; nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps :";
+  "Votre interlocuteur Axion-IA.com est la personne qui répond à votre premier échange et suit votre dossier, toujours la même. Plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale. Vous parlez de votre métier et de vos clients. Nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps :";
 
 export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }> = [
   {
@@ -58,22 +58,22 @@ export const HUB_APPORTEURS_LIEN = "Rejoindre le réseau Axion-IA.com";
 export const HUB_TRANSPARENCE_TEXTE =
   "Transparence : une partie des contenus publiés sur ce site est rédigée avec l'aide de l'IA et signée par son auteur, Williams Jullin, fondateur d'Axion-IA.com.";
 
-export const HUB_FAQ_TITRE = "Questions fréquentes sur l'équipe d'Axion-IA";
+export const HUB_FAQ_TITRE = "Questions fréquentes sur l'équipe d'Axion-IA.com";
 
 export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: string }> = [
   {
     id: "qui-travaille",
-    question: "Qui travaille chez Axion-IA ?",
-    answer: `Axion-IA est dirigée par son fondateur, ${FOUNDER.fullName}. Cette page présente les personnes de l'équipe qui ont accepté d\'y figurer, et s\'enrichit à mesure que de nouveaux collaborateurs la rejoignent.`,
+    question: "Qui travaille chez Axion-IA.com ?",
+    answer: `Axion-IA.com est dirigée par son fondateur, ${FOUNDER.fullName}. Cette page présente les personnes de l'équipe qui ont accepté d\'y figurer, et s\'enrichit à mesure que de nouveaux collaborateurs la rejoignent.`,
   },
   {
     id: "qui-a-fonde",
-    question: "Qui a fondé Axion-IA ?",
-    answer: `Axion-IA a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une start-up française qui aide les TPE et PME à gagner en rentabilité avec l'équipe qu'elles ont déjà.`,
+    question: "Qui a fondé Axion-IA.com ?",
+    answer: `Axion-IA.com a été fondée par ${FOUNDER.fullName}, qui la dirige. C'est une start-up française qui aide les TPE et PME à gagner en rentabilité avec l'équipe qu'elles ont déjà.`,
   },
   {
     id: "partout-en-france",
-    question: "Axion-IA intervient-elle partout en France ?",
+    question: "Axion-IA.com intervient-elle partout en France ?",
     answer:
       "Oui. L’équipe intervient auprès des TPE et PME partout en France. La Journée IA se passe toujours dans vos locaux ; les autres missions, sur place ou à distance selon le besoin.",
   },
@@ -81,7 +81,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
     id: "interlocuteurs",
     question: "Qui sera mon interlocuteur ?",
     answer:
-      "Toujours la même personne, de la première prise de contact jusqu'à la mise en place. Derrière elle, l'équipe travaille sur votre dossier pour une qualité optimale.",
+      "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même, jusqu'à la mise en place. Derrière elle, l'équipe travaille sur votre dossier pour une qualité optimale.",
   },
   {
     id: "apporteur-ou-consultant",
@@ -91,7 +91,7 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   },
   {
     id: "rejoindre",
-    question: "Comment rejoindre l'équipe d'Axion-IA ?",
+    question: "Comment rejoindre l'équipe d'Axion-IA.com ?",
     answer:
       "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs d'Axion-IA.com.",
   },

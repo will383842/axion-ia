@@ -59,11 +59,30 @@ describe("hub — vocabulaire public", () => {
       "apporteur-ou-consultant",
       "rejoindre",
     ]);
-    expect(hub.HUB_TITRE).toBe("L'équipe d'Axion-IA");
-    expect(hub.HUB_META_TITRE).toBe("L’équipe d’Axion-IA : le fondateur et les collaborateurs");
+    expect(hub.HUB_TITRE).toBe("L'équipe d'Axion-IA.com");
+    expect(hub.HUB_META_TITRE).toBe("L’équipe d’Axion-IA.com : le fondateur et les collaborateurs");
+    expect(hub.HUB_META_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
   it("date de mise à jour = jour de la fiche", () => {
     expect(hub.HUB_DATE_MAJ).toBe("2026-12-05");
+  });
+
+  it("interlocuteur Axion-IA.com : texte exact, phrases courtes", () => {
+    expect(hub.HUB_TRAVAIL_INTRO).toContain(
+      "Votre interlocuteur Axion-IA.com est la personne qui répond à votre premier échange et suit votre dossier, toujours la même.",
+    );
+    expect(hub.HUB_TRAVAIL_INTRO).not.toContain(" ; nous ");
+    const faq = hub.HUB_FAQ.find((f) => f.id === "interlocuteurs");
+    expect(faq?.answer).toContain(
+      "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même",
+    );
+  });
+
+  it("aucun texte du hub ne parle de relais ou de mise en relation", () => {
+    const textes = toutesLesChaines(Object.values(hub));
+    expect(textes.join("\n")).not.toMatch(
+      /relais inutile|sans intermédiaire inutile|met en relation|mettons en relation/i,
+    );
   });
 });

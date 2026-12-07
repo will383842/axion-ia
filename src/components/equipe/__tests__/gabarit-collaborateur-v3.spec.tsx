@@ -181,7 +181,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [2, "Où Camille intervient habituellement"],
       [2, "Ce que Camille aime dans sa région"],
       [2, "Ce que Camille entend sur le terrain"],
-      [2, "Comment se passe la mise en relation"],
+      [2, "Comment se passe le premier échange"],
       [3, "1. Vous écrivez à Axion-IA.com"],
       [3, "2. Axion-IA.com vous répond"],
       [3, "3. Axion-IA.com réalise l'accompagnement"],
