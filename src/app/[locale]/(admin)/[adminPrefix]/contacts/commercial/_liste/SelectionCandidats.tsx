@@ -1,0 +1,245 @@
+"use client";
+// use-client: la sélection est un état du navigateur (cases cochées) et les gestes en lot sont asynchrones.
+
+// La sélection en lot de la liste des candidats apporteurs (PR C, maquette du
+// 2026-12-07). Les lignes restent rendues côté serveur : leurs cases portent
+// `data-selection-candidat="<id>"` et ce composant les lit par délégation
+// d'évènement. Quand des cases sont cochées, une barre apparaît en bas
+// (`AdminBulkActions`) : « 2 sélectionnés [Mettre à la corbeille] [Archiver] ✕ ».
+//
+// Aucune règle de suppression ici : ce sont les actions serveur en lot, qui
+// passent fiche par fiche par les mêmes gardes que l'action unitaire (dossier
+// sous contrat, échange à venir, super_admin, motif + mot EFFACER). Un refus est
+// DIT, fiche par fiche — jamais « fait » à tort.
+//
+//   actifs    : Archiver · Mettre à la corbeille
+//   archivés  : Désarchiver · Mettre à la corbeille
+//   corbeille : Restaurer · Supprimer définitivement… (super_admin)
+
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+
+import { AdminBulkActions } from "@/components/admin/ui/AdminBulkActions";
+import { AdminConfirmDialog } from "@/components/admin/ui/AdminConfirmDialog";
+import { bulkEffacerCandidatsAction } from "@/features/admin-submissions/actions";
+import {
+  bulkArchiveSubmissionsAction,
+  bulkCorbeilleCandidatsAction,
+  bulkUnarchiveSubmissionsAction,
+  restoreSubmissionAction,
+} from "@/features/admin-submissions/reply-actions";
+import type { VueCandidats } from "@/features/commercial-application/liste-apporteurs-par-etape";
+
+import { DialogEffacementCandidats } from "./DialogEffacementCandidats";
+
+interface Props {
+  readonly vue: VueCandidats;
+  /** super_admin : seul à pouvoir effacer pour de bon. */
+  readonly peutEffacer: boolean;
+  readonly children: React.ReactNode;
+}
+
+interface DetailLot {
+  readonly id: string;
+  readonly ok: boolean;
+  readonly raison?: string | undefined;
+  readonly avertissement?: string | undefined;
+}
+
+const SELECTEUR = "input[type='checkbox'][data-selection-candidat]";
+
+export function SelectionCandidats({ vue, peutEffacer, children }: Props): React.ReactElement {
+  const router = useRouter();
+  const zone = useRef<HTMLDivElement | null>(null);
+  const [ids, setIds] = useState<readonly string[]>([]);
+  const [corbeille, setCorbeille] = useState(false);
+  const [effacer, setEffacer] = useState(false);
+  const [compteRendu, setCompteRendu] = useState<string[] | null>(null);
+  const [enCours, startTransition] = useTransition();
+
+  function cases(): HTMLInputElement[] {
+    return Array.from(zone.current?.querySelectorAll<HTMLInputElement>(SELECTEUR) ?? []);
+  }
+  function relire(): void {
+    setIds(
+      cases()
+        .filter((c) => c.checked)
+        .map((c) => c.dataset["selectionCandidat"] ?? ""),
+    );
+  }
+  function vider(): void {
+    for (const c of cases()) c.checked = false;
+    setIds([]);
+  }
+  /** « Marie Durand » : lu sur la case (son nom accessible), pour nommer un refus. */
+  function nomDe(id: string): string {
+    const c = cases().find((x) => x.dataset["selectionCandidat"] === id);
+    return c?.getAttribute("aria-label")?.replace(/^Sélectionner /, "") ?? "Une fiche";
+  }
+
+  /** Dit ce qui est parti et ce qui est refusé, fiche par fiche ; vide la sélection des réussites. */
+  function rendreCompte(verbe: string, details: readonly DetailLot[]): void {
+    const refus = details.filter((d) => !d.ok);
+    const faits = details.length - refus.length;
+    const lignes = [
+      faits > 0
+        ? `${faits} fiche${faits > 1 ? "s" : ""} : ${verbe}.`
+        : "Aucune fiche n'a été changée.",
+      ...refus.map((d) => `${nomDe(d.id)} : ${d.raison ?? "refusé."}`),
+      ...details
+        .filter((d) => d.ok && d.avertissement)
+        .map((d) => `${nomDe(d.id)} : ${d.avertissement}`),
+    ];
+    setCompteRendu(lignes);
+    const refuses = new Set(refus.map((d) => d.id));
+    for (const c of cases()) {
+      if (!refuses.has(c.dataset["selectionCandidat"] ?? "")) c.checked = false;
+    }
+    relire();
+    router.refresh();
+  }
+
+  function lancer(verbe: string, geste: () => Promise<readonly DetailLot[]>): void {
+    setCompteRendu(null);
+    startTransition(async () => {
+      rendreCompte(verbe, await geste());
+    });
+  }
+
+  /** Archiver / désarchiver rendent un NOMBRE, pas un détail : on dit « N sur M », sans désigner de fiche. */
+  function compterLesFaites(faites: number, verbe: string): void {
+    const total = ids.length;
+    setCompteRendu([
+      faites >= total
+        ? `${total} fiche${total > 1 ? "s" : ""} : ${verbe}.`
+        : `${faites} fiche${faites > 1 ? "s" : ""} sur ${total} : ${verbe}. Les autres n'ont pas été changées.`,
+    ]);
+    if (faites >= total) vider();
+    router.refresh();
+  }
+  const archiver = (): void => {
+    setCompteRendu(null);
+    startTransition(async () => {
+      const r = await bulkArchiveSubmissionsAction([...ids]);
+      compterLesFaites(r.archived, "archivées");
+    });
+  };
+  const desarchiver = (): void => {
+    setCompteRendu(null);
+    startTransition(async () => {
+      const r = await bulkUnarchiveSubmissionsAction([...ids]);
+      compterLesFaites(r.unarchived, "sorties des archives");
+    });
+  };
+  const restaurer = (): void =>
+    lancer("restaurée", async () => {
+      const details: DetailLot[] = [];
+      for (const id of ids) {
+        const r = await restoreSubmissionAction(id);
+        details.push({ id, ok: r.ok, raison: "n'a pas pu être restaurée." });
+      }
+      return details;
+    });
+  const mettreALaCorbeille = async (): Promise<void> => {
+    const r = await bulkCorbeilleCandidatsAction([...ids]);
+    rendreCompte("mise à la corbeille", r.details);
+  };
+
+  const actions = (
+    <>
+      {vue === "actifs" ? (
+        <button
+          type="button"
+          disabled={enCours}
+          onClick={archiver}
+          className="admin-button-secondary"
+        >
+          Archiver
+        </button>
+      ) : null}
+      {vue === "archives" ? (
+        <button
+          type="button"
+          disabled={enCours}
+          onClick={desarchiver}
+          className="admin-button-secondary"
+        >
+          Désarchiver
+        </button>
+      ) : null}
+      {vue === "corbeille" ? (
+        <button
+          type="button"
+          disabled={enCours}
+          onClick={restaurer}
+          className="admin-button-secondary"
+        >
+          Restaurer
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled={enCours}
+          onClick={() => setCorbeille(true)}
+          className="admin-button"
+        >
+          Mettre à la corbeille
+        </button>
+      )}
+      {vue === "corbeille" && peutEffacer ? (
+        <button
+          type="button"
+          disabled={enCours}
+          onClick={() => setEffacer(true)}
+          className="admin-button-refuse"
+        >
+          Supprimer définitivement…
+        </button>
+      ) : null}
+    </>
+  );
+
+  return (
+    <div
+      ref={zone}
+      onChange={(e) => {
+        if ((e.target as HTMLElement).matches(SELECTEUR)) relire();
+      }}
+    >
+      {compteRendu ? (
+        <div role="status" className="admin-card mb-[var(--space-admin-3)]">
+          {compteRendu.map((l, i) => (
+            <p key={i}>{l}</p>
+          ))}
+        </div>
+      ) : null}
+      {children}
+      <AdminBulkActions selectedCount={ids.length} actions={actions} onClear={vider} />
+      <AdminConfirmDialog
+        open={corbeille}
+        onOpenChange={setCorbeille}
+        title={`Mettre ${ids.length} fiche${ids.length > 1 ? "s" : ""} à la corbeille ?`}
+        description="Elles restent récupérables depuis la corbeille. Les dossiers sous contrat sont refusés, fiche par fiche."
+        confirmLabel="Mettre à la corbeille"
+        onConfirm={mettreALaCorbeille}
+      />
+      <DialogEffacementCandidats
+        open={effacer}
+        onOpenChange={setEffacer}
+        titre={`Supprimer définitivement ${ids.length} fiche${ids.length > 1 ? "s" : ""} ?`}
+        onConfirm={async ({ motif, mot }) => {
+          const r = await bulkEffacerCandidatsAction([...ids], motif, mot);
+          // Un refus qui vaut pour tout le lot (droit, mot, motif) reste dans le dialogue.
+          if (
+            r.details.length > 0 &&
+            r.details.every((d) => !d.ok && d.raison === r.details[0]!.raison)
+          ) {
+            return r.details[0]!.raison ?? "Refusé.";
+          }
+          rendreCompte("effacée", r.details);
+          return null;
+        }}
+      />
+    </div>
+  );
+}

@@ -27,6 +27,7 @@ import {
 } from "@/lib/commercial-application/onglets-candidats-apporteurs";
 
 import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
+import { SelectionCandidats } from "./SelectionCandidats";
 import { ligneCandidat } from "./LigneCandidat";
 
 export const LIGNES_PAR_PAGE = 50;
@@ -277,13 +278,15 @@ export async function ListeCandidatsApporteurs({
         </span>
       </form>
 
-      <AdminTable
-        caption="Candidats apporteurs"
-        columns={colonnes}
-        rows={lignes}
-        getRowId={(l) => l.id}
-        emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
-      />
+      <SelectionCandidats vue={vue} peutEffacer={peutEffacer}>
+        <AdminTable
+          caption="Candidats apporteurs"
+          columns={colonnes}
+          rows={lignes}
+          getRowId={(l) => l.id}
+          emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
+        />
+      </SelectionCandidats>
       <AdminPagination
         page={liste.page}
         totalPages={liste.totalPages}

@@ -24,13 +24,7 @@ import {
   restoreSubmissionAction,
 } from "@/features/admin-submissions/reply-actions";
 import { eraseSubmissionAction } from "@/features/admin-submissions/actions";
-import {
-  DETAIL_AUTRE_MIN,
-  LIBELLE_MOTIF,
-  MOTIFS_EFFACEMENT,
-  MOT_CONFIRMATION,
-  type MotifEffacement,
-} from "@/features/admin-submissions/motifs-effacement";
+import { DialogEffacementCandidats } from "./DialogEffacementCandidats";
 
 interface Props {
   readonly id: string;
@@ -78,9 +72,6 @@ export function MenuLigneCandidat({
   const [enCours, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [effacer, setEffacer] = useState(false);
-  const [motif, setMotif] = useState<MotifEffacement>("test");
-  const [detail, setDetail] = useState("");
-  const [mot, setMot] = useState("");
   const [ouvert, setOuvert] = useState(false);
   const [position, setPosition] = useState<{ top: number; right: number; haut: boolean }>({
     top: 0,
@@ -154,26 +145,20 @@ export function MenuLigneCandidat({
     });
   }
 
-  function effacerPourDeBon(): void {
-    setErreur(null);
-    if (motif === "autre" && detail.trim().length < DETAIL_AUTRE_MIN) {
-      setErreur(`Motif « Autre » : précisez-le (${DETAIL_AUTRE_MIN} caractères au moins).`);
-      return;
-    }
-    startTransition(async () => {
-      const fd = new FormData();
-      fd.set("id", id);
-      fd.set("motif", motif);
-      if (detail.trim()) fd.set("reason", detail.trim());
-      fd.set("mot", mot);
-      const res = await eraseSubmissionAction({ ok: true }, fd);
-      if (!res.ok) {
-        // Le refus du serveur (dossier ouvert, retenu, mot faux) s'affiche tel quel.
-        setErreur(res.error);
-        return;
-      }
-      router.refresh();
-    });
+  async function effacerPourDeBon(saisie: {
+    readonly motif: string;
+    readonly reason: string;
+    readonly mot: string;
+  }): Promise<string | null> {
+    const fd = new FormData();
+    fd.set("id", id);
+    fd.set("motif", saisie.motif);
+    if (saisie.reason) fd.set("reason", saisie.reason);
+    fd.set("mot", saisie.mot);
+    const res = await eraseSubmissionAction({ ok: true }, fd);
+    if (!res.ok) return res.error;
+    router.refresh();
+    return null;
   }
 
   const message = erreur ? (
@@ -206,53 +191,12 @@ export function MenuLigneCandidat({
             >
               Supprimer définitivement…
             </button>
-            {effacer ? (
-              <div className="flex flex-col items-end gap-[var(--space-admin-1)]">
-                <label className="admin-meta-small" htmlFor={`motif-${id}`}>
-                  Motif de l&apos;effacement de {nom}
-                </label>
-                <select
-                  id={`motif-${id}`}
-                  className="admin-input"
-                  value={motif}
-                  onChange={(e) => setMotif(e.target.value as MotifEffacement)}
-                >
-                  {MOTIFS_EFFACEMENT.map((m) => (
-                    <option key={m} value={m}>
-                      {LIBELLE_MOTIF[m]}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  className="admin-input"
-                  aria-label={
-                    motif === "autre" ? "Détail du motif (obligatoire)" : "Détail du motif"
-                  }
-                  placeholder={motif === "autre" ? "Détail (obligatoire)" : "Détail (facultatif)"}
-                  maxLength={500}
-                  value={detail}
-                  onChange={(e) => setDetail(e.target.value)}
-                />
-                <input
-                  type="text"
-                  className="admin-input"
-                  aria-label={`Tapez ${MOT_CONFIRMATION} pour confirmer`}
-                  placeholder={`Tapez ${MOT_CONFIRMATION}`}
-                  value={mot}
-                  onChange={(e) => setMot(e.target.value)}
-                />
-                <button
-                  type="button"
-                  disabled={enCours || mot.trim() !== MOT_CONFIRMATION}
-                  onClick={effacerPourDeBon}
-                  className="admin-button-refuse admin-button-sm"
-                  title="Suppression RGPD irréversible"
-                >
-                  Confirmer l&apos;effacement
-                </button>
-              </div>
-            ) : null}
+            <DialogEffacementCandidats
+              open={effacer}
+              onOpenChange={setEffacer}
+              titre={`Supprimer définitivement ${nom} ?`}
+              onConfirm={effacerPourDeBon}
+            />
           </>
         ) : null}
         {peutEffacer && dossierOuvert ? <LigneDossierOuvert /> : null}
