@@ -17,6 +17,7 @@ export function PortraitCollaborateur({
   className,
   decoratif = false,
   carre = false,
+  arche = false,
 }: {
   fiche: Pick<FichePublique, "nom" | "initiales" | "categorie" | "photo">;
   sizes?: string;
@@ -26,6 +27,8 @@ export function PortraitCollaborateur({
   decoratif?: boolean;
   /** Cartes et mini-fiches : variante carrée 256 px (avec `variantes` seulement). */
   carre?: boolean;
+  /** Arche des maquettes (haut en demi-cercle, bas arrondi) ; la photo garde son cadre 4:5. */
+  arche?: boolean;
 }) {
   const photo =
     fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
@@ -45,7 +48,7 @@ export function PortraitCollaborateur({
   const forme = photo && variantes && !carre ? "aspect-[4/5]" : "aspect-square";
   return (
     <div
-      className={`relative ${forme} overflow-hidden rounded-3xl${className ? ` ${className}` : ""}`}
+      className={`relative ${forme} overflow-hidden ${arche ? "rounded-[999px_999px_2rem_2rem]" : "rounded-3xl"}${className ? ` ${className}` : ""}`}
     >
       {photo && variantes ? (
         <picture>

@@ -22,6 +22,7 @@ export function EnteteQuestion({
       {surTitre ? (
         <p
           className={`text-xs font-semibold tracking-[0.14em] uppercase ${fonce ? "text-mocha-fg" : "text-terracotta"}`}
+          style={fonce ? undefined : { color: "var(--fiche-accent-fort, var(--color-terracotta))" }}
         >
           {surTitre}
         </p>
