@@ -141,6 +141,8 @@ export async function apercuIssueApporteurAction(input: {
       prep.envoi.locale,
       prep.envoi.payload,
       prep.envoi.destinataire,
+      // Les pièces que l'envoi joindra (annexes), sinon l'aperçu dit à tort « Aucune pièce jointe ».
+      prep.envoi.attachments,
     );
     return {
       etat: "apercu",
@@ -227,7 +229,7 @@ async function enregistrerSansEmail(
     await prisma.rendezVousSuivi.upsert({
       where: { calendlyEventId: evt.id },
       create: { calendlyEventId: evt.id, ...donnees, suite: null, renseignePar: qui.email },
-      update: { ...donnees, suite: null, renseignePar: qui.email },
+      update: { ...donnees, suite: null, renseignePar: qui.email, renseigneLe: new Date() },
     });
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "suivi-sans-email" } });
@@ -320,7 +322,7 @@ export async function enregistrerIssueApporteurAction(
         suite: null,
         renseignePar: qui.email,
       },
-      update: { ...donnees, suite: null, renseignePar: qui.email },
+      update: { ...donnees, suite: null, renseignePar: qui.email, renseigneLe: new Date() },
     });
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "suivi" } });

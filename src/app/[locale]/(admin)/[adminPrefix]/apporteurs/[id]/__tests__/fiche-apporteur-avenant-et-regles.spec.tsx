@@ -86,6 +86,12 @@ vi.mock("@/components/admin/apporteurs/fiche/RetraitDuReseau", () => ({
 vi.mock("@/components/admin/apporteurs/fiche/BlocAvenant", () => ({
   BlocAvenant: () => null,
 }));
+vi.mock("@/features/apporteurs-reseau/avenant-page/proposition", () => ({
+  lireAvenantPageConsole: async () => null,
+}));
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenantPage", () => ({
+  BlocAvenantPage: () => null,
+}));
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
   lireAvenantPourLaConsole: async () => d.avenant,
 }));

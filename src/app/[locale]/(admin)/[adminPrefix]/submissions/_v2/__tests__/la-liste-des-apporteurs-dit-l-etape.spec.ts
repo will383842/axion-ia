@@ -68,11 +68,14 @@ describe("la colonne", () => {
 
   it("sous « Candidat », la raison du lien non parti s'affiche en petit", () => {
     expect(src).toContain("precisionEtapeSuivi(etape)");
-    expect(src).toMatch(/lireMotifsSansLien\([\s\S]{0,200}\}\s*catch \(err\)/);
+    const lecture = lire("src/features/commercial-application/liste-apporteurs-par-etape.ts");
+    expect(lecture).toMatch(/lireMotifsSansLien\([\s\S]{0,200}\}\s*catch \(err\)/);
   });
 
-  it("la lecture des dossiers est accessoire : la liste ne tombe pas pour elle", () => {
-    expect(src).toMatch(/lireDossiersApporteurListe\([\s\S]{0,200}\}\s*catch \(err\)/);
+  it("la lecture des dossiers est accessoire : la liste ne tombe pas pour elle, et le dit", () => {
+    const lecture = lire("src/features/commercial-application/liste-apporteurs-par-etape.ts");
+    expect(lecture).toMatch(/lireDossiersApporteurListe\([\s\S]{0,200}\}\s*catch \(err\)/);
+    expect(lecture).toContain("compteursIncomplets");
   });
 });
 
