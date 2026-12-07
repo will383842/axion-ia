@@ -14,6 +14,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PointCarteSwitch } from "@/components/admin/collaborateurs/PointCarteSwitch";
 import { EtatInterrupteursEquipe } from "@/components/admin/collaborateurs/EtatInterrupteursEquipe";
 import { ReglagePagesExemple } from "@/components/admin/collaborateurs/ReglagePagesExemple";
+import { compterPostsARetirer } from "@/server/equipe/posts/lecture";
 import { CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 import {
   InvitationsQuestionnaire,
@@ -21,6 +22,7 @@ import {
 } from "@/components/admin/collaborateurs/InvitationsQuestionnaire";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import {
   TEAM_CATEGORIES,
   TEAM_STATUSES,
@@ -70,6 +72,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
 
   let membres: Awaited<ReturnType<typeof lire>> | null = null;
   let aValider = 0;
+  const postsARetirer = await compterPostsARetirer();
   let invitations: LigneInvitation[] = [];
   try {
     membres = await lire(categorie, statut);
@@ -115,6 +118,11 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
           À valider : <strong>{aValider}</strong>
         </Link>
       </p>
+      {postsARetirer > 0 ? (
+        <p className="mb-4" data-pastille="posts-a-retirer">
+          <AdminBadge tone="warning">Posts à retirer : {postsARetirer}</AdminBadge>
+        </p>
+      ) : null}
       <form method="get" className="mb-4 flex flex-wrap gap-3">
         <select name="categorie" defaultValue={categorie ?? ""} aria-label="Catégorie">
           <option value="">Toutes les catégories</option>
@@ -201,8 +209,8 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
   );
 }
 
-function lire(categorie: string | undefined, statut: string | undefined) {
-  return prisma.teamMember.findMany({
+async function lire(categorie: string | undefined, statut: string | undefined) {
+  const lignes = await prisma.teamMember.findMany({
     where: { ...(categorie ? { category: categorie } : {}), ...(statut ? { status: statut } : {}) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     take: 500,
@@ -229,6 +237,9 @@ function lire(categorie: string | undefined, statut: string | undefined) {
       websiteUrl: true,
     },
   });
+  // [DUP-1b] Une requête de plus pour toute la liste ; carte vide si `equipe.anti_doublon` est éteint.
+  const similarites = await lireSimilarites(lignes.map((l) => l.id));
+  return lignes.map((l) => ({ ...l, similariteMax: similarites.get(l.id) ?? null }));
 }
 
 const JOUR = (d: Date) => d.toISOString().slice(0, 10);

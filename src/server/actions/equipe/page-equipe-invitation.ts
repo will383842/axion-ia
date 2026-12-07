@@ -7,7 +7,10 @@
 import { revalidatePath } from "next/cache";
 
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
-import { envoyerInvitationPage } from "@/features/apporteurs-reseau/page-equipe-invitation";
+import {
+  envoyerInvitationPage,
+  noterInvitationRang0,
+} from "@/features/apporteurs-reseau/page-equipe-invitation";
 import { phraseMotifSansInvitation } from "@/features/apporteurs-reseau/page-equipe-invitation-motifs";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur } from "@/server/equipe-garde";
@@ -21,8 +24,9 @@ async function inviter(
   apporteurId: unknown,
   variante: "invitation" | "accord_v2",
 ): Promise<ResultatAction<{ message?: string }>> {
+  let admin: { userId: string };
   try {
-    await exigerAdministrateur();
+    admin = await exigerAdministrateur();
   } catch {
     return { ok: false, erreur: ERREUR_ACCES };
   }
@@ -31,13 +35,24 @@ async function inviter(
   if (!(await maPageV2Active())) {
     return { ok: false, erreur: "L'invitation n'est pas encore allumée." };
   }
+  const maintenant = new Date();
   const r = await envoyerInvitationPage({
     apporteurId: id.data,
     variante,
     rappel: 0,
-    maintenant: new Date(),
+    maintenant,
   });
   if (typeof r === "string") return { ok: false, erreur: phraseMotifSansInvitation(r) };
+  // Rang 0 : ouvre les rappels (B4) et empêche l'envoi automatique de doubler cette invitation.
+  await noterInvitationRang0({
+    apporteurId: id.data,
+    variante,
+    source: "console",
+    jobId: r.jobId,
+    resultat: r.resultat,
+    enfileeAt: maintenant,
+    parId: admin.userId,
+  }).catch(() => undefined);
   try {
     revalidatePath(`/[locale]/[adminPrefix]/apporteurs/${id.data}`, "page");
   } catch {

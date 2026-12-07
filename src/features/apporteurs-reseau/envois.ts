@@ -25,6 +25,7 @@ import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
 import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
 import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
+import { SITE_URL } from "@/lib/site-url";
 
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
@@ -371,6 +372,38 @@ export async function envoyerPhotoARefaire(e: {
 }
 
 /**
+ * « Votre page est en ligne » (#6, PUB-1b) — seul émetteur du gabarit `apporteur-page-en-ligne`. Une mise en file par
+ * mise en ligne : la clé d'idempotence porte la fiche et `validatedAt` (une republication repart). `gabaritRepli` :
+ * gabarit ancien, rendu sans lien à jeton, qui reste vrai. « Signaler une correction » et « Retirer ma page » passent
+ * par `lienEspace` (ajouté par `avecLienEspace`) : aucun lien à jeton nouveau dans la charge.
+ */
+export async function envoyerPageEnLigne(e: {
+  apporteurId: string;
+  memberId: string;
+  destinataire: string;
+  prenom: string;
+  slug: string;
+  validatedAt: Date;
+  modifieeSurLeFond: boolean;
+  informationDemandes: "aucune" | "sans_avenant" | "avec_avenant";
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-page-en-ligne",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: `apporteur-page-en-ligne-${e.memberId}-${e.validatedAt.getTime()}`,
+    payload: {
+      prenom: e.prenom,
+      adresse: `${SITE_URL}/fr/equipe/${e.slug}`,
+      modifieeSurLeFond: e.modifieeSurLeFond,
+      informationDemandes: e.informationDemandes,
+      gabaritRepli: "equipe-page-en-ligne",
+    },
+  });
+}
+
+/**
  * « Votre page : quelques précisions possibles » (#4, B6b) : les motifs partent DÉJÀ rédigés (liste fermée
  * `MOTIFS_PRECISIONS_PAGE`), avec, s'il y en a un, le mot de Williams et la phrase de la photo à refaire.
  * Clé d'idempotence : un envoi par apporteur et par jour.
@@ -444,6 +477,8 @@ export async function envoyerEmailInvitationPage(e: {
   variante: "invitation" | "accord_v2";
   rappel: 0 | 1 | 2;
   jobId: string;
+  /** Différé (ms) : l'envoi automatique étale ses invitations (B3b). */
+  delaiMs?: number;
 }): Promise<ResultatEnvoi> {
   let lienExemple: string | undefined;
   if (e.variante === "invitation") {
@@ -465,5 +500,6 @@ export async function envoyerEmailInvitationPage(e: {
       rappel: e.rappel,
       ...(lienExemple ? { lienExemple } : {}),
     },
+    ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
   });
 }

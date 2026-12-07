@@ -50,7 +50,7 @@ describe("apporteur-presentation-recue-rendez-vous", () => {
   it("dit la règle entière : validation, 6 mois, commande signée, fin sans reproche, commande payée", async () => {
     const { text } = await rendre(EXEMPLE);
     const lu = text.replace(/\s+/g, " ");
-    expect(lu).toContain("dès qu'un premier rendez-vous avec Axion-IA aura eu lieu");
+    expect(lu).toContain("dès qu'un premier rendez-vous avec Axion-IA.com aura eu lieu");
     expect(lu).toContain("s'il a été pris jusqu'à cette date incluse");
     expect(lu).toContain("6 mois");
     expect(lu).toContain("du jour de ce rendez-vous");

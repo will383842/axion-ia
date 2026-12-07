@@ -566,6 +566,7 @@ export async function lireSuiviInvitationListe(
     prisma.calendlyEvent.findMany({
       where: { linkedSubmissionId: { in: toutes } },
       select: {
+        id: true,
         linkedSubmissionId: true,
         eventTypeName: true,
         status: true,
@@ -608,6 +609,8 @@ export async function lireSuiviInvitationListe(
   const echangePar = new Map<string, "reserve" | "annule">();
   const echangesPar = new Map<string, EchangeAvecPoint[]>();
   const echangeLePar = new Map<string, Date>();
+  // L'échange sur lequel « Retenu » est noté (le plus récemment), pour le bouton « Envoyer le contrat ».
+  const echangeRetenuPar = new Map<string, { id: string; le: Date }>();
   for (const ev of evenements) {
     if (!estAppelApporteur(ev.eventTypeName)) continue;
     const p = ev.linkedSubmissionId ? personneDe.get(ev.linkedSubmissionId) : undefined;
@@ -618,6 +621,12 @@ export async function lireSuiviInvitationListe(
     ]);
     // Un échange non annulé l'emporte sur un échange annulé (reprise d'un créneau).
     if (ev.status !== "canceled") {
+      if (ev.suivi?.decision === "retenu") {
+        const avantRetenu = echangeRetenuPar.get(p);
+        if (!avantRetenu || ev.suivi.renseigneLe > avantRetenu.le) {
+          echangeRetenuPar.set(p, { id: ev.id, le: ev.suivi.renseigneLe });
+        }
+      }
       echangePar.set(p, "reserve");
       // 2026-10-07 — le DERNIER échange non annulé dit « réservé » ou « fait ».
       const avant = echangeLePar.get(p);
@@ -648,6 +657,9 @@ export async function lireSuiviInvitationListe(
       ...(echangeLePar.has(p) ? { echangeLe: echangeLePar.get(p)! } : {}),
       reponse: reponsePar.get(p) ?? null,
       ...(decision ? { decision } : {}),
+      ...(decision?.type === "retenu" && echangeRetenuPar.has(p)
+        ? { echangeRetenuId: echangeRetenuPar.get(p)!.id }
+        : {}),
     });
   }
   return resultat;

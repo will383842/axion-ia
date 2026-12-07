@@ -66,12 +66,14 @@ function texteOuNull(v: unknown): string | null {
 export const COPY_INFORMATION_COORDONNEES = {
   // ≤ 45 caractères sans le nom (§3.4).
   subject: (a: string) =>
-    a ? `${a} nous a transmis vos coordonnées` : "Vos coordonnées professionnelles chez Axion-IA",
+    a
+      ? `${a} nous a transmis vos coordonnées`
+      : "Vos coordonnées professionnelles chez Axion-IA.com",
   title: "D'où viennent vos coordonnées",
   preview: "Un simple message d'information : vous n'avez rien à faire, et voici vos droits.",
   origine: (a: string) =>
     // Élision : « de la part d'une personne », jamais « de la part de une personne ».
-    `Axion-IA a reçu vos coordonnées professionnelles de la part ${a ? `de ${a}` : "d'une personne de notre réseau"}, qui a pensé que nos services pouvaient vous intéresser.`,
+    `Axion-IA.com a reçu vos coordonnées professionnelles de la part ${a ? `de ${a}` : "d'une personne de notre réseau"}, qui a pensé que nos services pouvaient vous intéresser.`,
   usage: (responsable: string) =>
     `Ces coordonnées servent à pouvoir échanger avec vous si vous le souhaitez, à suivre notre relation et, si vous devenez client, à calculer la rémunération de la personne qui nous a présenté votre entreprise. Elles sont traitées par ${responsable}, dont l'adresse figure au bas de ce message.`,
   baseLegale:

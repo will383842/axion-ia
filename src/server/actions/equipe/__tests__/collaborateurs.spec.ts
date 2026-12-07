@@ -17,17 +17,44 @@ const m = vi.hoisted(() => ({
   city: { findUnique: vi.fn(), findMany: vi.fn(), groupBy: vi.fn() },
   ap: { findUnique: vi.fn() },
   sendEmail: vi.fn(),
+  red: { findUnique: vi.fn(), createMany: vi.fn() },
+  signaler: vi.fn(),
+  maPageV2: vi.fn(),
+  modifieeSurLeFond: vi.fn(),
+  envoyerPageEnLigne: vi.fn(),
+  dossier: { findUnique: vi.fn() },
+}));
+vi.mock("@/server/equipe/publier", async (orig) => ({
+  ...(await orig<typeof import("@/server/equipe/publier")>()),
+  signalerFicheAuxMoteurs: m.signaler,
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.sendEmail }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
+  maPageV2Active: m.maPageV2,
+}));
+vi.mock("@/server/equipe/textes-page", () => ({ pageModifieeSurLeFond: m.modifieeSurLeFond }));
+vi.mock("@/features/apporteurs-reseau/envois", async (orig) => ({
+  ...(await orig<typeof import("@/features/apporteurs-reseau/envois")>()),
+  envoyerPageEnLigne: m.envoyerPageEnLigne,
+}));
+vi.mock("@/features/apporteurs-reseau/avenant-page/information", () => ({
+  informationDemandesDe: async () => "aucune",
+}));
+vi.mock("@/lib/pii-crypto", async (orig) => ({
+  ...(await orig<typeof import("@/lib/pii-crypto")>()),
+  decryptPii: (v: string) => v.replace(/^enc:/, ""),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    apporteurReseau: m.dossier,
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     city: m.city,
     authorProfile: m.ap,
+    teamMemberRedirection: m.red,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -43,6 +70,7 @@ import {
   rechercherLieux,
   renvoyerLienRetraitCollaborateur,
 } from "../collaborateurs";
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 
 const VERSION = "2026-11-01T00:00:00.000Z";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -108,6 +136,17 @@ beforeEach(() => {
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
   m.sendEmail.mockResolvedValue({ enqueued: true });
+  process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
+  m.red.findUnique.mockResolvedValue(null);
+  m.red.createMany.mockResolvedValue({ count: 1 });
+  m.signaler.mockResolvedValue(false);
+  m.maPageV2.mockResolvedValue(false);
+  m.modifieeSurLeFond.mockResolvedValue(false);
+  m.envoyerPageEnLigne.mockResolvedValue("envoye");
+  m.dossier.findUnique.mockResolvedValue({
+    prenom: "Camille",
+    email: "enc:camille@exemple.invalid",
+  });
 });
 
 describe("droits : administrateur seulement, dans CHAQUE action", () => {
@@ -287,6 +326,13 @@ describe("slug unique", () => {
     expect(m.tm.create).not.toHaveBeenCalled();
   });
 
+  it("D9 : refuse un slug dont l'empreinte existe (page retirée ou effacée)", async () => {
+    m.red.findUnique.mockResolvedValue({ id: "r1" });
+    const r = await creerCollaborateur(fiche({ slug: "julie-annecy" }));
+    expect(r.ok).toBe(false);
+    expect(m.tm.create).not.toHaveBeenCalled();
+  });
+
   it("refuse un slug d'AuthorProfile", async () => {
     m.ap.findUnique.mockResolvedValue({ id: "a" });
     expect((await creerCollaborateur(fiche({ slug: "manon-ia" }))).ok).toBe(false);
@@ -369,6 +415,157 @@ describe("modifierCollaborateur", () => {
   });
 });
 
+describe("D10 : changement de ville d'une page en ligne", () => {
+  const enLigne = (over: Record<string, unknown> = {}) =>
+    existant({
+      status: "publie",
+      publishedAt: new Date(),
+      publicationConsentAt: new Date(),
+      category: "apporteur",
+      afficherVille: true,
+      firstName: "Marie",
+      slug: "marie-lyon",
+      citySlug: "lyon",
+      departmentCode: "69",
+      locationLabel: "Lyon (69)",
+      previousSlugs: [],
+      ...over,
+    });
+  const marie = (over: Record<string, unknown> = {}) =>
+    fiche({ category: "apporteur", firstName: "Marie", consentPublication: true, ...over });
+  const NANTES = {
+    slug: "nantes",
+    name: "Nantes",
+    departmentCode: "44",
+    departmentName: "Loire-Atlantique",
+    latitude: 47.2,
+    longitude: -1.55,
+  };
+  const LYON = {
+    ...NANTES,
+    slug: "lyon",
+    name: "Lyon",
+    departmentCode: "69",
+    departmentName: "Rhône",
+  };
+
+  it("Lyon → Nantes : nouvelle adresse, ancienne gardée, deux invalidations, moteurs prévenus", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(NANTES);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-nantes" });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.slug).toBe("marie-nantes");
+    expect(data.previousSlugs).toEqual({ push: "marie-lyon" });
+    const evts = m.ev.create.mock.calls.map((c) => c[0].data);
+    const chg = evts.find((e) => e.action === "changement_adresse");
+    expect(chg).toBeDefined();
+    expect(JSON.stringify(chg)).not.toContain("marie-");
+    const chemins = m.revalidatePath.mock.calls.map((c) => c[0]);
+    expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeGreaterThanOrEqual(0);
+    expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeLessThan(
+      chemins.indexOf("/fr/equipe/marie-nantes"),
+    );
+    expect(m.signaler).toHaveBeenCalledWith(
+      "marie-nantes",
+      expect.arrayContaining(["/fr/equipe/marie-lyon"]),
+    );
+  });
+
+  it("même ville : l'adresse ne change pas", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "lyon" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.slug).toBe("marie-lyon");
+    expect(data.previousSlugs).toBeUndefined();
+    expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("Lyon → département du Rhône avec afficherVille faux : marie-rhone", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ afficherVille: false, slug: "marie-rhone" }));
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
+    ]);
+    const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
+    // Même racine « marie-rhone » : pas de changement d'adresse.
+    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+  });
+
+  it("Nantes → département du Rhône (ville masquée) : marie-rhone", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      enLigne({
+        afficherVille: false,
+        slug: "marie-loire-atlantique",
+        citySlug: "nantes",
+        departmentCode: "44",
+        locationLabel: "Nantes (44)",
+      }),
+    );
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
+    ]);
+    const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({
+      push: "marie-loire-atlantique",
+    });
+  });
+
+  it("marie-nantes déjà pris : marie-nantes-2", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(NANTES);
+    m.tm.findFirst.mockResolvedValueOnce({ id: "autre" }).mockResolvedValueOnce(null);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-nantes-2" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "marie-lyon" });
+  });
+
+  it("slug manuel modifié sur une fiche publiée : refusé avec le message du gel", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ citySlug: "lyon", slug: "autre-slug" }),
+      VERSION,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      erreur: "L'adresse est figée après la première mise en ligne, sauf changement de ville.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("catégorie développeur : l'adresse reste figée", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ category: "developpeur" }));
+    m.city.findUnique.mockResolvedValue(NANTES);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ category: "developpeur", citySlug: "nantes" }),
+      VERSION,
+    );
+    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+  });
+
+  it("catégorie développeur, slug manuel modifié : le message du gel reste celui d'avant", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ category: "developpeur" }));
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ category: "developpeur", citySlug: "lyon", slug: "autre-slug" }),
+      VERSION,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      erreur: "Le slug est figé après la première publication.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+});
+
 describe("concurrence, effacement, preuve", () => {
   it("modifier refuse si la fiche a changé entre la lecture et l'écriture", async () => {
     m.tm.findUnique.mockResolvedValue(existant());
@@ -448,6 +645,95 @@ describe("concurrence, effacement, preuve", () => {
     expect((await creerCollaborateur(fiche({ bioMd: "[clic](javascript:alert(1))" }))).ok).toBe(
       false,
     );
+  });
+});
+
+describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
+  const apporteur = () =>
+    existant({
+      apporteurReseauId: "app-1",
+      slug: "camille-lyon",
+      status: "a_valider",
+      publicationConsentAt: new Date(),
+      consentSource: "questionnaire",
+      publicationConsentVersion: TEAM_CONSENT_VERSIONS.publication.apporteurV2.version,
+      photoValideeAt: new Date(),
+    });
+
+  it("fiche d'apporteur + equipe.ma_page_v2 allumé : un seul envoi, clé fiche + validatedAt, pas de lien de retrait", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.modifieeSurLeFond.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    const r = await publierCollaborateur(ID);
+    expect(r).toEqual({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
+    expect(m.envoyerPageEnLigne).toHaveBeenCalledTimes(1);
+    const arg = m.envoyerPageEnLigne.mock.calls[0]![0];
+    expect(arg).toMatchObject({
+      apporteurId: "app-1",
+      memberId: ID,
+      destinataire: "camille@exemple.invalid",
+      prenom: "Camille",
+      slug: "camille-lyon",
+      modifieeSurLeFond: true,
+      informationDemandes: "aucune",
+    });
+    const data = m.tm.updateMany.mock.calls[0]![0].data as { validatedAt: Date };
+    expect(arg.validatedAt).toEqual(data.validatedAt);
+    expect(m.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("equipe.ma_page_v2 éteint : l'ancien e-mail par remettreLienRetrait, aucun envoi du gabarit v2", async () => {
+    m.maPageV2.mockResolvedValue(false);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    await publierCollaborateur(ID);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it("fiche sans dossier d'apporteur : aucun e-mail v2, même allumé", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "a_valider",
+        publicationConsentAt: new Date(),
+        consentSource: "questionnaire",
+      }),
+    );
+    await publierCollaborateur(ID);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it("publication refusée : aucun e-mail", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(existant({ apporteurReseauId: "app-1" }));
+    expect((await publierCollaborateur(ID)).ok).toBe(false);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it.each(["indisponible", "retenu", "fiche-retiree"] as const)(
+    "résultat « %s » : page en ligne, e-mail non mis en file",
+    async (resultat) => {
+      m.maPageV2.mockResolvedValue(true);
+      m.envoyerPageEnLigne.mockResolvedValue(resultat);
+      m.tm.findUnique.mockResolvedValue(apporteur());
+      const r = await publierCollaborateur(ID);
+      expect(r).toMatchObject({ ok: true, lienRetrait: "email_page_en_ligne_echec" });
+    },
+  );
+
+  it("résultat « en-validation » : e-mail accepté", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.envoyerPageEnLigne.mockResolvedValue("en-validation");
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    expect(await publierCollaborateur(ID)).toMatchObject({ lienRetrait: "email_page_en_ligne" });
+  });
+
+  it("dossier sans adresse lisible : page en ligne, e-mail non mis en file", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.dossier.findUnique.mockResolvedValue(null);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    const r = await publierCollaborateur(ID);
+    expect(r).toMatchObject({ ok: true, lienRetrait: "email_page_en_ligne_echec" });
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
   });
 });
 
@@ -567,6 +853,41 @@ describe("publier / dépublier", () => {
     await depublierCollaborateur(ID);
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/implantations/bretagne");
     expect(m.revalidatePath).not.toHaveBeenCalledWith("/fr/implantations/bretagne/rennes");
+  });
+
+  it("D9 : la dépublication note l'empreinte de l'adresse dans la transaction, puis prévient les moteurs", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: new Date("2026-11-01"),
+    });
+    await depublierCollaborateur(ID);
+    expect(m.red.createMany).toHaveBeenCalledTimes(1);
+    const arg = m.red.createMany.mock.calls[0]![0];
+    expect(arg.data[0].empreinte).toMatch(/^[0-9a-f]{64}$/);
+    expect(arg.data[0].motif).toBe("retrait");
+    expect(JSON.stringify(arg)).not.toContain("julie");
+    expect(m.signaler).toHaveBeenCalledWith("julie", expect.any(Array));
+  });
+
+  it("D9 : fiche jamais publiée ou retrait refusé → aucune empreinte", async () => {
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: null,
+    });
+    await depublierCollaborateur(ID);
+    m.tm.findUnique.mockResolvedValue({
+      id: ID,
+      slug: "julie",
+      status: "publie",
+      publishedAt: new Date(),
+    });
+    m.tm.updateMany.mockResolvedValue({ count: 0 });
+    await depublierCollaborateur(ID);
+    expect(m.red.createMany).not.toHaveBeenCalled();
   });
 
   it("ne dépublie pas une fiche qui n'est pas publiée", async () => {

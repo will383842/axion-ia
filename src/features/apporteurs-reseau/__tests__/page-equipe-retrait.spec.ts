@@ -21,6 +21,7 @@ const db = vi.hoisted(() => ({
   evenements: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   consentements: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   soumissions: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
+  redirections: [] as Array<Record<string, any>>, // eslint-disable-line @typescript-eslint/no-explicit-any
   casse: false,
   evenementsCasses: false,
 }));
@@ -106,6 +107,10 @@ vi.mock("@/lib/prisma", () => {
       updateMany: vi.fn(async () => ({ count: 0 })),
       deleteMany: vi.fn(),
     },
+    teamMemberRedirection: {
+      findUnique: vi.fn(async () => null),
+      createMany: vi.fn(async (a: { data: Ligne[] }) => void db.redirections.push(...a.data)),
+    },
     teamQuestionnaireInvite: { findMany: vi.fn(async () => []), deleteMany: vi.fn() },
     consentEvent: {
       createMany: vi.fn(async (a: { data: Ligne[] }) => void db.consentements.push(...a.data)),
@@ -155,6 +160,7 @@ function fiche(o: Ligne = {}): Ligne {
     departmentCode: "35",
     afficherVille: true,
     status: "publie",
+    publishedAt: new Date("2026-12-02"),
     apporteurReseauId: "APP1",
     showOnMap: true,
     photoKind: "reelle",
@@ -183,6 +189,8 @@ beforeEach(() => {
   db.evenements.length = 0;
   db.consentements.length = 0;
   db.soumissions.length = 0;
+  db.redirections.length = 0;
+  process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   db.casse = false;
   db.evenementsCasses = false;
   revalider.mockClear();
@@ -332,6 +340,44 @@ describe("retirerPageEquipeDeLApporteur", () => {
     const r = await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
     expect(r).toEqual({ etat: "retiree", ecritures: true, revalidee: false });
     expect(f.status).toBe("retire");
+  });
+});
+
+describe("D9 : l'adresse d'une page retirée est gardée par empreinte", () => {
+  it("fin de contrat : une empreinte « fin_contrat », sans le slug", async () => {
+    db.membres.push(fiche());
+    await retirerPageEquipeDeLApporteur("APP1", "fin_contrat", {
+      dateEffet: MAINT,
+      maintenant: MAINT,
+    });
+    expect(db.redirections).toHaveLength(1);
+    expect(db.redirections[0]!["motif"]).toBe("fin_contrat");
+    expect(db.redirections[0]!["empreinte"]).toMatch(/^[0-9a-f]{64}$/);
+    expect(JSON.stringify(db.redirections)).not.toContain("camille");
+  });
+
+  it("retrait du réseau et retrait par la personne : motif « retrait »", async () => {
+    db.membres.push(fiche());
+    await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(db.redirections.map((r) => r["motif"])).toEqual(["retrait"]);
+  });
+
+  it("fiche jamais publiée : aucune empreinte", async () => {
+    db.membres.push(fiche({ publishedAt: null }));
+    await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(db.redirections).toHaveLength(0);
+  });
+
+  it("verrou perdu (fiche modifiée en parallèle) : aucune empreinte", async () => {
+    db.membres.push(fiche());
+    const r = await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(r.etat).toBe("retiree");
+    db.redirections.length = 0;
+    db.membres[0]!["updatedAt"] = new Date("2030-01-01");
+    db.membres[0]!["status"] = "publie";
+    db.membres[0]!["erasureRequestedAt"] = new Date();
+    await retirerPageEquipeDeLApporteur("APP1", "retrait_reseau", { maintenant: MAINT });
+    expect(db.redirections).toHaveLength(0);
   });
 });
 

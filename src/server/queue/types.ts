@@ -537,4 +537,6 @@ export const EQUIPE_TEXTES_QUEUE_NAME = "equipe-textes";
 export interface EquipeTextesJobData {
   readonly tache: string;
   readonly ameliorationId: string;
+  /** Tâches `examiner` / `reprendre` : l'examen à traiter (l'émetteur pose aussi `ameliorationId` à la même valeur). */
+  readonly examenId?: string;
 }

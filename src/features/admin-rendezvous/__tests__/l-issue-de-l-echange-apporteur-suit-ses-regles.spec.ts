@@ -201,7 +201,7 @@ describe("le badge de la liste des apporteurs", () => {
       decisionAffichee([
         { debut: J("2026-09-22T08:00:00Z"), annule: false, point: point("reporte", null) },
       ]),
-    ).toBeNull();
+    ).toEqual({ type: "reporte" });
   });
 
   it("🔑 la décision passe AVANT « Échange réservé » (l'échange tenu reste « programmé » dans Calendly)", () => {

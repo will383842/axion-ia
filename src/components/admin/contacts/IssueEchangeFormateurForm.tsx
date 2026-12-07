@@ -70,6 +70,8 @@ export function IssueEchangeFormateurForm({
 
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-3)]">
+      {/* Bouton par défaut neutre : Entrée dans un champ ne doit pas déclencher « Reporté ». */}
+      <button type="submit" disabled hidden aria-hidden="true" tabIndex={-1} />
       <input type="hidden" name="calendlyEventId" value={calendlyEventId} />
       {apercuPret?.email ? <input type="hidden" name="confirmer" value="oui" /> : null}
 

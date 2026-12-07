@@ -41,6 +41,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeLlmInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneAngle } from "../brand/positionnement";
 import { REGLE_CHIFFRES_SOURCES, sectionChiffresVerifies } from "../kb/chiffres-verifies";
 import { pickInternalExpert, buildExpertQuote } from "../brand/expert-bank";
@@ -90,6 +91,22 @@ export function typesSourcesInternes(contentTypeSlug: string): NonNullable<Types
   return contentTypeSlug === TYPE_CAS
     ? ["methodology", "doctrine", "industry_use_case"]
     : ["methodology", "doctrine", "case_study", "industry_use_case"];
+}
+
+/**
+ * Prompt système commun des générateurs v7-phase8 : doctrine + voix de marque + lisibilité V2
+ * + `suffixe`, puis guide de conviction (idempotent ; éteint = sortie identique à l'existant).
+ */
+export function composerSystemPromptPhase8(
+  systemPromptOverride: string,
+  contentTypeSlug: string,
+  suffixe: string,
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${systemPromptOverride}\n\n${getBrandVoiceForContentType(contentTypeSlug)}${consigneLisibiliteV2(contentTypeSlug, env)}${suffixe}`,
+    env,
+  );
 }
 
 export interface V7Phase8GeneratorConfig {
@@ -190,7 +207,11 @@ export async function runV7Phase8Pipeline(
 
   // PH3b — augmentation pain-matrix + ancrage local APPENDUE APRÈS la brand-voice
   // (jamais en remplacement). No-op (chaîne vide) si flag QUALITY_PROFILES_ENABLED OFF.
-  const systemPromptWithBrandVoice = `${config.systemPromptOverride}\n\n${getBrandVoiceForContentType(config.contentTypeSlug)}${consigneLisibiliteV2(config.contentTypeSlug)}${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`;
+  const systemPromptWithBrandVoice = composerSystemPromptPhase8(
+    config.systemPromptOverride,
+    config.contentTypeSlug,
+    `${buildPh3PromptAugmentation(input)}${consigneJourneeIA(input.primaryKeyword, ...(input.secondaryKeywords ?? []), input.rssItemTitle, input.rssItemSummary)}`,
+  );
 
   let bestParsed: ParsedOutput | null = null;
   let bestScore = -1;
