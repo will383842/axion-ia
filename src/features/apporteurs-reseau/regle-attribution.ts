@@ -274,8 +274,46 @@ export function basculeVersRendezVous(e: {
   return { bascule: true, reserveeJusquAt: termeApresBascule(e.recueAt, e.maintenant) };
 }
 
+/**
+ * Fenêtre d'une demande venue d'une page de collaborateur (avenant « Demandes reçues par votre page »,
+ * E9b) : jours pendant lesquels ce qu'Axion-IA.com fait après la transmission n'est pas opposable.
+ */
+export const FENETRE_PAGE_JOURS = 10;
+
+export type FenetrePage = { ouverteAt: Date; finAt: Date };
+
+/**
+ * Fin de la fenêtre : la plus proche de la fin du dixième jour (heure de Paris, le jour de
+ * l'envoi compte pour le premier) et de la prise d'effet d'une résiliation notifiée (`null` sinon).
+ */
+export function finFenetrePage(transmiseAt: Date, finContratAt: Date | null): Date {
+  const dixieme = finDuNiemeJourParis(transmiseAt, FENETRE_PAGE_JOURS);
+  if (finContratAt && finContratAt.getTime() < dixieme.getTime()) return finContratAt;
+  return dixieme;
+}
+
+/**
+ * Option à passer aux lectures des prises en charge de la Société : elle n'existe que si la saisie
+ * (`recueAt`) tombe dans la fenêtre (bornes incluses) ; sinon `undefined` et le droit commun s'applique.
+ * Une prise en charge enregistrée AVANT `ouverteAt` reste opposable.
+ */
+export function optionsFenetre(
+  fenetre: FenetrePage | null | undefined,
+  recueAt: Date,
+): { ignorerEnregistreesApres: Date } | undefined {
+  if (!fenetre) return undefined;
+  const t = recueAt.getTime();
+  if (!(t >= fenetre.ouverteAt.getTime() && t <= fenetre.finAt.getTime())) return undefined;
+  return { ignorerEnregistreesApres: fenetre.ouverteAt };
+}
+
 export type MotifRendezVousRefuse =
-  "pris_avant_saisie" | "pris_apres_reservation" | "pas_encore_tenu" | "tenu_avant_prise";
+  | "pris_avant_saisie"
+  | "pris_apres_reservation"
+  | "pas_encore_tenu"
+  | "tenu_avant_prise"
+  | "tenu_avant_declaration"
+  | "non_fixe_a_l_avance";
 
 /**
  * Ce rendez-vous valide-t-il l'entreprise ? Il doit avoir été PRIS pendant la réservation (bornes
@@ -300,10 +338,32 @@ export function rendezVousRecevable(e: {
    * par l'ENTREPRISE ne se transmet JAMAIS ici : il ne valide pas. Le silence d'Axion non plus.
    */
   annuleParAxionAt?: Date | null;
+  /**
+   * Fenêtre d'une demande venue d'une page (E9b). Ne change QUE le premier refus : un rendez-vous pris
+   * avant la saisie, mais pendant la fenêtre, est recevable s'il a été fixé à l'avance et tenu APRÈS la
+   * déclaration. Absente : comportement inchangé.
+   */
+  fenetrePage?: FenetrePage | null;
   maintenant: Date;
 }): { ok: true } | { ok: false; motif: MotifRendezVousRefuse } {
   const pris = e.prisAt.getTime();
-  if (!(pris >= e.recueAt.getTime())) return { ok: false, motif: "pris_avant_saisie" };
+  if (!(pris >= e.recueAt.getTime())) {
+    const f = e.fenetrePage;
+    const recue = e.recueAt.getTime();
+    if (
+      !f ||
+      !(recue >= f.ouverteAt.getTime() && recue <= f.finAt.getTime()) ||
+      !(pris >= f.ouverteAt.getTime()) ||
+      !(pris <= f.finAt.getTime())
+    )
+      return { ok: false, motif: "pris_avant_saisie" };
+    const t = (e.tenuAt ?? e.annuleParAxionAt)?.getTime();
+    if (t === undefined || !(t <= e.maintenant.getTime()))
+      return { ok: false, motif: "pas_encore_tenu" };
+    if (!(t > pris)) return { ok: false, motif: "non_fixe_a_l_avance" };
+    if (!(t > recue)) return { ok: false, motif: "tenu_avant_declaration" };
+    return { ok: true };
+  }
   if (!(pris <= e.reserveeJusquAt.getTime())) return { ok: false, motif: "pris_apres_reservation" };
   const tenu = (e.tenuAt ?? e.annuleParAxionAt)?.getTime();
   if (tenu === undefined || !(tenu <= e.maintenant.getTime()))

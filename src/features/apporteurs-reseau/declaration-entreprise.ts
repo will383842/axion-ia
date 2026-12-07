@@ -31,7 +31,13 @@ import { SITE_URL } from "@/lib/site-url";
 import { enqueueEmail } from "@/server/queue/queues";
 
 import { alerterEntreprisePresentee } from "./alerte-telegram";
-import { etatPourApporteur, validerDeclaration, type EtatDeclaration } from "./declaration-regles";
+import {
+  aujourdhuiParis,
+  etatPourApporteur,
+  validerDeclaration,
+  type EtatDeclaration,
+} from "./declaration-regles";
+import { lireFenetreDemandeDuSiret } from "./fenetre-page";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
@@ -159,6 +165,13 @@ export async function declarerEntreprise(
   // la met en file d'attente d'emblée (2 au plus ; au-delà elle n'est pas conservée) ; si c'est un
   // autre apporteur qui la retient, elle reste « réservée » et la console répond « Pas disponible »
   // (`refusBienRecu`), ce qui la met en file.
+  // E9b : la demande venue d'une page, même SIRET, fenêtre ouverte et non retirée (la plus ancienne).
+  // Le contact doit être daté du jour de la transmission ou après : sinon, droit commun.
+  const demandePage = await lireFenetreDemandeDuSiret(apporteurId, d.siret, maintenant);
+  const fenetreApplicable =
+    demandePage && d.dateContact >= aujourdhuiParis(demandePage.fenetre.ouverteAt)
+      ? demandePage
+      : null;
   const r = await creerPresentation(
     {
       apporteurId,
@@ -173,7 +186,9 @@ export async function declarerEntreprise(
       recueAt: maintenant,
     },
     maintenant,
-    { refuserSiFerme: REFUSER_SI_FERME },
+    fenetreApplicable
+      ? { refuserSiFerme: REFUSER_SI_FERME, fenetrePage: fenetreApplicable.fenetre }
+      : { refuserSiFerme: REFUSER_SI_FERME },
   );
   if (!r.ok)
     return {
@@ -183,6 +198,18 @@ export async function declarerEntreprise(
           ? r.message
           : MESSAGE_NEUTRE,
     };
+
+  if (fenetreApplicable) {
+    // Le lien demande ↔ présentation est ce qui rend la fenêtre lisible par les contrôles ensuite.
+    try {
+      await prisma.teamMemberDemande.updateMany({
+        where: { id: fenetreApplicable.demandeId, apporteurId, presentationId: null },
+        data: { presentationId: r.id, declareeAt: maintenant },
+      });
+    } catch {
+      console.error("[declaration] lien avec la demande non posé");
+    }
+  }
 
   // Art. 3.5 : si le déclarant était informé au premier rang, sa nouvelle déclaration consomme son délai.
   await consommerSiRedeclaration({

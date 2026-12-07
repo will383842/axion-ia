@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 import { enqueueEmail } from "@/server/queue/queues";
+import { ouvrirFenetresPages } from "./fenetre";
 
 export const RELANCES_DEMANDE_PAGE = [
   { etape: "j2", joursOuvres: 2 },
@@ -49,6 +50,15 @@ export async function passerRelancesDemandesPages(
   db: Db = prisma,
 ): Promise<ResultatRelances> {
   const resultat: ResultatRelances = { envoyees: 0, arretees: 0 };
+  // E9b : l'ouverture des fenêtres vient d'abord ; une erreur ici ne bloque jamais les relances.
+  try {
+    await ouvrirFenetresPages(maintenant);
+  } catch (e) {
+    console.error(
+      "[equipe-fenetre] ouverture en échec :",
+      (e as { code?: unknown })?.code ?? "erreur",
+    );
+  }
   try {
     const etat = (await lireInterrupteursEquipe([CLES_EQUIPE.relancesEntreprise]))[
       CLES_EQUIPE.relancesEntreprise
