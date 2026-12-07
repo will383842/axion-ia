@@ -157,7 +157,7 @@ const ECART_ENVOIS_MS = 6 * 60 * 1000;
 export async function noterInvitationRang0(l: {
   apporteurId: string;
   variante: "invitation" | "accord_v2";
-  source: "auto" | "console";
+  source: "auto" | "console" | "groupe";
   jobId: string;
   resultat: string;
   enfileeAt: Date;
