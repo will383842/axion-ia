@@ -460,7 +460,7 @@ function Resultat({
             </p>
           </li>
           <li className="border-ink/15 rounded-lg border bg-white p-4 text-sm">
-            <Link href="/appel" className="font-semibold underline">
+            <Link prefetch={false} href="/appel" className="font-semibold underline">
               {ECRANS.sorties.appel.titre}
             </Link>
             <p className="mt-1">{ECRANS.sorties.appel.texte}</p>

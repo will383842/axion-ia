@@ -476,7 +476,7 @@ export async function loadAdjacentArticles(
   const toLink = (a: BlogArticleView | undefined): ArticleLink | null =>
     // Route par type (audit maillage 2026-07-03) : `loadBlogIndexForView` exclut
     // déjà les news, mais un guide (`guide-*`) glisserait un href /blog/guide-x → 308.
-    a ? { title: a.title, href: hrefForArticle(a.slug, false) } : null;
+    a ? { title: a.title, href: hrefForArticle(a.slug, false, locale) } : null;
   return {
     // Liste DESC : index+1 = plus ancien (précédent), index-1 = plus récent (suivant).
     prev: toLink(list[idx + 1]),
@@ -511,7 +511,7 @@ export async function loadAdjacentArticlesByType(
   if (idx === -1) return { prev: null, next: null };
   const seg = type === "news" ? "actualites" : "guides";
   const toLink = (r: (typeof rows)[number] | undefined): ArticleLink | null =>
-    r ? { title: r.title, href: `/${seg}/${r.slug}` } : null;
+    r ? { title: r.title, href: `/${locale}/${seg}/${r.slug}` } : null;
   // Liste DESC : index+1 = plus ancien (précédent), index-1 = plus récent (suivant).
   return { prev: toLink(rows[idx + 1]), next: toLink(rows[idx - 1]) };
 }
@@ -583,16 +583,24 @@ export async function loadPeopleAlsoAsk(
     },
     candidats,
     { limite: limit },
-  ).map((c) => ({ question: c.question, href: hrefForArticle(c.slug, c.isNews) }));
+  ).map((c) => ({ question: c.question, href: hrefForArticle(c.slug, c.isNews, locale) }));
 }
 
 /**
  * Refonte 2026-06-22 — construit le href interne d'un article selon son type.
  * Discriminants (cf. prisma `Article`) : `isNews` → segment `/actualites`,
  * slug préfixé `guide-` → `/guides`, sinon (défaut sûr) → `/blog`.
+ *
+ * V1-6 — le href porte TOUJOURS le préfixe de langue (`/fr/...`). Sans lui, chaque
+ * lien (précédent/suivant, « Questions liées ») envoyait le visiteur et les robots
+ * sur une redirection 301 vers la version préfixée.
  */
-export function hrefForArticle(slug: string, isNews: boolean | null | undefined): string {
-  if (isNews) return `/actualites/${slug}`;
-  if (slug.startsWith("guide-")) return `/guides/${slug}`;
-  return `/blog/${slug}`;
+export function hrefForArticle(
+  slug: string,
+  isNews: boolean | null | undefined,
+  locale: Locale,
+): string {
+  if (isNews) return `/${locale}/actualites/${slug}`;
+  if (slug.startsWith("guide-")) return `/${locale}/guides/${slug}`;
+  return `/${locale}/blog/${slug}`;
 }

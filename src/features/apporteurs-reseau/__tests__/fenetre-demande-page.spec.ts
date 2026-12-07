@@ -20,7 +20,7 @@ vi.mock("@/server/equipe/interrupteurs", async (orig) => {
 });
 
 import { decisionInformation } from "@/server/equipe/demandes/decision";
-import { ouvrirFenetresPages } from "@/server/equipe/demandes/fenetre";
+import { ouvrirFenetresPages } from "@/server/equipe/demandes/fenetre-page";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   lireAutresOccupants,

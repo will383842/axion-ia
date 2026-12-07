@@ -1,138 +1,101 @@
-// [E9b] Ouverture réelle de la fenêtre de 10 jours d'une demande venue d'une page.
-//
-// La fenêtre part de l'ENVOI EFFECTIF de l'e-mail #7 (`EmailLog.sentAt`), jamais de sa mise en
-// file : seul ce dernier compte. Passage lancé au début de `passerRelancesDemandesPages` (worker).
-// Aucun e-mail, aucune écriture ailleurs que `transmiseAt` / `fenetreFinAt` de la demande.
-// Interrupteur `equipe.fenetre_declaration_page` éteint : aucune NOUVELLE fenêtre ; il ne ferme
-// jamais une fenêtre déjà ouverte (contrat signé). Sans `server-only` ni import de Next.
-
+/**
+ * [DEM-1f] L'application ouvre la fenêtre de rappel (4 heures ouvrées) à l'envoi de l'e-mail #7,
+ * ou, quand il n'y a pas de fenêtre, donne tout de suite la main à Axion-IA.com.
+ *
+ * Tout est conditionné par l'interrupteur `equipe.fenetre_rappel` : éteint, rien n'est écrit.
+ * Ne fait jamais : aucun e-mail, aucun message, aucune alerte. Jamais bloquant : la demande est déjà
+ * écrite. `repriseAt` d'une demande sans fenêtre vaut sa réception.
+ */
 import { prisma } from "@/lib/prisma";
-import { finFenetrePage } from "@/features/apporteurs-reseau/regle-attribution";
+import { finFenetreRappel } from "@/lib/equipe/fenetre-rappel";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
-import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
 
-const LOT = 200;
-/** Au-delà, l'e-mail encore en attente n'ouvre plus de fenêtre (journal, puis arrêt). */
-export const DELAI_ATTENTE_EMAIL_MS = 72 * 3_600_000;
-/** Les demandes plus anciennes ne sont plus relues : une fenêtre dure 10 jours. */
-const ANCIENNETE_MAX_MS = 30 * 86_400_000;
+const FUSEAU = "Europe/Paris";
 
-type Db = Pick<
-  typeof prisma,
-  "teamMemberDemande" | "emailLog" | "teamMemberEvent" | "apporteurResiliation"
->;
-
-export interface ResultatOuvertureFenetres {
-  ouvertes: number;
-  nonOuvertes: number;
+function cleJourParis(d: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: FUSEAU,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(d);
 }
 
-function codeAbsent(e: unknown): boolean {
-  const code = (e as { code?: unknown } | null)?.code;
-  return code === "P2021" || code === "P2022";
+/**
+ * Fin de fenêtre pour l'e-mail, heure de Paris : « aujourd'hui à 14 h 05 » si c'est le jour de
+ * l'envoi, sinon toujours la date (« lundi 14 décembre à 12 h 30 ») : un e-mail se lit plus tard.
+ */
+export function libelleFinFenetre(fin: Date, maintenant: Date): string {
+  const heure = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(fin);
+  const v = (t: string) => heure.find((p) => p.type === t)?.value ?? "";
+  const hhmm = `${v("hour")} h ${v("minute")}`;
+  if (cleJourParis(fin) === cleJourParis(maintenant)) return `aujourd'hui à ${hhmm}`;
+  const jour = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: FUSEAU,
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(fin);
+  return `${jour} à ${hhmm}`;
 }
 
-async function finDuContrat(db: Db, apporteurId: string): Promise<Date | null> {
+/** Fin de fenêtre et libellé pour une transmission à `transmiseAt` ; `null` si le calcul échoue. */
+export function calculerFenetre(transmiseAt: Date): { fin: Date; libelle: string } | null {
   try {
-    const r = await db.apporteurResiliation.findUnique({
-      where: { apporteurId },
-      select: { effetLe: true, executeeAt: true },
-    });
-    // Résiliation notifiée : sa prise d'effet borne la fenêtre. Déjà exécutée : la fin est passée.
-    return r ? r.effetLe : null;
-  } catch (e) {
-    if (codeAbsent(e)) return null;
-    throw e;
+    if (Number.isNaN(transmiseAt.getTime())) return null;
+    const fin = finFenetreRappel(transmiseAt);
+    if (Number.isNaN(fin.getTime())) return null;
+    return { fin, libelle: libelleFinFenetre(fin, transmiseAt) };
+  } catch {
+    // Erreur de calendrier : aucune fenêtre posée (l'appelant donne la main à Axion-IA.com).
+    return null;
   }
 }
 
-export async function ouvrirFenetresPages(
-  maintenant: Date,
-  db: Db = prisma,
-): Promise<ResultatOuvertureFenetres> {
-  const resultat: ResultatOuvertureFenetres = { ouvertes: 0, nonOuvertes: 0 };
+/** Faux si l'interrupteur est éteint ou illisible. */
+export async function fenetreRappelActive(): Promise<boolean> {
   try {
-    if (!(await interrupteurEquipeActif(CLES_EQUIPE.fenetreDeclarationPage))) return resultat;
+    return await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel);
+  } catch {
+    return false;
+  }
+}
 
-    const demandes = await db.teamMemberDemande.findMany({
-      where: {
-        informe: "avec_coordonnees",
-        avenantPageId: { not: null },
-        fenetreFinAt: null,
-        fenetreRetireeAt: null,
-        transmiseAt: { not: null },
-        apporteurId: { not: null },
-        creeAt: { gte: new Date(maintenant.getTime() - ANCIENNETE_MAX_MS) },
-      },
-      select: { id: true, memberId: true, apporteurId: true, creeAt: true },
-      orderBy: { creeAt: "desc" },
-      take: LOT,
+/**
+ * Pas de fenêtre : le tour d'Axion-IA.com commence à la réception. Idempotent (conditionné par
+ * `repriseAt: null` et aucun rappel noté) ; l'événement n'est écrit que si une ligne a changé.
+ * Sortie silencieuse sur toute erreur (dont `P2022` : colonne pas encore migrée).
+ */
+export async function reprendreSansFenetre(
+  ligne: { id: string; memberId: string },
+  recueAt: Date,
+  actif?: boolean,
+): Promise<void> {
+  try {
+    if (!(actif ?? (await fenetreRappelActive()))) return;
+    const n = await prisma.teamMemberDemande.updateMany({
+      where: { id: ligne.id, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      data: { repriseAt: recueAt, repriseMotif: "sans_fenetre", reprisePar: "systeme" },
     });
-
-    for (const d of demandes) {
-      if (!d.apporteurId) continue;
-      const logs = await db.emailLog.findMany({
-        where: { jobId: `${JOB_ID_DEMANDE_VIA_PAGE}${d.id}` },
-        orderBy: { createdAt: "asc" },
-        select: { status: true, sentAt: true, createdAt: true, bouncedAt: true },
+    if (n.count !== 1) return;
+    try {
+      await prisma.teamMemberEvent.create({
+        data: {
+          memberId: ligne.memberId,
+          action: "demande.reprise",
+          actor: "systeme",
+          details: { demandeId: ligne.id, motif: "sans_fenetre" },
+        },
       });
-      const remis = logs
-        .filter((l) => l.status === "sent" && l.bouncedAt === null)
-        .map((l) => l.sentAt ?? l.createdAt)
-        .sort((a, b) => a.getTime() - b.getTime());
-
-      if (remis.length === 0) {
-        const echec = logs.some(
-          (l) => l.status === "failed" || l.status === "bounced" || l.status === "cancelled",
-        );
-        const attenteTropLongue =
-          logs.length > 0 &&
-          logs.every((l) => l.status === "pending") &&
-          maintenant.getTime() - d.creeAt.getTime() > DELAI_ATTENTE_EMAIL_MS;
-        if (echec || attenteTropLongue || logs.length === 0) {
-          // Rien à écrire : pas de fenêtre. Un seul journal sans donnée personnelle.
-          if (echec || attenteTropLongue)
-            console.warn("[equipe-fenetre] fenêtre non ouverte : e-mail non remis", {
-              demandeId: d.id,
-            });
-          resultat.nonOuvertes += 1;
-        }
-        // `pending` récent : rien, passage suivant.
-        continue;
-      }
-
-      const transmiseAt = remis[0]!;
-      const finContratAt = await finDuContrat(db, d.apporteurId);
-      // Aucune fenêtre ne s'ouvre à ou après la prise d'effet de la résiliation.
-      if (finContratAt && finContratAt.getTime() <= transmiseAt.getTime()) {
-        resultat.nonOuvertes += 1;
-        continue;
-      }
-      const finAt = finFenetrePage(transmiseAt, finContratAt);
-      const n = await db.teamMemberDemande.updateMany({
-        where: { id: d.id, fenetreFinAt: null, fenetreRetireeAt: null },
-        data: { transmiseAt, fenetreFinAt: finAt },
-      });
-      if (n.count !== 1) continue;
-      resultat.ouvertes += 1;
-      if (logs.some((l) => l.status === "sent" && l.bouncedAt !== null))
-        console.warn("[equipe-fenetre] e-mail rebondi après ouverture", { demandeId: d.id });
-      try {
-        await db.teamMemberEvent.create({
-          data: {
-            memberId: d.memberId,
-            action: "demande.fenetre_ouverte",
-            actor: "systeme",
-            details: { demandeId: d.id },
-          },
-        });
-      } catch {
-        // La trace manque, la fenêtre est écrite : on ne défait rien.
-      }
+    } catch {
+      // La trace manque, la reprise est écrite : on ne défait rien.
     }
-    return resultat;
-  } catch (e) {
-    if (codeAbsent(e)) return resultat;
-    throw e;
+  } catch {
+    console.error("[equipe-demande] reprise sans fenêtre non écrite");
   }
 }

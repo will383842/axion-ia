@@ -25,7 +25,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-import { changerIssueDemande, noterRappelDemande } from "../demandes";
+import { changerIssueDemande, noterRappelDemande, reprendreLaMainDemande } from "../demandes";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const NOW = new Date("2026-12-08T10:00:00.000Z");
@@ -73,5 +73,53 @@ describe("gestes de la console des demandes [E3]", () => {
   });
   it("identifiant illisible refusé", async () => {
     expect((await noterRappelDemande("x", "joint", NOW)).ok).toBe(false);
+  });
+});
+
+describe("« Reprendre la main » et second rappel [DEM-1i]", () => {
+  const FUTUR = new Date("2026-12-08T12:00:00.000Z");
+  it("refusé sans droit d'administrateur", async () => {
+    h.admin = false;
+    expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+    expect(h.find).not.toHaveBeenCalled();
+  });
+  it("écrit le motif « will » et l'identifiant de l'administrateur", async () => {
+    h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR });
+    const r = await reprendreLaMainDemande(ID, NOW);
+    expect(r).toEqual({ ok: true, message: "C'est à Axion-IA.com de rappeler ce client." });
+    expect(h.updateMany).toHaveBeenCalledWith({
+      where: { id: ID, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      data: { repriseAt: NOW, repriseMotif: "will", reprisePar: "adm-1" },
+    });
+    expect(h.event.mock.calls[0]![0].data).toMatchObject({
+      action: "demande.reprise",
+      actor: "adm-1",
+    });
+  });
+  it("refusé hors fenêtre (échue ou absente)", async () => {
+    h.find.mockResolvedValue({
+      memberId: "m1",
+      fenetreRappelFinAt: new Date("2026-12-08T09:00:00.000Z"),
+    });
+    expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+    h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: null });
+    expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+    expect(h.updateMany).not.toHaveBeenCalled();
+  });
+  it("refusé quand l'écriture ne change aucune ligne (déjà reprise ou rappelée)", async () => {
+    h.find.mockResolvedValue({ memberId: "m1", fenetreRappelFinAt: FUTUR });
+    h.updateMany.mockResolvedValue({ count: 0 });
+    expect((await reprendreLaMainDemande(ID, NOW)).ok).toBe(false);
+  });
+  it("« joint » après « pas joint » met l'issue à jour une seule fois", async () => {
+    h.updateMany.mockResolvedValueOnce({ count: 0 }).mockResolvedValueOnce({ count: 1 });
+    expect((await noterRappelDemande(ID, "joint", NOW)).ok).toBe(true);
+    expect(h.updateMany).toHaveBeenLastCalledWith({
+      where: { id: ID, rappelAxionIssue: "pas_joint" },
+      data: { rappelAxionIssue: "joint" },
+    });
+    h.updateMany.mockResolvedValue({ count: 0 });
+    expect((await noterRappelDemande(ID, "joint", NOW)).ok).toBe(false);
+    expect((await noterRappelDemande(ID, "pas_joint", NOW)).ok).toBe(false);
   });
 });

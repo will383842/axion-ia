@@ -250,6 +250,7 @@ export default async function SecteurActivite({ params }: Props) {
       <Section tone="canvas" titleAs="h2" title={isFr ? "Aller plus loin" : "Go further"}>
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >

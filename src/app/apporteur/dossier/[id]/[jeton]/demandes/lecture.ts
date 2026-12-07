@@ -1,0 +1,159 @@
+/**
+ * [DEM-1e] Lecture des demandes d'UNE personne pour son espace. Ne lit que ce qu'elle a reçu par
+ * e-mail (`transmiseAt` posé) : les demandes dont elle n'a pas été informée n'apparaissent jamais.
+ * Aucun calcul de durée sur la personne : les dates sont rendues telles quelles à `etatRappel`.
+ */
+import { decryptPii } from "@/lib/pii-crypto";
+import { prisma } from "@/lib/prisma";
+import type { MotifReprise } from "@/lib/equipe/etat-rappel";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
+
+import type { AccueilDemandes, DemandeEspace } from "./types";
+
+const MAX = 50;
+
+function chaine(v: unknown): string | null {
+  return typeof v === "string" && v.trim() !== "" ? v : null;
+}
+
+export async function fenetreRappelAllumee(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif(CLES_EQUIPE.fenetreRappel);
+  } catch {
+    return false;
+  }
+}
+
+/** Jamais d'exception pour l'accueil : en cas de doute, ni lien ni encart. */
+export async function lireAccueilDemandes(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<AccueilDemandes> {
+  const rien: AccueilDemandes = { lien: false, fenetreOuverte: false };
+  try {
+    if (!(await fenetreRappelAllumee())) return rien;
+    const n = await prisma.teamMemberDemande.count({
+      where: {
+        apporteurId,
+        informe: "avec_coordonnees",
+        transmiseAt: { not: null },
+        fenetreRappelFinAt: { gt: maintenant },
+        repriseAt: null,
+        rappelPersonneAt: null,
+        rappelAxionAt: null,
+      },
+    });
+    return { lien: true, fenetreOuverte: n > 0 };
+  } catch {
+    return rien;
+  }
+}
+
+export async function lireDemandesPourEspace(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<DemandeEspace[]> {
+  const lignes = await prisma.teamMemberDemande.findMany({
+    where: { apporteurId, transmiseAt: { not: null } },
+    orderBy: { creeAt: "desc" },
+    take: MAX,
+    select: {
+      id: true,
+      submissionId: true,
+      creeAt: true,
+      informe: true,
+      transmiseAt: true,
+      fenetreRappelFinAt: true,
+      rappelPersonneAt: true,
+      repriseAt: true,
+      repriseMotif: true,
+      rappelAxionAt: true,
+      rappelAxionIssue: true,
+      relance1At: true,
+      relance2At: true,
+      relancesMotif: true,
+      calendlyEventId: true,
+      issue: true,
+      rappelSouhaite: true,
+    },
+  });
+  if (lignes.length === 0) return [];
+
+  const avec = lignes.filter((l) => l.informe === "avec_coordonnees");
+  const submissions = avec.length
+    ? await prisma.submission.findMany({
+        where: { id: { in: avec.map((l) => l.submissionId) } },
+        select: {
+          id: true,
+          companyName: true,
+          contactName: true,
+          contactPhone: true,
+          contactEmail: true,
+          details: true,
+        },
+      })
+    : [];
+  const parSubmission = new Map(submissions.map((s) => [s.id, s]));
+
+  // E-mail #7 rebondi pendant une fenêtre encore ouverte : le tour d'Axion-IA.com a déjà commencé.
+  const ouvertes = avec.filter(
+    (l) =>
+      l.fenetreRappelFinAt !== null &&
+      l.fenetreRappelFinAt.getTime() > maintenant.getTime() &&
+      l.repriseAt === null,
+  );
+  let nonRemis = new Set<string>();
+  if (ouvertes.length > 0) {
+    try {
+      const logs = await prisma.emailLog.findMany({
+        where: {
+          jobId: { in: ouvertes.map((l) => `${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`) },
+          OR: [{ bouncedAt: { not: null } }, { status: { in: ["bounced", "failed"] } }],
+        },
+        select: { jobId: true },
+      });
+      nonRemis = new Set(logs.flatMap((x) => (x.jobId ? [x.jobId] : [])));
+    } catch {
+      nonRemis = new Set();
+    }
+  }
+
+  return lignes.map((l): DemandeEspace => {
+    const avecCoordonnees = l.informe === "avec_coordonnees";
+    const s = avecCoordonnees ? parSubmission.get(l.submissionId) : undefined;
+    const d = (s?.details ?? {}) as Record<string, unknown>;
+    return {
+      id: l.id,
+      creeAt: l.creeAt,
+      avecCoordonnees,
+      ligne: {
+        informe: l.informe,
+        creeAt: l.creeAt,
+        transmiseAt: l.transmiseAt,
+        fenetreRappelFinAt: l.fenetreRappelFinAt,
+        rappelPersonneAt: l.rappelPersonneAt,
+        repriseAt: l.repriseAt,
+        repriseMotif: (l.repriseMotif as MotifReprise | null) ?? null,
+        rappelAxionAt: l.rappelAxionAt,
+        rappelAxionIssue:
+          l.rappelAxionIssue === "joint" || l.rappelAxionIssue === "pas_joint"
+            ? l.rappelAxionIssue
+            : null,
+        relance1At: l.relance1At,
+        relance2At: l.relance2At,
+        relancesMotif: l.relancesMotif,
+        calendlyEventId: l.calendlyEventId,
+        issue: l.issue,
+      },
+      emailNonRemis: nonRemis.has(`${JOB_ID_DEMANDE_VIA_PAGE}${l.id}`),
+      entreprise: s ? chaine(s.companyName) : null,
+      contactNom: s ? chaine(decryptPii(s.contactName)) : null,
+      telephone: s?.contactPhone ? chaine(decryptPii(s.contactPhone)) : null,
+      email: s ? chaine(decryptPii(s.contactEmail)) : null,
+      ville: chaine(d.ville),
+      message: chaine(d.message),
+      rappelSouhaite: avecCoordonnees ? l.rappelSouhaite : false,
+    };
+  });
+}

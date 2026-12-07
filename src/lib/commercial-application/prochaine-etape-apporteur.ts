@@ -90,7 +90,7 @@ export function prochaineEtape(
       bouton = { type: "ancre", libelle: "Envoyer l'invitation", href: ANCRE_INVITATION };
       break;
     case "lien-envoye": {
-      phrase = `Invité le ${jourMois(etape.le)}${etape.annule ? " · échange annulé" : ""}.`;
+      phrase = `Lien envoyé le ${jourMois(etape.le)}${etape.annule ? " · échange annulé" : ""}.`;
       const dernier = derniereAction(ctx.suivi, null) ?? etape.le;
       const jours = Math.floor((ctx.maintenant.getTime() - dernier.getTime()) / JOUR_MS);
       if (jours > JOURS_SANS_NOUVELLES) alerte = `Sans nouvelles depuis ${jours} jours`;

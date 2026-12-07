@@ -262,6 +262,7 @@ export default async function SecteurPilier({ params }: Props) {
       >
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >
@@ -437,6 +438,7 @@ export default async function SecteurPilier({ params }: Props) {
               </p>
               <p className="mt-6">
                 <Link
+                  prefetch={false}
                   href={`/${loc}/appel`}
                   className="text-terracotta hover:text-terracotta-deep inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
                 >
@@ -513,6 +515,7 @@ export default async function SecteurPilier({ params }: Props) {
       >
         <div className="flex flex-wrap gap-3">
           <Link
+            prefetch={false}
             href={`/${loc}/appel`}
             className="bg-terracotta rounded-full px-5 py-2.5 font-semibold text-white hover:opacity-90"
           >

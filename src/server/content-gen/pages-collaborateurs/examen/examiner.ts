@@ -22,7 +22,11 @@ import {
 } from "@/server/equipe/examen/dossier";
 import { gardesLegales } from "@/server/equipe/examen/gardes";
 import { constatsDeMesures } from "@/server/equipe/examen/mesures";
-import { interrupteurEquipeActif, CLES_EQUIPE } from "@/server/equipe/interrupteurs";
+import {
+  CLES_EQUIPE,
+  examenVisionActif,
+  interrupteurEquipeActif,
+} from "@/server/equipe/interrupteurs";
 import { enregistrerCout, verifierPlafonds } from "@/server/equipe/textes/plafonds";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import { ErreurModele, appelerModele, type AppelModele, type ReponseModele } from "../appel-modele";
@@ -41,6 +45,7 @@ import {
   lireReponseArbitre,
   lireReponseSpecialiste,
   schemaArbitre,
+  schemaImage,
   schemaSpecialiste,
   type AgentModele,
   type PlanReprise,
@@ -48,15 +53,19 @@ import {
 import {
   MODELE_ARBITRE,
   MODELE_EXAMEN_GEO,
+  MODELE_EXAMEN_IMAGE,
   MODELE_EXAMEN_SEO,
   VERSION_CONSIGNE_ARBITRE,
   VERSION_CONSIGNE_GEO,
+  VERSION_CONSIGNE_IMAGE,
   VERSION_CONSIGNE_REPRISE,
   VERSION_CONSIGNE_SEO,
   construireConsigneArbitre,
+  construireConsigneImage,
   consigneDeAgent,
   listeCodesArbitre,
 } from "./consignes";
+import { lirePhotoP640, type ImagePourModele } from "./photo-vision";
 import { MAX_TOKENS_FIDELITE, MAX_TOKENS_REPRISE, reprendreSections } from "./reprendre";
 
 export type IssueExamen = "terminee" | "ignoree" | "eteinte" | "attente_migration";
@@ -65,6 +74,9 @@ export interface DepsExamen {
   db: typeof prisma;
   appelerModele: (a: AppelModele) => Promise<ReponseModele>;
   interrupteurActif: () => Promise<boolean>;
+  /** Regard visuel de la photo (`equipe.examen_pages.vision`) ; absent = éteint. */
+  visionActive?: () => Promise<boolean>;
+  lirePhoto?: (memberId: string, db: typeof prisma) => Promise<ImagePourModele | null>;
   construireDossier?: typeof construireDossierPage;
   maintenant?: () => Date;
 }
@@ -73,9 +85,15 @@ const defaut = (): DepsExamen => ({
   db: prisma,
   appelerModele,
   interrupteurActif: () => interrupteurEquipeActif(CLES_EQUIPE.examenPages),
+  visionActive: () => examenVisionActif(),
+  lirePhoto: (memberId, db) => lirePhotoP640(memberId, db),
 });
 
 const MAX_TOKENS_SPECIALISTE = 3000;
+const MAX_TOKENS_IMAGE = 1000;
+/** Réservation du regard visuel : ~1 500 jetons d'entrée (photo 640 × 800) et 800 de sortie. */
+const JETONS_ENTREE_IMAGE = 1500;
+const JETONS_SORTIE_IMAGE = 800;
 const MAX_TOKENS_ARBITRE = 6000;
 
 function tableAbsente(e: unknown): boolean {
@@ -309,6 +327,9 @@ export async function executerExamen(
     const sectionsFermees = new Set<string>();
     let sectionsReprisesAvant: string[] = [];
     let majeursAvant: number | null = null;
+    // Regard visuel de la photo : une seule fois par examen (la photo ne change pas entre deux tours).
+    let visionFaite = false;
+    let codesImage: string[] = [];
 
     for (;;) {
       const dossierRes: ResultatDossier | null = await lireDossier(memberId, db, { surcharges });
@@ -366,7 +387,14 @@ export async function executerExamen(
         Math.ceil((caracteres * 2) / 3),
         MAX_TOKENS_ARBITRE,
       );
-      const coutTour = coutSpec(MODELE_EXAMEN_SEO) + coutSpec(MODELE_EXAMEN_GEO) + coutArbitre;
+      // Vision : seulement si le sous-réglage est allumé, la photo présente et le regard pas déjà fait.
+      const faireVision =
+        !visionFaite && dossier.photo.presente && (await (deps.visionActive?.() ?? false));
+      const coutVision = faireVision
+        ? computeClaudeCost(MODELE_EXAMEN_IMAGE, JETONS_ENTREE_IMAGE, JETONS_SORTIE_IMAGE)
+        : 0;
+      const coutTour =
+        coutSpec(MODELE_EXAMEN_SEO) + coutSpec(MODELE_EXAMEN_GEO) + coutArbitre + coutVision;
       const reservation = await verifierPlafonds(memberId, coutTour, maintenant(), db);
       if (!reservation.ok) {
         return await terminer({
@@ -425,7 +453,57 @@ export async function executerExamen(
           return { ok: false as const, motif };
         }
       };
-      const [seo, geo] = await Promise.all([appelSpecialiste("seo"), appelSpecialiste("geo")]);
+      // Regard visuel (facultatif) : une panne ou une réponse illisible ne bloque jamais l'examen.
+      const appelImage = async (): Promise<void> => {
+        visionFaite = true;
+        try {
+          const image = await (deps.lirePhoto ?? lirePhotoP640)(memberId, db);
+          if (!image) {
+            await ecrireAvis({ agent: "image", tour, rendu: false, motif: "photo_illisible" });
+            return;
+          }
+          versions.add(VERSION_CONSIGNE_IMAGE);
+          const rep = await deps.appelerModele({
+            modele: MODELE_EXAMEN_IMAGE,
+            systeme: construireConsigneImage(),
+            message: "Voici la photo.",
+            maxTokens: MAX_TOKENS_IMAGE,
+            effort: "low",
+            schema: schemaImage(),
+            image,
+          });
+          await compter(ligneExamen, MODELE_EXAMEN_IMAGE, rep);
+          const lu = lireReponseSpecialiste(rep.texte, "image", []);
+          if (!lu.ok) {
+            await ecrireAvis({
+              agent: "image",
+              tour,
+              rendu: false,
+              motif: lu.motif,
+              modele: MODELE_EXAMEN_IMAGE,
+              reponse: rep,
+            });
+            return;
+          }
+          codesImage = lu.page.codes;
+          await ecrireAvis({
+            agent: "image",
+            tour,
+            rendu: true,
+            codes: lu.page.codes.length > 0 ? { page: lu.page.codes } : {},
+            codesInconnus: lu.codesInconnus,
+            modele: MODELE_EXAMEN_IMAGE,
+            reponse: rep,
+          });
+        } catch (e) {
+          await ecrireAvis({ agent: "image", tour, rendu: false, motif: codeCourt(e) });
+        }
+      };
+      const [seo, geo] = await Promise.all([
+        appelSpecialiste("seo"),
+        appelSpecialiste("geo"),
+        faireVision ? appelImage() : Promise.resolve(),
+      ]);
       if (!seo.ok || !geo.ok) {
         const motif = !seo.ok ? seo.motif : !geo.ok ? geo.motif : "inconnue";
         return await terminer({ verdict: "non_rendu", motif, empreinte, propositions });
@@ -455,6 +533,7 @@ export async function executerExamen(
       }
       if (!dossier.indexation.visible) ajouter({ code: "seo_non_indexable", section: null });
       if (!dossier.photo.presente) ajouter({ code: "img_absente", section: null });
+      for (const code of codesImage) ajouter({ code, section: null });
       for (const lu of [seo.lu, geo.lu]) {
         for (const [id, a] of Object.entries(lu.sections)) {
           for (const code of a.codes) ajouter({ code, section: id });

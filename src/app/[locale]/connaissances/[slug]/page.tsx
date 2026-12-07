@@ -311,7 +311,7 @@ export default async function ConnaissanceDetail({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/blog/${r.slug}`,
+          href: `/fr/blog/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,

@@ -14,6 +14,7 @@ import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
+import { reprendreSansFenetre } from "./fenetre";
 import { informerCollaborateur } from "./informer";
 import { lireInformation } from "./reglages";
 
@@ -90,6 +91,8 @@ async function informer(
     motif !== "sans_coordonnees_deja_suivie" &&
     motif !== "sans_coordonnees_sans_siret"
   ) {
+    // DEM-1f : rien n'est envoyé, donc aucune fenêtre ; Axion-IA.com a la main (interrupteur allumé).
+    await reprendreSansFenetre({ id, memberId: membre.id }, maintenant);
     return false;
   }
   try {
@@ -115,6 +118,7 @@ async function informer(
     return r.informe;
   } catch (err) {
     console.error("[equipe-demande] information non envoyée :", codeErreur(err) ?? "erreur");
+    await reprendreSansFenetre({ id, memberId: membre.id }, maintenant);
     return false;
   }
 }

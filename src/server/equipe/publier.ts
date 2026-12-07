@@ -19,9 +19,15 @@ import { pingIndexNow } from "@/lib/indexnow";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { lireEtatExamen, refusExamen, verifierForcage } from "@/server/equipe/examen/refus";
 
 /** Aucun autre acteur en V1a : pas de publication automatique. */
-export type ActeurPublication = { readonly type: "admin"; readonly userId: string };
+export type ActeurPublication = {
+  readonly type: "admin";
+  readonly userId: string;
+  /** « Publier quand même » (RED-4i) : revérifié ici, jamais cru sur parole. */
+  readonly force?: { readonly examenId: string; readonly motif: string } | undefined;
+};
 
 export type ResultatPublication =
   | {
@@ -63,6 +69,24 @@ export async function publierFicheEquipe(
   acteur: ActeurPublication,
   maintenant: Date = new Date(),
 ): Promise<ResultatPublication> {
+  // Examen avant mise en ligne (RED-4i) : éteint ⇒ aucun effet. Allumé ⇒ « prête » et fraîche, ou forçage vérifié.
+  let forceExamenId: string | null = null;
+  const etatExamen = await lireEtatExamen(memberId);
+  if (etatExamen.interrupteurActif) {
+    if (acteur.force) {
+      const v = await verifierForcage({
+        memberId,
+        userId: acteur.userId,
+        examenId: acteur.force.examenId,
+        motif: acteur.force.motif,
+      });
+      if (!v.ok) return { ok: false, erreur: v.erreur };
+      forceExamenId = v.examenId;
+    } else {
+      const refusDeLExamen = refusExamen(etatExamen);
+      if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
+    }
+  }
   let aRevalider: { slug: string; apporteurReseauId: string | null } | null = null;
   let zone: string[] = [];
   const res = await prisma.$transaction(async (tx) => {
@@ -129,6 +153,35 @@ export async function publierFicheEquipe(
         details: { depuis: m.status, acteur: acteur.type },
       },
     });
+    if (forceExamenId !== null && acteur.force) {
+      // « Publier quand même » : la trace s'écrit DANS la transaction ; sans elle, la page ne se met pas en ligne.
+      // Le motif reste dans la ligne de l'examen ; ni le journal de la fiche ni le journal d'activité ne le portent.
+      await tx.teamPageExamen.update({
+        where: { id: forceExamenId },
+        data: {
+          forceLe: maintenant,
+          forcePar: acteur.userId,
+          forceMotif: acteur.force.motif.trim(),
+        },
+      });
+      await tx.teamMemberEvent.create({
+        data: {
+          memberId,
+          action: "publication_forcee",
+          actor: acteur.userId,
+          details: { examenId: forceExamenId },
+        },
+      });
+      await tx.activityLog.create({
+        data: {
+          adminUserId: acteur.userId,
+          action: "equipe.publication.forcee",
+          targetType: "team_member",
+          targetId: memberId,
+          changes: { examenId: forceExamenId },
+        },
+      });
+    }
     aRevalider = { slug: m.slug, apporteurReseauId: m.apporteurReseauId };
     // L-REG : les pages de région et de ville de la personne se mettent à jour avec la sienne.
     zone = cheminsZoneCollaborateur(m);

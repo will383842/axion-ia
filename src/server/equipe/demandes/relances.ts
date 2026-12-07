@@ -11,7 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 import { enqueueEmail } from "@/server/queue/queues";
-import { ouvrirFenetresPages } from "./fenetre";
+import { ouvrirFenetresPages } from "./fenetre-page";
 
 export const RELANCES_DEMANDE_PAGE = [
   { etape: "j2", joursOuvres: 2 },

@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Section } from "@/components/layout/Section";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { capturerErreurDeFrontiere } from "@/lib/observability/sentry-client-lazy";
 import { rechargerSiFichierManquant } from "@/lib/rechargement-fichier-manquant";
 
@@ -80,6 +81,7 @@ export default function LocaleError({ error, reset }: ErrorProps) {
             <li key={s.href}>
               <Link
                 href={s.href as never}
+                prefetch={prefetchPourHref(s.href)}
                 className="bg-paper border-border hover:border-terracotta hover:shadow-card group flex items-center justify-between rounded-xl border px-5 py-4 text-sm font-semibold transition-all"
               >
                 <span className="text-fg">{s.label}</span>

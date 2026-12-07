@@ -56,7 +56,17 @@ export async function noterRappelDemande(
       where: { id: id.data, rappelAxionAt: null },
       data: { rappelAxionAt: maintenant, rappelAxionPar: admin.userId, rappelAxionIssue: issue },
     });
-    if (n.count !== 1) return { ok: false, erreur: "Le rappel est déjà noté." };
+    if (n.count !== 1) {
+      // Un second appel après « pas joint » : le client est enfin joint, une seule fois.
+      const m =
+        issue === "joint"
+          ? await prisma.teamMemberDemande.updateMany({
+              where: { id: id.data, rappelAxionIssue: "pas_joint" },
+              data: { rappelAxionIssue: "joint" },
+            })
+          : { count: 0 };
+      if (m.count !== 1) return { ok: false, erreur: "Le rappel est déjà noté." };
+    }
     await trace(d.memberId, "demande.rappel", admin.userId, id.data);
     revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes", "page");
     return { ok: true, message: "Rappel noté." };
@@ -93,6 +103,50 @@ export async function changerIssueDemande(
   }
 }
 
+/**
+ * « Reprendre la main » (fenêtre en cours seulement) : le tour d'Axion-IA.com commence tout de
+ * suite. Un clic, sans confirmation ; la personne n'est pas prévenue par e-mail.
+ */
+export async function reprendreLaMainDemande(
+  demandeId: string,
+  maintenant: Date = new Date(),
+): Promise<ResultatDemande> {
+  const admin = await adminOuRefus();
+  if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  const id = idSchema.safeParse(demandeId);
+  if (!id.success) return { ok: false, erreur: "Demande illisible." };
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { id: id.data },
+      select: { memberId: true, fenetreRappelFinAt: true },
+    });
+    if (!d || !d.fenetreRappelFinAt || d.fenetreRappelFinAt.getTime() <= maintenant.getTime()) {
+      return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
+    }
+    const n = await prisma.teamMemberDemande.updateMany({
+      where: { id: id.data, repriseAt: null, rappelPersonneAt: null, rappelAxionAt: null },
+      data: { repriseAt: maintenant, repriseMotif: "will", reprisePar: admin.userId },
+    });
+    if (n.count !== 1) return { ok: false, erreur: "Aucune fenêtre en cours pour cette demande." };
+    try {
+      await prisma.teamMemberEvent.create({
+        data: {
+          memberId: d.memberId,
+          action: "demande.reprise",
+          actor: admin.userId,
+          details: { demandeId: id.data, motif: "will" },
+        },
+      });
+    } catch {
+      // La trace manque, la reprise est écrite.
+    }
+    revalidatePath("/[locale]/[adminPrefix]/collaborateurs/demandes", "page");
+    return { ok: true, message: "C'est à Axion-IA.com de rappeler ce client." };
+  } catch {
+    return { ok: false, erreur: "La reprise en main n'a pas pu être écrite." };
+  }
+}
+
 /** Enveloppes de formulaire (retour vide) : le résultat est relu à l'affichage suivant. */
 export async function noterRappelForm(formData: FormData): Promise<void> {
   const issue = formData.get("issue") === "pas_joint" ? "pas_joint" : "joint";
@@ -104,4 +158,8 @@ export async function changerIssueForm(formData: FormData): Promise<void> {
     String(formData.get("demandeId") ?? ""),
     String(formData.get("issue") ?? ""),
   );
+}
+
+export async function reprendreLaMainForm(formData: FormData): Promise<void> {
+  await reprendreLaMainDemande(String(formData.get("demandeId") ?? ""));
 }

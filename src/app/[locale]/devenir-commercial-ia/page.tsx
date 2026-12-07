@@ -47,18 +47,24 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-/** Titre et description : le montant n'y figure que si l'interrupteur R7 le publie. */
+/**
+ * Titre et description. Le terme cherché (« commercial IA ») est en tête du titre ;
+ * le montant n'y figure plus (le titre tient en 60 caractères avec la marque) et
+ * n'apparaît dans la description que si l'interrupteur R7 le publie.
+ */
+const TITRE_META = "Commercial IA indépendant · apporteur d'affaires · Axion-IA";
+
 function textesMeta() {
   const p = chiffresApporteurs();
   return p.commissionPublique
     ? {
-        title: `Apporteur d'affaires IA · ${p.commission} HT indicatifs · Axion-IA`,
-        description: `Vous connaissez des dirigeants de PME ? Présentez-leur la Journée IA, nous faisons le reste. ${p.commission} HT indicatifs par journée payée. Sans CV, sans frais.`,
+        title: TITRE_META,
+        description: `Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. ${p.commission} HT indicatifs par journée payée. Sans CV.`,
       }
     : {
-        title: "Devenir apporteur d'affaires IA, sans CV · Axion-IA",
+        title: TITRE_META,
         description:
-          "Vous connaissez des dirigeants de PME ? Présentez-leur la Journée IA, nous faisons le reste. Une commission sur chaque journée payée. Sans CV, sans frais.",
+          "Devenez commercial IA indépendant : présentez la Journée IA aux dirigeants de PME, nous faisons le reste. Une commission sur chaque journée payée. Sans CV.",
       };
 }
 
@@ -100,7 +106,7 @@ export default async function DevenirCommercialHub({ params }: Props) {
         data={webPageApporteurs({
           locale: loc,
           path: PATH,
-          name: "Devenir apporteur d'affaires IA · Axion-IA",
+          name: "Devenir commercial IA indépendant · Axion-IA",
           description,
           speakable: [".en-bref p:not(.maj)", "h1"],
           ariane: true,

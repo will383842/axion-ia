@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   actif: vi.fn(),
   ping: vi.fn(),
   ordre: [] as string[],
+  examenAllume: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => {
@@ -26,8 +27,14 @@ vi.mock("@/lib/prisma", () => {
 });
 vi.mock("@/lib/equipe/revalider", () => ({ revaliderFicheEquipe: m.revalider }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
-  CLES_EQUIPE: { signalementMoteurs: "equipe.signalement_moteurs" },
-  interrupteurEquipeActif: m.actif,
+  CLES_EQUIPE: {
+    signalementMoteurs: "equipe.signalement_moteurs",
+    examenPages: "equipe.examen_pages",
+  },
+  // L'examen (RED-4i) est éteint ici, sauf demande contraire du test : seul « moteurs » suit `m.actif`.
+  interrupteurEquipeActif: (cle: string) =>
+    cle === "equipe.examen_pages" ? Promise.resolve(m.examenAllume) : m.actif(cle),
+  lireAutorisesForcage: async () => [],
 }));
 vi.mock("@/lib/indexnow", () => ({ pingIndexNow: m.ping }));
 vi.mock("@/lib/site-url", () => ({ SITE_URL: "https://axion-ia.com" }));
@@ -68,6 +75,7 @@ const fiche = (over: Record<string, unknown> = {}) => ({
 beforeEach(() => {
   vi.resetAllMocks();
   m.ordre.length = 0;
+  m.examenAllume = false;
   m.tm.updateMany.mockResolvedValue({ count: 1 });
   m.ev.create.mockResolvedValue({});
   m.actif.mockResolvedValue(false);
@@ -182,6 +190,18 @@ describe("publierFicheEquipe", () => {
     m.tm.updateMany.mockResolvedValue({ count: 0 });
     const r = await publierFicheEquipe(ID, ACTEUR);
     expect(r.ok).toBe(false);
+    expect(m.revalider).not.toHaveBeenCalled();
+  });
+
+  it("examen allumé et aucun examen « prêt » (RED-4i) : refus avant toute écriture", async () => {
+    m.examenAllume = true;
+    m.tm.findUnique.mockResolvedValue(fiche());
+    const r = await publierFicheEquipe(ID, ACTEUR);
+    expect(r).toEqual({
+      ok: false,
+      erreur: "La relecture automatique n'a pas rendu « prête » pour cette version de la page.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).not.toHaveBeenCalled();
   });
 
