@@ -29,28 +29,8 @@ describe("migration de données dette_null_8_articles_2027", () => {
 
   it("est postérieure à la migration #2680", () => {
     const toutes = readdirSync(path.join(RACINE, "prisma/migrations")).filter(
-      (d) =>
-        /^\d{14}_/.test(d) &&
-        !d.endsWith("_equipe_pages_v1a") &&
-        !d.endsWith("_pages_collaborateurs_v1b") &&
-        !d.endsWith("_equipe_examen_pages") &&
-        !d.endsWith("_team_members_page_apporteur") &&
-        !d.endsWith("_manon_sans_mention_ia") &&
-        !d.endsWith("_avis_collaborateurs_invitations") &&
-        !d.endsWith("_apporteurs_challenges_annonce_affiche") &&
-        !d.endsWith("_g9_3_galerie_doublons_renommages") &&
-        !d.endsWith("_epingles_sur_page") &&
-        !d.endsWith("_image_bank_faq_liens_fiche") &&
-        !d.endsWith("_piece_apporteur_type_autre") &&
-        !d.endsWith("_piece_apporteur_type_photo") &&
-        !d.endsWith("_apporteur_connexions") &&
-        !d.endsWith("_emails_zoho_envoyes") &&
-        !d.endsWith("_cible_effacement_zoho_envoyes") &&
-        !d.endsWith("_neutralisation_sans_suppression") &&
-        !d.endsWith("_cible_effacement_email_outbox") &&
-        !d.endsWith("_documents_envoyes_versions_loi_ia") &&
-        !d.endsWith("_gsc_inspections_inspection_complete") &&
-        !d.endsWith("_seo_meta_v3_galerie_citation"),
+      // Toute migration postérieure à celle-ci est ignorée : elle la suit légitimement (aucune liste à tenir).
+      (d) => /^\d{14}_/.test(d) && d.slice(0, 14) <= path.basename(DOSSIER).slice(0, 14),
     );
     expect(toutes).toContain(path.basename(DOSSIER));
     expect(path.basename(DOSSIER).slice(0, 14)).toBe(

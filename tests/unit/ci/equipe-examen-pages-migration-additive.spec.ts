@@ -29,10 +29,10 @@ describe("migration equipe_examen_pages : additive", () => {
     expect(existsSync(join(DOSSIER, "migration.sql"))).toBe(true);
     expect(existsSync(join(DOSSIER, "rollback.sql"))).toBe(true);
   });
-  it("horodatage postérieur à toutes les autres migrations", () => {
-    const autres = readdirSync(RACINE).filter((d) => /^\d{14}_/.test(d) && d !== NOM);
-    for (const d of autres) expect(d.slice(0, 14) < NOM.slice(0, 14)).toBe(true);
-    expect(NOM.slice(0, 8) >= "20261207").toBe(true);
+  it("horodatage postérieur à la migration des pages V1b (les tables liées existent avant)", () => {
+    // Pas de « postérieur à toutes les autres » : une migration plus récente ne doit pas faire rougir ce test.
+    expect(readdirSync(RACINE)).toContain("20261207100000_pages_collaborateurs_v1b");
+    expect(NOM.slice(0, 14) > "20261207100000").toBe(true);
   });
   it("seulement des CREATE TABLE / CREATE (UNIQUE) INDEX IF NOT EXISTS, deux tables", () => {
     const ins = instructions(lire("migration.sql"));
