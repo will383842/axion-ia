@@ -82,6 +82,12 @@ const COMMON_DISALLOW = [
   "/*/appel?*utm_",
   "/*/appel?*ref=",
   "/*/appel/*?",
+  // H1 (exploration des robots, 2026-12) : `?_rsc=` / `&_rsc=` sont les requêtes
+  // de données de navigation (React Server Components) émises par le préfetch des
+  // <Link> ; ce ne sont pas des pages. Les variantes `?depuis=` de `/appel` restent
+  // explorables (liens du pied de page et de l'en-tête) : la canonique les consolide.
+  "/*?_rsc=",
+  "/*&_rsc=",
 ];
 
 // Audit GSC 2026-05-18 — "Bloquée par robots.txt" sur `/api/og?title=...`.

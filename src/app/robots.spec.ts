@@ -223,6 +223,51 @@ describe("robots.txt — piège à robots /appel (548 580 requêtes IA en 7 jour
   });
 });
 
+describe("robots.txt — H1 : requêtes ?_rsc= (bloquant)", () => {
+  it("laisse /fr/appel et ses variantes ?depuis= explorables (maillage vers la conversion)", () => {
+    for (const url of ["/fr/appel", "/fr/appel?depuis=pied", "/fr/appel?depuis=entete"]) {
+      expect(autorise(url), `${url} doit rester autorisée`).toBe(true);
+    }
+  });
+
+  it("interdit les requêtes ?_rsc= et &_rsc=", () => {
+    for (const url of ["/fr?_rsc=x", "/fr/blog?_rsc=x", "/fr/x?a=1&_rsc=y"]) {
+      expect(autorise(url), `${url} doit être interdit`).toBe(false);
+    }
+  });
+
+  it("n'interdit aucune page du plan du site (échantillon représentatif)", () => {
+    for (const url of [
+      "/fr",
+      "/fr/",
+      "/fr/a-propos",
+      "/fr/formations",
+      "/fr/blog",
+      "/fr/blog/un-article",
+      "/fr/actualites",
+      "/fr/guides",
+      "/fr/cas-concrets",
+      "/fr/centre-aide",
+      "/fr/faq",
+      "/fr/ressources",
+      "/fr/galerie",
+      "/fr/implantations",
+      "/fr/implantations/guadeloupe",
+      "/fr/observatoire-ia",
+      "/fr/appel",
+      "/fr/appel/formateur",
+      "/fr/contact",
+      "/fr/mentions-legales",
+      "/en/about",
+      "/llms.txt",
+      "/sitemap-index.xml",
+      "/api/markdown/blog/un-article",
+    ]) {
+      expect(autorise(url), `${url} doit rester autorisée`).toBe(true);
+    }
+  });
+});
+
 describe("robots.txt — images d'épingle (/image-bank/)", () => {
   const CHEMIN =
     "/image-bank/3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b/ia-btp-chiffrage-chantier-md.webp";
