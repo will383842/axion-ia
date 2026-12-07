@@ -383,6 +383,7 @@ type NomEtape =
   | "emails-argent-a-renvoyer"
   | "pages-equipe-fin-contrat"
   | "pages-equipe-invitations"
+  | "pages-equipe-rappels"
   | "a-verifier-en-retard"
   | "annonce-challenge"
   | "demandes-compte-expirees";
@@ -456,6 +457,14 @@ async function passer(
       async () => {
         const { passerInvitationsAutomatiques } = await import("./page-equipe-invitation");
         await passerInvitationsAutomatiques(maintenant);
+      },
+    ],
+    // [B4] Rappels à J+5 et J+12 de l'invitation, puis plus rien (éteint par défaut : `equipe.rappels`).
+    [
+      "pages-equipe-rappels",
+      async () => {
+        const { passerRappelsInvitation } = await import("./page-equipe-invitation");
+        await passerRappelsInvitation(maintenant);
       },
     ],
     // pt 10 : contrat signé par l'apporteur, pas contresigné depuis plus de 2 jours ouvrés.
