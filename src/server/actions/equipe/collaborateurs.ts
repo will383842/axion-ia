@@ -29,7 +29,8 @@ import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
-import { envoyerPageEnLigne, INFORMATION_DEMANDES_V1A } from "@/features/apporteurs-reseau/envois";
+import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
+import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
   effacerDefinitivement,
@@ -601,7 +602,7 @@ async function mettrePageEnLigneEnFile(e: {
       slug: e.slug,
       validatedAt: e.validatedAt,
       modifieeSurLeFond: await pageModifieeSurLeFond(e.memberId),
-      informationDemandes: INFORMATION_DEMANDES_V1A,
+      informationDemandes: await informationDemandesDe(e.apporteurId, e.validatedAt),
     });
     return r === "envoye" || r === "en-validation"
       ? "email_page_en_ligne"
