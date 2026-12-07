@@ -98,7 +98,7 @@ export default async function ApercuConsolePage({
   );
 
   return (
-    <main className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-4">
+    <div className="mx-auto w-full max-w-[1100px] space-y-4 px-4 py-4">
       <p role="status" className="bg-sand rounded-xl p-3 text-center font-bold">
         {"Aperçu de la page, tel qu'il sera publié. Cette page n'est pas publique."}
       </p>
@@ -120,6 +120,6 @@ export default async function ApercuConsolePage({
       ) : (
         <p>{"La fiche n'est pas encore assez complète pour être affichée."}</p>
       )}
-    </main>
+    </div>
   );
 }
