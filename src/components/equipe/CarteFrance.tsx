@@ -1,11 +1,11 @@
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
-import { localiserDansDepartement } from "@/lib/equipe/departements";
 import type { FichePublique } from "@/lib/equipe";
 import type { VilleConnue } from "@/lib/equipe";
 import { ENCART, ENCART_HAUT, preparerCarte, type Amas } from "./carte-donnees";
 import { jetonsDe, varCss } from "./couleurs-categorie";
 import { FOND_FRANCE_PATH } from "./fond-france";
 import { FormeCategorie } from "./FormeCategorie";
+import { libelleRole } from "./libelle-role";
 import { PastilleCategorie } from "./PastilleCategorie";
 import css from "./carte-mini-fiche.module.css";
 
@@ -102,12 +102,7 @@ function PointsDeAmas({
 
 /** Rôle de la petite fiche : un collaborateur du réseau est « Collaboratrice / Collaborateur Axion-IA.com » + lieu. */
 function roleMiniFiche(f: FichePublique): { role: string; lieu: string | null } {
-  if (f.categorie !== "apporteur")
-    return { role: CATEGORIES[f.categorie].libelleSingulier, lieu: null };
-  const base = `${f.accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`;
-  // Ville masquée (choix de la personne) : le département seul, jamais la ville.
-  const lieu = f.ville ? `à ${f.ville}` : localiserDansDepartement(f.departement);
-  return { role: lieu ? `${base} ${lieu}` : base, lieu: null };
+  return { role: libelleRole(f), lieu: null };
 }
 
 /**
@@ -244,7 +239,7 @@ export function CarteFrance({
 
   const cadre = (
     <div
-      className="border-border bg-bg mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border"
+      className="border-border bg-paper mx-auto w-full max-w-4xl overflow-hidden rounded-3xl border-2 shadow-sm"
       style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
     >
       <svg
@@ -257,7 +252,7 @@ export function CarteFrance({
       >
         <path
           d={FOND_FRANCE_PATH}
-          fill="var(--color-sage-soft)"
+          fill="var(--color-pep-creme-abricot)"
           stroke="var(--color-border)"
           strokeWidth="1.5"
           aria-hidden="true"
@@ -305,7 +300,7 @@ export function CarteFrance({
     <div>
       {miniFiches ? (
         // Le calque HTML est un FRÈRE du cadre (`overflow-hidden`), pas son enfant : la fiche n'est jamais rognée.
-        <div className="relative mx-auto w-full max-w-3xl">
+        <div className="relative mx-auto w-full max-w-4xl">
           {cadre}
           <div className={css.calque}>
             {[...metropole, ...outreMer].map((a) => (
@@ -318,21 +313,27 @@ export function CarteFrance({
       )}
 
       <ul
-        className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2"
+        className="mx-auto mt-5 flex max-w-4xl list-none flex-wrap justify-center gap-2 p-0"
         aria-label="Légende de la carte"
       >
         {d.parCategorie
           .slice()
           .sort((a, b) => CATEGORIES[a.categorie].ordreHub - CATEGORIES[b.categorie].ordreHub)
           .map(({ categorie, nombre }) => (
-            <li key={categorie} className="text-fg flex items-center gap-2 text-sm">
+            <li
+              key={categorie}
+              className="text-fg bg-paper border-border flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm"
+            >
               <PastilleCategorie categorie={categorie} pluriel />
               <span className="text-fg-soft">({nombre})</span>
             </li>
           ))}
       </ul>
 
-      <div id="equipe-liste" className="mx-auto mt-8 max-w-3xl scroll-mt-24">
+      <div
+        id="equipe-liste"
+        className="mx-auto mt-8 grid max-w-4xl scroll-mt-24 gap-x-8 gap-y-2 min-[700px]:grid-cols-2"
+      >
         {d.regions.map((r) => (
           <div key={r.cle} id={r.ancre} className="mt-4 scroll-mt-24">
             <h3 className="text-fg text-base font-semibold">{r.libelle}</h3>

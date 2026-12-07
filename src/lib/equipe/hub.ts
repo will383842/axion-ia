@@ -91,9 +91,13 @@ export function construireHubEquipe(
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
   const vus = new Set(statiques.map((f) => f.slug));
   for (const m of membres) {
-    const publique = fichePublique(ficheDepuisMembre(m).fiche);
-    if (!publique || publique.slug !== m.slug || vus.has(publique.slug)) continue;
-    vus.add(publique.slug);
+    const { fiche, contenu } = ficheDepuisMembre(m);
+    const base = fichePublique(fiche);
+    if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
+    vus.add(base.slug);
+    // Phrase de la carte de personne (hub) : l'intitulé de la fiche, quand elle en a un.
+    const ligne = contenu.v2?.intitule?.trim();
+    const publique = ligne ? { ...base, ligneCarte: ligne } : base;
     deLaBase.push({ fiche: publique, indexable: evaluerIndexabilite(m).indexable });
   }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
