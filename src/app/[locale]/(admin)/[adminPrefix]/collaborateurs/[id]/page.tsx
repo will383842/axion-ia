@@ -7,6 +7,7 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
@@ -52,7 +53,8 @@ export default async function CollaborateurPage({
   });
   const information = await lireInformation(m.id);
   const controle = m.status === "publie" ? await lireControle(m.id) : null;
-  const initial = ficheInitiale(m);
+  const similarite = (await lireSimilarites([m.id])).get(m.id) ?? null;
+  const initial = ficheInitiale(m, similarite);
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (

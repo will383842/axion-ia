@@ -52,7 +52,7 @@ const COPY = {
     preview:
       "Votre dossier est bien arrivé. Prochaine étape : réservez votre échange de 15 minutes en visio.",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
-    body: "Merci d'avoir pris ces quelques minutes : votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA est bien arrivée, et elle sera lue avec attention — c'est promis, pas par un robot.",
+    body: "Merci d'avoir pris ces quelques minutes : votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com est bien arrivée, et elle sera lue avec attention — c'est promis, pas par un robot.",
     // 11/11/2026, Williams : ni délai, ni promesse de réponse — la personne
     // choisit elle-même son créneau, avec le bouton du message.
     next: "Prochaine étape : un échange de 15 minutes en visio pour faire connaissance, sans engagement. Choisissez vous-même le créneau qui vous arrange avec le bouton ci-dessous.",
@@ -64,7 +64,7 @@ const COPY = {
     title: "We received your application",
     preview: "Your file has arrived. Next step: book your 15-minute video call.",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
-    body: "Thanks for taking a few minutes: your application to join Axion-IA's network of business introducers has arrived, and it will be read carefully — by a human, promise.",
+    body: "Thanks for taking a few minutes: your application to join Axion-IA.com's network of business introducers has arrived, and it will be read carefully — by a human, promise.",
     next: "Next step: a 15-minute video call to get acquainted, with no commitment. Pick the time that suits you with the button below.",
     spam: "Check your spam folder: our emails sometimes end up there.",
     cta: "Book your 15-minute call",
