@@ -7,7 +7,12 @@
 import { REFERENTS_IA } from "@/lib/analytics/referents-ia-pur";
 
 import { classerOrigine, cheminSeul } from "./referents";
-import type { LignePagePlausible, ResultatPlausible } from "./types";
+import type {
+  LignePageArrivee,
+  LignePagePlausible,
+  ResultatPagesArrivee,
+  ResultatPlausible,
+} from "./types";
 
 type Env = Readonly<Record<string, string | undefined>>;
 type Fetcheur = (url: string, init: RequestInit) => Promise<Response>;
@@ -140,4 +145,115 @@ export async function lirePlausible(
     // Motif fixe : ni la clé, ni l'URL, ni le corps de la réponse.
     return { statut: "indisponible", raison: "plausible_injoignable" };
   }
+}
+
+// ── C7b : pages d'ARRIVÉE sur 28 jours (même module, même clé, même hôte que ci-dessus) ──────────
+
+/** Source que Plausible donne aux visites sans référent. */
+const SOURCE_DIRECTE = /^direct(\s*\/\s*none)?$/i;
+/** Page de réservation dont on compte les passages (visiteurs ayant vu cette page pendant leur visite). */
+export const PAGE_APPEL = "/fr/appel";
+
+/**
+ * Lignes `[page d'arrivée, source, référent]` (métrique : visites) → une ligne par page, triée par
+ * visites. `versAppel` : visiteurs par page d'arrivée passés par /fr/appel, ou `null` si leur requête
+ * n'a pas répondu (une page absente d'une réponse reçue vaut un vrai 0).
+ */
+export function agregerPagesArrivee(
+  rows: unknown,
+  versAppel: ReadonlyMap<string, number> | null,
+): LignePageArrivee[] {
+  const m = new Map<
+    string,
+    { google: number; bing: number; ia: number; direct: number; autres: number; total: number }
+  >();
+  for (const l of lignes(rows)) {
+    const page = cheminSeul(dim(l, 0));
+    if (!page) continue;
+    const source = dim(l, 1).trim();
+    const referent = dim(l, 2).trim();
+    const o = classerOrigine(source, referent);
+    const c = m.get(page) ?? { google: 0, bing: 0, ia: 0, direct: 0, autres: 0, total: 0 };
+    const v = met(l, 0);
+    if (o) c[o.origine] += v;
+    else if (source === "" ? referent === "" : SOURCE_DIRECTE.test(source)) c.direct += v;
+    else c.autres += v;
+    c.total += v;
+    m.set(page, c);
+  }
+  return [...m.entries()]
+    .map(([page, c]) => ({ page, ...c, versAppel: versAppel ? (versAppel.get(page) ?? 0) : null }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, PAGES_MAX_PLAUSIBLE);
+}
+
+/**
+ * Deux requêtes sur 28 jours : (1) `visit:entry_page × visit:source × visit:referrer`, SANS filtre
+ * (le direct y est compris) ; (2) `visit:entry_page` en visiteurs, filtrée `event:page is /fr/appel`.
+ * La (1) en échec → indisponible ; la (2) en échec → les arrivées restent, `versAppel` vaut `null`.
+ */
+export async function lirePagesArrivee28j(
+  env: Env = process.env,
+  appel: Fetcheur = (u, i) => fetch(u, i),
+): Promise<ResultatPagesArrivee> {
+  const cle = env["PLAUSIBLE_API_KEY"];
+  const site = env["PLAUSIBLE_SITE_ID"];
+  if (!cle || !site) return { statut: "indisponible", raison: "plausible_non_configure" };
+  const api = (env["NEXT_PUBLIC_PLAUSIBLE_API_URL"] ?? "https://plausible.axion-ia.com").replace(
+    /\/+$/,
+    "",
+  );
+  const post = async (corps: unknown): Promise<unknown> => {
+    const res = await appel(`${api}/api/v2/query`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
+      body: JSON.stringify(corps),
+      signal: AbortSignal.timeout(DELAI_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`http_${res.status}`);
+    return ((await res.json()) as { results?: unknown }).results ?? [];
+  };
+  let arrivees: unknown;
+  try {
+    arrivees = await post({
+      site_id: site,
+      metrics: ["visits"],
+      date_range: "28d",
+      dimensions: ["visit:entry_page", "visit:source", "visit:referrer"],
+      pagination: { limit: 1000, offset: 0 },
+    });
+  } catch {
+    // Motif fixe : ni la clé, ni l'URL, ni le corps de la réponse.
+    return { statut: "indisponible", raison: "plausible_injoignable" };
+  }
+  let versAppel: Map<string, number> | null = null;
+  try {
+    const r = await post({
+      site_id: site,
+      metrics: ["visitors"],
+      date_range: "28d",
+      dimensions: ["visit:entry_page"],
+      filters: [["is", "event:page", [PAGE_APPEL]]],
+      pagination: { limit: 1000, offset: 0 },
+    });
+    versAppel = new Map();
+    for (const l of lignes(r)) {
+      const p = cheminSeul(dim(l, 0));
+      if (p) versAppel.set(p, (versAppel.get(p) ?? 0) + met(l, 0));
+    }
+  } catch {
+    versAppel = null;
+  }
+  return { statut: "ok", pages: agregerPagesArrivee(arrivees, versAppel) };
+}
+
+/** Les pages d'arrivée d'un instantané relu ; un ancien instantané (sans le champ) → indisponible, jamais 0. */
+export function pagesArriveeDeLInstantane(instantane: unknown): ResultatPagesArrivee {
+  const v =
+    instantane && typeof instantane === "object"
+      ? (instantane as { pagesArrivee28j?: unknown }).pagesArrivee28j
+      : undefined;
+  if (v && typeof v === "object" && "statut" in v) return v as ResultatPagesArrivee;
+  return { statut: "indisponible", raison: "instantane_ancien" };
 }

@@ -8,7 +8,7 @@
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { enDate, enJour, ajouterJours } from "../ingestion/dates";
 import { signalerModificationsIndexNow, type IssueIndexNow } from "./indexnow";
-import { lirePlausible } from "./plausible";
+import { lirePagesArrivee28j, lirePlausible } from "./plausible";
 import { lireSentry } from "./sentry";
 import type { InstantaneSourcesSite } from "./types";
 
@@ -54,8 +54,17 @@ export async function tacheSourcesSite(deps: {
     // Sans la liste, l'alerte n'a rien à comparer : les chiffres Sentry restent écrits.
   }
 
-  const [plausible, sentry] = await Promise.all([lirePlausible(), lireSentry(indexes)]);
-  const valeur: InstantaneSourcesSite = { calculeLe: maintenant.toISOString(), plausible, sentry };
+  const [plausible, pagesArrivee28j, sentry] = await Promise.all([
+    lirePlausible(),
+    lirePagesArrivee28j(),
+    lireSentry(indexes),
+  ]);
+  const valeur: InstantaneSourcesSite = {
+    calculeLe: maintenant.toISOString(),
+    plausible,
+    pagesArrivee28j,
+    sentry,
+  };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_INSTANTANE_SOURCES_SITE },
