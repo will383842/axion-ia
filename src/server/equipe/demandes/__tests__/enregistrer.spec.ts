@@ -1,0 +1,191 @@
+/**
+ * @vitest-environment node
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  create: vi.fn(),
+  findUnique: vi.fn(),
+  evenement: vi.fn(),
+  avenant: vi.fn(),
+  apporteur: vi.fn(),
+  interrupteur: vi.fn(),
+  information: vi.fn(),
+  opposee: vi.fn(),
+  libre: vi.fn(),
+}));
+
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    teamMemberDemande: { create: h.create, findUnique: h.findUnique },
+    teamMemberEvent: { create: h.evenement },
+    teamPageAvenant: { findFirst: h.avenant },
+    apporteurReseau: { findUnique: h.apporteur },
+  },
+}));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { informerCollaborateur: "equipe.informer_collaborateur" },
+  interrupteurEquipeActif: h.interrupteur,
+}));
+vi.mock("../reglages", () => ({ lireInformation: h.information }));
+vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
+vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
+
+import { enregistrerDemandePage, type ArgsEnregistrerDemandePage } from "../enregistrer";
+
+const SIRET = "73282932000074";
+const args = (sur: Partial<ArgsEnregistrerDemandePage> = {}): ArgsEnregistrerDemandePage => ({
+  submissionId: "11111111-1111-4111-8111-111111111111",
+  membre: {
+    id: "22222222-2222-4222-8222-222222222222",
+    slug: "marie-lyon",
+    prenom: "Marie",
+    apporteurReseauId: "33333333-3333-4333-8333-333333333333",
+    publicationConsentVersion: "team-publication-apporteur-v2",
+  },
+  siret: SIRET,
+  rappelSouhaite: true,
+  contact: { nom: "Paul Martin", email: "paul@example.invalid", telephone: "0600000000" },
+  message: "Bonjour, une question confidentielle.",
+  ville: "Lyon",
+  entreprise: "Martin SARL",
+  ...sur,
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.interrupteur.mockResolvedValue(true);
+  h.information.mockResolvedValue({ etat: "active", motif: null, depuisAt: null });
+  h.apporteur.mockResolvedValue({ email: "marie@example.invalid" });
+  h.opposee.mockResolvedValue(false);
+  h.libre.mockResolvedValue(true);
+  h.avenant.mockResolvedValue({ id: "avenant-1" });
+  h.create.mockResolvedValue({ id: "demande-1", transmiseAt: null });
+  h.evenement.mockResolvedValue({});
+});
+
+describe("enregistrerDemandePage [E2]", () => {
+  it("crée une ligne : motif, SIREN, avenant ; fenetreFinAt jamais posé ; informe vaut false", async () => {
+    const r = await enregistrerDemandePage(args());
+    expect(r).toEqual({ informe: false });
+    expect(h.create).toHaveBeenCalledTimes(1);
+    const data = h.create.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      submissionId: "11111111-1111-4111-8111-111111111111",
+      memberId: "22222222-2222-4222-8222-222222222222",
+      apporteurId: "33333333-3333-4333-8333-333333333333",
+      siret: SIRET,
+      siren: "732829320",
+      rappelSouhaite: true,
+      informe: "avec_coordonnees",
+      avenantPageId: "avenant-1",
+    });
+    expect(data).not.toHaveProperty("fenetreFinAt");
+    expect(data).not.toHaveProperty("transmiseAt");
+  });
+
+  it("l'événement « demande.recue » ne porte aucun nom, adresse ni message", async () => {
+    await enregistrerDemandePage(args());
+    const ev = h.evenement.mock.calls[0]![0].data;
+    expect(ev).toEqual({
+      memberId: "22222222-2222-4222-8222-222222222222",
+      action: "demande.recue",
+      actor: "systeme",
+      details: { demandeId: "demande-1", informe: "avec_coordonnees" },
+    });
+    const brut = JSON.stringify(ev);
+    for (const secret of ["Paul", "Martin", "example.invalid", "confidentielle", "0600000000"]) {
+      expect(brut).not.toContain(secret);
+    }
+  });
+
+  it("deuxième appel pour la même demande : P2002 absorbé, aucune seconde ligne", async () => {
+    h.create.mockRejectedValueOnce({ code: "P2002" });
+    h.findUnique.mockResolvedValue({ transmiseAt: null });
+    expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
+    expect(h.findUnique).toHaveBeenCalledWith({
+      where: { submissionId: "11111111-1111-4111-8111-111111111111" },
+      select: { transmiseAt: true },
+    });
+    expect(h.evenement).not.toHaveBeenCalled();
+  });
+
+  it("après P2002, une ligne déjà transmise rend informe: true", async () => {
+    h.create.mockRejectedValueOnce({ code: "P2002" });
+    h.findUnique.mockResolvedValue({ transmiseAt: new Date() });
+    expect(await enregistrerDemandePage(args())).toEqual({ informe: true });
+  });
+
+  it("une autre erreur d'écriture remonte", async () => {
+    h.create.mockRejectedValueOnce(new Error("base"));
+    await expect(enregistrerDemandePage(args())).rejects.toThrow("base");
+  });
+
+  it("contrôle de l'entreprise impossible : sans coordonnées, aucun avenant lié", async () => {
+    h.libre.mockResolvedValue(null);
+    await enregistrerDemandePage(args());
+    const data = h.create.mock.calls[0]![0].data;
+    expect(data.informe).toBe("sans_coordonnees_deja_suivie");
+    expect(data).not.toHaveProperty("avenantPageId");
+    expect(h.avenant).not.toHaveBeenCalled();
+  });
+
+  it("sans SIRET : aucun contrôle d'entreprise, ligne sans siret ni siren", async () => {
+    await enregistrerDemandePage(args({ siret: null }));
+    expect(h.libre).not.toHaveBeenCalled();
+    const data = h.create.mock.calls[0]![0].data;
+    expect(data).toMatchObject({
+      informe: "sans_coordonnees_sans_siret",
+      siret: null,
+      siren: null,
+    });
+  });
+
+  it("accord v1 : non envoyé (accord manquant)", async () => {
+    await enregistrerDemandePage(
+      args({
+        membre: { ...args().membre, publicationConsentVersion: "team-publication-apporteur-v1" },
+      }),
+    );
+    expect(h.create.mock.calls[0]![0].data.informe).toBe("non_envoye_accord_manquant");
+  });
+
+  it("pause : non envoyé (pause) ; interrupteur éteint : non envoyé (interrupteur)", async () => {
+    h.information.mockResolvedValue({ etat: "pause", motif: "fin_de_contrat", depuisAt: null });
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data.informe).toBe("non_envoye_pause");
+    h.interrupteur.mockResolvedValue(false);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[1]![0].data.informe).toBe("non_envoye_interrupteur");
+  });
+
+  it("opposition, adresse illisible ou dossier absent : non envoyé (opposition)", async () => {
+    h.opposee.mockResolvedValue(true);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[0]![0].data.informe).toBe("non_envoye_opposition");
+    h.opposee.mockResolvedValue(false);
+    h.apporteur.mockResolvedValue(null);
+    await enregistrerDemandePage(args());
+    expect(h.create.mock.calls[1]![0].data.informe).toBe("non_envoye_opposition");
+    await enregistrerDemandePage(args({ membre: { ...args().membre, apporteurReseauId: null } }));
+    expect(h.create.mock.calls[2]![0].data.informe).toBe("non_envoye_opposition");
+  });
+
+  it("table de l'avenant absente : la demande est quand même écrite, sans avenant", async () => {
+    h.avenant.mockRejectedValue({ code: "P2021" });
+    await enregistrerDemandePage(args());
+    const data = h.create.mock.calls[0]![0].data;
+    expect(data.informe).toBe("avec_coordonnees");
+    expect(data).not.toHaveProperty("avenantPageId");
+  });
+
+  it("l'adresse testée pour l'opposition est celle du dossier du collaborateur", async () => {
+    await enregistrerDemandePage(args());
+    expect(h.opposee).toHaveBeenCalledWith("marie@example.invalid");
+    expect(h.apporteur).toHaveBeenCalledWith({
+      where: { id: "33333333-3333-4333-8333-333333333333" },
+      select: { email: true },
+    });
+  });
+});

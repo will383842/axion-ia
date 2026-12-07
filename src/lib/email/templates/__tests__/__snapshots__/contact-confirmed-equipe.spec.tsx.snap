@@ -1,0 +1,43 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`contact-confirmed [E2] > sans \`equipe\` : texte actuel inchangé (instantané) 1`] = `
+" 
+
+https://axion-ia.com
+
+Le partenaire IA de bout en bout des PME
+
+
+MESSAGE BIEN REÇU
+
+Votre message est bien arrivé. Nous revenons vers vous.
+
+Référence : 11111111-1111-4111-8111-111111111111
+
+Bonjour Monsieur Martin,
+Pour les sujets urgents (intervention sous 7 jours), réservez directement un appel avec nous.
+
+Si vous n'êtes pas à l'origine de ce message, ignorez-le ou répondez-nous : nous effaçons vos données.
+
+Réserver un appel  → https://axion-ia.com/fr/appel?depuis=email-contact
+
+Le bouton ne fonctionne pas ? Copiez cette adresse :
+https://axion-ia.com/fr/appel?depuis=email-contact
+
+Une question ? Répondez simplement à cet e-mail — il arrive directement chez nous, et c'est un humain qui lit.
+
+L'équipe Axion-IA
+Vous entendez parler d’IA partout et ne savez plus par où commencer ? On fait le tri, et on s’en occupe pour vous, de bout en bout.
+Audit IA · Implémentation de systèmes automatisés · Formation · Coaching 1-to-1
+Prendre rendez-vous https://axion-ia.com/fr/appel?depuis=email&utm_source=email&utm_medium=cycle&utm_content=signature · LinkedIn https://www.linkedin.com/company/axion-ia-france
+
+Axion-IA — LinkedIn https://www.linkedin.com/company/axion-ia-france · Facebook https://www.facebook.com/axioniacom · X https://x.com/AxionIAFrance — Williams Jullin : LinkedIn https://www.linkedin.com/in/williamsjullin/
+
+AXION IA SAS · SAS française
+
+SIREN 108018631 · TVA FR51108018631 · NDA 84381100438
+Cet enregistrement ne vaut pas agrément de l'État.
+Contact : contact@axion-ia.com
+© 2026 AXION IA SAS — Tous droits réservés.
+Ne plus recevoir de sollicitations commerciales d'Axion-IA https://axion-ia.com/fr/opposition?jeton=exemple"
+`;

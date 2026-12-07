@@ -25,9 +25,21 @@ import { ENTITE_MESSAGE, GABARITS_ACCUSE_MESSAGE } from "@/lib/contact/accuse-at
 import { lireIdentiteDetails } from "@/server/contact/identite-contact";
 import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
+import { accordDe } from "@/lib/equipe/depuis-membre";
+import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 
 /** Clé de `Submission.details` qui porte le gabarit d'un accusé différé. */
 export const CLE_ACCUSE_DIFFERE = "accuseDiffere";
+
+/** [E2] Ce que l'accusé fusionné sait de la page d'où vient la demande (aucune coordonnée). */
+export interface EquipeAccuse {
+  readonly prenom: string;
+  readonly accord?: "f" | "m";
+  readonly informe: boolean;
+  readonly rappelSouhaite: boolean;
+  /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
+  readonly depuis: string;
+}
 
 export interface DonneesAccuseContact {
   readonly nom: string;
@@ -42,6 +54,8 @@ export interface DonneesAccuseContact {
   readonly civilite?: string | null | undefined;
   readonly prenom?: string | null | undefined;
   readonly nomFamille?: string | null | undefined;
+  /** [E2] Demande venue de la page d'un collaborateur. */
+  readonly equipe?: EquipeAccuse | undefined;
 }
 
 /** La charge utile de l'accusé — UNE forme, pour l'envoi immédiat et le différé. */
@@ -68,7 +82,52 @@ export function payloadAccuseContact(d: DonneesAccuseContact): Record<string, un
     ...(d.piecesJointesRecues && d.piecesJointesRecues > 0
       ? { piecesJointesRecues: d.piecesJointesRecues }
       : {}),
+    // Un ancien worker ignore ce champ et envoie le texte actuel : rien de faux.
+    ...(d.equipe ? { equipe: d.equipe } : {}),
   };
+}
+
+/** Accord de la personne (réponse « collaboratrice / collaborateur »), ou rien. */
+export async function accordDuMembre(memberId: string): Promise<"f" | "m" | undefined> {
+  try {
+    const m = await prisma.teamMember.findUnique({
+      where: { id: memberId },
+      select: { categoryAnswers: true },
+    });
+    const a = m ? accordDe({ categoryAnswers: m.categoryAnswers }) : "n";
+    return a === "f" || a === "m" ? a : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * [E2] Reconstruit `equipe` depuis la demande en base (accusé différé). Ligne absente ou erreur :
+ * `undefined`, donc le texte actuel.
+ */
+async function equipeDepuisLaDemande(submissionId: string): Promise<EquipeAccuse | undefined> {
+  try {
+    const d = await prisma.teamMemberDemande.findUnique({
+      where: { submissionId },
+      select: { memberId: true, rappelSouhaite: true, transmiseAt: true },
+    });
+    if (!d) return undefined;
+    const m = await prisma.teamMember.findUnique({
+      where: { id: d.memberId },
+      select: { firstName: true, slug: true, categoryAnswers: true },
+    });
+    if (!m || !m.firstName) return undefined;
+    const a = accordDe({ categoryAnswers: m.categoryAnswers });
+    return {
+      prenom: m.firstName,
+      ...(a === "f" || a === "m" ? { accord: a } : {}),
+      informe: d.transmiseAt !== null,
+      rappelSouhaite: d.rappelSouhaite,
+      depuis: depuisEmailEquipe(m.slug),
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 function texte(v: unknown): string | null {
@@ -110,6 +169,7 @@ export async function envoyerAccuseDiffere(submissionId: string): Promise<boolea
   });
   const type = texte(details["unifiedType"]) ?? "autre";
   const identite = lireIdentiteDetails(details);
+  const equipe = details["equipe"] ? await equipeDepuisLaDemande(submissionId) : undefined;
   const res = await enqueueEmail(
     gabarit as EmailJobName,
     email,
@@ -126,6 +186,7 @@ export async function envoyerAccuseDiffere(submissionId: string): Promise<boolea
       civilite: identite.civilite,
       prenom: identite.prenom,
       nomFamille: identite.nomFamille,
+      equipe,
     }),
     {
       entityType: ENTITE_MESSAGE,

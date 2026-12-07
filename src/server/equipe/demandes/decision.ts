@@ -1,0 +1,42 @@
+/**
+ * [E2] Décision d'informer le collaborateur d'une demande venue de sa page (module PUR).
+ * Prise une seule fois, côté application, jamais dans le worker. Dans le doute : aucune coordonnée.
+ */
+
+export type Informe =
+  | "avec_coordonnees"
+  | "sans_coordonnees_deja_suivie"
+  | "sans_coordonnees_sans_siret"
+  | "non_envoye_pause"
+  | "non_envoye_accord_manquant"
+  | "non_envoye_interrupteur"
+  | "non_envoye_opposition"
+  | "non_envoye_erreur";
+
+export interface EntreeDecision {
+  interrupteurInformer: boolean;
+  reglage: "active" | "pause";
+  accordV2: boolean;
+  opposeCollaborateur: boolean;
+  siret: string | null;
+  /** `null` = contrôle impossible : compte comme « non libre ». */
+  entrepriseLibre: boolean | null;
+}
+
+/** Jamais `non_envoye_erreur` : ce motif est posé à l'envoi (E4b). */
+export function decisionInformation(e: EntreeDecision): {
+  motif: Informe;
+  avecCoordonnees: boolean;
+} {
+  if (!e.interrupteurInformer) return { motif: "non_envoye_interrupteur", avecCoordonnees: false };
+  if (e.reglage === "pause") return { motif: "non_envoye_pause", avecCoordonnees: false };
+  if (!e.accordV2) return { motif: "non_envoye_accord_manquant", avecCoordonnees: false };
+  if (e.opposeCollaborateur) return { motif: "non_envoye_opposition", avecCoordonnees: false };
+  if (e.siret === null || e.siret === "") {
+    return { motif: "sans_coordonnees_sans_siret", avecCoordonnees: false };
+  }
+  if (e.entrepriseLibre !== true) {
+    return { motif: "sans_coordonnees_deja_suivie", avecCoordonnees: false };
+  }
+  return { motif: "avec_coordonnees", avecCoordonnees: true };
+}

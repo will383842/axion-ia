@@ -1,6 +1,9 @@
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const chemin = vi.hoisted(() => ({ valeur: "/fr/p/collaborateurs/m1" }));
+vi.mock("next/navigation", () => ({ usePathname: () => chemin.valeur }));
+
 const enregistrer = vi.fn();
 vi.mock("@/server/actions/equipe/textes", () => ({
   enregistrerTexteDeWill: (...a: unknown[]) => enregistrer(...a),
@@ -102,5 +105,32 @@ describe("TextesDeLaPage", () => {
       `${jourMoisHeure("2026-12-05T12:00:00Z")} — autre_geste — u2`,
     ]);
     expect(items[0]).toMatch(/^05\/12 11h30 /);
+  });
+
+  it("[CON-1c] lien « Voir l'aperçu de la page » en nouvel onglet, en haut et après un enregistrement, sans iframe", async () => {
+    enregistrer.mockResolvedValue({ ok: true });
+    const { container } = rendre();
+    const liens = () =>
+      [...container.querySelectorAll("a")].filter(
+        (a) => a.textContent === "Voir l'aperçu de la page",
+      );
+    expect(liens()).toHaveLength(1);
+    expect(liens()[0]!.getAttribute("href")).toBe("/fr/p/collaborateurs/m1/apercu");
+    expect(liens()[0]!.getAttribute("target")).toBe("_blank");
+    expect(liens()[0]!.getAttribute("rel")).toContain("noopener");
+    expect(liens()[0]!.className).toContain("min-h-[44px]");
+    expect(container.querySelector("a")).toBe(liens()[0]); // en haut
+    fireEvent.click(container.querySelector('[data-question="chemin_ia"] button')!);
+    await waitFor(() => expect(liens().length).toBeGreaterThan(1));
+    expect(container.querySelectorAll("iframe")).toHaveLength(0);
+  });
+
+  it("[CON-1c] depuis « À valider » (chemin différent), le lien reste celui de la fiche", () => {
+    chemin.valeur = "/fr/p/collaborateurs/a-valider";
+    const { container } = rendre();
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      "/fr/p/collaborateurs/m1/apercu",
+    );
+    chemin.valeur = "/fr/p/collaborateurs/m1";
   });
 });
