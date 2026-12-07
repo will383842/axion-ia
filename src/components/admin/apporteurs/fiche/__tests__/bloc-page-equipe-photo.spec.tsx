@@ -7,6 +7,10 @@ vi.mock("@/server/actions/equipe/apporteur-fiche-equipe", () => ({
   retirerPhotoApporteurAction: retirer,
   relierFicheEquipeAction: vi.fn(),
 }));
+vi.mock("@/server/actions/equipe/page-equipe-invitation", () => ({
+  inviterACreerSaPageAction: vi.fn(),
+  demanderNouvelAccordAction: vi.fn(),
+}));
 
 import { BlocPageEquipe } from "../BlocPageEquipe";
 import type { PageEquipeDeLApporteur } from "@/features/apporteurs-reseau/page-equipe-console";

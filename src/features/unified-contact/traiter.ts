@@ -59,7 +59,13 @@ import {
   PlafondStockageAtteint,
   type EnvoisOuverts,
 } from "@/server/contact/pieces-jointes";
-import { CLE_ACCUSE_DIFFERE, payloadAccuseContact } from "@/server/contact/accuse-contact";
+import {
+  CLE_ACCUSE_DIFFERE,
+  accordDuMembre,
+  payloadAccuseContact,
+  type EquipeAccuse,
+} from "@/server/contact/accuse-contact";
+import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
 
 /** Rattachement à la page d'un collaborateur, décidé côté serveur (jamais lu du navigateur). */
 export interface EquipeResolue {
@@ -333,7 +339,9 @@ export async function traiterContactUnifie(
           // elles vont arriver, le gabarit de l'accusé qui les attendra.
           ...(annonce.nombre > 0 ? { piecesJointesAnnoncees: annonce.nombre } : {}),
           ...(motifSansEnvoi ? { piecesJointesNonRecues: motifSansEnvoi } : {}),
-          ...(envoisPossibles ? { [CLE_ACCUSE_DIFFERE]: emailTemplateFor(data.type) } : {}),
+          ...(envoisPossibles
+            ? { [CLE_ACCUSE_DIFFERE]: equipe ? "contact-confirmed" : emailTemplateFor(data.type) }
+            : {}),
           ...(Object.keys(funnel).length > 0 ? { funnel: funnel as unknown as object } : {}),
           // Aucune donnée du collaborateur ici : seulement son slug public.
           ...(equipe
@@ -469,6 +477,8 @@ export async function traiterContactUnifie(
       ...(data.timingWeeks ? { timingWeeks: data.timingWeeks } : {}),
       ...(data.subType ? { subType: data.subType } : {}),
       ...(data.source ? { source: data.source } : {}),
+      // Demande venue d'une page de collaborateur : la ligne « Page de » du salon « Clients ».
+      ...(equipe ? { pageDe: `Page de ${equipe.prenom}` } : {}),
       // Le type de demande en clair, pour toutes les catégories (« Formation
       // IA » et « Coaching 1 to 1 » partagent INTERVENTION_REQUEST_SUBMITTED).
       formType: data.type,
@@ -509,8 +519,20 @@ export async function traiterContactUnifie(
     // reçus) — cf. `server/contact/accuse-contact.ts`. Sinon, il part maintenant.
     try {
       if (!envoiPieces) {
+        // Demande venue d'une page : toujours l'accusé fusionné, quel que soit le type (E2).
+        let equipeAccuse: EquipeAccuse | undefined;
+        if (equipe && issueEquipe) {
+          const accord = await accordDuMembre(equipe.memberId);
+          equipeAccuse = {
+            prenom: equipe.prenom,
+            ...(accord ? { accord } : {}),
+            informe: issueEquipe.informe,
+            rappelSouhaite: issueEquipe.rappelSouhaite,
+            depuis: depuisEmailEquipe(equipe.slug),
+          };
+        }
         await enqueueEmail(
-          emailTemplateFor(data.type),
+          equipe ? "contact-confirmed" : emailTemplateFor(data.type),
           data.email,
           locale,
           payloadAccuseContact({
@@ -522,6 +544,7 @@ export async function traiterContactUnifie(
             subType: data.subType,
             size: data.companySize,
             industry: data.companySector,
+            equipe: equipeAccuse,
           }),
           // 🔑 L'entité liée (2026-09-18) : la fiche du message dit alors EXACTEMENT
           // si l'accusé est parti — cf. `admin-submissions/accuse-reception.ts`.

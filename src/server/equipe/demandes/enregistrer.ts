@@ -1,10 +1,19 @@
 /**
- * Point d'appel de l'enregistrement d'une demande venue d'une page de collaborateur.
+ * [E2] Enregistrement d'une demande venue d'une page de collaborateur.
  *
- * [E1a] Corps provisoire : la signature est celle que la fiche E2 reprend à l'identique et
- * remplace. Rien n'est écrit ni envoyé ici ; `informe` vaut toujours `false`, de sorte
- * qu'aucun écran ne affirme une information qui n'a pas eu lieu.
+ * Une ligne `team_member_demandes` par `Submission` ; la décision « informer, avec ou sans
+ * coordonnées » est prise ICI, une seule fois, côté application. Rien n'est envoyé : l'e-mail au
+ * collaborateur relève d'E4b (`transmiseAt` reste vide, donc `informe` vaut `false` à l'écran et
+ * dans l'accusé tant qu'E4b n'est pas en ligne). `fenetreFinAt` n'est jamais posé ici (E9b).
  */
+import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { estOpposee } from "@/server/email/opposition";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { decisionInformation, type Informe } from "./decision";
+import { entrepriseLibre } from "./entreprise-libre";
+import { lireInformation } from "./reglages";
 
 export interface MembreDemande {
   id: string;
@@ -20,14 +29,108 @@ export interface ArgsEnregistrerDemandePage {
   /** 14 chiffres validés, ou `null`. */
   siret: string | null;
   rappelSouhaite: boolean;
+  /** Non stocké ici : seulement pour l'e-mail d'E4b. */
   contact: { nom: string; email: string; telephone: string | null };
+  /** Non stocké ici. */
   message: string;
   ville: string | null;
+  /** Non stocké ici. */
   entreprise: string | null;
 }
 
+function codeErreur(e: unknown): string | undefined {
+  const code = (e as { code?: unknown } | null)?.code;
+  return typeof code === "string" ? code : undefined;
+}
+
+/** Adresse du collaborateur = e-mail du dossier `ApporteurReseau` (jamais `contactEmailEnc`). */
+async function collaborateurOppose(apporteurId: string | null): Promise<boolean> {
+  // Pas de dossier, adresse illisible ou contrôle impossible : dans le doute, on n'écrit pas.
+  if (!apporteurId) return true;
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: apporteurId },
+      select: { email: true },
+    });
+    const adresse = a ? decryptPii(a.email) : null;
+    if (!adresse) return true;
+    return await estOpposee(adresse);
+  } catch {
+    return true;
+  }
+}
+
+async function avenantAccepte(apporteurId: string | null): Promise<string | null> {
+  if (!apporteurId) return null;
+  try {
+    const a = await prisma.teamPageAvenant.findFirst({
+      where: { apporteurId, statut: "accepte" },
+      select: { id: true },
+    });
+    return a?.id ?? null;
+  } catch {
+    // P2021 (table absente) ou toute autre erreur : aucun avenant.
+    return null;
+  }
+}
+
 export async function enregistrerDemandePage(
-  _args: ArgsEnregistrerDemandePage,
+  args: ArgsEnregistrerDemandePage,
+  maintenant: Date = new Date(),
 ): Promise<{ informe: boolean }> {
-  return { informe: false };
+  const { membre, submissionId, siret } = args;
+
+  const [interrupteurInformer, etat, opposeCollaborateur] = await Promise.all([
+    interrupteurEquipeActif(CLES_EQUIPE.informerCollaborateur),
+    lireInformation(membre.id),
+    collaborateurOppose(membre.apporteurReseauId),
+  ]);
+  const libre = siret ? await entrepriseLibre(siret, maintenant) : null;
+
+  const { motif, avecCoordonnees } = decisionInformation({
+    interrupteurInformer,
+    reglage: etat.etat,
+    accordV2: aAccordPageV2(membre),
+    opposeCollaborateur,
+    siret,
+    entrepriseLibre: libre,
+  });
+  const avenantPageId = avecCoordonnees ? await avenantAccepte(membre.apporteurReseauId) : null;
+
+  try {
+    const ligne = await prisma.teamMemberDemande.create({
+      data: {
+        submissionId,
+        memberId: membre.id,
+        apporteurId: membre.apporteurReseauId,
+        siret,
+        siren: siret ? siret.slice(0, 9) : null,
+        rappelSouhaite: args.rappelSouhaite,
+        informe: motif satisfies Informe,
+        ...(avenantPageId ? { avenantPageId } : {}),
+      },
+      select: { id: true, transmiseAt: true },
+    });
+    try {
+      await prisma.teamMemberEvent.create({
+        data: {
+          memberId: membre.id,
+          action: "demande.recue",
+          actor: "systeme",
+          details: { demandeId: ligne.id, informe: motif },
+        },
+      });
+    } catch (err) {
+      console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
+    }
+    return { informe: ligne.transmiseAt !== null };
+  } catch (err) {
+    if (codeErreur(err) !== "P2002") throw err;
+    // Deuxième appel pour la même demande : aucune seconde ligne.
+    const existante = await prisma.teamMemberDemande.findUnique({
+      where: { submissionId },
+      select: { transmiseAt: true },
+    });
+    return { informe: existante?.transmiseAt != null };
+  }
 }
