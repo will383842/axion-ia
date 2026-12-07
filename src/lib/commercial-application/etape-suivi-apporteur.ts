@@ -10,11 +10,11 @@
 //
 // L'étape suit le parcours, et rien d'autre :
 //
-//   Candidat → Lien envoyé → Échange réservé → Échange fait → Retenu →
+//   Candidat → Lien envoyé le JJ/MM → Échange réservé → Échange fait → Retenu →
 //   Contrat envoyé le JJ/MM → Dossier signé (à vérifier) →
 //   Contrat contresigné le JJ/MM ; ou Non retenu / Absent.
 //
-// « Lien envoyé » : le lien de réservation de l'échange est parti, la personne
+// « Lien envoyé le JJ/MM » (mot de Will, 2026-10-07 ; ex-« Invité ») : le lien de réservation de l'échange est parti, la personne
 // n'a pas encore réservé. Tout le monde ne le reçoit pas : qui ne l'a jamais
 // reçu reste « Candidat », et la RAISON s'affiche en petit dessous quand une
 // donnée existante la dit (dossier à compléter, opposition, refus de l'envoi
@@ -59,7 +59,7 @@ const LIBELLE_MOTIF: Readonly<Record<MotifSansLien, string>> = {
   "adresse-annonce-tiers": "adresse relevée sur l'annonce d'un tiers",
   "accord-manquant": "accord de contact manquant",
   "envoi-non-abouti": "envoi automatique non abouti",
-  "dossier-a-completer": "dossier à compléter",
+  "dossier-a-completer": "formulaire incomplet",
 };
 
 /** Les issues de l'envoi automatique qui disent POURQUOI rien n'est parti. */
@@ -134,6 +134,8 @@ export type EtapeSuivi =
   | { readonly type: "echange-reserve"; readonly le: Date | null }
   | { readonly type: "echange-fait"; readonly aRevoir: boolean }
   | { readonly type: "absent" }
+  /** L'échange a été noté « Reporté » : il reste à reprogrammer. */
+  | { readonly type: "echange-reporte" }
   /** Dossier du réseau ouvert, aucun envoi du contrat journalisé. */
   | { readonly type: "retenu" }
   /** Décision « Retenu » notée, mais AUCUN dossier ouvert : le contrat n'est pas parti. */
@@ -181,6 +183,7 @@ export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi
   if (decision?.type === "retenu") return { type: "retenu-sans-contrat" };
   if (decision?.type === "absent") return { type: "absent" };
   if (decision?.type === "a-revoir") return { type: "echange-fait", aRevoir: true };
+  if (decision?.type === "reporte") return { type: "echange-reporte" };
 
   // Une fiche écartée à la main, sans issue d'échange : elle est close.
   if (d.sansSuite) return { type: "sans-suite" };
@@ -217,16 +220,18 @@ export function libelleEtapeSuivi(e: EtapeSuivi): string {
       return e.aRevoir ? "Échange fait · à revoir" : "Échange fait";
     case "absent":
       return "Absent";
+    case "echange-reporte":
+      return "Échange reporté";
+    // Même mot dans la liste et dans le bandeau de la fiche : le contrat reste à envoyer.
     case "retenu":
-      return "Dossier ouvert · contrat pas envoyé";
     case "retenu-sans-contrat":
-      return "Retenu · contrat pas envoyé";
+      return "Retenu · contrat à envoyer";
     case "contrat-envoye":
       return `Contrat envoyé le ${jourMois(e.le)}`;
     case "dossier-a-completer":
-      return "Dossier à compléter";
+      return "Contrat : pièces à compléter";
     case "dossier-signe":
-      return "Dossier signé (à vérifier)";
+      return "Signé · à contresigner";
     case "contrat-contresigne":
       return e.le ? `Contrat contresigné le ${jourMois(e.le)}` : "Contrat contresigné";
     case "non-retenu":
@@ -254,6 +259,7 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
     case "dossier-signe":
     case "dossier-a-completer":
     case "absent":
+    case "echange-reporte":
     case "echange-fait":
       return "warning";
     case "lien-envoye":
@@ -269,7 +275,72 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
 
 /** La précision affichée en petit sous l'étape (la raison d'un « Candidat »), ou `null`. */
 export function precisionEtapeSuivi(e: EtapeSuivi): string | null {
+  if (e.type === "retenu") return "dossier ouvert";
   return e.type === "candidat" && e.motif ? LIBELLE_MOTIF[e.motif] : null;
+}
+
+// ── Les groupes d'étapes : les onglets de la liste (« qui est où ») ─────────
+
+export type GroupeEtape =
+  | "a-envoyer"
+  | "echanges-a-venir"
+  | "a-noter"
+  | "signature-attendue"
+  | "a-contresigner"
+  | "signes"
+  | "avant-echange"
+  | "clos";
+
+/** L'ordre des onglets, et leur libellé. « À envoyer » vient en premier : c'est ce qu'on ne doit jamais oublier. */
+export const GROUPES_ETAPE: ReadonlyArray<{
+  readonly groupe: GroupeEtape;
+  readonly libelle: string;
+}> = [
+  { groupe: "a-envoyer", libelle: "À envoyer : contrat" },
+  { groupe: "echanges-a-venir", libelle: "Échanges à venir" },
+  { groupe: "a-noter", libelle: "Échanges à noter" },
+  { groupe: "signature-attendue", libelle: "Signature attendue" },
+  { groupe: "a-contresigner", libelle: "À contresigner" },
+  { groupe: "signes", libelle: "Signés" },
+  { groupe: "avant-echange", libelle: "Avant l'échange" },
+  { groupe: "clos", libelle: "Clos" },
+];
+
+/** Le groupe d'une étape. Le `switch` est exhaustif : une étape ajoutée sans groupe ne compile pas. */
+export function groupeEtape(e: EtapeSuivi): GroupeEtape {
+  switch (e.type) {
+    case "retenu-sans-contrat":
+    case "retenu":
+      return "a-envoyer";
+    case "echange-reserve":
+      return "echanges-a-venir";
+    // Un report n'a pas encore de nouveau créneau : c'est une action à faire.
+    case "echange-reporte":
+    case "echange-fait":
+    case "absent":
+      return "a-noter";
+    case "contrat-envoye":
+    case "dossier-a-completer":
+      return "signature-attendue";
+    case "dossier-signe":
+      return "a-contresigner";
+    case "contrat-contresigne":
+      return "signes";
+    case "candidat":
+    case "lien-envoye":
+      return "avant-echange";
+    case "non-retenu":
+    case "dossier-refuse":
+    case "contrat-termine":
+    case "sans-suite":
+      return "clos";
+  }
+}
+
+/** Le groupe demandé par `?etape=` ; une valeur absente ou inconnue : `null` (tous). */
+export function lireGroupeEtape(sp: Record<string, string | undefined>): GroupeEtape | null {
+  const v = sp["etape"];
+  return GROUPES_ETAPE.find((g) => g.groupe === v)?.groupe ?? null;
 }
 
 /** Un clic sur l'étape ouvre le dossier apporteur s'il existe, sinon la fiche. */

@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   alerte: vi.fn(),
   textes: vi.fn(),
   amelioration: vi.fn(),
+  examen: vi.fn(),
   similarite: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
@@ -25,6 +26,7 @@ vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterPageEquipeAttendRelecture: m.alerte,
 }));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: m.textes }));
+vi.mock("@/server/equipe/examen/demander", () => ({ demanderExamen: m.examen }));
 vi.mock("@/server/equipe/textes/demander", () => ({
   lireEtatAmelioration: m.amelioration,
   demanderSimilarite: m.similarite,
@@ -46,6 +48,7 @@ beforeEach(() => {
   m.alerte.mockResolvedValue("ok");
   m.textes.mockResolvedValue(vigueur({ presentation: "Bonjour" }));
   m.amelioration.mockResolvedValue({ etat: "terminee", motif: null, demandeLe: null });
+  m.examen.mockResolvedValue({ ok: false, motif: "eteint" });
 });
 
 describe("validerApercu", () => {
@@ -102,6 +105,34 @@ describe("validerApercu", () => {
 
   it("l'alerte en échec ne défait pas le passage « à valider »", async () => {
     m.alerte.mockRejectedValue(new Error("x"));
+    expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+  });
+
+  it("RED-4g · l'examen est demandé APRÈS le passage « à valider » (déclencheur a_valider, par le système)", async () => {
+    const ordre: string[] = [];
+    m.updateMany.mockImplementation(async () => {
+      ordre.push("transaction");
+      return { count: 1 };
+    });
+    m.examen.mockImplementation(async () => {
+      ordre.push("examen");
+      return { ok: true, id: "ex-1" };
+    });
+    expect(await validerApercu(dossier)).toEqual({ appliquee: true });
+    expect(ordre).toEqual(["transaction", "examen"]);
+    expect(m.examen).toHaveBeenCalledWith({
+      memberId: "f1",
+      declencheur: "a_valider",
+      demandePar: "systeme",
+    });
+  });
+
+  it("RED-4g · rien n'est demandé quand le passage ne s'applique pas ; un échec de l'examen ne défait rien", async () => {
+    m.findFirst.mockResolvedValue(null);
+    await validerApercu(dossier);
+    expect(m.examen).not.toHaveBeenCalled();
+    m.findFirst.mockResolvedValue({ id: "f1" });
+    m.examen.mockRejectedValue(new Error("file"));
     expect(await validerApercu(dossier)).toEqual({ appliquee: true });
   });
 });

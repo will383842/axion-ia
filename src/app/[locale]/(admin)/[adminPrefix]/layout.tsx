@@ -21,6 +21,7 @@
 // V1 visuel intact ; les ajouts sont passifs jusqu'à la PR 5/6.
 
 import { compterCollaborateursAValider } from "@/server/admin/collaborateurs-nav-counts";
+import { compterPastilleDemandes } from "@/server/equipe/demandes/console";
 import {
   AVIS_A_VALIDER_VIDES,
   compterAvisAValider,
@@ -378,6 +379,8 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
   let avisCounts: CompteursAvisAValider = AVIS_A_VALIDER_VIDES;
   // Pastille « Collaborateurs » : fiches à valider (fail-soft → 0).
   let collaborateursAValider = 0;
+  // Pastille #12 « Demande d'une page non rappelée » (calculée à la lecture, fail-soft → 0).
+  let demandesNonRappelees = 0;
 
   if (showSidebar) {
     // Fetch failedJobsCount + DB-stored anomaly alerts in parallel.
@@ -401,6 +404,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
       formateursNavCounts,
       avisNavCounts,
       collaborateursNavAValider,
+      demandesNavNonRappelees,
     ] = await Promise.all([
       getFailedJobsCount().catch(() => 0),
       prisma.contentGenConfig
@@ -427,6 +431,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
         : FORMATEURS_NAV_VIDES,
       compterAvisAValider().catch(() => AVIS_A_VALIDER_VIDES),
       compterCollaborateursAValider().catch(() => 0),
+      compterPastilleDemandes(new Date()).catch(() => 0),
     ]);
 
     failedJobsCount = failedCount;
@@ -440,6 +445,7 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
     formateursCounts = formateursNavCounts;
     avisCounts = avisNavCounts;
     collaborateursAValider = collaborateursNavAValider;
+    demandesNonRappelees = demandesNavNonRappelees;
 
     // Build notification items from DB anomaly alerts.
     for (const row of anomalyRows) {
@@ -600,7 +606,10 @@ export default async function AdminLayout({ children, params }: AdminLayoutProps
             apporteursCounts={apporteursCounts}
             formateursCounts={formateursCounts}
             avisCounts={avisCounts}
-            collaborateursCounts={{ aValider: collaborateursAValider }}
+            collaborateursCounts={{
+              aValider: collaborateursAValider,
+              demandesNonRappelees,
+            }}
             userEmail={session.user.email ?? null}
             accountHref={adminBase}
             logoutAction={logoutAction}
