@@ -61,8 +61,7 @@ function lireOptions(argv) {
       }
       // Plancher de 1000 ms : règle « 1 requête par seconde ».
       o.pauseMs = Math.max(1000, Number(brut));
-    }
-    else throw new Error(`Option inconnue : ${a}`);
+    } else throw new Error(`Option inconnue : ${a}`);
   }
   return o;
 }
@@ -240,7 +239,13 @@ async function explorer() {
         // on l'ignore et on réécrit le fichier sans elle. Ailleurs, c'est une corruption.
         if (i !== lignesBrutes.length - 1) throw e;
         console.warn("Dernière ligne tronquée ignorée (coupure en pleine écriture).");
-        writeFileSync(OPT.sortie, lignesBrutes.slice(0, i).map((l) => `${l}\n`).join(""));
+        writeFileSync(
+          OPT.sortie,
+          lignesBrutes
+            .slice(0, i)
+            .map((l) => `${l}\n`)
+            .join(""),
+        );
       }
     }
     const anciennes = analysees.filter((l) => l.type !== "fin");
