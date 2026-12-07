@@ -40,6 +40,8 @@ export async function GET(): Promise<Response> {
     rows = [];
   }
   const now = Date.now();
+  // Un vivier reste en ligne, 200 et indexable : il garde son URL dans le plan.
+  // Seul le balisage JobPosting est retiré (cf. job-posting.ts), pas l'URL.
   const offers = rows.filter((r) => !r.validThrough || r.validThrough.getTime() >= now);
 
   const hubLastmod =

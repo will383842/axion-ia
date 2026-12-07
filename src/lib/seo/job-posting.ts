@@ -8,6 +8,7 @@ import { buildOrganizationSameAs } from "@/lib/seo/wikidata-sameas";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { careerImage } from "@/content/careers/careers-images";
 import { applicantCountryLabel, normalizeApplicantCountries } from "@/lib/careers/format";
+import { estOffreExplicitementOuverte } from "@/lib/careers/offre-ouverte";
 import type { JobOffer } from "../../../prisma/generated/client";
 
 // Aligné sur le nœud Organization canonique (`seo.ts` `#organization`) : même
@@ -73,6 +74,10 @@ export function buildJobPostingJsonLd(
   // pourvue, noindex (tier≠1) ou expirée (sinon Google for Jobs indexe une offre
   // qu'on a voulu cacher/clôturer).
   if (offer.status !== "published" || offer.filledAt) return null;
+  // Règle Google for Jobs : jamais de JobPosting pour un poste qui n'est pas ouvert.
+  // Par défaut une offre est un vivier ; seule une offre explicitement ouverte
+  // (`offre-ouverte.ts`) porte le balisage.
+  if (!estOffreExplicitementOuverte(offer.slug)) return null;
   if (offer.indexationTier !== "tier_1_indexable") return null;
   // Pas de date de fin automatique (décision Will 2026-07-03) : une offre reste
   // active et indexée tant qu'elle n'est PAS retirée manuellement (archive /

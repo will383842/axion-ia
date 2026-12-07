@@ -9,7 +9,15 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+
+// Ces tests portent sur la FORME du JobPosting : on le suppose émis pour une offre
+// ouverte. La règle « un vivier n'émet aucun JobPosting » est dans offre-vivier.spec.ts.
+vi.mock("@/lib/careers/offre-ouverte", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/careers/offre-ouverte")>()),
+  estOffreExplicitementOuverte: () => true,
+  estOffreVivier: () => false,
+}));
 
 import {
   decisionsDuDepot,

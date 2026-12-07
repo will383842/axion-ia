@@ -4,6 +4,7 @@
 
 import type { JobOffer } from "../../../prisma/generated/client";
 import { phraseEtapesIntervenant } from "./etapes-intervenant";
+import { estOffreVivier } from "./offre-ouverte";
 import {
   applicantCountryLabel,
   contractTypeLabel,
@@ -39,9 +40,11 @@ export function buildOfferFaq(
    * L14 — offre d'intervenant : la réponse « candidature » dit les vraies étapes
    * au lieu de « CV optionnel ». Absent, la FAQ est celle d'avant, mot pour mot.
    */
-  opts?: { readonly intervenant?: boolean },
+  opts?: { readonly intervenant?: boolean; readonly vivier?: boolean },
 ): Array<{ id: string; question: string; answer: string }> {
   const items: Array<{ id: string; question: string; answer: string }> = [];
+  // Phrase de vivier : seulement quand l'offre n'est pas ouverte (par défaut).
+  const vivier = opts?.vivier ?? estOffreVivier(o.slug);
   const cityPart = o.city ? (isFr ? ` à ${o.city}` : ` in ${o.city}`) : "";
 
   // Pays éligibles calculés AVANT la réponse télétravail : quand une offre à
@@ -147,8 +150,8 @@ export function buildOfferFaq(
           ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le parcours comporte ensuite plusieurs étapes. ${phraseEtapesIntervenant("fr", { freelance: false })}`
           : `Apply online in a few minutes via the « Apply » button. The process then has several steps. ${phraseEtapesIntervenant("en", { freelance: false })}`
         : isFr
-          ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire. ${RECRUTEMENT_REGULIER.fr}`
-          : `Apply online in a few minutes via the « Apply » button. A CV is optional — what matters is your motivation and skills. ${RECRUTEMENT_REGULIER.en}`,
+          ? `Vous postulez en ligne en quelques minutes via le bouton « Postuler ». Le CV est optionnel : ce qui compte, c'est votre motivation et ce que vous savez faire.${vivier ? ` ${RECRUTEMENT_REGULIER.fr}` : ""}`
+          : `Apply online in a few minutes via the « Apply » button. A CV is optional — what matters is your motivation and skills.${vivier ? ` ${RECRUTEMENT_REGULIER.en}` : ""}`,
   });
 
   return items;

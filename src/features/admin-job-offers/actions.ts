@@ -16,6 +16,7 @@ import { SITE_URL } from "@/lib/seo";
 import { pingIndexNow } from "@/lib/indexnow";
 import { enqueueGoogleIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { isJobOfferIndexable } from "@/lib/careers/job-offers";
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { normalizeApplicantCountries } from "@/lib/careers/format";
 import {
   natureAEnregistrer,
@@ -50,6 +51,21 @@ function pingOfferIndexing(
 ): void {
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
+  // Vivier (défaut) : la page ne porte aucun JobPosting, donc rien à soumettre à
+  // l'API d'indexation. Si l'URL a pu être envoyée avant, on la retire : URL_DELETED,
+  // mais SEULEMENT sur archive/suppression : une page publiée (200) ne doit jamais
+  // être signalée supprimée à Google.
+  if (estOffreVivier(slug)) {
+    if (event === "delete") {
+      void enqueueGoogleIndexingForUrls({
+        entityId: `joboffer-${slug}`,
+        urls: [url],
+        origin: "manual",
+        lifecycleEvent: "delete",
+      }).catch(() => {});
+    }
+    return;
+  }
   // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.
   if (event === "publish" && offer && !isJobOfferIndexable(offer)) return;
   void enqueueGoogleIndexingForUrls({
