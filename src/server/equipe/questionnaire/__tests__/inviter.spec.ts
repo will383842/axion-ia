@@ -57,7 +57,7 @@ describe("inviterCollaborateur", () => {
   });
 
   it("ne stocke jamais le jeton en clair ni l'adresse en clair dans la ligne", async () => {
-    await inviterCollaborateur({ categorie: "apporteur", email: "a@b.fr", source: "console" });
+    await inviterCollaborateur({ categorie: "partenaire", email: "a@b.fr", source: "console" });
     const data = m.inv.create.mock.calls[0]![0].data as Record<string, unknown>;
     const lien = (m.send.mock.calls[0]![3] as { lien: string }).lien.match(
       /questionnaire\/([\w-]{43})/,
