@@ -28,6 +28,8 @@ export interface DetailsDemandeClient {
   timingWeeks?: string;
   /** Page d'où la demande est partie. */
   pageUrl?: string;
+  /** Demande venue de la page d'un collaborateur : « Page de {Prénom} ». */
+  pageDe?: string;
   utmSource?: string;
   utmMedium?: string;
   utmCampaign?: string;

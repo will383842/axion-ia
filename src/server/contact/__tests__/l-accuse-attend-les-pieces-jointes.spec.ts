@@ -13,12 +13,16 @@ const h = vi.hoisted(() => ({
   findUnique: vi.fn(),
   count: vi.fn(),
   enqueueEmail: vi.fn(),
+  demande: vi.fn(),
+  membre: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submission: { findUnique: h.findUnique },
     submissionAttachment: { count: h.count },
+    teamMemberDemande: { findUnique: h.demande },
+    teamMember: { findUnique: h.membre },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -121,5 +125,62 @@ describe("accusé différé", () => {
       deletedAt: new Date(),
     });
     expect(await envoyerAccuseDiffere(SUB)).toBe(false);
+  });
+});
+
+describe("accusé différé d'une demande venue d'une page [E2]", () => {
+  const details = { accuseDiffere: "contact-confirmed", equipe: { slug: "marie-lyon" } };
+
+  it("`equipe` est reconstruit depuis la demande et la fiche, jamais depuis la charge du navigateur", async () => {
+    h.findUnique.mockResolvedValue(demande(details));
+    h.demande.mockResolvedValue({ memberId: "m-1", rappelSouhaite: true, transmiseAt: null });
+    h.membre.mockResolvedValue({
+      firstName: "Marie",
+      slug: "marie-lyon",
+      categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
+    });
+    expect(await envoyerAccuseDiffere(SUB)).toBe(true);
+    const [gabarit, , , payload] = h.enqueueEmail.mock.calls[0]!;
+    expect(gabarit).toBe("contact-confirmed");
+    expect(payload.equipe).toEqual({
+      prenom: "Marie",
+      accord: "f",
+      informe: false,
+      rappelSouhaite: true,
+      depuis: "equipe-marie-lyon-email",
+    });
+    expect(h.demande).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { submissionId: SUB } }),
+    );
+  });
+
+  it("collaborateur déjà informé : `informe: true`", async () => {
+    h.findUnique.mockResolvedValue(demande(details));
+    h.demande.mockResolvedValue({
+      memberId: "m-1",
+      rappelSouhaite: false,
+      transmiseAt: new Date(),
+    });
+    h.membre.mockResolvedValue({ firstName: "Marie", slug: "marie-lyon", categoryAnswers: null });
+    await envoyerAccuseDiffere(SUB);
+    const eq = h.enqueueEmail.mock.calls[0]![3].equipe;
+    expect(eq.informe).toBe(true);
+    expect(eq).not.toHaveProperty("accord");
+  });
+
+  it("ligne absente ou erreur : pas de champ `equipe` (texte actuel)", async () => {
+    h.findUnique.mockResolvedValue(demande(details));
+    h.demande.mockResolvedValue(null);
+    await envoyerAccuseDiffere(SUB);
+    expect(h.enqueueEmail.mock.calls[0]![3]).not.toHaveProperty("equipe");
+    h.demande.mockRejectedValue(new Error("base"));
+    await envoyerAccuseDiffere(SUB);
+    expect(h.enqueueEmail.mock.calls[1]![3]).not.toHaveProperty("equipe");
+  });
+
+  it("demande ordinaire : la base de la page n'est pas lue", async () => {
+    h.findUnique.mockResolvedValue(demande({ accuseDiffere: "quote-request-received" }));
+    await envoyerAccuseDiffere(SUB);
+    expect(h.demande).not.toHaveBeenCalled();
   });
 });
