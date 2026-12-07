@@ -240,6 +240,24 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
 }
 
 /**
+ * Table `authors` : alimente aujourd'hui `/fr/equipe/williams` et `/fr/equipe/manon` (slugs
+ * réservés, jamais dans `team_members`). GARDÉE : la retirer ferait disparaître ces deux fiches
+ * du recensement. Source prioritaire en cas de doublon de chemin avec `team_members`.
+ */
+export async function enumAuthors(): Promise<EnumeratedRoute[]> {
+  const items = await prisma.author.findMany({ select: { id: true, slug: true } });
+  return items
+    .filter((a): a is { id: string; slug: string } => !!a.slug)
+    .map((a) =>
+      dbRoute(`/fr/equipe/[slug]`, a.slug, {
+        source: "prisma:authors",
+        sourceDbTable: "authors",
+        sourceDbId: a.id,
+      }),
+    );
+}
+
+/**
  * Fiches `TeamMember` au statut PUBLIÉ seulement (jamais brouillon, à valider, aperçu ni retrait,
  * ni demande d'effacement) → `/fr/equipe/<slug>`. Données personnelles : on ne copie QUE l'id et
  * le slug. Une fiche publiée mais non indexable (`evaluerIndexabilite`, via le filtre unique
@@ -474,6 +492,7 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["articles", enumArticles],
     ["case-studies", enumCaseStudiesDb],
     ["gallery", enumGallery],
+    ["authors", enumAuthors], // avant team-members : la source authors gagne sur williams/manon
     ["team-members", enumTeamMembers],
     ["videos", enumVideos],
     ["knowledge", enumKnowledge],
@@ -486,12 +505,30 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     }
   }
 
-  // Un même chemin rendu n'est recensé qu'une fois (la première source gagne).
-  const chemins = new Set<string>();
-  return all.filter((r) => {
-    if (!r.pathRendered) return true;
-    if (chemins.has(r.pathRendered)) return false;
-    chemins.add(r.pathRendered);
-    return true;
-  });
+  return dedoublonnerParChemin(all);
+}
+
+/**
+ * Un même chemin rendu n'est recensé qu'une fois : la PREMIÈRE source gagne. Aucune route n'est
+ * supprimée en silence : chaque doublon écarté est journalisé (chemin, source gardée, source écartée).
+ */
+export function dedoublonnerParChemin(routes: EnumeratedRoute[]): EnumeratedRoute[] {
+  const gardees = new Map<string, EnumeratedRoute>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of routes) {
+    if (!r.pathRendered) {
+      out.push(r);
+      continue;
+    }
+    const deja = gardees.get(r.pathRendered);
+    if (deja) {
+      console.warn(
+        `[route-enumerator] doublon de chemin ${r.pathRendered} : source "${deja.source}" gardée, "${r.source}" écartée`,
+      );
+      continue;
+    }
+    gardees.set(r.pathRendered, r);
+    out.push(r);
+  }
+  return out;
 }
