@@ -409,6 +409,10 @@ export async function discoverNewCalendlyEvents(
     // ligne non enrichie reste une ligne visible, ce qui est déjà l'essentiel.
     const enriched = await enrichCalendlyEvent(row.id, options);
 
+    // Adresse interdite : l'enrichissement a annulé la réservation (alerte d'annulation
+    // déjà émise). Ni CRM « booked », ni alerte « nouvelle réservation ».
+    if (enriched.ok && enriched.interdit) continue;
+
     let inviteeName: string | null = null;
     let inviteeEmail: string | null = null;
     let inviteePhone: string | null = null;

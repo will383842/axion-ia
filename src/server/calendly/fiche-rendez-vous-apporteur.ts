@@ -33,6 +33,7 @@ import { estApporteur, FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-applicat
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 import { LEAD_APPORTEUR_ETAPE } from "@/lib/commercial-application/lead-apporteur";
 import { estRendezVousApporteur } from "./appel-apporteur";
+import { lireInterdiction } from "./emails-bloques";
 import { motsDuNom } from "@/lib/calendly/nom-fiche";
 import {
   chargerFichesPourNoms,
@@ -88,6 +89,8 @@ export async function creerFicheDepuisRendezVous(e: {
   const email = e.email.trim();
   const empreinte = hashEmailForLookup(email);
   if (!email || !empreinte) return { cree: false, motif: "sans_adresse" };
+  // Filet : jamais de fiche pour une adresse interdite de réservation.
+  if ((await lireInterdiction(email)).interdit) return { cree: false, motif: "annule" };
 
   // Une réservation déjà annulée au moment du traitement ne crée rien (statut relu ici :
   // l'enrichissement l'écrit avant d'appeler ce module).

@@ -224,11 +224,13 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
     case "CLIENT_CALL_CANCELED":
     case "CALENDLY_INVITEE_CANCELED": {
       const p = event.payload;
-      const qui = p.annuleDepuisLeSite
-        ? "la personne, depuis le site (lien d'annulation)"
-        : p.cancelerType === "host"
-          ? `l'hôte${p.canceledBy ? ` (${p.canceledBy})` : ""}`
-          : p.canceledBy || (p.cancelerType === "invitee" ? "la personne invitée" : undefined);
+      const qui = p.annuleCarInterdit
+        ? "le site (adresse interdite de réservation)"
+        : p.annuleDepuisLeSite
+          ? "la personne, depuis le site (lien d'annulation)"
+          : p.cancelerType === "host"
+            ? `l'hôte${p.canceledBy ? ` (${p.canceledBy})` : ""}`
+            : p.canceledBy || (p.cancelerType === "invitee" ? "la personne invitée" : undefined);
       return [
         ligne("Type de RDV", typeRdv(p)),
         ligne("Était prévu le", humanDateOrText(p.eventStartTime)),

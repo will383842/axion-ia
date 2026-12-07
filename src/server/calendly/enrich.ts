@@ -49,6 +49,8 @@ import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
+import { annulerRendezVous } from "./annulation";
+import { lireInterdiction } from "./emails-bloques";
 import { rattacherEchangeApporteur } from "./rattachement-apporteur";
 import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
@@ -100,6 +102,7 @@ const SELECT_LIGNE = {
   linkedJobApplicationId: true,
   // Fenêtre de recherche de la demande écrite à laquelle rattacher la visio (E8b).
   capturedAt: true,
+  notes: true,
 } as const;
 
 /**
@@ -124,6 +127,11 @@ export type EnrichOutcome =
        * notification de création uniquement.
        */
       answersText: string | null;
+      /**
+       * Vrai quand ce passage a ANNULÉ la réservation (adresse interdite de
+       * réservation). L'appelant n'émet alors ni CRM « booked » ni alerte de réservation.
+       */
+      interdit?: true;
     }
   | { ok: false; reason: string };
 
@@ -184,6 +192,7 @@ export async function enrichCalendlyEvent(
     linkedSubmissionId: string | null;
     linkedJobApplicationId: string | null;
     capturedAt: Date;
+    notes: string | null;
     // La colonne admet `formateur` (schéma n° 1 formateurs freelance), que le
     // classement ne produit pas encore : seule la comparaison ci-dessous la lit.
     typeRendezVous: TypeRendezVous | "formateur" | null;
@@ -286,6 +295,57 @@ export async function enrichCalendlyEvent(
   if (mapped && mapped !== row.status && !terminal) {
     data["status"] = mapped;
     updatedFields.push("status");
+  }
+
+  // ── Adresse interdite de réservation : annulation automatique ─────────────
+  //
+  // Une personne interdite peut réserver DIRECTEMENT sur calendly.com, sans passer par
+  // le formulaire du site. Seule l'adresse CONFIRMÉE par l'API décide (jamais la colonne,
+  // que la route publique peut avoir remplie). On n'annule qu'un rendez-vous encore actif
+  // chez Calendly, capturé APRÈS la date de l'interdiction. Aucun motif : l'API le refuse
+  // par ce chemin. Échec : la ligne reste « scheduled », la passe suivante réessaie.
+  let interdit = false;
+  if (
+    row.status === "scheduled" &&
+    d.calendlyStatus === "active" &&
+    !d.noShow &&
+    d.inviteeEmail &&
+    row.eventUri
+  ) {
+    try {
+      const interdiction = await lireInterdiction(d.inviteeEmail);
+      if (interdiction.interdit && row.capturedAt.getTime() >= interdiction.depuis.getTime()) {
+        const annulation = await annulerRendezVous(row.eventUri);
+        if (annulation.ok) {
+          interdit = true;
+          data["status"] = "canceled";
+          if (!updatedFields.includes("status")) updatedFields.push("status");
+          const mention = "Annulé automatiquement : adresse interdite de réservation";
+          data["notes"] = row.notes ? `${row.notes}\n${mention}` : mention;
+          updatedFields.push("notes");
+        } else {
+          try {
+            await notifierSelonMode(
+              {
+                category: "MONITORING_ALERT",
+                payload: {
+                  kind: "calendly_annulation_interdite_echec",
+                  details: { eventId, raison: annulation.raison },
+                },
+                dedupKey: `cal-interdit-echec-${eventId}`,
+                dedupTtlSec: 86_400,
+              },
+              options.notifier,
+              "calendly-enrich",
+            );
+          } catch (e) {
+            capturerException(e);
+          }
+        }
+      }
+    } catch (e) {
+      capturerException(e, { tags: { service: "calendly-annulation-interdite" } });
+    }
   }
 
   // ── La charge brute, remontee a chaque passage ───────────────────────────
@@ -424,6 +484,38 @@ export async function enrichCalendlyEvent(
   } catch (e) {
     capturerException(e);
     return { ok: false, reason: "db_write_failed" };
+  }
+
+  // Réservation annulée d'office : ni rattachement, ni fiche apporteur, ni relances,
+  // ni Meta, ni Plausible, ni CRM. Seule l'alerte d'annulation part.
+  if (interdit) {
+    try {
+      const rdv = {
+        typeRendezVous,
+        eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
+      };
+      await notifierSelonMode(
+        {
+          category: categorieAlerteCalendly("annulation", rdv),
+          payload: {
+            eventUri: eventId,
+            inviteeEmail: d.inviteeEmail ?? "",
+            annuleCarInterdit: true,
+            ...(d.inviteeName ? { inviteeName: d.inviteeName } : {}),
+            eventName: rdv.eventTypeName,
+            typeRendezVous,
+            ...(row.startTime ? { eventStartTime: row.startTime.toISOString() } : {}),
+          },
+          dedupKey: `cal-cancel-${eventId}`,
+          dedupTtlSec: 86_400,
+        },
+        options.notifier,
+        "calendly-enrich",
+      );
+    } catch (e) {
+      capturerException(e);
+    }
+    return { ok: true, updatedFields, answersText: d.answersText, interdit: true };
   }
 
   // ── Proposition de rapprochement avec une entreprise présentée (lot 5, 2026-11-25) ──
