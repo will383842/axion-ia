@@ -1214,7 +1214,7 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
   });
 
   // C7a — la page et le canal d'arrivée de SES rendez-vous (`rendez_vous_arrivees`, `rgpd: dossier-client`) :
-  // supprimés AVANT l'anonymisation ci-dessous, qui ne touche pas `event_uri` mais ne doit pas laisser
+  // vidés AVANT l'anonymisation ci-dessous, qui ne touche pas `event_uri` mais ne doit pas laisser
   // une provenance que l'on pourrait recoller. Retrouvés par les rendez-vous DU TITULAIRE (jamais d'un invité).
   const evenementsArrivee = await prisma.calendlyEvent.findMany({
     where: { inviteeEmail: email },
@@ -1222,7 +1222,12 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
   });
   const urisArrivee = evenementsArrivee.map((e) => e.eventUri).filter((u): u is string => !!u);
   if (urisArrivee.length > 0) {
-    await prisma.rendezVousArrivee.deleteMany({ where: { eventUri: { in: urisArrivee } } });
+    // NEUTRALISÉE, pas supprimée (cliquet « les suppressions ne font que baisser ») : la ligne reste,
+    // la page et le canal sont vidés ; l'URI seule ne dit rien de la personne.
+    await prisma.rendezVousArrivee.updateMany({
+      where: { eventUri: { in: urisArrivee } },
+      data: { pageArrivee: null, canalArrivee: null },
+    });
   }
 
   // UNE SEULE instruction, donc atomique : la ligne perd ses coordonnées ET

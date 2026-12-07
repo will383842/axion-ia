@@ -20652,7 +20652,7 @@ model ContenuRendezVousOrigine {
 /// Page et canal d'ARRIVÉE du visiteur qui a réservé un rendez-vous (lot C7a). Écrite par l'action de
 /// réservation seulement si `PROSPECTS_ARRIVEE_ENABLED="true"` ET que le visiteur a accepté le cookie `axion_utm` ;
 /// premier contact (jamais réécrite) ; une ligne par rendez-vous. Rattachée à la personne par `event_uri` (celui de
-/// `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et supprimée avec elle (art. 17, `rgpd-erase.ts`).
+/// `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et vidée avec elle (art. 17, `rgpd-erase.ts`).
 /// rgpd: dossier-client
 model RendezVousArrivee {
   id           String   @id @default(cuid())
