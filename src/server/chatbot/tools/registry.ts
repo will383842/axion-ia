@@ -108,7 +108,7 @@ export const chatbotTools = new ToolRegistry();
 chatbotTools.register<typeof RechercherOffresInputSchema._type>({
   name: "rechercher_offres",
   description:
-    "Recherche déterministe dans le catalogue d'offres Axion-IA par facettes " +
+    "Recherche déterministe dans le catalogue d'offres Axion-IA.com par facettes " +
     "(durée, effectif, sujet/outil, format, audience). Retourne des offres avec " +
     "leur lien FR ; le prix affiché est « Sur devis », sauf pour la Journée IA. " +
     "Utiliser pour toute demande de prestation par critères. Pour une question de " +
