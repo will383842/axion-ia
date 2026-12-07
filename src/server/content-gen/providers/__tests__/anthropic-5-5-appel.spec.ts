@@ -87,6 +87,16 @@ describe("anthropicProvider.generate : température", () => {
     expect(create.mock.calls[0]![0]).not.toHaveProperty("output_config");
   });
 
+  it.each(["claude-haiku-5-5", "claude-haiku-5-5-20261115"])(
+    "%s : temperature NON envoyée (400 sinon)",
+    async (m) => {
+      configModel = m;
+      await anthropicProvider.generate(req);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(create.mock.calls[0]![0]).not.toHaveProperty("temperature");
+    },
+  );
+
   it("claude-sonnet-4-6 : temperature toujours envoyée", async () => {
     configModel = "claude-sonnet-4-6";
     await anthropicProvider.generate(req);

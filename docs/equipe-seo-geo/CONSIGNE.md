@@ -79,6 +79,7 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 - Le rapport chiffré part **seulement** par `POST /api/admin/seo-equipe/rapport` (même jeton) et s'affiche dans la console d'administration.
 - La notification (forfait : notification de la routine ; crédits API : Telegram « 🔧 Technique ») ne porte qu'un **résumé sans requête ni chiffre de trafic**.
 - En mode crédits API, le rapport donne le coût du passage et le compte (A, B ou 3e) qui a payé.
+- Le coût se range dans `rapport.cout_usd` (nombre, en dollars) : c'est le champ que lit la console ; absent, elle affiche « non indiqué ».
 
 ### Étape 7 — Libération du verrou (greffier R9)
 

@@ -36,6 +36,13 @@ describe("computeCost (anthropic.ts)", () => {
     expect(computeCost("claude-sonnet-5-5", 0, 0, 0, M)).toBeCloseTo(2.5, 10);
   });
 
+  it("claude-haiku-5-5 : lecture de cache à 0,1× l'entrée (0,01 $/M bas, 0,05 $/M haut)", () => {
+    expect(computeCost("claude-haiku-5-5", 0, 0, M / 10, 0)).toBeCloseTo(0.001, 10);
+    expect(computeCost("claude-haiku-5-5", 0, 0, M, 0)).toBeCloseTo(0.05, 10);
+    expect(computeCost("claude-haiku-5-5", 100_001, 0, 0, 0)).toBeGreaterThan(0.05);
+    expect(computeCost("claude-haiku-5-5", 1, 0, 200_000, 0)).toBeCloseTo(0.0000005 + 0.01, 8);
+  });
+
   it("claude-haiku-5-5 : tranche basse 0,10 $ / 0,50 $ jusqu'à 100 000 jetons", () => {
     expect(computeCost("claude-haiku-5-5", 100_000, 0, 0, 0)).toBeCloseTo(0.01, 10);
     expect(computeCost("claude-haiku-5-5", 0, M, 0, 0)).toBeCloseTo(0.5, 10);
@@ -46,7 +53,7 @@ describe("computeCost (anthropic.ts)", () => {
     expect(computeCost("claude-haiku-5-5", 200_000, M, 0, 0)).toBeCloseTo(0.1 + 2.5, 10);
     // la lecture de cache compte dans la taille de la requête
     expect(computeCost("claude-haiku-5-5-20261201", 1, 0, 100_000, 0)).toBeCloseTo(
-      0.0000005 + 100_000 * (0.025 / M),
+      0.0000005 + 100_000 * (0.05 / M),
       10,
     );
   });

@@ -73,7 +73,7 @@ const PRICING: Record<
   "claude-haiku-5-5": {
     input: 0.1 / 1_000_000,
     output: 0.5 / 1_000_000,
-    cacheRead: 0.005 / 1_000_000,
+    cacheRead: 0.01 / 1_000_000,
     cacheWrite: 0.125 / 1_000_000,
   },
   "claude-sonnet-4-6": {
@@ -112,7 +112,7 @@ export const HAIKU_5_5_SEUIL_JETONS = 100_000;
 const HAIKU_5_5_HAUTE = {
   input: 0.5 / 1_000_000,
   output: 2.5 / 1_000_000,
-  cacheRead: 0.025 / 1_000_000,
+  cacheRead: 0.05 / 1_000_000,
   cacheWrite: 0.625 / 1_000_000,
 } as const;
 
@@ -380,7 +380,7 @@ export const anthropicProvider: IProvider = {
     }
     const model = req.model ?? config.model;
 
-    // Prix explicitement inconnu (Haiku 5.5) : on refuse AVANT le plafond de coût
+    // Prix inconnu (entrée `null` dans PRICING) : on refuse AVANT le plafond de coût
     // et AVANT l'appel payant — sinon on dépenserait sans pouvoir comptabiliser.
     // Non retryable : réessayer ou basculer de fournisseur n'y change rien.
     if (hasUnknownPrice(model)) {
@@ -432,7 +432,10 @@ export const anthropicProvider: IProvider = {
       "claude-mythos-5",
     ]);
     const sendTemperature =
-      req.temperature !== undefined && !SAMPLING_PARAM_REJECTING_MODELS.has(model);
+      req.temperature !== undefined &&
+      !SAMPLING_PARAM_REJECTING_MODELS.has(model) &&
+      // Haiku 5.5 rejette lui aussi les paramètres d'échantillonnage (variantes datées comprises).
+      !model.startsWith("claude-haiku-5-5");
 
     // Consigne JSON : UNIQUEMENT sur le chemin blog Claude (jamais pour les appelants
     // `preferredProvider` : Qualiopi, chatbot, baromètre…).
