@@ -24,6 +24,7 @@ import { signalerErreurReseau } from "./signaler";
 import { prisma } from "@/lib/prisma";
 import { urlDossier } from "./jeton";
 import { GABARITS_ARGENT, argentEnJeu, retraitDe } from "./retrait";
+import { CLE_PAGES_EXEMPLE, lienPageExemple } from "@/lib/equipe/page-exemple";
 
 export type GabaritApporteur =
   | "apporteur-dossier-lien"
@@ -363,5 +364,72 @@ export async function envoyerPhotoARefaire(e: {
     entityId: e.apporteurId,
     jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
     payload: { prenom: e.prenom, motif: e.motif },
+  });
+}
+
+/**
+ * Lien de la page d'exemple (EXEMPLE-1), lu SANS `server-only` : ce module est chargé par le worker (tsx).
+ * Même condition de « page servable » que `conditionPagePubliee` (`src/server/equipe/page-exemple-serveur.ts`).
+ * Une erreur de lecture rend le lien par défaut : elle ne bloque jamais l'envoi.
+ */
+async function lienExempleDeLInvitation(): Promise<string> {
+  return lienPageExemple(
+    {
+      slugs: async () => {
+        const ligne = await prisma.siteSetting.findUnique({
+          where: { key: CLE_PAGES_EXEMPLE },
+          select: { value: true },
+        });
+        const v = ligne?.value as { slugs?: unknown } | null | undefined;
+        return v && typeof v === "object" && Array.isArray(v.slugs) ? (v.slugs as string[]) : [];
+      },
+      estPublie: async (slug) =>
+        (await prisma.teamMember.findFirst({
+          where: {
+            slug,
+            status: "publie",
+            erasureRequestedAt: null,
+            publicationConsentAt: { not: null },
+          },
+          select: { id: true },
+        })) !== null,
+    },
+    true,
+  );
+}
+
+/**
+ * « Inviter à créer sa page » (#1), ses rappels (#2) et « Demander le nouvel accord » (#5) : une sollicitation
+ * facultative, jamais plus d'une par jour (la clé d'idempotence est posée par l'appelant). Le lien de la page
+ * d'exemple accompagne l'invitation et les rappels, jamais le nouvel accord.
+ */
+export async function envoyerEmailInvitationPage(e: {
+  apporteurId: string;
+  destinataire: string;
+  prenom: string;
+  variante: "invitation" | "accord_v2";
+  rappel: 0 | 1 | 2;
+  jobId: string;
+}): Promise<ResultatEnvoi> {
+  let lienExemple: string | undefined;
+  if (e.variante === "invitation") {
+    try {
+      lienExemple = await lienExempleDeLInvitation();
+    } catch {
+      lienExemple = undefined;
+    }
+  }
+  return envoyer({
+    gabarit: "apporteur-page-invitation",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: e.jobId,
+    payload: {
+      prenom: e.prenom,
+      variante: e.variante,
+      rappel: e.rappel,
+      ...(lienExemple ? { lienExemple } : {}),
+    },
   });
 }

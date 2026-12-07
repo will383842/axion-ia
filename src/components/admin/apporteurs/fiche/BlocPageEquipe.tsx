@@ -10,6 +10,12 @@ import type {
   PageEquipeDeLApporteur,
 } from "@/features/apporteurs-reseau/page-equipe-console";
 
+import { phraseMotifSansInvitation } from "@/features/apporteurs-reseau/page-equipe-invitation-motifs";
+import {
+  demanderNouvelAccordAction,
+  inviterACreerSaPageAction,
+} from "@/server/actions/equipe/page-equipe-invitation";
+
 import { PhotoPageEquipe } from "./PhotoPageEquipe";
 import { RelierFicheEquipe } from "./RelierFicheEquipe";
 
@@ -109,6 +115,39 @@ export function BlocPageEquipe({
       </dl>
       {page.refusLe ? (
         <p className="mt-1">A indiqué ne pas souhaiter de page (le {JOUR(page.refusLe)}).</p>
+      ) : null}
+      {peutOuvrir && apporteurId && page.invitationAllumee ? (
+        <div className="mt-2 space-y-1">
+          {page.derniereInvitationPage ? (
+            <p>Invitation envoyée le {JOUR(page.derniereInvitationPage)}</p>
+          ) : null}
+          {page.invitable === "ok" ? (
+            <form
+              action={async () => {
+                "use server";
+                await inviterACreerSaPageAction(apporteurId);
+              }}
+            >
+              <button type="submit" className="underline">
+                Inviter à créer sa page
+              </button>
+            </form>
+          ) : page.invitable ? (
+            <p>{phraseMotifSansInvitation(page.invitable)}</p>
+          ) : null}
+          {page.accordARenouveler ? (
+            <form
+              action={async () => {
+                "use server";
+                await demanderNouvelAccordAction(apporteurId);
+              }}
+            >
+              <button type="submit" className="underline">
+                Demander le nouvel accord
+              </button>
+            </form>
+          ) : null}
+        </div>
       ) : null}
       {peutOuvrir && apporteurId && page.etat === "aucune" ? (
         <RelierFicheEquipe apporteurId={apporteurId} candidats={candidats} />
