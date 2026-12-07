@@ -176,9 +176,9 @@ export function libelleDelaiRappel(recueAt: Date, rappelAxionAt: Date): string {
 export interface FiltresDemandes {
   aRappeler?: boolean;
   sansVisio?: boolean;
-  du?: Date;
-  au?: Date;
-  memberId?: string;
+  du?: Date | undefined;
+  au?: Date | undefined;
+  memberId?: string | undefined;
 }
 
 export interface LigneDemandePage {

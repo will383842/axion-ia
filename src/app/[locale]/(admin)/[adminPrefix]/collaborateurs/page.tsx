@@ -88,7 +88,12 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
       <AdminPageHeader
         title="Collaborateurs"
         description="Fiches publiques de l'équipe. Une fiche ne se publie qu'avec l'accord de la personne."
-        actions={<AdminButton href={`${base}/nouveau`}>Nouvelle fiche</AdminButton>}
+        actions={
+          <>
+            <AdminButton href={`${base}/demandes`}>Demandes des pages</AdminButton>
+            <AdminButton href={`${base}/nouveau`}>Nouvelle fiche</AdminButton>
+          </>
+        }
       />
       <details data-encadre="etat-fonctions" className="mb-4">
         <summary className="cursor-pointer font-medium">
