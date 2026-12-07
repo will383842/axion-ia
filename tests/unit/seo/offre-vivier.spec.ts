@@ -94,11 +94,11 @@ describe("sitemap des offres", () => {
       { slug: OUVERTE, updatedAt: new Date("2026-06-03T00:00:00Z"), validThrough: null },
     ]);
   });
-  it("n'annonce plus les offres en vivier", async () => {
+  it("garde les offres en vivier au plan (URL indexable, sans JobPosting)", async () => {
     const { GET } = await import("../../../src/app/sitemap-carrieres.xml/route");
     const xml = await (await GET()).text();
     expect(xml).toContain(`/fr/carrieres/${OUVERTE}`);
-    expect(xml).not.toContain(`/fr/carrieres/${VIVIER}`);
+    expect(xml).toContain(`/fr/carrieres/${VIVIER}`);
   });
 });
 

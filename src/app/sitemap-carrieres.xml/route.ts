@@ -11,7 +11,6 @@
 
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
-import { estOffreExplicitementOuverte } from "@/lib/careers/offre-ouverte";
 import { careerImage } from "@/content/careers/careers-images";
 
 export const runtime = "nodejs";
@@ -41,12 +40,9 @@ export async function GET(): Promise<Response> {
     rows = [];
   }
   const now = Date.now();
-  // Un vivier (le défaut) reste en ligne mais n'est plus annoncé dans le sitemap des
-  // offres : seules les offres explicitement ouvertes (JobPosting) y figurent.
-  const offers = rows.filter(
-    (r) =>
-      estOffreExplicitementOuverte(r.slug) && (!r.validThrough || r.validThrough.getTime() >= now),
-  );
+  // Un vivier reste en ligne, 200 et indexable : il garde son URL dans le plan.
+  // Seul le balisage JobPosting est retiré (cf. job-posting.ts), pas l'URL.
+  const offers = rows.filter((r) => !r.validThrough || r.validThrough.getTime() >= now);
 
   const hubLastmod =
     offers.length > 0
