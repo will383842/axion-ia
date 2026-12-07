@@ -33,8 +33,8 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 
 const COPY = {
   fr: {
-    titleFacture: "Votre facture Axion-IA",
-    titleAvoir: "Votre avoir Axion-IA",
+    titleFacture: "Votre facture Axion-IA.com",
+    titleAvoir: "Votre avoir Axion-IA.com",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     bodyFacture: (num: string, montant: string) =>
       `Veuillez trouver ci-joint votre facture ${num}${montant ? ` d'un montant de ${montant}` : ""}, au format PDF.`,
@@ -50,11 +50,11 @@ const COPY = {
         : "PDF joint — coordonnées bancaires sur le document.",
     attachment: "Le document est joint à cet email au format PDF.",
     questions: "Pour toute question, répondez simplement à cet email.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
   },
   en: {
-    titleFacture: "Your Axion-IA invoice",
-    titleAvoir: "Your Axion-IA credit note",
+    titleFacture: "Your Axion-IA.com invoice",
+    titleAvoir: "Your Axion-IA.com credit note",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     bodyFacture: (num: string, montant: string) =>
       `Please find attached your invoice ${num}${montant ? ` for ${montant}` : ""}, in PDF format.`,
@@ -67,7 +67,7 @@ const COPY = {
         : "PDF attached — bank details are on the document.",
     attachment: "The document is attached to this email in PDF format.",
     questions: "For any question, simply reply to this email.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
   },
 } as const;
 

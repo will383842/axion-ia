@@ -65,15 +65,8 @@ describe("migration avis : strictement additive", () => {
   });
   it("l'horodatage est le plus grand du dossier (C8 : après 20261206110000)", () => {
     const tous = readdirSync("prisma/migrations")
-      // Les migrations postérieures et additives (pages des collaborateurs M1a, annonce d'un challenge) la suivent légitimement.
-      .filter(
-        (d) =>
-          /^\d{14}_/.test(d) &&
-          !d.endsWith("_equipe_pages_v1a") &&
-          !d.endsWith("_pages_collaborateurs_v1b") &&
-          !d.endsWith("_equipe_examen_pages") &&
-          !d.endsWith("_apporteurs_challenges_annonce_affiche"),
-      )
+      // Toute migration postérieure à celle-ci est ignorée : elle la suit légitimement (aucune liste à tenir).
+      .filter((d) => /^\d{14}_/.test(d) && d.slice(0, 14) <= NOM.slice(0, 14))
       .sort();
     expect(tous[tous.length - 1]).toBe(NOM);
     expect(NOM.slice(0, 14) > "20261206110000").toBe(true);

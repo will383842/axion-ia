@@ -44,7 +44,7 @@ describe("rappel J+3", () => {
     const t = texte(r.html);
     expect(t).toContain("Votre créneau vous attend");
     expect(t).toContain(
-      "Bonjour Camille, Votre candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio.",
+      "Bonjour Camille, Votre candidature au réseau d'apporteurs d'affaires d'Axion-IA.com est retenue, et il ne vous reste plus qu'à choisir le moment de notre échange de 15 minutes en visio.",
     );
     expect(t).toContain(
       "de 15 minutes en visio. Réservez votre créneau en un clic avec le bouton ci-dessous.",
@@ -120,7 +120,7 @@ describe("les deux étapes, les deux langues", () => {
     const { subject } = await rendu(l, e);
     expect(subject.length).toBeLessThanOrEqual(OBJET_MAX);
     expect(subject).not.toContain("!");
-    expect(subject).not.toMatch(/[—·-]\s*Axion-IA\s*$/);
+    expect(subject).not.toMatch(/[—·-]\s*Axion-IA\.com\s*$/);
   });
 
   it.each(CAS)("%s %s : jamais « entretien » dans le message rendu", async (l, e) => {

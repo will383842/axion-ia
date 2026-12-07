@@ -34,7 +34,7 @@ const COPY = {
     validite: (d: string) => `Ce code est valable ${d} et ne peut servir qu'une seule fois.`,
     ignore:
       "Vous n'avez pas demandé ce code ? Ignorez ce message : sans ce code, rien ne peut être signé. Ne le communiquez à personne.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
     preview: "Code à usage unique pour signer votre devis.",
   },
   en: {
@@ -47,7 +47,7 @@ const COPY = {
     validite: (d: string) => `This code is valid for ${d} and can only be used once.`,
     ignore:
       "You did not request this code? Ignore this message: nothing can be signed without it. Do not share it with anyone.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
     preview: "One-time code to sign your quote.",
   },
 } as const;

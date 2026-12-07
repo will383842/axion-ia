@@ -19934,12 +19934,39 @@ model TeamMember {
   textes        TeamMemberTexte[]
   ameliorations TeamPageAmelioration[]
   examens       TeamPageExamen[]
+  posts         TeamPagePost[]
 
   @@index([status, category])
   @@index([status, showOnMap])
   @@index([contactEmailHash])
   @@index([previousSlugs], type: Gin)
   @@map("team_members")
+}
+
+/// État des trois posts (LinkedIn, Instagram, Facebook) faits à propos d'une page de collaborateur. Aucun texte de post
+/// n'est stocké ici (il vit dans le Studio). `reseau` et `etat` : chaînes contrôlées par CHECK, pas d'enum Postgres.
+/// Effacée avec la fiche par la cascade de la clé étrangère.
+/// rgpd: dossier-client
+model TeamPagePost {
+  id             String     @id @default(uuid()) @db.Uuid
+  memberId       String     @map("member_id") @db.Uuid
+  member         TeamMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// linkedin | instagram | facebook
+  reseau         String     @db.VarChar(20)
+  cleStudio      String     @map("cle_studio") @db.VarChar(80)
+  /// a_valider | programme | publie | retire_studio | archive | echec
+  etat           String     @db.VarChar(20)
+  prevuLe        DateTime?  @map("prevu_le") @db.Timestamptz(3)
+  publieLe       DateTime?  @map("publie_le") @db.Timestamptz(3)
+  lienPublic     String?    @map("lien_public") @db.VarChar(500)
+  retireAMainLe  DateTime?  @map("retire_a_main_le") @db.Timestamptz(3)
+  retireAMainPar String?    @map("retire_a_main_par") @db.VarChar(64)
+  majLe          DateTime   @default(now()) @map("maj_le") @db.Timestamptz(3)
+
+  @@unique([cleStudio])
+  @@index([memberId])
+  @@index([etat])
+  @@map("team_page_posts")
 }
 
 /// Lien unique de questionnaire. Le jeton n'est jamais stocké en clair. Supprimée avec la fiche
@@ -20283,6 +20310,16 @@ model TeamMemberDemande {
   calendlyEventId     String?   @map("calendly_event_id")
   presentationId      String?   @map("presentation_id") @db.Uuid
   declareeAt          DateTime? @map("declaree_at") @db.Timestamptz(3)
+  /// Fin des 4 heures ouvrées offertes à la personne ; vide = pas de fenêtre.
+  fenetreRappelFinAt  DateTime? @map("fenetre_rappel_fin_at") @db.Timestamptz(3)
+  /// Clic « J'ai rappelé le client » : un fait, jamais une mesure.
+  rappelPersonneAt    DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
+  /// Début du tour d'Axion-IA.com inscrit au journal.
+  repriseAt           DateTime? @map("reprise_at") @db.Timestamptz(3)
+  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` (texte, pas d'énumération Postgres)
+  repriseMotif        String?   @map("reprise_motif") @db.VarChar(20)
+  /// `systeme` ou identifiant d'administrateur, jamais un nom.
+  reprisePar          String?   @map("reprise_par") @db.VarChar(64)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue               String    @default("en_cours") @db.VarChar(20)
   issueAt             DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20295,6 +20332,8 @@ model TeamMemberDemande {
   @@index([rappelAxionAt])
   @@index([presentationId])
   @@index([calendlyEventId])
+  @@index([fenetreRappelFinAt])
+  @@index([repriseAt])
   @@map("team_member_demandes")
 }
 

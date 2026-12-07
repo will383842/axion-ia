@@ -23,7 +23,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { routing, type Locale } from "@/i18n/routing";
 import { Section } from "@/components/layout/Section";
@@ -128,7 +128,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const resolu = await resoudreFicheEquipe(slug);
-  if (!resolu || resolu.type === "williams") return { robots: "noindex, nofollow" };
+  if (
+    !resolu ||
+    resolu.type === "williams" ||
+    resolu.type === "deplace" ||
+    resolu.type === "retire"
+  )
+    return { robots: "noindex, nofollow" };
 
   if (resolu.type === "membre") {
     const { fiche, contenu } = await ficheDuMembre(slug, resolu.membre);
@@ -256,6 +262,8 @@ export default async function PublicAuthorPage({ params }: Props) {
   }
 
   const resolu = await resoudreFicheEquipe(slug);
+  if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
+  if (resolu?.type === "retire") permanentRedirect("/fr/equipe");
   if (!resolu) notFound();
 
   // ── Collaborateur publié en base ───────────────────────────────────────

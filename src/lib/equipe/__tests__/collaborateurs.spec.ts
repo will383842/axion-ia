@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { teamMember, authorProfile } = vi.hoisted(() => ({
+const { teamMember, authorProfile, teamMemberRedirection } = vi.hoisted(() => ({
   teamMember: { findFirst: vi.fn(), findMany: vi.fn() },
   authorProfile: { findUnique: vi.fn() },
+  teamMemberRedirection: { findUnique: vi.fn(), createMany: vi.fn() },
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { teamMember, authorProfile, $queryRaw: vi.fn() },
+  prisma: { teamMember, authorProfile, teamMemberRedirection, $queryRaw: vi.fn() },
 }));
 
 import {
@@ -19,9 +20,12 @@ const URL_AVANT = process.env["DATABASE_URL"];
 beforeEach(() => {
   vi.clearAllMocks();
   process.env["DATABASE_URL"] = "postgresql://u:p@db.example:5432/x";
+  process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
+  teamMemberRedirection.findUnique.mockResolvedValue(null);
 });
 afterEach(() => {
   process.env["DATABASE_URL"] = URL_AVANT;
+  delete process.env["PII_EMPREINTE_SECRET"];
 });
 
 const membre = { slug: "camille", firstName: "Camille", status: "publie" };
@@ -148,5 +152,46 @@ describe("ordre de résolution de /equipe/[slug]", () => {
     expect(await resoudreFicheEquipe("x")).toBeNull();
     authorProfile.findUnique.mockResolvedValue(null);
     expect(await resoudreFicheEquipe("y")).toBeNull();
+  });
+
+  it("ancien slug d'un membre publié → deplace, avec le slug courant", async () => {
+    teamMember.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce({ slug: "marie-lyon" });
+    expect(await resoudreFicheEquipe("marie-paris")).toEqual({
+      type: "deplace",
+      slug: "marie-lyon",
+    });
+    const arg = teamMember.findFirst.mock.calls[1]?.[0] as { where: Record<string, unknown> };
+    expect(arg.where).toMatchObject({
+      previousSlugs: { has: "marie-paris" },
+      status: "publie",
+      erasureRequestedAt: null,
+    });
+    expect(authorProfile.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("empreinte présente (page retirée ou effacée) → retire, après l'AuthorProfile", async () => {
+    teamMember.findFirst.mockResolvedValue(null);
+    authorProfile.findUnique.mockResolvedValue(null);
+    teamMemberRedirection.findUnique.mockResolvedValue({ id: "r1" });
+    expect(await resoudreFicheEquipe("marie-lyon")).toEqual({ type: "retire" });
+  });
+
+  it("un membre republié est servi avant la redirection", async () => {
+    teamMember.findFirst.mockResolvedValue(membre);
+    teamMemberRedirection.findUnique.mockResolvedValue({ id: "r1" });
+    expect((await resoudreFicheEquipe("camille"))?.type).toBe("membre");
+    expect(teamMemberRedirection.findUnique).not.toHaveBeenCalled();
+  });
+
+  it("un AuthorProfile actif n'est jamais redirigé", async () => {
+    teamMember.findFirst.mockResolvedValue(null);
+    authorProfile.findUnique.mockResolvedValue({ slug: "manon", isActive: true });
+    teamMemberRedirection.findUnique.mockResolvedValue({ id: "r1" });
+    expect((await resoudreFicheEquipe("manon"))?.type).toBe("auteur");
+  });
+
+  it("williams n'est jamais redirigé", async () => {
+    teamMemberRedirection.findUnique.mockResolvedValue({ id: "r1" });
+    expect(await resoudreFicheEquipe("williams")).toEqual({ type: "williams" });
   });
 });

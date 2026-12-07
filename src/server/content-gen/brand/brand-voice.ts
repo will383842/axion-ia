@@ -75,6 +75,7 @@ import {
   avecConsigneLisibiliteV2,
   type PorteeLisibiliteV2,
 } from "@/server/content-gen/brand/consigne-lisibilite";
+import { avecConsigneConviction } from "@/server/content-gen/brand/guide-conviction";
 
 // ─── Blocs brand voice par persona ───────────────────────────────────────────
 
@@ -92,7 +93,7 @@ Contact : contact@axion-ia.com uniquement (0 numéro de téléphone, 0 délai ch
 ${CONSIGNE_PRIX}`;
 
 /** Manon consultante — landing, blog conseil, faq (défaut). */
-const BV_MANON_CONSULTANTE = `## PERSONA & BRAND VOICE — CONTRAINTES ABSOLUES
+export const BV_MANON_CONSULTANTE = `## PERSONA & BRAND VOICE — CONTRAINTES ABSOLUES
 Auteur : Manon, plume IA d'Axion-IA (assistance IA générative supervisée), partenaire IA de bout en bout des organisations françaises (entreprises de toute taille, administrations).
 Ton : consultatif précis, accessible mais rigoureux. Première personne du pluriel bienvenue ("nous accompagnons", "notre méthode").
 Sources : uniquement celles fournies dans le contexte, avec leur adresse. Aucun chiffre sans source fournie avec son adresse ; sinon, pas de chiffre. Pas de généralités non sourcées.
@@ -167,14 +168,19 @@ export function injectBrandVoice(
 ): string {
   // Lisibilité V2 (CONTENU_LISIBILITE_V2) : ajoutée à la FIN, y compris quand la persona est déjà là.
   // Éteint, `avecConsigneLisibiliteV2` rend le prompt tel quel : identique à l'existant.
+  // Guide de conviction (CONTENU_GUIDE_CONVICTION_V1) : ajouté APRÈS la lisibilité. Éteint, rend le prompt tel quel.
   if (systemPrompt.includes("PERSONA & BRAND VOICE")) {
-    return avecConsigneLisibiliteV2(systemPrompt, contentType, process.env, portee);
+    return avecConsigneConviction(
+      avecConsigneLisibiliteV2(systemPrompt, contentType, process.env, portee),
+    );
   }
-  return avecConsigneLisibiliteV2(
-    `${systemPrompt}\n\n${BV_MANON_CONSULTANTE}`,
-    contentType,
-    process.env,
-    portee,
+  return avecConsigneConviction(
+    avecConsigneLisibiliteV2(
+      `${systemPrompt}\n\n${BV_MANON_CONSULTANTE}`,
+      contentType,
+      process.env,
+      portee,
+    ),
   );
 }
 

@@ -31,6 +31,8 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { notify } from "@/server/notifications";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
+import { noterRedirection } from "@/lib/equipe/redirections";
+import { signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { purgerFichiers, retirerPhotoCollaborateur } from "../photo-collaborateur";
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../questionnaire/jeton";
@@ -246,12 +248,15 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
           details: { portee },
         },
       });
+      // D9 : l'adresse d'une page publiée au moins une fois n'est jamais redonnée (empreinte seule).
+      if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
       return true;
     });
     if (!ok) return { ok: false, motif: "neutre" };
   }
   await tracerRetraitConsentement(m, portee, maintenant);
   await invaliderSansCasser(m.slug, zone);
+  if (portee === "total") await signalerSansCasser(m.slug, zone);
   await alerterAdministrateur(portee);
   return { ok: true, portee };
 }
@@ -345,12 +350,16 @@ export async function retirerUnConsentement(entree: {
           details: { consentement: entree.consentement },
         },
       });
+      if (entree.consentement === "total" && m.publishedAt !== null) {
+        await noterRedirection(tx, m.slug, "retrait");
+      }
       return true;
     });
     if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   }
   await tracerRetraitConsentement(m, entree.consentement, maintenant);
   await invaliderSansCasser(m.slug, zone);
+  if (entree.consentement === "total") await signalerSansCasser(m.slug, zone);
   return { ok: true, slug: m.slug };
 }
 
@@ -456,6 +465,8 @@ export async function effacerDefinitivement(entree: {
         where: { id: { in: invites.map((i) => i.id) } },
       });
       await tx.teamMemberEvent.deleteMany({ where: { memberId: m.id } });
+      // D9 : seule l'empreinte de l'adresse survit à l'effacement (jamais le slug).
+      if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "effacement");
       await tx.teamMember.delete({ where: { id: m.id } });
       // Trace minimale : aucune référence à la personne (ni prénom, ni slug, ni e-mail, ni
       // identifiant). Seuls les chemins de fichiers photo non supprimés (aléatoires, sans donnée
@@ -493,6 +504,15 @@ export async function effacerDefinitivement(entree: {
 }
 
 /** Une erreur d'invalidation ne casse jamais l'action de retrait. */
+/** Les moteurs apprennent le retrait (rien si l'interrupteur est éteint) ; une panne ne défait jamais le retrait. */
+async function signalerSansCasser(slug: string, zone: ReadonlyArray<string>): Promise<void> {
+  try {
+    await signalerFicheAuxMoteurs(slug, zone);
+  } catch {
+    console.warn("[equipe] signalement aux moteurs en échec");
+  }
+}
+
 async function invaliderSansCasser(slug: string, zone: ReadonlyArray<string> = []): Promise<void> {
   try {
     await revaliderFicheEquipe(slug, zone);
