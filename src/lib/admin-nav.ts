@@ -928,6 +928,13 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       icon: "Users",
       group: "content",
     },
+    // Demandes laissées sur les pages des collaborateurs : file de rappel (réservé aux administrateurs).
+    {
+      href: `${base}/collaborateurs/demandes`,
+      label: "Demandes reçues",
+      icon: "PhoneCall",
+      group: "content",
+    },
     // ── contenu ──────────────────────────────────────────────────────────
     {
       href: `${base}/connaissances`,
