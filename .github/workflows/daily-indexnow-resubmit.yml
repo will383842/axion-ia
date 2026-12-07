@@ -66,6 +66,16 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
 
+      # Sans cache, chaque passage repartirait d'un état vide : le quota et le journal seraient
+      # remis à zéro, et les URL « reportées (plafond) » sortiraient de la fenêtre de 26 h avant
+      # d'être envoyées. Clé tournante : on restaure le dernier état, on en sauvegarde un neuf.
+      - name: Restore IndexNow state
+        uses: actions/cache/restore@v4
+        with:
+          path: .indexnow-etat
+          key: indexnow-etat-${{ github.run_id }}
+          restore-keys: indexnow-etat-
+
       - name: Run re-submit
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
@@ -84,3 +94,10 @@ jobs:
             unset INDEXNOW_KEY
           fi
           pnpm exec tsx scripts/daily-indexnow-resubmit.ts
+
+      - name: Save IndexNow state
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: .indexnow-etat
+          key: indexnow-etat-${{ github.run_id }}

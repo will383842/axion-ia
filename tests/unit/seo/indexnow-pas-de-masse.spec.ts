@@ -23,4 +23,13 @@ describe("IndexNow : pas de re-soumission en masse", () => {
     expect(s).not.toContain("imageAssetTranslation");
     expect(s).not.toContain("images-fr.xml");
   });
+
+  it("le workflow quotidien conserve l'état d'un passage à l'autre (restauration + sauvegarde)", () => {
+    const s = lire(".github/workflows/daily-indexnow-resubmit.yml");
+    expect(s).toContain("actions/cache/restore@");
+    expect(s).toContain("actions/cache/save@");
+    expect(s).toContain("path: .indexnow-etat");
+    expect(s).toContain("restore-keys: indexnow-etat-");
+    expect(s).toMatch(/key: indexnow-etat-\$\{\{ github\.run_id \}\}/);
+  });
 });
