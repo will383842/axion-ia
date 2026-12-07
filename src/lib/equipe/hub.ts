@@ -110,8 +110,8 @@ export function construireHubEquipe(
 }
 
 /**
- * Membres publiés ET indexables : le SEUL filtre d'indexabilité (sitemap, blocs de région et de ville).
- * Williams et Manon y ont déjà leur entrée statique : ils n'en font pas partie.
+ * Fiches publiées ET indexables : l'UNIQUE filtre d'indexabilité de l'équipe (plan des pages, plan des
+ * images, `llms.txt`). Williams et Manon y ont déjà leur entrée.
  */
 export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): MembrePublic[] {
   return membres.filter(
@@ -129,5 +129,8 @@ export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): M
 export function fichesSitemapEquipe(
   membres: ReadonlyArray<MembrePublic>,
 ): Array<{ slug: string; lastModified: Date }> {
-  return membresIndexablesEquipe(membres).map((m) => ({ slug: m.slug, lastModified: m.updatedAt }));
+  return membresIndexablesEquipe(membres).map((m) => ({
+    slug: m.slug,
+    lastModified: m.updatedAt,
+  }));
 }

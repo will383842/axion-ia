@@ -52,11 +52,13 @@ export function PhotoApporteurDecision({
       setMessage(
         r.ok
           ? {
-              ton: r.courriel === "envoye" ? "ok" : "erreur",
+              ton: r.courriel === "non-envoye" ? "erreur" : "ok",
               texte:
                 r.courriel === "envoye"
                   ? "Photo retirée, e-mail envoyé à l'apporteur."
-                  : "Photo retirée, mais l'e-mail n'est pas parti : prévenez l'apporteur.",
+                  : r.courriel === "demain"
+                    ? "Photo retirée. Un e-mail est déjà parti aujourd'hui : celui-ci partira demain à 9 h."
+                    : "Photo retirée, mais l'e-mail n'est pas parti : prévenez l'apporteur.",
             }
           : { ton: "erreur", texte: r.erreur },
       );

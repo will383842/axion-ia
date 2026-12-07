@@ -10,6 +10,7 @@ const m = vi.hoisted(() => ({
   ev: { create: vi.fn() },
   ap: { findUnique: vi.fn() },
   envoyer: vi.fn(),
+  log: { findFirst: vi.fn() },
 }));
 
 vi.mock("server-only", () => ({}));
@@ -24,6 +25,7 @@ vi.mock("@/lib/prisma", () => {
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     apporteurReseau: m.ap,
+    emailLog: m.log,
     $transaction: async (cb: (tx: unknown) => unknown) => cb(prisma),
   };
   return { prisma };
@@ -55,6 +57,7 @@ beforeEach(() => {
   m.ev.create.mockResolvedValue({});
   m.ap.findUnique.mockResolvedValue({ email: "enc:claire@exemple.test" });
   m.envoyer.mockResolvedValue("envoye");
+  m.log.findFirst.mockResolvedValue(null);
 });
 
 describe("rôle administrateur revérifié avant toute lecture", () => {

@@ -179,8 +179,6 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-invitation-relance",
       // F1a : sans émetteur avant PUB-1b.
       "apporteur-page-en-ligne",
-      // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
-      "apporteur-page-precisions",
       "cancellation-confirmed-by-user",
       "force-majeure-notice",
       "newsletter-confirm-optin",

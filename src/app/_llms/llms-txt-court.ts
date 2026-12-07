@@ -34,12 +34,17 @@ import { recollerMontantsMasques } from "@/lib/seo/montant-public-texte";
 import { avisPublies } from "@/server/reviews/presence";
 import { BlogLlmsIndisponibleError, articlesBlogPourLlms, sectionBlogLlms } from "@/app/_llms/blog";
 import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llms/infographies";
+import {
+  MAX_COLLABORATEURS_LLMS_COURT,
+  collaborateursPourLlms,
+  sectionCollaborateursLlms,
+} from "@/app/_llms/collaborateurs";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, pagesInfographies] = await Promise.all([
+  const [videos, avisEnLigne, articlesBlog, pagesInfographies, collaborateurs] = await Promise.all([
     videosPubliees(),
     avisPublies(),
     articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
@@ -48,7 +53,13 @@ export async function construireLlmsTxt(): Promise<{ texte: string; blogIndispon
       return [];
     }),
     pagesAvecInfographiesPourLlms(),
+    collaborateursPourLlms(),
   ]);
+  const sectionCollaborateurs = sectionCollaborateursLlms(
+    collaborateurs,
+    SITE_URL,
+    MAX_COLLABORATEURS_LLMS_COURT,
+  );
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 
   // La Journée IA : sa description (nœud Service), puis la garantie et la déduction, mot pour mot.
@@ -120,7 +131,7 @@ ${ligneMentionsLegalesLlms(SITE_URL)}
 - [Presse](${SITE_URL}/fr/presse): dossier de presse.
 - [Accessibilité](${SITE_URL}/fr/accessibilite): ${ACCESSIBILITE_LLMS}
 
-${sectionBlog}${sectionVideos}
+${sectionCollaborateurs}${sectionBlog}${sectionVideos}
 ## Optional
 
 - [Version complète](${SITE_URL}/llms-full.txt): réponses développées, conditions de la garantie, glossaire, FAQ, galerie.

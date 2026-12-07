@@ -2,9 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 
+const membre = vi.hoisted(() => ({
+  findFirst: vi.fn(async (_q?: unknown): Promise<unknown> => null),
+}));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
-    teamMember: { findFirst: vi.fn(async () => null) },
+    teamMember: { findFirst: membre.findFirst },
     authorProfile: {
       findUnique: vi.fn(async ({ where }: { where: { slug: string } }) => ({
         slug: where.slug,
@@ -47,6 +50,52 @@ describe("image de partage des fiches équipe", () => {
     const m = await generateMetadata(params("manon"));
     expect(urlsOg(m)).not.toContain("equipe-williams");
     expect(urlsOg(m)).toContain("/api/og");
+  });
+
+  it("la fiche d'un collaborateur v2 pointe vers /api/og/equipe/{slug} (1200 × 630)", async () => {
+    const J = "1a2b3c4d" + "e".repeat(24);
+    membre.findFirst.mockResolvedValue({
+      slug: "camille-lyon",
+      category: "apporteur",
+      firstName: "Camille",
+      organizationName: null,
+      jobTitle: "Collaboratrice",
+      headline: null,
+      bioMd: "",
+      skills: [],
+      languages: [],
+      categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
+      questionnaireVersion: "v2",
+      linkedinUrl: null,
+      websiteUrl: null,
+      citySlug: "lyon",
+      afficherVille: true,
+      departmentCode: "69",
+      locationLabel: "Lyon",
+      latitude: null,
+      longitude: null,
+      showOnMap: true,
+      photoKind: "reelle",
+      photoUrl256: `/api/equipe/photo/${J}/256`,
+      photoUrl1024: `/api/equipe/photo/${J}/1024`,
+      photoAlt: null,
+      photoConsentAt: new Date(),
+      linkedinConsentAt: null,
+      publishedAt: new Date(),
+      updatedAt: new Date(),
+      apporteurReseauId: "app-1",
+      photoValideeAt: new Date(),
+    });
+    try {
+      const m = await generateMetadata(params("camille-lyon"));
+      expect(urlsOg(m)).toContain("/api/og/equipe/camille-lyon");
+      expect(urlsOg(m)).not.toContain("equipe-williams");
+      expect(JSON.stringify(m.twitter?.images ?? [])).toContain("/api/og/equipe/camille-lyon");
+      expect(urlsOg(m)).toContain('"width":1200');
+      expect(urlsOg(m)).toContain('"height":630');
+    } finally {
+      membre.findFirst.mockResolvedValue(null);
+    }
   });
 
   it("aucun fichier opengraph-image dans le segment [slug] (il s'appliquerait à tous les slugs)", () => {

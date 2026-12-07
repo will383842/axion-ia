@@ -30,6 +30,29 @@ const BOUTON_CONTOUR =
 const LIEN_DISCRET =
   "text-terracotta-deep mt-3 inline-flex min-h-[48px] items-center text-[16px] font-bold underline underline-offset-4";
 
+function BlocPrecisions({ vue }: { vue: VuePageEquipeV2 }) {
+  const p = vue.precisions;
+  if (!p) return null;
+  return (
+    <section className="bg-sand mt-5 rounded-2xl p-4" aria-labelledby="precisions-titre">
+      <h2 id="precisions-titre" className="text-[17px] font-bold">
+        {T.precisionsTitre}
+      </h2>
+      <ul className="mt-2 list-disc pl-5 text-[16px] leading-relaxed">
+        {p.motifs.map((m) => (
+          <li key={m}>{m}</li>
+        ))}
+      </ul>
+      {p.note ? (
+        <p className="mt-2 text-[16px] leading-relaxed">
+          {T.precisionsMot}« {p.note} »
+        </p>
+      ) : null}
+      {p.photo ? <p className="mt-2 text-[16px] leading-relaxed">{p.photo}</p> : null}
+    </section>
+  );
+}
+
 export function MaPageV2({
   dossier,
   jeton,
@@ -124,6 +147,7 @@ export function MaPageV2({
           </section>
         ) : (
           <>
+            <BlocPrecisions vue={vue} />
             <section className="bg-sand mt-5 rounded-2xl p-4" aria-live="polite">
               <p className="text-[17px] leading-relaxed font-bold">
                 {vue.etat === "apercu_repli" ? T.apercuRepli : T.apercuPret}
@@ -197,6 +221,7 @@ export function MaPageV2({
           </div>
         </form>
       ) : null}
+      <BlocPrecisions vue={vue} />
       {vue.brouillon ? (
         <p className="bg-sand mt-4 rounded-xl p-3 text-[16px]">{T.reprise(vue.brouillon.majAt)}</p>
       ) : null}

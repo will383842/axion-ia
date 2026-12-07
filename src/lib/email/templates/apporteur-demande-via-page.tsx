@@ -39,16 +39,33 @@ interface Payload {
   message?: string;
   /** « 15/12 » ; absent = pas d'avenant. */
   fenetreFin?: string;
+  /**
+   * DEM-1d, facultatif : fin de la fenêtre de rappel, déjà formatée heure de Paris
+   * (« aujourd'hui à 14 h 05 », « demain à 11 h 30 », « lundi 14 décembre à 12 h 30 »).
+   * Présent, la phrase de fenêtre remplace « Axion-IA.com lui répond et la rappelle. » ; absent,
+   * texte inchangé. Un worker antérieur ignore le champ : rien de faux. Aucun émetteur à ce jour.
+   */
+  fenetreRappelFin?: string;
   lienEspace?: string;
 }
+
+/** Phrase de la fenêtre de rappel (DEM-1d) : une offre, jamais une obligation. */
+const COPY_DEMANDE_VIA_PAGE_FENETRE = {
+  phrase: (fin: string) =>
+    `Si vous le souhaitez, vous pouvez rappeler ce client vous-même jusqu'à ${fin}, puis l'indiquer d'un clic dans votre espace (« J'ai rappelé le client »). Ensuite, Axion-IA.com le rappelle.`,
+} as const;
 
 export const COPY_DEMANDE_VIA_PAGE = {
   subject: "Une entreprise a écrit depuis votre page",
   title: "Une entreprise a écrit depuis votre page",
   preview: "Cette information ne vous demande rien.",
   avec: {
-    intro: (entreprise: string, quand: string) =>
-      `${entreprise || "Une entreprise"} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}. Axion-IA.com lui répond et la rappelle. Cette information ne vous demande rien.`,
+    intro: (entreprise: string, quand: string, rappelFin = "") =>
+      `${entreprise || "Une entreprise"} a écrit à Axion-IA.com depuis votre page${quand ? `, le ${quand}` : ""}. ${
+        rappelFin
+          ? COPY_DEMANDE_VIA_PAGE_FENETRE.phrase(rappelFin)
+          : "Axion-IA.com lui répond et la rappelle."
+      } Cette information ne vous demande rien.`,
     titreDemande: "Sa demande",
     entreprise: (e: string, siret: string) =>
       `Entreprise : ${e}${siret ? ` (SIRET ${siret})` : ""}`,
@@ -120,6 +137,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
   const ville = txt(p.ville);
   const message = txt(p.message, 2000);
   const fin = txt(p.fenetreFin, 20);
+  const rappelFin = txt(p.fenetreRappelFin, 80);
   const href = txt(p.lienEspace, 600);
 
   return (
@@ -132,7 +150,7 @@ export function ApporteurDemandeViaPageEmail({ locale, payload }: Props) {
       signature="fondateur-court"
       {...(href ? { cta: { label: c.avec.bouton, href }, ctaSecret: true } : {})}
     >
-      <Text style={para}>{`${salut} ${c.avec.intro(entreprise, quand)}`}</Text>
+      <Text style={para}>{`${salut} ${c.avec.intro(entreprise, quand, rappelFin)}`}</Text>
       <Text style={{ ...para, fontWeight: 600 }}>{c.avec.titreDemande}</Text>
       {entreprise ? <Text style={para}>{c.avec.entreprise(entreprise, siret)}</Text> : null}
       {contact ? <Text style={para}>{c.avec.contact(contact)}</Text> : null}

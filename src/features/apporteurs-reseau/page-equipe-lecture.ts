@@ -10,7 +10,13 @@ import { lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireBrouillon, type BrouillonLu } from "./page-equipe-brouillon";
 import { refusActif } from "./page-equipe-refus";
 import { reponsesV2DepuisV1 } from "./page-equipe-v1-vers-v2";
-import { aAccordPageV2, peutDemanderSaPage } from "./page-equipe-regles";
+import { estMotifPrecision, texteMotifPrecision } from "./page-equipe-precisions";
+import {
+  aAccordPageV2,
+  estMotifRefusPhoto,
+  peutDemanderSaPage,
+  texteMotifRefusPhoto,
+} from "./page-equipe-regles";
 
 import type { DossierVue } from "./donnees";
 import { retraitDe } from "./retrait";
@@ -88,11 +94,22 @@ export type EtatPageEquipeV2 =
 /** Au-delà de 180 s d'amélioration « en cours », l'aperçu montre les mots d'origine (repli). */
 export const DELAI_PREPARATION_MS = 180_000;
 
+export interface PrecisionsDemandees {
+  readonly motifs: readonly string[];
+  readonly note: string | null;
+  readonly photo: string | null;
+}
+
 export interface VuePageEquipeV2 extends Omit<VuePageEquipe, "etat"> {
   readonly etat: EtatPageEquipeV2;
   readonly brouillon: BrouillonLu | null;
   /** Date du refus actif (« Je ne souhaite pas de page »), sinon `null`. */
   readonly refusDepuis?: Date | null;
+  /**
+   * Précisions demandées par Axion-IA.com (B6b), tant que la personne n'a pas renvoyé sa page : phrases des motifs,
+   * mot de Williams et phrase de la photo, déjà rédigés. `null` ou absent : rien à afficher.
+   */
+  readonly precisions?: PrecisionsDemandees | null;
   /**
    * État `accord_a_renouveler`, sans brouillon : les réponses v1 de la fiche, remises en forme v2, pour pré-remplir
    * le formulaire. Jamais lu comme brouillon (aucune phrase de reprise).
@@ -131,9 +148,57 @@ export async function lireVuePageEquipeV2(dossier: DossierVue): Promise<VuePageE
         preRemplissage: brouillon ? null : await preRemplirDepuisV1(f, vue.aUnePhoto),
       };
     }
-    if (f?.status === "en_apercu") return { ...vue, etat: await etatApercu(f.id), brouillon };
+    if (f?.status === "en_apercu") {
+      return {
+        ...vue,
+        etat: await etatApercu(f.id),
+        brouillon,
+        precisions: await lirePrecisions(f.id),
+      };
+    }
+  }
+  // Photo à refaire demandée avec des précisions : la fiche est en aperçu, l'écran montre le formulaire.
+  if (vue.etat === "photo_a_refaire") {
+    const f = await prisma.teamMember
+      .findUnique({
+        where: { apporteurReseauId: dossier.id },
+        select: { id: true, status: true },
+      })
+      .catch(() => null);
+    if (f?.status === "en_apercu") {
+      return { ...vue, brouillon, precisions: await lirePrecisions(f.id) };
+    }
   }
   return { ...vue, brouillon };
+}
+
+/** Dernières précisions demandées, tant que la personne n'a pas accepté l'aperçu depuis. Jamais d'erreur. */
+async function lirePrecisions(memberId: string): Promise<PrecisionsDemandees | null> {
+  try {
+    const dernier = await prisma.teamMemberEvent.findFirst({
+      where: { memberId, action: "precisions_demandees" },
+      orderBy: { createdAt: "desc" },
+      select: { details: true, createdAt: true },
+    });
+    if (!dernier) return null;
+    const accepte = await prisma.teamMemberEvent.findFirst({
+      where: { memberId, action: "apercu_accepte", createdAt: { gt: dernier.createdAt } },
+      select: { id: true },
+    });
+    if (accepte) return null;
+    const d = (dernier.details ?? {}) as { motifs?: unknown; note?: unknown; photo?: unknown };
+    const motifs = (Array.isArray(d.motifs) ? d.motifs : [])
+      .filter(estMotifPrecision)
+      .map(texteMotifPrecision);
+    if (motifs.length === 0) return null;
+    return {
+      motifs,
+      note: typeof d.note === "string" && d.note.trim() !== "" ? d.note.trim() : null,
+      photo: estMotifRefusPhoto(d.photo) ? texteMotifRefusPhoto(d.photo) : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**

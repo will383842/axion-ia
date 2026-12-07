@@ -81,6 +81,7 @@ const SANS_CACHE_CONFIG = [
   "/sitemap-knowledge.xml",
   "/sitemaps/images-fr.xml",
   "/sitemaps/images-en.xml",
+  "/sitemaps/images-equipe.xml",
 ];
 
 // Le segment de la console de génération de contenu est assemblé ici : le garde d'isolation CI
