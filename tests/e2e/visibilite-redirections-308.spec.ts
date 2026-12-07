@@ -24,6 +24,9 @@ const CIBLES = [
   },
 ] as const;
 
+// Budget déclaré : `loginAsAdmin` peut attendre jusqu'à 180 s hors base semée.
+test.describe.configure({ timeout: 300_000 });
+
 test.describe("Visibilité : anciens écrans → 308", () => {
   for (const c of CIBLES) {
     test(`${c.depuis} répond 308 vers ${c.vers}`, async ({ page }) => {
