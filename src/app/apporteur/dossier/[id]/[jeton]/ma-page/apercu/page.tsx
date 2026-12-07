@@ -81,6 +81,11 @@ export default async function ApercuMaPage({
             </button>
           </form>
         ) : null}
+        {apercu.statut === "en_apercu" ? (
+          <a href={`${base}/ma-page/corriger`} className={LIEN}>
+            {T.corriger}
+          </a>
+        ) : null}
         <a href={`${base}/ma-page`} className={LIEN}>
           {T.revenir}
         </a>

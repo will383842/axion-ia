@@ -250,7 +250,7 @@ export function CollaborateurForm({
         router.refresh();
         return;
       }
-      setInfo("Fiche validée et publiée.");
+      setInfo("Page en ligne. Cache vidé, plan du site et liste à jour.");
       // Statut mis à jour localement : le bouton « Renvoyer le lien » apparaît sans rechargement.
       setF((p) => ({ ...p, status: "publie" }));
       if (r.lienRetrait !== "ok") {
@@ -617,7 +617,7 @@ export function CollaborateurForm({
                 disabled={!peutPublier || enCours || efface}
                 onClick={valider}
               >
-                Valider et publier
+                Valider et mettre en ligne
               </AdminButton>
             </>
           ) : null}
@@ -628,7 +628,7 @@ export function CollaborateurForm({
               disabled={!peutPublier || enCours || efface}
               onClick={publier}
             >
-              Publier
+              Mettre en ligne
             </AdminButton>
           ) : null}
           {f.id && f.status === "publie" ? (
@@ -775,7 +775,8 @@ export function CollaborateurForm({
         ) : null}
         {f.id && !f.consentPublication && f.status !== "publie" ? (
           <p>
-            « Publier » reste grisé tant que l&apos;accord de publication n&apos;est pas enregistré.
+            « Mettre en ligne » reste grisé tant que l&apos;accord de publication n&apos;est pas
+            enregistré.
           </p>
         ) : null}
         {f.id ? (

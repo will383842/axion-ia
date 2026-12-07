@@ -48,7 +48,7 @@ export interface DemandeInvitation {
 
 export type ResultatInvitation =
   | { ok: true; inviteId: string; remplacees: number }
-  | { ok: false; raison: "categorie" | "email" | "envoi" };
+  | { ok: false; raison: "categorie" | "email" | "envoi" | "apporteur" };
 
 const EMAIL_RE = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 
@@ -103,6 +103,8 @@ export async function inviterCollaborateur(
   demande: DemandeInvitation,
 ): Promise<ResultatInvitation> {
   if (!estCategorieEquipe(demande.categorie)) return { ok: false, raison: "categorie" };
+  // W8 : un seul formulaire pour les apporteurs (« Ma page », invitation depuis leur fiche).
+  if (demande.categorie === "apporteur") return { ok: false, raison: "apporteur" };
   const email = demande.email.trim().toLowerCase();
   const empreinte = EMAIL_RE.test(email) && email.length <= 254 ? hashEmailForLookup(email) : null;
   if (!empreinte) return { ok: false, raison: "email" };

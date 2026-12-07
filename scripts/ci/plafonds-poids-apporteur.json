@@ -46,6 +46,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/ma-page/corriger": {
+      "mesure_ko": 132.6,
+      "plafond_ko": 137.6
+    },
     "/apporteur/dossier/[id]/[jeton]/ma-page/apercu": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7

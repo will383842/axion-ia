@@ -57,6 +57,12 @@ async function main(): Promise<number> {
               slug: true,
               alt: true,
               caption: true,
+              description: true,
+              metaTitle: true,
+              metaDescription: true,
+              ogTitle: true,
+              ogDescription: true,
+              aiSummary: true,
               isPublished: true,
             },
           },
@@ -92,11 +98,11 @@ async function main(): Promise<number> {
           }
         });
       },
-      purger: async (etiquettes) => {
+      purger: async (etiquettes, chemins) => {
         try {
           const { revalidateContent } =
             await import("../../../src/server/content-gen/shared/revalidate-content");
-          return await revalidateContent({ tags: etiquettes });
+          return await revalidateContent({ tags: etiquettes, paths: chemins });
         } catch (err) {
           return { ok: false, reason: nettoyerErreur(err) };
         }

@@ -26,6 +26,7 @@ describe("migration apporteurs_annexes_versionnees", () => {
         /^\d{14}_/.test(d) &&
         !d.endsWith("_equipe_pages_v1a") &&
         !d.endsWith("_pages_collaborateurs_v1b") &&
+        !d.endsWith("_equipe_examen_pages") &&
         d !== DOSSIER &&
         !d.endsWith("_apporteurs_annulations_rendez_vous") &&
         !d.endsWith("_apporteurs_purge_rgpd") &&

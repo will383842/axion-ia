@@ -65,8 +65,10 @@ import {
   controlerListePiecesJointes,
   tailleLisiblePieceJointe,
 } from "@/lib/contact/pieces-jointes";
+import type { IssueEquipe, UnifiedContactState } from "@/features/unified-contact/traiter";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { Cta } from "@/components/marketing/Cta";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -413,6 +415,28 @@ export interface UnifiedContactFormProps {
   /** Source override (sinon usePathname()). */
   source?: string;
   className?: string;
+  /**
+   * [E1b] Action d'envoi (défaut : `submitUnifiedContactAction`). La sous-page d'un collaborateur
+   * y passe une action liée à son slug.
+   */
+  action?: (prev: UnifiedContactState, fd: FormData) => Promise<UnifiedContactState>;
+  /**
+   * [E1b] Page d'un collaborateur : ajoute le SIRET et la case de rappel, et l'écran de réussite
+   * propre à cette page. `depuisAppel` : origine `?depuis=` du bouton « Réserver un appel ».
+   */
+  champsEquipe?: { prenom: string; depuisAppel?: string };
+}
+
+/** [E1b] Écran de réussite d'une demande venue d'une page de collaborateur (phrases fixes, W22). */
+function corpsReussiteEquipe(prenom: string, e: IssueEquipe): string {
+  if (e.rappelSouhaite && e.avecCoordonnees) {
+    return `Axion-IA.com vous rappelle. ${prenom} est informé(e) de votre souhait.`;
+  }
+  if (e.rappelSouhaite) return "Axion-IA.com vous rappelle.";
+  if (e.informe) {
+    return `Axion-IA.com a bien reçu votre message et vous répond. ${prenom} en est informé(e).`;
+  }
+  return "Axion-IA.com a bien reçu votre message et vous répond.";
 }
 
 // ---- Sous-composants -------------------------------------------------------
@@ -503,9 +527,14 @@ function UnifiedContactFormBody({
   advancedOpenByDefault,
   source,
   className,
+  action,
+  champsEquipe,
 }: UnifiedContactFormProps) {
   const locale = (useLocale() === "en" ? "en" : "fr") as "fr" | "en";
   const t = LABELS[locale];
+  const siretRef = React.useRef<HTMLInputElement>(null);
+  const rappelRef = React.useRef<HTMLInputElement>(null);
+  const [issueEquipe, setIssueEquipe] = React.useState<IssueEquipe | null>(null);
   const pathname = usePathname();
 
   // ?type= / ?subType= sont lus APRÈS le montage (useEffect ci-dessous), et non
@@ -672,9 +701,14 @@ function UnifiedContactFormBody({
           JSON.stringify(pieces.map((f) => ({ nom: f.name, taille: f.size }))),
         );
       }
+      if (champsEquipe) {
+        fd.set("siret", siretRef.current?.value ?? "");
+        fd.set("rappelSouhaite", rappelRef.current?.checked ? "true" : "false");
+      }
       reporterLeurre(fd, event?.target);
 
-      const result = await submitUnifiedContactAction({ ok: false, error: "" }, fd);
+      const envoyer = action ?? submitUnifiedContactAction;
+      const result = await envoyer({ ok: false, error: "" }, fd);
       if (!result.ok) {
         resetTurnstile();
         const message = result.error || t.failure;
@@ -691,6 +725,7 @@ function UnifiedContactFormBody({
       }
       setPiecesNonRecues(nonRecues);
       setSubmissionId(result.submissionId || null);
+      setIssueEquipe(champsEquipe && result.equipe ? result.equipe : null);
       setEnvoye(true);
     } catch (err) {
       // Deploy-skew (Server Action introuvable car page chargée avant un
@@ -758,9 +793,28 @@ function UnifiedContactFormBody({
           className="text-fg text-2xl leading-snug font-medium tracking-tight sm:text-3xl"
           style={{ fontFamily: "var(--font-serif)" }}
         >
-          {t.successTitle}
+          {champsEquipe && issueEquipe ? "Message bien reçu." : t.successTitle}
         </p>
-        <p className="text-fg-soft mt-3 text-base leading-relaxed">{t.successBody}</p>
+        <p className="text-fg-soft mt-3 text-base leading-relaxed">
+          {champsEquipe && issueEquipe
+            ? corpsReussiteEquipe(champsEquipe.prenom, issueEquipe)
+            : t.successBody}
+        </p>
+        {champsEquipe && issueEquipe ? (
+          <>
+            <p className="text-fg-soft mt-2 text-base leading-relaxed">
+              Une simple question ? Nous vous répondons par e-mail.
+            </p>
+            <Cta
+              href={`/appel?depuis=${champsEquipe.depuisAppel ?? "equipe-page-email"}`}
+              variant="terracotta"
+              size="lg"
+              className="mt-4"
+            >
+              Réserver un appel (45 min, gratuit)
+            </Cta>
+          </>
+        ) : null}
         {piecesNonRecues.length > 0 ? (
           <Alert variant="warning" className="mt-4">
             <AlertDescription>
@@ -1128,6 +1182,36 @@ function UnifiedContactFormBody({
           ) : null}
         </div>
       </div>
+
+      {/* [E1b] Page d'un collaborateur : SIRET (facultatif) et case de rappel, champs natifs. */}
+      {champsEquipe ? (
+        <div className="grid gap-4">
+          <div className="grid gap-1.5">
+            <Label htmlFor="unified-siret">SIRET de votre entreprise (facultatif)</Label>
+            <Input
+              id="unified-siret"
+              ref={siretRef}
+              name="siret"
+              inputMode="numeric"
+              autoComplete="off"
+              aria-describedby="unified-siret-aide"
+            />
+            <p id="unified-siret-aide" className="text-fg-muted text-xs">
+              14 chiffres. Sans SIRET, indiquez simplement le nom de votre entreprise.
+            </p>
+          </div>
+          <label className="flex items-start gap-3 text-sm" htmlFor="unified-rappel">
+            <input
+              id="unified-rappel"
+              ref={rappelRef}
+              type="checkbox"
+              name="rappelSouhaite"
+              className="accent-terracotta mt-1 h-5 w-5 shrink-0"
+            />
+            <span>Je souhaite, si possible, être rappelé par {champsEquipe.prenom}</span>
+          </label>
+        </div>
+      ) : null}
 
       {/* Message — l'amorce s'adapte à l'intention choisie. */}
       <div className="grid gap-1.5">

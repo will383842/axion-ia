@@ -21,6 +21,7 @@ describe("migration de la table des primes de challenge", () => {
         /^\d{14}_/.test(d) &&
         !d.endsWith("_equipe_pages_v1a") &&
         !d.endsWith("_pages_collaborateurs_v1b") &&
+        !d.endsWith("_equipe_examen_pages") &&
         d !== NOM &&
         !d.endsWith("_apporteur_connexions") &&
         !d.endsWith("_apporteurs_file_attente") &&

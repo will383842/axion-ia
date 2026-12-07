@@ -19,6 +19,7 @@ import {
   photoBloquePublication,
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
+import { refusMiseEnLigne } from "@/server/equipe/publier";
 
 import {
   modifierCollaborateur,
@@ -156,6 +157,8 @@ export async function validerEtPublier(
   if (photoBloquePublication(p.m)) {
     return { ok: false, erreur: MESSAGE_PHOTO_A_VALIDER };
   }
+  const refusEnLigne = refusMiseEnLigne(p.m);
+  if (refusEnLigne) return { ok: false, erreur: refusEnLigne };
   if (parse.data.linkedinUrl !== null && !p.m.linkedinConsentAt) {
     return {
       ok: false,

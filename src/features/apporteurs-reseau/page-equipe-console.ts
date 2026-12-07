@@ -9,6 +9,9 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
+import { maPageV2Active } from "./interrupteur-ma-page-v2";
+import { eligibiliteAccordV2, eligibiliteInvitationPage } from "./page-equipe-invitation";
+import type { MotifSansInvitation } from "./page-equipe-invitation-motifs";
 import { refusActif } from "./page-equipe-refus";
 import { texteMotifRefusPhoto } from "./page-equipe-regles";
 
@@ -33,6 +36,14 @@ export interface PageEquipeDeLApporteur {
   readonly retirePar: string | null;
   /** Date du refus actif « Je ne souhaite pas de page », sinon `null` (absent = `null`). */
   readonly refusLe?: Date | null;
+  /** [B3a2] Date du dernier e-mail d'invitation à la page réellement parti, sinon `null`. */
+  readonly derniereInvitationPage?: Date | null;
+  /** [B3a2] « ok » : le bouton « Inviter à créer sa page » est proposé ; sinon le motif, en phrase. */
+  readonly invitable?: MotifSansInvitation | "ok";
+  /** [B3a2] Le bouton « Demander le nouvel accord » est proposé (fiche non publiée, accord pas encore v2). */
+  readonly accordARenouveler?: boolean;
+  /** [B3a2] `equipe.ma_page_v2` allumé : sinon le bloc n'affiche aucune invitation. */
+  readonly invitationAllumee?: boolean;
 }
 
 interface Ligne {
@@ -116,7 +127,32 @@ export async function lirePageEquipeDeLApporteur(
     },
   });
   const refus = await refusActif(apporteurId).catch(() => null);
-  return { ...pageEquipeDepuisLigne(l), refusLe: refus?.depuis ?? null };
+  const base = { ...pageEquipeDepuisLigne(l), refusLe: refus?.depuis ?? null };
+  // Interrupteur éteint : aucune lecture de plus, aucun bouton.
+  if (!(await maPageV2Active())) return { ...base, invitationAllumee: false };
+  const [invitation, accord, envoi] = await Promise.all([
+    eligibiliteInvitationPage(apporteurId).catch(() => null),
+    eligibiliteAccordV2(apporteurId).catch(() => null),
+    prisma.emailLog
+      .findFirst({
+        where: {
+          template: "apporteur-page-invitation",
+          entityType: "ApporteurReseau",
+          entityId: apporteurId,
+          status: "sent",
+        },
+        orderBy: { sentAt: "desc" },
+        select: { sentAt: true },
+      })
+      .catch(() => null),
+  ]);
+  return {
+    ...base,
+    invitationAllumee: true,
+    derniereInvitationPage: envoi?.sentAt ?? null,
+    invitable: invitation === null ? "non_signe" : invitation.ok ? "ok" : invitation.motif,
+    accordARenouveler: accord?.ok === true,
+  };
 }
 
 export interface FicheEquipeALier {
