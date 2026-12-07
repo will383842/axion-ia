@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { fichesSitemapEquipe, fichesCarteDepuisPoints, construireHubEquipe } from "../hub";
+import {
+  fichesSitemapEquipe,
+  fichesCarteDepuisPoints,
+  construireHubEquipe,
+  membresIndexablesEquipe,
+} from "../hub";
 import type { MembrePublic } from "../depuis-membre";
 import type { PointCarteMembre } from "../collaborateurs";
 
@@ -131,5 +136,9 @@ describe("sitemap", () => {
     ];
     const s = fichesSitemapEquipe([riche, pauvre, slugRefuse, ...reserves]);
     expect(s.map((x) => x.slug)).toEqual(["riche"]);
+    // C3 : le filtre est partagé ; `fichesSitemapEquipe` n'en est que la projection.
+    const m = membresIndexablesEquipe([riche, pauvre, slugRefuse, ...reserves]);
+    expect(m.map((x) => x.slug)).toEqual(["riche"]);
+    expect(s).toEqual(m.map((x) => ({ slug: x.slug, lastModified: x.updatedAt })));
   });
 });

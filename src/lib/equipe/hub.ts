@@ -109,19 +109,28 @@ export function construireHubEquipe(
   };
 }
 
-/** Fiches publiées ET indexables, pour le sitemap. Williams et Manon y ont déjà leur entrée. */
+/**
+ * Fiches publiées ET indexables : l'UNIQUE filtre d'indexabilité de l'équipe (plan des pages, plan des
+ * images, `llms.txt`). Williams et Manon y ont déjà leur entrée.
+ */
+export function membresIndexablesEquipe(membres: ReadonlyArray<MembrePublic>): MembrePublic[] {
+  return membres.filter(
+    (m) =>
+      m.slug !== SLUG_DIRIGEANT_PRINCIPAL &&
+      m.slug !== "manon" &&
+      !SLUGS_TECHNIQUES.includes(m.slug) &&
+      evaluerIndexabilite(m).indexable &&
+      // Même garde que le hub et la fiche : une fiche dont le slug est réécrit ou refusée y est en 404.
+      fichePublique(ficheDepuisMembre(m).fiche)?.slug === m.slug,
+  );
+}
+
+/** Fiches publiées ET indexables, pour le sitemap. */
 export function fichesSitemapEquipe(
   membres: ReadonlyArray<MembrePublic>,
 ): Array<{ slug: string; lastModified: Date }> {
-  return membres
-    .filter(
-      (m) =>
-        m.slug !== SLUG_DIRIGEANT_PRINCIPAL &&
-        m.slug !== "manon" &&
-        !SLUGS_TECHNIQUES.includes(m.slug) &&
-        evaluerIndexabilite(m).indexable &&
-        // Même garde que le hub et la fiche : une fiche dont le slug est réécrit ou refusée y est en 404.
-        fichePublique(ficheDepuisMembre(m).fiche)?.slug === m.slug,
-    )
-    .map((m) => ({ slug: m.slug, lastModified: m.updatedAt }));
+  return membresIndexablesEquipe(membres).map((m) => ({
+    slug: m.slug,
+    lastModified: m.updatedAt,
+  }));
 }

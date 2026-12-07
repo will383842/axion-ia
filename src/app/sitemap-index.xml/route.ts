@@ -40,6 +40,9 @@ import { listKnowledgeSitemapEntries } from "@/server/exporters/knowledge-sitema
 import { listRecentNewsEntries } from "@/app/sitemap-news.xml/route";
 import { listEvergreenNewsEntries } from "@/app/sitemap-news-evergreen.xml/route";
 import { avisPublies } from "@/server/reviews/presence";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { ficheDepuisMembre } from "@/lib/equipe/depuis-membre";
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
 import { videosPubliees } from "@/server/videos/lecture";
 import { derniereModification } from "@/server/videos/sitemap";
 import { TOUR_PUBLIC } from "@/features/tour-de-france/visibilite";
@@ -91,6 +94,9 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   // urlset vide et le flaggait « Balise XML manquante : url » (2026-07-06). On ne
   // le référence donc que quand EN est réactivé. Symétrique du gating KB/blog.
   "/sitemaps/images-en.xml",
+  // Photos de l'équipe (C3) — listé CONDITIONNELLEMENT : seulement si ≥ 1 fiche indexable porte une
+  // photo publique (sinon la route répond 404). Cf. `app/sitemaps/images-equipe.xml/route.ts`.
+  "/sitemaps/images-equipe.xml",
   // Image Sitemap — services (73 images marketing) + villes France (2 157 communes).
   // image-bank-complet audit 2026-05-20.
   "/sitemap-images-services.xml",
@@ -314,6 +320,26 @@ export async function GET(): Promise<Response> {
   // Vidéos : la lecture rend [] si l'interrupteur est éteint ou sur la base factice du build.
   const videosEnLigne = await videosPubliees();
 
+  // Fiches de l'équipe indexables (même filtre que le plan des pages) ; lecture tolérante aux stubs et aux pannes.
+  let fichesEquipe: Array<{ updatedAt: Date; avecPhoto: boolean }> = [];
+  try {
+    fichesEquipe = membresIndexablesEquipe(await listPublishedMembers()).map((m) => ({
+      updatedAt: m.updatedAt,
+      avecPhoto: Boolean(ficheDepuisMembre(m).fiche.photo?.src.startsWith("/equipe/photo/")),
+    }));
+  } catch {
+    fichesEquipe = [];
+  }
+  const imagesEquipe = fichesEquipe.filter((f) => f.avecPhoto);
+  // Le plus récent `updatedAt`, jamais dans le futur (une date postérieure à maintenant est ignorée).
+  const plusRecent = (l: ReadonlyArray<{ updatedAt: Date }>): Date | null => {
+    const maintenant = new Date();
+    return l.reduce<Date | null>(
+      (a, f) => (f.updatedAt <= maintenant && (a === null || f.updatedAt > a) ? f.updatedAt : a),
+      null,
+    );
+  };
+
   const customSitemaps = CUSTOM_SITEMAPS.filter((path) => {
     if (path === "/sitemap-knowledge.xml") return kbEmittableCount > 0;
     if (path === "/sitemap-blog.xml") return blogEmittableCount > 0;
@@ -327,6 +353,8 @@ export async function GET(): Promise<Response> {
     // `images-en.xml` est vide tant qu'EN est désactivé (301→FR) → ne pas le
     // lister (sinon urlset vide flaggé par GSC). Réapparaît si EN réactivé.
     if (path === "/sitemaps/images-en.xml") return EN_LOCALE_ENABLED;
+    // 0 fiche indexable avec photo → la route répond 404 → pas de plan d'images de l'équipe.
+    if (path === "/sitemaps/images-equipe.xml") return imagesEquipe.length > 0;
     // Tour France IA refermé → landing en 404 → pas de sitemap du Tour.
     if (path === "/sitemap-tour-france-ia.xml") return TOUR_PUBLIC;
     return true;
@@ -335,7 +363,12 @@ export async function GET(): Promise<Response> {
   // NB : `presse` n'apparaît plus dans `generateSitemaps()` (2026-07-31) — son
   // gate anti-vide vit désormais dans le filtre `customSitemaps` ci-dessus.
   const generatedBlocks = sitemaps.map(({ id }) => {
-    const lm = lastmodForGeneratedId(id, lastmods);
+    let lm = lastmodForGeneratedId(id, lastmods);
+    // Les fiches de l'équipe sont dans le plan « pages » : il suit la plus récente, jamais dans le futur.
+    if (id === "pages") {
+      const recent = plusRecent(fichesEquipe);
+      if (recent && recent.toISOString() > lm) lm = recent.toISOString();
+    }
     return `  <sitemap>
     <loc>${SITE_URL}/sitemap/${id}.xml</loc>
     <lastmod>${lm}</lastmod>
@@ -347,17 +380,19 @@ export async function GET(): Promise<Response> {
     // sitemap-news-evergreen.xml → même source (Article isNews) → même signal
     // sitemap-knowledge.xml      → max(updatedAt) KnowledgeEntry (signal fraîcheur réel)
     const lm =
-      path === "/sitemap-videos.xml" && videosEnLigne.length > 0
-        ? derniereModification(videosEnLigne).toISOString()
-        : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
-          ? lastmods.news
-          : path === "/sitemap-knowledge.xml"
-            ? lastmods.knowledge
-            : // Blog (articles tier-1) + images blog : suivent les articles →
-              // max(updatedAt) blog (signal de fraîcheur réel).
-              path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
-              ? lastmods.blog
-              : lastmods.fallback;
+      path === "/sitemaps/images-equipe.xml"
+        ? (plusRecent(imagesEquipe) ?? new Date(lastmods.fallback)).toISOString()
+        : path === "/sitemap-videos.xml" && videosEnLigne.length > 0
+          ? derniereModification(videosEnLigne).toISOString()
+          : path === "/sitemap-news.xml" || path === "/sitemap-news-evergreen.xml"
+            ? lastmods.news
+            : path === "/sitemap-knowledge.xml"
+              ? lastmods.knowledge
+              : // Blog (articles tier-1) + images blog : suivent les articles →
+                // max(updatedAt) blog (signal de fraîcheur réel).
+                path === "/sitemap-blog.xml" || path === "/sitemap-images-blog.xml"
+                ? lastmods.blog
+                : lastmods.fallback;
     return `  <sitemap>
     <loc>${SITE_URL}${path}</loc>
     <lastmod>${lm}</lastmod>
