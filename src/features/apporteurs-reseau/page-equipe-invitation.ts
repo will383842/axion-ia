@@ -158,7 +158,7 @@ export async function noterInvitationRang(l: {
   apporteurId: string;
   rang: 0 | 1 | 2;
   variante: "invitation" | "accord_v2";
-  source: "auto" | "console";
+  source: "auto" | "console" | "groupe";
   jobId: string;
   resultat: string;
   enfileeAt: Date;
