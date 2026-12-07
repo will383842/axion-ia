@@ -7,3 +7,5 @@ export * from "./dossiers-cloudflare";
 export * from "./gaspillage";
 export * from "./propositions";
 export * from "./tache-dossiers";
+export * from "./stats-gsc";
+export * from "./tache-stats-gsc";
