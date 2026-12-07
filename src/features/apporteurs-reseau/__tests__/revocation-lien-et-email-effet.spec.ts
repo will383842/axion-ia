@@ -8,6 +8,7 @@ const d = vi.hoisted(() => ({
   maj: [] as Array<Record<string, unknown>>,
   envoi: "envoye" as string,
   envois: [] as Array<Record<string, unknown>>,
+  fiche: null as Record<string, unknown> | null,
 }));
 
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: unknown) => v }));
@@ -54,6 +55,7 @@ vi.mock("@/lib/prisma", () => {
         return { count: 1 };
       }),
     },
+    teamMember: { findUnique: vi.fn(async () => d.fiche) },
     apporteurResiliation: {
       findMany: vi.fn(async () => d.resiliations),
       updateMany: vi.fn(async (a: { data: Record<string, unknown> }) => {
@@ -70,7 +72,7 @@ vi.mock("@/lib/prisma", () => {
 });
 
 import { revoquerEtRenvoyerLien } from "../revocation-lien";
-import { renvoyerEmailsEffetManques } from "../resiliation";
+import { envoyerEmailPriseEffet, renvoyerEmailsEffetManques } from "../resiliation";
 
 const MAINT = new Date("2026-12-01T08:00:00Z");
 
@@ -82,6 +84,7 @@ beforeEach(() => {
   d.maj.length = 0;
   d.envois.length = 0;
   d.envoi = "envoye";
+  d.fiche = null;
 });
 
 describe("point 21 : révoquer et renvoyer le lien", () => {
@@ -112,6 +115,48 @@ describe("point 21 : révoquer et renvoyer le lien", () => {
     expect(r.ok).toBe(true);
     expect(r.message).toMatch(/n'est pas parti/);
   });
+});
+
+describe("F3 : l'e-mail de prise d'effet dit « page retirée »", () => {
+  const publiee = new Date("2026-11-01T00:00:00Z");
+  const cas: Array<[string, Record<string, unknown> | null, boolean]> = [
+    [
+      "page publiée puis retirée à la fin du contrat",
+      { publishedAt: publiee, status: "retire", withdrawnBy: "fin_contrat" },
+      true,
+    ],
+    ["aucune fiche", null, false],
+    [
+      "fiche jamais publiée",
+      { publishedAt: null, status: "retire", withdrawnBy: "fin_contrat" },
+      false,
+    ],
+    ["fiche encore en ligne", { publishedAt: publiee, status: "publie", withdrawnBy: null }, false],
+    [
+      "retrait par la personne",
+      { publishedAt: publiee, status: "retire", withdrawnBy: "personne" },
+      false,
+    ],
+    [
+      "retrait du réseau",
+      { publishedAt: publiee, status: "retire", withdrawnBy: "retrait_reseau" },
+      false,
+    ],
+  ];
+  for (const [nom, fiche, attendu] of cas) {
+    it(`${nom} : pageRetiree ${attendu ? "vrai" : "absent"} (envoi direct et renvoi)`, async () => {
+      d.fiche = fiche;
+      await envoyerEmailPriseEffet("APP1", MAINT, MAINT);
+      d.resiliations.push({ apporteurId: "APP1", effetLe: MAINT });
+      await renvoyerEmailsEffetManques(MAINT);
+      expect(d.envois).toHaveLength(2);
+      for (const e of d.envois) {
+        const payload = e["payload"] as Record<string, unknown>;
+        if (attendu) expect(payload["pageRetiree"]).toBe(true);
+        else expect("pageRetiree" in payload).toBe(false);
+      }
+    });
+  }
 });
 
 describe("point 9 : e-mail de prise d'effet renvoyé", () => {
