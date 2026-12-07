@@ -1817,6 +1817,8 @@ model AdminUser {
   auditTerrainSessionsCreees  AuditTerrainSession[] @relation("AuditTerrainSessionCreePar")
   auditTerrainRapportsValides AuditTerrainRapport[] @relation("AuditTerrainRapportValidePar")
   emailsManuelsEcrits         EmailManuel[]         @relation("EmailManuelEcritPar")
+  reservationsInterditesCreees  InterdictionReservation[] @relation("InterdictionReservationCreePar")
+  reservationsInterditesLevees  InterdictionReservation[] @relation("InterdictionReservationLevePar")
 
   @@index([role])
   @@index([status])
@@ -20847,4 +20849,28 @@ model EpingleReception {
 
   @@index([recueLe])
   @@map("epingle_receptions")
+}
+
+// ============================================================
+// Adresses interdites de réservation (plan 2026-12-07)
+// L'index unique PARTIEL (email_hash) WHERE leve_le IS NULL existe seulement en SQL
+// (migration 20261208090000) : Prisma ne sait pas l'exprimer. Aucune adresse en clair.
+// ============================================================
+
+model InterdictionReservation {
+  id           String    @id @default(uuid()) @db.Uuid
+  emailHash    String    @map("email_hash") @db.VarChar(64)
+  emailChiffre String?   @map("email_chiffre")
+  motif        String    @db.VarChar(500)
+  creePar      String?   @map("cree_par") @db.Uuid
+  creeLe       DateTime  @default(now()) @map("cree_le")
+  leveLe       DateTime? @map("leve_le")
+  levePar      String?   @map("leve_par") @db.Uuid
+  motifLevee   String?   @map("motif_levee") @db.VarChar(500)
+
+  creeParAdmin AdminUser? @relation("InterdictionReservationCreePar", fields: [creePar], references: [id], onDelete: SetNull)
+  leveParAdmin AdminUser? @relation("InterdictionReservationLevePar", fields: [levePar], references: [id], onDelete: SetNull)
+
+  @@index([emailHash])
+  @@map("reservations_interdites")
 }
