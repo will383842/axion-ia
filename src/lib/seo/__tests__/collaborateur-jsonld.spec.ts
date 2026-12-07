@@ -38,7 +38,11 @@ describe("garde d'entité — Williams Jullin", () => {
     expect(p.name).toBe("Williams Jullin");
     expect(p.givenName).toBe("Williams");
     expect(p.familyName).toBe("Jullin");
-    expect(p.sameAs).toEqual(["https://www.linkedin.com/in/williamsjullin/"]);
+    expect(p.sameAs).toEqual([
+      "https://www.linkedin.com/in/williamsjullin/",
+      "https://www.instagram.com/williamsjullin/",
+      "https://www.tiktok.com/@williamsjullin",
+    ]);
     expect((p.image as Record<string, unknown>)["@id"]).toBe(`${SITE}/fr/equipe/williams#portrait`);
     expect(p.worksFor).toEqual({ "@id": `${SITE}/#organization` });
     expect(p.url).toBe(`${SITE}/fr/equipe/williams`);
