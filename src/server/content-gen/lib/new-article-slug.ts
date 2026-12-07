@@ -22,6 +22,10 @@ export async function resolveNewArticleSlug(
   return (await slugTaken(candidate)) ? null : candidate;
 }
 
+/** `ArticleTranslation.slug` est en VarChar(255) (schema.prisma). */
+export const SLUG_COLONNE_MAX = 255;
+const SLUG_ASCII_PROPRE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 /**
  * Slug ASCII d'un article généré (`[a-z0-9-]`). Le slug proposé par le générateur
  * peut porter des accents (cas `plan-trump-autorégulation-tech-risques-ia`, illisible
@@ -29,6 +33,18 @@ export async function resolveNewArticleSlug(
  * puis sur `article-<repli>`.
  */
 export function slugAsciiArticle(slugPropose: unknown, titre: string, repli: string): string {
+  // Un slug DÉJÀ ASCII est gardé tel quel, même au-delà de la coupe à 80 de
+  // `slugify` : la colonne `ArticleTranslation.slug` est en VarChar(255), et des
+  // slugs ASCII de 81 à 255 caractères existent. Les couper ferait croire à un
+  // renommage (donc un 301 inutile) sur un refresh dont le générateur renvoie le
+  // même slug. Seul un slug accentué ou mal formé passe par `slugify`.
+  if (
+    typeof slugPropose === "string" &&
+    slugPropose.length <= SLUG_COLONNE_MAX &&
+    SLUG_ASCII_PROPRE.test(slugPropose)
+  ) {
+    return slugPropose;
+  }
   const propose = typeof slugPropose === "string" ? slugify(slugPropose) : "";
   return propose || slugify(titre) || repli;
 }
