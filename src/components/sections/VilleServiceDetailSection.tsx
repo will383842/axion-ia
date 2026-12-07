@@ -306,6 +306,7 @@ export function VilleServiceDetailSection({
           <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
         </Cta>
         <Link
+          prefetch={false}
           href="/appel"
           data-cta-tracking={`ville_service_detail_${service}_book`}
           data-source-ville={villeSlug}

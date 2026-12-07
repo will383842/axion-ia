@@ -6,6 +6,7 @@ import { Mail, CalendarClock, ArrowUpRight } from "lucide-react";
 import { env } from "@/env";
 import { routing, type Locale } from "@/i18n/routing";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { Container } from "@/components/layout/Container";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
@@ -291,6 +292,7 @@ export default async function Contact({ params }: Props) {
                 <span className="text-fg-muted font-normal">contact@axion-ia.com</span>
               </a>
               <Link
+                prefetch={false}
                 href="/appel"
                 className="group text-fg hover:text-terracotta-deep inline-flex items-center gap-2 text-[14.5px] font-semibold transition-colors"
               >
@@ -347,6 +349,7 @@ export default async function Contact({ params }: Props) {
                 <li key={link.href}>
                   <Link
                     href={link.href as never}
+                    prefetch={prefetchPourHref(link.href)}
                     className="text-fg-soft hover:text-terracotta-deep text-[13.5px] underline-offset-4 transition-colors hover:underline"
                   >
                     {link.label}
