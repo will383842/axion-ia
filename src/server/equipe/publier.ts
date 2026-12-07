@@ -153,43 +153,41 @@ export async function publierFicheEquipe(
         details: { depuis: m.status, acteur: acteur.type },
       },
     });
+    if (forceExamenId !== null && acteur.force) {
+      // « Publier quand même » : la trace s'écrit DANS la transaction ; sans elle, la page ne se met pas en ligne.
+      // Le motif reste dans la ligne de l'examen ; ni le journal de la fiche ni le journal d'activité ne le portent.
+      await tx.teamPageExamen.update({
+        where: { id: forceExamenId },
+        data: {
+          forceLe: maintenant,
+          forcePar: acteur.userId,
+          forceMotif: acteur.force.motif.trim(),
+        },
+      });
+      await tx.teamMemberEvent.create({
+        data: {
+          memberId,
+          action: "publication_forcee",
+          actor: acteur.userId,
+          details: { examenId: forceExamenId },
+        },
+      });
+      await tx.activityLog.create({
+        data: {
+          adminUserId: acteur.userId,
+          action: "equipe.publication.forcee",
+          targetType: "team_member",
+          targetId: memberId,
+          changes: { examenId: forceExamenId },
+        },
+      });
+    }
     aRevalider = { slug: m.slug, apporteurReseauId: m.apporteurReseauId };
     // L-REG : les pages de région et de ville de la personne se mettent à jour avec la sienne.
     zone = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug, apporteurReseauId: m.apporteurReseauId };
   });
   if (!res.ok || !aRevalider) return res.ok ? { ok: false, erreur: "Fiche introuvable." } : res;
-
-  if (forceExamenId !== null && acteur.force) {
-    const examenId = forceExamenId;
-    const motif = acteur.force.motif.trim();
-    // Le motif reste dans la ligne de l'examen ; ni le journal de la fiche ni le journal d'activité ne le portent.
-    await prisma
-      .$transaction([
-        prisma.teamPageExamen.update({
-          where: { id: examenId },
-          data: { forceLe: maintenant, forcePar: acteur.userId, forceMotif: motif },
-        }),
-        prisma.teamMemberEvent.create({
-          data: {
-            memberId,
-            action: "publication_forcee",
-            actor: acteur.userId,
-            details: { examenId },
-          },
-        }),
-        prisma.activityLog.create({
-          data: {
-            adminUserId: acteur.userId,
-            action: "equipe.publication.forcee",
-            targetType: "team_member",
-            targetId: memberId,
-            changes: { examenId },
-          },
-        }),
-      ])
-      .catch(() => undefined);
-  }
 
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
   const inv = await revaliderFicheEquipe(res.slug, zone);
