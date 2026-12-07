@@ -10,7 +10,7 @@ import {
 import type { AvenantPageConsoleVue } from "@/features/apporteurs-reseau/avenant-page/proposition";
 
 const BOUTON =
-  "border-border-strong bg-paper text-fg inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50";
+  "border-border-strong bg-paper text-fg inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:text-fg-muted";
 
 /** Jour en français (Paris), pour les états « proposé le … ». */
 function jour(d: Date): string {
