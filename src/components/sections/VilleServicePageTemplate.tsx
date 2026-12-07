@@ -4,8 +4,9 @@
 // stack JSON-LD complet, FAQ Speakable, maillage interne.
 //
 // Décision Will 2026-05-08 : « toutes les villes indexables ».
-//   - Mise à jour 18/11/2026 : TOUTES ces pages sont en `noindex, follow`, hors
-//     sitemaps (une seule page indexée par ville, cf. villes-indexees.ts).
+//   - Mise à jour 28/11/2026 : l'indexation de ces pages est décidée par la porte
+//     de qualité (`@/lib/villes-porte-qualite`, interrupteur lu à l'exécution) ;
+//     pages fabriquées à la demande, jamais au build (cf. `buildStaticParams`).
 
 import { villeIndexableParPorte } from "@/lib/villes-porte-qualite";
 import type { Metadata } from "next";
@@ -29,8 +30,7 @@ import { cn } from "@/lib/utils";
 import { SERVICE_VISUAL, ACCENT_CLASSES } from "@/content/services-visual";
 
 import { getRegion } from "@/content/regions";
-import { VILLES, getIndexableVilles, getVille } from "@/content/villes";
-import { SEUIL_PRERENDU_HUB_VILLE } from "@/content/villes/prerendu";
+import { VILLES, getVille } from "@/content/villes";
 import { getNearbyVilles, haversineKm } from "@/lib/geo";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
 import {
@@ -183,30 +183,23 @@ interface PageProps {
 }
 
 /**
- * `generateStaticParams` partagé par les 4 services par-ville.
+ * `generateStaticParams` partagé par les 5 routes par-ville : AUCUNE page n'est
+ * prérendue au build, toutes sont fabriquées à la demande (ISR :
+ * `dynamicParams=true`, `revalidate=86400`).
  *
- * 2026-11-15 (D7, option C) — seules les villes de `SEUIL_PRERENDU_HUB_VILLE`
- * habitants et plus (100 000, soit 40 villes × 5 routes par-ville) sont
- * prérendues au build. Mesuré sur le serveur le 15/11 : ces 5 dossiers
- * pèsent 4,29 Go sur 8,6 Go de `.next` (50 %), pour 11 pages vues sur 28 jours
- * contre 10 403 sur le reste de /fr (0,1 %). Toutes les autres villes
- * indexables sont rendues à la demande (ISR : `dynamicParams=true`,
- * `revalidate=86400`) : le premier passage coûte un rendu, puis la page est
- * en cache ; le sitemap continue de les déclarer. Le seuil vient de
- * `@/content/villes/prerendu`, source unique partagée avec le job `warm` du
- * déploiement : ne jamais le recopier ici.
+ * POURQUOI. La balise robots de ces pages dépend de `VILLES_PORTE_QUALITE_ACTIVE`
+ * (`villeIndexableParPorte`), un interrupteur fourni à l'EXÉCUTION par Coolify et
+ * jamais au build. Une page prérendue au build voyait l'interrupteur éteint et
+ * gravait `noindex` dans son HTML, qui restait servi alors que le plan du site et
+ * l'en-tête `X-Robots-Tag` disaient « indexable ». Fabriquée à la demande, la page
+ * lit le vrai état de l'interrupteur. Même régime que les ~2 100 autres villes.
  *
- * Historique : 2026-05-27, le SSG de toutes les villes indexables saturait le
- * disque du runner GitHub ; le seuil était alors de 20 000 habitants.
+ * Ne pas ré-introduire de liste ici sans fournir le drapeau au build : toute
+ * donnée lue par une page prérendue doit exister au build.
+ * Le seuil `SEUIL_PRERENDU_HUB_VILLE` ne sert plus qu'aux hubs /implantations.
  */
 export function buildStaticParams(): Array<{ ville: string }> {
-  const indexableOnly = process.env.BUILD_SSG_VILLES_INDEXABLE_ONLY === "true";
-  if (indexableOnly) {
-    return getIndexableVilles()
-      .filter((v) => v.population >= SEUIL_PRERENDU_HUB_VILLE)
-      .map((v) => ({ ville: v.slug }));
-  }
-  return VILLES.map((v) => ({ ville: v.slug }));
+  return [];
 }
 
 export async function buildPageMetadata(
