@@ -1,0 +1,182 @@
+// @vitest-environment node
+
+/**
+ * [DEM-1h] Interrupteur `equipe.fenetre_rappel` allumé : l'écran de réussite et l'accusé disent le
+ * JOUR où Axion-IA.com rappelle (jamais l'appel d'une personne précise). Éteint : rien ne change.
+ */
+
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const h = vi.hoisted(() => ({
+  submissionCreate: vi.fn(),
+  attachmentCreateMany: vi.fn(),
+  signerEnvoiDirectR2: vi.fn(),
+  isR2Configured: vi.fn(() => true),
+  notify: vi.fn(),
+  enqueueEmail: vi.fn(),
+  checkRateLimit: vi.fn(),
+  verifyTurnstile: vi.fn(),
+  syncCrm: vi.fn(),
+  interrupteur: vi.fn(),
+  resoudre: vi.fn(),
+  membreFind: vi.fn(),
+  fichePublique: vi.fn(),
+  membreUnique: vi.fn(),
+  enregistrer: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "user-agent": "vitest" }),
+  cookies: async () => ({ get: () => undefined }),
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn(), captureMessage: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    submission: { create: h.submissionCreate },
+    teamMember: { findFirst: h.membreFind, findUnique: h.membreUnique },
+    submissionAttachment: {
+      createMany: h.attachmentCreateMany,
+      aggregate: async () => ({ _sum: { tailleOctets: 0 } }),
+    },
+  },
+}));
+vi.mock("@/lib/redis", () => ({ redis: { set: async () => "OK" } }));
+vi.mock("@/lib/r2-storage", () => ({
+  signerEnvoiDirectR2: h.signerEnvoiDirectR2,
+  isR2Configured: h.isR2Configured,
+}));
+vi.mock("@/server/careers/clamav", () => ({ analyserFlux: vi.fn() }));
+vi.mock("@/server/notifications", () => ({ notify: h.notify }));
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: h.enqueueEmail }));
+vi.mock("@/server/crm-sync", () => ({ syncFormSubmissionToCrm: h.syncCrm }));
+vi.mock("@/lib/consents", () => ({
+  CONSENT_FORM_REFS: { unifiedContact: "unified-contact" },
+  recordConsentEvent: vi.fn(),
+}));
+vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: h.checkRateLimit }));
+vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: h.verifyTurnstile }));
+vi.mock("@/lib/pii-crypto", () => ({
+  encryptPii: (v: string) => `enc:${v}`,
+  decryptPii: (v: string) => v,
+  PII_DECRYPT_PLACEHOLDER: "[encrypted — key missing]",
+  isDecryptedEmailUsable: () => true,
+}));
+vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "iphash" }));
+vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "emailhash" }));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
+vi.mock("@/lib/security/honeypot-observable", () => ({ signalerHoneypot: vi.fn() }));
+
+vi.mock("@/server/equipe/interrupteurs", () => ({ interrupteurEquipeActif: h.interrupteur }));
+vi.mock("@/lib/equipe/collaborateurs", () => ({ resoudreFicheEquipe: h.resoudre }));
+vi.mock("@/lib/equipe/depuis-membre", () => ({
+  ficheDepuisMembre: () => ({ fiche: { slug: "marie-lyon" } }),
+  accordDe: (m: { categoryAnswers: unknown }) => {
+    const p = (m.categoryAnswers as { commun?: { presenteeComme?: string } } | null)?.commun
+      ?.presenteeComme;
+    return p === "collaboratrice" ? "f" : p === "collaborateur" ? "m" : "n";
+  },
+}));
+vi.mock("@/lib/equipe/regles", () => ({ fichePublique: h.fichePublique }));
+
+vi.mock("@/server/equipe/demandes/enregistrer", () => ({ enregistrerDemandePage: h.enregistrer }));
+
+import { submitContactEquipeAction } from "../actions-equipe";
+
+// Lundi 7 décembre 2026, 10 h 05 à Paris.
+const LUNDI_10H05 = new Date(Date.UTC(2026, 11, 7, 9, 5));
+const LUNDI_17H30 = new Date(Date.UTC(2026, 11, 7, 16, 30));
+const ETAT = { ok: false as const, error: "" };
+
+function formulaire(extra: Record<string, string> = {}): FormData {
+  const fd = new FormData();
+  fd.set("type", "audit");
+  fd.set("prenom", "Camille");
+  fd.set("nomFamille", "Exemple");
+  fd.set("email", "camille@example.invalid");
+  fd.set("telephone", "+33 6 39 98 12 34");
+  fd.set("ville", "Lyon");
+  fd.set("message", "Bonjour, une question.");
+  fd.set("locale", "fr");
+  fd.set("consent", "true");
+  for (const [k, v] of Object.entries(extra)) fd.set(k, v);
+  return fd;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  h.isR2Configured.mockReturnValue(true);
+  h.checkRateLimit.mockResolvedValue({ allowed: true });
+  h.verifyTurnstile.mockResolvedValue(true);
+  h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_10H05 });
+  h.notify.mockResolvedValue({ ok: true });
+  h.enqueueEmail.mockResolvedValue({ enqueued: true });
+  h.syncCrm.mockResolvedValue(undefined);
+  h.interrupteur.mockResolvedValue(true);
+  h.fichePublique.mockReturnValue({ slug: "marie-lyon" });
+  h.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
+  h.membreFind.mockResolvedValue({
+    id: "m-1",
+    apporteurReseauId: "a-1",
+    firstName: "Marie",
+    publicationConsentVersion: "team-publication-apporteur-v2",
+  });
+  h.membreUnique.mockResolvedValue({
+    categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
+  });
+  h.enregistrer.mockResolvedValue({ informe: false });
+});
+
+describe("jour du rappel [DEM-1h]", () => {
+  it("souhait de rappel, pas de fenêtre ouverte : aujourd'hui à l'écran, une date dans l'accusé", async () => {
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBe("aujourd'hui");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 7 décembre");
+  });
+
+  it("fenêtre ouverte (personne informée), message à 17 h 30 : demain / mardi 8 décembre", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_17H30 });
+    h.enregistrer.mockResolvedValue({ informe: true });
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBe("demain");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("mardi 8 décembre");
+  });
+
+  it("sans souhait de rappel : aucun jour promis", async () => {
+    const r = await submitContactEquipeAction("marie-lyon", ETAT, formulaire());
+    expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+
+  it("interrupteur éteint : ni jour à l'écran, ni champ dans l'accusé", async () => {
+    h.interrupteur.mockImplementation(async (cle: string) => cle !== "equipe.fenetre_rappel");
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe).not.toHaveProperty("rappelJour");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+
+  it("lecture de l'interrupteur en échec : textes actuels, la demande part quand même", async () => {
+    h.interrupteur.mockImplementation(async (cle: string) => {
+      if (cle === "equipe.fenetre_rappel") throw new Error("base indisponible");
+      return true;
+    });
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok).toBe(true);
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe).not.toHaveProperty("rappelLe");
+  });
+});
