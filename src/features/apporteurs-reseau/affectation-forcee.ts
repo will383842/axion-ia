@@ -35,6 +35,7 @@ import {
   type Etablissement,
 } from "./etablissement-presentation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
+import { ordreDeFile } from "./file-attente-regles";
 import { lireAutresOccupants } from "./occupation";
 import {
   finDeProtectionRendezVous,
@@ -57,6 +58,9 @@ export const NOTE_AFFECTATION = "Affectation par l'administrateur";
 export const MESSAGE_DEJA_SUIVIE_PAR_LUI = "Ce collaborateur suit déjà cette entreprise.";
 export const MESSAGE_SIRET_INCONNU = "Indiquez le SIRET d'un établissement connu du registre.";
 export const MESSAGE_PERSONNE_MANQUANTE = "Indiquez la personne et l'entreprise";
+/** Console seulement : ne nomme jamais le collaborateur en attente. */
+export const MESSAGE_PREMIER_RANG_EN_ATTENTE =
+  "Un autre collaborateur est en attente au premier rang sur cet établissement et dispose de son délai de quinze jours (contrat, art. 3.5) : l'affectation n'est pas possible tant que ce délai court.";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -128,6 +132,53 @@ interface Personne {
   nom: string;
   email: string;
   telephone: string | null;
+}
+
+type DbFile = { declarationEnAttente: Pick<typeof prisma.declarationEnAttente, "findMany"> };
+
+/**
+ * Art. 3.5 : le premier rang de la file d'attente d'un AUTRE collaborateur garde son droit. Bloque si
+ * une ligne `informee` d'un autre court encore (ses quinze jours), ou si le premier rang `en_attente`
+ * du périmètre est un autre (l'occupation a pris fin : il sera informé au prochain passage). Même
+ * lecture du périmètre que `fenetreOuverteParUnAutre` et `premierRangEnAttenteQuiSeraitInforme`.
+ * Table absente (fenêtre app/worker) : aucune file, aucun blocage.
+ */
+async function premierRangDUnAutre(
+  db: DbFile,
+  siren: string,
+  apporteurId: string,
+  perimetre: Etablissement,
+  maintenant: Date,
+): Promise<boolean> {
+  const recoupe = (x: { siret: string | null }) =>
+    perimetre.siret === null ||
+    perimetre.entreprise ||
+    x.siret === null ||
+    x.siret === perimetre.siret;
+  try {
+    const informees = await db.declarationEnAttente.findMany({
+      where: {
+        siren,
+        statut: "informee",
+        apporteurId: { not: apporteurId },
+        fenetreFinAt: { gte: maintenant },
+      },
+      select: { siret: true },
+      take: 20,
+    });
+    if (informees.some(recoupe)) return true;
+    const enAttente = await db.declarationEnAttente.findMany({
+      where: { siren, statut: "en_attente" },
+      select: { id: true, apporteurId: true, siret: true, recueAt: true },
+      orderBy: [{ recueAt: "asc" }, { id: "asc" }],
+      take: 50,
+    });
+    const premier = ordreDeFile(enAttente.filter(recoupe))[0];
+    return !!premier && premier.apporteurId !== apporteurId;
+  } catch (err) {
+    if (tableAbsente(err)) return false;
+    throw err;
+  }
 }
 
 export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAffectation> {
@@ -217,6 +268,8 @@ export async function affecterDeForce(e: EntreeAffectation): Promise<ResultatAff
         const prenom = (o?.prenom ? decryptPii(o.prenom) : "").trim() || "un autre collaborateur";
         return refus(`Entreprise déjà suivie par ${prenom} : la commande lui revient`);
       }
+      if (await premierRangDUnAutre(tx, siren, e.apporteurId, moi, maintenant))
+        return refus(MESSAGE_PREMIER_RANG_EN_ATTENTE);
 
       // La personne et l'entreprise : celles de la demande, sinon celles du formulaire.
       let personne: Personne;

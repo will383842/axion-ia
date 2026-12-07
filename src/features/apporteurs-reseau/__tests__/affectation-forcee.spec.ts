@@ -15,6 +15,7 @@ const h = vi.hoisted(() => {
     apporteurAffectationForcee: { create: vi.fn() },
     teamMemberDemande: { findFirst: vi.fn(), updateMany: vi.fn() },
     submission: { findUnique: vi.fn() },
+    declarationEnAttente: { findMany: vi.fn() },
   };
   return {
     tx,
@@ -83,7 +84,7 @@ vi.mock("@/server/equipe/interrupteurs", async (orig) => {
   return { ...vrai, interrupteurEquipeActif: (...a: unknown[]) => h.interrupteur(...a) };
 });
 
-import { affecterDeForce } from "../affectation-forcee";
+import { affecterDeForce, MESSAGE_PREMIER_RANG_EN_ATTENTE } from "../affectation-forcee";
 import { attributaireDeLaCommande, AVANT_2_6 } from "../etablissement-presentation";
 import { finDeProtectionRendezVous, finReservation } from "../regle-attribution";
 import { lireReservations } from "../reservation-presentation";
@@ -150,6 +151,7 @@ beforeEach(() => {
     nom: "chiffre(Lefèvre)",
   });
   h.tx.submission.findUnique.mockResolvedValue(null);
+  h.tx.declarationEnAttente.findMany.mockResolvedValue([]);
   h.lireAutresOccupants.mockResolvedValue({ autres: [], reservations: new Map() });
   h.lireEtablissements.mockResolvedValue(new Map());
   h.enregistrerEtablissement.mockImplementation(async () => {
@@ -321,6 +323,66 @@ describe("affecterDeForce : un autre collaborateur suit déjà l'entreprise (Q1 
     const source = readFileSync(join(__dirname, "..", "affectation-forcee.ts"), "utf8");
     expect(source).not.toContain("besoinConfirmation");
     expect(source).not.toContain("confirmeAutreOccupant");
+  });
+});
+
+describe("affecterDeForce : file d'attente d'un AUTRE collaborateur (art. 3.5, relecture Opus)", () => {
+  const LIGNE = {
+    id: "l1",
+    apporteurId: AUTRE,
+    siren: SIREN,
+    siret: SIRET,
+    recueAt: new Date("2026-09-01T10:00:00Z"),
+  };
+
+  it("premier rang informé dont les quinze jours courent : refus, aucune écriture", async () => {
+    h.tx.declarationEnAttente.findMany.mockImplementation(
+      async (a: { where: { statut: unknown } }) =>
+        a.where.statut === "informee"
+          ? [{ ...LIGNE, statut: "informee", fenetreFinAt: new Date("2026-12-15T22:59:59Z") }]
+          : [],
+    );
+    const r = await affecterDeForce(BASE);
+    expect(r).toEqual({ ok: false, message: MESSAGE_PREMIER_RANG_EN_ATTENTE });
+    expect(ecritures()).toBe(0);
+  });
+
+  it("premier rang en attente (l'occupation a pris fin, il sera informé) : refus, aucune écriture", async () => {
+    h.tx.declarationEnAttente.findMany.mockImplementation(
+      async (a: { where: { statut: unknown } }) =>
+        a.where.statut === "en_attente" ? [{ ...LIGNE, statut: "en_attente" }] : [],
+    );
+    const r = await affecterDeForce(BASE);
+    expect(r).toEqual({ ok: false, message: MESSAGE_PREMIER_RANG_EN_ATTENTE });
+    expect(ecritures()).toBe(0);
+  });
+
+  it("ce collaborateur est lui-même premier rang : l'affectation passe", async () => {
+    h.tx.declarationEnAttente.findMany.mockImplementation(
+      async (a: { where: { statut: unknown } }) =>
+        a.where.statut === "en_attente"
+          ? [
+              {
+                ...LIGNE,
+                id: "l0",
+                apporteurId: APPORTEUR,
+                recueAt: new Date("2026-08-01T10:00:00Z"),
+              },
+              { ...LIGNE, statut: "en_attente" },
+            ]
+          : [],
+    );
+    expect(await affecterDeForce(BASE)).toEqual({ ok: true, presentationId: "p-nouvelle" });
+  });
+
+  it("ligne d'un autre établissement de la même entreprise : ne bloque pas", async () => {
+    h.tx.declarationEnAttente.findMany.mockImplementation(
+      async (a: { where: { statut: unknown } }) =>
+        a.where.statut === "en_attente"
+          ? [{ ...LIGNE, siret: "73282932000082", statut: "en_attente" }]
+          : [],
+    );
+    expect(await affecterDeForce(BASE)).toEqual({ ok: true, presentationId: "p-nouvelle" });
   });
 });
 
