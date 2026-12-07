@@ -480,6 +480,8 @@ export async function envoyerEmailInvitationPage(e: {
   variante: "invitation" | "accord_v2";
   rappel: 0 | 1 | 2;
   jobId: string;
+  /** Différé (ms) : l'envoi automatique étale ses invitations (B3b). */
+  delaiMs?: number;
 }): Promise<ResultatEnvoi> {
   let lienExemple: string | undefined;
   if (e.variante === "invitation") {
@@ -501,5 +503,6 @@ export async function envoyerEmailInvitationPage(e: {
       rappel: e.rappel,
       ...(lienExemple ? { lienExemple } : {}),
     },
+    ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
   });
 }
