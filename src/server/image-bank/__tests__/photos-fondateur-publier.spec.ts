@@ -184,6 +184,10 @@ describe("traiterPhotos", () => {
     expect(plan.poserPublishedAtImage).toBe(true);
     expect(plan.fr.slug).toBe("slug-fr-different");
     expect(vi.mocked(d.purger).mock.calls[0]![0]).toContain("image:slug-fr-different");
+    expect(vi.mocked(d.purger).mock.calls[0]![1]).toEqual([
+      "/fr/galerie/slug-fr-different",
+      "/fr/galerie",
+    ]);
     expect(d.indexNow).toHaveBeenCalledWith("slug-fr-different");
   });
   it("une purge en échec est signalée sans faire échouer l'écriture", async () => {
