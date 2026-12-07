@@ -278,7 +278,7 @@ export default async function AValiderPage({
 
               <CollaborateurForm
                 key={m.updatedAt.toISOString()}
-                initial={ficheInitiale(m)}
+                initial={ficheInitiale(m, m.similariteMax ?? null)}
                 modeValidation
                 textes={textesParFiche.get(m.id)}
               />
