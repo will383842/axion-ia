@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
+import { SITE_URL } from "@/lib/seo";
 import {
   FICHES_HUB_STATIQUES,
   HUB_FAQ,
@@ -75,7 +76,26 @@ describe("hub /fr/equipe — JSON-LD", () => {
     expect(FOUNDER_PERSON_ID.endsWith("/fr/equipe/williams#person")).toBe(true);
     const liste = parType("ItemList") as { itemListElement: Array<{ item: unknown }> };
     expect(liste.itemListElement).toEqual([
-      { "@type": "ListItem", position: 1, item: { "@id": FOUNDER_PERSON_ID } },
+      {
+        "@type": "ListItem",
+        position: 1,
+        url: founderUrl(),
+        item: { "@id": FOUNDER_PERSON_ID },
+      },
+    ]);
+  });
+
+  it("chaque élément de l'ItemList porte l'adresse absolue de sa page", () => {
+    const g = buildEquipeHubJsonLd([
+      { slug: "williams", estDirigeantPrincipal: true },
+      { slug: "camille-lyon", estDirigeantPrincipal: false },
+    ]);
+    const liste = g.find((n) => n["@type"] === "ItemList") as unknown as {
+      itemListElement: Array<{ url: string }>;
+    };
+    expect(liste.itemListElement.map((e) => e.url)).toEqual([
+      founderUrl(),
+      `${SITE_URL}/fr/equipe/camille-lyon`,
     ]);
   });
 
