@@ -116,6 +116,13 @@ export function BlocPageEquipe({
       {page.refusLe ? (
         <p className="mt-1">A indiqué ne pas souhaiter de page (le {JOUR(page.refusLe)}).</p>
       ) : null}
+      {page.invitationAutoDepuis !== undefined ? (
+        <p className="mt-1">
+          {page.invitationAutoDepuis
+            ? `Invitation automatique : allumée depuis le ${JOUR(page.invitationAutoDepuis)}`
+            : "Invitation automatique : éteinte"}
+        </p>
+      ) : null}
       {peutOuvrir && apporteurId && page.invitationAllumee ? (
         <div className="mt-2 space-y-1">
           {page.derniereInvitationPage ? (

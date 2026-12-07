@@ -22,7 +22,7 @@ const COPY = {
   en: {
     title: "Confirm your subscription",
     preview: "One click and you are done — without it, your address is not added.",
-    body: "Thank you for subscribing to the Axion-IA newsletter. To finalize your subscription, click the button below.",
+    body: "Thank you for subscribing to the Axion-IA.com newsletter. To finalize your subscription, click the button below.",
     guide: `Once confirmed, you also get our enterprise AI guide (${GUIDE_IA_PAGES} pages, PDF, in French): the download button is on the page that opens.`,
     note: "If you didn't request this subscription, just ignore this email — your address won't be added.",
     cta: "Confirm my subscription",

@@ -11,8 +11,7 @@ import { GET } from "./route";
 import { EN_BREF_APPORTEURS } from "@/content/recrutement/en-bref-apporteurs";
 
 const CORPS = await (await GET()).text();
-const SECTION =
-  CORPS.split("## Réseau d'apporteurs d'affaires indépendants")[1]?.split("\n## ")[0] ?? "";
+const SECTION = CORPS.split("## Réseau de collaborateurs Axion-IA.com")[1]?.split("\n## ")[0] ?? "";
 
 describe("llms-full.txt — apporteurs d'affaires", () => {
   it("contient la section, le bloc En bref et les liens des pages", () => {

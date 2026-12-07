@@ -111,8 +111,12 @@ export async function publierFicheEquipe(
         validatedByAdminId: acteur.userId,
         withdrawnAt: null,
         withdrawnBy: null,
-        // Le point apparaît à la mise en ligne dès que le DÉPARTEMENT est connu (jamais par coordonnées).
-        showOnMap: m.apporteurReseauId !== null ? m.departmentCode !== null : m.showOnMap,
+        // Le point apparaît à la PREMIÈRE mise en ligne dès que le DÉPARTEMENT est connu (jamais par
+        // coordonnées). Une republication ne le remet pas : le retrait par Will est respecté.
+        showOnMap:
+          m.apporteurReseauId !== null && m.publishedAt === null
+            ? typeof m.departmentCode === "string" && m.departmentCode.trim() !== ""
+            : m.showOnMap,
       },
     });
     if (r.count !== 1)

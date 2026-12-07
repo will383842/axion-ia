@@ -89,6 +89,35 @@ describe("lecteurs stub-aware", () => {
       showOnMap: true,
     });
   });
+
+  it("la carte ne demande pas de coordonnées et lit le choix d'afficher la ville", async () => {
+    teamMember.findMany.mockResolvedValue([]);
+    await listMapPoints();
+    const arg = teamMember.findMany.mock.calls[0]?.[0] as {
+      where: Record<string, unknown>;
+      select: Record<string, boolean>;
+    };
+    expect(arg.where).not.toHaveProperty("latitude");
+    expect(arg.where).not.toHaveProperty("longitude");
+    expect(arg.select["afficherVille"]).toBe(true);
+  });
+
+  it("une fiche sans coordonnées reste sur la carte", async () => {
+    teamMember.findMany.mockResolvedValue([
+      {
+        slug: "camille",
+        firstName: "Camille",
+        category: "apporteur",
+        citySlug: null,
+        afficherVille: false,
+        locationLabel: "Lyon (69)",
+        departmentCode: "69",
+        latitude: null,
+        longitude: null,
+      },
+    ]);
+    expect(await listMapPoints()).toHaveLength(1);
+  });
 });
 
 describe("ordre de résolution de /equipe/[slug]", () => {

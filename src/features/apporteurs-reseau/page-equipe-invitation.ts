@@ -6,6 +6,11 @@
  */
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { prisma } from "@/lib/prisma";
+import {
+  CLES_EQUIPE,
+  interrupteurEquipeActif,
+  lireInterrupteursEquipe,
+} from "@/server/equipe/interrupteurs";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
 import { envoyerEmailInvitationPage, type ResultatEnvoi } from "./envois";
@@ -109,6 +114,8 @@ export async function envoyerInvitationPage(e: {
   variante: "invitation" | "accord_v2";
   rappel: 0 | 1 | 2;
   maintenant: Date;
+  /** Différé (ms) avant l'envoi (étalement des envois automatiques). */
+  delaiMs?: number;
 }): Promise<{ resultat: ResultatEnvoi; jobId: string } | MotifSansInvitation> {
   const eligible =
     e.variante === "accord_v2"
@@ -131,6 +138,117 @@ export async function envoyerInvitationPage(e: {
     variante: e.variante,
     rappel: e.rappel,
     jobId,
+    ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
   });
   return { resultat, jobId };
+}
+
+/** [B3b] L'invitation automatique est-elle allumée (date d'allumage valide comprise) ? Éteint au moindre doute. */
+export async function invitationAutoActive(): Promise<boolean> {
+  return interrupteurEquipeActif(CLES_EQUIPE.invitationAuto);
+}
+
+const DELAI_CONTRESIGNATURE_MS = 48 * 60 * 60 * 1000;
+/** Au plus dix invitations par passage ; une toutes les 6 minutes (40 par heure : débit commun du site). */
+const MAX_PAR_PASSAGE = 10;
+const ECART_ENVOIS_MS = 6 * 60 * 1000;
+
+/** Écrit la ligne de rang 0. Une ligne déjà là pour ce `jobId` (course, rejeu) n'est pas une erreur. */
+export async function noterInvitationRang0(l: {
+  apporteurId: string;
+  variante: "invitation" | "accord_v2";
+  source: "auto" | "console";
+  jobId: string;
+  resultat: string;
+  enfileeAt: Date;
+  parId: string;
+}): Promise<void> {
+  try {
+    await prisma.teamPageInvitation.create({
+      data: {
+        apporteurId: l.apporteurId,
+        rang: 0,
+        variante: l.variante,
+        source: l.source,
+        jobId: l.jobId,
+        resultat: l.resultat,
+        enfileeAt: l.enfileeAt,
+        parId: l.parId,
+      },
+    });
+  } catch (e) {
+    const code = (e as { code?: unknown } | null)?.code;
+    if (code === "P2002" || estTableAbsente(e)) return;
+    throw e;
+  }
+}
+
+/**
+ * [B3b] Étape du passage quotidien : l'invitation #1 part deux jours après la contresignature, seulement pour un
+ * contrat contresigné APRÈS la date d'allumage de `equipe.invitation_auto` (aucune invitation rétroactive).
+ * Une seule fois par personne (ligne de rang 0, même pour une opposition), dix par passage au plus.
+ * Une exclusion (préavis, refus, page demandée, brouillon…) n'écrit rien : elle est relue au passage suivant.
+ */
+export async function passerInvitationsAutomatiques(
+  maintenant: Date,
+): Promise<{ envoyees: number; ecartees: Record<string, number> }> {
+  const bilan = { envoyees: 0, ecartees: {} as Record<string, number> };
+  const etat = (await lireInterrupteursEquipe([CLES_EQUIPE.invitationAuto]))[
+    CLES_EQUIPE.invitationAuto
+  ];
+  if (!etat.actif || !etat.depuis) return bilan;
+
+  try {
+    const candidats = await prisma.apporteurReseau.findMany({
+      where: {
+        statut: "signe",
+        resilieAt: null,
+        signeParSocieteAt: {
+          gte: etat.depuis,
+          lte: new Date(maintenant.getTime() - DELAI_CONTRESIGNATURE_MS),
+        },
+      },
+      orderBy: { signeParSocieteAt: "asc" },
+      select: { id: true },
+    });
+    if (candidats.length === 0) return bilan;
+    const deja = await prisma.teamPageInvitation.findMany({
+      where: { apporteurId: { in: candidats.map((c) => c.id) }, rang: 0 },
+      select: { apporteurId: true },
+    });
+    const dejaInvites = new Set(deja.map((l) => l.apporteurId));
+
+    let i = 0;
+    for (const c of candidats) {
+      if (i >= MAX_PAR_PASSAGE) break;
+      if (dejaInvites.has(c.id)) continue;
+      const r = await envoyerInvitationPage({
+        apporteurId: c.id,
+        variante: "invitation",
+        rappel: 0,
+        maintenant,
+        delaiMs: i * ECART_ENVOIS_MS,
+      });
+      if (typeof r === "string") {
+        bilan.ecartees[r] = (bilan.ecartees[r] ?? 0) + 1;
+        continue;
+      }
+      await noterInvitationRang0({
+        apporteurId: c.id,
+        variante: "invitation",
+        source: "auto",
+        jobId: r.jobId,
+        resultat: r.resultat,
+        enfileeAt: maintenant,
+        parId: "systeme",
+      });
+      if (r.resultat === "envoye") bilan.envoyees += 1;
+      i += 1;
+    }
+  } catch (e) {
+    // Table pas encore posée (M1b non déployée) : rien à faire, sans bruit.
+    if (estTableAbsente(e)) return { envoyees: 0, ecartees: {} };
+    throw e;
+  }
+  return bilan;
 }

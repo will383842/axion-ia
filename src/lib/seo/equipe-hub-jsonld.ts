@@ -8,7 +8,7 @@
  */
 
 import { SITE_URL, buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
-import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { FOUNDER_PERSON_ID, founderUrl } from "@/lib/brand";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import {
   HUB_DATE_MAJ,
@@ -55,6 +55,7 @@ export function buildEquipeHubJsonLd(
     itemListElement: indexables.map((f, i) => ({
       "@type": "ListItem",
       position: i + 1,
+      url: f.estDirigeantPrincipal ? founderUrl() : `${SITE_URL}/fr/equipe/${f.slug}`,
       item: { "@id": idPersonneHub(f.slug, f.estDirigeantPrincipal) },
     })),
   };
