@@ -125,3 +125,12 @@ describe("étage 0 · les interdits", () => {
     }
   });
 });
+
+describe("codesDeTextes (reprise, section par section)", () => {
+  it("rend les codes qui ne dépendent que des textes", async () => {
+    const { codesDeTextes } = await import("../gardes");
+    expect(codesDeTextes(["Appelez le 06 12 34 56 78"], [], null)).toEqual(["coordonnee"]);
+    expect(codesDeTextes(["Une phrase propre."], [], null)).toEqual([]);
+    expect(codesDeTextes([], ["SIREN 123456789"], null)).toEqual(["siren"]);
+  });
+});

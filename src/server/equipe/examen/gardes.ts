@@ -57,6 +57,33 @@ function contientNumeroEntreprise(texte: string): boolean {
   return false;
 }
 
+/**
+ * Les codes qui ne dépendent que des textes : numéro d'entreprise, coordonnée (dans les textes de la personne),
+ * mot interdit, mention automatique, prix. Appelée par `gardesLegales` et, sur une reprise, section par section.
+ */
+export function codesDeTextes(
+  textesPersonne: ReadonlyArray<string>,
+  textesPage: ReadonlyArray<string>,
+  villePropre: string | null,
+): CodeGarde[] {
+  const codes = new Set<CodeGarde>();
+  const tous = [...textesPersonne, ...textesPage];
+  if (tous.some(contientNumeroEntreprise)) codes.add("siren");
+  if (
+    textesPersonne.some((t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t))
+  ) {
+    codes.add("coordonnee");
+  }
+  if (
+    tous.some((t) => motsInterdits(t, "public", { villePropre }).length > 0 || INDEPENDANCE.test(t))
+  ) {
+    codes.add("mot_interdit");
+  }
+  if (tous.some((t) => MENTION_IA.test(t))) codes.add("mention_ia");
+  if (tous.some((t) => PRIX.test(t))) codes.add("prix");
+  return CODES_GARDE.filter((c) => codes.has(c));
+}
+
 /** Une seule fonction par code : pas de motif écrit deux fois, un test par code. */
 export function gardesLegales(etat: EtatGardes): ResultatGardes {
   const codes = new Set<CodeGarde>();
@@ -88,25 +115,8 @@ export function gardesLegales(etat: EtatGardes): ResultatGardes {
     codes.add("retrait_effacement");
   }
 
-  if (tous.some(contientNumeroEntreprise)) codes.add("siren");
-  if (
-    etat.textesPersonne.some(
-      (t) => EMAIL.test(t) || TELEPHONE.test(t) || LIEN.test(t) || RESEAU.test(t),
-    )
-  ) {
-    codes.add("coordonnee");
-  }
-  if (
-    tous.some(
-      (t) =>
-        motsInterdits(t, "public", { villePropre: etat.villePropre }).length > 0 ||
-        INDEPENDANCE.test(t),
-    )
-  ) {
-    codes.add("mot_interdit");
-  }
-  if (tous.some((t) => MENTION_IA.test(t))) codes.add("mention_ia");
-  if (tous.some((t) => PRIX.test(t))) codes.add("prix");
+  for (const c of codesDeTextes(etat.textesPersonne, etat.textesPage, etat.villePropre))
+    codes.add(c);
 
   if (codes.size === 0) return { ok: true };
   // Ordre stable : celui de la liste fermée.
