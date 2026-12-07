@@ -120,7 +120,7 @@ describe("les deux étapes, les deux langues", () => {
     const { subject } = await rendu(l, e);
     expect(subject.length).toBeLessThanOrEqual(OBJET_MAX);
     expect(subject).not.toContain("!");
-    expect(subject).not.toMatch(/[—·-]\s*Axion-IA.com\s*$/);
+    expect(subject).not.toMatch(/[—·-]\s*Axion-IA\.com\s*$/);
   });
 
   it.each(CAS)("%s %s : jamais « entretien » dans le message rendu", async (l, e) => {

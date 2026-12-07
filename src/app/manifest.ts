@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
 import { BRAND } from "@/lib/brand";
+import { ROUTES } from "@/lib/routes";
 
 // Nom public complet (charte § 0) : « Axion-IA.com », jamais « Axion-IA » seul.
 const NOM_PUBLIC = `${BRAND.name}.com`;
-import { ROUTES } from "@/lib/routes";
 
 // Web App Manifest — `app/manifest.ts` Next 16 file convention.
 // Permet à un visiteur d'ajouter axion-ia.com comme raccourci sur son
