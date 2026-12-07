@@ -64,7 +64,7 @@ export function sectionCollaborateursLlms(
     .slice(0, max)
     .map(
       (c) =>
-        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} du réseau Axion-IA.com ; met en relation les dirigeants de TPE et de PME avec Axion-IA.com.`,
+        `- [${c.titre}](${siteUrl}/fr/equipe/${c.slug}): ${c.genre} du réseau Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.`,
     );
   return [
     "## Collaborateurs du réseau",

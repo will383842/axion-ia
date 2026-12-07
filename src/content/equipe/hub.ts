@@ -17,15 +17,15 @@ export const HUB_TITRE = "L'équipe d'Axion-IA";
 export const HUB_META_TITRE = "L’équipe d’Axion-IA : le fondateur et les collaborateurs";
 
 export const HUB_META_DESCRIPTION =
-  "Qui travaille chez Axion-IA ? Williams Jullin, fondateur, et des collaborateurs. Vous parlez aux personnes qui réalisent la mission, partout en France.";
+  "Qui travaille chez Axion-IA ? Williams Jullin, fondateur, et des collaborateurs. Interlocuteur unique, équipe complète, partout en France.";
 
 /** Réponse auto-portante (AEO) : première phrase = nom + nature + cible + périmètre. */
-export const HUB_REPONSE = `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous parlez directement aux personnes qui réalisent la mission, de la première prise de contact jusqu’à la mise en place, sans intermédiaire inutile.`;
+export const HUB_REPONSE = `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA, partout en France : vous avez un interlocuteur unique, toujours le même, de la première prise de contact jusqu’à la mise en place. Derrière lui, plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale.`;
 
 export const HUB_TRAVAIL_TITRE = "Comment l'équipe travaille avec vous";
 
 export const HUB_TRAVAIL_INTRO =
-  "Vous parlez aux personnes qui réalisent la mission, sans intermédiaire inutile. Vous parlez de votre métier et de vos clients ; nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps :";
+  "Vous avez un interlocuteur unique, toujours le même. Plusieurs personnes de l’équipe interviennent sur votre dossier pour une qualité optimale. Vous parlez de votre métier et de vos clients ; nous nous occupons des outils, des réglages et de la mise en place. La méthode tient en trois temps :";
 
 export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }> = [
   {
@@ -47,7 +47,7 @@ export const HUB_TRAVAIL_ETAPES: ReadonlyArray<{ titre: string; texte: string }>
 export const HUB_REJOINDRE_TITRE = "Rejoindre le réseau Axion-IA.com";
 
 export const HUB_REJOINDRE_TEXTE =
-  "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.";
+  "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.";
 
 /** Décision n° 63 : le statut est dit UNE fois, discrètement, en bas de page. Jamais « indépendant » ailleurs. */
 export const HUB_STATUT_LIGNE =
@@ -79,15 +79,15 @@ export const HUB_FAQ: ReadonlyArray<{ id: string; question: string; answer: stri
   },
   {
     id: "interlocuteurs",
-    question: "Vais-je échanger avec les personnes qui réalisent la mission ?",
+    question: "Qui sera mon interlocuteur ?",
     answer:
-      "Oui. Vous gardez un interlocuteur de la première prise de contact jusqu'à la mise en place : pas de relais inutile entre vous et l'équipe.",
+      "Toujours la même personne, de la première prise de contact jusqu'à la mise en place. Derrière elle, l'équipe travaille sur votre dossier pour une qualité optimale.",
   },
   {
     id: "apporteur-ou-consultant",
     question: "Que fait un collaborateur du réseau Axion-IA.com ?",
     answer:
-      "Il met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Le devis est établi par Axion-IA.com, et la mission est réalisée par l'équipe.",
+      "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
   },
   {
     id: "rejoindre",
