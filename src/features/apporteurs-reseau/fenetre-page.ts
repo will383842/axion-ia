@@ -116,6 +116,38 @@ export async function lireFenetreDemande(
   }
 }
 
+/** UUID au sens large (8-4-4-4-12 hexadécimal) : tout le reste est ignoré sans lecture. */
+export function uuidOuNull(v: unknown): string | null {
+  return typeof v === "string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
+    ? v.toLowerCase()
+    : null;
+}
+
+/**
+ * [E9c] La demande désignée par `demandeId` à la déclaration : elle doit appartenir à CET
+ * apporteur, porter le SIRET saisi et n'être liée à aucune présentation. Sinon `null` : la
+ * déclaration est ordinaire. Table absente : `null`.
+ */
+export async function lireDemandeDeclarable(
+  demandeId: string,
+  apporteurId: string,
+  siret: string,
+  db: DbFenetre = prisma,
+): Promise<{ id: string; memberId: string; fenetre: FenetrePage | null } | null> {
+  try {
+    const l = await delegue(db).findFirst({
+      where: { id: demandeId, apporteurId },
+      select: { id: true, memberId: true, siret: true, presentationId: true, ...SELECTION },
+    });
+    if (!l || l.siret !== siret || l.presentationId !== null) return null;
+    return { id: l.id, memberId: l.memberId, fenetre: fenetreDeLaLigne(l) };
+  } catch (e) {
+    if (tableAbsente(e)) return null;
+    throw e;
+  }
+}
+
 /**
  * La fenêtre ouverte de CET apporteur pour ce SIRET, quand la déclaration ne donne pas `demandeId`.
  * Plusieurs demandes : la plus ancienne encore ouverte (la plus favorable) ; la seconde ne prolonge rien.
