@@ -19,6 +19,8 @@ import { prisma } from "@/lib/prisma";
 import { REGIONS } from "@/content/regions";
 import { VILLES_CORE } from "@/content/villes/core";
 import { requireAdmin } from "./_auth";
+import { exigerAdministrateur } from "@/server/equipe-garde";
+import { periodesDepenses } from "@/server/seo-pilotage/lecture-unique/periodes-paris";
 import { readContentGenConfig } from "./_settings";
 
 // Sprint Final P1-3 — Zod runtime validation des inputs Server Actions.
@@ -122,12 +124,11 @@ export interface CostsStats {
 
 export async function getCostsStats(): Promise<CostsStats> {
   try {
-    await requireAdmin(); // Pass B fix P0-4
+    await exigerAdministrateur(); // argent : super_admin / admin seulement (plan J, C8a)
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-    const startOfMonth = new Date();
-    startOfMonth.setUTCDate(1);
-    startOfMonth.setUTCHours(0, 0, 0, 0);
+    // Le mois commence le 1er à minuit, heure de Paris (et non UTC).
+    const startOfMonth = periodesDepenses(new Date()).debutMois;
     const [byProvider30d, totalMonth, total7d, providers] = await Promise.all([
       lireDepensesParFournisseur(prisma, thirtyDaysAgo),
       lireDepensesUsd(prisma, { depuis: startOfMonth }),

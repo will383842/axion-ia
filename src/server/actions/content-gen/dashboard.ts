@@ -24,6 +24,8 @@ export interface DashboardKpis {
   readonly pendingReview: number;
   /** `null` = lecture impossible (jamais 0 $ : une panne n'est pas une absence de dépense). */
   readonly costSpent7dUsd: number | null;
+  /** Vrai pour un éditeur : l'argent est réservé aux administrateurs (plan J, C8a). */
+  readonly costReserved: boolean;
   readonly avgQualityScore7d: number | null;
   readonly plagiarismBlocks7d: number;
   readonly activeQueue: {
@@ -59,7 +61,8 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
   // Pass B fix P0-4 — RBAC : aucune lecture KPIs sans session admin (sinon
   // server action POST publiquement appelable expose coûts + scores qualité +
   // stats opérationnelles).
-  await requireAdmin();
+  const session = await requireAdmin();
+  const voitLArgent = session.role === "super_admin" || session.role === "admin";
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
@@ -96,7 +99,10 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
       0,
     ),
     safeCount(prisma.reviewQueue.count({ where: { status: "pending" } }), 0),
-    safeCount<number | null>(lireDepensesUsd(prisma, { depuis: sevenDaysAgo }), null),
+    safeCount<number | null>(
+      voitLArgent ? lireDepensesUsd(prisma, { depuis: sevenDaysAgo }) : Promise.resolve(null),
+      null,
+    ),
     safeCount(
       prisma.contentGenJob.aggregate({
         _avg: { qualityScore: true },
@@ -141,6 +147,7 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
     failed7d: failed,
     pendingReview,
     costSpent7dUsd: aggCost,
+    costReserved: !voitLArgent,
     avgQualityScore7d: aggQuality._avg.qualityScore ? Number(aggQuality._avg.qualityScore) : null,
     plagiarismBlocks7d: plagBlocks,
     activeQueue: { running, waiting, failed: failedActive },
