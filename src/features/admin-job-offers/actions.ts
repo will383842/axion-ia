@@ -52,14 +52,18 @@ function pingOfferIndexing(
   const url = `${SITE_URL}/fr/carrieres/${slug}`;
   pingIndexNow([url], `joboffer:${event}`);
   // Vivier (défaut) : la page ne porte aucun JobPosting, donc rien à soumettre à
-  // l'API d'indexation. Si l'URL a pu être envoyée avant, on la retire : URL_DELETED.
+  // l'API d'indexation. Si l'URL a pu être envoyée avant, on la retire : URL_DELETED,
+  // mais SEULEMENT sur archive/suppression : une page publiée (200) ne doit jamais
+  // être signalée supprimée à Google.
   if (estOffreVivier(slug)) {
-    void enqueueGoogleIndexingForUrls({
-      entityId: `joboffer-${slug}`,
-      urls: [url],
-      origin: "manual",
-      lifecycleEvent: "delete",
-    }).catch(() => {});
+    if (event === "delete") {
+      void enqueueGoogleIndexingForUrls({
+        entityId: `joboffer-${slug}`,
+        urls: [url],
+        origin: "manual",
+        lifecycleEvent: "delete",
+      }).catch(() => {});
+    }
     return;
   }
   // Guard : sur publish, ne pinger Google que si l'offre est réellement indexable.

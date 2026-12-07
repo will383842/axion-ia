@@ -105,6 +105,7 @@ describe("texte visible : financement et ville d'édition", () => {
       ["app", "[locale]", "recherche", "page.tsx"],
       ["components", "sections", "LocalGeoFaqSection.tsx"],
       ["components", "careers", "OffersEmbedPromo.tsx"],
+      ["content", "careers", "employer-brand.ts"],
     ];
     for (const f of fichiersVisibles) {
       // « Grenoble » n'est toléré que dans le filtre qui l'écarte de l'affichage, et dans
@@ -112,7 +113,8 @@ describe("texte visible : financement et ville d'édition", () => {
       expect(
         lire(...f)
           .replace(/city !== "Grenoble"/g, "")
-          .replace(/Siège à Grenoble, missions partout en France/g, ""),
+          .replace(/Siège à Grenoble, missions partout en France/g, "")
+          .replace(/Headquartered in Grenoble, missions across France/g, ""),
       ).not.toMatch(/Grenoble/);
     }
   });
