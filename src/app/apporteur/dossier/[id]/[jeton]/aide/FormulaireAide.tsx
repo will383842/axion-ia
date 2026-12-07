@@ -22,8 +22,11 @@ const etiquette = "text-fg-soft block text-[15px] font-semibold";
 
 export function FormulaireAide({
   envoyerAction,
+  sujetInitial,
 }: {
   envoyerAction: (etat: EtatDemandeAide | undefined, fd: FormData) => Promise<EtatDemandeAide>;
+  /** Sujet présélectionné (`?sujet=page`), déjà validé contre `SUJETS_AIDE`. */
+  sujetInitial?: string | undefined;
 }) {
   const [etat, action, enCours] = useActionState<EtatDemandeAide | undefined, FormData>(
     envoyerAction,
@@ -54,7 +57,7 @@ export function FormulaireAide({
           required
           // Après un refus, React vide le formulaire : la saisie rendue par l'action le remplit.
           key={`sujet-${erreur?.saisie?.sujet ?? ""}`}
-          defaultValue={erreur?.saisie?.sujet ?? ""}
+          defaultValue={erreur?.saisie?.sujet ?? sujetInitial ?? ""}
           aria-invalid={surSujet || undefined}
           aria-describedby={surSujet ? "aide-erreur" : undefined}
           className={`${champ} min-h-[52px]`}

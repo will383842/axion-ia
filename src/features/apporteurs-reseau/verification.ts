@@ -77,6 +77,7 @@ import {
   type PreuveImmatriculation,
 } from "./preuve-immatriculation";
 import { retraitDe } from "./retrait";
+import { invitationAutoActive } from "./page-equipe-invitation";
 import { CLAUSE_PAGE_EQUIPE_EN_VIGUEUR } from "./page-equipe-regles";
 
 const dossierUrlSi = (url: string | null): { dossierUrl?: string } =>
@@ -488,7 +489,9 @@ export async function preparerDecision(
             ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
             ...regleRendezVousSi(d.regleAttribution),
             // Un seul chemin : plus d'invitation au questionnaire, une phrase vers l'espace (drapeau allumé seulement).
-            ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
+            ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
+              ? { pageEquipeProposee: true }
+              : {}),
           },
           texte,
         ),
@@ -897,7 +900,9 @@ export async function renvoyerContratSigne(
       contactName: d.prenom,
       ...dossierUrlSi(urlDossier(d.id, d.versionLien)),
       ...regleRendezVousSi(d.regleAttribution),
-      ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR ? { pageEquipeProposee: true } : {}),
+      ...(CLAUSE_PAGE_EQUIPE_EN_VIGUEUR && !(await invitationAutoActive())
+        ? { pageEquipeProposee: true }
+        : {}),
     },
     jobId: jobIdRenvoi,
     attachments: pieces,

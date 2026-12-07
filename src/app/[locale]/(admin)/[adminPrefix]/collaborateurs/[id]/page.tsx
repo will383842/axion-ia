@@ -10,6 +10,8 @@ import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-d
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
+import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
@@ -56,6 +58,7 @@ export default async function CollaborateurPage({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
+      {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}
       <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
       <InformationDemandes
         memberId={m.id}

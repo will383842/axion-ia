@@ -8,7 +8,6 @@ import Link from "next/link";
 
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
-import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
 import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
@@ -23,7 +22,9 @@ import {
   libelleEtatAmelioration,
   lireAmeliorationsDesFiches,
 } from "@/components/admin/collaborateurs/BlocAmeliorationTextes";
-import { TEAM_CATEGORIES, evaluerIndexabilite } from "@/lib/equipe/donnees";
+import { TEAM_CATEGORIES } from "@/lib/equipe/donnees";
+import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
+import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
 import { lireReponseQuestionnaire } from "@/lib/equipe/console/reponse-questionnaire";
@@ -123,7 +124,6 @@ export default async function AValiderPage({
         <p>Aucune fiche à valider.</p>
       ) : (
         fiches.map(({ m, reponse, registre }) => {
-          const idx = evaluerIndexabilite(m);
           const lue = reponse ? lireReponseQuestionnaire(reponse.answers) : null;
           const lignes: Array<[string, string | null, string | null]> = [
             ["Prénom", m.firstName, lue?.prenom ?? null],
@@ -262,19 +262,7 @@ export default async function AValiderPage({
                 ) : null}
               </section>
 
-              <section aria-label="Indexation prévue" className="space-y-1">
-                <h3 className="font-semibold">Indexation prévue</h3>
-                <AdminBadge tone={idx.indexable ? "success" : "warning"}>
-                  {idx.indexable ? "Indexable" : "noindex"}
-                </AdminBadge>
-                {idx.manque.length > 0 ? (
-                  <ul className="list-disc pl-5">
-                    {idx.manque.map((x) => (
-                      <li key={x}>Il manque : {x}</li>
-                    ))}
-                  </ul>
-                ) : null}
-              </section>
+              <VisibleParGoogle visibilite={visibiliteDe(m)} />
 
               <CollaborateurForm
                 key={m.updatedAt.toISOString()}

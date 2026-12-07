@@ -104,15 +104,12 @@ describe("points de carte", () => {
     expect(f.every((x) => x.afficherSurCarte)).toBe(true);
   });
 
-  it("la ligne facultative « williams » ne porte que le lieu", () => {
-    const f = fichesCarteDepuisPoints([
-      point({ slug: "williams", category: "direction", firstName: "Intrus" }),
-    ]);
-    expect(f).toHaveLength(1);
-    expect(f[0]?.estDirigeantPrincipal).toBe(true);
-    expect(f[0]?.departement).toBe("69");
-    expect(f[0]?.nom).toBe("Williams Jullin");
-    expect(JSON.stringify(f[0])).not.toMatch(/Intrus/);
+  it("la ligne « williams » ne donne jamais de point", () => {
+    expect(
+      fichesCarteDepuisPoints([
+        point({ slug: "williams", category: "direction", firstName: "Intrus" }),
+      ]),
+    ).toEqual([]);
   });
 });
 

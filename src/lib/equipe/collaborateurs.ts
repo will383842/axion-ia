@@ -11,6 +11,7 @@ import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
+import { estSlugRedirige } from "./redirections";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -156,14 +157,14 @@ export interface PointCarteMembre {
   afficherVille: boolean;
   locationLabel: string | null;
   departmentCode: string | null;
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export function listMapPoints(): Promise<PointCarteMembre[]> {
   return ouVide<PointCarteMembre[]>([], async () => {
     const l = await prisma.teamMember.findMany({
-      where: { ...PUBLIE, showOnMap: true, latitude: { not: null }, longitude: { not: null } },
+      where: { ...PUBLIE, showOnMap: true },
       select: {
         slug: true,
         firstName: true,
@@ -177,10 +178,7 @@ export function listMapPoints(): Promise<PointCarteMembre[]> {
       },
       orderBy: [{ sortOrder: "asc" }, { firstName: "asc" }],
     });
-    return l.filter(
-      (p): p is typeof p & { latitude: number; longitude: number } =>
-        p.latitude !== null && p.longitude !== null,
-    );
+    return l;
   });
 }
 
@@ -188,6 +186,8 @@ export type FicheEquipeResolue =
   | { type: "williams" }
   | { type: "membre"; membre: MembrePublic }
   | { type: "auteur"; profil: NonNullable<Awaited<ReturnType<typeof lireAuteur>>> }
+  | { type: "deplace"; slug: string }
+  | { type: "retire" }
   | null;
 
 function lireAuteur(slug: string) {
@@ -196,13 +196,22 @@ function lireAuteur(slug: string) {
 
 /**
  * Ordre de résolution de `/equipe/[slug]` : (1) « williams » STATIQUE (jamais la base) ;
- * (2) `TeamMember` publié ; (3) `AuthorProfile` actif (Manon) ; sinon null (404).
+ * (2) `TeamMember` publié ; (2 bis) ancienne adresse d'un membre publié (`deplace`) ; (3) `AuthorProfile`
+ * actif (Manon) ; (4) adresse d'une page retirée ou effacée (`retire`, par empreinte) ; sinon null (404).
  */
 export async function resoudreFicheEquipe(slug: string): Promise<FicheEquipeResolue> {
   if (slug === SLUG_DIRIGEANT_PRINCIPAL) return { type: "williams" };
   const membre = await getPublishedMember(slug);
   if (membre) return { type: "membre", membre };
+  const actuel = await ouVide<{ slug: string } | null>(null, () =>
+    prisma.teamMember.findFirst({
+      where: { previousSlugs: { has: slug }, ...PUBLIE },
+      select: { slug: true },
+    }),
+  );
+  if (actuel) return { type: "deplace", slug: actuel.slug };
   const profil = await lireAuteur(slug);
   if (profil && profil.isActive) return { type: "auteur", profil };
+  if (await estSlugRedirige(prisma, slug)) return { type: "retire" };
   return null;
 }
