@@ -339,8 +339,11 @@ export default async function FaqEntryPage({ params }: Props) {
 
   return (
     <>
-      {/* P1-17 — alternate format markdown brut pour LLM ingestion. */}
-      <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      {/* P1-17 — alternate format markdown brut pour LLM ingestion. V1-5 : jamais
+          annoncé depuis une page noindex (le double serait lui aussi noindex). */}
+      {isFaqItemIndexable(entry) ? (
+        <link rel="alternate" type="text/markdown" href={`/api/markdown/faq/${slug}`} />
+      ) : null}
 
       <div className="bg-halo-warm">
         <Container className="pt-6">
