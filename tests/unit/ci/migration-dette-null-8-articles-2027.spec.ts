@@ -34,6 +34,7 @@ describe("migration de données dette_null_8_articles_2027", () => {
         !d.endsWith("_equipe_pages_v1a") &&
         !d.endsWith("_pages_collaborateurs_v1b") &&
         !d.endsWith("_equipe_examen_pages") &&
+        !d.endsWith("_demandes_fenetre_rappel") &&
         !d.endsWith("_team_members_page_apporteur") &&
         !d.endsWith("_manon_sans_mention_ia") &&
         !d.endsWith("_avis_collaborateurs_invitations") &&
