@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const plafonds = vi.hoisted(() => ({
-  verifierPlafonds: vi.fn(async () => ({ ok: true as const })),
+  verifierPlafonds: vi.fn(async (..._a: unknown[]) => ({ ok: true as const })),
   enregistrerCout: vi.fn(async () => undefined),
 }));
 vi.mock("@/server/equipe/textes/plafonds", () => plafonds);
