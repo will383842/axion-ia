@@ -318,7 +318,8 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "message-recu",
         titre: "Vous avez reçu un message de {prenom}",
         cout: "Un doute sur la personne qui écrit et sur ce qui vous est proposé.",
-        action: "Écrire directement à Axion-IA pour poser la question, avec un interlocuteur unique.",
+        action:
+          "Écrire directement à Axion-IA pour poser la question, avec un interlocuteur unique.",
         gain: "Une réponse claire de l'équipe, et la liberté de décider.",
         icone: "lien",
       },
