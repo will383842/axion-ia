@@ -106,6 +106,7 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     await passerInvitations();
     await passerArchivage(job);
     await passerSurveillance(job);
+    await passerControlePublication(job);
     return;
   }
   if (type === "reponses-entrantes") {
@@ -206,6 +207,30 @@ async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void>
     }
   } catch (err) {
     console.error("[apporteur-crons] surveillance des passages en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
+  }
+}
+
+/**
+ * Contrôle de la page publique après mise en ligne (PUB-3), derrière `equipe.controle_apres_publication`
+ * (éteint par défaut). Ne fait jamais échouer le passage des invitations.
+ */
+async function passerControlePublication(job: Job<ApporteurCronJobData>): Promise<void> {
+  try {
+    const { CLES_EQUIPE, interrupteurEquipeActif } = await import("@/server/equipe/interrupteurs");
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.controleApresPublication))) return;
+    const { controlerPagesPubliees } = await import("@/lib/equipe/controle-publication");
+    const r = await controlerPagesPubliees(new Date());
+    if (r.echecs > 0) {
+      console.warn(`[apporteur-crons] contrôle des pages publiées : ${r.echecs} échec(s)`);
+    }
+  } catch (err) {
+    console.error("[apporteur-crons] contrôle des pages publiées en échec :", nomErreurNeutre(err));
     captureWorkerError(
       "apporteur-crons",
       APPORTEUR_CRONS_QUEUE_NAME,
