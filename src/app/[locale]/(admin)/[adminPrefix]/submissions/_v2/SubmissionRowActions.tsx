@@ -41,7 +41,7 @@ import {
   MOTIFS_EFFACEMENT,
   MOT_CONFIRMATION,
   type MotifEffacement,
-} from "@/features/admin-submissions/garde-suppression-candidat";
+} from "@/features/admin-submissions/motifs-effacement";
 import type { ErreurPretASigner } from "@/features/admin-submissions/transitions";
 import { MoreHorizontal, Undo2 } from "lucide-react";
 

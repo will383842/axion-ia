@@ -15,24 +15,13 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 
-/**
- * Même mot que `MOT_CONFIRMATION` de `dossier-client/suppression-manuelle.ts` (un spec le vérifie) :
- * ce module-là tire le chiffrement et la base, trop lourd pour une constante.
- */
-export const MOT_CONFIRMATION = "EFFACER";
-
-export const MOTIFS_EFFACEMENT = ["test", "doublon", "demande_personne", "autre"] as const;
-export type MotifEffacement = (typeof MOTIFS_EFFACEMENT)[number];
-
-/** Longueur minimale du détail exigé pour le motif « Autre ». */
-export const DETAIL_AUTRE_MIN = 3;
-
-export const LIBELLE_MOTIF: Readonly<Record<MotifEffacement, string>> = {
-  test: "Test",
-  doublon: "Doublon",
-  demande_personne: "Demande de la personne",
-  autre: "Autre",
-};
+export {
+  DETAIL_AUTRE_MIN,
+  LIBELLE_MOTIF,
+  MOTIFS_EFFACEMENT,
+  MOT_CONFIRMATION,
+  type MotifEffacement,
+} from "./motifs-effacement";
 
 /** Client de lecture : le client Prisma global ou celui d'une transaction. */
 type ClientLecture = Pick<
