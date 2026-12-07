@@ -52,14 +52,33 @@ export function isOfferOpen(
   return true;
 }
 
+/**
+ * Slugs d'offres dont l'adresse REDIRIGE (301/308 dans `next.config.ts`) : jamais au plan carrières,
+ * même si la ligne en base est encore `published`. À tenir aligné avec `next.config.ts` (test).
+ */
+export const SLUGS_OFFRES_REDIRIGEES: readonly string[] = [
+  "assistant-financements-qualiopi",
+  "assistant-financements",
+  "assistant-dossiers-financement-clients",
+  "charge-subventions",
+  "business-developer-ia",
+];
+
+/** Une offre entre au plan carrières ssi sa page répond 200 : ouverte, tier 1, sans redirection. */
+export function offreAuPlanCarrieres(
+  o: Pick<JobOffer, "slug" | "status" | "filledAt" | "indexationTier" | "validThrough">,
+  now: Date = new Date(),
+): boolean {
+  return !SLUGS_OFFRES_REDIRIGEES.includes(o.slug) && isJobOfferIndexable(o, now);
+}
+
 /** Slugs indexables (sitemap-carrieres + generateStaticParams). */
 export async function listIndexableJobOfferSlugs(): Promise<string[]> {
   const rows = await prisma.jobOffer.findMany({
     where: { status: "published", filledAt: null, indexationTier: "tier_1_indexable" },
-    select: { slug: true, validThrough: true },
+    select: { slug: true, status: true, filledAt: true, indexationTier: true, validThrough: true },
   });
-  const now = Date.now();
-  return rows.filter((r) => !r.validThrough || r.validThrough.getTime() >= now).map((r) => r.slug);
+  return rows.filter((r) => offreAuPlanCarrieres(r)).map((r) => r.slug);
 }
 
 /**

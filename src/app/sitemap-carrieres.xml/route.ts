@@ -11,6 +11,8 @@
 
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
+import { offreAuPlanCarrieres } from "@/lib/careers/job-offers";
+import type { JobOffer } from "../../../prisma/generated/client";
 import { careerImage } from "@/content/careers/careers-images";
 
 export const runtime = "nodejs";
@@ -27,11 +29,20 @@ function xmlEscape(s: string): string {
 }
 
 export async function GET(): Promise<Response> {
-  let rows: Array<{ slug: string; updatedAt: Date; validThrough: Date | null }> = [];
+  let rows: Array<
+    Pick<JobOffer, "slug" | "updatedAt" | "validThrough" | "status" | "filledAt" | "indexationTier">
+  > = [];
   try {
     rows = await prisma.jobOffer.findMany({
       where: { status: "published", filledAt: null, indexationTier: "tier_1_indexable" },
-      select: { slug: true, updatedAt: true, validThrough: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        validThrough: true,
+        status: true,
+        filledAt: true,
+        indexationTier: true,
+      },
     });
   } catch (err) {
     // Fail-soft (build stub / hoquet DB) mais OBSERVABLE : on LOG au lieu d'avaler
@@ -39,10 +50,9 @@ export async function GET(): Promise<Response> {
     console.error("[sitemap-carrieres] jobOffer.findMany a échoué:", err);
     rows = [];
   }
-  const now = Date.now();
-  // Un vivier reste en ligne, 200 et indexable : il garde son URL dans le plan.
-  // Seul le balisage JobPosting est retiré (cf. job-posting.ts), pas l'URL.
-  const offers = rows.filter((r) => !r.validThrough || r.validThrough.getTime() >= now);
+  // Même règle que la page (ouverte, tier 1, sans redirection, non expirée). Un vivier reste en
+  // ligne, 200 et indexable : il garde son URL dans le plan (seul le JobPosting est retiré).
+  const offers = rows.filter((r) => offreAuPlanCarrieres(r));
 
   const hubLastmod =
     offers.length > 0
