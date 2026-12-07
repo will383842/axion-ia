@@ -482,3 +482,19 @@ describe("cas 7 et 8 : ni appel sans déclaration, ni rappel d'Axion-IA.com ne v
     expect(await lireFenetrePage("sans-demande", dbDemande(null) as never)).toBeNull();
   });
 });
+
+describe("relecture E9b : la console branche la fenêtre sur les signalements (étape 6)", () => {
+  it("la liste des entreprises passe la fenêtre de la présentation à `lireSignalements`", () => {
+    const page = readFileSync(
+      join(
+        __dirname,
+        "../../../app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page.tsx",
+      ),
+      "utf8",
+    );
+    expect(page).toContain("lireFenetrePage(p.id)");
+    expect(page).toMatch(
+      /lireSignalements\(\s*p\.siren,\s*maintenant,\s*p\.id,\s*p\.etablissement,\s*fenetre/,
+    );
+  });
+});
