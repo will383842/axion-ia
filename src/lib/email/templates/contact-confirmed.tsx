@@ -50,7 +50,7 @@ const EQUIPE_FR = {
       ? `${prenom}, collaboratrice du réseau Axion-IA.com, en est informée.`
       : accord === "m"
         ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
-        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, en est informé(e).`,
+        : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
   rappel: (prenom: string, accord: "f" | "m" | undefined) =>
     `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. Axion-IA.com vous rappelle dans tous les cas.`,
   question: "Une simple question ? Répondez à cet e-mail.",
