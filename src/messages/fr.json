@@ -427,9 +427,9 @@
     }
   },
   "chatbot": {
-    "bubbleLabel": "Ouvrir l'assistant Axion-IA.com",
+    "bubbleLabel": "Ouvrir l'assistant Axion-IA",
     "closeLabel": "Fermer l'assistant",
-    "title": "Assistant Axion-IA.com",
+    "title": "Assistant Axion-IA",
     "aiDisclaimer": "Vous dialoguez avec une IA. Vérifiez les informations importantes.",
     "intro": "Bonjour 👋 Posez-moi une question sur nos interventions, audits ou implémentations IA — je vous oriente vers la bonne offre.",
     "placeholder": "Posez votre question…",
