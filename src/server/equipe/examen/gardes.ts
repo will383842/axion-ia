@@ -7,7 +7,7 @@
  */
 import { photoBloquePublication } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { motsInterdits } from "@/lib/equipe/garde-independance";
-import { refusMiseEnLigne } from "../publier";
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { CODES_GARDE, type CodeGarde } from "./libelles";
 
 export { CODES_GARDE, type CodeGarde };
@@ -87,13 +87,12 @@ export function codesDeTextes(
 /** Étage 0 : les dix codes, rendus dans l'ordre de la liste fermée. Un seul « non » bloque la page. */
 export function gardesLegales(etat: EtatGardes): ResultatGardes {
   const codes = new Set<CodeGarde>();
-  // Source unique des deux refus de PUB-1a : un message d'accord vient d'une fiche sans accord v2.
-  const refusSansApercu = refusMiseEnLigne({
-    status: "a_valider",
-    apporteurReseauId: etat.apporteurReseauId,
-    publicationConsentVersion: etat.publicationConsentVersion,
-  });
-  if (refusSansApercu !== null || etat.publicationConsentAt === null) {
+  // Même règle que `refusMiseEnLigne` (PUB-1a). Elle n'est pas importée : ce module est atteint par le worker,
+  // et `publier.ts` importe `server-only`, qui n'existe pas hors de Next.
+  const accordV2 =
+    etat.apporteurReseauId === null ||
+    etat.publicationConsentVersion === TEAM_CONSENT_VERSIONS.publication.apporteurV2.version;
+  if (!accordV2 || etat.publicationConsentAt === null) {
     codes.add("accord_publication");
   }
   if (etat.status === "en_apercu") codes.add("apercu_en_cours");
