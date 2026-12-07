@@ -131,7 +131,7 @@ function badgeInvitation(b: BadgeSuivi): { label: string; tone: TonBadge; Icone:
         Icone: BellRing,
       };
     case "invite":
-      return { label: `Invité le ${formatDateFrShort(b.le)}`, tone: "info", Icone: Send };
+      return { label: `Lien envoyé le ${formatDateFrShort(b.le)}`, tone: "info", Icone: Send };
     // 2026-09-28 — l'issue de l'échange, décidée par Will.
     case "retenu":
       return {
