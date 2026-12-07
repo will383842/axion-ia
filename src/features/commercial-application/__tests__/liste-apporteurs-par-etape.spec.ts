@@ -32,6 +32,7 @@ function personne(id: string, jour: number) {
     unifiedType: "recrutement",
     subType: CANDIDATURE_COMMERCIALE_SUBTYPE,
     sansSuiteAt: null,
+    archivedAt: null,
     contactName: `Nom ${id}`,
     contactEmail: `${id}@exemple.fr`,
     submittedAt: new Date(`2026-11-${String(jour).padStart(2, "0")}T10:00:00Z`),
@@ -171,7 +172,16 @@ describe("listerCandidatsParOnglet", () => {
   });
 
   it("archivés et corbeille : lus à part, comptés à droite, l'onglet d'étape ne les filtre pas", async () => {
-    lectures([personne("a", 1)], [personne("x", 5), personne("y", 6)], [personne("z", 7)]);
+    const rangee = (id: string, jour: number) => ({
+      ...personne(id, jour),
+      archivedAt: new Date("2026-11-30T10:00:00Z"),
+    });
+    // La lecture « avec archives » rend aussi les actifs : seul ce qui est rangé compte.
+    lectures(
+      [personne("a", 1)],
+      [personne("a", 1), rangee("x", 5), rangee("y", 6)],
+      [personne("z", 7)],
+    );
     const r = await listerCandidatsParOnglet(
       {},
       { onglet: "nouveaux", vue: "archives" },

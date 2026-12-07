@@ -238,14 +238,15 @@ export async function listerCandidatsParOnglet(
     ...base,
     includeArchived: v === "archives",
     deleted: v === "corbeille",
-    ...(v === "archives" ? { status: "archived" as const } : {}),
   });
 
-  const [actifs, archives, corbeille] = await Promise.all([
+  const [actifs, avecArchives, corbeille] = await Promise.all([
     listerPersonnesApporteurs(pourVue("actifs")),
     listerPersonnesApporteurs(pourVue("archives")),
     listerPersonnesApporteurs(pourVue("corbeille")),
   ]);
+  // « Archivés » : la lecture qui inclut les archives, réduite à ce qui est rangé.
+  const archives = avecArchives.filter((p) => p.archivedAt !== null);
   const affichees = vue === "actifs" ? actifs : vue === "archives" ? archives : corbeille;
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
