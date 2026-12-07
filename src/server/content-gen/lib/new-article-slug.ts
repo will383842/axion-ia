@@ -1,3 +1,5 @@
+import { slugify } from "@/lib/slug";
+
 /**
  * Slug d'un NOUVEL article généré — refus des doublons (2026-09-26).
  *
@@ -18,4 +20,15 @@ export async function resolveNewArticleSlug(
   slugTaken: (slug: string) => Promise<boolean>,
 ): Promise<string | null> {
   return (await slugTaken(candidate)) ? null : candidate;
+}
+
+/**
+ * Slug ASCII d'un article généré (`[a-z0-9-]`). Le slug proposé par le générateur
+ * peut porter des accents (cas `plan-trump-autorégulation-tech-risques-ia`, illisible
+ * pour tout navigateur) : on le normalise toujours, puis on retombe sur le titre,
+ * puis sur `article-<repli>`.
+ */
+export function slugAsciiArticle(slugPropose: unknown, titre: string, repli: string): string {
+  const propose = typeof slugPropose === "string" ? slugify(slugPropose) : "";
+  return propose || slugify(titre) || repli;
 }

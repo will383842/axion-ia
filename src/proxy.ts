@@ -26,6 +26,7 @@ import {
   isEmbedPath,
   isLectureEmailPath,
 } from "./lib/csp";
+import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-url";
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
@@ -486,6 +487,10 @@ const authPipeline = auth(async (req) => {
 const STRIP_AUTH_SPACE = /^\/(fr|en)\/(espace-formateur|espace-ressources|mes-donnees)(\/|$)/;
 
 export default async function proxy(req: NextRequest, ev: NextFetchEvent) {
+  // Adresse mal encodée (`%E9`, `%C3%28`, `%2`) : 400, jamais 5xx. Placé avant tout
+  // le reste ; une adresse bien encodée (accentuée ou non) n'est pas touchée, et la
+  // logique /en/* (301 vers /fr) s'applique ensuite telle quelle.
+  if (cheminMalEncode(req.nextUrl.pathname)) return reponseEncodageInvalide();
   const res = await (
     authPipeline as unknown as (r: NextRequest, e: NextFetchEvent) => Promise<Response | undefined>
   )(req, ev);

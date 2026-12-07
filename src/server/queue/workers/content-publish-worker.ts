@@ -91,7 +91,7 @@ import { injectBodyImages } from "@/server/content-gen/images/inject-body-images
 import { injectDeepArticleLinks } from "@/server/content-gen/links/inject-deep-links";
 // Sprint Final P1-14 — Release global keyword lock Redis (Fl-08 multi-campagnes).
 import { releaseKeywordLock } from "@/server/content-gen/lib/keyword-lock";
-import { resolveNewArticleSlug } from "@/server/content-gen/lib/new-article-slug";
+import { resolveNewArticleSlug, slugAsciiArticle } from "@/server/content-gen/lib/new-article-slug";
 import { resolveCategoryIdForSector } from "@/server/content-gen/lib/category-mapper";
 // SSOT slug-history 2026-06-25 — toute mutation de slug (publish ET refresh)
 // passe par ce helper idempotent pour garantir le 301 (au lieu d'un 404) sur
@@ -862,10 +862,9 @@ async function executePublishPipeline(
   // generator propose explicitement un slug différent, on bascule sur un vrai
   // rename historisé (cf. plus bas, dans la transaction) → l'ancien slug part en
   // 301 au lieu de 404.
-  const regeneratedSlug =
-    typeof output.slug === "string" && output.slug.length > 0
-      ? output.slug
-      : slugify(title) || `article-${cgJob.id.slice(0, 8)}`;
+  // Toujours ASCII (V1-2) : un slug accentué proposé par le générateur est normalisé ;
+  // sur un refresh, l'ancien slug accentué part alors en 301 via l'historique.
+  const regeneratedSlug = slugAsciiArticle(output.slug, title, `article-${cgJob.id.slice(0, 8)}`);
   // Rename effectif sur refresh : le generator a proposé un slug différent de
   // celui préservé. Déterministe → calculé hors transaction pour que tout le
   // downstream (revalidate, IndexNow, logs) utilise le NOUVEAU slug.
