@@ -7,7 +7,14 @@ describe("H3 : Markdown seulement pour les pages indexables", () => {
     expect(paliersIndexable("tier_1_indexable")).toBe(true);
   });
   it("tier 2, tier 3, absent : refusé", () => {
-    for (const p of ["tier-2-noindex-follow", "tier_2_noindex_follow", "tier_3_noindex_nofollow", "", null, undefined]) {
+    for (const p of [
+      "tier-2-noindex-follow",
+      "tier_2_noindex_follow",
+      "tier_3_noindex_nofollow",
+      "",
+      null,
+      undefined,
+    ]) {
       expect(paliersIndexable(p)).toBe(false);
     }
   });
