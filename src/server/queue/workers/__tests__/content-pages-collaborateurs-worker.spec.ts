@@ -8,6 +8,11 @@ const { executerSimilarite } = vi.hoisted(() => ({
 }));
 vi.mock("@/server/content-gen/pages-collaborateurs/similarite", () => ({ executerSimilarite }));
 
+const { executerExamen } = vi.hoisted(() => ({
+  executerExamen: vi.fn().mockResolvedValue("terminee"),
+}));
+vi.mock("@/server/content-gen/pages-collaborateurs/examen/examiner", () => ({ executerExamen }));
+
 import { processJob } from "../content-pages-collaborateurs-worker";
 
 afterEach(() => vi.restoreAllMocks());
@@ -29,5 +34,27 @@ describe("worker de la file equipe-textes", () => {
       typeof processJob
     >[0]);
     expect(executerSimilarite).toHaveBeenCalledWith("s1");
+  });
+
+  it("tâches examiner et reprendre : reconnues et aiguillées vers l'examen", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    await processJob({
+      data: { tache: "examiner", ameliorationId: "e1", examenId: "e1" },
+    } as Parameters<typeof processJob>[0]);
+    expect(executerExamen).toHaveBeenCalledWith("e1");
+    await processJob({ data: { tache: "reprendre", ameliorationId: "e2" } } as Parameters<
+      typeof processJob
+    >[0]);
+    expect(executerExamen).toHaveBeenCalledWith("e2");
+  });
+
+  it("une tâche inconnue reste ignorée même après l'ajout de l'examen", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    executerExamen.mockClear();
+    await processJob({ data: { tache: "examiner-future", ameliorationId: "x" } } as Parameters<
+      typeof processJob
+    >[0]);
+    expect(executerExamen).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledWith("[pages-collaborateurs-worker] tâche inconnue ignorée");
   });
 });
