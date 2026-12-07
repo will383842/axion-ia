@@ -1481,11 +1481,10 @@ export function serializePainContextForPrompt(ctx: SectorPainContext): string {
   const faq = getObjectionFaq(ctx);
   const regles = [
     "Chaque paragraphe doit utiliser au moins 1 mot du vocabulaire métier ci-dessus",
-    "Mentionner le bénéfice chiffré dans les 150 premiers mots",
     "Inclure le scénario avant/après sous forme narrative (pas de liste)",
     ...(faq ? ["Traiter l'objection principale dans le corps du texte"] : []),
     'JAMAIS : "innovant", "révolutionnaire", "puissant", "solution IA", "intelligence artificielle de pointe"',
-    "TOUJOURS : nommer la tâche concrète, puis le gain, puis la preuve ou le chiffre",
+    "TOUJOURS : nommer la tâche concrète, puis ce qui change avant / après ; aucun chiffre sans source fournie",
   ];
   return `
 === CONTEXTE MÉTIER OBLIGATOIRE — À UTILISER, PAS À PARAPHRASER ===
@@ -1495,9 +1494,6 @@ OFFRE AXION-IA : ${ctx.verticale.replace(/_/g, " ")}
 
 DOULEUR RÉELLE DU CLIENT :
 "${ctx.painStatement}"
-
-BÉNÉFICE CHIFFRÉ À METTRE EN AVANT :
-"${ctx.benefitMeasured}"
 
 SCÉNARIO AVANT (vie d'avant — à rendre concret dans le contenu) :
 "${ctx.beforeScenario}"
