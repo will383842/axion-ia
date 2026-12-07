@@ -151,6 +151,9 @@ function fiche(o: Ligne = {}): Ligne {
   return {
     id: "M1",
     slug: "camille",
+    citySlug: "rennes",
+    departmentCode: "35",
+    afficherVille: true,
     status: "publie",
     apporteurReseauId: "APP1",
     showOnMap: true,
@@ -225,7 +228,10 @@ describe("retirerPageEquipeDeLApporteur", () => {
     ]);
     expect(db.consentements.every((c) => c.action === "optout")).toBe(true);
     expect(JSON.stringify(db.evenements)).not.toMatch(/camille/i);
-    expect(revalider).toHaveBeenCalledWith("camille");
+    expect(revalider).toHaveBeenCalledWith("camille", [
+      "/fr/implantations/bretagne",
+      "/fr/implantations/bretagne/rennes",
+    ]);
     // les chemins posés par ce module incluent le plan des fiches
     const { cheminsPublicsFiche } = await import("@/lib/equipe/chemins-publics");
     expect(cheminsPublicsFiche("camille")).toContain("/sitemap/pages.xml");

@@ -63,6 +63,9 @@ const INVITE = "22222222-2222-4222-8222-222222222222";
 const fiche = (over: Record<string, unknown> = {}) => ({
   id: ID,
   slug: "manon-lyon",
+  citySlug: "lyon",
+  departmentCode: "69",
+  afficherVille: true,
   firstName: "Manon",
   status: "publie",
   erasureRequestedAt: null,
@@ -165,7 +168,10 @@ describe("retrait TOTAL par lien", () => {
       showOnMap: false,
       withdrawTokenHash: null,
     });
-    expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
+    expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
+      "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/lyon",
+    ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
     // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
     expect(m.ce.createMany.mock.calls[0]![0].data[0]).toMatchObject({
@@ -198,7 +204,10 @@ describe("retrait PARTIEL par lien", () => {
     });
     expect(m.retirerPhoto).toHaveBeenCalledWith({ memberId: ID, acteur: "personne" });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
-    expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
+    expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
+      "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/lyon",
+    ]);
   });
 
   it("LinkedIn seul : lien et accord effacés, statut intact, jeton conservé", async () => {
@@ -262,7 +271,10 @@ describe("effacement RÉEL", () => {
     expect(m.ce.deleteMany.mock.calls[0]![0].where.formRef).toEqual({
       startsWith: "team-profile-",
     });
-    expect(m.revalider).toHaveBeenCalledWith("manon-lyon");
+    expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
+      "/fr/implantations/auvergne-rhone-alpes",
+      "/fr/implantations/auvergne-rhone-alpes/lyon",
+    ]);
   });
 
   it("ne garde qu'une trace minimale : dates et fichiers restants, aucun prénom, slug, e-mail ni identifiant", async () => {

@@ -23,6 +23,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { StickyMobileCta } from "@/components/marketing/StickyMobileCta";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 
 import { REGIONS, getRegion } from "@/content/regions";
@@ -318,6 +319,9 @@ export default async function RegionPage({ params }: Props) {
           </div>
         </Section>
       ) : null}
+
+      {/* L-REG : collaborateurs de la région (éteint par défaut : `equipe.bloc_regions`). */}
+      <CollaborateursProches regionSlug={region.slug} />
 
       {/* ── FAQ régionale (FAQPage en ligne, réponses = textes visibles) ── */}
       <Section eyebrow="Questions fréquentes" title="La Journée IA" titleEm={enRegion(region)}>

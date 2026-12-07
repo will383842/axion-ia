@@ -27,6 +27,7 @@
 import { join, resolve } from "node:path";
 
 import { revaliderFicheDepuisLeWorker } from "@/lib/equipe/revalider-distant";
+import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { prisma } from "@/lib/prisma";
 import { jetonDeUrl, purgerVariantesDuJeton } from "@/server/equipe/photo-variantes";
 
@@ -101,8 +102,12 @@ const TITRE_ALERTE_30_JOURS = "Page équipe d'un apporteur : décision à prendr
 const MESSAGE_ALERTE_30_JOURS =
   "Page retirée depuis 30 jours. Rien n'a été supprimé : à vous de décider.";
 
-async function revalider(slug: string): Promise<boolean> {
-  return revaliderFicheDepuisLeWorker(slug);
+async function revalider(
+  slug: string,
+  zone: { departmentCode: string | null; citySlug: string | null; afficherVille: boolean },
+): Promise<boolean> {
+  // L-REG : les pages de région et de ville du collaborateur se mettent à jour avec la sienne.
+  return revaliderFicheDepuisLeWorker(slug, cheminsZoneCollaborateur(zone));
 }
 
 /** Garde une trace (journal, sans donnée personnelle) : le passage suivant retente la revalidation. */
@@ -172,7 +177,7 @@ export async function retirerPageEquipeDeLApporteur(
       console.error("[equipe-retrait-apporteur] variantes non supprimées", restants.length);
 
     if (dejaMiseAEcart) return { etat: "retiree", ecritures: true, revalidee: false };
-    const revalidee = await revalider(m.slug);
+    const revalidee = await revalider(m.slug, m);
     if (!revalidee) await noterRevalidation(m.id, ACTION_REVALIDATION_A_REFAIRE);
     return { etat: "retiree", ecritures: true, revalidee };
   } catch (err) {
@@ -428,7 +433,10 @@ async function retenterRevalidations(): Promise<void> {
       orderBy: { createdAt: "desc" },
     });
     if (derniere?.action !== ACTION_REVALIDATION_A_REFAIRE) continue;
-    const m = await prisma.teamMember.findUnique({ where: { id }, select: { slug: true } });
-    if (m && (await revalider(m.slug))) await noterRevalidation(id, ACTION_REVALIDATION_FAITE);
+    const m = await prisma.teamMember.findUnique({
+      where: { id },
+      select: { slug: true, citySlug: true, departmentCode: true, afficherVille: true },
+    });
+    if (m && (await revalider(m.slug, m))) await noterRevalidation(id, ACTION_REVALIDATION_FAITE);
   }
 }

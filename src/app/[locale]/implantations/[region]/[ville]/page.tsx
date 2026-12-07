@@ -37,6 +37,7 @@ import { ArticleCard } from "@/components/marketing/ArticleCard";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Illustration } from "@/components/visual/Illustration";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { CollaborateursProches } from "@/components/equipe/CollaborateursProches";
 import { Link } from "@/i18n/navigation";
 import { getBlogArticlesByVille } from "@/server/content-gen/blog/get-articles-by-ville";
 import { hasVilleHeroImage } from "@/content/villes/hero-images-map";
@@ -456,6 +457,11 @@ export default async function VillePage({ params }: Props) {
         chemin={`/fr/implantations/${region.slug}/${ville.slug}`}
         locale={loc}
       />
+
+      {/* L-REG : collaborateurs de la ville, pages indexées seulement (éteint par défaut : `equipe.bloc_regions`). */}
+      {ville.copy && isVilleIndexable(ville.slug) ? (
+        <CollaborateursProches regionSlug={region.slug} citySlug={ville.slug} />
+      ) : null}
 
       {/* ── CTA final ── */}
       <section
