@@ -16859,7 +16859,7 @@ model PresentationReservation {
   rendezVousAt     DateTime? @map("rendez_vous_at") @db.Timestamptz(3)
   /// « calendly:<id> » ou « rencontre:<id> » (`cleRendezVous`).
   rendezVousCle    String?   @map("rendez_vous_cle") @db.VarChar(80)
-  /// calendly | rencontre | saisie | commande (texte, pas d'énumération : fenêtre app/worker).
+  /// calendly | rencontre | saisie | commande | affectation (texte, pas d'énumération : fenêtre app/worker).
   validationSource String?   @map("validation_source") @db.VarChar(20)
   valideeAt        DateTime? @map("validee_at") @db.Timestamptz(3)
   /// Auteur : identifiant texte (administrateur ou « systeme »), pas un UUID ; sans clé étrangère.
