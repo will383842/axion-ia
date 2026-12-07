@@ -58,7 +58,7 @@ export function VivierInformationEmail({
   const candidature = [p.offre, p.dateCandidature].filter(Boolean).join(", ");
   const rappel = candidature
     ? `vous avez candidaté chez Axion-IA.com (${candidature}).`
-    : "vous avez candidaté chez Axion-IA.";
+    : "vous avez candidaté chez Axion-IA.com.";
 
   return (
     <EmailLayout
