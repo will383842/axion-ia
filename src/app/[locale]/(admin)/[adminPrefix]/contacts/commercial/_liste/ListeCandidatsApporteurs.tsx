@@ -249,7 +249,7 @@ export async function ListeCandidatsApporteurs({
               tests: seulementTests ? null : "1",
               doublons: seulementDoublons ? "1" : null,
             })}
-            aria-pressed={seulementTests}
+            aria-current={seulementTests ? "true" : undefined}
           >
             <AdminBadge tone={seulementTests ? "warning" : "outline"}>
               Tests ({liste.nombreTests})
@@ -262,7 +262,7 @@ export async function ListeCandidatsApporteurs({
               tests: seulementTests ? "1" : null,
               doublons: seulementDoublons ? null : "1",
             })}
-            aria-pressed={seulementDoublons}
+            aria-current={seulementDoublons ? "true" : undefined}
           >
             <AdminBadge tone={seulementDoublons ? "warning" : "outline"}>
               Doublons ({liste.nombreDoublons})

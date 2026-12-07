@@ -129,9 +129,10 @@ describe("les onglets", () => {
   it("un onglet à zéro est grisé", async () => {
     await rendre();
     const clos = screen.getByRole("link", { name: /^Clos\s*0$/ });
-    expect(clos.className).toContain("opacity-50");
+    expect(clos.className).toContain("color-admin-fg-muted");
+    expect(clos.className).not.toContain("opacity");
     expect(screen.getByRole("link", { name: /^Nouveaux\s*5$/ }).className).not.toContain(
-      "opacity-50",
+      "color-admin-fg-muted",
     );
   });
 
