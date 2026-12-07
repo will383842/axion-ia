@@ -13,7 +13,7 @@ import {
   MOT_CONFIRMATION,
   MOTIFS_EFFACEMENT,
   type MotifEffacement,
-} from "@/features/admin-submissions/garde-suppression-candidat";
+} from "./motifs-effacement";
 
 interface Props {
   readonly open: boolean;
