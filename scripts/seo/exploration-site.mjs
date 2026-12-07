@@ -17,11 +17,18 @@
  *
  * Usage :
  *   node scripts/seo/exploration-site.mjs [--sortie exploration.jsonl] [--max 3000]
- *        [--base https://axion-ia.com] [--pause-ms 1000] [--analyse-seulement]
+ *        [--base https://axion-ia.com] [--pause-ms 1000] [--analyse-seulement] [--ecraser]
  *
  * `--analyse-seulement` ne requête rien sauf le plan du site : il relit le fichier
  * `--sortie` existant et recalcule le résumé. Le fichier de sortie ne doit PAS être
- * versionné : ce script ne contient aucun résultat.
+ * versionné (`exploration.jsonl` est dans .gitignore) : ce script ne contient aucun résultat.
+ *
+ * Reprise : si le fichier `--sortie` existe déjà, l'exploration REPREND là où elle
+ * s'est arrêtée (file d'attente reconstruite depuis les liens déjà lus). Pour repartir
+ * de zéro, passer `--ecraser`. Le script n'écrase jamais un fichier existant sans lui.
+ *
+ * Les liens sont requêtés tels qu'ils sont écrits dans la page (barre finale comprise),
+ * pour voir les redirections 3xx internes ; seule la clé de dédoublonnage est normalisée.
  */
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 
@@ -33,20 +40,33 @@ function lireOptions(argv) {
     max: 3000,
     pauseMs: 1000,
     analyseSeulement: false,
+    ecraser: false,
   };
   for (let i = 2; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--analyse-seulement") o.analyseSeulement = true;
     else if (a === "--sortie") o.sortie = argv[++i];
-    else if (a === "--max") o.max = Number(argv[++i]);
-    else if (a === "--base") o.base = argv[++i].replace(/\/$/, "");
+    else if (a === "--ecraser") o.ecraser = true;
+    else if (a === "--max") {
+      const brut = argv[++i];
+      if (!/^\d+$/.test(brut ?? "") || Number(brut) <= 0) {
+        throw new Error(`--max doit être un entier > 0 (reçu : ${brut ?? "rien"})`);
+      }
+      o.max = Number(brut);
+    } else if (a === "--base") o.base = argv[++i].replace(/\/$/, "");
     else if (a === "--pause-ms") o.pauseMs = Math.max(1000, Number(argv[++i]));
     else throw new Error(`Option inconnue : ${a}`);
   }
   return o;
 }
 
-const OPT = lireOptions(process.argv);
+let OPT;
+try {
+  OPT = lireOptions(process.argv);
+} catch (e) {
+  console.error(`ERREUR : ${e.message}`);
+  process.exit(1);
+}
 const ORIGINE = new URL(OPT.base).origin;
 const HOTE = new URL(OPT.base).host;
 const AGENT = "ExplorationSite/1.0 (verification interne des liens)";
@@ -175,7 +195,8 @@ function extraireLiens(html, pageUrl) {
     }
     if (!/^https?:$/.test(u.protocol) || u.host !== HOTE) continue;
     if (EXTENSIONS_IGNOREES.test(u.pathname)) continue;
-    liens.add(cle(u.href));
+    u.hash = "";
+    liens.add(u.href); // URL exacte (barre finale conservée), dédoublonnée page par page
   }
   return [...liens];
 }
@@ -183,28 +204,76 @@ function extraireLiens(html, pageUrl) {
 // ───────────────────────────── exploration ─────────────────────────────
 async function explorer() {
   const rob = await requeteAvecReprise(`${ORIGINE}/robots.txt`, { accept: "text/plain" });
-  const autorise = creerFiltreRobots(rob.ok ? lireRobots(await rob.text()) : []);
-  console.error(`robots.txt : HTTP ${rob.status}`);
+  if (rob.status !== 200) {
+    throw new Error(
+      `robots.txt : HTTP ${rob.status} (attendu 200). Arrêt : sans robots.txt lisible, ` +
+        `on ne sait pas ce qu'il est permis d'explorer — pas de « tout autorisé » silencieux.`,
+    );
+  }
+  const autorise = creerFiltreRobots(lireRobots(await rob.text()));
+  console.error("robots.txt : HTTP 200");
 
-  writeFileSync(OPT.sortie, "");
-  const depart = cle(`${ORIGINE}/fr`);
-  const profondeur = new Map([[depart, 0]]);
-  const file = [depart];
-  const vus = new Set([depart]);
+  const depart = `${ORIGINE}/fr`;
+  const profondeur = new Map([[cle(depart), 0]]); // clé normalisée → profondeur
+  const file = [depart]; // URL EXACTES à requêter
+  const vus = new Set([cle(depart)]); // clés normalisées déjà mises en file
+  const exactes = new Set([depart]); // URL exactes déjà mises en file (cibles de redirection)
   let explorees = 0;
   let interdites = 0;
 
+  if (existsSync(OPT.sortie) && !OPT.ecraser) {
+    // Reprise : on rejoue le fichier pour reconstruire la file d'attente.
+    const anciennes = readFileSync(OPT.sortie, "utf8")
+      .split("\n")
+      .filter(Boolean)
+      .map((l) => JSON.parse(l))
+      .filter((l) => l.type !== "fin");
+    const faites = new Set(anciennes.map((l) => l.url));
+    const enAttente = new Map([[depart, depart]]);
+    for (const l of anciennes) {
+      const k = cle(l.url);
+      enAttente.delete(l.url);
+      exactes.add(l.url);
+      if (l.type === "interdite") interdites++;
+      else explorees++;
+      for (const c of l.liens ?? []) {
+        const kc = cle(c);
+        if (vus.has(kc)) continue;
+        vus.add(kc);
+        exactes.add(c);
+        profondeur.set(kc, (profondeur.get(k) ?? 0) + 1);
+        if (!faites.has(c)) enAttente.set(c, c);
+      }
+      if (l.redirection && !exactes.has(l.redirection)) {
+        exactes.add(l.redirection);
+        vus.add(cle(l.redirection));
+        if (!profondeur.has(cle(l.redirection)))
+          profondeur.set(cle(l.redirection), profondeur.get(k) ?? 0);
+        if (!faites.has(l.redirection)) enAttente.set(l.redirection, l.redirection);
+      }
+    }
+    file.length = 0;
+    file.push(...enAttente.values());
+    writeFileSync(OPT.sortie, anciennes.map((l) => JSON.stringify(l) + "\n").join(""));
+    console.error(
+      `reprise : ${explorees} pages déjà explorées, ${file.length} en attente (--ecraser pour repartir de zéro)`,
+    );
+  } else {
+    writeFileSync(OPT.sortie, "");
+  }
+
   while (file.length > 0 && explorees < OPT.max) {
     const url = file.shift();
+    const k = cle(url);
     if (!autorise(url)) {
       interdites++;
       appendFileSync(
         OPT.sortie,
-        JSON.stringify({ type: "interdite", url, profondeur: profondeur.get(url) }) + "\n",
+        JSON.stringify({ type: "interdite", url, profondeur: profondeur.get(k) }) + "\n",
       );
       continue;
     }
-    const ligne = { type: "page", url, profondeur: profondeur.get(url), famille: famille(url) };
+    const ligne = { type: "page", url, profondeur: profondeur.get(k), famille: famille(url) };
     try {
       const rep = await requeteAvecReprise(url);
       ligne.statut = rep.status;
@@ -212,7 +281,9 @@ async function explorer() {
       if (rep.status >= 300 && rep.status < 400 && loc) {
         let cible = null;
         try {
-          cible = cle(new URL(loc, url).href);
+          const u = new URL(loc, url);
+          u.hash = "";
+          cible = u.href;
         } catch {
           /* Location illisible */
         }
@@ -221,11 +292,12 @@ async function explorer() {
         if (
           cible &&
           new URL(cible).host === HOTE &&
-          !vus.has(cible) &&
+          !exactes.has(cible) &&
           !EXTENSIONS_IGNOREES.test(new URL(cible).pathname)
         ) {
-          vus.add(cible);
-          profondeur.set(cible, profondeur.get(url));
+          vus.add(cle(cible));
+          exactes.add(cible);
+          if (!profondeur.has(cle(cible))) profondeur.set(cle(cible), profondeur.get(k));
           file.push(cible);
         }
       } else {
@@ -237,9 +309,11 @@ async function explorer() {
           const liens = extraireLiens(corps.toString("utf8"), url);
           ligne.liens = liens;
           for (const l of liens) {
-            if (vus.has(l)) continue;
-            vus.add(l);
-            profondeur.set(l, profondeur.get(url) + 1);
+            const kl = cle(l);
+            if (vus.has(kl)) continue;
+            vus.add(kl);
+            exactes.add(l);
+            profondeur.set(kl, profondeur.get(k) + 1);
             file.push(l);
           }
         }
@@ -269,31 +343,46 @@ async function explorer() {
 // ───────────────────────────── plan du site ─────────────────────────────
 async function lirePlan() {
   const urls = new Set();
+  const dejaLus = new Set();
   const loc = (xml) =>
     [...xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
-  const indexRep = await requeteAvecReprise(`${ORIGINE}/sitemap-index.xml`, {
-    accept: "application/xml",
-  });
-  if (!indexRep.ok) throw new Error(`sitemap-index.xml : HTTP ${indexRep.status}`);
-  const sousPlans = loc(await indexRep.text());
-  console.error(`plan du site : ${sousPlans.length} sous-plans`);
-  for (const sp of sousPlans) {
+
+  // Lit un plan : s'il s'agit d'un sitemapindex (imbriqué), on descend (profondeur <= 3).
+  async function lirePlanXml(adresse, niveau, obligatoire) {
+    if (dejaLus.has(adresse)) return;
+    dejaLus.add(adresse);
+    let xml;
     try {
-      const rep = await requeteAvecReprise(sp, { accept: "application/xml" });
+      const rep = await requeteAvecReprise(adresse, { accept: "application/xml" });
       if (!rep.ok) {
-        console.error(`  ${sp} : HTTP ${rep.status}`);
-        continue;
+        if (obligatoire) throw new Error(`${adresse} : HTTP ${rep.status}`);
+        console.error(`  ${adresse} : HTTP ${rep.status}`);
+        return;
       }
-      const xml = await rep.text();
-      // Un sous-plan d'images porte <image:loc> : on ne garde que les <url><loc>.
-      for (const bloc of xml.split(/<url>/).slice(1)) {
-        const premier = bloc.match(/<loc>\s*([^<\s]+)\s*<\/loc>/);
-        if (premier) urls.add(premier[1].replace(/&amp;/g, "&"));
-      }
+      xml = await rep.text();
     } catch (e) {
-      console.error(`  ${sp} : ${e?.name ?? e}`);
+      if (obligatoire) throw e;
+      console.error(`  ${adresse} : ${e?.name ?? e}`);
+      return;
+    }
+    if (/<sitemapindex\b/i.test(xml)) {
+      if (niveau >= 3) {
+        console.error(`  ${adresse} : imbrication > 3 niveaux, ignoré`);
+        return;
+      }
+      const enfants = loc(xml);
+      console.error(`plan du site : ${adresse} → ${enfants.length} sous-plans`);
+      for (const enfant of enfants) await lirePlanXml(enfant, niveau + 1, false);
+      return;
+    }
+    // Un sous-plan d'images porte <image:loc> : on ne garde que les <url><loc>.
+    for (const bloc of xml.split(/<url>/).slice(1)) {
+      const premier = bloc.match(/<loc>\s*([^<\s]+)\s*<\/loc>/);
+      if (premier) urls.add(premier[1].replace(/&amp;/g, "&"));
     }
   }
+
+  await lirePlanXml(`${ORIGINE}/sitemap-index.xml`, 0, true);
   return urls;
 }
 
@@ -311,10 +400,15 @@ function analyser(planUrls) {
     .map((l) => JSON.parse(l));
   const pages = lignes.filter((l) => l.type === "page");
   const fin = lignes.find((l) => l.type === "fin");
-  const parUrl = new Map(pages.map((p) => [p.url, p]));
+  // Page par URL exacte ; repli sur la clé normalisée (premier rencontré) pour un lien dont
+  // la variante exacte n'a pas été requêtée.
+  const parExacte = new Map(pages.map((p) => [p.url, p]));
+  const parCle = new Map();
+  for (const p of pages) if (!parCle.has(cle(p.url))) parCle.set(cle(p.url), p);
+  const parUrl = { get: (u) => parExacte.get(u) ?? parCle.get(cle(u)) };
   const decouvertes = new Set([cle(`${ORIGINE}/fr`)]);
-  for (const p of pages) for (const l of p.liens ?? []) decouvertes.add(l);
-  for (const p of pages) if (p.redirection) decouvertes.add(p.redirection);
+  for (const p of pages) for (const l of p.liens ?? []) decouvertes.add(cle(l));
+  for (const p of pages) if (p.redirection) decouvertes.add(cle(p.redirection));
 
   const sortie = [];
   const dire = (s = "") => sortie.push(s);
@@ -408,7 +502,12 @@ function analyser(planUrls) {
 }
 
 // ───────────────────────────── principal ─────────────────────────────
-if (!OPT.analyseSeulement) await explorer();
-else if (!existsSync(OPT.sortie)) throw new Error(`Fichier introuvable : ${OPT.sortie}`);
-const plan = await lirePlan();
-console.log(analyser(plan));
+try {
+  if (!OPT.analyseSeulement) await explorer();
+  else if (!existsSync(OPT.sortie)) throw new Error(`Fichier introuvable : ${OPT.sortie}`);
+  const plan = await lirePlan();
+  console.log(analyser(plan));
+} catch (e) {
+  console.error(`ERREUR : ${e?.message ?? e}`);
+  process.exit(1);
+}
