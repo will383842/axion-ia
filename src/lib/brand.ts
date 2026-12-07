@@ -110,6 +110,19 @@ export const FOUNDER = {
   roleLineEn: "Founder & CEO · Axion-IA",
   /** Profil LinkedIn réel — `sameAs` (vérification d'entité, pas de link juice). */
   linkedin: "https://www.linkedin.com/in/williamsjullin/",
+  /** Profil Instagram réel — `sameAs`. */
+  instagram: "https://www.instagram.com/williamsjullin/",
+  /** Profil TikTok réel — `sameAs`. */
+  tiktok: "https://www.tiktok.com/@williamsjullin",
+  /**
+   * Profils sociaux du fondateur, SOURCE UNIQUE du `sameAs` de tout nœud Person du
+   * fondateur (organisation, page d'autorité, auteur d'article). Ordre stable.
+   */
+  profilsSociaux: [
+    "https://www.linkedin.com/in/williamsjullin/",
+    "https://www.instagram.com/williamsjullin/",
+    "https://www.tiktok.com/@williamsjullin",
+  ] as readonly string[],
   /** Domaines d'expertise — `knowsAbout` JSON-LD (page d'entité). */
   knowsAbout: [
     "Stratégie IA en entreprise",

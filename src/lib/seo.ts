@@ -1316,7 +1316,7 @@ export function buildOrganizationJsonLd({
       name: FOUNDER.fullName,
       jobTitle: isFr ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
       url: founderUrl(),
-      sameAs: [FOUNDER.linkedin],
+      sameAs: [...FOUNDER.profilsSociaux],
     },
     areaServed: ["FR"],
     knowsLanguage: ["fr"],
@@ -1449,7 +1449,7 @@ export function buildPersonJsonLd({
   name = FOUNDER.fullName,
   jobTitle,
   image,
-  sameAs = [FOUNDER.linkedin],
+  sameAs = [...FOUNDER.profilsSociaux],
 }: PersonJsonLdInput) {
   if (PERSONA_SLUGS.has(slug)) {
     throw new Error(

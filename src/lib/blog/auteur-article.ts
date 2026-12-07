@@ -34,6 +34,6 @@ export function auteurArticleJsonLd(locale: "fr" | "en" = "fr"): Record<string, 
     jobTitle: locale === "fr" ? FOUNDER.jobTitleFr : FOUNDER.jobTitleEn,
     worksFor: { "@id": `${BRAND.url}/#organization` },
     image: WILLIAMS_PHOTO_URL,
-    sameAs: [FOUNDER.linkedin],
+    sameAs: [...FOUNDER.profilsSociaux],
   };
 }
