@@ -18,10 +18,12 @@ import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { peutEngager } from "@/server/auth/habilitations";
+import { estRendezVousApporteur } from "@/server/calendly/appel-apporteur";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { apercuMasque } from "@/features/apporteurs-reseau/apercu-masque";
 import { lireChallengeDuMois } from "@/features/apporteurs-reseau/challenge-donnees";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
+import { annexesDeLEnvoiDuLien } from "@/features/apporteurs-reseau/documents-joints";
 import { urlDossierExemple } from "@/features/apporteurs-reseau/jeton";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
 
@@ -44,8 +46,12 @@ export async function apercuContratApporteurAction(input: {
   try {
     const evt = await prisma.calendlyEvent.findUnique({
       where: { id: input.calendlyEventId },
-      select: { linkedSubmissionId: true },
+      select: { linkedSubmissionId: true, eventTypeName: true, typeRendezVous: true },
     });
+    // Un appel CLIENT (ou tout autre rendez-vous) n'ouvre jamais un contrat d'apporteur.
+    if (evt && !estRendezVousApporteur(evt)) {
+      return { etat: "erreur", message: "Ce rendez-vous n'est pas un échange apporteur." };
+    }
     if (!evt?.linkedSubmissionId) {
       return { etat: "erreur", message: "Ce rendez-vous n'est rattaché à aucune fiche candidat." };
     }
@@ -92,6 +98,9 @@ export async function apercuContratApporteurAction(input: {
     // Challenge du mois : lu en base comme à l'envoi réel, pour que l'aperçu montre exactement
     // l'e-mail qui partira (bloc absent s'il n'y a aucun challenge publié en cours).
     const challenge = await lireChallengeDuMois();
+    // Annexes : les mêmes pièces et la même liste que l'envoi réel (verification.ts), sinon
+    // l'aperçu dit à tort « Aucune pièce jointe ».
+    const annexes = await annexesDeLEnvoiDuLien();
     const rendu = await apercuMasque(
       "apporteur-dossier-lien",
       "fr", // l'envoi réel part toujours en fr (apporteurs-reseau/envois.ts)
@@ -99,8 +108,10 @@ export async function apercuContratApporteurAction(input: {
         contactName: nom.split(" ")[0] ?? nom,
         dossierUrl: urlDossierExemple(),
         ...(challenge ? { challengeDuMois: challenge } : {}),
+        ...annexes.payload,
       },
       email,
+      annexes.attachments,
     );
     return {
       etat: "apercu",

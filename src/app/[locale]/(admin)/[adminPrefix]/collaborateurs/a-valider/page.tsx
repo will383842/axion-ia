@@ -24,6 +24,9 @@ import {
 } from "@/components/admin/collaborateurs/BlocAmeliorationTextes";
 import { TEAM_CATEGORIES } from "@/lib/equipe/donnees";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
+import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
+import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
+import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
@@ -74,10 +77,10 @@ export default async function AValiderPage({
   searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams?: Promise<{ precisions?: string }>;
+  searchParams?: Promise<{ precisions?: string; examen?: string }>;
 }) {
   const { locale, adminPrefix } = await params;
-  const { precisions } = (await searchParams) ?? {};
+  const { precisions, examen: resultatExamen } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -96,6 +99,12 @@ export default async function AValiderPage({
   }
 
   const superAdmin = acces.role === "super_admin";
+  const peutForcer = await peutForcerPublication();
+  const examens = new Map(
+    await Promise.all(
+      (fiches ?? []).map(async ({ m }) => [m.id, await lireExamenConsole(m)] as const),
+    ),
+  );
   const ameliorations = await lireAmeliorationsDesFiches(fiches?.map(({ m }) => m.id) ?? []);
   // Textes section par section : seulement pour une fiche v2 (CON-1b).
   const textesParFiche = new Map(
@@ -261,6 +270,16 @@ export default async function AValiderPage({
                   <p role="alert">Photo sans accord photo : à retirer avant de publier.</p>
                 ) : null}
               </section>
+
+              <ExamenPage
+                memberId={m.id}
+                retour={`${retour}/a-valider`}
+                etat={examens.get(m.id)?.etat ?? "indisponible"}
+                examen={examens.get(m.id)?.examen ?? null}
+                raisons={examens.get(m.id)?.raisons ?? []}
+                peutForcer={peutForcer}
+                resultat={resultatExamen}
+              />
 
               <VisibleParGoogle visibilite={visibiliteDe(m)} />
 

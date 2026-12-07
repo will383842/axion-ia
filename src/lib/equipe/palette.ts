@@ -30,10 +30,11 @@ export const JETONS_FICHE = [
 type Jetons = Readonly<Record<(typeof JETONS_FICHE)[number], string>>;
 
 /**
- * Jetons `--fiche-*` de chaque palette. En V1a les deux palettes (et le repli sans palette)
- * portent les valeurs actuelles du site : rien ne change à l'écran ; la signature reste le
- * terracotta de marque. Posés en attribut `style` (et non en feuille CSS) : une feuille importée
- * par la route changeait le découpage des chunks de la page (+3,6 kB gz mesurés sur le cliquet).
+ * Jetons `--fiche-*` de chaque palette. Posés en attribut `style` (et non en feuille CSS) : une
+ * feuille importée par la route changeait le découpage des chunks de la page (+3,6 kB gz mesurés
+ * sur le cliquet). Le repli (sans palette) garde les valeurs historiques du site ; les deux
+ * palettes gardent le terracotta de marque en signature et portent la couleur d'appoint de la
+ * personne (prune pour « elle », vert pour « lui ») sur le socle mocha / ivoire / sable.
  */
 const BASE: Jetons = {
   signature: "#b23f16",
@@ -50,9 +51,38 @@ const BASE: Jetons = {
   "anneau-sur-fort": "#f7f3ea",
 };
 
+/** Appoint « elle » : prune (8,07:1 sur ivoire) et or clair sur mocha (9,56:1). */
+const COLLABORATRICE: Jetons = {
+  ...BASE,
+  accent: "#8c1d5e",
+  "accent-fort": "#8c1d5e",
+  "accent-doux": "#f6dcea",
+  anneau: "#8c1d5e",
+  "anneau-sur-fort": "#f2c867",
+};
+
+/** Appoint « lui » : vert profond (7,60:1 sur ivoire) et anis clair sur mocha (10,62:1). */
+const COLLABORATEUR: Jetons = {
+  ...BASE,
+  accent: "#1c5b38",
+  "accent-fort": "#1c5b38",
+  "accent-doux": "#d9ecdf",
+  anneau: "#1c5b38",
+  "anneau-sur-fort": "#d6df7a",
+};
+
 export const PALETTES_FICHE: Readonly<Record<PaletteFiche, Jetons>> = {
-  collaboratrice: BASE,
-  collaborateur: BASE,
+  collaboratrice: COLLABORATRICE,
+  collaborateur: COLLABORATEUR,
+};
+
+/**
+ * Halo de la palette (`--fiche-halo`) : jeton `pep` clair de la charte, posé seulement quand la
+ * personne a une palette ; sans palette, le héros garde son halo terracotta seul.
+ */
+export const HALO_FICHE: Readonly<Record<PaletteFiche, string>> = {
+  collaboratrice: "var(--color-pep-prune-light)",
+  collaborateur: "var(--color-pep-vert-light)",
 };
 
 /** Jetons de la palette ; `null` rend le repli. */
@@ -62,7 +92,7 @@ export function jetonsFiche(palette: PaletteFiche | null): Jetons {
 
 /** Valeur de l'attribut `style` : `--fiche-<jeton>: <valeur>`. */
 export function styleFiche(palette: PaletteFiche | null): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(jetonsFiche(palette)).map(([k, v]) => [`--fiche-${k}`, v]),
-  );
+  const jetons = Object.entries(jetonsFiche(palette)).map(([k, v]) => [`--fiche-${k}`, v]);
+  if (palette) jetons.push(["--fiche-halo", HALO_FICHE[palette]]);
+  return Object.fromEntries(jetons);
 }

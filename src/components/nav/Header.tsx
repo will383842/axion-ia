@@ -206,6 +206,7 @@ export async function Header() {
                 </Link>
               </span>
               <Link
+                prefetch={false}
                 href={{ pathname: ROUTES.appel, query: { depuis: "entete-megamenu" } }}
                 data-cta="header-megamenu-appel"
                 data-cta-tracking="cta_header_book_call_click"
@@ -241,6 +242,7 @@ export async function Header() {
             <span>{ecrireLabel}</span>
           </Link>
           <Link
+            prefetch={false}
             href={{ pathname: ROUTES.appel, query: { depuis: "entete" } }}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary"
@@ -258,6 +260,7 @@ export async function Header() {
             l'`aria-label` dit toujours « Réserver un appel ». */}
         <div className="nav:hidden ml-auto flex items-center gap-2">
           <Link
+            prefetch={false}
             href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
             aria-label={t("cta.bookCallAria")}
             data-cta="header-primary-compact"
@@ -271,6 +274,7 @@ export async function Header() {
           <MobileNav nomMarque={BRAND.name}>
             <nav aria-label={t("nav.primaryLabel")} className="flex flex-col">
               <Link
+                prefetch={false}
                 href={{ pathname: ROUTES.appel, query: { depuis: "entete-mobile" } }}
                 aria-label={t("cta.bookCallAria")}
                 data-cta="header-mobile-primary"

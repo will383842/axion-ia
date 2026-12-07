@@ -90,7 +90,7 @@ export function prochaineEtape(
       bouton = { type: "ancre", libelle: "Envoyer l'invitation", href: ANCRE_INVITATION };
       break;
     case "lien-envoye": {
-      phrase = `Invité le ${jourMois(etape.le)}${etape.annule ? " · échange annulé" : ""}.`;
+      phrase = `Lien envoyé le ${jourMois(etape.le)}${etape.annule ? " · échange annulé" : ""}.`;
       const dernier = derniereAction(ctx.suivi, null) ?? etape.le;
       const jours = Math.floor((ctx.maintenant.getTime() - dernier.getTime()) / JOUR_MS);
       if (jours > JOURS_SANS_NOUVELLES) alerte = `Sans nouvelles depuis ${jours} jours`;
@@ -110,6 +110,10 @@ export function prochaineEtape(
     case "absent":
       phrase = "Absent à l'échange : notez la suite.";
       bouton = { type: "ancre", libelle: "Noter le résultat", href: ANCRE_ECHANGE };
+      break;
+    case "echange-reporte":
+      phrase = "Échange reporté : il reste à reprogrammer.";
+      bouton = { type: "ancre", libelle: "Voir l'échange", href: ANCRE_ECHANGE };
       break;
     case "retenu-sans-contrat":
       phrase = "Retenu, mais aucun dossier n'est ouvert : le contrat n'est pas parti.";

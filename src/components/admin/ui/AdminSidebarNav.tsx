@@ -76,6 +76,7 @@ import { cn } from "@/lib/utils";
 import { agregerBadges, type BadgeTone as BadgeToneRollup } from "./badge-rollup";
 import { badgeApporteurs, type ApporteursNavCountsProp } from "./badges-apporteurs";
 import { badgeCollaborateurs, type CollaborateursCountsProp } from "./badges-collaborateurs";
+import { badgeDemandes, type DemandesCountsProp } from "./badges-demandes";
 import { badgeAvis, type AvisNavCountsProp } from "./badges-avis";
 import { badgeFormateurs, type FormateursNavCountsProp } from "./badges-formateurs";
 
@@ -247,6 +248,7 @@ interface AdminSidebarNavProps {
   /** Avis « à valider » (clients, collaborateurs) : descend à zéro. */
   avisCounts?: AvisNavCountsProp;
   collaborateursCounts?: CollaborateursCountsProp;
+  demandesCounts?: DemandesCountsProp;
   /** Email de l'utilisateur connecté (footer profil). */
   userEmail?: string | null;
   /** Href base admin (ex. /fr/<adminPrefix>) — lien profil/paramètres. */
@@ -292,6 +294,7 @@ export function AdminSidebarNav({
   formateursCounts,
   avisCounts,
   collaborateursCounts,
+  demandesCounts,
   userEmail,
   accountHref,
   logoutAction,
@@ -604,6 +607,8 @@ export function AdminSidebarNav({
     if (avis) return avis;
     const collaborateurs = badgeCollaborateurs(href, accountHref ?? "", collaborateursCounts);
     if (collaborateurs) return collaborateurs;
+    const demandes = badgeDemandes(href, accountHref ?? "", demandesCounts);
+    if (demandes) return demandes;
     // ── Console Qualiopi (refonte phase 1, 2026-08-01) ───────────────────
     // Égalité EXACTE (même précaution que la boîte de réception) : sans elle,
     // « À traiter » capterait /qualiopi/a-traiter/* et « Alertes » capterait

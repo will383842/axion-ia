@@ -46,6 +46,8 @@ export {
 export {
   getGlossaryTerms,
   listFaqs,
+  listIndexableFaqs,
+  getFaqBySlug,
   listPublishedArticles,
   findArticleBySlug,
   findCaseStudyBySlug,

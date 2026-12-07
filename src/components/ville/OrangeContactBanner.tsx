@@ -45,6 +45,7 @@ export function OrangeContactBanner({ isFr, villeSlug }: OrangeContactBannerProp
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <Link
+              prefetch={false}
               href={"/appel" as never}
               data-cta="orange_banner_book"
               {...villeAttr}

@@ -10,7 +10,11 @@ export function FicheAvecPalette({
   children: ReactNode;
 }) {
   return (
-    <div data-palette={palette ?? undefined} style={styleFiche(palette) as CSSProperties}>
+    <div
+      data-fiche=""
+      data-palette={palette ?? undefined}
+      style={styleFiche(palette) as CSSProperties}
+    >
       {children}
     </div>
   );

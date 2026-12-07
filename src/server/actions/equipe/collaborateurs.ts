@@ -622,13 +622,26 @@ function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): 
 
 export async function publierCollaborateur(
   id: unknown,
+  /** « Publier quand même » (RED-4i) : revérifié dans `publierFicheEquipe`, jamais cru sur parole. */
+  force?: unknown,
 ): Promise<ResultatAction<{ slug: string; lienRetrait: LienRetraitStatut }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   // La transaction, l'invalidation du cache et le signalement aux moteurs vivent dans `publierFicheEquipe`.
-  const res = await publierFicheEquipe(idOk.data, { type: "admin", userId: admin.userId });
+  const forceLu =
+    typeof force === "object" && force !== null
+      ? (force as { examenId?: unknown; motif?: unknown })
+      : null;
+  const res = await publierFicheEquipe(idOk.data, {
+    type: "admin",
+    userId: admin.userId,
+    force:
+      forceLu && typeof forceLu.examenId === "string" && typeof forceLu.motif === "string"
+        ? { examenId: forceLu.examenId, motif: forceLu.motif }
+        : undefined,
+  });
   if (!res.ok) return res;
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).

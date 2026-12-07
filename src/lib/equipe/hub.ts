@@ -39,14 +39,32 @@ function fichesStatiques(): FichePublique[] {
   );
 }
 
-/** Points de la carte → fiches publiques (prénom seul). Sans lieu exploitable : écarté. */
-export function fichesCarteDepuisPoints(points: ReadonlyArray<PointCarteMembre>): FichePublique[] {
+/**
+ * Points de la carte → fiches publiques (prénom seul). Sans lieu exploitable : écarté.
+ * Quand le membre est dans `membres` (déjà lus par la page : aucune requête de plus), la fiche de la carte
+ * reprend sa fiche publique COMPLÈTE (photo, accord, ligne de la petite fiche) ; sinon, la fiche minimale.
+ */
+export function fichesCarteDepuisPoints(
+  points: ReadonlyArray<PointCarteMembre>,
+  membres: ReadonlyArray<MembrePublic> = [],
+): FichePublique[] {
+  const parSlug = new Map(membres.map((m) => [m.slug, m]));
   const out: FichePublique[] = [];
   for (const p of points) {
     const departement = (p.departmentCode ?? "").trim();
     if (departement === "") continue;
     // Williams n'a jamais de point (sa ligne éventuelle en base est ignorée).
     if (p.slug === SLUG_DIRIGEANT_PRINCIPAL) continue;
+    const membre = parSlug.get(p.slug);
+    if (membre) {
+      const { fiche, contenu } = ficheDepuisMembre(membre);
+      const complete = fichePublique({ ...fiche, afficherSurCarte: true });
+      if (complete && complete.slug === p.slug) {
+        const ligne = contenu.v2?.intitule?.trim();
+        out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
+        continue;
+      }
+    }
     const ville = villePublique(p) ?? "";
     const f = fichePublique({
       slug: p.slug,
@@ -73,9 +91,13 @@ export function construireHubEquipe(
   const deLaBase: Array<{ fiche: FichePublique; indexable: boolean }> = [];
   const vus = new Set(statiques.map((f) => f.slug));
   for (const m of membres) {
-    const publique = fichePublique(ficheDepuisMembre(m).fiche);
-    if (!publique || publique.slug !== m.slug || vus.has(publique.slug)) continue;
-    vus.add(publique.slug);
+    const { fiche, contenu } = ficheDepuisMembre(m);
+    const base = fichePublique(fiche);
+    if (!base || base.slug !== m.slug || vus.has(base.slug)) continue;
+    vus.add(base.slug);
+    // Phrase de la carte de personne (hub) : l'intitulé de la fiche, quand elle en a un.
+    const ligne = contenu.v2?.intitule?.trim();
+    const publique = ligne ? { ...base, ligneCarte: ligne } : base;
     deLaBase.push({ fiche: publique, indexable: evaluerIndexabilite(m).indexable });
   }
   const toutes = [...statiques, ...deLaBase.map((d) => d.fiche)];
@@ -85,7 +107,7 @@ export function construireHubEquipe(
       fiches: toutes.filter((f) => f.categorie === (categorie.id as Categorie)),
     }))
     .filter((s) => s.fiches.length > 0);
-  const fichesCarte = fichesCarteDepuisPoints(points);
+  const fichesCarte = fichesCarteDepuisPoints(points, membres);
   return {
     sections,
     fichesCarte,

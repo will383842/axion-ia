@@ -55,6 +55,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
   "demandes-reprise": true,
+  "demandes-pages": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -80,6 +81,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     await passerReprise();
     return;
   }
+  if (est("demandes-pages")) {
+    await passerDemandesPages();
+    return;
+  }
   const type = est("invitation-auto")
     ? "invitation-auto"
     : est("reponses-entrantes")
@@ -101,6 +106,7 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     await passerInvitations();
     await passerArchivage(job);
     await passerSurveillance(job);
+    await passerControlePublication(job);
     return;
   }
   if (type === "reponses-entrantes") {
@@ -210,6 +216,30 @@ async function passerSurveillance(job: Job<ApporteurCronJobData>): Promise<void>
   }
 }
 
+/**
+ * Contrôle de la page publique après mise en ligne (PUB-3), derrière `equipe.controle_apres_publication`
+ * (éteint par défaut). Ne fait jamais échouer le passage des invitations.
+ */
+async function passerControlePublication(job: Job<ApporteurCronJobData>): Promise<void> {
+  try {
+    const { CLES_EQUIPE, interrupteurEquipeActif } = await import("@/server/equipe/interrupteurs");
+    if (!(await interrupteurEquipeActif(CLES_EQUIPE.controleApresPublication))) return;
+    const { controlerPagesPubliees } = await import("@/lib/equipe/controle-publication");
+    const r = await controlerPagesPubliees(new Date());
+    if (r.echecs > 0) {
+      console.warn(`[apporteur-crons] contrôle des pages publiées : ${r.echecs} échec(s)`);
+    }
+  } catch (err) {
+    console.error("[apporteur-crons] contrôle des pages publiées en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
+  }
+}
+
 async function passerReseau(): Promise<void> {
   const { passerReseauApporteurs } = await import("@/features/apporteurs-reseau/passage-quotidien");
   const r = await passerReseauApporteurs();
@@ -293,6 +323,17 @@ async function passerReprise(): Promise<void> {
   const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
   const r = await passerRepriseDemandes(new Date());
   if (r.reprises > 0) console.warn(`[demandes-reprise] ${r.reprises} demande(s) reprise(s)`);
+}
+
+/** E7b : relances J+2 / J+7 de l'entreprise après une demande faite depuis une page. */
+async function passerDemandesPages(): Promise<void> {
+  const { passerRelancesDemandesPages } = await import("@/server/equipe/demandes/relances");
+  const r = await passerRelancesDemandesPages(new Date());
+  if (r.envoyees > 0 || r.arretees > 0) {
+    console.warn(
+      `[demandes-pages] ${r.envoyees} relance(s) mise(s) en file, ${r.arretees} arrêtée(s)`,
+    );
+  }
 }
 
 async function passerReponses(): Promise<void> {

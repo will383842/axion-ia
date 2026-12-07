@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyer } from "@/features/apporteurs-reseau/envois";
 import type { Informe } from "./decision";
+import { calculerFenetre, fenetreRappelActive, reprendreSansFenetre } from "./fenetre";
 import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
 
 export interface DemandeAInformer {
@@ -54,7 +55,7 @@ function recueLe(d: Date): string {
 
 async function ecrire(
   demande: DemandeAInformer,
-  data: { transmiseAt: Date } | { informe: Informe },
+  data: { transmiseAt: Date; fenetreRappelFinAt?: Date } | { informe: Informe },
 ): Promise<void> {
   try {
     await prisma.teamMemberDemande.updateMany({
@@ -67,8 +68,15 @@ async function ecrire(
   }
 }
 
-async function echec(demande: DemandeAInformer, motif: Informe): Promise<ResultatInformer> {
+/** `fenetre` : interrupteur `equipe.fenetre_rappel` allumé (DEM-1f) ; alors pas de fenêtre = reprise. */
+async function echec(
+  demande: DemandeAInformer,
+  motif: Informe,
+  recueAt: Date,
+  fenetre: boolean,
+): Promise<ResultatInformer> {
   await ecrire(demande, { informe: motif });
+  if (fenetre) await reprendreSansFenetre(demande, recueAt, true);
   return { informe: false, motif };
 }
 
@@ -85,7 +93,9 @@ export async function informerCollaborateur(
   ) {
     return { informe: false, motif: demande.informe };
   }
-  if (!demande.apporteurId) return echec(demande, "non_envoye_erreur");
+  const fenetre = await fenetreRappelActive();
+  const recueAt = donnees.recueAt;
+  if (!demande.apporteurId) return echec(demande, "non_envoye_erreur", recueAt, fenetre);
 
   try {
     const a = await prisma.apporteurReseau.findUnique({
@@ -93,7 +103,11 @@ export async function informerCollaborateur(
       select: { prenom: true, email: true },
     });
     const destinataire = a ? decryptPii(a.email) : null;
-    if (!a || !destinataire) return await echec(demande, "non_envoye_erreur");
+    if (!a || !destinataire) {
+      return await echec(demande, "non_envoye_erreur", recueAt, fenetre);
+    }
+    // DEM-1f : la fenêtre part de l'instant où #7 est mis en file ; sans calcul, pas de fenêtre.
+    const ouverte = fenetre && avec ? calculerFenetre(maintenant) : null;
 
     const payload: Record<string, unknown> = {
       prenom: decryptPii(a.prenom) ?? "",
@@ -102,6 +116,7 @@ export async function informerCollaborateur(
       demandeId: demande.id,
       rappelSouhaite: donnees.rappelSouhaite,
       // `fenetreFin` : calculée par E9b (absente tant qu'elle n'existe pas).
+      ...(ouverte ? { fenetreRappelFin: ouverte.libelle } : {}),
     };
     if (avec) {
       Object.assign(payload, {
@@ -125,7 +140,13 @@ export async function informerCollaborateur(
     });
 
     if (r === "envoye" || r === "en-validation") {
-      await ecrire(demande, { transmiseAt: maintenant });
+      await ecrire(
+        demande,
+        ouverte
+          ? { transmiseAt: maintenant, fenetreRappelFinAt: ouverte.fin }
+          : { transmiseAt: maintenant },
+      );
+      if (fenetre && !ouverte) await reprendreSansFenetre(demande, recueAt, true);
       try {
         await prisma.teamMemberEvent.create({
           data: {
@@ -140,8 +161,13 @@ export async function informerCollaborateur(
       }
       return { informe: true, motif: demande.informe };
     }
-    return await echec(demande, r === "retenu" ? "non_envoye_opposition" : "non_envoye_erreur");
+    return await echec(
+      demande,
+      r === "retenu" ? "non_envoye_opposition" : "non_envoye_erreur",
+      recueAt,
+      fenetre,
+    );
   } catch {
-    return await echec(demande, "non_envoye_erreur");
+    return await echec(demande, "non_envoye_erreur", recueAt, fenetre);
   }
 }

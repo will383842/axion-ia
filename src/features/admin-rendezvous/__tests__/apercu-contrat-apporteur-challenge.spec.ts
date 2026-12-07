@@ -6,7 +6,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   challenge: null as { titre: string; periode: string; reglement: string } | null,
-  evt: { linkedSubmissionId: "sub_1" } as Record<string, unknown> | null,
+  evt: { linkedSubmissionId: "sub_1", typeRendezVous: "apporteur" } as Record<
+    string,
+    unknown
+  > | null,
   relie: null as Record<string, unknown> | null,
 }));
 
@@ -30,6 +33,9 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
     message: "aucun dossier",
   })),
 }));
+vi.mock("@/features/apporteurs-reseau/documents-joints", () => ({
+  annexesDeLEnvoiDuLien: async () => ({ attachments: [], payload: {} }),
+}));
 vi.mock("@/features/apporteurs-reseau/jeton", () => ({ urlDossierExemple: () => "https://ex/x" }));
 vi.mock("@/features/apporteurs-reseau/challenge-donnees", () => ({
   lireChallengeDuMois: async () => h.challenge,
@@ -40,7 +46,7 @@ import { apercuContratApporteurAction } from "../apercu-contrat-apporteur";
 beforeEach(() => {
   vi.clearAllMocks();
   h.challenge = null;
-  h.evt = { linkedSubmissionId: "sub_1" };
+  h.evt = { linkedSubmissionId: "sub_1", typeRendezVous: "apporteur" };
   h.relie = null;
   auth.mockResolvedValue({ user: { id: "u_1", role: "admin" } });
 });

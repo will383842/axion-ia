@@ -200,7 +200,11 @@ export function decisionRelance(e: EtatRelanceInvitation, maintenant: Date): Dec
 export function estBadgeDecision(b: BadgeSuivi | null): b is DecisionSuivi {
   return (
     b !== null &&
-    (b.type === "retenu" || b.type === "non-retenu" || b.type === "a-revoir" || b.type === "absent")
+    (b.type === "retenu" ||
+      b.type === "non-retenu" ||
+      b.type === "a-revoir" ||
+      b.type === "absent" ||
+      b.type === "reporte")
   );
 }
 
@@ -228,6 +232,12 @@ export interface SuiviInvitation {
    * (`features/admin-rendezvous/issue-apporteur.ts`). Absente : aucune.
    */
   readonly decision?: DecisionSuivi | null;
+  /**
+   * L'identifiant de l'échange (`CalendlyEvent.id`) sur lequel « Retenu » a été
+   * noté, non annulé : ce que le bouton « Envoyer le contrat » de la liste
+   * transmet à l'aperçu. Absent : aucun échange retenu.
+   */
+  readonly echangeRetenuId?: string;
 }
 
 /** L'issue d'un échange apporteur, telle que la liste l'affiche (2026-09-28). */
@@ -235,6 +245,7 @@ export type DecisionSuivi =
   | { readonly type: "retenu"; readonly le: Date }
   | { readonly type: "non-retenu"; readonly le: Date }
   | { readonly type: "a-revoir" }
+  | { readonly type: "reporte" }
   | { readonly type: "absent"; readonly le: Date | null };
 
 export type BadgeSuivi =

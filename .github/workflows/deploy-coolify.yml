@@ -1616,6 +1616,62 @@ jobs:
           fi
           echo "::notice::Warm terminé (best-effort, non bloquant)."
 
+      # Pages services × villes (5 gabarits × villes publiables) — préchauffage ET contrôle.
+      # Ces pages ne sont PLUS prérendues au build : elles sont fabriquées à la demande, avec
+      # l'état RÉEL de VILLES_PORTE_QUALITE_ACTIVE (lu à l'exécution). Cette étape les appelle
+      # après la mise en ligne (le déploiement a purgé Cloudflare : chaque GET est un rendu
+      # d'origine) et ÉCHOUE si l'une est en erreur ou porte `noindex` (balise ou en-tête) :
+      # c'est le défaut des 190 pages servies noindex alors que le plan les annonçait.
+      # Aucun retour arrière automatique : l'échec alerte, un humain décide.
+      # Drapeau éteint : les sous-plans n'existent pas (404) → rien à contrôler, pas d'échec.
+      - name: Préchauffage + contrôle des pages services × villes
+        run: |
+          set -uo pipefail
+          tmp=$(mktemp -d)
+          UA="AxionIA-CacheWarmer/1.0"
+          : > "${tmp}/urls.txt"
+          for svc in audit interventions implementation un-a-un sites-web-augmentes; do
+            code=$(curl -sS -m 30 -A "${UA}" -o "${tmp}/sm.xml" -w '%{http_code}' "${SITE}/sitemap/services-villes-${svc}.xml" || echo 000)
+            if [ "${code}" != "200" ]; then
+              echo "::notice::Sous-plan services-villes-${svc} : HTTP ${code} — absent (interrupteur éteint ?), rien à contrôler."
+              continue
+            fi
+            grep -oE '<loc>[^<]+</loc>' "${tmp}/sm.xml" | sed -E 's#</?loc>##g' >> "${tmp}/urls.txt" || true
+          done
+          sort -u "${tmp}/urls.txt" > "${tmp}/pages.txt"
+          total=$(wc -l < "${tmp}/pages.txt" | tr -d ' ')
+          echo "Pages services × villes à contrôler : ${total}"
+          if [ "${total}" -eq 0 ]; then
+            echo "::notice::Aucune page services × villes au plan du site — contrôle sans objet."
+            exit 0
+          fi
+          controler() {
+            url="$1"
+            hdr="$(mktemp)"; body="$(mktemp)"
+            code=$(curl -sS -m 40 -A "AxionIA-CacheWarmer/1.0" -D "${hdr}" -o "${body}" -w '%{http_code}' "${url}" || echo 000)
+            err=""
+            if [ "${code}" != "200" ]; then
+              err="HTTP ${code}"
+            elif grep -qiE '^x-robots-tag:.*noindex' "${hdr}"; then
+              err="X-Robots-Tag noindex"
+            elif grep -qiE '<meta[^>]+name="robots"[^>]+content="[^"]*noindex' "${body}" \
+              || grep -qiE '<meta[^>]+content="[^"]*noindex[^"]*"[^>]+name="robots"' "${body}"; then
+              err="meta robots noindex"
+            fi
+            rm -f "${hdr}" "${body}"
+            [ -z "${err}" ] || echo "ECART ${url} ${err}"
+          }
+          export -f controler
+          # 4 à la fois : ménage l'origine. Un deuxième essai avant de retenir un écart.
+          xargs -P 4 -I {} bash -c 'r=$(controler "{}"); if [ -n "$r" ]; then sleep 5; r=$(controler "{}"); fi; [ -z "$r" ] || echo "$r"' < "${tmp}/pages.txt" > "${tmp}/ecarts.txt"
+          n=$(wc -l < "${tmp}/ecarts.txt" | tr -d ' ')
+          if [ "${n}" -gt 0 ]; then
+            head -n 50 "${tmp}/ecarts.txt" | while IFS= read -r l; do echo "::error::${l}"; done
+            echo "::error::${n}/${total} pages services × villes en écart (non 200 ou noindex). Pas de retour arrière automatique."
+            exit 1
+          fi
+          echo "::notice::${total}/${total} pages services × villes : 200, aucun noindex."
+
   # ══════════════════════════════════════════════════════════════════════════
   # notify — annonce Telegram du résultat du déploiement (2026-07-29)
   # ══════════════════════════════════════════════════════════════════════════
