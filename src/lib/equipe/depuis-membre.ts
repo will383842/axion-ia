@@ -124,6 +124,8 @@ export interface MembrePublic {
   linkedinConsentAt: Date | null;
   publishedAt: Date | null;
   updatedAt: Date;
+  /** Plus forte ressemblance mesurée avec une autre page (DUP-1b) ; `null` = pas de mesure. */
+  similariteMax?: number | null | undefined;
 }
 
 function estHttps(valeur: string | null): valeur is string {

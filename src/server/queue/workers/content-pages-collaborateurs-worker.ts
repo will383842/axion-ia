@@ -31,6 +31,17 @@ export async function processJob(job: Job<EquipeTextesJobData>): Promise<void> {
     console.warn(`[pages-collaborateurs-worker] similarité ${job.data.ameliorationId} : ${issue}`);
     return;
   }
+  if (job.data.tache === "examiner" || job.data.tache === "reprendre") {
+    // Une reprise fait partie de l'examen qui la décide : `reprendre` lancée seule traite l'examen
+    // en attente (idempotent : une ligne déjà prise est ignorée). Le worker connaît les deux noms
+    // AVANT que l'application ne les émette.
+    const { executerExamen } =
+      await import("@/server/content-gen/pages-collaborateurs/examen/examiner");
+    const id = job.data.examenId ?? job.data.ameliorationId;
+    const issue = await executerExamen(id);
+    console.warn(`[pages-collaborateurs-worker] examen ${id} : ${issue}`);
+    return;
+  }
   console.warn("[pages-collaborateurs-worker] tâche inconnue ignorée");
 }
 

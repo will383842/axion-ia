@@ -49,7 +49,7 @@ describe("entreprise-information-coordonnees", () => {
   it("se rend sans payload (aucune exception)", async () => {
     const { text } = await rendre({});
     expect(entrepriseInformationCoordonneesSubject("fr", {})).toBe(
-      "Vos coordonnées professionnelles chez Axion-IA",
+      "Vos coordonnées professionnelles chez Axion-IA.com",
     );
     expect(text).toContain("Bonjour,");
     expect(text).not.toMatch(/undefined|null/);

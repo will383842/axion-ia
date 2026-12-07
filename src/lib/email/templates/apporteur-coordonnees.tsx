@@ -29,11 +29,11 @@ export const COPY_COORDONNEES = {
   title: "Vos coordonnées ont été changées",
   preview: "Un administrateur a corrigé les coordonnées de votre dossier.",
   ancienne: (autre: string) =>
-    `Un administrateur d'Axion-IA a corrigé l'adresse e-mail de votre dossier. Votre nouvelle adresse est ${autre}. Nous ne vous écrirons donc plus sur celle-ci.`,
+    `Un administrateur d'Axion-IA.com a corrigé l'adresse e-mail de votre dossier. Votre nouvelle adresse est ${autre}. Nous ne vous écrirons donc plus sur celle-ci.`,
   nouvelle: (autre: string) =>
-    `Un administrateur d'Axion-IA a corrigé l'adresse e-mail de votre dossier. C'est maintenant cette adresse qui est enregistrée. Votre ancienne adresse était ${autre}.`,
+    `Un administrateur d'Axion-IA.com a corrigé l'adresse e-mail de votre dossier. C'est maintenant cette adresse qui est enregistrée. Votre ancienne adresse était ${autre}.`,
   telephone:
-    "Un administrateur d'Axion-IA a corrigé le numéro de téléphone de votre dossier. C'est ce numéro que nous appellerons désormais pour vous joindre.",
+    "Un administrateur d'Axion-IA.com a corrigé le numéro de téléphone de votre dossier. C'est ce numéro que nous appellerons désormais pour vous joindre.",
   compteAnnule:
     "Par sécurité, toute demande de changement de compte bancaire qui était en cours a été annulée. Si vous en aviez fait une, refaites-la depuis votre espace.",
   pasVous: "Vous n'êtes pas à l'origine de ce changement ?",
