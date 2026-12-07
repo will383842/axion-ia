@@ -892,6 +892,11 @@ function LignePasse({ r }: { r: RdvPasse }) {
             {formatDateFrShort(r.dayKey)} à {timeInParis(debut)} ·{" "}
             <PastilleTypeRdv type={r.typeRendezVous} besoin={r.besoinChoisi} /> · {r.title}
           </span>
+          {r.contratEnvoyeLe ? (
+            <span className="block text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              Contrat envoyé le {formatDateFrShort(r.contratEnvoyeLe)}
+            </span>
+          ) : null}
           {r.suivi?.note ? (
             <span className="mt-[var(--space-admin-1)] block text-[length:var(--text-admin-sm)] italic">
               « {r.suivi.note} »

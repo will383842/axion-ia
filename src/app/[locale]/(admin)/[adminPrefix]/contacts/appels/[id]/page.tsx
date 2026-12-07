@@ -46,10 +46,11 @@ import * as Sentry from "@sentry/nextjs";
 import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
 import { listerFichesRattachables } from "@/features/admin-calendly/fiches-rattachables";
 import { adresseConfirmee } from "@/server/calendly/fiche-rendez-vous-apporteur";
+import { lireContratEnvoyeLeUn } from "@/features/apporteurs-reseau/contrat-envoye-le";
 // Dates affichées en FR (audit UX : ISO brut illisible pour Will). Seuls les
 // usages AFFICHÉS sont concernés — la `key` React et les valeurs passées en
 // `initial` à CalendlyEventEditor restent en ISO (attendu par le formulaire).
-import { formatDateFr } from "@/lib/format-date-fr";
+import { formatDateFr, formatDateFrShort } from "@/lib/format-date-fr";
 // Lot L5b (2026-10-04) : le type, le bouton d'origine et les réponses lisibles.
 import {
   BoutonTrameEchange,
@@ -127,6 +128,16 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
           lienNouveauCreneau: `${SITE_URL}/fr/appel`,
         })
       : null;
+  // « Contrat envoyé le JJ/MM » : règle unique (`lireContratEnvoyeLe`), seulement pour un
+  // échange apporteur rattaché à une fiche. Accessoire : un échec ne fait pas tomber la fiche.
+  let contratEnvoyeLe: Date | null = null;
+  if (event.linkedSubmissionId && estAppelApporteur(event.eventTypeName)) {
+    try {
+      contratEnvoyeLe = await lireContratEnvoyeLeUn({ submissionIds: [event.linkedSubmissionId] });
+    } catch (err) {
+      Sentry.captureException(err, { tags: { ecran: "fiche-appel", etape: "contrat-envoye-le" } });
+    }
+  }
   const apiConfigured = isCalendlyApiConfigured();
   // Les fiches proposées au sélecteur de rattachement (2026-09-19) — à la place
   // de la saisie d'UUID. Information ACCESSOIRE : si la lecture échoue, le
@@ -262,6 +273,11 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
                   : ""}
                 {` — noté le ${formatDateFr(suivi.renseigneLe)}`}
                 {suivi.renseignePar ? ` par ${suivi.renseignePar}` : ""}
+              </p>
+            ) : null}
+            {contratEnvoyeLe ? (
+              <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+                Contrat envoyé le {formatDateFrShort(contratEnvoyeLe)}
               </p>
             ) : null}
             {/* 2026-09-28 — un échange APPORTEUR a ses propres boutons et ses
