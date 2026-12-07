@@ -42,6 +42,15 @@ function Indisponible({ titre }: { readonly titre: string }) {
   );
 }
 
+function NoteTronque() {
+  return (
+    <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+      Relevé tronqué : la limite de lignes lues est atteinte, les chiffres les plus anciens peuvent
+      être sous-comptés.
+    </p>
+  );
+}
+
 export function RobotsIaBloc({ donnees }: { readonly donnees: RobotsIa | null }) {
   const titre = "Visites des robots d'IA";
   if (donnees === null) return <Indisponible titre={titre} />;
@@ -68,6 +77,7 @@ export function RobotsIaBloc({ donnees }: { readonly donnees: RobotsIa | null })
         {donnees.dernierReleve !== null ? (
           <p className="admin-meta-block">Dernier relevé : {jourCourt(donnees.dernierReleve)}</p>
         ) : null}
+        {donnees.tronque ? <NoteTronque /> : null}
         <AdminCourbe
           titre="Passages des robots d'IA par jour"
           series={[{ nom: "Passages", valeurs: donnees.parJour }]}
@@ -121,6 +131,7 @@ export function BingBloc({ donnees }: { readonly donnees: BingSemaines | null })
             Dernière semaine relevée : celle du {jourCourt(donnees.derniereSemaine)}
           </p>
         ) : null}
+        {donnees.tronque ? <NoteTronque /> : null}
         <AdminCourbe
           titre="Bing : clics et affichages par semaine"
           series={[
@@ -165,8 +176,18 @@ export function IndexNowJoursBloc({ donnees }: { readonly donnees: IndexNowJours
             libelle={`${donnees.totalEchecs} envoi${donnees.totalEchecs > 1 ? "s" : ""} non parti${donnees.totalEchecs > 1 ? "s" : ""}`}
           />
         ) : (
-          <AdminFeu etat="ok" />
+          // IndexNow est événementiel (un envoi par publication) : pas de péremption, mais le feu
+          // dit quand est parti le dernier envoi, pour qu'un vert ne cache pas trois semaines de silence.
+          <AdminFeu
+            etat="ok"
+            libelle={
+              donnees.dernierEnvoi
+                ? `Dernier envoi le ${jourCourt(donnees.dernierEnvoi)}`
+                : "Aucun envoi parti sur la période"
+            }
+          />
         )}
+        {donnees.tronque ? <NoteTronque /> : null}
         <AdminCourbe
           titre="Envois IndexNow par jour"
           series={[

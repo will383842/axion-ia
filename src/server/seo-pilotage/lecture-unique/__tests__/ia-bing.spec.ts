@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   JOURS_INDEXNOW,
   JOURS_ROBOTS,
+  LIMITE_LIGNES,
+  PEREMPTION_BING_JOURS,
   construireBingSemaines,
   construireIndexNowJours,
   construireRobotsIa,
@@ -90,7 +92,68 @@ describe("construireBingSemaines", () => {
   });
 });
 
+describe("construireBingSemaines : seuil de péremption et trous", () => {
+  const ligne = (semaine: string) => ({
+    semaine: d(semaine),
+    page: "/a",
+    clics: 1,
+    impressions: 1,
+    positionSum: 1,
+  });
+  it("le seuil est fixé : 21 jours depuis le lundi de la dernière semaine (14 j × 2 hebdomadaires + 7 j de semaine)", () => {
+    expect(PEREMPTION_BING_JOURS).toBe(21);
+    // MAINTENANT = 2026-12-07 : 21 jours → pas périmé ; 22 jours → périmé.
+    expect(construireBingSemaines([ligne("2026-11-16")], MAINTENANT).perime).toBe(false);
+    expect(construireBingSemaines([ligne("2026-11-15")], MAINTENANT).perime).toBe(true);
+  });
+  it("une semaine absente entre deux relevées est une coupure (NaN), pas deux points reliés", () => {
+    const r = construireBingSemaines([ligne("2026-11-09"), ligne("2026-11-23")], MAINTENANT);
+    expect(r.semaines).toEqual(["2026-11-09", "2026-11-16", "2026-11-23"]);
+    expect(r.clics[0]).toBe(1);
+    expect(Number.isNaN(r.clics[1]!)).toBe(true);
+    expect(Number.isNaN(r.impressions[1]!)).toBe(true);
+    expect(r.clics[2]).toBe(1);
+  });
+});
+
+describe("limite de lignes", () => {
+  it("à la limite : tronque vrai, et lecture triée du plus récent (rien d'arbitraire)", async () => {
+    const args: Array<{ orderBy?: unknown }> = [];
+    const plein = (n: number) => ({
+      findMany: async (a: { orderBy?: unknown }) => {
+        args.push(a);
+        return Array.from({ length: n }, () => ({
+          semaine: d("2026-11-30"),
+          page: "/a",
+          clics: 1,
+          impressions: 1,
+          positionSum: 1,
+        }));
+      },
+    });
+    expect(
+      (await lireBingSemaines({ bingPageSemaine: plein(LIMITE_LIGNES) }, MAINTENANT))?.tronque,
+    ).toBe(true);
+    expect((await lireBingSemaines({ bingPageSemaine: plein(3) }, MAINTENANT))?.tronque).toBe(
+      false,
+    );
+    expect(args[0]!.orderBy).toEqual({ semaine: "desc" });
+  });
+});
+
 describe("construireIndexNowJours", () => {
+  it("dernier envoi : le dernier jour avec un envoi parti (les échecs ne comptent pas)", () => {
+    const r = construireIndexNowJours(
+      [
+        { timestamp: new Date("2026-11-20T08:00:00Z"), level: "info" },
+        { timestamp: new Date("2026-12-06T09:00:00Z"), level: "error" },
+      ],
+      MAINTENANT,
+    );
+    expect(r.dernierEnvoi).toBe("2026-11-20");
+    expect(construireIndexNowJours([], MAINTENANT).dernierEnvoi).toBeNull();
+  });
+
   it("compte les envois et les échecs par jour, aujourd'hui inclus", () => {
     const r = construireIndexNowJours(
       [

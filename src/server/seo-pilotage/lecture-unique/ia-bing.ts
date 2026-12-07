@@ -14,9 +14,13 @@ export const SEMAINES_BING = 12;
 export const JOURS_INDEXNOW = 30;
 /** Au-delà de ce nombre de jours sans relevé robots, la série est périmée (tâche quotidienne × 2). */
 export const PEREMPTION_ROBOTS_JOURS = 2;
-/** Bing : tâche hebdomadaire × 2. */
-export const PEREMPTION_BING_JOURS = 14;
-const LIMITE_LIGNES = 20_000;
+/**
+ * Bing : tâche hebdomadaire × 2 = 14 jours, plus les 7 jours de la semaine relevée (la clé d'une
+ * semaine est son lundi, et le relevé n'existe qu'après sa fin) = 21 jours depuis ce lundi.
+ */
+export const PEREMPTION_BING_JOURS = 21;
+/** Lignes lues au plus par source. Atteinte : la lecture est signalée `tronque` (jamais présentée complète). */
+export const LIMITE_LIGNES = 20_000;
 
 const jourIso = (t: number): string => new Date(t).toISOString().slice(0, 10);
 const debutJour = (iso: string): number => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
@@ -50,6 +54,8 @@ export interface RobotsIa {
   }>;
   readonly dernierReleve: string | null;
   readonly perime: boolean;
+  /** Vrai si la limite de lignes lues est atteinte : les jours les plus anciens peuvent être sous-comptés. */
+  readonly tronque?: boolean;
 }
 
 export function construireRobotsIa(
@@ -100,9 +106,10 @@ export async function lireRobotsIa(
     const lignes = (await prisma.robotIaJour.findMany({
       where: { date: { gte: depuis } },
       select: { date: true, robot: true, famille: true, nombre: true },
+      orderBy: { date: "desc" },
       take: LIMITE_LIGNES,
     })) as LigneRobotLue[];
-    return construireRobotsIa(lignes, maintenant);
+    return { ...construireRobotsIa(lignes, maintenant), tronque: lignes.length >= LIMITE_LIGNES };
   } catch {
     return null;
   }
@@ -134,6 +141,8 @@ export interface BingSemaines {
   }>;
   readonly derniereSemaine: string | null;
   readonly perime: boolean;
+  /** Vrai si la limite de lignes lues est atteinte : les semaines les plus anciennes peuvent être sous-comptées. */
+  readonly tronque?: boolean;
 }
 
 export function construireBingSemaines(
@@ -148,9 +157,23 @@ export function construireBingSemaines(
     a.push(l);
     parSemaine.set(s, a);
   }
-  const semaines = [...parSemaine.keys()].sort().slice(-SEMAINES_BING);
-  const somme = (s: string, f: (l: LigneBingLue) => number): number =>
-    (parSemaine.get(s) ?? []).reduce((t, l) => t + f(l), 0);
+  // Les semaines non relevées entre deux semaines relevées sont ajoutées SANS valeur (`NaN` = coupure
+  // dans la courbe, comme les jours sans relevé des robots) : jamais deux points reliés par-dessus un trou.
+  const relevees = [...parSemaine.keys()].sort();
+  const toutes: string[] = [];
+  relevees.forEach((cle, i) => {
+    toutes.push(cle);
+    const suivante = relevees[i + 1];
+    if (suivante === undefined) return;
+    for (let t = debutJour(cle) + 7 * MS_JOUR; t < debutJour(suivante); t += 7 * MS_JOUR) {
+      toutes.push(jourIso(t));
+    }
+  });
+  const semaines = toutes.slice(-SEMAINES_BING);
+  const somme = (s: string, f: (l: LigneBingLue) => number): number => {
+    const l = parSemaine.get(s);
+    return l === undefined ? Number.NaN : l.reduce((t, x) => t + f(x), 0);
+  };
   const derniere = semaines.length > 0 ? semaines[semaines.length - 1]! : null;
   const pages =
     derniere === null
@@ -174,7 +197,7 @@ export function construireBingSemaines(
     perime:
       derniere === null ||
       debutJour(jourIso(maintenant.getTime())) - debutJour(derniere) >
-        (PEREMPTION_BING_JOURS + 7) * MS_JOUR,
+        PEREMPTION_BING_JOURS * MS_JOUR,
   };
 }
 
@@ -187,9 +210,13 @@ export async function lireBingSemaines(
     const lignes = (await prisma.bingPageSemaine.findMany({
       where: { semaine: { gte: depuis } },
       select: { semaine: true, page: true, clics: true, impressions: true, positionSum: true },
+      orderBy: { semaine: "desc" },
       take: LIMITE_LIGNES,
     })) as LigneBingLue[];
-    return construireBingSemaines(lignes, maintenant);
+    return {
+      ...construireBingSemaines(lignes, maintenant),
+      tronque: lignes.length >= LIMITE_LIGNES,
+    };
   } catch {
     return null;
   }
@@ -211,6 +238,10 @@ export interface IndexNowJours {
   readonly echecs: ReadonlyArray<number>;
   readonly totalEnvois: number;
   readonly totalEchecs: number;
+  /** Dernier jour avec au moins un envoi parti (AAAA-MM-JJ), `null` s'il n'y en a aucun. */
+  readonly dernierEnvoi: string | null;
+  /** Vrai si la limite de lignes lues est atteinte : les jours les plus anciens peuvent être sous-comptés. */
+  readonly tronque?: boolean;
 }
 
 export function construireIndexNowJours(
@@ -225,12 +256,17 @@ export function construireIndexNowJours(
   const envois = jours.map(() => 0);
   const echecs = jours.map(() => 0);
   let n = 0;
+  let dernierEnvoi: string | null = null;
   for (const l of lignes) {
     const i = index.get(jourIso(l.timestamp.getTime()));
     if (i === undefined) continue;
     n += 1;
     if (l.level === "error" || l.level === "warn") echecs[i]! += 1;
-    else envois[i]! += 1;
+    else {
+      envois[i]! += 1;
+      const j = jours[i]!;
+      if (dernierEnvoi === null || j > dernierEnvoi) dernierEnvoi = j;
+    }
   }
   return {
     etat: n === 0 ? "vide" : "ok",
@@ -239,6 +275,7 @@ export function construireIndexNowJours(
     echecs,
     totalEnvois: envois.reduce((a, b) => a + b, 0),
     totalEchecs: echecs.reduce((a, b) => a + b, 0),
+    dernierEnvoi,
   };
 }
 
@@ -251,9 +288,13 @@ export async function lireIndexNowJours(
     const lignes = (await prisma.generationLog.findMany({
       where: { step: "indexnow_ping", timestamp: { gte: depuis } },
       select: { timestamp: true, level: true },
+      orderBy: { timestamp: "desc" },
       take: LIMITE_LIGNES,
     })) as LigneIndexNowLue[];
-    return construireIndexNowJours(lignes, maintenant);
+    return {
+      ...construireIndexNowJours(lignes, maintenant),
+      tronque: lignes.length >= LIMITE_LIGNES,
+    };
   } catch {
     return null;
   }
