@@ -163,8 +163,8 @@ export function AuditWhyChooseUs({ isFr }: AuditWhyChooseUsProps): ReactNode {
             </h2>
             <p className="text-fg-soft mt-6 max-w-xl text-lg leading-relaxed">
               {isFr
-                ? "Un audit IA n'a de valeur que mené par des profils capables de comprendre l'enjeu métier, la contrainte technique et la réalité de la mise en œuvre. Chez Axion-IA, on combine spécialistes, ingénieurs et experts seniors — et on va jusqu'au bout : de la formation à l'implémentation complète."
-                : "An AI audit is only worth what the people running it can grasp — business stakes, technical constraints and delivery reality. At Axion-IA we combine senior specialists, engineers and experts — and we go all the way: from training to full implementation."}
+                ? "Un audit IA n'a de valeur que mené par des profils capables de comprendre l'enjeu métier, la contrainte technique et la réalité de la mise en œuvre. Chez Axion-IA.com, on combine spécialistes, ingénieurs et experts seniors — et on va jusqu'au bout : de la formation à l'implémentation complète."
+                : "An AI audit is only worth what the people running it can grasp — business stakes, technical constraints and delivery reality. At Axion-IA.com we combine senior specialists, engineers and experts — and we go all the way: from training to full implementation."}
             </p>
 
             {/* Claim de positionnement — plateforme bout-en-bout */}

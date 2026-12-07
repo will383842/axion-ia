@@ -181,7 +181,7 @@ export function ImplementationServices({ isFr }: ImplementationServicesProps): R
           alt={
             isFr
               ? "Quatre cartes sombres présentant les piliers de l'implémentation : implémentation, agents, intégration native, performance"
-              : "The 4 pillars of Axion-IA AI implementation: Implementation, AI agents, Native integration and Performance."
+              : "The 4 pillars of Axion-IA.com AI implementation: Implementation, AI agents, Native integration and Performance."
           }
           width={1600}
           height={484}

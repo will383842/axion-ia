@@ -125,7 +125,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
     {
       icon: GraduationCap,
       label: isFr ? "Intervenant" : "Consultant",
-      value: isFr ? "Un expert IA Axion-IA" : "An Axion-IA AI expert",
+      value: isFr ? "Un expert IA Axion-IA.com" : "An Axion-IA.com AI expert",
     },
     {
       icon: ShieldCheck,
@@ -140,7 +140,7 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
   const serviceJsonLd = buildServiceJsonLd({
     locale,
     path,
-    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA`,
+    name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA.com`,
     description: isFr ? config.promiseFr : config.promiseEn,
     serviceType: "AI audit",
   });
@@ -442,8 +442,8 @@ export function AuditDetailPage({ tier, locale }: Props): ReactNode {
                     src={`/illustrations/secteurs/${s.slug}.avif`}
                     alt={
                       isFr
-                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA`
-                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA`
+                        ? `Audit IA « ${config.titleFr} » pour ${s.fullFr} — Axion-IA.com`
+                        : `AI audit "${config.titleEn}" for ${s.fullFr} — Axion-IA.com`
                     }
                     fill
                     sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, (min-width: 479px) 50vw, 100vw"

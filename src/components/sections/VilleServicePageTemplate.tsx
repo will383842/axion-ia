@@ -236,8 +236,8 @@ export async function buildPageMetadata(
       ? serviceCopy.fr.hero.slice(0, 157) + (serviceCopy.fr.hero.length > 157 ? "…" : "")
       : serviceCopy.en.hero.slice(0, 157) + (serviceCopy.en.hero.length > 157 ? "…" : "")
     : isFr
-      ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
-      : `Axion-IA delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
+      ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} sur site. Devis sous 48 h ouvrées, calendrier en temps réel, vous gardez la main sur vos données.`
+      : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} on site. Quote within 48 business hours, real-time calendar, you keep control of your data.`;
 
   const result = await buildProductMetadata({
     locale,
@@ -357,11 +357,11 @@ export async function renderVilleServicePage({
           description={
             hub
               ? isFr
-                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) et dans tout le secteur. La page de référence la plus proche est ${hub.nameFr} : vous y trouverez le détail complet de la prestation, applicable à l'identique pour ${ville.nameFr}.`
-                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) and across the area. The nearest reference page is ${hub.nameFr}: it details the full offer, applicable identically to ${ville.nameFr}.`
+                ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) et dans tout le secteur. La page de référence la plus proche est ${hub.nameFr} : vous y trouverez le détail complet de la prestation, applicable à l'identique pour ${ville.nameFr}.`
+                : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} in ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}) and across the area. The nearest reference page is ${hub.nameFr}: it details the full offer, applicable identically to ${ville.nameFr}.`
               : isFr
-                ? `Axion-IA délivre ${meta.nameFr.toLowerCase()} partout en France, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
-                : `Axion-IA delivers ${meta.nameEn.toLowerCase()} across France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
+                ? `Axion-IA.com délivre ${meta.nameFr.toLowerCase()} partout en France, y compris à ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Réservation directe via la page régionale ou contact.`
+                : `Axion-IA.com delivers ${meta.nameEn.toLowerCase()} across France, including ${ville.nameFr} (${ville.departementLabel ?? ville.departement}, ${region.nameFr}). Direct booking via the regional page or contact.`
           }
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -624,8 +624,8 @@ export async function renderVilleServicePage({
             titleEm={isFr ? "même ville" : "same city"}
             description={
               isFr
-                ? `Axion-IA délivre plusieurs prestations IA à ${ville.nameFr}. Découvrez les autres formats disponibles localement.`
-                : `Axion-IA delivers several AI services in ${ville.nameFr}. Discover the other formats available locally.`
+                ? `Axion-IA.com délivre plusieurs prestations IA à ${ville.nameFr}. Découvrez les autres formats disponibles localement.`
+                : `Axion-IA.com delivers several AI services in ${ville.nameFr}. Discover the other formats available locally.`
             }
             tone="paper"
           >
@@ -683,7 +683,7 @@ export async function renderVilleServicePage({
         <Section
           tone="paper"
           eyebrow={isFr ? `À propos · ${ville.nameFr}` : `About · ${ville.nameFr}`}
-          title={isFr ? "Axion-IA à" : "Axion-IA in"}
+          title={isFr ? "Axion-IA.com à" : "Axion-IA.com in"}
           titleEm={ville.nameFr}
         >
           <div className="max-w-3xl space-y-5">
@@ -750,7 +750,7 @@ export async function renderVilleServicePage({
       ) : null}
 
       {/* Maillage thématique interne — autorité topique GEO/AEO.
-          Liens vers glossaire, guides, stack pour reinforcer le Knowledge Graph Axion-IA. */}
+          Liens vers glossaire, guides, stack pour reinforcer le Knowledge Graph Axion-IA.com. */}
       <div className="border-border bg-paper border-y py-8">
         <Container className="max-w-3xl">
           <p className="text-fg-muted mb-4 text-xs font-medium tracking-widest uppercase">

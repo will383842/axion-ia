@@ -97,7 +97,7 @@ export function InterventionDetailPage({ slug, locale }: Props): ReactNode {
       : buildServiceJsonLd({
           locale,
           path: `/interventions/${slug}`,
-          name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA`,
+          name: `${isFr ? config.titleFr : config.titleEn} · Axion-IA.com`,
           description: isFr ? config.promiseFr : config.promiseEn,
           serviceType: "AI training & strategy",
           priceEur: config.priceFlatEur ?? 0,
