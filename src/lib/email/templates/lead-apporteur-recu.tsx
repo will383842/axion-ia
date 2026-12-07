@@ -106,12 +106,12 @@ const COPY = {
     titleAbandon: "Votre demande n'est pas terminée",
     previewAbandon: "Il vous reste une étape pour terminer votre demande.",
     bodyAbandon:
-      "Vous avez commencé votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA, et il ne vous reste qu'une étape : votre numéro de téléphone et une question. Vos informations sont déjà enregistrées, il suffit de reprendre là où vous vous êtes arrêté.",
+      "Vous avez commencé votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com, et il ne vous reste qu'une étape : votre numéro de téléphone et une question. Vos informations sont déjà enregistrées, il suffit de reprendre là où vous vous êtes arrêté.",
     ctaAbandon: "Terminer ma demande",
     titleEtape2: "C'est noté",
     previewEtape2: "Choisissez le créneau qui vous convient pour un échange de 15 minutes.",
     bodyEtape2:
-      "Merci, votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA est bien enregistrée. Pour faire connaissance, choisissez dès maintenant le créneau qui vous convient pour un échange de 15 minutes en visio. Aucun engagement : vous décidez après.",
+      "Merci, votre demande pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com est bien enregistrée. Pour faire connaissance, choisissez dès maintenant le créneau qui vous convient pour un échange de 15 minutes en visio. Aucun engagement : vous décidez après.",
     ctaEtape2: "Choisir mon créneau",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     dossier:
@@ -123,20 +123,20 @@ const COPY = {
   en: {
     title: "Noted",
     preview: "Our training and services, and your file to complete.",
-    body: "You just left us your details to join Axion-IA's network of business introducers. Here are our training and services, what you will be able to recommend. Complete your application, then book your 15-minute call yourself. No commitment: you decide afterwards.",
+    body: "You just left us your details to join Axion-IA.com's network of business introducers. Here are our training and services, what you will be able to recommend. Complete your application, then book your 15-minute call yourself. No commitment: you decide afterwards.",
     titleDossier: "Your application is waiting",
     previewDossier: "Our training and services, and your file to finish: only a few screens left.",
     bodyDossier:
-      "You started your file to join Axion-IA's network of business introducers. Thank you! It has not arrived yet: only a few screens are left.",
+      "You started your file to join Axion-IA.com's network of business introducers. Thank you! It has not arrived yet: only a few screens are left.",
     titleAbandon: "Your request is not finished",
     previewAbandon: "One step left to finish your request.",
     bodyAbandon:
-      "You started your request to join Axion-IA's network of business introducers, and only one step is left: your phone number and one question. Your details are already saved, just pick up where you left off.",
+      "You started your request to join Axion-IA.com's network of business introducers, and only one step is left: your phone number and one question. Your details are already saved, just pick up where you left off.",
     ctaAbandon: "Finish my request",
     titleEtape2: "Noted",
     previewEtape2: "Pick the slot that suits you for a 15-minute call.",
     bodyEtape2:
-      "Thank you, your request to join Axion-IA's network of business introducers is saved. To get acquainted, pick the slot that suits you for a 15-minute video call. No commitment: you decide afterwards.",
+      "Thank you, your request to join Axion-IA.com's network of business introducers is saved. To get acquainted, pick the slot that suits you for a 15-minute video call. No commitment: you decide afterwards.",
     ctaEtape2: "Pick my slot",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     dossier:

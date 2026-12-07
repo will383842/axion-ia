@@ -72,7 +72,7 @@ export function RelanceDevisClientEmail({
     <EmailLayout
       famille="B"
       locale={locale}
-      title="Votre devis Axion-IA"
+      title="Votre devis Axion-IA.com"
       preview={`Un mot au sujet du devis ${numero}.`}
       {...(signatureValide
         ? {

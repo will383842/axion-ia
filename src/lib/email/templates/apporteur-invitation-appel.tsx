@@ -110,16 +110,16 @@ const COPY = {
     // rotation : un envoi groupé aux objets identiques ressemble à une campagne.
     // Vocabulaire tenu : « étape suivante », « échange » — jamais « entretien ».
     sujetsCandidature: [
-      "Votre candidature apporteur d'affaires chez Axion-IA est retenue",
-      "Axion-IA : votre candidature d'apporteur d'affaires passe à l'étape suivante",
-      "Votre candidature apporteur d'affaires Axion-IA : réservez votre échange en visio",
-      "Suite à votre candidature apporteur d'affaires chez Axion-IA : l'étape suivante",
+      "Votre candidature apporteur d'affaires chez Axion-IA.com est retenue",
+      "Axion-IA.com : votre candidature d'apporteur d'affaires passe à l'étape suivante",
+      "Votre candidature apporteur d'affaires Axion-IA.com : réservez votre échange en visio",
+      "Suite à votre candidature apporteur d'affaires chez Axion-IA.com : l'étape suivante",
     ],
     titleCandidature: "Votre candidature est retenue",
     previewCandidature:
-      "Votre candidature au réseau d'apporteurs d'affaires d'Axion-IA est retenue pour l'étape suivante : un échange de 15 minutes en visio.",
+      "Votre candidature au réseau d'apporteurs d'affaires d'Axion-IA.com est retenue pour l'étape suivante : un échange de 15 minutes en visio.",
     bodyCandidature:
-      "Nous avons étudié votre candidature au réseau d'apporteurs d'affaires d'Axion-IA : elle est retenue pour l'étape suivante, un échange de 15 minutes en visio avec nous.",
+      "Nous avons étudié votre candidature au réseau d'apporteurs d'affaires d'Axion-IA.com : elle est retenue pour l'étape suivante, un échange de 15 minutes en visio avec nous.",
     bodyCandidatureSuite:
       "Nous y faisons connaissance, nous vous présentons concrètement le fonctionnement du réseau et nous répondons à vos questions. Sans engagement : à l'issue, chacun décide librement de la suite.",
     kitCandidature: "Pour préparer l'échange :",
@@ -163,7 +163,7 @@ const COPY = {
     provenanceDirecte: (l: string) => `Vous nous avez communiqué votre adresse ${l}.`,
     provenanceIndirecte: (l: string) => `Nous avons votre adresse ${l}.`,
     bodyIndirecte:
-      "Nous vous proposons un échange de 15 minutes en visio sur le réseau d'apporteurs d'affaires d'Axion-IA : faire connaissance, vous expliquer simplement comment ça marche et répondre à vos questions. Aucun engagement : vous décidez après.",
+      "Nous vous proposons un échange de 15 minutes en visio sur le réseau d'apporteurs d'affaires d'Axion-IA.com : faire connaissance, vous expliquer simplement comment ça marche et répondre à vos questions. Aucun engagement : vous décidez après.",
     info: (responsable: string, adresse: string) =>
       `Qui traite votre adresse : ${responsable}, ${adresse}. ` +
       "Pourquoi : vous proposer un échange sur le réseau d'apporteurs d'affaires. " +
@@ -187,16 +187,16 @@ const COPY = {
     title: "How about a 15-minute chat?",
     preview: "Pick the time that suits you: 15 minutes on video to get acquainted.",
     sujetsCandidature: [
-      "Your business introducer application at Axion-IA has been selected",
-      "Axion-IA: your business introducer application moves to the next step",
-      "Your Axion-IA business introducer application: book your video call",
-      "Following your business introducer application at Axion-IA: the next step",
+      "Your business introducer application at Axion-IA.com has been selected",
+      "Axion-IA.com: your business introducer application moves to the next step",
+      "Your Axion-IA.com business introducer application: book your video call",
+      "Following your business introducer application at Axion-IA.com: the next step",
     ],
     titleCandidature: "Your application has been selected",
     previewCandidature:
-      "Your application to Axion-IA's business introducer network has been selected for the next step: a 15-minute video call.",
+      "Your application to Axion-IA.com's business introducer network has been selected for the next step: a 15-minute video call.",
     bodyCandidature:
-      "We have reviewed your application to Axion-IA's network of business introducers: it has been selected for the next step, a 15-minute video call with us.",
+      "We have reviewed your application to Axion-IA.com's network of business introducers: it has been selected for the next step, a 15-minute video call with us.",
     bodyCandidatureSuite:
       "We get acquainted, show you concretely how the network works and answer your questions. No commitment: afterwards, each side freely decides what comes next.",
     kitCandidature: "To prepare for the call:",
@@ -204,7 +204,7 @@ const COPY = {
       "We are still missing your file: please complete it before the call — three minutes, no resume. Your details are already filled in: ",
     creneauCandidature: "Book yours now with the button below.",
     ctaCandidature: "Book my slot",
-    sujetOffre: "Your application at Axion-IA: another proposal",
+    sujetOffre: "Your application at Axion-IA.com: another proposal",
     titleOffre: "Another proposal",
     previewOffre:
       "Alongside your application, a different proposal: our network of independent business introducers.",
@@ -230,11 +230,11 @@ const COPY = {
     creneauOffre:
       "If the proposal interests you, pick the time that suits you with the button below.",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
-    body: "Thank you for your interest in Axion-IA's network of business introducers. We suggest a 15-minute video call: get acquainted, explain simply how it works and answer your questions. No commitment: you decide afterwards.",
+    body: "Thank you for your interest in Axion-IA.com's network of business introducers. We suggest a 15-minute video call: get acquainted, explain simply how it works and answer your questions. No commitment: you decide afterwards.",
     provenanceDirecte: (l: string) => `You gave us your address ${l}.`,
     provenanceIndirecte: (l: string) => `We have your address ${l}.`,
     bodyIndirecte:
-      "We suggest a 15-minute video call about Axion-IA's network of business introducers: get acquainted, explain simply how it works and answer your questions. No commitment: you decide afterwards.",
+      "We suggest a 15-minute video call about Axion-IA.com's network of business introducers: get acquainted, explain simply how it works and answer your questions. No commitment: you decide afterwards.",
     info: (responsable: string, adresse: string) =>
       `Who processes your address: ${responsable}, ${adresse}. ` +
       "Why: to offer you a call about the business introducer network. " +

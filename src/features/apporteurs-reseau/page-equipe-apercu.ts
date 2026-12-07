@@ -13,7 +13,7 @@ import type { ContenuFiche } from "@/lib/equipe/contenu";
 import type { FichePublique } from "@/lib/equipe/types";
 import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "./page-equipe-regles";
 import { demanderExamen } from "@/server/equipe/examen/demander";
-import { lireEtatAmelioration } from "@/server/equipe/textes/demander";
+import { demanderSimilarite, lireEtatAmelioration } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 
 import { alerterPageEquipeAttendRelecture } from "./alerte-telegram";
@@ -152,6 +152,8 @@ export async function validerApercu(dossier: DossierVue): Promise<{ appliquee: b
     prenom: dossier.prenom,
     nom: dossier.nom,
   }).catch(() => undefined);
+  // [DUP-1b] Ressemblance avec les autres pages, mesurée avant la relecture (ne lève jamais).
+  await demanderSimilarite(f.id, "apercu_valide");
   // Examen avant mise en ligne : APRÈS la transaction, jamais bloquant (éteint : aucune ligne, aucune tâche).
   await demanderExamen({ memberId: f.id, declencheur: "a_valider", demandePar: "systeme" }).catch(
     () => undefined,
