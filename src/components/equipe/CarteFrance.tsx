@@ -7,7 +7,7 @@ import { jetonsDe, varCss } from "./couleurs-categorie";
 import { FOND_FRANCE_PATH } from "./fond-france";
 import { FormeCategorie } from "./FormeCategorie";
 import { PastilleCategorie } from "./PastilleCategorie";
-import "./carte-mini-fiche.css";
+import { CSS_MINI_FICHE } from "./carte-mini-fiche-css";
 
 const TAILLE_FORME = 16;
 const RAYON_CIBLE = 12;
@@ -308,6 +308,7 @@ export function CarteFrance({
       {miniFiches ? (
         // Le calque HTML est un FRÈRE du cadre (`overflow-hidden`), pas son enfant : la fiche n'est jamais rognée.
         <div className="relative mx-auto w-full max-w-3xl">
+          <style>{CSS_MINI_FICHE}</style>
           {cadre}
           <div className={"carte-mini-fiche__calque"}>
             {[...metropole, ...outreMer].map((a) => (

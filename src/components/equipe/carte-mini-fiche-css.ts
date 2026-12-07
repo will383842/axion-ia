@@ -1,9 +1,11 @@
-/*
- * Petite fiche de la carte (equipe.mini_fiche_carte) : CSS global simple (un module CSS ferait entrer du JavaScript dans le chunk client de /equipe), aucun JavaScript.
+/**
+ * Feuille de la petite fiche de la carte (equipe.mini_fiche_carte), rendue en ligne par le serveur
+ * seulement quand l'interrupteur est allumé : un import CSS dans `CarteFrance.tsx` ferait entrer du JavaScript
+ * client dans le chunk de /fr/equipe (mesuré : +4,6 kB gz). Zéro JavaScript côté navigateur.
  * Souris et clavier : survol et focus ; écran tactile : un bouton radio caché, le premier appui ouvre la fiche.
  * Le point n'utilise ni transform ni overflow : la feuille du bas (sous 600 px) reste fixe par rapport à l'écran.
  */
-.carte-mini-fiche__calque {
+export const CSS_MINI_FICHE = `.carte-mini-fiche__calque {
   position: absolute;
   inset: 0;
   pointer-events: none;
@@ -171,3 +173,4 @@
     opacity: 1;
   }
 }
+`;
