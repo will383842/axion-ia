@@ -15,6 +15,7 @@ import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { InformationDemandes } from "@/components/admin/collaborateurs/InformationDemandes";
+import { lireControle } from "@/lib/equipe/controle-publication-lecture";
 import { lireInformation } from "@/server/equipe/demandes/reglages";
 
 export const dynamic = "force-dynamic";
@@ -50,6 +51,7 @@ export default async function CollaborateurPage({
     select: { id: true, action: true, actor: true, createdAt: true },
   });
   const information = await lireInformation(m.id);
+  const controle = m.status === "publie" ? await lireControle(m.id) : null;
   const initial = ficheInitiale(m);
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
@@ -57,6 +59,11 @@ export default async function CollaborateurPage({
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
       {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}
+      {m.status === "publie" ? (
+        <p className="mt-2 text-sm" data-testid="controle-page-publique">
+          {controle}
+        </p>
+      ) : null}
       <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
       <InformationDemandes
         memberId={m.id}

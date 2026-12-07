@@ -22,9 +22,10 @@ vi.mock("@/features/apporteurs-reseau/alerte-interne", () => ({ alerteInterne: v
 vi.mock("../depuis-membre", () => ({
   ficheDepuisMembre: () => ({ fiche: { photo: null } }),
 }));
-vi.mock("@/components/admin/collaborateurs/visibilite-de", () => ({
-  visibiliteDe: () => ({ visible: true, raisons: [] }),
+vi.mock("../donnees/visibilite-google", () => ({
+  visibiliteGoogle: () => ({ visible: true, raisons: [] }),
 }));
+vi.mock("../regles", () => ({ fichePublique: () => ({ slug: "camille-lyon" }) }));
 
 import { analyserPage, controlerPagesPubliees } from "../controle-publication";
 
