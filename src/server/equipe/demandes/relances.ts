@@ -1,0 +1,152 @@
+// [E7b] Relances de l'entreprise après une demande faite depuis une page : J+2 puis J+7 ouvrés,
+// puis plus rien. Elles partent au nom d'Axion-IA.com ; la personne de la page n'est jamais nommée.
+//
+// Passage planifié (jours ouvrés, 8 h UTC) lancé par le worker. Sans `server-only`, sans Next.
+// Un marqueur (`relance1At`, `relance2At`) n'est posé QUE si la mise en file a réussi : sinon la
+// relance est reprise au passage suivant. Un arrêt pose `relancesArreteesAt` et `relancesMotif`.
+
+import { decryptPii } from "@/lib/pii-crypto";
+import { ajouterJoursOuvres } from "@/lib/jours-ouvres";
+import { prisma } from "@/lib/prisma";
+import { estOpposee } from "@/server/email/opposition";
+import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
+import { enqueueEmail } from "@/server/queue/queues";
+
+export const RELANCES_DEMANDE_PAGE = [
+  { etape: "j2", joursOuvres: 2 },
+  { etape: "j7", joursOuvres: 7 },
+] as const;
+
+const LOT = 200;
+/** Même valeur que `ENTITE_MESSAGE` (`src/lib/contact/accuse-attendu.ts`) : lien du journal d'envois. */
+const ENTITE_SUBMISSION = "Submission";
+
+type Db = Pick<typeof prisma, "teamMemberDemande" | "submission">;
+
+export interface ResultatRelances {
+  envoyees: number;
+  arretees: number;
+}
+
+type MotifArret = "visio" | "joint" | "repondu_ailleurs" | "archivee" | "opposition";
+
+function recueLe(d: Date): string {
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Europe/Paris",
+  }).format(d);
+}
+
+function codeAbsent(e: unknown): boolean {
+  const code = (e as { code?: unknown } | null)?.code;
+  return code === "P2021" || code === "P2022";
+}
+
+export async function passerRelancesDemandesPages(
+  maintenant: Date,
+  db: Db = prisma,
+): Promise<ResultatRelances> {
+  const resultat: ResultatRelances = { envoyees: 0, arretees: 0 };
+  try {
+    const etat = (await lireInterrupteursEquipe([CLES_EQUIPE.relancesEntreprise]))[
+      CLES_EQUIPE.relancesEntreprise
+    ];
+    // Interrupteur éteint : le passage sort sans lire la base. Les demandes reçues avant
+    // l'allumage ne sont jamais relancées.
+    if (!etat.actif || !etat.depuis) return resultat;
+
+    const demandes = await db.teamMemberDemande.findMany({
+      where: { relancesArreteesAt: null, relance2At: null, creeAt: { gte: etat.depuis } },
+      select: {
+        id: true,
+        submissionId: true,
+        creeAt: true,
+        relance1At: true,
+        relance2At: true,
+        rappelAxionIssue: true,
+        calendlyEventId: true,
+      },
+      orderBy: { creeAt: "asc" },
+      take: LOT,
+    });
+    if (demandes.length === 0) return resultat;
+
+    const subs = await db.submission.findMany({
+      where: { id: { in: demandes.map((d) => d.submissionId) } },
+      select: {
+        id: true,
+        status: true,
+        deletedAt: true,
+        contactEmail: true,
+        submittedAt: true,
+        details: true,
+      },
+    });
+    const parId = new Map(subs.map((s) => [s.id, s]));
+
+    for (const d of demandes) {
+      const s = parId.get(d.submissionId);
+      if (!s) continue;
+      const adresse = decryptPii(s.contactEmail) ?? "";
+      const details = (s.details ?? {}) as Record<string, unknown>;
+
+      let arret: MotifArret | null = null;
+      if (d.calendlyEventId) arret = "visio";
+      else if (d.rappelAxionIssue === "joint") arret = "joint";
+      else if (details["reponduHorsCircuitAt"]) arret = "repondu_ailleurs";
+      else if (s.status === "archived" || s.deletedAt) arret = "archivee";
+      else if (adresse && (await estOpposee(adresse))) arret = "opposition";
+
+      if (arret) {
+        const n = await db.teamMemberDemande.updateMany({
+          where: { id: d.id, relancesArreteesAt: null },
+          data: { relancesArreteesAt: maintenant, relancesMotif: arret },
+        });
+        if (n.count === 1) resultat.arretees += 1;
+        continue;
+      }
+      if (!adresse) continue;
+
+      const recue = s.submittedAt ?? d.creeAt;
+      const [j2, j7] = RELANCES_DEMANDE_PAGE;
+      let etape: "j2" | "j7" | null = null;
+      if (!d.relance1At && ajouterJoursOuvres(recue, j2.joursOuvres) <= maintenant) etape = "j2";
+      else if (
+        d.relance1At &&
+        !d.relance2At &&
+        ajouterJoursOuvres(recue, j7.joursOuvres) <= maintenant
+      ) {
+        etape = "j7";
+      }
+      if (!etape) continue;
+
+      try {
+        await enqueueEmail(
+          "entreprise-demande-page-relance",
+          adresse,
+          "fr",
+          { etape, submissionId: s.id, recueLe: recueLe(recue) },
+          {
+            jobId: `demande-page-relance-${etape}-${d.id}`,
+            entityType: ENTITE_SUBMISSION,
+            entityId: s.id,
+          },
+        );
+      } catch {
+        // Pas de marqueur : la relance est reprise au passage suivant.
+        continue;
+      }
+      await db.teamMemberDemande.updateMany({
+        where: { id: d.id },
+        data: etape === "j2" ? { relance1At: maintenant } : { relance2At: maintenant },
+      });
+      resultat.envoyees += 1;
+    }
+    return resultat;
+  } catch (e) {
+    if (codeAbsent(e)) return resultat;
+    throw e;
+  }
+}

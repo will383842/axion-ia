@@ -655,9 +655,9 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
   "entreprise-demande-page-relance": {
     categorie: "commerce",
     quand:
-      "Relance à J+2 puis J+7 ouvrés d'une entreprise qui a écrit depuis la page d'un collaborateur — gabarit livré (E7a), émetteur non encore branché (E7b) : rien ne part",
+      "Relance à J+2 puis J+7 ouvrés d'une entreprise qui a écrit depuis la page d'un collaborateur (passage planifié ; interrupteur éteint : rien ne part)",
     destinataire: "l'entreprise qui a écrit",
-    source: null,
+    source: "server/equipe/demandes/relances.ts",
   },
   "equipe-questionnaire-invitation": {
     categorie: "recrutement",

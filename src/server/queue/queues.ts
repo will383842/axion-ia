@@ -294,6 +294,8 @@ export const PATTERN_REPONSES_ENTRANTES = "*/15 * * * *";
 export const PATTERN_EMAILS_ZOHO_ENVOYES = "4,19,34,49 * * * *";
 /** DEM-1c : reprise des demandes à l'échéance de la fenêtre de rappel (toutes les 5 minutes). */
 export const PATTERN_DEMANDES_REPRISE = "*/5 * * * *";
+/** E7b : relances de l'entreprise après une demande d'une page (jours ouvrés, 8 h UTC). */
+export const PATTERN_DEMANDES_PAGES = "0 8 * * 1-5";
 
 /**
  * Cadence de l'invitation automatique (2026-09-28) : toutes les 5 minutes. Une
@@ -1929,6 +1931,12 @@ export async function bootRepeatableJobs(): Promise<void> {
         type: "demandes-reprise" as const,
         pattern: PATTERN_DEMANDES_REPRISE,
         jobId: "apporteur-demandes-reprise-cron",
+      },
+      // E7b : posée MÊME interrupteur éteint — le passage sort alors sans lire la base.
+      {
+        type: "demandes-pages" as const,
+        pattern: PATTERN_DEMANDES_PAGES,
+        jobId: "apporteur-demandes-pages-cron",
       },
       {
         type: "invitation-auto" as const,
