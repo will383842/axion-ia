@@ -246,8 +246,8 @@
     "ariaLabel": "Fil d'Ariane"
   },
   "press": {
-    "metaTitle": "Espace presse Axion-IA.com : faits clés, kit média, communiqués",
-    "metaDescription": "Journalistes : présentation d’Axion-IA.com en 60 mots, faits clés, communiqués datés. Visuels CC BY 4.0 (hors images à droits réservés), logos, contact presse.",
+    "metaTitle": "Espace presse Axion-IA : faits clés, kit média, communiqués",
+    "metaDescription": "Journalistes : présentation d’Axion-IA en 60 mots, faits clés, communiqués datés. Visuels CC BY 4.0 (hors images à droits réservés), logos, contact presse.",
     "heroEyebrow": "Espace presse",
     "heroTitle": "Espace",
     "heroTitleEm": "presse",
@@ -427,9 +427,9 @@
     }
   },
   "chatbot": {
-    "bubbleLabel": "Ouvrir l'assistant Axion-IA.com",
+    "bubbleLabel": "Ouvrir l'assistant Axion-IA",
     "closeLabel": "Fermer l'assistant",
-    "title": "Assistant Axion-IA.com",
+    "title": "Assistant Axion-IA",
     "aiDisclaimer": "Vous dialoguez avec une IA. Vérifiez les informations importantes.",
     "intro": "Bonjour 👋 Posez-moi une question sur nos interventions, audits ou implémentations IA — je vous oriente vers la bonne offre.",
     "placeholder": "Posez votre question…",
