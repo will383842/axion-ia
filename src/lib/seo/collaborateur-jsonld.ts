@@ -27,6 +27,7 @@ import { nomDepartement } from "@/lib/equipe/departements";
 import { codeDepartementConnu, regionsFrance, villeAffichable } from "@/lib/equipe/presence";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import { titreFiche } from "@/lib/equipe/reponse-courte";
 
 type Noeud = Record<string, unknown>;
 
@@ -106,6 +107,36 @@ function workLocationV2(fiche: FichePublique): Noeud | null {
 }
 
 /**
+ * `ImageObject` complet du portrait (C3) : adresse 1024 WebP de la photo publique, toujours absolue.
+ * Ni `license`, ni `acquireLicensePage`, ni `creator` : un portrait de personne n'est pas mis sous licence
+ * et l'auteur de la photo n'est pas connu.
+ */
+function imagePortraitV2(
+  fiche: FichePublique,
+  photo: NonNullable<FichePublique["photo"]>,
+  url: string,
+  lieu: Noeud | null,
+): Noeud {
+  const adresse = `${SITE_URL}${photo.src}`;
+  const legende = titreFiche(fiche);
+  return {
+    "@type": "ImageObject",
+    "@id": `${url}#portrait`,
+    url: adresse,
+    contentUrl: adresse,
+    width: photo.largeur,
+    height: photo.hauteur,
+    ...(photo.src.endsWith(".webp") ? { encodingFormat: "image/webp" } : {}),
+    caption: legende,
+    name: legende,
+    creditText: `${fiche.nom} / Axion-IA.com`,
+    copyrightNotice: `© ${fiche.nom}. Photo publiée par Axion-IA.com avec son accord.`,
+    representativeOfPage: true,
+    ...(lieu ? { contentLocation: lieu } : {}),
+  };
+}
+
+/**
  * Nœud Person d'une fiche v2 : prénom seul, rattachement par `affiliation`, aucune donnée de contact,
  * aucun `sameAs`, `worksFor`, `areaServed`, `disambiguatingDescription`, `address`, `email`, `telephone`.
  */
@@ -128,14 +159,7 @@ function buildPersonV2(fiche: FichePublique, contenu: ContenuFiche, v2: ContenuV
     // qu'aucun autre nœud du graphe ne définit l'image (pas de référence orpheline).
     ...(fiche.photo
       ? {
-          image: {
-            "@type": "ImageObject",
-            "@id": `${url}#portrait`,
-            url: `${SITE_URL}${fiche.photo.src}`,
-            contentUrl: `${SITE_URL}${fiche.photo.src}`,
-            width: fiche.photo.largeur,
-            height: fiche.photo.hauteur,
-          },
+          image: imagePortraitV2(fiche, fiche.photo, url, lieu),
         }
       : {}),
     ...(secteurs.length > 0 ? { knowsAbout: secteurs } : {}),
