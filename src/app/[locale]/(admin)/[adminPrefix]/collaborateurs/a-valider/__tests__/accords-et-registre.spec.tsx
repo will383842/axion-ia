@@ -7,6 +7,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const m = vi.hoisted(() => ({ membres: vi.fn(), controles: vi.fn() }));
 
+vi.mock("@/components/admin/collaborateurs/forcage-autorise", () => ({
+  peutForcerPublication: async () => false,
+}));
+vi.mock("@/server/actions/equipe/examen", () => ({ relancerExamenAction: async () => {} }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/components/admin/collaborateurs/BlocAmeliorationTextes", async (orig) => {
   const m = await orig<typeof import("@/components/admin/collaborateurs/BlocAmeliorationTextes")>();
