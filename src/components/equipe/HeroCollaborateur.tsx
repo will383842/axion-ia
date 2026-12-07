@@ -69,7 +69,7 @@ export function HeroCollaborateur({
             }
           >
             <span
-              className={`bg-bg inline-flex w-fit rounded-full px-3 py-1${v2 ? "-rotate-2 motion-reduce:rotate-0" : ""}${ordre(1)}`}
+              className={`bg-bg inline-flex w-fit rounded-full px-3 py-1${v2 ? " -rotate-2 motion-reduce:rotate-0" : ""}${ordre(1)}`}
             >
               <PastilleCategorie
                 categorie={fiche.categorie}
