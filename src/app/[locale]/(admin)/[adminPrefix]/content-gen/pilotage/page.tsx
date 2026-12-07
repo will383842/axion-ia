@@ -80,9 +80,12 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   // Ancien ou nouvel onglet : un seul onglet à ouvrir (cf. `ANCIENS_ONGLETS`).
   const ouvert = resoudreOnglet(sp.onglet);
   const modele = await chargerPilotageSeo({ type: ouvert === "google" ? sp.type : undefined });
-  const decisions = ouvert === "equipe" ? await chargerDecisionsSeo() : null;
-  const majArticles = ouvert === "equipe" ? await chargerMajArticlesAValider() : null;
-  const indexation = ouvert === "google" ? await chargerIndexationSeo() : null;
+  const decisions =
+    ouvert === "equipe" && modele.etat === "actif" ? await chargerDecisionsSeo() : null;
+  const majArticles =
+    ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
+  const indexation =
+    ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"

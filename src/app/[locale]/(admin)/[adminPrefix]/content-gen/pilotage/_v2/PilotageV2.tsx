@@ -230,7 +230,7 @@ function Pages({
     <div className="space-y-3">
       <nav aria-label="Filtrer par type de page" className="flex flex-wrap gap-2 text-sm">
         <Link
-          href={`${base}?onglet=pages`}
+          href={`${base}?onglet=google`}
           aria-current={type === undefined || type === "" ? "true" : undefined}
           className={type === undefined || type === "" ? "font-bold underline" : undefined}
         >
@@ -239,7 +239,7 @@ function Pages({
         {TYPES_PAGE.map((t) => (
           <Link
             key={t}
-            href={`${base}?onglet=pages&type=${encodeURIComponent(t)}`}
+            href={`${base}?onglet=google&type=${encodeURIComponent(t)}`}
             aria-current={type === t ? "true" : undefined}
             className={type === t ? "font-bold underline" : undefined}
           >
@@ -508,6 +508,15 @@ function BientotDisponible({ titre }: { readonly titre: string }) {
   );
 }
 
+function SuiviEteint() {
+  return (
+    <AdminEmptyState
+      title="Suivi éteint"
+      description="Le suivi des résultats dans Google n'est pas activé sur ce serveur. Rien n'est collecté, rien n'est modifié."
+    />
+  );
+}
+
 export function PilotageV2({
   modele,
   decisions = null,
@@ -529,19 +538,11 @@ export function PilotageV2({
       items={[{ label: "Console", href: `/fr/${adminPrefix}` }, { label: "Visibilité" }]}
     />
   );
-  if (modele.etat === "eteint") {
-    return (
-      <AdminPageShell>
-        <AdminPageHeader title="Visibilité" breadcrumbs={filAriane} />
-        <AdminEmptyState
-          title="Suivi éteint"
-          description="Le suivi des résultats dans Google n'est pas activé sur ce serveur. Rien n'est collecté, rien n'est modifié."
-        />
-      </AdminPageShell>
-    );
-  }
   const actif = resoudreOnglet(onglet);
-  const etat = ETATS_SOURCE[modele.source.etat];
+  // L'interrupteur ne coupe que ce que nourrit la Search Console ; l'audience, les vérifications,
+  // les visites d'IA et IndexNow n'en dépendent pas et restent visibles s'il est éteint.
+  const m = modele.etat === "actif" ? modele : null;
+  const etat = m ? ETATS_SOURCE[m.source.etat] : null;
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -550,13 +551,19 @@ export function PilotageV2({
         description="Comment le site se comporte dans Google, Bing et les IA. Seul l'onglet « Équipe » permet d'agir, et tout changement du site demande une confirmation."
         meta={
           <span className="flex flex-wrap items-center gap-2">
-            <AdminBadge tone="info">{MODES[modele.mode]}</AdminBadge>
-            <span>
-              Chiffres de Google : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
-            </span>
-            {modele.donneesJusquAu ? (
-              <span>Données jusqu&apos;au {jourCourt(modele.donneesJusquAu)}</span>
-            ) : null}
+            {m && etat ? (
+              <>
+                <AdminBadge tone="info">{MODES[m.mode]}</AdminBadge>
+                <span>
+                  Chiffres de Google : <AdminBadge tone={etat.tone}>{etat.texte}</AdminBadge>
+                </span>
+                {m.donneesJusquAu ? (
+                  <span>Données jusqu&apos;au {jourCourt(m.donneesJusquAu)}</span>
+                ) : null}
+              </>
+            ) : (
+              <AdminBadge tone="warning">Suivi Google éteint</AdminBadge>
+            )}
           </span>
         }
       />
@@ -586,7 +593,7 @@ export function PilotageV2({
           </Section>
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
-            <Sante modele={modele} sitemaps={sitemaps} />
+            {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
           </Section>
         </div>
       ) : null}
@@ -596,16 +603,17 @@ export function PilotageV2({
           <BientotDisponible titre="Les prospects venus des recherches" />
         </div>
       ) : null}
-      {actif === "google" ? (
+      {actif === "google" && !m ? <SuiviEteint /> : null}
+      {actif === "google" && m ? (
         <div className="space-y-8">
           <Section id="sec-resultats" titre="Résultats par type de page">
-            <VueEnsemble modele={modele} />
+            <VueEnsemble modele={m} />
           </Section>
           <Section id="sec-pages" titre="Pages du site">
-            <Pages lignes={modele.pages} base={base} type={type} />
+            <Pages lignes={m.pages} base={base} type={type} />
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
-            <Requetes lignes={modele.requetes} />
+            <Requetes lignes={m.requetes} />
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
@@ -622,10 +630,11 @@ export function PilotageV2({
           <IndexNowBloc cleConfiguree={indexNowConfigure} />
         </div>
       ) : null}
-      {actif === "equipe" ? (
+      {actif === "equipe" && !m ? <SuiviEteint /> : null}
+      {actif === "equipe" && m ? (
         <div className="space-y-8">
           <Section id="sec-pistes" titre="Pistes d'amélioration">
-            <Opportunites lignes={modele.opportunites} />
+            <Opportunites lignes={m.opportunites} />
           </Section>
           <Section id="sec-avalider" titre="À valider">
             <Propositions lignes={decisions?.propositions ?? null} />

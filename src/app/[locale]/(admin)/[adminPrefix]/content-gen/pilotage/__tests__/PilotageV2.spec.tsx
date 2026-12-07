@@ -98,11 +98,32 @@ const rendre = (modele: Parameters<typeof PilotageV2>[0]["modele"], onglet?: str
   renderToStaticMarkup(<PilotageV2 modele={modele} adminPrefix="admin" onglet={onglet} />);
 
 describe("PilotageV2", () => {
-  it("pilotage éteint : l'écrit, sans onglets de données", () => {
-    const html = rendre({ etat: "eteint" });
-    expect(html).toContain("Suivi éteint");
-    expect(html).toContain("Visibilité");
-    expect(html).not.toContain("Vue d&#x27;ensemble");
+  it("pilotage éteint : les blocs Google disent « Suivi éteint », sans chiffres", () => {
+    const google = rendre({ etat: "eteint" }, "google");
+    expect(google).toContain("Suivi éteint");
+    expect(google).toContain("Visibilité");
+    expect(google).not.toContain("Vue d&#x27;ensemble");
+    expect(rendre({ etat: "eteint" }, "equipe")).toContain("Suivi éteint");
+    expect(rendre({ etat: "eteint" }, "sante")).toContain("Suivi éteint");
+  });
+
+  it("pilotage éteint : « IA et Bing » et « Prospects » restent affichés", () => {
+    const ia = rendre({ etat: "eteint" }, "ia-bing");
+    expect(ia).not.toContain("Suivi éteint");
+    expect(ia).toContain("Note de citabilité");
+    const prospects = renderToStaticMarkup(
+      <PilotageV2
+        modele={{ etat: "eteint" }}
+        adminPrefix="admin"
+        onglet="prospects"
+        audience={{
+          lienPartage: undefined,
+          domaine: "axion-ia.com",
+          adresseOutil: "https://p.example",
+        }}
+      />,
+    );
+    expect(prospects).not.toContain("Suivi éteint");
   });
 
   it("vue d'ensemble : date des données, types de page, évolution en mots simples", () => {
