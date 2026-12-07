@@ -17,6 +17,7 @@ import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
 import { SectionsPersonneB } from "./SectionsPersonneB";
 import { SectionsCategorie } from "./SectionsCategorie";
+import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { GrilleEnBref } from "./visuels/GrilleEnBref";
 import { PartoutEnFrance } from "./visuels/PartoutEnFrance";
@@ -268,6 +269,10 @@ export function ProfilCollaborateur({
         <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
           <FaqFiche items={contenu.faq} questionsEnTitre={!contenu.v2} />
         </SectionFiche>
+      ) : null}
+
+      {contenu.v2 ? (
+        <ServicesEtDirection v2={contenu.v2} {...(fiche.ville ? { ville: fiche.ville } : {})} />
       ) : null}
 
       {v2 ? (
