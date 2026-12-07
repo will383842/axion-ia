@@ -40,7 +40,7 @@ import {
 // (lit la vraie DB via ISR), référencé dans `app/sitemap-index.xml` (CUSTOM_SITEMAPS).
 // `buildExcludeSlugsByType` (exporté plus bas) reste le SSOT de dédup, réutilisé
 // par ce Route Handler.
-import { listFaqs, isFaqItemIndexable } from "@/lib/knowledge/readers";
+import { listIndexableFaqs } from "@/lib/knowledge/readers";
 import { FAQ_CATEGORIES } from "@/content/faq-categories";
 import { prisma } from "@/lib/prisma";
 import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
@@ -1240,8 +1240,8 @@ function buildHelpSitemap(now: Date): MetadataRoute.Sitemap {
  * (DB-safe, try/catch → legacy seul si DB down). Dédup par slug avec le legacy.
  */
 async function buildFaqSitemap(now: Date): Promise<MetadataRoute.Sitemap> {
-  const faqs = await listFaqs();
-  const indexable = faqs.filter(isFaqItemIndexable);
+  // V1-3 : requête directe des indexables, sans le plafond de 5 000 de listFaqs().
+  const indexable = await listIndexableFaqs();
   const slugs = Array.from(new Set([...getAllFaqIds(), ...indexable.map((f) => f.slug)]));
 
   // Hubs thématiques (axe C1) : index `/faq/par-thematique` + catégories avec
