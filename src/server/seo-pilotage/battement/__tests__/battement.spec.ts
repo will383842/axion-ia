@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import * as planification from "@/server/seo-pilotage/planification";
 import { TACHES_SEO_PILOTAGE } from "@/server/queue/workers/seo-pilotage-worker";
 import {
   CADENCES_MS,
@@ -45,10 +48,73 @@ describe("V2-2 battement : analyse pure", () => {
     const m = messageBattement({ tache: "hote", dernierPassage: null, cadenceH: 24, ageH: 50 });
     expect(m.titre).toContain("2 cadences");
     expect(m.detail).toContain("24 h");
+    // Le texte ne promet pas plus que la mesure : « ne s'est pas lancée » ≠ « échoue », et pas d'arrêt du worker.
+    expect(m.detail).toContain("échoue");
+    expect(m.detail).toContain("Ne détecte pas l'arrêt complet du worker");
   });
   it("chaque tâche surveillée existe dans le worker (pas de cadence orpheline)", () => {
     for (const t of Object.keys(CADENCES_MS)) {
       expect(TACHES_SEO_PILOTAGE as ReadonlyArray<string>).toContain(t);
+    }
+  });
+});
+
+/** Valeurs permises d'un champ cron (`*`, liste, plage, `a-b`), sans pas (`/`) hormis `*`. */
+function valeurs(champ: string, min: number, max: number): Set<number> {
+  if (champ === "*") return new Set(Array.from({ length: max - min + 1 }, (_, i) => min + i));
+  const out = new Set<number>();
+  for (const part of champ.split(",")) {
+    const [a, b] = part.split("-").map(Number) as [number, number | undefined];
+    if (b === undefined) out.add(a);
+    else for (let v = a; v <= b; v++) out.add(v);
+  }
+  return out;
+}
+
+/** Plus grand écart (en ms) entre deux déclenchements d'un motif à 5 champs, sur 70 jours (calendrier UTC, sans DST). */
+function ecartMaxMs(motif: string): number {
+  const [mi, h, dom, , dow] = motif.split(" ") as [string, string, string, string, string];
+  const minutes = valeurs(mi, 0, 59);
+  const heures = valeurs(h, 0, 23);
+  const jours = valeurs(dom, 1, 31);
+  const semaine = valeurs(dow === "7" ? "0" : dow, 0, 6);
+  const debut = Date.UTC(2026, 0, 1);
+  let dernier: number | null = null;
+  let max = 0;
+  for (let t = debut; t < debut + 70 * 24 * H; t += 60_000) {
+    const d = new Date(t);
+    if (!minutes.has(d.getUTCMinutes()) || !heures.has(d.getUTCHours())) continue;
+    if (dom !== "*" && !jours.has(d.getUTCDate())) continue;
+    if (dow !== "*" && !semaine.has(d.getUTCDay())) continue;
+    if (dernier !== null) max = Math.max(max, t - dernier);
+    dernier = t;
+  }
+  return max;
+}
+
+describe("V2-2 battement : cadences cohérentes avec la planification", () => {
+  const source = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+  const programme = new Map<string, string>();
+  for (const m of source.matchAll(/tache:\s*"([a-z-]+)",\s*pattern:\s*(PATTERN_SEO_[A-Z_]+)/g)) {
+    const motif = (planification as Record<string, unknown>)[m[2]!];
+    if (typeof motif === "string") programme.set(m[1]!, motif);
+  }
+
+  it("le calcul d'écart est juste (quotidien 24 h, jours ouvrés 72 h)", () => {
+    expect(ecartMaxMs("17 8 * * 1-5")).toBe(72 * H);
+    expect(ecartMaxMs("7 7 * * *")).toBe(24 * H);
+    expect(ecartMaxMs("37 11 1 * *")).toBe(31 * 24 * H);
+  });
+
+  it("chaque tâche surveillée a un motif dans queues.ts, et sa cadence couvre le plus grand écart", () => {
+    for (const [tache, cadence] of Object.entries(CADENCES_MS)) {
+      const motif = programme.get(tache);
+      expect(motif, `motif introuvable pour ${tache}`).toBeTruthy();
+      // +1 h : changement d'heure (le motif est évalué à Paris, l'écart ci-dessus en UTC).
+      expect(
+        ecartMaxMs(motif!),
+        `${tache} : cadence ${cadence / H} h < écart du motif « ${motif} »`,
+      ).toBeLessThanOrEqual(cadence + H);
     }
   });
 });

@@ -3,13 +3,21 @@
  *
  * Un « passage » = le worker a pris une tâche dans la file `seo-pilotage` (qu'elle ait travaillé ou
  * sauté sur son propre interrupteur). Une tâche qui n'a plus aucun passage depuis DEUX cadences
- * signale un planificateur ou un worker en panne : c'est ce que les crons GitHub (heures de retard)
- * ne savent pas dire.
+ * signale une tâche isolée qui ne s'exécute plus (planification perdue, job qui échoue avant
+ * d'écrire son passage) : c'est ce que les crons GitHub (heures de retard) ne savent pas dire.
+ *
+ * ⚠️ ANGLE MORT : la tâche `battement` tourne dans le MÊME worker et la MÊME file
+ * (`concurrency: 1`) que celles qu'elle surveille. Si le worker est à l'arrêt, `battement`
+ * s'arrête aussi et personne n'alerte : une sonde EXTERNE (hors worker) reste nécessaire pour ce cas.
  */
 
 const H = 3_600_000;
 
-/** Intervalle MAXIMAL attendu entre deux passages, par tâche (en ms). `battement` ne se surveille pas lui-même. */
+/**
+ * Intervalle MAXIMAL attendu entre deux passages, par tâche (en ms). `battement` ne se surveille pas lui-même.
+ * Écrit à la main, mais VERROUILLÉ contre `planification.ts` par `battement.spec.ts` (la cadence doit
+ * couvrir le plus grand écart du motif `PATTERN_SEO_*` correspondant).
+ */
 export const CADENCES_MS: Readonly<Record<string, number>> = {
   "ingestion-gsc": 24 * H,
   // Toutes les 20 min, mais `inspection` (30-40 min) retient la file : marge d'une heure.
@@ -86,10 +94,12 @@ export function tachesEnRetard(
 /** Phrase fixe, en français simple, sans donnée : la tâche, son rythme et le temps écoulé. */
 export function messageBattement(r: TacheEnRetard): { titre: string; detail: string } {
   return {
-    titre: `Pilotage SEO : la tâche « ${r.tache} » est allumée mais n'a plus de passage depuis 2 cadences`,
+    titre: `Pilotage SEO : la tâche « ${r.tache} » n'a plus de passage depuis 2 cadences`,
     detail:
       `Rythme attendu : toutes les ${r.cadenceH} h au plus ; sans passage depuis ${r.ageH} h` +
       `${r.dernierPassage ? ` (dernier : ${r.dernierPassage})` : " (aucun depuis le début du suivi)"}. ` +
-      "À vérifier : worker en marche, planificateur, file seo-pilotage.",
+      "Deux causes possibles, que ce relevé ne distingue pas : la tâche ne se lance plus (planificateur, file seo-pilotage) " +
+      "ou elle se lance et échoue avant la fin (un échec n'écrit pas de passage ; voir le journal du worker). " +
+      "Ne détecte pas l'arrêt complet du worker.",
   };
 }
