@@ -17,6 +17,7 @@
 import { prisma } from "@/lib/prisma";
 import type { ContentType } from "../../../prisma/generated/client";
 import { injectBrandVoiceForType } from "@/server/content-gen/brand/brand-voice";
+import { avecConsigneConviction } from "@/server/content-gen/brand/guide-conviction";
 import {
   avecConsigneLisibiliteV2,
   type PorteeLisibiliteV2,
@@ -182,11 +183,13 @@ export function applySystemPromptOverride(
   }
   // Le prompt modèle remplace celui du code : on y remet le bloc de positionnement
   // s'il n'y est pas déjà (idempotent). Ce chemin n'est pas celui du chatbot.
-  const avecVoix = avecConsigneLisibiliteV2(
-    injectBrandVoiceForType(override.systemPrompt, contentType),
-    contentType,
-    process.env,
-    portee,
+  const avecVoix = avecConsigneConviction(
+    avecConsigneLisibiliteV2(
+      injectBrandVoiceForType(override.systemPrompt, contentType),
+      contentType,
+      process.env,
+      portee,
+    ),
   );
   if (avecVoix.includes(MARQUEUR_POSITIONNEMENT)) return avecVoix;
   return `${avecVoix}
