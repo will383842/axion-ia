@@ -497,15 +497,21 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["videos", enumVideos],
     ["knowledge", enumKnowledge],
   ];
+  // Le dédoublonnage ne vaut QUE pour les sources ajoutées par ce lot (authors, team-members,
+  // videos) : les sources existantes gardent leur comportement exact (aucun changement silencieux).
+  const nouvelles: EnumeratedRoute[] = [];
+  const SOURCES_DEDOUBLONNEES = new Set(["authors", "team-members", "videos"]);
   for (const [name, fn] of asyncSources) {
     try {
-      all.push(...(await fn()));
+      const routes = await fn();
+      if (SOURCES_DEDOUBLONNEES.has(name)) nouvelles.push(...routes);
+      else all.push(...routes);
     } catch (e) {
       console.warn(`[route-enumerator] source "${name}" failed:`, (e as Error).message);
     }
   }
 
-  return dedoublonnerParChemin(all);
+  return [...all, ...dedoublonnerParChemin(nouvelles)];
 }
 
 /**
