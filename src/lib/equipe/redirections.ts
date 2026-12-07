@@ -4,9 +4,10 @@
  * Seule une EMPREINTE à clé (HMAC-SHA256, séparation de domaine) du slug est gardée, jamais le slug,
  * le prénom ni l'identifiant de la fiche. Aucune ligne n'est jamais supprimée.
  *
- * Limite connue : sans `PII_EMPREINTE_SECRET` dédié, l'empreinte dépend de `PII_ENCRYPTION_KEY`
- * (`src/lib/security/empreinte-secret.ts`) ; une rotation de cette clé rendrait les anciennes
- * redirections muettes (même limite que `src/lib/security/email-hash.ts`).
+ * Le secret vient uniquement de `secretEmpreinte()` (`src/lib/security/empreinte-secret.ts`).
+ * Limite connue : sans secret d'empreinte dédié, il retombe sur la clé de chiffrement des données
+ * personnelles ; une rotation de cette clé rendrait les anciennes redirections muettes (même limite
+ * que `src/lib/security/email-hash.ts`).
  */
 import { createHmac } from "node:crypto";
 
