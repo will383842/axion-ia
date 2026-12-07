@@ -68,7 +68,9 @@ export function HeroCollaborateur({
               v2 ? "contents lg:col-start-1 lg:row-start-1 lg:block" : "max-w-2xl lg:max-w-none"
             }
           >
-            <span className={`bg-bg inline-flex w-fit rounded-full px-3 py-1${ordre(1)}`}>
+            <span
+              className={`bg-bg inline-flex w-fit rounded-full px-3 py-1${v2 ? "-rotate-2 motion-reduce:rotate-0" : ""}${ordre(1)}`}
+            >
               <PastilleCategorie
                 categorie={fiche.categorie}
                 {...(v2 ? { libelle: libellePastille(fiche.accord) } : {})}
@@ -170,6 +172,7 @@ export function HeroCollaborateur({
             <PortraitCollaborateur
               fiche={fiche}
               priority
+              arche={Boolean(v2)}
               sizes={
                 v2
                   ? "(min-width: 1024px) 440px, (min-width: 640px) 360px, 300px"

@@ -1,6 +1,12 @@
 /** Palettes de la fiche : les 12 jetons `--fiche-*`, sans bleu, contrastes WCAG. */
 import { describe, expect, it } from "vitest";
-import { JETONS_FICHE as JETONS, jetonsFiche, type PaletteFiche } from "@/lib/equipe/palette";
+import {
+  HALO_FICHE,
+  styleFiche,
+  JETONS_FICHE as JETONS,
+  jetonsFiche,
+  type PaletteFiche,
+} from "@/lib/equipe/palette";
 
 const PALETTES = ["collaboratrice", "collaborateur", null] as const;
 
@@ -65,10 +71,22 @@ describe.each(PALETTES)("palette %s", (palette) => {
 });
 
 describe("différence entre les deux palettes", () => {
-  // activé par GAB-HAB
-  it.skip("(e) diffèrent d'au moins 3 jetons", () => {
+  it("(e) diffèrent d'au moins 3 jetons", () => {
     const a = valeurs("collaboratrice");
     const b = valeurs("collaborateur");
     expect(JETONS.filter((j) => a[j] !== b[j]).length).toBeGreaterThanOrEqual(3);
+  });
+  it("(f) le repli sans palette garde les valeurs historiques et un halo propre à chaque palette", () => {
+    expect(valeurs(null)["accent"]).toBe("#b23f16"); // hex-ok: valeur attendue du jeton (test)
+    expect(HALO_FICHE.collaboratrice).toContain("prune");
+    expect(HALO_FICHE.collaborateur).toContain("vert");
+  });
+  it("(h) le halo n'est posé que pour une fiche avec palette", () => {
+    expect(styleFiche(null)["--fiche-halo"]).toBeUndefined();
+    expect(styleFiche("collaboratrice")["--fiche-halo"]).toBe(HALO_FICHE.collaboratrice);
+  });
+  it("(g) l'anneau de focus est la couleur d'appoint de la palette, jamais le repli", () => {
+    expect(valeurs("collaboratrice")["anneau"]).toBe("#8c1d5e"); // hex-ok: valeur attendue du jeton (test)
+    expect(valeurs("collaborateur")["anneau"]).toBe("#1c5b38"); // hex-ok: valeur attendue du jeton (test)
   });
 });
