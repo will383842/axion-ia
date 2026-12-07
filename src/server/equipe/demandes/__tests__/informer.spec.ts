@@ -108,6 +108,16 @@ describe("informerCollaborateur [E4b]", () => {
     }
   });
 
+  it("jobId déterministe : deux appels pour la même demande → le même job", async () => {
+    await informerCollaborateur(demande(), donnees(), new Date("2026-12-05T13:11:00Z"));
+    await informerCollaborateur(demande(), donnees(), new Date("2026-12-05T15:42:00Z"));
+    const ids = h.envoyer.mock.calls.map((c) => c[0].jobId);
+    expect(ids).toEqual([
+      "apporteur-demande-via-page-demande-1",
+      "apporteur-demande-via-page-demande-1",
+    ]);
+  });
+
   it("le message est tronqué à 1 000 caractères", async () => {
     await informerCollaborateur(demande(), donnees({ message: "a".repeat(1500) }));
     expect(h.envoyer.mock.calls[0]![0].payload.message).toHaveLength(1000);
@@ -179,6 +189,15 @@ describe("informerCollaborateur [E4b]", () => {
     const r = await informerCollaborateur(demande(), donnees());
     expect(r.informe).toBe(true);
     expect(h.envoyer).toHaveBeenCalledTimes(1);
+  });
+
+  it("préavis (W33) : le code d'E4b ne lit jamais la résiliation", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const source = readFileSync(join(__dirname, "..", "informer.ts"), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/\/\/.*$/gm, "");
+    expect(source).not.toMatch(/resiliation|resilie/i);
   });
 
   it("envoyer qui lève → non_envoye_erreur, sans propager", async () => {

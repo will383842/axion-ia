@@ -30,6 +30,8 @@ import {
 } from "@/server/actions/equipe/a-valider";
 
 export interface FicheInitiale {
+  /** [DUP-1b] Plus forte ressemblance relevée (0 à 1) : au-dessus du seuil, la fiche reste en noindex. */
+  similariteMax?: number | null;
   id?: string;
   /** `updatedAt` de la fiche chargée (ISO) : refus serveur si elle a changé entre-temps. */
   version?: string;
@@ -149,6 +151,7 @@ export function CollaborateurForm({
     linkedinUrl: f.linkedinUrl || null,
     linkedinConsentAt: f.consentLinkedin ? new Date(0) : null,
     websiteUrl: f.websiteUrl || null,
+    similariteMax: f.similariteMax ?? null,
   });
 
   const payload = () => ({

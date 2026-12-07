@@ -76,7 +76,7 @@ describe("Absent — « nous vous avons attendu »", () => {
 describe("Retenu — bienvenue dans le réseau", () => {
   it("objet et contenu exigés par Will", async () => {
     const r = await rendu("apporteur-issue-retenu");
-    expect(r.subject).toBe("Bienvenue parmi les apporteurs d'Axion-IA");
+    expect(r.subject).toBe("Bienvenue parmi les apporteurs d'Axion-IA.com");
     const t = texte(r.html);
     expect(t).toContain(
       "Merci pour notre échange. Nous sommes ravis de vous accueillir dans le réseau d'apporteurs d'affaires indépendants d'Axion-IA.",
@@ -84,7 +84,7 @@ describe("Retenu — bienvenue dans le réseau", () => {
     expect(t).toContain("Vous nous mettez en relation avec une entreprise qui a un besoin");
     expect(t).toContain("Nous gérons tout le reste : rendez-vous, devis et réalisation.");
     expect(t).toContain(
-      "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours ; elle est alors commissionnée pendant la durée prévue à compter de ce rendez-vous ou de cette commande. Nous gérons tout le reste : rendez-vous, devis et réalisation.",
+      "L'entreprise vous est réservée 60 jours à partir de votre déclaration. Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours ; elle est alors commissionnée pendant la durée prévue à compter de ce rendez-vous ou de cette commande. Nous gérons tout le reste : rendez-vous, devis et réalisation.",
     );
     expect(t).toContain(
       "Vous touchez une commission quand l'entreprise a payé l'intégralité de sa commande. Pour une Journée IA, votre commission est, à titre indicatif, de 500 € HT par journée, au prorata du prix effectivement payé. Pour nos autres prestations, les montants sont dans votre contrat et dans la fiche des commissions ci-dessous ; votre contrat fait foi.",
