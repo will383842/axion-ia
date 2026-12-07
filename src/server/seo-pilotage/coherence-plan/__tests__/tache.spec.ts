@@ -129,7 +129,6 @@ describe("V2-1 contrôle de cohérence du plan", () => {
       prisma: m.prisma,
       env: ENV,
       base: BASE,
-      base: BASE,
       alerter,
       pause: async () => {},
     };
@@ -162,7 +161,6 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     const deps = {
       prisma: m.prisma,
       env: ENV,
-      base: BASE,
       base: BASE,
       maintenant: () => MAINTENANT,
       pause: async () => {},
@@ -210,7 +208,7 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     const lent = vi.fn(async (url: string | URL) => {
       const u = String(url);
       if (!u.includes("/fr/")) {
-        const r = PLAN[u as keyof typeof PLAN];
+        const r = (PLAN as Record<string, { status: number; body?: string }>)[u];
         return new Response(r?.body ?? "", { status: r?.status ?? 404 });
       }
       enCours += 1;
