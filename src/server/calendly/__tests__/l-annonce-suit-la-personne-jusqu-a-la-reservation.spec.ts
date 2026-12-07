@@ -33,8 +33,15 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/analytics/plausible-serveur", () => ({ emettreEvenementPlausible: vi.fn() }));
 vi.mock("@/server/meta/schedule-apporteur", () => ({ envoyerScheduleApporteur: vi.fn() }));
 const rattacher = vi.fn();
-vi.mock("../rattachement-apporteur", () => ({
-  rattacherEchangeApporteur: (...a: unknown[]) => rattacher(...a),
+vi.mock("../assurer-fiche-apporteur", () => ({
+  // Ancienne forme du mock (`rattache` / `motif`) traduite vers `IssueAssurer`.
+  assurerFicheApporteur: async (eventId: string, o: { confirme?: { email: string } }) => {
+    const r = (await rattacher({ id: eventId, inviteeEmail: o.confirme?.email ?? "" })) as
+      { rattache?: boolean; submissionId?: string } | undefined;
+    return r?.rattache
+      ? { etat: "rattache", submissionId: r.submissionId, critere: "email" }
+      : { etat: "ignore", motif: "adresse_non_confirmee" };
+  },
 }));
 vi.mock("@/features/commercial-application/lead-vsl-details", () => ({
   majMessageVsl: vi.fn(async () => undefined),

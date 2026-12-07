@@ -38,6 +38,7 @@ import type { SuiviInvitation } from "@/lib/commercial-application/relance-invit
 
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
+import { lireRetenusSansFiche, type RetenuSansFiche } from "./retenus-sans-fiche";
 
 export type CompteursParGroupe = Readonly<Record<GroupeEtape, number>>;
 
@@ -56,6 +57,11 @@ export interface ListeApporteursParEtape {
   readonly invitations: ReadonlyMap<string, SuiviInvitation>;
   readonly dossiers: ReadonlyMap<string, DossierApporteurResume>;
   readonly motifs: ReadonlyMap<string, MotifSansLien>;
+  /**
+   * Rendez-vous « Retenu » sans fiche candidat : absents de la liste (qui ne lit que les fiches),
+   * donc montrés à part, et COMPTÉS dans « À envoyer ».
+   */
+  readonly retenusSansFiche: readonly RetenuSansFiche[];
 }
 
 function compteursVides(): Record<GroupeEtape, number> {
@@ -108,7 +114,16 @@ export async function listerApporteursParEtape(
     }
   }
 
+  let retenusSansFiche: RetenuSansFiche[] = [];
+  try {
+    retenusSansFiche = await lireRetenusSansFiche();
+  } catch (err) {
+    incomplets = true;
+    Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "retenus-sans-fiche" } });
+  }
+
   const compteurs = compteursVides();
+  compteurs["a-envoyer"] += retenusSansFiche.length;
   const etiquetees = personnes.map((p) => {
     const etape: EtapeSuivi = etapeDuSuivi(
       {
@@ -146,5 +161,6 @@ export async function listerApporteursParEtape(
     invitations,
     dossiers,
     motifs,
+    retenusSansFiche,
   };
 }

@@ -1,7 +1,9 @@
 // Bug « Ce rendez-vous n'est rattaché à aucune fiche candidat » (cas NEKKACH, 2026-11-27).
 // Un candidat créé APRÈS son rendez-vous restait orphelin. Le rattachement n'est permis que sur
 // l'adresse CONFIRMÉE par l'API Calendly (jamais la colonne écrite par la route publique), sans
-// téléphone ni nom, sans deviner quand plusieurs fiches existent, sans fiche suspecte.
+// téléphone ni nom. Depuis le 2026-12-07 (PLAN-FICHE-MANQUANTE) la règle est `assurerFicheApporteur` :
+// plusieurs fiches à l'adresse → la plus récente (décision de Will) ; aucune fiche → elle est créée ;
+// fiche suspecte (robot) → jamais candidate, un humain tranche.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -13,8 +15,19 @@ const evtUpdateMany = vi.fn();
 const subFindUnique = vi.fn();
 const subFindMany = vi.fn();
 const logCreate = vi.fn();
+const subCreate = vi.fn();
+const tx = {
+  $executeRaw: async () => 0,
+  submission: {
+    findMany: (...a: unknown[]) => subFindMany(...a),
+    create: (...a: unknown[]) => subCreate(...a),
+  },
+  calendlyEvent: { updateMany: (...a: unknown[]) => evtUpdateMany(...a) },
+  activityLog: { create: (...a: unknown[]) => logCreate(...a) },
+};
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => fn(tx),
     calendlyEvent: {
       findUnique: (...a: unknown[]) => evtFindUnique(...a),
       findMany: (...a: unknown[]) => evtFindMany(...a),
@@ -31,17 +44,16 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string | null) => (e ? `h-${e.trim().toLowerCase()}` : null),
 }));
-vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v }));
+vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string) => v, encryptPii: (v: string) => v }));
+vi.mock("@/lib/rgpd-erase", () => ({ ERASED_PLACEHOLDER: "[effacé]" }));
+vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: vi.fn() }));
 const fetchInvitee = vi.fn();
 vi.mock("../api", () => ({
   fetchCalendlyInvitee: (...a: unknown[]) => fetchInvitee(...a),
 }));
 
-import {
-  rattacherOrphelinsDeLaFiche,
-  rattacherRendezVousOrphelin,
-  trouverFicheDuRendezVous,
-} from "../rattachement-orphelins";
+import { rattacherOrphelinsDeLaFiche } from "../rattachement-orphelins";
+import { assurerFicheApporteur } from "../assurer-fiche-apporteur";
 
 const ADMIN = { adminUserId: "adm_1", libelle: "will@axion-ia.com" };
 const APPORTEUR = { unifiedType: "recrutement", subType: "candidature-commerciale" };
@@ -64,17 +76,18 @@ beforeEach(() => {
   vi.clearAllMocks();
   evtUpdateMany.mockResolvedValue({ count: 1 });
   logCreate.mockResolvedValue({});
+  subCreate.mockResolvedValue({ id: "sub-nouvelle" });
 });
+
+const clic = (id = "evt") =>
+  assurerFicheApporteur(id, { source: "issue", auteur: ADMIN, relireCalendly: true });
 
 describe("clic admin sur un rendez-vous orphelin", () => {
   it("rattache par l'adresse confirmée par l'API (casse ignorée) et l'écrit dans le journal", async () => {
     evtFindUnique.mockResolvedValue(orphelin());
     api(" KARIM.NEKKACH@Exemple.FR ");
     subFindMany.mockResolvedValue([{ id: "sub-1", details: APPORTEUR }]);
-    expect(await rattacherRendezVousOrphelin("evt", ADMIN)).toEqual({
-      ficheId: "sub-1",
-      rattache: true,
-    });
+    expect(await clic()).toEqual({ etat: "rattache", submissionId: "sub-1", critere: "email" });
     expect(subFindMany.mock.calls[0]?.[0].where.contactEmailHash).toBe(
       "h-karim.nekkach@exemple.fr",
     );
@@ -86,11 +99,13 @@ describe("clic admin sur un rendez-vous orphelin", () => {
     expect(logCreate).toHaveBeenCalledWith({
       data: expect.objectContaining({
         adminUserId: "adm_1",
-        action: "rendez_vous.rattachement_auto",
+        action: "rendez_vous.fiche_assuree",
         targetId: "sub-1",
         changes: expect.objectContaining({
-          critere: "email_confirme_calendly",
-          calendlyEventIds: ["evt"],
+          critere: "email",
+          source: "issue",
+          calendlyEventId: "evt",
+          auteur: "will@axion-ia.com",
         }),
       }),
     });
@@ -105,88 +120,92 @@ describe("clic admin sur un rendez-vous orphelin", () => {
         ? [{ id: "fiche-victime", details: APPORTEUR }]
         : [],
     );
-    expect(await rattacherRendezVousOrphelin("evt", ADMIN)).toEqual({
-      ficheId: null,
-      rattache: false,
-    });
-    expect(evtUpdateMany).not.toHaveBeenCalled();
-    expect(logCreate).not.toHaveBeenCalled();
+    const r = await clic();
+    // Une fiche est créée à l'adresse CONFIRMÉE (celle du pirate) ; la victime n'est jamais liée.
+    expect(r).toEqual({ etat: "cree", submissionId: "sub-nouvelle" });
+    expect(subCreate.mock.calls[0]?.[0].data.contactEmailHash).toBe("h-pirate@exemple.fr");
+    expect(evtUpdateMany.mock.calls[0]?.[0].data).toEqual({ linkedSubmissionId: "sub-nouvelle" });
   });
 
-  it("API absente ou en échec : aucun rattachement", async () => {
+  it("API absente ou en échec : aucun rattachement, aucune création", async () => {
     evtFindUnique.mockResolvedValue(orphelin({ inviteeEmail: "karim@exemple.fr" }));
     fetchInvitee.mockResolvedValue({ ok: false, reason: "not_configured" });
-    expect((await rattacherRendezVousOrphelin("evt", ADMIN)).rattache).toBe(false);
+    expect(await clic()).toEqual({ etat: "ignore", motif: "adresse_non_confirmee" });
     expect(subFindMany).not.toHaveBeenCalled();
+    expect(subCreate).not.toHaveBeenCalled();
     expect(evtUpdateMany).not.toHaveBeenCalled();
   });
 
-  it("ne rattache JAMAIS par le téléphone ni par le nom (même téléphone, autre adresse)", async () => {
-    evtFindUnique.mockResolvedValue(
-      orphelin({ inviteeName: "Karim Nekkach", inviteePhone: "0639981234" }),
-    );
+  it("ne rattache JAMAIS par le téléphone (même téléphone, autre adresse)", async () => {
+    evtFindUnique.mockResolvedValue(orphelin({ inviteePhone: "0639981234" }));
     api("relais@indeed.fr");
     subFindMany.mockResolvedValue([]); // aucune fiche à l'adresse relais
-    expect(await rattacherRendezVousOrphelin("evt", ADMIN)).toEqual({
-      ficheId: null,
-      rattache: false,
-    });
-    expect(evtUpdateMany).not.toHaveBeenCalled();
+    const r = await clic();
+    expect(r.etat).toBe("cree"); // une fiche neuve, pas celle qui porte le même téléphone
+    expect(subCreate.mock.calls[0]?.[0].data.contactEmailHash).toBe("h-relais@indeed.fr");
   });
 
-  it("ambiguïté : deux fiches à la même adresse → aucun rattachement", async () => {
+  it("plusieurs fiches à la même adresse : la plus récente (décision de Will, 07/12)", async () => {
     evtFindUnique.mockResolvedValue(orphelin());
     api("karim@exemple.fr");
+    // La base les rend triées par `submittedAt desc` : la première est la plus récente.
     subFindMany.mockResolvedValue([
-      { id: "sub-1", details: APPORTEUR },
-      { id: "sub-2", details: APPORTEUR },
+      { id: "sub-recente", details: APPORTEUR },
+      { id: "sub-ancienne", details: APPORTEUR },
     ]);
-    expect((await rattacherRendezVousOrphelin("evt", ADMIN)).rattache).toBe(false);
-    expect(evtUpdateMany).not.toHaveBeenCalled();
+    expect(await clic()).toEqual({
+      etat: "rattache",
+      submissionId: "sub-recente",
+      critere: "email",
+    });
+    expect(subFindMany.mock.calls[0]?.[0].orderBy).toEqual({ submittedAt: "desc" });
   });
 
-  it("une fiche suspecte n'est jamais candidate", async () => {
+  it("une fiche suspecte n'est jamais candidate : un humain tranche, rien n'est écrit", async () => {
     evtFindUnique.mockResolvedValue(orphelin());
     api("karim@exemple.fr");
     subFindMany.mockResolvedValue([
       { id: "sub-1", details: { ...APPORTEUR, vsl: { suspect: true } } },
     ]);
-    expect((await rattacherRendezVousOrphelin("evt", ADMIN)).rattache).toBe(false);
+    expect(await clic()).toEqual({ etat: "ignore", motif: "fiche_suspecte_a_verifier" });
     expect(evtUpdateMany).not.toHaveBeenCalled();
+    expect(subCreate).not.toHaveBeenCalled();
   });
 
   it("n'écrase jamais un rattachement existant", async () => {
     evtFindUnique.mockResolvedValue(orphelin({ linkedSubmissionId: "deja" }));
-    expect(await rattacherRendezVousOrphelin("evt", ADMIN)).toEqual({
-      ficheId: "deja",
-      rattache: false,
-    });
+    expect(await clic()).toEqual({ etat: "deja_rattache", submissionId: "deja" });
     expect(evtUpdateMany).not.toHaveBeenCalled();
     expect(fetchInvitee).not.toHaveBeenCalled();
   });
 });
 
 describe("l'aperçu n'écrit rien", () => {
-  it("trouve la fiche sans updateMany ni journal", async () => {
+  const apercu = () =>
+    assurerFicheApporteur("evt", {
+      source: "issue",
+      essai: true,
+      creer: false,
+      relireCalendly: true,
+    });
+
+  it("trouve la fiche sans updateMany, sans création ni journal", async () => {
     evtFindUnique.mockResolvedValue(orphelin());
     api("karim@exemple.fr");
     subFindMany.mockResolvedValue([{ id: "sub-1", details: APPORTEUR }]);
-    expect(await trouverFicheDuRendezVous("evt")).toBe("sub-1");
+    expect(await apercu()).toEqual({ etat: "rattache", submissionId: "sub-1", critere: "email" });
     expect(evtUpdateMany).not.toHaveBeenCalled();
+    expect(subCreate).not.toHaveBeenCalled();
     expect(logCreate).not.toHaveBeenCalled();
   });
 
-  it("adresse falsifiée ou ambiguë : rien trouvé", async () => {
-    evtFindUnique.mockResolvedValue(orphelin({ inviteeEmail: "victime@exemple.fr" }));
-    api("pirate@exemple.fr");
-    subFindMany.mockResolvedValue([]);
-    expect(await trouverFicheDuRendezVous("evt")).toBeNull();
+  it("aucune fiche : « sans fiche », et rien n'est créé", async () => {
+    evtFindUnique.mockResolvedValue(orphelin());
     api("karim@exemple.fr");
-    subFindMany.mockResolvedValue([
-      { id: "a", details: APPORTEUR },
-      { id: "b", details: APPORTEUR },
-    ]);
-    expect(await trouverFicheDuRendezVous("evt")).toBeNull();
+    subFindMany.mockResolvedValue([]);
+    expect(await apercu()).toEqual({ etat: "sans_fiche" });
+    expect(subCreate).not.toHaveBeenCalled();
+    expect(evtUpdateMany).not.toHaveBeenCalled();
   });
 });
 

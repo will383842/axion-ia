@@ -61,24 +61,29 @@ function submissionCorrespond(l: Ligne, w: Record<string, unknown>): boolean {
   return detailsCorrespond(l, w["AND"]);
 }
 function evenementCorrespond(l: Ligne, w: Record<string, unknown>): boolean {
-  if (w["id"] !== undefined && l["id"] !== w["id"]) return false;
-  if (w["status"] !== undefined && l["status"] !== w["status"]) return false;
-  if ("linkedSubmissionId" in w && w["linkedSubmissionId"] === null && l["linkedSubmissionId"])
-    return false;
-  if ("linkedJobApplicationId" in w && l["linkedJobApplicationId"]) return false;
-  if (w["inviteeUri"] && !l["inviteeUri"]) return false;
-  if (w["inviteeEmail"] && !l["inviteeEmail"]) return false;
-  const not = w["NOT"] as { inviteeName?: string } | undefined;
-  if (not?.inviteeName && l["inviteeName"] === not.inviteeName) return false;
-  if (Array.isArray(w["OR"])) {
-    const ok = (w["OR"] as Array<Record<string, unknown>>).some((o) =>
-      o["typeRendezVous"]
-        ? l["typeRendezVous"] === o["typeRendezVous"]
-        : String(l["eventTypeName"] ?? "").includes(
-            (o["eventTypeName"] as { contains: string }).contains,
-          ),
-    );
-    if (!ok) return false;
+  for (const [k, v] of Object.entries(w)) {
+    if (v === undefined) continue;
+    if (k === "AND") {
+      if (!(v as Ligne[]).every((c) => evenementCorrespond(l, c))) return false;
+    } else if (k === "OR") {
+      if (!(v as Ligne[]).some((c) => evenementCorrespond(l, c))) return false;
+    } else if (k === "NOT") {
+      if (evenementCorrespond(l, v as Ligne)) return false;
+    } else if (v === null) {
+      if (l[k] != null) return false;
+    } else if (typeof v === "object") {
+      const o = v as Record<string, unknown>;
+      if ("not" in o) {
+        if (o["not"] === null ? l[k] == null : l[k] === o["not"]) return false;
+      } else if ("contains" in o) {
+        if (
+          !String(l[k] ?? "")
+            .toLowerCase()
+            .includes(String(o["contains"]).toLowerCase())
+        )
+          return false;
+      }
+    } else if (l[k] !== v) return false;
   }
   return true;
 }
@@ -111,12 +116,13 @@ vi.mock("@/lib/prisma", () => {
       findMany: vi.fn(
         async (a: {
           where: Record<string, unknown>;
-          orderBy?: { capturedAt?: "asc" | "desc" };
+          orderBy?: { capturedAt?: "asc" | "desc" } | Array<{ capturedAt?: "asc" | "desc" }>;
           take?: number;
         }) => {
           const r = db.evenements.filter((l) => evenementCorrespond(l, a.where));
-          if (a.orderBy?.capturedAt) {
-            const sens = a.orderBy.capturedAt === "desc" ? -1 : 1;
+          const ordre = Array.isArray(a.orderBy) ? a.orderBy[0] : a.orderBy;
+          if (ordre?.capturedAt) {
+            const sens = ordre.capturedAt === "desc" ? -1 : 1;
             r.sort((x, y) => sens * (Number(x["capturedAt"]) - Number(y["capturedAt"])));
           }
           return a.take ? r.slice(0, a.take) : r;
@@ -166,10 +172,7 @@ vi.mock("@/lib/prisma", () => {
 
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { etapeDeLaLigne } from "@/lib/commercial-application/etape-apporteur";
-import {
-  creerFicheDepuisRendezVous,
-  rattraperFichesRendezVousApporteur,
-} from "../fiche-rendez-vous-apporteur";
+import { assurerFicheApporteur, rattraperFichesApporteur } from "../assurer-fiche-apporteur";
 import { preparerIssueApporteur } from "@/features/admin-rendezvous/issue-apporteur-envoi";
 
 const evenement = (surcharge: Ligne = {}): Ligne => ({
@@ -216,18 +219,20 @@ beforeEach(() => {
 });
 
 const creer = () =>
-  creerFicheDepuisRendezVous({
-    eventId: "evt_1",
-    email: "kraft@exemple.fr",
-    nom: "Kraft Bastine",
-    telephone: "+33600000000",
-    reponses: "Votre réseau : dirigeants de PME",
+  assurerFicheApporteur("evt_1", {
+    source: "enrichissement",
+    confirme: {
+      email: "kraft@exemple.fr",
+      nom: "Kraft Bastine",
+      telephone: "+33600000000",
+      reponses: "Votre réseau : dirigeants de PME",
+    },
   });
 
 describe("réservation d'un échange apporteur sans fiche", () => {
   it("crée la fiche candidat apporteur et y rattache le rendez-vous, sans aucun e-mail", async () => {
     const r = await creer();
-    expect(r).toMatchObject({ cree: true });
+    expect(r).toMatchObject({ etat: "cree" });
     expect(db.submissions).toHaveLength(1);
     const f = db.submissions[0]!;
     expect(estApporteur(f["details"])).toBe(true);
@@ -256,22 +261,36 @@ describe("réservation d'un échange apporteur sans fiche", () => {
     await creer();
     db.evenements[0]!["linkedSubmissionId"] = null;
     const r = await creer();
-    expect(r).toMatchObject({ cree: false, motif: "fiche_existante" });
+    expect(r).toMatchObject({ etat: "rattache", critere: "email" });
     expect(db.submissions).toHaveLength(1);
   });
 
   it("une fiche apporteur existe déjà à cette adresse : rattachement seul, aucune création", async () => {
     const f = ficheApporteur("kraft@exemple.fr", "Kraft Bastine");
     db.submissions = [f];
-    expect(await creer()).toMatchObject({ cree: false, motif: "fiche_existante" });
+    expect(await creer()).toMatchObject({ etat: "rattache", submissionId: f["id"] });
     expect(db.submissions).toHaveLength(1);
     expect(db.evenements[0]!["linkedSubmissionId"]).toBe(f["id"]);
   });
 
-  it("même nom, autre adresse (relais Indeed) : rien n'est créé, un humain choisit", async () => {
-    db.submissions = [ficheApporteur("kraftbastine_x@indeedemail.com", "Kraft Bastine")];
-    expect(await creer()).toMatchObject({ cree: false, motif: "meme_nom_a_verifier" });
+  it("même nom, autre adresse (relais Indeed), UNE fiche : rattaché par le nom, rien n'est créé", async () => {
+    const f = ficheApporteur("kraftbastine_x@indeedemail.com", "Kraft Bastine");
+    db.submissions = [f];
+    expect(await creer()).toMatchObject({
+      etat: "rattache",
+      submissionId: f["id"],
+      critere: "nom",
+    });
     expect(db.submissions).toHaveLength(1);
+  });
+
+  it("même nom, autre adresse, DEUX fiches : rien n'est créé, un humain choisit", async () => {
+    db.submissions = [
+      ficheApporteur("kraftbastine_x@indeedemail.com", "Kraft Bastine"),
+      ficheApporteur("kraftbastine_y@indeedemail.com", "Kraft Bastine"),
+    ];
+    expect(await creer()).toEqual({ etat: "ignore", motif: "homonymes_a_verifier" });
+    expect(db.submissions).toHaveLength(2);
     expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
   });
 });
@@ -286,7 +305,7 @@ describe("suite de l'audit (07/10)", () => {
 
   it("une réservation déjà annulée au moment du traitement ne crée aucune fiche", async () => {
     db.evenements[0]!["status"] = "canceled";
-    expect(await creer()).toMatchObject({ cree: false, motif: "annule" });
+    expect(await creer()).toEqual({ etat: "ignore", motif: "annule" });
     expect(db.submissions).toHaveLength(0);
     expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
   });
@@ -303,21 +322,19 @@ describe("suite de l'audit (07/10)", () => {
 
 describe("relecture de a1 (07/10)", () => {
   it("le verrou passe par `$executeRaw` (le `$queryRaw` de Prisma 5.22 lève sur `void`)", async () => {
-    expect(await creer()).toMatchObject({ cree: true });
+    expect(await creer()).toMatchObject({ etat: "cree" });
     expect(db.submissions).toHaveLength(1);
   });
 
-  it("nom d'un seul mot (relais Indeed possible) : aucune fiche, rattachement à la main", async () => {
-    const r = await creerFicheDepuisRendezVous({
-      eventId: "evt_1",
-      email: "kraft@exemple.fr",
-      nom: "Kraft",
-      telephone: null,
-      reponses: null,
+  it("nom d'un seul mot : la fiche est créée (la garde anti-doublon est l'adresse) et marquée à vérifier", async () => {
+    const r = await assurerFicheApporteur("evt_1", {
+      source: "enrichissement",
+      confirme: { email: "kraft@exemple.fr", nom: "Kraft", telephone: null, reponses: null },
     });
-    expect(r).toMatchObject({ cree: false, motif: "nom_a_verifier" });
-    expect(db.submissions).toHaveLength(0);
-    expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
+    expect(r).toMatchObject({ etat: "cree" });
+    expect(db.submissions).toHaveLength(1);
+    expect(db.submissions[0]!["details"]).toMatchObject({ nomAVerifier: true });
+    expect(db.evenements[0]!["linkedSubmissionId"]).toBe(db.submissions[0]!["id"]);
   });
 
   it("rattrapage : nom et téléphone CONFIRMÉS par Calendly, jamais ceux de la ligne", async () => {
@@ -334,7 +351,7 @@ describe("relecture de a1 (07/10)", () => {
         },
       }),
     ];
-    await rattraperFichesRendezVousApporteur();
+    await rattraperFichesApporteur();
     expect(db.submissions[0]).toMatchObject({
       contactName: "Kraft Bastine",
       contactPhone: "+33611111111",
@@ -352,7 +369,8 @@ describe("relecture de a1 (07/10)", () => {
       }),
     );
     db.evenements = [...anciennes, evenement()];
-    const bilan = await rattraperFichesRendezVousApporteur();
+    // Lot de 1 : le plus RÉCENT d'abord, les anciennes lignes ne le bloquent pas.
+    const bilan = await rattraperFichesApporteur({ lot: 1 });
     expect(bilan.crees).toBe(1);
     expect(db.evenements.find((e) => e["id"] === "evt_1")!["linkedSubmissionId"]).toBeTruthy();
   });
@@ -360,18 +378,16 @@ describe("relecture de a1 (07/10)", () => {
 
 describe("création DEMANDÉE dans la console (cas « Krafft », 07/10)", () => {
   const creerManuel = (email = "babak@exemple.fr", nom: string | null = "Krafft") =>
-    creerFicheDepuisRendezVous({
-      eventId: "evt_1",
-      email,
-      nom,
-      telephone: "+33600000000",
-      reponses: null,
-      manuel: { adminId: "adm_1" },
+    assurerFicheApporteur("evt_1", {
+      source: "console",
+      auteur: { adminUserId: "adm_1", libelle: "adm_1" },
+      forcerSiHomonymes: true,
+      confirme: { email, nom, telephone: "+33600000000", reponses: null },
     });
 
-  it("nom d'un seul mot : un humain a confirmé → la fiche est créée et rattachée, sans e-mail", async () => {
+  it("nom d'un seul mot : la fiche est créée et rattachée, sans e-mail", async () => {
     const r = await creerManuel();
-    expect(r).toMatchObject({ cree: true });
+    expect(r).toMatchObject({ etat: "cree" });
     expect(db.submissions).toHaveLength(1);
     expect(db.submissions[0]!["details"]).toMatchObject({
       origine: "rendez-vous-apporteur",
@@ -381,19 +397,22 @@ describe("création DEMANDÉE dans la console (cas « Krafft », 07/10)", () => 
     expect(enqueueEmail).not.toHaveBeenCalled();
   });
 
-  it("même nom, autre adresse : l'humain a cherché, la création passe", async () => {
-    db.submissions = [ficheApporteur("krafft_x@indeedemail.com", "Krafft")];
-    expect(await creerManuel()).toMatchObject({ cree: true });
-    expect(db.submissions).toHaveLength(2);
+  it("homonymes au nom : l'humain a cherché, la création passe (forcerSiHomonymes)", async () => {
+    db.submissions = [
+      ficheApporteur("krafft_x@indeedemail.com", "Krafft Babak"),
+      ficheApporteur("krafft_y@indeedemail.com", "Krafft Babak"),
+    ];
+    expect(await creerManuel("babak@exemple.fr", "Babak Krafft")).toMatchObject({ etat: "cree" });
+    expect(db.submissions).toHaveLength(3);
   });
 
-  it("🔴 une fiche existe à la MÊME adresse : rien n'est créé NI rattaché d'office", async () => {
+  it("une fiche existe à la MÊME adresse : le rendez-vous y est rattaché, rien n'est créé", async () => {
     const f = ficheApporteur("babak@exemple.fr", "Babak Krafft");
     db.submissions = [f];
     const r = await creerManuel();
-    expect(r).toMatchObject({ cree: false, motif: "fiche_existante", submissionId: f["id"] });
+    expect(r).toMatchObject({ etat: "rattache", submissionId: f["id"], critere: "email" });
     expect(db.submissions).toHaveLength(1);
-    expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
+    expect(db.evenements[0]!["linkedSubmissionId"]).toBe(f["id"]);
   });
 });
 
@@ -420,17 +439,18 @@ describe("rattrapage des rendez-vous déjà en base", () => {
         id: "evt_forge",
         inviteeEmail: "victime@x.fr",
         inviteeName: "Victor Forge",
-        rawPayload: { invitee: { email: "autre@x.fr", name: "Victor Forge" } },
+        // Capturée par la route publique, jamais rafraîchie par l'API : ne prouve rien.
+        rawPayload: { _ipHash: "h", invitee: { email: "victime@x.fr", name: "Victor Forge" } },
       }),
     ];
-    const bilan = await rattraperFichesRendezVousApporteur();
+    const bilan = await rattraperFichesApporteur();
     expect(bilan.crees).toBe(1);
     expect(db.submissions).toHaveLength(1);
     expect(db.evenements.find((e) => e["id"] === "evt_1")!["linkedSubmissionId"]).toBe(
       db.submissions[0]!["id"],
     );
     // Rejeu : rien de plus.
-    expect((await rattraperFichesRendezVousApporteur()).crees).toBe(0);
+    expect((await rattraperFichesApporteur()).crees).toBe(0);
     expect(db.submissions).toHaveLength(1);
     expect(enqueueEmail).not.toHaveBeenCalled();
   });
