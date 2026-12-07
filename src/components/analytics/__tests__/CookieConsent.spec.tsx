@@ -519,8 +519,10 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     expect(versLaRoute()).toHaveLength(1);
   });
 
-  it("le bandeau annonce la mesure de la provenance des campagnes", () => {
+  it("le bandeau annonce la mesure de votre provenance (page, canal, campagne)", () => {
     render(<CookieConsent />);
-    expect(banner()?.textContent).toMatch(/mesure de la provenance des campagnes/);
+    expect(banner()?.textContent).toMatch(
+      /mesure de votre provenance \(page d'arrivée, canal, campagne\)/,
+    );
   });
 });

@@ -55,6 +55,7 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { Link } from "@/i18n/navigation";
 import { trackFunnel } from "@/lib/tracking";
 import { UTM_KEYS } from "@/lib/utm";
+import { CHEMIN_PRIVE_SOURCE, SEGMENT_JETON_SOURCE, cheminArriveeEstPublic } from "@/lib/arrivee";
 
 // 🔴 v2 (2026-10-10, RGPD). La v1 a été posée par un bandeau qui ne nommait QUE
 // Microsoft Clarity ; le pixel Meta est arrivé le 2026-09-03 (PR 963) sans changer
@@ -320,7 +321,7 @@ export const SCRIPT_AVANT_HYDRATATION = [
   `function prov(){try{if(window[${JSON.stringify(DRAPEAU_PROVENANCE)}])return;var q=new URLSearchParams(location.search),o={},n=0,C=${JSON.stringify(UTM_KEYS)};`,
   "for(var j=0;j<C.length;j++){var x=q.get(C[j]);if(x){o[C[j]]=x;n++}}",
   // C7a : page d'arrivée (chemin seul) et HÔTE du référent seul ; jamais la requête ni l'adresse entière.
-  "var pa=location.pathname;if(pa&&pa.length<=300){o.pa=pa;n++}try{if(document.referrer){var rh=new URL(document.referrer).hostname;if(rh)o.rh=rh}}catch(e){}",
+  `var pa=location.pathname;if(pa&&pa.length<=300&&!new RegExp(${JSON.stringify(CHEMIN_PRIVE_SOURCE)},"i").test(pa)&&!new RegExp(${JSON.stringify(SEGMENT_JETON_SOURCE)}).test(pa)){o.pa=pa;n++;try{if(document.referrer){var rh=new URL(document.referrer).hostname;if(rh)o.rh=rh}}catch(e){}}`,
   `if(!n)return;window[${JSON.stringify(DRAPEAU_PROVENANCE)}]=true;fetch(${JSON.stringify(ROUTE_PROVENANCE)},{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o),credentials:"same-origin",keepalive:true}).catch(function(){})}catch(e){}}`,
   'var bs=el.querySelectorAll("[data-consent]");',
   'for(var i=0;i<bs.length;i++){(function(b){b.addEventListener("click",function(){poser(b.getAttribute("data-consent"))})})(bs[i])}',
@@ -351,13 +352,16 @@ export function envoyerProvenanceApresAccord(): void {
     }
     // C7a — page d'arrivée (chemin seul, sans requête) et HÔTE du référent seul. Le serveur les
     // ignore tant que `PROSPECTS_ARRIVEE_ENABLED` est éteint.
+    // Page privée ou porteuse d'un jeton (portail, espace-formateur…) : ni `pa` ni `rh`.
     const pa = window.location.pathname;
-    if (pa && pa.length <= 300) utm["pa"] = pa;
-    try {
-      const rh = document.referrer ? new URL(document.referrer).hostname : "";
-      if (rh) utm["rh"] = rh;
-    } catch {
-      // Référent illisible : pas de `rh`.
+    if (pa && pa.length <= 300 && cheminArriveeEstPublic(pa, null)) {
+      utm["pa"] = pa;
+      try {
+        const rh = document.referrer ? new URL(document.referrer).hostname : "";
+        if (rh) utm["rh"] = rh;
+      } catch {
+        // Référent illisible : pas de `rh`.
+      }
     }
     if (Object.keys(utm).length === 0) return;
     w[DRAPEAU_PROVENANCE] = true;
@@ -509,11 +513,11 @@ export function CookieConsent() {
             >
               {avecMeta
                 ? isFr
-                  ? "Plausible (anonyme, UE, sans cookie) est toujours actif. Acceptez-vous en plus le pixel Meta (mesure de la campagne Facebook et reciblage, cookies _fbp et _fbc, transfert UE vers les USA sous clauses types), Microsoft Clarity (heatmaps et replay anonymisés) et la mesure de la provenance des campagnes ? "
-                  : "Plausible (anonymous, EU, cookie-less) is always active. Do you also accept the Meta pixel (Facebook campaign measurement and retargeting, _fbp and _fbc cookies, EU to US transfer under SCC), Microsoft Clarity (anonymized heatmaps and replay) and campaign-origin measurement? "
+                  ? "Plausible (anonyme, UE, sans cookie) est toujours actif. Acceptez-vous en plus le pixel Meta (mesure de la campagne Facebook et reciblage, cookies _fbp et _fbc, transfert UE vers les USA sous clauses types), Microsoft Clarity (heatmaps et replay anonymisés) et la mesure de votre provenance (page d'arrivée, type de site d'origine, campagne), rattachée à votre demande si vous nous contactez ? "
+                  : "Plausible (anonymous, EU, cookie-less) is always active. Do you also accept the Meta pixel (Facebook campaign measurement and retargeting, _fbp and _fbc cookies, EU to US transfer under SCC), Microsoft Clarity (anonymized heatmaps and replay) and measurement of your origin (arrival page, type of referring site, campaign), attached to your request if you contact us? "
                 : isFr
-                  ? "Plausible (anonyme, sans cookie) reste actif. Acceptez-vous Microsoft Clarity (replay anonymisé, UE → US sous SCC) et la mesure de la provenance des campagnes ? "
-                  : "Plausible (anonymous, cookie-less) stays on. Do you accept Microsoft Clarity (anonymized replay, EU → US under SCC) and campaign-origin measurement? "}
+                  ? "Plausible (anonyme) reste actif. Acceptez-vous Clarity (replay anonymisé) et la mesure de votre provenance (page d'arrivée, canal, campagne), liée à votre demande ? "
+                  : "Plausible (anonymous, cookie-less) stays on. Do you accept Clarity (anonymized replay) and measurement of your origin (arrival page, channel, campaign), attached to your request? "}
               <Link
                 href="/cookies"
                 className="text-terracotta-deep hover:text-terracotta underline"
