@@ -16,7 +16,8 @@ import * as Sentry from "@sentry/nextjs";
 
 import { lireSuiviInvitationListe } from "@/features/commercial-application/invitation-apporteur";
 import { lireDossiersApporteurListe } from "@/features/commercial-application/etape-apporteur-liste";
-import { listRendezVousDeFiche } from "@/features/admin-rendezvous/queries";
+import { listRendezVousDeLaPersonne } from "@/features/admin-rendezvous/queries";
+import { echangeAOuvrir } from "@/features/admin-rendezvous/echange-a-ouvrir";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { peutEngager } from "@/server/auth/habilitations";
 import {
@@ -70,14 +71,13 @@ export async function BandeauProchaineEtape({
   );
 
   const admin = peutEngager(role, "contresigner") && peutVoirLesAppels(role);
-  // L'action d'ouverture part d'un échange rattaché : on ne le cherche que si le geste est possible.
+  // L'action d'ouverture part d'un échange rattaché — à n'importe quelle ligne de la même personne ;
+  // on ne le cherche que si le geste est possible.
   let echangeId: string | null = null;
   if (etape.type === "retenu-sans-contrat" && admin) {
     try {
-      const rdvs = await listRendezVousDeFiche(submissionId);
-      echangeId =
-        rdvs.find((r) => r.source === "calendly" && r.status !== "canceled")?.sourceRecordId ??
-        null;
+      const rdvs = await listRendezVousDeLaPersonne(submissionId);
+      echangeId = echangeAOuvrir(rdvs);
     } catch (err) {
       Sentry.captureException(err, { tags: { ecran: "fiche-apporteur", etape: "bandeau-rdv" } });
     }

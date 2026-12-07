@@ -13,7 +13,11 @@ vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: {
-      findUnique: vi.fn(async () => ({ id: "evt_1", linkedSubmissionId: "sub_1" })),
+      findUnique: vi.fn(async () => ({
+        id: "evt_1",
+        linkedSubmissionId: "sub_1",
+        typeRendezVous: "apporteur",
+      })),
     },
     apporteurReseau: { findUnique: vi.fn(async () => null) },
     activityLog: { create: vi.fn(async () => ({})) },

@@ -27,6 +27,7 @@ import { renderEmailTemplate } from "@/lib/email/templates";
 import { enqueueEmail } from "@/server/queue/queues";
 import { decryptPii, isDecryptedEmailUsable } from "@/lib/pii-crypto";
 import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } from "./transitions";
+import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
@@ -259,6 +260,8 @@ const singleIdSchema = z.object({ id: z.string().uuid() });
 export interface ResultatGeste {
   ok: boolean;
   relancesRetirees?: number;
+  /** Pourquoi le geste est refusé, quand l'administrateur doit le lire (dossier apporteur ouvert). */
+  message?: string;
 }
 
 async function geste(
@@ -274,6 +277,19 @@ async function geste(
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
+  // 🔑 « Sans suite » : même refus que « Non retenu » — un dossier d'apporteur ouvert (contrat en
+  // cours ou signé) se ferme depuis sa fiche apporteur, jamais par un classement. Contrôle APRÈS la
+  // session (jamais de lecture de la base pour un appel non connecté) ; si la lecture échoue, on ne
+  // classe pas non plus (mieux vaut un refus qu'un contrat orphelin).
+  if (transition === "sans-suite") {
+    try {
+      const refus = await refusSiDossierOuvert(parsed.data.id);
+      if (refus) return { ok: false, message: refus };
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "sans-suite", step: "dossier-ouvert" } });
+      return { ok: false, message: "Le contrôle du dossier a échoué. Réessayez dans un instant." };
+    }
+  }
   const res = await appliquerTransition(parsed.data.id, transition, session.userId);
   return { ok: res.ok, relancesRetirees: res.relancesRetirees };
 }
