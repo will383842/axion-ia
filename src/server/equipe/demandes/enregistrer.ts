@@ -77,7 +77,7 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
 export async function enregistrerDemandePage(
   args: ArgsEnregistrerDemandePage,
   maintenant: Date = new Date(),
-): Promise<{ informe: boolean }> {
+): Promise<{ informe: boolean; avecCoordonnees: boolean }> {
   const { membre, submissionId, siret } = args;
 
   const [interrupteurInformer, etat, opposeCollaborateur] = await Promise.all([
@@ -123,14 +123,17 @@ export async function enregistrerDemandePage(
     } catch (err) {
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
-    return { informe: ligne.transmiseAt !== null };
+    return { informe: ligne.transmiseAt !== null, avecCoordonnees };
   } catch (err) {
     if (codeErreur(err) !== "P2002") throw err;
     // Deuxième appel pour la même demande : aucune seconde ligne.
     const existante = await prisma.teamMemberDemande.findUnique({
       where: { submissionId },
-      select: { transmiseAt: true },
+      select: { transmiseAt: true, informe: true },
     });
-    return { informe: existante?.transmiseAt != null };
+    return {
+      informe: existante?.transmiseAt != null,
+      avecCoordonnees: existante?.informe === "avec_coordonnees",
+    };
   }
 }

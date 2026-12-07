@@ -85,6 +85,7 @@ import { submitContactEquipeAction } from "../actions-equipe";
 // Lundi 7 décembre 2026, 10 h 05 à Paris.
 const LUNDI_10H05 = new Date(Date.UTC(2026, 11, 7, 9, 5));
 const LUNDI_17H30 = new Date(Date.UTC(2026, 11, 7, 16, 30));
+const LUNDI_14H = new Date(Date.UTC(2026, 11, 7, 13, 0));
 const ETAT = { ok: false as const, error: "" };
 
 function formulaire(extra: Record<string, string> = {}): FormData {
@@ -123,7 +124,7 @@ beforeEach(() => {
   h.membreUnique.mockResolvedValue({
     categoryAnswers: { commun: { presenteeComme: "collaboratrice" } },
   });
-  h.enregistrer.mockResolvedValue({ informe: false });
+  h.enregistrer.mockResolvedValue({ informe: false, avecCoordonnees: false });
 });
 
 describe("jour du rappel [DEM-1h]", () => {
@@ -137,9 +138,9 @@ describe("jour du rappel [DEM-1h]", () => {
     expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 7 décembre");
   });
 
-  it("fenêtre ouverte (personne informée), message à 17 h 30 : demain / mardi 8 décembre", async () => {
+  it("fenêtre ouverte (avec coordonnées), message à 17 h 30 : demain / mardi 8 décembre", async () => {
     h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_17H30 });
-    h.enregistrer.mockResolvedValue({ informe: true });
+    h.enregistrer.mockResolvedValue({ informe: true, avecCoordonnees: true });
     const r = await submitContactEquipeAction(
       "marie-lyon",
       ETAT,
@@ -147,6 +148,31 @@ describe("jour du rappel [DEM-1h]", () => {
     );
     expect(r.ok && r.equipe?.rappelJour).toBe("demain");
     expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("mardi 8 décembre");
+  });
+
+  it("demande avec coordonnées, pas encore transmise (cas réel à la réception) : la fenêtre de 4 h compte, lundi 14 h → demain", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_14H });
+    h.enregistrer.mockResolvedValue({ informe: false, avecCoordonnees: true });
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    // Fenêtre de la personne jusqu'à 18 h, puis 2 h ouvrées d'Axion-IA.com : mardi 10 h.
+    expect(r.ok && r.equipe?.rappelJour).toBe("demain");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("mardi 8 décembre");
+  });
+
+  it("personne informée SANS coordonnées : aucune fenêtre, lundi 14 h → aujourd'hui", async () => {
+    h.submissionCreate.mockResolvedValue({ id: "sub-1", submittedAt: LUNDI_14H });
+    h.enregistrer.mockResolvedValue({ informe: true, avecCoordonnees: false });
+    const r = await submitContactEquipeAction(
+      "marie-lyon",
+      ETAT,
+      formulaire({ rappelSouhaite: "on" }),
+    );
+    expect(r.ok && r.equipe?.rappelJour).toBe("aujourd'hui");
+    expect(h.enqueueEmail.mock.calls[0]![3].equipe.rappelLe).toBe("lundi 7 décembre");
   });
 
   it("sans souhait de rappel : aucun jour promis", async () => {

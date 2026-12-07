@@ -68,7 +68,7 @@ beforeEach(() => {
 describe("enregistrerDemandePage [E2]", () => {
   it("crée une ligne : motif, SIREN, avenant ; fenetreFinAt jamais posé ; informe vaut false", async () => {
     const r = await enregistrerDemandePage(args());
-    expect(r).toEqual({ informe: false });
+    expect(r).toEqual({ informe: false, avecCoordonnees: true });
     expect(h.create).toHaveBeenCalledTimes(1);
     const data = h.create.mock.calls[0]![0].data;
     expect(data).toMatchObject({
@@ -102,19 +102,28 @@ describe("enregistrerDemandePage [E2]", () => {
 
   it("deuxième appel pour la même demande : P2002 absorbé, aucune seconde ligne", async () => {
     h.create.mockRejectedValueOnce({ code: "P2002" });
-    h.findUnique.mockResolvedValue({ transmiseAt: null });
-    expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
+    h.findUnique.mockResolvedValue({ transmiseAt: null, informe: "avec_coordonnees" });
+    expect(await enregistrerDemandePage(args())).toEqual({
+      informe: false,
+      avecCoordonnees: true,
+    });
     expect(h.findUnique).toHaveBeenCalledWith({
       where: { submissionId: "11111111-1111-4111-8111-111111111111" },
-      select: { transmiseAt: true },
+      select: { transmiseAt: true, informe: true },
     });
     expect(h.evenement).not.toHaveBeenCalled();
   });
 
   it("après P2002, une ligne déjà transmise rend informe: true", async () => {
     h.create.mockRejectedValueOnce({ code: "P2002" });
-    h.findUnique.mockResolvedValue({ transmiseAt: new Date() });
-    expect(await enregistrerDemandePage(args())).toEqual({ informe: true });
+    h.findUnique.mockResolvedValue({
+      transmiseAt: new Date(),
+      informe: "sans_coordonnees_deja_suivie",
+    });
+    expect(await enregistrerDemandePage(args())).toEqual({
+      informe: true,
+      avecCoordonnees: false,
+    });
   });
 
   it("une autre erreur d'écriture remonte", async () => {

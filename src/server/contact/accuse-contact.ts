@@ -116,7 +116,7 @@ async function equipeDepuisLaDemande(
   try {
     const d = await prisma.teamMemberDemande.findUnique({
       where: { submissionId },
-      select: { memberId: true, rappelSouhaite: true, transmiseAt: true },
+      select: { memberId: true, rappelSouhaite: true, transmiseAt: true, informe: true },
     });
     if (!d) return undefined;
     const m = await prisma.teamMember.findUnique({
@@ -126,10 +126,11 @@ async function equipeDepuisLaDemande(
     if (!m || !m.firstName) return undefined;
     const a = accordDe({ categoryAnswers: m.categoryAnswers });
     const informe = d.transmiseAt !== null;
-    // [DEM-1h] Le jour promis part de la réception de la demande, pas de l'envoi différé.
+    // [DEM-1h] Le jour promis part de la réception de la demande, pas de l'envoi différé. La fenêtre
+    // de 4 h compte pour une demande AVEC coordonnées, transmise ou pas encore (jamais pour #17).
     const rappelLe =
       d.rappelSouhaite && (await fenetreRappelAllumee())
-        ? jourRappelEmail(instantRappelAxion(recueAt, informe))
+        ? jourRappelEmail(instantRappelAxion(recueAt, d.informe === "avec_coordonnees"))
         : undefined;
     return {
       prenom: m.firstName,

@@ -52,8 +52,12 @@ const demande = () => ({
   submittedAt: RECUE,
 });
 
-function ligne(o: { rappelSouhaite: boolean; transmiseAt: Date | null }) {
-  h.demande.mockResolvedValue({ memberId: "m-1", ...o });
+function ligne(o: { rappelSouhaite: boolean; transmiseAt: Date | null; informe?: string }) {
+  h.demande.mockResolvedValue({
+    memberId: "m-1",
+    informe: o.transmiseAt ? "avec_coordonnees" : "non_envoye_interrupteur",
+    ...o,
+  });
 }
 
 beforeEach(() => {
@@ -89,6 +93,26 @@ describe("jour du rappel dans l'accusé différé", () => {
     ligne({ rappelSouhaite: true, transmiseAt: RECUE });
     await envoyerAccuseDiffere(SUB);
     expect(equipeEnvoye().rappelLe).toBe("mardi 8 décembre");
+  });
+
+  it("avec coordonnées, #7 pas encore parti à l'envoi de l'accusé : la fenêtre compte, lundi 14 h → mardi 8 décembre", async () => {
+    h.findUnique.mockResolvedValue({
+      ...demande(),
+      submittedAt: new Date(Date.UTC(2026, 11, 7, 13, 0)),
+    });
+    ligne({ rappelSouhaite: true, transmiseAt: null, informe: "avec_coordonnees" });
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelLe).toBe("mardi 8 décembre");
+  });
+
+  it("personne informée SANS coordonnées : aucune fenêtre, lundi 14 h → lundi 7 décembre", async () => {
+    h.findUnique.mockResolvedValue({
+      ...demande(),
+      submittedAt: new Date(Date.UTC(2026, 11, 7, 13, 0)),
+    });
+    ligne({ rappelSouhaite: true, transmiseAt: RECUE, informe: "sans_coordonnees_deja_suivie" });
+    await envoyerAccuseDiffere(SUB);
+    expect(equipeEnvoye().rappelLe).toBe("lundi 7 décembre");
   });
 
   it("sans souhait de rappel : aucun jour", async () => {

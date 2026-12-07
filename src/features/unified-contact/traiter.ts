@@ -360,8 +360,11 @@ export async function traiterContactUnifie(
     let rappelLe: string | undefined;
     if (equipe) {
       let informe = false;
+      // [DEM-1h] La fenêtre de 4 h de la personne s'ouvre pour une demande AVEC coordonnées (#7) ;
+      // à la réception, rien n'est encore transmis : `informe` ne peut pas en tenir lieu.
+      let avecCoordonnees = false;
       try {
-        ({ informe } = await enregistrerDemandePage({
+        ({ informe, avecCoordonnees } = await enregistrerDemandePage({
           submissionId: submission.id,
           membre: {
             id: equipe.memberId,
@@ -385,7 +388,7 @@ export async function traiterContactUnifie(
       issueEquipe = { prenom: equipe.prenom, informe, avecCoordonnees: false, rappelSouhaite };
       // [DEM-1h] Interrupteur éteint (ou illisible) : textes actuels, aucun jour promis.
       if (rappelSouhaite && (await fenetreRappelAllumee())) {
-        const quand = instantRappelAxion(submission.submittedAt, informe);
+        const quand = instantRappelAxion(submission.submittedAt, avecCoordonnees);
         issueEquipe.rappelJour = jourRappelEcran(quand, submission.submittedAt);
         rappelLe = jourRappelEmail(quand);
       }
