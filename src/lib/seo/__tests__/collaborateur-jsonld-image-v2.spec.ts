@@ -68,9 +68,12 @@ describe("ImageObject du portrait (fiche v2)", () => {
       creditText: "Camille / Axion-IA.com",
       copyrightNotice: "© Camille. Photo publiée par Axion-IA.com avec son accord.",
       representativeOfPage: true,
-      dateCreated: D.toISOString(),
       contentLocation: { "@type": "City", name: "Lyon", containedInPlace: expect.any(Object) },
     });
+  });
+
+  it("pas de dateCreated : la date de consentement n'est pas celle de la prise de vue", () => {
+    expect(personne(membre()).image).not.toHaveProperty("dateCreated");
   });
 
   it("ni license, ni acquireLicensePage, ni creator", () => {

@@ -1,4 +1,4 @@
-// C3 : l'index des plans du site liste images-equipe.xml seulement s'il y a ≥ 1 fiche indexable avec photo ;
+// C3 : l'index des plans du site liste toujours images-equipe.xml (Williams y figure même sans membre publié) ;
 // le bloc « pages » suit la fiche la plus récemment modifiée, sans jamais aller dans le futur.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,15 +73,15 @@ beforeEach(() => {
 });
 
 describe("sitemap-index.xml et les images de l'équipe", () => {
-  it("0 fiche indexable → images-equipe.xml NON listé", async () => {
-    expect(await (await GET()).text()).not.toContain("/sitemaps/images-equipe.xml");
+  it("0 fiche indexable → images-equipe.xml quand même listé (portrait de Williams)", async () => {
+    expect(await (await GET()).text()).toContain("/sitemaps/images-equipe.xml");
   });
 
-  it("lecture en échec → NON listé, l'index reste servi", async () => {
+  it("lecture en échec → toujours listé, l'index reste servi", async () => {
     h.casse = true;
     const r = await GET();
     expect(r.status).toBe(200);
-    expect(await r.text()).not.toContain("/sitemaps/images-equipe.xml");
+    expect(await r.text()).toContain("/sitemaps/images-equipe.xml");
   });
 
   it("≥ 1 fiche indexable → listé, <lastmod> = fiche la plus récente", async () => {
