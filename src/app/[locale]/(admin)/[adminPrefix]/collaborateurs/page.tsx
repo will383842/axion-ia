@@ -14,6 +14,7 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PointCarteSwitch } from "@/components/admin/collaborateurs/PointCarteSwitch";
 import { EtatInterrupteursEquipe } from "@/components/admin/collaborateurs/EtatInterrupteursEquipe";
 import { ReglagePagesExemple } from "@/components/admin/collaborateurs/ReglagePagesExemple";
+import { compterPostsARetirer } from "@/server/equipe/posts/lecture";
 import { CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 import {
   InvitationsQuestionnaire,
@@ -71,6 +72,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
 
   let membres: Awaited<ReturnType<typeof lire>> | null = null;
   let aValider = 0;
+  const postsARetirer = await compterPostsARetirer();
   let invitations: LigneInvitation[] = [];
   try {
     membres = await lire(categorie, statut);
@@ -116,6 +118,11 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
           À valider : <strong>{aValider}</strong>
         </Link>
       </p>
+      {postsARetirer > 0 ? (
+        <p className="mb-4" data-pastille="posts-a-retirer">
+          <AdminBadge tone="warning">Posts à retirer : {postsARetirer}</AdminBadge>
+        </p>
+      ) : null}
       <form method="get" className="mb-4 flex flex-wrap gap-3">
         <select name="categorie" defaultValue={categorie ?? ""} aria-label="Catégorie">
           <option value="">Toutes les catégories</option>

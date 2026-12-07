@@ -28,6 +28,8 @@ import {
 import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
+import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
 
@@ -122,6 +124,10 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
   const pagesEquipe =
     onglet.cle === "actifs" ? await lirePagesEquipeDesApporteurs(lignes.map((l) => l.id)) : {};
 
+  // [CON-2c] Envoi groupé : cases et bouton visibles seulement si l'interrupteur est allumé.
+  const groupe =
+    onglet.cle === "actifs" && (await interrupteurEquipeActif(CLES_EQUIPE.invitationGroupee));
+
   const enCours = ["dossier_en_cours", "a_verifier", "a_completer"] as const;
   return (
     <AdminPageShell width="wide">
@@ -135,6 +141,14 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         {sp.retrait ? (
           <p role="status" className="admin-alert admin-alert-success">
             {sp.retrait.slice(0, 400)}
+          </p>
+        ) : null}
+        {sp.groupe && sp.message ? (
+          <p
+            role={sp.groupe === "ok" ? "status" : "alert"}
+            className={`admin-alert ${sp.groupe === "ok" ? "admin-alert-success" : "admin-alert-error"}`}
+          >
+            {sp.message.slice(0, 600)}
           </p>
         ) : null}
         <div className="grid grid-cols-2 gap-[var(--space-admin-3)] md:grid-cols-4">
@@ -223,6 +237,11 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             <table className="w-full text-left text-[length:var(--text-admin-sm)]">
               <thead className="bg-[color:var(--color-admin-surface-sunken)]">
                 <tr>
+                  {groupe ? (
+                    <th className={enTete}>
+                      <span className="sr-only">Sélection pour l&apos;invitation</span>
+                    </th>
+                  ) : null}
                   <th className={enTete}>Apporteur</th>
                   <th className={enTete}>État</th>
                   <th className={`${enTete} text-right`}>Pièces à juger</th>
@@ -238,6 +257,17 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
               <tbody>
                 {lignes.map((a) => (
                   <tr key={a.id} className="border-t border-[color:var(--color-admin-border)]">
+                    {groupe ? (
+                      <td className={cellule}>
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={a.id}
+                          form="invitation-groupee"
+                          aria-label={`Inviter ${a.nom}`}
+                        />
+                      </td>
+                    ) : null}
                     <td className={cellule}>
                       <Link
                         href={`${base}/${a.id}`}
@@ -289,6 +319,23 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
             </table>
           </div>
         )}
+        {groupe && lignes.length > 0 ? (
+          <form
+            id="invitation-groupee"
+            action={envoyerInvitationsSelectionFormAction}
+            className="flex flex-col gap-[var(--space-admin-2)]"
+          >
+            <input type="hidden" name="adminPrefix" value={adminPrefix} />
+            <p className="text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg-muted)]">
+              50 personnes au plus par envoi ; les e-mails partent à raison de 10 par heure.
+            </p>
+            <div>
+              <button type="submit" className="admin-button-secondary">
+                Envoyer l&apos;invitation à la sélection
+              </button>
+            </div>
+          </form>
+        ) : null}
         <AdminPagination
           page={page}
           totalPages={pages}
