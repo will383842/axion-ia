@@ -14,3 +14,15 @@ export function echangeAOuvrir(
     )?.sourceRecordId ?? null
   );
 }
+
+/**
+ * L'échange que le bandeau ET la liste ouvrent pour un retenu sans contrat : l'échange noté
+ * « retenu » (celui de la liste, `suivi.echangeRetenuId`) quand il existe ; sinon seulement,
+ * le premier échange apporteur non annulé.
+ */
+export async function echangeDuBandeau(
+  echangeRetenuId: string | null | undefined,
+  chargerRdvs: () => Promise<Parameters<typeof echangeAOuvrir>[0]>,
+): Promise<string | null> {
+  return echangeRetenuId ?? echangeAOuvrir(await chargerRdvs());
+}

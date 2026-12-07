@@ -61,7 +61,7 @@ describe("BoutonContratLigne", () => {
     await screen.findByText(/Aperçu : Votre contrat/);
     expect(apercu).toHaveBeenCalledWith({ calendlyEventId: "evt_9" });
     expect(envoyer).not.toHaveBeenCalled();
-    fireEvent.click(await screen.findByRole("button", { name: /Confirmer/ }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!);
     await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
     expect(envoyer).toHaveBeenCalledWith({ calendlyEventId: "evt_9" });
   });
@@ -84,7 +84,7 @@ describe("BoutonContratLigne", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Envoyer le contrat" }));
     fireEvent.click(await screen.findByRole("button", { name: "Voir l'aperçu de l'e-mail" }));
-    fireEvent.click(await screen.findByRole("button", { name: /Confirmer/ }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!);
     await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
     const zone = await screen.findByTestId("annonce-contrat-liste");
     await waitFor(() => expect(zone.textContent).toContain("Dossier ouvert. Lien envoyé."));

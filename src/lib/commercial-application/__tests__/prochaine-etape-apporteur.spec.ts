@@ -46,7 +46,7 @@ describe("la prochaine étape d'un candidat apporteur", () => {
 
   it("lien envoyé : date, pas d'alerte avant 14 jours", () => {
     const r = lire(suivi({ invitation: jours(14) }), null);
-    expect(r.phrase).toContain("Invité le");
+    expect(r.phrase).toContain("Lien envoyé le");
     expect(r.alerte).toBeNull();
     expect(r.bouton).toBeNull();
   });

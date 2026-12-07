@@ -19,7 +19,7 @@ vi.mock("@/lib/prisma", () => ({
 vi.mock("@/lib/admin-path", () => ({ adminPath: (_l: string, p: string) => `/fr/adm/${p}` }));
 
 import { listRendezVousDeLaPersonne } from "../queries";
-import { echangeAOuvrir } from "../echange-a-ouvrir";
+import { echangeAOuvrir, echangeDuBandeau } from "../echange-a-ouvrir";
 
 function evt(id: string, lie: string) {
   return {
@@ -92,5 +92,18 @@ describe("échange d'où part l'ouverture du contrat", () => {
   it("aucun échange apporteur : rien", () => {
     expect(echangeAOuvrir([rdv("evt_client", "audit")])).toBeNull();
     expect(echangeAOuvrir([rdv("evt_x", "apporteur", "canceled")])).toBeNull();
+  });
+
+  it("🔴 le bandeau prend l'échange « retenu » de la liste, même si un autre vient avant", async () => {
+    const rdvs = [rdv("evt_premier", "apporteur"), rdv("evt_retenu", "apporteur")];
+    const charger = vi.fn(async () => rdvs);
+    // La liste ouvre `suivi.echangeRetenuId` ; le bandeau doit donner le même identifiant.
+    expect(await echangeDuBandeau("evt_retenu", charger)).toBe("evt_retenu");
+    expect(charger).not.toHaveBeenCalled();
+  });
+
+  it("aucun échange « retenu » : repli sur le premier échange apporteur non annulé", async () => {
+    const rdvs = [rdv("evt_annule", "apporteur", "canceled"), rdv("evt_premier", "apporteur")];
+    expect(await echangeDuBandeau(undefined, async () => rdvs)).toBe("evt_premier");
   });
 });
