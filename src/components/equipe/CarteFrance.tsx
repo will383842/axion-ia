@@ -164,7 +164,7 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               className={css.radio}
               aria-describedby={`mf-${f.slug}`}
             />
-            <label htmlFor={`mf-r-${f.slug}`} className={`${css.cible} ${css.tactile}`}>
+            <label htmlFor={`mf-r-${f.slug}`} className={`${css.cible} ${css.tactile} rounded-full`}>
               <span className="sr-only">{nom}</span>
               {forme}
             </label>
@@ -172,7 +172,7 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
               href={href(f.slug)}
               aria-label={nom}
               aria-describedby={`mf-${f.slug}`}
-              className={`${css.cible} ${css.souris}`}
+              className={`${css.cible} ${css.souris} rounded-full`}
             >
               {forme}
             </a>
@@ -187,7 +187,7 @@ function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => 
                     height={64}
                     loading="lazy"
                     decoding="async"
-                    className={css.photo}
+                    className={`${css.photo} rounded-full`}
                   />
                 ) : null}
                 <span>
