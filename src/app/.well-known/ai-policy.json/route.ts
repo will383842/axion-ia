@@ -6,7 +6,7 @@
 
 const AI_POLICY = {
   version: "1.0",
-  publisher: "Axion-IA",
+  publisher: "Axion-IA.com",
   publisher_url: "https://axion-ia.com",
   contact: "contact@axion-ia.com",
   license: "CC-BY-4.0",
