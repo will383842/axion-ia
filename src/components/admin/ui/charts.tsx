@@ -5,8 +5,10 @@
 // exclusivement par les jetons `--color-admin-*` (contrat anti-hex + charte).
 //
 // Specs de marque appliquées (référentiel dataviz) :
-//   - ligne 2 px, joints et bouts ronds ; aplat de série à ~10 % d'opacité ;
-//   - point terminal r=4 cerclé de 2 px de surface (lisible sur la ligne) ;
+//   - ligne 2 px (Sparkline) ; AdminCourbe : 3 px série 1, 2,5 px série 2 en pointillés,
+//     joints et bouts ronds ; aplat de série à ~10 % d'opacité ;
+//   - point terminal r=4 (Sparkline) / r=5 (AdminCourbe, carré de 10 px pour la série 2),
+//     cerclé de 2 px de surface (lisible sur la ligne) ;
 //   - barres ≤ 24 px, sommet arrondi 4 px, base CARRÉE sur la ligne de base ;
 //   - écart de 2 px entre barres adjacentes — l'air sépare, jamais un trait ;
 //   - grille/axes en gris discret, 1 px plein, jamais pointillé ;
@@ -247,7 +249,9 @@ export function AdminCourbe({
   }
   const texteAxe = {
     fill: "var(--color-admin-fg-soft)",
-    fontSize: 12,
+    // viewBox de 640 affiché à ~360 px sur mobile (facteur ~0,56) : 16 donne ~9 px. La valeur utile
+    // vit de toute façon dans la légende textuelle, en CSS.
+    fontSize: 16,
     fontFamily: "inherit",
   } as const;
 
