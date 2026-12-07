@@ -12,4 +12,10 @@ describe("decoderSlugUrl", () => {
     expect(decoderSlugUrl("%E9t%E9")).toBe("%E9t%E9");
     expect(decoderSlugUrl("abc%2")).toBe("abc%2");
   });
+  it("rend le slug en NFC, forme du slug stocké (URL Google ou saisie décomposée)", () => {
+    const nfd = "autore\u0301gulation";
+    expect(decoderSlugUrl(nfd)).toBe("autor\u00e9gulation");
+    expect(decoderSlugUrl("autore%CC%81gulation")).toBe("autor\u00e9gulation");
+    expect(decoderSlugUrl("autor%C3%A9gulation")).toBe("autor\u00e9gulation");
+  });
 });

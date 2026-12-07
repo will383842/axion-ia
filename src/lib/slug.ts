@@ -92,9 +92,10 @@ export function isValidSlug(slug: string, opts: { maxLen?: number } = {}): boole
  * sans jamais lever : une séquence invalide est rendue telle quelle.
  */
 export function decoderSlugUrl(brut: string): string {
-  if (!brut.includes("%")) return brut;
+  // NFC : le slug stocké est en NFC ; une URL tapée ou copiée peut arriver décomposée (NFD).
+  if (!brut.includes("%")) return brut.normalize("NFC");
   try {
-    return decodeURIComponent(brut);
+    return decodeURIComponent(brut).normalize("NFC");
   } catch {
     return brut;
   }
