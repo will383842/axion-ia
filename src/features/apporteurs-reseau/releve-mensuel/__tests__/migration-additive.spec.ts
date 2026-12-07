@@ -80,6 +80,7 @@ describe("la migration du relevé mensuel est additive", () => {
             "_equipe_pages_v1a",
             "_pages_collaborateurs_v1b",
             "_equipe_examen_pages",
+            "_demandes_fenetre_rappel",
             "_apporteurs_file_attente",
             "_apporteurs_presentation_registre",
             "_maj_8_articles_2027",

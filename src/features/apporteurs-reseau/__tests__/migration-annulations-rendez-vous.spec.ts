@@ -24,6 +24,7 @@ describe("migration des annulations de rendez-vous", () => {
         !d.endsWith("_equipe_pages_v1a") &&
         !d.endsWith("_pages_collaborateurs_v1b") &&
         !d.endsWith("_equipe_examen_pages") &&
+        !d.endsWith("_demandes_fenetre_rappel") &&
         d !== nom &&
         !d.endsWith("_pilotage_seo_geo_panel") &&
         !d.endsWith("_apporteurs_avenants") &&
