@@ -123,9 +123,17 @@ describe("listerApporteursParEtape", () => {
 });
 
 describe("listerCandidatsParOnglet", () => {
-  it("« À faire » réunit les retenus et les nouveaux/sans nouvelles, les plus urgents d'abord", async () => {
-    const r = await listerCandidatsParOnglet({}, "a-faire", {}, MAINTENANT);
-    // a, b : contrat à envoyer (b plus ancien) ; c : lien depuis le 03/11 (> 14 j) ; d : nouveau.
+  /** Les trois lectures (actifs, archivés, corbeille) rendent chacune leur population. */
+  function lectures(actifs: unknown[], archives: unknown[] = [], corbeille: unknown[] = []) {
+    personnes.mockImplementation(async (p: { deleted: boolean; includeArchived: boolean }) =>
+      p.deleted ? corbeille : p.includeArchived ? archives : actifs,
+    );
+  }
+
+  it("« À faire » réunit les retenus, les nouveaux et les sans nouvelles, les plus urgents d'abord", async () => {
+    lectures([personne("a", 1), personne("b", 2), personne("c", 3), personne("d", 4)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    // a, b : contrat à envoyer (b plus ancien) ; d : nouveau ; c : lien depuis le 03/11 (> 14 j).
     expect(r.items.map((i) => i.id)).toEqual(["b", "a", "d", "c"]);
     expect(r.compteurs["a-faire"]).toBe(4);
     expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
@@ -133,20 +141,51 @@ describe("listerCandidatsParOnglet", () => {
     expect(r.compteurs["nouveaux"]).toBe(1);
   });
 
-  it("un onglet étape ne montre que son étape, les compteurs restent ceux de la vue", async () => {
-    const r = await listerCandidatsParOnglet({}, "nouveaux", {}, MAINTENANT);
+  it("un onglet étape ne montre que son étape, les compteurs restent ceux des actifs", async () => {
+    lectures([personne("a", 1), personne("b", 2), personne("c", 3), personne("d", 4)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "nouveaux" }, MAINTENANT);
     expect(r.items.map((i) => i.id)).toEqual(["d"]);
     expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
   });
 
-  it("le filtre « Tests » repère sans retirer des compteurs", async () => {
-    personnes.mockResolvedValue([
+  it("repère les tests et les doublons sans rien retirer des compteurs", async () => {
+    lectures([
       { ...personne("a", 1), contactName: "test-will", contactEmail: "w@exemple.fr" },
-      personne("b", 2),
+      { ...personne("d", 4), lignesDeLaPersonne: 2 },
     ]);
-    const r = await listerCandidatsParOnglet({}, "a-faire", { seulementTests: true }, MAINTENANT);
-    expect(r.items.map((i) => i.id)).toEqual(["a"]);
-    expect(r.nombreTests).toBe(1);
-    expect(r.compteurs["a-faire"]).toBe(2);
+    const tests = await listerCandidatsParOnglet(
+      {},
+      { onglet: "a-faire", seulementTests: true },
+      MAINTENANT,
+    );
+    expect(tests.items.map((i) => i.id)).toEqual(["a"]);
+    expect(tests.nombreTests).toBe(1);
+    expect(tests.nombreDoublons).toBe(1);
+    expect(tests.compteurs["a-faire"]).toBe(2);
+    const doublons = await listerCandidatsParOnglet(
+      {},
+      { onglet: "a-faire", seulementDoublons: true },
+      MAINTENANT,
+    );
+    expect(doublons.items.map((i) => i.id)).toEqual(["d"]);
+  });
+
+  it("archivés et corbeille : lus à part, comptés à droite, l'onglet d'étape ne les filtre pas", async () => {
+    lectures([personne("a", 1)], [personne("x", 5), personne("y", 6)], [personne("z", 7)]);
+    const r = await listerCandidatsParOnglet(
+      {},
+      { onglet: "nouveaux", vue: "archives" },
+      MAINTENANT,
+    );
+    expect(r.items.map((i) => i.id).sort()).toEqual(["x", "y"]);
+    expect(r.nombreArchives).toBe(2);
+    expect(r.nombreCorbeille).toBe(1);
+    expect(r.compteurs["a-faire"]).toBe(1);
+    const c = await listerCandidatsParOnglet(
+      {},
+      { onglet: "a-faire", vue: "corbeille" },
+      MAINTENANT,
+    );
+    expect(c.items.map((i) => i.id)).toEqual(["z"]);
   });
 });

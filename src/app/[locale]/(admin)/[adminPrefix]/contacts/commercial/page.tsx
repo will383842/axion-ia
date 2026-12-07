@@ -1,6 +1,7 @@
-// Contacts admin — liste « Apporteurs » : les contacts du réseau d'apporteurs
-// d'affaires (dossier, premier contact, capture de l'écran 1, saisie
-// manuelle). Réutilise SubmissionsV2, sans duplication.
+// Contacts admin — liste « Candidats apporteurs » : les contacts du réseau
+// d'apporteurs d'affaires (dossier, premier contact, capture de l'écran 1, saisie
+// manuelle). Depuis le 2026-12-07 : son propre écran (`_liste/`), un seul rang
+// d'onglets et une seule colonne d'action.
 //
 // 🔴 2026-09-19 — LA LISTE CONTENAIT AUSSI DES CHERCHEURS D'EMPLOI. Elle
 //    filtrait sur la seule catégorie « recrutement », que le formulaire
@@ -9,21 +10,12 @@
 //    « apporteurs » (les deux clés du prédicat unique `estApporteur`) s'ajoute
 //    désormais à la catégorie ; les autres « recrutement » vont dans Autres.
 
-import { SubmissionsV2 } from "../../submissions/_v2/SubmissionsV2";
+import { ListeCandidatsApporteurs } from "./_liste/ListeCandidatsApporteurs";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 
 export const dynamic = "force-dynamic";
-
-// Filtre forcé : seules les candidatures recrutement (commerciaux). Passe par
-// `forcedTypes` (comme /contacts/clients), PAS par un `unifiedType` écrasé
-// dans `sp` — sinon le sélecteur « Catégorie » choisit une valeur que la
-// query ignore (audit UX : filtre affiché mais inopérant).
-//
-// La catégorie reste : elle masque le sélecteur « Catégorie », sans objet ici.
-// Le périmètre, lui, restreint aux apporteurs sans écraser ce filtre.
-const COMMERCIAL_TYPES = ["recrutement"] as const;
 
 interface PageProps {
   params: Promise<{ adminPrefix: string }>;
@@ -49,14 +41,11 @@ export default async function ContactsCommercialPage({ params, searchParams }: P
 
   const sp = await searchParams;
   return (
-    <SubmissionsV2
+    <ListeCandidatsApporteurs
       adminPrefix={adminPrefix}
       searchParams={sp}
-      basePath="contacts/commercial"
-      forcedTypes={COMMERCIAL_TYPES}
-      perimetre="apporteurs"
-      title="Candidats apporteurs"
       peutEnvoyerContrat={peutEnvoyerContrat}
+      peutEffacer={acces.role === "super_admin"}
     />
   );
 }

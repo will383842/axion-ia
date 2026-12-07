@@ -13,6 +13,8 @@ export interface AdminFilterTabOption {
   count?: number;
   /** « warning » : le compteur est teinté (ambre) tant qu'il y a quelque chose à faire. */
   tone?: "warning";
+  /** Grisé (compteur à zéro) : l'onglet reste cliquable, il ne réclame rien. */
+  grise?: boolean;
 }
 
 interface AdminFilterTabsProps {
@@ -69,6 +71,7 @@ export function AdminFilterTabs({
                 active
                   ? "bg-[color:var(--color-admin-paper)] text-[color:var(--color-admin-fg)] shadow-[var(--shadow-admin-1)]"
                   : "text-[color:var(--color-admin-fg-soft)] hover:bg-[color:var(--color-admin-paper-alt)] hover:text-[color:var(--color-admin-fg)]",
+                opt.grise && !active && "opacity-50",
               )}
             >
               {opt.label}

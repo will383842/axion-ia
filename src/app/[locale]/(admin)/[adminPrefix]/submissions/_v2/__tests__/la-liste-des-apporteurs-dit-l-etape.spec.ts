@@ -13,7 +13,9 @@ import { describe, expect, it } from "vitest";
 import { ongletsListe } from "@/features/admin-submissions/onglets-liste";
 
 const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
-const LISTE = "src/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionsV2.tsx";
+const DOSSIER = "src/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/";
+const LISTE = DOSSIER + "ListeCandidatsApporteurs.tsx";
+const LIGNE = DOSSIER + "LigneCandidat.tsx";
 
 describe("les onglets", () => {
   const base = "/fr/admin/contacts/commercial";
@@ -54,20 +56,22 @@ describe("les onglets", () => {
 });
 
 describe("la colonne", () => {
-  const src = lire(LISTE);
+  const liste = lire(LISTE);
+  const ligne = lire(LIGNE);
 
-  it("« Étape » pour les apporteurs, « Réponse » partout ailleurs", () => {
-    expect(src).toMatch(/perimetre === "apporteurs" \? "Étape" : "Réponse"/);
+  it("« Étape » est la colonne de la liste des apporteurs, et la liste se lit par onglet", () => {
+    expect(liste).toContain('header: "Étape"');
+    expect(liste).toContain("listCandidatsParOngletAction(");
   });
 
-  it("l'étape se lit par le module dédié, et se clique", () => {
-    expect(src).toContain("etapeDuSuivi(");
-    expect(src).toContain("libelleEtapeSuivi(");
-    expect(src).toContain("lienEtapeSuivi(");
+  it("l'étape se dit en un mot, par le module dédié", () => {
+    expect(ligne).toContain("etapeEnUnMot(");
+    expect(ligne).toContain("dateUtile(");
+    expect(ligne).toContain("prochaineAction(");
   });
 
-  it("sous « Candidat », la raison du lien non parti s'affiche en petit", () => {
-    expect(src).toContain("precisionEtapeSuivi(etape)");
+  it("sous « Nouveau », la raison du lien non parti s'affiche en infobulle", () => {
+    expect(ligne).toContain("precisionEtapeSuivi(d.etape)");
     const lecture = lire("src/features/commercial-application/liste-apporteurs-par-etape.ts");
     expect(lecture).toMatch(/lireMotifsSansLien\([\s\S]{0,200}\}\s*catch \(err\)/);
   });
@@ -88,10 +92,8 @@ describe("les gestes", () => {
     expect(f).toContain("Désarchiver");
   });
 
-  it("la ligne porte toujours « Archiver » / « Désarchiver »", () => {
-    const l = lire(
-      "src/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionRowActions.tsx",
-    );
+  it("la ligne porte « Archiver » / « Désarchiver » dans son menu ⋯", () => {
+    const l = lire(DOSSIER + "MenuLigneCandidat.tsx");
     expect(l).toContain("archiveSubmissionAction(id)");
     expect(l).toContain("unarchiveSubmissionAction(id)");
   });

@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { SubmissionFilters } from "../SubmissionFilters";
+import { lireOnglet, lireVue } from "../../contacts/commercial/_liste/lire-adresse";
 
 afterEach(() => {
   cleanup();
@@ -34,5 +35,24 @@ describe("le filtre de la liste garde l'étape", () => {
     fireEvent.click(screen.getByRole("button", { name: "Appliquer" }));
     const url = new URL(String(push.mock.calls[0]?.[0]), "https://x.invalid");
     expect(url.searchParams.has("etape")).toBe(false);
+  });
+});
+
+// La liste des candidats apporteurs n'utilise plus ce formulaire : sa recherche est un
+// formulaire GET qui renvoie `onglet` et `vue` en champs cachés (voir
+// `la-liste-des-apporteurs-se-lit-par-etape.spec.tsx`). Ici, la lecture de l'adresse.
+describe("la liste des candidats lit son onglet et sa vue dans l'adresse", () => {
+  it("onglet inconnu ou absent : « À faire »", () => {
+    expect(lireOnglet({})).toBe("a-faire");
+    expect(lireOnglet({ onglet: "nimporte" })).toBe("a-faire");
+    expect(lireOnglet({ onglet: "signes" })).toBe("signes");
+  });
+
+  it("vue : actifs par défaut, archives et corbeille (anciens liens compris)", () => {
+    expect(lireVue({})).toBe("actifs");
+    expect(lireVue({ vue: "archives" })).toBe("archives");
+    expect(lireVue({ includeArchived: "true", status: "archived" })).toBe("archives");
+    expect(lireVue({ deleted: "true" })).toBe("corbeille");
+    expect(lireVue({ includeArchived: "true" })).toBe("actifs");
   });
 });

@@ -177,6 +177,17 @@ export async function listerApporteursParEtape(
 
 export type CompteursParOnglet = Readonly<Record<OngletCandidat, number>>;
 
+/** Quelle population on lit : les actifs, les archivés (à part), la corbeille. */
+export type VueCandidats = "actifs" | "archives" | "corbeille";
+
+export interface OptionsCandidats {
+  readonly onglet: OngletCandidat;
+  /** « actifs » par défaut. Hors « actifs », l'onglet d'étape ne filtre pas. */
+  readonly vue?: VueCandidats;
+  readonly seulementTests?: boolean;
+  readonly seulementDoublons?: boolean;
+}
+
 export interface ListeCandidatsParOnglet {
   readonly items: SubmissionListItem[];
   readonly total: number;
@@ -184,14 +195,19 @@ export interface ListeCandidatsParOnglet {
   readonly pageSize: number;
   readonly totalPages: number;
   readonly transmissionPartnersOuverte: boolean;
+  /** Les compteurs des onglets : toujours ceux des ACTIFS (la vue « À faire » ne bouge pas en corbeille). */
   readonly compteurs: CompteursParOnglet;
-  /** Combien de fiches de test probables (filtre « Tests (n) »), dans la vue courante. */
+  readonly nombreArchives: number;
+  readonly nombreCorbeille: number;
+  /** Fiches de test probables / doublons, dans la vue et l'onglet courants (avant ces filtres). */
   readonly nombreTests: number;
+  readonly nombreDoublons: number;
   readonly compteursIncomplets: boolean;
   readonly invitations: ReadonlyMap<string, SuiviInvitation>;
   readonly dossiers: ReadonlyMap<string, DossierApporteurResume>;
   readonly motifs: ReadonlyMap<string, MotifSansLien>;
-  /** L'onglet de chaque ligne de la PAGE (clé = id), pour l'étape et l'action. */
+  /** L'étape et l'onglet de chaque ligne (clé = id). */
+  readonly etapeDe: ReadonlyMap<string, EtapeSuivi>;
   readonly ongletDe: ReadonlyMap<string, OngletEtape>;
 }
 
@@ -202,30 +218,43 @@ function compteursOngletsVides(): Record<OngletCandidat, number> {
   >;
 }
 
+const estUnApporteur = (p: SubmissionListItem): boolean =>
+  estApporteur({ unifiedType: p.unifiedType, subType: p.subType });
+
 /**
- * Les candidats d'un onglet. Les compteurs sont ceux de la vue entière (avant
- * le filtre « Tests »), comme avant : on ne cache rien. « À faire » se trie par
- * urgence puis le plus ancien d'abord ; les autres onglets gardent l'ordre du
- * serveur (le plus récent d'abord).
+ * Les candidats d'un onglet. Les compteurs des onglets sont ceux des ACTIFS ;
+ * les archivés et la corbeille se lisent à part (compteurs à droite). « À faire »
+ * se trie par urgence puis le plus ancien d'abord ; les autres onglets gardent
+ * l'ordre du serveur (le plus récent d'abord).
  */
 export async function listerCandidatsParOnglet(
   input: Partial<ListSubmissionsInput>,
-  onglet: OngletCandidat,
-  options: { readonly seulementTests?: boolean } = {},
+  options: OptionsCandidats,
   maintenant: Date = new Date(),
 ): Promise<ListeCandidatsParOnglet> {
-  const parsed = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
-  const personnes = await listerPersonnesApporteurs(parsed);
-  const ids = personnes
-    .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
-    .map((p) => p.id);
+  const vue = options.vue ?? "actifs";
+  const base = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
+  const pourVue = (v: VueCandidats): ListSubmissionsInput => ({
+    ...base,
+    includeArchived: v === "archives",
+    deleted: v === "corbeille",
+    ...(v === "archives" ? { status: "archived" as const } : {}),
+  });
+
+  const [actifs, archives, corbeille] = await Promise.all([
+    listerPersonnesApporteurs(pourVue("actifs")),
+    listerPersonnesApporteurs(pourVue("archives")),
+    listerPersonnesApporteurs(pourVue("corbeille")),
+  ]);
+  const affichees = vue === "actifs" ? actifs : vue === "archives" ? archives : corbeille;
+
+  const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
   const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
 
-  const compteurs = compteursOngletsVides();
+  const etapeDe = new Map<string, EtapeSuivi>();
   const ongletDe = new Map<string, OngletEtape>();
   const depuisDe = new Map<string, Date>();
-  let nombreTests = 0;
-  for (const p of personnes) {
+  for (const p of new Set([...actifs, ...affichees])) {
     const suivi = invitations.get(p.id) ?? null;
     const dossier = dossiers.get(p.id) ?? null;
     const etape = etapeDuSuivi(
@@ -238,23 +267,32 @@ export async function listerCandidatsParOnglet(
       maintenant,
     );
     const ctx = { suivi, dossier, submittedAt: p.submittedAt, maintenant };
-    const o = ongletDeLEtape(etape, ctx);
-    ongletDe.set(p.id, o);
+    etapeDe.set(p.id, etape);
+    ongletDe.set(p.id, ongletDeLEtape(etape, ctx));
     depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
-    compteurs[o] += 1;
-    if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
-    if (ficheDeTestProbable({ nom: p.contactName, email: p.contactEmail })) nombreTests += 1;
   }
 
-  let retenues = personnes.filter((p) =>
-    appartientALOnglet(onglet, ongletDe.get(p.id) as OngletEtape),
-  );
-  if (options.seulementTests) {
-    retenues = retenues.filter((p) =>
-      ficheDeTestProbable({ nom: p.contactName, email: p.contactEmail }),
-    );
+  const compteurs = compteursOngletsVides();
+  for (const p of actifs) {
+    const o = ongletDe.get(p.id) as OngletEtape;
+    compteurs[o] += 1;
+    if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
   }
-  if (onglet === "a-faire") {
+
+  // Hors « actifs », on lit tout : l'onglet d'étape ne s'applique qu'aux actifs.
+  let retenues =
+    vue === "actifs"
+      ? affichees.filter((p) =>
+          appartientALOnglet(options.onglet, ongletDe.get(p.id) as OngletEtape),
+        )
+      : affichees;
+  const estTest = (p: SubmissionListItem): boolean =>
+    ficheDeTestProbable({ nom: p.contactName, email: p.contactEmail });
+  const nombreTests = retenues.filter(estTest).length;
+  const nombreDoublons = retenues.filter((p) => p.lignesDeLaPersonne > 1).length;
+  if (options.seulementTests) retenues = retenues.filter(estTest);
+  if (options.seulementDoublons) retenues = retenues.filter((p) => p.lignesDeLaPersonne > 1);
+  if (vue === "actifs" && options.onglet === "a-faire") {
     retenues = [...retenues].sort((a, b) =>
       comparerAFaire(
         { onglet: ongletDe.get(a.id) as OngletEtape, depuis: depuisDe.get(a.id) as Date },
@@ -263,20 +301,24 @@ export async function listerCandidatsParOnglet(
     );
   }
 
-  const debut = (parsed.page - 1) * parsed.pageSize;
+  const debut = (base.page - 1) * base.pageSize;
   return {
-    items: retenues.slice(debut, debut + parsed.pageSize),
+    items: retenues.slice(debut, debut + base.pageSize),
     total: retenues.length,
-    page: parsed.page,
-    pageSize: parsed.pageSize,
-    totalPages: Math.max(1, Math.ceil(retenues.length / parsed.pageSize)),
+    page: base.page,
+    pageSize: base.pageSize,
+    totalPages: Math.max(1, Math.ceil(retenues.length / base.pageSize)),
     transmissionPartnersOuverte: canalPartnersOuvert(),
     compteurs,
+    nombreArchives: archives.length,
+    nombreCorbeille: corbeille.length,
     nombreTests,
+    nombreDoublons,
     compteursIncomplets: incomplets,
     invitations,
     dossiers,
     motifs,
+    etapeDe,
     ongletDe,
   };
 }
