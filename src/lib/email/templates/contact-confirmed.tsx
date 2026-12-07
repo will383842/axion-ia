@@ -24,7 +24,13 @@ interface EquipePayload {
   rappelSouhaite: boolean;
   /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
   depuis: string;
+  /** [DEM-1g] Jour de Paris où Axion-IA.com rappelle, ex. `lundi 7 décembre` (facultatif). */
+  rappelLe?: string;
 }
+
+/** Jour + quantième + mois, rien d'autre : la valeur est insérée telle quelle dans l'e-mail. */
+const JOUR_RAPPEL =
+  /^(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche) (1er|[1-9]|[12]\d|3[01]) (janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)$/;
 
 /** Lecture défensive du champ `equipe` (jamais de confiance à la charge). */
 function lireEquipe(v: unknown): EquipePayload | null {
@@ -38,6 +44,9 @@ function lireEquipe(v: unknown): EquipePayload | null {
     informe: e.informe === true,
     rappelSouhaite: e.rappelSouhaite === true,
     depuis: e.depuis,
+    ...(typeof e.rappelLe === "string" && JOUR_RAPPEL.test(e.rappelLe)
+      ? { rappelLe: e.rappelLe }
+      : {}),
   };
 }
 
@@ -51,8 +60,10 @@ const EQUIPE_FR = {
       : accord === "m"
         ? `${prenom}, collaborateur du réseau Axion-IA.com, en est informé.`
         : `${prenom}, du réseau des collaborateurs d'Axion-IA.com, peut en être informé(e).`,
-  rappel: (prenom: string, accord: "f" | "m" | undefined) =>
-    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. Axion-IA.com vous rappelle dans tous les cas.`,
+  rappel: (prenom: string, accord: "f" | "m" | undefined, rappelLe?: string) =>
+    `Vous avez indiqué souhaiter, si possible, être rappelé par ${prenom} : ${prenom} est ${accord === "f" ? "informée" : accord === "m" ? "informé" : "informé(e)"} de votre souhait. ${rappelLe ? EQUIPE_FR.rappelLe(rappelLe) : "Axion-IA.com vous rappelle dans tous les cas."}`,
+  /** [DEM-1g] Phrase F2 de l'e-mail : Axion-IA.com seule, toujours une date. */
+  rappelLe: (jour: string) => `Axion-IA.com vous rappelle le ${jour}, entre 9 h et 19 h.`,
   question: "Une simple question ? Répondez à cet e-mail.",
   cta: "Réserver un appel (45 min, gratuit)",
 } as const;
@@ -141,8 +152,10 @@ export function ContactConfirmedEmail({
       </Text>
       {equipe?.informe && equipe.rappelSouhaite ? (
         <Text style={emailStyles.paragraphStyle}>
-          {EQUIPE_FR.rappel(equipe.prenom, equipe.accord)}
+          {EQUIPE_FR.rappel(equipe.prenom, equipe.accord, equipe.rappelLe)}
         </Text>
+      ) : equipe?.rappelLe ? (
+        <Text style={emailStyles.paragraphStyle}>{EQUIPE_FR.rappelLe(equipe.rappelLe)}</Text>
       ) : null}
       <PiecesJointesRecues locale={locale} payload={payload} />
       <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>

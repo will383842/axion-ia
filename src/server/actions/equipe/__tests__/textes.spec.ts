@@ -11,10 +11,12 @@ const m = vi.hoisted(() => ({
   ecrire: vi.fn(),
   enVigueur: vi.fn(),
   revalider: vi.fn(),
+  similarite: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/server/equipe/textes/demander", () => ({ demanderSimilarite: m.similarite }));
 vi.mock("@/lib/equipe/revalider", () => ({ revaliderFicheEquipe: m.revalider }));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
@@ -126,6 +128,14 @@ describe("enregistrerTexteDeWill", () => {
       expect(r.ok, t.slice(0, 10)).toBe(false);
     }
     expect(m.ecrire).not.toHaveBeenCalled();
+  });
+
+  it("[DUP-1b] après un enregistrement réussi : la similarité est demandée ; un texte identique n'en demande pas", async () => {
+    await enregistrerTexteDeWill(ID, "presentation", "Un texte neuf.", false);
+    expect(m.similarite).toHaveBeenCalledWith(ID, "console_texte");
+    m.similarite.mockClear();
+    await enregistrerTexteDeWill(ID, "presentation", "<b>refusé</b>", false);
+    expect(m.similarite).not.toHaveBeenCalled();
   });
 
   it("enregistre : ecrireTexte appelé une fois (version will, changeLeFond), événement sans texte", async () => {

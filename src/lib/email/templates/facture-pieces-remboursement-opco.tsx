@@ -50,7 +50,7 @@ const COPY = {
     rappel:
       "La décision et le montant du remboursement relèvent de votre OPCO, selon son accord de prise en charge.",
     questions: "Pour toute question, répondez simplement à cet email.",
-    close: "Bien cordialement,\nL'équipe Axion-IA",
+    close: "Bien cordialement,\nL'équipe Axion-IA.com",
     preview: "Facture acquittée et certificat de réalisation joints.",
   },
   en: {
@@ -65,7 +65,7 @@ const COPY = {
     piecesDefaut: ["The invoice, marked paid", "The certificate of completion"],
     rappel: "The reimbursement decision and amount are your OPCO's, under its funding agreement.",
     questions: "For any question, simply reply to this email.",
-    close: "Best regards,\nThe Axion-IA team",
+    close: "Best regards,\nThe Axion-IA.com team",
     preview: "Paid invoice and certificate of completion attached.",
   },
 } as const;
