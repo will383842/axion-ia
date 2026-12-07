@@ -141,6 +141,8 @@ export async function apercuIssueApporteurAction(input: {
       prep.envoi.locale,
       prep.envoi.payload,
       prep.envoi.destinataire,
+      // Les pièces que l'envoi joindra (annexes), sinon l'aperçu dit à tort « Aucune pièce jointe ».
+      prep.envoi.attachments,
     );
     return {
       etat: "apercu",
