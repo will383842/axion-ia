@@ -434,9 +434,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     familleHorsClients({ typeRendezVous, eventTypeName: nomType }) === "apporteur" ||
     familleHorsClients({ eventTypeName: parsed.data.eventTypeSlug }) === "apporteur";
   const echangeFormateur = !apporteur && familleConfirmee === "formateur";
-  // Adresse interdite : l'enrichissement a annulé la réservation et émis l'alerte
-  // d'annulation. Ni CRM « booked », ni alerte « nouvelle réservation ».
-  const interdit = enriched?.ok === true && enriched.interdit === true;
+  // Réservation bloquée (adresse interdite, postérieure) : annulée ou à réessayer, alerte
+  // d'annulation éventuelle déjà émise. Ni CRM « booked », ni alerte « nouvelle réservation ».
+  const interdit = enriched?.ok === true && enriched.bloque === true;
   if (notifyEmail && !echangeFormateur && !interdit) {
     await syncCalendlyEventToCrm({
       kind: "booked",

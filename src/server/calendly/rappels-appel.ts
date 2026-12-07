@@ -84,7 +84,7 @@ import {
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { enqueueEmail } from "@/server/queue/queues";
 import { lienConsole, prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personne";
-import { emailEstBloque } from "./emails-bloques";
+import { reservationBloquee } from "./emails-bloques";
 import type { MomentAppel } from "@/lib/email/templates/appel-rappel";
 import type { MomentSalon } from "@/lib/email/templates/rdv-salon";
 
@@ -373,6 +373,7 @@ interface CandidatRappel {
   cancelUrl: string | null;
   rescheduleUrl: string | null;
   eventTypeName: string;
+  capturedAt: Date;
   typeRendezVous?: string | null;
 }
 
@@ -434,6 +435,9 @@ export async function executerPassage(
     // Le salon (lieu, accès) se déduit du NOM du type d'événement ; le type
     // classé se replie aussi sur lui quand la colonne est NULL.
     eventTypeName: true,
+    // Date de la réservation : la garde « adresse interdite » ne vaut que pour une réservation
+    // postérieure à l'interdiction.
+    capturedAt: true,
   } as const;
 
   const lire = async (
@@ -512,7 +516,7 @@ export async function executerPassage(
   for (const rdv of aTraiter) {
     if (!rdv.startTime || !rdv.inviteeEmail) continue;
     // Adresse interdite de réservation : aucune confirmation ni rappel.
-    if (emailEstBloque(rdv.inviteeEmail)) continue;
+    if (await reservationBloquee({ email: rdv.inviteeEmail, reserveLe: rdv.capturedAt })) continue;
 
     // La durée réelle, dérivée des deux bornes du rendez-vous — jamais un
     // chiffre écrit à la main. C'est le même défaut que la page annonçait :

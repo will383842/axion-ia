@@ -37,6 +37,11 @@ vi.mock("@/lib/prisma", () => ({
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
+const syncCrmMock = vi.fn();
+vi.mock("@/server/crm-sync", () => ({
+  syncCalendlyEventToCrm: (...args: unknown[]) => syncCrmMock(...args),
+}));
+
 import { discoverNewCalendlyEvents } from "../discover";
 
 const fetchMock = vi.fn();
@@ -204,5 +209,27 @@ describe("discoverNewCalendlyEvents", () => {
       decodeURIComponent(/min_start_time=([^&]+)/.exec(listUrl ?? "")?.[1] ?? ""),
     );
     expect(min.getTime()).toBeLessThan(now);
+  });
+
+  it("🔴 réservation bloquée (adresse interdite) : ni CRM « booked », ni alerte de réservation", async () => {
+    routeFetch([EVENT]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: true, updatedFields: [], answersText: null, bloque: true });
+
+    const res = await discoverNewCalendlyEvents();
+
+    expect(res.created).toBe(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("témoin : non bloquée, l'alerte et le CRM partent", async () => {
+    routeFetch([EVENT]);
+    findFirstMock.mockResolvedValue(null);
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(syncCrmMock).toHaveBeenCalledTimes(1);
   });
 });

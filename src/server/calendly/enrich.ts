@@ -50,7 +50,7 @@ import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
 import { annulerRendezVous } from "./annulation";
-import { lireInterdiction } from "./emails-bloques";
+import { dateDeReservation, reservationBloquee } from "./emails-bloques";
 import { rattacherEchangeApporteur } from "./rattachement-apporteur";
 import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
@@ -128,10 +128,11 @@ export type EnrichOutcome =
        */
       answersText: string | null;
       /**
-       * Vrai quand ce passage a ANNULÉ la réservation (adresse interdite de
-       * réservation). L'appelant n'émet alors ni CRM « booked » ni alerte de réservation.
+       * Vrai quand la réservation est BLOQUÉE (adresse interdite ET réservation postérieure
+       * à l'interdiction), que l'annulation ait réussi ou non. L'appelant n'émet alors ni
+       * CRM « booked » ni alerte de réservation.
        */
-      interdit?: true;
+      bloque?: true;
     }
   | { ok: false; reason: string };
 
@@ -301,46 +302,51 @@ export async function enrichCalendlyEvent(
   //
   // Une personne interdite peut réserver DIRECTEMENT sur calendly.com, sans passer par
   // le formulaire du site. Seule l'adresse CONFIRMÉE par l'API décide (jamais la colonne,
-  // que la route publique peut avoir remplie). On n'annule qu'un rendez-vous encore actif
-  // chez Calendly, capturé APRÈS la date de l'interdiction. Aucun motif : l'API le refuse
-  // par ce chemin. Échec : la ligne reste « scheduled », la passe suivante réessaie.
-  let interdit = false;
+  // que la route publique peut avoir remplie), et seulement pour une réservation faite
+  // APRÈS la date d'interdiction (`invitee.created_at`, à défaut la capture).
+  //
+  // `bloque` (adresse interdite ET réservation postérieure) est distinct de `annule`
+  // (l'annulation a réussi) : une réservation bloquée ne sort JAMAIS vers le CRM, les
+  // rattachements, Meta ni Plausible, que l'annulation ait réussi ou non. Échec ou silence
+  // de l'annulation : la ligne reste « scheduled », la passe suivante (refresh.ts) réessaie.
+  // Aucun motif : l'API le refuse par ce chemin. Aucun e-mail n'est envoyé.
+  const reserveLe = dateDeReservation(d.raw?.invitee?.["created_at"], row.capturedAt);
+  const bloque = await reservationBloquee({ email: d.inviteeEmail, reserveLe });
+  let annule = false;
   if (
+    bloque &&
     row.status === "scheduled" &&
     d.calendlyStatus === "active" &&
     !d.noShow &&
-    d.inviteeEmail &&
     row.eventUri
   ) {
     try {
-      const interdiction = await lireInterdiction(d.inviteeEmail);
-      if (interdiction.interdit && row.capturedAt.getTime() >= interdiction.depuis.getTime()) {
-        const annulation = await annulerRendezVous(row.eventUri);
-        if (annulation.ok) {
-          interdit = true;
-          data["status"] = "canceled";
-          if (!updatedFields.includes("status")) updatedFields.push("status");
-          const mention = "Annulé automatiquement : adresse interdite de réservation";
-          data["notes"] = row.notes ? `${row.notes}\n${mention}` : mention;
-          updatedFields.push("notes");
-        } else {
-          try {
-            await notifierSelonMode(
-              {
-                category: "MONITORING_ALERT",
-                payload: {
-                  kind: "calendly_annulation_interdite_echec",
-                  details: { eventId, raison: annulation.raison },
-                },
-                dedupKey: `cal-interdit-echec-${eventId}`,
-                dedupTtlSec: 86_400,
+      const annulation = await annulerRendezVous(row.eventUri);
+      if (annulation.ok) {
+        annule = true;
+        data["status"] = "canceled";
+        if (!updatedFields.includes("status")) updatedFields.push("status");
+        const mention = "Annulé automatiquement : adresse interdite de réservation";
+        data["notes"] = row.notes ? `${row.notes}\n${mention}` : mention;
+        updatedFields.push("notes");
+      } else {
+        // Alerte dédupliquée par ligne, SANS l'adresse.
+        try {
+          await notifierSelonMode(
+            {
+              category: "MONITORING_ALERT",
+              payload: {
+                kind: "calendly_annulation_interdite_echec",
+                details: { eventId, raison: annulation.raison },
               },
-              options.notifier,
-              "calendly-enrich",
-            );
-          } catch (e) {
-            capturerException(e);
-          }
+              dedupKey: `cal-interdit-echec-${eventId}`,
+              dedupTtlSec: 86_400,
+            },
+            options.notifier,
+            "calendly-enrich",
+          );
+        } catch (e) {
+          capturerException(e);
         }
       }
     } catch (e) {
@@ -429,6 +435,7 @@ export async function enrichCalendlyEvent(
     // `Call Booked` la couvre (sans cela Plausible compterait deux fois).
     // Émis APRÈS l'écriture réussie : un échec d'écriture ne marque rien.
     const echangeApporteurActif =
+      !bloque &&
       d.calendlyStatus === "active" &&
       !d.noShow &&
       estRendezVousApporteur({
@@ -486,36 +493,40 @@ export async function enrichCalendlyEvent(
     return { ok: false, reason: "db_write_failed" };
   }
 
-  // Réservation annulée d'office : ni rattachement, ni fiche apporteur, ni relances,
-  // ni Meta, ni Plausible, ni CRM. Seule l'alerte d'annulation part.
-  if (interdit) {
-    try {
-      const rdv = {
-        typeRendezVous,
-        eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
-      };
-      await notifierSelonMode(
-        {
-          category: categorieAlerteCalendly("annulation", rdv),
-          payload: {
-            eventUri: eventId,
-            inviteeEmail: d.inviteeEmail ?? "",
-            annuleCarInterdit: true,
-            ...(d.inviteeName ? { inviteeName: d.inviteeName } : {}),
-            eventName: rdv.eventTypeName,
-            typeRendezVous,
-            ...(row.startTime ? { eventStartTime: row.startTime.toISOString() } : {}),
+  // Réservation bloquée (adresse interdite, réservation postérieure) : sortie anticipée
+  // TOUJOURS — ni rapprochement, rattachement, fiche apporteur, relances, Meta, Plausible,
+  // ni CRM. Seule l'alerte d'annulation part (sans adresse ni téléphone), quand la
+  // réservation vient d'être annulée, par nous ou chez Calendly.
+  if (bloque) {
+    if (annule || canceled) {
+      try {
+        const rdv = {
+          typeRendezVous,
+          eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
+        };
+        await notifierSelonMode(
+          {
+            category: categorieAlerteCalendly("annulation", rdv),
+            payload: {
+              eventUri: eventId,
+              inviteeEmail: "",
+              annuleCarInterdit: true,
+              ...(d.inviteeName ? { inviteeName: d.inviteeName } : {}),
+              eventName: rdv.eventTypeName,
+              typeRendezVous,
+              ...(row.startTime ? { eventStartTime: row.startTime.toISOString() } : {}),
+            },
+            dedupKey: `cal-cancel-${eventId}`,
+            dedupTtlSec: 86_400,
           },
-          dedupKey: `cal-cancel-${eventId}`,
-          dedupTtlSec: 86_400,
-        },
-        options.notifier,
-        "calendly-enrich",
-      );
-    } catch (e) {
-      capturerException(e);
+          options.notifier,
+          "calendly-enrich",
+        );
+      } catch (e) {
+        capturerException(e);
+      }
     }
-    return { ok: true, updatedFields, answersText: d.answersText, interdit: true };
+    return { ok: true, updatedFields, answersText: d.answersText, bloque: true };
   }
 
   // ── Proposition de rapprochement avec une entreprise présentée (lot 5, 2026-11-25) ──

@@ -236,8 +236,9 @@ export function lignesDetailClient(event: EvenementClient | EvenementCalendlyNon
         ligne("Était prévu le", humanDateOrText(p.eventStartTime)),
         "",
         ligne("Nom", p.inviteeName),
-        ligne("E-mail", p.inviteeEmail),
-        ligne("Téléphone", p.inviteePhone),
+        // Annulé d'office : ligne E-mail masquée (la cause « adresse interdite » est dite sur la ligne « Annulé par »), jamais le téléphone.
+        ligne("E-mail", p.annuleCarInterdit ? undefined : p.inviteeEmail),
+        ligne("Téléphone", p.annuleCarInterdit ? undefined : p.inviteePhone),
         ligne("Annulé par", qui),
         "",
         "Motif :",
