@@ -72,6 +72,8 @@ describe("contact-confirmed · equipe.rappelLe [DEM-1g]", () => {
     ["aujourd'hui", "aujourd'hui"],
     ["injection", "lundi 7 décembre <script>"],
     ["trop long", "lundi 7 décembre ".repeat(10)],
+    ["quantième impossible", "lundi 32 décembre"],
+    ["jour inconnu", "lun 7 décembre"],
     ["pas une chaîne", 7],
   ])("mal formé (%s) : ignoré, texte actuel", async (_n, v) => {
     const t = await texte({ ...BASE, equipe: { ...EQUIPE, rappelLe: v } });
