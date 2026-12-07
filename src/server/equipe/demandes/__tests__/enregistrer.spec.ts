@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   opposee: vi.fn(),
   libre: vi.fn(),
   informer: vi.fn(),
+  reprise: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
@@ -33,6 +34,7 @@ vi.mock("../reglages", () => ({ lireInformation: h.information }));
 vi.mock("@/server/email/opposition", () => ({ estOpposee: h.opposee }));
 vi.mock("../entreprise-libre", () => ({ entrepriseLibre: h.libre }));
 vi.mock("../informer", () => ({ informerCollaborateur: h.informer }));
+vi.mock("../fenetre", () => ({ reprendreSansFenetre: h.reprise }));
 
 import { enregistrerDemandePage, type ArgsEnregistrerDemandePage } from "../enregistrer";
 
@@ -225,6 +227,28 @@ describe("enregistrerDemandePage [E2]", () => {
     expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
     h.informer.mockRejectedValueOnce(new Error("file"));
     expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
+  });
+
+  it("[DEM-1f] motif « non envoyé » : Axion-IA.com reprend la main à la réception", async () => {
+    h.interrupteur.mockResolvedValue(false);
+    const maintenant = new Date("2026-12-05T13:10:00Z");
+    await enregistrerDemandePage(args(), maintenant);
+    expect(h.reprise).toHaveBeenCalledTimes(1);
+    expect(h.reprise).toHaveBeenCalledWith(
+      { id: "demande-1", memberId: "22222222-2222-4222-8222-222222222222" },
+      maintenant,
+    );
+  });
+
+  it("[DEM-1f] information partie : la reprise est l'affaire d'informerCollaborateur, pas d'ici", async () => {
+    await enregistrerDemandePage(args());
+    expect(h.reprise).not.toHaveBeenCalled();
+  });
+
+  it("[DEM-1f] informerCollaborateur qui lève : reprise sans fenêtre, demande conservée", async () => {
+    h.informer.mockRejectedValueOnce(new Error("file"));
+    expect(await enregistrerDemandePage(args())).toEqual({ informe: false });
+    expect(h.reprise).toHaveBeenCalledTimes(1);
   });
 
   it("[E4b] deuxième appel (P2002) : aucun second envoi", async () => {
