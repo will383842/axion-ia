@@ -55,6 +55,7 @@ import {
 } from "./etablissement-presentation";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import { rendezVousRecevable } from "./regle-attribution";
+import { lireFenetresDesVisios } from "./fenetre-page";
 import { cleRendezVous, lireReservations, tableAbsente } from "./reservation-presentation";
 
 type Motif = "email_exact" | "meme_entreprise" | "meme_siren";
@@ -394,8 +395,18 @@ async function examinerPage(
     recueAt: Date;
   }>,
 ): Promise<void> {
+  // E9b : une présentation saisie APRÈS la prise du rendez-vous n'est candidate que si une fenêtre de
+  // page, ouverte avant cette prise, couvre la visio rattachée à sa demande.
+  const fenetres = await lireFenetresDesVisios(ids, rdv.cle);
   const candidates = await prisma.presentationEntreprise.findMany({
-    where: { id: { in: ids }, statut: "reservee", recueAt: { lte: rdv.prisAt } },
+    where:
+      fenetres.size === 0
+        ? { id: { in: ids }, statut: "reservee", recueAt: { lte: rdv.prisAt } }
+        : {
+            id: { in: ids },
+            statut: "reservee",
+            OR: [{ recueAt: { lte: rdv.prisAt } }, { id: { in: [...fenetres.keys()] } }],
+          },
     select: {
       id: true,
       apporteurId: true,
@@ -431,6 +442,7 @@ async function examinerPage(
       reserveeJusquAt: r.reserveeJusquAt,
       prisAt: rdv.prisAt,
       tenuAt: rdv.rendezVousAt,
+      fenetrePage: fenetres.get(c.id) ?? null,
       maintenant,
     });
     if (!recevable.ok && recevable.motif !== "pas_encore_tenu") continue;
