@@ -11,7 +11,7 @@
 
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
 import { prisma } from "@/lib/prisma";
-import { offreAuPlanCarrieres } from "@/lib/careers/job-offers";
+import { SLUGS_OFFRES_REDIRIGEES } from "@/lib/careers/job-offers";
 import type { JobOffer } from "../../../prisma/generated/client";
 import { careerImage } from "@/content/careers/careers-images";
 
@@ -50,9 +50,15 @@ export async function GET(): Promise<Response> {
     console.error("[sitemap-carrieres] jobOffer.findMany a échoué:", err);
     rows = [];
   }
-  // Même règle que la page (ouverte, tier 1, sans redirection, non expirée). Un vivier reste en
-  // ligne, 200 et indexable : il garde son URL dans le plan (seul le JobPosting est retiré).
-  const offers = rows.filter((r) => offreAuPlanCarrieres(r));
+  // Même règle que la page (ouverte, tier 1, sans redirection, non expirée). Un vivier reste
+  // en ligne, 200 et indexable : il garde son URL au plan (seul le JobPosting est retiré).
+  // Statut, pourvue et palier sont déjà filtrés par la requête ci-dessus.
+  const maintenant = Date.now();
+  const offers = rows.filter(
+    (r) =>
+      !SLUGS_OFFRES_REDIRIGEES.includes(r.slug) &&
+      (!r.validThrough || r.validThrough.getTime() >= maintenant),
+  );
 
   const hubLastmod =
     offers.length > 0

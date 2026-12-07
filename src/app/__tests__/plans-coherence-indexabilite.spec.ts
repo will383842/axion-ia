@@ -27,13 +27,6 @@ vi.mock("@/server/content-gen/quality/controle-cas-io", () => ({
   slugsCasNonConformes: async () => casMasques.value,
 }));
 
-// Seul le slug « offre-ouverte » est explicitement ouvert (même mock que la PR 3236) : tout autre
-// slug est un vivier et sort du plan carrières.
-vi.mock("@/lib/careers/offre-ouverte", () => ({
-  estOffreExplicitementOuverte: (slug: string) => slug === "offre-ouverte",
-  estOffreVivier: (slug: string) => slug !== "offre-ouverte",
-}));
-
 import sitemap from "../sitemap";
 import { GET as imagesBlog } from "../sitemap-images-blog.xml/route";
 import { GET as carrieres } from "../sitemap-carrieres.xml/route";
@@ -140,28 +133,30 @@ describe("plan carrières", () => {
     indexationTier: "tier_1_indexable",
   };
 
-  it("ne liste que les offres ouvertes, sans redirection", async () => {
+  it("ne liste que les offres publiées, non pourvues, non expirées, sans redirection", async () => {
     jobOfferFindMany.mockResolvedValue([
       { ...base, slug: "offre-ouverte", status: "published" },
       { ...base, slug: "charge-subventions", status: "published" },
       { ...base, slug: "business-developer-ia", status: "published" },
-      { ...base, slug: "offre-archivee", status: "archived" },
-      { ...base, slug: "offre-pourvue", status: "published", filledAt: new Date("2026-10-01") },
       { ...base, slug: "offre-expiree", status: "published", validThrough: new Date("2020-01-01") },
     ]);
     const urls = locs(await (await carrieres()).text());
     expect(urls).toContain(`${SITE_URL}/fr/carrieres/offre-ouverte`);
     expect(urls.filter((u) => u.includes("/carrieres/")).length).toBe(1);
+    // Statut, pourvue et palier sont filtrés par la requête (le mock ne l'exécute pas).
+    expect(jobOfferFindMany.mock.calls.at(-1)?.[0]).toMatchObject({
+      where: { status: "published", filledAt: null, indexationTier: "tier_1_indexable" },
+    });
   });
 
-  it("un vivier (offre non explicitement ouverte) sort du plan, même publié et tier 1", async () => {
+  it("un vivier (offre non explicitement ouverte) reste au plan : page 200 et indexable", async () => {
     jobOfferFindMany.mockResolvedValue([
       { ...base, slug: "offre-ouverte", status: "published" },
       { ...base, slug: "offre-vivier", status: "published" },
     ]);
     const urls = locs(await (await carrieres()).text());
     expect(urls).toContain(`${SITE_URL}/fr/carrieres/offre-ouverte`);
-    expect(urls).not.toContain(`${SITE_URL}/fr/carrieres/offre-vivier`);
+    expect(urls).toContain(`${SITE_URL}/fr/carrieres/offre-vivier`);
   });
 
   it("SLUGS_OFFRES_REDIRIGEES égale EXACTEMENT les offres redirigées par next.config.ts", () => {
