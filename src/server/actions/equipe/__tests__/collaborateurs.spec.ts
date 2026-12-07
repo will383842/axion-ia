@@ -546,6 +546,21 @@ describe("D10 : changement de ville d'une page en ligne", () => {
     expect(r).toEqual({ ok: true, slug: "marie-lyon" });
     expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
   });
+
+  it("catégorie développeur, slug manuel modifié : le message du gel reste celui d'avant", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ category: "developpeur" }));
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ category: "developpeur", citySlug: "lyon", slug: "autre-slug" }),
+      VERSION,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      erreur: "Le slug est figé après la première publication.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
 });
 
 describe("concurrence, effacement, preuve", () => {

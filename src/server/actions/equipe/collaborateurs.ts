@@ -480,8 +480,11 @@ export async function modifierCollaborateur(
         if (actuel.publishedAt !== null) {
           return {
             ok: false as const,
+            // D10 : seule une page de collaborateur suit sa ville ; les autres gardent le gel d'avant.
             erreur:
-              "L'adresse est figée après la première mise en ligne, sauf changement de ville.",
+              actuel.category === "apporteur"
+                ? "L'adresse est figée après la première mise en ligne, sauf changement de ville."
+                : "Le slug est figé après la première publication.",
             champs: { slug: "Figé" },
           };
         }
