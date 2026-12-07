@@ -50,6 +50,7 @@ import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
 import { rattacherEchangeApporteur } from "./rattachement-apporteur";
+import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
 import { estEchangeFormateur } from "./echange-formateur";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
@@ -97,6 +98,8 @@ const SELECT_LIGNE = {
   // rattache qu'une ligne qui ne l'est à rien (cf. rattachement-apporteur).
   linkedSubmissionId: true,
   linkedJobApplicationId: true,
+  // Fenêtre de recherche de la demande écrite à laquelle rattacher la visio (E8b).
+  capturedAt: true,
 } as const;
 
 /**
@@ -180,6 +183,7 @@ export async function enrichCalendlyEvent(
     utmCampaign: string | null;
     linkedSubmissionId: string | null;
     linkedJobApplicationId: string | null;
+    capturedAt: Date;
     // La colonne admet `formateur` (schéma n° 1 formateurs freelance), que le
     // classement ne produit pas encore : seule la comparaison ci-dessous la lit.
     typeRendezVous: TypeRendezVous | "formateur" | null;
@@ -505,6 +509,20 @@ export async function enrichCalendlyEvent(
     }
   } catch (e) {
     capturerException(e, { tags: { service: "calendly-rattachement-apporteur" } });
+  }
+  // ── Visio réservée après une demande écrite depuis la page d'un collaborateur (E8b) ──
+  // Même adresse CONFIRMÉE que ci-dessus. Best-effort : un échec ne casse jamais l'enrichissement.
+  try {
+    await rattacherVisioDemandePage({
+      eventId,
+      inviteeEmail,
+      utmTerm: row.utmTerm,
+      utmContent: row.utmContent,
+      startTime: row.startTime,
+      capturedAt: row.capturedAt,
+    });
+  } catch (e) {
+    capturerException(e, { tags: { service: "calendly-rattachement-demande-page" } });
   }
   // ── Rattachement d'un échange FORMATEUR à sa candidature (lot F-CAL-2) ──────
   //
