@@ -34,6 +34,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/apporteur/dossier/[id]/[jeton]/demandes": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/apporteur/dossier/[id]/[jeton]/documents": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
