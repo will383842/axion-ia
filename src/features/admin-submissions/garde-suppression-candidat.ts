@@ -3,7 +3,8 @@
  *
  *   · un candidat qui a un DOSSIER apporteur (`ApporteurReseau` lié par `submissionId`) ne se
  *     supprime jamais définitivement, quel que soit le statut du dossier : il s'ARCHIVE ;
- *   · la corbeille est refusée tant que le contrat est signé, à vérifier ou résilié ;
+ *   · la corbeille est refusée dès qu'un dossier apporteur existe (tout statut) ou que le candidat
+ *     est RETENU (décision « retenu » sur un échange Calendly lié) : archiver seulement ;
  *   · un échange Calendly à venir n'empêche rien, mais l'administrateur en est averti.
  *
  * Module SANS « use server » : la décision est une fonction pure de ce qu'on lit en base, donc
@@ -21,6 +22,9 @@ export const MOT_CONFIRMATION = "EFFACER";
 export const MOTIFS_EFFACEMENT = ["test", "doublon", "demande_personne", "autre"] as const;
 export type MotifEffacement = (typeof MOTIFS_EFFACEMENT)[number];
 
+/** Longueur minimale du détail exigé pour le motif « Autre ». */
+export const DETAIL_AUTRE_MIN = 3;
+
 export const LIBELLE_MOTIF: Readonly<Record<MotifEffacement, string>> = {
   test: "Test",
   doublon: "Doublon",
@@ -28,12 +32,17 @@ export const LIBELLE_MOTIF: Readonly<Record<MotifEffacement, string>> = {
   autre: "Autre",
 };
 
-/** Statuts du dossier pour lesquels la corbeille elle-même est refusée (archiver seulement). */
-const STATUTS_SANS_CORBEILLE: ReadonlySet<string> = new Set(["signe", "a_verifier", "resilie"]);
+/** Client de lecture : le client Prisma global ou celui d'une transaction. */
+type ClientLecture = Pick<typeof prisma, "apporteurReseau" | "calendlyEvent" | "rendezVousSuivi">;
+
+export const REFUS_DOSSIER_OUVERT = "Dossier apporteur ouvert : archivez la fiche";
+export const REFUS_RETENU = "Candidat retenu : archivez la fiche";
 
 export interface FaitsCandidat {
   readonly dossier: { readonly statut: string; readonly numero: string } | null;
   readonly echangeAVenir: boolean;
+  /** Un échange Calendly lié à la fiche porte la décision « retenu ». */
+  readonly retenu: boolean;
 }
 
 export interface DecisionSuppression {
@@ -56,6 +65,15 @@ export function decider(faits: FaitsCandidat): DecisionSuppression {
   const avertissement = faits.echangeAVenir
     ? "Un échange Calendly est prévu avec cette personne : pensez à le décommander."
     : null;
+  if (!faits.dossier && faits.retenu) {
+    return {
+      corbeillePermise: false,
+      effacementPermis: false,
+      refus: REFUS_RETENU,
+      refusEffacement: REFUS_RETENU,
+      avertissement,
+    };
+  }
   if (!faits.dossier) {
     return {
       corbeillePermise: true,
@@ -66,39 +84,46 @@ export function decider(faits: FaitsCandidat): DecisionSuppression {
     };
   }
   const refusEffacement = `Dossier ${faits.dossier.numero} : archivez-le, il ne se supprime pas ici.`;
-  const corbeillePermise = !STATUTS_SANS_CORBEILLE.has(faits.dossier.statut);
   return {
-    corbeillePermise,
+    corbeillePermise: false,
     effacementPermis: false,
-    refus: corbeillePermise ? null : refusEffacement,
+    refus: REFUS_DOSSIER_OUVERT,
     refusEffacement,
     avertissement,
   };
 }
 
 /** Lit en base les faits d'un candidat. Lecture seule. */
-export async function lireFaitsCandidat(submissionId: string): Promise<FaitsCandidat> {
-  const dossier = await prisma.apporteurReseau.findFirst({
+export async function lireFaitsCandidat(
+  submissionId: string,
+  client: ClientLecture = prisma,
+): Promise<FaitsCandidat> {
+  const dossier = await client.apporteurReseau.findFirst({
     where: { submissionId },
     select: { statut: true, creeAt: true },
   });
   let numero = "";
   if (dossier) {
     // Pas de colonne de numéro : le rang de création fait foi (stable, les dossiers ne se suppriment pas).
-    const rang = await prisma.apporteurReseau.count({ where: { creeAt: { lte: dossier.creeAt } } });
+    const rang = await client.apporteurReseau.count({ where: { creeAt: { lte: dossier.creeAt } } });
     numero = formaterNumeroDossier(Math.max(rang, 1));
   }
-  const aVenir = await prisma.calendlyEvent.count({
+  const retenus = await client.rendezVousSuivi.count({
+    where: { decision: "retenu", calendlyEvent: { linkedSubmissionId: submissionId } },
+  });
+  const aVenir = await client.calendlyEvent.count({
     where: { linkedSubmissionId: submissionId, status: "scheduled", startTime: { gt: new Date() } },
   });
   return {
     dossier: dossier ? { statut: String(dossier.statut), numero } : null,
     echangeAVenir: aVenir > 0,
+    retenu: retenus > 0,
   };
 }
 
 export async function garderSuppressionCandidat(
   submissionId: string,
+  client: ClientLecture = prisma,
 ): Promise<DecisionSuppression> {
-  return decider(await lireFaitsCandidat(submissionId));
+  return decider(await lireFaitsCandidat(submissionId, client));
 }

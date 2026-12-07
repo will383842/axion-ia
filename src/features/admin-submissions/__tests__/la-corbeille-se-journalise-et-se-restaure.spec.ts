@@ -6,12 +6,16 @@ const subUpdate = vi.fn();
 const annuler = vi.fn();
 let statutDossier: string | null = null;
 let echangeAVenir = 0;
+let retenu = 0;
+let lignes = 1;
+const lock = vi.fn();
+const updateMany = vi.fn();
 
 vi.mock("@/lib/prisma", () => {
   const p = {
     submission: {
       findUnique: () => Promise.resolve({ contactEmail: "chiffre(Nadia@Exemple.fr)" }),
-      update: (...a: unknown[]) => subUpdate(...a),
+      updateMany: (...a: unknown[]) => updateMany(...a),
     },
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
     apporteurReseau: {
@@ -20,7 +24,9 @@ vi.mock("@/lib/prisma", () => {
       count: () => Promise.resolve(5),
     },
     calendlyEvent: { count: () => Promise.resolve(echangeAVenir) },
-    $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
+    rendezVousSuivi: { count: () => Promise.resolve(retenu) },
+    $queryRaw: (...a: unknown[]) => lock(...a),
+    $transaction: async (fn: (t: unknown) => unknown) => fn(p),
   };
   return { prisma: p };
 });
@@ -52,6 +58,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   statutDossier = null;
   echangeAVenir = 0;
+  retenu = 0;
+  lignes = 1;
+  lock.mockResolvedValue([]);
+  updateMany.mockImplementation(() => Promise.resolve({ count: lignes }));
   subUpdate.mockResolvedValue({});
   logCreate.mockResolvedValue({});
   annuler.mockResolvedValue(2);
@@ -66,20 +76,34 @@ describe("corbeille", () => {
     expect(JSON.stringify(trace)).not.toMatch(/Nadia|Exemple/);
     expect(annuler).toHaveBeenCalledWith("Nadia@Exemple.fr", expect.any(String));
   });
-  it.each(["signe", "a_verifier", "resilie"])(
-    "🔴 refuse la corbeille d'un dossier %s",
+  it.each(["signe", "a_verifier", "resilie", "dossier_en_cours", "a_completer", "refuse"])(
+    "🔴 refuse la corbeille d'un dossier %s (archiver seulement)",
     async (s) => {
       statutDossier = s;
       const r = await softDeleteSubmissionAction(A);
       expect(r.ok).toBe(false);
-      expect(r.message).toMatch(/archivez-le/);
-      expect(subUpdate).not.toHaveBeenCalled();
+      expect(r.message).toBe("Dossier apporteur ouvert : archivez la fiche");
+      expect(updateMany).not.toHaveBeenCalled();
+      expect(logCreate).not.toHaveBeenCalled();
       expect(annuler).not.toHaveBeenCalled();
     },
   );
-  it("un dossier en cours n'empêche pas la corbeille", async () => {
-    statutDossier = "dossier_en_cours";
-    expect((await softDeleteSubmissionAction(A)).ok).toBe(true);
+  it("🔴 refuse la corbeille d'un candidat retenu", async () => {
+    retenu = 1;
+    const r = await softDeleteSubmissionAction(A);
+    expect(r.ok).toBe(false);
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+  it("🔴 verrouille la ligne et n'écrit que si deletedAt est nul ; rien n'est journalisé si count !== 1", async () => {
+    lignes = 0;
+    const r = await softDeleteSubmissionAction(A);
+    expect(r.ok).toBe(false);
+    expect(lock).toHaveBeenCalledTimes(1);
+    expect(updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: A, deletedAt: null } }),
+    );
+    expect(logCreate).not.toHaveBeenCalled();
+    expect(annuler).not.toHaveBeenCalled();
   });
   it("un échange à venir avertit sans bloquer", async () => {
     echangeAVenir = 1;
@@ -92,10 +116,20 @@ describe("corbeille", () => {
     expect(r.ok).toBe(true);
     expect(r.details).toEqual([{ id: A, ok: true }]);
   });
-  it("la restauration journalise submission.restored", async () => {
+  it("la restauration journalise submission.restored, seulement si la fiche était à la corbeille", async () => {
     expect(await restoreSubmissionAction(A)).toEqual({ ok: true });
     const trace = logCreate.mock.calls[0]?.[0] as { data: Record<string, unknown> };
     expect(trace.data["action"]).toBe("submission.restored");
-    expect(subUpdate).toHaveBeenCalledWith({ where: { id: A }, data: { deletedAt: null } });
+    expect(updateMany).toHaveBeenCalledWith({
+      where: { id: A, deletedAt: { not: null } },
+      data: { deletedAt: null },
+    });
+  });
+  it("🔴 restaurer une fiche qui n'est pas à la corbeille : réponse propre, rien de journalisé", async () => {
+    lignes = 0;
+    const r = await restoreSubmissionAction(A);
+    expect(r.ok).toBe(false);
+    expect(r.message).toMatch(/Rien à restaurer/);
+    expect(logCreate).not.toHaveBeenCalled();
   });
 });

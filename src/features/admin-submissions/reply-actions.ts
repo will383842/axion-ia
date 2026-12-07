@@ -500,21 +500,26 @@ export type ResultatCorbeille = { ok: boolean; message?: string; avertissement?:
 
 /** Mise à la corbeille d'UNE fiche : partagée entre l'action unitaire et le lot. */
 async function mettreUneFicheALaCorbeille(userId: string, id: string): Promise<ResultatCorbeille> {
-  const decision = await garderSuppressionCandidat(id);
-  if (!decision.corbeillePermise) {
-    return { ok: false, message: decision.refus ?? "Corbeille refusée : archivez ce dossier." };
-  }
   const avant = await prisma.submission.findUnique({
     where: { id },
     select: { contactEmail: true },
   });
-  await prisma.$transaction([
-    prisma.submission.update({
-      where: { id },
+  // Garde ET écriture dans la même transaction, sous verrou de ligne : un dossier apporteur ou
+  // une décision « retenu » posés entre la lecture et l'écriture ne passent pas à travers.
+  let decision: Awaited<ReturnType<typeof garderSuppressionCandidat>> | null = null;
+  let mise = false;
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM submissions WHERE id = ${id}::uuid FOR UPDATE`;
+    decision = await garderSuppressionCandidat(id, tx);
+    if (!decision.corbeillePermise) return;
+    const r = await tx.submission.updateMany({
+      where: { id, deletedAt: null },
       data: { deletedAt: new Date(), needsAttention: false },
-    }),
+    });
+    if (r.count !== 1) return; // déjà à la corbeille (ou disparue) : rien à journaliser
+    mise = true;
     // Trace SANS nom ni e-mail : seulement qui, quoi, quand (horodatage de la ligne).
-    prisma.activityLog.create({
+    await tx.activityLog.create({
       data: {
         adminUserId: userId,
         action: "submission.trashed",
@@ -522,8 +527,13 @@ async function mettreUneFicheALaCorbeille(userId: string, id: string): Promise<R
         targetId: id,
         changes: {},
       },
-    }),
-  ]);
+    });
+  });
+  const d = decision as Awaited<ReturnType<typeof garderSuppressionCandidat>> | null;
+  if (d && !d.corbeillePermise) {
+    return { ok: false, message: d.refus ?? "Corbeille refusée : archivez ce dossier." };
+  }
+  if (!mise) return { ok: false, message: "Cette fiche est déjà à la corbeille." };
   // Une fiche à la corbeille ne doit plus recevoir les relances J+2 / J+7 programmées.
   if (avant?.contactEmail) {
     try {
@@ -537,9 +547,7 @@ async function mettreUneFicheALaCorbeille(userId: string, id: string): Promise<R
       });
     }
   }
-  return decision.avertissement
-    ? { ok: true, avertissement: decision.avertissement }
-    : { ok: true };
+  return d?.avertissement ? { ok: true, avertissement: d.avertissement } : { ok: true };
 }
 
 function rafraichirApresCorbeille(): void {
@@ -598,7 +606,9 @@ export async function bulkCorbeilleCandidatsAction(ids: string[]): Promise<{
   return { ok: details.every((d) => d.ok), details };
 }
 
-export async function restoreSubmissionAction(id: string): Promise<{ ok: boolean }> {
+export async function restoreSubmissionAction(
+  id: string,
+): Promise<{ ok: boolean; message?: string }> {
   let userId: string;
   try {
     userId = (await requireAdminWriteSession()).userId;
@@ -607,9 +617,13 @@ export async function restoreSubmissionAction(id: string): Promise<{ ok: boolean
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
-  await prisma.$transaction([
-    prisma.submission.update({ where: { id: parsed.data.id }, data: { deletedAt: null } }),
-    prisma.activityLog.create({
+  const restauree = await prisma.$transaction(async (tx) => {
+    const r = await tx.submission.updateMany({
+      where: { id: parsed.data.id, deletedAt: { not: null } },
+      data: { deletedAt: null },
+    });
+    if (r.count !== 1) return false;
+    await tx.activityLog.create({
       data: {
         adminUserId: userId,
         action: "submission.restored",
@@ -617,8 +631,11 @@ export async function restoreSubmissionAction(id: string): Promise<{ ok: boolean
         targetId: parsed.data.id,
         changes: {},
       },
-    }),
-  ]);
+    });
+    return true;
+  });
+  if (!restauree)
+    return { ok: false, message: "Rien à restaurer : la fiche n'est pas à la corbeille." };
   rafraichirApresCorbeille();
   return { ok: true };
 }

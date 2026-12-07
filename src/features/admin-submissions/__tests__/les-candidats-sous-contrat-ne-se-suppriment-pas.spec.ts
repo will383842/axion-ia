@@ -1,12 +1,16 @@
 /**
  * Un candidat qui a un dossier apporteur ne se supprime jamais définitivement (07/12/2026).
- * La corbeille est refusée pour signé / à vérifier / résilié ; un échange à venir avertit seulement.
+ * Corbeille ET effacement refusés dès qu'un dossier existe (tout statut) ou que le candidat est retenu ;
+ * un échange à venir avertit seulement. L'effacement ne part que de la corbeille, sous verrou de ligne.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const dossier = vi.fn();
 const rang = vi.fn();
 const echanges = vi.fn();
+const retenus = vi.fn();
+const lock = vi.fn();
+let deletedAt: Date | null = new Date();
 const del = vi.fn();
 const logCreate = vi.fn();
 
@@ -14,12 +18,21 @@ vi.mock("@/lib/prisma", () => {
   const tx = {
     submission: {
       findUnique: () =>
-        Promise.resolve({ id: "x", type: "commercial", contactEmail: "a", details: {} }),
+        Promise.resolve({
+          id: "x",
+          type: "commercial",
+          contactEmail: "a",
+          details: {},
+          ficheClientId: null,
+          deletedAt,
+        }),
       delete: (...a: unknown[]) => del(...a),
     },
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
     apporteurReseau: { findFirst: () => dossier(), count: () => rang() },
     calendlyEvent: { count: () => echanges() },
+    rendezVousSuivi: { count: () => retenus() },
+    $queryRaw: (...a: unknown[]) => lock(...a),
   };
   return { prisma: { ...tx, $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } };
 });
@@ -51,6 +64,9 @@ function form(extra: Record<string, string> = {}): FormData {
 beforeEach(() => {
   vi.clearAllMocks();
   dossier.mockResolvedValue(null);
+  retenus.mockResolvedValue(0);
+  lock.mockResolvedValue([]);
+  deletedAt = new Date();
   rang.mockResolvedValue(12);
   echanges.mockResolvedValue(0);
   del.mockResolvedValue({});
@@ -61,21 +77,26 @@ describe("décision pure", () => {
   it("numérote AXI-APT-0xx", () => {
     expect(formaterNumeroDossier(7)).toBe("AXI-APT-007");
   });
-  it.each(["signe", "a_verifier", "resilie"])("%s : ni corbeille ni effacement", (statut) => {
-    const d = decider({ dossier: { statut, numero: "AXI-APT-012" }, echangeAVenir: false });
+  it.each(["signe", "a_verifier", "resilie", "dossier_en_cours", "a_completer", "refuse"])(
+    "🔴 %s : ni corbeille ni effacement (archiver seulement)",
+    (statut) => {
+      const d = decider({
+        dossier: { statut, numero: "AXI-APT-012" },
+        echangeAVenir: false,
+        retenu: false,
+      });
+      expect(d.corbeillePermise).toBe(false);
+      expect(d.effacementPermis).toBe(false);
+      expect(d.refus).toBe("Dossier apporteur ouvert : archivez la fiche");
+    },
+  );
+  it("🔴 retenu sans dossier : archiver seulement", () => {
+    const d = decider({ dossier: null, echangeAVenir: false, retenu: true });
     expect(d.corbeillePermise).toBe(false);
     expect(d.effacementPermis).toBe(false);
   });
-  it.each(["dossier_en_cours", "a_completer", "refuse"])(
-    "%s : corbeille permise, effacement refusé",
-    (statut) => {
-      const d = decider({ dossier: { statut, numero: "AXI-APT-012" }, echangeAVenir: false });
-      expect(d.corbeillePermise).toBe(true);
-      expect(d.effacementPermis).toBe(false);
-    },
-  );
   it("sans dossier : tout est permis, un échange à venir avertit seulement", () => {
-    const d = decider({ dossier: null, echangeAVenir: true });
+    const d = decider({ dossier: null, echangeAVenir: true, retenu: false });
     expect(d.corbeillePermise && d.effacementPermis).toBe(true);
     expect(d.avertissement).toMatch(/Calendly/);
   });
@@ -97,5 +118,59 @@ describe("eraseSubmissionAction", () => {
   it("efface sans dossier", async () => {
     expect(await eraseSubmissionAction({ ok: true }, form())).toEqual({ ok: true });
     expect(del).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 refuse une fiche qui n'est pas à la corbeille", async () => {
+    deletedAt = null;
+    const r = await eraseSubmissionAction({ ok: true }, form());
+    expect(r).toEqual({ ok: false, error: "Mettez d'abord la fiche à la corbeille." });
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("🔴 refuse une fiche retenue", async () => {
+    retenus.mockResolvedValue(1);
+    const r = await eraseSubmissionAction({ ok: true }, form());
+    expect(r.ok).toBe(false);
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("🔴 course : un dossier apparu entre le premier contrôle et le delete annule l'effacement", async () => {
+    // 1er passage (hors transaction) : libre ; 2e passage (sous verrou) : un dossier est apparu.
+    dossier
+      .mockResolvedValueOnce(null)
+      .mockResolvedValue({ statut: "dossier_en_cours", creeAt: new Date() });
+    const r = await eraseSubmissionAction({ ok: true }, form());
+    expect(r.ok).toBe(false);
+    expect(lock).toHaveBeenCalledTimes(1);
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("verrouille la ligne (FOR UPDATE) avant le delete", async () => {
+    await eraseSubmissionAction({ ok: true }, form());
+    expect(String((lock.mock.calls[0]?.[0] as string[]).join(""))).toContain("FOR UPDATE");
+    expect(lock.mock.invocationCallOrder[0]).toBeLessThan(del.mock.invocationCallOrder[0]!);
+  });
+
+  it("🔴 refuse « autre » sans détail d'au moins 3 caractères", async () => {
+    for (const reason of [undefined, "  ", "ab"]) {
+      const f = form({ motif: "autre" });
+      if (reason !== undefined) f.set("reason", reason);
+      expect((await eraseSubmissionAction({ ok: true }, f)).ok).toBe(false);
+    }
+    expect(del).not.toHaveBeenCalled();
+    expect(
+      await eraseSubmissionAction({ ok: true }, form({ motif: "autre", reason: "abc" })),
+    ).toEqual({ ok: true });
+  });
+
+  it("🔴 le journal garde le code du motif et la longueur du détail, jamais le texte libre", async () => {
+    await eraseSubmissionAction(
+      { ok: true },
+      form({ motif: "autre", reason: "Nadia Exemple a téléphoné" }),
+    );
+    const trace = logCreate.mock.calls[0]?.[0] as { data: { changes: Record<string, unknown> } };
+    expect(trace.data.changes["motif"]).toBe("autre");
+    expect(trace.data.changes["detailLongueur"]).toBe("Nadia Exemple a téléphoné".length);
+    expect(JSON.stringify(trace)).not.toMatch(/Nadia|téléphoné/);
   });
 });

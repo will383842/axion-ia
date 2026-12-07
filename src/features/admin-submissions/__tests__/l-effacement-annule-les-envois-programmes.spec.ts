@@ -37,6 +37,8 @@ vi.mock("@/lib/prisma", () => {
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
     apporteurReseau: { findFirst: () => Promise.resolve(null), count: () => Promise.resolve(0) },
     calendlyEvent: { count: () => Promise.resolve(0) },
+    rendezVousSuivi: { count: () => Promise.resolve(0) },
+    $queryRaw: () => Promise.resolve([]),
   };
   return {
     prisma: {
@@ -90,6 +92,7 @@ beforeEach(() => {
     id: ID,
     type: "contact",
     contactEmail: "chiffre(Nadia@Exemple.fr)",
+    deletedAt: new Date(),
   });
   del.mockResolvedValue({});
   logCreate.mockResolvedValue({});
@@ -118,6 +121,7 @@ describe("eraseSubmissionAction", () => {
       type: "contact",
       contactEmail: "chiffre(Nadia@Exemple.fr)",
       ficheClientId: FICHE,
+      deletedAt: new Date(),
     });
 
   it("🔴 un message relié à une fiche prospect : la fiche reste, Will est prévenu APRÈS la suppression", async () => {

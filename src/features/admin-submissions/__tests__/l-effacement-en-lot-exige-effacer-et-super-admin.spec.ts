@@ -12,7 +12,14 @@ vi.mock("@/lib/prisma", () => {
     submission: {
       findUnique: (a: { where: { id: string } }) => {
         courant = a.where.id;
-        return Promise.resolve({ id: courant, type: "commercial", contactEmail: "m", details: {} });
+        return Promise.resolve({
+          id: courant,
+          type: "commercial",
+          contactEmail: "m",
+          details: {},
+          ficheClientId: null,
+          deletedAt: new Date(),
+        });
       },
       delete: (...a: unknown[]) => del(...a),
     },
@@ -25,6 +32,8 @@ vi.mock("@/lib/prisma", () => {
       count: () => Promise.resolve(3),
     },
     calendlyEvent: { count: () => Promise.resolve(0) },
+    rendezVousSuivi: { count: () => Promise.resolve(0) },
+    $queryRaw: () => Promise.resolve([]),
   };
   return { prisma: { ...tx, $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } };
 });
@@ -73,6 +82,12 @@ describe("bulkEffacerCandidatsAction", () => {
     const r = await bulkEffacerCandidatsAction([A], "ménage", "EFFACER");
     expect(r.ok).toBe(false);
     expect(del).not.toHaveBeenCalled();
+  });
+  it("🔴 refuse « autre » sans détail d'au moins 3 caractères", async () => {
+    expect((await bulkEffacerCandidatsAction([A], "autre", "EFFACER")).ok).toBe(false);
+    expect((await bulkEffacerCandidatsAction([A], "autre", "EFFACER", "ab")).ok).toBe(false);
+    expect(del).not.toHaveBeenCalled();
+    expect((await bulkEffacerCandidatsAction([A], "autre", "EFFACER", "abc")).ok).toBe(true);
   });
   it("efface les fiches libres et refuse celle qui a un dossier, avec le détail", async () => {
     dossierPour.add(B);

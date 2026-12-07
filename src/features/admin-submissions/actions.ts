@@ -25,6 +25,7 @@ import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
 import { listSubmissions } from "./reads";
 import {
+  DETAIL_AUTRE_MIN,
   garderSuppressionCandidat,
   LIBELLE_MOTIF,
   MOT_CONFIRMATION,
@@ -238,11 +239,21 @@ export async function eraseSubmissionAction(
   if (parsed.data.mot.trim() !== MOT_CONFIRMATION) {
     return { ok: false, error: `Tapez le mot ${MOT_CONFIRMATION} pour confirmer.` };
   }
-  return effacerUneSubmission(session.user.id, parsed.data.id, motifComplet(parsed.data));
+  const refusMotif = verifierMotif(parsed.data.motif, parsed.data.reason);
+  if (refusMotif) return { ok: false, error: refusMotif };
+  return effacerUneSubmission(session.user.id, parsed.data.id, {
+    motif: parsed.data.motif,
+    detail: parsed.data.reason,
+  });
 }
 
-function motifComplet(d: { motif: MotifEffacement; reason?: string | undefined }): string {
-  return d.reason ? `${LIBELLE_MOTIF[d.motif]} : ${d.reason}` : LIBELLE_MOTIF[d.motif];
+/** Le motif « Autre » exige un détail (vérifié côté serveur, jamais seulement à l'écran). */
+/** `null` si le motif est recevable, sinon la phrase de refus. */
+function verifierMotif(motif: MotifEffacement, detail: string | undefined): string | null {
+  if (motif === "autre" && (detail ?? "").trim().length < DETAIL_AUTRE_MIN) {
+    return `Motif « ${LIBELLE_MOTIF.autre} » : précisez-le (${DETAIL_AUTRE_MIN} caractères au moins).`;
+  }
+  return null;
 }
 
 export type ResultatLot = {
@@ -255,6 +266,7 @@ export async function bulkEffacerCandidatsAction(
   ids: string[],
   motif: string,
   mot: string,
+  detail?: string,
 ): Promise<ResultatLot> {
   const session = await auth();
   const refus = (raison: string): ResultatLot => ({
@@ -271,22 +283,42 @@ export async function bulkEffacerCandidatsAction(
     return refus("Choisissez un motif et une liste valide (100 max).");
   if (mot.trim() !== MOT_CONFIRMATION)
     return refus(`Tapez le mot ${MOT_CONFIRMATION} pour confirmer.`);
+  const refusMotif = verifierMotif(m.data, detail);
+  if (refusMotif) return refus(refusMotif);
   const details: ResultatLot["details"] = [];
   for (const id of lot.data) {
-    const r = await effacerUneSubmission(session.user.id, id, motifComplet({ motif: m.data }));
+    const r = await effacerUneSubmission(session.user.id, id, { motif: m.data, detail });
     details.push(r.ok ? { id, ok: true } : { id, ok: false, raison: r.error });
   }
   return { ok: details.every((d) => d.ok), details };
 }
 
+const REFUS_PAS_A_LA_CORBEILLE = "Mettez d'abord la fiche à la corbeille.";
+
+/** Refus métier levé DANS la transaction (annule le delete) puis rendu en réponse propre. */
+class RefusEffacement extends Error {}
+
 /** Effacement d'UNE fiche (partagé entre l'action unitaire et le lot). Le seul `.delete(` du fichier. */
 async function effacerUneSubmission(
   userId: string,
   id: string,
-  reason: string,
+  motifSaisi: { motif: MotifEffacement; detail?: string | undefined },
 ): Promise<EraseSubmissionState> {
-  const parsed = { data: { id, reason } };
+  // Journal : le CODE du motif et la longueur du détail seulement, jamais le texte libre
+  // (il peut nommer la personne dont on efface la fiche).
+  const parsed = {
+    data: {
+      id,
+      motif: motifSaisi.motif,
+      detailLongueur: (motifSaisi.detail ?? "").trim().length,
+    },
+  };
   const ip = await getClientIp();
+  // Premier contrôle, hors transaction (réponse rapide) ; le contrôle qui FAIT FOI est refait
+  // sous verrou dans la transaction, juste avant le delete.
+  const etat = await prisma.submission.findUnique({ where: { id }, select: { deletedAt: true } });
+  if (!etat) return { ok: false, error: "Fiche introuvable." };
+  if (etat.deletedAt === null) return { ok: false, error: REFUS_PAS_A_LA_CORBEILLE };
   const decision = await garderSuppressionCandidat(id);
   if (!decision.effacementPermis) {
     return { ok: false, error: decision.refusEffacement ?? "Effacement refusé." };
@@ -338,38 +370,59 @@ async function effacerUneSubmission(
 
   let cheminCv: string | null = null;
   let ficheLieeId: string | null = null;
-  await prisma.$transaction(async (tx) => {
-    const sub = await tx.submission.findUnique({
-      where: { id: parsed.data.id },
-      select: { id: true, type: true, contactEmail: true, details: true, ficheClientId: true },
-    });
-    if (!sub) throw new Error("submission_not_found");
-    cheminCv = lireCvCandidat(sub.details)?.fichier?.storagePath ?? null;
-
-    await tx.submission.delete({ where: { id: parsed.data.id } });
-
-    // La fiche prospect née de ce message N'EST PAS supprimée. L'alerte part APRÈS le commit
-    // (voir plus bas) : une alerte déjà ouverte pour la même fiche ne doit jamais annuler l'effacement.
-    ficheLieeId = sub.ficheClientId;
-
-    // Activity log RGPD : on ne re-stocke pas l'email supprimé en clair, on
-    // conserve uniquement le hash + reason + targetId pour traçabilité.
-    const emailHash = await hashEmailForAudit(adresseClaire ?? sub.contactEmail);
-    await tx.activityLog.create({
-      data: {
-        adminUserId: userId,
-        action: "submission.erased",
-        targetType: "submission",
-        targetId: parsed.data.id,
-        changes: {
-          reason: parsed.data.reason,
-          submissionType: sub.type,
-          contactEmailHash: emailHash,
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Verrou de ligne : une corbeille, une restauration ou un lien de dossier concurrent attend
+      // la fin de cette transaction, et les faits relus ci-dessous sont ceux qui seront effacés.
+      await tx.$queryRaw`SELECT id FROM submissions WHERE id = ${id}::uuid FOR UPDATE`;
+      const sub = await tx.submission.findUnique({
+        where: { id: parsed.data.id },
+        select: {
+          id: true,
+          type: true,
+          contactEmail: true,
+          details: true,
+          ficheClientId: true,
+          deletedAt: true,
         },
-        ipAddress: ip,
-      },
+      });
+      if (!sub) throw new Error("submission_not_found");
+      if (sub.deletedAt === null) throw new RefusEffacement(REFUS_PAS_A_LA_CORBEILLE);
+      const faitsSousVerrou = await garderSuppressionCandidat(id, tx);
+      if (!faitsSousVerrou.effacementPermis) {
+        throw new RefusEffacement(faitsSousVerrou.refusEffacement ?? "Effacement refusé.");
+      }
+      cheminCv = lireCvCandidat(sub.details)?.fichier?.storagePath ?? null;
+
+      await tx.submission.delete({ where: { id: parsed.data.id } });
+
+      // La fiche prospect née de ce message N'EST PAS supprimée. L'alerte part APRÈS le commit
+      // (voir plus bas) : une alerte déjà ouverte pour la même fiche ne doit jamais annuler l'effacement.
+      ficheLieeId = sub.ficheClientId;
+
+      // Activity log RGPD : on ne re-stocke pas l'email supprimé en clair, on
+      // conserve uniquement le hash + reason + targetId pour traçabilité.
+      const emailHash = await hashEmailForAudit(adresseClaire ?? sub.contactEmail);
+      await tx.activityLog.create({
+        data: {
+          adminUserId: userId,
+          action: "submission.erased",
+          targetType: "submission",
+          targetId: parsed.data.id,
+          changes: {
+            motif: parsed.data.motif,
+            detailLongueur: parsed.data.detailLongueur,
+            submissionType: sub.type,
+            contactEmailHash: emailHash,
+          },
+          ipAddress: ip,
+        },
+      });
     });
-  });
+  } catch (err) {
+    if (err instanceof RefusEffacement) return { ok: false, error: err.message };
+    throw err;
+  }
 
   // Le CV d'un candidat apporteur (2026-09-28) vit sur le disque, pas en base :
   // la ligne supprimée ne l'emporte pas. Après la transaction, jamais avant —
