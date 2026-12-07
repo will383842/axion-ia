@@ -7,6 +7,7 @@ import type { Onglet } from "@/app/apporteur/dossier/[id]/[jeton]/textes-espace"
 const SEGMENTS: Readonly<Record<string, Onglet>> = {
   accueil: "accueil",
   entreprises: "entreprises",
+  "ma-page": "mapage",
   "mes-commissions": "commissions",
   stats: "stats",
   challenge: "challenge",

@@ -345,7 +345,10 @@ export type ApporteurCronJobType =
   | "releve-mensuel"
   // 2026-12 — relevé du dossier « Envoyés » de Zoho : e-mails écrits à la main → historique des
   // fiches. Planifié ET consommé par le worker ; éteint par `ZOHO_ENVOYES_SYNC`.
-  | "emails-zoho-envoyes";
+  | "emails-zoho-envoyes"
+  // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
+  // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
+  | "demandes-reprise";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;

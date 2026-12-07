@@ -26,6 +26,10 @@ import {
 } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyerPageEnLigne, INFORMATION_DEMANDES_V1A } from "@/features/apporteurs-reseau/envois";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
   effacerDefinitivement,
   remettreLienRetrait,
@@ -531,7 +535,13 @@ export async function modifierCollaborateur(
 // ───────────────────────── Publier, dépublier, carte ─────────────────────────
 
 /** Issue de la remise du lien personnel de retrait, rapportée par `publierCollaborateur`. */
-export type LienRetraitStatut = "ok" | "echec_envoi" | "sans_email" | "introuvable";
+export type LienRetraitStatut =
+  | "ok"
+  | "echec_envoi"
+  | "sans_email"
+  | "introuvable"
+  | "email_page_en_ligne"
+  | "email_page_en_ligne_echec";
 
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
@@ -550,8 +560,54 @@ export async function publierCollaborateur(
   if (!res.ok) return res;
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
+  // Fiche d'apporteur et « Ma page » v2 allumée : l'e-mail « Votre page est en ligne » (PUB-1b), un seul par mise en
+  // ligne, à la place de l'ancien (`remettreLienRetrait` n'est alors pas appelé).
+  if (res.apporteurReseauId !== null && (await maPageV2Active())) {
+    return {
+      ok: true as const,
+      slug: res.slug,
+      lienRetrait: await mettrePageEnLigneEnFile({
+        apporteurId: res.apporteurReseauId,
+        memberId: res.memberId,
+        slug: res.slug,
+        validatedAt: res.validatedAt,
+      }),
+    };
+  }
   const lien = await remettreLienRetrait(idOk.data);
   return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
+}
+
+/** Jamais d'exception : la page est déjà en ligne. */
+async function mettrePageEnLigneEnFile(e: {
+  apporteurId: string;
+  memberId: string;
+  slug: string;
+  validatedAt: Date;
+}): Promise<LienRetraitStatut> {
+  try {
+    const dossier = await prisma.apporteurReseau.findUnique({
+      where: { id: e.apporteurId },
+      select: { prenom: true, email: true },
+    });
+    const destinataire = dossier ? (decryptPii(dossier.email) ?? "") : "";
+    if (!dossier || !destinataire.includes("@")) return "email_page_en_ligne_echec";
+    const r = await envoyerPageEnLigne({
+      apporteurId: e.apporteurId,
+      memberId: e.memberId,
+      destinataire,
+      prenom: dossier.prenom,
+      slug: e.slug,
+      validatedAt: e.validatedAt,
+      modifieeSurLeFond: await pageModifieeSurLeFond(e.memberId),
+      informationDemandes: INFORMATION_DEMANDES_V1A,
+    });
+    return r === "envoye" || r === "en-validation"
+      ? "email_page_en_ligne"
+      : "email_page_en_ligne_echec";
+  } catch {
+    return "email_page_en_ligne_echec";
+  }
 }
 
 export async function depublierCollaborateur(

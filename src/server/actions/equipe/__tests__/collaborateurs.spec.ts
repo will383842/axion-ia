@@ -19,6 +19,10 @@ const m = vi.hoisted(() => ({
   sendEmail: vi.fn(),
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   signaler: vi.fn(),
+  maPageV2: vi.fn(),
+  modifieeSurLeFond: vi.fn(),
+  envoyerPageEnLigne: vi.fn(),
+  dossier: { findUnique: vi.fn() },
 }));
 vi.mock("@/server/equipe/publier", async (orig) => ({
   ...(await orig<typeof import("@/server/equipe/publier")>()),
@@ -28,8 +32,21 @@ vi.mock("@/server/equipe/publier", async (orig) => ({
 vi.mock("@/auth", () => ({ auth: m.auth }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: m.sendEmail }));
+vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
+  maPageV2Active: m.maPageV2,
+}));
+vi.mock("@/server/equipe/textes-page", () => ({ pageModifieeSurLeFond: m.modifieeSurLeFond }));
+vi.mock("@/features/apporteurs-reseau/envois", async (orig) => ({
+  ...(await orig<typeof import("@/features/apporteurs-reseau/envois")>()),
+  envoyerPageEnLigne: m.envoyerPageEnLigne,
+}));
+vi.mock("@/lib/pii-crypto", async (orig) => ({
+  ...(await orig<typeof import("@/lib/pii-crypto")>()),
+  decryptPii: (v: string) => v.replace(/^enc:/, ""),
+}));
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    apporteurReseau: m.dossier,
     teamMember: m.tm,
     teamMemberEvent: m.ev,
     city: m.city,
@@ -50,6 +67,7 @@ import {
   rechercherLieux,
   renvoyerLienRetraitCollaborateur,
 } from "../collaborateurs";
+import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 
 const VERSION = "2026-11-01T00:00:00.000Z";
 const ID = "11111111-1111-4111-8111-111111111111";
@@ -119,6 +137,13 @@ beforeEach(() => {
   m.red.findUnique.mockResolvedValue(null);
   m.red.createMany.mockResolvedValue({ count: 1 });
   m.signaler.mockResolvedValue(false);
+  m.maPageV2.mockResolvedValue(false);
+  m.modifieeSurLeFond.mockResolvedValue(false);
+  m.envoyerPageEnLigne.mockResolvedValue("envoye");
+  m.dossier.findUnique.mockResolvedValue({
+    prenom: "Camille",
+    email: "enc:camille@exemple.invalid",
+  });
 });
 
 describe("droits : administrateur seulement, dans CHAQUE action", () => {
@@ -466,6 +491,95 @@ describe("concurrence, effacement, preuve", () => {
     expect((await creerCollaborateur(fiche({ bioMd: "[clic](javascript:alert(1))" }))).ok).toBe(
       false,
     );
+  });
+});
+
+describe("publier : e-mail « Votre page est en ligne » (PUB-1b)", () => {
+  const apporteur = () =>
+    existant({
+      apporteurReseauId: "app-1",
+      slug: "camille-lyon",
+      status: "a_valider",
+      publicationConsentAt: new Date(),
+      consentSource: "questionnaire",
+      publicationConsentVersion: TEAM_CONSENT_VERSIONS.publication.apporteurV2.version,
+      photoValideeAt: new Date(),
+    });
+
+  it("fiche d'apporteur + equipe.ma_page_v2 allumé : un seul envoi, clé fiche + validatedAt, pas de lien de retrait", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.modifieeSurLeFond.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    const r = await publierCollaborateur(ID);
+    expect(r).toEqual({ ok: true, slug: "camille-lyon", lienRetrait: "email_page_en_ligne" });
+    expect(m.envoyerPageEnLigne).toHaveBeenCalledTimes(1);
+    const arg = m.envoyerPageEnLigne.mock.calls[0]![0];
+    expect(arg).toMatchObject({
+      apporteurId: "app-1",
+      memberId: ID,
+      destinataire: "camille@exemple.invalid",
+      prenom: "Camille",
+      slug: "camille-lyon",
+      modifieeSurLeFond: true,
+      informationDemandes: "aucune",
+    });
+    const data = m.tm.updateMany.mock.calls[0]![0].data as { validatedAt: Date };
+    expect(arg.validatedAt).toEqual(data.validatedAt);
+    expect(m.sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("equipe.ma_page_v2 éteint : l'ancien e-mail par remettreLienRetrait, aucun envoi du gabarit v2", async () => {
+    m.maPageV2.mockResolvedValue(false);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    await publierCollaborateur(ID);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it("fiche sans dossier d'apporteur : aucun e-mail v2, même allumé", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(
+      existant({
+        status: "a_valider",
+        publicationConsentAt: new Date(),
+        consentSource: "questionnaire",
+      }),
+    );
+    await publierCollaborateur(ID);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it("publication refusée : aucun e-mail", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.tm.findUnique.mockResolvedValue(existant({ apporteurReseauId: "app-1" }));
+    expect((await publierCollaborateur(ID)).ok).toBe(false);
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
+  });
+
+  it.each(["indisponible", "retenu", "fiche-retiree"] as const)(
+    "résultat « %s » : page en ligne, e-mail non mis en file",
+    async (resultat) => {
+      m.maPageV2.mockResolvedValue(true);
+      m.envoyerPageEnLigne.mockResolvedValue(resultat);
+      m.tm.findUnique.mockResolvedValue(apporteur());
+      const r = await publierCollaborateur(ID);
+      expect(r).toMatchObject({ ok: true, lienRetrait: "email_page_en_ligne_echec" });
+    },
+  );
+
+  it("résultat « en-validation » : e-mail accepté", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.envoyerPageEnLigne.mockResolvedValue("en-validation");
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    expect(await publierCollaborateur(ID)).toMatchObject({ lienRetrait: "email_page_en_ligne" });
+  });
+
+  it("dossier sans adresse lisible : page en ligne, e-mail non mis en file", async () => {
+    m.maPageV2.mockResolvedValue(true);
+    m.dossier.findUnique.mockResolvedValue(null);
+    m.tm.findUnique.mockResolvedValue(apporteur());
+    const r = await publierCollaborateur(ID);
+    expect(r).toMatchObject({ ok: true, lienRetrait: "email_page_en_ligne_echec" });
+    expect(m.envoyerPageEnLigne).not.toHaveBeenCalled();
   });
 });
 

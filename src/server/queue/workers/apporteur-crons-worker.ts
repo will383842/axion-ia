@@ -54,6 +54,7 @@ const NOMS_PAR_TYPE: Record<ApporteurCronJobType, true> = {
   "reseau-facturation": true,
   "releve-mensuel": true,
   "emails-zoho-envoyes": true,
+  "demandes-reprise": true,
 };
 export const NOMS_CONNUS = Object.keys(NOMS_PAR_TYPE) as readonly ApporteurCronJobType[];
 
@@ -73,6 +74,10 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
   // `relance-invitation` (repli du ternaire ci-dessous).
   if (est("emails-zoho-envoyes")) {
     await passerEnvoyes();
+    return;
+  }
+  if (est("demandes-reprise")) {
+    await passerReprise();
     return;
   }
   const type = est("invitation-auto")
@@ -281,6 +286,13 @@ async function passerEnvoyes(): Promise<void> {
         (r.erreurs > 0 ? ` — ${r.erreurs} erreur(s), reprises au passage suivant` : ""),
     );
   }
+}
+
+/** DEM-1c : inscrit les reprises à l'échéance de la fenêtre de rappel. Ne contacte personne. */
+async function passerReprise(): Promise<void> {
+  const { passerRepriseDemandes } = await import("@/server/equipe/demandes/reprise");
+  const r = await passerRepriseDemandes(new Date());
+  if (r.reprises > 0) console.warn(`[demandes-reprise] ${r.reprises} demande(s) reprise(s)`);
 }
 
 async function passerReponses(): Promise<void> {

@@ -30,6 +30,7 @@ export const CLES_EQUIPE = {
   listePourStudio: "equipe.liste_pour_studio",
   etatPostsStudio: "equipe.etat_posts_studio",
   examenPages: "equipe.examen_pages",
+  fenetreRappel: "equipe.fenetre_rappel",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -364,5 +365,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la chaîne d'examen tourne au passage « à valider » et sur « Relancer l'examen » ; la mise en ligne demande une page « prête » (examen frais) ou un forçage",
     eteint:
       "aucune tâche, aucun appel ; le bloc de console dit « Examen avant mise en ligne : éteint » ; « Valider et mettre en ligne » marche comme avant",
+  },
+  [CLES_EQUIPE.fenetreRappel]: {
+    nom: "Fenêtre de 4 heures pour rappeler le client",
+    allume:
+      "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
+    eteint:
+      "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
   },
 };

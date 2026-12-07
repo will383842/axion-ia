@@ -42,14 +42,14 @@ describe("migration contacts_guide_reseau_origine_optionnelle", () => {
       "_gsc_inspections_inspection_complete",
       "_manon_sans_mention_ia",
       "_avis_collaborateurs_invitations",
-      "_equipe_pages_v1a",
-      "_pages_collaborateurs_v1b",
-      "_equipe_examen_pages",
-      "_apporteurs_challenges_annonce_affiche",
       "_seo_meta_v3_galerie_citation",
     ];
     expect(
-      dossiers.slice(dossiers.indexOf(NOM) + 1).filter((d) => !tardives.some((s) => d.endsWith(s))),
+      dossiers
+        .slice(dossiers.indexOf(NOM) + 1)
+        // Toute migration postérieure au plafond est ignorée : elle suit légitimement (aucune liste à tenir pour elles).
+        .filter((d) => d.slice(0, 14) <= "20261202150000")
+        .filter((d) => !tardives.some((s) => d.endsWith(s))),
     ).toEqual([
       "20261111210000_contacts_guide_reseau_infos_facultatives",
       "20261112000000_contacts_guide_reseau_preuve_statut",

@@ -11,7 +11,7 @@
 import type { Metadata } from "next";
 
 import { envoyerDemandeAide } from "@/features/apporteurs-reseau/demande-aide";
-import { TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
+import { SUJETS_AIDE, TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -31,10 +31,14 @@ export const metadata: Metadata = {
 
 interface PageProps {
   params: Promise<{ id: string; jeton: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
-export default async function AideApporteurPage({ params }: PageProps) {
+export default async function AideApporteurPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  const brut = (await searchParams)?.["sujet"];
+  const sujetBrut = Array.isArray(brut) ? brut[0] : brut;
+  const sujetInitial = SUJETS_AIDE.find((s) => s.cle === sujetBrut)?.cle;
   const dossier =
     id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) === "neutre") {
@@ -54,7 +58,10 @@ export default async function AideApporteurPage({ params }: PageProps) {
     <VueAide
       ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
       formulaire={
-        <FormulaireAide envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)} />
+        <FormulaireAide
+          envoyerAction={envoyerDemandeAide.bind(null, dossier.id, jeton)}
+          sujetInitial={sujetInitial}
+        />
       }
     />
   );
