@@ -23,6 +23,8 @@ interface Payload {
   argentEnJeu?: boolean;
   /** Lien de l'espace en mode restreint ; lu seulement si `argentEnJeu`. */
   lien?: string;
+  /** Vrai si la page du collaborateur sur le site vient d'être retirée avec le contrat. Facultatif. */
+  pageRetiree?: boolean;
 }
 
 export const COPY_RESILIATION_EFFECTIVE = {
@@ -36,6 +38,7 @@ export const COPY_RESILIATION_EFFECTIVE = {
   commissions:
     "Les commandes signées avant cette date par les entreprises qui vous sont attribuées ou réservées restent commissionnées (article 12.3), et vos commissions acquises vous sont facturées et versées normalement (article 12.2).",
   espace: "Votre accès à l'espace prend fin avec votre contrat.",
+  page: "Votre page sur le site d'Axion-IA.com est retirée ce jour, et votre photo n'y est plus visible. Son adresse mène désormais à la liste des collaborateurs.",
   documents:
     "Vous continuerez de recevoir par e-mail vos autofactures, vos avoirs et vos décomptes, ainsi que le motif de tout blocage, jusqu'à l'extinction de vos droits (article 12.3).",
   fin: "Nous vous remercions de votre collaboration.",
@@ -68,6 +71,9 @@ export function ApporteurResiliationEffectiveEmail({
       </Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.commissions}</Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.espace}</Text>
+      {p.pageRetiree === true ? (
+        <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.page}</Text>
+      ) : null}
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.documents}</Text>
       <Text style={emailStyles.paragraphStyle}>{COPY_RESILIATION_EFFECTIVE.fin}</Text>
     </EmailLayout>
