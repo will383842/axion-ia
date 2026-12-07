@@ -193,7 +193,8 @@ const ATTRIBUT_TITRE = /(?<=[\s"'/])title\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']
 
 function texteDuLien(interieur: string): string {
   const alt = /\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(interieur);
-  const brut = decoderEntites(interieur.replace(/<[^>]*>/g, " "))
+  // Commentaires HTML d'abord (conditionnels Outlook des boutons : « <!--[if mso]>…&#8202;… »).
+  const brut = decoderEntites(interieur.replace(/<!--[\s\S]*?-->/g, " ").replace(/<[^>]*>/g, " "))
     .replace(INVISIBLES, " ")
     .replace(/\s+/g, " ")
     .trim();
