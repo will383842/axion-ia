@@ -73,7 +73,8 @@ function membre(id: string, over: Record<string, unknown> = {}): Record<string, 
     photoValideeAt: new Date("2026-01-02T00:00:00Z"),
     publicationConsentVersion: V2,
     afficherVille: false,
-    locationLabel: "Lyon",
+    citySlug: "lyon",
+    locationLabel: "Lyon (69)",
     departmentCode: "69",
     publishedAt: new Date("2026-02-03T04:05:06.000Z"),
     categoryAnswers: {
@@ -245,6 +246,35 @@ describe("forme", () => {
     etat.membres = [membre("a", { afficherVille: true })];
     const j = await (await appel()).json();
     expect(j.enLigne[0].lieu).toBe("Lyon");
+  });
+
+  it("lieu : celui de la page publique, jamais le libellé brut ni une saisie libre", async () => {
+    etat.membres = [
+      membre("a", {
+        afficherVille: true,
+        citySlug: "grenoble",
+        locationLabel: "Grenoble (38)",
+        departmentCode: "38",
+      }),
+      membre("b", {
+        afficherVille: true,
+        citySlug: null,
+        locationLabel: "12 rue des Lilas",
+        departmentCode: "38",
+      }),
+      membre("c", {
+        afficherVille: false,
+        citySlug: "grenoble",
+        locationLabel: "Grenoble (38)",
+        departmentCode: "38",
+      }),
+    ];
+    const j = await (await appel()).json();
+    expect(j.enLigne.map((f: { lieu: string }) => f.lieu)).toEqual([
+      "Grenoble",
+      "l'Isère",
+      "l'Isère",
+    ]);
   });
 
   it("en-têtes : no-store, noindex ; exports GET, dynamic, runtime", async () => {

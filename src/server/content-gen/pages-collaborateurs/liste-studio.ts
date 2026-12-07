@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { accordPourPhoto, adressePhoto } from "@/lib/equipe/photo-adresse";
 import { photoAffichable } from "@/lib/equipe/photo-publique";
 import { nomDepartement } from "@/lib/equipe/departements";
+import { villePublique } from "@/lib/equipe/depuis-membre";
 import { localisationAffichee } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees/consentements";
 import { jetonDeUrl } from "@/server/equipe/photo-variantes";
@@ -28,6 +29,7 @@ export const COLONNES_LISTE_STUDIO = {
   apporteurReseauId: true,
   photoValideeAt: true,
   afficherVille: true,
+  citySlug: true,
   locationLabel: true,
   departmentCode: true,
   publishedAt: true,
@@ -48,6 +50,7 @@ export interface MembreListeStudio {
   readonly apporteurReseauId: string | null;
   readonly photoValideeAt: Date | null;
   readonly afficherVille: boolean;
+  readonly citySlug: string | null;
   readonly locationLabel: string | null;
   readonly departmentCode: string | null;
   readonly publishedAt: Date | null;
@@ -113,7 +116,13 @@ export function construireListeStudio(
       genre: accord,
       lieu: localisationAffichee({
         departement: nomDepartement(m.departmentCode) ?? m.departmentCode ?? "",
-        ville: m.locationLabel,
+        // Le lieu de la page publique (`villePublique`) : jamais « Grenoble (38) » ni une saisie libre.
+        ville: villePublique({
+          category: "apporteur",
+          afficherVille: m.afficherVille,
+          citySlug: m.citySlug,
+          locationLabel: m.locationLabel,
+        }),
         choisitLaVille: m.afficherVille,
       }),
       urlPage: `${base}/fr/equipe/${m.slug}`,
