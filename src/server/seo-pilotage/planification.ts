@@ -66,3 +66,5 @@ export const PATTERN_SEO_ALERTES = "47 1,7,13,19 * * *";
  * curseur (budget de 20 min) ; une fois le jour terminé, les suivants sautent. Éteint par `SEO_COHERENCE_PLAN_ENABLED`.
  */
 export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
+/** Battement de cœur (V2-2) : toutes les heures à la minute 23 (Paris) ; jamais sur la minute 0. Éteint par `SEO_BATTEMENT_ENABLED`. */
+export const PATTERN_SEO_BATTEMENT = "23 * * * *";
