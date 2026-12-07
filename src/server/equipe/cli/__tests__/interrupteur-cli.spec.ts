@@ -4,12 +4,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   role: "super_admin" as string | null,
   ecrire: vi.fn(),
+  autoriser: vi.fn(async () => ["cible-1"]),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     adminUser: {
-      findUnique: async () => (h.role ? { id: "admin-1", role: h.role } : null),
+      findUnique: async ({ where }: { where: { email: string } }) =>
+        where.email === "cible@exemple.test"
+          ? { id: "cible-1", role: "admin" }
+          : h.role
+            ? { id: "admin-1", role: h.role }
+            : null,
     },
   },
 }));
@@ -18,6 +24,7 @@ vi.mock("../../interrupteurs", async (orig) => {
   return {
     ...m,
     ecrireInterrupteurEquipe: h.ecrire,
+    autoriserForcage: h.autoriser,
     lireInterrupteursEquipe: async (cles: readonly string[]) =>
       Object.fromEntries(cles.map((c) => [c, m.ETEINT])),
   };
@@ -31,6 +38,7 @@ const run = (...a: string[]) => lancer(a, (l) => sortie.push(l));
 beforeEach(() => {
   h.role = "super_admin";
   h.ecrire.mockReset();
+  h.autoriser.mockClear();
   sortie.length = 0;
 });
 
@@ -70,5 +78,61 @@ describe("commande interrupteur", () => {
   it("clé de page publique : rappel de revalidation", async () => {
     await run("equipe.contact_page", "allumer", "--par", "a@exemple.test", "--appliquer");
     expect(sortie.join("\n")).toContain("Pages à revalider : /fr/equipe et les fiches publiées");
+  });
+  it("examen : allumage d'un interrupteur de la liste", async () => {
+    expect(
+      await run("equipe.examen_pages", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.examen_pages", true, "admin-1");
+  });
+  it("--reglage : le sous-réglage vision est accepté, une clé de la liste ne l'est pas", async () => {
+    expect(
+      await run(
+        "equipe.examen_pages.vision",
+        "allumer",
+        "--reglage",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(0);
+    expect(h.ecrire).toHaveBeenCalledWith("equipe.examen_pages.vision", true, "admin-1");
+    expect(
+      await run("equipe.rappels", "allumer", "--reglage", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(1);
+    expect(
+      await run("equipe.examen_pages.vision", "allumer", "--par", "a@exemple.test", "--appliquer"),
+    ).toBe(1);
+  });
+  it("--autoriser-forcage sans --appliquer : rien n'est écrit", async () => {
+    expect(await run("--autoriser-forcage", "cible@exemple.test", "--par", "a@exemple.test")).toBe(
+      0,
+    );
+    expect(h.autoriser).not.toHaveBeenCalled();
+  });
+  it("--autoriser-forcage demandé par un admin simple ⇒ sortie 1", async () => {
+    h.role = "admin";
+    expect(
+      await run(
+        "--autoriser-forcage",
+        "cible@exemple.test",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(1);
+    expect(h.autoriser).not.toHaveBeenCalled();
+  });
+  it("--autoriser-forcage par un super administrateur : écrit une fois", async () => {
+    expect(
+      await run(
+        "--autoriser-forcage",
+        "cible@exemple.test",
+        "--par",
+        "a@exemple.test",
+        "--appliquer",
+      ),
+    ).toBe(0);
+    expect(h.autoriser).toHaveBeenCalledWith("cible-1", "admin-1");
   });
 });

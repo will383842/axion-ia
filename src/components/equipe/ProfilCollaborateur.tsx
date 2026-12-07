@@ -12,6 +12,7 @@ import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
+import { BarreContact } from "./BarreContact";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
 import { SectionsPersonneB } from "./SectionsPersonneB";
@@ -269,7 +270,14 @@ export function ProfilCollaborateur({
         </SectionFiche>
       ) : null}
 
-      {v2 ? null : (
+      {v2 ? (
+        <BandeauAppel
+          titre="Parler de votre projet avec Axion-IA.com"
+          texte="Sans engagement. Axion-IA.com vous répond et organise la suite."
+        >
+          <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" />
+        </BandeauAppel>
+      ) : (
         <BandeauAppel
           titre={contenu.appelFinal.titre}
           texte={contenu.appelFinal.texte}
@@ -279,7 +287,28 @@ export function ProfilCollaborateur({
         </BandeauAppel>
       )}
 
-      <PiedFiche liens={contenu.liensInternes} />
+      {v2 ? (
+        <>
+          <PiedFiche
+            v2={{
+              region:
+                v2.regionSlug && v2.regionNom
+                  ? { slug: v2.regionSlug, nom: v2.regionNom }
+                  : undefined,
+            }}
+          />
+          <BarreContact>
+            <ActionsFiche
+              fiche={fiche}
+              contenu={contenu}
+              emplacement="barre"
+              classeBouton="min-h-12 flex-1 px-3 text-sm"
+            />
+          </BarreContact>
+        </>
+      ) : (
+        <PiedFiche liens={contenu.liensInternes} />
+      )}
     </>
   );
 }

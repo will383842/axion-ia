@@ -62,6 +62,11 @@ export const EXCLUSIONS_EXPORT_DOSSIER: ReadonlyArray<{
     motif: "textes de la page publique d'un collaborateur, exportés avec sa fiche `TeamMember`.",
   },
   {
+    modele: "TeamPageExamen",
+    motif:
+      "avis de relecture de la page publique d'un collaborateur, exportés avec sa fiche `TeamMember`.",
+  },
+  {
     modele: "TeamQuestionnaireInvite",
     motif:
       "fiche collaborateur publiée sur le site : table créée vide, aucun écran ne l'alimente encore ; son export (art. 15) est livré avec l'écran de la console qui la remplit.",

@@ -155,7 +155,6 @@ describe("le catalogue décrit le code réel", () => {
       // d'autres gabarits, d'où l'association du scan : exemption nominative, par fichier ET par nom.
       const NOMME_SANS_ETRE_ENVOYE: Readonly<Record<string, string>> = {
         "apporteur-page-precisions": "features/apporteurs-reseau/envois.ts",
-        "apporteur-page-invitation": "features/apporteurs-reseau/envois.ts",
       };
       const reels = [...(APPELANTS.get(nom) ?? [])].filter(
         (f) => f.split(sep).join("/") !== NOMME_SANS_ETRE_ENVOYE[nom as string],
@@ -180,8 +179,6 @@ describe("le catalogue décrit le code réel", () => {
       "apporteur-invitation-relance",
       // F1a : sans émetteur avant PUB-1b.
       "apporteur-page-en-ligne",
-      // Pages collaborateurs (B3a1) : gabarit livré au worker avant son émetteur (B3a2).
-      "apporteur-page-invitation",
       // Pages collaborateurs, B6a : gabarit livré au worker avant son émetteur (B6b).
       "apporteur-page-precisions",
       "cancellation-confirmed-by-user",

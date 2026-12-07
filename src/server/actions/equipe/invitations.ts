@@ -50,7 +50,9 @@ export async function envoyerQuestionnaireAction(entree: unknown): Promise<Resul
       erreur:
         r.raison === "envoi"
           ? "L'e-mail n'a pas pu partir : rien n'a été envoyé, réessayez."
-          : "Catégorie ou adresse e-mail invalide.",
+          : r.raison === "apporteur"
+            ? "Les apporteurs créent leur page depuis leur espace : invitez-les depuis leur fiche apporteur."
+            : "Catégorie ou adresse e-mail invalide.",
     };
   }
   return { ok: true };

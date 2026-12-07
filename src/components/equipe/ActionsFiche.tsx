@@ -13,14 +13,17 @@ export function ActionsFiche({
   emplacement,
   fond = "clair",
   contact,
+  classeBouton,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
-  emplacement: "hero" | "cta";
+  emplacement: "hero" | "cta" | "barre";
   /** Fond sous les boutons : choisit les variantes et l'anneau de focus (jamais le bleu de `Button`). */
   fond?: "clair" | "fonce" | "terracotta";
   /** Collaborateur du réseau : quand la page de contact de la personne existe, le bouton plein y mène. */
   contact?: { href: string; libelle: string };
+  /** Classes ajoutées à chaque bouton (la barre collante exige 48 px de haut au moins). */
+  classeBouton?: string;
 }) {
   const primaire = fond === "terracotta" ? "secondary" : "terracotta";
   const anneau =
@@ -29,6 +32,7 @@ export function ActionsFiche({
       : fond === "fonce"
         ? "focus-visible:ring-mocha-fg focus-visible:ring-offset-mocha"
         : "focus-visible:ring-mocha-fg focus-visible:ring-offset-terracotta-deep";
+  const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
   if (fiche.categorie === "apporteur" && contenu.v2) {
@@ -39,7 +43,7 @@ export function ActionsFiche({
           href={contact?.href ?? `/contact?depuis=${depuis}`}
           variant={primaire}
           size="lg"
-          className={anneau}
+          className={classes}
           track={suivi("contact")}
         >
           {contact?.libelle ?? "Écrire à Axion-IA.com"}
@@ -49,7 +53,7 @@ export function ActionsFiche({
           href={`/appel?depuis=${depuis}`}
           variant="outline"
           size="lg"
-          className={anneau}
+          className={classes}
           track={suivi("appel")}
         >
           Réserver un appel avec Axion-IA.com

@@ -22,11 +22,8 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
-import {
-  MESSAGE_PHOTO_A_VALIDER,
-  photoBloquePublication,
-} from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
+import { publierFicheEquipe } from "@/server/equipe/publier";
 import {
   effacerDefinitivement,
   remettreLienRetrait,
@@ -532,75 +529,13 @@ export async function publierCollaborateur(
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
-  const maintenant = new Date();
-  let aRevalider: string | null = null;
-  const res = await prisma.$transaction(async (tx) => {
-    const m = await tx.teamMember.findUnique({ where: { id: idOk.data } });
-    if (!m) return { ok: false as const, erreur: "Fiche introuvable." };
-    if (m.status === "publie") return { ok: false as const, erreur: "La fiche est déjà publiée." };
-    if (m.erasureRequestedAt) {
-      return {
-        ok: false as const,
-        erreur: "Une demande d'effacement est en cours : publication impossible.",
-      };
-    }
-    if (!m.publicationConsentAt) {
-      return {
-        ok: false as const,
-        erreur: "Impossible de publier sans l'accord de publication de la personne.",
-      };
-    }
-    if (m.status === "retire" && m.withdrawnAt && m.publicationConsentAt <= m.withdrawnAt) {
-      return {
-        ok: false as const,
-        erreur: "Une fiche retirée ne se republie qu'avec un NOUVEL accord de publication.",
-      };
-    }
-    if (m.consentSource === "console" && (m.consentNote ?? "").trim().length < NOTE_PREUVE_MIN) {
-      return { ok: false as const, erreur: "La note de preuve de l'accord est manquante." };
-    }
-    // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
-    if (photoBloquePublication(m)) {
-      return { ok: false as const, erreur: MESSAGE_PHOTO_A_VALIDER };
-    }
-    const r = await tx.teamMember.updateMany({
-      where: {
-        id: m.id,
-        status: m.status,
-        updatedAt: m.updatedAt,
-        publicationConsentAt: { not: null },
-        erasureRequestedAt: null,
-      },
-      data: {
-        status: "publie",
-        publishedAt: m.publishedAt ?? maintenant,
-        validatedAt: maintenant,
-        validatedByAdminId: admin.userId,
-        withdrawnAt: null,
-        withdrawnBy: null,
-      },
-    });
-    if (r.count !== 1)
-      return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
-    await tx.teamMemberEvent.create({
-      data: {
-        memberId: m.id,
-        action: "publication",
-        actor: admin.userId,
-        details: { depuis: m.status },
-      },
-    });
-    aRevalider = m.slug;
-    return { ok: true as const, slug: m.slug };
-  });
-  if (res.ok) {
-    if (aRevalider) await revalider(aRevalider);
-    // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
-    // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
-    const lien = await remettreLienRetrait(idOk.data);
-    return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
-  }
-  return res;
+  // La transaction, l'invalidation du cache et le signalement aux moteurs vivent dans `publierFicheEquipe`.
+  const res = await publierFicheEquipe(idOk.data, { type: "admin", userId: admin.userId });
+  if (!res.ok) return res;
+  // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
+  // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
+  const lien = await remettreLienRetrait(idOk.data);
+  return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
 }
 
 export async function depublierCollaborateur(
