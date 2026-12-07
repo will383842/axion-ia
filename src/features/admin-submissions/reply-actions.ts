@@ -277,6 +277,19 @@ async function geste(
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
+  // 🔑 « Sans suite » : même refus que « Non retenu » — un dossier d'apporteur ouvert (contrat en
+  // cours ou signé) se ferme depuis sa fiche apporteur, jamais par un classement. Contrôle APRÈS la
+  // session (jamais de lecture de la base pour un appel non connecté) ; si la lecture échoue, on ne
+  // classe pas non plus (mieux vaut un refus qu'un contrat orphelin).
+  if (transition === "sans-suite") {
+    try {
+      const refus = await refusSiDossierOuvert(parsed.data.id);
+      if (refus) return { ok: false, message: refus };
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "sans-suite", step: "dossier-ouvert" } });
+      return { ok: false, message: "Le contrôle du dossier a échoué. Réessayez dans un instant." };
+    }
+  }
   const res = await appliquerTransition(parsed.data.id, transition, session.userId);
   return { ok: res.ok, relancesRetirees: res.relancesRetirees };
 }
@@ -315,19 +328,6 @@ export async function unarchiveSubmissionAction(id: string): Promise<ResultatGes
  * « rangé », ce qu'un seul `status: archived` ne permettait pas.
  */
 export async function classerSansSuiteAction(id: string): Promise<ResultatGeste> {
-  // 🔑 Même refus que « Non retenu » : un dossier d'apporteur ouvert (contrat en cours ou signé) se
-  // ferme depuis sa fiche apporteur, jamais par un classement. Lecture seule ; en cas de panne de
-  // la lecture, on ne classe pas non plus (mieux vaut un refus qu'un contrat orphelin).
-  const parsed = singleIdSchema.safeParse({ id });
-  if (parsed.success) {
-    try {
-      const refus = await refusSiDossierOuvert(parsed.data.id);
-      if (refus) return { ok: false, message: refus };
-    } catch (err) {
-      Sentry.captureException(err, { tags: { action: "sans-suite", step: "dossier-ouvert" } });
-      return { ok: false, message: "Le contrôle du dossier a échoué. Réessayez dans un instant." };
-    }
-  }
   return geste(id, "sans-suite");
 }
 

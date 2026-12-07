@@ -135,7 +135,7 @@ async function remettreSiSansSuite(
   issueAvant: string | null,
   details?: unknown,
 ): Promise<string> {
-  if ((issue !== "retenu" && issue !== "a_revoir") || issueAvant !== "non_retenu") return "";
+  if (issue !== "retenu" && issue !== "a_revoir") return "";
   try {
     let d = details;
     if (d === undefined) {
@@ -147,6 +147,13 @@ async function remettreSiSansSuite(
     }
     const marque = (d as Record<string, unknown> | null | undefined)?.["sansSuiteAt"];
     if (typeof marque !== "string") return "";
+    // « Sans suite » posé ailleurs (autre échange, geste manuel) : on ne le défait pas, mais on le dit
+    // quand « Retenu » ouvre un contrat sur une fiche qui reste classée.
+    if (issueAvant !== "non_retenu") {
+      return issue === "retenu"
+        ? " La fiche reste classée sans suite : remettez-la en cours si besoin."
+        : "";
+    }
     const t = await appliquerTransition(ficheId, "remettre", adminId);
     return t.ok
       ? " Fiche remise en cours (elle n'est plus « Sans suite »)."
@@ -159,20 +166,32 @@ async function remettreSiSansSuite(
 
 /**
  * Classe « Sans suite » APRÈS un dernier contrôle du dossier : un contrat a pu s'ouvrir entre le
- * premier contrôle et l'écriture (deux onglets). Rend la phrase à ajouter au message.
+ * premier contrôle et l'écriture (deux onglets). `refuse` : le classement est refusé (ou son
+ * contrôle a échoué) — l'e-mail « Non retenu » ne doit alors PAS partir.
  */
-async function classerSansSuiteSiLibre(ficheId: string, adminId: string): Promise<string> {
+async function classerSansSuiteSiLibre(
+  ficheId: string,
+  adminId: string,
+): Promise<{ phrase: string; refuse: boolean }> {
   try {
     const refus = await refusSiDossierOuvert(ficheId);
-    if (refus) return ` ⚠️ La fiche n'est PAS classée « Sans suite » : ${refus}`;
+    if (refus) {
+      return { phrase: ` ⚠️ La fiche n'est PAS classée « Sans suite » : ${refus}`, refuse: true };
+    }
   } catch (err) {
     Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "dossier-ouvert" } });
-    return " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
+    return {
+      phrase: " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.",
+      refuse: true,
+    };
   }
   const t = await appliquerTransition(ficheId, "sans-suite", adminId);
-  return t.ok
-    ? " Fiche classée « Sans suite »."
-    : " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.";
+  return {
+    phrase: t.ok
+      ? " Fiche classée « Sans suite »."
+      : " ⚠️ La fiche n'a pas pu être classée « Sans suite » : faites-le depuis ses gestes.",
+    refuse: false,
+  };
 }
 
 /** L'aperçu de l'e-mail que partira — rien n'est écrit, rien n'est envoyé. */
@@ -326,7 +345,7 @@ async function enregistrerSansEmail(
   }
   let classement = "";
   if (classeSansSuite(saisie.issue) && evt.linkedSubmissionId) {
-    classement = await classerSansSuiteSiLibre(evt.linkedSubmissionId, qui.id);
+    classement = (await classerSansSuiteSiLibre(evt.linkedSubmissionId, qui.id)).phrase;
   } else if (evt.linkedSubmissionId) {
     classement = await remettreSiSansSuite(
       evt.linkedSubmissionId,
@@ -459,8 +478,11 @@ export async function enregistrerIssueApporteurAction(
   // et TOUTE relance future s'arrête (`estClose` dans la lecture des rappels
   // de l'invitation, retrait des rappels « ton dossier t'attend »).
   let classement = "";
+  let classementRefuse = false;
   if (classeSansSuite(saisie.issue) && prep.fiche) {
-    classement = await classerSansSuiteSiLibre(prep.fiche.id, qui.id);
+    const c = await classerSansSuiteSiLibre(prep.fiche.id, qui.id);
+    classement = c.phrase;
+    classementRefuse = c.refuse;
   } else if (prep.fiche) {
     classement = await remettreSiSansSuite(
       prep.fiche.id,
@@ -483,7 +505,8 @@ export async function enregistrerIssueApporteurAction(
     }
   }
 
-  const envoi = await envoyerIssue(prep);
+  // Classement refusé (un contrat vient de s'ouvrir) : pas d'e-mail « Non retenu ».
+  const envoi = classementRefuse ? null : await envoyerIssue(prep);
 
   try {
     await prisma.activityLog.create({

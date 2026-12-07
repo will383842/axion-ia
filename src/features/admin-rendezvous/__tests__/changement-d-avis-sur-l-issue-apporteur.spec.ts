@@ -21,6 +21,7 @@ const db = {
 };
 const upsert = vi.fn();
 const preparer = vi.fn();
+const envoyer = vi.fn(async () => null);
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     calendlyEvent: { findUnique: vi.fn(async () => db.evenement) },
@@ -34,7 +35,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("../issue-apporteur-envoi", () => ({
   preparerIssueApporteur: (...a: unknown[]) => preparer(...a),
-  envoyerIssue: vi.fn(async () => null),
+  envoyerIssue: (...a: unknown[]) => envoyer(...(a as [])),
 }));
 const dossier = vi.fn();
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
@@ -140,6 +141,13 @@ describe("B3 : « Retenu » après « Non retenu »", () => {
     expect(appliquerTransition).not.toHaveBeenCalled();
   });
 
+  it("« Retenu » sur une fiche « Sans suite » posée ailleurs : le message le dit", async () => {
+    db.details = SANS_SUITE;
+    db.issueAvant = null;
+    const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
+    expect(r.etat === "ok" && r.message).toMatch(/reste classée sans suite/);
+  });
+
   it("une fiche qui n'est pas « Sans suite » n'est pas touchée", async () => {
     const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
     expect(r.etat).toBe("ok");
@@ -190,6 +198,23 @@ describe("B4 : « Non retenu » refusé si un dossier est ouvert", () => {
       .mockResolvedValueOnce({ ...OUVERT, statut: "dossier_en_cours" });
     const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "non_retenu" }));
     expect(appliquerTransition).not.toHaveBeenCalled();
+    expect(r.etat === "ok" && r.message).toMatch(/PAS classée/);
+  });
+
+  it("🔴 classement refusé à la dernière seconde : l'e-mail « Non retenu » ne part pas", async () => {
+    preparer.mockResolvedValue(
+      prep({}, { gabarit: "apporteur-issue-non-retenu", destinataire: "x" }),
+    );
+    dossier
+      .mockResolvedValueOnce({ ok: false, message: "Aucun dossier." })
+      .mockResolvedValueOnce({ ok: false, message: "Aucun dossier." })
+      .mockResolvedValueOnce({ ...OUVERT, statut: "signe" });
+    const r = await enregistrerIssueApporteurAction(
+      INITIAL,
+      fd({ issue: "non_retenu", confirmer: "oui" }),
+    );
+    expect(appliquerTransition).not.toHaveBeenCalled();
+    expect(envoyer).not.toHaveBeenCalled();
     expect(r.etat === "ok" && r.message).toMatch(/PAS classée/);
   });
 
