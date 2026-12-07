@@ -244,3 +244,16 @@ describe("renvoi du lien : cas introuvable distinct", () => {
     );
   });
 });
+
+describe("[DUP-1b] ressemblance : la fiche dit « noindex » et pourquoi", () => {
+  it("à 31 % de ressemblance, la fiche affiche « noindex » et « trop proche »", () => {
+    render(<CollaborateurForm initial={fiche({ similariteMax: 0.31 })} />);
+    expect(screen.getByText("noindex")).toBeInTheDocument();
+    expect(screen.getByText(/trop proche de celui d'une autre page/)).toBeInTheDocument();
+  });
+
+  it("sans ressemblance relevée, aucun motif « trop proche »", () => {
+    render(<CollaborateurForm initial={fiche({ similariteMax: null })} />);
+    expect(screen.queryByText(/trop proche/)).not.toBeInTheDocument();
+  });
+});

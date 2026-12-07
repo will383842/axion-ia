@@ -76,9 +76,6 @@ OFFRE AXION-IA : ${ctx.verticale.replace(/_/g, " ")}
 DOULEUR RÉELLE DU CLIENT :
 "${ctx.painStatement}"
 
-BÉNÉFICE CHIFFRÉ À METTRE EN AVANT :
-"${ctx.benefitMeasured}"
-
 SCÉNARIO AVANT (vie d'avant — à rendre concret dans le contenu) :
 "${ctx.beforeScenario}"
 
@@ -96,11 +93,11 @@ KPI QUI PARLE À CE CLIENT : ${ctx.kpiLabel}
 
 === RÈGLES RÉDACTIONNELLES ABSOLUES ===
 1. Chaque paragraphe doit utiliser au moins 1 mot du vocabulaire métier ci-dessus
-2. Mentionner le bénéfice chiffré dans les 150 premiers mots
-3. Inclure le scénario avant/après sous forme narrative (pas de liste)
-4. Traiter l'objection principale dans le corps du texte
-5. JAMAIS : "innovant", "révolutionnaire", "puissant", "solution IA", "intelligence artificielle de pointe"
-6. TOUJOURS : nommer la tâche concrète, puis le gain, puis la preuve ou le chiffre
+2. Inclure le scénario avant/après sous forme narrative (pas de liste)
+3. Traiter l'objection principale dans le corps du texte
+4. JAMAIS : "innovant", "révolutionnaire", "puissant", "solution IA", "intelligence artificielle de pointe"
+5. TOUJOURS : nommer la tâche concrète, puis ce qui change avant / après ; aucun chiffre sans source fournie
+6. Les durées et chiffres des scénarios, du KPI et de la réponse à l'objection sont des ILLUSTRATIONS : ne jamais les présenter comme un gain obtenu ou promis ; aucun chiffre de gain sans source fournie
 `.trim();
 
   it("aucun prompt ne reçoit « undefined » ni de bloc objection vide", () => {
@@ -120,12 +117,13 @@ KPI QUI PARLE À CE CLIENT : ${ctx.kpiLabel}
     expect(s).not.toContain("undefined");
     expect(s).not.toContain("OBJECTION PRINCIPALE");
     expect(s).not.toContain("Traiter l'objection principale");
-    expect(s).toContain("\n4. JAMAIS :");
-    expect(s).toContain("\n5. TOUJOURS :");
+    expect(s).toContain("\n3. JAMAIS :");
+    expect(s).toContain("\n4. TOUJOURS :");
+    expect(s).toContain("\n5. Les durées et chiffres");
     expect(s).not.toMatch(/^6\. /m);
   });
 
-  it("une entrée qui a la paire rend le prompt de main, octet pour octet", () => {
+  it("une entrée qui a la paire rend le prompt attendu (sans bénéfice chiffré), octet pour octet", () => {
     const avecPaire = SECTOR_PAIN_MATRIX.filter((e) => getObjectionFaq(e) !== null);
     expect(avecPaire.length).toBeGreaterThan(40);
     for (const e of avecPaire) {

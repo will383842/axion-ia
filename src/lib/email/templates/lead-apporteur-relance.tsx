@@ -64,12 +64,12 @@ const COPY = {
       dernier ? "Your introducer application: last reminder" : "Your application is waiting",
     preview: "Three minutes, no resume — and we prepare our call from your answers.",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
-    j2: "Two days ago you left us your details to join Axion-IA's network of business introducers. Your file has not arrived yet — and it is what lets us prepare our conversation around your situation instead of starting from scratch.",
+    j2: "Two days ago you left us your details to join Axion-IA.com's network of business introducers. Your file has not arrived yet — and it is what lets us prepare our conversation around your situation instead of starting from scratch.",
     j7: "A week since your first message already. We do not chase ten times: this is the last reminder. If now is not the right time, no problem — your first contact stays on record and you can pick it up whenever you like.",
     dossier:
       "The file takes three minutes, no resume, no cover letter. Your details are already filled in.",
     j2Vsl:
-      "Two days ago you started your request to join Axion-IA's network of business introducers. One step is missing: your phone number and one question. Your details are already saved, just pick up where you left off.",
+      "Two days ago you started your request to join Axion-IA.com's network of business introducers. One step is missing: your phone number and one question. Your details are already saved, just pick up where you left off.",
     j7Vsl:
       "A week since you started your request. We do not chase ten times: this is the last reminder. If now is not the right time, no problem — your details stay on record and you can pick it up whenever you like.",
     ctaVsl: "Finish my request",
