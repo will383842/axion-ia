@@ -267,10 +267,7 @@ export interface DependancesReecriture {
   /** Écrit les champs listés de la traduction FR, en UNE écriture. Rien d'autre. */
   ecrire: (imageId: string, modifs: ModificationChamps) => Promise<void>;
   relire: (imageId: string) => Promise<TraductionFr | null>;
-  purger: (
-    etiquettes: string[],
-    chemins: string[],
-  ) => Promise<{ ok: boolean; raison?: string }>;
+  purger: (etiquettes: string[], chemins: string[]) => Promise<{ ok: boolean; raison?: string }>;
   afficher: (ligne: string) => void;
 }
 
