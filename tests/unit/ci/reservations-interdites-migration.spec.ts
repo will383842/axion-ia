@@ -33,4 +33,29 @@ describe("migration reservations_interdites", () => {
       /CREATE UNIQUE INDEX[^;]*ON "reservations_interdites"\("email_hash"\) WHERE "leve_le" IS NULL;/,
     );
   });
+  it("n'altère aucune table existante (pas d'ALTER)", () => {
+    expect(sansCommentaires(lire("migration.sql"))).not.toMatch(/\bALTER\b/i);
+  });
+  it("les deux clés étrangères cree_par et leve_par visent admin_users(id) en SET NULL", () => {
+    const sql = sansCommentaires(lire("migration.sql"));
+    for (const col of ["cree_par", "leve_par"]) {
+      expect(sql).toMatch(
+        new RegExp(
+          `FOREIGN KEY \\("${col}"\\) REFERENCES "admin_users"\\("id"\\) ON DELETE SET NULL`,
+        ),
+      );
+    }
+  });
+  it('le motif est "motif" VARCHAR(500) NOT NULL', () => {
+    expect(sansCommentaires(lire("migration.sql"))).toMatch(/"motif" VARCHAR\(500\) NOT NULL/);
+  });
+  it("le modèle Prisma InterdictionReservation est aligné sur la migration", () => {
+    const schema = readFileSync(join(process.cwd(), "prisma", "schema.prisma"), "utf8");
+    const debut = schema.indexOf("model InterdictionReservation {");
+    expect(debut).toBeGreaterThan(-1);
+    const bloc = schema.slice(debut, schema.indexOf("\n}", debut));
+    expect(bloc).toContain('@@map("reservations_interdites")');
+    expect(bloc.match(/onDelete: SetNull/g)).toHaveLength(2);
+    expect(bloc).toContain("@@index([emailHash])");
+  });
 });
