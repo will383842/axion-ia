@@ -263,18 +263,22 @@ export async function listerPersonnesApporteurs(
     select: SELECT_LISTE,
   });
 
-  // Avec une recherche, on filtre d'abord les lignes (texte déchiffré), puis on
-  // regroupe par personne comme sans recherche : les compteurs comptent des personnes.
-  const retenues = searchQ
-    ? lignes.filter((l) => matchSubmissionSearch(mapRow(l), searchQ))
-    : lignes;
-
   // Clé : l'empreinte quand elle existe, l'identifiant sinon. 🔑 Se replier
   // sur l'id isole la ligne au lieu de la confondre avec les autres orphelines
   // — une personne de trop vaut mieux que deux personnes fondues en une.
-  const groupes = new Map<string, typeof retenues>();
-  for (const l of retenues) {
-    const cle = l.contactEmailHash ?? `id:${l.id}`;
+  const cleDe = (l: (typeof lignes)[number]): string => l.contactEmailHash ?? `id:${l.id}`;
+
+  // Avec une recherche, on trouve d'abord les PERSONNES dont une ligne correspond (texte
+  // déchiffré), puis on regroupe TOUTES les lignes de ces personnes : l'étape la plus avancée
+  // ne dépend pas de la ligne qui a répondu à la recherche, et la personne est comptée une fois.
+  const clesTrouvees = searchQ
+    ? new Set(lignes.filter((l) => matchSubmissionSearch(mapRow(l), searchQ)).map(cleDe))
+    : null;
+
+  const groupes = new Map<string, typeof lignes>();
+  for (const l of lignes) {
+    const cle = cleDe(l);
+    if (clesTrouvees && !clesTrouvees.has(cle)) continue;
     const g = groupes.get(cle);
     if (g) g.push(l);
     else groupes.set(cle, [l]);

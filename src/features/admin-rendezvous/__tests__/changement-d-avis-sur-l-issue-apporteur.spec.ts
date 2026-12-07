@@ -148,6 +148,16 @@ describe("B3 : « Retenu » après « Non retenu »", () => {
     expect(r.etat === "ok" && r.message).toMatch(/reste classée sans suite/);
   });
 
+  it("le message complet : « La fiche reste classée sans suite : remettez-la en cours si besoin. »", async () => {
+    db.details = SANS_SUITE;
+    db.issueAvant = null;
+    const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
+    expect(r.etat === "ok" && r.message).toContain(
+      "La fiche reste classée sans suite : remettez-la en cours si besoin.",
+    );
+    expect(appliquerTransition).not.toHaveBeenCalled();
+  });
+
   it("une fiche qui n'est pas « Sans suite » n'est pas touchée", async () => {
     const r = await enregistrerIssueApporteurAction(INITIAL, fd({ issueSansEmail: "retenu" }));
     expect(r.etat).toBe("ok");
@@ -176,6 +186,7 @@ describe("B4 : « Non retenu » refusé si un dossier est ouvert", () => {
     expect(r.etat === "erreur" && r.message).toMatch(REFUS);
     expect(upsert).not.toHaveBeenCalled();
     expect(appliquerTransition).not.toHaveBeenCalled();
+    expect(envoyer).not.toHaveBeenCalled();
   });
 
   it("🔴 « sans e-mail » refusé aussi", async () => {

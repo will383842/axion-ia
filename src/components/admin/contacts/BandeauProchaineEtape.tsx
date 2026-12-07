@@ -17,7 +17,7 @@ import * as Sentry from "@sentry/nextjs";
 import { lireSuiviInvitationListe } from "@/features/commercial-application/invitation-apporteur";
 import { lireDossiersApporteurListe } from "@/features/commercial-application/etape-apporteur-liste";
 import { listRendezVousDeLaPersonne } from "@/features/admin-rendezvous/queries";
-import { echangeAOuvrir } from "@/features/admin-rendezvous/echange-a-ouvrir";
+import { echangeDuBandeau } from "@/features/admin-rendezvous/echange-a-ouvrir";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { peutEngager } from "@/server/auth/habilitations";
 import {
@@ -73,11 +73,13 @@ export async function BandeauProchaineEtape({
   const admin = peutEngager(role, "contresigner") && peutVoirLesAppels(role);
   // L'action d'ouverture part d'un échange rattaché — à n'importe quelle ligne de la même personne ;
   // on ne le cherche que si le geste est possible.
+  // Même échange que la liste : celui noté « retenu » ; le premier échange apporteur sert de repli.
   let echangeId: string | null = null;
   if (etape.type === "retenu-sans-contrat" && admin) {
     try {
-      const rdvs = await listRendezVousDeLaPersonne(submissionId);
-      echangeId = echangeAOuvrir(rdvs);
+      echangeId = await echangeDuBandeau(suivi?.echangeRetenuId, () =>
+        listRendezVousDeLaPersonne(submissionId),
+      );
     } catch (err) {
       Sentry.captureException(err, { tags: { ecran: "fiche-apporteur", etape: "bandeau-rdv" } });
     }

@@ -122,6 +122,26 @@ export function BoutonOuvrirDossierContrat({
   const avecFicheCreee = (message: string): string =>
     message.startsWith("Fiche créée") ? message : `Fiche créée, lien non parti. ${message}`;
 
+  // Les mêmes deux boutons en haut (collés, visibles dès que l'aperçu est chargé) et en bas :
+  // l'aperçu est long, « Confirmer » ne doit pas finir hors de l'écran.
+  const barreActions = (enHaut: boolean): React.ReactElement => (
+    <div
+      data-barre-actions={enHaut ? "haut" : "bas"}
+      className={
+        enHaut
+          ? "sticky top-0 z-[1] flex flex-wrap items-center gap-[var(--space-admin-3)] border-b border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] py-[var(--space-admin-2)]"
+          : "flex flex-wrap items-center gap-[var(--space-admin-3)]"
+      }
+    >
+      <button type="button" className="admin-button" onClick={confirmer} disabled={enCours}>
+        {enCours ? "Envoi…" : "Confirmer : ouvrir le dossier et envoyer"}
+      </button>
+      <button type="button" className="admin-button-secondary" onClick={annuler} disabled={enCours}>
+        Annuler
+      </button>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       {apercu?.etat === "apercu" ? (
@@ -131,23 +151,12 @@ export function BoutonOuvrirDossierContrat({
           aria-label="Aperçu de l'e-mail"
           className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
         >
+          {barreActions(true)}
           <p role="status">
             Ce clic ouvre le dossier de la personne et envoie cet e-mail avec le lien du contrat.
           </p>
           <LecteurEmail apercu={apercu.apercu} titre={`Aperçu : ${apercu.sujet}`} liensInertes />
-          <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-            <button type="button" className="admin-button" onClick={confirmer} disabled={enCours}>
-              {enCours ? "Envoi…" : "Confirmer : ouvrir le dossier et envoyer"}
-            </button>
-            <button
-              type="button"
-              className="admin-button-secondary"
-              onClick={annuler}
-              disabled={enCours}
-            >
-              Annuler
-            </button>
-          </div>
+          {barreActions(false)}
         </section>
       ) : envoye ? null : (
         <div>
