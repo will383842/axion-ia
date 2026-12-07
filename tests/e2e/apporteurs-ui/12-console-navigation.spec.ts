@@ -92,3 +92,19 @@ test.describe("12 · console des apporteurs : sous-navigation", () => {
     expect(bleu).not.toBe("");
   });
 });
+
+test.describe("12 · menu latéral : entrée « Visibilité »", () => {
+  test("12.3 « Visibilité » est au premier niveau du menu et ouvre son écran", async ({ page }) => {
+    test.setTimeout(300_000);
+    await loginAsAdmin(page);
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs`, { waitUntil: "domcontentloaded" });
+    const lien = page.getByRole("link", { name: "Visibilité", exact: true }).first();
+    await expect(lien).toBeVisible();
+    await lien.click();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText("Visibilité");
+    // Fil d'Ariane : Console › Visibilité.
+    await expect(page.getByRole("navigation", { name: /fil d'ariane|breadcrumb/i })).toContainText(
+      /Console.*Visibilité/s,
+    );
+  });
+});

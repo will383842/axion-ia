@@ -134,7 +134,7 @@ export function CoverageMapV2({ adminPrefix, initialData }: Props): React.ReactE
   return (
     <AdminPageShell>
       <AdminPageHeader
-        title="Couverture des villes"
+        title="Couverture géographique · villes"
         description={`Vue d'ensemble couverture éditoriale / landings / RSS sur ${initialData.nationalStats.totalCities} villes. Cliquez un département pour filtrer.`}
       />
       <VillesTabsNav adminPrefix={adminPrefix} current="carte" />
