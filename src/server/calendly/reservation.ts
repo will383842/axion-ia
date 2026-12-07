@@ -88,6 +88,7 @@
 
 import { CALENDLY_API_BASE } from "./api";
 import { canalDuRendezVous } from "./canal";
+import { lireInterdiction } from "./emails-bloques";
 
 /**
  * Le format demandé, tel que la page le propose.
@@ -171,6 +172,8 @@ export type ResultatReservation =
     }
   /** Ni jeton ni configuration : le module est inerte, comme le reste. */
   | { readonly ok: false; readonly raison: "non_configure" }
+  /** Adresse interdite de réservation : aucun appel Calendly n'a été fait. */
+  | { readonly ok: false; readonly raison: "email_bloque" }
   /**
    * 🔴 LE JETON N'A PAS LE DROIT D'ÉCRIRE.
    *
@@ -394,6 +397,10 @@ export function lieuConforme(format: FormatDemande, lieuRendu: unknown): boolean
  * pouvoir répondre à chacune sans avoir à intercepter.
  */
 export async function reserverCreneau(d: DemandeReservation): Promise<ResultatReservation> {
+  // Une seule porte pour tous les chemins de création (formulaire, report) :
+  // une adresse interdite ne produit AUCUN appel Calendly.
+  if ((await lireInterdiction(d.email)).interdit) return { ok: false, raison: "email_bloque" };
+
   const token = process.env.CALENDLY_API_TOKEN?.trim();
   if (!token) return { ok: false, raison: "non_configure" };
 
