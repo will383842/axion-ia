@@ -3,8 +3,9 @@
  *
  * Une ligne `team_member_demandes` par `Submission` ; la décision « informer, avec ou sans
  * coordonnées » est prise ICI, une seule fois, côté application. Rien n'est envoyé : l'e-mail au
- * collaborateur relève d'E4b (`transmiseAt` reste vide, donc `informe` vaut `false` à l'écran et
- * dans l'accusé tant qu'E4b n'est pas en ligne). `fenetreFinAt` n'est jamais posé ici (E9b).
+ * collaborateur est envoyé par `informerCollaborateur` (E4b) juste après l'écriture ; `informe` vaut
+ * `true` seulement si l'e-mail est en file (`transmiseAt` posé). `fenetreFinAt` n'est jamais posé
+ * ici (E9b).
  */
 import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
@@ -13,6 +14,7 @@ import { estOpposee } from "@/server/email/opposition";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { decisionInformation, type Informe } from "./decision";
 import { entrepriseLibre } from "./entreprise-libre";
+import { informerCollaborateur } from "./informer";
 import { lireInformation } from "./reglages";
 
 export interface MembreDemande {
@@ -29,7 +31,7 @@ export interface ArgsEnregistrerDemandePage {
   /** 14 chiffres validés, ou `null`. */
   siret: string | null;
   rappelSouhaite: boolean;
-  /** Non stocké ici : seulement pour l'e-mail d'E4b. */
+  /** Non stocké ici : seulement pour l'e-mail du collaborateur (E4b). */
   contact: { nom: string; email: string; telephone: string | null };
   /** Non stocké ici. */
   message: string;
@@ -74,6 +76,49 @@ async function avenantAccepte(apporteurId: string | null): Promise<string | null
   }
 }
 
+/** E4b : jamais bloquant, la demande est déjà écrite. `true` seulement si l'e-mail est en file. */
+async function informer(
+  id: string,
+  membre: MembreDemande,
+  args: ArgsEnregistrerDemandePage,
+  motif: Informe,
+  avenantPageId: string | null,
+  maintenant: Date,
+): Promise<boolean> {
+  if (
+    motif !== "avec_coordonnees" &&
+    motif !== "sans_coordonnees_deja_suivie" &&
+    motif !== "sans_coordonnees_sans_siret"
+  ) {
+    return false;
+  }
+  try {
+    const r = await informerCollaborateur(
+      {
+        id,
+        memberId: membre.id,
+        apporteurId: membre.apporteurReseauId,
+        siret: args.siret,
+        informe: motif,
+        avenantPageId,
+      },
+      {
+        contact: args.contact,
+        message: args.message,
+        ville: args.ville,
+        entreprise: args.entreprise,
+        rappelSouhaite: args.rappelSouhaite,
+        recueAt: maintenant,
+      },
+      maintenant,
+    );
+    return r.informe;
+  } catch (err) {
+    console.error("[equipe-demande] information non envoyée :", codeErreur(err) ?? "erreur");
+    return false;
+  }
+}
+
 export async function enregistrerDemandePage(
   args: ArgsEnregistrerDemandePage,
   maintenant: Date = new Date(),
@@ -109,7 +154,7 @@ export async function enregistrerDemandePage(
         informe: motif satisfies Informe,
         ...(avenantPageId ? { avenantPageId } : {}),
       },
-      select: { id: true, transmiseAt: true },
+      select: { id: true },
     });
     try {
       await prisma.teamMemberEvent.create({
@@ -123,7 +168,7 @@ export async function enregistrerDemandePage(
     } catch (err) {
       console.error("[equipe-demande] événement non écrit :", codeErreur(err) ?? "erreur");
     }
-    return { informe: ligne.transmiseAt !== null };
+    return { informe: await informer(ligne.id, membre, args, motif, avenantPageId, maintenant) };
   } catch (err) {
     if (codeErreur(err) !== "P2002") throw err;
     // Deuxième appel pour la même demande : aucune seconde ligne.
