@@ -6,7 +6,9 @@ import {
   guideConvictionActif,
   MARQUEUR_GUIDE_CONVICTION,
 } from "../guide-conviction";
-import { injectBrandVoice } from "../brand-voice";
+import { BV_MANON_CONSULTANTE, injectBrandVoice } from "../brand-voice";
+import { avecConsigneLisibiliteV2 } from "../consigne-lisibilite";
+import { GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 
 const ALLUME = { CONTENU_GUIDE_CONVICTION_V1: "true" };
 
@@ -30,13 +32,40 @@ describe("guide de conviction : interrupteur", () => {
     expect(avecConsigneConviction("prompt de base", {})).toBe("prompt de base");
   });
 
-  it("éteint, injectBrandVoice rend exactement la sortie existante (tous portées confondues)", () => {
-    vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", "");
-    for (const type of [undefined, "blog_article", "comparison", "guide_pilier", "qa_derived"]) {
-      const sortie = injectBrandVoice("Système", type);
-      expect(sortie).not.toContain(MARQUEUR_GUIDE_CONVICTION);
-      // Un second appel sur la sortie ne change rien : même résultat qu'avant le branchement.
-      expect(injectBrandVoice(sortie, type)).toBe(sortie);
+  describe("éteint, injectBrandVoice rend exactement la sortie d'avant la couche", () => {
+    const types = [undefined, "blog_article", "comparison", "guide_pilier", "qa_derived"];
+    const etats: Array<[string, string | undefined]> = [
+      ["absente", undefined],
+      ["vide", ""],
+      ["false", "false"],
+      ["1", "1"],
+    ];
+    for (const lisibilite of [undefined, "true"]) {
+      for (const [libelle, valeur] of etats) {
+        it(`variable ${libelle}, lisibilité ${lisibilite ?? "absente"}`, () => {
+          vi.stubEnv("CONTENU_LISIBILITE_V2", lisibilite);
+          vi.stubEnv("CONTENU_GUIDE_CONVICTION_V1", valeur);
+          if (valeur === undefined) delete process.env.CONTENU_GUIDE_CONVICTION_V1;
+          for (const type of types) {
+            for (const portee of ["article", "section"] as const) {
+              const attendu = avecConsigneLisibiliteV2(
+                `Système\n\n${BV_MANON_CONSULTANTE}`,
+                type,
+                process.env,
+                portee,
+              );
+              const sortie = injectBrandVoice("Système", type, portee);
+              expect(sortie).toBe(attendu);
+              expect(sortie).not.toContain(MARQUEUR_GUIDE_CONVICTION);
+              // Prompt contenant déjà la persona.
+              const avecPersona = "Base\n\n## PERSONA & BRAND VOICE — déjà là";
+              expect(injectBrandVoice(avecPersona, type, portee)).toBe(
+                avecConsigneLisibiliteV2(avecPersona, type, process.env, portee),
+              );
+            }
+          }
+        });
+      }
     }
   });
 
@@ -114,5 +143,27 @@ describe("guide de conviction : contenu de la consigne", () => {
     ]) {
       expect(CONSIGNE_CONVICTION).not.toMatch(motif);
     }
+  });
+
+  it("contient la garantie et sa condition mot pour mot, sans interdit", () => {
+    expect(CONSIGNE_CONVICTION).toContain(GARANTIE_PHRASE);
+    expect(CONSIGNE_CONVICTION).toContain("Condition : le décideur");
+    expect(
+      detecterInterdits(CONSIGNE_CONVICTION, {
+        actualite: false,
+        financementPublicAutorise: false,
+      }),
+    ).toEqual([]);
+  });
+
+  it("écrit toujours « Axion-IA.com » et nomme les six publics", () => {
+    expect(CONSIGNE_CONVICTION).not.toMatch(/Axion-IA(?!\.com)/);
+    for (const p of ["TPE", "PME", "ETI", "grands groupes", "administrations", "État"]) {
+      expect(CONSIGNE_CONVICTION).toContain(p);
+    }
+  });
+
+  it("fixe la priorité sur le public visé et le vocabulaire", () => {
+    expect(CONSIGNE_CONVICTION).toContain("ces règles priment");
   });
 });

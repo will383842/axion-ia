@@ -8,8 +8,14 @@
  *
  * Module PUR. Interrupteur : la variable `CONTENU_GUIDE_CONVICTION_V1` doit valoir exactement
  * « true ». Éteint, `avecConsigneConviction` rend le prompt tel quel : identique à l'existant.
+ *
+ * ⚠️ L'interrupteur est lu au DÉMARRAGE : les appelants calculent leurs prompts au chargement du
+ * module. Après tout changement de la variable, redémarrer le site ET le worker.
+ * Non branchés à cette couche (suite éventuelle) : `blog-from-rss`, `v7-phase8-shared` et
+ * `ville-hub-copy` n'appellent pas `avecConsigneConviction`.
  */
 
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { DUREE_RDV } from "@/content/offre";
 import { JETON_PRIX_JOURNEE_IA } from "@/server/content-gen/brand/consigne-prix";
 
@@ -24,7 +30,7 @@ export function guideConvictionActif(env: EnvGuideConviction = process.env): boo
 }
 
 export const CONSIGNE_CONVICTION = `${MARQUEUR_GUIDE_CONVICTION}
-Ces règles complètent les précédentes ; les interdits restent absolus.
+Ces règles complètent les précédentes ; les interdits restent absolus. En cas de contradiction sur le public visé ou le vocabulaire, ces règles priment ; les interdits et la règle de prix restent absolus.
 1. UNE TÂCHE NOMMÉE, AVANT / APRÈS : partez d'une tâche précise du métier du lecteur (relancer des impayés, résumer une réunion, trier des demandes) et dites ce qui change pour lui, avant puis après. Jamais un concept, jamais un outil seul.
 2. CE QUE LE LECTEUR GAGNE : du temps rendu, moins de tâches répétitives, des équipes plus efficaces, la main reprise sur son organisation. L'IA est le moyen, dit en mots de dirigeant.
 3. L'IA PRÉPARE, VOUS VALIDEZ : rien ne part sans l'accord de la personne. Écrivez-le ainsi.
@@ -35,9 +41,9 @@ Ces règles complètent les précédentes ; les interdits restent absolus.
 8. AUCUNE PRESSION : ni urgence, ni rareté, ni « vous devez ».
 9. LE PREMIER PAS EST HUMAIN : un échange avec une personne (Diagnostic IA gratuit et facultatif, ${DUREE_RDV}, en visio ou par téléphone). Le paiement se fait sur devis écrit.
 10. DIVERSITÉ : jamais deux fois le même exemple. Variez la tâche (relances, comptes rendus, plannings, saisie de documents, réponses aux courriels, rendez-vous, rédaction, veille, recherche dans les documents, avis, dossiers, accueil, tri des demandes). Le devis n'est qu'un exemple parmi d'autres.
-FAITS À INSÉRER TELS QUELS (jamais retapés) : Axion-IA.com, start-up française fondée par Williams Jullin. Journée IA : dans vos locaux, partout en France, outre-mer compris ; audit le matin, formation l'après-midi sur vos dossiers ; prix ${JETON_PRIX_JOURNEE_IA} (une fois, HT, TVA en sus) ; garantie : recopiez mot pour mot la phrase fournie, avec sa condition. Pour tout autre prix : « sur devis ».
+FAITS À INSÉRER TELS QUELS (jamais retapés) : Axion-IA.com, start-up française fondée par Williams Jullin. Journée IA : dans vos locaux, partout en France, outre-mer compris ; audit le matin, formation l'après-midi sur vos dossiers ; prix ${JETON_PRIX_JOURNEE_IA} (une fois, HT, TVA en sus) ; garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Pour tout autre prix : « sur devis ».
 VOCABULAIRE : écrivez « ce qui se fait tout seul » plutôt qu'« automatisation » ; « l'IA branchée sur vos outils » plutôt qu'« intégration » ; « un assistant qui s'occupe d'une tâche du début à la fin » plutôt qu'« agent » ; « la consigne donnée à l'outil » plutôt que « prompt » ; « un assistant qui répond à partir de vos documents » plutôt que « RAG » ; « un premier essai sur une seule tâche » plutôt que « POC » ; « une tâche précise de votre entreprise » plutôt que « cas d'usage » ; « les règles d'usage de l'IA, écrites avec votre équipe » plutôt que « gouvernance » ; « ce que ça vous rapporte, comparé à ce que ça coûte » plutôt que « ROI ». Un mot technique ne figure jamais dans un titre, un chapô ou un bouton ; dans le corps, une fois, expliqué.
-AVANT DE RENDRE : un lecteur comprend-il le changement concret en deux secondes ? Le texte resterait-il vrai pour n'importe quel autre prestataire (si oui, ajoutez un fait qui n'appartient qu'à Axion-IA.com : dans vos locaux, une seule journée, la garantie écrite, le prix affiché) ? Chaque promesse a-t-elle sa preuve ?`;
+AVANT DE RENDRE : un lecteur comprend-il le changement concret en deux secondes ? Le texte resterait-il vrai pour n'importe quel autre prestataire (si oui, ajoutez un fait qui n'appartient qu'à Axion-IA.com : dans vos locaux, une seule journée, la garantie écrite, le prix affiché) ? Chaque affirmation a-t-elle sa preuve, sans promettre de résultat ?`;
 
 /**
  * Ajoute la consigne à la fin d'un prompt. Idempotent. Éteint : rend `prompt` inchangé.
