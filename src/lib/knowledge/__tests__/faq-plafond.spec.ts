@@ -79,6 +79,7 @@ import {
   listFaqs,
   getFaqBySlug,
   listIndexableFaqs,
+  listIndexableFaqsCompletes,
   listIndexableFaqSlugs,
   alerterSiPlafondFaqProche,
   FAQ_LISTE_PLAFOND,
@@ -196,5 +197,41 @@ describe("listIndexableFaqs — select minimal et plafond de sécurité", () => 
     expect(compteurAlertesPlafondFaqIndexables()).toBe(avant + 1);
     expect(err.mock.calls.some((c) => String(c[0]).includes("faq-indexables-plafond"))).toBe(true);
     err.mockRestore();
+  });
+});
+
+describe("listIndexableFaqsCompletes — le flux garde ses champs", () => {
+  it("rend questions et réponses FR/EN des Q/R de la base (select complet)", async () => {
+    table.push(ligne(7, { indexationTier: "tier_1_indexable" }));
+    const { prisma } = await import("@/lib/prisma");
+    const spy = vi.spyOn(prisma.fAQ, "findMany");
+    const items = await listIndexableFaqsCompletes();
+    const args = spy.mock.calls.at(-1)?.[0] as { select?: unknown };
+    expect(args.select).toBeUndefined();
+    const f = items.find((i) => i.slug === "qr-7");
+    expect(f?.questionFr).toBe("Question 7");
+    expect(f?.questionEn).toBe("Question 7");
+    expect(f?.answerFr).toBe("Réponse");
+    expect(f?.answerEn).toBe("Answer");
+    spy.mockRestore();
+  });
+
+  it("même filtre que la vue légère : aucune Q/R noindex", async () => {
+    table.push(ligne(1), ligne(2, { indexationTier: "tier_1_indexable" }));
+    const slugs = (await listIndexableFaqsCompletes()).map((f) => f.slug);
+    expect(slugs).toContain("qr-2");
+    expect(slugs).not.toContain("qr-1");
+  });
+});
+
+describe("alerte « proche » : pas de compte à chaque appel", () => {
+  it("entre 4 000 et 4 999 Q/R, listFaqs ne lance aucun count", async () => {
+    for (let i = 0; i < FAQ_LISTE_SEUIL_ALERTE + 10; i++) table.push(ligne(i));
+    const { prisma } = await import("@/lib/prisma");
+    const spy = vi.spyOn(prisma.fAQ, "count");
+    await listFaqs();
+    await listFaqs();
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
