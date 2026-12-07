@@ -38,6 +38,7 @@ import type { SuiviInvitation } from "@/lib/commercial-application/relance-invit
 import { formatDateFrShort, formatTimeFr } from "@/lib/format-date-fr";
 import { splitNomPrenom } from "@/lib/nom-prenom";
 
+import { dossierOuvert } from "@/lib/commercial-application/dossier-ouvert";
 import { MenuLigneCandidat } from "./MenuLigneCandidat";
 
 /** Hauteur fixe de la boîte de chaque cellule : aucune ligne ne change de taille. */
@@ -141,6 +142,9 @@ export function ligneCandidat(d: DonneesLigne): {
           type="checkbox"
           data-selection-candidat={s.id}
           aria-label={`Sélectionner ${libelle}`}
+          // Branchée par la PR 3272 (sélection en lot) : inerte d'ici là.
+          disabled
+          title="Sélection en lot bientôt disponible"
           className="size-4"
         />
       </div>,
@@ -210,6 +214,7 @@ export function ligneCandidat(d: DonneesLigne): {
           archive={s.archivedAt !== null}
           sansSuite={s.sansSuiteAt !== null}
           corbeille={d.corbeille}
+          dossierOuvert={dossierOuvert(d.etape, d.dossier)}
           peutEffacer={d.peutEffacer}
         />
       </div>,

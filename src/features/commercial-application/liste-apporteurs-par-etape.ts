@@ -20,6 +20,8 @@ import {
   type ListSubmissionsInput,
 } from "@/features/admin-submissions/query";
 import {
+  clesPersonnesApporteurs,
+  compterPersonnesApporteurs,
   listerPersonnesApporteurs,
   type SubmissionListItem,
 } from "@/features/admin-submissions/reads";
@@ -240,14 +242,29 @@ export async function listerCandidatsParOnglet(
     deleted: v === "corbeille",
   });
 
-  const [actifs, avecArchives, corbeille] = await Promise.all([
-    listerPersonnesApporteurs(pourVue("actifs")),
-    listerPersonnesApporteurs(pourVue("archives")),
-    listerPersonnesApporteurs(pourVue("corbeille")),
+  // Les actifs se lisent TOUJOURS en entier : les compteurs des onglets viennent de l'étape
+  // de chacun. Des deux autres vues, seule celle qui est AFFICHÉE se charge en entier ;
+  // l'autre se compte sans rien déchiffrer (id + empreinte seulement).
+  //
+  // « Archivés » : une personne qui a une fiche active est dans les actifs, pas dans
+  // les archivés (une même personne ne compte que dans une vue). On l'exclut par son
+  // empreinte d'e-mail, dans la liste comme dans le compteur.
+  const actifs = await listerPersonnesApporteurs(pourVue("actifs"));
+  const clesActifs = await clesPersonnesApporteurs(pourVue("actifs"));
+  const optionsArchives = { exclureCles: clesActifs, seulementRangees: true } as const;
+
+  const lireVueAffichee = async (): Promise<SubmissionListItem[]> => {
+    if (vue === "actifs") return actifs;
+    if (vue === "archives") return listerPersonnesApporteurs(pourVue("archives"), optionsArchives);
+    return listerPersonnesApporteurs(pourVue("corbeille"));
+  };
+  const [affichees, nombreArchives, nombreCorbeille] = await Promise.all([
+    lireVueAffichee(),
+    vue === "archives"
+      ? Promise.resolve(null)
+      : compterPersonnesApporteurs(pourVue("archives"), optionsArchives),
+    vue === "corbeille" ? Promise.resolve(null) : compterPersonnesApporteurs(pourVue("corbeille")),
   ]);
-  // « Archivés » : la lecture qui inclut les archives, réduite à ce qui est rangé.
-  const archives = avecArchives.filter((p) => p.archivedAt !== null);
-  const affichees = vue === "actifs" ? actifs : vue === "archives" ? archives : corbeille;
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
   const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
@@ -311,8 +328,8 @@ export async function listerCandidatsParOnglet(
     totalPages: Math.max(1, Math.ceil(retenues.length / base.pageSize)),
     transmissionPartnersOuverte: canalPartnersOuvert(),
     compteurs,
-    nombreArchives: archives.length,
-    nombreCorbeille: corbeille.length,
+    nombreArchives: nombreArchives ?? affichees.length,
+    nombreCorbeille: nombreCorbeille ?? affichees.length,
     nombreTests,
     nombreDoublons,
     compteursIncomplets: incomplets,

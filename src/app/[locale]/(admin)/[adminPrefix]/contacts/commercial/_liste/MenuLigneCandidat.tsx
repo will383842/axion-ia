@@ -36,10 +36,30 @@ interface Props {
   readonly corbeille: boolean;
   /** super_admin : seul à pouvoir effacer pour de bon. */
   readonly peutEffacer: boolean;
+  /**
+   * Un dossier ou un contrat existe (ou un apporteur réseau est lié) : la personne se
+   * fait ARCHIVER seulement, jamais mettre à la corbeille ni supprimer (décision de Will).
+   * La garde serveur est celle de la PR 3266 ; ici on ne fait que ne pas proposer le geste.
+   */
+  readonly dossierOuvert?: boolean;
 }
 
 const ITEM =
   "block w-full rounded-[var(--radius-admin-sm)] px-[var(--space-admin-3)] py-[var(--space-admin-2)] text-left text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)] hover:bg-[color:var(--color-admin-surface-hover)] disabled:opacity-50";
+
+/** Remplace « Mettre à la corbeille » et « Supprimer définitivement » quand un dossier est ouvert. */
+function LigneDossierOuvert(): React.ReactElement {
+  return (
+    <span
+      className={`${ITEM} cursor-not-allowed opacity-60`}
+      role="menuitem"
+      aria-disabled="true"
+      title="Un dossier ou un contrat existe : on archive, on ne supprime pas"
+    >
+      Dossier ouvert : archiver seulement
+    </span>
+  );
+}
 
 export function MenuLigneCandidat({
   id,
@@ -48,6 +68,7 @@ export function MenuLigneCandidat({
   sansSuite,
   corbeille,
   peutEffacer,
+  dossierOuvert = false,
 }: Props): React.ReactElement {
   const router = useRouter();
   const [enCours, startTransition] = useTransition();
@@ -95,7 +116,7 @@ export function MenuLigneCandidat({
         >
           Restaurer
         </button>
-        {peutEffacer ? (
+        {peutEffacer && !dossierOuvert ? (
           <>
             <button
               type="button"
@@ -117,6 +138,7 @@ export function MenuLigneCandidat({
             />
           </>
         ) : null}
+        {peutEffacer && dossierOuvert ? <LigneDossierOuvert /> : null}
         {message}
       </div>
     );
@@ -169,16 +191,20 @@ export function MenuLigneCandidat({
               Classer sans suite
             </button>
           )}
-          <button
-            type="button"
-            disabled={enCours}
-            onClick={() => lancer(() => softDeleteSubmissionAction(id))}
-            className={`${ITEM} text-[color:var(--color-admin-danger)]`}
-            role="menuitem"
-            title="Déplacer vers la corbeille (récupérable)"
-          >
-            Mettre à la corbeille
-          </button>
+          {dossierOuvert ? (
+            <LigneDossierOuvert />
+          ) : (
+            <button
+              type="button"
+              disabled={enCours}
+              onClick={() => lancer(() => softDeleteSubmissionAction(id))}
+              className={`${ITEM} text-[color:var(--color-admin-danger)]`}
+              role="menuitem"
+              title="Déplacer vers la corbeille (récupérable)"
+            >
+              Mettre à la corbeille
+            </button>
+          )}
         </div>
       </details>
       {message}

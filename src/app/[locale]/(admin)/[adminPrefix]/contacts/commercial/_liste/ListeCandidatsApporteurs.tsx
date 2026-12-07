@@ -26,7 +26,7 @@ import {
   ONGLETS_CANDIDATS,
 } from "@/lib/commercial-application/onglets-candidats-apporteurs";
 
-import { lireOnglet, lireVue } from "./lire-adresse";
+import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
 import { ligneCandidat } from "./LigneCandidat";
 
 export const LIGNES_PAR_PAGE = 50;
@@ -54,12 +54,11 @@ export async function ListeCandidatsApporteurs({
   const seulementDoublons = searchParams["doublons"] === "1";
   const page = Math.max(1, parseInt(searchParams["page"] ?? "1", 10) || 1);
 
+  const filtres = lireFiltres(searchParams);
   const liste = await listCandidatsParOngletAction(
     {
       search: searchParams["search"],
-      dateFrom: searchParams["dateFrom"],
-      dateTo: searchParams["dateTo"],
-      tri: searchParams["tri"] as never,
+      ...filtres,
       page,
       pageSize: LIGNES_PAR_PAGE,
     },
@@ -74,7 +73,16 @@ export async function ListeCandidatsApporteurs({
       const v = searchParams[k];
       if (v) q.set(k, v);
     }
-    for (const [k, v] of Object.entries(changes)) if (v) q.set(k, v);
+    // Le tri, les tests et les doublons survivent au changement d'onglet ou de vue ;
+    // un lien qui les change les nomme dans `changes` (null = retirer).
+    for (const k of ["tri", "tests", "doublons"] as const) {
+      const v = k === "tri" ? filtres.tri : searchParams[k] === "1" ? "1" : undefined;
+      if (v) q.set(k, v);
+    }
+    for (const [k, v] of Object.entries(changes)) {
+      if (v) q.set(k, v);
+      else q.delete(k);
+    }
     const qs = q.toString();
     return qs ? `${base}?${qs}` : base;
   };
@@ -280,7 +288,7 @@ export async function ListeCandidatsApporteurs({
           search: searchParams["search"],
           dateFrom: searchParams["dateFrom"],
           dateTo: searchParams["dateTo"],
-          tri: searchParams["tri"],
+          tri: filtres.tri,
         }}
       />
     </AdminPageShell>

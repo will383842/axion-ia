@@ -5,6 +5,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const personnes = vi.fn();
+const comptes = vi.fn();
+const cles = vi.fn();
 const suivis = vi.fn();
 const dossiers = vi.fn();
 const motifs = vi.fn();
@@ -13,6 +15,8 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/partners-sync/config", () => ({ canalPartnersOuvert: () => false }));
 vi.mock("@/features/admin-submissions/reads", () => ({
   listerPersonnesApporteurs: (...a: unknown[]) => personnes(...a),
+  compterPersonnesApporteurs: (...a: unknown[]) => comptes(...a),
+  clesPersonnesApporteurs: (...a: unknown[]) => cles(...a),
 }));
 vi.mock("../invitation-apporteur", () => ({
   lireSuiviInvitationListe: (...a: unknown[]) => suivis(...a),
@@ -52,6 +56,8 @@ const MAINTENANT = new Date("2026-12-07T10:00:00Z");
 
 beforeEach(() => {
   vi.clearAllMocks();
+  comptes.mockResolvedValue(0);
+  cles.mockResolvedValue(new Set<string>());
   personnes.mockResolvedValue([
     personne("a", 1),
     personne("b", 2),
@@ -126,8 +132,24 @@ describe("listerApporteursParEtape", () => {
 describe("listerCandidatsParOnglet", () => {
   /** Les trois lectures (actifs, archivés, corbeille) rendent chacune leur population. */
   function lectures(actifs: unknown[], archives: unknown[] = [], corbeille: unknown[] = []) {
-    personnes.mockImplementation(async (p: { deleted: boolean; includeArchived: boolean }) =>
-      p.deleted ? corbeille : p.includeArchived ? archives : actifs,
+    personnes.mockImplementation(
+      async (
+        p: { deleted: boolean; includeArchived: boolean },
+        o?: { seulementRangees?: boolean },
+      ) =>
+        p.deleted
+          ? corbeille
+          : p.includeArchived
+            ? o?.seulementRangees
+              ? archives.filter((x) => (x as { archivedAt: unknown }).archivedAt)
+              : archives
+            : actifs,
+    );
+    // Le compte léger rend ce que la lecture complète rendrait (archivés : seulement les rangés).
+    comptes.mockImplementation(async (p: { deleted: boolean }) =>
+      p.deleted
+        ? corbeille.length
+        : archives.filter((x) => (x as { archivedAt: unknown }).archivedAt).length,
     );
   }
 
@@ -197,5 +219,31 @@ describe("listerCandidatsParOnglet", () => {
       MAINTENANT,
     );
     expect(c.items.map((i) => i.id)).toEqual(["z"]);
+  });
+
+  it("ne charge en entier QUE la vue affichée ; l'autre se compte sans lecture complète", async () => {
+    lectures([personne("a", 1)], [], [personne("z", 7)]);
+    await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    // Une seule lecture complète (les actifs) ; archivés et corbeille passent par le compte.
+    expect(personnes).toHaveBeenCalledTimes(1);
+    expect(comptes).toHaveBeenCalledTimes(2);
+    personnes.mockClear();
+    comptes.mockClear();
+    await listerCandidatsParOnglet({}, { onglet: "a-faire", vue: "corbeille" }, MAINTENANT);
+    expect(personnes).toHaveBeenCalledTimes(2); // actifs + corbeille
+    expect(comptes).toHaveBeenCalledTimes(1); // archivés seulement
+  });
+
+  it("« Archivés » exclut les personnes déjà présentes dans les actifs", async () => {
+    lectures([personne("a", 1)]);
+    cles.mockResolvedValue(new Set(["h-a"]));
+    await listerCandidatsParOnglet({}, { onglet: "a-faire", vue: "archives" }, MAINTENANT);
+    const opts = personnes.mock.calls.find(
+      (c) => (c[0] as { includeArchived: boolean }).includeArchived,
+    )![1];
+    expect(opts).toEqual({ exclureCles: new Set(["h-a"]), seulementRangees: true });
+    expect(comptes.mock.calls.every((c) => c[0].deleted || c[1]?.exclureCles?.has("h-a"))).toBe(
+      true,
+    );
   });
 });

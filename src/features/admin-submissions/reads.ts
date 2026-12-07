@@ -251,8 +251,67 @@ const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>)
  * Avec une recherche libre, on filtre d'abord en mémoire (texte déchiffré), puis on
  * regroupe de la même façon : les compteurs comptent des personnes.
  */
+export interface OptionsPersonnesApporteurs {
+  /** Personnes (clé = empreinte d'e-mail, sinon `id:<id>`) à ne pas rendre : déjà dans les actifs. */
+  readonly exclureCles?: ReadonlySet<string>;
+  /** Ne garder que les personnes dont la ligne représentative est rangée (archivée). */
+  readonly seulementRangees?: boolean;
+}
+
+/** La clé d'une personne : l'empreinte quand elle existe, l'identifiant sinon. */
+const clePersonne = (l: { id: string; contactEmailHash: string | null }): string =>
+  l.contactEmailHash ?? `id:${l.id}`;
+
+/**
+ * Les clés des personnes d'une vue, SANS déchiffrer (on ne lit que l'id et
+ * l'empreinte). Ignore la recherche libre : sert à savoir « cette personne est-elle
+ * déjà dans les actifs ? », pas à filtrer un texte.
+ */
+export async function clesPersonnesApporteurs(parsed: ListSubmissionsInput): Promise<Set<string>> {
+  const lignes = await prisma.submission.findMany({
+    where: buildSubmissionsWhere({ ...parsed, search: undefined }),
+    take: SCAN_CAP,
+    select: { id: true, contactEmailHash: true },
+  });
+  return new Set(lignes.map(clePersonne));
+}
+
+/**
+ * Combien de personnes dans une vue, sans déchiffrer quoi que ce soit (même
+ * regroupement que `listerPersonnesApporteurs`, mais on ne lit que l'id,
+ * l'empreinte et `archivedAt`). Avec une recherche libre, le texte est chiffré :
+ * on retombe sur la lecture complète (seul cas coûteux, volontaire).
+ */
+export async function compterPersonnesApporteurs(
+  parsed: ListSubmissionsInput,
+  options: OptionsPersonnesApporteurs = {},
+): Promise<number> {
+  if (normalizeSearch(parsed.search)) {
+    return (await listerPersonnesApporteurs(parsed, options)).length;
+  }
+  const lignes = await prisma.submission.findMany({
+    where: buildSubmissionsWhere(parsed),
+    orderBy: { submittedAt: parsed.tri === "ancien" ? "asc" : "desc" },
+    take: SCAN_CAP,
+    select: { id: true, contactEmailHash: true, archivedAt: true },
+  });
+  const premiere = new Map<string, { archivedAt: Date | null }>();
+  for (const l of lignes) {
+    const cle = clePersonne(l);
+    if (!premiere.has(cle)) premiere.set(cle, l);
+  }
+  let n = 0;
+  for (const [cle, l] of premiere) {
+    if (options.exclureCles?.has(cle)) continue;
+    if (options.seulementRangees && l.archivedAt === null) continue;
+    n += 1;
+  }
+  return n;
+}
+
 export async function listerPersonnesApporteurs(
   parsed: ListSubmissionsInput,
+  options: OptionsPersonnesApporteurs = {},
 ): Promise<SubmissionListItem[]> {
   const where = buildSubmissionsWhere(parsed);
   const searchQ = normalizeSearch(parsed.search);
@@ -266,7 +325,7 @@ export async function listerPersonnesApporteurs(
   // Clé : l'empreinte quand elle existe, l'identifiant sinon. 🔑 Se replier
   // sur l'id isole la ligne au lieu de la confondre avec les autres orphelines
   // — une personne de trop vaut mieux que deux personnes fondues en une.
-  const cleDe = (l: (typeof lignes)[number]): string => l.contactEmailHash ?? `id:${l.id}`;
+  const cleDe = (l: (typeof lignes)[number]): string => clePersonne(l);
 
   // Avec une recherche, on trouve d'abord les PERSONNES dont une ligne correspond (texte
   // déchiffré), puis on regroupe TOUTES les lignes de ces personnes : l'étape la plus avancée
@@ -289,7 +348,11 @@ export async function listerPersonnesApporteurs(
   // groupes suit celui des personnes. Rien à retrier.
   // Avec une recherche, la ligne montrée est la première qui CORRESPOND (pas une autre ligne de la
   // même personne) ; l'étape, elle, reste calculée sur toutes les lignes du groupe.
-  return [...groupes.values()].map((g) => {
+  const gardes = [...groupes.entries()].filter(
+    ([cle, g]) =>
+      !options.exclureCles?.has(cle) && (!options.seulementRangees || g[0]!.archivedAt !== null),
+  );
+  return gardes.map(([, g]) => {
     const montree =
       (searchQ ? g.find((l) => matchSubmissionSearch(mapRow(l), searchQ)) : undefined) ?? g[0]!;
     return {
