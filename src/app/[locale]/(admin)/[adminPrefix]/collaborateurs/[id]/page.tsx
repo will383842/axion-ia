@@ -10,6 +10,9 @@ import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-d
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { ExamenPage } from "@/components/admin/collaborateurs/ExamenPage";
+import { lireExamenConsole } from "@/components/admin/collaborateurs/examen-donnees";
+import { peutForcerPublication } from "@/components/admin/collaborateurs/forcage-autorise";
 import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
 import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
@@ -29,10 +32,10 @@ export default async function CollaborateurPage({
   searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string; id: string }>;
-  searchParams: Promise<{ information?: string }>;
+  searchParams: Promise<{ information?: string; examen?: string }>;
 }) {
   const { locale, adminPrefix, id } = await params;
-  const { information: issueInformation } = await searchParams;
+  const { information: issueInformation, examen: resultatExamen } = await searchParams;
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -53,11 +56,24 @@ export default async function CollaborateurPage({
   const information = await lireInformation(m.id);
   const similarite = (await lireSimilarites([m.id])).get(m.id) ?? null;
   const initial = ficheInitiale(m, similarite);
+  const examen = m.status !== "publie" ? await lireExamenConsole(m) : null;
+  const peutForcer = examen ? await peutForcerPublication() : false;
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
+      {examen ? (
+        <ExamenPage
+          memberId={m.id}
+          retour={`/${locale}/${adminPrefix}/collaborateurs/${m.id}`}
+          etat={examen.etat}
+          examen={examen.examen}
+          raisons={examen.raisons}
+          peutForcer={peutForcer}
+          resultat={resultatExamen}
+        />
+      ) : null}
       {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}
       <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
       <InformationDemandes

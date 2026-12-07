@@ -20,6 +20,7 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { refusMiseEnLigne } from "@/server/equipe/publier";
+import { lireEtatExamen, refusExamen } from "@/server/equipe/examen/refus";
 
 import {
   modifierCollaborateur,
@@ -159,6 +160,9 @@ export async function validerEtPublier(
   }
   const refusEnLigne = refusMiseEnLigne(p.m);
   if (refusEnLigne) return { ok: false, erreur: refusEnLigne };
+  // RED-4i : même refus que `publierFicheEquipe` (une seule source), AVANT toute écriture.
+  const refusDeLExamen = refusExamen(await lireEtatExamen(p.id));
+  if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
   if (parse.data.linkedinUrl !== null && !p.m.linkedinConsentAt) {
     return {
       ok: false,
