@@ -355,6 +355,8 @@ export async function envoyerPhotoARefaire(e: {
   prenom: string;
   motif: string;
   refuseLe: Date;
+  /** Différé (ms) : un seul e-mail par jour avec « précisions » (B6b). */
+  delaiMs?: number;
 }): Promise<ResultatEnvoi> {
   return envoyer({
     gabarit: "apporteur-photo-a-refaire",
@@ -363,5 +365,37 @@ export async function envoyerPhotoARefaire(e: {
     entityId: e.apporteurId,
     jobId: `apporteur-photo-a-refaire-${e.apporteurId}-${e.refuseLe.getTime()}`,
     payload: { prenom: e.prenom, motif: e.motif },
+    ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
+  });
+}
+
+/**
+ * « Votre page : quelques précisions possibles » (#4, B6b) : les motifs partent DÉJÀ rédigés (liste fermée
+ * `MOTIFS_PRECISIONS_PAGE`), avec, s'il y en a un, le mot de Williams et la phrase de la photo à refaire.
+ * Clé d'idempotence : un envoi par apporteur et par jour.
+ */
+export async function envoyerEmailPrecisionsPage(e: {
+  apporteurId: string;
+  destinataire: string;
+  prenom: string;
+  motifs: string[];
+  texteLibre?: string;
+  photoMotif?: string;
+  jobId: string;
+  delaiMs?: number;
+}): Promise<ResultatEnvoi> {
+  return envoyer({
+    gabarit: "apporteur-page-precisions",
+    destinataire: e.destinataire,
+    entityType: "ApporteurReseau",
+    entityId: e.apporteurId,
+    jobId: e.jobId,
+    payload: {
+      prenom: e.prenom,
+      motifs: e.motifs,
+      ...(e.texteLibre ? { texteLibre: e.texteLibre } : {}),
+      ...(e.photoMotif ? { photoMotif: e.photoMotif } : {}),
+    },
+    ...(e.delaiMs && e.delaiMs > 0 ? { delaiMs: e.delaiMs } : {}),
   });
 }

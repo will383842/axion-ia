@@ -17,6 +17,8 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { envoyerPhotoARefaire } from "@/features/apporteurs-reseau/envois";
+import { delaiJusquaDemain9h, emailDejaEnfileAujourdhui } from "@/server/equipe/courriel-meme-jour";
+import { marquerPhotoARefaire } from "@/server/equipe/photo-a-refaire";
 import {
   estMotifRefusPhoto,
   texteMotifRefusPhoto,
@@ -120,7 +122,7 @@ export async function validerPhoto(id: unknown): Promise<ResultatAction> {
   return { ok: true };
 }
 
-export type IssueEnvoiPhoto = "envoye" | "non-envoye";
+export type IssueEnvoiPhoto = "envoye" | "non-envoye" | "demain";
 
 /**
  * « Photo à refaire » : motif fermé, photo gardée en privé (fichiers et consentement intacts, la fiche est gardée), e-mail à l'apporteur avec le motif.
@@ -147,27 +149,11 @@ export async function photoARefaire(
 
   // Une seule transaction, ni fichier ni consentement touchés : l'original privé et `photoConsentAt` restent.
   const refuseLe = new Date();
-  const ok = await prisma.$transaction(async (tx) => {
-    const r = await tx.teamMember.updateMany({
-      where: { id: p.id, photoUrl256: p.m.photoUrl256, erasureRequestedAt: null },
-      data: {
-        photoEtat: "a_refaire",
-        photoRefusMotif: motif,
-        photoValideeAt: null,
-        photoValideeParAdminId: null,
-      },
-    });
-    if (r.count !== 1) return false;
-    await tx.teamMemberEvent.create({
-      data: {
-        memberId: p.id,
-        action: "photo_a_refaire",
-        actor: p.admin.userId,
-        details: { motif },
-      },
-    });
-    return true;
-  });
+  const ok = await marquerPhotoARefaire(
+    { id: p.id, photoUrl256: p.m.photoUrl256 },
+    motif,
+    p.admin.userId,
+  );
   if (!ok) return { ok: false, erreur: "La photo a changé entre-temps, rechargez la page." };
   revalider(p.m.slug);
 
@@ -179,14 +165,17 @@ export async function photoARefaire(
     });
     const adresse = a ? (decryptPii(a.email)?.trim() ?? "") : "";
     if (adresse) {
+      // Un seul e-mail par jour : « précisions » (#4) déjà parti aujourd'hui → celui-ci part demain à 9 h.
+      const demain = await emailDejaEnfileAujourdhui(apporteurId, "apporteur-page-precisions");
       const r = await envoyerPhotoARefaire({
         apporteurId,
         destinataire: adresse,
         prenom: p.m.firstName,
         motif: texteMotifRefusPhoto(motif),
         refuseLe,
+        ...(demain ? { delaiMs: delaiJusquaDemain9h() } : {}),
       });
-      courriel = r === "envoye" ? "envoye" : "non-envoye";
+      courriel = r === "envoye" ? (demain ? "demain" : "envoye") : "non-envoye";
     }
   } catch {
     courriel = "non-envoye";

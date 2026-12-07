@@ -12,6 +12,7 @@ import { AdminBadge } from "@/components/admin/ui/AdminBadge";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { PhotoApporteurDecision } from "@/components/admin/collaborateurs/PhotoApporteurDecision";
 import { CRITERES_PHOTO, aAccordPageV2 } from "@/features/apporteurs-reseau/page-equipe-regles";
+import { PrecisionsPageForm } from "@/components/admin/collaborateurs/PrecisionsPageForm";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
@@ -68,10 +69,13 @@ function phraseAccordPublication(m: {
 
 export default async function AValiderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
+  searchParams?: Promise<{ precisions?: string }>;
 }) {
   const { locale, adminPrefix } = await params;
+  const { precisions } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -277,6 +281,15 @@ export default async function AValiderPage({
                 modeValidation
                 textes={textesParFiche.get(m.id)}
               />
+              {m.apporteurReseauId ? (
+                <PrecisionsPageForm
+                  id={m.id}
+                  version={m.updatedAt.toISOString()}
+                  prenom={m.firstName}
+                  adminPrefix={adminPrefix}
+                  resultat={precisions}
+                />
+              ) : null}
             </article>
           );
         })

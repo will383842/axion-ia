@@ -634,7 +634,7 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     categorie: "recrutement",
     quand: "Console, « À valider » : « Demander des précisions » sur une page d'apporteur",
     destinataire: "l'apporteur dont la page est relue",
-    source: null,
+    source: "features/apporteurs-reseau/envois.ts",
   },
   "apporteur-page-en-ligne": {
     categorie: "recrutement",

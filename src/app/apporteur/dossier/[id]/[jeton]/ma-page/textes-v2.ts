@@ -100,6 +100,8 @@ export const TEXTES_MA_PAGE_V2 = {
   revoirApercu: "Revoir l'aperçu",
   bandeauApercu: "Aperçu : votre page n'est pas encore en ligne.",
   revenir: "← Revenir à Ma page",
+  precisionsTitre: "Axion-IA.com vous propose quelques précisions :",
+  precisionsMot: "Un mot de Williams : ",
 } as const;
 
 /** Question (ou groupe) vers laquelle un code d'erreur renvoie : `#q-<id>` ou `#groupe-<groupe>`. */
