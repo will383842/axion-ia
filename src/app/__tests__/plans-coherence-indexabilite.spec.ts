@@ -27,7 +27,7 @@ vi.mock("@/server/content-gen/quality/controle-cas-io", () => ({
   slugsCasNonConformes: async () => casMasques.value,
 }));
 
-// Seul le slug « offre-ouverte » est explicitement ouvert (même mock que #3236) : tout autre
+// Seul le slug « offre-ouverte » est explicitement ouvert (même mock que la PR 3236) : tout autre
 // slug est un vivier et sort du plan carrières.
 vi.mock("@/lib/careers/offre-ouverte", () => ({
   estOffreExplicitementOuverte: (slug: string) => slug === "offre-ouverte",
