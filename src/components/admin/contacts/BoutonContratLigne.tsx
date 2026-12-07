@@ -13,10 +13,13 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
+import { annoncerContratEnvoye } from "./AnnonceContratListe";
+
 type GesteContrat = ComponentType<{
   readonly calendlyEventId: string;
   readonly libelle?: string;
   readonly secondaire?: boolean;
+  readonly onEnvoye?: (message: string) => void;
 }>;
 
 export function BoutonContratLigne({
@@ -78,7 +81,11 @@ export function BoutonContratLigne({
                 Le chargement a échoué. Fermez puis réessayez.
               </p>
             ) : Geste ? (
-              <Geste calendlyEventId={calendlyEventId} libelle="Voir l'aperçu de l'e-mail" />
+              <Geste
+                calendlyEventId={calendlyEventId}
+                libelle="Voir l'aperçu de l'e-mail"
+                onEnvoye={(message) => annoncerContratEnvoye(message, nom)}
+              />
             ) : (
               <p role="status">Chargement…</p>
             )}

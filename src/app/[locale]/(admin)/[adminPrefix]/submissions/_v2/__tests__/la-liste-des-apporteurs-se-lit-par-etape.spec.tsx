@@ -124,11 +124,11 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe("les onglets « Étape »", () => {
-  it("un onglet par groupe, avec son compteur, « À envoyer » en premier après « Tous »", async () => {
+  it("un onglet par groupe, avec son compteur, « À envoyer » en premier après « Toutes les étapes »", async () => {
     await rendre();
     const nav = screen.getByText("Étape", { selector: "p" }).parentElement!;
     const libelles = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
-    expect(libelles[0]).toMatch(/^Tous8$/);
+    expect(libelles[0]).toMatch(/^Toutes les étapes8$/);
     expect(libelles[1]).toMatch(/^À envoyer : contrat3$/);
     expect(libelles).toHaveLength(1 + GROUPES_ETAPE.length);
   });
@@ -136,8 +136,19 @@ describe("les onglets « Étape »", () => {
   it("l'onglet choisi est transmis à la lecture et reste actif", async () => {
     await rendre({ sp: { etape: "a-envoyer" } });
     expect(parEtape).toHaveBeenCalledWith(expect.anything(), "a-envoyer");
-    const actif = document.querySelector('[aria-current="page"]');
-    expect(actif).not.toBeNull();
+    // Seulement dans le bloc « Étape » (la rangée « Vue » a aussi son onglet actif).
+    const nav = screen.getByText("Étape", { selector: "p" }).parentElement!;
+    const actifs = nav.querySelectorAll('[aria-current="page"]');
+    expect(actifs).toHaveLength(1);
+    expect(actifs[0]!.textContent).toMatch(/^À envoyer : contrat/);
+  });
+
+  it("changer de Vue garde l'onglet « Étape » choisi", async () => {
+    await rendre({ sp: { etape: "a-envoyer" } });
+    const vue = screen.getByText("Vue", { selector: "p" }).parentElement!;
+    const hrefs = Array.from(vue.querySelectorAll("a")).map((a) => a.getAttribute("href"));
+    expect(hrefs.length).toBeGreaterThan(0);
+    for (const h of hrefs) expect(h).toContain("etape=a-envoyer");
   });
 
   it("une valeur inconnue de ?etape= donne tous les candidats", async () => {
@@ -168,6 +179,27 @@ describe("« Envoyer le contrat » sur la ligne", () => {
     await rendre({ peutEnvoyerContrat: false });
     expect(screen.queryByRole("button", { name: /Envoyer le contrat/ })).toBeNull();
     expect(screen.getByText(/Un administrateur doit l.envoyer/)).toBeTruthy();
+  });
+
+  it("administrateur, retenu sans contrat, sans échange retenu : lien « Envoyer depuis la fiche »", async () => {
+    parEtape.mockResolvedValue({
+      ...resultat(),
+      invitations: new Map([
+        [
+          "p1",
+          {
+            invitation: new Date("2026-10-01T10:00:00Z"),
+            relances: [],
+            echange: "reserve",
+            echangeLe: new Date("2026-10-02T10:00:00Z"),
+            decision: { type: "retenu", le: new Date("2026-11-20T10:00:00Z") },
+          },
+        ],
+      ]),
+    });
+    await rendre({ peutEnvoyerContrat: true });
+    const lien = screen.getByRole("link", { name: "Envoyer depuis la fiche" });
+    expect(lien.getAttribute("href")).toContain("/contacts/commercial/p1");
   });
 
   it("pas de bouton si l'étape n'est pas « retenu sans contrat »", async () => {
