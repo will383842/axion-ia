@@ -48,6 +48,7 @@ import {
 } from "@/server/calendly/formulaire-reservation";
 import { deposerLaReprise } from "@/server/calendly/reprise-formulaire";
 import { resoudreEventTypePourReservation } from "@/server/calendly/availability";
+import { lireInterdiction } from "@/server/calendly/emails-bloques";
 import { reserverCreneau } from "@/server/calendly/reservation";
 import {
   lireChoixRendezVous,
@@ -288,6 +289,25 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     redirect(urlDuFormulaire(locale, debutBrut, params));
   }
 
+  // 2 bis. Adresse interdite : rien chez Calendly, quota intact, message neutre.
+  //        (`reserverCreneau` refuse aussi : filet pour les autres chemins.)
+  if ((await lireInterdiction(validation.demande.email)).interdit) {
+    await prevenir(
+      "reservation_email_bloque",
+      "info",
+      "bloque",
+      "Tentative de reservation par une adresse interdite (decision du 07/12/2026). " +
+        "Rien n'a ete ecrit chez Calendly. Adresse non recopiee ici.",
+    );
+    await replier(
+      locale,
+      debutBrut,
+      { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+      validation.valeurs,
+      params,
+    );
+  }
+
   // 3. Quota de reservation, consomme SEULEMENT ici : la saisie est valide et
   //    on s'apprete a ecrire chez Calendly. Une tentative refusee plus haut ne
   //    l'a pas entame — voir le commentaire de `QUOTA_RESERVATION`.
@@ -442,6 +462,16 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
 
     case "non_configure":
       redirect(calendrier);
+      break;
+
+    case "email_bloque":
+      await replier(
+        locale,
+        debutBrut,
+        { [CHAMPS.debut]: "Ce créneau ne peut pas être réservé." },
+        validation.valeurs,
+        params,
+      );
       break;
 
     case "portee_manquante":

@@ -411,6 +411,8 @@ export async function reporterRendezVous(
         };
       case "non_configure":
         return { ok: false, raison: "non_configure" };
+      case "email_bloque":
+        return { ok: false, raison: "refus", detail: "indisponible" };
       case "refus":
         return { ok: false, raison: "refus", detail: nouveau.detail };
       default:
