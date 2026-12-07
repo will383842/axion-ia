@@ -1,3 +1,4 @@
+import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
 import "server-only";
 
 /**
@@ -44,6 +45,8 @@ export interface PageEquipeDeLApporteur {
   readonly accordARenouveler?: boolean;
   /** [B3a2] `equipe.ma_page_v2` allumé : sinon le bloc n'affiche aucune invitation. */
   readonly invitationAllumee?: boolean;
+  /** [B3b] Invitation automatique : allumée depuis cette date (lecture seule), `null` = éteinte. */
+  readonly invitationAutoDepuis?: Date | null;
 }
 
 interface Ligne {
@@ -127,7 +130,14 @@ export async function lirePageEquipeDeLApporteur(
     },
   });
   const refus = await refusActif(apporteurId).catch(() => null);
-  const base = { ...pageEquipeDepuisLigne(l), refusLe: refus?.depuis ?? null };
+  const auto = (await lireInterrupteursEquipe([CLES_EQUIPE.invitationAuto]))[
+    CLES_EQUIPE.invitationAuto
+  ];
+  const base = {
+    ...pageEquipeDepuisLigne(l),
+    refusLe: refus?.depuis ?? null,
+    invitationAutoDepuis: auto.actif ? auto.depuis : null,
+  };
   // Interrupteur éteint : aucune lecture de plus, aucun bouton.
   if (!(await maPageV2Active())) return { ...base, invitationAllumee: false };
   const [invitation, accord, envoi] = await Promise.all([

@@ -7,6 +7,7 @@ vi.mock("server-only", () => ({}));
 
 const h = vi.hoisted(() => ({
   drapeau: { v: false },
+  auto: { v: false },
   envoyer: vi.fn(),
   lireDossier: vi.fn(),
   registre: vi.fn(),
@@ -24,6 +25,9 @@ vi.mock("../page-equipe-regles", () => ({
   get CLAUSE_PAGE_EQUIPE_EN_VIGUEUR() {
     return h.drapeau.v;
   },
+}));
+vi.mock("../page-equipe-invitation", () => ({
+  invitationAutoActive: async () => h.auto.v,
 }));
 vi.mock("../alerte-telegram", () => ({ alerterContresignature: vi.fn() }));
 vi.mock("../apercu-envoi", () => ({ apercu: vi.fn() }));
@@ -77,6 +81,7 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 beforeEach(() => {
   vi.clearAllMocks();
   h.drapeau.v = false;
+  h.auto.v = false;
   vi.stubEnv("AUTH_SECRET", "secret-de-test");
   h.envoyer.mockResolvedValue("envoye");
   h.inviter.mockResolvedValue({ ok: true, inviteId: "i1", remplacees: 0 });
@@ -136,5 +141,13 @@ describe("contresignature : un seul chemin pour la page équipe", () => {
     const envoi = h.envoyer.mock.calls[0]![0] as { payload: Record<string, unknown> };
     expect(envoi.payload).toMatchObject({ pageEquipeProposee: true });
     expect(h.inviter).not.toHaveBeenCalled();
+  });
+
+  it("[B3b] invitation automatique allumée : la phrase est retirée de l'e-mail de contresignature", async () => {
+    h.drapeau.v = true;
+    h.auto.v = true;
+    await appliquerDecision(ID, "contresigner", null);
+    const envoi = h.envoyer.mock.calls[0]![0] as { payload: Record<string, unknown> };
+    expect(envoi.payload).not.toHaveProperty("pageEquipeProposee");
   });
 });

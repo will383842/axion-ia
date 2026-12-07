@@ -9,6 +9,7 @@ const m = vi.hoisted(() => ({
   admin: vi.fn(),
   actif: vi.fn(),
   envoyer: vi.fn(),
+  noter: vi.fn(),
   accord: vi.fn(),
   revalidatePath: vi.fn(),
 }));
@@ -21,6 +22,7 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-invitation", () => ({
   envoyerInvitationPage: m.envoyer,
+  noterInvitationRang0: m.noter,
 }));
 
 import { demanderNouvelAccordAction, inviterACreerSaPageAction } from "../page-equipe-invitation";
@@ -31,6 +33,7 @@ beforeEach(() => {
   vi.resetAllMocks();
   m.admin.mockResolvedValue({ userId: "u", role: "admin" });
   m.actif.mockResolvedValue(true);
+  m.noter.mockResolvedValue(undefined);
 });
 
 describe("actions d'invitation à la page", () => {
@@ -88,5 +91,18 @@ describe("actions d'invitation à la page", () => {
     m.envoyer.mockResolvedValue({ resultat: "envoye", jobId: "j" });
     await demanderNouvelAccordAction(ID);
     expect(m.envoyer.mock.calls[0]![0]).toMatchObject({ variante: "accord_v2", rappel: 0 });
+  });
+  it("[B3b] invitation envoyée : la ligne de rang 0 est écrite (source console, par l'administrateur)", async () => {
+    m.envoyer.mockResolvedValue({ resultat: "envoye", jobId: "j" });
+    await inviterACreerSaPageAction(ID);
+    expect(m.noter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        apporteurId: ID,
+        source: "console",
+        jobId: "j",
+        resultat: "envoye",
+        parId: "u",
+      }),
+    );
   });
 });
