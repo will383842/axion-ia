@@ -52,7 +52,7 @@ function field(p: Partial<Payload>, key: keyof Payload, fallback: string): strin
 
 const COPY = {
   fr: {
-    title: "Votre devis Axion-IA",
+    title: "Votre devis Axion-IA.com",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
     body: (num: string, montant: string) =>
       `Veuillez trouver ci-joint votre devis ${num}${montant ? ` d'un montant de ${montant}` : ""}, au format PDF.`,
@@ -65,14 +65,14 @@ const COPY = {
     formules: (n: number, l: string) =>
       `Ce devis vous propose ${n} formules au choix${l ? ` : ${l}` : ""}. Elles figurent côte à côte dans le document joint.`,
     sign: (formules: boolean) =>
-      `Pour signer, ouvrez le lien ci-dessous, ${formules ? "choisissez votre formule, " : ""}cochez l'acceptation des conditions générales de vente, puis signez. Le contrat est formé lorsque Axion-IA a contresigné (CGV art. 6.2).`,
+      `Pour signer, ouvrez le lien ci-dessous, ${formules ? "choisissez votre formule, " : ""}cochez l'acceptation des conditions générales de vente, puis signez. Le contrat est formé lorsque Axion-IA.com a contresigné (CGV art. 6.2).`,
     signCta: "Signer le devis en ligne",
     questions:
       "Pour toute question sur le contenu, le périmètre ou les modalités, répondez simplement à cet email : nous sommes à votre écoute.",
     close: "Bien cordialement,\nWilliams",
   },
   en: {
-    title: "Your Axion-IA quote",
+    title: "Your Axion-IA.com quote",
     intro: (n: string) => (n ? `Hello ${n},` : "Hello,"),
     body: (num: string, montant: string) =>
       `Please find attached your quote ${num}${montant ? ` for ${montant}` : ""}, in PDF format.`,
@@ -85,7 +85,7 @@ const COPY = {
     formules: (n: number, l: string) =>
       `This quote offers ${n} options to choose from${l ? `: ${l}` : ""}. They are shown side by side in the attached document.`,
     sign: (formules: boolean) =>
-      `To sign, open the link below, ${formules ? "choose your option, " : ""}tick the acceptance of the general terms of sale, then sign. The contract is formed once Axion-IA has countersigned (T&C art. 6.2).`,
+      `To sign, open the link below, ${formules ? "choose your option, " : ""}tick the acceptance of the general terms of sale, then sign. The contract is formed once Axion-IA.com has countersigned (T&C art. 6.2).`,
     signCta: "Sign the quote online",
     questions:
       "For any question about the content, scope or terms, simply reply to this email: we are here for you.",

@@ -124,7 +124,7 @@ export function sectionBlogLlms(
   if (propres.length === 0) return "";
   const lignes = propres.map((a) => `- [${a.titre}](${a.url})${a.resume ? `: ${a.resume}` : ""}`);
   const entete = [
-    `- [Tous les articles](${site}/fr/blog): le blog d’Axion-IA, du plus récent au plus ancien.`,
+    `- [Tous les articles](${site}/fr/blog): le blog d’Axion-IA.com, du plus récent au plus ancien.`,
     `- [Flux RSS](${site}/fr/blog/feed.xml): les derniers articles du blog.`,
     ...(court
       ? [

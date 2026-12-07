@@ -46,6 +46,18 @@ describe("apporteur-resiliation-effective", () => {
     }
   });
 
+  it("page retirée : la phrase est présente, mot pour mot, seulement avec pageRetiree: true", async () => {
+    const phrase =
+      "Votre page sur le site d'Axion-IA.com est retirée ce jour, et votre photo n'y est plus visible. Son adresse mène désormais à la liste des collaborateurs.";
+    const avec = await rendu({ prenom: "Claire", effetLe: "25 décembre 2026", pageRetiree: true });
+    expect(avec.t).toContain(phrase);
+    expect(avec.t.indexOf(phrase)).toBeGreaterThan(avec.t.indexOf("Votre accès à l'espace"));
+    for (const p of [{}, { pageRetiree: false }, { pageRetiree: "true" }]) {
+      const sans = await rendu({ prenom: "Claire", effetLe: "25 décembre 2026", ...p });
+      expect(sans.t).not.toContain("est retirée ce jour");
+    }
+  });
+
   it("salue par le prénom seul", async () => {
     const r = await rendu({ prenom: "Claire", effetLe: "25 décembre 2026" });
     expect(r.t).toContain("Bonjour Claire,");
