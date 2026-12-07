@@ -182,10 +182,7 @@ describe("GAB-2 : haut de page v2", () => {
     expect(a[0]?.getAttribute("href")).toBe(`/contact?depuis=equipe-${publique.slug}`);
     expect(a[0]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-contact`);
     expect(a[1]?.textContent).toBe("Réserver un appel avec Axion-IA.com");
-    expect(a[1]?.getAttribute("href")).toBe("/appel");
-    expect(a[1]?.getAttribute("class")).toContain(
-      `plausible-event-name=Appel+clic plausible-event-depuis=equipe-${publique.slug}`,
-    );
+    expect(a[1]?.getAttribute("href")).toBe(`/appel?depuis=equipe-${publique.slug}`);
     expect(a[1]?.getAttribute("data-cta")).toBe(`equipe-${publique.slug}-hero-appel`);
     expect(container.textContent).not.toMatch(/transmise|informé/);
     expect(container.querySelector('a[href^="tel:"], a[href^="mailto:"]')).toBeNull();

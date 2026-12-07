@@ -104,8 +104,13 @@ describe("hub équipe — habillage (HUB-1b)", () => {
 
   it("les deux liens du haut : la carte seulement s'il y a des points, l'appel toujours", async () => {
     const html = await rendre();
-    expect(html).toContain('href="/appel"');
-    expect(html).toContain("plausible-event-depuis=equipe-hub");
+    // L'événement est posé SUR le lien d'appel (le tagged-events remonte les parents du clic),
+    // jamais sur la liste des prestations.
+    const lienAppel = /<a [^>]*href="\/appel"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(lienAppel).toContain(
+      "plausible-event-name=Appel+clic plausible-event-depuis=equipe-hub",
+    );
+    expect(html.match(/plausible-event-depuis=equipe-hub/g)).toHaveLength(1);
     expect(html).not.toContain('href="#equipe-carte-titre"');
   });
 

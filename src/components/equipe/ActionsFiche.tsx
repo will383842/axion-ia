@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { Cta } from "@/components/marketing/Cta";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { depuisEquipe } from "@/lib/equipe/reponse-courte";
@@ -51,10 +50,10 @@ export function ActionsFiche({
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Cta>
         <Cta
-          href="/appel"
+          href={`/appel?depuis=${depuis}`}
           variant="outline"
           size="lg"
-          className={`${classeEvenementAppel(depuis)} ${classes}`}
+          className={classes}
           track={suivi("appel")}
         >
           Réserver un appel avec Axion-IA.com

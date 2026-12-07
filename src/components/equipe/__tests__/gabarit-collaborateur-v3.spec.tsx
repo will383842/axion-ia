@@ -276,12 +276,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(ecrire.map((a) => a.getAttribute("href"))).toEqual(
       Array(3).fill(`/fr/contact?depuis=${depuis}`),
     );
-    expect(reserver.map((a) => a.getAttribute("href"))).toEqual(Array(3).fill("/fr/appel"));
-    for (const a of reserver) {
-      expect(a.getAttribute("class")).toContain(
-        `plausible-event-name=Appel+clic plausible-event-depuis=${depuis}`,
-      );
-    }
+    expect(reserver.map((a) => a.getAttribute("href"))).toEqual(
+      Array(3).fill(`/fr/appel?depuis=${depuis}`),
+    );
     expect(camille.texte).not.toMatch(/transmis|transmettons|nous transmettons|transmission/i);
   });
 

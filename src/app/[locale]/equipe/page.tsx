@@ -135,12 +135,15 @@ export default async function HubEquipePage({ params }: Props) {
                 Trouver un collaborateur près de chez moi
               </a>
             ) : null}
-            <Link href={"/appel" as never} className={BOUTON_CONTOUR}>
+            <Link
+              href={"/appel" as never}
+              className={`plausible-event-name=Appel+clic plausible-event-depuis=equipe-hub ${BOUTON_CONTOUR}`}
+            >
               Réserver un appel avec Axion-IA.com
             </Link>
           </p>
           <ul
-            className="plausible-event-name=Appel+clic plausible-event-depuis=equipe-hub mt-6 flex list-none flex-wrap gap-2 p-0"
+            className="mt-6 flex list-none flex-wrap gap-2 p-0"
             aria-label="Ce que fait Axion-IA.com"
           >
             {PRESTATIONS_NAV.filter((p) => p.icone !== "web").map((p) => (

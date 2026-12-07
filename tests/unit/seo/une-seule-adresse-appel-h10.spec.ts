@@ -1,7 +1,7 @@
 /**
  * H10 (plan exploration robots) — une seule adresse de réservation : `/appel`.
  *
- * Les boutons ne portent plus `?depuis=` : l'emplacement part dans un événement Plausible
+ * Les boutons génériques ne portent plus `?depuis=` (les fiches collaborateur le gardent : il part dans `utm_term`) : l'emplacement part dans un événement Plausible
  * « Appel clic » (classes `plausible-event-*`, extension tagged-events déjà chargée : aucun
  * JavaScript ajouté). Les anciennes adresses continuent de fonctionner (lecture de
  * `?depuis=` dans `appel/page.tsx`).
@@ -9,6 +9,8 @@
  * Mutation qui rougit : remettre `/appel?depuis=…` dans un bouton listé, retirer la lecture
  * de `depuis` côté page, ou laisser passer un repère non nettoyé dans la classe.
  */
+import { depuisEquipe } from "@/lib/equipe/reponse-courte";
+import { slugDeLaPageDeOrigine } from "@/server/calendly/origine-page";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -22,7 +24,6 @@ const BOUTONS = [
   "src/components/nav/Footer.tsx",
   "src/components/services/audit/AuditHero.tsx",
   "src/components/services/implementation/ImplementationContactBand.tsx",
-  "src/components/equipe/ActionsFiche.tsx",
   "src/components/forms/UnifiedContactForm.tsx",
   "src/app/[locale]/page.tsx",
   "src/app/[locale]/un-a-un/page.tsx",
@@ -66,6 +67,19 @@ describe("H10 — les anciennes adresses restent servies", () => {
   it("aucun JavaScript ajouté : pas de onClick dans le helper", () => {
     expect(lire("src/lib/appel/evenement-appel.ts")).not.toMatch(
       /onClick|addEventListener|plausible\(/,
+    );
+  });
+});
+
+describe("H10 — les fiches collaborateur gardent ?depuis= (rattachement E8a/E8b)", () => {
+  it("le bouton d'appel d'une fiche porte toujours /appel?depuis=equipe-<slug>", () => {
+    expect(lire("src/components/equipe/ActionsFiche.tsx")).toContain("/appel?depuis=${depuis}");
+  });
+  it("trajet fiche → utm_term → slugDeLaPageDeOrigine", () => {
+    // `appel/page.tsx` envoie `depuis` dans `utm_term` ; la console relit ce même repère.
+    expect(depuisEquipe("marie-lyon")).toBe("equipe-marie-lyon");
+    expect(slugDeLaPageDeOrigine({ utmTerm: depuisEquipe("marie-lyon"), utmContent: null })).toBe(
+      "marie-lyon",
     );
   });
 });
