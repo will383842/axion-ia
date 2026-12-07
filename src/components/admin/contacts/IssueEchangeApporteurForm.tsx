@@ -124,6 +124,10 @@ export function IssueEchangeApporteurForm({
   const apercuPret = apercu?.etat === "apercu" && apercu.issue === choix ? apercu : null;
   return (
     <form action={action} className="flex flex-col gap-[var(--space-admin-3)]">
+      {/* 🔑 Bouton par défaut NEUTRE : sans lui, Entrée dans un champ déclenche la soumission
+          implicite par le premier bouton submit (« Reporté ») et efface note et phrase.
+          Un bouton par défaut désactivé bloque la soumission implicite. */}
+      <button type="submit" disabled hidden aria-hidden="true" tabIndex={-1} />
       <input type="hidden" name="calendlyEventId" value={calendlyEventId} />
       {/* 🔑 L'issue voyage sur le bouton soumetteur, jamais dans un champ
           caché : un champ caché passerait AVANT la valeur du bouton
