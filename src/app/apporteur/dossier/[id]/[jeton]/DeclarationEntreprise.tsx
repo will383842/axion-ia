@@ -60,22 +60,34 @@ function Champ({
   );
 }
 
+/** [E9c] Ce qu'une demande venue de la page donne déjà ; la date du contact reste à saisir. */
+export interface Prerempli {
+  demandeId: string;
+  siret: string;
+  denomination: string;
+  personneNom: string;
+  personneEmail: string;
+  personneTelephone: string;
+}
+
 export function DeclarationEntreprise({
   id,
   jeton,
   lignesComment,
+  prerempli,
 }: {
   id: string;
   jeton: string;
   /** Lignes de « Comment ça se passe », calculées par la page (jamais écrites ici). */
   lignesComment: readonly string[];
+  prerempli?: Prerempli;
 }) {
   const router = useRouter();
   const uid = useId();
   const [enCours, demarrer] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [recue, setRecue] = useState(false);
-  const [denomination, setDenomination] = useState("");
+  const [denomination, setDenomination] = useState(prerempli?.denomination ?? "");
   // « Aujourd'hui » en heure de Paris, comme le serveur (et non en UTC : entre 00 h et 02 h
   // la date UTC est celle d'hier et refuserait le jour même).
   const aujourdhui = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(
@@ -95,6 +107,7 @@ export function DeclarationEntreprise({
     const fd = new FormData(formulaire);
     fd.set("id", id);
     fd.set("jeton", jeton);
+    if (prerempli) fd.set("demandeId", prerempli.demandeId);
     setErreur(null);
     demarrer(async () => {
       try {
@@ -147,6 +160,7 @@ export function DeclarationEntreprise({
             libelle={T.siret}
             longueur={20}
             mode="numeric"
+            defaultValue={prerempli?.siret}
             onBlur={(e) => void completerNom(e.target.value)}
           />
           <Champ
@@ -160,7 +174,13 @@ export function DeclarationEntreprise({
         </fieldset>
         <fieldset className="grid gap-3">
           <legend className="text-[17px] font-bold">{T.personne}</legend>
-          <Champ uid={uid} nom="personneNom" libelle={T.nom} longueur={150} />
+          <Champ
+            uid={uid}
+            nom="personneNom"
+            libelle={T.nom}
+            longueur={150}
+            defaultValue={prerempli?.personneNom}
+          />
           <Champ uid={uid} nom="personneFonction" libelle={T.fonction} longueur={150} />
           <Champ
             uid={uid}
@@ -169,6 +189,7 @@ export function DeclarationEntreprise({
             longueur={254}
             type="email"
             mode="email"
+            defaultValue={prerempli?.personneEmail}
           />
           <Champ
             uid={uid}
@@ -177,6 +198,7 @@ export function DeclarationEntreprise({
             longueur={30}
             type="tel"
             mode="tel"
+            defaultValue={prerempli?.personneTelephone}
           />
           <Champ
             uid={uid}

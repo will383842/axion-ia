@@ -37,7 +37,7 @@ import {
   validerDeclaration,
   type EtatDeclaration,
 } from "./declaration-regles";
-import { lireFenetreDemandeDuSiret } from "./fenetre-page";
+import { lireDemandeDeclarable, lireFenetreDemandeDuSiret, uuidOuNull } from "./fenetre-page";
 import { consommerSiRedeclaration, lireIdsEnAttente } from "./file-attente";
 import { lireEtablissements, memePerimetre } from "./etablissement-presentation";
 import { creerPresentation, nomComplet, presentationOccupe } from "./presentations";
@@ -166,11 +166,26 @@ export async function declarerEntreprise(
   // autre apporteur qui la retient, elle reste « réservée » et la console répond « Pas disponible »
   // (`refusBienRecu`), ce qui la met en file.
   // E9b : la demande venue d'une page, même SIRET, fenêtre ouverte et non retirée (la plus ancienne).
-  // Le contact doit être daté du jour de la transmission ou après : sinon, droit commun.
-  const demandePage = await lireFenetreDemandeDuSiret(apporteurId, d.siret, maintenant);
+  // E9c : si le formulaire pré-rempli donne `demandeId`, elle doit être celle de CET apporteur, au même
+  // SIRET (sinon ignorée : déclaration ordinaire). Le contact doit être daté du jour de la
+  // transmission ou après : sinon, droit commun.
+  const demandeId = uuidOuNull(brut.demandeId);
+  const designee = demandeId ? await lireDemandeDeclarable(demandeId, apporteurId, d.siret) : null;
+  const parSiret = designee?.fenetre
+    ? null
+    : await lireFenetreDemandeDuSiret(apporteurId, d.siret, maintenant);
+  const candidate = designee?.fenetre
+    ? { demandeId: designee.id, fenetre: designee.fenetre }
+    : parSiret;
   const fenetreApplicable =
-    demandePage && d.dateContact >= aujourdhuiParis(demandePage.fenetre.ouverteAt)
-      ? demandePage
+    candidate && d.dateContact >= aujourdhuiParis(candidate.fenetre.ouverteAt) ? candidate : null;
+  // Le lien est posé si la fenêtre s'applique, ou si la demande désignée n'en porte aucune (sans
+  // avenant, retirée) : il ne change alors rien aux contrôles. Contact antérieur à la transmission :
+  // pas de lien, car il rouvrirait la fenêtre dans les contrôles (`lireFenetrePage`).
+  const lien = fenetreApplicable
+    ? { demandeId: fenetreApplicable.demandeId, memberId: designee?.memberId ?? null }
+    : designee && !designee.fenetre
+      ? { demandeId: designee.id, memberId: designee.memberId }
       : null;
   const r = await creerPresentation(
     {
@@ -199,13 +214,14 @@ export async function declarerEntreprise(
           : MESSAGE_NEUTRE,
     };
 
-  if (fenetreApplicable) {
+  if (lien) {
     // Le lien demande ↔ présentation est ce qui rend la fenêtre lisible par les contrôles ensuite.
     try {
-      await prisma.teamMemberDemande.updateMany({
-        where: { id: fenetreApplicable.demandeId, apporteurId, presentationId: null },
+      const n = await prisma.teamMemberDemande.updateMany({
+        where: { id: lien.demandeId, apporteurId, presentationId: null },
         data: { presentationId: r.id, declareeAt: maintenant },
       });
+      if (n.count === 1) await tracerDeclaration(lien, r.id);
     } catch {
       console.error("[declaration] lien avec la demande non posé");
     }
@@ -235,6 +251,34 @@ export async function declarerEntreprise(
     // une panne inattendue : une déclaration déjà écrite ne doit pas échouer pour Telegram.
   }
   return { ok: true };
+}
+
+/** [E9c] Trace du lien : identifiants seulement, jamais un nom ni une coordonnée. */
+async function tracerDeclaration(
+  lien: { demandeId: string; memberId: string | null },
+  presentationId: string,
+): Promise<void> {
+  try {
+    const memberId =
+      lien.memberId ??
+      (
+        await prisma.teamMemberDemande.findFirst({
+          where: { id: lien.demandeId },
+          select: { memberId: true },
+        })
+      )?.memberId;
+    if (!memberId) return;
+    await prisma.teamMemberEvent.create({
+      data: {
+        memberId,
+        action: "demande.declaree",
+        actor: "apporteur",
+        details: { demandeId: lien.demandeId, presentationId },
+      },
+    });
+  } catch {
+    // La trace manque, le lien est posé : on ne défait rien.
+  }
 }
 
 /** Ville pour l'alerte : null (« ville inconnue ») si le registre n'en donne pas ; signale un établissement fermé. */
