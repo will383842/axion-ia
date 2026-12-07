@@ -152,6 +152,12 @@ vi.mock("@/features/apporteurs-reseau/resiliation", () => ({
 vi.mock("@/features/apporteurs-reseau/messages-recus", () => ({
   lireMessagesRecus: async () => [],
 }));
+vi.mock("@/features/apporteurs-reseau/avenant-page/proposition", () => ({
+  lireAvenantPageConsole: async () => null,
+}));
+vi.mock("@/components/admin/apporteurs/fiche/BlocAvenantPage", () => ({
+  BlocAvenantPage: () => null,
+}));
 vi.mock("@/features/apporteurs-reseau/avenant/console", () => ({
   lireAvenantPourLaConsole: async () => null,
 }));

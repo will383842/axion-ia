@@ -40,6 +40,9 @@ vi.mock("@/features/apporteurs-reseau/envois", async (orig) => ({
   ...(await orig<typeof import("@/features/apporteurs-reseau/envois")>()),
   envoyerPageEnLigne: m.envoyerPageEnLigne,
 }));
+vi.mock("@/features/apporteurs-reseau/avenant-page/information", () => ({
+  informationDemandesDe: async () => "aucune",
+}));
 vi.mock("@/lib/pii-crypto", async (orig) => ({
   ...(await orig<typeof import("@/lib/pii-crypto")>()),
   decryptPii: (v: string) => v.replace(/^enc:/, ""),

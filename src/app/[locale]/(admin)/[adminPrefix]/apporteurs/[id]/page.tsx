@@ -45,6 +45,8 @@ import { NomRegistre, NomRegistreEnCours } from "@/components/admin/apporteurs/f
 import { MessagesRecus } from "@/components/admin/apporteurs/fiche/MessagesRecus";
 import { LienArchive } from "@/components/admin/apporteurs/fiche/LienArchive";
 import { BlocAvenant } from "@/components/admin/apporteurs/fiche/BlocAvenant";
+import { BlocAvenantPage } from "@/components/admin/apporteurs/fiche/BlocAvenantPage";
+import { lireAvenantPageConsole } from "@/features/apporteurs-reseau/avenant-page/proposition";
 import { RetraitDuReseau } from "@/components/admin/apporteurs/fiche/RetraitDuReseau";
 import {
   argentEnJeu,
@@ -670,10 +672,11 @@ async function OngletContrat({
 }) {
   const { dossier: d } = fiche;
   const jourParisAujourdhui = jourParis(new Date());
-  const [changementsTva, avenant, suivi] = await Promise.all([
+  const [changementsTva, avenant, suivi, avenantPage] = await Promise.all([
     lireChangementsRegimeTva(d.id),
     lireAvenantPourLaConsole(d.id),
     lireSuiviEnvoiContrat(d.id),
+    lireAvenantPageConsole(d.id).catch(() => null),
   ]);
   // À la fin du contrat, le lien de l'espace est coupé : plus de bouton pour le copier.
   // Seule exception, le mode restreint quand de l'argent est encore dû (attestations).
@@ -784,6 +787,13 @@ async function OngletContrat({
           relancePossible={avenant?.relancePossible ?? false}
           enregistrable={avenant?.enregistrable ?? false}
         />
+      </AdminCard>
+
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-2)] font-semibold">
+          Avenant — Demandes reçues par votre page
+        </h2>
+        <BlocAvenantPage apporteurId={d.id} vue={avenantPage} />
       </AdminCard>
 
       <AdminCard as="section">
