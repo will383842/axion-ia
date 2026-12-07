@@ -39,7 +39,11 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { consommerJtiExport } from "@/lib/gdpr-jti";
 import { exportKbDataForEmail } from "@/lib/knowledge/rgpd-export";
 import { exportChatDataForEmail } from "@/lib/rgpd-export-chat";
-import { exporterDossierClientPour, NOTICE_EXCLUSIONS_DOSSIER } from "@/lib/rgpd-dossier-client";
+import {
+  exporterArriveesRendezVousPour,
+  exporterDossierClientPour,
+  NOTICE_EXCLUSIONS_DOSSIER,
+} from "@/lib/rgpd-dossier-client";
 import { exporterReseauApporteurPour } from "@/lib/rgpd-reseau-apporteur";
 import { exporterGuideReseauPour } from "@/lib/rgpd-guide-reseau";
 import { exporterFormateurIndependantPour } from "@/lib/rgpd-formateur-independant";
@@ -272,6 +276,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // ce qui ne concerne que d'autres personnes. Détail et exclusions déclarées
   // dans `src/lib/rgpd-reseau-apporteur.ts`.
   const dossierClient = await exporterDossierClientPour(email);
+
+  // C7a — page et canal d'arrivée de ses rendez-vous (table `rendez_vous_arrivees`, vide tant que
+  // l'interrupteur est éteint). Une lecture impossible est DITE, jamais tue.
+  const arriveesLues = await exporterArriveesRendezVousPour(email);
+  if (arriveesLues === null) {
+    avertissements.push(
+      "arriveesRendezVous : lecture impossible au moment de l'export — cette rubrique peut être incomplète.",
+    );
+  }
+  const arriveesRendezVous = arriveesLues ?? [];
 
   // Page « Recevoir le guide » (lot S2) : le contact laissé depuis un réseau, prénom déchiffré.
   const guideReseau = await exporterGuideReseauPour(email);
@@ -595,6 +609,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
      * paroles, les faits vous concernant, les preuves de votre accord.
      */
     dossierClient,
+    /** Page et canal d'arrivée de vos rendez-vous, si vous avez accepté le cookie de provenance. */
+    arriveesRendezVous,
     guideReseau: { contacts: guideReseau.contacts, origines: guideReseau.origines },
     reseauApporteurs,
     /** Votre fiche « Équipe » (page demandée depuis l'espace apporteur), si vous en avez une. */

@@ -1213,6 +1213,18 @@ export async function eraseCalendlyEventsForEmail(email: string): Promise<EraseC
     data: { luLe: null, luParId: null, destinataire: null, destinataireHash: null },
   });
 
+  // C7a — la page et le canal d'arrivée de SES rendez-vous (`rendez_vous_arrivees`, `rgpd: dossier-client`) :
+  // supprimés AVANT l'anonymisation ci-dessous, qui ne touche pas `event_uri` mais ne doit pas laisser
+  // une provenance que l'on pourrait recoller. Retrouvés par les rendez-vous DU TITULAIRE (jamais d'un invité).
+  const evenementsArrivee = await prisma.calendlyEvent.findMany({
+    where: { inviteeEmail: email },
+    select: { eventUri: true },
+  });
+  const urisArrivee = evenementsArrivee.map((e) => e.eventUri).filter((u): u is string => !!u);
+  if (urisArrivee.length > 0) {
+    await prisma.rendezVousArrivee.deleteMany({ where: { eventUri: { in: urisArrivee } } });
+  }
+
   // UNE SEULE instruction, donc atomique : la ligne perd ses coordonnées ET
   // sort de la fenêtre du cron au même instant. En deux temps, un passage de
   // `refresh` glissé entre les deux réécrirait la charge brute.

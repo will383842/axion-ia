@@ -454,15 +454,43 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
     expect(versLaRoute()).toEqual([
-      { url: ROUTE, corps: { utm_source: "linkedin", utm_campaign: "tour", utm_term: "ia" } },
+      {
+        url: ROUTE,
+        corps: { utm_source: "linkedin", utm_campaign: "tour", utm_term: "ia", pa: "/fr/appel" },
+      },
     ]);
   });
 
-  it("« Accepter » sans utm_* dans l'adresse n'appelle pas la route", async () => {
-    adresse("/fr/a-propos");
+  it("« Accepter » sans utm_* : n'envoie que la page d'arrivée (pa), jamais la requête de l'adresse", async () => {
+    adresse("/fr/a-propos?q=secret");
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(versLaRoute()).toEqual([{ url: ROUTE, corps: { pa: "/fr/a-propos" } }]);
+  });
+
+  it("rh : l'HÔTE du référent seul, jamais son adresse entière", async () => {
+    adresse("/fr/a-propos");
+    Object.defineProperty(document, "referrer", {
+      configurable: true,
+      get: () => "https://www.google.com/search?q=mon-nom#x",
+    });
+    try {
+      render(<CookieConsent />);
+      await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+      expect(versLaRoute()).toEqual([
+        { url: ROUTE, corps: { pa: "/fr/a-propos", rh: "www.google.com" } },
+      ]);
+    } finally {
+      delete (document as unknown as Record<string, unknown>).referrer;
+    }
+  });
+
+  it("refus : aucun champ n'est envoyé (ni pa ni rh), seulement l'effacement", async () => {
+    adresse("/fr/a-propos");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Refuser" }).click());
     expect(versLaRoute()).toHaveLength(0);
+    expect(appels.filter((a) => a.methode === "DELETE").every((a) => a.corps === null)).toBe(true);
   });
 
   it("AVANT l'hydratation, le script en ligne envoie après « Accepter », efface après « Refuser »", () => {
@@ -477,7 +505,9 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     clearCookie();
     hote = monterAvantHydratation();
     (hote.querySelector('[data-consent="accepted"]') as HTMLButtonElement).click();
-    expect(versLaRoute()).toEqual([{ url: ROUTE, corps: { utm_source: "google" } }]);
+    expect(versLaRoute()).toEqual([
+      { url: ROUTE, corps: { utm_source: "google", pa: "/fr/appel" } },
+    ]);
   });
 
   it("script en ligne puis React sur le même clic : un seul envoi", () => {

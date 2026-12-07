@@ -319,6 +319,8 @@ export const SCRIPT_AVANT_HYDRATATION = [
   // Même envoi que `envoyerProvenanceApresAccord`, même drapeau, mêmes clés.
   `function prov(){try{if(window[${JSON.stringify(DRAPEAU_PROVENANCE)}])return;var q=new URLSearchParams(location.search),o={},n=0,C=${JSON.stringify(UTM_KEYS)};`,
   "for(var j=0;j<C.length;j++){var x=q.get(C[j]);if(x){o[C[j]]=x;n++}}",
+  // C7a : page d'arrivée (chemin seul) et HÔTE du référent seul ; jamais la requête ni l'adresse entière.
+  "var pa=location.pathname;if(pa&&pa.length<=300){o.pa=pa;n++}try{if(document.referrer){var rh=new URL(document.referrer).hostname;if(rh)o.rh=rh}}catch(e){}",
   `if(!n)return;window[${JSON.stringify(DRAPEAU_PROVENANCE)}]=true;fetch(${JSON.stringify(ROUTE_PROVENANCE)},{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o),credentials:"same-origin",keepalive:true}).catch(function(){})}catch(e){}}`,
   'var bs=el.querySelectorAll("[data-consent]");',
   'for(var i=0;i<bs.length;i++){(function(b){b.addEventListener("click",function(){poser(b.getAttribute("data-consent"))})})(bs[i])}',
@@ -346,6 +348,16 @@ export function envoyerProvenanceApresAccord(): void {
     for (const cle of UTM_KEYS) {
       const v = q.get(cle);
       if (v) utm[cle] = v;
+    }
+    // C7a — page d'arrivée (chemin seul, sans requête) et HÔTE du référent seul. Le serveur les
+    // ignore tant que `PROSPECTS_ARRIVEE_ENABLED` est éteint.
+    const pa = window.location.pathname;
+    if (pa && pa.length <= 300) utm["pa"] = pa;
+    try {
+      const rh = document.referrer ? new URL(document.referrer).hostname : "";
+      if (rh) utm["rh"] = rh;
+    } catch {
+      // Référent illisible : pas de `rh`.
     }
     if (Object.keys(utm).length === 0) return;
     w[DRAPEAU_PROVENANCE] = true;
