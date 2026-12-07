@@ -50,9 +50,24 @@ describe("BoutonOuvrirDossierContrat", () => {
     expect(envoyer).not.toHaveBeenCalled();
   });
 
+  it("🔴 « Confirmer » est rendu AVANT l'aperçu (visible sans descendre) ; l'autre barre reste en bas", async () => {
+    await cliquerSurLeBouton();
+    const apercuTexte = await screen.findByText(/Aperçu : Votre dossier/);
+    const confirmer = await screen.findAllByRole("button", { name: /Confirmer/ });
+    expect(confirmer).toHaveLength(2);
+    // Précède le nœud de l'aperçu dans le DOM (haut), et le suit pour la barre du bas.
+    expect(
+      confirmer[0]!.compareDocumentPosition(apercuTexte) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      confirmer[1]!.compareDocumentPosition(apercuTexte) & Node.DOCUMENT_POSITION_PRECEDING,
+    ).toBeTruthy();
+    expect(envoyer).not.toHaveBeenCalled();
+  });
+
   it("seul « Confirmer » envoie", async () => {
     await cliquerSurLeBouton();
-    fireEvent.click(await screen.findByRole("button", { name: /Confirmer/ }));
+    fireEvent.click((await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!);
     await waitFor(() => expect(envoyer).toHaveBeenCalledTimes(1));
     expect(envoyer).toHaveBeenCalledWith({ calendlyEventId: "evt_1" });
     await waitFor(() => expect(refresh).toHaveBeenCalled());
@@ -62,7 +77,7 @@ describe("BoutonOuvrirDossierContrat", () => {
     await cliquerSurLeBouton();
     // L'aperçu s'affiche avant la fin de la transition : « Annuler » reste désactivé
     // jusque-là, et un clic sur un bouton désactivé est ignoré.
-    const annuler = await screen.findByRole("button", { name: "Annuler" });
+    const annuler = (await screen.findAllByRole("button", { name: "Annuler" }))[0]!;
     await waitFor(() => expect((annuler as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(annuler);
     expect(envoyer).not.toHaveBeenCalled();
@@ -83,7 +98,7 @@ describe("BoutonOuvrirDossierContrat", () => {
   describe("avec creerAvant", () => {
     const LIBELLE = /Créer la fiche et préparer le contrat/;
     async function confirmer(): Promise<void> {
-      const b = await screen.findByRole("button", { name: /Confirmer/ });
+      const b = (await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!;
       await waitFor(() => expect((b as HTMLButtonElement).disabled).toBe(false));
       fireEvent.click(b);
     }
@@ -141,7 +156,7 @@ describe("BoutonOuvrirDossierContrat", () => {
       fireEvent.click(screen.getByRole("button", { name: LIBELLE }));
       // L'aperçu s'affiche avant la fin de la transition : « Annuler » reste désactivé
       // jusque-là, et un clic sur un bouton désactivé est ignoré.
-      const annuler = await screen.findByRole("button", { name: "Annuler" });
+      const annuler = (await screen.findAllByRole("button", { name: "Annuler" }))[0]!;
       await waitFor(() => expect((annuler as HTMLButtonElement).disabled).toBe(false));
       fireEvent.click(annuler);
       expect(envoyer).not.toHaveBeenCalled();

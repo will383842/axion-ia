@@ -225,7 +225,8 @@ describe("buildAdminNav SSOT", () => {
     // +4 L14 (2026-12, groupe content) : demandes clients, demandes collaborateurs, prestations sans
     // demande, effacement des avis d'une personne : 191 + 4 = 195.
     // +1 Plan 365 (pôle Qualité & coûts, 2026-12-05) : sujets reportés, en reprise, bloqués, périmés : 196.
-    expect(items.length).toBe(196);
+    // +1 Demandes reçues (DEM-1j, 2026-12, groupe content) : 196 + 1 = 197.
+    expect(items.length).toBe(197);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -877,6 +878,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/observatoire",
   "/barometre-questionnaire",
   "/collaborateurs",
+  "/collaborateurs/demandes",
   "/content-gen/review-queue",
   "/content-gen/publications",
   "/content-gen/publications-status",

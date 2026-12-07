@@ -34,13 +34,15 @@ vi.mock("@/lib/prisma", () => ({
 // Les adresses sont chiffrées en base ; le déchiffrement a ses propres tests.
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 
-import { listSubmissions } from "../reads";
+import { listSubmissions, listerPersonnesApporteurs } from "../reads";
+import { listSubmissionsSchema } from "../query";
 
 interface Ligne {
   id: string;
   hash: string | null;
   quand: string;
   details: Record<string, unknown>;
+  nom?: string;
 }
 
 function ligne(l: Ligne) {
@@ -50,7 +52,7 @@ function ligne(l: Ligne) {
     status: "new",
     locale: "fr",
     companyName: "",
-    contactName: "Camille Martin",
+    contactName: l.nom ?? "Camille Martin",
     contactEmail: "camille@exemple.invalid",
     contactPhone: null,
     sector: null,
@@ -221,5 +223,44 @@ describe("le regroupement ne déborde PAS sur les autres listes", () => {
     // `skip`/`take` présents = Postgres fait le travail. Le regroupement par
     // personne est une exception bornée, pas une nouvelle règle générale.
     expect(findMany.mock.calls[0]?.[0]).toMatchObject({ skip: 50, take: 25 });
+  });
+});
+
+describe("🔴 une recherche ne change pas l'étape de la personne", () => {
+  it("deux lignes de la même empreinte, la recherche n'en trouve qu'une : une personne, étape la plus avancée", async () => {
+    findMany.mockResolvedValue([
+      // Seule ligne qui correspond à « zeta » : une simple prise de contact.
+      ligne({
+        id: "recente",
+        hash: "h1",
+        quand: "2026-09-18T10:00:00Z",
+        nom: "Zeta Dupont",
+        details: { etape: "premier-contact" },
+      }),
+      // Même personne, autre ligne (ne correspond pas) : le dossier complet.
+      ligne({
+        id: "ancienne",
+        hash: "h1",
+        quand: "2026-09-12T10:00:00Z",
+        nom: "Autre nom",
+        details: {},
+      }),
+      ligne({
+        id: "autre",
+        hash: "h2",
+        quand: "2026-09-10T10:00:00Z",
+        nom: "Quelqu'un",
+        details: {},
+      }),
+    ]);
+
+    const personnes = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs", search: "zeta" }),
+    );
+
+    expect(personnes).toHaveLength(1);
+    expect(personnes[0]?.id).toBe("recente");
+    expect(personnes[0]?.lignesDeLaPersonne).toBe(2);
+    expect(personnes[0]?.etape).toBe("dossier-complet");
   });
 });

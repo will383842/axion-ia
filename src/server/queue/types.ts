@@ -348,7 +348,8 @@ export type ApporteurCronJobType =
   | "emails-zoho-envoyes"
   // 2026-12 (DEM-1c) — à l'échéance de la fenêtre de rappel, inscrit la reprise par Axion-IA.com.
   // Planifié ET consommé par le worker ; éteint par `equipe.fenetre_rappel`.
-  | "demandes-reprise";
+  | "demandes-reprise"
+  | "demandes-pages";
 
 export interface ApporteurCronJobData {
   readonly type?: ApporteurCronJobType;

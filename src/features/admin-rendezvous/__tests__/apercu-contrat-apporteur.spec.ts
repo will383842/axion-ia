@@ -8,7 +8,10 @@ vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/lib/pii-crypto", () => ({ decryptPii: (v: string | null) => v }));
 
 const db = vi.hoisted(() => ({
-  evt: { linkedSubmissionId: "sub_1" } as Record<string, unknown> | null,
+  evt: { linkedSubmissionId: "sub_1", typeRendezVous: "apporteur" } as Record<
+    string,
+    unknown
+  > | null,
   relie: null as Record<string, unknown> | null,
 }));
 const ecritures = vi.hoisted(() => ({
@@ -64,7 +67,7 @@ function aucuneEcriture(): void {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  db.evt = { linkedSubmissionId: "sub_1" };
+  db.evt = { linkedSubmissionId: "sub_1", typeRendezVous: "apporteur" };
   db.relie = null;
   ouvrir.mockResolvedValue({ ok: false, ferme: false, message: "aucun dossier" });
   masque.mockResolvedValue({ sujet: "S", destinataire: "l***@x.fr", apercu: {} });
@@ -78,6 +81,18 @@ describe("apercuContratApporteurAction", () => {
     expect(r.etat).toBe("erreur");
     expect(ouvrir).not.toHaveBeenCalled();
     expect(masque).not.toHaveBeenCalled();
+    aucuneEcriture();
+  });
+
+  it("🔴 refuse un rendez-vous qui n'est pas un échange apporteur (appel client)", async () => {
+    db.evt = {
+      linkedSubmissionId: "sub_1",
+      typeRendezVous: "audit",
+      eventTypeName: "Audit client",
+    };
+    const r = await apercuContratApporteurAction({ calendlyEventId: "evt_1" });
+    expect(r).toMatchObject({ etat: "erreur" });
+    expect(ouvrir).not.toHaveBeenCalled();
     aucuneEcriture();
   });
 

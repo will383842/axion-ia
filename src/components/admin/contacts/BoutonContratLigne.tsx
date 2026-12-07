@@ -13,10 +13,13 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
+import { annoncerContratEnvoye } from "./AnnonceContratListe";
+
 type GesteContrat = ComponentType<{
   readonly calendlyEventId: string;
   readonly libelle?: string;
   readonly secondaire?: boolean;
+  readonly onEnvoye?: (message: string) => void;
 }>;
 
 export function BoutonContratLigne({
@@ -67,18 +70,32 @@ export function BoutonContratLigne({
           ref={dialogRef}
           aria-labelledby={`contrat-ligne-${calendlyEventId}`}
           onClose={() => setOuvert(false)}
-          className="w-[min(48rem,92vw)] rounded-[var(--radius-admin-lg)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)] text-[color:var(--color-admin-fg)] backdrop:bg-black/40"
+          className="m-auto max-h-[90vh] w-[min(56rem,92vw)] overflow-y-auto rounded-[var(--radius-admin-lg)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-5)] text-[color:var(--color-admin-fg)] backdrop:bg-black/50"
         >
           <div className="flex flex-col gap-[var(--space-admin-4)]">
-            <h2 id={`contrat-ligne-${calendlyEventId}`} className="admin-h2">
-              Contrat pour {nom}
-            </h2>
+            <div className="flex items-start justify-between gap-[var(--space-admin-3)]">
+              <h2 id={`contrat-ligne-${calendlyEventId}`} className="admin-h2">
+                Contrat pour {nom}
+              </h2>
+              <button
+                type="button"
+                className="admin-button-secondary"
+                onClick={fermer}
+                aria-label="Fermer la fenêtre"
+              >
+                ×
+              </button>
+            </div>
             {echec ? (
               <p role="alert" className="text-[color:var(--color-admin-danger)]">
                 Le chargement a échoué. Fermez puis réessayez.
               </p>
             ) : Geste ? (
-              <Geste calendlyEventId={calendlyEventId} libelle="Voir l'aperçu de l'e-mail" />
+              <Geste
+                calendlyEventId={calendlyEventId}
+                libelle="Voir l'aperçu de l'e-mail"
+                onEnvoye={(message) => annoncerContratEnvoye(message, nom)}
+              />
             ) : (
               <p role="status">Chargement…</p>
             )}

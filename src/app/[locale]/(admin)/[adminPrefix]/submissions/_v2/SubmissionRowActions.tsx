@@ -97,7 +97,12 @@ export function SubmissionRowActions({
   function run(fn: () => Promise<unknown>) {
     setError(null);
     startTransition(async () => {
-      await fn();
+      const res = await fn();
+      // Un refus que l'administrateur doit lire (ex. dossier apporteur ouvert).
+      if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
+        const m = (res as { message?: unknown }).message;
+        if (typeof m === "string") setError(m);
+      }
       router.refresh();
     });
   }

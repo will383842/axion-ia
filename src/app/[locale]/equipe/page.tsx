@@ -18,12 +18,16 @@ import { Container } from "@/components/layout/Container";
 import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { BlocQuiDirige } from "@/components/equipe/BlocQuiDirige";
 import { CarteCollaborateur } from "@/components/equipe/CarteCollaborateur";
+import { jetonsDe, varCss } from "@/components/equipe/couleurs-categorie";
+import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import { buildProductMetadata } from "@/lib/seo";
 import { buildEquipeHubJsonLd } from "@/lib/seo/equipe-hub-jsonld";
 import { FOUNDER } from "@/lib/brand";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
+import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
@@ -44,6 +48,12 @@ import {
   HUB_TRAVAIL_INTRO,
   HUB_TRAVAIL_TITRE,
 } from "@/content/equipe/hub";
+
+/** Boutons du hub : cible ≥ 44 px, anneau de focus mocha (jamais bleu), aucune animation. */
+const BOUTON_BASE =
+  "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-mocha)]";
+const BOUTON_PLEIN = `${BOUTON_BASE} bg-terracotta text-paper`;
+const BOUTON_CONTOUR = `${BOUTON_BASE} border-border-strong bg-paper text-fg border`;
 
 export const revalidate = 3600;
 
@@ -96,26 +106,63 @@ export default async function HubEquipePage({ params }: Props) {
         <Breadcrumbs emitJsonLd={false} items={[{ href: "/equipe", label: "Équipe" }]} />
       </Container>
 
-      <section className="bg-halo-warm py-12 sm:py-16">
-        <Container className="max-w-3xl">
-          <h1 className="text-fg text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.1] font-semibold tracking-tight">
+      <section className="bg-bg relative overflow-hidden py-12 sm:py-16">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full bg-[var(--color-pep-peche)] sm:h-96 sm:w-96"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 bottom-0 hidden h-44 w-32 rounded-t-[999px] bg-[var(--color-pep-framboise-soft)] min-[900px]:block"
+        />
+        <Container className="relative max-w-5xl">
+          <h1 className="text-fg max-w-3xl text-[clamp(2rem,4.5vw,3.25rem)] leading-[1.1] font-semibold tracking-tight">
             {HUB_TITRE}
           </h1>
-          <p data-answer data-hub-reponse className="text-fg mt-5 text-lg leading-relaxed">
+          <p
+            data-answer
+            data-hub-reponse
+            className="text-fg mt-5 max-w-3xl text-lg leading-relaxed"
+          >
             {HUB_REPONSE}
           </p>
           <p className="text-fg-muted mt-3 text-sm">
             Mis à jour le <time dateTime={HUB_DATE_MAJ}>{DATE_MAJ_LISIBLE}</time>
           </p>
+          <p className="mt-6 flex flex-wrap gap-3">
+            {pointsCarte > 0 ? (
+              <a href="#equipe-carte-titre" className={BOUTON_PLEIN}>
+                Trouver un collaborateur près de chez moi
+              </a>
+            ) : null}
+            <Link href={"/appel?depuis=equipe-hub" as never} className={BOUTON_CONTOUR}>
+              Réserver un appel avec Axion-IA.com
+            </Link>
+          </p>
+          <ul
+            className="mt-6 flex list-none flex-wrap gap-2 p-0"
+            aria-label="Ce que fait Axion-IA.com"
+          >
+            {PRESTATIONS_NAV.filter((p) => p.icone !== "web").map((p) => (
+              <li key={p.id}>
+                <Link
+                  href={p.href as never}
+                  className="bg-paper border-border text-fg hover:text-terracotta-deep inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium"
+                >
+                  {p.labelFr}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
       {pointsCarte > 0 ? (
-        <section className="py-8 sm:py-10">
-          <Container>
+        <section className="bg-sand py-10 sm:py-14">
+          <Container className="max-w-5xl">
             <h2
               id="equipe-carte-titre"
-              className="text-fg mx-auto max-w-3xl text-2xl font-semibold tracking-tight"
+              className="text-fg mx-auto max-w-4xl text-2xl font-semibold tracking-tight"
             >
               Où sont les collaborateurs d&apos;Axion-IA
             </h2>
@@ -134,11 +181,14 @@ export default async function HubEquipePage({ params }: Props) {
 
       {sections.map(({ categorie, fiches: groupe }) => (
         <section key={categorie.id} className="py-8 sm:py-10">
-          <Container className="max-w-3xl">
-            <h2 className="text-fg text-2xl font-semibold tracking-tight">
+          <Container className="max-w-6xl">
+            <h2
+              className="text-fg border-l-8 pl-4 text-2xl font-semibold tracking-tight"
+              style={{ borderColor: varCss(jetonsDe(categorie.id as Categorie).forme) }}
+            >
               {categorie.libellePluriel}
             </h2>
-            <ul className="mt-5 grid list-none gap-4 p-0">
+            <ul className="mt-5 grid list-none gap-4 p-0 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1200px]:grid-cols-4">
               {groupe.map((fiche) => (
                 <li key={fiche.slug}>
                   <CarteCollaborateur
@@ -153,7 +203,7 @@ export default async function HubEquipePage({ params }: Props) {
               <p className="mt-4">
                 <Link
                   href={"/devenir-commercial-ia" as never}
-                  className="text-terracotta underline"
+                  className="text-terracotta inline-flex min-h-11 items-center underline"
                 >
                   {HUB_APPORTEURS_LIEN}
                 </Link>
@@ -164,13 +214,30 @@ export default async function HubEquipePage({ params }: Props) {
       ))}
 
       <section className="py-8 sm:py-10">
+        <Container className="max-w-5xl">
+          <BlocQuiDirige />
+        </Container>
+      </section>
+
+      <section className="py-8 sm:py-10">
         <Container className="max-w-3xl">
           <h2 className="text-fg text-2xl font-semibold tracking-tight">{HUB_TRAVAIL_TITRE}</h2>
           <p className="text-fg-soft mt-4 leading-relaxed">{HUB_TRAVAIL_INTRO}</p>
-          <ol className="text-fg-soft mt-4 list-decimal space-y-2 pl-6 leading-relaxed">
-            {HUB_TRAVAIL_ETAPES.map((etape) => (
-              <li key={etape.titre}>
-                <strong className="text-fg">{etape.titre}</strong> : {etape.texte}
+          <ol className="mt-4 grid list-none gap-3 p-0">
+            {HUB_TRAVAIL_ETAPES.map((etape, i) => (
+              <li
+                key={etape.titre}
+                className="bg-paper border-border text-fg-soft flex items-start gap-4 rounded-2xl border p-4 leading-relaxed"
+              >
+                <span
+                  aria-hidden="true"
+                  className="bg-terracotta text-paper flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold"
+                >
+                  {i + 1}
+                </span>
+                <span>
+                  <strong className="text-fg">{etape.titre}</strong> : {etape.texte}
+                </span>
               </li>
             ))}
           </ol>
@@ -178,17 +245,19 @@ export default async function HubEquipePage({ params }: Props) {
       </section>
 
       <section className="py-8 sm:py-10">
-        <Container className="max-w-3xl">
-          <h2 className="text-fg text-2xl font-semibold tracking-tight">{HUB_REJOINDRE_TITRE}</h2>
-          <p className="text-fg-soft mt-4 leading-relaxed">{HUB_REJOINDRE_TEXTE}</p>
-          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-            <Link href={"/devenir-commercial-ia" as never} className="text-terracotta underline">
-              {HUB_APPORTEURS_LIEN}
-            </Link>
-            <Link href="/carrieres" className="text-terracotta underline">
-              Voir les offres de la page Carrières
-            </Link>
-          </p>
+        <Container className="max-w-5xl">
+          <div className="rounded-3xl bg-[var(--color-pep-peche)] p-6 sm:p-10">
+            <h2 className="text-fg text-2xl font-semibold tracking-tight">{HUB_REJOINDRE_TITRE}</h2>
+            <p className="text-fg mt-4 max-w-2xl leading-relaxed">{HUB_REJOINDRE_TEXTE}</p>
+            <p className="mt-4 flex flex-wrap gap-3">
+              <Link href={"/devenir-commercial-ia" as never} className={BOUTON_PLEIN}>
+                {HUB_APPORTEURS_LIEN}
+              </Link>
+              <Link href="/carrieres" className={BOUTON_CONTOUR}>
+                Voir les offres de la page Carrières
+              </Link>
+            </p>
+          </div>
         </Container>
       </section>
 

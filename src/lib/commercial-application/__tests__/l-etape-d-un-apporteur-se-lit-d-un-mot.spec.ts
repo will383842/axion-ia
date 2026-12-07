@@ -9,7 +9,7 @@
 //   Contrat envoyé le JJ/MM → Signé · à contresigner → Contrat contresigné
 //   le JJ/MM ; ou Non retenu / Absent.
 //
-// Précision de Will (même jour) : « Invité » s'appelle « Lien envoyé » ; qui n'a
+// Précision de Will (même jour) : « Invité » s'appelle « Lien envoyé le JJ/MM » ; qui n'a
 // jamais reçu le lien reste « Candidat », avec en petit la raison quand une
 // donnée existante la dit (dossier à compléter, a refusé les messages…).
 
@@ -70,22 +70,22 @@ describe("l'étape, du début à la fin du parcours", () => {
 
   it("le lien parti l'emporte sur une raison ancienne", () => {
     expect(libelle({ suivi: suivi(), motifSansLien: "dossier-a-completer" })).toBe(
-      "Invité le 30/09",
+      "Lien envoyé le 30/09",
     );
   });
 
-  it("lien de réservation parti : « Invité le JJ/MM »", () => {
-    expect(libelle({ suivi: suivi() })).toBe("Invité le 30/09");
+  it("lien de réservation parti : « Lien envoyé le JJ/MM »", () => {
+    expect(libelle({ suivi: suivi() })).toBe("Lien envoyé le 30/09");
   });
 
   it("les rappels ne changent pas l'étape : toujours « Invité »", () => {
     const s = suivi({ relances: [new Date("2026-10-03T08:00:00Z")] });
-    expect(libelle({ suivi: s })).toBe("Invité le 30/09");
+    expect(libelle({ suivi: s })).toBe("Lien envoyé le 30/09");
   });
 
   it("échange annulé : on revient à « Invité », et on le dit", () => {
     expect(libelle({ suivi: suivi({ echange: "annule" }) })).toBe(
-      "Invité le 30/09 · échange annulé",
+      "Lien envoyé le 30/09 · échange annulé",
     );
   });
 
@@ -336,7 +336,7 @@ describe("les groupes d'étapes (les onglets de la liste)", () => {
 });
 
 describe("« Reporté » ne se lit plus « Échange fait »", () => {
-  it("un échange passé noté « Reporté » : « Échange reporté », à venir", () => {
+  it("un échange passé noté « Reporté » : « Échange reporté », à noter", () => {
     const s = suivi({
       echange: "reserve",
       echangeLe: new Date("2026-10-01T10:00:00Z"),
@@ -344,7 +344,7 @@ describe("« Reporté » ne se lit plus « Échange fait »", () => {
     });
     const e = etapeDuSuivi({ suivi: s }, MAINTENANT);
     expect(libelleEtapeSuivi(e)).toBe("Échange reporté");
-    expect(groupeEtape(e)).toBe("echanges-a-venir");
+    expect(groupeEtape(e)).toBe("a-noter");
     expect(tonEtapeSuivi(e)).toBe("warning");
   });
 });

@@ -34,14 +34,14 @@ describe("titres Search Console", () => {
       .exec(apropos)![1]!
       .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");
-    const t2 = /"(Devenir apporteur d'affaires IA, sans CV[^"]+)"/.exec(devenir)![1]!;
-    // Branche servie (montant affiché) : même graphie de marque.
-    const t3 = /`(Apporteur d'affaires IA · [^`]+)`/.exec(devenir)![1]!;
-    expect(t3.endsWith("Axion-IA")).toBe(true);
-    const d2 =
-      /"(Vous connaissez des dirigeants de PME \? Présentez-leur la Journée IA,[^"]+)"/.exec(
-        devenir,
-      )![1]!;
+    // Un seul titre pour les deux branches (montant publié ou non) : le terme cherché,
+    // « commercial IA », est en tête.
+    const t2 = /const TITRE_META = "([^"]+)"/.exec(devenir)![1]!;
+    expect(t2.startsWith("Commercial IA")).toBe(true);
+    expect(devenir.match(/title: TITRE_META/g)).toHaveLength(2);
+    const d2 = /"(Devenez commercial IA indépendant : présentez la Journée IA[^"]+)"/.exec(
+      devenir,
+    )![1]!;
     for (const t of [t1, t2]) {
       expect(t.length).toBeLessThanOrEqual(60);
       expect(t).toContain("Axion-IA");

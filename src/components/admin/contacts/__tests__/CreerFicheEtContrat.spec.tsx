@@ -53,11 +53,11 @@ describe("CreerFicheEtContrat", () => {
     await screen.findByText(/Aperçu : Votre dossier/);
     // L'aperçu s'affiche avant la fin de la transition : « Confirmer » y est encore
     // « Envoi… » (désactivé). On attend l'état stable avant de faire revalider la page.
-    const confirmer = await screen.findByRole("button", { name: /Confirmer/ });
+    const confirmer = (await screen.findAllByRole("button", { name: /Confirmer/ }))[0]!;
     await waitFor(() => expect((confirmer as HTMLButtonElement).disabled).toBe(false));
     // La page revalidée : la fiche est créée, `creationFiche` devient nul.
     rerender(<CreerFicheEtContrat calendlyEventId="e1" creationPossible={false} peutEnvoyer />);
     expect(screen.getByText(/Aperçu : Votre dossier/)).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Confirmer/ })).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /Confirmer/ })[0]!).toBeTruthy();
   });
 });
