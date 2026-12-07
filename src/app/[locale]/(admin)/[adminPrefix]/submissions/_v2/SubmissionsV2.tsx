@@ -23,7 +23,10 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { SubmissionListItem } from "@/features/admin-submissions/actions";
-import { listSubmissionsAction } from "@/features/admin-submissions/actions";
+import {
+  listSubmissionsAction,
+  listApporteursParEtapeAction,
+} from "@/features/admin-submissions/actions";
 import { SubmissionFilters } from "../SubmissionFilters";
 import {
   AdminPageShell,
@@ -44,11 +47,9 @@ import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { LIBELLE_ETAPE } from "@/lib/commercial-application/etape-apporteur";
 import { lireSuiviInvitationListe } from "@/features/commercial-application/invitation-apporteur";
 import {
-  lireDossiersApporteurListe,
-  lireMotifsSansLien,
-} from "@/features/commercial-application/etape-apporteur-liste";
-import {
   etapeDuSuivi,
+  GROUPES_ETAPE,
+  lireGroupeEtape,
   libelleEtapeSuivi,
   lienEtapeSuivi,
   precisionEtapeSuivi,
@@ -56,6 +57,7 @@ import {
   type DossierApporteurResume,
   type MotifSansLien,
 } from "@/lib/commercial-application/etape-suivi-apporteur";
+import { BoutonContratLigne } from "@/components/admin/contacts/BoutonContratLigne";
 import { ongletsListe } from "@/features/admin-submissions/onglets-liste";
 import {
   badgeSuiviInvitation,
@@ -119,6 +121,8 @@ function badgeInvitation(b: BadgeSuivi): { label: string; tone: TonBadge; Icone:
       };
     case "echange-annule":
       return { label: "Échange annulé", tone: "warning", Icone: CalendarX };
+    case "reporte":
+      return { label: "Échange reporté", tone: "warning", Icone: CalendarX };
     case "rappel":
       return {
         label: `Rappel ${b.numero} le ${formatDateFrShort(b.le)}`,
@@ -180,6 +184,12 @@ interface Props {
   perimetre?: PerimetreSubmissions;
   /** Titre de l'écran. « Messages » par défaut ; « Apporteurs » pour leur liste. */
   title?: string;
+  /**
+   * L'administrateur peut ouvrir un dossier et envoyer le contrat depuis la liste
+   * (même règle que le bandeau de la fiche : `peutEngager(role, "contresigner")`
+   * ET `peutVoirLesAppels(role)`). Calculé par la page, jamais ici.
+   */
+  peutEnvoyerContrat?: boolean;
 }
 
 export async function SubmissionsV2({
@@ -189,10 +199,14 @@ export async function SubmissionsV2({
   forcedTypes,
   perimetre,
   title = "Messages",
+  peutEnvoyerContrat = false,
 }: Props): Promise<React.ReactElement> {
   const includeArchived = searchParams["includeArchived"] === "true";
   const deleted = searchParams["deleted"] === "true";
-  const result = await listSubmissionsAction({
+  const listeApporteurs = perimetre === "apporteurs";
+  // Onglet « Étape » (apporteurs) : le filtre par groupe passe AVANT la pagination.
+  const groupeCourant = listeApporteurs ? lireGroupeEtape(searchParams) : null;
+  const filtres = {
     type: searchParams["type"] as never,
     unifiedType: searchParams["unifiedType"],
     ...(forcedTypes && forcedTypes.length > 0 ? { unifiedTypeIn: [...forcedTypes] } : {}),
@@ -213,7 +227,11 @@ export async function SubmissionsV2({
     pageSize: 25,
     includeArchived,
     deleted,
-  });
+  };
+  const parEtape = listeApporteurs
+    ? await listApporteursParEtapeAction(filtres, groupeCourant)
+    : null;
+  const result = parEtape ?? (await listSubmissionsAction(filtres));
 
   // L'accusé de réception automatique de CHAQUE ligne, en UNE requête pour la
   // page (2026-09-18). « Sans réponse » disait seulement que personne n'avait
@@ -238,41 +256,23 @@ export async function SubmissionsV2({
   // 2026-09-27 (Will) : savoir, DANS LA LISTE, qui a déjà reçu l'invitation à
   // l'échange — sinon une personne invitée reste « Sans réponse » et risque
   // d'être invitée une seconde fois — puis ses rappels et son échange réservé.
-  // Seulement pour les apporteurs ; accessoire comme l'accusé : si le journal ne
-  // répond pas, la liste s'affiche sans.
-  let invitations = new Map<string, SuiviInvitation>();
-  const idsApporteurs = result.items
-    .filter((s) => estApporteur({ unifiedType: s.unifiedType, subType: s.subType }))
-    .map((s) => s.id);
-  if (idsApporteurs.length > 0) {
-    try {
-      invitations = await lireSuiviInvitationListe(idsApporteurs);
-    } catch (err) {
-      Sentry.captureException(err, { tags: { ecran: "messages", etape: "invitations" } });
-    }
-  }
-
-  // 2026-10-07 — la colonne « Étape » de la liste des apporteurs lit aussi leur
-  // dossier du réseau (contrat envoyé, signé, contresigné). Accessoire : si la
-  // lecture échoue, l'étape s'arrête à l'échange, la liste s'affiche quand même.
-  const listeApporteurs = perimetre === "apporteurs";
-  let dossiers = new Map<string, DossierApporteurResume>();
-  if (listeApporteurs && idsApporteurs.length > 0) {
-    try {
-      dossiers = await lireDossiersApporteurListe(idsApporteurs);
-    } catch (err) {
-      Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "dossiers" } });
-    }
-  }
-  // Pourquoi le lien de réservation n'est pas parti (« Candidat — dossier à
-  // compléter »…), pour les seules lignes sans invitation. Accessoire aussi.
-  let motifs = new Map<string, MotifSansLien>();
-  const sansLien = idsApporteurs.filter((id) => !invitations.get(id)?.invitation);
-  if (listeApporteurs && sansLien.length > 0) {
-    try {
-      motifs = await lireMotifsSansLien(sansLien);
-    } catch (err) {
-      Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "motifs" } });
+  // Liste des apporteurs : le suivi, le dossier du réseau et le motif d'un lien
+  // non parti viennent déjà de la lecture par étape (accessoires : si l'un échoue,
+  // la liste le dit « compteurs incomplets »). Ailleurs (Messages), seul le suivi
+  // des apporteurs rencontrés est lu, et il reste accessoire comme l'accusé.
+  let invitations: ReadonlyMap<string, SuiviInvitation> = parEtape?.invitations ?? new Map();
+  const dossiers: ReadonlyMap<string, DossierApporteurResume> = parEtape?.dossiers ?? new Map();
+  const motifs: ReadonlyMap<string, MotifSansLien> = parEtape?.motifs ?? new Map();
+  if (!parEtape) {
+    const idsApporteurs = result.items
+      .filter((s) => estApporteur({ unifiedType: s.unifiedType, subType: s.subType }))
+      .map((s) => s.id);
+    if (idsApporteurs.length > 0) {
+      try {
+        invitations = await lireSuiviInvitationListe(idsApporteurs);
+      } catch (err) {
+        Sentry.captureException(err, { tags: { ecran: "messages", etape: "invitations" } });
+      }
     }
   }
   const maintenant = new Date();
@@ -326,6 +326,37 @@ export async function SubmissionsV2({
     searchParams,
   });
 
+  // Onglets « Étape » (apporteurs) : un par groupe, avec son compteur. On garde la
+  // vue (En cours / Archivés…) et la recherche ; la page repart à 1.
+  const hrefEtape = (groupe: string | null): string => {
+    const q = new URLSearchParams();
+    for (const [k, v] of Object.entries(searchParams)) {
+      if (v !== undefined && v !== "" && k !== "page" && k !== "etape") q.set(k, v);
+    }
+    if (groupe) q.set("etape", groupe);
+    const qs = q.toString();
+    return qs ? `${base}?${qs}` : base;
+  };
+  const etapeOptions = parEtape
+    ? [
+        {
+          value: "tous",
+          label: "Tous",
+          href: hrefEtape(null),
+          count: Object.values(parEtape.compteurs).reduce((a, b) => a + b, 0),
+        },
+        ...GROUPES_ETAPE.map((g) => ({
+          value: g.groupe,
+          label: g.libelle,
+          href: hrefEtape(g.groupe),
+          count: parEtape.compteurs[g.groupe],
+          ...(g.groupe === "a-envoyer" && parEtape.compteurs[g.groupe] > 0
+            ? { tone: "warning" as const }
+            : {}),
+        })),
+      ]
+    : [];
+
   // Colonnes 2026-08-13 (demande Will) : l'état de réponse d'abord, puis
   // date / heure / CONTENU du message directement dans la liste, puis
   // nom / prénom / email / téléphone. Société, statut pipeline et langue
@@ -355,6 +386,10 @@ export async function SubmissionsV2({
       motifSansLien: motifs.get(s.id) ?? null,
     };
     const etape = ligneApporteur ? etapeDuSuivi(donneesEtape, maintenant) : null;
+    const decisionRetenue =
+      donneesEtape.suivi?.decision?.type === "retenu" ? donneesEtape.suivi.decision : null;
+    const decisionRetenueLe = decisionRetenue ? decisionRetenue.le : null;
+    const echangeRetenuId = donneesEtape.suivi?.echangeRetenuId ?? null;
     const celluleEtape = etape ? (
       <span key="etape" className="flex flex-col gap-[var(--space-admin-1)]">
         {/* relative z-[2] : au-dessus du lien étiré de la ligne cliquable. */}
@@ -373,6 +408,36 @@ export async function SubmissionsV2({
             <FileSignature size={12} aria-hidden="true" className="shrink-0" />
             Prêt à signer
           </AdminBadge>
+        ) : null}
+        {/* « Retenu » : depuis combien de jours le contrat attend, puis le geste. */}
+        {decisionRetenueLe && (etape.type === "retenu-sans-contrat" || etape.type === "retenu") ? (
+          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+            depuis{" "}
+            {Math.max(
+              0,
+              Math.floor((maintenant.getTime() - decisionRetenueLe.getTime()) / 86_400_000),
+            )}{" "}
+            j
+          </span>
+        ) : null}
+        {etape.type === "retenu-sans-contrat" && peutEnvoyerContrat && echangeRetenuId ? (
+          <BoutonContratLigne
+            calendlyEventId={echangeRetenuId}
+            nom={[prenom, nom].filter(Boolean).join(" ") || "ce candidat"}
+          />
+        ) : null}
+        {etape.type === "retenu-sans-contrat" && !peutEnvoyerContrat ? (
+          <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]">
+            Un administrateur doit l&apos;envoyer
+          </span>
+        ) : null}
+        {etape.type === "retenu" && donneesEtape.dossier ? (
+          <Link
+            href={`/fr/${adminPrefix}/apporteurs/${donneesEtape.dossier.id}`}
+            className="admin-link relative z-[2] self-start"
+          >
+            Envoyer depuis le dossier
+          </Link>
         ) : null}
         {/* « Candidat » : pourquoi le lien n'est pas parti, quand une donnée le
             dit. Sinon, tant que l'échange n'a pas eu lieu, où en est le
@@ -503,6 +568,19 @@ export async function SubmissionsV2({
       <div className="mb-[var(--space-admin-4)]">
         <AdminFilterTabs options={tabOptions} current={currentTab} label="Vue" />
       </div>
+      {parEtape ? (
+        <div className="mb-[var(--space-admin-4)]">
+          <AdminFilterTabs options={etapeOptions} current={groupeCourant ?? "tous"} label="Étape" />
+          {parEtape.compteursIncomplets ? (
+            <p
+              role="status"
+              className="mt-[var(--space-admin-2)] text-[color:var(--color-admin-warning-fg)]"
+            >
+              Compteurs incomplets : une lecture a échoué, rechargez la page.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
       <div className="mb-[var(--space-admin-6)]">
         <SubmissionFilters
           initial={searchParams}
@@ -548,6 +626,8 @@ export async function SubmissionsV2({
           // Préserve les onglets Archivés / Corbeille au-delà de la page 1.
           includeArchived: searchParams["includeArchived"],
           deleted: searchParams["deleted"],
+          // L'onglet « Étape » reste sélectionné au-delà de la page 1.
+          etape: searchParams["etape"],
         }}
       />
     </AdminPageShell>

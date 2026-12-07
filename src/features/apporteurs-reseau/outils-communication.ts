@@ -35,6 +35,10 @@ export const mention = (a: Accord) =>
     ? "Apporteuse d'affaires indépendante — réseau Axion-IA"
     : "Apporteur d'affaires indépendant — réseau Axion-IA";
 
+/** [F2b] Texte court, facultatif, à publier quand la page est en ligne : garde la mention contractuelle. */
+export const textePageEnLigne = (a: Accord, adresse: string) =>
+  `Ma page de présentation est en ligne sur le site d'Axion-IA.com : ${adresse}\n${mention(a)}`;
+
 /** Bas des visuels communs : neutre, puisqu'ils sont les mêmes pour tous. */
 export const MENTION_VISUEL = "Publié par un apporteur d'affaires indépendant — réseau Axion-IA";
 
@@ -221,6 +225,8 @@ export function tousLesTextes(nomComplet = "Marie Dupont"): string[] {
     ...Object.values(MODE_EMPLOI),
     OUTILS_RESERVES.titre,
     OUTILS_RESERVES.texte,
+    textePageEnLigne("m", "https://axion-ia.com/fr/equipe/marie-lyon"),
+    textePageEnLigne("f", "https://axion-ia.com/fr/equipe/marie-lyon"),
     ...parAccord("m"),
     ...parAccord("f"),
   ];

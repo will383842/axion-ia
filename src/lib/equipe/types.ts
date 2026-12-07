@@ -82,6 +82,8 @@ export type FichePublique = Omit<FicheCollaborateur, "nomComplet" | "prenom"> & 
   /** Nom affiché (prénom seul, sauf dirigeant principal). */
   nom: string;
   initiales: string;
+  /** Une ligne pour la petite fiche de la carte (l'intitulé en vigueur de la personne) ; absente sans réponse. */
+  ligneCarte?: string;
 };
 
 export interface Lieu {
