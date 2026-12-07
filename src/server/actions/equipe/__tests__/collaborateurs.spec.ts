@@ -415,6 +415,157 @@ describe("modifierCollaborateur", () => {
   });
 });
 
+describe("D10 : changement de ville d'une page en ligne", () => {
+  const enLigne = (over: Record<string, unknown> = {}) =>
+    existant({
+      status: "publie",
+      publishedAt: new Date(),
+      publicationConsentAt: new Date(),
+      category: "apporteur",
+      afficherVille: true,
+      firstName: "Marie",
+      slug: "marie-lyon",
+      citySlug: "lyon",
+      departmentCode: "69",
+      locationLabel: "Lyon (69)",
+      previousSlugs: [],
+      ...over,
+    });
+  const marie = (over: Record<string, unknown> = {}) =>
+    fiche({ category: "apporteur", firstName: "Marie", consentPublication: true, ...over });
+  const NANTES = {
+    slug: "nantes",
+    name: "Nantes",
+    departmentCode: "44",
+    departmentName: "Loire-Atlantique",
+    latitude: 47.2,
+    longitude: -1.55,
+  };
+  const LYON = {
+    ...NANTES,
+    slug: "lyon",
+    name: "Lyon",
+    departmentCode: "69",
+    departmentName: "Rhône",
+  };
+
+  it("Lyon → Nantes : nouvelle adresse, ancienne gardée, deux invalidations, moteurs prévenus", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(NANTES);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-nantes" });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.slug).toBe("marie-nantes");
+    expect(data.previousSlugs).toEqual({ push: "marie-lyon" });
+    const evts = m.ev.create.mock.calls.map((c) => c[0].data);
+    const chg = evts.find((e) => e.action === "changement_adresse");
+    expect(chg).toBeDefined();
+    expect(JSON.stringify(chg)).not.toContain("marie-");
+    const chemins = m.revalidatePath.mock.calls.map((c) => c[0]);
+    expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeGreaterThanOrEqual(0);
+    expect(chemins.indexOf("/fr/equipe/marie-lyon")).toBeLessThan(
+      chemins.indexOf("/fr/equipe/marie-nantes"),
+    );
+    expect(m.signaler).toHaveBeenCalledWith(
+      "marie-nantes",
+      expect.arrayContaining(["/fr/equipe/marie-lyon"]),
+    );
+  });
+
+  it("même ville : l'adresse ne change pas", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "lyon" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    const data = m.tm.updateMany.mock.calls[0]![0].data;
+    expect(data.slug).toBe("marie-lyon");
+    expect(data.previousSlugs).toBeUndefined();
+    expect(m.signaler).not.toHaveBeenCalled();
+  });
+
+  it("Lyon → département du Rhône avec afficherVille faux : marie-rhone", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ afficherVille: false, slug: "marie-rhone" }));
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
+    ]);
+    const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
+    // Même racine « marie-rhone » : pas de changement d'adresse.
+    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+  });
+
+  it("Nantes → département du Rhône (ville masquée) : marie-rhone", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      enLigne({
+        afficherVille: false,
+        slug: "marie-loire-atlantique",
+        citySlug: "nantes",
+        departmentCode: "44",
+        locationLabel: "Nantes (44)",
+      }),
+    );
+    m.city.findMany.mockResolvedValue([
+      { departmentName: "Rhône", latitude: 45.7, longitude: 4.8 },
+    ]);
+    const r = await modifierCollaborateur(ID, marie({ departmentCode: "69" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-rhone" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({
+      push: "marie-loire-atlantique",
+    });
+  });
+
+  it("marie-nantes déjà pris : marie-nantes-2", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(NANTES);
+    m.tm.findFirst.mockResolvedValueOnce({ id: "autre" }).mockResolvedValueOnce(null);
+    const r = await modifierCollaborateur(ID, marie({ citySlug: "nantes" }), VERSION);
+    expect(r).toEqual({ ok: true, slug: "marie-nantes-2" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toEqual({ push: "marie-lyon" });
+  });
+
+  it("slug manuel modifié sur une fiche publiée : refusé avec le message du gel", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne());
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ citySlug: "lyon", slug: "autre-slug" }),
+      VERSION,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      erreur: "L'adresse est figée après la première mise en ligne, sauf changement de ville.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("catégorie développeur : l'adresse reste figée", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ category: "developpeur" }));
+    m.city.findUnique.mockResolvedValue(NANTES);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ category: "developpeur", citySlug: "nantes" }),
+      VERSION,
+    );
+    expect(r).toEqual({ ok: true, slug: "marie-lyon" });
+    expect(m.tm.updateMany.mock.calls[0]![0].data.previousSlugs).toBeUndefined();
+  });
+
+  it("catégorie développeur, slug manuel modifié : le message du gel reste celui d'avant", async () => {
+    m.tm.findUnique.mockResolvedValue(enLigne({ category: "developpeur" }));
+    m.city.findUnique.mockResolvedValue(LYON);
+    const r = await modifierCollaborateur(
+      ID,
+      marie({ category: "developpeur", citySlug: "lyon", slug: "autre-slug" }),
+      VERSION,
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      erreur: "Le slug est figé après la première publication.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+  });
+});
+
 describe("concurrence, effacement, preuve", () => {
   it("modifier refuse si la fiche a changé entre la lecture et l'écriture", async () => {
     m.tm.findUnique.mockResolvedValue(existant());
