@@ -38,8 +38,8 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
   return [
     {
       id: "duree-reservation",
-      question: "Comment démarre un audit IA avec Axion-IA ?",
-      answer: `Un audit IA avec Axion-IA démarre par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
+      question: "Comment démarre un audit IA avec Axion-IA.com ?",
+      answer: `Un audit IA avec Axion-IA.com démarre par un Diagnostic IA gratuit de 45 minutes, en visio ou par téléphone. Pour la plupart des entreprises, nous planifions ensuite La Journée IA dans vos locaux, avec un rapport complet remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Pour un audit plus approfondi, vous recevez d'abord un devis écrit sous 48 h ouvrées.`,
     },
     {
       id: "remote-onsite",
@@ -57,13 +57,13 @@ function buildFrFaqs(): ReadonlyArray<AuditFaqItem> {
       id: "after",
       question: "Que se passe-t-il après un audit IA ?",
       answer:
-        "Après un audit IA, vous repartez avec un plan d'action chiffré et priorisé par phases. Vous déployez ensuite à votre rythme, avec vos équipes ou avec Axion-IA grâce au module Implémentation, sur devis écrit.",
+        "Après un audit IA, vous repartez avec un plan d'action chiffré et priorisé par phases. Vous déployez ensuite à votre rythme, avec vos équipes ou avec Axion-IA.com grâce au module Implémentation, sur devis écrit.",
     },
     {
       id: "eu-jurisdiction",
-      question: "Axion-IA peut-elle facturer en France ?",
+      question: "Axion-IA.com peut-elle facturer en France ?",
       answer:
-        "Oui, Axion-IA facture en France : c'est une société française (SAS). Les devis et les factures sont établis hors taxes, la TVA au taux en vigueur s'ajoutant. Les données sont hébergées dans l'Union européenne, dans le respect du RGPD. Vous recevez un devis écrit avant tout démarrage, et rien ne se paie en ligne.",
+        "Oui, Axion-IA.com facture en France : c'est une société française (SAS). Les devis et les factures sont établis hors taxes, la TVA au taux en vigueur s'ajoutant. Les données sont hébergées dans l'Union européenne, dans le respect du RGPD. Vous recevez un devis écrit avant tout démarrage, et rien ne se paie en ligne.",
     },
     {
       id: "starting-point",
@@ -111,9 +111,9 @@ function buildEnFaqs(): ReadonlyArray<AuditFaqItem> {
     },
     {
       id: "eu-jurisdiction",
-      question: "Can Axion-IA invoice in France?",
+      question: "Can Axion-IA.com invoice in France?",
       answer:
-        "Yes. Axion-IA is a French company (SAS). Quotes and invoices are issued excluding VAT, data is hosted in the EU, and GDPR applies.",
+        "Yes. Axion-IA.com is a French company (SAS). Quotes and invoices are issued excluding VAT, data is hosted in the EU, and GDPR applies.",
     },
     {
       id: "starting-point",

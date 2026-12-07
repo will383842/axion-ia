@@ -138,7 +138,7 @@ export async function VilleCommunesProches(props: VilleCommunesProchesProps) {
                 : `Communes voisines où nous menons aussi la Journée IA, dans les locaux des entreprises, triées par distance depuis ${ville.nameFr}.`
               : verticale
                 ? `Cities eligible for the same services within close range of ${ville.nameFr}, sorted by distance.`
-                : `Surrounding cities covered by Axion-IA, sorted by distance from ${ville.nameFr}.`}
+                : `Surrounding cities covered by Axion-IA.com, sorted by distance from ${ville.nameFr}.`}
           </p>
           <ul role="list" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {nearby.map(({ ville: v, distanceKm }) => (

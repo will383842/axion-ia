@@ -64,7 +64,7 @@ export function PressImageCarousel({ images, locale, cdnUrl }: Props) {
                 <figure className="bg-bg relative aspect-[4/3] overflow-hidden">
                   <Image
                     src={imgSrc}
-                    alt={t.alt ?? t.title ?? "Visuel Axion-IA"}
+                    alt={t.alt ?? t.title ?? "Visuel Axion-IA.com"}
                     fill
                     quality={80}
                     sizes="288px"
