@@ -47,6 +47,7 @@ vi.mock("@/server/email/envoi-monde", async (orig) => ({
   retirerEnvoiEchoue: vi.fn(),
 }));
 
+import { CONSENTEMENT_PAGE_EQUIPE_V2 } from "../page-equipe-regles";
 import {
   eligibiliteAccordV2,
   eligibiliteInvitationPage,
@@ -144,7 +145,10 @@ describe("eligibiliteAccordV2", () => {
     expect(await eligibiliteAccordV2(ID)).toEqual({ ok: true });
   });
   it("accord déjà v2 : refusé", async () => {
-    m.membre.mockResolvedValue({ status: "a_valider", publicationConsentVersion: "v2" });
+    m.membre.mockResolvedValue({
+      status: "a_valider",
+      publicationConsentVersion: CONSENTEMENT_PAGE_EQUIPE_V2.version,
+    });
     const r = await eligibiliteAccordV2(ID);
     expect(r.ok).toBe(false);
     const e = await envoyerInvitationPage({
