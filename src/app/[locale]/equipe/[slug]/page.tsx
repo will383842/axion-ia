@@ -140,14 +140,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: contenu.titreSeo,
       description: contenu.metaDescription,
       alternates: { fr: `/equipe/${publique.slug}` },
-      // GAB-10a (fiche v2) : page de personne, FR seulement. L'image de partage dédiée vient de
-      // GAB-10b : tant qu'elle n'est pas fusionnée, aucune `ogImage` n'est passée.
+      // GAB-10a (fiche v2) : page de personne, FR seulement. GAB-10b : image de partage dédiée
+      // (`/api/og/equipe/<slug>`, 1200 × 630, relue à chaque appel).
       ...(contenu.v2
         ? {
             ogType: "profile" as const,
             profil: { prenom: publique.nom },
             seulementFr: true,
             ogImageAlt: titreFiche(publique),
+            ogImage: `${SITE_URL}/api/og/equipe/${publique.slug}`,
+            ogImageWidth: 1200,
+            ogImageHeight: 630,
           }
         : {}),
     });
