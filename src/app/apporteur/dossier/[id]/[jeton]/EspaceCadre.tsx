@@ -257,12 +257,12 @@ export function EspaceCadre(p: {
         }
       >
         <Marque />
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 max-[359px]:gap-0">
           {visibles.includes("factures") && lien("factures") !== null ? (
             <a
               href={lien("factures") ?? undefined}
               aria-label={ONGLETS.factures}
-              className="flex h-11 w-11 items-center justify-center"
+              className="flex h-11 w-11 items-center justify-center max-[359px]:w-9"
             >
               {icone(ICONES.factures, "h-6 w-6")}
             </a>
@@ -271,7 +271,7 @@ export function EspaceCadre(p: {
             <a
               href={lien("mapage") ?? undefined}
               aria-label={ONGLETS.mapage}
-              className="flex h-11 w-11 items-center justify-center"
+              className="flex h-11 w-11 items-center justify-center max-[359px]:w-9"
             >
               {icone(ICONES.mapage, "h-6 w-6")}
             </a>
@@ -280,7 +280,7 @@ export function EspaceCadre(p: {
             <a
               href={lien("aide") ?? undefined}
               aria-label={ONGLETS.aide}
-              className="flex h-11 w-11 items-center justify-center"
+              className="flex h-11 w-11 items-center justify-center max-[359px]:w-9"
             >
               {icone(ICONES.aide, "h-6 w-6")}
             </a>
