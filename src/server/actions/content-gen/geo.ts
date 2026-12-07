@@ -8,6 +8,10 @@
 
 "use server";
 
+import {
+  lireDepensesParFournisseur,
+  lireDepensesUsd,
+} from "@/server/seo-pilotage/lecture-unique/depenses";
 import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 import type { ContentGenJobStatus } from "../../../../prisma/generated/client";
@@ -125,33 +129,18 @@ export async function getCostsStats(): Promise<CostsStats> {
     startOfMonth.setUTCDate(1);
     startOfMonth.setUTCHours(0, 0, 0, 0);
     const [byProvider30d, totalMonth, total7d, providers] = await Promise.all([
-      prisma.costLedger.groupBy({
-        by: ["provider"],
-        _sum: { costUsd: true, tokensInput: true, tokensOutput: true },
-        where: { timestamp: { gte: thirtyDaysAgo } },
-      }),
-      prisma.costLedger.aggregate({
-        _sum: { costUsd: true },
-        where: { timestamp: { gte: startOfMonth } },
-      }),
-      prisma.costLedger.aggregate({
-        _sum: { costUsd: true },
-        where: { timestamp: { gte: sevenDaysAgo } },
-      }),
+      lireDepensesParFournisseur(prisma, thirtyDaysAgo),
+      lireDepensesUsd(prisma, { depuis: startOfMonth }),
+      lireDepensesUsd(prisma, { depuis: sevenDaysAgo }),
       prisma.providerConfig.findMany(),
     ]);
     return {
       thirtyDaysAgo,
       sevenDaysAgo,
       startOfMonth,
-      byProvider: byProvider30d.map((p) => ({
-        provider: p.provider,
-        costUsd: p._sum.costUsd ? Number(p._sum.costUsd) : 0,
-        tokensInput: p._sum.tokensInput ?? 0,
-        tokensOutput: p._sum.tokensOutput ?? 0,
-      })),
-      totalMonthUsd: totalMonth._sum.costUsd ? Number(totalMonth._sum.costUsd) : 0,
-      total7dUsd: total7d._sum.costUsd ? Number(total7d._sum.costUsd) : 0,
+      byProvider: byProvider30d,
+      totalMonthUsd: totalMonth,
+      total7dUsd: total7d,
       providers: providers.map((p) => ({
         provider: p.provider,
         monthlyCapUsd: Number(p.monthlyCapUsd),

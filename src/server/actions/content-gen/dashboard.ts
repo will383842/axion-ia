@@ -8,6 +8,7 @@
 
 "use server";
 
+import { lireDepensesUsd } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { whereHorsPorteurs } from "@/server/content-gen/providers/job-porteur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -94,13 +95,7 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
       0,
     ),
     safeCount(prisma.reviewQueue.count({ where: { status: "pending" } }), 0),
-    safeCount(
-      prisma.costLedger.aggregate({
-        _sum: { costUsd: true },
-        where: { timestamp: { gte: sevenDaysAgo } },
-      }),
-      { _sum: { costUsd: null as unknown as null } },
-    ),
+    safeCount(lireDepensesUsd(prisma, { depuis: sevenDaysAgo }), 0),
     safeCount(
       prisma.contentGenJob.aggregate({
         _avg: { qualityScore: true },
@@ -144,7 +139,7 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
     published7d: published,
     failed7d: failed,
     pendingReview,
-    costSpent7dUsd: aggCost._sum.costUsd ? Number(aggCost._sum.costUsd) : 0,
+    costSpent7dUsd: aggCost,
     avgQualityScore7d: aggQuality._avg.qualityScore ? Number(aggQuality._avg.qualityScore) : null,
     plagiarismBlocks7d: plagBlocks,
     activeQueue: { running, waiting, failed: failedActive },
