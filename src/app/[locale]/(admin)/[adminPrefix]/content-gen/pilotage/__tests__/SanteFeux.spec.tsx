@@ -35,7 +35,7 @@ describe("SanteFeux (rendu)", () => {
       "Indexation",
       "Exploration",
       "IA et Bing",
-      "Prospects",
+      "Visites du site",
       "Équipe",
       "Dépenses",
     ]) {

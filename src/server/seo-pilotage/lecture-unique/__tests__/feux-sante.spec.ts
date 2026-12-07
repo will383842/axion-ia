@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   construireAujourdhui,
   CATALOGUE_TACHES,
+  NON_VERIFIE_DEPENSES,
+  NON_VERIFIE_PAGES_ABSENTES,
+  PREFIXE_PROBLEME_DEPENSE,
   type EntreeAujourdhui,
 } from "../../ecran/aujourdhui";
 import { construireFeuxSante, cadenceEnJours, DOMAINES } from "../feux-sante";
@@ -87,6 +90,25 @@ describe("construireFeuxSante", () => {
     expect(cadenceEnJours("ingestion-gsc")).toBe(1);
     expect(cadenceEnJours("opportunites")).toBe(7);
     expect(cadenceEnJours("liens")).toBe(30);
+  });
+
+  it("contrat avec la vue : libellés, préfixe et gravité viennent de constantes partagées", () => {
+    // Si la vue change un libellé sans le constat ici, ces lignes rougissent (plus de faux vert muet).
+    expect(construireAujourdhui(entree({ depenses: null })).nonVerifie).toContain(
+      NON_VERIFIE_DEPENSES,
+    );
+    expect(construireAujourdhui(entree({ indexation: null })).nonVerifie).toContain(
+      NON_VERIFIE_PAGES_ABSENTES,
+    );
+    const atteint = construireAujourdhui(
+      entree({ depenses: [{ fournisseur: "openai", plafondUsd: 100, depenseUsd: 100 }] }),
+    ).problemes[0]!;
+    expect(atteint.id.startsWith(PREFIXE_PROBLEME_DEPENSE)).toBe(true);
+    expect(atteint.gravite).toBe("alerte");
+    const proche = construireAujourdhui(
+      entree({ depenses: [{ fournisseur: "openai", plafondUsd: 100, depenseUsd: 85 }] }),
+    ).problemes[0]!;
+    expect(proche.gravite).toBe("attention");
   });
 
   it("dépenses : lecture absente = indisponible, plafond atteint = alerte, proche = attention", () => {

@@ -544,6 +544,8 @@ export function PilotageV2({
   // les visites d'IA et IndexNow n'en dépendent pas et restent visibles s'il est éteint.
   const m = modele.etat === "actif" ? modele : null;
   const etat = m ? ETATS_SOURCE[m.source.etat] : null;
+  // `new Date()` au rendu : sûr tant que `page.tsx` reste `force-dynamic` (il l'est). Si la page devenait
+  // mise en cache, passer l'heure en prop depuis le serveur, sinon les périmés seraient figés.
   const maintenantIso = new Date().toISOString();
   return (
     <AdminPageShell>

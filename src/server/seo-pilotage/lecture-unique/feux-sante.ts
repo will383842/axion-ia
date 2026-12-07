@@ -10,7 +10,12 @@
  * domaine l'emporte.
  */
 import type { LigneTache, VueAujourdhui } from "../ecran/aujourdhui";
-import { CATALOGUE_TACHES } from "../ecran/aujourdhui";
+import {
+  CATALOGUE_TACHES,
+  NON_VERIFIE_DEPENSES,
+  NON_VERIFIE_PAGES_ABSENTES,
+  PREFIXE_PROBLEME_DEPENSE,
+} from "../ecran/aujourdhui";
 
 export type EtatFeu = "ok" | "attention" | "alerte" | "perime" | "indisponible";
 
@@ -55,7 +60,13 @@ export const DOMAINES: ReadonlyArray<DomaineDef> = [
     onglet: "ia-bing",
     taches: ["robots-ia", "panel-geo", "bing-releve", "citabilite"],
   },
-  { cle: "prospects", titre: "Prospects", onglet: "prospects", taches: ["sources-site"] },
+  // Ce feu ne mesure QUE l'arrivée des visites (relevé Plausible `sources-site`), pas les prospects.
+  {
+    cle: "prospects",
+    titre: "Visites du site",
+    onglet: "prospects",
+    taches: ["sources-site"],
+  },
   {
     cle: "equipe",
     titre: "Équipe",
@@ -75,12 +86,12 @@ const GRAVITE: Readonly<Record<EtatFeu, number>> = {
 
 const MS_JOUR = 86_400_000;
 
-/** Cadence en jours d'une tâche du catalogue (quotidienne → 1, mensuelle → 30, sinon 7). */
+/** Cadence en jours d'une tâche du catalogue (`cadenceJours` si posée, sinon quotidienne → 1, sinon 7). */
 export function cadenceEnJours(cle: string): number {
   const t = CATALOGUE_TACHES.find((x) => x.cle === cle);
   if (t === undefined) return 7;
-  if (t.quotidienne) return 1;
-  return t.cadence.includes("mois") ? 30 : 7;
+  if (t.cadenceJours !== undefined) return t.cadenceJours;
+  return t.quotidienne ? 1 : 7;
 }
 
 /** Au-delà de deux fois la cadence, un relevé est périmé. */
@@ -141,11 +152,8 @@ function problemesDuDomaine(
       sorties.push({ etat: "perime", constat: p.titre });
     } else if (cle === "indexation" && p.id === "donnees-absentes") {
       sorties.push({ etat: "alerte", constat: p.titre });
-    } else if (cle === "depenses" && p.id.startsWith("depense-")) {
-      sorties.push({
-        etat: p.titre.includes("atteint") ? "alerte" : "attention",
-        constat: p.titre,
-      });
+    } else if (cle === "depenses" && p.id.startsWith(PREFIXE_PROBLEME_DEPENSE)) {
+      sorties.push({ etat: p.gravite === "alerte" ? "alerte" : "attention", constat: p.titre });
     }
   }
   return sorties;
@@ -181,13 +189,13 @@ export function construireFeuxSante(
       }
     }
 
-    if (d.cle === "depenses" && vue.nonVerifie.includes("la dépense des IA ce mois-ci")) {
+    if (d.cle === "depenses" && vue.nonVerifie.includes(NON_VERIFIE_DEPENSES)) {
       lectures.push({
         etat: "indisponible",
         constat: "La dépense du mois n'a pas pu être lue : pas encore de relevé.",
       });
     }
-    if (d.cle === "indexation" && vue.nonVerifie.includes("les pages absentes de Google")) {
+    if (d.cle === "indexation" && vue.nonVerifie.includes(NON_VERIFIE_PAGES_ABSENTES)) {
       lectures.push({
         etat: "indisponible",
         constat: "Les pages absentes de Google n'ont pas pu être lues : pas de relevé.",
