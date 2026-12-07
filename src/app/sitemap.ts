@@ -902,6 +902,16 @@ function buildPagesSitemap(
       // (`now` est ici une date éditoriale figée : le garde-fou du futur lit l'horloge réelle.)
       if (dernierArticleBlog.getTime() <= Date.now()) lastModified = dernierArticleBlog;
     }
+    // Le hub change quand une fiche paraît ou change : lastmod = fiche la plus récente (jamais dans le futur).
+    if (key === "/equipe") {
+      const derniere = fichesEquipe.reduce<Date | null>(
+        (max, f) => (!max || f.lastModified > max ? f.lastModified : max),
+        null,
+      );
+      if (derniere && derniere > lastModified && derniere.getTime() <= Date.now()) {
+        lastModified = derniere;
+      }
+    }
     for (const locale of effectiveLocales) {
       // Baromètre 2027 : FR seul, pas d'URL EN dans le sitemap.
       if (key === "/ressources/barometre-ia-tpe-pme-2027" && locale === "en") continue;

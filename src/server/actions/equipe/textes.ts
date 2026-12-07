@@ -19,6 +19,7 @@ import { motsInterdits } from "@/lib/equipe/garde-independance";
 import { SECTIONS_PAGE } from "@/lib/equipe/sections-page";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { estQuestionAvecTexte, ecrireTexte } from "@/server/equipe/textes/ecrire";
+import { demanderSimilarite } from "@/server/equipe/textes/demander";
 import { lireTextesEnVigueur, texteAffiche } from "@/server/equipe/textes/lecture";
 
 import type { ResultatAction } from "./collaborateurs";
@@ -181,5 +182,7 @@ export async function enregistrerTexteDeWill(
   });
 
   if (fiche.status === "publie") await revaliderFicheEquipe(fiche.slug);
+  // [DUP-1b] Le texte vient de changer : la ressemblance avec les autres pages se recalcule (ne lève jamais).
+  await demanderSimilarite(fiche.id, "console_texte");
   return { ok: true };
 }

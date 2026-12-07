@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { evaluerIndexabilite, SEUIL_ELEMENTS_PROPRES, type MembreIndexable } from "../indexabilite";
+import {
+  evaluerIndexabilite,
+  SEUIL_ELEMENTS_PROPRES,
+  SEUIL_SIMILARITE_INDEXATION,
+  type MembreIndexable,
+} from "../indexabilite";
+import { SEUIL_SIMILARITE } from "@/server/content-gen/pages-collaborateurs/similarite";
 
 const LONG = "x".repeat(300);
 
@@ -177,5 +183,42 @@ describe("evaluerIndexabilite", () => {
     expect(
       evaluerIndexabilite(membre({ categoryAnswers: { projet_fier: 42 } })).elementsPropres,
     ).toBe(0);
+  });
+});
+
+describe("[DUP-1b] similarité avec une autre page", () => {
+  const riche = {
+    bioMd: LONG,
+    skills: ["a", "b", "c"],
+    websiteUrl: "https://exemple.fr",
+  };
+
+  it("le seuil est le même que celui de DUP-1a", () => {
+    expect(SEUIL_SIMILARITE_INDEXATION).toBe(SEUIL_SIMILARITE);
+    expect(SEUIL_SIMILARITE_INDEXATION).toBe(0.3);
+  });
+
+  it("0,31 : non indexable, avec le message en français et le pourcentage arrondi", () => {
+    const r = evaluerIndexabilite(membre({ ...riche, similariteMax: 0.31 }));
+    expect(r.indexable).toBe(false);
+    expect(r.manque).toContain(
+      "un texte trop proche de celui d'une autre page du site (31 %) : retouchez la présentation ou le parcours",
+    );
+  });
+
+  it("0,30 pile : non indexable (« 30 % ou plus »)", () => {
+    expect(evaluerIndexabilite(membre({ ...riche, similariteMax: 0.3 })).indexable).toBe(false);
+  });
+
+  it("0,29 : inchangé", () => {
+    const r = evaluerIndexabilite(membre({ ...riche, similariteMax: 0.29 }));
+    expect(r).toMatchObject({ indexable: true, manque: [] });
+  });
+
+  it("champ absent, null ou 0 : inchangé (compatibilité des appelants)", () => {
+    for (const similariteMax of [undefined, null, 0]) {
+      const r = evaluerIndexabilite(membre({ ...riche, similariteMax }));
+      expect(r).toMatchObject({ indexable: true, manque: [] });
+    }
   });
 });

@@ -27,8 +27,6 @@ export interface HubEquipe {
   sections: SectionHub[];
   /** Fiches à placer sur la carte (publiées, `afficherSurCarte`, avec un lieu). */
   fichesCarte: FichePublique[];
-  /** Williams a une ligne facultative avec lieu : la carte doit alors accepter le dirigeant. */
-  williamsSurCarte: boolean;
   /** Personnes de l'`ItemList` JSON-LD : Williams + fiches INDEXABLES seulement. */
   indexables: Array<{ slug: string; estDirigeantPrincipal: boolean }>;
   /** Nombre de collaborateurs affichés (Manon n'est jamais comptée). */
@@ -41,19 +39,31 @@ function fichesStatiques(): FichePublique[] {
   );
 }
 
-/** Points de la carte → fiches publiques (prénom seul). Sans lieu exploitable : écarté. */
-export function fichesCarteDepuisPoints(points: ReadonlyArray<PointCarteMembre>): FichePublique[] {
+/**
+ * Points de la carte → fiches publiques (prénom seul). Sans lieu exploitable : écarté.
+ * Quand le membre est dans `membres` (déjà lus par la page : aucune requête de plus), la fiche de la carte
+ * reprend sa fiche publique COMPLÈTE (photo, accord, ligne de la petite fiche) ; sinon, la fiche minimale.
+ */
+export function fichesCarteDepuisPoints(
+  points: ReadonlyArray<PointCarteMembre>,
+  membres: ReadonlyArray<MembrePublic> = [],
+): FichePublique[] {
+  const parSlug = new Map(membres.map((m) => [m.slug, m]));
   const out: FichePublique[] = [];
   for (const p of points) {
     const departement = (p.departmentCode ?? "").trim();
     if (departement === "") continue;
-    const estWilliams = p.slug === SLUG_DIRIGEANT_PRINCIPAL;
-    if (estWilliams) {
-      // La ligne « williams » ne porte QUE le lieu : identité et contenu restent statiques.
-      const w = fichesStatiques().find((f) => f.estDirigeantPrincipal);
-      if (!w) continue;
-      out.push({ ...w, afficherSurCarte: true, departement });
-      continue;
+    // Williams n'a jamais de point (sa ligne éventuelle en base est ignorée).
+    if (p.slug === SLUG_DIRIGEANT_PRINCIPAL) continue;
+    const membre = parSlug.get(p.slug);
+    if (membre) {
+      const { fiche, contenu } = ficheDepuisMembre(membre);
+      const complete = fichePublique({ ...fiche, afficherSurCarte: true });
+      if (complete && complete.slug === p.slug) {
+        const ligne = contenu.v2?.intitule?.trim();
+        out.push(ligne ? { ...complete, ligneCarte: ligne } : complete);
+        continue;
+      }
     }
     const ville = villePublique(p) ?? "";
     const f = fichePublique({
@@ -93,12 +103,10 @@ export function construireHubEquipe(
       fiches: toutes.filter((f) => f.categorie === (categorie.id as Categorie)),
     }))
     .filter((s) => s.fiches.length > 0);
-  const fichesCarte = fichesCarteDepuisPoints(points);
-  const williamsSurCarte = fichesCarte.some((f) => f.estDirigeantPrincipal);
+  const fichesCarte = fichesCarteDepuisPoints(points, membres);
   return {
     sections,
     fichesCarte,
-    williamsSurCarte,
     indexables: [
       ...statiques.map((f) => ({ slug: f.slug, estDirigeantPrincipal: f.estDirigeantPrincipal })),
       ...deLaBase

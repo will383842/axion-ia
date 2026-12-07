@@ -126,6 +126,9 @@ on:
           # Écriture plus lisible des contenus générés (#2410). Lue au démarrage du worker : cible les-deux.
           # Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENU_LISIBILITE_V2"
+          # Guide de conviction et de contenu (couche de consignes des rédacteurs). Lu au démarrage du site ET du
+          # worker : cible les-deux, puis redémarrer les deux. Valeurs : true | false. ÉTEINT par défaut.
+          - "CONTENU_GUIDE_CONVICTION_V1"
           # Nouveaux modèles de pages d'articles (M-ON). Valeurs : true | false. ÉTEINT par défaut.
           - "BLOG_GABARITS_V2"
           # Pilotage SEO & IA (P4 à P16) : file seo-pilotage, collecte Search Console, robots d'IA, panel GEO.

@@ -340,6 +340,9 @@ describe("🔴 les clés des annexes ne sont servies par aucune route", () => {
     //   il n'expose aucune adresse d'objet.
     // + l'envoi du lien (« Retenu », relances) : il JOINT les annexes à l'e-mail, il ne les sert pas.
     expect(lecteurs.sort()).toEqual([
+      // + l'APERÇU « Ouvrir le dossier et envoyer le contrat » (07/12/2026) : il montre les mêmes
+      //   pièces que l'envoi du lien, par la console authentifiée ; il ne sert aucun fichier.
+      "src/features/admin-rendezvous/apercu-contrat-apporteur.ts",
       "src/features/admin-rendezvous/issue-apporteur-envoi.ts",
       // + `annexes-versions` (point 11) : il DÉRIVE les clés immuables des versions et les note ; il ne sert rien.
       "src/features/apporteurs-reseau/annexes-versions.ts",

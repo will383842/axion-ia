@@ -25,6 +25,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
@@ -510,6 +511,16 @@ RÈGLE D'OR : si tu peux supprimer un adjectif sans changer le sens factuel → 
 
 Concision absolue — pas de remplissage, pas de paraphrase. Si une info n'est pas dans le KB, n'invente pas.`;
 
+/** Prompt système complet : base + voix + lisibilité V2 + fiche Journée IA + guide de conviction. */
+export function composerSystemPromptVilleHub(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville", env)}${consigneJourneeIAForcee()}`,
+    env,
+  );
+}
+
 export interface GenerateVilleHubCopyInput {
   readonly villeSlug: string;
   /** Pour la traçabilité (table GenerationLog plus tard). Optionnel. */
@@ -670,7 +681,7 @@ export async function generateVilleHubCopy(
     }
 
     const userPrompt = buildUserPrompt(ville, kbMarkdown, kbDoctrineContext, retryFeedback);
-    const systemPrompt = `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville")}${consigneJourneeIAForcee()}`;
+    const systemPrompt = composerSystemPromptVilleHub();
     const promptHash = hashPrompt(systemPrompt + userPrompt);
 
     // Temperature décroissante : passe 1 plus créative, passes suivantes plus rigides

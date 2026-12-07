@@ -9,12 +9,14 @@
  *  - chaque changement = une ligne de `TeamMemberEvent` (champs touchés, jamais de contenu personnel) ;
  *  - tout ce qui change ce que voit le public appelle `revalidatePath` (fiche et hub).
  */
+import { redirect } from "next/navigation";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 
 import { prisma } from "@/lib/prisma";
 import { TEAM_CONSENT_VERSION_COURANTE } from "@/lib/equipe/donnees";
 import { racineSlugPage } from "@/lib/equipe/regles";
+import { estSlugRedirige, noterRedirection } from "@/lib/equipe/redirections";
 import {
   NOTE_PREUVE_MIN,
   candidatsSlug,
@@ -24,7 +26,12 @@ import {
   slugSchema,
 } from "@/lib/equipe/console/schemas";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { publierFicheEquipe } from "@/server/equipe/publier";
+import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
+import { informationDemandesDe } from "@/features/apporteurs-reseau/avenant-page/information";
+import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
   effacerDefinitivement,
   remettreLienRetrait,
@@ -50,7 +57,10 @@ function arrondi2(n: number): number {
 
 const revalider = revaliderFicheEquipe;
 
-type Tx = Pick<typeof prisma, "teamMember" | "teamMemberEvent" | "city" | "authorProfile">;
+type Tx = Pick<
+  typeof prisma,
+  "teamMember" | "teamMemberEvent" | "city" | "authorProfile" | "teamMemberRedirection"
+>;
 
 interface Lieu {
   citySlug: string | null;
@@ -108,6 +118,11 @@ async function resoudreLieu(
   return SANS_LIEU;
 }
 
+/** Nom de la ville d'un lieu (sans le code du département), ou null. */
+function villeDe(l: { citySlug: string | null; locationLabel: string | null }): string | null {
+  return l.citySlug !== null ? (l.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
+}
+
 /** Libre = ni slug ni ancien slug d'une autre fiche, ni slug d'AuthorProfile (réservés : déjà refusés). */
 async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<boolean> {
   const pris = await tx.teamMember.findFirst({
@@ -118,6 +133,7 @@ async function slugLibre(tx: Tx, slug: string, exclureId?: string): Promise<bool
     select: { id: true },
   });
   if (pris) return false;
+  if (await estSlugRedirige(tx, slug)) return false;
   const auteur = await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } });
   return auteur === null;
 }
@@ -393,8 +409,10 @@ export async function modifierCollaborateur(
   }
   const v = parse.data;
   const maintenant = new Date();
-  let aRevalider: string | null = null;
+  const aRevalider: string[] = [];
   let extras: string[] = [];
+  let slugFinal: string | null = null;
+  let ancienneAdresse: string | null = null;
   try {
     const res = await prisma.$transaction(async (tx) => {
       const actuel = await tx.teamMember.findUnique({ where: { id: idOk.data } });
@@ -429,11 +447,46 @@ export async function modifierCollaborateur(
       if ("erreur" in consent) return { ok: false as const, erreur: consent.erreur };
 
       let slug = actuel.slug;
+      // D10 : une page en ligne d'un collaborateur change d'adresse avec sa ville (W7).
+      let changementAdresse = false;
+      if (
+        actuel.publishedAt !== null &&
+        actuel.category === "apporteur" &&
+        (!v.slug || v.slug === actuel.slug)
+      ) {
+        const racineNouvelle = racineSlugPage(actuel.firstName, {
+          ville: villeDe(lieu),
+          codeDepartement: lieu.departmentCode,
+          afficherVille: actuel.afficherVille,
+        });
+        const racineActuelle = racineSlugPage(actuel.firstName, {
+          ville: villeDe({
+            citySlug: actuel.citySlug,
+            locationLabel: actuel.locationLabel,
+          }),
+          codeDepartement: actuel.departmentCode,
+          afficherVille: actuel.afficherVille,
+        });
+        const lieuChange =
+          actuel.citySlug !== lieu.citySlug || actuel.departmentCode !== lieu.departmentCode;
+        if (racineNouvelle !== null && racineNouvelle !== racineActuelle && lieuChange) {
+          const libre = await premierSlugLibre(tx, racineNouvelle, actuel.id);
+          if (libre === null) {
+            return { ok: false as const, erreur: "Aucun slug libre trouvé." };
+          }
+          slug = libre;
+          changementAdresse = true;
+        }
+      }
       if (v.slug && v.slug !== actuel.slug) {
         if (actuel.publishedAt !== null) {
           return {
             ok: false as const,
-            erreur: "Le slug est figé après la première publication.",
+            // D10 : seule une page de collaborateur suit sa ville ; les autres gardent le gel d'avant.
+            erreur:
+              actuel.category === "apporteur"
+                ? "L'adresse est figée après la première mise en ligne, sauf changement de ville."
+                : "Le slug est figé après la première publication.",
             champs: { slug: "Figé" },
           };
         }
@@ -475,6 +528,7 @@ export async function modifierCollaborateur(
         where: { id: actuel.id, status: actuel.status, updatedAt: actuel.updatedAt },
         data: {
           slug,
+          ...(changementAdresse ? { previousSlugs: { push: actuel.slug } } : {}),
           category: v.category,
           firstName: v.firstName,
           organizationName: v.organizationName,
@@ -494,6 +548,16 @@ export async function modifierCollaborateur(
       if (ecrit.count !== 1) {
         return { ok: false as const, erreur: "La fiche a changé entre-temps, rechargez la page." };
       }
+      if (changementAdresse) {
+        await tx.teamMemberEvent.create({
+          data: {
+            memberId: actuel.id,
+            action: "changement_adresse",
+            actor: admin.userId,
+            details: {},
+          },
+        });
+      }
       await tx.teamMemberEvent.create({
         data: {
           memberId: actuel.id,
@@ -503,7 +567,12 @@ export async function modifierCollaborateur(
         },
       });
       if (actuel.status === "publie") {
-        aRevalider = slug;
+        aRevalider.push(slug);
+        if (changementAdresse) {
+          aRevalider.push(actuel.slug);
+          slugFinal = slug;
+          ancienneAdresse = actuel.slug;
+        }
         // L-REG : l'ancienne ET la nouvelle région / ville (le lieu a pu changer).
         extras = [
           ...new Set([
@@ -514,7 +583,19 @@ export async function modifierCollaborateur(
       }
       return { ok: true as const, slug };
     });
-    if (res.ok && aRevalider) await revalider(aRevalider, extras);
+    if (res.ok) {
+      // Ancienne adresse d'abord (elle redirige désormais), puis la nouvelle.
+      const ordre = ancienneAdresse
+        ? [ancienneAdresse, ...aRevalider.filter((s) => s !== ancienneAdresse)]
+        : aRevalider;
+      for (const s of ordre) await revalider(s, extras);
+      if (slugFinal && ancienneAdresse) {
+        await signalerFicheAuxMoteurs(slugFinal, [
+          `/fr/equipe/${ancienneAdresse}`,
+          ...extras,
+        ]).catch(() => false);
+      }
+    }
     return res;
   } catch (e) {
     if (estConflitUnique(e))
@@ -526,7 +607,13 @@ export async function modifierCollaborateur(
 // ───────────────────────── Publier, dépublier, carte ─────────────────────────
 
 /** Issue de la remise du lien personnel de retrait, rapportée par `publierCollaborateur`. */
-export type LienRetraitStatut = "ok" | "echec_envoi" | "sans_email" | "introuvable";
+export type LienRetraitStatut =
+  | "ok"
+  | "echec_envoi"
+  | "sans_email"
+  | "introuvable"
+  | "email_page_en_ligne"
+  | "email_page_en_ligne_echec";
 
 function statutLienRetrait(r: Awaited<ReturnType<typeof remettreLienRetrait>>): LienRetraitStatut {
   if (r.ok) return "ok";
@@ -545,8 +632,54 @@ export async function publierCollaborateur(
   if (!res.ok) return res;
   // Le lien personnel de retrait est remis à la publication (sans adresse : rien n'est envoyé).
   // L'échec d'envoi ne défait pas la publication : il est rapporté à l'écran (lienRetrait).
+  // Fiche d'apporteur et « Ma page » v2 allumée : l'e-mail « Votre page est en ligne » (PUB-1b), un seul par mise en
+  // ligne, à la place de l'ancien (`remettreLienRetrait` n'est alors pas appelé).
+  if (res.apporteurReseauId !== null && (await maPageV2Active())) {
+    return {
+      ok: true as const,
+      slug: res.slug,
+      lienRetrait: await mettrePageEnLigneEnFile({
+        apporteurId: res.apporteurReseauId,
+        memberId: res.memberId,
+        slug: res.slug,
+        validatedAt: res.validatedAt,
+      }),
+    };
+  }
   const lien = await remettreLienRetrait(idOk.data);
   return { ok: true as const, slug: res.slug, lienRetrait: statutLienRetrait(lien) };
+}
+
+/** Jamais d'exception : la page est déjà en ligne. */
+async function mettrePageEnLigneEnFile(e: {
+  apporteurId: string;
+  memberId: string;
+  slug: string;
+  validatedAt: Date;
+}): Promise<LienRetraitStatut> {
+  try {
+    const dossier = await prisma.apporteurReseau.findUnique({
+      where: { id: e.apporteurId },
+      select: { prenom: true, email: true },
+    });
+    const destinataire = dossier ? (decryptPii(dossier.email) ?? "") : "";
+    if (!dossier || !destinataire.includes("@")) return "email_page_en_ligne_echec";
+    const r = await envoyerPageEnLigne({
+      apporteurId: e.apporteurId,
+      memberId: e.memberId,
+      destinataire,
+      prenom: dossier.prenom,
+      slug: e.slug,
+      validatedAt: e.validatedAt,
+      modifieeSurLeFond: await pageModifieeSurLeFond(e.memberId),
+      informationDemandes: await informationDemandesDe(e.apporteurId, e.validatedAt),
+    });
+    return r === "envoye" || r === "en-validation"
+      ? "email_page_en_ligne"
+      : "email_page_en_ligne_echec";
+  } catch {
+    return "email_page_en_ligne_echec";
+  }
 }
 
 export async function depublierCollaborateur(
@@ -565,6 +698,7 @@ export async function depublierCollaborateur(
         id: true,
         slug: true,
         status: true,
+        publishedAt: true,
         citySlug: true,
         departmentCode: true,
         afficherVille: true,
@@ -581,11 +715,16 @@ export async function depublierCollaborateur(
     await tx.teamMemberEvent.create({
       data: { memberId: m.id, action: "depublication", actor: admin.userId },
     });
+    if (m.publishedAt !== null) await noterRedirection(tx, m.slug, "retrait");
     aRevalider = m.slug;
     extras = cheminsZoneCollaborateur(m);
     return { ok: true as const, slug: m.slug };
   });
-  if (res.ok && aRevalider) await revalider(aRevalider, extras);
+  if (res.ok && aRevalider) {
+    await revalider(aRevalider, extras);
+    // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
+    await signalerFicheAuxMoteurs(aRevalider, extras).catch(() => false);
+  }
   return res;
 }
 
@@ -729,4 +868,34 @@ export async function renvoyerLienRetraitCollaborateur(id: unknown): Promise<Res
     erreur:
       "L'e-mail contenant le lien de retrait n'est pas parti : vérifiez l'adresse de la fiche puis réessayez.",
   };
+}
+
+// ───────────────────────── Posts à retirer à la main (G7) ─────────────────────────
+
+/** « Je l'ai retiré » : date et auteur du retrait manuel d'un post paru, une ligne au journal de la fiche. */
+export async function marquerPostRetireAction(fd: FormData): Promise<void> {
+  const admin = await adminOuRefus();
+  if (!admin) throw new Error("forbidden");
+  const id = fd.get("id");
+  const postId = fd.get("postId");
+  if (typeof id !== "string" || !idSchema.safeParse(id).success)
+    throw new Error("identifiant invalide");
+  if (typeof postId !== "string" || !idSchema.safeParse(postId).success)
+    throw new Error("identifiant invalide");
+  const prefixe = String(fd.get("adminPrefix") ?? "");
+  if (!/^[A-Za-z0-9_-]{1,80}$/.test(prefixe)) throw new Error("préfixe invalide");
+  const fiche = `/${fd.get("locale") === "en" ? "en" : "fr"}/${prefixe}/collaborateurs/${id}`;
+  const acteur = admin.userId.slice(0, 64);
+  const maintenant = new Date();
+  await prisma.$transaction(async (tx) => {
+    const ecrit = await tx.teamPagePost.updateMany({
+      where: { id: postId, memberId: id, etat: "publie", retireAMainLe: null },
+      data: { retireAMainLe: maintenant, retireAMainPar: acteur, majLe: maintenant },
+    });
+    if (ecrit.count !== 1) return;
+    await tx.teamMemberEvent.create({
+      data: { memberId: id, action: "post_retire_a_la_main", actor: acteur },
+    });
+  });
+  redirect(`${fiche}?posts=ok`);
 }

@@ -25,6 +25,7 @@ import { FOUNDER } from "@/lib/brand";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
 import { construireHubEquipe } from "@/lib/equipe/hub";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import {
   HUB_APPORTEURS_LIEN,
@@ -76,11 +77,16 @@ export default async function HubEquipePage({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // Lectures stub-aware : sur la base stub, `[]` sans appeler Prisma (Williams reste présent).
-  const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+  const [membres, points, miniFiches] = await Promise.all([
+    listPublishedMembers(),
+    listMapPoints(),
+    // Petite fiche de la carte : éteinte par défaut (`equipe.mini_fiche_carte`), visible au plus tard 1 h après (ISR).
+    interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte),
+  ]);
   const hub = construireHubEquipe(membres, points);
   const { sections, fichesCarte, indexables } = hub;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
-  const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: hub.williamsSurCarte }).total;
+  const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: false }).total;
 
   return (
     <>
@@ -117,7 +123,8 @@ export default async function HubEquipePage({ params }: Props) {
               <CarteFrance
                 fiches={fichesCarte}
                 idTitre="equipe-carte-titre"
-                avecDirigeant={hub.williamsSurCarte}
+                avecDirigeant={false}
+                miniFiches={miniFiches}
                 hrefFiche={(slug) => `/${locale}/equipe/${slug}`}
               />
             </div>
