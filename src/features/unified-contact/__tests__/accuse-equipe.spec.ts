@@ -109,7 +109,8 @@ beforeEach(() => {
   h.notify.mockResolvedValue({ ok: true });
   h.enqueueEmail.mockResolvedValue({ enqueued: true });
   h.syncCrm.mockResolvedValue(undefined);
-  h.interrupteur.mockResolvedValue(true);
+  // `equipe.fenetre_rappel` éteint : les textes de l'accusé (E2) restent à l'identique.
+  h.interrupteur.mockImplementation(async (cle: string) => cle !== "equipe.fenetre_rappel");
   h.fichePublique.mockReturnValue({ slug: "marie-lyon" });
   h.resoudre.mockResolvedValue({ type: "membre", membre: { slug: "marie-lyon" } });
   h.membreFind.mockResolvedValue({

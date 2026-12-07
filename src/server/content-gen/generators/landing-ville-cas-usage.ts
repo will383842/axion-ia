@@ -2,7 +2,7 @@
  * Content Generator — Landing ville × section CAS D'USAGE IA CONCRETS (Sprint v7 Phase 5+).
  *
  * Génère 3-5 cas d'usage IA concrets sous forme de cards pour une page ville × verticale.
- * Format : titre court + 50-80 mots description + bénéfice mesurable.
+ * Format : titre court + 50-80 mots description + ce qui change pour le dirigeant (sans gain chiffré promis).
  *
  * Anti-fabrication : pas de clients nommés fictifs — "Une entreprise de {secteur} à {ville}".
  *
@@ -108,7 +108,7 @@ INTERDICTIONS STRICTES (cause de rejet auto si violé) :
 OBLIGATIONS :
 - Anti-fabrication : décrire "Une entreprise de {secteur} à ${safeVille}" (JAMAIS de nom propre inventé)
 - Brand voice : sobre, factuel, opérationnel
-- Bénéfices en heures/semaine OU % productivité (plausibles, pas exagérés)
+- Aucun chiffre sans source fournie : les chiffres de scénario sont des illustrations (étiquetées « exemple »), jamais un gain obtenu ou promis
 - Output JSON strict : { "cases": [...] }`;
 
   const userPrompt = `Génère 3-5 cas d'usage IA concrets sous forme de cards pour la ville ${safeVille} (${safeRegion}), verticale ${safeVerticale}.
@@ -119,14 +119,14 @@ Cards visuelles présentant des exemples concrets d'intervention Axion-IA (verti
 ## Format par card
 - **title** : Titre court (5-10 mots), ex: "Automatisation devis PME BTP"
 - **description** : 50-80 mots décrivant le contexte métier, le problème résolu, la solution IA mise en place (SANS nommer de client)
-- **benefit** : "Bénéfice mesurable: X heures/semaine récupérées" OU "Y% de productivité gagnée" (plausible, jamais inventé sans base)
+- **benefit** : ce qui change concrètement pour le dirigeant, avant puis après, en une phrase, sans promesse de résultat ; aucun chiffre sans source fournie (un chiffre de scénario est une illustration étiquetée « exemple », jamais un gain obtenu ou promis)
 - **speakable_selector** : ".speakable-cas-usage" (identique pour toutes les cards)
 
 ## Contraintes anti-fabrication
 - TOUJOURS "Une entreprise de [secteur] à ${safeVille}" ou "Un cabinet de [profession] en ${safeRegion}"
 - JAMAIS de nom propre fictif d'entreprise
 - Secteurs adaptés à la réalité de ${safeVille} (industrie, commerce, services, santé, agriculture selon la ville)
-- Bénéfices : fourchettes raisonnables (2-5h/semaine TPE, 10-20h/semaine PME, pas "500h/semaine")
+- Bénéfices : aucun gain chiffré présenté comme obtenu ou promis ; pas de « X heures/semaine » ni de « Y % de productivité » sans source fournie
 - Lien avec la verticale ${safeVerticale} obligatoire dans chaque description
 ${factsContext}
 
@@ -136,7 +136,7 @@ ${factsContext}
     {
       "title": "Titre court du cas d'usage",
       "description": "50-80 mots décrivant le cas concret sans nommer de client.",
-      "benefit": "Bénéfice mesurable: X heures/semaine récupérées sur [tâche].",
+      "benefit": "Avant : [tâche manuelle]. Après : l'IA prépare, vous validez.",
       "speakable_selector": ".speakable-cas-usage"
     }
   ]

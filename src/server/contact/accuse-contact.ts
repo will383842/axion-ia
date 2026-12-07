@@ -27,6 +27,8 @@ import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 import { accordDe } from "@/lib/equipe/depuis-membre";
 import { depuisEmailEquipe } from "@/server/equipe/demandes/depuis";
+import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { instantRappelAxion, jourRappelEmail } from "@/lib/equipe/jour-rappel";
 
 /** Clé de `Submission.details` qui porte le gabarit d'un accusé différé. */
 export const CLE_ACCUSE_DIFFERE = "accuseDiffere";
@@ -39,6 +41,8 @@ export interface EquipeAccuse {
   readonly rappelSouhaite: boolean;
   /** Chaîne complète, ex. `equipe-marie-lyon-email`. */
   readonly depuis: string;
+  /** [DEM-1h] Jour de Paris où Axion-IA.com rappelle, ex. `lundi 7 décembre` ; absent = texte actuel. */
+  readonly rappelLe?: string;
 }
 
 export interface DonneesAccuseContact {
@@ -105,11 +109,14 @@ export async function accordDuMembre(memberId: string): Promise<"f" | "m" | unde
  * [E2] Reconstruit `equipe` depuis la demande en base (accusé différé). Ligne absente ou erreur :
  * `undefined`, donc le texte actuel.
  */
-async function equipeDepuisLaDemande(submissionId: string): Promise<EquipeAccuse | undefined> {
+async function equipeDepuisLaDemande(
+  submissionId: string,
+  recueAt: Date,
+): Promise<EquipeAccuse | undefined> {
   try {
     const d = await prisma.teamMemberDemande.findUnique({
       where: { submissionId },
-      select: { memberId: true, rappelSouhaite: true, transmiseAt: true },
+      select: { memberId: true, rappelSouhaite: true, transmiseAt: true, informe: true },
     });
     if (!d) return undefined;
     const m = await prisma.teamMember.findUnique({
@@ -118,15 +125,32 @@ async function equipeDepuisLaDemande(submissionId: string): Promise<EquipeAccuse
     });
     if (!m || !m.firstName) return undefined;
     const a = accordDe({ categoryAnswers: m.categoryAnswers });
+    const informe = d.transmiseAt !== null;
+    // [DEM-1h] Le jour promis part de la réception de la demande, pas de l'envoi différé. La fenêtre
+    // de 4 h compte pour une demande AVEC coordonnées, transmise ou pas encore (jamais pour #17).
+    const rappelLe =
+      d.rappelSouhaite && (await fenetreRappelAllumee())
+        ? jourRappelEmail(instantRappelAxion(recueAt, d.informe === "avec_coordonnees"))
+        : undefined;
     return {
       prenom: m.firstName,
       ...(a === "f" || a === "m" ? { accord: a } : {}),
-      informe: d.transmiseAt !== null,
+      informe,
       rappelSouhaite: d.rappelSouhaite,
       depuis: depuisEmailEquipe(m.slug),
+      ...(rappelLe ? { rappelLe } : {}),
     };
   } catch {
     return undefined;
+  }
+}
+
+/** `equipe.fenetre_rappel` : illisible = éteint. */
+export async function fenetreRappelAllumee(): Promise<boolean> {
+  try {
+    return await interrupteurEquipeActif("equipe.fenetre_rappel");
+  } catch {
+    return false;
   }
 }
 
@@ -151,6 +175,7 @@ export async function envoyerAccuseDiffere(submissionId: string): Promise<boolea
       employeesCount: true,
       details: true,
       deletedAt: true,
+      submittedAt: true,
     },
   });
   if (!sub || sub.deletedAt) return false;
@@ -169,7 +194,9 @@ export async function envoyerAccuseDiffere(submissionId: string): Promise<boolea
   });
   const type = texte(details["unifiedType"]) ?? "autre";
   const identite = lireIdentiteDetails(details);
-  const equipe = details["equipe"] ? await equipeDepuisLaDemande(submissionId) : undefined;
+  const equipe = details["equipe"]
+    ? await equipeDepuisLaDemande(submissionId, sub.submittedAt ?? new Date())
+    : undefined;
   const res = await enqueueEmail(
     gabarit as EmailJobName,
     email,

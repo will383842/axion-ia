@@ -511,7 +511,8 @@ export async function lireDemande(
 
     const anterieures: FicheDemande["anterieures"] = [];
     const empreinte = s?.contactEmailHash ?? null;
-    if (empreinte || d.siren) {
+    const subsLues: string[] = [];
+    if (empreinte) {
       const filtreOu: Array<Record<string, unknown>> = [];
       if (empreinte) filtreOu.push({ contactEmailHash: empreinte });
       const subs = await db.submission.findMany({
@@ -525,8 +526,35 @@ export async function lireDemande(
         take: 10,
       });
       for (const x of subs) {
+        subsLues.push(x.id);
         anterieures.push({ type: "demande", quand: x.submittedAt, texte: x.companyName });
       }
+    }
+    if (d.siren) {
+      const memeSiren = await db.teamMemberDemande.findMany({
+        where: { siren: d.siren, id: { not: id }, creeAt: { lt: ligne.recueAt } },
+        select: { submissionId: true, creeAt: true },
+        orderBy: { creeAt: "desc" },
+        take: 10,
+      });
+      const dejaVues = new Set(subsLues);
+      const aLire = memeSiren.map((x) => x.submissionId).filter((x) => !dejaVues.has(x));
+      const noms = aLire.length
+        ? await db.submission.findMany({
+            where: { id: { in: aLire } },
+            select: { id: true, companyName: true },
+          })
+        : [];
+      const nomParId = new Map(noms.map((n) => [n.id, n.companyName]));
+      for (const x of memeSiren) {
+        if (dejaVues.has(x.submissionId)) continue;
+        anterieures.push({
+          type: "demande",
+          quand: x.creeAt,
+          texte: nomParId.get(x.submissionId) ?? "entreprise non indiquée",
+        });
+      }
+      anterieures.sort((a, b) => b.quand.getTime() - a.quand.getTime());
     }
     return { ligne, submissionId: d.submissionId, message, journal, anterieures };
   } catch (e) {

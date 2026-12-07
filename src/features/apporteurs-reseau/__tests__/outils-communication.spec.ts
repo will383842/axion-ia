@@ -11,6 +11,7 @@ import {
   signatureTexte,
   textesPublication,
   titreLinkedin,
+  textePageEnLigne,
   tousLesTextes,
   VISUELS,
 } from "../outils-communication";
@@ -80,5 +81,24 @@ describe("signature d'e-mail", () => {
     const html = signatureHtml(`<img src=x onerror=alert(1)>`, "m");
     expect(html).not.toContain("<img src=x");
     expect(html).toContain("&lt;img src=x onerror=alert(1)&gt;");
+  });
+});
+
+describe("[F2b] le texte « ma page est en ligne »", () => {
+  const ADRESSE = "https://axion-ia.com/fr/equipe/marie-lyon";
+
+  it.each(["m", "f"] as const)(
+    "accord %s : phrase, adresse, puis la mention contractuelle",
+    (a) => {
+      expect(textePageEnLigne(a, ADRESSE)).toBe(
+        `Ma page de présentation est en ligne sur le site d'Axion-IA.com : ${ADRESSE}\n${mention(a)}`,
+      );
+    },
+  );
+
+  it("figure dans la garde de vocabulaire, avec l'adresse d'exemple", () => {
+    for (const a of ["m", "f"] as const) {
+      expect(tousLesTextes()).toContain(textePageEnLigne(a, ADRESSE));
+    }
   });
 });

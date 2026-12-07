@@ -22,6 +22,7 @@ import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { apercuMasque } from "@/features/apporteurs-reseau/apercu-masque";
 import { lireChallengeDuMois } from "@/features/apporteurs-reseau/challenge-donnees";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
+import { annexesDeLEnvoiDuLien } from "@/features/apporteurs-reseau/documents-joints";
 import { urlDossierExemple } from "@/features/apporteurs-reseau/jeton";
 import type { ApercuLecteur } from "@/lib/email/apercu-lecteur";
 
@@ -92,6 +93,9 @@ export async function apercuContratApporteurAction(input: {
     // Challenge du mois : lu en base comme à l'envoi réel, pour que l'aperçu montre exactement
     // l'e-mail qui partira (bloc absent s'il n'y a aucun challenge publié en cours).
     const challenge = await lireChallengeDuMois();
+    // Annexes : les mêmes pièces et la même liste que l'envoi réel (verification.ts), sinon
+    // l'aperçu dit à tort « Aucune pièce jointe ».
+    const annexes = await annexesDeLEnvoiDuLien();
     const rendu = await apercuMasque(
       "apporteur-dossier-lien",
       "fr", // l'envoi réel part toujours en fr (apporteurs-reseau/envois.ts)
@@ -99,8 +103,10 @@ export async function apercuContratApporteurAction(input: {
         contactName: nom.split(" ")[0] ?? nom,
         dossierUrl: urlDossierExemple(),
         ...(challenge ? { challengeDuMois: challenge } : {}),
+        ...annexes.payload,
       },
       email,
+      annexes.attachments,
     );
     return {
       etat: "apercu",

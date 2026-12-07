@@ -231,8 +231,8 @@ function jourMois(d: Date): string {
 }
 
 /**
- * Où en est la page de chaque apporteur : au plus trois requêtes pour toute la liste (fiche,
- * refus, dernière invitation envoyée). Priorité : en ligne, retirée, à valider, aperçu en relecture,
+ * Où en est la page de chaque apporteur : au plus quatre requêtes pour toute la liste (fiche,
+ * refus, registre des invitations, repli sur les e-mails envoyés). Priorité : en ligne, retirée, à valider, aperçu en relecture,
  * photo à refaire, refus, invitée, pas invitée. Aucun état « ouvert » : aucun suivi de lecture.
  */
 export async function lirePagesEquipeDesApporteurs(
@@ -241,7 +241,7 @@ export async function lirePagesEquipeDesApporteurs(
   const sortie: Record<string, EtatColonnePage> = {};
   if (ids.length === 0) return sortie;
 
-  const [membres, refus, envois] = await Promise.all([
+  const [membres, refus, invitations, envois] = await Promise.all([
     tolerant(() =>
       prisma.teamMember.findMany({
         where: { apporteurReseauId: { in: ids } },
@@ -254,6 +254,15 @@ export async function lirePagesEquipeDesApporteurs(
         select: { apporteurId: true, annuleAt: true },
       }),
     ),
+    // [CON-2c] Registre des invitations (rang 0, mise en file réussie) : date de mise en file.
+    tolerant(() =>
+      prisma.teamPageInvitation.findMany({
+        where: { apporteurId: { in: ids }, rang: 0, resultat: "envoye" },
+        orderBy: { enfileeAt: "desc" },
+        select: { apporteurId: true, enfileeAt: true },
+      }),
+    ),
+    // Repli : invitations parties avant la table (aucune ligne de registre).
     tolerant(() =>
       prisma.emailLog.findMany({
         where: {
@@ -271,6 +280,9 @@ export async function lirePagesEquipeDesApporteurs(
   const fiche = new Map(membres.map((m) => [m.apporteurReseauId, m]));
   const refuse = new Set(refus.filter((r) => r.annuleAt === null).map((r) => r.apporteurId));
   const dernierEnvoi = new Map<string, Date>();
+  for (const i of invitations) {
+    if (!dernierEnvoi.has(i.apporteurId)) dernierEnvoi.set(i.apporteurId, i.enfileeAt);
+  }
   for (const e of envois) {
     if (e.entityId && e.sentAt && !dernierEnvoi.has(e.entityId)) {
       dernierEnvoi.set(e.entityId, e.sentAt);
