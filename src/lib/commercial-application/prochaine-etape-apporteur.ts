@@ -111,6 +111,10 @@ export function prochaineEtape(
       phrase = "Absent à l'échange : notez la suite.";
       bouton = { type: "ancre", libelle: "Noter le résultat", href: ANCRE_ECHANGE };
       break;
+    case "echange-reporte":
+      phrase = "Échange reporté : il reste à reprogrammer.";
+      bouton = { type: "ancre", libelle: "Voir l'échange", href: ANCRE_ECHANGE };
+      break;
     case "retenu-sans-contrat":
       phrase = "Retenu, mais aucun dossier n'est ouvert : le contrat n'est pas parti.";
       if (!ctx.peutEngager) {
