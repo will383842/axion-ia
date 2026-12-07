@@ -1449,7 +1449,7 @@ export function buildPersonJsonLd({
   name = FOUNDER.fullName,
   jobTitle,
   image,
-  sameAs = [...FOUNDER.profilsSociaux],
+  sameAs,
 }: PersonJsonLdInput) {
   if (PERSONA_SLUGS.has(slug)) {
     throw new Error(
@@ -1468,6 +1468,10 @@ export function buildPersonJsonLd({
    * convergent au lieu de continuer à diverger en silence.
    */
   const estLeFondateur = slug === FOUNDER.slug || slug === "will";
+  // Les profils sociaux du fondateur ne s'appliquent QU'AU fondateur : un autre auteur
+  // (ex. /blog/auteur/[slug]) ne reçoit aucun `sameAs` par défaut — ce serait lui prêter
+  // les comptes de quelqu'un d'autre.
+  const resolvedSameAs = sameAs ?? (estLeFondateur ? [...FOUNDER.profilsSociaux] : []);
   return {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -1478,7 +1482,7 @@ export function buildPersonJsonLd({
       ? founderUrl()
       : `${SITE_URL}/${locale}/${isFr ? "a-propos" : "about"}#${slug}`,
     image: resolvedImage,
-    sameAs,
+    ...(resolvedSameAs.length > 0 ? { sameAs: resolvedSameAs } : {}),
     worksFor: { "@id": `${SITE_URL}/#organization` },
     knowsAbout: [
       isFr ? "Intelligence artificielle opérationnelle" : "Operational AI",
