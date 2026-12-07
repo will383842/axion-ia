@@ -27,8 +27,6 @@ export interface HubEquipe {
   sections: SectionHub[];
   /** Fiches à placer sur la carte (publiées, `afficherSurCarte`, avec un lieu). */
   fichesCarte: FichePublique[];
-  /** Williams a une ligne facultative avec lieu : la carte doit alors accepter le dirigeant. */
-  williamsSurCarte: boolean;
   /** Personnes de l'`ItemList` JSON-LD : Williams + fiches INDEXABLES seulement. */
   indexables: Array<{ slug: string; estDirigeantPrincipal: boolean }>;
   /** Nombre de collaborateurs affichés (Manon n'est jamais comptée). */
@@ -47,14 +45,8 @@ export function fichesCarteDepuisPoints(points: ReadonlyArray<PointCarteMembre>)
   for (const p of points) {
     const departement = (p.departmentCode ?? "").trim();
     if (departement === "") continue;
-    const estWilliams = p.slug === SLUG_DIRIGEANT_PRINCIPAL;
-    if (estWilliams) {
-      // La ligne « williams » ne porte QUE le lieu : identité et contenu restent statiques.
-      const w = fichesStatiques().find((f) => f.estDirigeantPrincipal);
-      if (!w) continue;
-      out.push({ ...w, afficherSurCarte: true, departement });
-      continue;
-    }
+    // Williams n'a jamais de point (sa ligne éventuelle en base est ignorée).
+    if (p.slug === SLUG_DIRIGEANT_PRINCIPAL) continue;
     const ville = villePublique(p) ?? "";
     const f = fichePublique({
       slug: p.slug,
@@ -94,11 +86,9 @@ export function construireHubEquipe(
     }))
     .filter((s) => s.fiches.length > 0);
   const fichesCarte = fichesCarteDepuisPoints(points);
-  const williamsSurCarte = fichesCarte.some((f) => f.estDirigeantPrincipal);
   return {
     sections,
     fichesCarte,
-    williamsSurCarte,
     indexables: [
       ...statiques.map((f) => ({ slug: f.slug, estDirigeantPrincipal: f.estDirigeantPrincipal })),
       ...deLaBase

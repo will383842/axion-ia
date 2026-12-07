@@ -12,6 +12,7 @@ const m = vi.hoisted(() => ({
   alerte: vi.fn(),
   textes: vi.fn(),
   amelioration: vi.fn(),
+  similarite: vi.fn(),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({
@@ -24,7 +25,10 @@ vi.mock("@/features/apporteurs-reseau/alerte-telegram", () => ({
   alerterPageEquipeAttendRelecture: m.alerte,
 }));
 vi.mock("@/server/equipe/textes/lecture", () => ({ lireTextesEnVigueur: m.textes }));
-vi.mock("@/server/equipe/textes/demander", () => ({ lireEtatAmelioration: m.amelioration }));
+vi.mock("@/server/equipe/textes/demander", () => ({
+  lireEtatAmelioration: m.amelioration,
+  demanderSimilarite: m.similarite,
+}));
 
 import { empreinteTextes, validerApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 
@@ -64,6 +68,8 @@ describe("validerApercu", () => {
     expect(JSON.stringify(ev)).not.toContain("Bonjour");
     expect(m.alerte).toHaveBeenCalledTimes(1);
     expect(m.alerte).toHaveBeenCalledWith({ memberId: "f1", prenom: "Camille", nom: "Durand" });
+    // [DUP-1b] la ressemblance avec les autres pages est demandée au clic
+    expect(m.similarite).toHaveBeenCalledWith("f1", "apercu_valide");
   });
 
   it("(b) déjà a_valider : aucune seconde alerte, aucune écriture", async () => {
@@ -72,6 +78,7 @@ describe("validerApercu", () => {
     expect(m.updateMany).not.toHaveBeenCalled();
     expect(m.alerte).not.toHaveBeenCalled();
     expect(m.evenement).not.toHaveBeenCalled();
+    expect(m.similarite).not.toHaveBeenCalled();
   });
 
   it("(b bis) course : la mise à jour ne touche aucune ligne : pas d'alerte", async () => {

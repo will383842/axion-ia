@@ -7,8 +7,11 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { VisibleParGoogle } from "@/components/admin/collaborateurs/VisibleParGoogle";
+import { visibiliteDe } from "@/components/admin/collaborateurs/visibilite-de";
 import { ChiffresPage } from "@/components/admin/collaborateurs/ChiffresPage";
 import { prisma } from "@/lib/prisma";
 import { idSchema } from "@/lib/equipe/console/schemas";
@@ -48,12 +51,14 @@ export default async function CollaborateurPage({
     select: { id: true, action: true, actor: true, createdAt: true },
   });
   const information = await lireInformation(m.id);
-  const initial = ficheInitiale(m);
+  const similarite = (await lireSimilarites([m.id])).get(m.id) ?? null;
+  const initial = ficheInitiale(m, similarite);
   // Fiche v2 : textes section par section ; leur « Historique » remplace le « Journal » (CON-1b).
   const textes = m.questionnaireVersion === "v2" ? await chargerTextesConsole(m) : undefined;
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title={`Fiche : ${m.firstName}`} description={`Statut : ${m.status}`} />
+      {m.status !== "publie" ? <VisibleParGoogle visibilite={visibiliteDe(m)} /> : null}
       <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
       <InformationDemandes
         memberId={m.id}

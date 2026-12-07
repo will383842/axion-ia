@@ -200,7 +200,7 @@ describe("invitation — variante « offre »", () => {
       candidature: true,
       variante: 0,
     });
-    expect(r.subject).toBe("Votre candidature apporteur d'affaires chez Axion-IA est retenue");
+    expect(r.subject).toBe("Votre candidature apporteur d'affaires chez Axion-IA.com est retenue");
   });
 
   it("anglais : même structure", async () => {
@@ -208,7 +208,7 @@ describe("invitation — variante « offre »", () => {
       ...BASE,
       offreEmploi: OFFRE,
     });
-    expect(r.subject).toBe("Your application at Axion-IA: another proposal");
+    expect(r.subject).toBe("Your application at Axion-IA.com: another proposal");
     expect(texte(r.html)).toContain(OFFRE);
   });
 });

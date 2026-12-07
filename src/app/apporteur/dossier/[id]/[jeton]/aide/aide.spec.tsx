@@ -40,8 +40,13 @@ const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const JETON = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdE";
 const LIEN_AIDE = `/apporteur/dossier/${ID}/${JETON}/aide`;
 
-const page = async (id = ID, jeton = JETON) =>
-  renderToStaticMarkup(await AideApporteurPage({ params: Promise.resolve({ id, jeton }) }));
+const page = async (id = ID, jeton = JETON, sujet?: string) =>
+  renderToStaticMarkup(
+    await AideApporteurPage({
+      params: Promise.resolve({ id, jeton }),
+      searchParams: Promise.resolve(sujet === undefined ? {} : { sujet }),
+    }),
+  );
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -79,6 +84,13 @@ describe("la page d'aide", () => {
     expect(h.lireDossierParLien).not.toHaveBeenCalled();
   });
 
+  it("?sujet=page présélectionne « Ma page sur le site » ; une valeur inconnue est ignorée", async () => {
+    expect(await page(ID, JETON, "page")).toMatch(/<option value="page" selected/);
+    const inconnu = await page(ID, JETON, "n-importe-quoi");
+    expect(inconnu).not.toMatch(/<option value="[^"]*" selected/);
+    expect(await page()).not.toMatch(/<option value="[^"]*" selected/);
+  });
+
   it("les textes ne portent aucun mot interdit ni délai promis", () => {
     const tout = Object.values(T).join(" ");
     expect(tout).not.toMatch(/Grenoble|Aucun gain garanti|conférence/i);
@@ -111,6 +123,7 @@ describe("le formulaire", () => {
       "Mon contrat",
       "Une entreprise présentée",
       "Mes commissions",
+      "Ma page sur le site",
       "Autre",
     ]);
   });

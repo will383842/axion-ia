@@ -30,6 +30,8 @@ import {
 } from "@/server/actions/equipe/a-valider";
 
 export interface FicheInitiale {
+  /** [DUP-1b] Plus forte ressemblance relevée (0 à 1) : au-dessus du seuil, la fiche reste en noindex. */
+  similariteMax?: number | null;
   id?: string;
   /** `updatedAt` de la fiche chargée (ISO) : refus serveur si elle a changé entre-temps. */
   version?: string;
@@ -70,6 +72,12 @@ const liste = (s: string): string[] =>
 
 /** Message d'avertissement (role="alert") quand le lien personnel de retrait n'a pas pu être posé. */
 export function messageLienRetrait(statut: string): string {
+  if (statut === "email_page_en_ligne") {
+    return "Page en ligne. L'e-mail « Votre page est en ligne » est mis en file.";
+  }
+  if (statut === "email_page_en_ligne_echec") {
+    return "Page en ligne, mais l'e-mail « Votre page est en ligne » n'a pas pu être mis en file.";
+  }
   if (statut === "echec_envoi") {
     return (
       "Fiche publiée, mais l'e-mail contenant le lien de retrait n'a pas pu être mis en file d'envoi. " +
@@ -143,6 +151,7 @@ export function CollaborateurForm({
     linkedinUrl: f.linkedinUrl || null,
     linkedinConsentAt: f.consentLinkedin ? new Date(0) : null,
     websiteUrl: f.websiteUrl || null,
+    similariteMax: f.similariteMax ?? null,
   });
 
   const payload = () => ({

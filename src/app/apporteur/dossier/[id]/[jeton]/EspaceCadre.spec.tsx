@@ -62,6 +62,7 @@ const INTERDITS_ESPACE = [
 const CHEMINS: Record<Onglet, string> = {
   accueil: BASE,
   entreprises: `${BASE}/entreprises`,
+  mapage: `${BASE}/ma-page`,
   commissions: `${BASE}/mes-commissions`,
   stats: `${BASE}/stats`,
   challenge: `${BASE}/challenge`,
@@ -116,6 +117,7 @@ describe("ongletsVisibles", () => {
     expect(ongletsVisibles()).toEqual([
       "accueil",
       "entreprises",
+      "mapage",
       "commissions",
       "stats",
       "challenge",
@@ -124,12 +126,20 @@ describe("ongletsVisibles", () => {
       "aide",
     ]);
     h.commissions = false;
-    expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "challenge", "documents", "aide"]);
+    expect(ongletsVisibles()).toEqual([
+      "accueil",
+      "entreprises",
+      "mapage",
+      "challenge",
+      "documents",
+      "aide",
+    ]);
     h.commissions = true;
     h.challenges = false;
     expect(ongletsVisibles()).toEqual([
       "accueil",
       "entreprises",
+      "mapage",
       "commissions",
       "stats",
       "documents",
@@ -138,7 +148,7 @@ describe("ongletsVisibles", () => {
     ]);
     // Les deux interrupteurs éteints : ni commissions, ni stats, ni factures, ni challenge.
     h.commissions = false;
-    expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "documents", "aide"]);
+    expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "mapage", "documents", "aide"]);
   });
 });
 
@@ -151,6 +161,7 @@ describe("menu et onglets", () => {
         onglets: [
           "accueil",
           "entreprises",
+          "mapage",
           "commissions",
           "stats",
           "challenge",
@@ -162,7 +173,7 @@ describe("menu et onglets", () => {
       {
         commissions: false,
         challenges: true,
-        onglets: ["accueil", "entreprises", "challenge", "documents", "aide"],
+        onglets: ["accueil", "entreprises", "mapage", "challenge", "documents", "aide"],
       },
       {
         commissions: true,
@@ -170,6 +181,7 @@ describe("menu et onglets", () => {
         onglets: [
           "accueil",
           "entreprises",
+          "mapage",
           "commissions",
           "stats",
           "documents",
@@ -180,7 +192,7 @@ describe("menu et onglets", () => {
       {
         commissions: false,
         challenges: false,
-        onglets: ["accueil", "entreprises", "documents", "aide"],
+        onglets: ["accueil", "entreprises", "mapage", "documents", "aide"],
       },
     ];
 
@@ -238,6 +250,16 @@ describe("menu et onglets", () => {
     // L'un est la colonne d'ordinateur (dans l'aside), l'autre la barre du bas.
     expect(navs[0]?.closest("aside")?.tagName).toBe("ASIDE");
     expect(navs[1]).toBe(barreDuBas(doc));
+  });
+
+  it("(g) « Ma page » : colonne d'ordinateur, icône d'en-tête entre Factures et Aide, jamais dans la barre du bas", () => {
+    const doc = analyser(rendre());
+    const aside = [...doc.querySelectorAll("aside nav a")].map((a) => a.textContent?.trim());
+    expect(aside).toContain("Ma page");
+    expect(barreDuBas(doc).textContent).not.toContain("Ma page");
+    const icones = [...doc.querySelectorAll("header a")].map((a) => a.getAttribute("aria-label"));
+    expect(icones).toEqual(["Factures", "Ma page", "Aide"]);
+    expect(barreDuBas(doc).querySelectorAll("a")).toHaveLength(6);
   });
 
   it("(b bis) la barre du bas fige la liste exacte des onglets pour chaque combinaison", () => {
@@ -322,7 +344,9 @@ describe("titre, contenu et en-tête", () => {
       if (!entete) throw new Error("En-tête introuvable");
 
       // Factures suit « Mes commissions », Aide est toujours là, le challenge n'y paraît jamais.
-      const attendus: Onglet[] = c.commissions ? ["factures", "aide"] : ["aide"];
+      const attendus: Onglet[] = c.commissions
+        ? ["factures", "mapage", "aide"]
+        : ["mapage", "aide"];
       const liens = [...entete.querySelectorAll("a")];
       expect(
         liens.map((a) => a.getAttribute("href")),
@@ -508,7 +532,7 @@ describe("vue administrateur (contexte console)", () => {
   it("construit les liens des onglets depuis la base de la console", () => {
     const doc = analyser(rendreConsole());
     const hrefs = [...doc.querySelectorAll("aside nav a")].map((a) => a.getAttribute("href"));
-    expect(hrefs).toHaveLength(8);
+    expect(hrefs).toHaveLength(9);
     expect(hrefs[0]).toBe(BASE_CONSOLE);
     expect(hrefs.every((h) => h?.startsWith(BASE_CONSOLE))).toBe(true);
   });

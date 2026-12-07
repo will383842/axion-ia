@@ -104,15 +104,12 @@ describe("points de carte", () => {
     expect(f.every((x) => x.afficherSurCarte)).toBe(true);
   });
 
-  it("la ligne facultative « williams » ne porte que le lieu", () => {
-    const f = fichesCarteDepuisPoints([
-      point({ slug: "williams", category: "direction", firstName: "Intrus" }),
-    ]);
-    expect(f).toHaveLength(1);
-    expect(f[0]?.estDirigeantPrincipal).toBe(true);
-    expect(f[0]?.departement).toBe("69");
-    expect(f[0]?.nom).toBe("Williams Jullin");
-    expect(JSON.stringify(f[0])).not.toMatch(/Intrus/);
+  it("la ligne « williams » ne donne jamais de point", () => {
+    expect(
+      fichesCarteDepuisPoints([
+        point({ slug: "williams", category: "direction", firstName: "Intrus" }),
+      ]),
+    ).toEqual([]);
   });
 });
 
@@ -140,5 +137,22 @@ describe("sitemap", () => {
     const m = membresIndexablesEquipe([riche, pauvre, slugRefuse, ...reserves]);
     expect(m.map((x) => x.slug)).toEqual(["riche"]);
     expect(s).toEqual(m.map((x) => ({ slug: x.slug, lastModified: x.updatedAt })));
+  });
+});
+
+describe("[DUP-1b] plan du site et similarité", () => {
+  const riche = {
+    photoKind: "reelle",
+    photoConsentAt: new Date("2026-10-01"),
+    photoUrl256: "https://x/256.avif",
+    photoUrl1024: "https://x/1024.avif",
+    bioMd: "x".repeat(320),
+    skills: ["a", "b", "c"],
+    websiteUrl: "https://exemple.fr",
+  };
+  it("une fiche au-dessus du seuil est absente du plan du site ; en dessous, elle y reste", () => {
+    const proche = membre({ ...riche, slug: "proche", similariteMax: 0.31 });
+    const loin = membre({ ...riche, slug: "loin", similariteMax: 0.29 });
+    expect(fichesSitemapEquipe([proche, loin]).map((x) => x.slug)).toEqual(["loin"]);
   });
 });

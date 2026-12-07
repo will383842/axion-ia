@@ -342,6 +342,23 @@ export async function executerResiliation(
 }
 
 /**
+ * Vrai si la page du collaborateur a été en ligne puis retirée PAR la fin du contrat
+ * (`withdrawnBy = "fin_contrat"`, cf. `page-equipe-retrait.ts`). Ne lève jamais : en cas de doute, faux.
+ */
+async function pageRetireeAvecLeContrat(apporteurId: string): Promise<boolean> {
+  try {
+    const f = await prisma.teamMember.findUnique({
+      where: { apporteurReseauId: apporteurId },
+      select: { publishedAt: true, status: true, withdrawnBy: true },
+    });
+    return !!f && f.publishedAt != null && f.status === "retire" && f.withdrawnBy === "fin_contrat";
+  } catch (err) {
+    signalerErreurReseau("résiliation : état de la page", err);
+    return false;
+  }
+}
+
+/**
  * E-mail de prise d'effet. Idempotent : même clé de journal (`resiliation-effet-<id>`), et
  * `emailEffetEnvoyeAt` n'est posé que si l'envoi est parti. Appelé à la prise d'effet, puis chaque
  * jour par `renvoyerEmailsEffetManques` pour celui qui n'est pas parti. Ne lève jamais.
@@ -358,6 +375,7 @@ export async function envoyerEmailPriseEffet(
     });
     if (!a) return "non-envoye";
     const argent = await argentEnJeu(apporteurId);
+    const pageRetiree = await pageRetireeAvecLeContrat(apporteurId);
     const destinataire = decryptPii(a.email) ?? "";
     // Le lien est révoqué à la prise d'effet : aucun lien dans la charge, même avec de l'argent
     // en jeu (le versement ne dépend pas du lien ; le gabarit annonce la fin de l'accès).
@@ -369,6 +387,8 @@ export async function envoyerEmailPriseEffet(
         prenom: decryptPii(a.prenom) ?? "",
         effetLe: jourLong(effetLe),
         argentEnJeu: argent,
+        // Champ facultatif : un ancien worker l'ignore.
+        ...(pageRetiree ? { pageRetiree: true } : {}),
       },
       entityType: "ApporteurReseau",
       entityId: apporteurId,
