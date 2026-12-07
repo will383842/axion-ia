@@ -30,6 +30,7 @@ import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } fro
 import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
+import { garderSuppressionCandidat } from "./garde-suppression-candidat";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
 
 async function requireAdminWriteSession() {
@@ -495,39 +496,130 @@ export async function bulkUnarchiveSubmissionsAction(
 // suppression DÉFINITIVE reste l'effacement RGPD (`eraseSubmissionAction`,
 // super_admin, dans admin-submissions/actions.ts).
 
-export async function softDeleteSubmissionAction(id: string): Promise<{ ok: boolean }> {
+export type ResultatCorbeille = { ok: boolean; message?: string; avertissement?: string };
+
+/** Mise à la corbeille d'UNE fiche : partagée entre l'action unitaire et le lot. */
+async function mettreUneFicheALaCorbeille(userId: string, id: string): Promise<ResultatCorbeille> {
+  const decision = await garderSuppressionCandidat(id);
+  if (!decision.corbeillePermise) {
+    return { ok: false, message: decision.refus ?? "Corbeille refusée : archivez ce dossier." };
+  }
+  const avant = await prisma.submission.findUnique({
+    where: { id },
+    select: { contactEmail: true },
+  });
+  await prisma.$transaction([
+    prisma.submission.update({
+      where: { id },
+      data: { deletedAt: new Date(), needsAttention: false },
+    }),
+    // Trace SANS nom ni e-mail : seulement qui, quoi, quand (horodatage de la ligne).
+    prisma.activityLog.create({
+      data: {
+        adminUserId: userId,
+        action: "submission.trashed",
+        targetType: "submission",
+        targetId: id,
+        changes: {},
+      },
+    }),
+  ]);
+  // Une fiche à la corbeille ne doit plus recevoir les relances J+2 / J+7 programmées.
+  if (avant?.contactEmail) {
+    try {
+      const adresse = decryptPii(avant.contactEmail);
+      if (adresse) {
+        await annulerRelancesLeadApporteur(adresse, "Envoi annulé : fiche mise à la corbeille.");
+      }
+    } catch (err) {
+      Sentry.captureException(err, {
+        tags: { action: "softDeleteSubmissionAction", step: "annuler-relances" },
+      });
+    }
+  }
+  return decision.avertissement
+    ? { ok: true, avertissement: decision.avertissement }
+    : { ok: true };
+}
+
+function rafraichirApresCorbeille(): void {
+  revalidatePath(adminPath("fr", "contacts/messages"));
+  revalidatePath(adminPath("fr", "contacts/commercial"));
+  updateTag("admin:contacts-unread");
+  updateTag(INBOX_COUNTS_TAG);
+}
+
+export async function softDeleteSubmissionAction(id: string): Promise<ResultatCorbeille> {
+  let userId: string;
   try {
-    await requireAdminWriteSession();
+    userId = (await requireAdminWriteSession()).userId;
   } catch {
     return { ok: false };
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
-  await prisma.submission.update({
-    where: { id: parsed.data.id },
-    data: { deletedAt: new Date(), needsAttention: false },
-  });
-  revalidatePath(adminPath("fr", "contacts/messages"));
-  updateTag("admin:contacts-unread");
-  updateTag(INBOX_COUNTS_TAG);
-  return { ok: true };
+  const r = await mettreUneFicheALaCorbeille(userId, parsed.data.id);
+  if (r.ok) rafraichirApresCorbeille();
+  return r;
+}
+
+/** Corbeille en lot : même logique fiche par fiche, détail ok / refusé + raison. */
+export async function bulkCorbeilleCandidatsAction(ids: string[]): Promise<{
+  ok: boolean;
+  details: { id: string; ok: boolean; raison?: string; avertissement?: string }[];
+}> {
+  let userId: string;
+  try {
+    userId = (await requireAdminWriteSession()).userId;
+  } catch {
+    return {
+      ok: false,
+      details: ids.map((id) => ({ id, ok: false, raison: "Permission insuffisante." })),
+    };
+  }
+  const parsed = z.array(z.string().uuid()).min(1).max(100).safeParse(ids);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      details: ids.map((id) => ({ id, ok: false, raison: "Liste invalide (100 max)." })),
+    };
+  }
+  const details: { id: string; ok: boolean; raison?: string; avertissement?: string }[] = [];
+  for (const id of parsed.data) {
+    const r = await mettreUneFicheALaCorbeille(userId, id);
+    details.push({
+      id,
+      ok: r.ok,
+      ...(r.message ? { raison: r.message } : {}),
+      ...(r.avertissement ? { avertissement: r.avertissement } : {}),
+    });
+  }
+  if (details.some((d) => d.ok)) rafraichirApresCorbeille();
+  return { ok: details.every((d) => d.ok), details };
 }
 
 export async function restoreSubmissionAction(id: string): Promise<{ ok: boolean }> {
+  let userId: string;
   try {
-    await requireAdminWriteSession();
+    userId = (await requireAdminWriteSession()).userId;
   } catch {
     return { ok: false };
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
-  await prisma.submission.update({
-    where: { id: parsed.data.id },
-    data: { deletedAt: null },
-  });
-  revalidatePath(adminPath("fr", "contacts/messages"));
-  updateTag("admin:contacts-unread");
-  updateTag(INBOX_COUNTS_TAG);
+  await prisma.$transaction([
+    prisma.submission.update({ where: { id: parsed.data.id }, data: { deletedAt: null } }),
+    prisma.activityLog.create({
+      data: {
+        adminUserId: userId,
+        action: "submission.restored",
+        targetType: "submission",
+        targetId: parsed.data.id,
+        changes: {},
+      },
+    }),
+  ]);
+  rafraichirApresCorbeille();
   return { ok: true };
 }
 

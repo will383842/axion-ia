@@ -132,7 +132,14 @@ export function SubmissionRowActions({
     startTransition(async () => {
       const fd = new FormData();
       fd.set("id", id);
+      // Écran de confirmation complet (motif + mot) : lot suivant. D'ici là, le mot est demandé ici.
+      const mot = window.prompt(
+        "Effacement définitif, irréversible. Tapez EFFACER pour confirmer.",
+      );
+      if (mot === null) return;
+      fd.set("motif", "autre");
       fd.set("reason", "Suppression définitive depuis la corbeille (console admin).");
+      fd.set("mot", mot);
       const res = await eraseSubmissionAction({ ok: true }, fd);
       if (!res.ok) {
         setError(res.error);

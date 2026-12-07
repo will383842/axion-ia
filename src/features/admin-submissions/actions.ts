@@ -24,6 +24,13 @@ import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
 import { listSubmissions } from "./reads";
+import {
+  garderSuppressionCandidat,
+  LIBELLE_MOTIF,
+  MOT_CONFIRMATION,
+  MOTIFS_EFFACEMENT,
+  type MotifEffacement,
+} from "./garde-suppression-candidat";
 import { listerApporteursParEtape } from "@/features/commercial-application/liste-apporteurs-par-etape";
 import type { GroupeEtape } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SubmissionListResult } from "./reads";
@@ -199,7 +206,10 @@ export async function updateSubmissionAction(
 
 const eraseSubmissionSchema = z.object({
   id: z.string().uuid(),
-  reason: z.string().min(3).max(500),
+  /** Détail libre facultatif (obligatoire en pratique pour « Autre »). */
+  reason: z.string().max(500).optional(),
+  motif: z.enum(MOTIFS_EFFACEMENT),
+  mot: z.string(),
 });
 export type EraseSubmissionState = { ok: true } | { ok: false; error: string };
 
@@ -215,13 +225,72 @@ export async function eraseSubmissionAction(
   }
   const parsed = eraseSubmissionSchema.safeParse({
     id: formData.get("id"),
-    reason: formData.get("reason"),
+    reason: formData.get("reason") || undefined,
+    motif: formData.get("motif"),
+    mot: formData.get("mot") ?? "",
   });
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Champs invalides." };
+    return {
+      ok: false,
+      error: "Choisissez un motif (Test, Doublon, Demande de la personne, Autre).",
+    };
   }
+  if (parsed.data.mot.trim() !== MOT_CONFIRMATION) {
+    return { ok: false, error: `Tapez le mot ${MOT_CONFIRMATION} pour confirmer.` };
+  }
+  return effacerUneSubmission(session.user.id, parsed.data.id, motifComplet(parsed.data));
+}
 
+function motifComplet(d: { motif: MotifEffacement; reason?: string | undefined }): string {
+  return d.reason ? `${LIBELLE_MOTIF[d.motif]} : ${d.reason}` : LIBELLE_MOTIF[d.motif];
+}
+
+export type ResultatLot = {
+  ok: boolean;
+  details: { id: string; ok: boolean; raison?: string }[];
+};
+
+/** Effacement en lot : réservé super_admin, motif + mot EFFACER, même logique fiche par fiche. */
+export async function bulkEffacerCandidatsAction(
+  ids: string[],
+  motif: string,
+  mot: string,
+): Promise<ResultatLot> {
+  const session = await auth();
+  const refus = (raison: string): ResultatLot => ({
+    ok: false,
+    details: ids.map((id) => ({ id, ok: false, raison })),
+  });
+  if (!session?.user?.id) return refus("Permission insuffisante.");
+  if ((session.user as { role?: string }).role !== "super_admin") {
+    return refus("Effacement RGPD réservé super_admin.");
+  }
+  const m = z.enum(MOTIFS_EFFACEMENT).safeParse(motif);
+  const lot = z.array(z.string().uuid()).min(1).max(100).safeParse(ids);
+  if (!m.success || !lot.success)
+    return refus("Choisissez un motif et une liste valide (100 max).");
+  if (mot.trim() !== MOT_CONFIRMATION)
+    return refus(`Tapez le mot ${MOT_CONFIRMATION} pour confirmer.`);
+  const details: ResultatLot["details"] = [];
+  for (const id of lot.data) {
+    const r = await effacerUneSubmission(session.user.id, id, motifComplet({ motif: m.data }));
+    details.push(r.ok ? { id, ok: true } : { id, ok: false, raison: r.error });
+  }
+  return { ok: details.every((d) => d.ok), details };
+}
+
+/** Effacement d'UNE fiche (partagé entre l'action unitaire et le lot). Le seul `.delete(` du fichier. */
+async function effacerUneSubmission(
+  userId: string,
+  id: string,
+  reason: string,
+): Promise<EraseSubmissionState> {
+  const parsed = { data: { id, reason } };
   const ip = await getClientIp();
+  const decision = await garderSuppressionCandidat(id);
+  if (!decision.effacementPermis) {
+    return { ok: false, error: decision.refusEffacement ?? "Effacement refusé." };
+  }
 
   // 🔴 2026-09-19 — L'ADRESSE EN CLAIR, LUE AVANT D'EFFACER.
   //
@@ -288,7 +357,7 @@ export async function eraseSubmissionAction(
     const emailHash = await hashEmailForAudit(adresseClaire ?? sub.contactEmail);
     await tx.activityLog.create({
       data: {
-        adminUserId: session.user.id,
+        adminUserId: userId,
         action: "submission.erased",
         targetType: "submission",
         targetId: parsed.data.id,

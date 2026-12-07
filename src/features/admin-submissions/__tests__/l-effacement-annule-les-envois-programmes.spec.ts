@@ -35,6 +35,8 @@ vi.mock("@/lib/prisma", () => {
       },
     },
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
+    apporteurReseau: { findFirst: () => Promise.resolve(null), count: () => Promise.resolve(0) },
+    calendlyEvent: { count: () => Promise.resolve(0) },
   };
   return {
     prisma: {
@@ -75,7 +77,9 @@ const ID = "22222222-2222-4222-8222-222222222222";
 function formulaire(): FormData {
   const f = new FormData();
   f.set("id", ID);
+  f.set("motif", "demande_personne");
   f.set("reason", "Demande de la personne par e-mail");
+  f.set("mot", "EFFACER");
   return f;
 }
 
