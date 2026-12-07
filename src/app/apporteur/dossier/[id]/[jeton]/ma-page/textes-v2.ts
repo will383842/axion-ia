@@ -7,6 +7,24 @@ const JOUR_PARIS = new Intl.DateTimeFormat("fr-FR", {
 });
 
 export const TEXTES_MA_PAGE_V2 = {
+  retiree: "Votre page est retirée.",
+  retrait: {
+    titre: "Retirer ma page ?",
+    texte:
+      "Votre page sera retirée du site tout de suite, et votre photo publiée effacée. Vous pourrez en demander une nouvelle plus tard. Ce retrait n'a aucun effet sur votre contrat ni sur vos commissions. Les demandes déjà reçues par votre page restent dans votre espace.",
+    oui: "Oui, retirer ma page",
+    non: "Non, garder ma page",
+    oui_demande: "Oui, retirer ma demande",
+  },
+  enLigne: {
+    titre: "Votre page est en ligne.",
+    qrAlt: "QR code de votre page",
+    qrSvg: "Télécharger le QR code (SVG)",
+    qrPng: "Télécharger le QR code (image PNG)",
+    qrLigne: "Ce QR code mène directement à votre page. Il ne compte rien et ne suit personne.",
+    corriger: "Signaler une correction",
+    retirer: "Retirer ma page",
+  },
   intro:
     "Si vous le souhaitez, Axion-IA.com vous présente sur son site, dans la rubrique « Collaborateurs » : une page à votre prénom, avec votre photo et vos réponses. Elle est facultative. Avant toute mise en ligne, vous la voyez telle qu'elle sera publiée.",
   reprise: (date: Date) =>

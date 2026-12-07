@@ -221,7 +221,7 @@ export const COPY_DEMARRAGE = {
       "Votre contrat signé des deux parties est en pièce jointe. Vos documents à jour (fiche des commissions, livret d'accueil, guide de démarrage) sont dans votre espace : ",
     ficheLien: "Mes documents",
     pageEquipe:
-      "Vous pouvez demander votre page sur le site depuis votre espace, rubrique Ma page sur le site.",
+      "Si vous le souhaitez, vous pouvez créer votre page sur le site d'Axion-IA.com depuis votre espace, rubrique « Ma page ». Elle est facultative.",
   },
   presentationRecue: {
     subject: (e: string) =>

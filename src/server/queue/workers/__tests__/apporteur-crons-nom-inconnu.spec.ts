@@ -66,6 +66,7 @@ describe("🔴 apporteur-crons : la liste des noms connus est liée au type", ()
   it("la liste exportée couvre chaque `ApporteurCronJobType` (le typecheck casse si un type manque)", () => {
     expect([...NOMS_CONNUS].sort()).toEqual(
       [
+        "demandes-reprise",
         "emails-zoho-envoyes",
         "invitation-auto",
         "releve-mensuel",

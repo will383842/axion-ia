@@ -30,6 +30,7 @@ import { lienPageExemple } from "@/lib/equipe/page-exemple";
 import { lecteurPagesExemple } from "@/server/equipe/page-exemple-serveur";
 
 import { MaPageV2 } from "./MaPageV2";
+import { fabriquerQrPage } from "./qr-page";
 import { TEXTES_PAGE as T } from "./textes";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +65,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   if (!vue.eligible) {
     return (
       <EspaceCadre
-        actif="accueil"
+        actif="mapage"
         base={base}
         id={dossier.id}
         jeton={jeton}
@@ -86,6 +87,18 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
   if (await maPageV2Active()) {
     let vueV2 = await lireVuePageEquipeV2(dossier);
     const recherche = (await searchParams) ?? {};
+    if (vueV2.etat === "en_ligne" && vueV2.slug) {
+      return (
+        <MaPageV2
+          dossier={dossier}
+          jeton={jeton}
+          vue={vueV2}
+          recherche={recherche}
+          lienExemple=""
+          enLigne={await fabriquerQrPage(vueV2.slug)}
+        />
+      );
+    }
     // « Modifier mes réponses » : le formulaire, pré-rempli depuis la dernière réponse envoyée.
     if (
       recherche["modifier"] === "1" &&
@@ -135,7 +148,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
 
   return (
     <EspaceCadre
-      actif="accueil"
+      actif="mapage"
       base={base}
       id={dossier.id}
       jeton={jeton}

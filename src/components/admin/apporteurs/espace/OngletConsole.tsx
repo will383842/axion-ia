@@ -52,6 +52,7 @@ export function ongletOuvert(onglet: Onglet, d: DossierVue): boolean {
     case "aide":
       return true;
     case "entreprises":
+    case "mapage":
       return estSigneHorsRestreint(d);
     case "commissions":
       return mesCommissionsActive() && peutLireSesPieces(d);
@@ -84,6 +85,21 @@ export async function OngletConsole({
       return await VueAccueil({ dossier, contexte });
     case "entreprises":
       return await VueEntreprises({ dossier, contexte });
+    case "mapage":
+      return (
+        <EspaceCadre
+          actif="mapage"
+          base={base}
+          id={dossier.id}
+          prenom={dossier.prenom}
+          titre="Ma page"
+          contexte={contexte}
+        >
+          <p className="mt-4 text-[17px]">
+            La page de l&apos;apporteur se suit dans le bloc « Page équipe » de sa fiche.
+          </p>
+        </EspaceCadre>
+      );
     case "commissions": {
       const vue = await lireEspaceCommissions(
         { id: dossier.id, regimeTva: dossier.regimeTva },

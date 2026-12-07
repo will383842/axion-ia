@@ -145,9 +145,10 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 22 clés, toutes préfixées equipe.", () => {
+it("(10) 23 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(22);
+  expect(v.length).toBe(23);
+  expect(v).toContain("equipe.fenetre_rappel");
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
   expect(v).not.toContain("equipe.email_page_en_ligne");

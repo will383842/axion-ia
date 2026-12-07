@@ -25,7 +25,6 @@ vi.mock("@/lib/equipe/hub", () => ({
     sections: [{ categorie: { id: "apporteur", libellePluriel: "Collaborateurs" }, fiches: [] }],
     fichesCarte: [],
     indexables: [],
-    williamsSurCarte: false,
   }),
 }));
 
