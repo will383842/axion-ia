@@ -35,7 +35,7 @@ export interface BenefitJudgeVerdict {
 
 const JUDGE_SYSTEM_PROMPT = `Tu es un expert en marketing B2B pour des PME françaises. Tu évalues un contenu web écrit pour des entreprises (pas pour des développeurs).
 Évalue sur 4 critères (0-25 chacun) :
-1. BÉNÉFICE PERÇU : le chef d'entreprise non-tech comprend-il IMMÉDIATEMENT ce qu'il gagne ? (0=vague, 25=limpide, aucun chiffre non source)
+1. BÉNÉFICE PERÇU : le chef d'entreprise non-tech comprend-il IMMÉDIATEMENT ce qu'il gagne ? (0=vague, 25=limpide, aucun chiffre non sourcé)
 2. RÉSONANCE MÉTIER : le contenu parle-t-il le langage du client (pas de l'IA) ? (0=jargon tech, 25=vocabulaire métier pur)
 3. SCÉNARIO CONCRET : situation réelle avant/après clairement identifiable ? (0=abstrait, 25=narratif clair)
 4. CONFIANCE : traite-t-il au moins une objection de façon convaincante ? (0=aucune, 25=objection traitée cash)
