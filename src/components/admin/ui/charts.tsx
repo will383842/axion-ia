@@ -5,8 +5,10 @@
 // exclusivement par les jetons `--color-admin-*` (contrat anti-hex + charte).
 //
 // Specs de marque appliquées (référentiel dataviz) :
-//   - ligne 2 px, joints et bouts ronds ; aplat de série à ~10 % d'opacité ;
-//   - point terminal r=4 cerclé de 2 px de surface (lisible sur la ligne) ;
+//   - ligne 2 px (Sparkline) ; AdminCourbe : 3 px série 1, 2,5 px série 2 en pointillés,
+//     joints et bouts ronds ; aplat de série à ~10 % d'opacité ;
+//   - point terminal r=4 (Sparkline) / r=5 (AdminCourbe, carré de 10 px pour la série 2),
+//     cerclé de 2 px de surface (lisible sur la ligne) ;
 //   - barres ≤ 24 px, sommet arrondi 4 px, base CARRÉE sur la ligne de base ;
 //   - écart de 2 px entre barres adjacentes — l'air sépare, jamais un trait ;
 //   - grille/axes en gris discret, 1 px plein, jamais pointillé ;
@@ -91,6 +93,286 @@ export function Sparkline({
         }}
       />
     </svg>
+  );
+}
+
+export interface AdminCourbeSerie {
+  /** Nom court (« Clics »), repris par la légende et le texte alternatif. */
+  nom: string;
+  /** Valeurs ordonnées, la plus ancienne d'abord. Une valeur non finie crée une coupure. */
+  valeurs: ReadonlyArray<number>;
+}
+
+interface AdminCourbeProps {
+  /** Titre : première phrase du texte alternatif. */
+  titre: string;
+  /** Une ou deux séries. Les séries peuvent différer de longueur : le point i de
+   *  chaque série correspond à l'étiquette i (une série plus courte s'arrête plus tôt). */
+  series: ReadonlyArray<AdminCourbeSerie>;
+  /** Étiquettes de dates, une par point (« 5 oct. »). Première, médiane et dernière sont tracées. */
+  etiquettes?: ReadonlyArray<string>;
+  /** Deuxième série sur son propre axe (à droite) : pour des ordres de grandeur très différents. */
+  axeSecondaire?: boolean;
+  /** Mise en forme d'une valeur (axes, légende, texte alternatif). Défaut : nombre fr-FR. */
+  format?: (v: number) => string;
+  /** Texte de l'état vide. */
+  vide?: string;
+  className?: string;
+}
+
+const COURBE_L = 640;
+const COURBE_H = 260;
+const COURBE_X0 = 56;
+const COURBE_X1 = 584;
+const COURBE_Y0 = 24;
+const COURBE_Y1 = 212;
+
+const formatDefaut = (v: number): string => v.toLocaleString("fr-FR", { maximumFractionDigits: 1 });
+
+function estFini(v: number | undefined): v is number {
+  return typeof v === "number" && Number.isFinite(v);
+}
+
+/** Variation en % entre première et dernière valeur finies ; null si indéfinie (départ à 0). */
+function variationPct(valeurs: ReadonlyArray<number>): number | null {
+  const finies = valeurs.filter(estFini);
+  const premier = finies[0];
+  const dernier = finies[finies.length - 1];
+  if (premier === undefined || dernier === undefined || finies.length < 2 || premier === 0) {
+    return null;
+  }
+  return ((dernier - premier) / Math.abs(premier)) * 100;
+}
+
+function texteVariation(pct: number | null): string {
+  if (pct === null) return "variation non calculable";
+  const arrondi = Math.round(pct);
+  if (arrondi === 0) return "stable";
+  return `${arrondi > 0 ? "+" : "−"}${Math.abs(arrondi).toLocaleString("fr-FR")} % sur la période`;
+}
+
+/**
+ * Courbe d'évolution (clics / affichages…), 1 ou 2 séries.
+ *
+ * SVG pur rendu SERVEUR — aucun JavaScript client. Responsive par `viewBox`
+ * (largeur 100 %, hauteur auto, CLS nul). La série 1 est pleine (accent), la
+ * série 2 en pointillés (texte) : on distingue les deux sans la couleur.
+ * Texte alternatif = titre + dernière valeur + variation de chaque série.
+ * Sans donnée : un état vide explicite, jamais un axe nu.
+ */
+export function AdminCourbe({
+  titre,
+  series,
+  etiquettes = [],
+  axeSecondaire = false,
+  format = formatDefaut,
+  vide = "Aucune donnée sur la période.",
+  className,
+}: AdminCourbeProps): React.ReactElement {
+  const visibles = series.slice(0, 2);
+  const aDesPoints = visibles.some((s) => s.valeurs.some(estFini));
+  if (!aDesPoints) {
+    return (
+      <p
+        className={className}
+        role="status"
+        style={{
+          border: "1px dashed var(--color-admin-border-strong)",
+          borderRadius: "var(--radius-admin-xl)",
+          background: "var(--color-admin-surface-sunken)",
+          padding: "var(--space-admin-7)",
+          textAlign: "center",
+          color: "var(--color-admin-fg-soft)",
+        }}
+      >
+        <strong style={{ display: "block", color: "var(--color-admin-fg)" }}>{titre}</strong>
+        {vide}
+      </p>
+    );
+  }
+
+  const n = Math.max(...visibles.map((s) => s.valeurs.length), etiquettes.length, 2);
+  const x = (i: number): number => COURBE_X0 + (i / (n - 1)) * (COURBE_X1 - COURBE_X0);
+  const deux = visibles.length === 2 && axeSecondaire;
+
+  // Échelle par axe : de 0 (ou du minimum s'il est négatif) au maximum.
+  const echelle = (vals: ReadonlyArray<number>): { min: number; max: number } => {
+    const f = vals.filter(estFini);
+    const min = Math.min(0, ...f);
+    const max = Math.max(...f, min + 1);
+    return { min, max };
+  };
+  const echelleCommune = echelle(visibles.flatMap((s) => s.valeurs));
+  const echelles = visibles.map((s) => (deux ? echelle(s.valeurs) : echelleCommune));
+  const y = (v: number, e: { min: number; max: number }): number =>
+    COURBE_Y1 - ((v - e.min) / (e.max - e.min)) * (COURBE_Y1 - COURBE_Y0);
+
+  /** Segments continus : une valeur non finie coupe la ligne. */
+  const chemin = (vals: ReadonlyArray<number>, e: { min: number; max: number }): string => {
+    let d = "";
+    let enCours = false;
+    vals.forEach((v, i) => {
+      if (!estFini(v)) {
+        enCours = false;
+        return;
+      }
+      d += `${enCours ? "L" : "M"}${x(i).toFixed(1)},${y(v, e).toFixed(1)} `;
+      enCours = true;
+    });
+    return d.trim();
+  };
+
+  const resumes = visibles.map((s) => {
+    const finies = s.valeurs.filter(estFini);
+    const dernier = finies[finies.length - 1];
+    return {
+      nom: s.nom,
+      dernier: dernier === undefined ? null : dernier,
+      variation: variationPct(s.valeurs),
+    };
+  });
+  const alt = `${titre}. ${resumes
+    .map((r) =>
+      r.dernier === null
+        ? `${r.nom} : aucune valeur`
+        : `${r.nom} : dernière valeur ${format(r.dernier)}, ${texteVariation(r.variation)}`,
+    )
+    .join(". ")}.`;
+
+  const graduations = [0, 0.5, 1];
+  const posEtiquettes: Array<{ i: number; ancre: "start" | "middle" | "end" }> = [];
+  if (etiquettes.length > 0) {
+    const dernierI = etiquettes.length - 1;
+    posEtiquettes.push({ i: 0, ancre: "start" });
+    if (dernierI >= 2) posEtiquettes.push({ i: Math.round(dernierI / 2), ancre: "middle" });
+    if (dernierI >= 1) posEtiquettes.push({ i: dernierI, ancre: "end" });
+  }
+  const texteAxe = {
+    fill: "var(--color-admin-fg-soft)",
+    // viewBox de 640 affiché à ~360 px sur mobile (facteur ~0,56) : 16 donne ~9 px. La valeur utile
+    // vit de toute façon dans la légende textuelle, en CSS.
+    fontSize: 16,
+    fontFamily: "inherit",
+  } as const;
+
+  return (
+    <figure className={className} style={{ margin: 0 }}>
+      <svg
+        viewBox={`0 0 ${COURBE_L} ${COURBE_H}`}
+        role="img"
+        aria-label={alt}
+        style={{ display: "block", width: "100%", height: "auto" }}
+      >
+        {graduations.map((g) => {
+          const gy = COURBE_Y1 - g * (COURBE_Y1 - COURBE_Y0);
+          const e0 = echelles[0] as { min: number; max: number };
+          const e1 = echelles[1];
+          return (
+            <g key={g}>
+              <line
+                x1={COURBE_X0}
+                y1={gy}
+                x2={COURBE_X1}
+                y2={gy}
+                style={{ stroke: "var(--color-admin-border)", strokeWidth: 1 }}
+              />
+              <text x={COURBE_X0 - 8} y={gy + 4} textAnchor="end" style={texteAxe}>
+                {format(e0.min + g * (e0.max - e0.min))}
+              </text>
+              {deux && e1 ? (
+                <text x={COURBE_X1 + 8} y={gy + 4} textAnchor="start" style={texteAxe}>
+                  {format(e1.min + g * (e1.max - e1.min))}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+        {visibles.map((s, k) => {
+          const e = echelles[k] as { min: number; max: number };
+          const d = chemin(s.valeurs, e);
+          const dernierI = (() => {
+            for (let i = s.valeurs.length - 1; i >= 0; i--) if (estFini(s.valeurs[i])) return i;
+            return -1;
+          })();
+          const dernierV = dernierI >= 0 ? (s.valeurs[dernierI] as number) : 0;
+          return (
+            <g key={s.nom + String(k)}>
+              {d ? (
+                <path
+                  d={d}
+                  style={{
+                    fill: "none",
+                    stroke: k === 0 ? "var(--color-admin-accent)" : "var(--color-admin-fg)",
+                    strokeWidth: k === 0 ? 3 : 2.5,
+                    strokeDasharray: k === 0 ? undefined : "8 5",
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                  }}
+                />
+              ) : null}
+              {dernierI >= 0 ? (
+                // Point terminal : rond (série 1) ou carré (série 2), cerclé de surface.
+                k === 0 ? (
+                  <circle
+                    cx={x(dernierI)}
+                    cy={y(dernierV, e)}
+                    r={5}
+                    style={{
+                      fill: "var(--color-admin-accent)",
+                      stroke: "var(--color-admin-paper)",
+                      strokeWidth: 2,
+                    }}
+                  />
+                ) : (
+                  <rect
+                    x={x(dernierI) - 5}
+                    y={y(dernierV, e) - 5}
+                    width={10}
+                    height={10}
+                    style={{
+                      fill: "var(--color-admin-fg)",
+                      stroke: "var(--color-admin-paper)",
+                      strokeWidth: 2,
+                    }}
+                  />
+                )
+              ) : null}
+            </g>
+          );
+        })}
+        <line
+          x1={COURBE_X0}
+          y1={COURBE_Y1}
+          x2={COURBE_X1}
+          y2={COURBE_Y1}
+          style={{ stroke: "var(--color-admin-border-strong)", strokeWidth: 1 }}
+        />
+        {posEtiquettes.map(({ i, ancre }) => (
+          <text key={i} x={x(i)} y={COURBE_Y1 + 24} textAnchor={ancre} style={texteAxe}>
+            {etiquettes[i]}
+          </text>
+        ))}
+      </svg>
+      <figcaption
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          gap: "var(--space-admin-2) var(--space-admin-6)",
+          marginTop: "var(--space-admin-3)",
+          fontSize: "var(--text-admin-sm)",
+          color: "var(--color-admin-fg-soft)",
+        }}
+      >
+        {resumes.map((r, k) => (
+          <span key={r.nom + String(k)}>
+            <span aria-hidden="true">{k === 0 ? "● " : "■ "}</span>
+            {r.nom}
+            {k === 0 ? " (ligne pleine)" : " (pointillés)"} :{" "}
+            {r.dernier === null ? "indisponible" : format(r.dernier)}
+          </span>
+        ))}
+      </figcaption>
+    </figure>
   );
 }
 
