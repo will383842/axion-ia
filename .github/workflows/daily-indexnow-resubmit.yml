@@ -49,16 +49,30 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
 
+      # Le script importe `src/lib/indexnow.ts`, qui tire `src/env.ts` (@t3-oss/env-nextjs) :
+      # sans installation des dépendances, `tsx` échoue en ERR_MODULE_NOT_FOUND (chaque jour
+      # depuis le 21/11/2026). Même mise en place que les autres workflows du dépôt.
+      - uses: pnpm/action-setup@v5
+        with:
+          version: 10.33.4
+
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: pnpm
+
+      # Sans scripts : on n'a besoin ni du client Prisma ni d'un build pour ce script.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: Run re-submit
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
           NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://axion-ia.com' }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          # `src/env.ts` valide les secrets de production, absents d'un runner de cron.
+          SKIP_ENV_VALIDATION: "true"
         run: |
           set -euo pipefail
           if [ -z "${INDEXNOW_KEY:-}" ]; then
@@ -69,4 +83,4 @@ jobs:
             echo "::notice::DRY_RUN mode — INDEXNOW_KEY unset to log-only"
             unset INDEXNOW_KEY
           fi
-          npx tsx scripts/daily-indexnow-resubmit.ts
+          pnpm exec tsx scripts/daily-indexnow-resubmit.ts
