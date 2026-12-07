@@ -10,6 +10,7 @@ import { prisma } from "@/lib/prisma";
 import { SLUG_DIRIGEANT_PRINCIPAL } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 import { photoEnAttenteDeValidation } from "./photo-publique";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 
 export type { MembrePublic } from "./depuis-membre";
 
@@ -19,6 +20,8 @@ export function isStubDatabase(): boolean {
 }
 
 const SELECT_PUBLIC = {
+  // Lu pour retrouver la similarité de la fiche seulement ; retiré avant de rendre la fiche.
+  id: true,
   slug: true,
   category: true,
   firstName: true,
@@ -53,6 +56,7 @@ const SELECT_PUBLIC = {
 } as const;
 
 type LigneBrute = MembrePublic & {
+  id: string;
   apporteurReseauId: string | null;
   photoValideeAt: Date | null;
 };
@@ -62,8 +66,12 @@ type LigneBrute = MembrePublic & {
  * Tant qu'elle ne l'est pas, la fiche se rend avec l'avatar (aucun accord photo, aucune URL) ; le lien vers le
  * dossier et la date de validation ne sortent jamais d'ici.
  */
-function sansChampsDeValidation(l: LigneBrute): MembrePublic {
-  const { apporteurReseauId, photoValideeAt, ...membre } = l;
+function sansChampsDeValidation(
+  l: LigneBrute,
+  similarites: ReadonlyMap<string, number> = new Map(),
+): MembrePublic {
+  const { id, apporteurReseauId, photoValideeAt, ...reste } = l;
+  const membre: MembrePublic = { ...reste, similariteMax: similarites.get(id) ?? null };
   if (!photoEnAttenteDeValidation({ apporteurReseauId, photoValideeAt })) return membre;
   return {
     ...membre,
@@ -97,7 +105,9 @@ export function getPublishedMember(slug: string): Promise<MembrePublic | null> {
       where: { slug, ...PUBLIE },
       select: SELECT_PUBLIC,
     });
-    return m ? sansChampsDeValidation(m as unknown as LigneBrute) : null;
+    if (!m) return null;
+    const ligne = m as unknown as LigneBrute;
+    return sansChampsDeValidation(ligne, await lireSimilarites([ligne.id]));
   });
 }
 
@@ -130,7 +140,11 @@ export function listPublishedMembers(): Promise<MembrePublic[]> {
       select: SELECT_PUBLIC,
       orderBy: [{ sortOrder: "asc" }, { firstName: "asc" }],
     });
-    return (l as unknown as LigneBrute[]).map(sansChampsDeValidation);
+    const lignes = l as unknown as LigneBrute[];
+    // Une seule requête de plus pour toute la liste.
+    const similarites =
+      lignes.length > 0 ? await lireSimilarites(lignes.map((x) => x.id)) : new Map();
+    return lignes.map((x) => sansChampsDeValidation(x, similarites));
   });
 }
 

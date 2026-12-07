@@ -16,6 +16,7 @@ import { PrecisionsPageForm } from "@/components/admin/collaborateurs/Precisions
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
+import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import {
   BlocAmeliorationTextes,
   formaterDollars,
@@ -319,8 +320,10 @@ async function lire() {
       : await prisma.apporteurControleRegistre.findMany({
           where: { apporteurId: { in: dossiers } },
         });
+  // [DUP-1b] Une requête de plus pour toute la liste ; carte vide si `equipe.anti_doublon` est éteint.
+  const similarites = await lireSimilarites(membres.map((m) => m.id));
   return membres.map((m) => ({
-    m,
+    m: { ...m, similariteMax: similarites.get(m.id) ?? null },
     reponse: reponses.find((r) => r.memberId === m.id) ?? null,
     registre: controles.find((c) => c.apporteurId === m.apporteurReseauId) ?? null,
   }));

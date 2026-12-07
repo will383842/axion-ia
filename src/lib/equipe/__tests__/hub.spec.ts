@@ -142,3 +142,20 @@ describe("sitemap", () => {
     expect(s).toEqual(m.map((x) => ({ slug: x.slug, lastModified: x.updatedAt })));
   });
 });
+
+describe("[DUP-1b] plan du site et similarité", () => {
+  const riche = {
+    photoKind: "reelle",
+    photoConsentAt: new Date("2026-10-01"),
+    photoUrl256: "https://x/256.avif",
+    photoUrl1024: "https://x/1024.avif",
+    bioMd: "x".repeat(320),
+    skills: ["a", "b", "c"],
+    websiteUrl: "https://exemple.fr",
+  };
+  it("une fiche au-dessus du seuil est absente du plan du site ; en dessous, elle y reste", () => {
+    const proche = membre({ ...riche, slug: "proche", similariteMax: 0.31 });
+    const loin = membre({ ...riche, slug: "loin", similariteMax: 0.29 });
+    expect(fichesSitemapEquipe([proche, loin]).map((x) => x.slug)).toEqual(["loin"]);
+  });
+});
