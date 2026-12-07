@@ -12,6 +12,8 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
  * Même mot que `MOT_CONFIRMATION` de `dossier-client/suppression-manuelle.ts` (un spec le vérifie) :
@@ -33,13 +35,16 @@ export const LIBELLE_MOTIF: Readonly<Record<MotifEffacement, string>> = {
 };
 
 /** Client de lecture : le client Prisma global ou celui d'une transaction. */
-type ClientLecture = Pick<typeof prisma, "apporteurReseau" | "calendlyEvent" | "rendezVousSuivi">;
+type ClientLecture = Pick<
+  typeof prisma,
+  "apporteurReseau" | "calendlyEvent" | "rendezVousSuivi" | "submission"
+>;
 
 export const REFUS_DOSSIER_OUVERT = "Dossier apporteur ouvert : archivez la fiche";
 export const REFUS_RETENU = "Candidat retenu : archivez la fiche";
 
 export interface FaitsCandidat {
-  readonly dossier: { readonly statut: string; readonly numero: string } | null;
+  readonly dossier: { readonly statut: string } | null;
   readonly echangeAVenir: boolean;
   /** Un échange Calendly lié à la fiche porte la décision « retenu ». */
   readonly retenu: boolean;
@@ -54,10 +59,6 @@ export interface DecisionSuppression {
   readonly refusEffacement: string | null;
   /** Avertissement non bloquant (échange à venir). */
   readonly avertissement: string | null;
-}
-
-export function formaterNumeroDossier(rang: number): string {
-  return `AXI-APT-${String(rang).padStart(3, "0")}`;
 }
 
 /** Fonction pure : transforme les faits lus en décision. */
@@ -83,7 +84,7 @@ export function decider(faits: FaitsCandidat): DecisionSuppression {
       avertissement,
     };
   }
-  const refusEffacement = `Dossier ${faits.dossier.numero} : archivez-le, il ne se supprime pas ici.`;
+  const refusEffacement = "Dossier apporteur existant : archivez-le, il ne se supprime pas ici.";
   return {
     corbeillePermise: false,
     effacementPermis: false,
@@ -98,16 +99,26 @@ export async function lireFaitsCandidat(
   submissionId: string,
   client: ClientLecture = prisma,
 ): Promise<FaitsCandidat> {
-  const dossier = await client.apporteurReseau.findFirst({
-    where: { submissionId },
-    select: { statut: true, creeAt: true },
+  // Le dossier est unique par EMPREINTE d'adresse (`ouvrirDossierDepuisCandidature`) : une 2e
+  // candidature de la même personne n'y est pas reliée par `submissionId`. On cherche donc aussi
+  // par empreinte, calculée à la volée si la fiche n'en porte pas.
+  const sub = await client.submission.findUnique({
+    where: { id: submissionId },
+    select: { contactEmailHash: true, contactEmail: true },
   });
-  let numero = "";
-  if (dossier) {
-    // Pas de colonne de numéro : le rang de création fait foi (stable, les dossiers ne se suppriment pas).
-    const rang = await client.apporteurReseau.count({ where: { creeAt: { lte: dossier.creeAt } } });
-    numero = formaterNumeroDossier(Math.max(rang, 1));
+  let emailHash: string | null = sub?.contactEmailHash ?? null;
+  if (!emailHash && sub?.contactEmail) {
+    try {
+      const clair = decryptPii(sub.contactEmail)?.trim();
+      emailHash = clair ? hashEmailForLookup(clair) : null;
+    } catch {
+      emailHash = null;
+    }
   }
+  const dossier = await client.apporteurReseau.findFirst({
+    where: { OR: [{ submissionId }, ...(emailHash ? [{ emailHash }] : [])] },
+    select: { statut: true },
+  });
   const retenus = await client.rendezVousSuivi.count({
     where: { decision: "retenu", calendlyEvent: { linkedSubmissionId: submissionId } },
   });
@@ -115,7 +126,7 @@ export async function lireFaitsCandidat(
     where: { linkedSubmissionId: submissionId, status: "scheduled", startTime: { gt: new Date() } },
   });
   return {
-    dossier: dossier ? { statut: String(dossier.statut), numero } : null,
+    dossier: dossier ? { statut: String(dossier.statut) } : null,
     echangeAVenir: aVenir > 0,
     retenu: retenus > 0,
   };

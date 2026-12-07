@@ -25,9 +25,9 @@ vi.mock("@/lib/prisma", () => {
     },
     activityLog: { create: () => Promise.resolve({}) },
     apporteurReseau: {
-      findFirst: (a: { where: { submissionId: string } }) =>
+      findFirst: (a: { where: { OR: { submissionId?: string }[] } }) =>
         Promise.resolve(
-          dossierPour.has(a.where.submissionId) ? { statut: "signe", creeAt: new Date() } : null,
+          dossierPour.has(a.where.OR[0]?.submissionId ?? "") ? { statut: "signe" } : null,
         ),
       count: () => Promise.resolve(3),
     },
@@ -97,5 +97,18 @@ describe("bulkEffacerCandidatsAction", () => {
     expect(r.details[1]?.ok).toBe(false);
     expect(r.details[1]?.raison).toMatch(/archivez-le/);
     expect(del).toHaveBeenCalledTimes(1);
+  });
+  it("🔴 P4 : un id en double ne s'efface qu'une fois", async () => {
+    const r = await bulkEffacerCandidatsAction([A, A, B], "test", "EFFACER");
+    expect(r.details.map((d) => d.id)).toEqual([A, B]);
+    expect(del).toHaveBeenCalledTimes(2);
+  });
+  it("🔴 P4 : une fiche qui plante n'arrête pas le lot et rend sa propre raison", async () => {
+    del.mockRejectedValueOnce(new Error("base coupée"));
+    const r = await bulkEffacerCandidatsAction([A, B], "test", "EFFACER");
+    expect(r.ok).toBe(false);
+    expect(r.details[0]).toMatchObject({ id: A, ok: false });
+    expect(r.details[0]?.raison).toBeTruthy();
+    expect(r.details[1]).toEqual({ id: B, ok: true });
   });
 });

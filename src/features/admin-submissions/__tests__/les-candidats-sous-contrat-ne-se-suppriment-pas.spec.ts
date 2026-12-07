@@ -11,6 +11,7 @@ const echanges = vi.fn();
 const retenus = vi.fn();
 const lock = vi.fn();
 let deletedAt: Date | null = new Date();
+let hashFiche: string | null = null;
 const del = vi.fn();
 const logCreate = vi.fn();
 
@@ -25,11 +26,12 @@ vi.mock("@/lib/prisma", () => {
           details: {},
           ficheClientId: null,
           deletedAt,
+          contactEmailHash: hashFiche,
         }),
       delete: (...a: unknown[]) => del(...a),
     },
     activityLog: { create: (...a: unknown[]) => logCreate(...a) },
-    apporteurReseau: { findFirst: () => dossier(), count: () => rang() },
+    apporteurReseau: { findFirst: (a: unknown) => dossier(a), count: () => rang() },
     calendlyEvent: { count: () => echanges() },
     rendezVousSuivi: { count: () => retenus() },
     $queryRaw: (...a: unknown[]) => lock(...a),
@@ -49,7 +51,7 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
 }));
 
 import { eraseSubmissionAction } from "../actions";
-import { decider, formaterNumeroDossier } from "../garde-suppression-candidat";
+import { decider } from "../garde-suppression-candidat";
 
 const ID = "22222222-2222-4222-8222-222222222222";
 function form(extra: Record<string, string> = {}): FormData {
@@ -67,6 +69,7 @@ beforeEach(() => {
   retenus.mockResolvedValue(0);
   lock.mockResolvedValue([]);
   deletedAt = new Date();
+  hashFiche = null;
   rang.mockResolvedValue(12);
   echanges.mockResolvedValue(0);
   del.mockResolvedValue({});
@@ -74,20 +77,18 @@ beforeEach(() => {
 });
 
 describe("décision pure", () => {
-  it("numérote AXI-APT-0xx", () => {
-    expect(formaterNumeroDossier(7)).toBe("AXI-APT-007");
-  });
   it.each(["signe", "a_verifier", "resilie", "dossier_en_cours", "a_completer", "refuse"])(
     "🔴 %s : ni corbeille ni effacement (archiver seulement)",
     (statut) => {
       const d = decider({
-        dossier: { statut, numero: "AXI-APT-012" },
+        dossier: { statut },
         echangeAVenir: false,
         retenu: false,
       });
       expect(d.corbeillePermise).toBe(false);
       expect(d.effacementPermis).toBe(false);
       expect(d.refus).toBe("Dossier apporteur ouvert : archivez la fiche");
+      expect(String(d.refusEffacement)).not.toMatch(/AXI-APT|\d{3}/);
     },
   );
   it("🔴 retenu sans dossier : archiver seulement", () => {
@@ -109,10 +110,30 @@ describe("eraseSubmissionAction", () => {
       const r = await eraseSubmissionAction({ ok: true }, form());
       expect(r).toEqual({
         ok: false,
-        error: "Dossier AXI-APT-012 : archivez-le, il ne se supprime pas ici.",
+        error: "Dossier apporteur existant : archivez-le, il ne se supprime pas ici.",
       });
     }
     expect(del).not.toHaveBeenCalled();
+  });
+
+  it("🔴 P1 : 2e candidature de la même adresse, dossier signé relié à la 1re : effacement refusé", async () => {
+    hashFiche = "h".repeat(64);
+    // Le dossier n'est relié qu'à l'AUTRE fiche : il ne se trouve que par l'empreinte.
+    dossier.mockImplementation((a: { where: { OR: Record<string, unknown>[] } }) =>
+      Promise.resolve(
+        a.where.OR.some((c) => c["emailHash"] === "h".repeat(64)) ? { statut: "signe" } : null,
+      ),
+    );
+    const r = await eraseSubmissionAction({ ok: true }, form());
+    expect(r.ok).toBe(false);
+    expect(del).not.toHaveBeenCalled();
+  });
+
+  it("P1 : sans empreinte stockée, elle est recalculée depuis l'adresse", async () => {
+    hashFiche = null; // contactEmail du mock = « a » (décrypté tel quel)
+    await eraseSubmissionAction({ ok: true }, form());
+    const where = (dossier.mock.calls[0]?.[0] as { where: { OR: unknown[] } }).where;
+    expect(where.OR.length).toBe(2);
   });
 
   it("efface sans dossier", async () => {

@@ -286,9 +286,16 @@ export async function bulkEffacerCandidatsAction(
   const refusMotif = verifierMotif(m.data, detail);
   if (refusMotif) return refus(refusMotif);
   const details: ResultatLot["details"] = [];
-  for (const id of lot.data) {
-    const r = await effacerUneSubmission(session.user.id, id, { motif: m.data, detail });
-    details.push(r.ok ? { id, ok: true } : { id, ok: false, raison: r.error });
+  // Doublons écartés (un même id deux fois ne s'efface pas deux fois) ; un échec isolé
+  // n'interrompt pas le lot : chaque fiche rend son propre `{ id, ok, raison }`.
+  for (const id of new Set(lot.data)) {
+    try {
+      const r = await effacerUneSubmission(session.user.id, id, { motif: m.data, detail });
+      details.push(r.ok ? { id, ok: true } : { id, ok: false, raison: r.error });
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "bulkEffacerCandidatsAction" } });
+      details.push({ id, ok: false, raison: "Effacement impossible : réessayez." });
+    }
   }
   return { ok: details.every((d) => d.ok), details };
 }

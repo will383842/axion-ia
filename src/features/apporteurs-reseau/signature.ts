@@ -36,6 +36,7 @@ import { empreinte, rendreContratPdf, texteDuContrat, type ValeursContrat } from
 import { lireRegistre } from "./annuaire";
 import { pieceContratDeLAccuse } from "./documents-joints";
 import { enregistrerDeclarations, lireDossierParLien } from "./donnees";
+import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { jugerAdmission, LIBELLE_REFUS_ADMISSION } from "./regles";
 import { CONTRAT_VERSION_EN_SERVICE } from "./contrat-v2-9";
 import { alerterSignatureApporteur } from "./alerte-telegram";
@@ -214,6 +215,12 @@ export async function signerContrat(e: {
   });
   if (ecrit.count === 0) {
     return { ok: false, raison: "refus", message: LIBELLE_REFUS_SIGNATURE.non_modifiable };
+  }
+  // Une fiche candidate restée à la corbeille sort de la corbeille (best-effort : la signature est actée).
+  try {
+    await sortirCandidatDeLaCorbeille(prisma, dossier.id);
+  } catch (err) {
+    signalerErreurReseau("signature : fiche candidate non sortie de la corbeille", err);
   }
   // La signature est actée et le dossier est « à vérifier » : un échec de l'enregistrement des
   // déclarations ne doit ni faire voir une erreur à l'apporteur ni retarder l'alerte à Williams.
