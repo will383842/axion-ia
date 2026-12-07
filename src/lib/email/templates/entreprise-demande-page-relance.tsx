@@ -98,9 +98,7 @@ export function EntrepriseDemandePageRelanceEmail({ locale, payload }: Props) {
     >
       <Text style={emailStyles.paragraphStyle}>{`${salut} ${e.texte(quand)}`}</Text>
       <Text style={emailStyles.paragraphStyle}>{e.suite}</Text>
-      {etapeDe(p) === "j2" ? (
-        <Text style={emailStyles.paragraphStyle}>{c.question}</Text>
-      ) : null}
+      {etapeDe(p) === "j2" ? <Text style={emailStyles.paragraphStyle}>{c.question}</Text> : null}
       {id ? (
         <Text style={{ ...emailStyles.paragraphStyle, color: emailStyles.COLORS.textMuted }}>
           {c.reference(id)}
