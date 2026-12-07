@@ -47,7 +47,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE_FR = "Qui est Axion-IA.com ? Start-up française de l’IA en entreprise";
+const TITRE_FR = "Qui est Axion-IA ? Start-up française de l’IA en entreprise";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -605,12 +605,12 @@ export default async function About({ params }: Props) {
                 caption={
                   isFr
                     ? "La précision opérationnelle d'Axion-IA.com."
-                    : "Axion-IA.com's operational precision."
+                    : "Axion-IA's operational precision."
                 }
                 alt={
                   isFr
                     ? "Un homme casque audio sur les oreilles, penché sur une table, dessine un schéma au stylo sur une grande feuille"
-                    : "A maker at work, headphones on, sketching a diagram — Axion-IA.com's operational precision."
+                    : "A maker at work, headphones on, sketching a diagram — Axion-IA's operational precision."
                 }
               />
               <UnsplashCredit
