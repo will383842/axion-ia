@@ -57,6 +57,7 @@ export function isOfferOpen(
  * même si la ligne en base est encore `published`. À tenir aligné avec `next.config.ts` (test).
  */
 export const SLUGS_OFFRES_REDIRIGEES: readonly string[] = [
+  "responsable-qualite-qualiopi",
   "assistant-financements-qualiopi",
   "assistant-financements",
   "assistant-dossiers-financement-clients",

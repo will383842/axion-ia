@@ -27,6 +27,13 @@ vi.mock("@/server/content-gen/quality/controle-cas-io", () => ({
   slugsCasNonConformes: async () => casMasques.value,
 }));
 
+// Seul le slug « offre-ouverte » est explicitement ouvert (même mock que #3236) : tout autre
+// slug est un vivier et sort du plan carrières.
+vi.mock("@/lib/careers/offre-ouverte", () => ({
+  estOffreExplicitementOuverte: (slug: string) => slug === "offre-ouverte",
+  estOffreVivier: (slug: string) => slug !== "offre-ouverte",
+}));
+
 import sitemap from "../sitemap";
 import { GET as imagesBlog } from "../sitemap-images-blog.xml/route";
 import { GET as carrieres } from "../sitemap-carrieres.xml/route";
@@ -147,8 +154,25 @@ describe("plan carrières", () => {
     expect(urls.filter((u) => u.includes("/carrieres/")).length).toBe(1);
   });
 
-  it("les slugs redirigés sont bien redirigés par next.config.ts", () => {
+  it("un vivier (offre non explicitement ouverte) sort du plan, même publié et tier 1", async () => {
+    jobOfferFindMany.mockResolvedValue([
+      { ...base, slug: "offre-ouverte", status: "published" },
+      { ...base, slug: "offre-vivier", status: "published" },
+    ]);
+    const urls = locs(await (await carrieres()).text());
+    expect(urls).toContain(`${SITE_URL}/fr/carrieres/offre-ouverte`);
+    expect(urls).not.toContain(`${SITE_URL}/fr/carrieres/offre-vivier`);
+  });
+
+  it("SLUGS_OFFRES_REDIRIGEES égale EXACTEMENT les offres redirigées par next.config.ts", () => {
     const config = readFileSync(join(process.cwd(), "next.config.ts"), "utf8");
-    for (const slug of SLUGS_OFFRES_REDIRIGEES) expect(config).toContain(slug);
+    const redirigees = new Set<string>();
+    // Sources de la page d'une offre (ni `/postuler`, ni autre suffixe) : forme littérale ou groupe `:slug(a|b)`.
+    const re = /"(?:\/:locale\(fr\|en\))?\/carrieres\/(?::slug\(([^)]+)\)|([a-z0-9-]+))"/g;
+    for (const m of config.replace(/\s+/g, " ").matchAll(re)) {
+      if (m[1]) for (const s of m[1].split("|")) redirigees.add(s);
+      else redirigees.add(m[2]!);
+    }
+    expect([...redirigees].sort()).toEqual([...SLUGS_OFFRES_REDIRIGEES].sort());
   });
 });
