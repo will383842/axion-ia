@@ -28,7 +28,7 @@ import {
 import { peutOuvrirDossierApporteur } from "@/server/auth/habilitations";
 import { lireAvenantsDesApporteurs } from "@/features/apporteurs-reseau/avenant/console";
 import { lirePagesEquipeDesApporteurs } from "@/features/apporteurs-reseau/page-equipe-console";
-import { envoyerInvitationsSelectionFormulaire } from "@/server/actions/equipe/page-equipe-invitation-groupee";
+import { envoyerInvitationsSelectionFormAction } from "@/server/actions/equipe/page-equipe-invitation-groupee";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { euros } from "@/features/apporteurs-reseau/regles";
 import { gardePage } from "@/server/auth/garde-page";
@@ -322,7 +322,7 @@ export default async function ApporteursPage({ params, searchParams }: PageProps
         {groupe && lignes.length > 0 ? (
           <form
             id="invitation-groupee"
-            action={envoyerInvitationsSelectionFormulaire}
+            action={envoyerInvitationsSelectionFormAction}
             className="flex flex-col gap-[var(--space-admin-2)]"
           >
             <input type="hidden" name="adminPrefix" value={adminPrefix} />

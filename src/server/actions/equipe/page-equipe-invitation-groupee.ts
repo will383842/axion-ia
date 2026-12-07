@@ -46,7 +46,7 @@ export async function inviterSelectionAction(
 }
 
 /** Formulaire natif de la liste : cases `ids`, retour sur l'onglet avec le message dans l'adresse. */
-export async function envoyerInvitationsSelectionFormulaire(fd: FormData): Promise<void> {
+export async function envoyerInvitationsSelectionFormAction(fd: FormData): Promise<void> {
   const prefixe = String(fd.get("adminPrefix") ?? "");
   if (!/^[A-Za-z0-9_-]{1,80}$/.test(prefixe)) throw new Error("préfixe invalide");
   const retour = `/fr/${prefixe}/apporteurs?onglet=actifs`;
