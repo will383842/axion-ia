@@ -19,8 +19,21 @@ interface AdminBadgeProps {
   /** Pastille PLEINE : fond foncé et texte blanc (statut qui doit se lire de loin).
    *  Le ton « outline » n'a pas de version pleine : il garde son rendu. */
   plein?: boolean;
+  /** Forme géométrique devant le libellé (● rond, ▲ triangle, ■ carré, ○ cercle vide) :
+   *  l'état se lit sans la couleur. Décorative (`aria-hidden`) — le MOT du libellé
+   *  porte le sens pour les lecteurs d'écran. */
+  forme?: AdminBadgeForme;
   className?: string;
 }
+
+export type AdminBadgeForme = "rond" | "triangle" | "carre" | "cercle";
+
+const FORME_GLYPHE: Record<AdminBadgeForme, string> = {
+  rond: "●",
+  triangle: "▲",
+  carre: "■",
+  cercle: "○",
+};
 
 const TONE_PLEIN: Record<Exclude<AdminBadgeTone, "outline">, string> = {
   neutral: "admin-badge-plein--neutral",
@@ -48,6 +61,7 @@ export function AdminBadge({
   dot = false,
   pulse = false,
   plein = false,
+  forme,
   className,
 }: AdminBadgeProps): React.ReactElement {
   return (
@@ -69,6 +83,11 @@ export function AdminBadge({
             pulse && "motion-safe:animate-pulse",
           )}
         />
+      ) : null}
+      {forme ? (
+        <span aria-hidden="true" data-forme={forme}>
+          {FORME_GLYPHE[forme]}
+        </span>
       ) : null}
       {/* 🔴 Vu en production le 2026-08-05 : « Client AXI-CLI-004créé ». Ce
           conteneur est un flex : chaque nœud de texte devient un flex item
