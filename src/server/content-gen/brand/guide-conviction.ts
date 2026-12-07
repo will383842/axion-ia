@@ -1,0 +1,58 @@
+/**
+ * Consigne de CONVICTION ET DE CONCRET des générateurs (derrière `CONTENU_GUIDE_CONVICTION_V1`).
+ *
+ * Version condensée et publique : elle dit aux rédacteurs automatiques comment parler à un
+ * décideur (une tâche nommée, avant / après, des mots de dirigeant) sans rien inventer. Elle ne
+ * contient aucun fait interne, aucun nom de concurrent, aucun montant en chiffres (le prix passe
+ * par un jeton) et ne ferme aucun public.
+ *
+ * Module PUR. Interrupteur : la variable `CONTENU_GUIDE_CONVICTION_V1` doit valoir exactement
+ * « true ». Éteint, `avecConsigneConviction` rend le prompt tel quel : identique à l'existant.
+ *
+ * ⚠️ L'interrupteur est lu au DÉMARRAGE : les appelants calculent leurs prompts au chargement du
+ * module. Après tout changement de la variable, redémarrer le site ET le worker.
+ * Non branchés à cette couche (suite éventuelle) : `blog-from-rss`, `v7-phase8-shared` et
+ * `ville-hub-copy` n'appellent pas `avecConsigneConviction`.
+ */
+
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import { DUREE_RDV } from "@/content/offre";
+import { JETON_PRIX_JOURNEE_IA } from "@/server/content-gen/brand/consigne-prix";
+
+export type EnvGuideConviction = Readonly<Record<string, string | undefined>>;
+
+/** Marqueur du bloc : sert à l'idempotence (jamais deux fois dans un même prompt). */
+export const MARQUEUR_GUIDE_CONVICTION = "## CONVICTION ET CONCRET (GUIDE V1)";
+
+/** Interrupteur : la valeur doit être exactement « true ». */
+export function guideConvictionActif(env: EnvGuideConviction = process.env): boolean {
+  return env.CONTENU_GUIDE_CONVICTION_V1 === "true";
+}
+
+export const CONSIGNE_CONVICTION = `${MARQUEUR_GUIDE_CONVICTION}
+Ces règles complètent les précédentes ; les interdits restent absolus. En cas de contradiction sur le public visé ou le vocabulaire, ces règles priment ; les interdits et la règle de prix restent absolus.
+1. UNE TÂCHE NOMMÉE, AVANT / APRÈS : partez d'une tâche précise du métier du lecteur (relancer des impayés, résumer une réunion, trier des demandes) et dites ce qui change pour lui, avant puis après. Jamais un concept, jamais un outil seul.
+2. CE QUE LE LECTEUR GAGNE : du temps rendu, moins de tâches répétitives, des équipes plus efficaces, la main reprise sur son organisation. L'IA est le moyen, dit en mots de dirigeant.
+3. L'IA PRÉPARE, VOUS VALIDEZ : rien ne part sans l'accord de la personne. Écrivez-le ainsi.
+4. TOUS LES PUBLICS : TPE, PME, ETI, grands groupes, administrations et services de l'État, sans ordre de priorité. Visez UN public et UN secteur par contenu, avec leurs mots. Pour une grande organisation, parlez d'un site, d'un service ou d'une équipe.
+5. VOUVOIEMENT, phrases concrètes, aucun mot creux (révolution, disruptif, magique, puissant, innovant, sans effort).
+6. AUCUNE PREUVE INVENTÉE : n'écrivez que ce qui est dans les faits fournis. Vos preuves : la garantie écrite et ses conditions, le prix affiché, la méthode, le fondateur nommé, le Diagnostic IA gratuit, les sources publiques datées.
+7. AUCUN CHIFFRE SANS SOURCE : un chiffre n'apparaît que s'il vient des faits fournis ou d'une source nommée et datée. Un exemple de calcul est permis s'il est étiqueté « exemple ».
+8. AUCUNE PRESSION : ni urgence, ni rareté, ni « vous devez ».
+9. LE PREMIER PAS EST HUMAIN : un échange avec une personne (Diagnostic IA gratuit et facultatif, ${DUREE_RDV}, en visio ou par téléphone). Le paiement se fait sur devis écrit.
+10. DIVERSITÉ : jamais deux fois le même exemple. Variez la tâche (relances, comptes rendus, plannings, saisie de documents, réponses aux courriels, rendez-vous, rédaction, veille, recherche dans les documents, avis, dossiers, accueil, tri des demandes). Le devis n'est qu'un exemple parmi d'autres.
+FAITS À INSÉRER TELS QUELS (jamais retapés) : Axion-IA.com, start-up française fondée par Williams Jullin. Journée IA : dans vos locaux, partout en France, outre-mer compris ; audit le matin, formation l'après-midi sur vos dossiers ; prix ${JETON_PRIX_JOURNEE_IA} (une fois, HT, TVA en sus) ; garantie : ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} Pour tout autre prix : « sur devis ».
+VOCABULAIRE : écrivez « ce qui se fait tout seul » plutôt qu'« automatisation » ; « l'IA branchée sur vos outils » plutôt qu'« intégration » ; « un assistant qui s'occupe d'une tâche du début à la fin » plutôt qu'« agent » ; « la consigne donnée à l'outil » plutôt que « prompt » ; « un assistant qui répond à partir de vos documents » plutôt que « RAG » ; « un premier essai sur une seule tâche » plutôt que « POC » ; « une tâche précise de votre entreprise » plutôt que « cas d'usage » ; « les règles d'usage de l'IA, écrites avec votre équipe » plutôt que « gouvernance » ; « ce que ça vous rapporte, comparé à ce que ça coûte » plutôt que « ROI ». Un mot technique ne figure jamais dans un titre, un chapô ou un bouton ; dans le corps, une fois, expliqué.
+AVANT DE RENDRE : un lecteur comprend-il le changement concret en deux secondes ? Le texte resterait-il vrai pour n'importe quel autre prestataire (si oui, ajoutez un fait qui n'appartient qu'à Axion-IA.com : dans vos locaux, une seule journée, la garantie écrite, le prix affiché) ? Chaque affirmation a-t-elle sa preuve, sans promettre de résultat ?`;
+
+/**
+ * Ajoute la consigne à la fin d'un prompt. Idempotent. Éteint : rend `prompt` inchangé.
+ */
+export function avecConsigneConviction(
+  prompt: string,
+  env: EnvGuideConviction = process.env,
+): string {
+  if (!guideConvictionActif(env)) return prompt;
+  if (prompt.includes(MARQUEUR_GUIDE_CONVICTION)) return prompt;
+  return `${prompt}\n\n${CONSIGNE_CONVICTION}`;
+}
