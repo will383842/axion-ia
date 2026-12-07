@@ -10,6 +10,9 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
+import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
+import { paletteCarte } from "@/components/equipe/libelle-role";
+import type { FichePublique } from "@/lib/equipe";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
@@ -37,6 +40,7 @@ interface Contexte {
   prenom: string;
   accord: "f" | "m" | "n";
   titreComplet: string;
+  fiche: FichePublique;
 }
 
 /** La fiche publiée d'un collaborateur du réseau, ou `null` (interrupteur éteint compris). */
@@ -55,6 +59,7 @@ async function lireContexte(locale: string, slug: string): Promise<Contexte | nu
       prenom: publique.nom,
       accord: publique.accord,
       titreComplet: `Écrire à ${titreFiche(publique)}`,
+      fiche: publique,
     };
   } catch {
     return null;
@@ -78,6 +83,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: `/equipe/${slug}` },
   });
   return { ...meta, title: { absolute: titreDe(c) }, robots: { index: false, follow: true } };
+}
+
+/**
+ * Photo carrée du rappel : `<picture>` sur les variantes à adresse lisible, sans `next/image` (ce composant
+ * client ajouterait plusieurs Ko à la route) ; sans photo consentie : avatar à initiales.
+ */
+function PortraitRappel({ fiche }: { fiche: FichePublique }) {
+  const photo =
+    fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
+      ? fiche.photo
+      : null;
+  const v = photo?.variantes;
+  if (!photo || !v) {
+    return (
+      <AvatarInitiales
+        initiales={fiche.initiales}
+        nom={fiche.nom}
+        categorie={fiche.categorie}
+        decoratif
+      />
+    );
+  }
+  return (
+    <picture>
+      <source type="image/avif" srcSet={v.carre256Avif} />
+      <source type="image/webp" srcSet={v.carre256} />
+      <img
+        src={v.carre256}
+        width={256}
+        height={256}
+        alt=""
+        decoding="async"
+        loading="lazy"
+        className="h-full w-full object-cover"
+      />
+    </picture>
+  );
 }
 
 export default async function SousPageContactCollaborateur({ params }: Props) {
@@ -114,6 +156,15 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
         />
       </Container>
       <Container className="max-w-2xl py-10 sm:py-14">
+        <div
+          data-palette={paletteCarte(c.fiche)}
+          className="bg-sand mb-8 flex items-center gap-4 rounded-3xl p-4 data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
+        >
+          <div className="bg-paper h-20 w-20 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-2xl">
+            <PortraitRappel fiche={c.fiche} />
+          </div>
+          <p className="text-fg text-base leading-snug font-medium">{titreFiche(c.fiche)}</p>
+        </div>
         <h1
           className="text-fg text-3xl leading-tight font-medium tracking-tight sm:text-4xl"
           style={{ fontFamily: "var(--font-serif)" }}
