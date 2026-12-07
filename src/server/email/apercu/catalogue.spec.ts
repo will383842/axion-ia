@@ -180,6 +180,8 @@ describe("le catalogue décrit le code réel", () => {
       // F1a : sans émetteur avant PUB-1b.
       "apporteur-page-en-ligne",
       "cancellation-confirmed-by-user",
+      // E7a : sans émetteur avant E7b.
+      "entreprise-demande-page-relance",
       "force-majeure-notice",
       "newsletter-confirm-optin",
       "payment-failed",

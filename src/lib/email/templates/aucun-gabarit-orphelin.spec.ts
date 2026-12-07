@@ -138,6 +138,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
         "equipe-questionnaire-invitation",
         "equipe-page-en-ligne",
         "apporteur-page-invitation",
+        // E7a : libellé de la file d'envoi, exigé par le type avant l'émetteur (E7b).
+        "entreprise-demande-page-relance",
         "apporteur-page-precisions",
         "apporteur-page-en-ligne",
       ],
@@ -154,6 +156,8 @@ describe("registre des gabarits — les dormants sont vraiment dormants", () => 
       "src/server/email/verdict-envoi.ts": [
         "apporteur-invitation-relance",
         "apporteur-page-invitation",
+        // E7a : classé en sollicitation (opposition) avant que son émetteur (E7b) n'existe.
+        "entreprise-demande-page-relance",
       ],
       "src/lib/commercial-application/relance-invitation.ts": ["apporteur-invitation-relance"],
     };
