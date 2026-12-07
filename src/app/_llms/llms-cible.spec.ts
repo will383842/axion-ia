@@ -17,13 +17,22 @@ vi.mock("@/lib/seo", async (importOriginal) => {
   return { ...actual, SITE_URL: "https://axion-ia.com" };
 });
 
-const h = vi.hoisted(() => ({ videos: [] as unknown[], articles: [] as unknown[] }));
+const h = vi.hoisted(() => ({
+  videos: [] as unknown[],
+  articles: [] as unknown[],
+  collab: [] as Array<{ slug: string; titre: string; genre: "collaboratrice" | "collaborateur" }>,
+}));
 vi.mock("@/server/videos/lecture", () => ({ videosPubliees: async () => h.videos }));
 // Blog : ni Prisma ni le vrai builder du sitemap. 30 articles réalistes, avec résumés, sont
 // servis ; la vraie `sectionBlogLlms` (bornes, format, filtre) reste celle testée.
 vi.mock("@/app/_llms/blog", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/app/_llms/blog")>();
   return { ...actual, articlesBlogPourLlms: async () => h.articles };
+});
+// Collaborateurs (LLMS-1) : liste simulée ; la vraie section reste testée. Vide par défaut = interrupteur éteint.
+vi.mock("@/app/_llms/collaborateurs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/app/_llms/collaborateurs")>();
+  return { ...actual, collaborateursPourLlms: async () => h.collab };
 });
 vi.mock("@/server/reviews/presence", () => ({ avisPublies: async () => false }));
 // Images phares : toute la liste servie (cas le plus long), la vraie section reste testée.
@@ -91,6 +100,7 @@ const ARTICLES_BLOG = Array.from({ length: 30 }, (_, i) => {
 beforeEach(() => {
   h.videos = [];
   h.articles = ARTICLES_BLOG;
+  h.collab = [];
 });
 
 /** La ligne du Tour France IA reste celle de `main` (décision en attente) : hors contrôle. */
@@ -168,6 +178,32 @@ describe("1. Structure : présentation officielle en tête, sections dans l'ordr
     h.videos = [uneVideo({})];
     const titres = titresH2(await lireLlms());
     expect(titres).toEqual([...SECTIONS_LLMS.slice(0, -1), "Vidéos", "Optional"]);
+  });
+
+  it("llms.txt : avec un collaborateur, « Collaborateurs du réseau » se glisse juste après « Qui sommes-nous, contact »", async () => {
+    h.collab = [
+      { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
+    ];
+    const titres = titresH2(await lireLlms());
+    const sans = [...SECTIONS_LLMS];
+    const i = sans.indexOf("Qui sommes-nous, contact") + 1;
+    expect(titres).toEqual([...sans.slice(0, i), "Collaborateurs du réseau", ...sans.slice(i)]);
+    const lignes = section(await lireLlms(), "Collaborateurs du réseau")
+      .split("\n")
+      .filter((l) => l.startsWith("- ["));
+    for (const l of lignes) expect(l).toMatch(LIEN_NORME);
+    expect(lignes.join("\n")).toContain("(https://axion-ia.com/fr/equipe/camille):");
+  });
+
+  it("llms-full.txt : la section se glisse entre « Qui sommes-nous, contact » et « Actualités IA »", async () => {
+    h.collab = [
+      { slug: "camille", titre: "Camille, collaboratrice Axion-IA.com", genre: "collaboratrice" },
+    ];
+    const titres = titresH2(await lireFull());
+    const i = titres.indexOf("Collaborateurs du réseau");
+    expect(i).toBeGreaterThan(-1);
+    expect(titres[i - 1]).toBe("Qui sommes-nous, contact");
+    expect(titres[i + 1]).toBe("Actualités IA");
   });
 
   it("blog : llms.txt = 12 articles, résumés ≤ 80 caractères, renvois ; llms-full.txt = tous", async () => {
