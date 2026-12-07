@@ -1,8 +1,8 @@
 # ADR 0081 — H7 : alléger le HTML servi aux robots d'exploration
 
-- **Statut** : **PROPOSÉ** — accord de principe de Williams pour H7 (allégement des pages pour l'exploration Google), **à condition de ne dégrader AUCUN seuil Web Vitals** (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Chaque PR du plan reste soumise à cette condition ; le lot L1 (`inlineCss`) demande une validation explicite après mesure.
+- **Statut** : **PROPOSÉ** — accord de principe de Will pour H7 (allégement des pages pour l'exploration Google), **à condition de ne dégrader AUCUN seuil Web Vitals** (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Chaque PR du plan reste soumise à cette condition ; le lot L1 (`inlineCss`) demande une validation explicite après mesure.
 - **Date** : 2026-12-07
-- **Auteur** : Claude (concepteur Opus), sous mandat de Williams
+- **Auteur** : Claude (concepteur Opus), sous mandat de Will
 - **Référence** : plan privé `seo-outil/H-exploration-robots.md` (lot H7) ; plan d'exécution `docs/plans/h7-plan-execution.md` ; mesures brutes `docs/mesures/2026-12-07-h7-poids-html-avant.jsonl` ; `next.config.ts` (`experimental.inlineCss`) ; doc Next `node_modules/next/dist/docs/01-app/03-api-reference/05-config/01-next-config-js/inlineCss.md`.
 - **Aucun code n'est modifié par cet ADR.**
 
@@ -89,7 +89,7 @@ Alléger le HTML par **six petites PR indépendantes**, chacune mesurée avant/a
 
 - **Octets** (L0 à L5) : une passe du script de L0 sur le build de la PR, comparée à `main`. Le cliquet de Gate B est abaissé **dans la PR qui fait le gain** (seuil aligné d'abord, blocage ensuite).
 - **Temps** (L1 seulement, et L2 par prudence) : lecture du `lhci` post-déploiement **desktop (2 passes) et mobile (3 passes, médiane)** sur les **deux** déploiements qui précèdent et les **deux** qui suivent ; RUM `/api/vitals` p75 sur 7 jours avant / 7 jours après.
-- **Retour arrière immédiat de L1** si l'un de ces signaux se produit : une assertion `error` nouvelle du `lhci` post-déploiement sur deux déploiements consécutifs ; LCP RUM p75 > 1 800 ms ou en hausse de plus de 10 % ; CLS RUM p75 > 0 ; INP RUM p75 > 100 ms (150 ms sur `/appel`) alors qu'il ne l'était pas.
+- **Retour arrière immédiat de L1** si l'un de ces signaux se produit : une assertion `error` nouvelle du `lhci` post-déploiement sur deux déploiements consécutifs ; LCP RUM p75 > 1 800 ms ou en hausse de plus de 10 % ; CLS RUM p75 > 0 ; INP RUM p75 > 100 ms (150 ms sur `/appel`) alors qu'il ne l'était pas ; **TBT** : médiane mobile post-déploiement (`lighthouserc.postdeploy.mobile.json`, 3 runs) au-dessus du cliquet actuel de 950 ms, ou en hausse de plus de 10 % sur la ligne de base de deux déploiements avant L1.
 
 ## 5. Risques
 
@@ -106,7 +106,7 @@ Alléger le HTML par **six petites PR indépendantes**, chacune mesurée avant/a
 
 ## 6. Retour arrière
 
-Chaque lot est une PR autonome qui se défait par `git revert` puis le créneau de mise en ligne suivant (12 h / 17 h / 22 h, ou `gh workflow run` sur demande de Williams). L1 se défait en remettant `inlineCss: true` (une ligne) ; le cliquet de Gate B relevé dans la même PR de retour. Aucun lot ne touche la base, le worker ou un contrat app↔worker : la fenêtre app/worker ne s'applique pas.
+Chaque lot est une PR autonome qui se défait par `git revert` puis le créneau de mise en ligne suivant (12 h / 17 h / 22 h, ou `gh workflow run` sur demande de Will). L1 se défait en remettant `inlineCss: true` (une ligne) ; le cliquet de Gate B relevé dans la même PR de retour. Aucun lot ne touche la base, le worker ou un contrat app↔worker : la fenêtre app/worker ne s'applique pas.
 
 ## 7. Conséquences
 

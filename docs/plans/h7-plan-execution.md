@@ -1,7 +1,7 @@
 # H7 — Plan d'exécution : alléger le HTML (ADR 0081)
 
 - **Décision** : `docs/adr/0081-h7-allegement-html.md` (mesures avant, causes, risques, retour arrière).
-- **Condition de Williams** : aucun seuil Web Vitals dégradé (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Tout dépassement = STOP & ASK Williams.
+- **Condition de Will** : aucun seuil Web Vitals dégradé (LCP ≤ 1 800 ms, INP ≤ 100 ms, CLS = 0, TBT ≤ 150 ms, First Load JS ≤ 75 KB gz ; `/appel` 110 KB). Tout dépassement = STOP & ASK Will.
 - **Mesures avant** : `docs/mesures/2026-12-07-h7-poids-html-avant.jsonl` (commit `d39de871`, rendu local validé contre la prod à < 1 % sur l'accueil).
 - **Règles communes à toutes les PR** :
   - une PR par lot, **ouverte en brouillon**, passée « prête » une seule fois en fin de lot (AGENTS.md, CI-LOT1) ;
@@ -62,6 +62,8 @@ Mesures avant de référence (Ko décompressés) : accueil 968 ; formations 1 10
 - E2E existants + captures Playwright des 13 pages de référence et de 3 écrans console / apporteur / formateur : comparaison visuelle avant/après (aucune différence attendue).
 - Script de diff des classes : extraire les classes de `.next/static/css/*` avant/après et vérifier que chaque classe retirée n'apparaît dans **aucun** HTML des URL de référence.
 
+**Preuve exigée dans la PR L2** : la taille de la feuille globale (`.next/static/css`) avant/après, mesurée sur le build — pas seulement un test qui lit le source (la syntaxe `@source not "./*/(admin)/**"` est à prouver : mêmes parenthèses nues que le piège `size-limit` de l'ADR 0049, où un motif faux exclut zéro fichier sans bruit).
+
 **Mesure** : taille de la feuille globale (`.next/static/css`) avant/après ; poids HTML des URL de référence (attendu −120 Ko chacune) ; cliquets L0 abaissés.
 
 **Web Vitals** : favorable ou nul (moins de CSS à analyser). Lecture `lhci` post-déploiement sur 2 déploiements par prudence. **Retour arrière** : revert.
@@ -102,7 +104,7 @@ Mesures avant de référence (Ko décompressés) : accueil 968 ; formations 1 10
 - `src/app/[locale]/layout.tsx` : le graphe du layout émet, hors accueil et `/a-propos`, une forme **compacte** (`Organization` avec `@id`, `name`, `url`, `logo` ; `WebSite` avec `@id`, `url`, `name`, `publisher: {"@id": …}`) ; la forme complète (adresse, `vatID`, `hasCredential`, `sameAs`, `SiteNavigationElement`…) est émise par `src/app/[locale]/page.tsx` et `src/app/[locale]/a-propos/page.tsx`. Le layout ne connaît pas la route : la forme complète part **des pages**, le layout ne garde que la forme compacte.
 - `src/lib/seo` : `buildOrganizationJsonLd({ forme: "complete" | "reference" })`.
 - `src/app/[locale]/page.tsx` (ou `_accueil/*`) : le graphe `ImageObject` (15 Ko) réduit aux images effectivement visibles au-dessus du pli et à l'image principale.
-- `src/app/[locale]/faq/page.tsx` : la `FAQPage` du hub (60 Ko) réduite aux questions mises en avant ; les autres restent portées par leur fiche `/faq/<slug>` (qui garde sa propre `FAQPage`) et par l'`ItemList` du hub. **Décision R3 / Williams** si un doute GEO.
+- `src/app/[locale]/faq/page.tsx` : la `FAQPage` du hub (60 Ko) réduite aux questions mises en avant ; les autres restent portées par leur fiche `/faq/<slug>` (qui garde sa propre `FAQPage`) et par l'`ItemList` du hub. **Décision R3 / Will** si un doute GEO.
 
 **Tests de garde**
 
@@ -142,7 +144,7 @@ Mesures avant de référence (Ko décompressés) : accueil 968 ; formations 1 10
 
 **But** : −578 à −592 Ko par page (la feuille globale n'est plus recopiée dans `<style>` ni dans le flux RSC ; elle est servie une fois en `<link>`, mise en cache par le navigateur, Cloudflare et le cache de rendu de Google).
 
-**Préalables** : L0 et L2 fusionnés **et** en ligne depuis au moins deux déploiements (lignes de base `lhci` lues) ; validation explicite de Williams au vu de ces lignes de base (STOP & ASK : lot à risque de temps).
+**Préalables** : L0 et L2 fusionnés **et** en ligne depuis au moins deux déploiements (lignes de base `lhci` lues) ; validation explicite de Will au vu de ces lignes de base (STOP & ASK : lot à risque de temps).
 
 **Fichiers**
 
@@ -158,7 +160,7 @@ Mesures avant de référence (Ko décompressés) : accueil 968 ; formations 1 10
 - RUM `/api/vitals` p75 : 7 jours avant / 7 jours après (LCP, INP, CLS ; `/fr/appel` à part).
 - Statistiques d'exploration GSC (taille moyenne de réponse, temps de réponse) : 28 jours avant / après (H12).
 
-**Critères de retour arrière immédiat** (PR de revert le jour même) : une assertion `error` nouvelle du `lhci` post-déploiement sur deux déploiements consécutifs ; LCP RUM p75 > 1 800 ms ou en hausse > 10 % ; CLS RUM p75 > 0 ; INP RUM p75 > 100 ms (150 ms sur `/appel`) alors qu'il ne l'était pas.
+**Critères de retour arrière immédiat** (PR de revert le jour même) : une assertion `error` nouvelle du `lhci` post-déploiement sur deux déploiements consécutifs ; LCP RUM p75 > 1 800 ms ou en hausse > 10 % ; CLS RUM p75 > 0 ; INP RUM p75 > 100 ms (150 ms sur `/appel`) alors qu'il ne l'était pas ; **TBT** : médiane mobile post-déploiement (`lighthouserc.postdeploy.mobile.json`, 3 runs) au-dessus du cliquet actuel de 950 ms, ou en hausse de plus de 10 % sur la ligne de base de deux déploiements avant L1.
 
 **Web Vitals** : à mesurer (voir ADR § 2.1). First Load JS inchangé. CLS : feuille `<link>` dans le `<head>`, bloquante, donc pas de flash non stylé. **Retour arrière** : `inlineCss: true` + cliquets relevés, une PR.
 
@@ -166,13 +168,13 @@ Mesures avant de référence (Ko décompressés) : accueil 968 ; formations 1 10
 
 ## Récapitulatif
 
-| Ordre | Lot                        | Taille       | Dépend de                        | Gain HTML attendu           | Risque temps  |
-| ----- | -------------------------- | ------------ | -------------------------------- | --------------------------- | ------------- |
-| 1     | L0 garde + mesure prod     | S            | —                                | 0                           | nul           |
-| 2     | L2 CSS public sans espaces | M            | L0                               | −120 Ko/page                | nul           |
-| 2     | L3 listes en `<a>`         | S            | L0                               | −60 à −90 Ko (régions)      | nul           |
-| 2     | L4 JSON-LD                 | M (revue R3) | L0                               | −7 Ko/page, jusqu'à −100 Ko | nul           |
-| 2     | L5 messages i18n           | S            | L0                               | −3,7 Ko/page                | nul           |
-| 3     | L1 `inlineCss: false`      | S (mesure L) | L0, L2 en ligne, accord Williams | −578 à −592 Ko/page         | **à mesurer** |
+| Ordre | Lot                        | Taille       | Dépend de                    | Gain HTML attendu           | Risque temps  |
+| ----- | -------------------------- | ------------ | ---------------------------- | --------------------------- | ------------- |
+| 1     | L0 garde + mesure prod     | S            | —                            | 0                           | nul           |
+| 2     | L2 CSS public sans espaces | M            | L0                           | −120 Ko/page                | nul           |
+| 2     | L3 listes en `<a>`         | S            | L0                           | −60 à −90 Ko (régions)      | nul           |
+| 2     | L4 JSON-LD                 | M (revue R3) | L0                           | −7 Ko/page, jusqu'à −100 Ko | nul           |
+| 2     | L5 messages i18n           | S            | L0                           | −3,7 Ko/page                | nul           |
+| 3     | L1 `inlineCss: false`      | S (mesure L) | L0, L2 en ligne, accord Will | −578 à −592 Ko/page         | **à mesurer** |
 
 Projection avec les six lots : accueil 968 → ~340 Ko ; ville 820 → ~230 Ko ; région 1 027 → ~360 Ko ; hub FAQ 1 032 → ~350 Ko ; `/fr/appel` 745 → ~155 Ko. Sans L1 : accueil ~815, ville ~690, région ~820.
