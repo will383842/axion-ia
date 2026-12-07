@@ -212,7 +212,7 @@ describe("jsonld-validation (gate schema CI)", () => {
     });
 
     it("le fondateur porte ses 3 profils sociaux ; un autre auteur n'en reçoit aucun par défaut", () => {
-      const fondateur = buildPersonJsonLd({ locale: "fr" }) as { sameAs?: string[] };
+      const fondateur = buildPersonJsonLd({ locale: "fr" }) as unknown as { sameAs?: string[] };
       expect(fondateur.sameAs).toEqual([FOUNDER.linkedin, FOUNDER.instagram, FOUNDER.tiktok]);
       const autre = buildPersonJsonLd({ locale: "fr", slug: "invite", name: "Autre Personne" });
       expect(autre).not.toHaveProperty("sameAs");
@@ -221,7 +221,7 @@ describe("jsonld-validation (gate schema CI)", () => {
         slug: "invite",
         name: "Autre Personne",
         sameAs: ["https://example.com/autre"],
-      }) as { sameAs?: string[] };
+      }) as unknown as { sameAs?: string[] };
       expect(explicite.sameAs).toEqual(["https://example.com/autre"]);
     });
   });
