@@ -95,12 +95,12 @@ const COPY = {
   fr: {
     title: "C'est noté",
     preview: "Nos formations et prestations, et votre candidature à compléter.",
-    body: "Vous venez de nous laisser vos coordonnées pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA. Voici nos formations et prestations, ce que vous pourrez recommander. Complétez votre candidature, puis réservez vous-même votre échange de 15 minutes. Aucun engagement : vous décidez après.",
+    body: "Vous venez de nous laisser vos coordonnées pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com. Voici nos formations et prestations, ce que vous pourrez recommander. Complétez votre candidature, puis réservez vous-même votre échange de 15 minutes. Aucun engagement : vous décidez après.",
     titleDossier: "Votre candidature vous attend",
     previewDossier:
       "Nos formations et prestations, et votre candidature à terminer : il reste quelques écrans.",
     bodyDossier:
-      "Vous avez commencé votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA. Merci ! Elle n'est pas encore arrivée : il vous reste quelques écrans.",
+      "Vous avez commencé votre candidature pour rejoindre le réseau d'apporteurs d'affaires d'Axion-IA.com. Merci ! Elle n'est pas encore arrivée : il vous reste quelques écrans.",
     // 2026-10-10 (décision de Will) — « votre demande » dans tout le tunnel vidéo :
     // ni « candidature » ni « inscription », la cible apporte déjà des affaires.
     titleAbandon: "Votre demande n'est pas terminée",

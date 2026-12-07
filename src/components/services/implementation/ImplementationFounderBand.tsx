@@ -26,7 +26,7 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
     ? [
         {
           number: "0 intermédiaire",
-          label: "Vous échangez directement avec l'équipe Axion-IA",
+          label: "Vous échangez directement avec l'équipe Axion-IA.com",
         },
         // 2026-09-30 — « Top 1 % » retiré (ordre permanent du dirigeant : non étayé).
         {
@@ -106,8 +106,8 @@ export function ImplementationFounderBand({ isFr }: ImplementationFounderBandPro
                   src="/illustrations/william-fondateur-axion-ia.webp"
                   alt={
                     isFr
-                      ? "Williams Jullin, fondateur d'Axion-IA, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris"
-                      : "Portrait of Williams, Axion-IA founder and CEO — drives AI implementations with technical rigour and a direct, human relationship."
+                      ? "Williams Jullin, fondateur d'Axion-IA.com, en chemise bleu clair, accoudé à un muret de pierre devant des arbustes fleuris"
+                      : "Portrait of Williams, Axion-IA.com founder and CEO — drives AI implementations with technical rigour and a direct, human relationship."
                   }
                   width={1000}
                   height={1000}

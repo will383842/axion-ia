@@ -79,11 +79,11 @@ function buildAiToolsItemListJsonLd(isFr: boolean): string {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: isFr
-      ? "Outils IA enseignés par Axion-IA en formation"
-      : "AI tools taught by Axion-IA in training",
+      ? "Outils IA enseignés par Axion-IA.com en formation"
+      : "AI tools taught by Axion-IA.com in training",
     description: isFr
-      ? "Stack d'outils d'intelligence artificielle pratiques enseignés en formation par Axion-IA (sans relation commerciale avec ces marques)."
-      : "Stack of practical AI tools taught in training sessions by Axion-IA (no commercial relationship with these brands).",
+      ? "Stack d'outils d'intelligence artificielle pratiques enseignés en formation par Axion-IA.com (sans relation commerciale avec ces marques)."
+      : "Stack of practical AI tools taught in training sessions by Axion-IA.com (no commercial relationship with these brands).",
     numberOfItems: AI_TOOLS.length,
     itemListElement: AI_TOOLS.map((tool, idx) => ({
       "@type": "ListItem",
@@ -111,7 +111,9 @@ export function AiToolsStack({ isFr }: AiToolsStackProps) {
       </p>
       <ul
         role="list"
-        aria-label={isFr ? "Outils IA enseignés par Axion-IA" : "AI tools taught by Axion-IA"}
+        aria-label={
+          isFr ? "Outils IA enseignés par Axion-IA.com" : "AI tools taught by Axion-IA.com"
+        }
         className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 md:grid-cols-4"
       >
         {AI_TOOLS.map((tool) => (

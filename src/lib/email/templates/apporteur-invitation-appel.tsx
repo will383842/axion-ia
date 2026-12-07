@@ -159,7 +159,7 @@ const COPY = {
     creneauOffre:
       "Si la proposition vous intéresse, choisissez le moment qui vous arrange avec le bouton ci-dessous.",
     intro: (n: string) => (n ? `Bonjour ${n},` : "Bonjour,"),
-    body: "Merci pour votre intérêt pour le réseau d'apporteurs d'affaires d'Axion-IA. Nous vous proposons un échange de 15 minutes en visio : faire connaissance, vous expliquer simplement comment ça marche et répondre à vos questions. Aucun engagement : vous décidez après.",
+    body: "Merci pour votre intérêt pour le réseau d'apporteurs d'affaires d'Axion-IA.com. Nous vous proposons un échange de 15 minutes en visio : faire connaissance, vous expliquer simplement comment ça marche et répondre à vos questions. Aucun engagement : vous décidez après.",
     provenanceDirecte: (l: string) => `Vous nous avez communiqué votre adresse ${l}.`,
     provenanceIndirecte: (l: string) => `Nous avons votre adresse ${l}.`,
     bodyIndirecte:

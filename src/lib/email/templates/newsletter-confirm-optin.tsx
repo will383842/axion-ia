@@ -14,7 +14,7 @@ const COPY = {
   fr: {
     title: "Confirmez votre inscription",
     preview: "Un clic et c'est terminé — sans confirmation, votre adresse n'est pas ajoutée.",
-    body: "Merci de vous être inscrit(e) à la newsletter Axion-IA. Pour finaliser votre inscription, cliquez sur le bouton ci-dessous.",
+    body: "Merci de vous être inscrit(e) à la newsletter Axion-IA.com. Pour finaliser votre inscription, cliquez sur le bouton ci-dessous.",
     guide: `En confirmant, vous accédez aussi à notre guide IA entreprise (${GUIDE_IA_PAGES} pages, PDF) : le bouton de téléchargement vous attend sur la page qui s'ouvre.`,
     note: "Si vous n'avez pas demandé cette inscription, ignorez simplement cet email — votre adresse ne sera pas ajoutée.",
     cta: "Confirmer mon inscription",

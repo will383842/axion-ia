@@ -82,8 +82,8 @@ const COPY = {
     // corriger la VOIX — deux choses distinctes.
     body: (offre?: string) =>
       offre
-        ? `Votre candidature au poste de ${offre} est bien arrivée. Merci de l'intérêt que vous portez à Axion-IA.`
-        : "Votre candidature est bien arrivée. Merci de l'intérêt que vous portez à Axion-IA.",
+        ? `Votre candidature au poste de ${offre} est bien arrivée. Merci de l'intérêt que vous portez à Axion-IA.com.`
+        : "Votre candidature est bien arrivée. Merci de l'intérêt que vous portez à Axion-IA.com.",
     lecture:
       "Chaque candidature est lue par une personne, pas par un filtre automatique. Nous prenons le temps de le faire sérieusement.",
     // Aucun délai annoncé : voir l'en-tête de ce fichier.
@@ -99,8 +99,8 @@ const COPY = {
     preview: "A person will read it — and you will get an answer, either way.",
     body: (offre?: string) =>
       offre
-        ? `Your application for the ${offre} position has arrived. Thank you for your interest in Axion-IA.`
-        : "Your application has arrived. Thank you for your interest in Axion-IA.",
+        ? `Your application for the ${offre} position has arrived. Thank you for your interest in Axion-IA.com.`
+        : "Your application has arrived. Thank you for your interest in Axion-IA.com.",
     lecture:
       "Every application is read by a person, not by an automated filter. We take the time to do it properly.",
     reponse:

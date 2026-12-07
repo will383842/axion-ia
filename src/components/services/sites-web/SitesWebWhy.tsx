@@ -231,7 +231,7 @@ export function SitesWebWhy({ isFr }: SitesWebWhyProps): ReactNode {
         {/* Colonne CHAUDE — la méthode Axion-IA */}
         <div className="border-terracotta bg-paper shadow-card relative rounded-3xl border-2 p-5 sm:p-6">
           <span className="bg-terracotta text-mocha-fg absolute -top-3 right-6 rounded-full px-3 py-1 text-[11px] font-bold tracking-[0.14em] uppercase">
-            {isFr ? "La méthode Axion-IA" : "The Axion-IA method"}
+            {isFr ? "La méthode Axion-IA.com" : "The Axion-IA.com method"}
           </span>
           <div className="mb-5 flex items-center gap-3">
             <span className="bg-terracotta-soft text-terracotta-deep flex h-10 w-10 items-center justify-center rounded-2xl">
