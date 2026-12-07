@@ -10,7 +10,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Container } from "@/components/layout/Container";
-import { PortraitCollaborateur } from "@/components/equipe/PortraitCollaborateur";
+import { AvatarInitiales } from "@/components/equipe/AvatarInitiales";
 import { paletteCarte } from "@/components/equipe/libelle-role";
 import type { FichePublique } from "@/lib/equipe";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
@@ -85,6 +85,43 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { ...meta, title: { absolute: titreDe(c) }, robots: { index: false, follow: true } };
 }
 
+/**
+ * Photo carrée du rappel : `<picture>` sur les variantes à adresse lisible, sans `next/image` (ce composant
+ * client ajouterait plusieurs Ko à la route) ; sans photo consentie : avatar à initiales.
+ */
+function PortraitRappel({ fiche }: { fiche: FichePublique }) {
+  const photo =
+    fiche.photo?.src && !Number.isNaN(Date.parse(fiche.photo.consentementLe ?? ""))
+      ? fiche.photo
+      : null;
+  const v = photo?.variantes;
+  if (!photo || !v) {
+    return (
+      <AvatarInitiales
+        initiales={fiche.initiales}
+        nom={fiche.nom}
+        categorie={fiche.categorie}
+        decoratif
+      />
+    );
+  }
+  return (
+    <picture>
+      <source type="image/avif" srcSet={v.carre256Avif} />
+      <source type="image/webp" srcSet={v.carre256} />
+      <img
+        src={v.carre256}
+        width={256}
+        height={256}
+        alt=""
+        decoding="async"
+        loading="lazy"
+        className="h-full w-full object-cover"
+      />
+    </picture>
+  );
+}
+
 export default async function SousPageContactCollaborateur({ params }: Props) {
   const { locale, slug } = await params;
   const c = await lireContexte(locale, slug);
@@ -124,13 +161,7 @@ export default async function SousPageContactCollaborateur({ params }: Props) {
           className="bg-sand mb-8 flex items-center gap-4 rounded-3xl p-4 data-[palette=collaborateur]:bg-[var(--color-pep-mandarine-soft)] data-[palette=collaboratrice]:bg-[var(--color-pep-framboise-soft)]"
         >
           <div className="bg-paper h-20 w-20 shrink-0 overflow-hidden rounded-t-[999px] rounded-b-2xl">
-            <PortraitCollaborateur
-              fiche={c.fiche}
-              sizes="80px"
-              decoratif
-              carre
-              className="h-full w-full"
-            />
+            <PortraitRappel fiche={c.fiche} />
           </div>
           <p className="text-fg text-base leading-snug font-medium">{titreFiche(c.fiche)}</p>
         </div>
