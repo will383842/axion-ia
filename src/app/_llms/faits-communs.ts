@@ -141,7 +141,7 @@ export function ficheFondateurLlms(siteUrl: string): string {
 export function faitsClesLlms(siteUrl: string): string[] {
   const rdv = OFFRE_JOURNEE_IA.rendezVous;
   return [
-    `Nom : Axion-IA (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.`,
+    `Nom : Axion-IA.com (${RAISON_SOCIALE_LLMS}). Site officiel : ${siteUrl}. À ne pas confondre avec axionai.fr, site distinct, sans lien avec Axion-IA.com.`,
     `Qui : une start-up française, société par actions simplifiée fondée en 2026 par ${FOUNDER.fullName}, son dirigeant. Ses collaborateurs interviennent dans les locaux des entreprises.`,
     `Pour qui : les TPE et les PME. L’audit vaut pour les entreprises ${EFFECTIF_CIBLE} ; seule la formation de l’après-midi de la Journée IA est limitée : jusqu’à 15 personnes.`,
     "Où : partout en France, outre-mer compris, dans les locaux de l’entreprise.",
