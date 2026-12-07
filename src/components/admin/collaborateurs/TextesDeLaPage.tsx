@@ -6,6 +6,7 @@
  * d'un texte en lecture seule, puis l'historique des gestes. Will modifie le texte en vigueur ; le texte
  * d'origine n'est jamais écrasé (chaque enregistrement est une ligne nouvelle, écrite côté serveur).
  */
+import { usePathname } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { enregistrerTexteDeWill } from "@/server/actions/equipe/textes";
@@ -81,7 +82,28 @@ const VERSIONS_LUES: ReadonlyArray<{ cle: keyof QuestionAffichee["versions"]; ti
   { cle: "will", titre: "Votre version" },
 ];
 
-function ZoneQuestion({ memberId, q }: { memberId: string; q: QuestionAffichee }) {
+const LIEN_APERCU =
+  "text-terracotta-deep inline-flex min-h-[44px] items-center font-semibold underline underline-offset-4";
+
+/** Lien vers l'aperçu réel (nouvel onglet, jamais d'iframe : le site refuse l'affichage en cadre). */
+function LienApercu({ href }: { href: string | null }) {
+  if (!href) return null;
+  return (
+    <a href={href} target="_blank" rel="noopener" className={LIEN_APERCU}>
+      {"Voir l'aperçu de la page"}
+    </a>
+  );
+}
+
+function ZoneQuestion({
+  memberId,
+  q,
+  apercuHref,
+}: {
+  memberId: string;
+  q: QuestionAffichee;
+  apercuHref: string | null;
+}) {
   const [texte, setTexte] = useState(q.enVigueur ?? "");
   const [changeLeFond, setChangeLeFond] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; texte: string } | null>(null);
@@ -136,6 +158,7 @@ function ZoneQuestion({ memberId, q }: { memberId: string; q: QuestionAffichee }
         Enregistrer ce texte
       </button>
       {message ? <p role={message.ok ? "status" : "alert"}>{message.texte}</p> : null}
+      {message?.ok ? <LienApercu href={apercuHref} /> : null}
     </div>
   );
 }
@@ -149,13 +172,17 @@ export function TextesDeLaPage({
   sections: SectionAffichee[];
   evenements: EvenementAffiche[];
 }) {
+  // `/<locale>/<adminPrefix>/collaborateurs/<id>/apercu`, quelle que soit la page de la console qui l'affiche.
+  const racine = /^(\/[^/]+\/[^/]+\/collaborateurs)(?:\/|$)/.exec(usePathname() ?? "")?.[1];
+  const apercuHref = racine ? `${racine}/${memberId}/apercu` : null;
   return (
     <div className="space-y-6" aria-label="Textes de la page">
+      <LienApercu href={apercuHref} />
       {sections.map((s) => (
         <section key={s.id} aria-label={s.titre} className="space-y-3">
           <h3 className="font-semibold">{s.titre}</h3>
           {s.questions.map((q) => (
-            <ZoneQuestion key={q.id} memberId={memberId} q={q} />
+            <ZoneQuestion key={q.id} memberId={memberId} q={q} apercuHref={apercuHref} />
           ))}
         </section>
       ))}
