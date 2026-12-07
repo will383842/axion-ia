@@ -18,6 +18,10 @@ import { join, relative } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
+import { videosSiteActives } from "@/server/videos/config";
 
 import { VILLES, getIndexableVilles } from "@/content/villes";
 import { REGIONS } from "@/content/regions";
@@ -235,17 +239,62 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
   return out;
 }
 
-async function enumAuthors(): Promise<EnumeratedRoute[]> {
-  const items = await prisma.author.findMany({ select: { id: true, slug: true } });
-  return items
-    .filter((a): a is { id: string; slug: string } => !!a.slug)
-    .map((a) =>
-      dbRoute(`/fr/equipe/[slug]`, a.slug, {
-        source: "prisma:authors",
-        sourceDbTable: "authors",
-        sourceDbId: a.id,
+/**
+ * Fiches `TeamMember` au statut PUBLIÉ seulement (jamais brouillon, à valider, aperçu ni retrait,
+ * ni demande d'effacement) → `/fr/equipe/<slug>`. Données personnelles : on ne copie QUE l'id et
+ * le slug. Une fiche publiée mais non indexable (`evaluerIndexabilite`, via le filtre unique
+ * `membresIndexablesEquipe`) est recensée avec le palier `tier_2_noindex_follow` : elle reste noindex.
+ * Williams et Manon ont une fiche d'éditorial toujours indexée : jamais marquées noindex ici.
+ */
+export async function enumTeamMembers(): Promise<EnumeratedRoute[]> {
+  const rows = await prisma.teamMember.findMany({
+    where: { status: "publie", erasureRequestedAt: null },
+    select: { id: true, slug: true },
+  });
+  if (rows.length === 0) return [];
+  const indexables = new Set<string>([
+    SLUG_DIRIGEANT_PRINCIPAL,
+    "manon",
+    ...membresIndexablesEquipe(await listPublishedMembers()).map((m) => m.slug),
+  ]);
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/equipe/[slug]`, r.slug, {
+        source: "prisma:team_members",
+        sourceDbTable: "team_members",
+        sourceDbId: r.id,
+        ...(indexables.has(r.slug) ? {} : { articleTier: "tier_2_noindex_follow" }),
       }),
     );
+  }
+  return out;
+}
+
+/** Vidéos du site publiées, SEULEMENT si l'interrupteur `VIDEOS_SITE_ENABLED` est allumé (sinon /fr/videos = 404). */
+export async function enumVideos(): Promise<EnumeratedRoute[]> {
+  if (!videosSiteActives()) return [];
+  const rows = await prisma.siteVideo.findMany({
+    where: { statut: "publiee" },
+    select: { id: true, slug: true },
+  });
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/videos/[slug]`, r.slug, {
+        source: "prisma:site_videos",
+        sourceDbTable: "site_videos",
+        sourceDbId: r.id,
+      }),
+    );
+  }
+  return out;
 }
 
 async function enumKnowledge(): Promise<EnumeratedRoute[]> {
@@ -425,7 +474,8 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["articles", enumArticles],
     ["case-studies", enumCaseStudiesDb],
     ["gallery", enumGallery],
-    ["authors", enumAuthors],
+    ["team-members", enumTeamMembers],
+    ["videos", enumVideos],
     ["knowledge", enumKnowledge],
   ];
   for (const [name, fn] of asyncSources) {
@@ -436,5 +486,12 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     }
   }
 
-  return all;
+  // Un même chemin rendu n'est recensé qu'une fois (la première source gagne).
+  const chemins = new Set<string>();
+  return all.filter((r) => {
+    if (!r.pathRendered) return true;
+    if (chemins.has(r.pathRendered)) return false;
+    chemins.add(r.pathRendered);
+    return true;
+  });
 }
