@@ -54,6 +54,9 @@ export async function tacheSourcesSite(deps: {
     // Sans la liste, l'alerte n'a rien à comparer : les chiffres Sentry restent écrits.
   }
 
+  // Trois lectures en parallèle (Plausible 7 j, Plausible pages d'arrivée 28 j = 2 requêtes, Sentry) :
+  // au plus 4 requêtes sortantes par passage, une fois par jour (cadence « sources-site »), chacune
+  // limitée à 5 s. Aucune boucle : le débit reste négligeable pour l'hôte Plausible.
   const [plausible, pagesArrivee28j, sentry] = await Promise.all([
     lirePlausible(),
     lirePagesArrivee28j(),

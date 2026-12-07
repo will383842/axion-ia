@@ -18,6 +18,8 @@ type Env = Readonly<Record<string, string | undefined>>;
 type Fetcheur = (url: string, init: RequestInit) => Promise<Response>;
 
 export const PAGES_MAX_PLAUSIBLE = 200;
+/** Lignes demandées à Plausible par requête ; autant de lignes reçues = réponse peut-être coupée. */
+export const LIMITE_LIGNES_PLAUSIBLE = 1000;
 const DELAI_MS = 5_000;
 const NOMS_SOURCES = [
   "Google",
@@ -121,7 +123,7 @@ export async function lirePlausible(
           ],
         ],
       ],
-      pagination: { limit: 1000, offset: 0 },
+      pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
     });
     const objectif = env["PLAUSIBLE_GOAL_CONVERSION"];
     let conv: Map<string, number> | null = null;
@@ -132,7 +134,7 @@ export async function lirePlausible(
         date_range: "7d",
         dimensions: ["event:page"],
         filters: [["is", "event:goal", [objectif]]],
-        pagination: { limit: 1000, offset: 0 },
+        pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
       });
       conv = new Map();
       for (const l of lignes(r)) {
@@ -221,7 +223,7 @@ export async function lirePagesArrivee28j(
       metrics: ["visits"],
       date_range: "28d",
       dimensions: ["visit:entry_page", "visit:source", "visit:referrer"],
-      pagination: { limit: 1000, offset: 0 },
+      pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
     });
   } catch {
     // Motif fixe : ni la clé, ni l'URL, ni le corps de la réponse.
@@ -235,7 +237,7 @@ export async function lirePagesArrivee28j(
       date_range: "28d",
       dimensions: ["visit:entry_page"],
       filters: [["is", "event:page", [PAGE_APPEL]]],
-      pagination: { limit: 1000, offset: 0 },
+      pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
     });
     versAppel = new Map();
     for (const l of lignes(r)) {
@@ -245,7 +247,11 @@ export async function lirePagesArrivee28j(
   } catch {
     versAppel = null;
   }
-  return { statut: "ok", pages: agregerPagesArrivee(arrivees, versAppel) };
+  const brutes = lignes(arrivees);
+  const distinctes = new Set(brutes.map((l) => cheminSeul(dim(l, 0))).filter(Boolean)).size;
+  // Une coupe n'est jamais silencieuse : limite de lignes atteinte, ou plus de pages que PAGES_MAX.
+  const tronque = brutes.length >= LIMITE_LIGNES_PLAUSIBLE || distinctes > PAGES_MAX_PLAUSIBLE;
+  return { statut: "ok", pages: agregerPagesArrivee(arrivees, versAppel), tronque };
 }
 
 /** Les pages d'arrivée d'un instantané relu ; un ancien instantané (sans le champ) → indisponible, jamais 0. */

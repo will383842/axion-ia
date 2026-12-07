@@ -82,6 +82,24 @@ describe("lirePagesArrivee28j : deux requêtes 28 jours", () => {
     const r = await lirePagesArrivee28j(ENV, appel);
     expect(r).toMatchObject({ statut: "ok", pages: [{ page: "/fr/a", versAppel: null }] });
   });
+  it("tronque : faux sous la limite, vrai à 1000 lignes reçues ou au-delà de 200 pages distinctes", async () => {
+    const lignesDe = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        dimensions: [`/fr/p${i}`, "Google", ""],
+        metrics: [1],
+      }));
+    const lire = async (n: number) =>
+      lirePagesArrivee28j(
+        ENV,
+        vi
+          .fn()
+          .mockResolvedValueOnce(reponse({ results: lignesDe(n) }))
+          .mockResolvedValueOnce(reponse({ results: [] })),
+      );
+    expect(await lire(10)).toMatchObject({ statut: "ok", tronque: false });
+    expect(await lire(201)).toMatchObject({ tronque: true });
+    expect(await lire(1000)).toMatchObject({ tronque: true });
+  });
   it("la requête 1 en échec → indisponible, sans clé ni URL dans le motif", async () => {
     const r = await lirePagesArrivee28j(ENV, async () => {
       throw new Error("secret-xyz https://x");

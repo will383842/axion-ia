@@ -36,7 +36,16 @@ export interface LignePageArrivee {
 }
 
 export type ResultatPagesArrivee =
-  { readonly statut: "ok"; readonly pages: readonly LignePageArrivee[] } | Indisponible;
+  | {
+      readonly statut: "ok";
+      readonly pages: readonly LignePageArrivee[];
+      /**
+       * Vrai si la liste est incomplète : Plausible a rendu autant de lignes que la limite demandée,
+       * ou plus de pages distinctes que celles conservées. Absent d'un ancien instantané (= inconnu).
+       */
+      readonly tronque?: boolean;
+    }
+  | Indisponible;
 
 export interface LigneErreursPage {
   readonly chemin: string;
