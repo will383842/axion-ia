@@ -121,7 +121,7 @@ export function GalleryGrid({
                 <figure className="bg-sand-deep relative aspect-square overflow-hidden">
                   <Image
                     src={imgSrc}
-                    alt={t.alt ?? t.title ?? "Visuel Axion-IA"}
+                    alt={t.alt ?? t.title ?? "Visuel Axion-IA.com"}
                     fill
                     quality={85}
                     sizes={imgSizes}

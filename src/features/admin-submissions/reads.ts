@@ -287,11 +287,17 @@ export async function listerPersonnesApporteurs(
   // `lignes` est déjà trié selon `tri` : le premier élément de chaque groupe est
   // la ligne la plus récente (ou la plus ancienne), et l'ordre d'insertion des
   // groupes suit celui des personnes. Rien à retrier.
-  return [...groupes.values()].map((g) => ({
-    ...mapRow(g[0]!),
-    lignesDeLaPersonne: g.length,
-    etape: etapeLaPlusAvancee(g),
-  }));
+  // Avec une recherche, la ligne montrée est la première qui CORRESPOND (pas une autre ligne de la
+  // même personne) ; l'étape, elle, reste calculée sur toutes les lignes du groupe.
+  return [...groupes.values()].map((g) => {
+    const montree =
+      (searchQ ? g.find((l) => matchSubmissionSearch(mapRow(l), searchQ)) : undefined) ?? g[0]!;
+    return {
+      ...mapRow(montree),
+      lignesDeLaPersonne: g.length,
+      etape: etapeLaPlusAvancee(g),
+    };
+  });
 }
 
 /**

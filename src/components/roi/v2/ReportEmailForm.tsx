@@ -192,8 +192,9 @@ export function ReportEmailForm({ report, locale, className }: ReportEmailFormPr
           className="focus-visible:ring-terracotta mt-0.5 h-6 w-6 shrink-0 rounded border-[var(--sim-border-strong)] text-[var(--sim-accent-text)] focus-visible:ring-2 focus-visible:ring-offset-2"
         />
         <span className="text-[13.5px] leading-relaxed text-[var(--sim-fg-soft)]">
-          J&apos;accepte de recevoir ce rapport et d&apos;être recontacté par Axion-IA à ce sujet.
-          Aucune revente de données ; chaque e-mail porte un lien pour ne plus être sollicité.
+          J&apos;accepte de recevoir ce rapport et d&apos;être recontacté par Axion-IA.com à ce
+          sujet. Aucune revente de données ; chaque e-mail porte un lien pour ne plus être
+          sollicité.
         </span>
       </label>
 

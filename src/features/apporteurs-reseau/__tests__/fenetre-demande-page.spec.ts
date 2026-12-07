@@ -20,7 +20,7 @@ vi.mock("@/server/equipe/interrupteurs", async (orig) => {
 });
 
 import { decisionInformation } from "@/server/equipe/demandes/decision";
-import { ouvrirFenetresPages } from "@/server/equipe/demandes/ouverture-fenetre-page";
+import { ouvrirFenetresPages } from "@/server/equipe/demandes/fenetre-page";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import {
   lireAutresOccupants,
@@ -480,5 +480,21 @@ describe("cas 7 et 8 : ni appel sans déclaration, ni rappel d'Axion-IA.com ne v
   });
   it("la règle ne s'applique jamais sans présentation : sans demande liée, aucune fenêtre (cas 7)", async () => {
     expect(await lireFenetrePage("sans-demande", dbDemande(null) as never)).toBeNull();
+  });
+});
+
+describe("relecture E9b : la console branche la fenêtre sur les signalements (étape 6)", () => {
+  it("la liste des entreprises passe la fenêtre de la présentation à `lireSignalements`", () => {
+    const page = readFileSync(
+      join(
+        __dirname,
+        "../../../app/[locale]/(admin)/[adminPrefix]/apporteurs/entreprises/page.tsx",
+      ),
+      "utf8",
+    );
+    expect(page).toContain("lireFenetrePage(p.id)");
+    expect(page).toMatch(
+      /lireSignalements\(\s*p\.siren,\s*maintenant,\s*p\.id,\s*p\.etablissement,\s*fenetre/,
+    );
   });
 });

@@ -131,6 +131,35 @@ describe("le périmètre apporteurs regroupe par personne", () => {
     expect(r.items.map((i) => i.lignesDeLaPersonne)).toEqual([2, 1, 1]);
   });
 
+  it("🔴 en recherche, la ligne montrée est CELLE QUI CORRESPOND, l'étape reste celle de toute la personne", async () => {
+    findMany.mockResolvedValue([
+      ligne({
+        id: "recent",
+        hash: "h1",
+        quand: "2026-09-18T10:00:00Z",
+        nom: "Camille Martin",
+        details: {},
+      }),
+      ligne({
+        id: "ancien",
+        hash: "h1",
+        quand: "2026-09-01T10:00:00Z",
+        nom: "Zoé Rarissime",
+        details: { origine: "ecran-1-du-dossier" },
+      }),
+    ]);
+
+    const items = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs", search: "rarissime" }),
+    );
+    const r = { items };
+
+    expect(r.items).toHaveLength(1);
+    expect(r.items[0]?.id).toBe("ancien");
+    expect(r.items[0]?.lignesDeLaPersonne).toBe(2);
+    expect(r.items[0]?.etape).toBe("dossier-complet");
+  });
+
   it("la pagination compte des PERSONNES, pas des lignes", async () => {
     // Sinon la console annonce des pages qui n'existent pas, et la dernière
     // s'affiche vide — le genre de bogue qu'on met sur le compte du réseau.

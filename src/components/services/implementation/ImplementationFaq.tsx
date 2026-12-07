@@ -46,7 +46,7 @@ export function ImplementationFaq({
           id: "q-proprio",
           question: "Qui est propriétaire de ce que vous installez ?",
           answer:
-            "Vous êtes propriétaire de tout ce qu'Axion-IA installe : le code, les workflows, les configurations et la documentation sont livrés dans vos comptes, vos outils et votre infrastructure. Si vous cessez de travailler avec nous demain, tout continue de fonctionner, sans redevance à nous verser.",
+            "Vous êtes propriétaire de tout ce qu'Axion-IA.com installe : le code, les workflows, les configurations et la documentation sont livrés dans vos comptes, vos outils et votre infrastructure. Si vous cessez de travailler avec nous demain, tout continue de fonctionner, sans redevance à nous verser.",
         },
         {
           id: "q-abonnement",

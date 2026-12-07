@@ -39,7 +39,7 @@ export function TrustBadges({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: MapPin,
           label: "Cabinet européen",
-          detail: "Axion-IA · facturation HT",
+          detail: "Axion-IA.com · facturation HT",
         },
         {
           icon: ShieldCheck,
@@ -61,7 +61,7 @@ export function TrustBadges({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: MapPin,
           label: "European consultancy",
-          detail: "Axion-IA · excl. VAT invoicing",
+          detail: "Axion-IA.com · excl. VAT invoicing",
         },
         {
           icon: ShieldCheck,
@@ -118,7 +118,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Wallet,
           title: "Pas de black box",
-          body: "Devis clair et ferme, établi avant de commencer. Pas de 30 k€ qui tombent après 3 réunions." /* price-exempt: devis opaque concurrent (repoussoir), pas un tarif Axion-IA */,
+          body: "Devis clair et ferme, établi avant de commencer. Pas de 30 k€ qui tombent après 3 réunions." /* price-exempt: devis opaque concurrent (repoussoir), pas un tarif Axion-IA.com */,
         },
         {
           icon: Layers,
@@ -145,7 +145,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Wallet,
           title: "Clear quote, no black box",
-          body: "A clear, firm quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA price */,
+          body: "A clear, firm quote before we start. No opaque quote landing at €30k after 3 framing meetings. You know where you're going before signing." /* price-exempt: competitor opaque quote (foil), not an Axion-IA.com price */,
         },
         {
           icon: Layers,
@@ -167,7 +167,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
   return (
     <Section
       tone="paper"
-      eyebrow={isFr ? "Pourquoi Axion-IA" : "Why Axion-IA"}
+      eyebrow={isFr ? "Pourquoi Axion-IA.com" : "Why Axion-IA.com"}
       title={isFr ? "5 raisons concrètes" : "5 concrete reasons"}
       titleEm={isFr ? "de nous choisir" : "to choose us"}
       description={
@@ -242,14 +242,14 @@ export function SignatureCard({ isFr }: { isFr: boolean }): ReactNode {
               >
                 {
                   isFr
-                    ? "« J'ai créé Axion-IA parce que les entreprises méritent mieux qu'un PowerPoint à 30 k€ et 6 mois de réunions. On va sur le terrain, on identifie ce qui marche, on chiffre, on remet un plan exécutable. »" /* price-exempt: citation fondateur, PowerPoint concurrent 30 k€ */
-                    : "“I built Axion-IA because companies deserve more than a €30k slide deck and 6 months of meetings. We go on site, identify what works, cost it, hand over an actionable plan.”" /* price-exempt: founder quote, competitor slide deck €30k */
+                    ? "« J'ai créé Axion-IA.com parce que les entreprises méritent mieux qu'un PowerPoint à 30 k€ et 6 mois de réunions. On va sur le terrain, on identifie ce qui marche, on chiffre, on remet un plan exécutable. »" /* price-exempt: citation fondateur, PowerPoint concurrent 30 k€ */
+                    : "“I built Axion-IA.com because companies deserve more than a €30k slide deck and 6 months of meetings. We go on site, identify what works, cost it, hand over an actionable plan.”" /* price-exempt: founder quote, competitor slide deck €30k */
                 }
               </blockquote>
               <p className="text-fg-soft mt-4 text-sm">
                 <span className="text-fg font-bold">Will</span>
                 <span className="mx-2">·</span>
-                <span>{isFr ? "Fondateur Axion-IA" : "Axion-IA founder"}</span>
+                <span>{isFr ? "Fondateur Axion-IA.com" : "Axion-IA.com founder"}</span>
               </p>
             </div>
           </div>

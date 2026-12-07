@@ -84,11 +84,11 @@ export function SitesWebLandingPage({
       {
         src: "/illustrations/home-bandeau-team.avif",
         name: isFr
-          ? `Équipe Axion-IA — ${label} pour sites web et SaaS`
-          : `Axion-IA team — ${label} for websites and SaaS`,
+          ? `Équipe Axion-IA.com — ${label} pour sites web et SaaS`
+          : `Axion-IA.com team — ${label} for websites and SaaS`,
         alt: isFr
           ? "Bandeau de scènes de travail en équipe : collègues devant un écran, échanges en groupe, poste individuel"
-          : `Axion-IA team designing an AI-augmented website: ${copy.answer}`,
+          : `Axion-IA.com team designing an AI-augmented website: ${copy.answer}`,
         width: 1961,
         height: 802,
         encodingFormat: "image/avif",
@@ -96,8 +96,8 @@ export function SitesWebLandingPage({
       {
         src: "/illustrations/home-founder-william.avif",
         name: isFr
-          ? "Williams — Fondateur Axion-IA, architecte sites web IA"
-          : "Williams — Axion-IA founder, AI website architect",
+          ? "Williams — Fondateur Axion-IA.com, architecte sites web IA"
+          : "Williams — Axion-IA.com founder, AI website architect",
         alt: isFr
           ? "Portrait de Williams Jullin, fondateur d'Axion-IA : cheveux gris, veste beige, feuillage vert en arrière-plan"
           : "Portrait of Williams, Axion-IA founder, driving AI integration of websites and SaaS for French SMEs and mid-caps.",
@@ -115,8 +115,8 @@ export function SitesWebLandingPage({
     locale,
     path,
     name: isFr
-      ? `Intégrer ${copy.title.toLowerCase()} avec Axion-IA`
-      : `Integrate ${copy.title.toLowerCase()} with Axion-IA`,
+      ? `Intégrer ${copy.title.toLowerCase()} avec Axion-IA.com`
+      : `Integrate ${copy.title.toLowerCase()} with Axion-IA.com`,
     description: copy.answer,
     steps: copy.processSteps.map((s) => ({ name: s.title, text: s.description })),
   });

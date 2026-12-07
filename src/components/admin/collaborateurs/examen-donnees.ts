@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { SECTIONS_PAGE } from "@/lib/equipe/sections-page";
 import { EXAMEN_PERIME_APRES_MIN } from "@/server/equipe/examen/bornes";
 import { construireDossierPage } from "@/server/equipe/examen/dossier";
+import { idsDePropositions, surchargesDesPropositions } from "@/server/equipe/examen/propositions";
 import { estCodeRaison, phraseDeRaison } from "@/server/equipe/examen/libelles";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
@@ -25,6 +26,7 @@ export type EtatExamen =
   | "indisponible";
 
 export interface ExamenLu {
+  id: string;
   etat: string;
   verdict: string | null;
   motif: string | null;
@@ -142,6 +144,7 @@ export async function lireExamenConsole(
       where: { memberId: m.id },
       orderBy: { creeLe: "desc" },
       select: {
+        id: true,
         etat: true,
         verdict: true,
         motif: true,
@@ -160,7 +163,10 @@ export async function lireExamenConsole(
     const lu: ExamenLu | null = examen ? { ...examen, coutUsd: Number(examen.coutUsd) } : null;
     let empreinteActuelle: string | null = null;
     if (lu?.empreinteDossier && lu.etat === "termine") {
-      empreinteActuelle = (await construireDossierPage(m.id))?.empreinte ?? null;
+      // Les textes retravaillés encore à l'état de proposition font partie de la page jugée.
+      const surcharges = await surchargesDesPropositions(m.id, idsDePropositions(lu.propositions));
+      empreinteActuelle =
+        (await construireDossierPage(m.id, undefined, { surcharges }))?.empreinte ?? null;
     }
     const etat = etatExamen({ interrupteurActif, examen: lu, empreinteActuelle, maintenant });
     return { etat, examen: lu, raisons: lu ? raisonsAffichees(lu, m.firstName) : [] };

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const plafonds = vi.hoisted(() => ({
-  verifierPlafonds: vi.fn(async () => ({ ok: true as const })),
+  verifierPlafonds: vi.fn(async (..._a: unknown[]) => ({ ok: true as const })),
   enregistrerCout: vi.fn(async () => undefined),
 }));
 vi.mock("@/server/equipe/textes/plafonds", () => plafonds);
@@ -601,5 +601,125 @@ describe("examen d'une page (orchestrateur)", () => {
       2 * computeClaudeCost("claude-sonnet-5-5", 1000, 500) +
       computeClaudeCost("claude-opus-5-5", 1000, 500);
     expect(Number(b.examen["coutUsd"])).toBeCloseTo(attendu, 6);
+  });
+});
+
+describe("regard visuel de la photo (RED-4j)", () => {
+  const IMAGE = { mediaType: "image/webp" as const, base64: "QUJD" };
+  /** Allume le regard visuel et répond aux appels qui portent une image. */
+  function avecVision(d: DepsExamen, reponse: string | Error, photo: typeof IMAGE | null = IMAGE) {
+    const images: AppelModele[] = [];
+    const reste = d.appelerModele;
+    d.appelerModele = async (a) => {
+      if (!a.image) return reste(a);
+      images.push(a);
+      if (reponse instanceof Error) throw reponse;
+      return { texte: reponse, jetonsEntree: 1500, jetonsSortie: 100 };
+    };
+    d.visionActive = async () => true;
+    d.lirePhoto = async () => photo;
+    return images;
+  }
+  const codesImage = (codes: string[]) => JSON.stringify({ page: { codes } });
+
+  it("éteint (cas par défaut) : aucun appel avec image, aucun avis « image »", async () => {
+    const b = fausseBase();
+    const { d, am } = deps(b, scenario(), [propre]);
+    await executerExamen(EXAMEN, d);
+    expect(am.mock.calls.every(([a]) => !a.image)).toBe(true);
+    expect(b.avis.some((a) => a["agent"] === "image")).toBe(false);
+    expect(b.examen["verdict"]).toBe("prete");
+  });
+
+  it("allumé : la photo p640 part seule (ni texte de la page, ni prénom), avis écrit, coût compté", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    const images = avecVision(d, codesImage([]));
+    await executerExamen(EXAMEN, d);
+    expect(images).toHaveLength(1);
+    expect(images[0]!.image).toEqual(IMAGE);
+    expect(images[0]!.message).toBe("Voici la photo.");
+    expect(images[0]!.systeme).not.toContain("Camille");
+    expect(images[0]!.systeme).not.toContain(SECRET);
+    expect(images[0]!.effort).toBe("low");
+    expect(b.avis.find((a) => a["agent"] === "image")).toMatchObject({ rendu: true });
+    expect(b.examen["verdict"]).toBe("prete");
+    expect(String(b.examen["versionsConsignes"])).toContain("pc-examen-image-v1");
+    const attendu =
+      2 * computeClaudeCost("claude-sonnet-5-5", 1000, 500) +
+      computeClaudeCost("claude-opus-5-5", 1000, 500) +
+      computeClaudeCost("claude-sonnet-5-5", 1500, 100);
+    expect(Number(b.examen["coutUsd"])).toBeCloseTo(attendu, 6);
+  });
+
+  it("img_plusieurs_personnes ⇒ à refaire, cause photo, aucune reprise", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    avecVision(d, codesImage(["img_plusieurs_personnes"]));
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "a_refaire", cause: "photo", reprises: 0 });
+    expect(appels.some((a) => a.systeme.includes("CONSIGNES DE REPRISE"))).toBe(false);
+  });
+
+  it("un code hors de la liste du regard visuel est ignoré et compté", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [propre]);
+    avecVision(d, codesImage(["img_apparence"]));
+    await executerExamen(EXAMEN, d);
+    expect(b.examen["verdict"]).toBe("prete");
+    expect(b.avis.find((a) => a["agent"] === "image")).toMatchObject({ codesInconnus: 1 });
+  });
+
+  it("réponse illisible, panne ou photo absente du disque : jamais bloquant, avis non rendu", async () => {
+    const cas: Array<{ reponse: string | Error; photo: typeof IMAGE | null }> = [
+      { reponse: "pas du json", photo: IMAGE },
+      { reponse: new ErreurModele("http_500"), photo: IMAGE },
+      { reponse: codesImage([]), photo: null },
+    ];
+    for (const c of cas) {
+      const b = fausseBase();
+      const { d } = deps(b, scenario(), [propre]);
+      avecVision(d, c.reponse, c.photo);
+      await executerExamen(EXAMEN, d);
+      expect(b.examen["verdict"]).toBe("prete");
+      expect(b.avis.find((a) => a["agent"] === "image")).toMatchObject({ rendu: false });
+    }
+  });
+
+  it("une seule fois par examen, même avec une reprise (deux tours)", async () => {
+    const b = fausseBase();
+    const s = scenario({
+      seo: [specialiste({ presentation: ["seo_sujet_flou"] }), PROPRE_SPEC],
+      arbitre: [reprise("presentation", ["sujet_flou"]), CONFIRME],
+    });
+    const { d } = deps(b, s, [propre, (sur) => avecSurcharges(sur)]);
+    const images = avecVision(d, codesImage([]));
+    await executerExamen(EXAMEN, d);
+    expect(b.examen).toMatchObject({ verdict: "prete", tours: 2 });
+    expect(images).toHaveLength(1);
+  });
+
+  it("le coût du regard visuel est inclus dans la réservation du plafond", async () => {
+    const sans = fausseBase();
+    const a = deps(sans, scenario(), [propre]);
+    await executerExamen(EXAMEN, a.d);
+    const premierSans = plafonds.verifierPlafonds.mock.calls[0]![1] as number;
+    plafonds.verifierPlafonds.mockClear();
+    const avec = fausseBase();
+    const c = deps(avec, scenario(), [propre]);
+    avecVision(c.d, codesImage([]));
+    await executerExamen(EXAMEN, c.d);
+    const premierAvec = plafonds.verifierPlafonds.mock.calls[0]![1] as number;
+    expect(premierAvec).toBeGreaterThan(premierSans);
+  });
+
+  it("sans photo sur la page : aucun appel avec image", async () => {
+    const b = fausseBase();
+    const { d } = deps(b, scenario(), [
+      () => dossierPropre(undefined, { photo: { ...propre().dossier.photo, presente: false } }),
+    ]);
+    const images = avecVision(d, codesImage([]));
+    await executerExamen(EXAMEN, d);
+    expect(images).toHaveLength(0);
   });
 });

@@ -153,6 +153,17 @@ describe("les textes de l'espace", () => {
       expect(source(chemin), chemin).not.toMatch(INTERDITS_ESPACE);
     }
   });
+
+  it("[DEM-1e] la rubrique « Demandes reçues » (page, vue, textes) est propre", () => {
+    for (const chemin of [
+      "demandes/page.tsx",
+      "demandes/VueDemandes.tsx",
+      "demandes/BoutonRappel.tsx",
+      "demandes/textes-demandes.ts",
+    ]) {
+      expect(source(chemin).replace(/^\s*\/\/.*$/gm, ""), chemin).not.toMatch(INTERDITS_ESPACE);
+    }
+  });
 });
 
 describe("la garde rougit vraiment", () => {
@@ -181,6 +192,7 @@ describe("la garde rougit vraiment", () => {
       "textes-declaration.ts",
       "textes-comment.ts",
       "mes-commissions/textes.ts",
+      "demandes/textes-demandes.ts",
     ]) {
       const sansCommentaires = source(chemin).replace(/^\s*\/\/.*$/gm, "");
       expect(sansCommentaires, chemin).not.toMatch(
