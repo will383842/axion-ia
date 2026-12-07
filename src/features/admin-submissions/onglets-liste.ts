@@ -35,12 +35,18 @@ export function ongletsListe(input: {
         ? "all"
         : "active";
 
+  // Apporteurs : changer de Vue garde l'onglet « Étape » choisi.
+  const etape = apporteurs ? searchParams["etape"] : undefined;
+  const lien = (params: string): string => {
+    const q = [params, etape ? `etape=${encodeURIComponent(etape)}` : ""].filter(Boolean).join("&");
+    return q ? `${base}?${q}` : base;
+  };
+
   const options: Array<{ value: OngletListe; label: string; href: string }> = [
-    { value: "active", label: apporteurs ? "En cours" : "Actifs", href: base },
-    { value: "archived", label: "Archivés", href: `${base}?includeArchived=true&status=archived` },
+    { value: "active", label: apporteurs ? "En cours" : "Actifs", href: lien("") },
+    { value: "archived", label: "Archivés", href: lien("includeArchived=true&status=archived") },
   ];
-  if (apporteurs)
-    options.push({ value: "all", label: "Tous", href: `${base}?includeArchived=true` });
-  options.push({ value: "trash", label: "Corbeille", href: `${base}?deleted=true` });
+  if (apporteurs) options.push({ value: "all", label: "Tous", href: lien("includeArchived=true") });
+  options.push({ value: "trash", label: "Corbeille", href: lien("deleted=true") });
   return { options, current };
 }

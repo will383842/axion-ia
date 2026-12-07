@@ -25,6 +25,7 @@ import { parseLlmJson } from "../shared/parse-llm-json";
 import { escapeSlugInput } from "../shared/prompt-input-escape";
 import { getBrandVoiceForContentType } from "../brand/brand-voice";
 import { consigneLisibiliteV2 } from "../brand/consigne-lisibilite";
+import { avecConsigneConviction } from "../brand/guide-conviction";
 import { consigneJourneeIAForcee } from "../knowledge/journee-ia-fiche";
 import { evaluateSoft404 } from "../quality/soft-404-gate";
 import { checkHubVsVerticalesDuplicate } from "./anti-duplicate-check";
@@ -436,7 +437,7 @@ const AUDIENCE_PERSONAS = `## Personas cibles — écris COMME SI tu leur parles
 
 Ton : sobre, factuel, jamais condescendant. Le prospect est un pro qui sent immédiatement le marketing-speak — évite-le.`;
 
-const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
+export const VILLE_HUB_SYSTEM_PROMPT = `Tu es Manon, la plume IA d'Axion-IA (assistance IA générative supervisée par l'équipe) — cabinet IA opérationnel français (société française).
 
 Mission : générer la copy d'une PAGE HUB VILLE (≠ article, ≠ landing service).
 La page hub est la racine d'une ville sur axion-ia.fr — elle introduit transversalement nos interventions dans la ville.
@@ -509,6 +510,16 @@ Tu es un journaliste éditorial de Les Échos / La Tribune qui écrit sur un cab
 RÈGLE D'OR : si tu peux supprimer un adjectif sans changer le sens factuel → SUPPRIME-LE.
 
 Concision absolue — pas de remplissage, pas de paraphrase. Si une info n'est pas dans le KB, n'invente pas.`;
+
+/** Prompt système complet : base + voix + lisibilité V2 + fiche Journée IA + guide de conviction. */
+export function composerSystemPromptVilleHub(
+  env: Record<string, string | undefined> = process.env,
+): string {
+  return avecConsigneConviction(
+    `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville", env)}${consigneJourneeIAForcee()}`,
+    env,
+  );
+}
 
 export interface GenerateVilleHubCopyInput {
   readonly villeSlug: string;
@@ -670,7 +681,7 @@ export async function generateVilleHubCopy(
     }
 
     const userPrompt = buildUserPrompt(ville, kbMarkdown, kbDoctrineContext, retryFeedback);
-    const systemPrompt = `${VILLE_HUB_SYSTEM_PROMPT}\n\n${getBrandVoiceForContentType("landing_ville")}${consigneLisibiliteV2("landing_ville")}${consigneJourneeIAForcee()}`;
+    const systemPrompt = composerSystemPromptVilleHub();
     const promptHash = hashPrompt(systemPrompt + userPrompt);
 
     // Temperature décroissante : passe 1 plus créative, passes suivantes plus rigides

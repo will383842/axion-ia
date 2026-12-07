@@ -1,0 +1,147 @@
+/**
+ * [E4b] E-mail au collaborateur : « Une entreprise a écrit depuis votre page » (#7 avec
+ * coordonnées, #17 sans).
+ *
+ * Appelé par `enregistrerDemandePage` quand la décision (E2) permet d'informer. Un seul e-mail par
+ * demande (`jobId` déterministe). Pendant un préavis, l'envoi continue (W33) : rien ici ne lit la
+ * résiliation. Aucune relance du collaborateur. Les coordonnées ne vont jamais dans le journal.
+ */
+import { prisma } from "@/lib/prisma";
+import { decryptPii } from "@/lib/pii-crypto";
+import { envoyer } from "@/features/apporteurs-reseau/envois";
+import type { Informe } from "./decision";
+import { JOB_ID_DEMANDE_VIA_PAGE } from "./reprise";
+
+export interface DemandeAInformer {
+  id: string;
+  memberId: string;
+  apporteurId: string | null;
+  siret: string | null;
+  informe: Informe;
+  avenantPageId: string | null;
+}
+
+export interface DonneesDemande {
+  contact: { nom: string; email: string; telephone: string | null };
+  message: string;
+  ville: string | null;
+  entreprise: string | null;
+  rappelSouhaite: boolean;
+  recueAt: Date;
+}
+
+export interface ResultatInformer {
+  informe: boolean;
+  motif: Informe;
+}
+
+const MESSAGE_MAX = 1000;
+
+/** « 5 décembre 2026 à 14 h 10 », heure de Paris. */
+function recueLe(d: Date): string {
+  const parties = new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const v = (t: string) => parties.find((p) => p.type === t)?.value ?? "";
+  return `${v("day")} ${v("month")} ${v("year")} à ${v("hour")} h ${v("minute")}`;
+}
+
+async function ecrire(
+  demande: DemandeAInformer,
+  data: { transmiseAt: Date } | { informe: Informe },
+): Promise<void> {
+  try {
+    await prisma.teamMemberDemande.updateMany({
+      where: { id: demande.id, transmiseAt: null },
+      data,
+    });
+  } catch {
+    // L'e-mail est parti (ou non) : une écriture manquée ne se rejoue pas ici.
+    console.error("[equipe-demande] état d'information non écrit");
+  }
+}
+
+async function echec(demande: DemandeAInformer, motif: Informe): Promise<ResultatInformer> {
+  await ecrire(demande, { informe: motif });
+  return { informe: false, motif };
+}
+
+export async function informerCollaborateur(
+  demande: DemandeAInformer,
+  donnees: DonneesDemande,
+  maintenant: Date = new Date(),
+): Promise<ResultatInformer> {
+  const avec = demande.informe === "avec_coordonnees";
+  if (
+    !avec &&
+    demande.informe !== "sans_coordonnees_deja_suivie" &&
+    demande.informe !== "sans_coordonnees_sans_siret"
+  ) {
+    return { informe: false, motif: demande.informe };
+  }
+  if (!demande.apporteurId) return echec(demande, "non_envoye_erreur");
+
+  try {
+    const a = await prisma.apporteurReseau.findUnique({
+      where: { id: demande.apporteurId },
+      select: { prenom: true, email: true },
+    });
+    const destinataire = a ? decryptPii(a.email) : null;
+    if (!a || !destinataire) return await echec(demande, "non_envoye_erreur");
+
+    const payload: Record<string, unknown> = {
+      prenom: decryptPii(a.prenom) ?? "",
+      avecCoordonnees: avec,
+      recueLe: recueLe(donnees.recueAt),
+      demandeId: demande.id,
+      rappelSouhaite: donnees.rappelSouhaite,
+      // `fenetreFin` : calculée par E9b (absente tant qu'elle n'existe pas).
+    };
+    if (avec) {
+      Object.assign(payload, {
+        entreprise: donnees.entreprise ?? undefined,
+        siret: demande.siret ?? undefined,
+        contactNom: donnees.contact.nom,
+        contactEmail: donnees.contact.email,
+        contactTelephone: donnees.contact.telephone ?? undefined,
+        ville: donnees.ville ?? undefined,
+        message: donnees.message.slice(0, MESSAGE_MAX),
+      });
+    }
+
+    const r = await envoyer({
+      gabarit: "apporteur-demande-via-page",
+      destinataire,
+      payload,
+      entityType: "ApporteurReseau",
+      entityId: demande.apporteurId,
+      jobId: `${JOB_ID_DEMANDE_VIA_PAGE}${demande.id}`,
+    });
+
+    if (r === "envoye" || r === "en-validation") {
+      await ecrire(demande, { transmiseAt: maintenant });
+      try {
+        await prisma.teamMemberEvent.create({
+          data: {
+            memberId: demande.memberId,
+            action: "demande.information_envoyee",
+            actor: "systeme",
+            details: { demandeId: demande.id, informe: demande.informe },
+          },
+        });
+      } catch {
+        console.error("[equipe-demande] événement non écrit");
+      }
+      return { informe: true, motif: demande.informe };
+    }
+    return await echec(demande, r === "retenu" ? "non_envoye_opposition" : "non_envoye_erreur");
+  } catch {
+    return await echec(demande, "non_envoye_erreur");
+  }
+}

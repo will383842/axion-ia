@@ -34,7 +34,7 @@ describe("benefit-judge-llm (PH3)", () => {
     });
     const texte = JSON.stringify(generateMock.mock.calls[0]?.[0]);
     expect(texte).not.toContain("BENEFICE-SECRET-42");
-    expect(texte).toContain("aucun chiffre non source");
+    expect(texte).toContain("aucun chiffre non sourcé");
     expect(texte).not.toContain("limpide et chiffré");
   });
 
