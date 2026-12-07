@@ -54,7 +54,14 @@ function lireOptions(argv) {
       }
       o.max = Number(brut);
     } else if (a === "--base") o.base = argv[++i].replace(/\/$/, "");
-    else if (a === "--pause-ms") o.pauseMs = Math.max(1000, Number(argv[++i]));
+    else if (a === "--pause-ms") {
+      const brut = argv[++i];
+      if (!/^\d+$/.test(brut ?? "")) {
+        throw new Error(`--pause-ms doit être un entier >= 0 (reçu : ${brut ?? "rien"})`);
+      }
+      // Plancher de 1000 ms : règle « 1 requête par seconde ».
+      o.pauseMs = Math.max(1000, Number(brut));
+    }
     else throw new Error(`Option inconnue : ${a}`);
   }
   return o;
@@ -223,11 +230,20 @@ async function explorer() {
 
   if (existsSync(OPT.sortie) && !OPT.ecraser) {
     // Reprise : on rejoue le fichier pour reconstruire la file d'attente.
-    const anciennes = readFileSync(OPT.sortie, "utf8")
-      .split("\n")
-      .filter(Boolean)
-      .map((l) => JSON.parse(l))
-      .filter((l) => l.type !== "fin");
+    const lignesBrutes = readFileSync(OPT.sortie, "utf8").split("\n").filter(Boolean);
+    const analysees = [];
+    for (let i = 0; i < lignesBrutes.length; i++) {
+      try {
+        analysees.push(JSON.parse(lignesBrutes[i]));
+      } catch (e) {
+        // Seule la DERNIÈRE ligne peut être tronquée (coupure en pleine écriture) :
+        // on l'ignore et on réécrit le fichier sans elle. Ailleurs, c'est une corruption.
+        if (i !== lignesBrutes.length - 1) throw e;
+        console.warn("Dernière ligne tronquée ignorée (coupure en pleine écriture).");
+        writeFileSync(OPT.sortie, lignesBrutes.slice(0, i).map((l) => `${l}\n`).join(""));
+      }
+    }
+    const anciennes = analysees.filter((l) => l.type !== "fin");
     const faites = new Set(anciennes.map((l) => l.url));
     const enAttente = new Map([[depart, depart]]);
     for (const l of anciennes) {
