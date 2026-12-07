@@ -1,4 +1,5 @@
 import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
+import { localiserDansDepartement } from "@/lib/equipe/departements";
 import type { FichePublique } from "@/lib/equipe";
 import type { VilleConnue } from "@/lib/equipe";
 import { ENCART, ENCART_HAUT, preparerCarte, type Amas } from "./carte-donnees";
@@ -6,6 +7,7 @@ import { jetonsDe, varCss } from "./couleurs-categorie";
 import { FOND_FRANCE_PATH } from "./fond-france";
 import { FormeCategorie } from "./FormeCategorie";
 import { PastilleCategorie } from "./PastilleCategorie";
+import css from "./carte-mini-fiche.module.css";
 
 const TAILLE_FORME = 16;
 const RAYON_CIBLE = 12;
@@ -35,8 +37,18 @@ function intitule(f: FichePublique, amas: Amas): string {
   return `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}`;
 }
 
-function PointsDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => string }) {
+function PointsDeAmas({
+  amas,
+  href,
+  miniFiches = false,
+}: {
+  amas: Amas;
+  href: (slug: string) => string;
+  /** Allumée : les points individuels sont rendus par le calque HTML (`MiniFichesDeAmas`), pas ici. */
+  miniFiches?: boolean;
+}) {
   const { centre, decalages, personnes } = amas;
+  if (decalages !== null && miniFiches) return null;
   if (decalages === null) {
     const texte = `${personnes.length} collaborateurs à ${amas.libelle} : voir la liste`;
     return (
@@ -88,6 +100,119 @@ function PointsDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => stri
   );
 }
 
+/** Rôle de la petite fiche : un collaborateur du réseau est « Collaboratrice / Collaborateur Axion-IA.com » + lieu. */
+function roleMiniFiche(f: FichePublique): { role: string; lieu: string | null } {
+  if (f.categorie !== "apporteur")
+    return { role: CATEGORIES[f.categorie].libelleSingulier, lieu: null };
+  const base = `${f.accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`;
+  // Ville masquée (choix de la personne) : le département seul, jamais la ville.
+  const lieu = f.ville ? `à ${f.ville}` : localiserDansDepartement(f.departement);
+  return { role: lieu ? `${base} ${lieu}` : base, lieu: null };
+}
+
+/**
+ * Petites fiches (zéro JavaScript) : un bloc HTML par point, positionné en pourcentage par-dessus le SVG.
+ * Souris et clavier : le lien (`:hover`, `:focus-within`) ; tactile : bouton radio caché + `label`, le premier appui
+ * ouvre la fiche et le lien « Voir la page » mène à la page. Le contenu est rendu une seule fois (`role="tooltip"`).
+ */
+function MiniFichesDeAmas({ amas, href }: { amas: Amas; href: (slug: string) => string }) {
+  const { centre, decalages, personnes } = amas;
+  if (decalages === null) return null;
+  return (
+    <>
+      {personnes.map((f, i) => {
+        const d = decalages[i] ?? { x: 0, y: 0 };
+        const x = centre.x + d.x;
+        const y = centre.y + d.y;
+        const j = jetonsDe(f.categorie);
+        const nom = intitule(f, amas);
+        const { role, lieu } = roleMiniFiche(f);
+        const lieuAmas = amas.lieux[f.slug] ?? amas.libelle;
+        const photo = f.photo?.variantes?.carre256 ?? null;
+        const forme = (
+          <svg
+            width={TAILLE_FORME}
+            height={TAILLE_FORME}
+            viewBox={`0 0 ${TAILLE_FORME} ${TAILLE_FORME}`}
+            aria-hidden="true"
+          >
+            <FormeCategorie
+              forme={CATEGORIES[f.categorie].forme}
+              couleur={varCss(j.forme)}
+              taille={TAILLE_FORME}
+              contour={IVOIRE}
+            />
+          </svg>
+        );
+        return (
+          <div
+            key={f.slug}
+            className={[
+              "carte-mini-fiche",
+              css.point,
+              x > LARGEUR_CARTE / 2 ? css.versGauche : "",
+              y > HAUTEUR_CARTE / 2 ? css.versHaut : "",
+            ]
+              .filter(Boolean)
+              .join(" ")}
+            style={{ left: `${(x / LARGEUR_CARTE) * 100}%`, top: `${(y / HAUTEUR_CARTE) * 100}%` }}
+          >
+            <input
+              type="radio"
+              name="carte-mini-fiche"
+              id={`mf-r-${f.slug}`}
+              className={css.radio}
+              aria-describedby={`mf-${f.slug}`}
+            />
+            <label
+              htmlFor={`mf-r-${f.slug}`}
+              className={`${css.cible} ${css.tactile} rounded-full`}
+            >
+              <span className="sr-only">{nom}</span>
+              {forme}
+            </label>
+            <a
+              href={href(f.slug)}
+              aria-label={nom}
+              aria-describedby={`mf-${f.slug}`}
+              className={`${css.cible} ${css.souris} rounded-full`}
+            >
+              {forme}
+            </a>
+            <div role="tooltip" id={`mf-${f.slug}`} className={css.bulle}>
+              <span className={css.entete}>
+                {photo ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- adresse lisible déjà optimisée (carré 256)
+                  <img
+                    src={photo}
+                    alt=""
+                    width={64}
+                    height={64}
+                    loading="lazy"
+                    decoding="async"
+                    className={`${css.photo} rounded-full`}
+                  />
+                ) : null}
+                <span>
+                  <span className={css.prenom}>{f.nom}</span>
+                  <span className={css.role}>{role}</span>
+                  <span className={css.role}>
+                    {lieu ?? (f.categorie === "apporteur" ? "" : lieuAmas)}
+                  </span>
+                </span>
+              </span>
+              {f.ligneCarte ? <span className={css.ligne}>{f.ligneCarte}</span> : null}
+              <a href={href(f.slug)} className={css.voir}>
+                Voir la page
+              </a>
+            </div>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 /**
  * Carte de France des collaborateurs : SVG inline, zéro JavaScript, aucune bibliothèque.
  * Reçoit des fiches DÉJÀ filtrées (publiées ET `afficherSurCarte`) ; le dirigeant principal
@@ -100,7 +225,10 @@ export function CarteFrance({
   villes = [],
   hrefFiche = hrefParDefaut,
   avecDirigeant = false,
+  miniFiches = false,
 }: {
+  /** Interrupteur `equipe.mini_fiche_carte` (lu par la page) : petite fiche au survol, au clavier et au premier appui. */
+  miniFiches?: boolean;
   /** Vrai seulement si la ligne facultative du dirigeant porte un lieu (le dirigeant n'a sinon jamais de point). */
   avecDirigeant?: boolean;
   fiches: ReadonlyArray<FichePublique>;
@@ -114,59 +242,80 @@ export function CarteFrance({
   const outreMer = d.amas.filter((a) => a.outreMer !== null);
   const nbFentes = outreMer.length;
 
+  const cadre = (
+    <div
+      className="border-border bg-bg mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border"
+      style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
+    >
+      <svg
+        viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
+        width="100%"
+        height="100%"
+        role="group"
+        aria-labelledby={idTitre}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d={FOND_FRANCE_PATH}
+          fill="var(--color-sage-soft)"
+          stroke="var(--color-border)"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        />
+        {nbFentes > 0 ? (
+          <g>
+            <rect
+              x={ENCART.x - 6}
+              y={ENCART_HAUT}
+              width={ENCART.largeurFente * nbFentes + 12}
+              height={ENCART.hauteur}
+              rx="8"
+              fill="var(--color-paper)"
+              stroke="var(--color-border)"
+              aria-hidden="true"
+            />
+            {outreMer.map((a) => (
+              <text
+                key={a.ancre}
+                x={a.centre.x}
+                y={ENCART_HAUT + ENCART.hauteur - 10}
+                textAnchor="middle"
+                fontSize="11"
+                fill="var(--color-fg-soft)"
+                aria-hidden="true"
+              >
+                {a.libelle}
+              </text>
+            ))}
+          </g>
+        ) : null}
+        {[...metropole, ...outreMer].map((a) => (
+          <PointsDeAmas
+            key={a.ancre + (a.outreMer ?? "")}
+            amas={a}
+            href={hrefFiche}
+            miniFiches={miniFiches}
+          />
+        ))}
+      </svg>
+    </div>
+  );
+
   return (
     <div>
-      <div
-        className="border-border bg-bg mx-auto w-full max-w-3xl overflow-hidden rounded-2xl border"
-        style={{ aspectRatio: `${LARGEUR_CARTE} / ${HAUTEUR_CARTE}` }}
-      >
-        <svg
-          viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
-          width="100%"
-          height="100%"
-          role="group"
-          aria-labelledby={idTitre}
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <path
-            d={FOND_FRANCE_PATH}
-            fill="var(--color-sage-soft)"
-            stroke="var(--color-border)"
-            strokeWidth="1.5"
-            aria-hidden="true"
-          />
-          {nbFentes > 0 ? (
-            <g>
-              <rect
-                x={ENCART.x - 6}
-                y={ENCART_HAUT}
-                width={ENCART.largeurFente * nbFentes + 12}
-                height={ENCART.hauteur}
-                rx="8"
-                fill="var(--color-paper)"
-                stroke="var(--color-border)"
-                aria-hidden="true"
-              />
-              {outreMer.map((a) => (
-                <text
-                  key={a.ancre}
-                  x={a.centre.x}
-                  y={ENCART_HAUT + ENCART.hauteur - 10}
-                  textAnchor="middle"
-                  fontSize="11"
-                  fill="var(--color-fg-soft)"
-                  aria-hidden="true"
-                >
-                  {a.libelle}
-                </text>
-              ))}
-            </g>
-          ) : null}
-          {[...metropole, ...outreMer].map((a) => (
-            <PointsDeAmas key={a.ancre + (a.outreMer ?? "")} amas={a} href={hrefFiche} />
-          ))}
-        </svg>
-      </div>
+      {miniFiches ? (
+        // Le calque HTML est un FRÈRE du cadre (`overflow-hidden`), pas son enfant : la fiche n'est jamais rognée.
+        <div className="relative mx-auto w-full max-w-3xl">
+          {cadre}
+          <div className={css.calque}>
+            {[...metropole, ...outreMer].map((a) => (
+              <MiniFichesDeAmas key={a.ancre + (a.outreMer ?? "")} amas={a} href={hrefFiche} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        cadre
+      )}
 
       <ul
         className="mx-auto mt-4 flex max-w-3xl flex-wrap justify-center gap-x-6 gap-y-2"
