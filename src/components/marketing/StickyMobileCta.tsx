@@ -13,6 +13,7 @@
 import { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { trackFunnel } from "@/lib/tracking";
 
 interface StickyMobileCtaProps {
@@ -133,6 +134,7 @@ export function StickyMobileCta({
         >
           <Link
             href={href as never}
+            prefetch={prefetchPourHref(href)}
             onClick={auClic}
             {...(track ? { "data-cta": track } : {})}
             {...(visible ? {} : { tabIndex: -1 })}
@@ -157,6 +159,7 @@ export function StickyMobileCta({
       >
         <Link
           href={href as never}
+          prefetch={prefetchPourHref(href)}
           onClick={auClic}
           {...(track ? { "data-cta": `${track}-desktop` } : {})}
           {...(visible ? {} : { tabIndex: -1 })}

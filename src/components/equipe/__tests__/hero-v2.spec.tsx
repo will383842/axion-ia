@@ -113,6 +113,17 @@ describe("GAB-2 : haut de page v2", () => {
     expect(p.compareDocumentPosition(figure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("pastille inclinée : « py-1 » et « -rotate-2 » sont deux classes distinctes (GAB-HAB)", () => {
+    const { container } = rendre(membre(CAMILLE_V2));
+    const gauche = (container.querySelector(".grid") as HTMLElement)
+      .firstElementChild as HTMLElement;
+    const classes = (gauche.firstElementChild as HTMLElement).className.split(/\s+/);
+    expect(classes).toContain("py-1");
+    expect(classes).toContain("-rotate-2");
+    expect(classes).toContain("motion-reduce:rotate-0");
+    expect(classes.some((c) => c.startsWith("py-1-"))).toBe(false);
+  });
+
   it("pastille, ordre visuel mobile et grille", () => {
     const { container } = rendre(membre(CAMILLE_V2));
     expect(container.textContent).toContain("Collaboratrice · réseau Axion-IA.com");

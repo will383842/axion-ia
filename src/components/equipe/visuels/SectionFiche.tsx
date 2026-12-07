@@ -2,9 +2,13 @@ import type { ReactNode } from "react";
 import { Container } from "@/components/layout/Container";
 import { EnteteQuestion } from "./EnteteQuestion";
 
-/** Halo terracotta seul (jamais le halo bleu des fonds foncés du site). */
+/**
+ * Halo terracotta (jamais le halo bleu des fonds foncés du site), plus, quand la fiche a une
+ * palette, un second halo de la couleur d'appoint en bas à gauche (`--fiche-halo`, absent = rien).
+ */
 export const HALO_TERRACOTTA = {
-  backgroundImage: "radial-gradient(at 85% 15%, rgba(194, 74, 27, 0.22) 0px, transparent 55%)",
+  backgroundImage:
+    "radial-gradient(at 85% 15%, rgba(194, 74, 27, 0.22) 0px, transparent 55%), radial-gradient(at 8% 95%, color-mix(in srgb, var(--fiche-halo, transparent) 30%, transparent) 0px, transparent 50%)",
 } as const;
 
 export type TonSection = "ivoire" | "creme" | "papier" | "fonce" | "terracotta";

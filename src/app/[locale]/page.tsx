@@ -164,6 +164,7 @@ export default async function Home({ params }: HomeProps) {
                   dessous au lieu de couper son libellé (mesuré à 1024 et 1280 px). */}
               <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <Link
+                  prefetch={false}
                   href={{ pathname: "/appel", query: { depuis: "accueil-hero" } }}
                   className={`${BOUTON_PLEIN} sm:whitespace-nowrap`}
                 >
@@ -348,6 +349,7 @@ export default async function Home({ params }: HomeProps) {
               </ul>
               <p className="text-fg-soft text-[15px]">{appel.franchise}</p>
               <Link
+                prefetch={false}
                 href={{ pathname: "/appel", query: { depuis: "accueil-bloc-appel" } }}
                 className={BOUTON_PLEIN}
               >
@@ -383,6 +385,7 @@ export default async function Home({ params }: HomeProps) {
               </Link>
               <span aria-hidden="true">·</span>
               <Link
+                prefetch={false}
                 href={{ pathname: "/appel", query: { depuis: "accueil-en-bref" } }}
                 className={`${LIEN} inline-flex min-h-11 items-center`}
               >
@@ -703,6 +706,7 @@ export default async function Home({ params }: HomeProps) {
           </p>
           <div className="mt-8">
             <Link
+              prefetch={false}
               href={{ pathname: "/appel", query: { depuis: "accueil-final" } }}
               className={`${BOUTON} bg-paper text-terracotta hover:bg-mocha-fg focus-visible:ring-paper focus-visible:ring-offset-terracotta`}
             >

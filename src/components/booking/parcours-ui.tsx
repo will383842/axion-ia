@@ -49,6 +49,7 @@
 import type { ComponentProps, ReactNode } from "react";
 
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 
 type Href = ComponentProps<typeof Link>["href"];
 
@@ -123,6 +124,7 @@ export function SortiesDeParcours({
       {principale ? (
         <Link
           href={principale.href}
+          prefetch={prefetchPourHref(principale.href)}
           className="bg-terracotta-deep text-mocha-fg hover:bg-terracotta focus-visible:ring-terracotta inline-flex h-11 w-full items-center justify-center rounded-lg px-5 text-[15px] font-semibold shadow-sm transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none sm:w-auto"
         >
           {principale.label}
@@ -131,6 +133,7 @@ export function SortiesDeParcours({
       {secondaire ? (
         <Link
           href={secondaire.href}
+          prefetch={prefetchPourHref(secondaire.href)}
           className="text-fg-soft hover:text-terracotta-deep inline-flex min-h-11 items-center justify-center text-[15px] font-medium underline underline-offset-4 sm:min-h-0 sm:justify-start"
         >
           {secondaire.label}

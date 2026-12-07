@@ -260,9 +260,8 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // On lit désormais la MÊME source que la page. La table Prisma reste
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
-    const { listFaqs } = await import("@/lib/knowledge/readers");
-    const faqs = await listFaqs();
-    const entry = faqs.find((f) => f.slug === slug);
+    const { getFaqBySlug } = await import("@/lib/knowledge/readers");
+    const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
     const dbRow = await prisma.fAQ.findFirst({ where: { slug }, select: { updatedAt: true } });

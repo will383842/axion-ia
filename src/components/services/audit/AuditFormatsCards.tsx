@@ -14,6 +14,7 @@
 
 import { ArrowRight, Zap, Building2, type LucideIcon } from "lucide-react";
 import { Link } from "@/i18n/navigation";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import { cn } from "@/lib/utils";
 import { Section } from "@/components/layout/Section";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
@@ -78,6 +79,7 @@ export function AuditFormatsCards({ isFr: _isFr }: AuditFormatsCardsProps) {
             >
               <Link
                 href={card.href as never}
+                prefetch={prefetchPourHref(card.href)}
                 aria-label={`${card.title} — ${card.cta}`}
                 className="focus-visible:ring-terracotta absolute inset-0 z-[1] rounded-3xl focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
               >
@@ -109,6 +111,7 @@ export function AuditFormatsCards({ isFr: _isFr }: AuditFormatsCardsProps) {
                 <div className="relative z-[2] mt-auto pt-6">
                   <Link
                     href={card.href as never}
+                    prefetch={prefetchPourHref(card.href)}
                     className="bg-terracotta text-mocha-fg hover:bg-terracotta-deep inline-flex w-full items-center justify-between gap-2 rounded-2xl px-5 py-3.5 text-[14px] font-semibold transition-colors"
                   >
                     <span>{card.cta}</span>

@@ -48,15 +48,22 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 // Le dossier en ligne s'ouvre normalement (07/10 : une panne n'envoie plus rien).
+// `dossierOuvertALaLecture` : un dossier ouvert existe déjà quand on le LIT (`creer: false`) ;
+// « Non retenu » le refuse (changement d'avis, 2026-12-07) — ses scénarios le mettent à `false`.
+const dossierOuvertALaLecture = vi.hoisted(() => ({ valeur: true }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
-  ouvrirDossierDepuisCandidature: vi.fn(async () => ({
-    ok: true,
-    apporteurId: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
-    versionLien: 1,
-    email: "camille@exemple.fr",
-    prenom: "Camille",
-    statut: "dossier_en_cours",
-  })),
+  ouvrirDossierDepuisCandidature: vi.fn(async (_id: string, o?: { creer?: boolean }) =>
+    o?.creer === false && !dossierOuvertALaLecture.valeur
+      ? { ok: false, message: "Aucun dossier." }
+      : {
+          ok: true,
+          apporteurId: "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b",
+          versionLien: 1,
+          email: "camille@exemple.fr",
+          prenom: "Camille",
+          statut: "dossier_en_cours",
+        },
+  ),
 }));
 vi.mock("@/features/apporteurs-reseau/verification", () => ({ envoyerLien: vi.fn() }));
 const dossierExistant = vi.hoisted(() => ({
@@ -105,6 +112,7 @@ function fd(champs: Record<string, string>): FormData {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  dossierOuvertALaLecture.valeur = true;
   auth.mockResolvedValue({ user: { id: "adm_1", email: "will@axion-ia.com", role: "admin" } });
   db.evenement = {
     id: "evt_1",
@@ -289,6 +297,7 @@ describe("l'envoi confirmé", () => {
 
   it("idempotence : un e-mail qui attend dans « Envois à valider » compte aussi", async () => {
     db.corbeille = { createdAt: new Date("2026-09-27T10:00:00Z") };
+    dossierOuvertALaLecture.valeur = false;
     await enregistrerIssueApporteurAction(INITIAL, fd({ issue: "non_retenu", confirmer: "oui" }));
     expect(enqueueEmail).not.toHaveBeenCalled();
   });
@@ -301,6 +310,7 @@ describe("l'envoi confirmé", () => {
   });
 
   it("Non retenu : la fiche est classée « Sans suite » (toute relance future s'arrête), refus envoyé", async () => {
+    dossierOuvertALaLecture.valeur = false;
     const r = await enregistrerIssueApporteurAction(
       INITIAL,
       fd({ issue: "non_retenu", confirmer: "oui" }),

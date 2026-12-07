@@ -255,7 +255,7 @@ export default async function GuidePiliersPage({ params }: Props) {
         bylineAuteur={byline}
         questionsAssociees={peopleAlsoAsk}
         suggestions={liees.map((r) => ({
-          href: `/blog/${r.slug}`,
+          href: `/fr/blog/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,
@@ -452,7 +452,7 @@ export default async function GuidePiliersPage({ params }: Props) {
             limit: 4,
           })
         ).map((r) => ({
-          href: `/blog/${r.slug}`,
+          href: `/fr/blog/${r.slug}`,
           title: r.title,
           excerpt: r.excerpt,
           publishedAt: r.publishedAt,

@@ -37,6 +37,7 @@ export function BoutonOuvrirDossierContrat({
   secondaire = false,
   creerAvant = false,
   onDemarre,
+  onEnvoye,
 }: {
   readonly calendlyEventId: string;
   readonly libelle?: string;
@@ -44,6 +45,8 @@ export function BoutonOuvrirDossierContrat({
   readonly creerAvant?: boolean;
   /** Appelé au lancement de la création : le parent garde alors le parcours monté. */
   readonly onDemarre?: () => void;
+  /** Appelé après un envoi réussi, avec le message du serveur (la liste le garde affiché). */
+  readonly onEnvoye?: (message: string) => void;
 }): React.ReactElement {
   const router = useRouter();
   const [apercu, setApercu] = useState<ApercuContratApporteur | null>(null);
@@ -97,6 +100,7 @@ export function BoutonOuvrirDossierContrat({
       if (r.etat === "ok") {
         setEnvoye(true);
         setRetour(r);
+        onEnvoye?.(r.message);
         router.refresh();
       } else if (r.etat === "erreur" && ficheCreee) {
         setRetour({ etat: "erreur", message: avecFicheCreee(r.message) });
@@ -118,6 +122,26 @@ export function BoutonOuvrirDossierContrat({
   const avecFicheCreee = (message: string): string =>
     message.startsWith("Fiche créée") ? message : `Fiche créée, lien non parti. ${message}`;
 
+  // Les mêmes deux boutons en haut (collés, visibles dès que l'aperçu est chargé) et en bas :
+  // l'aperçu est long, « Confirmer » ne doit pas finir hors de l'écran.
+  const barreActions = (enHaut: boolean): React.ReactElement => (
+    <div
+      data-barre-actions={enHaut ? "haut" : "bas"}
+      className={
+        enHaut
+          ? "sticky top-0 z-[1] flex flex-wrap items-center gap-[var(--space-admin-3)] border-b border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] py-[var(--space-admin-2)]"
+          : "flex flex-wrap items-center gap-[var(--space-admin-3)]"
+      }
+    >
+      <button type="button" className="admin-button" onClick={confirmer} disabled={enCours}>
+        {enCours ? "Envoi…" : "Confirmer : ouvrir le dossier et envoyer"}
+      </button>
+      <button type="button" className="admin-button-secondary" onClick={annuler} disabled={enCours}>
+        Annuler
+      </button>
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-[var(--space-admin-3)]">
       {apercu?.etat === "apercu" ? (
@@ -127,23 +151,12 @@ export function BoutonOuvrirDossierContrat({
           aria-label="Aperçu de l'e-mail"
           className="flex flex-col gap-[var(--space-admin-3)] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] p-[var(--space-admin-3)]"
         >
+          {barreActions(true)}
           <p role="status">
             Ce clic ouvre le dossier de la personne et envoie cet e-mail avec le lien du contrat.
           </p>
           <LecteurEmail apercu={apercu.apercu} titre={`Aperçu : ${apercu.sujet}`} liensInertes />
-          <div className="flex flex-wrap items-center gap-[var(--space-admin-3)]">
-            <button type="button" className="admin-button" onClick={confirmer} disabled={enCours}>
-              {enCours ? "Envoi…" : "Confirmer : ouvrir le dossier et envoyer"}
-            </button>
-            <button
-              type="button"
-              className="admin-button-secondary"
-              onClick={annuler}
-              disabled={enCours}
-            >
-              Annuler
-            </button>
-          </div>
+          {barreActions(false)}
         </section>
       ) : envoye ? null : (
         <div>

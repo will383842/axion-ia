@@ -50,6 +50,7 @@ import { ArticlePrevNext } from "@/components/content-gen/ArticlePrevNext";
 import { ArticleNewsletterInline } from "@/components/content-gen/ArticleNewsletterInline";
 import { findArticleTombstone } from "@/server/content-gen/tombstone";
 import { Tombstone } from "@/components/content-gen/Tombstone";
+import { decoderSlugUrl } from "@/lib/slug";
 import { findArticleSlugRedirect } from "@/server/content-gen/slug-history";
 import { sanitizeContentGenHtml } from "@/server/content-gen/shared/html-sanitizer";
 import { parseFaqItems } from "@/server/content-gen/shared/faq-items";
@@ -167,7 +168,8 @@ async function loadArticleCitations(
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { locale, slug } = await params;
+  const { locale, slug: slugBrut } = await params;
+  const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) return {};
   if (locale !== "fr") return {};
   const t = await loadNewsArticle(slug);
@@ -232,7 +234,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function NewsArticlePage({ params }: Props) {
-  const { locale, slug } = await params;
+  const { locale, slug: slugBrut } = await params;
+  const slug = decoderSlugUrl(slugBrut);
   if (!hasLocale(routing.locales, locale)) notFound();
   // FR-only (doctrine v1.2) — EN redirigé vers FR. Permanent (308) : aligné sur
   // la doctrine 301 EN→FR de proxy.ts (fix anti-307 2026-07-31).

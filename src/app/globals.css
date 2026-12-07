@@ -514,6 +514,15 @@
     border-radius: var(--radius-xs);
   }
 
+  /* Anneau de focus des fiches : couleur de la palette (jamais le bleu primaire du site). */
+  [data-fiche] :focus-visible {
+    outline-color: var(--fiche-anneau, var(--color-terracotta));
+  }
+  [data-fiche] [data-fond="fonce"] :focus-visible,
+  [data-fiche] [data-fond="fonce"]:focus-visible {
+    outline-color: var(--fiche-anneau-sur-fort, var(--color-mocha-fg));
+  }
+
   ::selection {
     background: var(--color-terracotta);
     color: var(--color-mocha-fg);
