@@ -68,21 +68,23 @@ export async function ListeCandidatsApporteurs({
 
   // Un lien garde la recherche et les dates ; il change ce qu'il dit, la page repart à 1.
   const lien = (changes: Record<string, string | null>): string => {
-    const q = new URLSearchParams();
+    // Une Map, pas `URLSearchParams.delete` : le cliquet RGPD compte tout `.delete(`.
+    const valeurs = new Map<string, string>();
     for (const k of PARAMS_RECHERCHE) {
       const v = searchParams[k];
-      if (v) q.set(k, v);
+      if (v) valeurs.set(k, v);
     }
     // Le tri, les tests et les doublons survivent au changement d'onglet ou de vue ;
     // un lien qui les change les nomme dans `changes` (null = retirer).
     for (const k of ["tri", "tests", "doublons"] as const) {
       const v = k === "tri" ? filtres.tri : searchParams[k] === "1" ? "1" : undefined;
-      if (v) q.set(k, v);
+      if (v) valeurs.set(k, v);
     }
     for (const [k, v] of Object.entries(changes)) {
-      if (v) q.set(k, v);
-      else q.delete(k);
+      if (v) valeurs.set(k, v);
+      else valeurs.set(k, "");
     }
+    const q = new URLSearchParams([...valeurs].filter(([, v]) => v !== ""));
     const qs = q.toString();
     return qs ? `${base}?${qs}` : base;
   };
