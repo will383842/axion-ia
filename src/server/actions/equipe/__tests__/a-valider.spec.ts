@@ -63,6 +63,7 @@ const membre = (over: Record<string, unknown> = {}) => ({
   linkedinConsentAt: null,
   photoConsentAt: null,
   photoKind: "avatar",
+  apporteurReseauId: null,
   consentSource: "questionnaire",
   consentNote: null,
   erasureRequestedAt: null,
@@ -124,6 +125,37 @@ describe("seules les fiches « à valider » passent par cet écran", () => {
     const r = await refuserFiche("../../etc", "Note de refus claire", VERSION);
     expect(r.ok).toBe(false);
     expect(m.tm.findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("mise en ligne : refus avant toute écriture (PUB-1a)", () => {
+  beforeEach(() => m.auth.mockResolvedValue({ user: { id: "admin-1", role: "admin" } }));
+
+  it("fiche d'apporteur sans l'accord v2 : refus avec le message de la source unique, rien écrit", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      membre({
+        apporteurReseauId: "dossier-1",
+        publicationConsentVersion: "team-publication-apporteur-v1",
+        photoKind: "reelle",
+        photoConsentAt: CONSENT,
+        photoEtat: "validee",
+        photoValideeAt: CONSENT,
+      }),
+    );
+    const r = await validerEtPublier(ID, fiche(), VERSION);
+    expect(r).toEqual({
+      ok: false,
+      erreur:
+        "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.",
+    });
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.ev.create).not.toHaveBeenCalled();
+  });
+
+  it("fiche en_apercu : rien n'est écrit", async () => {
+    m.tm.findUnique.mockResolvedValue(membre({ status: "en_apercu" }));
+    expect((await validerEtPublier(ID, fiche(), VERSION)).ok).toBe(false);
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
   });
 });
 
