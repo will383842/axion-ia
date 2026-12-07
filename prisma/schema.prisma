@@ -20283,6 +20283,16 @@ model TeamMemberDemande {
   calendlyEventId     String?   @map("calendly_event_id")
   presentationId      String?   @map("presentation_id") @db.Uuid
   declareeAt          DateTime? @map("declaree_at") @db.Timestamptz(3)
+  /// Fin des 4 heures ouvrées offertes à la personne ; vide = pas de fenêtre.
+  fenetreRappelFinAt  DateTime? @map("fenetre_rappel_fin_at") @db.Timestamptz(3)
+  /// Clic « J'ai rappelé le client » : un fait, jamais une mesure.
+  rappelPersonneAt    DateTime? @map("rappel_personne_at") @db.Timestamptz(3)
+  /// Début du tour d'Axion-IA.com inscrit au journal.
+  repriseAt           DateTime? @map("reprise_at") @db.Timestamptz(3)
+  /// `echeance` | `will` | `sans_fenetre` | `email_non_remis` (texte, pas d'énumération Postgres)
+  repriseMotif        String?   @map("reprise_motif") @db.VarChar(20)
+  /// `systeme` ou identifiant d'administrateur, jamais un nom.
+  reprisePar          String?   @map("reprise_par") @db.VarChar(64)
   /// `en_cours` | `devis` | `commande` | `sans_suite` | `deja_cliente` | `doublon`
   issue               String    @default("en_cours") @db.VarChar(20)
   issueAt             DateTime? @map("issue_at") @db.Timestamptz(3)
@@ -20295,6 +20305,8 @@ model TeamMemberDemande {
   @@index([rappelAxionAt])
   @@index([presentationId])
   @@index([calendlyEventId])
+  @@index([fenetreRappelFinAt])
+  @@index([repriseAt])
   @@map("team_member_demandes")
 }
 
