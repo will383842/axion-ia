@@ -55,6 +55,8 @@ describe(NOM, () => {
     expect(t).toContain(
       "Si votre projet est toujours d'actualité, répondez simplement à cet e-mail ou choisissez un créneau :",
     );
+    // §14.3 #16 : pas de ligne « Une simple question ? » (la phrase « répondez simplement » la remplace).
+    expect(t).not.toContain("Une simple question");
     expect(t).toContain("Réserver un appel (45 min, gratuit)");
     expect(t).toContain("Référence : ref-demande-1");
     expect(r.html).toContain("/fr/appel?depuis=email-relance-page-2");
