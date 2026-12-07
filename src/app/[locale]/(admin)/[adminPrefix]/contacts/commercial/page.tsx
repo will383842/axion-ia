@@ -11,6 +11,8 @@
 
 import { SubmissionsV2 } from "../../submissions/_v2/SubmissionsV2";
 import { gardePage } from "@/server/auth/garde-page";
+import { peutEngager } from "@/server/auth/habilitations";
+import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +41,11 @@ export default async function ContactsCommercialPage({ params, searchParams }: P
   //    intercepte DÉJÀ avant de rendre ses enfants. La branche serait morte, et
   //    elle coûtait 1,64 kB gz au cliquet de bundle sur les 29 pages de ce lot
   //    (mesuré par Gate B) — `AccesRefuse` tire `next/link` et une icône.
-  await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  const acces = await gardePage("consultation", `/fr/${adminPrefix}/login`);
+  // Envoyer le contrat depuis la liste : même règle que le bandeau de la fiche
+  // (`BandeauProchaineEtape`). Les gardes serveur des actions restent la vraie barrière.
+  const peutEnvoyerContrat =
+    peutEngager(acces.role, "contresigner") && peutVoirLesAppels(acces.role);
 
   const sp = await searchParams;
   return (
@@ -50,6 +56,7 @@ export default async function ContactsCommercialPage({ params, searchParams }: P
       forcedTypes={COMMERCIAL_TYPES}
       perimetre="apporteurs"
       title="Candidats apporteurs"
+      peutEnvoyerContrat={peutEnvoyerContrat}
     />
   );
 }

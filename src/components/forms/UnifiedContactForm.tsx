@@ -65,7 +65,8 @@ import {
   controlerListePiecesJointes,
   tailleLisiblePieceJointe,
 } from "@/lib/contact/pieces-jointes";
-import type { IssueEquipe, UnifiedContactState } from "@/features/unified-contact/traiter";
+import type { UnifiedContactState } from "@/features/unified-contact/traiter";
+import { corpsReussiteEquipe, type IssueEquipe } from "@/lib/equipe/reussite-client";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Cta } from "@/components/marketing/Cta";
@@ -425,18 +426,6 @@ export interface UnifiedContactFormProps {
    * propre à cette page. `depuisAppel` : origine `?depuis=` du bouton « Réserver un appel ».
    */
   champsEquipe?: { prenom: string; depuisAppel?: string };
-}
-
-/** [E1b] Écran de réussite d'une demande venue d'une page de collaborateur (phrases fixes, W22). */
-function corpsReussiteEquipe(prenom: string, e: IssueEquipe): string {
-  if (e.rappelSouhaite && e.avecCoordonnees) {
-    return `Axion-IA.com vous rappelle. ${prenom} est informé(e) de votre souhait.`;
-  }
-  if (e.rappelSouhaite) return "Axion-IA.com vous rappelle.";
-  if (e.informe) {
-    return `Axion-IA.com a bien reçu votre message et vous répond. ${prenom} en est informé(e).`;
-  }
-  return "Axion-IA.com a bien reçu votre message et vous répond.";
 }
 
 // ---- Sous-composants -------------------------------------------------------

@@ -11,6 +11,8 @@ export interface AdminFilterTabOption {
   label: string;
   href: string;
   count?: number;
+  /** « warning » : le compteur est teinté (ambre) tant qu'il y a quelque chose à faire. */
+  tone?: "warning";
 }
 
 interface AdminFilterTabsProps {
@@ -77,7 +79,9 @@ export function AdminFilterTabs({
                     "px-[var(--space-admin-3)] text-[length:var(--text-admin-xs)] font-semibold tabular-nums",
                     active
                       ? "bg-[color:var(--color-admin-accent)] text-[color:var(--color-admin-accent-fg)]"
-                      : "bg-[color:var(--color-admin-neutral-soft)] text-[color:var(--color-admin-neutral)]",
+                      : opt.tone === "warning"
+                        ? "bg-[color:var(--color-admin-warning-soft)] text-[color:var(--color-admin-warning-fg)] ring-1 ring-[color:var(--color-admin-warning)]"
+                        : "bg-[color:var(--color-admin-neutral-soft)] text-[color:var(--color-admin-neutral)]",
                   )}
                 >
                   {opt.count}

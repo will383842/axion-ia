@@ -24,6 +24,8 @@ import { csvEscape } from "@/lib/csv";
 import { creerOuDedup } from "@/server/qualiopi/alertes/alertes-service";
 import { ROI_DETAILS_KEYS as K } from "@/lib/roi/submission-details";
 import { listSubmissions } from "./reads";
+import { listerApporteursParEtape } from "@/features/commercial-application/liste-apporteurs-par-etape";
+import type { GroupeEtape } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SubmissionListResult } from "./reads";
 import {
   listSubmissionsSchema,
@@ -89,6 +91,19 @@ export async function listSubmissionsAction(
 ): Promise<SubmissionListResult> {
   await requireAdminReadSession();
   return listSubmissions(input);
+}
+
+/**
+ * La liste « Candidats apporteurs » par étape : même garde que `listSubmissionsAction`
+ * (une session suffit pour LIRE), puis le filtre par groupe d'étapes AVANT la pagination.
+ * Appelée par la page serveur, jamais par un composant client.
+ */
+export async function listApporteursParEtapeAction(
+  input: Partial<ListSubmissionsInput>,
+  groupe: GroupeEtape | null,
+) {
+  await requireAdminReadSession();
+  return listerApporteursParEtape(input, groupe);
 }
 
 // ============================================================

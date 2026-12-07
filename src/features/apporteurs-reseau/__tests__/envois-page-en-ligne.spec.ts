@@ -27,7 +27,7 @@ vi.mock("@/server/email/envoi-monde", async (orig) => ({
 }));
 
 import { SITE_URL } from "@/lib/site-url";
-import { envoyerPageEnLigne, INFORMATION_DEMANDES_V1A } from "../envois";
+import { envoyerPageEnLigne } from "../envois";
 
 const base = {
   apporteurId: "app-1",
@@ -37,7 +37,7 @@ const base = {
   slug: "camille-lyon",
   validatedAt: new Date("2026-12-07T10:00:00Z"),
   modifieeSurLeFond: false,
-  informationDemandes: INFORMATION_DEMANDES_V1A,
+  informationDemandes: "aucune",
 } as const;
 
 beforeEach(() => {
@@ -73,10 +73,6 @@ describe("envoyerPageEnLigne", () => {
     expect(JSON.stringify(payload)).not.toContain("/retrait/");
     expect(payload).not.toHaveProperty("jetonHash");
     expect(payload).not.toHaveProperty("lien");
-  });
-
-  it("en V1a, informationDemandes vaut « aucune » (E9a la calculera en V1b)", () => {
-    expect(INFORMATION_DEMANDES_V1A).toBe("aucune");
   });
 
   it("transmet modifieeSurLeFond", async () => {
