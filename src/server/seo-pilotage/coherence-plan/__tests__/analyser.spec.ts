@@ -81,12 +81,20 @@ describe("classer", () => {
   });
   it("noindex en-tête, noindex balise (sur une page 200)", () => {
     expect(classer(PAGE, { ...ok, xRobotsTag: "noindex" }, true)).toBe("noindex_entete");
-    expect(classer(PAGE, { ...ok, html: html('<meta name="robots" content="noindex">' + canon(PAGE)) }, true)).toBe("noindex_meta");
+    expect(
+      classer(
+        PAGE,
+        { ...ok, html: html('<meta name="robots" content="noindex">' + canon(PAGE)) },
+        true,
+      ),
+    ).toBe("noindex_meta");
   });
   it("bloquée par robots.txt", () => expect(classer(PAGE, ok, false)).toBe("bloquee_robots"));
   it("canonique absente / différente", () => {
     expect(classer(PAGE, { ...ok, html: html("") }, true)).toBe("canonique_absente");
-    expect(classer(PAGE, { ...ok, html: html(canon("https://axion-ia.com/fr/autre")) }, true)).toBe("canonique_differente");
+    expect(classer(PAGE, { ...ok, html: html(canon("https://axion-ia.com/fr/autre")) }, true)).toBe(
+      "canonique_differente",
+    );
   });
 });
 

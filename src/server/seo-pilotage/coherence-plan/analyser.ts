@@ -76,7 +76,9 @@ export function normaliserUrl(brut: string, base?: string): string | null {
 
 function attributs(balise: string): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const m of balise.matchAll(/([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g)) {
+  for (const m of balise.matchAll(
+    /([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g,
+  )) {
     out[m[1]!.toLowerCase()] = decoderEntites(m[2] ?? m[3] ?? m[4] ?? "");
   }
   return out;

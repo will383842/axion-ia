@@ -65,7 +65,11 @@ export interface EtatCoherence {
   readonly parSousPlan: Readonly<Record<string, { total: number; ecarts: number }>>;
   /** Au plus 500, les premiers rencontrés. */
   readonly ecarts: ReadonlyArray<Ecart>;
-  readonly liens: { readonly verifies: number; readonly casses: number; readonly rediriges: number };
+  readonly liens: {
+    readonly verifies: number;
+    readonly casses: number;
+    readonly rediriges: number;
+  };
   /** Clés des écarts du dernier contrôle TERMINÉ (base de « nouvelle incohérence »). */
   readonly dernieresCles: ReadonlyArray<string>;
   readonly historique: ReadonlyArray<ResumeJour>;
@@ -134,11 +138,7 @@ interface Obtenu {
   readonly html: string;
 }
 
-async function obtenir(
-  f: typeof fetch,
-  url: string,
-  methode: "GET" | "HEAD",
-): Promise<Obtenu> {
+async function obtenir(f: typeof fetch, url: string, methode: "GET" | "HEAD"): Promise<Obtenu> {
   try {
     const r = await f(url, {
       method: methode,
@@ -225,7 +225,7 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   if (precedent?.leJour === jour && precedent.termine) {
     return { issue: "saute", motif: "deja_fait" };
   }
-  let etat: EtatCoherence = precedent?.leJour === jour ? precedent : etatVide(jour, precedent);
+  const etat: EtatCoherence = precedent?.leJour === jour ? precedent : etatVide(jour, precedent);
 
   const plan = await listerPlan(f, base);
   if (plan === null || plan.length === 0) return { issue: "saute", motif: "plan_illisible" };

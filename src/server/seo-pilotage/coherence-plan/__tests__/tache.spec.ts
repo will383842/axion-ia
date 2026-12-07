@@ -8,7 +8,9 @@ const MAINTENANT = new Date("2026-12-08T03:00:00Z");
 const page = (canon: string, extra = "") =>
   `<html><head><link rel="canonical" href="${canon}">${extra}</head><body><a href="/fr/lien-casse">c</a><a href="/fr/lien-redirige">r</a></body></html>`;
 
-function reponses(table: Record<string, { status: number; body?: string; headers?: Record<string, string> }>) {
+function reponses(
+  table: Record<string, { status: number; body?: string; headers?: Record<string, string> }>,
+) {
   const appels: string[] = [];
   const fetchImpl = vi.fn(async (url: string | URL, init?: RequestInit) => {
     const u = String(url);
@@ -23,6 +25,17 @@ function reponses(table: Record<string, { status: number; body?: string; headers
   return { fetchImpl: fetchImpl as unknown as typeof fetch, appels };
 }
 
+interface EtatLu {
+  leJour: string;
+  termine: boolean;
+  curseur: number;
+  total: number;
+  ok: number;
+  parMotif: Record<string, number>;
+  ecarts: unknown[];
+  historique: unknown[];
+}
+
 function prismaMemoire(initial?: unknown) {
   let valeur: unknown = initial;
   return {
@@ -35,7 +48,7 @@ function prismaMemoire(initial?: unknown) {
         }),
       },
     } as never,
-    lire: () => valeur as Record<string, any>,
+    lire: () => valeur as EtatLu,
   };
 }
 
@@ -52,7 +65,11 @@ const PLAN = {
   },
   [`${BASE}/robots.txt`]: { status: 200, body: "User-agent: *\nDisallow: /fr/interdite\n" },
   [`${BASE}/fr/ok`]: { status: 200, body: page(`${BASE}/fr/ok`) },
-  [`${BASE}/fr/noindex`]: { status: 200, body: page(`${BASE}/fr/noindex`), headers: { "x-robots-tag": "noindex" } },
+  [`${BASE}/fr/noindex`]: {
+    status: 200,
+    body: page(`${BASE}/fr/noindex`),
+    headers: { "x-robots-tag": "noindex" },
+  },
   [`${BASE}/fr/redir`]: { status: 308, headers: { location: "/fr/ok" } },
   [`${BASE}/fr/canon`]: { status: 200, body: page(`${BASE}/fr/ailleurs`) },
   [`${BASE}/fr/interdite`]: { status: 200, body: page(`${BASE}/fr/interdite`) },
@@ -67,7 +84,10 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     const r = await tacheCoherencePlan({ prisma: m.prisma, fetchImpl, env: {} });
     expect(r).toEqual({ issue: "saute", motif: "eteint" });
     expect(fetchImpl).not.toHaveBeenCalled();
-    expect((m.prisma as any).contentGenConfig.findUnique).not.toHaveBeenCalled();
+    expect(
+      (m.prisma as unknown as { contentGenConfig: Record<string, unknown> }).contentGenConfig
+        .findUnique,
+    ).not.toHaveBeenCalled();
     expect(coherencePlanActif({ SEO_COHERENCE_PLAN_ENABLED: "1" })).toBe(false);
   });
 
@@ -78,7 +98,8 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     const r = await tacheCoherencePlan({
       prisma: m.prisma,
       fetchImpl,
-      env: ENV, base: BASE,
+      env: ENV,
+      base: BASE,
       alerter,
       maintenant: () => MAINTENANT,
       pause: async () => {},
@@ -104,22 +125,48 @@ describe("V2-1 contrôle de cohérence du plan", () => {
   it("le lendemain, mêmes écarts : aucune nouvelle alerte ; un nouvel écart : alerte", async () => {
     const m = prismaMemoire();
     const alerter = vi.fn().mockResolvedValue(true);
-    const commun = { prisma: m.prisma, env: ENV, base: BASE, base: BASE, alerter, pause: async () => {} };
-    await tacheCoherencePlan({ ...commun, fetchImpl: reponses(PLAN).fetchImpl, maintenant: () => MAINTENANT });
+    const commun = {
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      base: BASE,
+      alerter,
+      pause: async () => {},
+    };
+    await tacheCoherencePlan({
+      ...commun,
+      fetchImpl: reponses(PLAN).fetchImpl,
+      maintenant: () => MAINTENANT,
+    });
     alerter.mockClear();
     const demain = () => new Date("2026-12-09T03:00:00Z");
-    await tacheCoherencePlan({ ...commun, fetchImpl: reponses(PLAN).fetchImpl, maintenant: demain });
+    await tacheCoherencePlan({
+      ...commun,
+      fetchImpl: reponses(PLAN).fetchImpl,
+      maintenant: demain,
+    });
     expect(alerter).not.toHaveBeenCalled();
     const aggrave = { ...PLAN, [`${BASE}/fr/ok`]: { status: 500 } };
     const apresDemain = () => new Date("2026-12-10T03:00:00Z");
-    await tacheCoherencePlan({ ...commun, fetchImpl: reponses(aggrave).fetchImpl, maintenant: apresDemain });
+    await tacheCoherencePlan({
+      ...commun,
+      fetchImpl: reponses(aggrave).fetchImpl,
+      maintenant: apresDemain,
+    });
     expect(alerter).toHaveBeenCalledTimes(1);
     expect(m.lire().historique).toHaveLength(3);
   });
 
   it("jour terminé : les passages suivants sautent « deja_fait »", async () => {
     const m = prismaMemoire();
-    const deps = { prisma: m.prisma, env: ENV, base: BASE, base: BASE, maintenant: () => MAINTENANT, pause: async () => {} };
+    const deps = {
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      base: BASE,
+      maintenant: () => MAINTENANT,
+      pause: async () => {},
+    };
     await tacheCoherencePlan({ ...deps, fetchImpl: reponses(PLAN).fetchImpl });
     const r = await tacheCoherencePlan({ ...deps, fetchImpl: reponses(PLAN).fetchImpl });
     expect(r).toEqual({ issue: "saute", motif: "deja_fait" });
@@ -132,7 +179,8 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     const { fetchImpl } = reponses(PLAN);
     const r1 = await tacheCoherencePlan({
       prisma: m.prisma,
-      env: ENV, base: BASE,
+      env: ENV,
+      base: BASE,
       fetchImpl,
       maintenant: horloge,
       pause: async () => {},
@@ -145,7 +193,8 @@ describe("V2-1 contrôle de cohérence du plan", () => {
     expect(curseur).toBeLessThan(5);
     const r2 = await tacheCoherencePlan({
       prisma: m.prisma,
-      env: ENV, base: BASE,
+      env: ENV,
+      base: BASE,
       fetchImpl,
       maintenant: () => new Date(MAINTENANT.getTime() + 3_600_000),
       pause: async () => {},
@@ -171,15 +220,31 @@ describe("V2-1 contrôle de cohérence du plan", () => {
       return new Response(page(u), { status: 200, headers: { "content-type": "text/html" } });
     }) as unknown as typeof fetch;
     const m = prismaMemoire();
-    await tacheCoherencePlan({ prisma: m.prisma, env: ENV, base: BASE, fetchImpl: lent, maintenant: () => MAINTENANT, pause: async () => {} });
+    await tacheCoherencePlan({
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: lent,
+      maintenant: () => MAINTENANT,
+      pause: async () => {},
+    });
     expect(max).toBeLessThanOrEqual(2);
   });
 
   it("plan illisible : saute sans rien écrire", async () => {
     const m = prismaMemoire();
     const { fetchImpl } = reponses({});
-    const r = await tacheCoherencePlan({ prisma: m.prisma, env: ENV, base: BASE, fetchImpl, pause: async () => {} });
+    const r = await tacheCoherencePlan({
+      prisma: m.prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl,
+      pause: async () => {},
+    });
     expect(r).toEqual({ issue: "saute", motif: "plan_illisible" });
-    expect((m.prisma as any).contentGenConfig.upsert).not.toHaveBeenCalled();
+    expect(
+      (m.prisma as unknown as { contentGenConfig: Record<string, unknown> }).contentGenConfig
+        .upsert,
+    ).not.toHaveBeenCalled();
   });
 });
