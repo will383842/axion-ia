@@ -61,6 +61,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "stats-exploration-gsc",
       "alertes",
       "coherence-plan",
+      "battement",
     ]);
     expect(noms.slice(0, 8)).toEqual([
       "ingestion-gsc",

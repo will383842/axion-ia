@@ -185,6 +185,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque jour",
     quotidienne: true,
   },
+  {
+    cle: "battement",
+    libelle: "Battement de cœur : tâches sans passage",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
