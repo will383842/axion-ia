@@ -17,7 +17,7 @@
 - **Toutes les clés vides** ⇒ **aucune dépense**, alerte Telegram **« toutes les clés API sont vides »**, verrou mis à **`echoue`** pour que la **routine forfait Max reprenne**.
 - **JAMAIS d'échec silencieux** : un passage qui n'a pas tourné finit en rouge, avec une alerte, et le dit dans le rapport.
 - Une clé n'apparaît jamais dans un journal, un message ou un fichier.
-- Plafonds : 30 $ par passage (arrêt propre à 24 $), 80 $ par mois.
+- Plafonds : 30 $ par passage (arrêt propre à 24 $), 30 $ par jour, 35 $ par semaine, 80 $ par mois.
 
 ## 3. Aucune fusion par l'équipe
 
@@ -56,6 +56,12 @@ L'équipe ne retire, ne saute et n'affaiblit **aucun test**.
 
 - Dans tout texte produit (page, titre, description, JSON-LD, brief, PR), la zone d'intervention s'écrit **« partout en France »**.
 - **Jamais** le nom de la ville du siège social (préfecture de l'Isère) comme lieu d'activité, ni le nom d'une ville qui n'est pas une implantation réelle. Le mot exact est interdit dans ces consignes elles-mêmes ; le test `equipe-consignes.spec.ts` le contrôle.
+
+## 6 bis. Données personnelles et concurrents (R11, R12)
+
+- Les rôles R11 (prospects) et R12 (auditeur) ne mettent **aucune donnée personnelle** (nom, e-mail, téléphone, identifiant de prospect) dans une PR, un commit, un commentaire ou un journal : seuls des totaux circulent.
+- **Aucun nom de concurrent dans le dépôt**, qui est public : il va dans le rapport privé seulement.
+- R12 ne tourne qu'au forfait Max, jamais en secours, et ne code pas.
 
 ## 7. Autres règles communes
 
