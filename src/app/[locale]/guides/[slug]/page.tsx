@@ -478,7 +478,7 @@ export default async function GuidePiliersPage({ params }: Props) {
 
       <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
 
-      <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" />
+      {locale === "fr" ? <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" /> : null}
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"

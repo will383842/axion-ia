@@ -28,7 +28,7 @@ const ARTICLE: ReadonlyArray<TournureLiens> = [
       ancre: "nos offres d'audit, de formation et de mise en place",
       chemin: ROUTES.pricing,
     },
-    rdv: { ancre: "prendre rendez-vous avec nous" },
+    rdv: { ancre: "un rendez-vous avec nous" },
     liaisons: [", ", " ou ", "."],
   },
   {
@@ -42,7 +42,7 @@ const ARTICLE: ReadonlyArray<TournureLiens> = [
     intro: "Pour aller plus loin avec vos équipes : ",
     journee: { ancre: "une journée d'audit et de formation à l'IA" },
     offre: { ancre: "les formations IA pour entreprises", chemin: "/formations" },
-    rdv: { ancre: "échanger avec nous sur votre situation" },
+    rdv: { ancre: "un échange avec nous sur votre situation" },
     liaisons: [", ", " ou ", "."],
   },
 ];
@@ -52,21 +52,21 @@ const VILLE: ReadonlyArray<TournureLiens> = [
     intro: "Nous intervenons partout en France, dans vos locaux : ",
     journee: { ancre: "La Journée IA" },
     offre: { ancre: "toutes nos offres", chemin: ROUTES.pricing },
-    rdv: { ancre: "prendre rendez-vous" },
+    rdv: { ancre: "un rendez-vous avec nous" },
     liaisons: [", ", " ou ", "."],
   },
   {
     intro: "Pas besoin de vous déplacer : nous venons chez vous, partout en France. Découvrez ",
     journee: { ancre: "La Journée IA, audit et formation en une journée" },
     offre: { ancre: "l'audit IA pour entreprises", chemin: ROUTES.audit },
-    rdv: { ancre: "fixer un rendez-vous" },
+    rdv: { ancre: "fixez un rendez-vous" },
     liaisons: [", ", " ou ", "."],
   },
   {
     intro: "Pour une équipe de votre secteur : ",
     journee: { ancre: "une Journée IA sur site" },
     offre: { ancre: "les formations IA", chemin: "/formations" },
-    rdv: { ancre: "en parler lors d'un rendez-vous" },
+    rdv: { ancre: "un rendez-vous pour en parler" },
     liaisons: [", ", " ou ", "."],
   },
 ];
