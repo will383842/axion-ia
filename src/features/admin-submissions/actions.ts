@@ -32,7 +32,11 @@ import {
   MOTIFS_EFFACEMENT,
   type MotifEffacement,
 } from "./garde-suppression-candidat";
-import { listerApporteursParEtape } from "@/features/commercial-application/liste-apporteurs-par-etape";
+import {
+  listerApporteursParEtape,
+  listerCandidatsParOnglet,
+  type OptionsCandidats,
+} from "@/features/commercial-application/liste-apporteurs-par-etape";
 import type { GroupeEtape } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SubmissionListResult } from "./reads";
 import {
@@ -112,6 +116,18 @@ export async function listApporteursParEtapeAction(
 ) {
   await requireAdminReadSession();
   return listerApporteursParEtape(input, groupe);
+}
+
+/**
+ * La liste « Candidats apporteurs » par onglet (maquette du 2026-12-07) : même
+ * garde de lecture. Appelée par la page serveur, jamais par un composant client.
+ */
+export async function listCandidatsParOngletAction(
+  input: Partial<ListSubmissionsInput>,
+  options: OptionsCandidats,
+) {
+  await requireAdminReadSession();
+  return listerCandidatsParOnglet(input, options);
 }
 
 // ============================================================

@@ -1,53 +1,35 @@
-// La liste « Candidats apporteurs » par étape : onglets avec compteurs (rendus
-// serveur), `?etape=` gardé en changeant de page, bouton « Envoyer le contrat »
+// La liste « Candidats apporteurs » (maquette du 2026-12-07) : un seul rang
+// d'onglets avec compteurs (« À faire » par défaut), Archivés et Corbeille à
+// droite, `?onglet=` gardé en changeant de page, bouton « Envoyer le contrat »
 // seulement pour l'administrateur et seulement pour un retenu sans contrat.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 
-const parEtape = vi.fn();
+const lecture = vi.fn();
 vi.mock("@/features/admin-submissions/actions", () => ({
-  listApporteursParEtapeAction: (...a: unknown[]) => parEtape(...a),
-  listSubmissionsAction: vi.fn(),
+  listCandidatsParOngletAction: (...a: unknown[]) => lecture(...a),
 }));
-vi.mock("@/features/admin-submissions/accuse-reception", () => ({
-  lireAccusesMessages: () => Promise.resolve(new Map()),
+vi.mock("@/components/admin/contacts/AnnonceContratListe", () => ({
+  AnnonceContratListe: () => null,
 }));
-vi.mock("@/features/commercial-application/invitation-apporteur", () => ({
-  lireSuiviInvitationListe: () => Promise.resolve(new Map()),
-}));
-vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
-vi.mock("../../SubmissionFilters", () => ({ SubmissionFilters: () => null }));
-vi.mock("../SubmissionRowActions", () => ({ SubmissionRowActions: () => null }));
-vi.mock("@/components/admin/accuse/AccuseReceptionAuto", () => ({ MentionAccuse: () => null }));
+vi.mock(
+  "@/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/MenuLigneCandidat",
+  () => ({ MenuLigneCandidat: () => <span data-testid="menu" /> }),
+);
 vi.mock("@/components/admin/contacts/BoutonContratLigne", () => ({
   BoutonContratLigne: ({ calendlyEventId }: { calendlyEventId: string }) => (
     <button type="button">Envoyer le contrat ({calendlyEventId})</button>
   ),
 }));
-// Le tableau lui-même a ses tests : ici, seules comptent les cellules et les paramètres de pagination.
-vi.mock("../../../_v2/AdminListScaffold", () => ({
-  AdminListScaffold: (p: {
-    rows: Array<{ id: string; cells: React.ReactNode[] }>;
-    paginationPreservedParams: Record<string, string | undefined>;
-  }) => (
-    <div>
-      <pre data-testid="pagination">{JSON.stringify(p.paginationPreservedParams)}</pre>
-      {p.rows.map((r) => (
-        <div key={r.id} data-testid={`ligne-${r.id}`}>
-          {r.cells[0]}
-        </div>
-      ))}
-    </div>
-  ),
-}));
 
-import { SubmissionsV2 } from "../SubmissionsV2";
-import { GROUPES_ETAPE } from "@/lib/commercial-application/etape-suivi-apporteur";
+import { ListeCandidatsApporteurs } from "../../../contacts/commercial/_liste/ListeCandidatsApporteurs";
+import { ONGLETS_CANDIDATS } from "@/lib/commercial-application/onglets-candidats-apporteurs";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
+import type { EtapeSuivi } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SuiviInvitation } from "@/lib/commercial-application/relance-invitation";
 
-function ligne(id: string) {
+function ligne(id: string, over: Record<string, unknown> = {}) {
   return {
     id,
     type: "contact",
@@ -56,8 +38,8 @@ function ligne(id: string) {
     companyName: "",
     contactName: "Jeanne Martin",
     contactEmail: "j@x.fr",
-    contactPhone: null,
-    messageExtrait: null,
+    contactPhone: "0600000000",
+    messageExtrait: "Bonjour, je souhaite en savoir plus.",
     sector: null,
     assignedTo: null,
     submittedAt: new Date("2026-11-01T10:00:00Z"),
@@ -74,6 +56,7 @@ function ligne(id: string) {
     pretASignerLe: null,
     lignesDeLaPersonne: 1,
     etape: null,
+    ...over,
   };
 }
 
@@ -86,83 +69,125 @@ const retenuSansContrat: SuiviInvitation = {
   echangeRetenuId: "evt_42",
 };
 
-function resultat(compteurs: Partial<Record<string, number>> = {}) {
-  const c = Object.fromEntries(GROUPES_ETAPE.map((g) => [g.groupe, compteurs[g.groupe] ?? 0]));
+function resultat(over: Record<string, unknown> = {}) {
+  const compteurs = Object.fromEntries(ONGLETS_CANDIDATS.map((o) => [o.onglet, 0]));
+  Object.assign(compteurs, { "a-faire": 8, nouveaux: 5, "contrat-a-envoyer": 3 });
+  const etape: EtapeSuivi = { type: "retenu-sans-contrat" };
   return {
     items: [ligne("p1")],
     total: 40,
     page: 1,
-    pageSize: 25,
+    pageSize: 50,
     totalPages: 2,
     transmissionPartnersOuverte: false,
-    compteurs: c,
+    compteurs,
+    nombreArchives: 6,
+    nombreCorbeille: 0,
+    nombreTests: 7,
+    nombreDoublons: 3,
     compteursIncomplets: false,
     invitations: new Map([["p1", retenuSansContrat]]),
     dossiers: new Map(),
     motifs: new Map(),
+    etapeDe: new Map([["p1", etape]]),
+    ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
+    ...over,
   };
 }
 
 async function rendre(over: { peutEnvoyerContrat?: boolean; sp?: Record<string, string> } = {}) {
   render(
-    await SubmissionsV2({
+    await ListeCandidatsApporteurs({
       adminPrefix: "admin",
       searchParams: over.sp ?? {},
-      basePath: "contacts/commercial",
-      forcedTypes: ["recrutement"],
-      perimetre: "apporteurs",
-      title: "Candidats apporteurs",
       peutEnvoyerContrat: over.peutEnvoyerContrat ?? false,
+      peutEffacer: false,
     }),
   );
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  parEtape.mockResolvedValue(resultat({ "a-envoyer": 3, "avant-echange": 5 }));
+  lecture.mockResolvedValue(resultat());
 });
 afterEach(() => cleanup());
 
-describe("les onglets « Étape »", () => {
-  it("un onglet par groupe, avec son compteur, « À envoyer » en premier après « Toutes les étapes »", async () => {
+describe("les onglets", () => {
+  it("un SEUL rang d'étapes : onze onglets avec compteur, « À faire » en premier et par défaut", async () => {
     await rendre();
-    const nav = screen.getByText("Étape", { selector: "p" }).parentElement!;
-    const libelles = Array.from(nav.querySelectorAll("a")).map((a) => a.textContent);
-    expect(libelles[0]).toMatch(/^Toutes les étapes8$/);
-    expect(libelles[1]).toMatch(/^À envoyer : contrat3$/);
-    expect(libelles).toHaveLength(1 + GROUPES_ETAPE.length);
+    const nav = screen.getByRole("navigation", { name: "Étapes" });
+    const premier = nav.querySelector(".admin-filter-tabs")!;
+    const libelles = Array.from(premier.querySelectorAll("a")).map((a) => a.textContent);
+    expect(libelles).toHaveLength(ONGLETS_CANDIDATS.length);
+    expect(libelles[0]).toMatch(/^À faire\s*8$/);
+    expect(premier.querySelectorAll('[aria-current="page"]')[0]!.textContent).toMatch(
+      /^À faire\s*8$/,
+    );
+    expect(screen.queryByText("Vue", { selector: "p" })).toBeNull();
+  });
+
+  it("un onglet à zéro est grisé", async () => {
+    await rendre();
+    const clos = screen.getByRole("link", { name: /^Clos\s*0$/ });
+    expect(clos.className).toContain("color-admin-fg-muted");
+    expect(clos.className).not.toContain("opacity");
+    expect(screen.getByRole("link", { name: /^Nouveaux\s*5$/ }).className).not.toContain(
+      "color-admin-fg-muted",
+    );
+  });
+
+  it("Archivés et Corbeille sont à droite, avec leur compteur", async () => {
+    await rendre();
+    expect(screen.getByRole("link", { name: /^Archivés\s*6$/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /^Corbeille\s*0$/ })).toBeTruthy();
   });
 
   it("l'onglet choisi est transmis à la lecture et reste actif", async () => {
-    await rendre({ sp: { etape: "a-envoyer" } });
-    expect(parEtape).toHaveBeenCalledWith(expect.anything(), "a-envoyer");
-    // Seulement dans le bloc « Étape » (la rangée « Vue » a aussi son onglet actif).
-    const nav = screen.getByText("Étape", { selector: "p" }).parentElement!;
-    const actifs = nav.querySelectorAll('[aria-current="page"]');
-    expect(actifs).toHaveLength(1);
-    expect(actifs[0]!.textContent).toMatch(/^À envoyer : contrat/);
+    await rendre({ sp: { onglet: "nouveaux" } });
+    expect(lecture).toHaveBeenCalledWith(
+      expect.objectContaining({ pageSize: 50 }),
+      expect.objectContaining({ onglet: "nouveaux", vue: "actifs" }),
+    );
+    expect(screen.getByRole("link", { name: /^Nouveaux\s*5$/ }).getAttribute("aria-current")).toBe(
+      "page",
+    );
   });
 
-  it("changer de Vue garde l'onglet « Étape » choisi", async () => {
-    await rendre({ sp: { etape: "a-envoyer" } });
-    const vue = screen.getByText("Vue", { selector: "p" }).parentElement!;
-    const hrefs = Array.from(vue.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(hrefs.length).toBeGreaterThan(0);
-    for (const h of hrefs) expect(h).toContain("etape=a-envoyer");
+  it("une valeur inconnue de ?onglet= donne « À faire »", async () => {
+    await rendre({ sp: { onglet: "nimporte" } });
+    expect(lecture).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ onglet: "a-faire" }),
+    );
   });
 
-  it("une valeur inconnue de ?etape= donne tous les candidats", async () => {
-    await rendre({ sp: { etape: "nimporte" } });
-    expect(parEtape).toHaveBeenCalledWith(expect.anything(), null);
+  it("Corbeille : ?vue=corbeille (et l'ancien ?deleted=true) lisent la corbeille, aucun onglet d'étape actif", async () => {
+    await rendre({ sp: { deleted: "true" } });
+    expect(lecture).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ vue: "corbeille" }),
+    );
+    expect(screen.getByRole("link", { name: /^Corbeille\s*0$/ }).getAttribute("aria-current")).toBe(
+      "page",
+    );
+    expect(
+      screen.getByRole("link", { name: /^À faire\s*8$/ }).getAttribute("aria-current"),
+    ).toBeNull();
   });
 
-  it("?etape= est gardé dans la pagination", async () => {
-    await rendre({ sp: { etape: "signes" } });
-    expect(JSON.parse(screen.getByTestId("pagination").textContent!)["etape"]).toBe("signes");
+  it("?onglet= est gardé dans la pagination et dans les filtres", async () => {
+    await rendre({ sp: { onglet: "signes", search: "martin" } });
+    const suivant = screen.getByRole("link", { name: /Suivant/ });
+    expect(suivant.getAttribute("href")).toContain("onglet=signes");
+    expect(suivant.getAttribute("href")).toContain("search=martin");
+    const recherche = screen.getByRole("search");
+    expect((recherche.querySelector('input[name="onglet"]') as HTMLInputElement).value).toBe(
+      "signes",
+    );
   });
 
   it("lecture accessoire en échec : « Compteurs incomplets » affiché", async () => {
-    parEtape.mockResolvedValue({ ...resultat(), compteursIncomplets: true });
+    lecture.mockResolvedValue(resultat({ compteursIncomplets: true }));
     await rendre();
     expect(screen.getByText(/Compteurs incomplets/)).toBeTruthy();
   });
@@ -172,7 +197,6 @@ describe("« Envoyer le contrat » sur la ligne", () => {
   it("administrateur + retenu sans contrat : le bouton, avec l'échange retenu", async () => {
     await rendre({ peutEnvoyerContrat: true });
     expect(screen.getByRole("button", { name: /Envoyer le contrat \(evt_42\)/ })).toBeTruthy();
-    expect(screen.getByText(/depuis \d+ j/)).toBeTruthy();
   });
 
   it("sans le droit : pas de bouton, on dit qui doit l'envoyer", async () => {
@@ -181,35 +205,49 @@ describe("« Envoyer le contrat » sur la ligne", () => {
     expect(screen.getByText(/Un administrateur doit l.envoyer/)).toBeTruthy();
   });
 
-  it("administrateur, retenu sans contrat, sans échange retenu : lien « Envoyer depuis la fiche »", async () => {
-    parEtape.mockResolvedValue({
-      ...resultat(),
-      invitations: new Map([
-        [
-          "p1",
-          {
-            invitation: new Date("2026-10-01T10:00:00Z"),
-            relances: [],
-            echange: "reserve",
-            echangeLe: new Date("2026-10-02T10:00:00Z"),
-            decision: { type: "retenu", le: new Date("2026-11-20T10:00:00Z") },
-          },
-        ],
-      ]),
-    });
-    await rendre({ peutEnvoyerContrat: true });
-    const lien = screen.getByRole("link", { name: "Envoyer depuis la fiche" });
-    expect(lien.getAttribute("href")).toContain("/contacts/commercial/p1");
-  });
-
   it("pas de bouton si l'étape n'est pas « retenu sans contrat »", async () => {
-    parEtape.mockResolvedValue({
-      ...resultat(),
-      invitations: new Map([
-        ["p1", { invitation: new Date("2026-10-01T10:00:00Z"), relances: [], echange: null }],
-      ]),
-    });
+    lecture.mockResolvedValue(
+      resultat({
+        etapeDe: new Map([["p1", { type: "candidat", motif: null }]]),
+        ongletDe: new Map([["p1", "nouveaux"]]),
+        invitations: new Map(),
+      }),
+    );
     await rendre({ peutEnvoyerContrat: true });
     expect(screen.queryByRole("button", { name: /Envoyer le contrat/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Envoyer le lien" })).toBeTruthy();
+  });
+});
+
+describe("la ligne", () => {
+  it("le nom est le lien vers la fiche, l'e-mail et le téléphone dessous, la case est nommée", async () => {
+    await rendre();
+    const l = screen.getByRole("link", { name: "Jeanne Martin" });
+    expect(l.getAttribute("href")).toBe("/fr/admin/contacts/commercial/p1");
+    expect(screen.getByText("j@x.fr · 0600000000")).toBeTruthy();
+    expect(screen.getByRole("checkbox", { name: "Sélectionner Jeanne Martin" })).toBeTruthy();
+  });
+
+  it("sans nom : la partie avant @ ; « 2 fiches » et « Test ? » en étiquettes", async () => {
+    lecture.mockResolvedValue(
+      resultat({
+        items: [
+          ligne("p1", { contactName: "", contactEmail: "test.julie@x.fr", lignesDeLaPersonne: 2 }),
+        ],
+      }),
+    );
+    await rendre();
+    expect(screen.getByRole("link", { name: "test.julie" })).toBeTruthy();
+    expect(screen.getByText("2 fiches")).toBeTruthy();
+    expect(screen.getByText("Test ?")).toBeTruthy();
+  });
+
+  it("la date de candidature est en infobulle de la date utile ; le message se déplie dans un panneau fixe", async () => {
+    await rendre();
+    const t = screen.getByText(/Retenu il y a/);
+    expect(t.getAttribute("title")).toMatch(/^Candidature du 01\/11\/2026/);
+    const ligneP1 = screen.getByRole("link", { name: "Jeanne Martin" }).closest("tr")!;
+    expect(within(ligneP1).getByRole("button", { name: /^Message de/ })).toBeTruthy();
+    expect(within(ligneP1).getAllByTestId("menu")).toHaveLength(1);
   });
 });
