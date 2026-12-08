@@ -9,11 +9,16 @@
 import { useEffect, useRef, useState } from "react";
 
 import {
+  DETAIL_AUTRE_MIN,
   LIBELLE_MOTIF,
   MOT_CONFIRMATION,
   MOTIFS_EFFACEMENT,
   type MotifEffacement,
-} from "./motifs-effacement";
+} from "@/features/admin-submissions/motifs-effacement";
+
+/** Dit quand un geste a été coupé en route (réseau, déploiement) : on ne sait pas ce qui est parti. */
+export const MESSAGE_GESTE_INTERROMPU =
+  "Le geste a été interrompu : la page est rechargée pour montrer ce qui est parti.";
 
 interface Props {
   readonly open: boolean;
@@ -54,7 +59,7 @@ function ContenuDialogue({
     if (open && d && !d.open) d.showModal();
   }, [open]);
 
-  const detailManquant = motif === "autre" && reason.trim() === "";
+  const detailManquant = motif === "autre" && reason.trim().length < DETAIL_AUTRE_MIN;
   const peutConfirmer =
     !enCours && motif !== "" && !detailManquant && mot.trim() === MOT_CONFIRMATION;
 
@@ -66,6 +71,9 @@ function ContenuDialogue({
       const refus = await onConfirm({ motif, reason: reason.trim(), mot });
       if (refus) setErreur(refus);
       else onOpenChange(false);
+    } catch {
+      // Le serveur a peut-être agi avant la coupure : le parent recharge la page (voir onConfirm).
+      setErreur(MESSAGE_GESTE_INTERROMPU);
     } finally {
       setEnCours(false);
     }
@@ -75,7 +83,17 @@ function ContenuDialogue({
     <dialog
       ref={ref}
       aria-labelledby="effacement-titre"
-      onClose={() => onOpenChange(false)}
+      // Pendant l'effacement : Échap est refusé, et une fermeture quand même survenue est annulée.
+      onCancel={(e) => {
+        if (enCours) e.preventDefault();
+      }}
+      onClose={() => {
+        if (enCours) {
+          if (ref.current && !ref.current.open) ref.current.showModal();
+          return;
+        }
+        onOpenChange(false);
+      }}
       className="admin-confirm-modal"
     >
       <h2 id="effacement-titre" className="admin-h2">
@@ -133,6 +151,7 @@ function ContenuDialogue({
         <button
           type="button"
           className="admin-button-secondary"
+          disabled={enCours}
           onClick={() => ref.current?.close()}
         >
           Annuler

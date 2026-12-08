@@ -30,7 +30,7 @@ import {
 } from "@/features/admin-submissions/reply-actions";
 import type { VueCandidats } from "@/features/commercial-application/liste-apporteurs-par-etape";
 
-import { DialogEffacementCandidats } from "./DialogEffacementCandidats";
+import { DialogEffacementCandidats, MESSAGE_GESTE_INTERROMPU } from "./DialogEffacementCandidats";
 
 interface Props {
   readonly vue: VueCandidats;
@@ -45,6 +45,16 @@ interface DetailLot {
   readonly raison?: string | undefined;
   readonly avertissement?: string | undefined;
 }
+
+/** « 2 fiches effacées », « 1 fiche effacée » : le participe s'accorde avec le nombre. */
+function fichesFaites(n: number, verbe: readonly [string, string]): string {
+  return n > 1 ? `${n} fiches ${verbe[1]}` : `${n} fiche ${verbe[0]}`;
+}
+const V_EFFACEES = ["effacée", "effacées"] as const;
+const V_RESTAUREES = ["restaurée", "restaurées"] as const;
+const V_CORBEILLE = ["mise à la corbeille", "mises à la corbeille"] as const;
+const V_ARCHIVEES = ["archivée", "archivées"] as const;
+const V_DESARCHIVEES = ["sortie des archives", "sorties des archives"] as const;
 
 const SELECTEUR = "input[type='checkbox'][data-selection-candidat]";
 
@@ -105,13 +115,11 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
   }
 
   /** Dit ce qui est parti et ce qui est refusé, fiche par fiche ; vide la sélection des réussites. */
-  function rendreCompte(verbe: string, details: readonly DetailLot[]): void {
+  function rendreCompte(verbe: readonly [string, string], details: readonly DetailLot[]): void {
     const refus = details.filter((d) => !d.ok);
     const faits = details.length - refus.length;
     const lignes = [
-      faits > 0
-        ? `${faits} fiche${faits > 1 ? "s" : ""} : ${verbe}.`
-        : "Aucune fiche n'a été changée.",
+      faits > 0 ? `${fichesFaites(faits, verbe)}.` : "Aucune fiche n'a été changée.",
       ...refus.map((d) => `${nomDe(d.id)} : ${d.raison ?? "refusé."}`),
       ...details
         .filter((d) => d.ok && d.avertissement)
@@ -126,19 +134,33 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
     router.refresh();
   }
 
-  function lancer(verbe: string, geste: () => Promise<readonly DetailLot[]>): void {
+  /** Un geste coupé en route : on ne sait pas ce qui est parti, la page est rechargée pour le montrer. */
+  function interrompu(): void {
+    setCompteRendu([MESSAGE_GESTE_INTERROMPU]);
+    relire();
+    router.refresh();
+  }
+
+  function lancer(
+    verbe: readonly [string, string],
+    geste: () => Promise<readonly DetailLot[]>,
+  ): void {
     setCompteRendu(null);
     startTransition(async () => {
-      rendreCompte(verbe, await geste());
+      try {
+        rendreCompte(verbe, await geste());
+      } catch {
+        interrompu();
+      }
     });
   }
 
   /** Archiver / désarchiver rendent un NOMBRE, pas un détail : on dit « N sur M », sans désigner de fiche. */
-  function compterLesFaites(total: number, faites: number, verbe: string): void {
+  function compterLesFaites(total: number, faites: number, verbe: readonly [string, string]): void {
     setCompteRendu([
       faites >= total
-        ? `${total} fiche${total > 1 ? "s" : ""} : ${verbe}.`
-        : `${faites} fiche${faites > 1 ? "s" : ""} sur ${total} : ${verbe}. Les autres n'ont pas été changées.`,
+        ? `${fichesFaites(total, verbe)}.`
+        : `${faites} fiche${faites > 1 ? "s" : ""} sur ${total} ${faites > 1 ? verbe[1] : verbe[0]}. Les autres n'ont pas été changées.`,
     ]);
     // Total : on vide. Partiel : on ignore lesquelles sont parties, donc la sélection est
     // relue après le rafraîchissement (les fiches parties n'y sont plus).
@@ -149,31 +171,43 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
   const archiver = (): void => {
     setCompteRendu(null);
     startTransition(async () => {
-      const lot = idsCoches();
-      const r = await bulkArchiveSubmissionsAction(lot);
-      compterLesFaites(lot.length, r.archived, "archivées");
+      try {
+        const lot = idsCoches();
+        const r = await bulkArchiveSubmissionsAction(lot);
+        compterLesFaites(lot.length, r.archived, V_ARCHIVEES);
+      } catch {
+        interrompu();
+      }
     });
   };
   const desarchiver = (): void => {
     setCompteRendu(null);
     startTransition(async () => {
-      const lot = idsCoches();
-      const r = await bulkUnarchiveSubmissionsAction(lot);
-      compterLesFaites(lot.length, r.unarchived, "sorties des archives");
+      try {
+        const lot = idsCoches();
+        const r = await bulkUnarchiveSubmissionsAction(lot);
+        compterLesFaites(lot.length, r.unarchived, V_DESARCHIVEES);
+      } catch {
+        interrompu();
+      }
     });
   };
   const restaurer = (): void =>
-    lancer("restaurée", async () => {
+    lancer(V_RESTAUREES, async () => {
       const details: DetailLot[] = [];
       for (const id of idsCoches()) {
         const r = await restoreSubmissionAction(id);
-        details.push({ id, ok: r.ok, raison: "n'a pas pu être restaurée." });
+        details.push({ id, ok: r.ok, raison: r.message ?? "n'a pas pu être restaurée." });
       }
       return details;
     });
   const mettreALaCorbeille = async (): Promise<void> => {
-    const r = await bulkCorbeilleCandidatsAction(idsCoches());
-    rendreCompte("mise à la corbeille", r.details);
+    try {
+      const r = await bulkCorbeilleCandidatsAction(idsCoches());
+      rendreCompte(V_CORBEILLE, r.details);
+    } catch {
+      interrompu();
+    }
   };
 
   const actions = (
@@ -259,7 +293,15 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
         onOpenChange={setEffacer}
         titre={`Supprimer définitivement ${ids.length} fiche${ids.length > 1 ? "s" : ""} ?`}
         onConfirm={async ({ motif, reason, mot }) => {
-          const r = await bulkEffacerCandidatsAction(idsCoches(), motif, mot, reason || undefined);
+          let r: Awaited<ReturnType<typeof bulkEffacerCandidatsAction>>;
+          try {
+            r = await bulkEffacerCandidatsAction(idsCoches(), motif, mot, reason || undefined);
+          } catch {
+            // Coupé en route : le dialogue garde le message, la page est rechargée derrière lui.
+            relire();
+            router.refresh();
+            return MESSAGE_GESTE_INTERROMPU;
+          }
           // Seuls les refus de droit, de mot ou de motif restent dans le dialogue ; le reste
           // se lit fiche par fiche, avec le nom de la personne.
           const premier = r.details[0];
@@ -270,7 +312,7 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
           ) {
             return premier.raison ?? "Refusé.";
           }
-          rendreCompte("effacée", r.details);
+          rendreCompte(V_EFFACEES, r.details);
           return null;
         }}
       />
