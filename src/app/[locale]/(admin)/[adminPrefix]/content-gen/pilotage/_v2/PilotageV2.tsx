@@ -33,6 +33,8 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
+import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
@@ -474,6 +476,8 @@ interface Props {
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
+  /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
+  readonly iaBing?: DonneesIaBing | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -528,6 +532,7 @@ export function PilotageV2({
   verifications = [],
   audience,
   indexNowConfigure = false,
+  iaBing = null,
   resultat,
   adminPrefix,
   onglet,
@@ -634,7 +639,16 @@ export function PilotageV2({
             <MoteursIa />
           </Section>
           <VisitesIA />
-          <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          <Section id="sec-robots" titre="Robots d'IA">
+            <RobotsIaBloc donnees={iaBing?.robots ?? null} />
+          </Section>
+          <Section id="sec-bing" titre="Bing">
+            <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-indexnow" titre="IndexNow">
+            <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />
+            <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          </Section>
         </div>
       ) : null}
       {actif === "equipe" && !m ? <SuiviEteint /> : null}
