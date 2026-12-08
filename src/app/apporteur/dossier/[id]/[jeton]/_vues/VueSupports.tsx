@@ -2,7 +2,7 @@
 // vue administrateur (lecture seule). Composant SERVEUR, sans JavaScript client, sans nouvelle feuille de style :
 // dimensions fixes par `aspect-ratio`, couleurs en `style`. Le QR d'aperçu est un SVG `data:` fabriqué ici.
 //
-// L'aperçu n'est PAS un lien : aucun `<a href>` vers `/c/…`. Il ne montre que le prénom, le nom complet, le
+// L'aperçu n'est PAS un lien : aucun `<a href>` vers le lien court du QR. Il ne montre que le prénom, le nom complet, le
 // téléphone, l'e-mail et la mention : le même modèle pur que le PDF (`modeleCarte`).
 
 import QRCode from "qrcode";

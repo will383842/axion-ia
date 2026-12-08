@@ -4,7 +4,7 @@
 // restreint, par son lien personnel, interrupteur `APPORTEUR_CARTE_VISITE_ENABLED` allumé. Sinon (éteint, lien
 // invalide, non signé, restreint, lien d'exemple) : un écran « Réservé » sobre, jamais un 404 brutal.
 // Le code du QR est créé ICI, paresseusement, à la première ouverture ; table absente : « Bientôt disponible ».
-// Composant SERVEUR : aucun JavaScript envoyé au navigateur. Aucun lien vers `/c/` : l'onglet montre le QR.
+// Composant SERVEUR : aucun JavaScript envoyé au navigateur. Aucun lien vers le lien court du QR : l'onglet montre le QR.
 
 import type { Metadata } from "next";
 
