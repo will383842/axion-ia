@@ -72,10 +72,6 @@ import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { estIndexable, ficheDepuisWilliams, fichePublique } from "@/lib/equipe";
 import { WILLIAMS_TITRE_SEO } from "@/content/equipe/williams";
-import {
-  isQualiopiCertificationObtenue,
-  isQualiopiPublicDisclosureEnabled,
-} from "@/server/qualiopi/config/flag";
 
 const params = Promise.resolve({ locale: "fr", slug: "williams" });
 
@@ -93,8 +89,9 @@ async function rendreRoute(): Promise<string> {
 
 /** L'ancienne branche williams, recopiée telle qu'elle était avant le lot L3. */
 function rendreAvantLeLot(): Promise<string> {
-  const financementPublic = isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue();
-  const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
+  // Les deux drapeaux Qualiopi sont éteints dans ce test (aucune variable posée) : la
+  // page calcule donc `false`. On le fixe ici pour ne pas importer le domaine qualiopi.
+  const { fiche, contenu } = ficheDepuisWilliams({ financementPublic: false });
   const publique = fichePublique(fiche);
   if (!publique) throw new Error("fiche refusée");
   return enHtml(
