@@ -93,6 +93,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-2 : battement de cœur par tâche (alerte Telegram « sans passage depuis 2 cadences »), À LA FIN
   // (un ancien worker l'ignore : tâche inconnue). Éteint par `SEO_BATTEMENT_ENABLED`.
   "battement",
+  // G6 : 200 pages témoins comparées à chaque mise en ligne, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
+  "pages-temoins",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -471,6 +474,36 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais le contenu d'une alerte.
       console.log(
         `[seo-pilotage-worker] alertes (${mode}) : ${b.detectees} détectée(s), ${b.envoyees} envoyée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "pages-temoins") {
+      // Interrupteur propre `SEO_PAGES_TEMOINS_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { pagesTemoinsActives, tachePagesTemoins } =
+        await import("@/server/seo-pilotage/pages-temoins");
+      if (!pagesTemoinsActives()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tachePagesTemoins({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_pages_temoins", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        // Un motif fixe : « meme_version » à presque chaque passage, c'est le cas normal.
+        if (b.motif !== "meme_version") {
+          console.log(`[seo-pilotage-worker] pages-temoins sauté : ${b.motif}`);
+        }
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL.
+      (b.alerte ? console.warn : console.log)(
+        `[seo-pilotage-worker] pages-temoins (${mode}) : ${b.lues} page(s) lue(s), ${b.regressions} régression(s)${b.amorcage ? ", premier relevé" : ""}`,
       );
       return { issue: "fait", tache };
     }

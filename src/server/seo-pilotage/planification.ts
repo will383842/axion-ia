@@ -68,3 +68,6 @@ export const PATTERN_SEO_ALERTES = "47 1,7,13,19 * * *";
 export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
 /** Battement de cœur (V2-2) : toutes les heures à la minute 23 (Paris) ; jamais sur la minute 0. Éteint par `SEO_BATTEMENT_ENABLED`. */
 export const PATTERN_SEO_BATTEMENT = "23 * * * *";
+
+/** Pages témoins (G6) : toutes les 20 min (:09, :29, :49), une seule requête tant que la version servie ne change pas. Éteinte par `SEO_PAGES_TEMOINS_ENABLED`. */
+export const PATTERN_SEO_PAGES_TEMOINS = "9,29,49 * * * *";

@@ -33,6 +33,8 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
+import { PagesTemoinsBloc } from "./PagesTemoins";
+import type { PagesTemoinsLues } from "@/server/seo-pilotage/lecture-unique/pages-temoins";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -481,6 +483,8 @@ interface Props {
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
+  /** Onglet « Santé » : pages témoins relevées à la dernière mise en ligne (`null` = illisible, absent = non chargé). */
+  readonly pagesTemoins?: PagesTemoinsLues | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -542,6 +546,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  pagesTemoins,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -613,6 +618,7 @@ export function PilotageV2({
               </>
             )}
           </Section>
+          {pagesTemoins !== undefined ? <PagesTemoinsBloc donnees={pagesTemoins} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
