@@ -6,6 +6,8 @@
  */
 import { describe, it, expect, vi } from "vitest";
 
+import { FAQ_INDEXABLES_PLAFOND_SECURITE } from "@/lib/knowledge/readers";
+
 vi.mock("@/lib/seo", () => ({ SITE_URL: "https://axion-ia.com" }));
 
 const requetes: Array<Record<string, unknown>> = [];
@@ -76,14 +78,15 @@ describe("feed FAQ — aucune URL noindex, les indexables restent", () => {
     for (const slug of indexables) expect(liens).toContain(slug);
   });
 
-  it("lit par listIndexableFaqsCompletes : requête filtrée en base, sans plafond `take`", async () => {
+  it("lit par listIndexableFaqsCompletes : requête filtrée en base, au seul plafond de sécurité", async () => {
     requetes.length = 0;
     await GET(new Request("https://axion-ia.com/fr/faq/feed.xml"), {
       params: Promise.resolve({ locale: "fr" }),
     });
     expect(requetes.length).toBeGreaterThan(0);
     for (const q of requetes) {
-      expect(q).not.toHaveProperty("take");
+      // Jamais l'ancien plafond de 5 000 : seulement le plafond de sécurité (20 000), alerté s'il est atteint.
+      expect(q).toHaveProperty("take", FAQ_INDEXABLES_PLAFOND_SECURITE);
       expect(q).toMatchObject({ where: { status: "published" } });
     }
   });
