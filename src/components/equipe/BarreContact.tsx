@@ -8,11 +8,11 @@ import type { ReactNode } from "react";
 export function BarreContact({ children }: { children: ReactNode }) {
   return (
     <>
-      <div aria-hidden="true" data-barre-espace="" className="h-20 md:hidden" />
+      <div aria-hidden="true" data-barre-espace="" className="barre-espace h-20 md:hidden" />
       <nav
         aria-label="Contacter Axion-IA.com"
         data-fond="clair"
-        className="border-border-strong bg-paper fixed inset-x-0 bottom-0 z-40 border-t md:hidden"
+        className="barre-mobile border-border-strong bg-paper fixed inset-x-0 bottom-0 z-40 border-t md:hidden"
       >
         <div className="flex h-20 items-center gap-3 px-4 pb-[env(safe-area-inset-bottom)]">
           {children}

@@ -12,6 +12,7 @@ import { ParcoursSection } from "./ParcoursSection";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
 import { BarreContact } from "./BarreContact";
+import { FicheWilliams } from "./FicheWilliams";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
 import { SectionsPersonneB } from "./SectionsPersonneB";
@@ -98,6 +99,9 @@ export function ProfilCollaborateur({
   /** Règle d'indexation de la fiche (posée par la route) ; sans effet pour le dirigeant principal. */
   indexable?: boolean;
 }) {
+  // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
+  if (fiche.estDirigeantPrincipal && contenu.v2)
+    return <FicheWilliams fiche={fiche} contenu={contenu} />;
   const jeton = jetonsDe(fiche.categorie).forme;
   const reponsePersonnelle = Boolean(contenu.entetes?.["en-bref"]?.reponse);
   const v2 = contenu.v2;

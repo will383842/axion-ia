@@ -3,6 +3,11 @@ import { ActionsFiche } from "./ActionsFiche";
 import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
+import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
+import { FOND_FRANCE_PATH } from "./fond-france";
+
+/** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
+const SIEGE = projeter(45.1885, 5.7245);
 
 /** « 27 novembre 2026 » : fuseau UTC, pour que la date affichée soit celle de la donnée. */
 export function dateLisible(iso: string): string {
@@ -120,7 +125,55 @@ export function HeroCollaborateur({
                 className="portrait-photo"
               />
             </div>
-            {fiche.ville ? <span className="stk s1">{fiche.ville}</span> : null}
+            {fiche.estDirigeantPrincipal && v2 ? (
+              <>
+                <span className="stk s1">Fondateur</span>
+                <div className="tl t1">
+                  <svg
+                    viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={FOND_FRANCE_PATH} className="fs" />
+                    {SIEGE ? (
+                      <>
+                        <circle cx={SIEGE.x} cy={SIEGE.y} r="60" className="ft" />
+                        <circle cx={SIEGE.x} cy={SIEGE.y} r="24" className="fi" />
+                      </>
+                    ) : null}
+                  </svg>
+                  <span>Siège · Grenoble</span>
+                </div>
+                <div className="tl t2">
+                  <b>CEO</b>
+                  <span>d’Axion-IA.com</span>
+                </div>
+                <svg
+                  className="stamp"
+                  viewBox="0 0 104 104"
+                  width="78"
+                  height="78"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="52" cy="52" r="52" className="sb" />
+                  <circle cx="52" cy="52" r="14" className="sc" />
+                  <path d="M45 59 52 44l7 15M47.5 54.5h9" className="sp" />
+                  <path
+                    id="cercle-fondateur"
+                    className="sn"
+                    d="M16 52a36 36 0 1 1 72 0a36 36 0 1 1-72 0"
+                  />
+                  <text>
+                    <textPath href="#cercle-fondateur" textLength="218" lengthAdjust="spacing">
+                      Axion-IA.com · Fondateur · CEO ·{" "}
+                    </textPath>
+                  </text>
+                </svg>
+              </>
+            ) : fiche.ville ? (
+              <span className="stk s1">{fiche.ville}</span>
+            ) : null}
             <figcaption className="cap">
               {v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`}
             </figcaption>

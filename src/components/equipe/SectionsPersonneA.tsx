@@ -45,11 +45,17 @@ export function SectionsPersonneA({
   personne,
   v2,
   portrait,
+  tuiles,
+  note = "Le travail est réalisé par Axion-IA.com.",
 }: {
   personne: PersonneA;
   v2: ContenuV2;
   /** Portrait rond du bloc « en bref » (photo ou initiales), posé par la page. */
   portrait?: ReactNode;
+  /** Page du fondateur : tuiles propres (terme, valeur) à la place de Rôle / Lieu / Langues / Réseaux. */
+  tuiles?: ReadonlyArray<{ terme: string; valeur: string }>;
+  /** Phrase sous les tuiles. */
+  note?: string;
 }) {
   const { prenom, accord } = personne;
   const ordre: readonly SectionPageDef[] = SECTIONS_PAGE.filter((s) =>
@@ -70,6 +76,10 @@ export function SectionsPersonneA({
       if (lieu) lignes.push(["Lieu", lieu]);
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);
       if (v2.reseaux) lignes.push(["Réseaux", v2.reseaux]);
+      if (tuiles && tuiles.length > 0) {
+        lignes.length = 0;
+        for (const t of tuiles.slice(0, 5)) lignes.push([t.terme, t.valeur]);
+      }
       return (
         <SectionPersonne id="presentation" titre={titre("presentation")} fond="fond" grille="qg">
           <div>
@@ -99,7 +109,7 @@ export function SectionsPersonneA({
                 </div>
               ))}
             </dl>
-            <p className="note">Le travail est réalisé par Axion-IA.com.</p>
+            <p className="note">{note}</p>
           </aside>
         </SectionPersonne>
       );

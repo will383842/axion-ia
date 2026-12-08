@@ -201,7 +201,14 @@ export interface ContenuFiche {
   services?: { titre: string; intro: string; items: ReadonlyArray<ServiceFiche> };
   methode?: {
     titre: string;
-    etapes: ReadonlyArray<{ numero: string; titre: string; texte: string; obtenu?: string }>;
+    etapes: ReadonlyArray<{
+      numero: string;
+      titre: string;
+      texte: string;
+      obtenu?: string;
+      /** Étiquette de l'étape (« Avec vous »…). */
+      moment?: string;
+    }>;
     conclusion?: string;
   };
   parcours?: { titre: string; blocs: ReadonlyArray<PointTitre> };

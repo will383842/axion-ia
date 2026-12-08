@@ -62,13 +62,13 @@ export function ficheFondateurPourGabarit({
     return { periode: e.periode, texte: e.fonction, ...(annee !== undefined ? { annee } : {}) };
   });
   const v2: ContenuV2 = {
-    presentation: PRESENTATION,
+    presentation: fourni.declic ? `${PRESENTATION}\n\n${fourni.declic}` : PRESENTATION,
     langues: [],
     etapes,
     secteurs: [],
-    citations: [],
+    // Citation fournie : carte « Pourquoi Axion-IA.com » du parcours (la page de Williams la lit ici).
+    citations: fourni.citations?.[0] ? [fourni.citations[0].texte] : [],
     zone: ZONE,
-    ...(fourni.declic ? { cheminIa: fourni.declic } : {}),
     affichage: {
       titre: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
       pastille: PASTILLE,
@@ -99,7 +99,7 @@ export function ficheFondateurPourGabarit({
       "en-bref": { surTitre: "En bref", question: `${FOUNDER.fullName} en bref` },
       "avant-apres": { surTitre: "Avant, après", question: "Avant, après" },
       rassurance: { surTitre: "Ce que nous faisons", question: b.ceQueNousFaisons.titre },
-      methode: { surTitre: "Méthode", question: b.methode.titre },
+      methode: { surTitre: "Méthode", question: b.methode.titre, reponse: b.methode.phrase },
       faq: { surTitre: "Questions", question: b.faqTitre },
     },
     identite: [
@@ -139,15 +139,22 @@ export function ficheFondateurPourGabarit({
       etapes: [
         {
           numero: "01",
+          moment: "Avec vous",
           titre: "Chiffrer",
           texte: "Nous mesurons ce que l’IA peut vous faire gagner.",
         },
         {
           numero: "02",
+          moment: "Avec Axion-IA.com",
           titre: "Essayer",
           texte: "Nous installons l’IA dans vos outils, sur un cas réel.",
         },
-        { numero: "03", titre: "Trancher", texte: "Vous décidez de la suite." },
+        {
+          numero: "03",
+          moment: "Avec vous",
+          titre: "Trancher",
+          texte: "Vous décidez de la suite.",
+        },
       ],
       conclusion: b.methode.phrase,
     },

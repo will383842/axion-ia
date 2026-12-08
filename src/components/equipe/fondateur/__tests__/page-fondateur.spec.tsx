@@ -66,23 +66,36 @@ describe("page fondateur — sans aucun contenu fourni", () => {
     expect(liens.some((t) => t.includes("Réserver un appel avec Axion-IA.com"))).toBe(true);
   });
 
-  it("sections du gabarit, dans son ordre ; ni parcours ni citation sans contenu fourni", () => {
+  it("sections dans l'ordre de la maquette v10b ; aucune case « à fournir » sans contenu fourni", () => {
     const h2 = Array.from(rendre().querySelectorAll("h2")).map((h) => h.textContent);
     expect(h2).toEqual([
-      "Williams Jullin en bref",
-      "Avant, après",
-      "Ce que nous faisons",
+      "Les repères",
       "Notre méthode",
-      "Qui est Williams Jullin ?",
-      "Où Williams Jullin intervient habituellement",
-      "Comment se passe le premier échange",
+      "Qui est Williams ?",
+      "Le parcours de Williams",
+      "Ce que nous faisons",
+      "Où nous intervenons : partout en France",
+      "Avant, après",
+      "Ce que nous changeons",
       "Ce qu'Axion-IA.com réalise pour les entreprises",
       "Axion-IA.com partout en France",
       "Questions fréquentes",
-      "Parler de votre projet avec Axion-IA.com",
+      "Écrire à Williams ou réserver une visio",
       "Qui dirige Axion-IA.com",
     ]);
     expect(texteDe(rendre())).not.toMatch(/à fournir|provisoire/i);
+  });
+
+  it("héros : tuiles « Siège » et « CEO », tampon ; bandeau de mots ; trois grandes cartes de repères", () => {
+    const c = rendre();
+    expect(c.querySelector(".tl.t1")?.textContent).toContain("Siège · Grenoble");
+    expect(c.querySelector(".tl.t2")?.textContent).toContain("CEO");
+    expect(c.querySelector("svg.stamp")).not.toBeNull();
+    const mots = Array.from(c.querySelectorAll(".rub li:not(.d)")).map((l) => l.textContent);
+    expect(mots).toContain("Diagnostic IA");
+    expect(mots).toContain("Données dans l’UE");
+    const cartes = Array.from(c.querySelectorAll("ul.reperes > li .nv")).map((n) => n.textContent);
+    expect(cartes).toEqual(["4offres", "3", "UE"]);
   });
 
   it("FAQ : 4 questions, exactement celles du FAQPage", () => {
@@ -128,14 +141,14 @@ describe("page fondateur — avec contenus fournis", () => {
   it("parcours : la section du gabarit apparaît, étapes dans l'ordre fourni", () => {
     const c = rendre({ parcours });
     const titre = Array.from(c.querySelectorAll("h2")).map((h) => h.textContent);
-    expect(titre).toContain("Le parcours de Williams Jullin");
+    expect(titre).toContain("Le parcours de Williams");
     const etapes = Array.from(c.querySelectorAll("#parcours h4")).map((h) => h.textContent);
-    expect(etapes).toEqual(["FONCTION-A", "FONCTION-B"]);
+    expect(etapes).toEqual(["Fondateur et CEO d’Axion-IA.com", "FONCTION-A", "FONCTION-B"]);
   });
 
-  it("déclic fourni : section « chemin vers l'IA »", () => {
+  it("déclic fourni : il prolonge « Qui est Williams ? »", () => {
     const c = rendre({ declic: "DÉCLIC-TEXTE" });
-    expect(c.querySelector("#chemin-ia")?.textContent).toContain("DÉCLIC-TEXTE");
+    expect(c.querySelector("#presentation")?.textContent).toContain("DÉCLIC-TEXTE");
   });
 
   it("cas fournis avec accord : remplacent les exemples", () => {
@@ -171,8 +184,9 @@ describe("page fondateur — garde lexicale (texte visible)", () => {
 
   it("Grenoble : seulement comme siège", () => {
     const mentions = texte.match(/.{0,20}grenoble.{0,20}/gi) ?? [];
-    expect(mentions).toHaveLength(1);
-    expect(mentions[0]).toMatch(/Siège\s*:?\s*Grenoble/i);
+    expect(mentions.length).toBeGreaterThan(0);
+    for (const m of mentions)
+      expect(m).toMatch(/Siège\s*(:|·|à|est à)?\s*Grenoble|siège d.Axion-IA.com est à Grenoble/i);
   });
 
   it("jamais « Axion-IA » sans « .com » dans le texte visible", () => {
