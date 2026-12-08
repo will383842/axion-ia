@@ -179,6 +179,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "toutes les 6 heures",
     quotidienne: true,
   },
+  {
+    cle: "coherence-plan",
+    libelle: "Contrôle du plan du site et des pages",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */

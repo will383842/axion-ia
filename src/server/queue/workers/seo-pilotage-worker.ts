@@ -87,6 +87,9 @@ export const TACHES_SEO_PILOTAGE = [
   "stats-exploration-gsc",
   // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
   "alertes",
+  // V2-1 : contrôle quotidien de cohérence du plan du site, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_COHERENCE_PLAN_ENABLED`. Aucune forme de job existante n'est modifiée.
+  "coherence-plan",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -434,6 +437,33 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais le contenu d'une alerte.
       console.log(
         `[seo-pilotage-worker] alertes (${mode}) : ${b.detectees} détectée(s), ${b.envoyees} envoyée(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "coherence-plan") {
+      // Interrupteur propre `SEO_COHERENCE_PLAN_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { coherencePlanActif, tacheCoherencePlan } =
+        await import("@/server/seo-pilotage/coherence-plan");
+      if (!coherencePlanActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheCoherencePlan({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_coherence_plan", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] coherence-plan sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL.
+      console.log(
+        `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
       );
       return { issue: "fait", tache };
     }
