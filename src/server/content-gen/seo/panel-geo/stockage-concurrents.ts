@@ -41,27 +41,51 @@ export function reponsesDuMois(valeur: unknown): ReponseGardee[] {
   return Array.isArray(brut) ? (brut as ReponseGardee[]) : [];
 }
 
-/** Ajoute (ou remplace) la réponse du jour pour cette question et ce moteur, puis retire les mois trop anciens. */
+/** Tentatives de la lecture-modification-écriture (concurrence optimiste) avant d'abandonner. */
+export const TENTATIVES_ECRITURE = 5;
+
+/**
+ * Ajoute (ou remplace) la réponse du jour pour cette question et ce moteur, puis neutralise les mois trop
+ * anciens. L'écriture est OPTIMISTE : la ligne n'est modifiée que si elle n'a pas changé depuis sa lecture
+ * (`updatedAt`) ; sinon on relit et on recommence (deux passes simultanées ne perdent donc aucune réponse).
+ * Au-delà de `TENTATIVES_ECRITURE` conflits, l'erreur remonte (la tâche du panel l'attrape).
+ */
 export async function garderReponse(prisma: Base, r: ReponseGardee): Promise<void> {
   const key = cleMois(r.date);
-  const actuel = await prisma.contentGenConfig.findUnique({
-    where: { key },
-    select: { value: true },
-  });
-  const autres = reponsesDuMois(actuel?.value).filter(
-    (x) => !(x.date === r.date && x.questionId === r.questionId && x.moteur === r.moteur),
-  );
-  const reponses = [...autres, r].slice(-REPONSES_MAX_PAR_MOIS);
-  const json = JSON.parse(JSON.stringify({ reponses })) as object;
-  await prisma.contentGenConfig.upsert({
-    where: { key },
-    update: { value: json },
-    create: {
-      key,
-      value: json,
-      description: "Réponses d'IA gardées du panel, avec mentions de concurrents (G8)",
-    },
-  });
+  let ecrit = false;
+  for (let essai = 0; essai < TENTATIVES_ECRITURE && !ecrit; essai++) {
+    const actuel = await prisma.contentGenConfig.findUnique({
+      where: { key },
+      select: { value: true, updatedAt: true },
+    });
+    const autres = reponsesDuMois(actuel?.value).filter(
+      (x) => !(x.date === r.date && x.questionId === r.questionId && x.moteur === r.moteur),
+    );
+    const reponses = [...autres, r].slice(-REPONSES_MAX_PAR_MOIS);
+    const json = JSON.parse(JSON.stringify({ reponses })) as object;
+    if (actuel) {
+      const { count } = await prisma.contentGenConfig.updateMany({
+        where: { key, updatedAt: actuel.updatedAt },
+        data: { value: json },
+      });
+      ecrit = count === 1;
+    } else {
+      try {
+        await prisma.contentGenConfig.create({
+          data: {
+            key,
+            value: json,
+            description: "Réponses d'IA gardées du panel, avec mentions de concurrents (G8)",
+          },
+        });
+        ecrit = true;
+      } catch {
+        // Une autre passe vient de créer la ligne (clé unique) : on relit et on fusionne.
+        ecrit = false;
+      }
+    }
+  }
+  if (!ecrit) throw new Error("geo_reponses_conflit_ecriture");
   // Neutralise (ne supprime pas : cliquet RGPD « les suppressions ne font que baisser ») les mois
   // au-delà de la rétention : la ligne reste, son contenu est vidé. Idempotent, sans effet sur les mois récents.
   await prisma.contentGenConfig.updateMany({

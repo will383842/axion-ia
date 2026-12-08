@@ -66,7 +66,7 @@ export function construireGeoConcurrents(
     .slice(0, 10);
   const fenetre = reponses.filter((r) => r.date >= debut);
   const base = [
-    { id: ID_AXION, nom: "Axion-IA", estAxion: true },
+    { id: ID_AXION, nom: "Axion-IA.com", estAxion: true },
     ...noms.map((n) => ({ ...n, estAxion: false })),
   ];
   const brutes = base.map((e) => {

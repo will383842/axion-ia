@@ -86,10 +86,18 @@ export function GeoConcurrentsBloc({ donnees, saisie, peutModifier }: Props) {
       <AdminCard>
         <div className="space-y-3">
           <h3 className="text-base font-semibold">{titre}</h3>
-          <p className="admin-meta-block">
-            Aucune liste de concurrents validée : les réponses ne sont pas gardées et rien
-            n&apos;est compté. Les noms ne sont écrits nulle part dans le code du site.
-          </p>
+          {saisie && saisie.texte.trim() !== "" && !saisie.actif ? (
+            <p className="admin-meta-block">
+              Une liste de concurrents est enregistrée, mais la collecte est éteinte : les réponses
+              ne sont pas gardées et rien n&apos;est compté. Cocher « Garder les réponses » puis
+              enregistrer pour la rallumer.
+            </p>
+          ) : (
+            <p className="admin-meta-block">
+              Aucune liste de concurrents validée : les réponses ne sont pas gardées et rien
+              n&apos;est compté. Les noms ne sont écrits nulle part dans le code du site.
+            </p>
+          )}
           <AdminFeu etat="indisponible" libelle="Non configuré" />
           {formulaire}
         </div>

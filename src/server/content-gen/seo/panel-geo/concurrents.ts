@@ -14,6 +14,8 @@ import { DOMAINE_SITE } from "./domaine-site";
 export const CLE_CONFIG_CONCURRENTS = "geo_panel_concurrents";
 export const CONCURRENTS_MAX = 10;
 export const ALIAS_MAX = 5;
+/** Un alias plus court donnerait des faux positifs de « mot entier » (« IA », « AI »…) : 3 caractères au moins. */
+export const ALIAS_MIN = 3;
 export const DOMAINES_MAX = 3;
 /** Longueur de réponse gardée (un panel demande 150 mots : ~1 000 caractères). */
 export const TEXTE_MAX = 4000;
@@ -116,7 +118,7 @@ export function analyserSaisie(texte: string): ResultatSaisie {
       .split(",")
       .map((a) => a.trim())
       .filter((a) => a.length > 0);
-    if (alias.length > ALIAS_MAX || alias.some((a) => a.length < 2 || a.length > 60)) {
+    if (alias.length > ALIAS_MAX || alias.some((a) => a.length < ALIAS_MIN || a.length > 60)) {
       return { ok: false, raison: "alias_invalide" };
     }
     out.push({ id, nom: nomBrut, domaines: [...new Set(domaines)], alias });
@@ -153,16 +155,16 @@ export function analyserMentions(
 ): MentionsReponse {
   const t = reduire(texte);
   const hotes = urls.map(hoteDe).filter((h): h is string => h !== null);
-  const nomme = (noms: ReadonlyArray<string>): boolean =>
+  const nomme = (noms: ReadonlyArray<string>, min = 2): boolean =>
     noms.some((n) => {
       const r = reduire(n).trim();
-      return r.length >= 2 && t.includes(` ${r} `);
+      return r.length >= min && t.includes(` ${r} `);
     });
   return {
     axion: { texte: nomme(NOMS_AXION), lien: surDomaine(hotes, DOMAINE_SITE) },
     concurrents: config.concurrents.map((c) => ({
       id: c.id,
-      texte: nomme([c.nom, ...c.alias]),
+      texte: nomme([c.nom]) || nomme(c.alias, ALIAS_MIN),
       lien: c.domaines.some((d) => surDomaine(hotes, d)),
     })),
   };

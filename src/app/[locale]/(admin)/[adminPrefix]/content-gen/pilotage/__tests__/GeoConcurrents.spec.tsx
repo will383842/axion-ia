@@ -48,6 +48,27 @@ describe("GeoConcurrentsBloc (rendu)", () => {
     expect(h).not.toContain("<script>x");
     expect(h).toContain("<textarea");
     expect(h).toContain("En règle");
+    // La charte impose « Axion-IA.com » (jamais « Axion-IA » seul comme nom de marque affiché).
+    expect(h).toContain("<strong>Axion-IA.com</strong>");
+  });
+  it("liste enregistrée mais éteinte : le message ne dit pas « aucune liste »", () => {
+    const h = renderToStaticMarkup(
+      <GeoConcurrentsBloc
+        donnees={{ etat: "non_configure" }}
+        saisie={{ actif: false, texte: "Alpha Exemple | alpha.test | " }}
+        peutModifier
+      />,
+    );
+    expect(h).toContain("collecte est éteinte");
+    expect(h).not.toContain("Aucune liste de concurrents validée");
+    const vide = renderToStaticMarkup(
+      <GeoConcurrentsBloc
+        donnees={{ etat: "non_configure" }}
+        saisie={{ actif: false, texte: "" }}
+        peutModifier
+      />,
+    );
+    expect(vide).toContain("Aucune liste de concurrents validée");
   });
   it("non configuré : motif lisible, jamais de chiffre ; lecteur sans droit : pas de formulaire", () => {
     const h = renderToStaticMarkup(
