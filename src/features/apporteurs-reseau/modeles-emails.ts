@@ -73,7 +73,7 @@ const ADRESSE =
 const SOURCES_PUBLIQUES =
   /\b(?:data\.inpi\.fr|annuaire-entreprises\.data\.gouv\.fr|avis-situation-sirene\.insee\.fr)\b/gi;
 // Le nom de la marque s'écrit « Axion-IA.com » : ce n'est pas une adresse web à refuser.
-const NOM_DE_MARQUE = /Axion-IA\.com(?![/\w-])/g;
+const NOM_DE_MARQUE = /(?<![\w@./-])Axion-IA\.com(?![\w/@:?#-]|\.[a-z])/g;
 const MONTANT = /€|\b\d[\d\s.,]*\s?(?:euros?|eur)\b/i;
 const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/grenoble/i, "Grenoble"],
