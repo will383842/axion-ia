@@ -28,7 +28,7 @@ const DRAPEAUX_WORKER = [
   "TENDANCES_INDEXATION_ENABLED",
 ];
 // Lu par la console du site seulement.
-const DRAPEAUX_SITE = ["GSC_SITEMAPS_LECTURE_ENABLED"];
+const DRAPEAUX_SITE = ["GSC_SITEMAPS_LECTURE_ENABLED", "SEO_IMPORT_GSC_ENABLED"];
 const runbook = readFileSync("docs/runbooks/R37-pilotage-seo-interrupteurs.md", "utf8");
 const VARIABLES = [
   "CLOUDFLARE_ZONE_ID",

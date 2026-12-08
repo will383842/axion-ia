@@ -29,7 +29,7 @@ function fiche(lueLe: string, surcharge: Record<string, unknown> = {}): FicheMen
 }
 
 describe("contenu fixe de la fiche", () => {
-  it("10 lignes fixes (dont Bing AI, associations, e-mails Google) et 10 questions Copilot", () => {
+  it("14 lignes fixes (dont Bing AI, motifs d'exclusion, signaux web, HTTPS, améliorations) et 10 questions Copilot", () => {
     expect([...CLES_LIGNES]).toEqual([
       "actions_manuelles",
       "securite",
@@ -41,6 +41,10 @@ describe("contenu fixe de la fiche", () => {
       "bing_ai_performance",
       "associations",
       "emails_google",
+      "pages_motifs",
+      "signaux_web",
+      "https",
+      "ameliorations",
     ]);
     expect(QUESTIONS_COPILOT).toHaveLength(10);
   });
@@ -144,18 +148,38 @@ describe("validerDepotFiche", () => {
     brut.copilot = brut.copilot.slice(0, 9);
     expect(validerDepotFiche(brut).ok).toBe(false);
   });
-  it("refuse le mot interdit dans une note", () => {
+  it("accepte le mot « Grenoble » (décision du 05/12 : siège à Grenoble, jamais seul lieu d'activité)", () => {
     const r = validerDepotFiche(
       ficheComplete("2026-12-01", { securite: { statut: "a_signaler", note: "page Grenoble" } }),
     );
+    expect(r.ok).toBe(true);
+  });
+  it("refuse un dépôt sans les 4 lignes du lot V2-5", () => {
+    const brut = ficheComplete("2026-12-01") as { lignes: Record<string, unknown> };
+    for (const c of ["pages_motifs", "signaux_web", "https", "ameliorations"])
+      delete brut.lignes[c];
+    const r = validerDepotFiche(brut);
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erreurs.length).toBe(4);
+  });
+  it("une ancienne fiche (10 lignes) rend les 4 nouvelles « non lu », jamais « rien à signaler »", () => {
+    const f = fiche("2026-12-01") as { lignes: Record<string, unknown> };
+    for (const c of ["pages_motifs", "signaux_web", "https", "ameliorations"]) delete f.lignes[c];
+    const e = etatLectureMensuelle(f as never, AUJOURDHUI);
+    expect(e.global).toBe("non_lu");
+    expect(e.lignes.filter((l) => l.etat === "non_lu").map((l) => l.cle)).toEqual([
+      "pages_motifs",
+      "signaux_web",
+      "https",
+      "ameliorations",
+    ]);
   });
 });
 
-describe("jamais le mot interdit dans les textes produits", () => {
-  it("libellés, questions, états", () => {
+describe("textes produits", () => {
+  it("libellés, questions, états : rien d'autre que du français lisible", () => {
     const e = etatLectureMensuelle(null, AUJOURDHUI);
     const tout = JSON.stringify([e, QUESTIONS_COPILOT, libelleEtat("alerte")]);
-    expect(tout).not.toMatch(/grenoble/i);
+    expect(tout).not.toMatch(/GSC|HCU|GEO/);
   });
 });

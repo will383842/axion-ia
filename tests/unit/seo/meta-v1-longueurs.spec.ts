@@ -67,5 +67,6 @@ it("les titres des deux pages sont différents", () => {
 });
 
 it("le titre de l'accueil est figé", () => {
-  expect(accueil.TITRE).toBe("IA\u202f: par où commencer\u202f? Une journée chez vous · Axion-IA");
+  // Décision de Will du 08/12/2026 (PR #3340) : titre plus concret.
+  expect(accueil.TITRE).toBe("Axion-IA.com\u202f: l’IA concrète pour votre entreprise");
 });

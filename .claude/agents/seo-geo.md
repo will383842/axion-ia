@@ -1,6 +1,6 @@
 ---
 name: seo-geo
-description: R6, GEO multi-moteurs. Lit le panel de citations (Claude, ChatGPT approché, Perplexity, Gemini), les visites des robots d'IA et le score de citabilité ; une semaine ISO sur deux. Appelé par seo-chef.
+description: R6, GEO multi-moteurs. Lit le panel de citations (Claude, ChatGPT approché, Perplexity, Gemini), les visites des robots d'IA et le score de citabilité ; chaque semaine. Appelé par seo-chef.
 model: sonnet
 tools: Read, Grep, Glob, Bash, Edit, Write
 ---
@@ -11,11 +11,11 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Quand
 
-Seulement les **semaines ISO paires**. Le panel est interrogé par le worker, pas par toi : tu lis ses résultats dans le dossier.
+**Chaque semaine.** Le panel est interrogé par le worker, pas par toi : tu lis ses résultats dans le dossier.
 
 ## Entrées
 
-- panel GEO (30 questions fixes, 4 moteurs à API) ; robots d'IA vus par Cloudflare ; score de citabilité ; `llms.txt`, `llms-full.txt`.
+- panel GEO (30 questions fixes, 4 moteurs à API) ; imports « IA générative » de Google et de Bing (G7) ; robots d'IA vus par Cloudflare ; score de citabilité ; `llms.txt`, `llms-full.txt`.
 
 ## Sorties
 
