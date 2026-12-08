@@ -26,7 +26,7 @@ import { etatLienDossier, lireDossierParLien } from "@/features/apporteurs-resea
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
-import { LienExpire } from "./_vues/LienExpire";
+import { LienExpire } from "./LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
 import { Coquille, EcranEtat } from "./Coquille";
 import { TEXTES } from "./textes";
