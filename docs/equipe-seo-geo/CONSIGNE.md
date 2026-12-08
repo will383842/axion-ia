@@ -3,6 +3,7 @@
 > Lot 13 du plan `docs/audits/PLAN-EQUIPE-SEO-GEO-COMPLETE-2026-12-04.md` (§ B et C).
 > Ce fichier et `GARDE-FOUS.md` priment sur chaque définition de rôle de `.claude/agents/seo-*.md`.
 > Vérifié par `tests/unit/seo/equipe-consignes.spec.ts`.
+> Tout texte public (article, page, FAQ, réseau social, e-mail) : charger d'abord la skill `.claude/skills/axionia-contenu/SKILL.md`.
 
 ## 1. Deux modes, un seul jeu de consignes
 

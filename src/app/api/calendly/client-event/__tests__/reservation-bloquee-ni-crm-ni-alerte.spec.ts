@@ -4,6 +4,7 @@
  * réservation », que l'annulation ait réussi ou non (l'enrichissement rend `bloque: true`).
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { fauxInterdictions } from "@/server/calendly/__tests__/faux-interdictions";
 import { NextRequest } from "next/server";
 
 vi.mock("@/lib/rate-limit", () => ({
@@ -53,6 +54,7 @@ const calendlyFindUnique = vi.fn();
 const calendlyCreate = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     calendlyEvent: {
       findFirst: vi.fn(async () => null),
       findUnique: (...a: unknown[]) => calendlyFindUnique(...a),
@@ -81,6 +83,9 @@ function requete(slug: string, email = "camille@exemple.test"): NextRequest {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
+
   process.env.CRM_SYNC_ENABLED = "true";
   calendlyCreate.mockResolvedValue({ id: "evt_1" });
   calendlyFindUnique.mockResolvedValue(null);
