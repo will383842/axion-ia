@@ -30,7 +30,8 @@ async function un(prenom: string, nom: string): Promise<void> {
 }
 
 void (async () => {
-  await un("Camille", "Essai");
-  await un("Paul", "Essai");
+  // Prénoms en argument (« Marie Luc »…) ; sans argument : Camille et Paul.
+  const prenoms = process.argv.slice(2);
+  for (const p of prenoms.length > 0 ? prenoms : ["Camille", "Paul"]) await un(p, "Essai");
   await prisma.$disconnect();
 })();
