@@ -80,28 +80,62 @@ export function agregerPages(
     .slice(0, PAGES_MAX_PLAUSIBLE);
 }
 
-export async function lirePlausible(
-  env: Env = process.env,
-  appel: Fetcheur = (u, i) => fetch(u, i),
-): Promise<ResultatPlausible> {
+/** Clé, identifiant du site et adresse de l'API : UNE seule lecture de la configuration Plausible. */
+export interface ConfigPlausible {
+  readonly cle: string;
+  readonly site: string;
+  readonly api: string;
+}
+
+/** `null` quand la clé ou l'identifiant du site manque (⇒ « indisponible », jamais zéro). */
+export function configPlausible(env: Env = process.env): ConfigPlausible | null {
   const cle = env["PLAUSIBLE_API_KEY"];
   const site = env["PLAUSIBLE_SITE_ID"];
-  if (!cle || !site) return { statut: "indisponible", raison: "plausible_non_configure" };
+  if (!cle || !site) return null;
   const api = (env["NEXT_PUBLIC_PLAUSIBLE_API_URL"] ?? "https://plausible.axion-ia.com").replace(
     /\/+$/,
     "",
   );
-  const post = async (corps: unknown): Promise<unknown> => {
-    const res = await appel(`${api}/api/v2/query`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
-      body: JSON.stringify(corps),
-      signal: AbortSignal.timeout(DELAI_MS),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`http_${res.status}`);
-    return ((await res.json()) as { results?: unknown }).results ?? [];
-  };
+  return { cle, site, api };
+}
+
+/** Réponse HTTP non réussie : le statut est gardé (un 404 veut dire « API v2 absente »). Jamais la clé ni le corps. */
+export class ErreurHttpPlausible extends Error {
+  constructor(readonly statut: number) {
+    super(`http_${statut}`);
+  }
+}
+
+/**
+ * L'UNIQUE appel `POST /api/v2/query` du dépôt. Rend `results` tel que Plausible l'a envoyé
+ * (`undefined` si la réponse n'en porte pas : à l'appelant de décider si c'est « vide » ou « illisible »).
+ */
+export async function interrogerPlausible(
+  config: ConfigPlausible,
+  corps: unknown,
+  options: { readonly appel?: Fetcheur; readonly delaiMs?: number } = {},
+): Promise<unknown> {
+  const appel = options.appel ?? ((u, i) => fetch(u, i));
+  const res = await appel(`${config.api}/api/v2/query`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${config.cle}`, "content-type": "application/json" },
+    body: JSON.stringify(corps),
+    signal: AbortSignal.timeout(options.delaiMs ?? DELAI_MS),
+    cache: "no-store",
+  });
+  if (!res.ok) throw new ErreurHttpPlausible(res.status);
+  return ((await res.json()) as { results?: unknown }).results;
+}
+
+export async function lirePlausible(
+  env: Env = process.env,
+  appel: Fetcheur = (u, i) => fetch(u, i),
+): Promise<ResultatPlausible> {
+  const config = configPlausible(env);
+  if (!config) return { statut: "indisponible", raison: "plausible_non_configure" };
+  const site = config.site;
+  const post = async (corps: unknown): Promise<unknown> =>
+    (await interrogerPlausible(config, corps, { appel })) ?? [];
   try {
     const visites = await post({
       site_id: site,
@@ -198,24 +232,11 @@ export async function lirePagesArrivee28j(
   env: Env = process.env,
   appel: Fetcheur = (u, i) => fetch(u, i),
 ): Promise<ResultatPagesArrivee> {
-  const cle = env["PLAUSIBLE_API_KEY"];
-  const site = env["PLAUSIBLE_SITE_ID"];
-  if (!cle || !site) return { statut: "indisponible", raison: "plausible_non_configure" };
-  const api = (env["NEXT_PUBLIC_PLAUSIBLE_API_URL"] ?? "https://plausible.axion-ia.com").replace(
-    /\/+$/,
-    "",
-  );
-  const post = async (corps: unknown): Promise<unknown> => {
-    const res = await appel(`${api}/api/v2/query`, {
-      method: "POST",
-      headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
-      body: JSON.stringify(corps),
-      signal: AbortSignal.timeout(DELAI_MS),
-      cache: "no-store",
-    });
-    if (!res.ok) throw new Error(`http_${res.status}`);
-    return ((await res.json()) as { results?: unknown }).results ?? [];
-  };
+  const config = configPlausible(env);
+  if (!config) return { statut: "indisponible", raison: "plausible_non_configure" };
+  const site = config.site;
+  const post = async (corps: unknown): Promise<unknown> =>
+    (await interrogerPlausible(config, corps, { appel })) ?? [];
   let arrivees: unknown;
   try {
     arrivees = await post({

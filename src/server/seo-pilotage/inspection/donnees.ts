@@ -5,6 +5,7 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees/chemins";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import type { CandidatInspection } from "./priorites";
 import type { DepsRotation, LigneInspection, ResultatsEnrichis } from "./rotation";
 
@@ -117,22 +118,16 @@ export async function chargerCandidats(
         isIndexable: true,
       },
     }),
-    prisma.gscPageJour.groupBy({
-      by: ["chemin"],
-      where: { date: { gte: debut14 } },
-      _sum: { impressions: true },
-    }),
-    prisma.gscPageJour.groupBy({
-      by: ["chemin"],
-      where: { date: { gte: debut28, lt: debut14 } },
-      _sum: { impressions: true },
-    }),
+    // Tous types de recherche confondus, comme avant (`typeRecherche: null`) : l'écart avec « web »
+    // est une décision de produit, pas un effet de bord de la redirection vers la source unique.
+    lireClicsGoogleParChemin(prisma, { debut: debut14, typeRecherche: null }),
+    lireClicsGoogleParChemin(prisma, { debut: debut28, finExclue: debut14, typeRecherche: null }),
     prisma.gscInspection.groupBy({ by: ["chemin"], _max: { inspecteLe: true } }),
     redis.hgetall(CLE_DERNIER_PASSAGE),
   ]);
 
-  const somme = (l: ReadonlyArray<{ chemin: string; _sum: { impressions: number | null } }>) =>
-    new Map(l.map((x) => [x.chemin, x._sum.impressions ?? 0]));
+  const somme = (l: ReadonlyArray<{ chemin: string; impressions: number }>) =>
+    new Map(l.map((x) => [x.chemin, x.impressions]));
   const imp14 = somme(recentes);
   const impPrec = somme(precedentes);
   const derniere = new Map<string, number>();

@@ -6,7 +6,8 @@
  * Plausible (`api/v2/query`) réapparaît hors des modules canoniques.
  *
  * Les fichiers de la DETTE sont les anciens calculs pas encore redirigés (lots C6 à C9) : la liste
- * ne peut que RÉTRÉCIR. Une entrée qui ne contient plus le motif fait échouer le test (« retire-la »),
+ * ne peut que RÉTRÉCIR. DETTE « clics Google » et « Plausible » VIDE depuis C9e (L5) : toute
+ * réapparition est un défaut. Une entrée qui ne contient plus le motif fait échouer le test (« retire-la »),
  * et un nouveau fichier fautif ne peut pas y être ajouté sans que ce test le dise en revue.
  */
 import { describe, it, expect } from "vitest";
@@ -20,16 +21,7 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/clics-google.ts"],
-    dette: [
-      "src/server/content-gen/suivi/tache.ts",
-      "src/server/queue/workers/content-monitoring-worker.ts",
-      "src/server/seo-pilotage/rapport-donnees.ts",
-      "src/server/seo-pilotage/sources-site/tache.ts",
-      "src/server/seo-pilotage/actions/mesure-tache.ts",
-      "src/server/seo-pilotage/inspection/donnees.ts",
-      "src/server/seo-pilotage/opportunites/tache.ts",
-      "src/server/seo-pilotage/equipe/dossier.ts",
-    ],
+    dette: [],
   },
   {
     nom: "dépenses (costLedger.groupBy/aggregate)",
@@ -92,7 +84,7 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
-    dette: ["src/server/equipe/chiffres/plausible-page.ts", "src/server/analytics/visites-ia.ts"],
+    dette: [],
   },
 ];
 
