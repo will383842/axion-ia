@@ -70,8 +70,15 @@ export interface DepsIngestion {
   readonly type?: GscTypeRecherche;
 }
 
-/** Discover et Actualités n'exposent pas la dimension `query` : jamais demandée pour eux. */
-export const TYPES_SANS_REQUETE: ReadonlyArray<GscTypeRecherche> = ["discover", "googleNews"];
+/**
+ * Discover et Actualités n'exposent pas la dimension `query` : jamais demandée pour eux. Même prudence
+ * pour `webMultimodal` (Google Lens) : date×page seulement, sans dépendre d'une dimension non garantie.
+ */
+export const TYPES_SANS_REQUETE: ReadonlyArray<GscTypeRecherche> = [
+  "discover",
+  "googleNews",
+  "webMultimodal",
+];
 
 export type IssueJour =
   | {

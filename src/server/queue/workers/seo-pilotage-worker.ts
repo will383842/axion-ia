@@ -508,6 +508,24 @@ export async function runSeoPilotageJob(
         console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
       }
+      // V5-2 : tous les plans d'images (image 200 + image/*, page dans un plan et indexable). Même
+      // interrupteur, même tâche (forme de job inchangée) ; une panne ici ne fait pas échouer le reste.
+      try {
+        const { tacheControlePlansImages } =
+          await import("@/server/seo-pilotage/images/plans-images");
+        const p = await tacheControlePlansImages({ prisma });
+        if (p.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/plans sauté : ${p.motif}`);
+        } else {
+          (p.defauts > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/plans (${mode}) : ${p.couples} couple(s) page×image, ${p.sondees} image(s) sondée(s), ${p.defauts} défaut(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
+      }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
       (b.alertes > 0 ? console.warn : console.log)(
         `[seo-pilotage-worker] controle-images (${mode}) : ${b.pages} page(s), ${b.images} image(s), ${b.echecs} illisible(s), ${b.alertes} type(s) en alerte`,

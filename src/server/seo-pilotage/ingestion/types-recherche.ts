@@ -1,11 +1,11 @@
 /**
  * Tâche `ingestion-gsc-types` (lot 24) : importe le dernier jour final pour les types de recherche
- * autres que `web` (image, video, discover, googleNews), dans les MÊMES tables que le web, avec
+ * autres que `web` (image, video, discover, googleNews, webMultimodal = Google Lens), dans les MÊMES tables que le web, avec
  * `typeRecherche` pour clé. Les lecteurs du pilotage (opportunités, mesure, rapport, écran) ne lisent
  * que `web` : ces lignes ne changent aucun de leurs chiffres.
  *
  * - image et video : date×page et date×page×requête ;
- * - discover et googleNews : date×page seulement (jamais la dimension `query`).
+ * - discover, googleNews et webMultimodal : date×page seulement (jamais la dimension `query`).
  *
  * ÉTEINTE PAR DÉFAUT : sans `GSC_TYPES_ENABLED="true"` exact, la tâche saute avant tout appel.
  * Un type refusé par l'API (400) est « indisponible » pour lui seul ; un quota ou un refus d'accès
@@ -19,6 +19,7 @@ export const TYPES_SUPPLEMENTAIRES = [
   "video",
   "discover",
   "googleNews",
+  "webMultimodal",
 ] as const satisfies ReadonlyArray<GscTypeRecherche>;
 
 export interface DepsTypes extends DepsIngestion {
