@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>S05 Former vos équipes à l'IA · Maquette fiche apporteur · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--peche:#f5e3d8;--mocha:#2a2520;--encre:#14100e;--texte:#1a1815;--doux:#524b41;--safran:#ffb000;--corail:#eb8560}
+*,*::before,*::after{box-sizing:border-box}
+@page{size:A4;margin:0}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#cfc8ba;font:400 10.5pt/1.4 var(--sans);color:var(--texte)}
+.nw{white-space:nowrap}
+.page{width:210mm;height:297mm;margin:0 auto;background:var(--ivoire);position:relative;overflow:hidden;display:flex;flex-direction:column}
+@media screen{.page{margin:8mm auto;box-shadow:0 10px 30px -10px rgba(20,16,14,.6)}}
+@media print{body{background:none}.page{margin:0;box-shadow:none;break-after:avoid}}
+em{font-family:var(--serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em}
+/* B1 héros */
+.hero{position:relative;color:var(--ivoire-c);padding:9mm 12mm 8mm;height:56mm;flex:none;overflow:hidden;background:radial-gradient(90mm 60mm at 0% 110%,rgba(178,63,22,.8),transparent 70%),radial-gradient(90mm 60mm at 100% -10%,rgba(178,63,22,.95),transparent 70%),linear-gradient(160deg,#14100e,#2a2520)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) .25mm,transparent .4mm) 0 0/2.2mm 2.2mm}
+.hero>*{position:relative;z-index:1}
+.hero img{height:14mm;width:auto;display:block}
+.hero h1{font-weight:800;font-size:29pt;line-height:1;letter-spacing:-.045em;margin:4mm 0 0;max-width:135mm}
+.hero h1 em{color:#ffd27a}
+.hero .sub{font-weight:700;font-size:12pt;margin:2.5mm 0 0;max-width:120mm}
+.cachet{position:absolute!important;right:11mm;top:12mm;width:33mm;height:33mm;border-radius:50%;background:var(--safran);color:var(--encre);rotate:-11deg;display:grid;place-content:center;text-align:center;font-weight:800;line-height:1.05;font-size:10.5pt;box-shadow:inset 0 0 0 1mm var(--safran),inset 0 0 0 1.5mm rgba(20,16,14,.55)}
+.cachet b{display:block;font-size:24pt;letter-spacing:-.05em;line-height:.95}
+.corps{flex:1;padding:5mm 12mm 0;display:flex;flex-direction:column;gap:4mm;min-height:0}
+h2{font-weight:800;font-size:15pt;line-height:1.05;letter-spacing:-.03em;margin:0 0 2mm}
+h2 em{color:var(--brique);font-size:1.05em}
+p{margin:0;max-width:150mm}
+.lead{font-size:10.5pt;color:var(--doux)}
+.cartes{display:grid;grid-template-columns:repeat(3,1fr);gap:3.5mm}
+.carte{border-radius:5mm;padding:4mm 4mm 4.2mm;position:relative}
+.carte h3{margin:0 0 1.2mm;font-size:12.5pt;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.carte p{font-size:10.5pt}
+.c-b{background:var(--brique);color:#fff}
+.c-s{background:var(--safran);color:var(--encre);rotate:-.8deg}
+.c-p{background:var(--peche);color:var(--texte)}
+.c-m{background:var(--mocha);color:var(--ivoire-c)}
+.c-sa{background:var(--sable)}
+.ico{width:9mm;height:9mm;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:11pt;margin-bottom:2mm;background:var(--ivoire-c);color:var(--brique-f)}
+.c-b .ico,.c-m .ico{background:var(--safran);color:var(--encre)}
+.bande{background:var(--mocha);color:var(--ivoire-c);border-radius:5mm;padding:4mm 6mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;text-align:center}
+.bande .n{font-weight:800;font-size:27pt;letter-spacing:-.05em;line-height:.95;color:var(--safran)}
+.bande .n small{font-size:12pt;letter-spacing:0;color:var(--corail);font-weight:700}
+.bande div div:last-child{font-size:10.5pt;font-weight:600}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.boite{border-radius:5mm;padding:4mm 4.5mm}
+.pil{display:flex;flex-wrap:wrap;gap:1.6mm;margin:0;padding:0;list-style:none}
+.pil li{border-radius:999px;padding:.9mm 3mm;font-weight:700;font-size:10.5pt;background:#fff;color:var(--brique-f);border:.3mm solid #e6dcc4}
+.boite.fp{background:var(--peche)}.boite.fs{background:var(--sable)}
+.frise{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;counter-reset:e}
+.etape{display:flex;gap:2.5mm;align-items:flex-start;font-size:10.5pt}
+.etape i{flex:none;width:8mm;height:8mm;border-radius:50%;background:var(--brique);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:11pt}
+.devis{display:inline-block;background:var(--encre);color:var(--ivoire-c);border:.5mm solid var(--safran);border-radius:999px;padding:1mm 4mm;font-weight:800;font-size:10.5pt;rotate:-2deg}
+/* contact */
+.contact{flex:none;margin:3mm 12mm 0;border-radius:5mm;background:var(--mocha);color:var(--ivoire-c);padding:4mm 5mm;display:grid;grid-template-columns:1fr 24mm;gap:5mm;align-items:center;height:36mm}
+.contact h2{color:var(--ivoire-c);margin-bottom:1.2mm}
+.contact h2 em{color:var(--corail)}
+.contact .nom{font-weight:800;font-size:13pt}
+.contact .ligne{font-size:10.5pt;font-weight:600}
+.contact .mention{font-size:8pt;color:#b5aa9c;margin-top:1.6mm;line-height:1.3;max-width:none}
+.qr{width:24mm;height:24mm;border-radius:2mm;overflow:hidden;background:#fff;padding:1mm}
+.qr svg{width:100%;height:100%;display:block}
+.qr+small{display:none}
+.pied{flex:none;height:12mm;display:flex;align-items:center;justify-content:center;font-size:8pt;font-weight:700;color:var(--doux)}
+.pied b{color:var(--brique)}
+
+/* retouche flyer 2026-12-09 */
+.page{background:linear-gradient(180deg,#faf8f3,#f5e3d8 70%,#f0e9da)}
+.hero::before{content:"";position:absolute;left:-20mm;bottom:-34mm;width:80mm;height:80mm;border-radius:50%;border:3mm solid rgba(242,200,103,.45);z-index:0}
+.hero h1{font-size:32pt}
+.corps{position:relative}
+.corps::before{content:"";position:absolute;right:-26mm;top:40%;width:80mm;height:80mm;border-radius:50%;background:radial-gradient(circle,rgba(255,176,0,.35),transparent 68%);z-index:0}
+.corps>*{position:relative;z-index:1}
+.contact{position:relative;overflow:hidden;margin:3mm 0 0;border-radius:0;background:#b23f16;color:#fff;padding:5mm 12mm;height:auto;min-height:44mm;grid-template-columns:1fr 32mm;gap:7mm}
+.contact::before{content:"";position:absolute;right:-14mm;top:-22mm;width:64mm;height:64mm;border-radius:50%;background:rgba(229,164,25,.55);z-index:0}
+.contact::after{content:"";position:absolute;left:55%;bottom:-18mm;width:40mm;height:40mm;border-radius:50%;border:2.5mm solid rgba(255,255,255,.22);z-index:0}
+.contact>*{position:relative;z-index:1}
+.contact h2,.contact h2 em{color:#fff}
+.contact .nom{font-size:17pt}
+.contact .ligne{font-size:11pt;color:#fff}
+.contact .mention{color:#fff}
+.qr{width:32mm;height:32mm;border-radius:6mm;padding:2.5mm;box-shadow:0 3mm 6mm -2mm rgba(0,0,0,.5)}
+.pied{background:#14100e;color:#fff;height:9mm}
+.pied b{color:#ffd27a}
+</style><style>/* PEPS v2 : même énergie que S03 */
+.page{background:#faf8f3}
+.hero{height:70mm;padding:8mm 12mm 7mm}
+.hero::before{content:"";position:absolute;left:auto;bottom:auto;right:-22mm;top:-30mm;width:90mm;height:90mm;border-radius:50%;border:0;background:#ff5a1f;opacity:.9;z-index:0}
+.hero h1{font-size:38pt;line-height:1.02;max-width:128mm;margin:4mm 0 0}
+.hero h1 em{position:relative;color:#ffd27a;display:inline-block}
+.hero h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-2mm;height:3mm;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M2 9 C 25 2, 62 1, 98 6' fill='none' stroke='%23ff5a1f' stroke-width='3.4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
+.hero .sub{font-size:13pt;margin-top:3mm}
+.cachet{box-shadow:0 3mm 5mm -1mm rgba(0,0,0,.5),inset 0 0 0 1mm var(--safran),inset 0 0 0 1.5mm rgba(20,16,14,.55)}
+.corps{padding-top:4mm;gap:3.5mm}
+.corps::before{display:none}
+.cartes{margin:0 -12mm;padding:6mm 12mm 7mm;background:#ffb000;position:relative;clip-path:polygon(0 0,100% 3mm,100% 100%,0 calc(100% - 3mm));gap:4.5mm}
+.cartes::before{content:"";position:absolute;right:-12mm;top:-14mm;width:42mm;height:42mm;border-radius:50%;background:#ff5a1f;opacity:.9;z-index:0}
+.cartes>*{position:relative;z-index:1;box-shadow:0 3mm 5mm -2mm rgba(20,16,14,.45);rotate:0deg}
+.carte h3{font-size:14pt}
+.c-b{background:#fff;color:var(--texte)}.c-b .ico{background:#2a2520;color:#ffd27a}
+.c-s{background:#2a2520;color:#f7f3ea}.c-s .ico{background:#ffb000;color:#14100e}
+.c-p{background:#ffd27a;color:var(--encre)}.c-p .ico{background:#2a2520;color:#ffd27a}
+.c-m{background:#fff;color:var(--texte)}.c-m .ico{background:#2a2520;color:#ffd27a}
+.bande{background:#b23f16;color:#fff;transform:rotate(.6deg);position:relative;overflow:hidden;border-radius:7mm}
+.bande::after{content:"";position:absolute;right:-10mm;bottom:-16mm;width:40mm;height:40mm;border-radius:50%;background:#ffb000;opacity:.95}
+.bande>*{position:relative;z-index:1}
+.bande .n{color:#ffd27a}.bande .n small{color:#ffd27a}
+.boite{box-shadow:0 3mm 5mm -3mm rgba(20,16,14,.4)}
+.boite.fp{background:#fff;border:.8mm solid #b23f16}.boite.fs{background:#ffd27a}
+.pil li{background:#ffb000;color:var(--encre);border:0;box-shadow:0 1.5mm 2.5mm -1mm rgba(0,0,0,.4);rotate:-1deg}
+.pil li:nth-child(even){background:#ffd27a;rotate:1deg}.pil li:nth-child(3n){background:#eb8560;rotate:-.5deg}
+.boite.fs .pil li{background:#fff}.boite.fs .pil li:nth-child(even){background:#ffb000}.boite.fs .pil li:nth-child(3n){background:#eb8560}
+.etape i{box-shadow:0 1.5mm 3mm -1mm rgba(20,16,14,.5)}
+.devis{background:#b23f16;color:#fff;border:0;box-shadow:0 2mm 3mm -1mm rgba(178,63,22,.6)}
+.contact{margin:3mm 0 0;background:#2a2520;color:#fff;border-radius:0;min-height:44mm;padding:5mm 12mm;position:relative;overflow:hidden;grid-template-columns:1fr 32mm;gap:7mm}
+.contact::before{content:"";position:absolute;right:-16mm;top:-24mm;width:70mm;height:70mm;border-radius:50%;background:rgba(178,63,22,.8);z-index:0}
+.contact::after{content:"";position:absolute;left:55%;bottom:-18mm;width:40mm;height:40mm;border-radius:50%;border:2.5mm solid rgba(242,200,103,.35);z-index:0}
+.contact>*{position:relative;z-index:1}
+.contact h2,.contact h2 em{color:#fff}
+.contact .nom{font-size:17pt;color:#fff}.contact .ligne{font-size:11pt;color:#fff}
+.contact .mention{color:#fff;font-size:10.5pt;line-height:1.3}
+.pied{background:#b23f16;color:#fff;height:9mm;font-size:10.5pt}.pied b{color:#fff}
+.page>.f{display:none}
+.hero::after{z-index:0}
+/* ajustement hauteur */
+.hero{height:62mm;padding:7mm 12mm 6mm}.hero h1{font-size:36pt;margin-top:3mm}.hero .sub{margin-top:2mm}
+.corps{padding-top:3mm;gap:3mm;min-height:0}.corps>*{flex:none}
+.cartes{padding:5mm 12mm 6mm;gap:4mm}.carte{padding:3.5mm 4mm}.ico{margin-bottom:1.5mm}
+.contact{min-height:0;height:auto;padding:4mm 12mm;margin-top:auto}
+.boite{padding:3.5mm 4mm}
+/* ajustement 2 */
+.bande::after{right:-8mm;bottom:-13mm;width:24mm;height:24mm}
+</style></head>
+<body>
+<main class="page">
+<header class="hero">
+<img src="img/logo-couleur.svg" alt="Axion-IA.com">
+<h1>Former vos équipes à <em>l'IA</em></h1>
+<p class="sub">Sur site, avec vos vrais dossiers. Partout en France.</p>
+<div class="cachet" aria-hidden="true"><span><b>4 h</b>à 2 jours</span></div>
+</header>
+<div class="corps">
+<section>
+<h2>Trois <em>niveaux</em>, un seul interlocuteur</h2>
+<div class="cartes">
+<article class="carte c-b"><div class="ico">1</div><h3>Générale</h3><p>Une première prise en main pour toute l'équipe, même sans aucune expérience.</p></article>
+<article class="carte c-s"><div class="ico">2</div><h3>Par métier</h3><p>Des exercices sur les tâches de chaque service, avec ses propres documents.</p></article>
+<article class="carte c-p"><div class="ico">3</div><h3>Par secteur</h3><p>Des cas concrets de votre activité, avec ses règles et son vocabulaire.</p></article>
+</div>
+</section>
+<section class="bande" aria-label="Durées">
+<div><div class="n">4&nbsp;<small>h</small></div><div>Demi-journée</div></div>
+<div><div class="n">1&nbsp;<small>jour</small></div><div>Journée complète</div></div>
+<div><div class="n">2&nbsp;<small>jours</small></div><div>Pour aller plus loin</div></div>
+</section>
+<section class="deux">
+<div class="boite fp"><h2>Les <em>métiers</em></h2>
+<ul class="pil"><li>Commerciaux</li><li>RH</li><li>Marketing</li><li>Finance</li><li>Achats</li><li>Juridique</li><li>Relation client</li><li>Informatique</li><li>Production</li></ul></div>
+<div class="boite fs"><h2>Les <em>secteurs</em></h2>
+<ul class="pil"><li>BTP</li><li>Commerce</li><li>Industrie</li><li>Santé</li><li>Immobilier</li><li>Hôtellerie-restauration</li><li>Banque-assurance</li><li>Transport-logistique</li></ul></div>
+</section>
+<section>
+<h2>Comment <em>ça se passe</em></h2>
+<div class="frise">
+<div class="etape"><i>1</i><span>Nous choisissons l'outil et le niveau avec vous.</span></div>
+<div class="etape"><i>2</i><span>Nous formons vos équipes sur site, sur leurs vrais dossiers.</span></div>
+<div class="etape"><i>3</i><span>Chacun repart avec son dossier de travail.</span></div>
+</div>
+</section>
+<p><span class="devis">Sur devis</span></p>
+</div>
+<section class="contact" aria-label="Votre contact">
+<div>
+<h2>Votre <em>contact</em></h2>
+<div class="nom">Camille DUPONT</div>
+<div class="ligne">06 00 00 00 00 · camille.dupont@exemple.fr</div>
+<p class="mention">Camille Dupont (nom fictif) présente Axion-IA.com. Axion-IA.com établit le devis et réalise la mission. Apporteur d’affaires indépendant Axion-IA.com.</p>
+</div>
+<div class="qr"><svg viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/><g fill="#14100e"><rect x="0" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="20" y="1" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="0" y="14" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="1" y="20" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="2" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="5" y="20" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="0" y="9" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="1" y="11" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="2" y="10" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="4" y="9" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="5" y="11" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="7" y="10" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="9" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="8" y="12" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="8" y="15" width="1" height="1"/><rect x="8" y="16" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="9" y="14" width="1" height="1"/><rect x="9" y="15" width="1" height="1"/><rect x="9" y="17" width="1" height="1"/><rect x="9" y="18" width="1" height="1"/><rect x="9" y="19" width="1" height="1"/><rect x="9" y="20" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="10" y="17" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="10" y="20" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="11" y="18" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="12" y="9" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="12" y="13" width="1" height="1"/><rect x="12" y="14" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="12" y="16" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="13" y="20" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="15" y="15" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="16" y="14" width="1" height="1"/><rect x="16" y="15" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="17" y="8" width="1" height="1"/><rect x="17" y="11" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="17" y="17" width="1" height="1"/><rect x="17" y="19" width="1" height="1"/><rect x="18" y="9" width="1" height="1"/><rect x="18" y="10" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="18" y="14" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="18" y="18" width="1" height="1"/><rect x="19" y="9" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="19" y="12" width="1" height="1"/><rect x="19" y="17" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="20" y="9" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="20" y="13" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="20" y="16" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/></g></svg></div>
+</section>
+<footer class="pied">Axion-IA.com&nbsp;·&nbsp;AXION IA SAS</footer>
+</main>
+</body>
+</html>
