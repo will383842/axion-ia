@@ -15,8 +15,9 @@
 // (`fixtures/visibilite-serveur.ts`, port 3101, même base) — ou sur le principal quand il est déjà allumé.
 // Sans build ni serveur allumé, ils se sautent avec leur motif écrit en local, et ÉCHOUENT en CI (`fixtures/saut-ou-echec.ts`).
 //
-// Ce que cette spec NE fait pas : l'onglet « Bientôt disponible » (Exploration) est
-// vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leur lot (C7c) et ses tests.
+// Ce que cette spec NE fait pas : l'onglet « Bientôt disponible » (Exploration) n'est vérifié que dans
+// son état d'aujourd'hui ; son contenu viendra avec son lot et ses tests. Prospects (C7c) a son contenu :
+// la spec vérifie ses titres, pas ses chiffres.
 //
 // Pré-requis : serveur sur une base SEMÉE (`pnpm db:seed`), `ADMIN_SEED_*` ; comptes de rôle (éditeur,
 // lecteur) créés par `apporteurs-ui/outillage/monde.ts`, donc bac à sable armé (CI sur la base d'e2e locale).
