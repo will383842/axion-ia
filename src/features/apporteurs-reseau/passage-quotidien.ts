@@ -235,6 +235,8 @@ export interface BilanPassageReseau {
   alertesPiecesVigilance: number;
   commandesSigneesAnnoncees: number;
   rappelsDossier: number;
+  /** Rappels J+3 / J+5 de l'e-mail « après notre échange » partis à ce passage. */
+  rappelsApresEchange?: number;
   /** Règle par rendez-vous : réservations arrivées à échéance sans rendez-vous (lot 4). */
   reservationsEchues: number;
   /** File d'attente (art. 3.5) : premiers rangs informés, déclarations effacées, éteintes (12 mois) à ce passage. */
@@ -370,6 +372,7 @@ type NomEtape =
   | "reservations-echues"
   | "prises-en-charge"
   | "file-attente"
+  | "relances-apres-echange"
   | "rappels-dossier"
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
@@ -514,6 +517,18 @@ async function passer(
     ],
     // Art. 3.5 : la file d'attente (PR F), APRÈS les échéances : une réservation échue ce matin ouvre ses 30 jours de repos.
     ["file-attente", () => passerFileAttente(maintenant, bilan)],
+    // « Après notre échange » (2026-12-08) : rappels J+3 / J+5 de l'e-mail envoyé à la main, SANS pièce
+    // jointe. Importé à l'appel : le module décide et enfile, il ne charge rien au démarrage du passage.
+    [
+      "relances-apres-echange",
+      async () => {
+        const { passerRelancesApresEchange } =
+          await import("@/features/commercial-application/relances-apres-echange");
+        const r = await passerRelancesApresEchange(maintenant);
+        bilan.rappelsApresEchange =
+          (bilan.rappelsApresEchange ?? 0) + r.envoyees.j3 + r.envoyees.j5;
+      },
+    ],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],
     // Rattrapage (07/10) : les pièces déposées avant le chiffrement au repos sont chiffrées.
     ["chiffrement-pieces", async () => void (await chiffrerPiecesEnClair())],

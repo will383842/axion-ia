@@ -29,6 +29,7 @@ import { lireCandidatureSalariee, lireCvCandidat } from "@/lib/commercial-applic
 import { BlocInvitationApporteur } from "@/components/admin/contacts/BlocInvitationApporteur";
 import { GestesApporteur } from "@/components/admin/contacts/GestesApporteur";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
+import { ApresEchangeApporteur } from "@/components/admin/contacts/ApresEchangeApporteur";
 import { RendezVousApporteur } from "@/components/admin/contacts/RendezVousApporteur";
 import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRecuesApporteur";
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
@@ -274,6 +275,14 @@ export async function SubmissionDetailContent({
                 id={submission.id}
                 close={submission.status === "archived" || submission.archivedAt !== null}
                 reponduAilleurs={typeof details?.["reponduHorsCircuitAt"] === "string"}
+              />
+              {/* « Après l'échange » (2026-12-08) : l'e-mail envoyé à la main, ses rappels, la demande de contrat. */}
+              <ApresEchangeApporteur
+                submissionId={submission.id}
+                contactEmailHash={empreintePersonne ?? null}
+                details={details}
+                nom={(submission.contactName ?? "").trim().split(/\s+/)[0] || "ce candidat"}
+                role={role}
               />
             </div>
             {candidatureSalariee ? <CadreCandidatureSalariee info={candidatureSalariee} /> : null}

@@ -1875,6 +1875,20 @@ export const ALERTE_CATALOGUE: Record<string, AlerteCatalogueEntry> = {
     guichet: "direction",
   },
   /**
+   * Un candidat apporteur a cliqué « Je souhaite devenir apporteur d'affaires – recevoir mon
+   * contrat » dans l'e-mail « après notre échange » : il attend son contrat. Naît du clic
+   * (`commercial-application/demande-contrat.ts`), jamais du balayage ; la cible est la fiche
+   * candidat, où se trouve le geste « Envoyer le contrat ».
+   */
+  apporteur_contrat_demande: {
+    niveau: "important",
+    titre: "Un candidat demande son contrat",
+    resolutionAuto: false,
+    motifSansResolutionAuto:
+      "STRUCTUREL — levée par le clic du candidat (`demande-contrat.ts`), jamais par `evaluerAlertes`. Elle s'acquitte à la main une fois le contrat envoyé.",
+    guichet: "direction",
+  },
+  /**
    * Un apporteur conteste une demande de changement de compte bancaire (fraude possible). La
    * demande est annulée, son lien d'espace coupé : il faut le rappeler.
    */

@@ -95,6 +95,8 @@ describe("estSollicitationSoumiseAOpposition — table de vérité", () => {
 
   it("l'ensemble des sollicitations n'a pas bougé", () => {
     expect([...GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION].sort()).toEqual([
+      // 2026-12-08 : « après notre échange » et ses rappels J+3 / J+5.
+      "apporteur-apres-echange",
       "apporteur-demande-avis",
       "apporteur-invitation-appel",
       "apporteur-invitation-relance",
