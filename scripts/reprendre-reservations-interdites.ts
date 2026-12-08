@@ -25,6 +25,11 @@ async function main(): Promise<void> {
     .map((a) => a.trim())
     .filter((a) => a.length > 0);
   if (motif.length < 3) throw new Error("MOTIF obligatoire (au moins 3 caractères).");
+  if (motif.length > 500) {
+    throw new Error(
+      `MOTIF trop long (${motif.length} caractères ; 500 au plus, colonne VarChar(500)).`,
+    );
+  }
   if (brutes.length === 0) throw new Error("ADRESSES_A_INTERDIRE est vide.");
 
   console.log(

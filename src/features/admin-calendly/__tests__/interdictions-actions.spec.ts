@@ -240,4 +240,23 @@ describe("listerInterdictionsAction", () => {
     expect((await listerInterdictionsAction("actives")).ok).toBe(false);
     expect((await afficherAdresseInterditeAction(c.id)).ok).toBe(false);
   });
+
+  it("masque une adresse recopiée dans le motif à l'affichage, la base garde le motif saisi", async () => {
+    const { interdireAdresseAction, leverInterdictionAction, listerInterdictionsAction } =
+      await import("../interdictions-actions");
+    const c = await interdireAdresseAction(ADRESSE, `vu avec ${adr("autre.test", "example")} hier`);
+    if (!c.ok) throw new Error("création attendue");
+    const liste = await listerInterdictionsAction("actives");
+    if (!liste.ok) throw new Error("liste attendue");
+    expect(liste.lignes[0]!.motif).toBe("vu avec [adresse] hier");
+    expect(JSON.stringify(liste)).not.toContain("autre.test");
+    expect(table[0]!.motif).toContain("autre.test");
+
+    const l = await leverInterdictionAction(c.id!, `levée, voir ${adr("tiers.test", "example")}`);
+    if (!l.ok) throw new Error("levée attendue");
+    const levees = await listerInterdictionsAction("levees");
+    if (!levees.ok) throw new Error("liste attendue");
+    expect(levees.lignes[0]!.motifLevee).toBe("levée, voir [adresse]");
+    expect(JSON.stringify(levees)).not.toContain("tiers.test");
+  });
 });

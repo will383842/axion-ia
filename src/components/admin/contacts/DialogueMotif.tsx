@@ -14,7 +14,13 @@ interface Props {
   readonly onValider: (motif: string) => Promise<string | null>;
 }
 
-export function DialogueMotif({
+/** Rendu seulement quand le dialogue est ouvert : démonté à la fermeture, il repart vide. */
+export function DialogueMotif(props: Props): React.ReactElement | null {
+  if (!props.ouvert) return null;
+  return <ContenuDialogue {...props} />;
+}
+
+function ContenuDialogue({
   ouvert,
   onFermer,
   titre,
@@ -22,7 +28,7 @@ export function DialogueMotif({
   libelleMotif,
   confirmer,
   onValider,
-}: Props): React.ReactElement | null {
+}: Props): React.ReactElement {
   const ref = useRef<HTMLDialogElement | null>(null);
   const [motif, setMotif] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
@@ -34,8 +40,6 @@ export function DialogueMotif({
     if (typeof el.showModal === "function") el.showModal();
     else el.setAttribute("open", "");
   }, [ouvert]);
-
-  if (!ouvert) return null;
 
   const valider = async (): Promise<void> => {
     if (motif.trim().length < 3) {
@@ -78,6 +82,7 @@ export function DialogueMotif({
         value={motif}
         onChange={(e) => setMotif(e.target.value)}
         aria-required="true"
+        aria-describedby="dialogue-motif-aide"
       />
       <p className="admin-help" id="dialogue-motif-aide">
         Ne recopiez pas d&apos;adresse dans le motif.

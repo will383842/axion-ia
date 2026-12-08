@@ -180,12 +180,12 @@ export async function listerInterdictionsAction(vue: VueInterdictions): Promise<
       lignes: lignes.map((l) => ({
         id: l.id,
         adresseMasquee: masquerAdresse(dechiffrer(l.emailChiffre)),
-        motif: l.motif,
+        motif: masquerAdressesDuMotif(l.motif),
         creeLe: l.creeLe.toISOString(),
         creePar: l.creeParAdmin?.name ?? null,
         leveLe: l.leveLe ? l.leveLe.toISOString() : null,
         levePar: l.leveParAdmin?.name ?? null,
-        motifLevee: l.motifLevee,
+        motifLevee: l.motifLevee === null ? null : masquerAdressesDuMotif(l.motifLevee),
       })),
     };
   } catch {
