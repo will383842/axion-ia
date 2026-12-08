@@ -46,7 +46,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   {
     nom: "dépenses (SQL brut FROM cost_ledger)",
     re: /FROM\s+"?cost_ledger"?/,
-    canoniques: [],
+    // C8a : la lecture d'affichage par poste (7 j / semaine / mois, heure de Paris).
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
     // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
     dette: [
       "src/server/content-gen/providers/blog-claude-ledger.ts",
