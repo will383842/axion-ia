@@ -36,7 +36,7 @@ export function PourQui({ cas }: { cas: ContenuFondateur["cas"] }) {
         </div>
       ) : null}
       <p className="mt-3">
-        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_PETIT} font-bold`}>
+        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_CORPS} font-bold`}>
           {b.lien.libelle}
         </Link>
       </p>

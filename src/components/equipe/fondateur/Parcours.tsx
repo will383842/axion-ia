@@ -1,4 +1,4 @@
-import { T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
+import { T_CORPS, T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 
 type Etapes = NonNullable<ContenuFondateur["parcours"]>;
@@ -16,7 +16,7 @@ export function Parcours({ etapes }: { etapes: Etapes }) {
               className="bg-pep-fondateur-or absolute top-1.5 -left-[23px] size-3 rounded-full"
             />
             <span className={`text-pep-fondateur-or block ${T_PETIT} font-bold`}>{e.periode}</span>
-            <span className={`block ${T_PETIT}`}>
+            <span className={`block ${T_CORPS}`}>
               {e.fonction}
               {e.effectifMax ? ` · jusqu’à ${e.effectifMax} personnes` : ""}
               {e.international ? " · international" : ""}

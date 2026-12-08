@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
+import { T_CORPS, T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import {
   CLASSE_H2,
@@ -54,7 +54,7 @@ export function CeQueFaitAxion() {
       </ul>
       <p className="mt-2.5">
         <EtiquetteExemple />{" "}
-        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_PETIT} font-bold`}>
+        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_CORPS} font-bold`}>
           {b.lien.libelle}
         </Link>
       </p>

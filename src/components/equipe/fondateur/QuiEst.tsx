@@ -53,7 +53,7 @@ export function QuiEst({ contenu }: { contenu: ContenuFondateur }) {
         </ul>
       ) : null}
       {medias && medias.length > 0 ? (
-        <ul data-bloc="medias" className={`mt-5 list-none p-0 ${T_PETIT}`}>
+        <ul data-bloc="medias" className={`mt-5 list-none p-0 ${T_CORPS}`}>
           {medias.map((m) => (
             <li key={m.url}>
               <a href={m.url} rel="noopener" className="text-pep-fondateur-or">

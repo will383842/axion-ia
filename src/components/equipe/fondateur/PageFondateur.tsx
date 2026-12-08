@@ -31,7 +31,7 @@ export interface PageFondateurProps {
 export function PageFondateur({ contenu, faq, dateModified }: PageFondateurProps) {
   return (
     <div data-gabarit="fondateur" className={`${T_CORPS} leading-[1.6]`} style={STYLE_TYPO}>
-      <HerosFondateur photoHeros={contenu.photoHeros} dateModified={dateModified} />
+      <HerosFondateur dateModified={dateModified} />
       <BandesFondateur />
       <CeQueFaitAxion />
       <Offre />

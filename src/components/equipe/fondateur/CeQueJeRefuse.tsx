@@ -1,4 +1,4 @@
-import { T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
+import { T_CORPS, T_H3 } from "@/components/recrutement/rejoindre/echelle";
 import { FOUNDER } from "@/lib/brand";
 
 /** Positions de Williams (3 au plus), affichées seulement si elles ont été fournies. */
@@ -12,7 +12,7 @@ export function CeQueJeRefuse({ refus }: { refus: ReadonlyArray<string> }) {
         {refus.map((r) => (
           <li
             key={r}
-            className={`rounded-xl border border-white/20 bg-white/10 px-4 py-3 ${T_PETIT}`}
+            className={`rounded-xl border border-white/20 bg-white/10 px-4 py-3 ${T_CORPS}`}
           >
             {r}
           </li>

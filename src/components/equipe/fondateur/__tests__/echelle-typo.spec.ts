@@ -32,4 +32,25 @@ describe("échelle typographique de la page fondateur", () => {
     expect(JETONS_TYPO["--fs-h1"]).toBe("clamp(2.25rem,5vw,3.5rem)");
     expect(JETONS_TYPO["--fs-h2"]).toBe("clamp(1.625rem,3vw,2.25rem)");
   });
+  it("le contenu courant est au corps (T_CORPS), pas en petit corps (correction 2)", () => {
+    const attendu: Array<[string, RegExp]> = [
+      ["Parcours.tsx", /block \$\{T_CORPS\}`\}>\s*\{e\.fonction/],
+      ["CeQueJeRefuse.tsx", /px-4 py-3 \$\{T_CORPS\}/],
+      ["QuiEst.tsx", /data-bloc="medias" className=\{`[^`]*\$\{T_CORPS\}/],
+      ["CeQueFaitAxion.tsx", /terracotta \$\{T_CORPS\} font-bold/],
+      ["PourQui.tsx", /terracotta \$\{T_CORPS\} font-bold/],
+    ];
+    for (const [f, re] of attendu) {
+      expect(SOURCES.find((x) => x.f === f)!.s, f).toMatch(re);
+    }
+  });
+  it("le héros affiche toujours la photo déclarée par le JSON-LD (correction 4)", () => {
+    const heros = SOURCES.find((x) => x.f === "HerosFondateur.tsx")!.s;
+    expect(heros).not.toContain("photoHeros");
+    expect(heros).toContain("const photo = WILLIAMS_PHOTO;");
+  });
+  it("le titre SEO ancre la personne, pas la marque (correction 1)", async () => {
+    const { FONDATEUR_V8 } = await import("@/content/equipe/fondateur-v8");
+    expect(FONDATEUR_V8.titreSeo.startsWith("Williams Jullin")).toBe(true);
+  });
 });

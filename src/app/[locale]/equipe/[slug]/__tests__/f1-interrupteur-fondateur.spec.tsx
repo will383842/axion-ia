@@ -161,7 +161,7 @@ describe("interrupteur ALLUMÉ : page fondateur v8", () => {
   it("titre et description v8, canonique inchangée, indexable", async () => {
     etat.actif = true;
     const meta = await generateMetadata({ params });
-    expect(meta.title).toEqual({ absolute: "Axion-IA.com, équipe dirigée par Williams Jullin" });
+    expect(meta.title).toEqual({ absolute: "Williams Jullin, fondateur d’Axion-IA.com" });
     expect(String(meta.description)).toMatch(/^Axion-IA\.com : des équipes/);
     expect(String(meta.alternates?.canonical)).toMatch(/\/fr\/equipe\/williams$/);
     expect(JSON.stringify(meta.robots ?? {})).not.toMatch(/noindex|"index":false/);

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { FOUNDER } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
-import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 import {
   CLASSE_BOUTON_PRINCIPAL,
   CLASSE_BOUTON_SECONDAIRE,
@@ -14,15 +13,11 @@ import {
 } from "./briques";
 
 /** Héros sur nuit : fil d'Ariane, H1 (marque + personne), réponse de tête, deux boutons, portrait (LCP). */
-export function HerosFondateur({
-  photoHeros,
-  dateModified,
-}: {
-  photoHeros: ContenuFondateur["photoHeros"];
-  dateModified: string;
-}) {
-  const photo = photoHeros?.fichier ?? WILLIAMS_PHOTO;
-  const alt = photoHeros?.alt ?? FONDATEUR_V8.altPortrait;
+export function HerosFondateur({ dateModified }: { dateModified: string }) {
+  // Correction 4 (relecture L3) : la photo affichée est toujours celle que déclare le JSON-LD
+  // (`WILLIAMS_PHOTO`). le champ photo du contenu est ignoré jusqu'à L2.
+  const photo = WILLIAMS_PHOTO;
+  const alt = FONDATEUR_V8.altPortrait;
   return (
     <section
       aria-labelledby="titre-page"

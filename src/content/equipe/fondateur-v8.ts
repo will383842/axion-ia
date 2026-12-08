@@ -18,7 +18,7 @@ import { FOUNDER } from "@/lib/brand";
 export const FONDATEUR_V8_REVISION_DATE = "2026-12-08T00:00:00.000Z";
 
 export const FONDATEUR_V8 = {
-  titreSeo: `Axion-IA.com, équipe dirigée par ${FOUNDER.fullName}`,
+  titreSeo: `${FOUNDER.fullName}, fondateur d’Axion-IA.com`,
   metaDescription: `Axion-IA.com : des équipes qui prennent en charge vos tâches, installent l’IA dans vos outils et rendent du temps au dirigeant. ${FOUNDER.fullName}, fondateur, dirige l’équipe.`,
   /** H1 = la marque ; sous-titre dans le H1 = la personne (maquette v8). */
   h1Marque: "Axion-IA.com",

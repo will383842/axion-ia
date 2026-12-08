@@ -255,6 +255,10 @@ Décision de la direction du 07/12/2026 (cahier D § 7), maquette v8 validée le
 
 Fonds clairs : ivoire du socle `--color-bg`. Contrastes mesurés : doré sur nuit **7,23:1** ; terracotta sur ivoire **6,88:1** ; blanc sur terracotta **7,31:1** ; ivoire chaud `#fff7ed` sur terracotta 6,88:1. **Interdits** : doré en texte sur ivoire (2,28:1 ✗) ; doré en texte sur terracotta (3,02:1, filet et bordure seulement).
 
+#### Échelle typographique du fondateur et de « Rejoindre » (décision de Will, 08/12/2026)
+
+S'applique aux pages `/fr/equipe/williams` et « Rejoindre l'équipe » (jetons `--fs-*` de `echelle.ts`) : corps **18 à 20 px** (`clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)`) ; H1 **36 à 56 px** ; H2 **26 à 36 px** ; H3 **22 px** ; boutons de **48 px** de haut au moins, texte **18 px** ; interligne **1,6** ; ligne de **68 caractères** au plus. Le petit corps (16 px) ne sert qu'aux appuis : fil d'Ariane, dates, légendes, pastilles. Le contenu courant (listes, fonctions, liens de section) reste au corps.
+
 ---
 
 ## 6. Règles d'usage et proportions
@@ -4310,7 +4314,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
-| 3.3     | 08/12/2026 | Palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                                                                              |
+| 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
 
 ---
 
