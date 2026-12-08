@@ -27,6 +27,7 @@ import {
 } from "@/lib/commercial-application/onglets-candidats-apporteurs";
 
 import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
+import { SelectionCandidats } from "./SelectionCandidats";
 import { ligneCandidat } from "./LigneCandidat";
 
 export const LIGNES_PAR_PAGE = 50;
@@ -277,13 +278,31 @@ export async function ListeCandidatsApporteurs({
         </span>
       </form>
 
-      <AdminTable
-        caption="Candidats apporteurs"
-        columns={colonnes}
-        rows={lignes}
-        getRowId={(l) => l.id}
-        emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
-      />
+      {/* La clé reprend tout ce que l'adresse dit : un changement de vue, d'onglet, de page, de
+          recherche ou de filtre REMONTE la sélection, donc la vide (aucune sélection fantôme). */}
+      <SelectionCandidats
+        key={JSON.stringify([
+          vue,
+          onglet,
+          page,
+          searchParams["search"] ?? "",
+          filtres.tri ?? "",
+          filtres.dateFrom ?? "",
+          filtres.dateTo ?? "",
+          seulementTests,
+          seulementDoublons,
+        ])}
+        vue={vue}
+        peutEffacer={peutEffacer}
+      >
+        <AdminTable
+          caption="Candidats apporteurs"
+          columns={colonnes}
+          rows={lignes}
+          getRowId={(l) => l.id}
+          emptyState={<AdminEmptyState title="Personne dans cet onglet" variant="card" />}
+        />
+      </SelectionCandidats>
       <AdminPagination
         page={liste.page}
         totalPages={liste.totalPages}

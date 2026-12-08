@@ -43,10 +43,11 @@ describe("menu d'une ligne à dossier ouvert", () => {
     expect(menu).toContain("Dossier ouvert : archiver seulement");
     expect(menu).toContain("peutEffacer && !dossierOuvert");
   });
-  it("la ligne passe le booléen au menu ; la case reste inerte jusqu'à la PR 3272", () => {
+  it("la ligne passe le booléen au menu ; la case à cocher n'est plus inerte", () => {
     const ligne = lire("LigneCandidat.tsx");
     expect(ligne).toContain("dossierOuvert={dossierOuvert(d.etape, d.dossier)}");
-    expect(ligne).toContain("Sélection en lot bientôt disponible");
+    expect(ligne).not.toContain("Sélection en lot bientôt disponible");
+    expect(ligne).not.toMatch(/type="checkbox"[^>]*\n\s*(\/\/[^\n]*\n\s*)?disabled/);
   });
 });
 

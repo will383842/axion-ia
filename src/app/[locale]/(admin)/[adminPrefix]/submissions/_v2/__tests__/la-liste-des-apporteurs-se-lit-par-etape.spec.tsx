@@ -17,6 +17,10 @@ vi.mock(
   "@/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/MenuLigneCandidat",
   () => ({ MenuLigneCandidat: () => <span data-testid="menu" /> }),
 );
+vi.mock(
+  "@/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/SelectionCandidats",
+  () => ({ SelectionCandidats: ({ children }: { children: React.ReactNode }) => <>{children}</> }),
+);
 vi.mock("@/components/admin/contacts/BoutonContratLigne", () => ({
   BoutonContratLigne: ({ calendlyEventId }: { calendlyEventId: string }) => (
     <button type="button">Envoyer le contrat ({calendlyEventId})</button>
