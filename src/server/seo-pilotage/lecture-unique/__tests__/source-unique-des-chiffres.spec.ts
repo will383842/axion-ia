@@ -19,7 +19,11 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   {
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
-    canoniques: ["src/server/seo-pilotage/lecture-unique/clics-google.ts"],
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/clics-google.ts",
+      // Liste des chemins DISTINCTS (GROUP BY, aucun clic ni impression lus) : pas un chiffre à unifier.
+      "src/server/seo-pilotage/inventaire/chemins-gsc.ts",
+    ],
     dette: [
       "src/server/content-gen/suivi/tache.ts",
       "src/server/queue/workers/content-monitoring-worker.ts",
@@ -78,6 +82,21 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
   },
   {
+    // V2-4 (plan K) : l'inventaire des adresses connues. Les modules canoniques (K6 : `inventaire.ts`) ne
+    // sont pas encore là : la liste est vide, donc AUCUN fichier ne peut compter l'inventaire.
+    nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
+    re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
+    re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
     nom: "champs SiteRoute.gsc* (un seul écrivain : le recalcul depuis l'historique)",
     // Un champ gscClicks/gscImpressions/gscCtr/gscPosition AFFECTÉ d'une valeur (hors `: true` d'un
     // select). Le motif du plan (`siteRoute.update…gscClicks` à moins de 200 caractères) ne
@@ -116,6 +135,9 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/seo-pilotage/equipe/dossier.ts",
       // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
       "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
+      // G3 (#3312, fusionné en même temps que le renforcement de ce motif) : estimation requête → prospect,
+      // un autre grain (requête × page d'arrivée) ; à rediriger vers requetes-google.ts plus tard.
+      "src/server/seo-pilotage/lecture-unique/requete-prospect.ts",
     ],
   },
   {

@@ -11,6 +11,7 @@
 //     statuts ; une exception ici emporterait ce travail-là avec elle.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { fauxInterdictions } from "./faux-interdictions";
 
 const enrichMock = vi.fn();
 vi.mock("../enrich", () => ({
@@ -27,6 +28,7 @@ const findUniqueMock = vi.fn();
 const createMock = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     calendlyEvent: {
       findFirst: (...args: unknown[]) => findFirstMock(...args),
       findUnique: (...args: unknown[]) => findUniqueMock(...args),
@@ -51,6 +53,9 @@ const INVITEE_URI = `${EVENT_URI}/invitees/I1`;
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
+
   vi.stubGlobal("fetch", fetchMock);
   process.env.CALENDLY_API_TOKEN = "pat_test_token";
   enrichMock.mockResolvedValue({ ok: true, updatedFields: [] });
