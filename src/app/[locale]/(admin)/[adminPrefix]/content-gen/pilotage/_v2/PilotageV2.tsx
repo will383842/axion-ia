@@ -39,6 +39,8 @@ import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -476,6 +478,8 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
+  readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -535,6 +539,7 @@ export function PilotageV2({
   audience,
   indexNowConfigure = false,
   iaBing = null,
+  calendrier = null,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -623,6 +628,9 @@ export function PilotageV2({
         <div className="space-y-8">
           <Section id="sec-resultats" titre="Résultats par type de page">
             <VueEnsemble modele={m} />
+          </Section>
+          <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
+            <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />

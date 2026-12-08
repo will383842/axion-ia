@@ -27,6 +27,10 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireCalendrierGoogle,
+  type CalendrierGoogle,
+} from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -137,6 +141,12 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : calendrier des mises à jour et baisses expliquées. */
+export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
+  await requireAdmin();
+  return lireCalendrierGoogle(prisma, new Date());
 }
 
 export async function chargerIaBing(): Promise<DonneesIaBing> {

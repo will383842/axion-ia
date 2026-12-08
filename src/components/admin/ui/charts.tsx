@@ -117,7 +117,23 @@ interface AdminCourbeProps {
   format?: (v: number) => string;
   /** Texte de l'état vide. */
   vide?: string;
+  /**
+   * Repères posés SUR la courbe (mises à jour de Google, mises en ligne…) : une bande verticale
+   * de `debut` à `fin` (indices de points, `fin` facultative = un seul jour) et une infobulle native.
+   * Le genre `google` est plein, les autres en pointillés : on les distingue sans la couleur.
+   */
+  reperes?: ReadonlyArray<AdminCourbeRepere>;
   className?: string;
+}
+
+export interface AdminCourbeRepere {
+  /** Texte de l'infobulle (« Mise à jour de fond, mars 2025 »). */
+  libelle: string;
+  /** Indice du premier point couvert (borné à la courbe). */
+  debut: number;
+  /** Indice du dernier point couvert (défaut : `debut`). */
+  fin?: number;
+  genre: "google" | "site" | "indexation";
 }
 
 const COURBE_L = 640;
@@ -167,6 +183,7 @@ export function AdminCourbe({
   axeSecondaire = false,
   format = formatDefaut,
   vide = "Aucune donnée sur la période.",
+  reperes = [],
   className,
 }: AdminCourbeProps): React.ReactElement {
   const visibles = series.slice(0, 2);
@@ -284,6 +301,31 @@ export function AdminCourbe({
                   {format(e1.min + g * (e1.max - e1.min))}
                 </text>
               ) : null}
+            </g>
+          );
+        })}
+        {reperes.map((r, i) => {
+          const a = Math.max(0, Math.min(n - 1, r.debut));
+          const b = Math.max(a, Math.min(n - 1, r.fin ?? r.debut));
+          // Hors de la courbe : rien à poser.
+          if (r.debut > n - 1 || (r.fin ?? r.debut) < 0) return null;
+          const demi = (COURBE_X1 - COURBE_X0) / (n - 1) / 2;
+          return (
+            <g key={`${r.genre}-${r.libelle}-${i}`}>
+              <title>{r.libelle}</title>
+              <rect
+                x={x(a) - demi}
+                y={COURBE_Y0}
+                width={x(b) - x(a) + demi * 2}
+                height={COURBE_Y1 - COURBE_Y0}
+                style={{
+                  fill: "var(--color-admin-fg)",
+                  opacity: r.genre === "google" ? 0.12 : 0.05,
+                  stroke: r.genre === "google" ? "none" : "var(--color-admin-fg-soft)",
+                  strokeDasharray: r.genre === "google" ? undefined : "4 3",
+                  strokeWidth: 1,
+                }}
+              />
             </g>
           );
         })}

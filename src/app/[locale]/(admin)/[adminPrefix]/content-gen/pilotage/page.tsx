@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerAujourdhui,
+  chargerCalendrierGoogle,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerMajArticlesAValider,
@@ -87,6 +88,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const calendrier =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerCalendrierGoogle().catch(() => null)
+      : null;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -114,6 +119,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       audience={audience}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      calendrier={calendrier}
       voitLArgent={["super_admin", "admin"].includes(acces.role)}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
