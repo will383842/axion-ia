@@ -18,6 +18,7 @@ import { ipVisiteurOuNull, requeteViaCloudflare } from "@/lib/client-ip-core";
 import { hashIp } from "@/lib/security/ip-hash";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 import { jetonDossierValide } from "./jeton";
+import { lienConcerne, lienExpire, origineEnBase } from "./expiration-lien";
 import { signalerErreurReseau } from "./signaler";
 import {
   PLAFOND_LIGNES_HEURE,
@@ -138,10 +139,25 @@ export async function motifEchecLien(
     if (!UUID.test(id)) return null;
     const a = await prisma.apporteurReseau.findUnique({
       where: { id },
-      select: { versionLien: true },
+      select: {
+        versionLien: true,
+        statut: true,
+        signeParApporteurAt: true,
+        submissionId: true,
+        creeAt: true,
+      },
     });
     if (!a) return null;
-    if (jetonDossierValide(id, a.versionLien, jeton)) return null;
+    if (jetonDossierValide(id, a.versionLien, jeton)) {
+      // Jeton valide mais aucun dossier lu : le lien a expiré (30 jours) — ou le dossier est fermé.
+      if (lienConcerne(a)) {
+        const origine = await origineEnBase(id, a.submissionId);
+        if (lienExpire(origine, a.creeAt, new Date())) {
+          return { evenement: "echec_lien_expire", versionLien: a.versionLien };
+        }
+      }
+      return null;
+    }
     const plancher = Math.max(1, a.versionLien - VERSIONS_ANCIENNES_TESTEES);
     for (let v = a.versionLien - 1; v >= plancher; v--) {
       if (jetonDossierValide(id, v, jeton)) {

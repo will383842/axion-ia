@@ -32,6 +32,7 @@ import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
+import { lienConcerne, lienExpire, origineEnBase } from "./expiration-lien";
 import {
   estStatutJuridique,
   ibanValide,
@@ -383,22 +384,53 @@ async function dossierSelonStatut(
   return lireDossierPourApporteur(id);
 }
 
-/** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué ou inconnu. */
+export type EtatLienDossier =
+  "invalide" | "expire" | { ok: true; statut: string; versionLien: number };
+
+/**
+ * État du lien : « invalide » (faux, mal formé, ancienne version, inconnu), « expiré » (jeton
+ * VALIDE mais plus de 30 jours après le dernier lien envoyé, contrat non signé) ou ouvert.
+ * L'expiration n'est regardée QU'APRÈS la vérification du jeton : un jeton faux ne révèle rien.
+ */
+async function etatLienDossierBrut(
+  apporteurId: string,
+  jeton: string,
+  maintenant: Date = new Date(),
+): Promise<EtatLienDossier> {
+  if (process.env.DATABASE_URL?.includes("stub.invalid")) return "invalide";
+  // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
+  // Prisma sur la colonne `@db.Uuid`).
+  if (!lienDossierBienForme(apporteurId, jeton)) return "invalide";
+  const id = apporteurId.toLowerCase();
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id },
+    select: {
+      versionLien: true,
+      statut: true,
+      signeParApporteurAt: true,
+      submissionId: true,
+      creeAt: true,
+    },
+  });
+  if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return "invalide";
+  if (lienConcerne(a)) {
+    const origine = await origineEnBase(id, a.submissionId);
+    if (lienExpire(origine, a.creeAt, maintenant)) return "expire";
+  }
+  return { ok: true, statut: a.statut, versionLien: a.versionLien };
+}
+
+/** Mémoïsée PAR REQUÊTE : la page, le layout du journal et l'action partagent la lecture. */
+export const etatLienDossier = cache(etatLienDossierBrut);
+
+/** Le dossier, si le lien est valide. `null` pour tout lien faux, révoqué, expiré ou inconnu. */
 async function lireDossierParLienBrut(
   apporteurId: string,
   jeton: string,
 ): Promise<DossierVue | null> {
-  if (process.env.DATABASE_URL?.includes("stub.invalid")) return null;
-  // Lien tronqué ou mal formé : page neutre, SANS requête (un id non UUID ferait lever
-  // Prisma sur la colonne `@db.Uuid`).
-  if (!lienDossierBienForme(apporteurId, jeton)) return null;
-  const id = apporteurId.toLowerCase();
-  const a = await prisma.apporteurReseau.findUnique({
-    where: { id },
-    select: { versionLien: true, statut: true },
-  });
-  if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return null;
-  return dossierSelonStatut(id, a.statut);
+  const etat = await etatLienDossier(apporteurId, jeton);
+  if (typeof etat === "string") return null;
+  return dossierSelonStatut(apporteurId.toLowerCase(), etat.statut as ApporteurReseauStatut);
 }
 
 /** Mémoïsée PAR REQUÊTE (`cache` de React) : le layout du journal et la page partagent la lecture. */

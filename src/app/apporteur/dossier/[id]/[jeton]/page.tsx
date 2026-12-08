@@ -22,10 +22,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { etatLienDossier, lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
 
+import { LienExpire } from "./_vues/LienExpire";
 import { VueAccueil } from "./_vues/VueAccueil";
 import { Coquille, EcranEtat } from "./Coquille";
 import { TEXTES } from "./textes";
@@ -57,7 +58,13 @@ export default async function DossierApporteurPage({ params }: PageProps) {
     );
   }
   const dossier = await lireDossierParLien(id, jeton);
-  if (!dossier) notFound();
+  if (!dossier) {
+    // Lien VALIDE mais plus de 30 jours après le dernier envoi : on propose d'en recevoir un
+    // nouveau. Faux, mal formé, ancien : 404 neutre (rien ne dit lequel).
+    if ((await etatLienDossier(id, jeton)) === "expire")
+      return <LienExpire id={id} jeton={jeton} />;
+    notFound();
+  }
   // Mode restreint (retiré ou résilié, argent en jeu) : la vue l'affiche. Fermé : 404 neutre.
   if (!dossier.restreint && etatDeLaPage(dossier.statut) === "neutre") notFound();
   // Appelée comme une fonction (et non montée en JSX) : la page rend l'arbre déjà résolu.

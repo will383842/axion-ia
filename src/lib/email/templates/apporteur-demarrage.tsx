@@ -93,6 +93,10 @@ interface Payload {
   motifNonCommissionne?: string;
   /** Lien du dossier seulement : 1 = rappel J+3, 2 = rappel J+7 (absent = premier envoi). */
   rappel?: number;
+  /** Lien du dossier, rappel 2 : « JJ/MM » de fin de validité (30 jours). Ignoré s'il n'a pas cette forme. */
+  lienValableJusquAu?: string;
+  /** Lien du dossier : `true` quand la personne l'a redemandé (lien expiré). */
+  nouveauLien?: boolean;
   /** Confirmation seulement : « Monsieur » / « Madame », et le nom de famille. */
   civilite?: string;
   nomFamille?: string;
@@ -847,8 +851,38 @@ export function EntrepriseConfirmationApporteurEmail({ locale, payload }: Props)
 
 // ── Lien du dossier ──────────────────────────────────────────────────────
 
-export const apporteurDossierLienSubject = (_locale: Locale): string =>
-  COPY_DEMARRAGE.dossierLien.subject;
+export const apporteurDossierLienSubject = (
+  _locale: Locale,
+  payload?: Record<string, unknown>,
+): string =>
+  payload?.["rappel"] === 1
+    ? "Rappel : votre contrat d'apporteur vous attend"
+    : payload?.["rappel"] === 2
+      ? "Dernier rappel : votre contrat d'apporteur"
+      : COPY_DEMARRAGE.dossierLien.subject;
+
+/** « JJ/MM » seulement : toute autre forme est ignorée (jamais de texte libre dans l'e-mail). */
+function phraseFinValidite(v: unknown): string | null {
+  return typeof v === "string" && /^\d{2}\/\d{2}$/.test(v)
+    ? `Ce lien restera valable jusqu'au ${v}.`
+    : null;
+}
+
+const INTRO_NOUVEAU_LIEN =
+  "Voici votre nouveau lien personnel, comme demandé. Il est valable 30 jours ; vos informations déjà saisies sont conservées.";
+
+/** L'introduction du lien du dossier : nouveau lien > rappel 2 (+ date de fin) > rappel 1 > premier envoi. */
+function introDossierLien(p: Payload): string {
+  const t = COPY_DEMARRAGE.dossierLien;
+  const r = COPY_DEMARRAGE.dossierRappel;
+  if (p.nouveauLien === true) return INTRO_NOUVEAU_LIEN;
+  if (p.rappel === 1) return r.intro1;
+  if (p.rappel === 2) {
+    const fin = phraseFinValidite(p.lienValableJusquAu);
+    return fin ? `${r.intro2} ${fin}` : r.intro2;
+  }
+  return t.intro;
+}
 
 /**
  * Le bloc « Le challenge du mois », ou `null` : titre, période et règlement non vides ET sans
@@ -898,9 +932,7 @@ export function ApporteurDossierLienEmail({ locale, payload }: Props) {
       ) : (
         <>
           <MotPersonnel p={p} />
-          <Text style={emailStyles.paragraphStyle}>
-            {rappel === 1 ? r.intro1 : rappel === 2 ? r.intro2 : t.intro}
-          </Text>
+          <Text style={emailStyles.paragraphStyle}>{introDossierLien(p)}</Text>
           {t.etapes.map((e, i) => (
             <Text key={e} style={puce}>
               {i + 1}. {e}
@@ -1647,8 +1679,7 @@ export function texteParDefaut(gabarit: string, payload: Record<string, unknown>
   switch (gabarit) {
     case "apporteur-dossier-lien": {
       const t = COPY_DEMARRAGE.dossierLien;
-      const r = COPY_DEMARRAGE.dossierRappel;
-      const intro = p.rappel === 1 ? r.intro1 : p.rappel === 2 ? r.intro2 : t.intro;
+      const intro = introDossierLien(p);
       return avecMot([mot, intro, liste(t.etapes, true), t.ensuite]);
     }
     case "apporteur-dossier-a-completer": {
