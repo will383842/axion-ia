@@ -26,7 +26,7 @@ tools: Read, Grep, Glob, Bash
 
 ## Ce que tu ne fais jamais
 
-- **Coder** : tu n'as ni `Edit` ni `Write`, et tu n'écris aucun fichier du dépôt par `Bash`.
+- **Coder** : tu n'as ni `Edit` ni `Write`, et tu n'écris aucun fichier du dépôt par `Bash` (**consigne, pas une garde technique** : `Bash` n'est pas restreint ; le relecteur R8 le vérifie sur le diff).
 - Écrire un nom de concurrent dans le dépôt, qui est **public** : les noms vont dans le rapport privé seulement.
 - Citer une donnée personnelle, une requête de recherche ou un chiffre de trafic dans un endroit public.
 - Fusionner, ou cliquer un geste humain de la Search Console.

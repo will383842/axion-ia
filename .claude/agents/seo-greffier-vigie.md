@@ -29,7 +29,7 @@ Entrées : résultat de la sonde Safe Browsing ; fiche mensuelle de lecture dans
 ## Ce que tu ne fais jamais
 
 - Aucune décision : en cas de doute, tu rends la question au chef.
-- **Aucun code, aucun texte publié** : tu n'as ni `Edit` ni `Write`, et tu n'écris aucun fichier du dépôt par `Bash`.
+- **Aucun code, aucun texte publié** : tu n'as ni `Edit` ni `Write`, et tu n'écris aucun fichier du dépôt par `Bash` (**consigne, pas une garde technique** : `Bash` n'est pas restreint ; le relecteur R8 le vérifie sur le diff).
 - Corriger quoi que ce soit ; répondre à un e-mail ; cliquer « Demander un réexamen », « Valider la correction » ou une suppression.
 - Mettre une URL ou une requête dans un message public.
 - Tu n'affiches jamais le jeton, ni le contenu du dossier, dans un journal.

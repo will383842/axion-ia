@@ -132,6 +132,26 @@ describe("équipe SEO/GEO : définitions des rôles", () => {
   });
 });
 
+describe("équipe SEO/GEO : aucune consigne ne promet un champ qui n'existe pas encore", () => {
+  it("l'onglet Prospects du dossier et le budget du verrou sont marqués « à venir » (L9, L6)", () => {
+    expect(lire(".claude/agents/seo-prospects.md")).toMatch(
+      /onglet Prospects[^\n]*à venir avec L9/,
+    );
+    expect(lire(".claude/agents/seo-chef.md")).toMatch(/budget restant[^\n]*à venir avec L6/);
+  });
+  it("les plafonds jour et semaine sont dits non appliqués tant que L6/L7 ne sont pas en ligne", () => {
+    const c = lire("docs/equipe-seo-geo/CONSIGNE.md");
+    expect(c).toMatch(/écrits, pas appliqués par le code/);
+    expect(c).toMatch(/Coût par jour[^\n]*à venir avec L6\/L7/);
+    expect(c).toMatch(/Coût par semaine[^\n]*à venir avec L6\/L7/);
+  });
+  it("« aucun fichier écrit par Bash » est présenté comme une consigne, pas comme une garde", () => {
+    for (const r of ["seo-auditeur", "seo-greffier-vigie"]) {
+      expect(lire(`.claude/agents/${r}.md`)).toMatch(/consigne, pas une garde technique/);
+    }
+  });
+});
+
 describe("équipe SEO/GEO : consignes communes", () => {
   it("CONSIGNE.md et GARDE-FOUS.md existent", () => {
     expect(existsSync(join(racine, CONSIGNE))).toBe(true);

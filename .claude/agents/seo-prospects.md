@@ -11,7 +11,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Entrées
 
-- l'onglet Prospects du dossier de passage (C7) ;
+- l'onglet Prospects du dossier de passage (C7) — **à venir avec L9** : tant que le dossier n'a pas ce champ, écris « onglet Prospects absent du dossier » dans le rapport au chef et ne l'invente pas ;
 - les pages qui reçoivent du trafic sans aucun passage vers `/appel` ;
 - les estimations de valeur par requête (G3), toujours présentées comme **« estimé »**.
 

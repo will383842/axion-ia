@@ -13,6 +13,7 @@ L'équipe a **un seul jeu de consignes** : les onze fichiers `.claude/agents/seo
 | **Routine cloud, forfait Max** | **Lundi** vers 10 h 45 (Paris) | le forfait Max (consomme le quota de la semaine, pas d'$)       | **mode normal**                                      |
 | **Workflow, crédits API**      | **Mardi**                      | les crédits API Anthropic (plafond 30 $ / passage, 80 $ / mois) | **secours** : seulement si le lundi n'est pas `fini` |
 
+- ⚠️ Les plafonds par jour (30 $) et par semaine (35 $) sont **écrits, pas appliqués par le code** tant que le verrou de dépense (L6/L7, V4-1) n'est pas en ligne : **ne pas allumer l'équipe (V4-4) en comptant dessus**. L'argent est relu par un relecteur Opus au moment de V4-1 et V4-4.
 - Le secours est **éteint par défaut** : il ne tourne que si la variable de dépôt `SEO_EQUIPE_SECOURS` vaut exactement `true`.
 - Le secours **ne s'allume jamais** si le passage du lundi est `fini`. Il prend la semaine seulement si le verrou est libre ou `echoue`.
 
@@ -92,15 +93,15 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 
 ## 3. Plafonds
 
-| Plafond                | Valeur                                    | Mode        |
-| ---------------------- | ----------------------------------------- | ----------- |
-| Tours par rôle         | chef 60, spécialiste 80, relecteur 40     | les deux    |
-| Coût par passage       | 30 $ ; arrêt propre du chef à 80 % (24 $) | crédits API |
-| Coût par jour          | 30 $ (verrou de dépense, V4-1)            | crédits API |
-| Coût par semaine       | 35 $ (verrou de dépense, V4-1)            | crédits API |
-| Coût par mois          | 80 $ ; au-delà, le créneau saute + alerte | crédits API |
-| PR de code par passage | 3                                         | les deux    |
-| Chantiers par passage  | 6                                         | les deux    |
+| Plafond                | Valeur                                              | Mode        |
+| ---------------------- | --------------------------------------------------- | ----------- |
+| Tours par rôle         | chef 60, spécialiste 80, relecteur 40               | les deux    |
+| Coût par passage       | 30 $ ; arrêt propre du chef à 80 % (24 $)           | crédits API |
+| Coût par jour          | 30 $ (verrou de dépense, V4-1 : à venir avec L6/L7) | crédits API |
+| Coût par semaine       | 35 $ (verrou de dépense, V4-1 : à venir avec L6/L7) | crédits API |
+| Coût par mois          | 80 $ ; au-delà, le créneau saute + alerte           | crédits API |
+| PR de code par passage | 3                                                   | les deux    |
+| Chantiers par passage  | 6                                                   | les deux    |
 
 ## 4. Les rôles
 
