@@ -15,6 +15,7 @@ vi.mock("@/lib/prisma", () => {
       {},
       {
         get(_c, nom: string) {
+          if (nom === "$executeRaw") return async () => 0;
           if (nom === "apporteurConnexion") return { updateMany, deleteMany, delete: deleteMany };
           if (!cache.has(nom)) {
             cache.set(nom, {
@@ -22,6 +23,7 @@ vi.mock("@/lib/prisma", () => {
               delete: vi.fn(async () => (autres.add(nom), {})),
               findMany: vi.fn(async () => []),
               count: vi.fn(async () => 0),
+              updateMany: vi.fn(async () => ({ count: 0 })),
             });
           }
           return cache.get(nom);

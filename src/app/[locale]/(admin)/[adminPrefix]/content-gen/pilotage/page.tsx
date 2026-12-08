@@ -19,6 +19,8 @@ import {
 } from "@/server/actions/content-gen/pilotage";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
+import { prisma } from "@/lib/prisma";
+import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -107,8 +109,19 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
         }
       : undefined;
+  // Argent : lu seulement pour super_admin et admin ; un éditeur reçoit « réservé ».
+  const voitLArgent = acces.role === "super_admin" || acces.role === "admin";
+  const maintenant = new Date();
+  const depenses =
+    ouvert === "depenses"
+      ? voitLArgent
+        ? await lireDepenses(prisma, maintenant)
+        : ("reserve" as const)
+      : undefined;
   return (
     <PilotageV2
+      depenses={depenses}
+      depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
@@ -120,7 +133,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
       calendrier={calendrier}
-      voitLArgent={["super_admin", "admin"].includes(acces.role)}
+      voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}
