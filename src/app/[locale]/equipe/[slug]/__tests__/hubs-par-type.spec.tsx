@@ -120,7 +120,7 @@ describe("page d'un hub par type", () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
     const sansBandeau = html.replace(/<aside[^>]*data-bandeau-recrutement[\s\S]*?<\/aside>/, "");
-    expect(html).toContain("Vous êtes commercial ou apporteur d’affaires ?");
+    expect(html).toContain("Apporteur d’affaires ? Rejoignez-nous.");
     expect(html).toContain('href="/fr/devenir-commercial-ia"');
     const texte = sansBandeau.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
     expect(texte).not.toMatch(/apporteu|r[ée]seau|gratuit|€|grenoble|aucun gain garanti/i);
