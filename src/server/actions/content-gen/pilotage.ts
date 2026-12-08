@@ -31,6 +31,10 @@ import {
   lireCalendrierGoogle,
   type CalendrierGoogle,
 } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
+import {
+  lireOpportunitesParValeur,
+  type OpportunitePageValeur,
+} from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -147,6 +151,15 @@ export interface DonneesIaBing {
 export async function chargerCalendrierGoogle(): Promise<CalendrierGoogle> {
   await requireAdmin();
   return lireCalendrierGoogle(prisma, new Date());
+}
+
+/**
+ * Onglet « Santé » : pages à pistes classées par valeur prospects. La valeur estimée du lot G3 n'est
+ * pas encore branchée (`valeurs` absent) : le classement retombe sur les affichages en position 5 à 20.
+ */
+export async function chargerOpportunitesValeur(): Promise<OpportunitePageValeur[]> {
+  await requireAdmin();
+  return lireOpportunitesParValeur(prisma, new Date());
 }
 
 export async function chargerIaBing(): Promise<DonneesIaBing> {
