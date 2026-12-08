@@ -20925,3 +20925,105 @@ model InterdictionReservation {
   @@index([emailHash])
   @@map("reservations_interdites")
 }
+
+// ============================================================
+// Pilotage SEO V2 (plan K, migration M1) : inventaire des adresses connues de Google, motifs
+// d'exclusion par jour, journal des imports, empreintes de pages. Aucune relation, aucune énumération.
+// ============================================================
+
+/// Inventaire des adresses connues de Google (V2-4) : une ligne par adresse normalisée, jamais supprimée.
+/// Les colonnes `vu*Le` disent QUELLE source a vu l'adresse et quand (mise à jour par lots, idempotente).
+/// `dernierMotif` = coverageState brut de la dernière inspection (rotation OU hors liste) : source unique
+/// des motifs par adresse. Codes en TEXTE (aucune énumération Postgres : deux versions du code coexistent).
+/// rgpd: technique — adresses publiques du site et état d'indexation ; aucune donnée sur une personne
+model SeoUrlConnue {
+  id              String    @id @default(cuid())
+  adresse         String    @unique @db.VarChar(1000)   // URL absolue normalisée (schéma+hôte+chemin+requête triée, sans fragment)
+  chemin          String    @db.VarChar(1000)           // chemin+requête, sans hôte (jointure GscInspection / GscPageJour)
+  famille         String    @default("a_classer") @db.VarChar(40)
+  etatAttendu     String    @default("a_classer") @map("etat_attendu") @db.VarChar(30)
+  // indexable | redirection | noindex_voulu | bloquee_voulue | canonique_ailleurs | introuvable_voulue | a_classer
+  siteRouteId     String?   @map("site_route_id")
+  vuSiteRouteLe   DateTime? @map("vu_site_route_le") @db.Date
+  vuPlanLe        DateTime? @map("vu_plan_le") @db.Date
+  vuGscPerfLe     DateTime? @map("vu_gsc_perf_le") @db.Date
+  vuCsvLe         DateTime? @map("vu_csv_le") @db.Date
+  vuGooglebotLe   DateTime? @map("vu_googlebot_le") @db.Date
+  dernierMotif    String?   @map("dernier_motif") @db.VarChar(200)
+  dernierCode     String?   @map("dernier_code") @db.VarChar(60)   // code canonique (V2-3)
+  dernierVerdict  String?   @map("dernier_verdict") @db.VarChar(40)
+  inspecteLe      DateTime? @map("inspecte_le") @db.Timestamptz(3)
+  codePrecedent   String?   @map("code_precedent") @db.VarChar(60)
+  codeChangeLe    DateTime? @map("code_change_le") @db.Timestamptz(3)
+  motifCsv        String?   @map("motif_csv") @db.VarChar(200)
+  csvLe           DateTime? @map("csv_le") @db.Date
+  statutHttp      Int?      @map("statut_http")
+  statutVuLe      DateTime? @map("statut_vu_le") @db.Timestamptz(3)
+  creeLe          DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+  misAJourLe      DateTime  @updatedAt @map("mis_a_jour_le") @db.Timestamptz(3)
+
+  @@index([chemin], map: "seo_urls_connues_chemin_idx")
+  @@index([etatAttendu, dernierCode], map: "seo_urls_connues_etat_code_idx")
+  @@index([famille], map: "seo_urls_connues_famille_idx")
+  @@index([inspecteLe], map: "seo_urls_connues_inspecte_le_idx")
+  @@map("seo_urls_connues")
+}
+
+/// Compte quotidien des adresses par motif d'exclusion (V2-3). `source` : inspection | csv (TEXTE).
+/// `motif` = code canonique (`motifs/codes.ts`), ou `autre:<brut tronqué>` pour un motif inconnu.
+/// `famille` = "" pour un total (le CSV de Google ne donne que des totaux).
+/// rgpd: technique — compteurs par motif ; aucune donnée sur une personne
+model SeoMotifJour {
+  id      Int      @id @default(autoincrement())
+  date    DateTime @db.Date
+  source  String   @db.VarChar(20)
+  motif   String   @db.VarChar(120)
+  famille String   @default("") @db.VarChar(40)
+  nombre  Int      @default(0)
+  creeLe  DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@unique([date, source, motif, famille], map: "seo_motifs_jour_cle_key")
+  @@index([motif, date], map: "seo_motifs_jour_motif_date_idx")
+  @@map("seo_motifs_jour")
+}
+
+/// Journal des fichiers importés à la main (export « Pages » de la Search Console, AI Performance de Bing).
+/// `empreinte` = sha256 du contenu : un même fichier n'est jamais importé deux fois. `importePar` = identifiant admin.
+/// rgpd: technique — journal d'import ; `importePar` = identifiant admin seulement
+model SeoImportGsc {
+  id         String   @id @default(cuid())
+  type       String   @db.VarChar(40)   // gsc_pages_apercu | gsc_pages_motif | bing_ai_performance
+  motif      String?  @db.VarChar(200)
+  empreinte  String   @unique @db.VarChar(64)
+  nbLignes   Int      @default(0) @map("nb_lignes")
+  nbRefusees Int      @default(0) @map("nb_refusees")
+  statut     String   @db.VarChar(20)   // fait | partiel | refuse
+  detail     Json?                       // compteurs seulement
+  importePar String?  @map("importe_par") @db.VarChar(80)
+  importeLe  DateTime @default(now()) @map("importe_le") @db.Timestamptz(3)
+
+  @@index([type, importeLe], map: "seo_imports_gsc_type_importe_le_idx")
+  @@map("seo_imports_gsc")
+}
+
+/// Date de modification RÉELLE par page du plan (V2-6) : change seulement quand l'empreinte du texte principal
+/// change et que le changement est confirmé au relevé suivant. Lu par les plans du site (lastmod) et par
+/// la soumission Bing (V2-7 : `bingEmpreinteSoumise` ≠ `empreinte` ⇒ à soumettre).
+/// rgpd: technique — empreintes de pages publiques ; aucune donnée sur une personne
+model SeoPageEmpreinte {
+  id                   String    @id @default(cuid())
+  chemin               String    @unique @db.VarChar(1000)
+  sousPlan             String?   @map("sous_plan") @db.VarChar(200)
+  empreinte            String    @db.VarChar(64)
+  empreinteCandidate   String?   @map("empreinte_candidate") @db.VarChar(64)
+  candidateLe          DateTime? @map("candidate_le") @db.Timestamptz(3)
+  modifieeLe           DateTime  @map("modifiee_le") @db.Timestamptz(3)
+  origineDate          String    @default("amorcage") @map("origine_date") @db.VarChar(20) // amorcage | empreinte
+  verifieeLe           DateTime  @map("verifiee_le") @db.Date
+  bingEmpreinteSoumise String?   @map("bing_empreinte_soumise") @db.VarChar(64)
+  bingSoumisLe         DateTime? @map("bing_soumis_le") @db.Timestamptz(3)
+  creeLe               DateTime  @default(now()) @map("cree_le") @db.Timestamptz(3)
+
+  @@index([modifieeLe], map: "seo_pages_empreintes_modifiee_le_idx")
+  @@map("seo_pages_empreintes")
+}
