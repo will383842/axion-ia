@@ -89,6 +89,36 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: ["src/server/queue/workers/site-route-gsc-worker.ts"],
   },
   {
+    nom: "copie gelée des requêtes (keywordTracking.*)",
+    re: /keywordTracking\./,
+    // C9a : plus aucune lecture de la chaîne éditoriale ; la table est GELÉE (lot C9b retire les
+    // derniers écrivains, puis cette dette sera vide).
+    canoniques: [],
+    dette: [
+      "src/server/seo-pilotage/recalcul.ts",
+      "src/server/queue/workers/content-keyword-sync-worker.ts",
+      "src/server/queue/workers/keyword-opportunity-detector.ts",
+    ],
+  },
+  {
+    nom: "requêtes Google par page (gscPageRequeteJour.findMany/groupBy/aggregate)",
+    re: /gscPageRequeteJour\.(findMany|groupBy|aggregate)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/requetes-google.ts"],
+    // Liste réelle mesurée en C9a : anciens calculs locaux, à rediriger ou à justifier (la purge
+    // de l'ingestion est une maintenance, pas un affichage). Ne peut que rétrécir.
+    dette: [
+      "src/server/content-gen/chaine/reserve-besoins-io.ts",
+      "src/server/seo-pilotage/rapport-donnees.ts",
+      "src/server/seo-pilotage/opportunites/tache.ts",
+      "src/server/seo-pilotage/recalcul.ts",
+      "src/server/seo-pilotage/ecran/lecture.ts",
+      "src/server/seo-pilotage/ingestion/purge.ts",
+      "src/server/seo-pilotage/equipe/dossier.ts",
+      // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
+      "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
+    ],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
