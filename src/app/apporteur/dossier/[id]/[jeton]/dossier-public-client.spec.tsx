@@ -196,10 +196,10 @@ describe("contrat 2.5 : deux cases, nom affiché, PDF dans un nouvel onglet", ()
     expect(cases).toHaveLength(2);
     // Le mandat de facturation et la clause des tribunaux restent écrits en clair sous la case.
     expect(document.body.textContent).toContain(
-      "Je donne mandat à Axion-IA d'établir mes factures",
+      "Je donne mandat à Axion-IA.com d'établir mes factures",
     );
     expect(document.body.textContent).toContain(
-      "tribunaux du siège d'Axion-IA sont seuls compétents",
+      "tribunaux du siège d'Axion-IA.com sont seuls compétents",
     );
     const signer = screen.getByRole("button", { name: TEXTES.signer }) as HTMLButtonElement;
     expect(signer.disabled).toBe(true);
