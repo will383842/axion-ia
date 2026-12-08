@@ -21,6 +21,7 @@ import {
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_PAGES_TEMOINS,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
@@ -2087,6 +2088,8 @@ export async function bootRepeatableJobs(): Promise<void> {
       { tache: "coherence-plan", pattern: PATTERN_SEO_COHERENCE_PLAN, tz: FUSEAU_SEO_PILOTAGE },
       // V2-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_BATTEMENT_ENABLED`.
       { tache: "battement", pattern: PATTERN_SEO_BATTEMENT, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-4 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_INVENTAIRE_ENABLED`.
+      { tache: "inventaire-urls", pattern: PATTERN_SEO_INVENTAIRE, tz: FUSEAU_SEO_PILOTAGE },
       // G6 : à la FIN (un ancien worker ignore le nom). Éteinte par `SEO_PAGES_TEMOINS_ENABLED`.
       { tache: "pages-temoins", pattern: PATTERN_SEO_PAGES_TEMOINS, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;

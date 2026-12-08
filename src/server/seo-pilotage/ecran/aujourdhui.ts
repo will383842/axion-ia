@@ -206,6 +206,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: true,
   },
   {
+    cle: "inventaire-urls",
+    libelle: "Inventaire des adresses connues de Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "pages-temoins",
     libelle: "200 pages témoins après chaque mise en ligne",
     cadence: "toutes les 20 minutes (relevé complet à chaque nouvelle version)",
