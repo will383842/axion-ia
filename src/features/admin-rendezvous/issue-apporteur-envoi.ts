@@ -30,7 +30,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { enqueueEmail } from "@/server/queue/queues";
 import { estAppelApporteur } from "@/server/calendly/appel-apporteur";
-import { trouverFicheDuRendezVous } from "@/server/calendly/rattachement-orphelins";
+import { assurerFicheApporteur } from "@/server/calendly/assurer-fiche-apporteur";
 import { lienReservation } from "@/features/commercial-application/relances-invitation-apporteur";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
 import { retraitDe } from "@/features/apporteurs-reseau/retrait";
@@ -45,6 +45,25 @@ import {
   type GabaritIssueApporteur,
   type IssueApporteur,
 } from "./issue-apporteur";
+
+/**
+ * LECTURE SEULE : la fiche à laquelle ce rendez-vous orphelin se rattacherait (adresse confirmée par
+ * Calendly ; la plus récente s'il y en a plusieurs), sinon `null`. N'écrit rien, ne crée rien : c'est ce
+ * qu'utilisent l'aperçu et le contrôle « Non retenu ». Ne lève jamais.
+ */
+export async function trouverFicheDuRendezVous(eventId: string): Promise<string | null> {
+  try {
+    const r = await assurerFicheApporteur(eventId, {
+      source: "issue",
+      essai: true,
+      creer: false,
+      relireCalendly: true,
+    });
+    return r.etat === "rattache" || r.etat === "deja_rattache" ? r.submissionId : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface EvenementIssue {
   id: string;

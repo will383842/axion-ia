@@ -51,6 +51,7 @@ import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-
 
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
+import { lireRetenusSansFiche, type RetenuSansFiche } from "./retenus-sans-fiche";
 
 export type CompteursParGroupe = Readonly<Record<GroupeEtape, number>>;
 
@@ -69,6 +70,11 @@ export interface ListeApporteursParEtape {
   readonly invitations: ReadonlyMap<string, SuiviInvitation>;
   readonly dossiers: ReadonlyMap<string, DossierApporteurResume>;
   readonly motifs: ReadonlyMap<string, MotifSansLien>;
+  /**
+   * Rendez-vous « Retenu » sans fiche candidat : absents de la liste (qui ne lit que les fiches),
+   * donc montrés à part, et COMPTÉS dans « À envoyer ».
+   */
+  readonly retenusSansFiche: readonly RetenuSansFiche[];
 }
 
 function compteursVides(): Record<GroupeEtape, number> {
@@ -132,9 +138,19 @@ export async function listerApporteursParEtape(
     .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
     .map((p) => p.id);
 
-  const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  const { incomplets: incompletsSuivis, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  let incomplets = incompletsSuivis;
+
+  let retenusSansFiche: RetenuSansFiche[] = [];
+  try {
+    retenusSansFiche = await lireRetenusSansFiche();
+  } catch (err) {
+    incomplets = true;
+    Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "retenus-sans-fiche" } });
+  }
 
   const compteurs = compteursVides();
+  compteurs["a-envoyer"] += retenusSansFiche.length;
   const etiquetees = personnes.map((p) => {
     const etape: EtapeSuivi = etapeDuSuivi(
       {
@@ -172,6 +188,7 @@ export async function listerApporteursParEtape(
     invitations,
     dossiers,
     motifs,
+    retenusSansFiche,
   };
 }
 
@@ -211,6 +228,8 @@ export interface ListeCandidatsParOnglet {
   /** L'étape et l'onglet de chaque ligne (clé = id). */
   readonly etapeDe: ReadonlyMap<string, EtapeSuivi>;
   readonly ongletDe: ReadonlyMap<string, OngletEtape>;
+  /** Retenus sans fiche candidat : montrés à part, et COMPTÉS dans « Contrat à envoyer ». */
+  readonly retenusSansFiche: readonly RetenuSansFiche[];
 }
 
 function compteursOngletsVides(): Record<OngletCandidat, number> {
@@ -271,7 +290,16 @@ export async function listerCandidatsParOnglet(
   ]);
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
-  const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  const { incomplets: incompletsSuivis, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  let incomplets = incompletsSuivis;
+
+  let retenusSansFiche: RetenuSansFiche[] = [];
+  try {
+    retenusSansFiche = await lireRetenusSansFiche();
+  } catch (err) {
+    incomplets = true;
+    Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "retenus-sans-fiche" } });
+  }
 
   const etapeDe = new Map<string, EtapeSuivi>();
   const ongletDe = new Map<string, OngletEtape>();
@@ -299,6 +327,10 @@ export async function listerCandidatsParOnglet(
     const o = ongletDe.get(p.id) as OngletEtape;
     compteurs[o] += 1;
     if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
+  }
+  compteurs["contrat-a-envoyer"] += retenusSansFiche.length;
+  if (appartientALOnglet("a-faire", "contrat-a-envoyer")) {
+    compteurs["a-faire"] += retenusSansFiche.length;
   }
 
   // Hors « actifs », on lit tout : l'onglet d'étape ne s'applique qu'aux actifs.
@@ -342,5 +374,6 @@ export async function listerCandidatsParOnglet(
     motifs,
     etapeDe,
     ongletDe,
+    retenusSansFiche,
   };
 }

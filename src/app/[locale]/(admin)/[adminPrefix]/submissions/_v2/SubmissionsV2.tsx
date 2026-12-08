@@ -29,6 +29,7 @@ import {
 } from "@/features/admin-submissions/actions";
 import { SubmissionFilters } from "../SubmissionFilters";
 import { AnnonceContratListe } from "@/components/admin/contacts/AnnonceContratListe";
+import { BlocRetenusSansFiche } from "./BlocRetenusSansFiche";
 import {
   AdminPageShell,
   AdminPageHeader,
@@ -232,6 +233,7 @@ export async function SubmissionsV2({
   const parEtape = listeApporteurs
     ? await listApporteursParEtapeAction(filtres, groupeCourant)
     : null;
+
   const result = parEtape ?? (await listSubmissionsAction(filtres));
 
   // L'accusé de réception automatique de CHAQUE ligne, en UNE requête pour la
@@ -595,6 +597,13 @@ export async function SubmissionsV2({
           hideStatuts={perimetre === "apporteurs"}
         />
       </div>
+      {parEtape && groupeCourant === "a-envoyer" ? (
+        <BlocRetenusSansFiche
+          retenus={parEtape.retenusSansFiche}
+          base={`/fr/${adminPrefix}`}
+          peutEnvoyer={peutEnvoyerContrat}
+        />
+      ) : null}
       <AdminListScaffold
         title=""
         // « soumission » est le nom de la TABLE, jamais le mot d'un écran. Le h1

@@ -49,14 +49,13 @@ import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
+import { assurerFicheApporteur } from "./assurer-fiche-apporteur";
 import { annulerRendezVous } from "./annulation";
 import { dateDeReservation, reservationBloquee } from "./emails-bloques";
-import { rattacherEchangeApporteur } from "./rattachement-apporteur";
 import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
 import { estEchangeFormateur } from "./echange-formateur";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
-import { creerFicheDepuisRendezVous } from "./fiche-rendez-vous-apporteur";
 import { attributionDeLaFiche, estFicheVideo, recopieAttribution } from "./attribution-origine";
 import { estRendezVousApporteur } from "./appel-apporteur";
 import { emettreEvenementPlausible } from "@/lib/analytics/plausible-serveur";
@@ -573,41 +572,34 @@ export async function enrichCalendlyEvent(
   // sélecteur de la console reste là), il ne fait pas échouer l'enrichissement.
   let ficheRattachee: string | null = row.linkedSubmissionId ?? null;
   try {
-    const issueRattachement = await rattacherEchangeApporteur({
-      id: eventId,
-      eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
-      typeRendezVous,
-      inviteeEmail,
-      inviteeName: d.inviteeName ?? null,
-      linkedSubmissionId: row.linkedSubmissionId,
-      linkedJobApplicationId: row.linkedJobApplicationId,
-    });
-    // Aucune fiche apporteur, ni à l'adresse ni au nom (réservation sans formulaire) :
-    // on la crée, sans e-mail, pour que « Retenu » puisse ouvrir le dossier (07/10).
-    if (!issueRattachement.rattache && issueRattachement.motif === "aucun_dossier_apporteur") {
-      try {
-        await creerFicheDepuisRendezVous({
-          eventId,
+    // Une seule règle pour rattacher OU créer (`assurer-fiche-apporteur.ts`, 2026-12-07) : fiche à
+    // l'adresse (la plus récente), sinon au nom, sinon création sans e-mail — même pour un nom en un
+    // mot. Sans adresse confirmée par l'API : on n'appelle pas.
+    if (inviteeEmail) {
+      const issue = await assurerFicheApporteur(eventId, {
+        source: "enrichissement",
+        reserveLe,
+        confirme: {
           email: inviteeEmail,
           nom: d.inviteeName ?? null,
           telephone: d.inviteePhone ?? row.inviteePhone ?? null,
           reponses: d.answersText ?? null,
-        });
-      } catch (e) {
-        capturerException(e, { tags: { service: "calendly-fiche-rendez-vous" } });
+        },
+      });
+      if (issue.etat === "rattache" || issue.etat === "cree" || issue.etat === "deja_rattache") {
+        ficheRattachee = issue.submissionId;
       }
-    }
-    if (issueRattachement.rattache) {
-      ficheRattachee = issueRattachement.submissionId;
-      // Fiche née de la page vidéo : le message de la console dit la suite.
-      // Sans bloc `vsl`, la requête ne touche rien (autres parcours inchangés).
-      try {
-        await majMessageVsl(
-          issueRattachement.submissionId,
-          "Échange réservé (inscription depuis la page vidéo /apporteur-affaires/video) — téléphone et réponse donnés.",
-        );
-      } catch (e) {
-        capturerException(e, { tags: { service: "calendly-message-vsl" } });
+      if (issue.etat === "rattache") {
+        // Fiche née de la page vidéo : le message de la console dit la suite.
+        // Sans bloc `vsl`, la requête ne touche rien (autres parcours inchangés).
+        try {
+          await majMessageVsl(
+            issue.submissionId,
+            "Échange réservé (inscription depuis la page vidéo /apporteur-affaires/video) — téléphone et réponse donnés.",
+          );
+        } catch (e) {
+          capturerException(e, { tags: { service: "calendly-message-vsl" } });
+        }
       }
     }
   } catch (e) {

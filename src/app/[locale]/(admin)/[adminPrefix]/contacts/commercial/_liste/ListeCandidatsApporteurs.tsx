@@ -29,6 +29,7 @@ import {
 import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
 import { SelectionCandidats } from "./SelectionCandidats";
 import { ligneCandidat } from "./LigneCandidat";
+import { BlocRetenusSansFiche } from "@/app/[locale]/(admin)/[adminPrefix]/submissions/_v2/BlocRetenusSansFiche";
 
 export const LIGNES_PAR_PAGE = 50;
 
@@ -178,6 +179,13 @@ export async function ListeCandidatsApporteurs({
         }
       />
       <AnnonceContratListe />
+      {vue === "actifs" && onglet === "contrat-a-envoyer" ? (
+        <BlocRetenusSansFiche
+          retenus={liste.retenusSansFiche}
+          base={`/fr/${adminPrefix}`}
+          peutEnvoyer={peutEnvoyerContrat}
+        />
+      ) : null}
 
       <nav
         aria-label="Étapes"

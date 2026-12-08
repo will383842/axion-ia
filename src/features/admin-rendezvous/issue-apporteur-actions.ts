@@ -15,10 +15,8 @@
 
 "use server";
 
-import {
-  NOTE_RATTACHEMENT_AUTO,
-  rattacherRendezVousOrphelin,
-} from "@/server/calendly/rattachement-orphelins";
+import { NOTE_RATTACHEMENT_AUTO } from "@/server/calendly/rattachement-orphelins";
+import { assurerFicheApporteur } from "@/server/calendly/assurer-fiche-apporteur";
 import { revalidatePath, updateTag } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 
@@ -46,16 +44,13 @@ import {
 import {
   envoyerIssue,
   preparerIssueApporteur,
+  trouverFicheDuRendezVous,
   type ResultatEnvoiIssue,
 } from "./issue-apporteur-envoi";
 import { ouvrirDossierDepuisCandidature } from "@/features/apporteurs-reseau/donnees";
 import { refusSiDossierOuvert } from "./dossier-ouvert";
-import { trouverFicheDuRendezVous } from "@/server/calendly/rattachement-orphelins";
 import { envoyerLien } from "@/features/apporteurs-reseau/verification";
-import {
-  adresseConfirmee,
-  creerFicheDepuisRendezVous,
-} from "@/server/calendly/fiche-rendez-vous-apporteur";
+import { adresseConfirmee } from "@/server/calendly/fiche-rendez-vous-apporteur";
 import { fetchCalendlyInvitee } from "@/server/calendly/api";
 import { INBOX_COUNTS_TAG } from "@/features/admin-inbox/cache-tags";
 import {
@@ -274,20 +269,51 @@ function phraseEnvoi(r: ResultatEnvoiIssue | null): string {
   }
 }
 
+const NOTE_FICHE_CREEE =
+  " Fiche candidat créée à partir du rendez-vous (aucun e-mail envoyé) : à compléter dans la console.";
+const NOTE_FICHE_A_VERIFIER =
+  " ⚠️ Fiche à vérifier : le rendez-vous apparaît dans « À envoyer » → Retenus sans fiche.";
+
 /**
- * Rendez-vous orphelin : rattachement automatique par l'adresse CONFIRMÉE par Calendly (jamais la
- * colonne, jamais le téléphone ni le nom). Écrit dans le journal ; rend la fiche et la phrase à
- * ajouter au message (vide si rien n'a été posé). « Même nom, autre adresse » reste au sélecteur.
+ * Rendez-vous orphelin : la fiche est rattachée OU CRÉÉE avant d'écrire l'issue
+ * (`assurerFicheApporteur`, plan PLAN-FICHE-MANQUANTE). Adresse CONFIRMÉE par Calendly (jamais la
+ * colonne). Écrit dans le journal ; rend la fiche et la phrase à ajouter au message. Homonymes, fiche
+ * suspecte, adresse non confirmée : rien n'est écrit, l'issue s'enregistre quand même (note « à vérifier »).
  */
 async function rattacherSiOrphelin(
   calendlyEventId: string,
   qui: { id: string; email: string | null },
 ): Promise<{ ficheId: string | null; note: string }> {
-  const r = await rattacherRendezVousOrphelin(calendlyEventId, {
-    adminUserId: qui.id,
-    libelle: qui.email ?? qui.id,
-  });
-  return { ficheId: r.ficheId, note: r.rattache ? NOTE_RATTACHEMENT_AUTO : "" };
+  try {
+    const r = await assurerFicheApporteur(calendlyEventId, {
+      source: "issue",
+      auteur: { adminUserId: qui.id, libelle: qui.email ?? qui.id },
+      relireCalendly: true,
+    });
+    switch (r.etat) {
+      case "rattache":
+        return { ficheId: r.submissionId, note: NOTE_RATTACHEMENT_AUTO };
+      case "cree":
+        return { ficheId: r.submissionId, note: NOTE_FICHE_CREEE };
+      case "deja_rattache":
+        return { ficheId: r.submissionId, note: "" };
+      case "ignore":
+        return {
+          ficheId: null,
+          note:
+            r.motif === "homonymes_a_verifier" ||
+            r.motif === "fiche_suspecte_a_verifier" ||
+            r.motif === "adresse_non_confirmee"
+              ? NOTE_FICHE_A_VERIFIER
+              : "",
+        };
+      default:
+        return { ficheId: null, note: "" };
+    }
+  } catch (err) {
+    Sentry.captureException(err, { tags: { action: "issue-apporteur", step: "assurer-fiche" } });
+    return { ficheId: null, note: "" };
+  }
 }
 
 /**
@@ -664,8 +690,8 @@ export type CreerFicheEtPreparerContrat = ApercuContratApporteur & { ficheCreee:
 /**
  * Un seul geste : crée la fiche candidat du rendez-vous si besoin, puis rend l'aperçu du contrat.
  * AUCUN e-mail ne part ici : l'envoi reste `ouvrirDossierEtEnvoyerLienAction`, après « Confirmer ».
- * Une fiche déjà présente à la même adresse n'est reprise que si l'adresse confirmée par Calendly
- * la désigne seule ; sinon refus (jamais de fusion automatique).
+ * Une fiche déjà présente à la même adresse (la plus récente) est reprise ; une fiche suspecte (robot)
+ * n'est jamais reprise ni doublée : refus, un humain tranche (jamais de fusion automatique).
  */
 export async function creerFicheEtPreparerContratAction(input: {
   calendlyEventId: string;
@@ -731,37 +757,35 @@ export async function creerFicheEtPreparerContratAction(input: {
       }
       // L'annulation est aussi lue dans la réponse fraîche de Calendly, pas seulement en base.
       if (invite.data.calendlyStatus === "canceled") return refus("Ce rendez-vous est annulé.");
-      const issue = await creerFicheDepuisRendezVous({
-        eventId: rdv.id,
-        email: confirmee,
-        nom: invite.data.inviteeName,
-        telephone: invite.data.inviteePhone,
-        reponses: null,
-        manuel: { adminId: qui.id },
+      const issue = await assurerFicheApporteur(rdv.id, {
+        source: "console",
+        auteur: { adminUserId: qui.id, libelle: qui.email ?? qui.id },
+        confirme: {
+          email: confirmee,
+          nom: invite.data.inviteeName,
+          telephone: invite.data.inviteePhone,
+          reponses: null,
+        },
+        forcerSiHomonymes: true,
       });
-      if (issue.cree) {
+      if (issue.etat === "cree") {
         ficheCreee = true;
-      } else if (issue.motif === "fiche_existante") {
-        // Reprise d'une fiche existante : seulement si l'adresse confirmée la désigne seule.
-        const rattache = await rattacherSiOrphelin(rdv.id, qui);
-        if (!rattache.ficheId) {
-          return refus(
-            "Une fiche apporteur existe déjà à cette adresse : rattachement impossible (Calendly injoignable ou fiche à vérifier). S'il y a plusieurs fiches, choisissez la bonne dans la liste (groupe « Même adresse e-mail »).",
-          );
-        }
+      } else if (issue.etat === "rattache") {
+        // Une fiche existait à cette adresse (ou au nom) : le rendez-vous y est rattaché.
         rattacheExistante = true;
-      } else if (issue.motif === "rattache_entre_temps") {
-        // La fiche vient d'être créée (ou reliée) par un autre geste : rien à créer ici.
-        if (issue.submissionId) {
-          rafraichir(rdv.id);
-          return refus(
-            "Fiche créée, mais le rendez-vous est déjà rattaché ailleurs : rechargez la page.",
-            true,
-          );
-        }
+      } else if (issue.etat === "deja_rattache") {
+        rafraichir(rdv.id);
         return refus("Le rendez-vous a été rattaché entre-temps : rechargez la page.");
-      } else if (issue.motif === "annule") {
+      } else if (issue.etat === "ignore" && issue.motif === "rattache_entre_temps") {
+        // La création a été annulée avec la transaction : aucune fiche n'a été créée par CE geste.
+        rafraichir(rdv.id);
+        return refus("Le rendez-vous a été rattaché entre-temps : rechargez la page.");
+      } else if (issue.etat === "ignore" && issue.motif === "annule") {
         return refus("Ce rendez-vous est annulé : aucune fiche créée.");
+      } else if (issue.etat === "ignore" && issue.motif === "fiche_suspecte_a_verifier") {
+        return refus(
+          "Une fiche suspecte (robot) existe à cette adresse : rattachez la bonne fiche à la main (sélecteur de la fiche d'appel).",
+        );
       } else {
         return refus("Aucune fiche créée : adresse inutilisable.");
       }

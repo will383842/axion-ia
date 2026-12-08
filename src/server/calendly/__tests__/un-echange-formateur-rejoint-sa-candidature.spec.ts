@@ -8,20 +8,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const findManyJA = vi.fn();
 const findUniqueJA = vi.fn();
 const updateMany = vi.fn();
+const findUniqueEvt = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     jobApplication: {
       findMany: (...a: unknown[]) => findManyJA(...a),
       findUnique: (...a: unknown[]) => findUniqueJA(...a),
     },
-    calendlyEvent: { updateMany: (...a: unknown[]) => updateMany(...a) },
+    calendlyEvent: {
+      updateMany: (...a: unknown[]) => updateMany(...a),
+      findUnique: (...a: unknown[]) => findUniqueEvt(...a),
+    },
   },
 }));
+vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: vi.fn() }));
 vi.mock("@/lib/security/email-hash", () => ({
   hashEmailForLookup: (e: string | null | undefined) => (e ? `h-${e.toLowerCase()}` : null),
 }));
 
-import { rattacherEchangeApporteur } from "../rattachement-apporteur";
+import { assurerFicheApporteur } from "../assurer-fiche-apporteur";
 import { candidatureDuMarqueur, rattacherEchangeFormateur } from "../rattachement-formateur";
 
 const ID = "0b7c3a52-4a0e-4d4c-9f43-2f6a7d1c9e10";
@@ -132,8 +137,9 @@ describe("l'adresse, puis rien", () => {
 });
 
 describe("la voie apporteur ignore un échange formateur", () => {
-  it("rattacherEchangeApporteur rend « pas un échange apporteur » : aucune fiche apporteur n'est créée", async () => {
-    const r = await rattacherEchangeApporteur(ligne());
-    expect(r).toEqual({ rattache: false, motif: "pas_un_echange_apporteur" });
+  it("assurerFicheApporteur rend « pas apporteur » : aucune fiche apporteur n'est créée", async () => {
+    findUniqueEvt.mockResolvedValue({ ...ligne(), rawPayload: { invitee: { email: "c@e.fr" } } });
+    const r = await assurerFicheApporteur("evt_f1", { source: "rattrapage" });
+    expect(r).toEqual({ etat: "ignore", motif: "pas_apporteur" });
   });
 });

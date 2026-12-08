@@ -10,6 +10,7 @@ const cles = vi.fn();
 const suivis = vi.fn();
 const dossiers = vi.fn();
 const motifs = vi.fn();
+const retenusSansFiche = vi.fn();
 
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/server/partners-sync/config", () => ({ canalPartnersOuvert: () => false }));
@@ -24,6 +25,10 @@ vi.mock("../invitation-apporteur", () => ({
 vi.mock("../etape-apporteur-liste", () => ({
   lireDossiersApporteurListe: (...a: unknown[]) => dossiers(...a),
   lireMotifsSansLien: (...a: unknown[]) => motifs(...a),
+}));
+
+vi.mock("../retenus-sans-fiche", () => ({
+  lireRetenusSansFiche: (...a: unknown[]) => retenusSansFiche(...a),
 }));
 
 import { listerApporteursParEtape, listerCandidatsParOnglet } from "../liste-apporteurs-par-etape";
@@ -80,6 +85,7 @@ beforeEach(() => {
   );
   dossiers.mockResolvedValue(new Map());
   motifs.mockResolvedValue(new Map());
+  retenusSansFiche.mockResolvedValue([]);
 });
 
 describe("listerApporteursParEtape", () => {
@@ -125,6 +131,31 @@ describe("listerApporteursParEtape", () => {
     dossiers.mockRejectedValue(new Error("base lente"));
     const r = await listerApporteursParEtape({}, null, MAINTENANT);
     expect(r.compteursIncomplets).toBe(true);
+    expect(r.items).toHaveLength(4);
+  });
+
+  it("les « Retenus sans fiche » sont rendus à part et comptés dans « À envoyer »", async () => {
+    retenusSansFiche.mockResolvedValue([
+      {
+        eventId: "e1",
+        nomAffiche: "ANDELE",
+        debut: null,
+        retenuLe: new Date(),
+        source: "api_poll",
+      },
+    ]);
+    const r = await listerApporteursParEtape({}, null, MAINTENANT);
+    expect(r.retenusSansFiche).toHaveLength(1);
+    expect(r.compteurs["a-envoyer"]).toBe(3); // 2 fiches + 1 retenu sans fiche
+    expect(r.total).toBe(4); // la pagination ne compte que les fiches
+    expect(r.compteursIncomplets).toBe(false);
+  });
+
+  it("lecture des retenus sans fiche en échec : « compteurs incomplets », la liste tient", async () => {
+    retenusSansFiche.mockRejectedValue(new Error("base lente"));
+    const r = await listerApporteursParEtape({}, null, MAINTENANT);
+    expect(r.compteursIncomplets).toBe(true);
+    expect(r.retenusSansFiche).toEqual([]);
     expect(r.items).toHaveLength(4);
   });
 });
