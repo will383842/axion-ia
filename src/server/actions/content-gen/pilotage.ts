@@ -31,6 +31,7 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -150,6 +151,12 @@ export interface DonneesIaBing {
 export async function chargerOpportunitesValeur(): Promise<OpportunitePageValeur[]> {
   await requireAdmin();
   return lireOpportunitesParValeur(prisma, new Date());
+}
+
+/** Onglet « Santé » : les six objectifs chiffrés et leur tendance (G14). */
+export async function chargerObjectifs(): Promise<VueObjectifs> {
+  await requireAdmin();
+  return lireObjectifs(prisma, new Date());
 }
 
 export async function chargerIaBing(): Promise<DonneesIaBing> {

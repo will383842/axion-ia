@@ -12,6 +12,7 @@ import {
   chargerDecisionsSeo,
   chargerIaBing,
   chargerOpportunitesValeur,
+  chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
@@ -100,6 +101,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerOpportunitesValeur().catch(() => null)
       : undefined;
+  const objectifs =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerObjectifs().catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
   const audience =
@@ -140,6 +145,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
       opportunitesValeur={opportunitesValeur}
+      objectifs={objectifs}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
