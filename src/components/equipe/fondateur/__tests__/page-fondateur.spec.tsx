@@ -72,7 +72,6 @@ describe("page fondateur — sans aucun contenu fourni", () => {
       "Les repères",
       "Notre méthode",
       "Qui est Williams ?",
-      "Le parcours de Williams",
       "Ce que nous faisons",
       "Où nous intervenons : partout en France",
       "Avant, après",

@@ -79,6 +79,8 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
   const { cheminIa: _c, anneeArrivee: _a, ...reste } = v2;
   const quiEst = { ...reste, etapes: [], secteurs: [] };
   const citation = v2.citations[0];
+  // Parcours : section masquée tant que Williams n'a fourni ni étape ni citation (jamais une case vide).
+  const aParcours = v2.etapes.length > 0 || Boolean(citation);
   const casAvantApres = contenu.avantApres?.lignes ?? [];
   const exemples = !/accord/.test(contenu.avantApres?.phrase ?? "");
   const faqEntete = contenu.entetes?.faq ?? {
@@ -199,33 +201,41 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
       />
 
       {/* 6. Parcours */}
-      <SectionPersonne id="parcours" titre={`Le parcours de ${prenom}`} fond="tendre">
-        <div className={citation ? "pg" : "pg pg1"}>
-          <div className="rv">
-            <h3>Avant Axion-IA.com</h3>
-            <ol className="frise">
-              {etapes.map((e, i) => (
-                <li key={i}>
-                  <span data-origine="personne" className="dt">
-                    {e.periode}
-                  </span>
-                  <h4 data-origine="personne">{e.titre}</h4>
-                  {e.texte ? <p>{e.texte}</p> : null}
-                </li>
-              ))}
-            </ol>
-          </div>
-          {citation ? (
-            <div className="ap inc rv">
-              <svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" focusable="false">
-                <use href="#i-q" />
-              </svg>
-              <h3>Pourquoi Axion-IA.com</h3>
-              <p data-origine="personne">{citation}</p>
+      {aParcours ? (
+        <SectionPersonne id="parcours" titre={`Le parcours de ${prenom}`} fond="tendre">
+          <div className={citation ? "pg" : "pg pg1"}>
+            <div className="rv">
+              <h3>Avant Axion-IA.com</h3>
+              <ol className="frise">
+                {etapes.map((e, i) => (
+                  <li key={i}>
+                    <span data-origine="personne" className="dt">
+                      {e.periode}
+                    </span>
+                    <h4 data-origine="personne">{e.titre}</h4>
+                    {e.texte ? <p>{e.texte}</p> : null}
+                  </li>
+                ))}
+              </ol>
             </div>
-          ) : null}
-        </div>
-      </SectionPersonne>
+            {citation ? (
+              <div className="ap inc rv">
+                <svg
+                  viewBox="0 0 48 48"
+                  width="52"
+                  height="52"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-q" />
+                </svg>
+                <h3>Pourquoi Axion-IA.com</h3>
+                <p data-origine="personne">{citation}</p>
+              </div>
+            ) : null}
+          </div>
+        </SectionPersonne>
+      ) : null}
 
       {/* 7. Ce que nous faisons */}
       {contenu.rassurance ? (
