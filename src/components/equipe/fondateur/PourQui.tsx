@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_CORPS, T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 import { CLASSE_H2, Carte, SectionFondateur } from "./briques";
@@ -15,7 +16,7 @@ export function PourQui({ cas }: { cas: ContenuFondateur["cas"] }) {
         {b.publics.map((p) => (
           <li
             key={p}
-            className="border-border-strong rounded-full border bg-white px-3.5 py-1 text-[15px] font-semibold"
+            className={`border-border-strong rounded-full border bg-white px-3.5 py-1 ${T_PETIT} font-semibold`}
           >
             {p}
           </li>
@@ -25,8 +26,8 @@ export function PourQui({ cas }: { cas: ContenuFondateur["cas"] }) {
         <div data-bloc="cas" className="mt-4 grid gap-3.5 sm:grid-cols-3">
           {cas.map((c) => (
             <Carte key={c.titre}>
-              <h3 className="font-serif text-[17px] font-semibold">{c.titre}</h3>
-              <p className="text-fg-muted m-0 text-[15px]">
+              <h3 className={`font-serif ${T_H3} font-semibold`}>{c.titre}</h3>
+              <p className={`text-fg-muted m-0 ${T_CORPS}`}>
                 <span className="sr-only">Avant : </span>
                 {c.avant} → <strong className="text-fg">{c.apres}</strong>
               </p>
@@ -35,7 +36,7 @@ export function PourQui({ cas }: { cas: ContenuFondateur["cas"] }) {
         </div>
       ) : null}
       <p className="mt-3">
-        <Link href={b.lien.href} className="text-pep-fondateur-terracotta text-[15px] font-bold">
+        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_PETIT} font-bold`}>
           {b.lien.libelle}
         </Link>
       </p>

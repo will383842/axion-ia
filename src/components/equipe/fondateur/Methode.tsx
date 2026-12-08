@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_CHIFFRE } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import { CLASSE_H2, SectionFondateur } from "./briques";
 
@@ -18,7 +19,7 @@ export function Methode() {
           >
             <span
               aria-hidden="true"
-              className="text-pep-fondateur-or font-serif text-[22px] leading-none"
+              className={`text-pep-fondateur-or font-serif ${T_CHIFFRE} leading-none`}
             >
               {i + 1}
             </span>

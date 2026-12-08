@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_CORPS, T_H3 } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import { CLASSE_H2, Carte, Icone, SectionFondateur, type NomIcone } from "./briques";
 
@@ -22,12 +23,12 @@ export function Offre() {
             <span className="text-pep-fondateur-or mb-1.5 block">
               <Icone nom={ICONES[i] ?? "diplome"} />
             </span>
-            <h3 className="font-serif text-[17px] font-semibold">
+            <h3 className={`font-serif ${T_H3} font-semibold`}>
               <Link href={c.href} className="text-white">
                 {c.titre}
               </Link>
             </h3>
-            <p className="m-0 text-[15px] text-white/90">{c.texte}</p>
+            <p className={`m-0 ${T_CORPS} text-white/90`}>{c.texte}</p>
           </Carte>
         ))}
       </div>

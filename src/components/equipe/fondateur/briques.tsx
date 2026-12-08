@@ -1,6 +1,7 @@
 // Briques partagées de la page fondateur v8 (Server Components, aucun JS client).
 // Couleurs : jetons `--color-pep-fondateur-*` (charte § 5.5) et socle ; aucune valeur hex ici.
 
+import { T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import type { ReactNode } from "react";
 
 /** Tracés des icônes de la maquette v8 (SVG au trait, `currentColor`). */
@@ -102,8 +103,7 @@ export function SectionFondateur({
   );
 }
 
-export const CLASSE_H2 =
-  "font-serif mb-2 text-[clamp(20px,2.6vw,26px)] leading-tight font-semibold";
+export const CLASSE_H2 = "font-serif mb-2 text-[length:var(--fs-h2)] leading-tight font-semibold";
 
 /** Carte : filet terracotta sur clair, filet doré sur sombre. */
 export function Carte({ sombre = false, children }: { sombre?: boolean; children: ReactNode }) {
@@ -121,15 +121,17 @@ export function Carte({ sombre = false, children }: { sombre?: boolean; children
 }
 
 export const CLASSE_BOUTON_PRINCIPAL =
-  "inline-flex min-h-11 items-center rounded-lg border-2 border-pep-fondateur-or bg-pep-fondateur-terracotta px-5 py-2.5 text-[15px] font-bold text-white no-underline hover:bg-pep-fondateur-terracotta-fonce focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pep-fondateur-or";
+  "inline-flex min-h-12 items-center rounded-lg border-2 border-pep-fondateur-or bg-pep-fondateur-terracotta px-6 py-2.5 text-[length:var(--fs-btn)] font-bold text-white no-underline hover:bg-pep-fondateur-terracotta-fonce focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pep-fondateur-or";
 
 export const CLASSE_BOUTON_SECONDAIRE =
-  "inline-flex min-h-11 items-center rounded-lg border-2 border-pep-fondateur-or px-5 py-2.5 text-[15px] font-bold text-pep-fondateur-or no-underline hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pep-fondateur-or";
+  "inline-flex min-h-12 items-center rounded-lg border-2 border-pep-fondateur-or px-6 py-2.5 text-[length:var(--fs-btn)] font-bold text-pep-fondateur-or no-underline hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pep-fondateur-or";
 
 /** Étiquette « exemple » : toute illustration chiffrée ou schématique la porte. */
 export function EtiquetteExemple() {
   return (
-    <span className="bg-pep-fondateur-or text-pep-fondateur-nuit inline-block rounded px-1.5 py-px align-middle text-xs font-extrabold">
+    <span
+      className={`bg-pep-fondateur-or text-pep-fondateur-nuit inline-block rounded px-1.5 py-px align-middle ${T_PETIT} font-extrabold`}
+    >
       exemple
     </span>
   );

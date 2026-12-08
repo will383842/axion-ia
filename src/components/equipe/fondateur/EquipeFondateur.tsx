@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_CHIFFRE, T_CORPS, T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 import { CLASSE_H2, Carte, Icone, SectionFondateur, type NomIcone } from "./briques";
@@ -27,8 +28,8 @@ export function EquipeFondateur({ effectifs }: { effectifs: ContenuFondateur["ef
             <span className="text-pep-fondateur-terracotta mb-1.5 block">
               <Icone nom={ICONES[i] ?? "groupe"} />
             </span>
-            <h3 className="font-serif text-[17px] font-semibold">{c.titre}</h3>
-            <p className="text-fg-muted m-0 text-[15px]">
+            <h3 className={`font-serif ${T_H3} font-semibold`}>{c.titre}</h3>
+            <p className={`text-fg-muted m-0 ${T_CORPS}`}>
               {c.href ? (
                 <Link href={c.href} className="text-pep-fondateur-terracotta">
                   {c.texte}
@@ -47,7 +48,7 @@ export function EquipeFondateur({ effectifs }: { effectifs: ContenuFondateur["ef
         {b.domaines.map((d) => (
           <li
             key={d.libelle}
-            className="border-border-strong rounded-full border bg-white px-3.5 py-1 text-[15px] font-semibold"
+            className={`border-border-strong rounded-full border bg-white px-3.5 py-1 ${T_PETIT} font-semibold`}
           >
             {d.href ? (
               <Link href={d.href} className="text-pep-fondateur-terracotta no-underline">
@@ -63,8 +64,8 @@ export function EquipeFondateur({ effectifs }: { effectifs: ContenuFondateur["ef
         <dl data-bloc="effectifs" className="mt-4 flex flex-wrap gap-6">
           {chiffres.map((c) => (
             <div key={c.libelle} className="flex flex-col-reverse">
-              <dt className="text-fg-muted text-[15px]">{c.libelle}</dt>
-              <dd className="text-pep-fondateur-terracotta m-0 font-serif text-2xl font-bold">
+              <dt className={`text-fg-muted ${T_PETIT}`}>{c.libelle}</dt>
+              <dd className={`text-pep-fondateur-terracotta m-0 font-serif ${T_CHIFFRE} font-bold`}>
                 {c.valeur}
               </dd>
             </div>

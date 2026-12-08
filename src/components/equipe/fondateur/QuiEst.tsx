@@ -1,4 +1,5 @@
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
+import { T_CORPS, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 import { CLASSE_H2, SectionFondateur, dateLongue } from "./briques";
 import { Parcours } from "./Parcours";
@@ -16,11 +17,11 @@ export function QuiEst({ contenu }: { contenu: ContenuFondateur }) {
       <h2 id="t-fond" className={CLASSE_H2}>
         {b.titre}
       </h2>
-      <p data-answer className="max-w-[65ch]">
+      <p data-answer className="max-w-[68ch]">
         {b.reponse}
       </p>
       {declic ? (
-        <p data-bloc="declic" className="mt-3 max-w-[65ch]">
+        <p data-bloc="declic" className="mt-3 max-w-[68ch]">
           {declic}
         </p>
       ) : null}
@@ -29,8 +30,8 @@ export function QuiEst({ contenu }: { contenu: ContenuFondateur }) {
         <div data-bloc="citations" className="mt-5 grid gap-3">
           {citations.map((c) => (
             <figure key={c.texte} className="border-pep-fondateur-or m-0 border-l-4 pl-4">
-              <blockquote className="m-0 text-base italic">« {c.texte} »</blockquote>
-              <figcaption className="mt-1 text-[13px] text-white/80">
+              <blockquote className={`m-0 ${T_CORPS} italic`}>« {c.texte} »</blockquote>
+              <figcaption className={`mt-1 ${T_PETIT} text-white/80`}>
                 {c.contexte}, <time dateTime={c.date}>{dateLongue(c.date)}</time>
               </figcaption>
             </figure>
@@ -43,7 +44,7 @@ export function QuiEst({ contenu }: { contenu: ContenuFondateur }) {
           {certifications.map((c) => (
             <li
               key={c.nom}
-              className="border-pep-fondateur-or rounded-full border bg-white/10 px-3.5 py-1 text-[15px] font-semibold"
+              className={`border-pep-fondateur-or rounded-full border bg-white/10 px-3.5 py-1 ${T_PETIT} font-semibold`}
             >
               {c.nom}
               {c.statut === "en_cours" ? " (en cours)" : ""}
@@ -52,7 +53,7 @@ export function QuiEst({ contenu }: { contenu: ContenuFondateur }) {
         </ul>
       ) : null}
       {medias && medias.length > 0 ? (
-        <ul data-bloc="medias" className="mt-5 list-none p-0 text-[15px]">
+        <ul data-bloc="medias" className={`mt-5 list-none p-0 ${T_PETIT}`}>
           {medias.map((m) => (
             <li key={m.url}>
               <a href={m.url} rel="noopener" className="text-pep-fondateur-or">

@@ -1,3 +1,4 @@
+import { T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 
 type Etapes = NonNullable<ContenuFondateur["parcours"]>;
@@ -6,7 +7,7 @@ type Etapes = NonNullable<ContenuFondateur["parcours"]>;
 export function Parcours({ etapes }: { etapes: Etapes }) {
   return (
     <div data-bloc="parcours" className="mt-5">
-      <h3 className="mb-2 font-serif text-[17px] font-semibold">Parcours</h3>
+      <h3 className={`mb-2 font-serif ${T_H3} font-semibold`}>Parcours</h3>
       <ol className="border-pep-fondateur-or m-0 list-none border-l-2 p-0 pl-4">
         {etapes.map((e) => (
           <li key={`${e.periode}-${e.fonction}`} className="relative mb-3 last:mb-0">
@@ -14,8 +15,8 @@ export function Parcours({ etapes }: { etapes: Etapes }) {
               aria-hidden="true"
               className="bg-pep-fondateur-or absolute top-1.5 -left-[23px] size-3 rounded-full"
             />
-            <span className="text-pep-fondateur-or block text-[13px] font-bold">{e.periode}</span>
-            <span className="block text-[15px]">
+            <span className={`text-pep-fondateur-or block ${T_PETIT} font-bold`}>{e.periode}</span>
+            <span className={`block ${T_PETIT}`}>
               {e.fonction}
               {e.effectifMax ? ` · jusqu’à ${e.effectifMax} personnes` : ""}
               {e.international ? " · international" : ""}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_H3, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import {
   CLASSE_H2,
@@ -19,7 +20,7 @@ export function CeQueFaitAxion() {
       <h2 id="t-axion" className={CLASSE_H2}>
         {b.titre}
       </h2>
-      <p data-answer className="max-w-[65ch]">
+      <p data-answer className="max-w-[68ch]">
         {b.reponse}
       </p>
       <div className="mt-3.5 grid gap-3.5 sm:grid-cols-3">
@@ -28,7 +29,7 @@ export function CeQueFaitAxion() {
             <span className="text-pep-fondateur-terracotta mb-1.5 block">
               <Icone nom={ICONES[i] ?? "liste"} />
             </span>
-            <h3 className="font-serif text-[17px] font-semibold">{t}</h3>
+            <h3 className={`font-serif ${T_H3} font-semibold`}>{t}</h3>
           </Carte>
         ))}
       </div>
@@ -39,7 +40,7 @@ export function CeQueFaitAxion() {
         {b.avantApres.map((l) => (
           <li
             key={l.avant}
-            className="grid grid-cols-[1fr_24px_1fr] items-center gap-2 text-[15px]"
+            className={`grid grid-cols-[1fr_24px_1fr] items-center gap-2 ${T_PETIT}`}
           >
             <span className="border-border rounded-md border bg-white px-3 py-1.5">{l.avant}</span>
             <span className="text-pep-fondateur-terracotta">
@@ -53,7 +54,7 @@ export function CeQueFaitAxion() {
       </ul>
       <p className="mt-2.5">
         <EtiquetteExemple />{" "}
-        <Link href={b.lien.href} className="text-pep-fondateur-terracotta text-[15px] font-bold">
+        <Link href={b.lien.href} className={`text-pep-fondateur-terracotta ${T_PETIT} font-bold`}>
           {b.lien.libelle}
         </Link>
       </p>

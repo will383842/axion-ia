@@ -8,6 +8,7 @@
  * méthode, publics, fondateur, FAQ, contact.
  */
 
+import { STYLE_TYPO, T_CORPS } from "@/components/recrutement/rejoindre/echelle";
 import type { QrFondateur } from "@/content/equipe/fondateur-v8";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
 import { BandesFondateur, HerosFondateur } from "./HerosFondateur";
@@ -29,7 +30,7 @@ export interface PageFondateurProps {
 
 export function PageFondateur({ contenu, faq, dateModified }: PageFondateurProps) {
   return (
-    <div data-gabarit="fondateur" className="text-base leading-normal">
+    <div data-gabarit="fondateur" className={`${T_CORPS} leading-[1.6]`} style={STYLE_TYPO}>
       <HerosFondateur photoHeros={contenu.photoHeros} dateModified={dateModified} />
       <BandesFondateur />
       <CeQueFaitAxion />

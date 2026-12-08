@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { T_CORPS } from "@/components/recrutement/rejoindre/echelle";
 import { FOUNDER } from "@/lib/brand";
 import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 import {
@@ -30,7 +31,7 @@ export function ContactFondateur() {
           {FONDATEUR_V8.cta.secondaire.libelle}
         </Link>
       </div>
-      <p className="mt-3 text-[15px]">
+      <p className={`mt-3 ${T_CORPS}`}>
         {FOUNDER.profilsSociaux.map((url, i) => (
           <span key={url}>
             {i > 0 ? " · " : ""}
@@ -40,7 +41,7 @@ export function ContactFondateur() {
           </span>
         ))}
       </p>
-      <p className="mt-3 mb-0 text-[13px] text-white/80">
+      <p className={`mt-3 mb-0 ${T_CORPS} text-white/80`}>
         <Link href={b.rejoindre.href} className="text-white/80">
           {b.rejoindre.libelle}
         </Link>

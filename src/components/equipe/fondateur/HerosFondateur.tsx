@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { T_CORPS, T_H1, T_PETIT } from "@/components/recrutement/rejoindre/echelle";
 import Link from "next/link";
 import { FOUNDER } from "@/lib/brand";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
@@ -29,7 +30,7 @@ export function HerosFondateur({
       className="bg-pep-fondateur-nuit py-9 text-white"
     >
       <div className="mx-auto w-full max-w-5xl px-5">
-        <nav aria-label="Fil d’Ariane" className="mb-4 text-[13px] text-white/80">
+        <nav aria-label="Fil d’Ariane" className={`mb-4 ${T_PETIT} text-white/80`}>
           <Link href="/fr" className="text-pep-fondateur-or">
             Accueil
           </Link>{" "}
@@ -41,16 +42,15 @@ export function HerosFondateur({
         </nav>
         <div className="grid items-center gap-6 md:grid-cols-[1.5fr_1fr]">
           <div>
-            <h1
-              id="titre-page"
-              className="mb-2 font-serif text-[clamp(28px,4.2vw,40px)] leading-tight font-semibold"
-            >
+            <h1 id="titre-page" className={`mb-2 font-serif ${T_H1} leading-tight font-semibold`}>
               <span className="whitespace-nowrap">{FONDATEUR_V8.h1Marque}</span>{" "}
-              <span className="text-pep-fondateur-or mt-1 block font-sans text-base font-semibold">
+              <span
+                className={`text-pep-fondateur-or mt-1 block font-sans ${T_CORPS} font-semibold`}
+              >
                 {FONDATEUR_V8.h1Sous}
               </span>
             </h1>
-            <p data-answer className="mb-4 max-w-[65ch] text-base">
+            <p data-answer className={`mb-4 max-w-[68ch] ${T_CORPS}`}>
               {FONDATEUR_V8.accroche}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -61,7 +61,7 @@ export function HerosFondateur({
                 {FONDATEUR_V8.cta.secondaire.libelle}
               </Link>
             </div>
-            <p className="mt-4 text-[13px] text-white/80">
+            <p className={`mt-4 ${T_CORPS} text-white/80`}>
               Mis à jour le{" "}
               <time dateTime={dateModified.slice(0, 10)}>{dateLongue(dateModified)}</time>
             </p>
@@ -78,11 +78,13 @@ export function HerosFondateur({
             />
             <span
               aria-hidden="true"
-              className="bg-pep-fondateur-or text-pep-fondateur-nuit absolute top-2.5 -right-1 rotate-6 rounded-full px-3 py-1.5 text-xs font-extrabold"
+              className={`bg-pep-fondateur-or text-pep-fondateur-nuit absolute top-2.5 -right-1 rotate-6 rounded-full px-3 py-1.5 ${T_PETIT} font-extrabold`}
             >
               {FONDATEUR_V8.macaron}
             </span>
-            <figcaption className="mt-1.5 text-[13px] text-white/80">{FOUNDER.fullName}</figcaption>
+            <figcaption className={`mt-1.5 ${T_PETIT} text-white/80`}>
+              {FOUNDER.fullName}
+            </figcaption>
           </figure>
         </div>
       </div>
@@ -100,7 +102,7 @@ export function BandesFondateur() {
       <div className="bg-pep-fondateur-or text-pep-fondateur-nuit py-2.5">
         <ul
           aria-label="Ce que nous changeons"
-          className="mx-auto flex max-w-5xl list-none flex-wrap gap-x-6 gap-y-1 px-5 text-[15px] font-bold"
+          className={`mx-auto flex max-w-5xl list-none flex-wrap gap-x-6 gap-y-1 px-5 ${T_PETIT} font-bold`}
         >
           {FONDATEUR_V8.bandeResultats.map((t, i) => (
             <li key={t} className="inline-flex items-center gap-1.5">
@@ -113,7 +115,7 @@ export function BandesFondateur() {
       <div className="bg-pep-fondateur-terracotta py-2.5 text-white">
         <ul
           aria-label="Repères"
-          className="mx-auto flex max-w-5xl list-none flex-wrap gap-x-6 gap-y-1 px-5 text-[15px] font-bold"
+          className={`mx-auto flex max-w-5xl list-none flex-wrap gap-x-6 gap-y-1 px-5 ${T_PETIT} font-bold`}
         >
           {FONDATEUR_V8.bandeReperes.map((t, i) => (
             <li key={t} className="inline-flex items-center gap-1.5">
