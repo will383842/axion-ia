@@ -11,10 +11,11 @@ import type { Metadata } from "next";
 import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -39,7 +40,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
   const dossier =
     !carteVisiteActive() || id.toLowerCase() === ID_DOSSIER_EXEMPLE
       ? null
-      : await lireDossierParLien(id, jeton);
+      : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
     return (
       <Coquille>

@@ -17,7 +17,9 @@ const h = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async () => h.dossier),
+  etatLienDossier: vi.fn(async () => "invalide"),
 }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
   carteVisiteActive: () => h.actif,
 }));
