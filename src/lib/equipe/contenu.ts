@@ -138,6 +138,11 @@ export interface ContenuV2 {
   regionNom?: string;
   regionSlug?: string;
   villeIndexee?: { slug: string; regionSlug: string } | null;
+  /**
+   * Libellés propres à la page du fondateur (même gabarit, autres mots) : H1, pastille au-dessus du H1
+   * et ligne « Rôle » de la carte « Qui est … ». Absent : les libellés d'un collaborateur.
+   */
+  affichage?: { titre: string; pastille: string; role: string };
 }
 
 export interface ContenuFiche {

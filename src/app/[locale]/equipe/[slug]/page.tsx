@@ -69,7 +69,7 @@ import {
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
 
-/** F1 : page fondateur v8, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
+/** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
 const chargerPageFondateurV2 = cache(() =>
   chargerFondateurSansCache({
     financementPublic: isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue(),
@@ -113,7 +113,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Williams = fiche fondateur statique (vraie personne, pas une persona DB).
   if (slug === "williams") {
     const { contenu } = ficheDepuisWilliams();
-    // F1 allumé : titre et description v8 ; éteint : ceux d'aujourd'hui.
+    // F1 allumé : titre et description du fondateur ; éteint : ceux d'aujourd'hui.
     const v2 = await chargerPageFondateurV2();
     const titre = v2 ? FONDATEUR_V8.titreSeo : contenu.titreSeo;
     const meta = await buildProductMetadata({
@@ -246,13 +246,23 @@ export default async function PublicAuthorPage({ params }: Props) {
     // autre personne. Un seul élément, partagé par les deux gabarits (garde `infographies-pose-pages`).
     const infographies = <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />;
 
-    // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit FONDATEUR v8 ; éteint, rien ne change.
+    // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
     if (v2) {
       return (
         <>
           {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
+          {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: FOUNDER.fullName },
+              ]}
+            />
+          </Container>
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
           <TransparenceIaAuteur />
           {infographies}

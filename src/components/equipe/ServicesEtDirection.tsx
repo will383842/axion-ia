@@ -25,10 +25,13 @@ const LIEN =
 export function ServicesEtDirection({
   v2,
   ville,
+  surPageFondateur = false,
 }: {
   v2?: Pick<ContenuV2, "regionNom" | "regionSlug" | "villeIndexee"> | undefined;
   /** Nom de la ville, seulement si la personne a choisi de l'afficher. */
   ville?: string | undefined;
+  /** Page du fondateur : la carte « Qui dirige » n'y renvoie pas à la page où elle se trouve. */
+  surPageFondateur?: boolean;
 }) {
   const services = IDS_SERVICES.map((id) => PRESTATIONS_NAV.find((p) => p.id === id)).filter(
     (p): p is NonNullable<typeof p> => p !== undefined,
@@ -103,7 +106,7 @@ export function ServicesEtDirection({
           Qui dirige Axion-IA.com
         </h2>
         <div className="mt-8">
-          <BlocQuiDirige />
+          <BlocQuiDirige surPageFondateur={surPageFondateur} />
         </div>
       </Container>
     </section>

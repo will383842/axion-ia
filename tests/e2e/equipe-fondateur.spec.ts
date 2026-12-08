@@ -1,9 +1,9 @@
-// PAGE FONDATEUR v8 (F1, lot L3), COMME UN VISITEUR DANS UN NAVIGATEUR.
+// PAGE FONDATEUR sur le gabarit collaborateur (F1, lot L3), COMME UN VISITEUR DANS UN NAVIGATEUR.
 // DONNÉES ENTIÈREMENT FICTIVES sur une base d'essai — aucune requête vers la production.
 //
 //   interrupteur `equipe.page_fondateur_v2` allumé, AUCUN contenu fourni → page 200, H1, indexable,
 //   aucun bloc vide ni « à fournir » ; un parcours (fictif) posé dans `equipe.fondateur.contenu`
-//   → la frise s'affiche après revalidation ; 360 / 1280 / 2560 px sans débordement ;
+//   → la section « parcours » s'affiche après revalidation ; 360 / 1280 / 2560 px sans débordement ;
 //   la FAQ s'ouvre sans JavaScript (`<details>`).
 //
 // L'écran console de saisie (lot L2, `pc/f-fondateur-ssot`) n'est pas encore fusionné : le parcours
@@ -83,7 +83,7 @@ async function sansDebordement(page: Page): Promise<void> {
   expect(deborde, "aucun débordement horizontal").toBe(false);
 }
 
-test.describe("page fondateur v8 (interrupteur allumé)", () => {
+test.describe("page fondateur (interrupteur allumé)", () => {
   test.describe.configure({ mode: "serial", timeout: 240_000 });
 
   test.beforeAll(async () => {
@@ -110,7 +110,7 @@ test.describe("page fondateur v8 (interrupteur allumé)", () => {
     request,
   }) => {
     test.skip(!baseJoignable, "Base d'essai injoignable.");
-    const servie = await attendrePage(request, 'data-gabarit="fondateur"');
+    const servie = await attendrePage(request, 'data-gabarit="collaborateur"');
     test.skip(
       !servie,
       "Page v8 non servie : cache ISR déjà rempli et REVALIDATE_SECRET absent (poser le secret des deux côtés).",
@@ -118,9 +118,7 @@ test.describe("page fondateur v8 (interrupteur allumé)", () => {
 
     const reponse = await page.goto(CHEMIN, { waitUntil: "domcontentloaded" });
     expect(reponse?.status()).toBe(200);
-    await expect(page.locator("h1")).toHaveText(
-      /Axion-IA\.com\s*Une équipe dirigée par Williams Jullin/,
-    );
+    await expect(page.locator("h1")).toHaveText(/Williams Jullin, fondateur d’Axion-IA\.com/);
     const robots = (await page.locator('meta[name="robots"]').getAttribute("content")) ?? "";
     expect(robots).not.toMatch(/noindex/);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
@@ -128,22 +126,23 @@ test.describe("page fondateur v8 (interrupteur allumé)", () => {
       /\/fr\/equipe\/williams$/,
     );
 
-    const racine = page.locator('[data-gabarit="fondateur"]');
-    for (const bloc of ["parcours", "declic", "citations", "refus", "cas", "effectifs"]) {
-      await expect(racine.locator(`[data-bloc="${bloc}"]`), bloc).toHaveCount(0);
+    const racine = page.locator('[data-gabarit="collaborateur"]');
+    // Parcours et déclic non fournis : leurs sections n'existent pas (jamais un texte provisoire).
+    for (const id of ["parcours", "chemin-ia"]) {
+      await expect(racine.locator(`section#${id}`), id).toHaveCount(0);
     }
-    await expect(racine).not.toContainText(/à fournir/i);
+    await expect(racine).not.toContainText(/à fournir|provisoire/i);
     // Aucune section vide : chacune porte un titre et du texte.
     const textes = await racine
-      .locator("section[data-bloc]")
+      .locator("section[aria-labelledby]")
       .evaluateAll((s) => s.map((e) => (e.textContent ?? "").trim().length));
-    expect(textes.length).toBeGreaterThanOrEqual(8);
+    expect(textes.length).toBeGreaterThanOrEqual(6);
     for (const n of textes) expect(n).toBeGreaterThan(10);
     // Aucun script dans le gabarit (aucun composant client propre à la page).
     await expect(racine.locator("script")).toHaveCount(0);
 
     // FAQ : `<details>` natif, s'ouvre au clic.
-    const premiere = racine.locator('[data-bloc="faq"] details').first();
+    const premiere = racine.locator("#faq details").first();
     await premiere.locator("summary").click();
     await expect(premiere).toHaveAttribute("open", "");
 
@@ -156,7 +155,10 @@ test.describe("page fondateur v8 (interrupteur allumé)", () => {
 
   test("largeurs 360, 1280, 2560 px : aucun débordement", async ({ page, request }) => {
     test.skip(!baseJoignable, "Base d'essai injoignable.");
-    test.skip(!(await attendrePage(request, 'data-gabarit="fondateur"')), "Page v8 non servie.");
+    test.skip(
+      !(await attendrePage(request, 'data-gabarit="collaborateur"')),
+      "Page v8 non servie.",
+    );
     for (const width of [360, 1280, 2560]) {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(CHEMIN, { waitUntil: "domcontentloaded" });
@@ -177,7 +179,7 @@ test.describe("page fondateur v8 (interrupteur allumé)", () => {
       "Page non revalidée : REVALIDATE_SECRET absent.",
     );
     await page.goto(CHEMIN, { waitUntil: "domcontentloaded" });
-    const etapes = page.locator('[data-bloc="parcours"] ol > li');
+    const etapes = page.locator("#parcours h4");
     await expect(etapes).toHaveCount(2);
     await expect(etapes.nth(0)).toContainText("E2E-FONCTION-1");
   });

@@ -29,7 +29,13 @@ export function PiedFiche({
 }: {
   liens?: ReadonlyArray<LienFiche> | undefined;
   /** Fiche v2 (GAB-9) : trois liens fixes, lien discret de réseau, ligne légale du statut. */
-  v2?: { region?: { slug: string; nom: string } | undefined } | undefined;
+  v2?:
+    | {
+        region?: { slug: string; nom: string } | undefined;
+        /** Page du fondateur : le lien discret invite à rejoindre « l'équipe », sans le mot « réseau ». */
+        fondateur?: boolean | undefined;
+      }
+    | undefined;
 }) {
   if (v2) {
     return (
@@ -59,7 +65,9 @@ export function PiedFiche({
           </ul>
           <p className="mt-4">
             <Link href={"/devenir-commercial-ia" as never} className={LIEN_DISCRET}>
-              Rejoindre le réseau Axion-IA.com
+              {v2.fondateur
+                ? "Rejoindre l'équipe Axion-IA.com"
+                : "Rejoindre le réseau Axion-IA.com"}
             </Link>
           </p>
           <p className="text-fg-muted mt-6 text-xs">{LIGNE_STATUT}</p>

@@ -4,7 +4,7 @@
  *
  *  - ÉTEINT (défaut) : le rendu est OCTET POUR OCTET celui d'avant le lot (même arbre que
  *    l'ancienne branche williams, reconstruite ici), et les métadonnées ne bougent pas ;
- *  - ALLUMÉ : gabarit FONDATEUR v8, un seul `@graph` (Person, ProfilePage, Organization,
+ *  - ALLUMÉ : gabarit collaborateur (données de Williams), un seul `@graph` (Person, ProfilePage, Organization,
  *    BreadcrumbList, FAQPage), titre et description v8.
  */
 import type { ReactNode } from "react";
@@ -133,7 +133,7 @@ describe("interrupteur ÉTEINT : comportement actuel inchangé", () => {
   it("le rendu est identique à l'arbre d'avant le lot", async () => {
     const html = await rendreRoute();
     expect(html).toBe(await rendreAvantLeLot());
-    expect(html).not.toContain('data-gabarit="fondateur"');
+    expect(html).not.toContain('data-gabarit="collaborateur"');
   });
 
   it("les métadonnées gardent le titre actuel", async () => {
@@ -142,11 +142,12 @@ describe("interrupteur ÉTEINT : comportement actuel inchangé", () => {
   });
 });
 
-describe("interrupteur ALLUMÉ : page fondateur v8", () => {
-  it("gabarit FONDATEUR, un seul @graph aux cinq nœuds, transparence et infographies gardées", async () => {
+describe("interrupteur ALLUMÉ : page fondateur sur le gabarit collaborateur", () => {
+  it("gabarit collaborateur, un seul @graph aux cinq nœuds, transparence et infographies gardées", async () => {
     etat.actif = true;
     const html = await rendreRoute();
-    expect(html).toContain('data-gabarit="fondateur"');
+    expect(html).toContain('data-gabarit="collaborateur"');
+    expect(html).toContain("Williams Jullin, fondateur d’Axion-IA.com");
     expect(html.match(/application\/ld\+json/g)).toHaveLength(1);
     expect(graphe(html).map((n) => n["@type"])).toEqual([
       "Person",
@@ -158,7 +159,7 @@ describe("interrupteur ALLUMÉ : page fondateur v8", () => {
     expect(html).toContain('data-stub-infographies="/fr/equipe/williams"');
   });
 
-  it("titre et description v8, canonique inchangée, indexable", async () => {
+  it("titre et description du fondateur, canonique inchangée, indexable", async () => {
     etat.actif = true;
     const meta = await generateMetadata({ params });
     expect(meta.title).toEqual({ absolute: "Williams Jullin, fondateur d’Axion-IA.com" });

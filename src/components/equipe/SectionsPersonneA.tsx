@@ -87,7 +87,11 @@ export function SectionsPersonneA({ personne, v2 }: { personne: PersonneA; v2: C
     presentation: () => {
       if (!v2.presentation) return null;
       const lignes: Array<[string, string]> = [
-        ["Rôle", `${accord === "f" ? "Collaboratrice" : "Collaborateur"} du réseau Axion-IA.com`],
+        [
+          "Rôle",
+          v2.affichage?.role ??
+            `${accord === "f" ? "Collaboratrice" : "Collaborateur"} du réseau Axion-IA.com`,
+        ],
       ];
       if (lieu) lignes.push(["Lieu", lieu]);
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);

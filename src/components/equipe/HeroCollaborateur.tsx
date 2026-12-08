@@ -37,10 +37,10 @@ export function HeroCollaborateur({
   chiffres?: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
   pastillesDetaillees?: ReadonlyArray<{ libelle: string; icone?: string }>;
 }) {
-  // Collaborateur du réseau (réponses v2) : haut de page de GAB-2 ; les autres fiches, Williams compris,
-  // gardent le rendu historique.
-  const v2 = fiche.categorie === "apporteur" ? contenu.v2 : undefined;
-  const titre = v2 ? titreFiche(fiche) : "";
+  // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
+  // fiches gardent le rendu historique.
+  const v2 = contenu.v2;
+  const titre = v2 ? (v2.affichage?.titre ?? titreFiche(fiche)) : "";
   const ORDRES = { 1: " order-1", 2: " order-2", 4: " order-4", 5: " order-5" } as const;
   const ordre = (n: keyof typeof ORDRES) => (v2 ? ORDRES[n] : "");
   // Dirigeant principal : le nom de famille en terracotta italique (deux mots exactement).
@@ -79,7 +79,9 @@ export function HeroCollaborateur({
             <span className={classesPastille}>
               <PastilleCategorie
                 categorie={fiche.categorie}
-                {...(v2 ? { libelle: libellePastille(fiche.accord) } : {})}
+                {...(v2
+                  ? { libelle: v2.affichage?.pastille ?? libellePastille(fiche.accord) }
+                  : {})}
               />
             </span>
             <div className={`lg:mt-5${ordre(2)}`}>

@@ -35,7 +35,7 @@ export function ActionsFiche({
   const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
-  if (fiche.categorie === "apporteur" && contenu.v2) {
+  if (contenu.v2) {
     const depuis = depuisEquipe(fiche.slug);
     return (
       <>

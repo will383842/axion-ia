@@ -130,9 +130,7 @@ export function ProfilCollaborateur({
           ? { pastillesDetaillees: contenu.pastillesDetaillees }
           : {})}
       />
-      {fiche.categorie === "apporteur" && contenu.v2 ? (
-        <RepereCollaborateur v2={contenu.v2} />
-      ) : null}
+      {contenu.v2 ? <RepereCollaborateur v2={contenu.v2} /> : null}
 
       <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
         <GrilleEnBref
@@ -272,7 +270,11 @@ export function ProfilCollaborateur({
       ) : null}
 
       {contenu.v2 ? (
-        <ServicesEtDirection v2={contenu.v2} {...(fiche.ville ? { ville: fiche.ville } : {})} />
+        <ServicesEtDirection
+          v2={contenu.v2}
+          {...(fiche.ville ? { ville: fiche.ville } : {})}
+          {...(fiche.estDirigeantPrincipal ? { surPageFondateur: true } : {})}
+        />
       ) : null}
 
       {v2 ? (
@@ -300,6 +302,7 @@ export function ProfilCollaborateur({
                 v2.regionSlug && v2.regionNom
                   ? { slug: v2.regionSlug, nom: v2.regionNom }
                   : undefined,
+              ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />
           <BarreContact>
