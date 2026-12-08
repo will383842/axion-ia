@@ -142,7 +142,8 @@ describe("page fondateur — avec contenus fournis", () => {
     const titre = Array.from(c.querySelectorAll("h2")).map((h) => h.textContent);
     expect(titre).toContain("Le parcours de Williams");
     const etapes = Array.from(c.querySelectorAll("#parcours h4")).map((h) => h.textContent);
-    expect(etapes).toEqual(["Fondateur et CEO d’Axion-IA.com", "FONCTION-A", "FONCTION-B"]);
+    expect(etapes).toEqual(["FONCTION-A", "FONCTION-B"]);
+    expect(c.querySelector("#parcours")?.textContent).toContain("Avec Axion-IA.com");
   });
 
   it("déclic fourni : il prolonge « Qui est Williams ? »", () => {

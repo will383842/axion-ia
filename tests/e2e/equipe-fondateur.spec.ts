@@ -180,9 +180,7 @@ test.describe("page fondateur (interrupteur allumé)", () => {
     );
     await page.goto(CHEMIN, { waitUntil: "domcontentloaded" });
     const etapes = page.locator("#parcours h4");
-    // L'entrée « CEO » de la maquette v10b précède les étapes fournies.
-    await expect(etapes).toHaveCount(3);
-    await expect(etapes.nth(0)).toContainText("Fondateur et CEO");
-    await expect(etapes.nth(1)).toContainText("E2E-FONCTION-1");
+    await expect(etapes).toHaveCount(2);
+    await expect(etapes.nth(0)).toContainText("E2E-FONCTION-1");
   });
 });

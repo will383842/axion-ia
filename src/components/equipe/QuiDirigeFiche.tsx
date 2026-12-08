@@ -22,7 +22,7 @@ export function QuiDirigeFiche({ surPageFondateur = false }: { surPageFondateur?
         width={240}
         height={240}
         sizes="120px"
-        alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA`}
+        alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
         loading="lazy"
       />
       <div>

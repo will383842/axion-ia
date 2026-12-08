@@ -72,10 +72,7 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
   if (!v2) return null;
   const prenom = "Williams";
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
-  const etapes = [
-    { periode: PARCOURS_CEO.periode, titre: PARCOURS_CEO.titre, texte: PARCOURS_CEO.texte },
-    ...v2.etapes.map((e) => ({ periode: e.periode, titre: e.texte, texte: "" })),
-  ];
+  const etapes = [...v2.etapes.map((e) => ({ periode: e.periode, titre: e.texte, texte: "" }))];
   const { cheminIa: _c, anneeArrivee: _a, ...reste } = v2;
   const quiEst = { ...reste, etapes: [], secteurs: [] };
   const citation = v2.citations[0];
@@ -217,6 +214,10 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
                   </li>
                 ))}
               </ol>
+              <h3>Avec Axion-IA.com</h3>
+              <p data-origine="personne">
+                {PARCOURS_CEO.titre}. {PARCOURS_CEO.texte}
+              </p>
             </div>
             {citation ? (
               <div className="ap inc rv">
@@ -277,7 +278,6 @@ export function FicheWilliams({ fiche, contenu }: { fiche: FichePublique; conten
               </li>
             ))}
           </ul>
-          <p className="chap">{ZONE_WILLIAMS.chapeau}</p>
           <div className="zl">
             {ZONE_WILLIAMS.liens.map((l) => (
               <Link key={l.href} href={l.href as never}>

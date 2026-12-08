@@ -355,7 +355,7 @@ export function ProfilCollaborateur({
           regions={nomsRegions()}
           villes={villes}
           {...(presence.phraseLieu ? { phraseLieu: presence.phraseLieu } : {})}
-          lienIndex={{ href: "/implantations", libelle: "Toutes les implantations d'Axion-IA" }}
+          lienIndex={{ href: "/implantations", libelle: "Toutes les implantations d'Axion-IA.com" }}
         />
       ) : null}
 

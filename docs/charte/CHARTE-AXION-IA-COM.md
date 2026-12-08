@@ -205,6 +205,18 @@ Toujours **avec une forme et un libellé** (WCAG 1.4.1), jamais seules.
 
 Le rôle ne colore **jamais** le fond d'une carte de personne : il colore la pastille, le point sur la carte et la tuile de groupe.
 
+### 5.3 bis Jetons de la fiche collaborateur v4 (décision de Will, 08/12/2026)
+
+Maquettes v4 validées le 05/12/2026 ; décision de Will du 08/12/2026. Décor de la carte des membres et fiche ouverte d'un point de carte. Le texte est toujours posé en `--color-fg` (`#1a1815`) ou `--color-ink` (`#14100e`) dessus, jamais en blanc ni en couleur de marque.
+
+| Jeton                          | Code      | Usage                                     | `#1a1815` dessus | `#14100e` dessus |
+| ------------------------------ | --------- | ----------------------------------------- | ---------------- | ---------------- |
+| `--color-carte-creme`          | `#fff4dc` | fond de la fiche ouverte d'un point       | **16,22:1**      | **17,32:1**      |
+| `--color-role-carte-formateur` | `#ff4d5e` | losange « formateur » (décor, avec forme) | **5,46:1**       | **5,83:1**       |
+| `--color-role-carte-equipe`    | `#e6b52e` | étoile « équipe » (décor, avec forme)     | **9,29:1**       | **9,92:1**       |
+
+Les deux couleurs de rôle restent des décors : forme et libellé les accompagnent (WCAG 1.4.1).
+
 ### 5.4 Contrastes mesurés (WCAG 2.x)
 
 Seuils : **4,5:1** texte courant ; **3:1** texte de 24 px et plus (19 px en gras) et icônes.
