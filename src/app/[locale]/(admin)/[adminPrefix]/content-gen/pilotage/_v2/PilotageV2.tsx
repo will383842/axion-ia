@@ -42,6 +42,8 @@ import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { RequeteProspect } from "./RequeteProspect";
+import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { Depenses, type DonneesDepenses } from "./Depenses";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
@@ -487,6 +489,8 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
+  readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
   /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
@@ -560,6 +564,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  requeteProspect = null,
   opportunitesValeur,
   voitLArgent = false,
   resultat,
@@ -667,6 +672,16 @@ export function PilotageV2({
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} />
+          </Section>
+          <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
+            {prospectsAutorise ? (
+              <RequeteProspect donnees={requeteProspect} />
+            ) : (
+              <AdminEmptyState
+                title="Réservé aux administrateurs"
+                description="Les recherches qui amènent des demandes de contact ne sont visibles que par les administrateurs."
+              />
+            )}
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />

@@ -11,6 +11,7 @@ import {
   chargerAujourdhui,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerRequeteProspect,
   chargerOpportunitesValeur,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
@@ -91,6 +92,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
+  const requeteProspect =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    (acces.role === "super_admin" || acces.role === "admin")
+      ? await chargerRequeteProspect().catch(() => null)
+      : null;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -139,6 +147,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
