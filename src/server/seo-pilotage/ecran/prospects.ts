@@ -200,6 +200,13 @@ async function lireRendezVous(
       r.total,
       r.parCanal.map((c) => c.nombre),
     );
+    // `parPage` partitionne le MÊME total (pages + « Non attribué ») : on protège la partition
+    // complète AVANT de retirer les pages privées et de couper au top, sinon une ligne visible
+    // permet de déduire la case masquée par soustraction.
+    const gp = protegerGroupe(
+      r.total,
+      r.parPage.map((p) => p.nombre),
+    );
     return {
       statut: "ok",
       total: g.total,
@@ -208,9 +215,9 @@ async function lireRendezVous(
         nombre: g.cases[i] ?? "masque",
       })),
       parPage: r.parPage
+        .map((p, i) => ({ page: p.page, nombre: gp.cases[i] ?? ("masque" as const) }))
         .filter((p) => p.page === "non_attribue" || cheminArriveeEstPublic(p.page))
-        .slice(0, PAGES_AFFICHEES)
-        .map((p) => ({ page: p.page, nombre: proteger(p.nombre) })),
+        .slice(0, PAGES_AFFICHEES),
     };
   } catch {
     return { statut: "indisponible" };

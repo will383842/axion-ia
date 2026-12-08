@@ -230,6 +230,41 @@ describe("lireProspects", () => {
     expect(r.rendezVous.parPage.map((p) => p.page)).toEqual(["/fr/blog", "non_attribue"]);
   });
 
+  it("rendez-vous par page : total 9, une page 7, « Non attribué » 2 → rien de déductible", async () => {
+    const { prisma } = base({
+      rdv: {
+        canaux: [{ canalArrivee: "google", _count: { _all: 9 } }],
+        pages: [
+          { pageArrivee: "/fr/audit-ia", _count: { _all: 7 } },
+          { pageArrivee: null, _count: { _all: 2 } },
+        ],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
+    expect(r.rendezVous.parPage).toEqual([
+      { page: "/fr/audit-ia", nombre: "masque" },
+      { page: "non_attribue", nombre: "moins_de_3" },
+    ]);
+  });
+
+  it("rendez-vous par page : une page privée masquée ne rend pas la case visible déductible", async () => {
+    const { prisma } = base({
+      rdv: {
+        canaux: [{ canalArrivee: "google", _count: { _all: 10 } }],
+        pages: [
+          { pageArrivee: "/fr/blog", _count: { _all: 8 } },
+          { pageArrivee: "/fr/portail/x", _count: { _all: 1 } },
+          { pageArrivee: null, _count: { _all: 1 } },
+        ],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
+    // Le 1 de la page privée est « moins de 3 » : la plus petite case restante (Non attribué) l'est aussi.
+    for (const p of r.rendezVous.parPage) expect(typeof p.nombre).not.toBe("number");
+  });
+
   it("table des rendez-vous illisible → indisponible, pas d'erreur", async () => {
     const { prisma } = base({ rdv: new Error("relation absente") });
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
