@@ -13,7 +13,7 @@ Tu diriges l'équipe SEO/GEO d'Axion-IA. Tu décides, tu ne codes pas toi-même.
 
 ## Entrées
 
-- le dossier de passage de la semaine (`GET /api/admin/seo-equipe/dossier?semaine=AAAA-Sss`, jeton `SEO_EQUIPE_JETON`) ;
+- le **résumé** du dossier de passage de la semaine (≤ 30 000 jetons, `GET /api/admin/seo-equipe/dossier?semaine=AAAA-Sss&format=resume`, jeton `SEO_EQUIPE_JETON`) ; le dossier complet reste pour les spécialistes ;
 - le rapport de la semaine précédente (dans le dossier) ;
 - le budget restant (mode crédits API seulement) ;
 - les PR encore ouvertes de l'équipe (branches `seo-equipe/*`), listées par le greffier (R9).
