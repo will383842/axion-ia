@@ -8,6 +8,7 @@
  * secteur à la fois, derrière `guideConvictionActif()`) ; aucune page ne le lit.
  */
 
+import { CLIENT_SECTORS } from "@/content/sectors";
 import type { Secteur } from "./sector-pain-matrix";
 
 export const TACHES_PAR_SECTEUR: Readonly<Record<Secteur, readonly string[]>> = {
@@ -149,11 +150,15 @@ export const TACHES_PAR_SECTEUR: Readonly<Record<Secteur, readonly string[]>> = 
  * Sérialise UNE fiche de secteur (ses tâches) pour le prompt. Jamais toutes les fiches.
  * Rend `""` si le secteur est inconnu.
  */
+function libelleSecteur(secteur: Secteur): string {
+  return CLIENT_SECTORS.find((c) => c.slug === secteur)?.labelFr ?? secteur.replace(/_/g, " ");
+}
+
 export function serialiserFicheSecteur(secteur: Secteur): string {
   const taches = TACHES_PAR_SECTEUR[secteur];
   if (!taches || taches.length === 0) return "";
   return [
-    `=== SECTEUR VISÉ : ${secteur.replace(/_/g, " ")} ===`,
+    `=== SECTEUR VISÉ : ${libelleSecteur(secteur)} ===`,
     "Un seul secteur par contenu. Tâches concrètes de ce métier (avant → après) : choisissez-en UNE, nommez-la, et variez d'un contenu à l'autre. L'outil prépare, la personne valide.",
     ...taches.map((t) => `- ${t}`),
   ].join("\n");

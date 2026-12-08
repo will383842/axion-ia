@@ -33,7 +33,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "dirigeant-pme",
     libelle: "Dirigeant de PME",
     promesse:
-      "Piloter au lieu de subir ; une entreprise qui tourne mieux ; des décisions rapides sur des chiffres justes ; sortir de l'opérationnel.",
+      "Piloter au lieu de subir ; un fonctionnement plus clair ; des décisions appuyées sur des chiffres fiables ; sortir de l'opérationnel.",
     objections: [
       "Encore un consultant qui vend du vent.",
       "Mes équipes ne suivront pas.",
@@ -50,7 +50,7 @@ export const PUBLICS: readonly PublicCible[] = [
     accroches: [
       "Où partent les heures dans votre entreprise ? On vient le voir, service par service.",
       "Piloter au lieu de subir : une journée dans vos locaux pour savoir où l'IA rapporte.",
-      "Vos équipes passent leurs lundis à ressaisir. Une journée suffit pour savoir ce qui peut changer.",
+      "Vos équipes passent leurs lundis à ressaisir. Une journée permet de voir ce qui peut changer.",
     ],
   },
   {
@@ -138,7 +138,7 @@ export const PUBLICS: readonly PublicCible[] = [
       "tout gain annoncé",
     ],
     accroches: [
-      "Un service, une journée, un plan d'action : commencer là où ça rapporte.",
+      "Un service, une journée, un plan d'action : commencer là où c'est le plus utile.",
       "Avant un projet d'entreprise, une journée sur un site pour savoir où sont les heures.",
     ],
   },
@@ -146,7 +146,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "drh",
     libelle: "DRH, RH, responsable formation",
     promesse:
-      "Des équipes qui montent en compétences et adoptent l'IA sans peur ; moins de tâches répétitives ; des salariés qui restent.",
+      "Des équipes qui montent en compétences et adoptent l'IA sans peur ; moins de tâches répétitives .",
     objections: [
       "Encore une formation IA générique.",
       "Comment je prouve que ça a servi ?",
@@ -261,7 +261,9 @@ export const PUBLICS: readonly PublicCible[] = [
       "Plus de temps pour les idées, moins pour les déclinaisons (publications, fiches, lettres d'information).",
     objections: ["Tout le monde écrit pareil avec l'IA.", "Et le droit d'auteur ?"],
     aEviter: ["« l'IA remplace l'agence »", "toute promesse de visibilité annoncée"],
-    accroches: ["Votre ton de marque, appris par l'outil ; les déclinaisons relues par vous."],
+    accroches: [
+      "Votre ton de marque, donné à l'outil en consigne ; les déclinaisons relues par vous.",
+    ],
   },
   {
     id: "directeur-operations-production",
@@ -503,7 +505,7 @@ export const PUBLICS: readonly PublicCible[] = [
       "nommer un client, un groupe ou un secteur « déjà livré »",
     ],
     accroches: [
-      "Un site, une journée, un plan d'action : commencer là où ça rapporte, avant le projet groupe.",
+      "Un site, une journée, un plan d'action : commencer là où c'est le plus utile, avant le projet groupe.",
       "Vos équipes testent déjà l'IA chacune de leur côté : des règles communes, écrites avec elles, sur leurs propres dossiers.",
       "La direction métier garde la main : l'outil prépare, l'équipe valide.",
     ],
@@ -620,7 +622,7 @@ export function serialiserFichePublic(p: PublicCible): string {
   return [
     `=== PUBLIC VISÉ : ${p.libelle} ===`,
     "Un seul public par contenu : parlez-lui avec ses mots, en le vouvoyant.",
-    `PROMESSE À PORTER : ${p.promesse}`,
+    `CE QUE CE PUBLIC CHERCHE (à évoquer, jamais à promettre) : ${p.promesse}`,
     `OBJECTIONS QU'IL SE FAIT : ${p.objections.join(" · ")}`,
     `À ÉVITER AVEC LUI : ${p.aEviter.join(" ; ")}`,
     `POINTS DE DÉPART D'ACCROCHE (à ne jamais recopier) : ${p.accroches.map((a) => `« ${a} »`).join(" · ")}`,

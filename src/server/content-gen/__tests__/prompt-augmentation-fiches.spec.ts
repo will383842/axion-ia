@@ -1,8 +1,10 @@
 // @vitest-environment node
 /**
  * Fiches de public et de secteur dans le bloc 1 de l'augmentation de prompt, derrière
- * `CONTENU_GUIDE_CONVICTION_V1` : éteint = sortie identique à l'actuelle ; allumé = la fiche du
- * public et UNE seule fiche de secteur, présentes une seule fois.
+ * `CONTENU_GUIDE_CONVICTION_V1` (allumé en production ; le bloc n'est pas limité au profil
+ * commercial) : interrupteur éteint = sortie identique à l'actuelle ; allumé = la fiche du public
+ * et UNE seule fiche de secteur, présentes une seule fois. La fiche de secteur ne contient aucun
+ * prix. La fiche de public n'est pas encore transmise par le worker (`targetPublic` non passé).
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { buildPh3PromptAugmentation, type Ph3AugmentationInput } from "../prompt-augmentation";
@@ -99,7 +101,7 @@ describe("guide de conviction allumé : fiches présentes une seule fois", () =>
   it("un secteur de ville se rattache à sa page : une seule fiche de secteur", () => {
     const s = buildPh3PromptAugmentation({ ...AVEC_PUBLIC, targetSecteur: "tourisme" });
     expect(s.match(/=== SECTEUR VISÉ/g)).toHaveLength(1);
-    expect(s).toContain("restauration hotellerie");
+    expect(s).toContain("Restauration & hôtellerie");
   });
 
   it("un secteur sans page n'ajoute aucune fiche de secteur", () => {

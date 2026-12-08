@@ -72,9 +72,12 @@ export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string 
     }
   }
 
-  // 3. Guide de conviction (derrière `CONTENU_GUIDE_CONVICTION_V1`, éteint par défaut) :
+  // 3. Guide de conviction (derrière `CONTENU_GUIDE_CONVICTION_V1`, allumé en production) :
   //    la fiche du public visé et UNE SEULE fiche de secteur, jamais la liste entière.
-  //    Éteint : rien n'est ajouté, la sortie est identique à l'existant.
+  //    Le bloc n'est pas limité au profil commercial. La fiche de secteur ne contient aucun
+  //    prix. La fiche de public n'est pas encore transmise par le worker (`targetPublic` n'y
+  //    est pas passé) : seule la fiche de secteur sort aujourd'hui en production.
+  //    Interrupteur éteint : rien n'est ajouté, la sortie est identique à l'existant.
   if (guideConvictionActif()) {
     const fichePublic = input.targetPublic ? getPublic(input.targetPublic) : undefined;
     if (fichePublic) parts.push(serialiserFichePublic(fichePublic));

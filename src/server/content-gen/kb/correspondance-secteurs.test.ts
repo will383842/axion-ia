@@ -33,23 +33,44 @@ describe("correspondance des secteurs", () => {
     }
   });
 
-  it("seuls les secteurs sans page valent null", () => {
+  it("seuls les secteurs sans page ou d'un autre métier valent null", () => {
     const nuls = Object.entries(SECTEUR_PAGE_DES_USAGES)
       .filter(([, s]) => s === null)
       .map(([u]) => u)
       .sort();
-    expect(nuls).toEqual(["agriculture-elevage", "associations", "viticulture"]);
+    expect(nuls).toEqual(
+      [
+        "agriculture-elevage",
+        "associations",
+        "viticulture",
+        "banque-finance",
+        "assurance",
+        "it-numerique",
+        "logiciel-edition",
+        "cybersecurite",
+        "jeu-video",
+        "audiovisuel",
+        "formation-enseignement",
+        "recherche",
+        "defense",
+        "aeronautique",
+        "energie",
+      ].sort(),
+    );
   });
 
   it("secteurDePage rend null pour un secteur inconnu", () => {
     expect(secteurDePage("inconnu")).toBeNull();
     expect(secteurDePage("tourisme")).toBe("restauration_hotellerie");
+    expect(secteurDePage("constructor")).toBeNull();
+    expect(secteurDePage("toString")).toBeNull();
   });
 
-  it("chaque secteur de page est atteint par au moins un secteur de ville (sauf RH)", () => {
+  it("chaque secteur de page est atteint par au moins un secteur de ville (sauf RH et comptabilité)", () => {
     const atteints = new Set(Object.values(SECTEUR_PAGE_DES_USAGES));
     for (const s of CLIENT_SECTORS) {
-      if (s.slug === "rh_recrutement") continue; // aucun secteur de ville n'y mène
+      // Aucun secteur de ville n'y mène : leur métier n'est pas celui de ces pages.
+      if (s.slug === "rh_recrutement" || s.slug === "comptabilite_finance") continue;
       expect(atteints.has(s.slug), s.slug).toBe(true);
     }
   });

@@ -36,4 +36,11 @@ describe("tâches par secteur", () => {
     expect(s.match(/=== SECTEUR VISÉ/g)).toHaveLength(1);
     expect(s).toContain("- ");
   });
+
+  it("le titre porte le libellé accentué du secteur, pas son slug", () => {
+    expect(serialiserFicheSecteur("sante_medecine")).toContain(
+      "=== SECTEUR VISÉ : Santé & médecine ===",
+    );
+    expect(serialiserFicheSecteur("sante_medecine")).not.toContain("sante medecine");
+  });
 });

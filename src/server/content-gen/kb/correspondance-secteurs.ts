@@ -16,8 +16,8 @@ import type { Secteur } from "./sector-pain-matrix";
 
 export const SECTEUR_PAGE_DES_USAGES: Readonly<Record<SecteurUsage, Secteur | null>> = {
   // Comptabilité & finance
-  "banque-finance": "comptabilite_finance",
-  assurance: "comptabilite_finance",
+  "banque-finance": null,
+  assurance: null,
   // BTP & immobilier
   "construction-batiment": "btp_immobilier",
   immobilier: "btp_immobilier",
@@ -38,13 +38,13 @@ export const SECTEUR_PAGE_DES_USAGES: Readonly<Record<SecteurUsage, Secteur | nu
   "industrie-manufacturiere": "industrie_logistique",
   "mecanique-precision": "industrie_logistique",
   automobile: "industrie_logistique",
-  aeronautique: "industrie_logistique",
-  defense: "industrie_logistique",
+  aeronautique: null,
+  defense: null,
   chimie: "industrie_logistique",
   textile: "industrie_logistique",
   horlogerie: "industrie_logistique",
   "porcelaine-ceramique": "industrie_logistique",
-  energie: "industrie_logistique",
+  energie: null,
   environnement: "industrie_logistique",
   bioeconomie: "industrie_logistique",
   agroalimentaire: "industrie_logistique",
@@ -57,17 +57,17 @@ export const SECTEUR_PAGE_DES_USAGES: Readonly<Record<SecteurUsage, Secteur | nu
   "services-aux-entreprises": "artisanat_services",
   conseil: "artisanat_services",
   "communication-medias": "artisanat_services",
-  audiovisuel: "artisanat_services",
-  "jeu-video": "artisanat_services",
+  audiovisuel: null,
+  "jeu-video": null,
   "arts-creatif-design": "artisanat_services",
-  "it-numerique": "artisanat_services",
-  "logiciel-edition": "artisanat_services",
-  cybersecurite: "artisanat_services",
+  "it-numerique": null,
+  "logiciel-edition": null,
+  cybersecurite: null,
   // Collectivités & secteur public
   "administration-publique": "collectivites_public",
-  "formation-enseignement": "collectivites_public",
-  recherche: "collectivites_public",
-  // Aucune page secteur sur le site
+  "formation-enseignement": null,
+  recherche: null,
+  // Aucune page secteur sur le site, ou métier trop éloigné de celui de la page voisine
   viticulture: null,
   "agriculture-elevage": null,
   associations: null,
@@ -78,7 +78,6 @@ export const SECTEUR_PAGE_DES_USAGES: Readonly<Record<SecteurUsage, Secteur | nu
  * il en a une. Sert à vérifier la cohérence avec les `kbSectorTags` de `src/content/sectors.ts`.
  */
 export const ETIQUETTE_KB_DES_USAGES: Readonly<Partial<Record<SecteurUsage, string>>> = {
-  "banque-finance": "banque-finance",
   "construction-batiment": "construction-btp",
   immobilier: "immobilier-pro",
   tourisme: "tourisme-affaires",
@@ -90,12 +89,12 @@ export const ETIQUETTE_KB_DES_USAGES: Readonly<Partial<Record<SecteurUsage, stri
   logistique: "logistique-supply-chain",
   conseil: "conseil-affaires",
   "administration-publique": "administration-publique",
-  "formation-enseignement": "enseignement-recherche",
-  recherche: "enseignement-recherche",
 };
 
-/** Étiquettes de la base de connaissances qui n'existent dans aucune liste de villes. */
+/** Étiquettes de la base de connaissances sans secteur de ville rattaché à une page. */
 export const ETIQUETTES_KB_SANS_VILLE: Readonly<Record<string, Secteur>> = {
+  "banque-finance": "comptabilite_finance",
+  "enseignement-recherche": "collectivites_public",
   "dispositifs-medicaux": "sante_medecine",
   "cosmetique-beaute": "commerce_retail",
   "distribution-grande-conso": "commerce_retail",
@@ -106,7 +105,6 @@ export const ETIQUETTES_KB_PARTAGEES: ReadonlySet<string> = new Set(["conseil-af
 
 /** Secteur de page d'un secteur de ville (`null` : aucune page, ou secteur inconnu). */
 export function secteurDePage(usage: string): Secteur | null {
-  return (
-    (SECTEUR_PAGE_DES_USAGES as Readonly<Record<string, Secteur | null | undefined>>)[usage] ?? null
-  );
+  if (!Object.prototype.hasOwnProperty.call(SECTEUR_PAGE_DES_USAGES, usage)) return null;
+  return SECTEUR_PAGE_DES_USAGES[usage as SecteurUsage];
 }
