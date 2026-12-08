@@ -14,7 +14,28 @@ export interface LigneInterdiction {
   readonly motifLevee: string | null;
 }
 
-export type ResultatInterdiction = { ok: true; id?: string } | { ok: false; error: string };
+/** Ce qu'a donné l'annulation des rendez-vous à venir demandée avec l'interdiction. */
+export interface ResumeAnnulation {
+  /** Rendez-vous actifs à venir trouvés pour l'adresse. */
+  readonly trouves: number;
+  readonly annules: number;
+  /** Raison de l'échec (sans adresse), ou `null` si tout est passé. */
+  readonly echec: string | null;
+}
+
+export type ResultatInterdiction =
+  { ok: true; id?: string; annulation?: ResumeAnnulation } | { ok: false; error: string };
+
+/** La phrase affichée après l'interdiction. */
+export function messageAnnulation(a: ResumeAnnulation | undefined): string {
+  if (!a) return "";
+  if (a.echec) {
+    const fait = a.annules > 0 ? `${a.annules} annulé${a.annules > 1 ? "s" : ""}, mais ` : "";
+    return `Rendez-vous à venir : ${fait}impossible d'annuler la suite : ${a.echec}`;
+  }
+  if (a.annules === 0) return "Aucun rendez-vous à venir à annuler.";
+  return `${a.annules} rendez-vous annulé${a.annules > 1 ? "s" : ""}.`;
+}
 
 export type ResultatListe =
   | { ok: true; lignes: LigneInterdiction[]; actives: number; levees: number }

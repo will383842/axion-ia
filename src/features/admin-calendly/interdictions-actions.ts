@@ -17,6 +17,7 @@ import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { journaliser } from "@/server/journal/journaliser";
 import { normaliserEmail } from "@/server/calendly/emails-bloques";
+import { annulerRendezVousAVenir as annulerRendezVousAVenirDe } from "@/server/calendly/annuler-a-venir";
 import { peutInterdireReservation, peutVoirLesAppels } from "./acces";
 import {
   masquerAdresse,
@@ -36,6 +37,8 @@ function masquerAdressesDuMotif(motif: string): string {
 
 const MSG_ECRITURE =
   "Droits insuffisants : seuls les administrateurs peuvent interdire une adresse.";
+const MSG_SOUS_CONTRAT =
+  "Cette personne est apporteur sous contrat : on n'interdit pas une adresse liée à un contrat.";
 const MSG_LECTURE = "Droits insuffisants pour consulter les adresses interdites.";
 
 type Session = { userId: string; role: string | null };
@@ -66,6 +69,7 @@ const emailSchema = z
 export async function interdireAdresseAction(
   email: string,
   motif: string,
+  annulerRendezVousAVenir: boolean = false,
 ): Promise<ResultatInterdiction> {
   const s = await session();
   if (!s || !peutInterdireReservation(s.role)) return { ok: false, error: MSG_ECRITURE };
@@ -80,6 +84,17 @@ export async function interdireAdresseAction(
 
   const DEJA = "Cette adresse (ou une de ses écritures équivalentes) est déjà interdite.";
   try {
+    // Garde serveur : une personne sous contrat (apporteur du réseau) ne s'interdit pas d'ici.
+    // Les deux empreintes : celle de la saisie telle quelle (colonne du dossier) et la normalisée.
+    const empreintesDossier = [
+      ...new Set([hashEmailForLookup(e.data), empreinte].filter((h): h is string => !!h)),
+    ];
+    const sousContrat = await prisma.apporteurReseau.findFirst({
+      where: { emailHash: { in: empreintesDossier } },
+      select: { id: true },
+    });
+    if (sousContrat) return { ok: false, error: MSG_SOUS_CONTRAT };
+
     const existante = await prisma.interdictionReservation.findFirst({
       where: { emailHash: empreinte, leveLe: null },
       select: { id: true },
@@ -103,7 +118,22 @@ export async function interdireAdresseAction(
       session: { userId: s.userId },
     });
     revalider();
-    return { ok: true, id: ligne.id };
+    if (!annulerRendezVousAVenir) return { ok: true, id: ligne.id };
+
+    // L'interdiction est déjà enregistrée : rien ici ne peut plus la défaire.
+    const annulation = await annulerRendezVousAVenirDe(empreinte);
+    try {
+      await journaliser(prisma, {
+        action: "calendly.interdiction.annuler-rdv",
+        targetType: "interdiction_reservation",
+        targetId: ligne.id,
+        changes: { trouves: annulation.trouves, annules: annulation.annules },
+        session: { userId: s.userId },
+      });
+    } catch {
+      // Le journal de l'annulation ne doit pas masquer le résultat.
+    }
+    return { ok: true, id: ligne.id, annulation };
   } catch (err) {
     // Index unique partiel : deux gestes simultanés sur la même adresse.
     if ((err as { code?: string } | null)?.code === "P2002") return { ok: false, error: DEJA };

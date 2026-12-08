@@ -22,6 +22,19 @@ type Ligne = {
 let table: Ligne[] = [];
 const journal: Array<Record<string, unknown>> = [];
 const deleteMock = vi.fn();
+// Dossiers du réseau (empreintes) et rendez-vous Calendly de la base simulée.
+let apporteurs: string[] = [];
+let evenements: Array<{
+  id: string;
+  eventUri: string;
+  inviteeEmail: string;
+  notes: string | null;
+}> = [];
+const majEvenement = vi.fn(async (_: unknown) => ({}));
+const annulerMock = vi.fn();
+vi.mock("@/server/calendly/annulation", () => ({
+  annulerRendezVous: (...a: unknown[]) => annulerMock(...a),
+}));
 
 function ou(l: Ligne, where: Record<string, unknown>): boolean {
   if (where.id !== undefined && l.id !== where.id) return false;
@@ -76,6 +89,14 @@ vi.mock("@/lib/prisma", () => ({
       delete: deleteMock,
       deleteMany: deleteMock,
     },
+    apporteurReseau: {
+      findFirst: async ({ where }: { where: { emailHash: { in: string[] } } }) =>
+        apporteurs.some((h) => where.emailHash.in.includes(h)) ? { id: "dossier" } : null,
+    },
+    calendlyEvent: {
+      findMany: async () => evenements,
+      update: (arg: unknown) => majEvenement(arg),
+    },
     activityLog: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
         journal.push(data);
@@ -93,6 +114,8 @@ const adr = (local: string, fournisseur: string): string => `${local}@${fourniss
 
 beforeEach(() => {
   table = [];
+  apporteurs = [];
+  evenements = [];
   journal.length = 0;
   vi.clearAllMocks();
   authMock.mockResolvedValue(ADMIN);
@@ -173,6 +196,100 @@ describe("interdireAdresseAction", () => {
     expect(JSON.stringify(journal)).not.toContain("personne.test");
     expect(journal[0]).toMatchObject({ action: "calendly.interdiction.creer" });
     expect(JSON.stringify(journal[0]!.changes)).toContain("motif valable");
+  });
+});
+
+describe("interdireAdresseAction : apporteur sous contrat", () => {
+  it("refuse une adresse liée à un dossier du réseau, message clair, rien d'écrit", async () => {
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    apporteurs = [hashEmailForLookup(ADRESSE)!];
+    const r = await interdireAdresseAction(ADRESSE, "motif valable");
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("sous contrat");
+    expect(table).toHaveLength(0);
+    expect(journal).toHaveLength(0);
+  });
+
+  it("refuse aussi sous une écriture équivalente (points et +étiquette gmail)", async () => {
+    const { hashEmailForLookup } = await import("@/lib/security/email-hash");
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    apporteurs = [hashEmailForLookup(adr("jeandupont", "gmail"))!];
+    const r = await interdireAdresseAction(adr("Jean.Dupont+x", "gmail"), "motif valable");
+    expect(r.ok).toBe(false);
+    expect(table).toHaveLength(0);
+  });
+});
+
+describe("interdireAdresseAction : annuler les rendez-vous à venir", () => {
+  const evt = (id: string, email: string) => ({
+    id,
+    eventUri: `https://api.calendly.example/scheduled_events/aaaaaaaa-0000-4000-8000-00000000000${id}`,
+    inviteeEmail: email,
+    notes: null,
+  });
+
+  it("case cochée : annule ceux de cette adresse seulement, sans motif, et le dit", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    const { messageAnnulation } = await import("../interdictions-format");
+    evenements = [evt("1", ADRESSE.toUpperCase()), evt("2", "autre.test@example.com")];
+    annulerMock.mockResolvedValue({ ok: true, deja: false });
+    const r = await interdireAdresseAction(ADRESSE, "motif valable", true);
+    expect(r.ok).toBe(true);
+    expect(annulerMock).toHaveBeenCalledTimes(1);
+    // Un seul argument : aucun motif n'est transmis à Calendly.
+    expect(annulerMock.mock.calls[0]).toHaveLength(1);
+    expect(String(annulerMock.mock.calls[0]![0])).toContain("0000000001");
+    expect(majEvenement).toHaveBeenCalledTimes(1);
+    if (r.ok) {
+      expect(r.annulation).toEqual({ trouves: 1, annules: 1, echec: null });
+      expect(messageAnnulation(r.annulation)).toBe("1 rendez-vous annulé.");
+    }
+    expect(JSON.stringify(journal)).not.toContain("example.com");
+    expect(journal.map((j) => j.action)).toContain("calendly.interdiction.annuler-rdv");
+  });
+
+  it("case décochée : aucun rendez-vous touché", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    evenements = [evt("1", ADRESSE)];
+    const r = await interdireAdresseAction(ADRESSE, "motif valable", false);
+    expect(r.ok).toBe(true);
+    expect(annulerMock).not.toHaveBeenCalled();
+    expect(majEvenement).not.toHaveBeenCalled();
+  });
+
+  it("aucun rendez-vous à venir : « aucun »", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    const { messageAnnulation } = await import("../interdictions-format");
+    const r = await interdireAdresseAction(ADRESSE, "motif valable", true);
+    if (!r.ok) throw new Error("interdiction attendue");
+    expect(messageAnnulation(r.annulation)).toBe("Aucun rendez-vous à venir à annuler.");
+  });
+
+  it("l'annulation échoue : l'interdiction RESTE enregistrée et l'échec est dit", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    const { messageAnnulation } = await import("../interdictions-format");
+    evenements = [evt("1", ADRESSE)];
+    annulerMock.mockResolvedValue({ ok: false, raison: "silence" });
+    const r = await interdireAdresseAction(ADRESSE, "motif valable", true);
+    expect(r.ok).toBe(true);
+    expect(table).toHaveLength(1);
+    expect(table[0]!.leveLe).toBeNull();
+    expect(majEvenement).not.toHaveBeenCalled();
+    if (r.ok) {
+      expect(r.annulation?.annules).toBe(0);
+      expect(messageAnnulation(r.annulation)).toContain("impossible");
+    }
+  });
+
+  it("l'annulation lève une exception : l'interdiction reste enregistrée", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    evenements = [evt("1", ADRESSE)];
+    annulerMock.mockRejectedValue(new Error("réseau"));
+    const r = await interdireAdresseAction(ADRESSE, "motif valable", true);
+    expect(r.ok).toBe(true);
+    expect(table).toHaveLength(1);
+    if (r.ok) expect(r.annulation?.echec).toBeTruthy();
   });
 });
 
