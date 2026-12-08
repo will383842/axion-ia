@@ -12,6 +12,9 @@ beforeAll(() => {
 
 describe("DialogEffacementCandidats — rendu modal", () => {
   it("est rendu dans <body> (portail), hors de son parent, et ouvert par showModal", () => {
+    const racine = document.createElement("div");
+    racine.className = "admin-layout-v2";
+    document.body.appendChild(racine);
     const { container } = render(
       <table>
         <tbody>
@@ -27,10 +30,13 @@ describe("DialogEffacementCandidats — rendu modal", () => {
           </tr>
         </tbody>
       </table>,
+      { container: racine.appendChild(document.createElement("div")) },
     );
     const dialogue = screen.getByRole("dialog", { hidden: true });
     expect(container.contains(dialogue)).toBe(false);
-    expect(dialogue.parentElement).toBe(document.body);
+    // Dans la racine de la console (jetons `--*-admin-*` définis), pas sur <body> (boîte sans fond).
+    expect(dialogue.parentElement).toBe(racine);
+    expect(dialogue.closest(".admin-layout-v2")).not.toBeNull();
     expect(dialogue.className).toContain("admin-confirm-modal");
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
   });
