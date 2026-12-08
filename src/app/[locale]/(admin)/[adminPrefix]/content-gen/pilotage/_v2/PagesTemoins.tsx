@@ -87,7 +87,7 @@ export function PagesTemoinsBloc({ donnees }: { readonly donnees: PagesTemoinsLu
                 : ""}
               . Une alerte part à partir de {SEUIL_ALERTE} pages.
             </p>
-            {(c.illisibles ?? 0) > 0 ? (
+            {c.illisibles > 0 ? (
               <p className="text-sm">
                 {c.illisibles} page(s) n'ont pas répondu (délai ou réseau) : comptées à part, ni
                 régression ni validées. À partir de {SEUIL_ALERTE}, la version est relue au passage

@@ -319,7 +319,7 @@ describe("tâche pages-temoins", () => {
       env: ENV,
       maintenant: MAINTENANT,
     });
-    const alerter = vi.fn(async () => true);
+    const alerter = vi.fn(async (_a: { titre: string; detail: string; cle: string }) => true);
     const base2 = lecteur();
     const muet = async (url: string) =>
       URLS.indexOf(url) >= 0 && URLS.indexOf(url) < SEUIL_ALERTE ? null : base2(url);

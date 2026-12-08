@@ -33,6 +33,7 @@ export type PagesTemoinsLues =
         readonly comparees: number;
         readonly regressions: number;
         readonly titresChanges: number;
+        readonly illisibles: number;
         readonly exemples: ReadonlyArray<Ecart>;
         readonly alerte: boolean;
       };
@@ -71,6 +72,7 @@ export function construirePagesTemoins(
           comparees: d.comparaison.comparees,
           regressions: d.comparaison.regressions,
           titresChanges: d.comparaison.parGenre.titre_change,
+          illisibles: d.comparaison.illisibles ?? 0,
           exemples: d.comparaison.exemples,
           alerte: d.alerte,
         }
