@@ -19,7 +19,11 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
   {
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
-    canoniques: ["src/server/seo-pilotage/lecture-unique/clics-google.ts"],
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/clics-google.ts",
+      // Liste des chemins DISTINCTS (GROUP BY, aucun clic ni impression lus) : pas un chiffre à unifier.
+      "src/server/seo-pilotage/inventaire/tache.ts",
+    ],
     dette: [
       "src/server/content-gen/suivi/tache.ts",
       "src/server/queue/workers/content-monitoring-worker.ts",
