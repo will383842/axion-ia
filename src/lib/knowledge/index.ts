@@ -47,6 +47,7 @@ export {
   getGlossaryTerms,
   listFaqs,
   listIndexableFaqs,
+  listIndexableFaqsCompletes,
   getFaqBySlug,
   listPublishedArticles,
   findArticleBySlug,
