@@ -495,6 +495,8 @@ export interface FicheDemande {
   submissionId: string;
   /** Collaborateur de la page (ou de la déclaration) : pré-choix du formulaire d'affectation. */
   apporteurId: string | null;
+  /** SIRET déclaré avec la demande (14 chiffres) : pré-remplit le formulaire d'affectation. */
+  siret: string | null;
   message: string | null;
   journal: Array<{ quand: Date; texte: string }>;
   anterieures: Array<{ type: "demande" | "visio"; quand: Date; texte: string }>;
@@ -512,6 +514,7 @@ export async function lireDemande(
       select: {
         ...SELECTION_DEMANDE,
         siren: true,
+        siret: true,
         relance1At: true,
         relance2At: true,
         relancesArreteesAt: true,
@@ -598,6 +601,7 @@ export async function lireDemande(
     return {
       ligne,
       submissionId: d.submissionId,
+      siret: d.siret ?? null,
       apporteurId: d.apporteurId ?? null,
       message,
       journal,

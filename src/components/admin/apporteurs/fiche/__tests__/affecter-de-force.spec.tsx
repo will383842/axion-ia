@@ -35,6 +35,10 @@ describe("formulaire « Attribuer cette entreprise à un collaborateur »", () =
       /name="personneEmail"[^>]*required|required=""[^>]*name="personneEmail"/,
     );
   });
+  it("SIRET pré-rempli et motif de 15 caractères au moins", () => {
+    expect(sansDemande).toContain('value="73282932000074"');
+    expect(sansDemande).toMatch(/name="motif"[^>]*minLength="15"|minLength="15"[^>]*name="motif"/);
+  });
   it("avec une demande liée : ces deux champs disparaissent, la demande est transmise", () => {
     const h = renderToStaticMarkup(
       <AffecterDeForce collaborateurs={COLLAB} demandeId="22222222-2222-4222-8222-222222222222" />,

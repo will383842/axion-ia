@@ -105,7 +105,14 @@ export function AffecterDeForce({
         )}
         <label className="flex flex-col gap-1">
           Motif (obligatoire)
-          <textarea name="motif" required rows={3} maxLength={2000} className="admin-input" />
+          <textarea
+            name="motif"
+            required
+            minLength={15}
+            rows={3}
+            maxLength={2000}
+            className="admin-input"
+          />
           <span className="text-[color:var(--color-admin-fg-muted)]">
             Ne notez ici ni nom, ni téléphone, ni adresse.
           </span>

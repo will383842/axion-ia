@@ -97,6 +97,7 @@ export default async function FicheDemandePage({
           <AffecterDeForce
             collaborateurs={collaborateurs}
             {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
+            {...(fiche.siret ? { siret: fiche.siret } : {})}
             demandeId={id}
           />
         </section>

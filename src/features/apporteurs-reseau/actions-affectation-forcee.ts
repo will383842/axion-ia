@@ -61,7 +61,7 @@ export async function affecterDeForceAction(_prev: EtatAction, fd: FormData): Pr
     revalidatePath(adminPath("fr", "collaborateurs/demandes"));
     return {
       etat: "ok",
-      message: "Entreprise attribuée à ce collaborateur. Il en est informé par e-mail.",
+      message: "Entreprise attribuée à ce collaborateur.",
     };
   } catch (err) {
     Sentry.captureException(erreurNeutre(err, "apporteurs"), {

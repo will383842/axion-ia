@@ -132,7 +132,7 @@ describe("appel du cœur E10a", () => {
     const r = await affecterDeForceAction(initial, formulaire());
     expect(r).toEqual({
       etat: "ok",
-      message: "Entreprise attribuée à ce collaborateur. Il en est informé par e-mail.",
+      message: "Entreprise attribuée à ce collaborateur.",
     });
     expect(h.revalidatePath).toHaveBeenCalled();
   });

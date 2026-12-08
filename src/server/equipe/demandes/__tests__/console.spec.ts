@@ -263,6 +263,7 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
       issue: "en_cours",
       creeAt,
       siren: "123456789",
+      siret: "12345678900011",
       relance1At: null,
       relance2At: null,
       relancesArreteesAt: null,
@@ -297,5 +298,7 @@ describe("« Avant de rappeler » [E3, relecture]", () => {
     };
     const f = await lireDemande("d2", new Date("2026-12-07T10:00:00Z"), db as never);
     expect(f?.anterieures.map((a) => a.texte)).toEqual(["Société Un"]);
+    // [E10b] Le SIRET de la demande sort, pour pré-remplir le formulaire d'affectation.
+    expect(f?.siret).toBe("12345678900011");
   });
 });
