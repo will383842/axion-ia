@@ -101,4 +101,21 @@ describe("lireExport", () => {
     ).toBe(true);
     expect(estRefus(lireExport([{ nom: "g.csv", texte: "x".repeat(2_000_001) }]))).toBe(true);
   });
+
+  it("en-tête de colonne jamais deviné : un graphique de motif sans colonne de nombre reconnue est refusé", () => {
+    const r = lireExport([
+      { nom: "g.csv", texte: "Date,Machin\n2026-12-06,1660\n2026-12-07,1670\n" },
+      MOTIF_FR[1]!,
+      MOTIF_FR[2]!,
+    ]);
+    expect(estRefus(r)).toBe(true);
+  });
+
+  it("aperçu à graphique d'UNE colonne : refusé (aucun motif « inconnu » écrit)", () => {
+    const r = lireExport([
+      { nom: "g.csv", texte: "Date,Pages\n2026-12-07,4522\n" },
+      { nom: "Tableau.csv", texte: "Raison,Pages\nIntrouvable (404),1670\n" },
+    ]);
+    expect(estRefus(r)).toBe(true);
+  });
 });

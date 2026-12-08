@@ -57,8 +57,14 @@ function faux(opts: { tableAbsente?: boolean } = {}) {
       ),
     },
   };
-  const prisma = { $transaction: async (f: (t: typeof tx) => unknown) => f(tx) } as never;
-  return { prisma, imports, motifs, urls, ecritures };
+  const options: unknown[] = [];
+  const prisma = {
+    $transaction: async (f: (t: typeof tx) => unknown, o?: unknown) => {
+      options.push(o);
+      return f(tx);
+    },
+  } as never;
+  return { prisma, imports, motifs, urls, ecritures, options };
 }
 
 const lire = (fichiers: Parameters<typeof lireExport>[0]) => {
@@ -68,6 +74,14 @@ const lire = (fichiers: Parameters<typeof lireExport>[0]) => {
 };
 
 describe("ecrireImport", () => {
+  it("la transaction porte un délai de 30 s (≈ 340 upserts : les 5 s par défaut de Prisma ne suffisent pas)", async () => {
+    const { prisma, options } = faux();
+    await ecrireImport(prisma, lire(MOTIF_FR), {
+      empreinte: empreinteDepot(MOTIF_FR),
+      jour: "2026-12-08",
+    });
+    expect((options[0] as { timeout: number }).timeout).toBeGreaterThanOrEqual(30_000);
+  });
   it("motif : journal, série quotidienne, adresses de l'inventaire (hôtes étrangers comptés refusés)", async () => {
     const { prisma, imports, motifs, urls } = faux();
     const r = await ecrireImport(prisma, lire(MOTIF_FR), {

@@ -148,11 +148,14 @@ export function lireExport(fichiers: ReadonlyArray<FichierCsv>): ResultatLecture
     const iIdx = trouver(graphique.entetes, COLONNES_INDEXEES);
     const iNon = trouver(graphique.entetes, COLONNES_NON_INDEXEES);
     aperçuDeuxColonnes = iIdx >= 0 && iNon >= 0;
-    const colUnique = aperçuDeuxColonnes
-      ? -1
-      : trouver(graphique.entetes, ENTETES_PAGES) >= 0
-        ? trouver(graphique.entetes, ENTETES_PAGES)
-        : 1;
+    // Jamais deviné : sans colonne de compte reconnue par son EN-TÊTE, le graphique est refusé
+    // (la colonne 2 ne vaut pas « les pages » parce qu'elle est la seconde).
+    const colUnique = aperçuDeuxColonnes ? -1 : trouver(graphique.entetes, ENTETES_PAGES);
+    if (!aperçuDeuxColonnes && colUnique < 0) {
+      return {
+        refus: `Graphique « ${graphique.nom} » : aucune colonne de nombre de pages reconnue par son en-tête (rien n'est deviné).`,
+      };
+    }
     for (const l of graphique.lignes) {
       const date = jourIso(l[0] ?? "");
       if (!date) return { refus: `Graphique « ${graphique.nom} » : date illisible.` };
@@ -174,6 +177,11 @@ export function lireExport(fichiers: ReadonlyArray<FichierCsv>): ResultatLecture
 
   // 2. Type APERÇU : tableau des raisons + (idéalement) graphique à deux colonnes.
   if (raisons && !adresses) {
+    if (graphique && !aperçuDeuxColonnes) {
+      return {
+        refus: `Graphique « ${graphique.nom} » : un aperçu demande les colonnes « indexées » et « non indexées » (une seule colonne ne dit pas laquelle).`,
+      };
+    }
     const iR = trouver(raisons.entetes, ENTETES_RAISON);
     const iP = trouver(raisons.entetes, ENTETES_PAGES);
     if (raisons.lignes.length > RAISONS_MAX) return { refus: "Trop de raisons dans le tableau." };

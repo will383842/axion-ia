@@ -107,8 +107,18 @@ function texte(v: unknown): string | null {
   return typeof v === "string" ? v.trim().slice(0, MAX_NOTE) : null;
 }
 
-/** Valide le dépôt du formulaire. Toute lacune est refusée : jamais d'« ok » par omission. */
-export function validerDepotFiche(brut: unknown): ResultatDepot {
+/**
+ * Valide le dépôt du formulaire. Toute lacune est refusée : jamais d'« ok » par omission.
+ *
+ * `relecture: true` (fiche DÉJÀ stockée, relue par la console et le dossier de l'équipe) : une ligne
+ * ABSENTE vaut « non lue » (jamais « rien à signaler »). Une fiche déposée avant l'ajout de lignes
+ * (10 lignes au lieu de 14) reste ainsi lisible, et seules les nouvelles lignes sont « non lu ».
+ * Le DÉPÔT garde l'exigence de toutes les lignes.
+ */
+export function validerDepotFiche(
+  brut: unknown,
+  options: { readonly relecture?: boolean } = {},
+): ResultatDepot {
   if (!estObjet(brut)) return { ok: false, erreurs: ["La fiche doit être un objet."] };
   const erreurs: string[] = [];
 
@@ -120,6 +130,10 @@ export function validerDepotFiche(brut: unknown): ResultatDepot {
   for (const cle of CLES_LIGNES) {
     const l = lignesBrutes[cle];
     const nom = LIBELLES_LIGNES[cle];
+    if (l === undefined && options.relecture === true) {
+      lignes[cle] = { statut: "non_lue" };
+      continue;
+    }
     if (!estObjet(l)) {
       erreurs.push(`Ligne « ${nom} » absente.`);
       continue;

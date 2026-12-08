@@ -671,7 +671,7 @@ export function PilotageV2({
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
-            <ImportGsc />
+            <ImportGsc autorise={prospectsAutorise} />
           </Section>
         </div>
       ) : null}

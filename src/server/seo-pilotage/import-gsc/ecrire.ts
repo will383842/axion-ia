@@ -22,6 +22,9 @@ export type IssueImport =
   | { readonly issue: "deja_importe" }
   | { readonly issue: "indisponible" };
 
+/** ~340 upserts à la suite + 4 lots d'adresses : le délai par défaut de Prisma (5 s) ne suffit pas. */
+export const DELAI_TRANSACTION = { timeout: 30_000, maxWait: 10_000 } as const;
+
 export type PrismaImport = Pick<PrismaClient, "$transaction">;
 
 /** sha256 du contenu, indépendant de l'ordre des fichiers : un même dépôt n'est jamais importé deux fois. */
@@ -126,7 +129,7 @@ export async function ecrireImport(
         });
       }
       return { issue: "fait", statut, lignes: motifs.length + liste.length, refusees } as const;
-    });
+    }, DELAI_TRANSACTION);
   } catch (e) {
     if (estTableAbsente(e)) return { issue: "indisponible" };
     throw e;

@@ -10,12 +10,12 @@ import { ImportGscVue } from "../_v2/ImportGsc";
 
 describe("ImportGscVue", () => {
   it("éteint : pas de formulaire, message clair", () => {
-    const h = renderToStaticMarkup(<ImportGscVue actif={false} dernier={null} />);
+    const h = renderToStaticMarkup(<ImportGscVue actif={false} autorise dernier={null} />);
     expect(h).not.toContain("<form");
     expect(h).toContain("éteint");
   });
   it("allumé : un seul formulaire natif avec un champ fichier", () => {
-    const h = renderToStaticMarkup(<ImportGscVue actif dernier={null} />);
+    const h = renderToStaticMarkup(<ImportGscVue actif autorise dernier={null} />);
     expect(h).toContain('type="file"');
     expect(h.match(/<form/g)).toHaveLength(1);
     expect(h).toContain("Aucun export déposé");
@@ -24,6 +24,7 @@ describe("ImportGscVue", () => {
     const h = renderToStaticMarkup(
       <ImportGscVue
         actif
+        autorise
         dernier={{
           importeLe: "2026-12-07T10:00:00.000Z",
           type: "gsc_pages_motif",
@@ -32,8 +33,15 @@ describe("ImportGscVue", () => {
       />,
     );
     expect(h).toContain("motif d&#x27;exclusion");
-    expect(renderToStaticMarkup(<ImportGscVue actif dernier="indisponible" />)).toContain(
+    expect(h).not.toContain("introuvable_404"); // libellé français, jamais le code brut
+    expect(renderToStaticMarkup(<ImportGscVue actif autorise dernier="indisponible" />)).toContain(
       "indisponible",
     );
+  });
+  it("hors administrateur : aucun formulaire, même allumé", () => {
+    const h = renderToStaticMarkup(<ImportGscVue actif dernier={null} />);
+    expect(h).not.toContain("<form");
+    expect(h).not.toContain('type="file"');
+    expect(h).toContain("réservé aux administrateurs");
   });
 });

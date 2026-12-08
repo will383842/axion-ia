@@ -3,6 +3,7 @@
 import { AdminCard } from "@/components/admin/ui";
 import { prisma } from "@/lib/prisma";
 import { importerExportGsc } from "@/server/actions/content-gen/pilotage-import-gsc";
+import { libelleMotif } from "@/server/seo-pilotage/motifs";
 import { importGscActif } from "@/server/seo-pilotage/import-gsc/executer";
 import { lireDernierImport, type DernierImport } from "@/server/seo-pilotage/import-gsc/dernier";
 
@@ -20,8 +21,11 @@ const jourFr = (iso: string): string =>
 export function ImportGscVue({
   actif,
   dernier,
+  autorise = false,
 }: {
   readonly actif: boolean;
+  /** Rôle `super_admin` ou `admin` : l'action serveur refuse tout autre rôle, donc le formulaire n'est pas montré. */
+  readonly autorise?: boolean;
   /** `null` = aucun import ; `"indisponible"` = lecture impossible (table absente). */
   readonly dernier: DernierImport | null | "indisponible";
 }) {
@@ -45,10 +49,12 @@ export function ImportGscVue({
           <p className="text-sm">
             Dernier dépôt le {jourFr(dernier.importeLe)} :{" "}
             {LIBELLES_TYPE[dernier.type] ?? dernier.type}
-            {dernier.motif ? ` (${dernier.motif})` : ""}.
+            {dernier.motif ? ` (${libelleMotif(dernier.motif)})` : ""}.
           </p>
         )}
-        {actif ? (
+        {!autorise ? (
+          <p className="text-sm">Le dépôt d&apos;un export est réservé aux administrateurs.</p>
+        ) : actif ? (
           <form action={importerExportGsc} className="flex flex-wrap items-center gap-3">
             <label className="text-sm" htmlFor="import-gsc-fichier">
               Fichier
@@ -68,7 +74,7 @@ export function ImportGscVue({
   );
 }
 
-export async function ImportGsc() {
+export async function ImportGsc({ autorise = false }: { readonly autorise?: boolean } = {}) {
   const dernier = await lireDernierImport(prisma).catch(() => "indisponible" as const);
-  return <ImportGscVue actif={importGscActif()} dernier={dernier} />;
+  return <ImportGscVue actif={importGscActif()} dernier={dernier} autorise={autorise} />;
 }

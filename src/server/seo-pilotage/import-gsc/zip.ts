@@ -29,19 +29,71 @@ export async function lireDepot(nom: string, octets: Uint8Array): Promise<Result
   if (entrees.length > ENTREES_MAX)
     return { refus: `Archive de plus de ${ENTREES_MAX} fichiers : refusée.` };
   const csv = entrees.filter((e) => /\.csv$/i.test(e.name) && !e.name.includes(".."));
-  let total = 0;
+  // La taille déclarée par l'archive (en-tête) n'est qu'un refus RAPIDE : elle est écrite par l'auteur du
+  // fichier. Le garde-fou réel COMPTE les octets effectivement produits, en flux, et abandonne au-delà
+  // du reste du budget (une archive qui ment sur sa taille ne gonfle jamais en mémoire).
+  let declare = 0;
   for (const e of csv) {
-    const declaree = (e as unknown as { _data?: { uncompressedSize?: number } })._data
-      ?.uncompressedSize;
-    if (typeof declaree !== "number")
-      return { refus: "Taille d'un fichier de l'archive illisible." };
-    total += declaree;
-    if (total > OCTETS_MAX)
+    const d = (e as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
+    if (typeof d !== "number") return { refus: "Taille d'un fichier de l'archive illisible." };
+    declare += d;
+    if (declare > OCTETS_MAX)
       return { refus: "Archive trop grosse une fois dézippée (2 Mo au plus)." };
   }
   const fichiers: FichierCsv[] = [];
+  let restant = OCTETS_MAX;
   for (const e of csv) {
-    fichiers.push({ nom: e.name, texte: await e.async("string") });
+    let lu: Awaited<ReturnType<typeof lireEnFlux>>;
+    try {
+      lu = await lireEnFlux(e, restant);
+    } catch {
+      return { refus: "Archive illisible." };
+    }
+    if (lu === null) return { refus: "Archive trop grosse une fois dézippée (2 Mo au plus)." };
+    restant -= lu.octets;
+    fichiers.push({ nom: e.name, texte: lu.texte });
   }
   return { fichiers };
+}
+
+/** Décompresse une entrée en comptant les octets RÉELS ; `null` dès que `budget` est dépassé (flux arrêté). */
+function lireEnFlux(
+  entree: JSZip.JSZipObject,
+  budget: number,
+): Promise<{ texte: string; octets: number } | null> {
+  return new Promise((resolve, reject) => {
+    const morceaux: Uint8Array[] = [];
+    let octets = 0;
+    let fini = false;
+    const flux = entree.internalStream("uint8array");
+    flux
+      .on("data", (morceau: Uint8Array) => {
+        if (fini) return;
+        octets += morceau.length;
+        if (octets > budget) {
+          fini = true;
+          flux.pause();
+          resolve(null);
+          return;
+        }
+        morceaux.push(morceau);
+      })
+      .on("error", (err: Error) => {
+        if (fini) return;
+        fini = true;
+        reject(err);
+      })
+      .on("end", () => {
+        if (fini) return;
+        fini = true;
+        const tout = new Uint8Array(octets);
+        let pos = 0;
+        for (const m of morceaux) {
+          tout.set(m, pos);
+          pos += m.length;
+        }
+        resolve({ texte: new TextDecoder("utf-8").decode(tout), octets });
+      })
+      .resume();
+  });
 }
