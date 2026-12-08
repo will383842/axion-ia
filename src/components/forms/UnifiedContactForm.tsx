@@ -36,6 +36,7 @@
 // question a été posée, la réponse est « rien ne change »), le honeypot, le
 // Turnstile soft-fail, la server action, et l'API de props du composant.
 
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import * as React from "react";
 import { useForm, useWatch, type Control } from "react-hook-form";
 import { useLocale } from "next-intl";
@@ -795,10 +796,10 @@ function UnifiedContactFormBody({
               Une simple question ? Nous vous répondons par e-mail.
             </p>
             <Cta
-              href={`/appel?depuis=${champsEquipe.depuisAppel ?? "equipe-page-email"}`}
+              href="/appel"
               variant="terracotta"
               size="lg"
-              className="mt-4"
+              className={`${classeEvenementAppel(champsEquipe.depuisAppel ?? "equipe-page-email")} mt-4`}
             >
               Réserver un appel (45 min, gratuit)
             </Cta>

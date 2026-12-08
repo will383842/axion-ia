@@ -1,4 +1,5 @@
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
+import { classeEvenementAppel } from "@/lib/appel/evenement-appel";
 import { getLocale, getTranslations } from "next-intl/server";
 import { useId } from "react";
 import NextLink from "next/link";
@@ -91,7 +92,11 @@ export async function Footer() {
       label: isFr ? "Devenir apporteur d'affaires" : "Become a business referrer",
     },
     { href: "/contact", label: isFr ? "Nous écrire" : "Email us" },
-    { href: "/appel?depuis=pied", label: isFr ? "Réserver un appel" : "Book a call" },
+    {
+      href: "/appel",
+      label: isFr ? "Réserver un appel" : "Book a call",
+      classe: classeEvenementAppel("pied"),
+    },
   ];
 
   // Sous-groupe « Carrières » de la colonne Axion-IA : les seuls emplois salariés.
@@ -193,7 +198,11 @@ export async function Footer() {
           <ul className="flex flex-wrap items-center gap-x-4">
             {utilitaires.map((u) => (
               <li key={u.href}>
-                <Link href={u.href as never} prefetch={false} className={lienTexteCn}>
+                <Link
+                  href={u.href as never}
+                  prefetch={false}
+                  className={`${"classe" in u ? u.classe : ""} ${lienTexteCn}`}
+                >
                   {u.label}
                 </Link>
               </li>

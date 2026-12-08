@@ -144,7 +144,16 @@ describe("en-tête — les 4 onglets de la maquette", () => {
       a.getAttribute("href"),
     );
     expect(appels.length).toBeGreaterThanOrEqual(4);
-    for (const h of appels) expect(h).toMatch(/[?&]depuis=entete(-[a-z]+)?\b/);
+    // H10 : une seule adresse `/fr/appel` ; l'emplacement est dans la classe d'événement Plausible.
+    for (const h of appels) expect(h).toBe("/fr/appel");
+    const classes = [...analyser(enTete).querySelectorAll("a[href='/fr/appel']")].map(
+      (a) => a.getAttribute("class") ?? "",
+    );
+    for (const c of classes) {
+      expect(c).toMatch(
+        /plausible-event-name=Appel\+clic plausible-event-depuis=entete(-[a-z]+)?\b/,
+      );
+    }
     const contacts = [...analyser(enTete).querySelectorAll("a[href^='/fr/contact']")];
     for (const a of contacts)
       expect(a.getAttribute("href")).toBe("/fr/contact?depuis=entete-ecrire");
