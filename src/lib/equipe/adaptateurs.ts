@@ -57,7 +57,7 @@ export function ficheDepuisWilliams({
     afficherSurCarte: false,
     // Photo de la fiche : portrait déjà publié sur la home et dans `Organization.founder`.
     photo: {
-      src: "/illustrations/home-founder-william.avif",
+      src: "/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif",
       largeur: 2048,
       hauteur: 2048,
       alt: `Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA`,

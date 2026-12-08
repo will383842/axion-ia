@@ -72,6 +72,10 @@ describe("ImageObject du portrait (fiche v2)", () => {
     });
   });
 
+  it("pas de dateCreated : la date de consentement n'est pas celle de la prise de vue", () => {
+    expect(personne(membre()).image).not.toHaveProperty("dateCreated");
+  });
+
   it("ni license, ni acquireLicensePage, ni creator", () => {
     const image = personne(membre()).image as Record<string, unknown>;
     for (const cle of ["license", "acquireLicensePage", "creator"]) {

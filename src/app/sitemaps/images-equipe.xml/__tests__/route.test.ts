@@ -95,19 +95,27 @@ describe("GET /sitemaps/images-equipe.xml", () => {
 
   it("une fiche indexable sans photo validée n'a pas d'entrée", async () => {
     base.findMany.mockResolvedValue([{ ...indexable, photoValideeAt: null }]);
-    expect((await GET()).status).toBe(404);
+    const xml = await (await GET()).text();
+    expect(xml).not.toContain("camille-lyon");
   });
 
-  it("0 fiche : 404", async () => {
+  it("Williams : portrait à nom de fichier propre, même sans aucune fiche en base", async () => {
     base.findMany.mockResolvedValue([]);
-    expect((await GET()).status).toBe(404);
-    base.findMany.mockResolvedValue([nonIndexable]);
-    expect((await GET()).status).toBe(404);
+    const r = await GET();
+    expect(r.status).toBe(200);
+    const xml = await r.text();
+    expect(xml).toContain(`<loc>${SITE_URL}/fr/equipe/williams</loc>`);
+    expect(xml).toContain(
+      `<image:loc>${SITE_URL}/illustrations/axion-ia-williams-jullin-fondateur-portrait.avif</image:loc>`,
+    );
+    expect(xml).not.toContain("home-founder-william");
   });
 
-  it("base du build (stub) : 404 sans appeler la base", async () => {
+  it("base du build (stub) : Williams seul, sans appeler la base", async () => {
     process.env["DATABASE_URL"] = "postgresql://stub:stub@stub.invalid:5432/stub";
-    expect((await GET()).status).toBe(404);
+    const r = await GET();
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("/fr/equipe/williams");
     expect(base.findMany).not.toHaveBeenCalled();
   });
 });
