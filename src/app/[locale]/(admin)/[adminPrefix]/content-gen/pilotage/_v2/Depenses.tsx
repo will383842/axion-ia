@@ -111,7 +111,7 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
       />
       <p className="admin-meta-block text-sm">
         Chaque montant est arrondi au cent à l&apos;affichage : la somme des postes affichés peut
-        différer d&apos;un cent du total, sans que ce soit une erreur.
+        différer de quelques cents du total, sans que ce soit une erreur.
       </p>
       {j.parFournisseur.length === 0 ? (
         <AdminEmptyState
