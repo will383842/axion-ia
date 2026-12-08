@@ -27,7 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { ERASED_PLACEHOLDER } from "@/lib/rgpd-erase";
 import { enrichCalendlyEvent } from "./enrich";
 import type { OptionsNotifier } from "@/server/notifications/mode-envoi";
-import { rattraperFichesRendezVousApporteur } from "./fiche-rendez-vous-apporteur";
+import { LOT_RATTRAPAGE_PAR_PASSAGE, rattraperFichesApporteur } from "./assurer-fiche-apporteur";
 import { isCalendlyApiConfigured } from "./api";
 
 /**
@@ -167,7 +167,7 @@ export async function refreshUpcomingCalendlyEvents(
   // hors de la fenêtre ci-dessus — reçoivent leur fiche candidat. Idempotent, sans
   // e-mail ; un échec ne fait jamais échouer le sondage.
   try {
-    await rattraperFichesRendezVousApporteur();
+    await rattraperFichesApporteur({ lot: LOT_RATTRAPAGE_PAR_PASSAGE });
   } catch (e) {
     // Sans donnée personnelle : seul le message de l'erreur.
     console.error(

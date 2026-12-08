@@ -272,8 +272,8 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
     }
   });
 
-  it("Exploration, Dépenses : état vide « Bientôt disponible »", () => {
-    for (const cle of ["exploration", "depenses"]) {
+  it("Exploration : état vide « Bientôt disponible »", () => {
+    for (const cle of ["exploration"]) {
       expect(rendre(base, cle), cle).toContain("Bientôt disponible");
     }
   });

@@ -236,7 +236,11 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
         <AdminStatCard
           label="Coût 7 j (USD)"
           value={
-            kpis.costSpent7dUsd === null ? "indisponible" : `$${kpis.costSpent7dUsd.toFixed(2)}`
+            kpis.costReserved
+              ? "réservé"
+              : kpis.costSpent7dUsd === null
+                ? "indisponible"
+                : `$${kpis.costSpent7dUsd.toFixed(2)}`
           }
           icon={Wallet}
         />

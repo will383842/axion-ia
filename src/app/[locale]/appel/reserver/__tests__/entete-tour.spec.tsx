@@ -28,6 +28,7 @@ vi.mock("@/server/calendly/formulaire-reservation", async (importOriginal) => ({
   creneauExploitable: () => true,
 }));
 vi.mock("@/server/calendly/choix-rendez-vous", () => ({
+  PARAMS_SUIVI_CALENDLY: ["utm_source", "utm_medium", "utm_campaign", "utm_content"],
   PARAM_DEPUIS: "depuis",
   PARAM_RDV: "rdv",
   avecUtmContent: (url: string) => url,

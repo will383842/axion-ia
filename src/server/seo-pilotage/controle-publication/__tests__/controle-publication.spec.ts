@@ -117,6 +117,7 @@ describe("type déduit du chemin", () => {
     ["/fr/blog/x", "article"],
     ["/fr/actualites/x", "actualite"],
     ["/fr/connaissances/x", "connaissance"],
+    ["/fr/guides/x", "guide"],
     ["/fr/faq/x", "qr"],
     ["/fr/equipe/x", "equipe"],
     ["/fr/videos/x", "video"],
@@ -388,5 +389,57 @@ describe("plans par type : pas de fausse alerte (V5-1 suite)", () => {
     const plans = lues.filter((u) => u.includes(".xml"));
     expect(plans.length).toBeGreaterThan(0);
     for (const u of plans) expect(u).toMatch(/\?controle=[a-z0-9]+$/);
+  });
+});
+
+describe("plafond global d'alertes par passage (V5-1 R4)", () => {
+  function banc() {
+    const mem: { value: unknown } = { value: null };
+    const upsert = vi.fn(async (a: { update: { value: unknown } }) => {
+      mem.value = a.update.value;
+      return {};
+    });
+    const findUnique = vi.fn(async () => (mem.value ? { value: mem.value } : null));
+    const alerter = vi.fn().mockResolvedValue(true);
+    const lire = async (u: string): Promise<ReponseLue | null> =>
+      u.split("?")[0]!.endsWith(".xml") ? ok(plan()) : ok(page({ canon: `${H}/fr/blog/ailleurs` }));
+    return {
+      alerter,
+      deps: (maintenant: string) => ({
+        prisma: { contentGenConfig: { upsert, findUnique } } as never,
+        env: ENV,
+        alerter,
+        lire,
+        maintenant: () => new Date(maintenant),
+      }),
+    };
+  }
+  const job = (i: number): ControlePublicationJobData => ({
+    type: "video",
+    url: `${H}/fr/videos/v-${i}`,
+    origine: "test",
+    robotsAttendu: "noindex",
+  });
+
+  it("au plus 10 alertes détaillées, puis UNE ligne de synthèse « N autres écarts »", async () => {
+    const { alerter, deps } = banc();
+    for (let i = 0; i < 14; i++)
+      await tacheControlePublication(job(i), deps("2026-12-08T10:00:00Z"));
+    // 10 détaillées + 1 synthèse (au premier écart au-delà du plafond) ; les suivants se taisent.
+    expect(alerter).toHaveBeenCalledTimes(11);
+    const messages = alerter.mock.calls.map((c) => String(c[0]));
+    expect(messages.slice(0, 10).every((m) => m.includes("/fr/videos/"))).toBe(true);
+    expect(messages[10]).toMatch(/1 autre écart au-delà de 10 alertes/);
+  });
+
+  it("le plafond est remis à zéro au passage suivant (fenêtre de 10 minutes)", async () => {
+    const { alerter, deps } = banc();
+    for (let i = 0; i < 12; i++)
+      await tacheControlePublication(job(i), deps("2026-12-08T10:00:00Z"));
+    const avant = alerter.mock.calls.length;
+    const r = await tacheControlePublication(job(50), deps("2026-12-08T10:11:00Z"));
+    expect(r).toMatchObject({ alerte: true });
+    expect(alerter.mock.calls.length).toBe(avant + 1);
+    expect(String(alerter.mock.calls[avant]![0])).toContain("/fr/videos/v-50");
   });
 });

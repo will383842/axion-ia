@@ -41,11 +41,10 @@ describe("une seule colonne d'actions", () => {
     ]) {
       expect(menu).toContain(t);
     }
-    // L'effacement définitif : super_admin seulement, derrière une confirmation à saisir.
+    // L'effacement définitif : super_admin seulement, derrière motif + mot EFFACER.
     expect(menu).toContain("peutEffacer");
-    // Motif + mot EFFACER exigés, comme sur la liste des messages (gardes serveur déjà sur main).
-    expect(menu).toContain("MOT_CONFIRMATION");
-    expect(menu).toContain('fd.set("motif", motif)');
+    expect(menu).toContain("<DialogEffacementCandidats");
+    expect(lire("DialogEffacementCandidats.tsx")).toContain("MOT_CONFIRMATION");
   });
 
   it("la hauteur d'une ligne est fixe (CLS 0) et 50 lignes par page", () => {

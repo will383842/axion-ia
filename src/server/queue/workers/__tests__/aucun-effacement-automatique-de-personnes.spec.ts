@@ -153,6 +153,7 @@ vi.mock("@/lib/prisma", () => {
       {},
       {
         get(_cible, modele: string, recepteur: unknown) {
+          if (modele === "$executeRaw") return async () => 0;
           if (modele === "$transaction") {
             return (fn: (tx: unknown) => unknown) => fn(recepteur);
           }

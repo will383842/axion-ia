@@ -41,7 +41,8 @@ const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/
 const dollars = (n: number): string =>
   new Intl.NumberFormat("fr-FR", { style: "currency", currency: "USD" }).format(n);
 
-export async function EquipeSeo() {
+/** `voitLArgent` : seuls les administrateurs voient les coûts (un éditeur ne les voit pas). */
+export async function EquipeSeo({ voitLArgent = false }: { readonly voitLArgent?: boolean } = {}) {
   const aujourdhui = new Date().toISOString().slice(0, 10);
   const equipe = await lireEquipe(prisma, { redis, aujourdhui });
   if (equipe === null) {
@@ -82,12 +83,16 @@ export async function EquipeSeo() {
       align: "right",
       cell: (l) => (l.nbChantiers === null ? "non indiqué" : String(l.nbChantiers)),
     },
-    {
-      key: "e",
-      header: "Coût",
-      align: "right",
-      cell: (l) => (l.coutUsd === null ? "non indiqué" : dollars(l.coutUsd)),
-    },
+    ...(voitLArgent
+      ? [
+          {
+            key: "e",
+            header: "Coût",
+            align: "right" as const,
+            cell: (l: PassageEquipe) => (l.coutUsd === null ? "non indiqué" : dollars(l.coutUsd)),
+          },
+        ]
+      : []),
   ];
   const lecture = equipe.lectureMensuelle;
   return (
@@ -182,8 +187,8 @@ export async function EquipeSeo() {
           Derniers passages de l&apos;équipe
         </h2>
         <p className="admin-meta-block">
-          Seuls le jour, le mode, le nombre de chantiers et le coût sont montrés. Le détail du
-          rapport reste privé.
+          Seuls le jour, le mode, le nombre de chantiers{voitLArgent ? " et le coût" : ""} sont
+          montrés. Le détail du rapport reste privé.
         </p>
         <AdminTable
           columns={colonnesPassages}
