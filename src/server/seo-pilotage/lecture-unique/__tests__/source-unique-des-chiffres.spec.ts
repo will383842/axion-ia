@@ -116,6 +116,9 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/seo-pilotage/equipe/dossier.ts",
       // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
       "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
+      // G3 (#3312) fusionné après C9a (#3326) : regroupe les requêtes PAR PAGE (canal Google), un autre grain.
+      // `main` était rouge sur ce test sans cette ligne (deux PR vertes seules, rouges ensemble).
+      "src/server/seo-pilotage/lecture-unique/requete-prospect.ts",
     ],
   },
   {
