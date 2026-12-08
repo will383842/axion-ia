@@ -12,8 +12,8 @@ export const ARRIVEE_JOUR_FR = "le jour où vous avez donné cet accord pour la 
 export const ARRIVEE_JOUR_EN = "the day you first gave that consent";
 
 /** Conservation bornée : appliquée par `src/server/calendly/arrivee-purge.ts` (worker de purge). */
-export const ARRIVEE_CONSERVATION_FR = `la page, le canal et le jour d'arrivée sont effacés ${ARRIVEE_CONSERVATION_MOIS} mois après leur enregistrement ; la campagne éventuelle reste enregistrée avec votre demande tant que celle-ci existe`;
-export const ARRIVEE_CONSERVATION_EN = `the arrival page, channel and day are erased ${ARRIVEE_CONSERVATION_MOIS} months after they are recorded; the campaign, if any, stays recorded with your request for as long as it exists`;
+export const ARRIVEE_CONSERVATION_FR = `la trace d'arrivée (page, canal et jour) est effacée ${ARRIVEE_CONSERVATION_MOIS} mois après son enregistrement ; l'origine rattachée à une demande de contact est conservée avec cette demande, pendant la durée de la relation commerciale, puis 3 ans après le dernier contact`;
+export const ARRIVEE_CONSERVATION_EN = `the arrival trace (page, channel and day) is erased ${ARRIVEE_CONSERVATION_MOIS} months after it is recorded; the origin attached to a contact request is kept with that request, for the duration of the business relationship and then 3 years after the last contact`;
 
 /** Bannière SANS Meta (≤ 200 caractères liens compris) : l'éditeur et le transfert hors UE restent nommés. */
 export const BANNIERE_SANS_META_FR =

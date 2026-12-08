@@ -1,9 +1,8 @@
 /**
  * C7d — conservation BORNÉE de la trace d'arrivée (page et canal d'arrivée, jour, campagne).
  *
- * 🛑 Ne touche QUE la trace : la page et le canal de la ligne `rendez_vous_arrivees` sont VIDÉS (la ligne reste, aucune suppression : cliquet RGPD 39-5), et la clé
- * `details.funnel.arrivee` d'une demande de contact est RETIRÉE du JSON. Aucun contact, aucune
- * demande, aucun rendez-vous n'est supprimé ni modifié par ailleurs. La durée est écrite en
+ * 🛑 Ne touche QUE la trace : la page et le canal de la ligne `rendez_vous_arrivees` sont VIDÉS (la ligne reste, aucune suppression : cliquet RGPD 39-5).
+ * La table `submissions` n'est PAS touchée : aucun contact, aucune demande, aucun rendez-vous n'est supprimé ni modifié. La durée est écrite en
  * dur : elle est annoncée à la personne par la notice (bannière, politique de confidentialité,
  * page cookies), via `ARRIVEE_CONSERVATION_MOIS`, source unique des textes.
  *
@@ -33,7 +32,6 @@ export interface BilanArrivee {
 export async function effacerArriveesEchues(maintenant: Date = new Date()): Promise<BilanArrivee> {
   const limite = limiteArrivee(maintenant);
   let rendezVous = 0;
-  let demandes = 0;
   try {
     const res = await prisma.rendezVousArrivee.updateMany({
       where: {
@@ -46,9 +44,7 @@ export async function effacerArriveesEchues(maintenant: Date = new Date()): Prom
   } catch (err) {
     if ((err as { code?: string } | null)?.code !== "P2021") throw err;
   }
-  // Retire la seule clé `funnel.arrivee` ; la demande, ses coordonnées et la campagne (`funnel.utm`) restent.
-  demandes = Number(
-    await prisma.$executeRaw`UPDATE "submissions" SET "details" = "details" #- '{funnel,arrivee}' WHERE "created_at" < ${limite} AND "details" #> '{funnel,arrivee}' IS NOT NULL`,
-  );
-  return { rendezVous, demandes };
+  // CORRIGÉ : la table `submissions` n'est JAMAIS touchée (règle de Will : on ne purge jamais les données
+  // d'une personne). L'origine rattachée à une demande suit la durée de conservation de la demande.
+  return { rendezVous, demandes: 0 };
 }

@@ -34,7 +34,8 @@ describe("purge de la trace d'arrivée", () => {
 
   it("vide page et canal des lignes plus anciennes que la limite, et rend les comptes", async () => {
     const bilan = await effacerArriveesEchues(new Date("2026-12-08T00:00:00Z"));
-    expect(bilan).toEqual({ rendezVous: 2, demandes: 3 });
+    expect(bilan).toEqual({ rendezVous: 2, demandes: 0 });
+    expect(h.executeRaw).not.toHaveBeenCalled();
     const arg = h.updateMany.mock.calls[0]![0] as {
       where: { createdAt: { lt: Date } };
       data: unknown;
@@ -65,8 +66,9 @@ describe("purge de la trace d'arrivée", () => {
     expect(code).toMatch(/rendezVousArrivee\.updateMany/);
     expect(code).not.toMatch(/DELETE\s+FROM/i);
     expect(code).not.toMatch(/calendlyEvent|submission\./i);
-    // Le SQL est un UPDATE qui retire la seule clé funnel.arrivee.
-    expect(code).toContain(`#- '{funnel,arrivee}'`);
-    expect(code).toMatch(/UPDATE "submissions" SET "details"/);
+    // 🛑 Aucune purge ne touche `submissions` (décision de Will : on ne purge jamais les données d'une personne).
+    expect(code).not.toMatch(/submissions/i);
+    expect(code).not.toMatch(/\$executeRaw|\$queryRaw|\$transaction/);
+    expect(code).not.toContain("funnel");
   });
 });

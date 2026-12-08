@@ -528,3 +528,34 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
     expect(texte).toMatch(/UE → États-Unis/);
   });
 });
+
+describe("<CookieConsent> — « Personnaliser » : choix par finalité", () => {
+  it("mesure acceptée, provenance refusée : consentement accepté, aucun envoi, refus mémorisé", async () => {
+    const f = vi.fn(async () => new Response(null));
+    vi.stubGlobal("fetch", f);
+    window.history.replaceState({}, "", "/fr?utm_source=x");
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
+    await act(async () => screen.getByLabelText(/Provenance/).click());
+    await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBe("1");
+    expect(f).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("mesure décochée : tout est refusé", async () => {
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
+    await act(async () => screen.getByLabelText(/Mesure/).click());
+    await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
+    expect(readAnalyticsConsent()).toBe("declined");
+  });
+
+  it("« Accepter » et « Refuser » restent inchangés", async () => {
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBeNull();
+  });
+});

@@ -349,8 +349,8 @@ export async function executerPurgeRetention(): Promise<void> {
   }
 
   // ── 9. Trace d'arrivée (page, canal, jour), 13 mois ───────────────────────────
-  // 🛑 Ne supprime RIEN : vide la page et le canal de `rendez_vous_arrivees` et retire la clé `funnel.arrivee` d'une
-  // demande : jamais un contact, une demande ni un rendez-vous. Durée annoncée par la notice (C7d).
+  // 🛑 Ne supprime RIEN : vide la page et le canal de `rendez_vous_arrivees` ; la table `submissions` n'est pas touchée
+  // (l'origine d'une demande suit la conservation de la demande) : jamais un contact, une demande ni un rendez-vous. Durée annoncée par la notice (C7d).
   try {
     const bilan = await effacerArriveesEchues(new Date());
     console.log(

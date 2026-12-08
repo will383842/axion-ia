@@ -49,6 +49,13 @@ describe("notice d'arrivée : source unique et corrections", () => {
     expect(TEXTE).not.toMatch(/aussi longtemps que la fiche|for as long as the corresponding/i);
   });
 
+  it("🛑 la notice dit ce que fait le code : trace effacée à 13 mois, origine d'une demande gardée avec la demande", () => {
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(/trace d'arrivée.*effacée/);
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(/conservée avec cette demande/);
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(/3 ans après le dernier contact/);
+    expect(ARRIVEE_CONSERVATION_FR).not.toMatch(/tant que celle-ci existe/);
+  });
+
   it("🛑 aucune double virgule dans la notice", () => {
     expect(TEXTE).not.toMatch(/,,/);
   });
