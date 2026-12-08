@@ -23,14 +23,34 @@ vi.mock("@/lib/equipe/collaborateurs", () => ({
   listPublishedMembers: async () => [],
   listMapPoints: async () => [],
 }));
-vi.mock("@/lib/equipe/hub", () => ({
-  construireHubEquipe: () => ({
-    sections: [{ categorie: { id: "apporteur", libellePluriel: "Collaborateurs" }, fiches: [] }],
-    fichesCarte: [],
-    indexables: [],
-    total: 0,
-  }),
-}));
+vi.mock("@/lib/equipe/hub", async () => {
+  const { fichePublique } = await import("@/lib/equipe/regles");
+  const fiche = fichePublique({
+    slug: "camille-lyon",
+    categorie: "apporteur",
+    prenom: "Camille",
+    estDirigeantPrincipal: false,
+    accord: "f",
+    fonction: "",
+    reponseQui: "",
+    afficherSurCarte: false,
+    ville: "Lyon",
+    departement: "69",
+  });
+  return {
+    construireHubEquipe: () => ({
+      sections: [
+        {
+          categorie: { id: "apporteur", libellePluriel: "Collaborateurs" },
+          fiches: fiche ? [fiche] : [],
+        },
+      ],
+      fichesCarte: [],
+      indexables: [],
+      total: 0,
+    }),
+  };
+});
 
 import Page from "../page";
 

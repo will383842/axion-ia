@@ -29,3 +29,6 @@ export const HUB_TYPE_ETAPES = [
 export function compteHubType(n: number): string {
   return `${n} collaborateur${n > 1 ? "s" : ""}`;
 }
+
+/** Pastille ronde du bloc « Rejoindre » (décor, masquée aux lecteurs d'écran) : les deux temps de la mission. */
+export const HUB_STICKER_REJOINDRE = "Vous présentez, Axion-IA.com réalise";

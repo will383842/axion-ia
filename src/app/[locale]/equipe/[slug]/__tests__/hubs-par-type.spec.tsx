@@ -120,9 +120,11 @@ describe("page d'un hub par type", () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
     expect(html).toContain("Réserver un appel avec Axion-IA.com");
-    expect(html).toContain('id="qui-dirige-titre"');
+    expect(html).toContain('id="t-dir"');
     expect(html).toContain("Comment l&#x27;équipe travaille avec vous");
-    expect(html).toContain("Rejoindre l’équipe d’Axion-IA.com");
+    expect(html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ")).toContain(
+      "Rejoindre l’équipe d’Axion-IA.com",
+    );
     expect(html).not.toContain("data-bandeau-recrutement");
   });
 
@@ -130,7 +132,7 @@ describe("page d'un hub par type", () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
     expect(html).toContain('href="/fr/devenir-commercial-ia"');
-    const texte = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+    const texte = html.replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ");
     expect(texte).toContain("Rejoindre le réseau");
     expect(texte.replaceAll("Rejoindre le réseau", "")).not.toMatch(/r[ée]seau/i);
     expect(texte).not.toMatch(/apporteu|ind[ée]pendant|gratuit|€|grenoble|aucun gain garanti/i);

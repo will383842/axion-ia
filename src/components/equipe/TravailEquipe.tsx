@@ -1,32 +1,36 @@
-import { Container } from "@/components/layout/Container";
 import { HUB_TRAVAIL_ETAPES, HUB_TRAVAIL_INTRO, HUB_TRAVAIL_TITRE } from "@/content/equipe/hub";
 
-/** Section « Comment l'équipe travaille avec vous » : partagée par le hub `/fr/equipe` et les hubs par type. */
+/**
+ * Bandeau « Chiffrer, Essayer, Trancher. » de la maquette validée (08/12/2026), sur fond mocha, rendu dans la section
+ * « Ce que fait Axion-IA.com ». Partagé par le hub `/fr/equipe` et les hubs par type. Les trois temps viennent du
+ * contenu du hub (`HUB_TRAVAIL_ETAPES`) ; l'introduction et le détail de chaque temps restent écrits dessous.
+ */
+const CLASSES = ["m1", "m2", "m3"] as const;
+
 export function TravailEquipe() {
+  const mots = HUB_TRAVAIL_ETAPES.map((e) => e.titre);
+  const phrase = `${mots.join(", ")}.`;
   return (
-    <section className="py-8 sm:py-10">
-      <Container className="max-w-3xl">
-        <h2 className="text-fg text-2xl font-semibold tracking-tight">{HUB_TRAVAIL_TITRE}</h2>
-        <p className="text-fg-soft mt-4 leading-relaxed">{HUB_TRAVAIL_INTRO}</p>
-        <ol className="mt-4 grid list-none gap-3 p-0">
-          {HUB_TRAVAIL_ETAPES.map((etape, i) => (
-            <li
-              key={etape.titre}
-              className="bg-paper border-border text-fg-soft flex items-start gap-4 rounded-2xl border p-4 leading-relaxed"
-            >
-              <span
-                aria-hidden="true"
-                className="bg-terracotta text-paper flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold"
-              >
-                {i + 1}
-              </span>
-              <span>
-                <strong className="text-fg">{etape.titre}</strong> : {etape.texte}
-              </span>
+    <div className="meth" data-travail-equipe>
+      <div className="w">
+        <h2 className="sr-only">{HUB_TRAVAIL_TITRE}</h2>
+        <p aria-label={phrase}>
+          {mots.map((m, i) => (
+            <span key={m} className={`mt ${CLASSES[i % 3]}`} aria-hidden="true">
+              {i < mots.length - 1 ? `${m},` : `${m}.`}
+              {i < mots.length - 1 ? " " : ""}
+            </span>
+          ))}
+        </p>
+        <div className="meth-intro">{HUB_TRAVAIL_INTRO}</div>
+        <ul className="meth-detail">
+          {HUB_TRAVAIL_ETAPES.map((e) => (
+            <li key={e.titre}>
+              <strong>{e.titre}</strong> : {e.texte}
             </li>
           ))}
-        </ol>
-      </Container>
-    </section>
+        </ul>
+      </div>
+    </div>
   );
 }

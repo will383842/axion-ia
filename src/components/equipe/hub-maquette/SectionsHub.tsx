@@ -1,0 +1,603 @@
+/**
+ * Sections du hub fidèle à la maquette validée (gabarit/final/maquette-hub.html, décision de Will du 08/12/2026) :
+ * héros, personnes, direction, prestations, rejoindre, questions, transparence. Utilisées par le hub principal ET
+ * par les hubs par type (seules les données changent). Composants serveur, aucun JavaScript.
+ */
+import type { ReactNode } from "react";
+import Image from "next/image";
+import { Link } from "@/i18n/navigation";
+import type { Categorie, FichePublique } from "@/lib/equipe";
+import { FOUNDER } from "@/lib/brand";
+import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
+import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
+import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
+import { PHRASE_CONFIANCE_DIRIGEANT } from "../BlocQuiDirige";
+import { libelleRole, paletteCarte } from "../libelle-role";
+import { TravailEquipe } from "../TravailEquipe";
+import { Fleche, Marque, PICTO_PRESTATION, Picto, ROLE_DE, Visage, decouperTitre } from "./roles";
+import {
+  HUB_STICKER_REJOINDRE,
+  HUB_TYPE_APPEL_BOUTON,
+  HUB_TYPE_CARTE_BOUTON,
+  HUB_TYPE_ETAPES,
+  HUB_TYPE_PERSONNE_PRES,
+} from "@/content/equipe/hub-type";
+
+const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function Accent({
+  titre,
+  mot,
+  souligne = false,
+}: {
+  titre: string;
+  mot: string;
+  souligne?: boolean;
+}) {
+  const d = decouperTitre(titre, mot);
+  if (!d) return <>{titre}</>;
+  return (
+    <>
+      {d[0]}
+      <span className={souligne ? "accent sou" : "accent"}>{d[1]}</span>
+      {d[2]}
+    </>
+  );
+}
+
+/* ───────────── 1. Héros ───────────── */
+
+export function HeroHub({
+  ariane,
+  idTitre = "titre-page",
+  titre,
+  motAccent,
+  reponse,
+  majIso,
+  nbCollaborateurs,
+  nbVilles,
+  carteDispo,
+  carteHref = "#carte",
+  appelHref,
+  appelPlausible,
+  libelleAppel = HUB_TYPE_APPEL_BOUTON,
+  libelleCarte = HUB_TYPE_CARTE_BOUTON,
+  cacherPrestations = false,
+}: {
+  ariane: ReactNode;
+  idTitre?: string;
+  titre: string;
+  motAccent: string;
+  reponse: string | null;
+  majIso: string | null;
+  nbCollaborateurs: number;
+  nbVilles: number;
+  carteDispo: boolean;
+  carteHref?: string;
+  appelHref: string;
+  appelPlausible?: string;
+  libelleAppel?: string;
+  libelleCarte?: string;
+  cacherPrestations?: boolean;
+}) {
+  // Trait d'union insécable dans la marque : « Axion-IA.com » ne se coupe jamais en fin de ligne.
+  const d = decouperTitre(titre.replaceAll("Axion-IA", "Axion\u2011IA"), motAccent);
+  const maj = majIso ? new Date(`${majIso}T00:00:00Z`) : null;
+  const classeAppel = `btn btn-s ${appelPlausible ?? ""}`.trim();
+  return (
+    <section className="hero" aria-labelledby={idTitre}>
+      <div className="w">
+        <div className="ariane">{ariane}</div>
+        <div className="hg">
+          <div className="htxt">
+            <h1 id={idTitre}>
+              {d ? (
+                <>
+                  <span className="l">
+                    {d[0]}
+                    <span className="accent sou">{d[1]}</span>
+                  </span>{" "}
+                  <span className="l">{d[2].trim()}</span>
+                </>
+              ) : (
+                <span className="l">{titre}</span>
+              )}
+            </h1>
+            {reponse ? (
+              <p className="reponse" data-answer data-hub-reponse>
+                {reponse}
+              </p>
+            ) : null}
+            <div className="btns">
+              {carteDispo ? (
+                <a className="btn btn-p" href={carteHref}>
+                  {libelleCarte} <Fleche />
+                </a>
+              ) : null}
+              {appelHref.startsWith("/fr") ? (
+                <a className={classeAppel} href={appelHref}>
+                  {libelleAppel}
+                </a>
+              ) : (
+                <Link href={appelHref as never} className={classeAppel}>
+                  {libelleAppel}
+                </Link>
+              )}
+            </div>
+            {cacherPrestations ? null : (
+              <ul className="achat achat-bas" aria-label="Ce que fait Axion-IA.com">
+                {PRESTATIONS_NAV.filter((p) => p.icone !== "web").map((p) => (
+                  <li key={p.id}>
+                    <Link href={p.href as never}>
+                      <Picto id={PICTO_PRESTATION[p.icone]} />
+                      {p.labelFr}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {maj ? (
+              <p className="maj" data-hub-maj>
+                Mis à jour le <time dateTime={majIso ?? undefined}>{DATE_LISIBLE.format(maj)}</time>
+              </p>
+            ) : null}
+          </div>
+          <div className="hvis dk">
+            <div className="mosa">
+              <span className="soleil2" aria-hidden="true" />
+              {(
+                [
+                  ["ar-f a1", "f2"],
+                  ["ar-m a2", "m1"],
+                  ["ar-s a3", "f3"],
+                  ["ar-t a4", "m2"],
+                ] as const
+              ).map(([c, s]) => (
+                <div key={c} className={`ar ${c}`} aria-hidden="true">
+                  <svg
+                    className="sil"
+                    viewBox="0 0 200 250"
+                    preserveAspectRatio="xMidYMax slice"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <use href={`#hm-${s}`} />
+                  </svg>
+                </div>
+              ))}
+              {(
+                [
+                  ["fm1", "spec"],
+                  ["fm2", "dev"],
+                  ["fm3", "rel"],
+                  ["fm4", "part"],
+                ] as const
+              ).map(([c, r]) => (
+                <span key={c} className={`fm ${c}`} aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <use href={`#hm-m-${r}`} />
+                  </svg>
+                </span>
+              ))}
+              {nbCollaborateurs > 0 ? (
+                <p className="stk" data-hub-compte>
+                  <span>
+                    <b>{nbCollaborateurs}</b>collaborateur{nbCollaborateurs > 1 ? "s" : ""}
+                    {nbVilles > 0 ? (
+                      <>
+                        <br />· {nbVilles}&nbsp;ville{nbVilles > 1 ? "s" : ""}
+                      </>
+                    ) : null}
+                  </span>
+                </p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 2 bis. Carte : enveloppe sombre ───────────── */
+
+export function SectionCarte({
+  idSection = "carte",
+  idTitre = "t-carte",
+  titre,
+  motAccent,
+  children,
+}: {
+  idSection?: string;
+  idTitre?: string;
+  titre: string;
+  motAccent: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="carte-sec" id={idSection} aria-labelledby={idTitre}>
+      <div className="w">
+        <div className="ch">
+          <h2 id={idTitre}>
+            <Accent titre={titre} mot={motAccent} souligne />
+          </h2>
+          <p>Survolez ou touchez un point pour rencontrer la personne.</p>
+        </div>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 3. Personnes ───────────── */
+
+export function CartePersonne({
+  fiche,
+  href,
+  rang = 0,
+  niveauTitre = "h4",
+}: {
+  fiche: FichePublique;
+  href: string;
+  rang?: number;
+  niveauTitre?: "h2" | "h3" | "h4";
+}) {
+  const Titre = niveauTitre;
+  const palette = paletteCarte(fiche);
+  const feminin = palette === "collaboratrice";
+  const role = ROLE_DE[fiche.categorie];
+  const reseau = fiche.categorie === "apporteur";
+  const phrase = fiche.ligneCarte ?? (reseau ? "" : fiche.fonction);
+  return (
+    <article data-palette={palette} className={`pc ${feminin ? "f" : "m"}`} id={`p-${fiche.slug}`}>
+      <div className={`ar ${feminin ? "ar-f" : "ar-m"}`}>
+        <Visage fiche={fiche} rang={rang} />
+      </div>
+      <Titre className="pn">{fiche.nom}</Titre>
+      {fiche.ville ? (
+        <p className="ville">
+          <Picto id="ico-pin" />
+          {fiche.ville}
+        </p>
+      ) : null}
+      <div className="meta">
+        <p className={`rl c-${role}`}>
+          <Marque role={role} />
+          <span>{libelleRole(fiche)}</span>
+        </p>
+        {!reseau && palette !== "neutre" ? (
+          <span className="etq">{feminin ? "collaboratrice" : "collaborateur"}</span>
+        ) : null}
+      </div>
+      {phrase ? <p className="phr">{phrase}</p> : null}
+      <Link href={href as never} className="voir">
+        Voir la page<span className="sr-only"> de {fiche.nom}</span> <Fleche />
+      </Link>
+    </article>
+  );
+}
+
+export interface GroupePersonnes {
+  categorie: { id: Categorie; libellePluriel: string };
+  fiches: ReadonlyArray<FichePublique>;
+  /** Adresse du hub du type (l'intertitre devient un lien) ; `null` sans hub indexable. */
+  lienHub?: string | null;
+  /** Remplace le libellé de la catégorie (hub par type : nom public du type). */
+  libelle?: string;
+}
+
+export function SectionPersonnes({
+  groupes,
+  locale = "fr",
+  titre = "Les collaborateurs",
+  motAccent = "collaborateurs",
+  appelHref,
+  avecAppelsAuBout = true,
+  lienJoindre = { href: "/devenir-commercial-ia", libelle: "Rejoindre le réseau" },
+}: {
+  groupes: ReadonlyArray<GroupePersonnes>;
+  locale?: string;
+  titre?: string;
+  motAccent?: string;
+  appelHref: string;
+  avecAppelsAuBout?: boolean;
+  /** Lien de la tuile « Vous connaissez des dirigeants… » (le hub principal garde son libellé complet). */
+  lienJoindre?: { href: string; libelle: string };
+}) {
+  const visibles = groupes
+    .map((g) => ({ ...g, fiches: g.fiches.filter((f) => !f.estDirigeantPrincipal) }))
+    .filter((g) => g.fiches.length > 0);
+  if (visibles.length === 0) return null;
+  const idxJoin = visibles.findIndex((g) => g.categorie.id === "apporteur");
+  const debuts = visibles.map((_, i) =>
+    visibles.slice(0, i).reduce((n, g) => n + g.fiches.length, 0),
+  );
+  const joindre = (
+    <aside className="pc-join" key="join">
+      <p className="ct">Vous connaissez des dirigeants de TPE ou de PME ?</p>
+      <Link className="btn" href={lienJoindre.href as never}>
+        {lienJoindre.libelle} <Fleche />
+      </Link>
+    </aside>
+  );
+  return (
+    <section className="pers" aria-labelledby="t-pers">
+      <div className="w">
+        <h2 id="t-pers">
+          <Accent titre={titre} mot={motAccent} />
+        </h2>
+        <div className="pgrid">
+          {visibles.flatMap((g, gi) => {
+            const role = ROLE_DE[g.categorie.id];
+            const nom = g.libelle ?? g.categorie.libellePluriel;
+            const items: ReactNode[] = [
+              <div key={`t-${g.categorie.id}`} className={`role-t c-${role}`}>
+                <h3>
+                  <Marque role={role} />
+                  <span>
+                    {g.lienHub ? (
+                      <a href={g.lienHub} data-lien-hub-type>
+                        {nom}
+                      </a>
+                    ) : (
+                      nom
+                    )}
+                  </span>
+                </h3>
+                <small>
+                  {g.fiches.length}
+                  <span className="sr-only"> personne{g.fiches.length > 1 ? "s" : ""}</span>
+                </small>
+              </div>,
+              ...g.fiches.map((f, fi) => {
+                const c = (
+                  <CartePersonne
+                    key={f.slug}
+                    fiche={f}
+                    href={`/${locale}/equipe/${f.slug}`}
+                    rang={(debuts[gi] ?? 0) + fi}
+                  />
+                );
+                return c;
+              }),
+            ];
+            if (
+              avecAppelsAuBout &&
+              (gi === idxJoin || (idxJoin < 0 && gi === visibles.length - 1))
+            ) {
+              items.push(joindre);
+            }
+            return items;
+          })}
+          {avecAppelsAuBout ? (
+            <aside className="pc-call" key="call">
+              <p className="ct">{HUB_TYPE_PERSONNE_PRES}</p>
+              <a className="btn" href={appelHref}>
+                {HUB_TYPE_APPEL_BOUTON} <Fleche />
+              </a>
+            </aside>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 4. Direction ───────────── */
+
+export function SectionDirection() {
+  const [b1, b2] = WILLIAMS_PARCOURS.blocs;
+  return (
+    <section className="dir" aria-labelledby="t-dir">
+      <div className="w dirg">
+        <div className="dir-vis">
+          <span className="sun" aria-hidden="true" />
+          <div className="portrait">
+            <Image
+              src={WILLIAMS_PHOTO}
+              width={720}
+              height={720}
+              sizes="(min-width: 900px) 440px, 360px"
+              alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
+              loading="lazy"
+            />
+          </div>
+          <span className="stk2" aria-hidden="true">
+            Fondateur
+          </span>
+        </div>
+        <div className="dir-txt">
+          <h2 id="t-dir">
+            Qui dirige <span className="accent">Axion-IA.com</span>
+          </h2>
+          <h3 className="nom">{FOUNDER.fullName}</h3>
+          <p className="fonc">{FOUNDER.jobTitleFr}</p>
+          <p className="l1">
+            {b1.titre} {b2.titre}
+          </p>
+          <p className="l2">{PHRASE_CONFIANCE_DIRIGEANT}</p>
+          <div className="btns dk">
+            <Link
+              className="btn btn-p"
+              href={{ pathname: "/equipe/[slug]", params: { slug: "williams" } }}
+            >
+              <Picto id="ico-person" />
+              Voir la page de Williams Jullin
+            </Link>
+            <a className="btn btn-s" href={FOUNDER.linkedin} target="_blank" rel="noopener">
+              <Picto id="ico-in" />
+              Williams Jullin sur LinkedIn
+            </a>
+            <a
+              className="btn btn-s"
+              href={COORDONNEES_PUBLIQUES.linkedinEntreprise}
+              target="_blank"
+              rel="noopener"
+            >
+              <Picto id="ico-in" />
+              Axion-IA.com sur LinkedIn
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 5. Ce que fait Axion-IA.com + bandeau de méthode ───────────── */
+
+export function SectionPrestations() {
+  const [premiere, ...autres] = PRESTATIONS_NAV.filter((p) => p.icone !== "web");
+  return (
+    <section className="fait" aria-labelledby="t-fait">
+      <div className="w">
+        <h2 id="t-fait">
+          Ce que fait <span className="accent">Axion-IA.com</span>
+        </h2>
+        <div className="tg">
+          {premiere ? (
+            <article className="tv">
+              <span className="sun" aria-hidden="true" />
+              <span className="ico-b">
+                <Picto id={PICTO_PRESTATION[premiere.icone]} />
+              </span>
+              <h3>{premiere.labelFr}</h3>
+              <p>{premiere.descriptionFr}</p>
+              <Link className="btn" href={premiere.href as never}>
+                Découvrir {premiere.labelFr} <Fleche />
+              </Link>
+            </article>
+          ) : null}
+          {autres.slice(0, 3).map((p, i) => (
+            <article key={p.id} className={`tl tl-${i + 1}`}>
+              <span className="ib">
+                <Picto id={PICTO_PRESTATION[p.icone]} />
+              </span>
+              <h3>{p.labelFr}</h3>
+              <p>{p.descriptionFr}</p>
+              <Link href={p.href as never}>
+                Voir {p.labelFr} <Fleche />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+      <TravailEquipe />
+    </section>
+  );
+}
+
+/* ───────────── 6. Rejoindre ───────────── */
+
+export function SectionRejoindre({
+  titre,
+  motAccent,
+  texte,
+  lien,
+  href,
+  lienSecondaire,
+}: {
+  titre: string;
+  motAccent: string;
+  texte: string;
+  lien: string;
+  href: string;
+  lienSecondaire?: { href: string; libelle: string };
+}) {
+  return (
+    <section className="rej-sec" aria-labelledby="t-rej">
+      <div className="w">
+        <div className="rej">
+          <span className="stk3" aria-hidden="true">
+            {HUB_STICKER_REJOINDRE}
+          </span>
+          <h2 id="t-rej">
+            <Accent titre={titre} mot={motAccent} />
+          </h2>
+          <p>{texte}</p>
+          <Link className="btn" href={href as never}>
+            {lien} <Fleche />
+          </Link>
+          {lienSecondaire ? (
+            <Link className="lien-carrieres" href={lienSecondaire.href as never}>
+              {lienSecondaire.libelle}
+            </Link>
+          ) : null}
+          <ol className="etapes">
+            {HUB_TYPE_ETAPES.map((e, i) => (
+              <li key={e}>
+                <b>{i + 1}</b>
+                <span>{e}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 7. Questions ───────────── */
+
+export function SectionFaq({
+  titre = "Vos questions",
+  motAccent = "questions",
+  items,
+  idSection,
+}: {
+  titre?: string;
+  motAccent?: string;
+  items: ReadonlyArray<{ question: string; answer: string }>;
+  idSection?: string;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section className="faq-sec" id={idSection} aria-labelledby="t-faq">
+      <div className="w faqg">
+        <div className="faq-h">
+          <h2 id="t-faq">
+            <Accent titre={titre} mot={motAccent} />
+          </h2>
+        </div>
+        <div className="faq">
+          {items.map((qr) => (
+            <details key={qr.question} name="faq">
+              <summary data-faq-q>{qr.question}</summary>
+              <p data-faq-a>{qr.answer}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ───────────── 8. Transparence ───────────── */
+
+export function Transparence({
+  texte,
+  statut,
+  children,
+}: {
+  texte: string;
+  statut: string;
+  children?: ReactNode;
+}) {
+  return (
+    <aside className="transp">
+      <div className="w">
+        <p>
+          {texte}
+          {children}
+        </p>
+        <p>{statut}</p>
+      </div>
+    </aside>
+  );
+}

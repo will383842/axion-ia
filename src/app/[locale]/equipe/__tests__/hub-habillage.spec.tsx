@@ -73,14 +73,14 @@ const rendre = async () =>
   renderToStaticMarkup(await Page({ params: Promise.resolve({ locale: "fr" }) }));
 
 describe("hub équipe — habillage (HUB-1b)", () => {
-  it("un seul H1 ; les H2 gardent leur ordre (le bloc « Qui dirige » n'en ajoute aucun)", async () => {
+  it("un seul H1 ; les H2 suivent l'ordre de la maquette (personnes, Qui dirige, prestations, méthode, rejoindre, questions)", async () => {
     const html = await rendre();
     expect(html.match(/<h1[\s>]/g)).toHaveLength(1);
     const h2 = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) =>
       m[1]!.replace(/<[^>]+>/g, "").trim(),
     );
-    expect(h2[0]).toBe("Collaborateurs");
-    expect(h2).toHaveLength(4);
+    expect(h2[0]).toBe("Les collaborateurs");
+    expect(h2).toHaveLength(6);
   });
 
   it("chaque carte de personne porte data-palette, d'après l'accord de la fiche", async () => {
@@ -127,8 +127,9 @@ describe("hub équipe — habillage (HUB-1b)", () => {
     for (const f of [
       "src/app/[locale]/equipe/page.tsx",
       "src/app/[locale]/equipe/[slug]/contact/page.tsx",
-      "src/components/equipe/CarteCollaborateur.tsx",
-      "src/components/equipe/CarteFrance.tsx",
+      "src/components/equipe/hub-maquette/SectionsHub.tsx",
+      "src/components/equipe/hub-maquette/CarteHub.tsx",
+      "src/components/equipe/hub-maquette/HubShell.tsx",
       "src/components/equipe/libelle-role.ts",
     ]) {
       const t = lire(f);
@@ -138,18 +139,25 @@ describe("hub équipe — habillage (HUB-1b)", () => {
   });
 
   it("la couleur du rôle ne colore jamais le fond d'une carte de personne", () => {
-    const t = lire("src/components/equipe/CarteCollaborateur.tsx");
-    expect(t).not.toMatch(/jetonsDe|--color-role-/);
+    const t = lire("src/components/equipe/hub-maquette/SectionsHub.tsx");
+    // Le fond d'une carte dit la personne (classe f / m d'après l'accord) ; le rôle ne colore que sa pastille.
     expect(t).toContain("data-palette");
+    expect(t).toContain('className={`pc ${feminin ? "f" : "m"}`}');
+    expect(t).not.toMatch(/jetonsDe|--color-role-/);
   });
 
   it("cible tactile de 44 px pour chaque point de la surcouche de la carte", () => {
-    const css = lire("src/components/equipe/carte-mini-fiche-css.ts");
-    expect(css).toMatch(/\.carte-mini-fiche__point\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
+    const css = lire("src/components/equipe/hub-maquette/hub-maquette.css");
+    expect(css).toMatch(/\.hubm \.dot\s*\{[^}]*width:\s*44px;[^}]*height:\s*44px/);
   });
 
-  it("aucune animation : rien de transition ni d'animation dans la carte de personne", () => {
-    expect(lire("src/components/equipe/CarteCollaborateur.tsx")).not.toMatch(
+  it("mouvement : la carte de personne ne bouge que si le visiteur ne l'a pas coupé", () => {
+    const css = lire("src/components/equipe/hub-maquette/hub-maquette.css");
+    expect(css).toMatch(
+      /prefers-reduced-motion:\s*no-preference\)\s*\{\s*\.hubm \.pc\s*\{\s*transition/,
+    );
+    expect(css).toMatch(/prefers-reduced-motion:\s*reduce\)[^}]*\{[^}]*animation:\s*none/);
+    expect(lire("src/components/equipe/hub-maquette/SectionsHub.tsx")).not.toMatch(
       /transition|animate-|duration-/,
     );
   });
