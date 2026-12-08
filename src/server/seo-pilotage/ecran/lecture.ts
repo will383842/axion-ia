@@ -8,6 +8,7 @@ import { buildStub, lireModePilotage, pilotageSeoActif } from "../interrupteur";
 import type { ImportEcran, LignePageEcran, ModelePilotage, OpportuniteEcran } from "./modele";
 import { composerRequetes, type LigneRequetePage } from "./requetes";
 import { etatSourceSearchConsole, fenetres28Jours } from "./sources";
+import { lireClicsGoogleParPage, lireClicsGoogleParTypePage } from "../lecture-unique/clics-google";
 import { composerVueEnsemble, type AgregatType } from "./vue";
 import { positionMoyenne } from "../donnees/agregats";
 import { filtrerInterdits } from "../donnees/interdits";
@@ -140,19 +141,17 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
 
   const f = fenetres28Jours(fin);
   const agreger = (debut: string, jusqua: string) =>
-    prisma.gscPageJour.groupBy({
-      by: ["typePage"],
-      where: { typeRecherche: "web", date: { gte: dateUtc(debut), lte: dateUtc(jusqua) } },
-      _sum: { clics: true, impressions: true, positionSum: true },
-    });
+    lireClicsGoogleParTypePage(prisma, { debut: dateUtc(debut), fin: dateUtc(jusqua) });
   const versAgregat = (r: {
     typePage: string | null;
-    _sum: { clics: number | null; impressions: number | null; positionSum: number | null };
+    clics: number;
+    impressions: number;
+    positionSum: number;
   }): AgregatType => ({
     typePage: r.typePage,
-    clics: r._sum.clics ?? 0,
-    impressions: r._sum.impressions ?? 0,
-    positionSum: r._sum.positionSum ?? 0,
+    clics: r.clics,
+    impressions: r.impressions,
+    positionSum: r.positionSum,
   });
 
   // Un jour manquant compterait comme un zéro : on ne compare que des fenêtres COMPLÈTES.
@@ -171,29 +170,19 @@ export async function lireModelePilotage(o: OptionsLecture): Promise<ModelePilot
   });
 
   const pages = await ouNull(async () => {
-    const lignes = await prisma.gscPageJour.groupBy({
-      by: ["chemin", "typePage"],
-      where: {
-        typeRecherche: "web",
-        date: { gte: dateUtc(f.courante.debut), lte: dateUtc(f.courante.fin) },
-        ...(o.type === undefined || o.type === ""
-          ? {}
-          : o.type === "autre"
-            ? { OR: [{ typePage: null }, { typePage: "autre" }] }
-            : { typePage: o.type }),
-      },
-      _sum: { clics: true, impressions: true, positionSum: true },
-      orderBy: { _sum: { impressions: "desc" } },
-      take: LIMITE_PAGES,
+    const lignes = await lireClicsGoogleParPage(prisma, {
+      debut: dateUtc(f.courante.debut),
+      fin: dateUtc(f.courante.fin),
+      type: o.type,
+      limite: LIMITE_PAGES,
     });
     return lignes.map((l): LignePageEcran => {
-      const impressions = l._sum.impressions ?? 0;
       return {
         chemin: l.chemin,
         typePage: l.typePage ?? "autre",
-        clics: l._sum.clics ?? 0,
-        impressions,
-        position: positionMoyenne(l._sum.positionSum ?? 0, impressions),
+        clics: l.clics,
+        impressions: l.impressions,
+        position: positionMoyenne(l.positionSum, l.impressions),
       };
     });
   });
