@@ -11,9 +11,18 @@ export { ARRIVEE_CONSERVATION_MOIS, DUREE_ARRIVEE_JOURS };
 export const ARRIVEE_JOUR_FR = "le jour où vous avez donné cet accord pour la première fois";
 export const ARRIVEE_JOUR_EN = "the day you first gave that consent";
 
-/** Conservation bornée : appliquée par `src/server/calendly/arrivee-purge.ts` (worker de purge). */
-export const ARRIVEE_CONSERVATION_FR = `la trace d'arrivée (page, canal et jour) est effacée ${ARRIVEE_CONSERVATION_MOIS} mois après son enregistrement ; l'origine rattachée à une demande de contact est conservée avec cette demande, pendant la durée de la relation commerciale, puis 3 ans après le dernier contact`;
-export const ARRIVEE_CONSERVATION_EN = `the arrival trace (page, channel and day) is erased ${ARRIVEE_CONSERVATION_MOIS} months after it is recorded; the origin attached to a contact request is kept with that request, for the duration of the business relationship and then 3 years after the last contact`;
+/**
+ * Conservation : la trace d'un RENDEZ-VOUS est vidée par `src/server/calendly/arrivee-purge.ts` (worker de purge) ;
+ * celle d'une DEMANDE et la campagne d'un rendez-vous suivent la durée de leur fiche (aucun effacement automatique des personnes).
+ */
+export const ARRIVEE_CONSERVATION_FR = `pour un rendez-vous, la page et le canal d'arrivée sont effacés ${ARRIVEE_CONSERVATION_MOIS} mois après leur enregistrement (la date du rendez-vous reste avec le rendez-vous) ; la campagne est conservée avec le rendez-vous, pour la même durée que lui ; l'origine rattachée à une demande de contact est conservée avec cette demande, pour la même durée (voir la rubrique « Durée de conservation »)`;
+export const ARRIVEE_CONSERVATION_EN = `for an appointment, the arrival page and channel are erased ${ARRIVEE_CONSERVATION_MOIS} months after they are recorded (the appointment date stays with the appointment); the campaign is kept with the appointment, for the same duration as the appointment itself; the origin attached to a contact request is kept with that request, for the same duration (see the “Retention period” section)`;
+
+/** Rappel des finalités : la provenance ne s'accepte qu'avec la mesure ; Calendly en reçoit une partie lors d'un rendez-vous. */
+export const ARRIVEE_FINALITES_FR =
+  "La provenance ne peut être acceptée qu'avec la mesure d'audience. Si vous prenez rendez-vous, les informations de provenance acceptées (source, support, campagne, contenu) sont transmises à Calendly, qui héberge l'agenda.";
+export const ARRIVEE_FINALITES_EN =
+  "Origin measurement can only be accepted together with audience measurement. If you book an appointment, the origin details you accepted (source, medium, campaign, content) are passed to Calendly, which hosts the calendar.";
 
 /** Bannière SANS Meta (≤ 200 caractères liens compris) : l'éditeur et le transfert hors UE restent nommés. */
 export const BANNIERE_SANS_META_FR =

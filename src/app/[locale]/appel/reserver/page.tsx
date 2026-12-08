@@ -47,6 +47,7 @@ import {
   CHAMPS,
 } from "@/server/calendly/formulaire-reservation";
 import { soumettreLaReservation } from "./actions";
+import { provenanceAccepteeDuVisiteur, suiviSelonAccord } from "@/lib/arrivee-accord";
 import { signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import {
   avecUtmContent,
@@ -297,7 +298,10 @@ export default async function ReserverPage({ params, searchParams }: Props) {
                       },
                     }
                   : {})}
-            replidUrl={avecUtmContent(resolu.url, suivi)}
+            replidUrl={avecUtmContent(
+              resolu.url,
+              suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),
+            )}
             action={soumettreLaReservation}
             // Les formats DE CE TYPE — le même jugement que l'action
             // (`formatsProposes`), jamais une liste recopiée ici.

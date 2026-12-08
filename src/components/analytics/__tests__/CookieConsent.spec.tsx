@@ -530,29 +530,47 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
 });
 
 describe("<CookieConsent> — « Personnaliser » : choix par finalité", () => {
-  it("mesure acceptée, provenance refusée : consentement accepté, aucun envoi, refus mémorisé", async () => {
-    const f = vi.fn(async () => new Response(null));
+  it("🛑 cases « Mesure » et « Provenance » décochées par défaut ; Valider sans rien toucher = refus, aucun envoi", async () => {
+    const f = vi.fn(async (..._args: unknown[]) => new Response(null));
     vi.stubGlobal("fetch", f);
     window.history.replaceState({}, "", "/fr?utm_source=x");
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
-    await act(async () => screen.getByLabelText(/Provenance/).click());
+    expect((screen.getByLabelText(/Mesure/) as HTMLInputElement).checked).toBe(false);
+    expect((screen.getByLabelText(/Provenance/) as HTMLInputElement).checked).toBe(false);
     await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
-    expect(readAnalyticsConsent()).toBe("accepted");
-    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBe("1");
-    expect(f).not.toHaveBeenCalled();
+    expect(readAnalyticsConsent()).toBe("declined");
+    expect(
+      f.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "POST"),
+    ).toHaveLength(0);
     vi.unstubAllGlobals();
   });
 
-  it("mesure décochée : tout est refusé", async () => {
+  it("mesure acceptée, provenance refusée : accepté, aucun envoi, refus mémorisé, cookie de provenance effacé", async () => {
+    const f = vi.fn(async (..._args: unknown[]) => new Response(null));
+    vi.stubGlobal("fetch", f);
+    window.history.replaceState({}, "", "/fr?utm_source=x");
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Personnaliser" }).click());
     await act(async () => screen.getByLabelText(/Mesure/).click());
     await act(async () => screen.getByRole("button", { name: "Valider mes choix" }).click());
-    expect(readAnalyticsConsent()).toBe("declined");
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBe("1");
+    const methodes = f.mock.calls.map(([, init]) => (init as RequestInit | undefined)?.method);
+    expect(methodes).not.toContain("POST");
+    expect(methodes).toContain("DELETE");
+    vi.unstubAllGlobals();
   });
 
   it("« Accepter » et « Refuser » restent inchangés", async () => {
+    render(<CookieConsent />);
+    await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
+    expect(readAnalyticsConsent()).toBe("accepted");
+    expect(window.localStorage.getItem("axion-cookie-provenance-refusee-v1")).toBeNull();
+  });
+
+  it("🛑 un « Accepter » global efface le refus de provenance mémorisé", async () => {
+    window.localStorage.setItem("axion-cookie-provenance-refusee-v1", "1");
     render(<CookieConsent />);
     await act(async () => screen.getByRole("button", { name: "Accepter" }).click());
     expect(readAnalyticsConsent()).toBe("accepted");

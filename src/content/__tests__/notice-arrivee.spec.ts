@@ -11,6 +11,8 @@ import {
   ARRIVEE_CONSERVATION_EN,
   ARRIVEE_CONSERVATION_FR,
   ARRIVEE_CONSERVATION_MOIS,
+  ARRIVEE_FINALITES_EN,
+  ARRIVEE_FINALITES_FR,
   ARRIVEE_JOUR_EN,
   ARRIVEE_JOUR_FR,
   BANNIERE_SANS_META_EN,
@@ -50,10 +52,31 @@ describe("notice d'arrivée : source unique et corrections", () => {
   });
 
   it("🛑 la notice dit ce que fait le code : trace effacée à 13 mois, origine d'une demande gardée avec la demande", () => {
-    expect(ARRIVEE_CONSERVATION_FR).toMatch(/trace d'arrivée.*effacée/);
-    expect(ARRIVEE_CONSERVATION_FR).toMatch(/conservée avec cette demande/);
-    expect(ARRIVEE_CONSERVATION_FR).toMatch(/3 ans après le dernier contact/);
-    expect(ARRIVEE_CONSERVATION_FR).not.toMatch(/tant que celle-ci existe/);
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(
+      /rendez-vous, la page et le canal d'arrivée sont effacés/,
+    );
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(/la date du rendez-vous reste avec le rendez-vous/);
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(
+      /campagne est conservée avec le rendez-vous, pour la même durée que lui/,
+    );
+    expect(ARRIVEE_CONSERVATION_FR).toMatch(/conservée avec cette demande, pour la même durée/);
+    expect(ARRIVEE_CONSERVATION_FR).toContain("« Durée de conservation »");
+    expect(ARRIVEE_CONSERVATION_EN).toMatch(/same duration/);
+    // Aucune durée que le code n'applique pas.
+    const NOTICE = [
+      ARRIVEE_CONSERVATION_FR,
+      ARRIVEE_CONSERVATION_EN,
+      ARRIVEE_FINALITES_FR,
+      ARRIVEE_FINALITES_EN,
+    ].join("\n");
+    expect(NOTICE).not.toMatch(
+      /3 ans|3 years|dernier contact|last contact|tant que celle-ci existe/,
+    );
+    expect(ARRIVEE_CONSERVATION_EN).toContain("“Retention period”");
+    // Provenance seulement avec la mesure ; Calendly nommé comme destinataire.
+    expect(ARRIVEE_FINALITES_FR).toMatch(/qu'avec la mesure/);
+    expect(ARRIVEE_FINALITES_FR).toMatch(/Calendly/);
+    expect(ARRIVEE_FINALITES_EN).toMatch(/Calendly/);
   });
 
   it("🛑 aucune double virgule dans la notice", () => {

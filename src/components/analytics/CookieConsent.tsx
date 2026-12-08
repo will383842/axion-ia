@@ -55,6 +55,7 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { Link } from "@/i18n/navigation";
 import { trackFunnel } from "@/lib/tracking";
 import { UTM_KEYS } from "@/lib/utm";
+import { COOKIE_PROVENANCE_REFUSEE } from "@/lib/arrivee-accord-cookies";
 import { BANNIERE_SANS_META_EN, BANNIERE_SANS_META_FR } from "@/content/arrivee-notice";
 import { CHEMIN_PRIVE_SOURCE, SEGMENT_JETON_SOURCE, cheminArriveeEstPublic } from "@/lib/arrivee";
 
@@ -70,7 +71,7 @@ const ANALYTICS_CONSENT_EXPIRY_MS = 13 * 30 * 24 * 60 * 60 * 1000; // 13 mois CN
 const CONSENT_CHANGE_EVENT = "axion-consent-changed";
 // Choix par finalité (« Personnaliser ») : refus de la seule mesure de provenance, les autres finalités acceptées.
 // Absent = provenance suit « Accepter ». Effacé par tout refus global et par le retrait du consentement.
-const PROVENANCE_REFUSEE_KEY = "axion-cookie-provenance-refusee-v1";
+const PROVENANCE_REFUSEE_KEY = COOKIE_PROVENANCE_REFUSEE;
 
 function provenanceRefusee(): boolean {
   try {
@@ -84,6 +85,14 @@ function memoriserRefusProvenance(refusee: boolean): void {
   try {
     if (refusee) window.localStorage.setItem(PROVENANCE_REFUSEE_KEY, "1");
     else window.localStorage.removeItem(PROVENANCE_REFUSEE_KEY);
+  } catch {
+    // Stockage indisponible : le cookie ci-dessous (lu par le serveur) porte le refus.
+  }
+  try {
+    // Miroir lisible par le serveur : la page de rendez-vous n'envoie la provenance à Calendly qu'avec l'accord.
+    document.cookie = refusee
+      ? `${COOKIE_PROVENANCE_REFUSEE}=1; path=/; max-age=${13 * 30 * 24 * 3600}; SameSite=Lax`
+      : `${COOKIE_PROVENANCE_REFUSEE}=; path=/; max-age=0; SameSite=Lax`;
   } catch {
     // Stockage indisponible : le refus tient pour cette page seulement (aucun envoi n'a lieu).
   }
@@ -434,6 +443,8 @@ export function effacerProvenance(): void {
  * n'est pas compté (rare, et sans effet sur la décision).
  */
 function repondreAuBandeau(choix: ConsentChoice): void {
+  // « Accepter » global : le choix affiché = le choix appliqué, un refus de provenance mémorisé tombe.
+  if (choix === "accepted") memoriserRefusProvenance(false);
   writeAnalyticsConsent(choix);
   if (choix === "accepted") envoyerProvenanceApresAccord();
   trackFunnel("Consent Banner Answered", { step: choix });
@@ -454,6 +465,7 @@ function repondreParFinalite(mesure: boolean, provenance: boolean): void {
   memoriserRefusProvenance(!provenance);
   writeAnalyticsConsent("accepted");
   if (provenance) envoyerProvenanceApresAccord();
+  else effacerProvenance();
   trackFunnel("Consent Banner Answered", { step: "accepted" });
 }
 
@@ -463,8 +475,9 @@ export function CookieConsent() {
   const consent = useAnalyticsConsent();
   const pathname = usePathname();
   const [perso, setPerso] = React.useState(false);
-  const [choixMesure, setChoixMesure] = React.useState(true);
-  const [choixProvenance, setChoixProvenance] = React.useState(true);
+  // Décochées par défaut : aucune case précochée (CJUE, Planet49).
+  const [choixMesure, setChoixMesure] = React.useState(false);
+  const [choixProvenance, setChoixProvenance] = React.useState(false);
   // 🔴 2026-12-05 — LE NONCE DU SCRIPT EN LIGNE. Sur la console (CSP stricte :
   // `nonce` + `strict-dynamic`, sans `unsafe-inline`), ce `<script>` n'en portait
   // pas : Chromium le refusait à CHAQUE page (« Executing inline script violates
