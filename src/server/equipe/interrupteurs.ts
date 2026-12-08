@@ -31,6 +31,12 @@ export const CLES_EQUIPE = {
   etatPostsStudio: "equipe.etat_posts_studio",
   examenPages: "equipe.examen_pages",
   fenetreRappel: "equipe.fenetre_rappel",
+  /** F1 : page de Williams refaite (`/fr/equipe/williams`). */
+  pageFondateurV2: "equipe.page_fondateur_v2",
+  /** F2 : hubs par type (`/fr/equipe/<hub_slug>`). */
+  hubsParType: "equipe.hubs_par_type",
+  /** F3 : page « Rejoindre l'équipe » (`/fr/devenir-commercial-ia`). */
+  pageRejoindre: "equipe.page_rejoindre",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -372,5 +378,23 @@ export const LIBELLES_INTERRUPTEURS: Record<
       "la fenêtre de 4 heures ouvrées est posée à l'envoi de l'e-mail #7 ; la rubrique « Demandes reçues » montre le compte à rebours et le bouton « J'ai rappelé le client » ; à l'échéance Axion-IA.com reprend la main ; file et pastille de la console",
     eteint:
       "aucune fenêtre posée, aucune phrase ajoutée à l'e-mail #7, ni bouton, ni passage de reprise ; la pastille et les textes client restent ceux d'avant",
+  },
+  [CLES_EQUIPE.pageFondateurV2]: {
+    nom: "Page de Williams refaite",
+    allume:
+      "`/fr/equipe/williams` est servie par le gabarit fondateur (blocs affichés seulement s'ils sont renseignés, JSON-LD à jour)",
+    eteint: "page actuelle de Williams, inchangée",
+  },
+  [CLES_EQUIPE.hubsParType]: {
+    nom: "Hubs par type de collaborateur",
+    allume:
+      "`/fr/equipe/<hub>` répond pour chaque type actif (indexable dès 2 personnes publiées, `noindex` à 1) ; lien depuis `/fr/equipe`, plan du site et `llms.txt`",
+    eteint: "aucun hub : `/fr/equipe/<hub>` est une 404, `/fr/equipe` inchangée",
+  },
+  [CLES_EQUIPE.pageRejoindre]: {
+    nom: "Page « Rejoindre l'équipe »",
+    allume:
+      "`/fr/devenir-commercial-ia` est servie par la nouvelle page, avec la carte des régions",
+    eteint: "page actuelle de `/fr/devenir-commercial-ia`, inchangée",
   },
 };

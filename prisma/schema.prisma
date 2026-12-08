@@ -20094,6 +20094,37 @@ model TeamMemberRedirection {
   @@map("team_member_redirections")
 }
 
+/// Types de collaborateur (lot L1 du plan F1·F2·F3) : un type = une valeur de `TeamMember.category` + son hub
+/// public `/fr/equipe/<hub_slug>`. Aucune clé étrangère : `TeamMember.category` reste une chaîne libre (le worker et
+/// les contrats existants ne bougent pas). Lecture seule par le code tant que `equipe.hubs_par_type` est éteint.
+/// rgpd: technique — libellés, textes et Q/R d'un type de collaborateur ; aucune donnée sur une personne
+model TeamMemberType {
+  /// = valeur de `TeamMember.category` (`apporteur`, `developpeur`…)
+  slug             String   @id @db.VarChar(40)
+  /// Adresse du hub : `/fr/equipe/<hub_slug>`. Figée après la 1re publication d'un hub (contrôle applicatif).
+  hubSlug          String   @unique @map("hub_slug") @db.VarChar(60)
+  /// Console seulement (ex. « Apporteur d'affaires »).
+  libelleInterne   String   @map("libelle_interne") @db.VarChar(80)
+  /// Nom du type sur le site (ex. « Mise en relation »).
+  libellePublic    String   @map("libelle_public") @db.VarChar(80)
+  titreHub         String   @map("titre_hub") @db.VarChar(160)
+  phraseHub        String   @map("phrase_hub") @db.VarChar(240)
+  /// Q/R du hub (4 au plus), validées par Zod : `[{ "question": "…", "reponse": "…" }]`.
+  faq              Json     @default("[]")
+  /// Nom d'un jeton de la charte (liste fermée côté code), jamais une valeur hex.
+  jetonCouleur     String   @map("jeton_couleur") @db.VarChar(40)
+  /// Forme du point de carte (liste fermée côté code).
+  forme            String   @db.VarChar(20)
+  ordre            Int      @default(100)
+  /// Type retiré = hub 404 (les fiches restent intactes).
+  actif            Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedByAdminId String?  @map("updated_by_admin_id") @db.Uuid
+
+  @@map("team_member_types")
+}
+
 /// Textes de la page d'un collaborateur, une ligne par version. Écriture par `ecrireTexte` seulement ; seule modification permise : `statut` proposition -> ecartee.
 /// rgpd: dossier-client
 model TeamMemberTexte {
