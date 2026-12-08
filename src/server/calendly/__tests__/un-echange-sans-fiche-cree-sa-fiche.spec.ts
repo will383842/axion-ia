@@ -6,6 +6,7 @@
 // complète jusqu'à « Retenu », qui ouvre le dossier et met le VRAI lien.
 
 import { readFileSync } from "node:fs";
+import { fauxInterdictions } from "./faux-interdictions";
 import { resolve } from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -93,6 +94,7 @@ function evenementCorrespond(l: Ligne, w: Record<string, unknown>): boolean {
 
 vi.mock("@/lib/prisma", () => {
   const prisma = {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     submission: {
       findFirst: vi.fn(
         async (a: { where: Record<string, unknown> }) =>
@@ -219,6 +221,8 @@ const ficheApporteur = (email: string, nom: string): Ligne => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
   db.submissions = [];
   db.evenements = [evenement()];
   db.apporteurs = [];
