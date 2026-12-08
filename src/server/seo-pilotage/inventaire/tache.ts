@@ -7,7 +7,7 @@
  * « saute : table absente ».
  *
  * Sources, toutes sans appel externe :
- *  1. `SiteRoute` publiques ; 2. chemins distincts de `GscPageJour` sur 16 mois (lus par pages de 5 000 avec
+ *  1. `SiteRoute` publiques ; 2. chemins distincts de `GscPageJour` sur 16 mois (`groupBy` SQL, pages de 5 000 avec
  *  curseur, jamais tronqués) ; 3. le plan du site (index + sous-plans de PAGES, pas d'images) ;
  *  4. CSV « Pages » (colonne `vuCsvLe`, posée par l'import V2-5) ; 5. Googlebot (colonne posée plus tard, H8).
  *
@@ -26,7 +26,8 @@ export const TAILLE_LOT = 500;
 export const PAGE_GSC = 5_000;
 export const MISES_A_JOUR_MAX = 2_000;
 export const MOIS_GSC = 16;
-const SOUS_PLANS_MAX = 40;
+// Aligné sur le contrôle V2-1 (`coherence-plan/tache.ts`, SOUS_PLANS_MAX = 200).
+const SOUS_PLANS_MAX = 200;
 const DELAI_MS = 30_000;
 const AGENT = "Mozilla/5.0 (compatible; AxionIA-SEO-Inventaire/1.0; +https://axion-ia.com)";
 
@@ -37,7 +38,17 @@ export function inventaireActif(
 }
 
 export interface DepsInventaire {
-  readonly prisma: Pick<PrismaClient, "siteRoute" | "gscPageJour" | "seoUrlConnue">;
+  readonly prisma: Pick<PrismaClient, "siteRoute" | "seoUrlConnue"> & {
+    // Forme étroite de `groupBy` (le générique de Prisma ne se résout pas à travers un `Pick`).
+    readonly gscPageJour: {
+      groupBy(args: {
+        by: ["chemin"];
+        where: { date: { gte: Date }; chemin?: { gt: string } };
+        orderBy: { chemin: "asc" };
+        take: number;
+      }): Promise<Array<{ chemin: string }>>;
+    };
+  };
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
   readonly maintenant?: () => Date;
@@ -83,17 +94,21 @@ async function lireTexte(f: typeof fetch, url: string): Promise<string | null> {
   }
 }
 
-/** Adresses des PAGES du plan (les sous-plans d'images n'ont pas de page à inventorier). */
+/**
+ * Adresses des PAGES du plan (les sous-plans d'images n'ont pas de page à inventorier).
+ * Tout-ou-rien : un sous-plan illisible, ou plus de sous-plans que le plafond, rend `null` (plan
+ * incomplet) : lu à moitié, il ferait perdre « au plan » à des pages qui y sont et les reclasserait à tort.
+ */
 async function lirePlan(f: typeof fetch, base: string): Promise<string[] | null> {
   const index = await lireTexte(f, `${base}/sitemap-index.xml`);
   if (index === null) return null;
-  const sousPlans = extraireSousPlans(index)
-    .filter((u) => !/image/i.test(u))
-    .slice(0, SOUS_PLANS_MAX);
+  const sousPlans = extraireSousPlans(index).filter((u) => !/image/i.test(u));
+  if (sousPlans.length > SOUS_PLANS_MAX) return null;
   const out: string[] = [];
   for (const sp of sousPlans) {
     const xml = await lireTexte(f, sp);
-    if (xml !== null) out.push(...extraireLocs(xml));
+    if (xml === null) return null;
+    out.push(...extraireLocs(xml));
   }
   return out;
 }
@@ -103,11 +118,12 @@ async function lireCheminsGsc(prisma: DepsInventaire["prisma"], depuis: Date): P
   const out: string[] = [];
   let apres: string | null = null;
   for (;;) {
-    const page: Array<{ chemin: string }> = await prisma.gscPageJour.findMany({
+    // `groupBy` = GROUP BY côté SQL. Jamais `findMany({ distinct })` : sans `nativeDistinct`, Prisma
+    // dédoublonne EN MÉMOIRE après avoir lu toutes les lignes (des millions sur 16 mois).
+    const page: Array<{ chemin: string }> = await prisma.gscPageJour.groupBy({
+      by: ["chemin"],
       where: { date: { gte: depuis }, ...(apres !== null ? { chemin: { gt: apres } } : {}) },
-      distinct: ["chemin"],
       orderBy: { chemin: "asc" },
-      select: { chemin: true },
       take: PAGE_GSC,
     });
     for (const l of page) out.push(l.chemin);

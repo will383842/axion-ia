@@ -39,7 +39,8 @@ function fauxPrisma(opts: {
       }),
     },
     gscPageJour: {
-      findMany: vi.fn(async (a: { where: { chemin?: { gt: string } }; take: number }) => {
+      // Pas de `findMany` : seul `groupBy` (SQL) est permis ; un `distinct` en mémoire casserait ce test.
+      groupBy: vi.fn(async (a: { where: { chemin?: { gt: string } }; take: number }) => {
         appels.total += 1;
         const apres = a.where.chemin?.gt;
         const page = chemins.filter((c) => apres === undefined || c > apres).slice(0, a.take);
@@ -98,7 +99,7 @@ function fauxPrisma(opts: {
   return { prisma: prisma as never, lignes, appels };
 }
 
-function fauxReseau(plan: string[] | null) {
+function fauxReseau(plan: string[] | null, opts: { pagesEnPanne?: boolean } = {}) {
   const f = vi.fn(async (url: string | URL) => {
     const u = String(url);
     if (plan === null) return new Response("", { status: 404 });
@@ -106,6 +107,8 @@ function fauxReseau(plan: string[] | null) {
       return new Response(
         `<sitemapindex><sitemap><loc>${BASE}/sitemaps/pages.xml</loc></sitemap><sitemap><loc>${BASE}/sitemaps/images-fr.xml</loc></sitemap></sitemapindex>`,
       );
+    if (u.endsWith("/sitemaps/pages.xml") && opts.pagesEnPanne)
+      return new Response("", { status: 503 });
     if (u.endsWith("/sitemaps/pages.xml"))
       return new Response(
         `<urlset>${plan.map((p) => `<url><loc>${p}</loc></url>`).join("")}</urlset>`,
@@ -241,6 +244,59 @@ describe("tâche inventaire-urls", () => {
       etatAttendu: "a_classer",
       vuPlanLe: null,
     });
+  });
+
+  it("un sous-plan illisible : aucun reclassement et pas de date « au plan » ce soir-là", async () => {
+    const { prisma, lignes } = fauxPrisma({ chemins: ["/fr/faq/x"] });
+    const deps = { prisma, env: ENV, base: BASE, maintenant: () => MAINTENANT };
+    await tacheInventaireUrls({ ...deps, fetchImpl: fauxReseau(PLAN) });
+    const avant = JSON.stringify([...lignes.values()]);
+    const r = await tacheInventaireUrls({
+      ...deps,
+      fetchImpl: fauxReseau(PLAN, { pagesEnPanne: true }),
+    });
+    expect(r).toMatchObject({ issue: "fait", reclassees: 0 });
+    expect(JSON.stringify([...lignes.values()])).toBe(avant);
+    expect(lignes.get(`${BASE}/fr/faq/x`)?.vuPlanLe).toBeNull();
+  });
+
+  it("plus de 200 sous-plans de pages : plan incomplet, aucune adresse du plan prise", async () => {
+    const { prisma, lignes } = fauxPrisma({ chemins: ["/fr/a-propos"] });
+    const index = `<sitemapindex>${Array.from({ length: 201 }, (_, i) => `<sitemap><loc>${BASE}/sitemaps/p${i}.xml</loc></sitemap>`).join("")}</sitemapindex>`;
+    const f = vi.fn(async (url: string | URL) =>
+      String(url).endsWith("/sitemap-index.xml")
+        ? new Response(index)
+        : new Response(`<urlset><url><loc>${BASE}/fr/a-propos</loc></url></urlset>`),
+    ) as unknown as typeof fetch;
+    await tacheInventaireUrls({
+      prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: f,
+      maintenant: () => MAINTENANT,
+    });
+    expect(lignes.get(`${BASE}/fr/a-propos`)).toMatchObject({
+      famille: "a_classer",
+      vuPlanLe: null,
+    });
+  });
+
+  it("jusqu'à 200 sous-plans de pages sont lus (plafond aligné sur V2-1)", async () => {
+    const { prisma } = fauxPrisma({});
+    const index = `<sitemapindex>${Array.from({ length: 200 }, (_, i) => `<sitemap><loc>${BASE}/sitemaps/p${i}.xml</loc></sitemap>`).join("")}</sitemapindex>`;
+    const f = vi.fn(async (url: string | URL) =>
+      String(url).endsWith("/sitemap-index.xml")
+        ? new Response(index)
+        : new Response(`<urlset></urlset>`),
+    );
+    await tacheInventaireUrls({
+      prisma,
+      env: ENV,
+      base: BASE,
+      fetchImpl: f as unknown as typeof fetch,
+      maintenant: () => MAINTENANT,
+    });
+    expect(f).toHaveBeenCalledTimes(201);
   });
 
   it("une règle qui change reclasse la ligne existante (unitaire)", async () => {
