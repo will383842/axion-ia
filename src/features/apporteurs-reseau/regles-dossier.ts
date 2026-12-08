@@ -41,14 +41,14 @@ export const ACCEPTATIONS = [
   {
     cle: "art_5_2",
     texte:
-      "Je donne mandat à Axion-IA.com d'établir mes factures de commission (art. 5.2 et annexe 2).",
+      "Je donne mandat à Axion-IA d'établir mes factures de commission (art. 5.2 et annexe 2).",
   },
   { cle: "art_7", texte: "J'accepte l'article 7 (données personnelles)." },
   { cle: "art_12", texte: "J'accepte l'article 12 (effets de la fin du contrat)." },
   {
     cle: "art_14",
     texte:
-      "J'accepte l'article 14 : en cas de litige entre commerçants, les tribunaux du siège d'Axion-IA.com sont seuls compétents, sous réserve des juridictions spécialisées prévues par la loi.",
+      "J'accepte l'article 14 : en cas de litige entre commerçants, les tribunaux du siège d'Axion-IA sont seuls compétents, sous réserve des juridictions spécialisées prévues par la loi.",
   },
 ] as const;
 
