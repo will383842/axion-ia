@@ -206,7 +206,9 @@ export async function controlerPublication(
   if (analyse !== null && planControle) {
     const cle = normaliserUrl(job.url);
     const fraicheur = `?controle=${Date.now().toString(36)}`;
-    let { plans, depuisCache } = await lirePlans(PLANS_PAR_TYPE[job.type], lire, fraicheur, false);
+    const premiere = await lirePlans(PLANS_PAR_TYPE[job.type], lire, fraicheur, false);
+    const { depuisCache } = premiere;
+    let { plans } = premiere;
     // Absente d'un plan LU DU CACHE : le plan a pu être gardé avant la publication → une relecture fraîche
     // tranche (rare : seulement les vraies absences).
     if (plans !== null && cle !== null && !plans.has(cle) && depuisCache) {
