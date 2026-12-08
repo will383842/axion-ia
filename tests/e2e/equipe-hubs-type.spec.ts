@@ -9,7 +9,12 @@
 //
 // Les interrupteurs `equipe.hubs_par_type` et `equipe.llms_collaborateurs` sont allumés pour le test puis
 // remis dans leur état d'origine. Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé.
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
@@ -21,7 +26,7 @@ const TYPE = `e2e_${SUFFIXE}`;
 const HUB = `e2e-hub-${SUFFIXE}`;
 const HUB_NEUF = `e2e-hub-neuf-${SUFFIXE}`;
 const FICHE_A = `anne-${SUFFIXE}-lyon`;
-const FICHE_B = `paul-${SUFFIXE}-lyon`;
+const FICHE_B = `paul-${SUFFIXE}-nantes`;
 const TITRE = "Les collaborateurs d’Axion-IA.com qui testent les hubs";
 const CLES = ["equipe.hubs_par_type", "equipe.llms_collaborateurs"] as const;
 const CLE_ANCIENNES = "equipe.hubs_par_type.anciennes_adresses";
@@ -35,7 +40,56 @@ const BIO =
     3,
   );
 
-async function semerFiche(slug: string, prenom: string): Promise<void> {
+/** 32 caractères hexadécimaux : la route photo refuse tout autre jeton (404). */
+const JETON = randomUUID().replaceAll("-", "");
+const PHOTO_DEMO = join(
+  process.cwd(),
+  "public/images/axion-ia-williams-jullin-discussion-atelier-bureau-thumb.webp",
+);
+/** Même résolution que `racinePublique()` (hors production : `.reviews-media/equipe`). */
+const RACINE_PHOTOS = resolve(
+  process.env["TEAM_PHOTO_PUBLIC_PATH"] ?? join(process.cwd(), ".reviews-media", "equipe"),
+);
+
+/** Mêmes fichiers que `equipe-publication.spec.ts` : sans eux, `/fr/equipe` montre des photos en 404. */
+function nomsPhoto(): string[] {
+  const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
+  for (const gabarit of ["p1024", "p640", "c256"]) {
+    for (const format of ["avif", "webp"]) {
+      for (const logo of ["", "-l"]) noms.push(`${JETON}-${gabarit}${logo}.${format}`);
+    }
+  }
+  return noms;
+}
+
+function dimensionsDe(nom: string): [number, number] {
+  if (nom.includes("-p1024") || nom.endsWith("-1024.webp")) return [1024, 1280];
+  if (nom.includes("-p640")) return [640, 800];
+  return [256, 256];
+}
+
+async function semerPhotos(): Promise<void> {
+  const source = await readFile(PHOTO_DEMO);
+  await mkdir(RACINE_PHOTOS, { recursive: true });
+  for (const nom of nomsPhoto()) {
+    const [largeur, hauteur] = dimensionsDe(nom);
+    const image = sharp(source).resize(largeur, hauteur, { fit: "cover" });
+    await writeFile(
+      join(RACINE_PHOTOS, nom),
+      await (
+        nom.endsWith(".avif") ? image.avif({ quality: 40, effort: 0 }) : image.webp()
+      ).toBuffer(),
+    );
+  }
+}
+
+/** Deux fiches au MÊME point sont regroupées par la carte : chacune a sa ville. */
+const LIEUX = {
+  Anne: { departmentCode: "69", locationLabel: "Lyon (69)", latitude: 45.76, longitude: 4.84 },
+  Paul: { departmentCode: "44", locationLabel: "Nantes (44)", latitude: 47.22, longitude: -1.55 },
+} as const;
+
+async function semerFiche(slug: string, prenom: keyof typeof LIEUX): Promise<void> {
   const maintenant = new Date();
   await prisma.teamMember.create({
     data: {
@@ -49,11 +103,11 @@ async function semerFiche(slug: string, prenom: string): Promise<void> {
       websiteUrl: "https://exemple.invalid/",
       languages: ["français"],
       citySlug: null,
-      departmentCode: "69",
-      locationLabel: "Lyon (69)",
+      departmentCode: LIEUX[prenom].departmentCode,
+      locationLabel: LIEUX[prenom].locationLabel,
       afficherVille: true,
-      latitude: 45.76,
-      longitude: 4.84,
+      latitude: LIEUX[prenom].latitude,
+      longitude: LIEUX[prenom].longitude,
       showOnMap: true,
       publicationConsentAt: maintenant,
       publicationConsentVersion: "team-publication-v1",
@@ -61,8 +115,8 @@ async function semerFiche(slug: string, prenom: string): Promise<void> {
       consentNote: "Accord écrit reçu (données fictives de test).",
       photoKind: "reelle",
       photoConsentAt: maintenant,
-      photoUrl256: `/api/equipe/photo/${"0".repeat(32)}/256`,
-      photoUrl1024: `/api/equipe/photo/${"0".repeat(32)}/1024`,
+      photoUrl256: `/api/equipe/photo/${JETON}/256`,
+      photoUrl1024: `/api/equipe/photo/${JETON}/1024`,
       publishedAt: maintenant,
     },
   });
@@ -92,6 +146,7 @@ async function allumer(): Promise<void> {
 }
 
 async function nettoyer(): Promise<void> {
+  for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
   await prisma.teamMemberEvent
     .deleteMany({ where: { member: { slug: { in: [FICHE_A, FICHE_B] } } } })
     .catch(() => undefined);
@@ -132,6 +187,7 @@ test.describe("hubs par type automatiques", () => {
   test.beforeAll(async () => {
     await nettoyer().catch(() => undefined);
     await allumer();
+    await semerPhotos();
   });
   test.afterAll(async () => {
     await nettoyer();
