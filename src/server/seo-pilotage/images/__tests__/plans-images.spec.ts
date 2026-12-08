@@ -191,6 +191,32 @@ describe("tâche plans d'images", () => {
       .create.value;
     expect((second["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
   });
+  it("deux images /_next/image?url=A et ?url=B : la clé garde la requête, l'une en 404 ne s'efface pas devant l'autre en 200", async () => {
+    const { prisma, upsert } = faux({ "/fr/a": true, "/fr/galerie": true, "/fr/blog/ville-x": true });
+    const A = `${H}/_next/image?url=A&amp;w=1200&amp;q=75`;
+    const B = `${H}/_next/image?url=B&amp;w=1200&amp;q=75`;
+    const s: Record<string, string> = {
+      ...SOURCES,
+      [`${H}/sitemap-blog.xml`]: `<urlset><url><loc>${H}/fr/blog/ville-x</loc></url></urlset>`,
+      [`${H}/sitemap-images-blog.xml`]: `<urlset><url><loc>${H}/fr/blog/ville-x</loc><image:image><image:loc>${A}</image:loc></image:image><image:loc>${B}</image:loc></url></urlset>`,
+    };
+    await tacheControlePlansImages({
+      prisma,
+      env: ENV,
+      lireTexte: async (u) => s[u] ?? null,
+      attendre: async () => {},
+      sonderImage: async (u) =>
+        u.includes("url=A")
+          ? { statut: 404, contentType: null }
+          : { statut: 200, contentType: "image/webp" },
+    });
+    const v = (upsert.mock.calls[0]![0] as { create: { value: Record<string, unknown> } }).create
+      .value;
+    expect((v["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
+    expect(Object.keys(v["defautsImages"] as object)).toEqual([
+      "/_next/image?url=A&w=1200&q=75",
+    ]);
+  });
   it("l'échantillon est réparti par type de défaut", async () => {
     const { prisma, upsert } = faux({ "/fr/a": false, "/fr/galerie": true });
     await tacheControlePlansImages({

@@ -291,6 +291,10 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     const chemin = cheminSite(c.page);
     if (cle === null || chemin === null || pagesVues.has(cle)) continue;
     pagesVues.add(cle);
+    // Fiches galerie : leur plan est `sitemaps/images-fr.xml` lui-même (aligné sur #3295, qui range
+    // la galerie sous ce plan) ; aucun plan de pages ne les porte, ce n'est donc pas un défaut.
+    const galerie = /^\/(?:fr|en)\/galerie\/[^/]+$/.test(chemin);
+    if (galerie) continue;
     if (!dansPlanPages.has(cle)) noter("page_hors_plan_de_pages", chemin);
     else if (nonIndexables.has(chemin)) noter("page_non_indexable", chemin);
     // Absente de SiteRoute (galerie, vues…) : pas forcément non indexable → défaut distinct,
@@ -306,7 +310,9 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
   const precedent = await lireInstantanePlans(deps.prisma);
   let curseur = precedent && precedent.curseur < images.length ? precedent.curseur : 0;
   const tranche = images.slice(curseur, curseur + IMAGES_PAR_PASSAGE);
-  const cheminsImages = new Set(images.map((u) => cheminSite(u) ?? ""));
+  // Clé = chemin + requête : toutes les images du blog partagent `/_next/image` et ne se distinguent
+  // que par `?url=…`. Le chemin seul les ferait s'effacer entre elles.
+  const cheminsImages = new Set(images.map((u) => cleUrl(u) ?? ""));
   const defautsImages: Record<string, DefautPlanImages> = {};
   const gardes = precedent?.defautsImages;
   if (gardes && typeof gardes === "object" && !Array.isArray(gardes)) {
@@ -318,7 +324,7 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
   }
   let sondees = 0;
   for (const u of tranche) {
-    const chemin = cheminSite(u) ?? "";
+    const chemin = cleUrl(u) ?? "";
     const r = await sonder(u);
     const v = verdictImage(r);
     sondees += 1;
@@ -327,7 +333,7 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     else if (r.statut !== null) delete defautsImages[chemin];
     await attendre(PAUSE_MS);
   }
-  for (const [chemin, d] of Object.entries(defautsImages)) noter(d, chemin);
+  for (const [cle, d] of Object.entries(defautsImages)) noter(d, cle.split("?")[0] ?? cle);
   curseur += tranche.length;
   if (curseur >= images.length) curseur = 0;
 
