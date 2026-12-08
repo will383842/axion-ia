@@ -114,12 +114,6 @@ const EXCEPTION_CANDIDATURES = ["jobApplication"] as const;
  */
 const EXCEPTION_QUESTIONNAIRE_BAROMETRE = ["barometreQuestionnaireReponse"] as const;
 
-/**
- * Troisième exception (C7d) : la TRACE d'arrivée seule (page, canal, jour) d'un rendez-vous, 13 mois.
- * Ni contact, ni demande, ni rendez-vous. Gardée par `src/server/calendly/__tests__/arrivee-purge.spec.ts`.
- */
-const EXCEPTION_TRACE_ARRIVEE = ["rendezVousArrivee"] as const;
-
 /** Les seules tables que la passe a le droit de purger. */
 const PURGES_TECHNIQUES_AUTORISEES = [
   "generationLog",
@@ -259,7 +253,6 @@ describe("🛑 aucun effacement automatique de données de personnes", () => {
         ...PURGES_TECHNIQUES_AUTORISEES,
         ...EXCEPTION_CANDIDATURES,
         ...EXCEPTION_QUESTIONNAIRE_BAROMETRE,
-        ...EXCEPTION_TRACE_ARRIVEE,
       ]);
       const horsListe = [...suppressions.keys()].filter((m) => !autorisees.has(m));
       expect(

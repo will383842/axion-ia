@@ -1,7 +1,7 @@
 /**
  * C7d — conservation BORNÉE de la trace d'arrivée (page et canal d'arrivée, jour, campagne).
  *
- * 🛑 Ne touche QUE la trace : la ligne `rendez_vous_arrivees` est supprimée, et la clé
+ * 🛑 Ne touche QUE la trace : la page et le canal de la ligne `rendez_vous_arrivees` sont VIDÉS (la ligne reste, aucune suppression : cliquet RGPD 39-5), et la clé
  * `details.funnel.arrivee` d'une demande de contact est RETIRÉE du JSON. Aucun contact, aucune
  * demande, aucun rendez-vous n'est supprimé ni modifié par ailleurs. La durée est écrite en
  * dur : elle est annoncée à la personne par la notice (bannière, politique de confidentialité,
@@ -27,7 +27,7 @@ export interface BilanArrivee {
 }
 
 /**
- * Efface les traces d'arrivée échues. Table absente (P2021 : fenêtre app/worker) : rien à faire.
+ * Vide les traces d'arrivée échues. Table absente (P2021 : fenêtre app/worker) : rien à faire.
  * Toute autre erreur remonte.
  */
 export async function effacerArriveesEchues(maintenant: Date = new Date()): Promise<BilanArrivee> {
@@ -35,7 +35,13 @@ export async function effacerArriveesEchues(maintenant: Date = new Date()): Prom
   let rendezVous = 0;
   let demandes = 0;
   try {
-    const res = await prisma.rendezVousArrivee.deleteMany({ where: { createdAt: { lt: limite } } });
+    const res = await prisma.rendezVousArrivee.updateMany({
+      where: {
+        createdAt: { lt: limite },
+        OR: [{ pageArrivee: { not: null } }, { canalArrivee: { not: null } }],
+      },
+      data: { pageArrivee: null, canalArrivee: null },
+    });
     rendezVous = res.count;
   } catch (err) {
     if ((err as { code?: string } | null)?.code !== "P2021") throw err;

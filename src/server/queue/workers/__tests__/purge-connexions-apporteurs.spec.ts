@@ -23,6 +23,7 @@ vi.mock("@/lib/prisma", () => {
               delete: vi.fn(async () => (autres.add(nom), {})),
               findMany: vi.fn(async () => []),
               count: vi.fn(async () => 0),
+              updateMany: vi.fn(async () => ({ count: 0 })),
             });
           }
           return cache.get(nom);

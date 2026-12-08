@@ -9,12 +9,12 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
-  deleteMany: vi.fn(async (_args: unknown) => ({ count: 2 })),
+  updateMany: vi.fn(async (_args: unknown) => ({ count: 2 })),
   executeRaw: vi.fn(async (..._args: unknown[]) => 3),
 }));
 
 vi.mock("@/lib/prisma", () => ({
-  prisma: { rendezVousArrivee: { deleteMany: h.deleteMany }, $executeRaw: h.executeRaw },
+  prisma: { rendezVousArrivee: { updateMany: h.updateMany }, $executeRaw: h.executeRaw },
 }));
 
 import { ARRIVEE_CONSERVATION_MOIS } from "@/lib/arrivee";
@@ -22,7 +22,7 @@ import { effacerArriveesEchues, limiteArrivee } from "../arrivee-purge";
 
 describe("purge de la trace d'arrivée", () => {
   beforeEach(() => {
-    h.deleteMany.mockClear();
+    h.updateMany.mockClear();
     h.executeRaw.mockClear();
   });
 
@@ -32,33 +32,37 @@ describe("purge de la trace d'arrivée", () => {
     expect(limite.toISOString().slice(0, 10)).toBe("2025-11-08");
   });
 
-  it("supprime les lignes de la trace plus anciennes que la limite, et rend les comptes", async () => {
+  it("vide page et canal des lignes plus anciennes que la limite, et rend les comptes", async () => {
     const bilan = await effacerArriveesEchues(new Date("2026-12-08T00:00:00Z"));
     expect(bilan).toEqual({ rendezVous: 2, demandes: 3 });
-    const arg = h.deleteMany.mock.calls[0]![0] as { where: { createdAt: { lt: Date } } };
+    const arg = h.updateMany.mock.calls[0]![0] as {
+      where: { createdAt: { lt: Date } };
+      data: unknown;
+    };
     expect(arg.where.createdAt.lt.toISOString().slice(0, 10)).toBe("2025-11-08");
+    expect(arg.data).toEqual({ pageArrivee: null, canalArrivee: null });
   });
 
   it("table absente (P2021) : rien à faire, sans erreur", async () => {
-    h.deleteMany.mockRejectedValueOnce(Object.assign(new Error("absente"), { code: "P2021" }));
+    h.updateMany.mockRejectedValueOnce(Object.assign(new Error("absente"), { code: "P2021" }));
     await expect(effacerArriveesEchues()).resolves.toMatchObject({ rendezVous: 0 });
   });
 
   it("une autre erreur remonte", async () => {
-    h.deleteMany.mockRejectedValueOnce(new Error("panne"));
+    h.updateMany.mockRejectedValueOnce(new Error("panne"));
     await expect(effacerArriveesEchues()).rejects.toThrow("panne");
   });
 
-  it("🛑 le code ne touche que la trace : aucune suppression d'un contact, d'une demande ou d'un rendez-vous", () => {
+  it("🛑 le code ne touche que la trace : aucune suppression du tout (cliquet RGPD 39-5)", () => {
     const code = readFileSync(
       join(process.cwd(), "src", "server", "calendly", "arrivee-purge.ts"),
       "utf8",
     )
       .replace(/\/\*[\s\S]*?\*\//g, "")
       .replace(/^[ \t]*\/\/.*$/gm, "");
-    // Une seule suppression, sur la trace.
-    expect(code.match(/\.\s*(deleteMany|delete)\s*\(/g)).toHaveLength(1);
-    expect(code).toMatch(/rendezVousArrivee\.deleteMany/);
+    // Aucune suppression : la ligne reste, seuls la page et le canal sont vidés.
+    expect(code).not.toMatch(/\.\s*(deleteMany|delete)\s*\(/);
+    expect(code).toMatch(/rendezVousArrivee\.updateMany/);
     expect(code).not.toMatch(/DELETE\s+FROM/i);
     expect(code).not.toMatch(/calendlyEvent|submission\./i);
     // Le SQL est un UPDATE qui retire la seule clé funnel.arrivee.
