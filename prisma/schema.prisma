@@ -21027,3 +21027,36 @@ model SeoPageEmpreinte {
   @@index([modifieeLe], map: "seo_pages_empreintes_modifiee_le_idx")
   @@map("seo_pages_empreintes")
 }
+
+/// Dépenses de l'équipe d'agents SEO (V4-1) : une ligne par RÉSERVATION (un compte, un essai de passage).
+/// Créée au montant maximal AVANT toute dépense, sous verrou consultatif ; soldée au coût réel après.
+/// Montant compté = cout_usd s'il est connu, sinon reserve_usd (jamais soldée = comptée au maximum).
+/// Codes en TEXTE (aucune énumération Postgres) : mode routine|secours|essai ; compte A|B|C|forfait ;
+/// etat reservee|soldee. Aucune ligne n'est jamais supprimée ni mise à zéro.
+/// rgpd: technique — montants, jetons et identifiants de run GitHub ; aucune donnée sur une personne
+model SeoEquipeDepense {
+  id                  String    @id @default(cuid())
+  cleIdem             String    @unique @map("cle_idem") @db.VarChar(120)
+  semaine             String    @db.VarChar(8)
+  mode                String    @db.VarChar(20)
+  compte              String    @db.VarChar(10)
+  etat                String    @default("reservee") @db.VarChar(20)
+  reserveUsd          Decimal   @map("reserve_usd") @db.Decimal(10, 4)
+  coutUsd             Decimal?  @map("cout_usd") @db.Decimal(10, 4)
+  coutDeclareUsd      Decimal?  @map("cout_declare_usd") @db.Decimal(10, 4)
+  coutRecalculeUsd    Decimal?  @map("cout_recalcule_usd") @db.Decimal(10, 4)
+  jetonsEntree        BigInt    @default(0) @map("jetons_entree")
+  jetonsSortie        BigInt    @default(0) @map("jetons_sortie")
+  jetonsCacheEcriture BigInt    @default(0) @map("jetons_cache_ecriture")
+  jetonsCacheLecture  BigInt    @default(0) @map("jetons_cache_lecture")
+  parModele           Json?     @map("par_modele")
+  depassement         Boolean   @default(false)
+  alerte              String?   @db.VarChar(40)
+  runId               String?   @map("run_id") @db.VarChar(40)
+  reserveLe           DateTime  @default(now()) @map("reserve_le") @db.Timestamptz(3)
+  soldeLe             DateTime? @map("solde_le") @db.Timestamptz(3)
+
+  @@index([reserveLe], map: "seo_equipe_depenses_reserve_le_idx")
+  @@index([semaine, compte], map: "seo_equipe_depenses_semaine_compte_idx")
+  @@map("seo_equipe_depenses")
+}

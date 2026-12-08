@@ -116,6 +116,11 @@ const HAIKU_5_5_HAUTE = {
   cacheWrite: 0.625 / 1_000_000,
 } as const;
 
+/** Vrai si le modèle a un prix CONNU dans la grille (`computeCost` replie sinon sur Sonnet 4.6). */
+export function modeleAvecPrixConnu(model: string): boolean {
+  return Boolean(PRICING[model]) || model.startsWith("claude-haiku-5-5");
+}
+
 /** Exporté pour les tests. Lève si le prix du modèle est explicitement inconnu. */
 /** Prix inconnu : entrée `null` OU toute variante (datée) de Haiku 5.5. */
 function hasUnknownPrice(model: string): boolean {

@@ -119,6 +119,19 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     ],
   },
   {
+    nom: "dépenses de l'équipe SEO (SQL brut FROM seo_equipe_depenses)",
+    re: /FROM\s+"?seo_equipe_depenses"?/,
+    // L6 : les cumuls de la garde sous verrou. L8 ajoutera `lecture-unique/depenses.ts` (affichage).
+    canoniques: ["src/server/seo-pilotage/equipe/depense/cumuls.ts"],
+    dette: [],
+  },
+  {
+    nom: "dépenses de l'équipe SEO (seoEquipeDepense.groupBy/aggregate/findMany)",
+    re: /seoEquipeDepense\.(groupBy|aggregate|findMany)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
