@@ -1,11 +1,22 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { analyserHtml, normaliserUrl, verdictPublication } from "../analyse";
-import { lireJournal, tacheControlePublication, type ReponseLue } from "../controle";
+import {
+  lireJournal,
+  tacheControlePublication,
+  viderCachePlans,
+  type ReponseLue,
+} from "../controle";
 import { typeDepuisUrl } from "../planifier";
-import { CLE_CONFIG_CONTROLE_PUBLICATION, type ControlePublicationJobData } from "../types";
+import {
+  CLE_CONFIG_CONTROLE_PUBLICATION,
+  PLANS_PAR_TYPE,
+  type ControlePublicationJobData,
+} from "../types";
+
+beforeEach(() => viderCachePlans());
 
 const H = "https://axion-ia.com";
 const URL1 = `${H}/fr/blog/mon-article`;
@@ -30,7 +41,7 @@ function faux() {
 function lecteur(p: string, planXml: string | null) {
   return async (u: string): Promise<ReponseLue | null> => {
     if (u === URL1) return ok(p);
-    if (u.endsWith(".xml"))
+    if (u.split("?")[0]!.endsWith(".xml"))
       return planXml === null ? { statut: 404, enTeteRobots: null, corps: "" } : ok(planXml);
     return null;
   };
@@ -227,5 +238,155 @@ describe("branchement : chaque publication planifie un contrôle", () => {
   it("aucune forme de job existante n'est touchée : nouvelle file dédiée", () => {
     const src = lire("src/server/seo-pilotage/controle-publication/types.ts");
     expect(src).toContain('NOM_FILE_CONTROLE_PUBLICATION = "controle-publication"');
+  });
+});
+
+describe("plans par type : pas de fausse alerte (V5-1 suite)", () => {
+  it("une fiche galerie est cherchée dans le plan qui l'annonce vraiment (images-fr.xml)", () => {
+    expect(PLANS_PAR_TYPE.image_banque).toEqual(["/sitemaps/images-fr.xml"]);
+  });
+  it("galerie présente dans images-fr.xml : aucun écart", async () => {
+    const url = `${H}/fr/galerie/une-image`;
+    const { prisma } = faux();
+    const r = await tacheControlePublication(
+      { type: "image_banque", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        lire: async (u) => {
+          if (u === url) return ok(page({ canon: url }));
+          if (u.startsWith(`${H}/sitemaps/images-fr.xml`)) return ok(plan(url));
+          return null;
+        },
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+  });
+  it("une épingle sur une page de ville est trouvée dans le plan de ville (index parcouru)", async () => {
+    const url = `${H}/fr/implantations/lyon`;
+    const { prisma } = faux();
+    const lues: string[] = [];
+    const r = await tacheControlePublication(
+      { type: "epingle", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        lire: async (u) => {
+          lues.push(u);
+          if (u === url) return ok(page({ canon: url }));
+          if (u.startsWith(`${H}/sitemap-index.xml`))
+            return ok(
+              plan(
+                `${H}/sitemap/pages.xml`,
+                `${H}/sitemap/villes-aura.xml`,
+                `${H}/sitemaps/images-fr.xml`,
+              ),
+            );
+          if (u.startsWith(`${H}/sitemap/villes-aura.xml`)) return ok(plan(url));
+          if (u.startsWith(`${H}/sitemap/pages.xml`)) return ok(plan(`${H}/fr/autre`));
+          return null;
+        },
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+    expect(lues.some((u) => u.includes("images-fr"))).toBe(false);
+  });
+  it("plan ISR (qr) : page absente du plan en cache, aucune alerte indexable_hors_plan", async () => {
+    const url = `${H}/fr/faq/nouvelle`;
+    const { prisma } = faux();
+    const alerter = vi.fn().mockResolvedValue(true);
+    const lues: string[] = [];
+    const r = await tacheControlePublication(
+      { type: "qr", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        alerter,
+        lire: async (u) => {
+          lues.push(u);
+          if (u === url) return ok(page({ canon: url }));
+          return ok(plan(`${H}/fr/faq/ancienne`));
+        },
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+    expect(alerter).not.toHaveBeenCalled();
+    expect(lues.some((u) => u.includes("/sitemap/faq.xml"))).toBe(false);
+  });
+  it("lot d'épingles : l'index et les plans sont lus une fois, pas une fois par adresse", async () => {
+    const { prisma } = faux();
+    const urls = [1, 2, 3, 4, 5].map((i) => `${H}/fr/implantations/v${i}`);
+    const lues: string[] = [];
+    const lire = async (u: string): Promise<ReponseLue | null> => {
+      lues.push(u);
+      if (urls.includes(u)) return ok(page({ canon: u }));
+      if (u.startsWith(`${H}/sitemap-index.xml`)) return ok(plan(`${H}/sitemap/villes.xml`));
+      if (u.startsWith(`${H}/sitemap/villes.xml`)) return ok(plan(...urls));
+      return null;
+    };
+    for (const url of urls) {
+      const r = await tacheControlePlans(url);
+      expect(r).toMatchObject({ issue: "fait", ok: true });
+    }
+    function tacheControlePlans(url: string) {
+      return tacheControlePublication(
+        { type: "epingle", url, origine: "test" },
+        { prisma, env: ENV, lire },
+      );
+    }
+    expect(lues.filter((u) => u.startsWith(`${H}/sitemap-index.xml`))).toHaveLength(1);
+    expect(lues.filter((u) => u.startsWith(`${H}/sitemap/villes.xml`))).toHaveLength(1);
+  });
+  it("absente d'un plan lu en cache : relecture fraîche avant de conclure (page publiée entre-temps)", async () => {
+    const { prisma } = faux();
+    const nouvelle = `${H}/fr/blog/nouvelle`;
+    let publie = false;
+    const lire = async (u: string): Promise<ReponseLue | null> => {
+      if (u === URL1 || u === nouvelle) return ok(page({ canon: u }));
+      if (
+        u.split("?")[0]!.endsWith("/sitemap-blog.xml") ||
+        u.split("?")[0]!.endsWith("-evergreen.xml")
+      )
+        return ok(plan(URL1, ...(publie ? [nouvelle] : [])));
+      return null;
+    };
+    await tacheControlePublication(JOB, { prisma, env: ENV, lire });
+    publie = true;
+    const r = await tacheControlePublication(
+      { type: "article", url: nouvelle, origine: "test" },
+      { prisma, env: ENV, lire },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+  });
+  it("index illisible : plan indisponible, jamais une alerte", async () => {
+    const url = `${H}/fr/implantations/lyon`;
+    const { prisma } = faux();
+    const alerter = vi.fn().mockResolvedValue(true);
+    const r = await tacheControlePublication(
+      { type: "epingle", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        alerter,
+        lire: async (u) => (u === url ? ok(page({ canon: url })) : null),
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+    expect(alerter).not.toHaveBeenCalled();
+  });
+  it("les plans sont lus avec un paramètre unique : le cache Cloudflare est contourné", async () => {
+    const { prisma } = faux();
+    const lues: string[] = [];
+    await tacheControlePublication(JOB, {
+      prisma,
+      env: ENV,
+      lire: async (u) => {
+        lues.push(u);
+        return u === URL1 ? ok(page()) : ok(plan(URL1));
+      },
+    });
+    const plans = lues.filter((u) => u.includes(".xml"));
+    expect(plans.length).toBeGreaterThan(0);
+    for (const u of plans) expect(u).toMatch(/\?controle=[a-z0-9]+$/);
   });
 });
