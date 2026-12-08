@@ -21,6 +21,10 @@ export interface ResumeAnnulation {
   readonly annules: number;
   /** Raison de l'échec (sans adresse), ou `null` si tout est passé. */
   readonly echec: string | null;
+  /** Annulables restants après le plafond par appel. */
+  readonly restants?: number;
+  /** Rendez-vous à plusieurs, non annulés. */
+  readonly partages?: number;
 }
 
 export type ResultatInterdiction =
@@ -33,8 +37,24 @@ export function messageAnnulation(a: ResumeAnnulation | undefined): string {
     const fait = a.annules > 0 ? `${a.annules} annulé${a.annules > 1 ? "s" : ""}, mais ` : "";
     return `Rendez-vous à venir : ${fait}impossible d'annuler la suite : ${a.echec}`;
   }
-  if (a.annules === 0) return "Aucun rendez-vous à venir à annuler.";
-  return `${a.annules} rendez-vous annulé${a.annules > 1 ? "s" : ""}.`;
+  const suite: string[] = [];
+  const restants = a.restants ?? 0;
+  const partages = a.partages ?? 0;
+  if (restants > 0) {
+    suite.push(`${restants} rendez-vous restent à annuler`);
+  }
+  if (partages > 0) {
+    suite.push(
+      `${partages} rendez-vous à plusieurs non annulé${partages > 1 ? "s" : ""} (une autre personne y est invitée)`,
+    );
+  }
+  const fin = suite.length > 0 ? ` ${suite.join(" ; ")}.` : "";
+  if (a.annules === 0) {
+    return suite.length > 0
+      ? `Aucun rendez-vous annulé.${fin}`
+      : "Aucun rendez-vous à venir à annuler.";
+  }
+  return `${a.annules} rendez-vous annulé${a.annules > 1 ? "s" : ""}.${fin}`;
 }
 
 export type ResultatListe =

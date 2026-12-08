@@ -41,6 +41,14 @@ const MSG_SOUS_CONTRAT =
   "Cette personne est apporteur sous contrat : on n'interdit pas une adresse liée à un contrat.";
 const MSG_LECTURE = "Droits insuffisants pour consulter les adresses interdites.";
 
+/** Dossiers réseau qui engagent : tous sauf `refuse` et `resilie` (cf. la garde plus bas). */
+const STATUTS_ENGAGES: Array<"dossier_en_cours" | "a_verifier" | "a_completer" | "signe"> = [
+  "dossier_en_cours",
+  "a_verifier",
+  "a_completer",
+  "signe",
+];
+
 type Session = { userId: string; role: string | null };
 
 async function session(): Promise<Session | null> {
@@ -89,11 +97,32 @@ export async function interdireAdresseAction(
     const empreintesDossier = [
       ...new Set([hashEmailForLookup(e.data), empreinte].filter((h): h is string => !!h)),
     ];
+    // Décision : seuls les dossiers ENGAGÉS bloquent (dossier_en_cours, a_verifier, a_completer,
+    // signe). Un dossier `refuse` ou `resilie` ne lie plus personne : il pouvait déjà être interdit
+    // depuis l'écran « Adresses interdites » avant cette garde, on ne le ferme pas. Le message reste
+    // « sous contrat » pour tous les statuts engagés.
+    const statutsEngages = STATUTS_ENGAGES;
     const sousContrat = await prisma.apporteurReseau.findFirst({
-      where: { emailHash: { in: empreintesDossier } },
+      where: { emailHash: { in: empreintesDossier }, statut: { in: statutsEngages } },
       select: { id: true },
     });
     if (sousContrat) return { ok: false, error: MSG_SOUS_CONTRAT };
+
+    // Seconde vérification : `ApporteurReseau.emailHash` ne met qu'en minuscules et retire les
+    // espaces (ni points gmail, ni +étiquette). On relit donc les adresses des dossiers engagés,
+    // on les normalise comme l'interdiction, et on compare les empreintes. Une exception de lecture
+    // ou de déchiffrement sort par le `catch` : refus, rien d'écrit.
+    const dossiers = await prisma.apporteurReseau.findMany({
+      where: { statut: { in: statutsEngages } },
+      select: { email: true, statut: true },
+    });
+    for (const d of dossiers) {
+      const clair = decryptPii(d.email);
+      if (!clair) continue;
+      if (hashEmailForLookup(normaliserEmail(clair)) === empreinte) {
+        return { ok: false, error: MSG_SOUS_CONTRAT };
+      }
+    }
 
     const existante = await prisma.interdictionReservation.findFirst({
       where: { emailHash: empreinte, leveLe: null },

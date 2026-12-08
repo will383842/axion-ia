@@ -37,9 +37,9 @@ describe("lireInterdictionsActivesListe", () => {
   });
 
   it("reconnaît une écriture équivalente (gmail : points, +étiquette, casse)", async () => {
-    findMany.mockResolvedValue([{ id: "i2", emailHash: h(adr("jeandupont", "gmail")) }]);
+    findMany.mockResolvedValue([{ id: "i2", emailHash: h(adr("testfictifaxion", "gmail")) }]);
     const r = await lireInterdictionsActivesListe([
-      { id: "l1", email: adr("Jean.Dupont+x", "Gmail") },
+      { id: "l1", email: adr("Test.Fictif.Axion+x", "Gmail") },
     ]);
     expect(r.get("l1")).toBe("i2");
   });
