@@ -242,6 +242,10 @@ export default async function PublicAuthorPage({ params }: Props) {
     const financementPublic =
       isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue();
 
+    // Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une
+    // autre personne. Un seul élément, partagé par les deux gabarits (garde `infographies-pose-pages`).
+    const infographies = <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />;
+
     // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit FONDATEUR v8 ; éteint, rien ne change.
     const v2 = await chargerPageFondateurV2();
     if (v2) {
@@ -251,7 +255,7 @@ export default async function PublicAuthorPage({ params }: Props) {
           <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
           <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
           <TransparenceIaAuteur />
-          <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
+          {infographies}
         </>
       );
     }
@@ -283,8 +287,7 @@ export default async function PublicAuthorPage({ params }: Props) {
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
-        {/* Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une autre personne. */}
-        <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
+        {infographies}
       </>
     );
   }
