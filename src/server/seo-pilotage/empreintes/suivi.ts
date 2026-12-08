@@ -157,7 +157,13 @@ export async function appliquerReleves(
     const cumulAvant = await lireCumul(prisma, jourTxt);
     const enAttente = await prisma.seoPageEmpreinte.groupBy({
       by: ["sousPlan"],
-      where: { empreinteCandidate: { not: null }, candidateLe: { lt: o.jour } },
+      // Seules les pages relevées HIER ou ce soir peuvent encore être confirmées : une candidate « morte » (page
+      // sortie du plan, bloc tournant) ne doit pas gonfler le total et éteindre la datation chaque nuit.
+      where: {
+        empreinteCandidate: { not: null },
+        candidateLe: { lt: o.jour },
+        verifieeLe: { gte: new Date(o.jour.getTime() - 24 * 3_600_000) },
+      },
       _count: { _all: true },
     });
     const lignesParSousPlan = await prisma.seoPageEmpreinte.groupBy({

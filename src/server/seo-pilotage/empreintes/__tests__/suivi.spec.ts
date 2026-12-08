@@ -33,13 +33,19 @@ function faux(initial: Ligne[] = [], tableAbsente = false) {
       groupBy: vi.fn(
         async (a: {
           by: ["sousPlan"];
-          where?: { candidateLe: { lt: Date }; empreinteCandidate: { not: null } };
+          where?: {
+            candidateLe: { lt: Date };
+            empreinteCandidate: { not: null };
+            verifieeLe?: { gte: Date };
+          };
         }) => {
           const n = new Map<string | null, number>();
           for (const l of t.values()) {
             if (
               a.where &&
-              (l.empreinteCandidate === null || !(l.candidateLe! < a.where.candidateLe.lt))
+              (l.empreinteCandidate === null ||
+                !(l.candidateLe! < a.where.candidateLe.lt) ||
+                (a.where.verifieeLe !== undefined && !(l.verifieeLe >= a.where.verifieeLe.gte)))
             )
               continue;
             n.set(l.sousPlan, (n.get(l.sousPlan) ?? 0) + 1);
@@ -242,6 +248,26 @@ describe("garde gabarit comptée PAR JOUR (plusieurs passages dans la nuit)", ()
     expect(p2).toMatchObject({ confirmees: 0 });
     for (const [k, v] of t) expect(v.modifieeLe.getTime()).toBe(avant.get(k));
     expect([...t.values()].filter((l) => l.origineDate === "empreinte")).toHaveLength(0);
+  });
+
+  it("des candidates « mortes » (pages plus relevées) ne bloquent pas la datation des vraies", async () => {
+    const mortes: Ligne[] = Array.from({ length: 400 }, (_, i) => ({
+      chemin: `/fr/morte/${i}`,
+      sousPlan: "/sitemaps/mort.xml",
+      empreinte: "a",
+      empreinteCandidate: "b",
+      candidateLe: new Date("2026-11-20T03:00:00Z"),
+      modifieeLe: new Date("2026-11-01T00:00:00Z"),
+      origineDate: "amorcage",
+      verifieeLe: new Date("2026-11-20T00:00:00Z"),
+    }));
+    const { prisma } = faux(mortes);
+    const tous = sp(100, "A", "v1");
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    const nuit = tous.map((r, i) => (i < 5 ? { ...r, empreinte: "v2" } : r));
+    await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, nuit, { jour: J3, maintenant: maint(J3) });
+    expect(r).toMatchObject({ confirmees: 5, gabarit: null });
   });
 
   it("un autre jour repart de zéro : le cumul d'hier ne pèse pas", async () => {
