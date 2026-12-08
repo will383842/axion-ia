@@ -3,7 +3,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const h = vi.hoisted(() => ({ commissions: true, challenges: true }));
+const h = vi.hoisted(() => ({ commissions: true, challenges: true, carte: false }));
 
 // L'action serveur simulée porte `$$FORM_ACTION` : React s'en sert pour écrire
 // l'attribut `action` du formulaire rendu. Le marqueur qui en sort prouve que le
@@ -26,6 +26,9 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-mes-commissions", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => h.challenges,
+}));
+vi.mock("@/features/apporteurs-reseau/interrupteur-carte-visite", () => ({
+  carteVisiteActive: () => h.carte,
 }));
 // L'action serveur parle à la base : le cadre n'a besoin que d'un formulaire.
 vi.mock("./actions-deconnexion", () => ({
@@ -67,6 +70,7 @@ const CHEMINS: Record<Onglet, string> = {
   stats: `${BASE}/stats`,
   challenge: `${BASE}/challenge`,
   documents: `${BASE}/documents`,
+  supports: `${BASE}/supports`,
   factures: `${BASE}/factures`,
   aide: `${BASE}/aide`,
 };
@@ -109,6 +113,7 @@ const valeursAttributs = (doc: Document): string[] =>
 beforeEach(() => {
   h.commissions = true;
   h.challenges = true;
+  h.carte = false;
   document.body.innerHTML = "";
 });
 
@@ -149,6 +154,28 @@ describe("ongletsVisibles", () => {
     // Les deux interrupteurs éteints : ni commissions, ni stats, ni factures, ni challenge.
     h.commissions = false;
     expect(ongletsVisibles()).toEqual(["accueil", "entreprises", "mapage", "documents", "aide"]);
+  });
+});
+
+describe("l'onglet Supports (carte de visite)", () => {
+  it("absent tant que l'interrupteur est éteint", () => {
+    expect(ongletsVisibles()).not.toContain("supports");
+    expect(rendre()).not.toContain(`${BASE}/supports`);
+  });
+  it("allumé : juste après « documents », dans la colonne d'ordinateur", () => {
+    h.carte = true;
+    const o = ongletsVisibles();
+    expect(o[o.indexOf("documents") + 1]).toBe("supports");
+    const aside = [...analyser(rendre()).querySelectorAll("aside nav a")].map((a) =>
+      a.getAttribute("href"),
+    );
+    expect(aside).toContain(`${BASE}/supports`);
+  });
+  it("jamais dans la barre du bas : elle garde six liens au plus (deux rangées de trois à 320 px)", () => {
+    h.carte = true;
+    const doc = analyser(rendre());
+    expect(barreDuBas(doc).querySelectorAll("a").length).toBeLessThanOrEqual(6);
+    expect(barreDuBas(doc).innerHTML).not.toContain("/supports");
   });
 });
 
