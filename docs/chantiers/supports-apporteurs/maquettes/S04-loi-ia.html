@@ -1,0 +1,169 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Maquette S04 · La loi européenne sur l'IA · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces","Iowan Old Style",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--mocha:#2a2520;--encre:#14100e;--doux:#524b41;--safran:#ffb000;--miel:#ffd27a;--corail:#ff8a4c}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#d9d3c7;font:500 10.5pt/1.4 var(--sans);color:#1a1815}
+.bandeau{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;padding:.35rem}
+.a4{position:relative;width:210mm;height:297mm;margin:8mm auto;background:var(--ivoire);overflow:hidden;box-shadow:0 14px 34px -18px rgba(20,16,14,.7);display:flex;flex-direction:column}
+.hero{flex:none;position:relative;color:var(--ivoire-c);padding:7mm 14mm 7mm;background:radial-gradient(120mm 80mm at 0% 100%,rgba(178,63,22,.8),transparent 70%),radial-gradient(120mm 80mm at 100% 0%,rgba(178,63,22,.9),transparent 70%),linear-gradient(160deg,#14100e,#2a2520);overflow:hidden}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) .3mm,transparent .5mm) 0 0/2.2mm 2.2mm}
+.hero>*{position:relative;z-index:1}
+.hero img{height:14mm;width:auto;display:block}
+h1{font-weight:800;font-size:26pt;line-height:.98;letter-spacing:-.045em;margin:4mm 0 2.5mm;max-width:12em}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;font-variation-settings:"opsz" 144,"SOFT" 100;letter-spacing:-.01em}
+h1 em{color:var(--miel)}
+.chapo{font-weight:700;font-size:12pt;line-height:1.25;max-width:29em;margin:0 0 3mm}
+.pil{display:flex;gap:2.5mm;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.pil li{background:var(--safran);color:var(--encre);font-weight:800;font-size:10pt;border-radius:99px;padding:1mm 4mm;rotate:-1.5deg}
+.pil li:nth-child(2){background:var(--miel);rotate:1deg}.pil li:nth-child(3){background:var(--corail);rotate:-.5deg}
+.arche{position:absolute;right:14mm;bottom:-6mm;width:30mm;height:38mm;border-radius:99px 99px 0 0;background:linear-gradient(170deg,var(--corail),var(--brique));border:1mm solid var(--ivoire-c);border-bottom:0;display:grid;justify-items:center;align-content:start;z-index:1}
+.arche span{font-family:var(--serif);font-style:italic;font-size:36pt;line-height:1;color:var(--encre);margin-top:6mm}
+.corps{flex:1;min-height:0;padding:4mm 14mm 0;display:flex;flex-direction:column;gap:2.8mm}
+h2{font-weight:800;font-size:14pt;line-height:1.05;letter-spacing:-.03em;margin:0 0 1.8mm}
+h2 em{color:var(--brique)}
+p{margin:0}
+/* Frise des dates */
+.frise{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.date{border-radius:5mm;padding:3mm 3.2mm 3.2mm;display:flex;flex-direction:column;gap:1mm}
+.date .etat{align-self:flex-start;font-size:8pt;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:.4mm 2.6mm;background:var(--encre);color:var(--miel)}
+.date .j{font-weight:800;font-size:12.5pt;white-space:nowrap;letter-spacing:-.03em;line-height:1.05;margin-top:1mm}
+.date h3{margin:0;font-size:10.5pt;font-weight:800;line-height:1.2}
+.date p{font-size:9pt;color:var(--doux);line-height:1.3}
+.d1{background:var(--miel)}.d2{background:#f5e3d8}.d3,.d4{background:var(--ivoire-c);border:.5mm dashed #cdbf9d}
+.d3 .etat,.d4 .etat{background:var(--sable);color:var(--encre)}
+/* Concerné */
+.test{background:var(--mocha);color:var(--ivoire-c);border-radius:6mm;padding:3.5mm 5mm;display:grid;grid-template-columns:auto 1fr;gap:2.5mm 5mm;align-items:center}
+.test h2{color:var(--ivoire-c);margin:0}.test h2 em{color:#eb8560}
+.test ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm}
+.test li{background:rgba(255,255,255,.08);border-radius:4mm;padding:1.6mm 2.5mm;font-weight:700;font-size:9pt;line-height:1.25;display:flex;gap:2mm;align-items:flex-start}
+.test li::before{content:"";flex:none;width:4.2mm;height:4.2mm;border-radius:1.2mm;background:var(--miel)}
+.test .v{font-weight:800;color:var(--miel);font-size:10pt;margin-top:1mm}
+/* Vrai / faux */
+.vf{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm}
+.vf>div{background:#fff;border-radius:5mm;padding:3mm 3.5mm;border:.4mm solid var(--sable)}
+.vf .t{display:inline-block;font-size:8pt;font-weight:800;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:.4mm 2.6mm;background:var(--brique);color:#fff;margin-bottom:1.5mm}
+.vf strong{display:block;font-size:10pt;line-height:1.25}
+.vf span{display:block;margin-top:1mm;font-size:9pt;color:var(--doux);line-height:1.3}
+/* Gestes */
+.gestes{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.geste{background:var(--sable);border-radius:5mm;padding:2.5mm 3mm;display:flex;gap:2.5mm;align-items:flex-start}
+.geste .n{flex:none;width:8mm;height:8mm;border-radius:50%;background:var(--encre);color:var(--miel);display:grid;place-items:center;font-weight:800;font-size:11pt}
+.geste b{display:block;font-size:10pt;line-height:1.15}
+.geste span{display:block;font-size:9pt;color:var(--doux);line-height:1.25}
+/* Sanctions + Journée */
+.bas{display:grid;grid-template-columns:1.25fr 1fr;gap:3mm}
+.sanction{background:#fff;border:.7mm solid var(--brique);border-radius:5mm;padding:3.5mm 4mm 3mm;position:relative}
+.sanction .tag{position:absolute;top:-3mm;left:5mm;background:var(--brique);color:#fff;font-weight:800;font-size:9pt;border-radius:99px;padding:.3mm 3.5mm;rotate:-2deg}
+.sanction p{font-size:9.3pt;line-height:1.3;margin-top:1mm}
+.sanction b{font-weight:800}
+.journee{background:var(--safran);border-radius:5mm;padding:3mm 4mm;rotate:-.6deg}
+.journee h3{margin:0 0 1mm;font-size:11pt;font-weight:800}
+.journee p{font-size:9.3pt;line-height:1.3}.journee b{font-weight:800}
+.mise{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm}
+.mise .m{font-size:8pt;font-weight:600;color:var(--doux);line-height:1.3}
+.mise .m b{font-weight:800;color:var(--encre)}
+.contact{flex:none;margin:auto -14mm 0;padding:3.5mm 14mm 3mm;background:var(--sable);display:grid;grid-template-columns:1fr auto;gap:6mm;align-items:center;border-top:1.2mm solid var(--brique)}
+.contact h2{font-size:13pt;color:var(--brique-f)}
+.nom{font-weight:800;font-size:17pt;letter-spacing:-.03em;line-height:1}
+.coord{list-style:none;margin:2mm 0;padding:0;display:grid;gap:1.5mm}
+.coord li{display:flex;align-items:center;gap:2.5mm;font-weight:700;font-size:11pt}
+.coord b{flex:none;width:6mm;height:6mm;border-radius:50%;background:var(--brique);display:grid;place-items:center}
+.coord svg{width:3.6mm;height:3.6mm;fill:#f7f3ea}
+.mention{font-size:8pt;color:var(--doux);font-weight:600}
+.qr{width:26mm;text-align:center;font-weight:800;font-size:8.5pt;color:var(--brique-f)}
+.qr div{background:#fff;border-radius:3mm;padding:2mm;box-shadow:0 2.5mm 4mm -2mm rgba(178,63,22,.6);margin-bottom:1.2mm}
+.qr svg{display:block;width:100%}
+.pied{flex:none;background:var(--encre);color:var(--ivoire-c);text-align:center;font-weight:700;font-size:9pt;padding:2.6mm}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}.bandeau{display:none}.a4{margin:0;box-shadow:none}}
+/* PEPS v2 (calqué sur S03) */
+.hero{padding:6mm 14mm 9mm}
+.hero::before{content:"";position:absolute;right:-22mm;top:-26mm;width:80mm;height:80mm;border-radius:50%;border:3mm solid rgba(242,200,103,.55);z-index:0}
+.hero h1{font-size:30pt;line-height:1.02;max-width:150mm;margin:3mm 0 2mm}
+.hero h1 em{position:relative;color:#ffd27a;display:inline-block}
+.hero h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-2mm;height:3mm;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M2 9 C 25 2, 62 1, 98 6' fill='none' stroke='%23ff5a1f' stroke-width='3.4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
+.chapo{font-size:12pt;max-width:135mm}
+.pil li{font-size:11pt;padding:1.2mm 4.5mm;box-shadow:0 2mm 3mm -1.5mm rgba(0,0,0,.45)}
+.arche{width:34mm;height:46mm;bottom:-9mm;box-shadow:0 4mm 7mm -2mm rgba(0,0,0,.5)}.arche span{font-size:44pt;margin-top:5mm}
+.corps{padding-top:0;gap:3mm}
+.bande-s{margin:0 -14mm;padding:5mm 14mm 6mm;background:#ffb000;position:relative;clip-path:polygon(0 0,100% 2.5mm,100% 100%,0 calc(100% - 2.5mm))}
+.bande-s::before{content:"";position:absolute;right:-12mm;top:-14mm;width:42mm;height:42mm;border-radius:50%;background:#ff5a1f;opacity:.9}
+.bande-s>*{position:relative}
+.bande-s h2{color:var(--encre)}.bande-s h2 em{color:#8c3010}
+.frise{gap:3.2mm}
+.date{box-shadow:0 3mm 5mm -2mm rgba(20,16,14,.45);padding:2.6mm 3mm}
+.d1{background:#fff}.d2{background:#2a2520;color:#f7f3ea}.d2 p{color:#f7f3ea}.d2 .etat{background:#ffb000;color:#14100e}
+.d3,.d4{background:#ffd27a;border:0}.d3 .etat,.d4 .etat{background:#14100e;color:#ffd27a}
+.d3 p,.d4 p{color:#1a1815}
+.date .etat{font-size:10.5pt;letter-spacing:.03em}
+.date .j{font-size:12.5pt}.date h3{font-size:10.5pt}.date p{font-size:10.5pt;line-height:1.22}
+.test{rotate:0;transform:rotate(-.5deg);padding:3mm 5mm;box-shadow:0 3mm 5mm -3mm rgba(20,16,14,.5);position:relative;overflow:hidden}
+.test::after{content:"";position:absolute;right:-9mm;bottom:-12mm;width:30mm;height:30mm;border-radius:50%;background:#b23f16}
+.test>*{position:relative;z-index:1}
+.test li{font-size:10.5pt;line-height:1.2;padding:1.4mm 2.4mm}.test .v{font-size:10.5pt}
+.vf>div{box-shadow:0 2.5mm 4mm -2.5mm rgba(178,63,22,.55);border:.5mm solid #ffd27a;padding:2.6mm 3.2mm}
+.vf .t{font-size:10.5pt;background:#ff5a1f;color:#14100e;rotate:-2deg;letter-spacing:.02em}
+.vf strong{font-size:10.5pt}.vf span{font-size:10.5pt;line-height:1.22}
+.sanction{border-width:1.2mm;transform:rotate(-.6deg);box-shadow:0 3mm 6mm -3mm rgba(178,63,22,.6);padding:3.2mm 4mm 2.6mm}
+.sanction .tag{background:#ff5a1f;color:#14100e;font-size:10.5pt}
+.sanction p{font-size:10.5pt;line-height:1.25}
+.journee{background:#b23f16;color:#fff;transform:rotate(.6deg);rotate:0;position:relative;overflow:hidden;padding:3mm 4mm}
+.journee::after{content:"";position:absolute;right:-9mm;bottom:-12mm;width:30mm;height:30mm;border-radius:50%;background:#ffb000}
+.journee>*{position:relative;z-index:1}
+.journee h3{font-size:12pt}.journee p{font-size:10.5pt;line-height:1.25}
+.mise .m{font-size:10.5pt;line-height:1.2}
+.contact{position:relative;overflow:hidden;background:#2a2520;color:#fff;border-top:0;padding:4mm 14mm 3mm;margin-top:auto}
+.contact::before{content:"";position:absolute;right:-16mm;top:-24mm;width:70mm;height:70mm;border-radius:50%;background:rgba(178,63,22,.8)}
+.contact::after{content:"";position:absolute;left:62%;bottom:-16mm;width:44mm;height:44mm;border-radius:50%;border:2.5mm solid rgba(242,200,103,.35)}
+.contact>*{position:relative;z-index:1}
+.contact h2{color:#fff;font-size:13pt;margin:0 0 1mm}.nom{color:#fff;font-size:17pt}.coord{margin:1.5mm 0}
+.coord li{color:#fff}.coord b{background:#ff8a4c}.coord svg{fill:#14100e}
+.mention{color:#fff;font-size:10.5pt}.qr{color:#fff;font-size:10.5pt;width:27mm}.qr div{border-radius:5mm}
+.pied{background:#b23f16;color:#fff;padding:2.2mm}
+.corps>*{flex:none}.contact{flex:none}.hero{padding:5mm 14mm 8mm}.hero img{height:12mm}.hero h1{font-size:28pt;margin:2mm 0 1.5mm}.chapo{margin-bottom:2.5mm}.test{margin-top:3mm}.corps{gap:2.6mm}.date p{font-size:10.5pt}
+.test{grid-template-columns:auto 1fr;gap:1.5mm 4mm;padding:2.4mm 5mm;margin-top:2mm}.test h2{font-size:12.5pt}.test .v{margin-top:0}.test ul{grid-column:1/-1;grid-template-columns:auto auto auto;gap:2mm;justify-content:start}.test li{padding:1mm 2.4mm}.bande-s{padding:3.5mm 14mm 5mm}.bande-s h2{margin-bottom:1mm}.arche{height:40mm;bottom:-8mm}.hero{padding:4mm 14mm 6mm}.hero h1{font-size:27pt}.corps{gap:2.2mm}.vf>div{padding:2mm 3mm}.vf .t{margin-bottom:1mm}.sanction{padding:3mm 4mm 2mm}.contact{padding:3mm 14mm 2.5mm}.nom{font-size:15pt}.coord{margin:1mm 0;gap:1mm}.date{padding:2.2mm 3mm}.test::after{display:none}
+.test>div:first-child{display:flex;align-items:baseline;gap:4mm}.coord{display:flex;flex-wrap:wrap;gap:1mm 6mm}.hero h1{font-size:26pt}.hero{padding:3.5mm 14mm 5mm}.hero img{height:11mm}.chapo{margin-bottom:2mm}.qr{width:24mm}.qr div{padding:2mm}.mise .m{line-height:1.15}.corps{gap:2mm}.contact{padding:2.5mm 14mm 2mm}.pied{padding:1.8mm}
+.qr{width:23mm;white-space:nowrap}.qr div{padding:1.6mm;margin-bottom:1mm}
+.qr{width:auto;display:flex;flex-direction:column;align-items:center}.qr div{width:23mm}.hero h1{font-size:29pt}.hero{padding:4mm 14mm 6mm}
+</style></head><body>
+<p class="bandeau">Maquette · personne, téléphone, e-mail et QR d’exemple · contenu vérifié sur sources officielles le 09/12/2026 (voir VERIFICATION-LOI-IA.md) · à valider par Will</p>
+<div class="a4"><div class="hero"><img src="img/logo-couleur.svg" alt="Axion-IA.com">
+<h1>La loi européenne sur l’IA, <em>ce qu’elle vous demande</em></h1>
+<p class="chapo">Vos équipes se servent de l’IA au travail ? Votre entreprise est concernée, quelle que soit sa taille.</p>
+<ul class="pil"><li>Déjà en vigueur</li><li>Toutes les entreprises</li><li>Aucun certificat imposé</li></ul>
+<div class="arche"><span>UE</span></div></div>
+<div class="corps">
+
+<div class="test"><div><h2>Êtes-vous <em>concerné</em> ?</h2><p class="v">Une seule case suffit.</p></div>
+<ul><li>Vos salariés utilisent ChatGPT ou Copilot</li><li>Un chatbot répond à vos clients</li><li>Un logiciel d’IA trie vos CV</li></ul>
+</div>
+
+<div class="bande-s"><h2>Quatre dates <em>à retenir</em></h2>
+<div class="frise">
+<div class="date d1"><span class="etat">En vigueur</span><span class="j">2 février 2025</span><h3>Former vos équipes</h3><p>Agir pour que chacun sache utiliser l’IA et en connaisse les risques.</p></div>
+<div class="date d2"><span class="etat">En vigueur</span><span class="j">2 août 2026</span><h3>Dire quand c’est une IA</h3><p>Signaler image, vidéo ou son truqués par IA. Chatbot : le plus sûr est de l’afficher.</p></div>
+<div class="date d3"><span class="etat">À venir</span><span class="j">2 décembre 2027</span><h3>Usages sensibles</h3><p>Tri de CV, évaluation des salariés, crédit aux particuliers : contrôle humain, personnes informées.</p></div>
+<div class="date d4"><span class="etat">À venir</span><span class="j">2 août 2028</span><h3>Produits réglementés</h3><p>IA intégrée à des machines ou dispositifs médicaux : surtout les fabricants.</p></div>
+</div></div>
+
+<div><h2>Ce qu’on entend, <em>et ce qui est vrai</em></h2>
+<div class="vf">
+<div><span class="t">Faux</span><strong>« Il faut un certificat. »</strong><span>Ni certificat, ni organisme agréé, ni durée imposée. Garder une trace interne est conseillé.</span></div>
+<div><span class="t">Faux</span><strong>« C’est pour les grandes entreprises. »</strong><span>La règle vaut pour toutes. Les PME ont des allègements, pas une dispense.</span></div>
+<div><span class="t">Faux</span><strong>« La règle a été supprimée. »</strong><span>Reformulée en 2026 : il faut agir, sans garantir un niveau précis pour chacun.</span></div>
+</div></div>
+
+<div class="bas">
+<div class="sanction"><span class="tag">Les sanctions</span><p>Pratiques interdites : jusqu’à <b>35 M€ ou 7 %</b> du chiffre d’affaires mondial. Transparence et usages sensibles : jusqu’à <b>15 M€ ou 3 %</b>. Pour une PME, le montant le plus faible des deux.</p></div>
+<div class="journee"><h3>Par où commencer</h3><p><b>Lister</b> vos outils, <b>fixer</b> les règles, <b>former</b>, <b>garder une trace</b>. La Journée IA lance ces quatre gestes dans vos locaux, sans être une obligation ni une certification.</p></div>
+</div>
+
+<div class="mise"><span class="m"><b>Information générale, à jour au 09/12/2026, ne remplace pas un conseil juridique.</b><br>Sources : règlement (UE) 2024/1689 modifié par le règlement (UE) 2026/1744 ; Commission européenne, 26/11/2026.</span></div>
+<div class="contact"><div><h2>Votre contact</h2><div class="nom">Camille DURAND</div>
+<ul class="coord"><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg></b>06 12 34 56 78</li><li><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5zm2 .9v.3l7 4.6 7-4.6v-.3zm14 2.7-7 4.6-7-4.6v7.4h14z"/></svg></b>camille.durand@exemple.fr</li></ul>
+<p class="mention">Apporteur d’affaires indépendant Axion-IA.com</p></div>
+<div class="qr"><div><svg viewBox="0 0 21 21" shape-rendering="crispEdges" aria-label="QR d’exemple" fill="#14100e"><rect x="0" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="14" y="0" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="14" y="4" width="1" height="1"/><rect x="14" y="5" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="15" y="6" width="1" height="1"/><rect x="16" y="0" width="1" height="1"/><rect x="16" y="2" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="18" y="2" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="18" y="4" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="19" y="0" width="1" height="1"/><rect x="19" y="6" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="20" y="1" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="20" y="3" width="1" height="1"/><rect x="20" y="4" width="1" height="1"/><rect x="20" y="5" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="0" y="14" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="0" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="1" y="20" width="1" height="1"/><rect x="2" y="14" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="2" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="2" y="20" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="3" y="16" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="3" y="20" width="1" height="1"/><rect x="4" y="14" width="1" height="1"/><rect x="4" y="16" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="5" y="14" width="1" height="1"/><rect x="5" y="20" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="6" y="15" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="6" y="17" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="6" y="19" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="0" y="12" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="1" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="2" y="11" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="3" y="12" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="9" width="1" height="1"/><rect x="6" y="9" width="1" height="1"/><rect x="6" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="8" y="11" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="8" y="17" width="1" height="1"/><rect x="8" y="19" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="9" y="3" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/><rect x="9" y="6" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="9" y="9" width="1" height="1"/><rect x="9" y="11" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="9" y="16" width="1" height="1"/><rect x="9" y="20" width="1" height="1"/><rect x="10" y="0" width="1" height="1"/><rect x="10" y="1" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="10" y="5" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="10" y="9" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="10" y="17" width="1" height="1"/><rect x="11" y="0" width="1" height="1"/><rect x="11" y="2" width="1" height="1"/><rect x="11" y="4" width="1" height="1"/><rect x="11" y="5" width="1" height="1"/><rect x="11" y="8" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="11" y="11" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="11" y="13" width="1" height="1"/><rect x="11" y="14" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="11" y="17" width="1" height="1"/><rect x="11" y="19" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="12" y="1" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="12" y="8" width="1" height="1"/><rect x="12" y="10" width="1" height="1"/><rect x="12" y="12" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="12" y="19" width="1" height="1"/><rect x="13" y="10" width="1" height="1"/><rect x="13" y="11" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="14" y="10" width="1" height="1"/><rect x="14" y="11" width="1" height="1"/><rect x="14" y="12" width="1" height="1"/><rect x="14" y="13" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="14" y="19" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="15" y="10" width="1" height="1"/><rect x="15" y="11" width="1" height="1"/><rect x="15" y="12" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="16" y="8" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="16" y="10" width="1" height="1"/><rect x="16" y="17" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="17" y="10" width="1" height="1"/><rect x="17" y="16" width="1" height="1"/><rect x="18" y="13" width="1" height="1"/><rect x="18" y="14" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="18" y="16" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="19" y="11" width="1" height="1"/><rect x="19" y="17" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="20" y="14" width="1" height="1"/><rect x="20" y="15" width="1" height="1"/><rect x="20" y="20" width="1" height="1"/></svg></div>Scannez pour me joindre</div></div>
+</div><div class="pied">Axion-IA.com · AXION IA SAS</div></div></body></html>
