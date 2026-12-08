@@ -15,6 +15,7 @@ vi.mock("@/lib/prisma", () => {
       {},
       {
         get(_c, nom: string) {
+          if (nom === "$executeRaw") return async () => 0;
           if (nom === "apporteurConnexion") return { updateMany, deleteMany, delete: deleteMany };
           if (!cache.has(nom)) {
             cache.set(nom, {

@@ -55,6 +55,7 @@ import { ID_BANNIERE_CONSENTEMENT } from "@/lib/analytics/surface-console";
 import { Link } from "@/i18n/navigation";
 import { trackFunnel } from "@/lib/tracking";
 import { UTM_KEYS } from "@/lib/utm";
+import { BANNIERE_SANS_META_EN, BANNIERE_SANS_META_FR } from "@/content/arrivee-notice";
 import { CHEMIN_PRIVE_SOURCE, SEGMENT_JETON_SOURCE, cheminArriveeEstPublic } from "@/lib/arrivee";
 
 // 🔴 v2 (2026-10-10, RGPD). La v1 a été posée par un bandeau qui ne nommait QUE
@@ -516,8 +517,8 @@ export function CookieConsent() {
                   ? "Plausible (anonyme, UE, sans cookie) est toujours actif. Acceptez-vous en plus le pixel Meta (mesure de la campagne Facebook et reciblage, cookies _fbp et _fbc, transfert UE vers les USA sous clauses types), Microsoft Clarity (heatmaps et replay anonymisés) et la mesure de votre provenance (page d'arrivée, type de site d'origine, campagne), rattachée à votre demande si vous nous contactez ? "
                   : "Plausible (anonymous, EU, cookie-less) is always active. Do you also accept the Meta pixel (Facebook campaign measurement and retargeting, _fbp and _fbc cookies, EU to US transfer under SCC), Microsoft Clarity (anonymized heatmaps and replay) and measurement of your origin (arrival page, type of referring site, campaign), attached to your request if you contact us? "
                 : isFr
-                  ? "Plausible (anonyme) reste actif. Acceptez-vous Clarity (replay anonymisé) et la mesure de votre provenance (page d'arrivée, canal, campagne), liée à votre demande ? "
-                  : "Plausible (anonymous, cookie-less) stays on. Do you accept Clarity (anonymized replay) and measurement of your origin (arrival page, channel, campaign), attached to your request? "}
+                  ? BANNIERE_SANS_META_FR
+                  : BANNIERE_SANS_META_EN}
               <Link
                 href="/cookies"
                 className="text-terracotta-deep hover:text-terracotta underline"

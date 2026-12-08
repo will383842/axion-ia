@@ -521,8 +521,10 @@ describe("<CookieConsent> — cookie de provenance axion_utm APRÈS consentement
 
   it("le bandeau annonce la mesure de votre provenance (page, canal, campagne)", () => {
     render(<CookieConsent />);
-    expect(banner()?.textContent).toMatch(
-      /mesure de votre provenance \(page d'arrivée, canal, campagne\)/,
-    );
+    const texte = banner()?.textContent ?? "";
+    expect(texte).toMatch(/mesure de votre provenance \(page, canal, campagne\)/);
+    // C7d : sans Meta, le premier niveau d'information nomme toujours l'éditeur et le transfert.
+    expect(texte).toMatch(/Microsoft Clarity/);
+    expect(texte).toMatch(/UE → États-Unis/);
   });
 });
