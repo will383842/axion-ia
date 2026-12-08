@@ -150,5 +150,21 @@
     "apres": "Quels outils IA choisir pour votre entreprise ? Une sélection par métier et, pour chaque outil, une fiche : ce qu’il fait, ses limites, quand s’en servir.",
     "misEnLigneLe": "2026-12-04",
     "pr": 2929
+  },
+  {
+    "url": "/fr",
+    "champ": "title",
+    "avant": "IA : par où commencer ? Une journée chez vous · Axion-IA",
+    "apres": "Axion-IA.com : l’IA concrète pour votre entreprise",
+    "misEnLigneLe": "2026-12-08",
+    "pr": 0
+  },
+  {
+    "url": "/fr",
+    "champ": "description",
+    "avant": "Par où commencer avec l’IA dans votre entreprise ? Une journée dans vos locaux, partout en France : vos gains chiffrés, vos équipes formées. 1 490 € HT.",
+    "apres": "Transformez votre entreprise avec l’IA, de l’artisan au grand groupe : temps gagné, coûts réduits, équipes formées. Tout commence en une journée, 1 490 € HT.",
+    "misEnLigneLe": "2026-12-08",
+    "pr": 0
   }
 ]
