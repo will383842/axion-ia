@@ -29,8 +29,8 @@ describe("titres Search Console", () => {
 
   it("a-propos et devenir-commercial-ia : titre < 60, description 150-158 (limite servie), sans interdit", () => {
     const apropos = lire("src/app/[locale]/a-propos/page.tsx");
-    const t1 = /TITRE_FR = "(Qui est Axion-IA \?[^"]+)"/.exec(apropos)![1]!;
-    const d1 = /`(Axion-IA est une start-up française fondée par[^`]+)`/
+    const t1 = /TITRE_FR = "(Qui est Axion-IA\.com \?[^"]+)"/.exec(apropos)![1]!;
+    const d1 = /`(Axion-IA\.com est une start-up française fondée par[^`]+)`/
       .exec(apropos)![1]!
       .replace("${FOUNDER.fullName}", "Williams Jullin");
     const devenir = lire("src/app/[locale]/devenir-commercial-ia/page.tsx");

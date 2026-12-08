@@ -30,6 +30,8 @@ import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-ur
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
+import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
+import { cheminVisibilite } from "./lib/visibilite-redirections";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
 import { verifyFormateurSession } from "./lib/formateur-session";
@@ -192,6 +194,16 @@ const authPipeline = auth(async (req) => {
     if (destGalerie) {
       return NextResponse.redirect(new URL(destGalerie + req.nextUrl.search, req.url), 301);
     }
+  }
+
+  // 0-blog. `/blog?page=N` (N ≥ 2) → `/blog/page/N` sans recopier `page` (cf. lib/blog/redirection-pagination.ts).
+  {
+    const destBlog = cibleRedirectionPaginationBlog(
+      req.nextUrl.pathname,
+      req.nextUrl.searchParams,
+      isEnLocaleDisabled(),
+    );
+    if (destBlog) return NextResponse.redirect(new URL(destBlog, req.url), 301);
   }
 
   // 0a. Racine `/` → 301 (permanent) vers `/fr`. next-intl émet un 307 (temporaire)
@@ -424,6 +436,22 @@ const authPipeline = auth(async (req) => {
       // Même raison côté CDN : cette réponse varie selon le cookie. Sans en-tête, une
       // règle « cache everything » Cloudflare pourrait la servir à un stagiaire
       // authentifié — et le verrouiller dehors sans qu'aucun code ne soit en cause.
+      res.headers.set("Cache-Control", "private, no-store");
+      return res;
+    }
+  }
+
+  // 0septies. Anciens écrans de la console → onglets de « Visibilité » (lot C3) : VRAI 308, émis avant
+  //   tout rendu (les `loading.tsx` de la console empêchent `permanentRedirect` d'en émettre un).
+  //   GET/HEAD seulement. Le bloc ne dépend pas de la session : la destination applique ses gardes.
+  if (req.method === "GET" || req.method === "HEAD") {
+    const destVisibilite = cheminVisibilite(
+      req.nextUrl.pathname,
+      process.env.ADMIN_URL_PREFIX ?? "admin-dev-x7k2n9",
+    );
+    if (destVisibilite) {
+      const res = NextResponse.redirect(new URL(destVisibilite, req.url), 308);
+      // Page de console : jamais servie par un cache partagé.
       res.headers.set("Cache-Control", "private, no-store");
       return res;
     }

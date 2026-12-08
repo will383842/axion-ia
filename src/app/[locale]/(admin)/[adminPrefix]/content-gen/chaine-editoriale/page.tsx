@@ -9,6 +9,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
+import { LienVisibilite } from "@/components/admin/LienVisibilite";
 import {
   deciderPropositionAction,
   getPropositionsSemaine,
@@ -448,6 +449,11 @@ export default async function ChaineEditorialePage({ params, searchParams }: Pag
       <AdminPageHeader
         title="Chaîne éditoriale"
         description="Entonnoir, refus, coût, résultats et propositions de la chaîne IA. Seules les propositions peuvent être appliquées, sur décision humaine ; rien ne part en production depuis cet écran."
+      />
+      <LienVisibilite
+        adminPrefix={adminPrefix}
+        onglet="equipe"
+        texte="Pistes, propositions et changements publiés :"
       />
       <AdminCard>
         <nav className="admin-meta-block" aria-label="Vues">

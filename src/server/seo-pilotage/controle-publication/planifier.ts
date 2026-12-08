@@ -26,7 +26,7 @@ function getFile(): Queue<ControlePublicationJobData> | null {
   if (!redisUrl || redisUrl.includes("stub.invalid")) return null;
   file = new Queue<ControlePublicationJobData>(NOM_FILE_CONTROLE_PUBLICATION, {
     connection: { url: redisUrl },
-    defaultJobOptions: { removeOnComplete: true, removeOnFail: { count: 200 }, attempts: 1 },
+    defaultJobOptions: { removeOnComplete: true, removeOnFail: true, attempts: 1 },
   });
   return file;
 }

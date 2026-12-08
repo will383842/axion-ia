@@ -61,3 +61,10 @@ export const PATTERN_SEO_CONTROLE_IMAGES = "7 12 * * 1";
 export const PATTERN_SEO_TENDANCES = "17 8 * * 1";
 /** Alertes e-mail immédiates (pilotage) : toutes les 6 h (01 h 47, 07 h 47, 13 h 47, 19 h 47 à Paris) ; jamais sur la minute 0. Éteintes par `CONTENT_PILOTAGE_ALERTES`. */
 export const PATTERN_SEO_ALERTES = "47 1,7,13,19 * * *";
+/**
+ * Contrôle de cohérence du plan (V2-1) : 02 h 12, 03 h 12, 04 h 12, 05 h 12 et 06 h 12 à Paris. Chaque passage reprend au
+ * curseur (budget de 20 min) ; une fois le jour terminé, les suivants sautent. Éteint par `SEO_COHERENCE_PLAN_ENABLED`.
+ */
+export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
+/** Battement de cœur (V2-2) : toutes les heures à la minute 23 (Paris) ; jamais sur la minute 0. Éteint par `SEO_BATTEMENT_ENABLED`. */
+export const PATTERN_SEO_BATTEMENT = "23 * * * *";

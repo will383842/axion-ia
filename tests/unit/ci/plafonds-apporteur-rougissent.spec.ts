@@ -23,14 +23,14 @@ afterEach(() => {
   while (dossiers.length) rmSync(dossiers.pop()!, { recursive: true, force: true });
 });
 
-function faux(opts: { sauf?: string; chunkAbsent?: boolean } = {}) {
+function faux(opts: { sauf?: string; chunkAbsent?: boolean; en_plus?: string[] } = {}) {
   const dir = mkdtempSync(join(tmpdir(), "faux-build-"));
   dossiers.push(dir);
   const next = join(dir, ".next");
   mkdirSync(join(next, "static/chunks"), { recursive: true });
   writeFileSync(join(next, "build-manifest.json"), JSON.stringify({ rootMainFiles: [] }));
   writeFileSync(join(next, "static/chunks/a.js"), "console.log(1);");
-  Object.keys(plafonds).forEach((route, i) => {
+  [...Object.keys(plafonds), ...(opts.en_plus ?? [])].forEach((route, i) => {
     if (route === opts.sauf) return;
     const d = join(next, "server/app", route.replace(/\[|\]/g, "_"));
     mkdirSync(d, { recursive: true });
@@ -70,5 +70,33 @@ describe("plafonds de poids apporteur : les deux rouges", () => {
     dossiers.push(join(sortie, ".."));
     const r = lance(MESURE, faux({ chunkAbsent: true }), sortie);
     expect(r.status).toBe(0);
+  });
+
+  // ADR 0082 : le même contrôle couvre les pages publiques d'équipe (L1 du plan F1·F2·F3).
+  it("le JSON couvre /equipe/[slug] et /devenir-commercial-ia, mesure + 5 Ko", () => {
+    const tout = JSON.parse(
+      readFileSync(join(RACINE, "scripts/ci/plafonds-poids-apporteur.json"), "utf8"),
+    ).routes as Record<string, { mesure_ko: number; plafond_ko: number }>;
+    for (const r of ["/[locale]/equipe/[slug]", "/[locale]/devenir-commercial-ia"]) {
+      expect(tout[r], r).toBeDefined();
+      expect(tout[r]!.plafond_ko).toBeCloseTo(tout[r]!.mesure_ko + 5, 1);
+    }
+  });
+
+  it("rouge : une nouvelle page sous /equipe/[slug] sans plafond", () => {
+    const r = lance(VERIF, faux({ en_plus: ["/[locale]/equipe/[slug]/nouvelle-page"] }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("AUCUN plafond");
+    expect(r.stderr).toContain("/[locale]/equipe/[slug]/nouvelle-page");
+  });
+
+  it("rouge : un plafond d'équipe dont la page n'est plus mesurée", () => {
+    const r = lance(VERIF, faux({ sauf: "/[locale]/devenir-commercial-ia" }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain("plafond sans page mesurée");
+  });
+
+  it("vert : une page hors des trois préfixes n'a pas à avoir de plafond", () => {
+    expect(lance(VERIF, faux({ en_plus: ["/[locale]/blog/[slug]"] })).status).toBe(0);
   });
 });

@@ -106,6 +106,7 @@ const rendre = (el: React.ReactElement) => renderToStaticMarkup(el);
 const base: ArticleActualiteProps = {
   locale: "fr",
   slug: "ai-act-article-4",
+  lienMarkdown: true,
   titre: { lead: "AI Act :", em: "former vos équipes" },
   titreComplet: "AI Act : former vos équipes",
   chapo: "Ce que demande le texte.",

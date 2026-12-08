@@ -29,6 +29,8 @@ export interface TacheCatalogue {
   readonly cadence: string;
   /** Repasse chaque jour : un arrêt de plus de 2 jours est alors anormal. */
   readonly quotidienne: boolean;
+  /** Intervalle attendu en jours, quand il n'est ni 1 (`quotidienne`) ni 7 (défaut hebdomadaire). */
+  readonly cadenceJours?: number;
 }
 
 /** Une ligne par tâche de la file `seo-pilotage` (un test vérifie qu'aucune ne manque). */
@@ -124,7 +126,13 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque mardi",
     quotidienne: false,
   },
-  { cle: "liens", libelle: "Liens entre les pages", cadence: "chaque mois", quotidienne: false },
+  {
+    cle: "liens",
+    libelle: "Liens entre les pages",
+    cadence: "chaque mois",
+    quotidienne: false,
+    cadenceJours: 30,
+  },
   {
     cle: "ingestion-gsc-types",
     libelle: "Chiffres images, vidéos et Discover",
@@ -179,6 +187,18 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "toutes les 6 heures",
     quotidienne: true,
   },
+  {
+    cle: "coherence-plan",
+    libelle: "Contrôle du plan du site et des pages",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
+    cle: "battement",
+    libelle: "Battement de cœur : tâches sans passage",
+    cadence: "toutes les heures",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
@@ -220,8 +240,16 @@ export interface EntreeAujourdhui {
   readonly depenses: ReadonlyArray<DepenseLue> | null;
 }
 
+/** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
+export const NON_VERIFIE_DEPENSES = "la dépense des IA ce mois-ci";
+export const NON_VERIFIE_PAGES_ABSENTES = "les pages absentes de Google";
+/** Préfixe d'identifiant des problèmes de dépense (`depense-<fournisseur>`). */
+export const PREFIXE_PROBLEME_DEPENSE = "depense-";
+
 export interface Probleme {
   readonly id: string;
+  /** Gravité portée par la vue (jamais déduite d'un mot du titre). Absente : « attention ». */
+  readonly gravite?: "attention" | "alerte";
   readonly titre: string;
   readonly quoiFaire: string;
   readonly lien: { readonly onglet: string; readonly texte: string } | null;
@@ -448,7 +476,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
 
   // Pages importantes absentes de Google.
   if (e.indexation === null) {
-    nonVerifie.push("les pages absentes de Google");
+    nonVerifie.push(NON_VERIFIE_PAGES_ABSENTES);
   } else {
     const importantes = e.indexation.parType.filter(
       (t) => TYPES_IMPORTANTS.includes(t.type) && t.nonIndexees > 0,
@@ -472,7 +500,7 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
 
   // Dépense proche du plafond.
   if (e.depenses === null) {
-    nonVerifie.push("la dépense des IA ce mois-ci");
+    nonVerifie.push(NON_VERIFIE_DEPENSES);
   } else {
     for (const d of e.depenses) {
       if (d.plafondUsd <= 0) continue;
@@ -481,7 +509,8 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         const nom = FOURNISSEURS[d.fournisseur] ?? d.fournisseur;
         const pct = Math.round(part * 100);
         problemes.push({
-          id: `depense-${d.fournisseur}`,
+          id: `${PREFIXE_PROBLEME_DEPENSE}${d.fournisseur}`,
+          gravite: part >= 1 ? "alerte" : "attention",
           titre:
             part >= 1
               ? `${nom} : le plafond du mois est atteint (${pct} %). La génération s'arrête.`

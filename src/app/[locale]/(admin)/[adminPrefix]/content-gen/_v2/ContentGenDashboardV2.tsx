@@ -235,7 +235,9 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
         <AdminStatCard label="En revue" value={kpis.pendingReview} icon={Hourglass} />
         <AdminStatCard
           label="Coût 7 j (USD)"
-          value={`$${kpis.costSpent7dUsd.toFixed(2)}`}
+          value={
+            kpis.costSpent7dUsd === null ? "indisponible" : `$${kpis.costSpent7dUsd.toFixed(2)}`
+          }
           icon={Wallet}
         />
         <AdminStatCard
@@ -437,7 +439,7 @@ export async function ContentGenDashboardV2({ adminPrefix }: Props): Promise<Rea
               <Link href={`${base}/rss`}>Sources RSS</Link>
             </li>
             <li>
-              <Link href={`${base}/keyword-tracking`}>Suivi des mots-clés</Link>
+              <Link href={`${base}/pilotage?onglet=google`}>Suivi des mots-clés</Link>
             </li>
             <li>
               {/* Dédup 2026-08-01 (phase 2) : pointe la vraie page Connaissances,

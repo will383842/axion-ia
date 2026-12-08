@@ -46,7 +46,8 @@ import { enqueueEmail } from "@/server/queue/queues";
 import type { EmailJobName } from "@/server/queue/types";
 import { parseLocale } from "@/lib/schemas/locale";
 import { getClientIp } from "@/lib/client-ip";
-import { readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
+import { arriveeActive, type Arrivee } from "@/lib/arrivee";
+import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { REFERRER_CITY_COOKIE_NAME } from "@/lib/pseo-referrer";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
@@ -301,8 +302,14 @@ export async function traiterContactUnifie(
   const c = await cookies();
   const utm = readUtmCookie(c.get(UTM_COOKIE_NAME)?.value);
   const refCity = c.get(REFERRER_CITY_COOKIE_NAME)?.value;
-  const funnel: { utm?: typeof utm; referrerCity?: string } = {};
+  const funnel: { utm?: typeof utm; referrerCity?: string; arrivee?: Arrivee } = {};
   if (Object.keys(utm).length > 0) funnel.utm = utm;
+  // C7a : page et canal d'arrivée (cookie posé après « Accepter » seulement ; sans accord, rien).
+  // Éteint par défaut ; aucune migration (la charge `details` est libre).
+  if (arriveeActive()) {
+    const arrivee = readArriveeCookie(c.get(UTM_COOKIE_NAME)?.value);
+    if (arrivee) funnel.arrivee = arrivee;
+  }
   if (refCity && refCity.length > 0 && refCity.length <= 120) funnel.referrerCity = refCity;
 
   const userAgent = (await headers()).get("user-agent") ?? null;

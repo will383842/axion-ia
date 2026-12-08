@@ -9,6 +9,7 @@
  * relevé. Sans relevé : mise en page Analyse, sans bandeau (pas de date). Aucun prix.
  * Composant serveur, zéro JavaScript ; la lecture du relevé est faite côté serveur.
  */
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import "@/styles/article-v2/chiffres.css";
 import type { CSSProperties } from "react";
 import { useTranslations } from "next-intl";
@@ -134,12 +135,14 @@ export function MiseEnPageChiffres({ p, releve }: MiseEnPageChiffresProps) {
   return (
     <div data-gabarit={p.gabarit}>
       <BarreProgression />
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/blog/${view.slug}`}
-        title={`${view.title} (markdown)`}
-      />
+      {paliersIndexable(view.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/blog/${view.slug}`}
+          title={`${view.title} (markdown)`}
+        />
+      ) : null}
       <Breadcrumbs items={[...p.filAriane]} variante="v2" />
       <MiseEnPageLecture
         ouverture={ouverture}

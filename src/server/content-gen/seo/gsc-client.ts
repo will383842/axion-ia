@@ -404,7 +404,14 @@ export async function gscInspectUrl(
 
 export type GscDimension = "date" | "page" | "query" | "country" | "device" | "searchAppearance";
 /** Types de recherche de l'API Search Analytics (lot 24). `web` reste le défaut partout. */
-export const TYPES_RECHERCHE = ["web", "image", "video", "discover", "googleNews"] as const;
+export const TYPES_RECHERCHE = [
+  "web",
+  "image",
+  "video",
+  "discover",
+  "googleNews",
+  "webMultimodal",
+] as const;
 export type GscTypeRecherche = (typeof TYPES_RECHERCHE)[number];
 export type GscDataState = "final" | "all";
 export type GscAggregationType = "auto" | "byPage" | "byProperty";

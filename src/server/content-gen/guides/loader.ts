@@ -18,6 +18,7 @@
 
 import type { Locale } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
+import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { parseFaqItems, type FaqItem } from "@/server/content-gen/shared/faq-items";
 
 export interface GuideStep {
@@ -33,6 +34,7 @@ export interface GuideArticleView {
   readonly body: string;
   readonly publishedAt: Date;
   readonly updatedAt: Date;
+  /** Tier servi par la page : règle unique page ↔ plan (`@/lib/seo/indexabilite-article`). */
   readonly tier: "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
   readonly steps: ReadonlyArray<GuideStep>;
   readonly hasStructuredSteps: boolean;
@@ -167,7 +169,12 @@ export async function loadGuideForView(
     body,
     publishedAt: translation.article.publishedAt ?? translation.article.createdAt,
     updatedAt: translation.updatedAt,
-    tier: translation.article.indexationTier,
+    tier: tierEffectifArticle({
+      indexationTier: translation.article.indexationTier,
+      isNews: translation.article.isNews,
+      qualityScore: translation.article.qualityScore,
+      publishedAt: translation.article.publishedAt,
+    }),
     steps,
     hasStructuredSteps: steps.length >= 2,
     readingTimeMinutes: estimateReadingTime(body),

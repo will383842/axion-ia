@@ -502,19 +502,20 @@ const nextConfig: NextConfig = {
           destination: "/:locale/blog",
           permanent: true,
         },
-        // Pagination blog déplacée de `?page=N` vers `/blog/page/N` (audit
-        // indexation GSC 2026-07-31, P1 « BYPASS /fr/blog ») : `searchParams`
-        // rendait le hub dynamique → non cacheable CDN. 301 des anciennes URLs
-        // `?page=N` (N ≥ 2) pour préserver l'index Google — la capture nommée
-        // `num` CONSOMME le query param (sinon Next le repasserait à la
-        // destination). Pas de règle pour `?page=1` : un query non consommé
-        // serait ré-appendu → boucle de 301 ; la route `/blog` ignore désormais
-        // toute query et sert la page 1 avec sa canonique `/blog`, Google
-        // consolide seul.
+        // Pagination blog `?page=N` → `/blog/page/N` : déplacée dans `src/proxy.ts`
+        // (`lib/blog/redirection-pagination.ts`). Une règle de configuration recopiait
+        // `?page=N` vers la destination (doublon d'adresse) et ratait N = 10 à 19.
+        // Adresses inventées par la génération de texte (article « ateliers-ia-nimes-pme ») :
+        // `/fr/cadrage` et `/fr/devis` n'ont jamais été des pages → 404 sur deux liens du plan.
+        // Elles pointent désormais vers les vraies pages (réservation d'appel, demande de devis).
         {
-          source: "/:locale(fr|en)/blog",
-          has: [{ type: "query", key: "page", value: "(?<num>[2-9]\\d*)" }],
-          destination: "/:locale/blog/page/:num",
+          source: "/fr/cadrage",
+          destination: "/fr/appel",
+          permanent: true,
+        },
+        {
+          source: "/fr/devis",
+          destination: "/fr/demande-devis",
           permanent: true,
         },
         // Boilerplate presse : le TXT statique de `public/press/` est retiré au

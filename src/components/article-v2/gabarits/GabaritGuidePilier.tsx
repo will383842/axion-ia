@@ -165,12 +165,14 @@ export function GabaritGuidePilier(p: ArticleGuidePilierProps) {
   return (
     <div data-gabarit={GABARIT}>
       <BarreProgression />
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/guides/${p.slug}`}
-        title={`${p.titreComplet} (markdown)`}
-      />
+      {p.lienMarkdown === true ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/guides/${p.slug}`}
+          title={`${p.titreComplet} (markdown)`}
+        />
+      ) : null}
       <Breadcrumbs items={[...p.filAriane]} variante="v2" />
       <MiseEnPageLecture
         ouverture={ouverture}

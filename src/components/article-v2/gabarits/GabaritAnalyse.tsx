@@ -9,6 +9,7 @@
  * méthode, carte auteur, badge Qualiopi, mention IA, partage, questions
  * associées, articles liés, précédent/suivant, vidéo, newsletter, CTA.
  */
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import "@/styles/article-v2/analyse.css";
 import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
@@ -155,12 +156,14 @@ export function MiseEnPageAnalyse({
   return (
     <div data-gabarit={p.gabarit}>
       <BarreProgression />
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/blog/${view.slug}`}
-        title={`${view.title} (markdown)`}
-      />
+      {paliersIndexable(view.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/blog/${view.slug}`}
+          title={`${view.title} (markdown)`}
+        />
+      ) : null}
       <Breadcrumbs items={[...p.filAriane]} variante="v2" />
       <MiseEnPageLecture
         ouverture={ouverture}

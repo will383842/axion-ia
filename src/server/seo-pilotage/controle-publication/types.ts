@@ -45,7 +45,15 @@ export const DEFAUTS_PUBLICATION = [
 ] as const;
 export type DefautPublication = (typeof DEFAUTS_PUBLICATION)[number];
 
-/** Plans de pages où une page INDEXABLE de ce type doit figurer (chemins de l'hôte du site). */
+/** Marqueur : « tous les plans de pages de `sitemap-index.xml` » (pages dont le plan dépend de la page). */
+export const TOUS_LES_PLANS_DE_PAGES = "*";
+
+/**
+ * Plans où une page INDEXABLE de ce type doit figurer (chemins de l'hôte du site).
+ * - `image_banque` : les fiches `/fr/galerie/<slug>` ne sont annoncées que par `sitemaps/images-fr.xml`
+ *   (aucun plan de pages ne les porte) : ce plan fait foi, sinon chaque image publiée donnerait une fausse alerte.
+ * - `epingle` : une épingle peut porter sur une page de ville, du blog ou des pages : tous les plans de pages.
+ */
 export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>> = {
   article: ["/sitemap-blog.xml", "/sitemap-news-evergreen.xml"],
   actualite: ["/sitemap-news.xml", "/sitemap-news-evergreen.xml", "/sitemap-blog.xml"],
@@ -53,6 +61,17 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
   qr: ["/sitemap/faq.xml"],
   equipe: ["/sitemap/pages.xml"],
   video: ["/sitemap-videos.xml"],
-  epingle: ["/sitemap/pages.xml"],
-  image_banque: ["/sitemap/pages.xml"],
+  epingle: [TOUS_LES_PLANS_DE_PAGES],
+  image_banque: ["/sitemaps/images-fr.xml"],
 };
+
+/**
+ * Types dont le plan sort de la route de métadonnées en ISR (`src/app/sitemap.ts`, 86 400 s) : un paramètre de
+ * requête ne contourne pas ce cache et ni la publication d'une Q/R ni celle d'une fiche d'équipe ne le revalide.
+ * Une nouvelle page y est absente jusqu'à 24 h : contrôler le plan à 60 s ferait une fausse alerte
+ * `indexable_hors_plan`. Ces types ne sont donc pas contrôlés contre leur plan (page, robots, canonique, JSON-LD le sont).
+ */
+export const PLANS_ISR: readonly TypePublication[] = ["qr", "equipe"];
+
+/** Plafond de plans lus pour le marqueur « tous les plans de pages ». */
+export const PLANS_MAX_EPINGLE = 60;

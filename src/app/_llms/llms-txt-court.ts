@@ -120,7 +120,7 @@ ${ligneGlossaireLlms(SITE_URL)}
 - [FAQ](${SITE_URL}/fr/faq): questions fréquentes des dirigeants et de leurs équipes.
 - [Base de connaissances](${SITE_URL}/fr/connaissances): fiches sourcées.
 - [Guide IA entreprise 2026](${SITE_URL}/fr/guide-ia): guide PDF gratuit de ${GUIDE_IA_PAGES} pages : usages, coûts, données, AI Act, retour sur investissement.
-- [Actualités IA](${SITE_URL}/fr/actualites): veille pour les dirigeants. Version texte : ${SITE_URL}/api/markdown/actualites/{slug}.
+- [Actualités IA](${SITE_URL}/fr/actualites): veille pour les dirigeants. Version texte (articles indexables seulement) : ${SITE_URL}/api/markdown/actualites/{slug}.
 ${ligneCasConcrets}${ligneAvis}
 ## Qui sommes-nous, contact
 

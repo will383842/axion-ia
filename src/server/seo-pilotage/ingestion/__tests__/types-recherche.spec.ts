@@ -57,15 +57,21 @@ describe("ingestion-gsc-types", () => {
     await tacheIngestionTypes({ prisma, recherche, env });
     const types = new Set(base.gscPageJour.lignes.map((l) => l["typeRecherche"]));
     expect(types).toEqual(new Set(TYPES_SUPPLEMENTAIRES));
-    expect([...types].sort()).toEqual(["discover", "googleNews", "image", "video"]);
+    expect([...types].sort()).toEqual([
+      "discover",
+      "googleNews",
+      "image",
+      "video",
+      "webMultimodal",
+    ]);
   });
 
-  it("Discover et News ne demandent jamais la dimension query", async () => {
+  it("Discover, News et Lens (webMultimodal) ne demandent jamais la dimension query", async () => {
     const { prisma } = creerFauxPrisma();
     const recherche = vi.fn(async () => ok());
     await tacheIngestionTypes({ prisma, recherche, env });
     for (const [p] of recherche.mock.calls as unknown as [GscSearchAnalyticsParams][]) {
-      if (p.type === "discover" || p.type === "googleNews") {
+      if (p.type === "discover" || p.type === "googleNews" || p.type === "webMultimodal") {
         expect(p.dimensions).not.toContain("query");
       }
     }
@@ -88,7 +94,7 @@ describe("ingestion-gsc-types", () => {
         .filter((t) => t.etat === "ok")
         .map((t) => t.type)
         .sort(),
-    ).toEqual(["googleNews", "image", "video"]);
+    ).toEqual(["googleNews", "image", "video", "webMultimodal"]);
     expect(base.gscImportRun.lignes.some((l) => l["typeRecherche"] === "image")).toBe(true);
   });
 

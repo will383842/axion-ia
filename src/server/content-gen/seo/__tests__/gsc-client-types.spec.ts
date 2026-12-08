@@ -27,9 +27,9 @@ const rep = (status: number, body: unknown) => ({
 const JETON = rep(200, { access_token: "AT", expires_in: 3600 });
 
 describe("TYPES_RECHERCHE", () => {
-  it("vaut exactement web,image,video,discover,googleNews", async () => {
+  it("vaut exactement web,image,video,discover,googleNews,webMultimodal", async () => {
     const { TYPES_RECHERCHE } = await import("../gsc-client");
-    expect(TYPES_RECHERCHE.join(",")).toBe("web,image,video,discover,googleNews");
+    expect(TYPES_RECHERCHE.join(",")).toBe("web,image,video,discover,googleNews,webMultimodal");
   });
 });
 
@@ -47,18 +47,21 @@ describe("gscSearchAnalytics : type", () => {
     expect(JSON.parse(f.mock.calls[1]![1].body).type).toBe("web");
   });
 
-  it.each(["image", "video", "discover", "googleNews"] as const)("envoie « %s »", async (type) => {
-    const { gscSearchAnalytics } = await import("../gsc-client");
-    const f = vi
-      .fn()
-      .mockResolvedValueOnce(JETON)
-      .mockResolvedValueOnce(rep(200, { rows: [] }));
-    await gscSearchAnalytics(
-      { startDate: "2026-11-01", endDate: "2026-11-01", dimensions: ["date", "page"], type },
-      { fetchImpl: f as unknown as typeof fetch },
-    );
-    expect(JSON.parse(f.mock.calls[1]![1].body).type).toBe(type);
-  });
+  it.each(["image", "video", "discover", "googleNews", "webMultimodal"] as const)(
+    "envoie « %s »",
+    async (type) => {
+      const { gscSearchAnalytics } = await import("../gsc-client");
+      const f = vi
+        .fn()
+        .mockResolvedValueOnce(JETON)
+        .mockResolvedValueOnce(rep(200, { rows: [] }));
+      await gscSearchAnalytics(
+        { startDate: "2026-11-01", endDate: "2026-11-01", dimensions: ["date", "page"], type },
+        { fetchImpl: f as unknown as typeof fetch },
+      );
+      expect(JSON.parse(f.mock.calls[1]![1].body).type).toBe(type);
+    },
+  );
 
   it("refuse un type inconnu sans appel réseau", async () => {
     const { gscSearchAnalytics } = await import("../gsc-client");

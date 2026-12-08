@@ -87,6 +87,12 @@ export const TACHES_SEO_PILOTAGE = [
   "stats-exploration-gsc",
   // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
   "alertes",
+  // V2-1 : contrôle quotidien de cohérence du plan du site, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_COHERENCE_PLAN_ENABLED`. Aucune forme de job existante n'est modifiée.
+  "coherence-plan",
+  // V2-2 : battement de cœur par tâche (alerte Telegram « sans passage depuis 2 cadences »), À LA FIN
+  // (un ancien worker l'ignore : tâche inconnue). Éteint par `SEO_BATTEMENT_ENABLED`.
+  "battement",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -144,6 +150,34 @@ function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
 
+/** Tâche `battement` (V2-2) : alerte Telegram technique pour chaque tâche sans passage depuis 2 cadences. */
+async function tacheBattementWorker(): Promise<IssueJob> {
+  const { battementActif, tacheBattement } = await import("@/server/seo-pilotage/battement");
+  if (!battementActif()) return { issue: "saute", motif: "battement_eteint" };
+  if (buildStub()) return { issue: "saute", motif: "stub" };
+  const [{ redis }, { notify }] = await Promise.all([
+    import("@/lib/redis"),
+    import("@/server/notifications"),
+  ]);
+  const b = await tacheBattement({
+    redis: redis as unknown as Parameters<typeof tacheBattement>[0]["redis"],
+    alerter: async (a) => {
+      const r = await notify({
+        category: "MONITORING_ALERT",
+        payload: { kind: "seo_battement", details: { titre: a.titre, detail: a.detail } },
+        dedupKey: a.cle,
+      });
+      return Object.values(r.channels).includes("sent");
+    },
+  });
+  if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+  // Des nombres seulement.
+  (b.enRetard > 0 ? console.warn : console.log)(
+    `[seo-pilotage-worker] battement : ${b.enRetard} tâche(s) sans passage depuis 2 cadences, ${b.envoyees} alerte(s) envoyée(s)`,
+  );
+  return { issue: "fait", tache: "battement" };
+}
+
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
@@ -159,6 +193,9 @@ export async function runSeoPilotageJob(
     console.warn(`[seo-pilotage-worker] tâche inconnue ignorée : ${vue}`);
     return { issue: "ignoree" };
   }
+  // Le battement ne dépend PAS de `CONTENT_PILOTAGE_SEO` : il surveille justement les passages,
+  // et son propre interrupteur `SEO_BATTEMENT_ENABLED` est lu dans la tâche.
+  if (tache === "battement") return tacheBattementWorker();
   if (!pilotageSeoActif()) return { issue: "saute", motif: "interrupteur_eteint" };
   if (buildStub()) {
     console.log("[seo-pilotage-worker] build stub : saut.");
@@ -437,12 +474,57 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "coherence-plan") {
+      // Interrupteur propre `SEO_COHERENCE_PLAN_ENABLED`, lu dans la tâche AVANT tout appel réseau.
+      const { coherencePlanActif, tacheCoherencePlan } =
+        await import("@/server/seo-pilotage/coherence-plan");
+      if (!coherencePlanActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheCoherencePlan({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_coherence_plan", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] coherence-plan sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une URL.
+      console.log(
+        `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "controle-images") {
       const { tacheControleImages } = await import("@/server/seo-pilotage/images/tache");
       const b = await tacheControleImages({ prisma });
       if (b.issue === "saute") {
         console.log(`[seo-pilotage-worker] controle-images sauté : ${b.motif}`);
         return { issue: "saute", motif: b.motif };
+      }
+      // V5-2 : tous les plans d'images (image 200 + image/*, page dans un plan et indexable). Même
+      // interrupteur, même tâche (forme de job inchangée) ; une panne ici ne fait pas échouer le reste.
+      try {
+        const { tacheControlePlansImages } =
+          await import("@/server/seo-pilotage/images/plans-images");
+        const p = await tacheControlePlansImages({ prisma });
+        if (p.issue === "saute") {
+          console.log(`[seo-pilotage-worker] controle-images/plans sauté : ${p.motif}`);
+        } else {
+          (p.defauts > 0 ? console.warn : console.log)(
+            `[seo-pilotage-worker] controle-images/plans (${mode}) : ${p.couples} couple(s) page×image, ${p.sondees} image(s) sondée(s), ${p.defauts} défaut(s)`,
+          );
+        }
+      } catch (e) {
+        console.error(
+          `[seo-pilotage-worker] controle-images/plans en échec : ${e instanceof Error ? e.name : "erreur"}`,
+        );
       }
       // Des nombres seulement : jamais une URL, un chemin ni un texte alternatif.
       (b.alertes > 0 ? console.warn : console.log)(
@@ -539,7 +621,19 @@ export function startSeoPilotageWorker(
 
   workerInstance = new Worker<SeoPilotageJobData>(
     SEO_PILOTAGE_QUEUE_NAME,
-    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
+    async (j) => {
+      const issue = await runSeoPilotageJob(j, panelGeo, lirePagesBing, autres);
+      // V2-2 : un passage est écrit pour toute tâche connue, y compris sautée (le worker l'a bien prise).
+      if (issue.issue !== "ignoree" && j.data?.tache !== "battement") {
+        const { battementActif, enregistrerPassage } =
+          await import("@/server/seo-pilotage/battement");
+        if (battementActif()) {
+          const { redis } = await import("@/lib/redis");
+          await enregistrerPassage(redis, String(j.data.tache));
+        }
+      }
+      return issue;
+    },
     {
       connection: { url: redisUrl },
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.

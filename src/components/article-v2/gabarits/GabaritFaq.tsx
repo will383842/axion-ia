@@ -11,6 +11,7 @@
  * Sans question : mise en page Analyse. Aucun thème : le générateur n'en fournit pas, donc une
  * seule liste. Aucun prix. Composant serveur, zéro JavaScript.
  */
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import "@/styles/article-v2/faq.css";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
@@ -164,12 +165,14 @@ export function GabaritFaq(p: ArticleGabaritProps) {
   return (
     <div data-gabarit={p.gabarit}>
       <BarreProgression />
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/blog/${view.slug}`}
-        title={`${view.title} (markdown)`}
-      />
+      {paliersIndexable(view.tier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/blog/${view.slug}`}
+          title={`${view.title} (markdown)`}
+        />
+      ) : null}
       <Breadcrumbs items={[...p.filAriane]} variante="v2" />
       <MiseEnPageLecture
         ouverture={ouverture}
