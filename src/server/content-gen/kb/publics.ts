@@ -146,7 +146,7 @@ export const PUBLICS: readonly PublicCible[] = [
     id: "drh",
     libelle: "DRH, RH, responsable formation",
     promesse:
-      "Des équipes qui montent en compétences et adoptent l'IA sans peur ; moins de tâches répétitives .",
+      "Des équipes qui montent en compétences et adoptent l'IA sans peur ; moins de tâches répétitives.",
     objections: [
       "Encore une formation IA générique.",
       "Comment je prouve que ça a servi ?",

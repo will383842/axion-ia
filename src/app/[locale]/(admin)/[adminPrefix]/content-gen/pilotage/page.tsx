@@ -12,11 +12,13 @@ import {
   chargerDecisionsSeo,
   chargerIaBing,
   chargerPagesTemoins,
+  chargerOpportunitesValeur,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
+import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
@@ -95,6 +97,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerAujourdhui(modele.source).catch(() => null)
       : null;
+  const opportunitesValeur =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerOpportunitesValeur().catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const pagesTemoins =
     ouvert === "sante" ? await chargerPagesTemoins().catch(() => null) : undefined;
@@ -107,6 +113,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
         }
       : undefined;
+  // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
+  const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
+  const prospects =
+    ouvert === "prospects" && prospectsAutorise ? await chargerProspects().catch(() => null) : null;
   // Argent : lu seulement pour super_admin et admin ; un éditeur reçoit « réservé ».
   const voitLArgent = acces.role === "super_admin" || acces.role === "admin";
   const maintenant = new Date();
@@ -128,9 +138,12 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       majArticles={majArticles}
       verifications={verifications}
       audience={audience}
+      prospects={prospects}
+      prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
       pagesTemoins={pagesTemoins}
+      opportunitesValeur={opportunitesValeur}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}

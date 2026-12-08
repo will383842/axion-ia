@@ -38,10 +38,13 @@ import type { PagesTemoinsLues } from "@/server/seo-pilotage/lecture-unique/page
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { Prospects } from "./Prospects";
+import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
 import { Depenses, type DonneesDepenses } from "./Depenses";
+import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -479,12 +482,18 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
+  readonly prospects?: ProspectsEcran | null | undefined;
+  /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
+  readonly prospectsAutorise?: boolean | undefined;
   /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
   /** Onglet « Santé » : pages témoins relevées à la dernière mise en ligne (`null` = illisible, absent = non chargé). */
   readonly pagesTemoins?: PagesTemoinsLues | null | undefined;
+  /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
+  readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -542,11 +551,14 @@ export function PilotageV2({
   aujourdhui = null,
   verifications = [],
   audience,
+  prospects = null,
+  prospectsAutorise = false,
   depenses,
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
   pagesTemoins,
+  opportunitesValeur,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -613,7 +625,12 @@ export function PilotageV2({
               <Indisponible quoi="Le résumé du jour" />
             ) : (
               <>
-                <SanteFeux vue={aujourdhui} base={base} maintenant={maintenantIso} />
+                <SanteFeux
+                  vue={aujourdhui}
+                  base={base}
+                  maintenant={maintenantIso}
+                  opportunites={opportunitesValeur}
+                />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
             )}
@@ -628,7 +645,14 @@ export function PilotageV2({
       {actif === "prospects" ? (
         <div className="space-y-8">
           {audience ? <AudienceSite audience={audience} /> : null}
-          <BientotDisponible titre="Les prospects venus des recherches" />
+          {prospectsAutorise ? (
+            <Prospects donnees={prospects} />
+          ) : (
+            <AdminEmptyState
+              title="Réservé aux administrateurs"
+              description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
+            />
+          )}
         </div>
       ) : null}
       {actif === "google" && !m ? <SuiviEteint /> : null}

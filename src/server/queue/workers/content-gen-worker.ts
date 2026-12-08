@@ -19,6 +19,7 @@
  * Rate-limit 10/min (alignée OpenAI tier 5).
  */
 
+import { entreesGuideConviction } from "@/server/content-gen/contenus-recents-secteur";
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { estJobEssaiClaude } from "@/server/content-gen/essai-claude";
 import { barriereJourneeIA } from "@/server/content-gen/quality/relecture-journee-ia";
@@ -769,6 +770,16 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     // éditoriale (un seul brief, un seul dossier, un seul plafond par job) ; jamais sur une reprise
     // de la boucle qualité.
     const sujetChaine = sujetDepuisCharge(inputPayload);
+    // Guide de conviction (PR 3) : public déduit + contenus récents du secteur, lecture seule.
+    // Éteint : aucune requête. Erreur de lecture : liste vide (journalisée), jamais un échec.
+    const guide = await entreesGuideConviction({
+      jobId: contentGenJobId,
+      contentType,
+      size: dbJob.targetAudienceSize,
+      org: dbJob.targetAudienceOrganisation,
+      secteurPayload: inputPayload["targetSecteur"],
+      secteurPlan: sujetChaine?.secteurSlug,
+    });
     const parChaine =
       sujetChaine !== null &&
       improvementFeedback === undefined &&
@@ -966,6 +977,13 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
           : {}),
         ...(typeof inputPayload["vertical"] === "string"
           ? { vertical: inputPayload["vertical"] }
+          : {}),
+        ...(guide.secteur && typeof inputPayload["targetSecteur"] !== "string"
+          ? { targetSecteur: guide.secteur }
+          : {}),
+        ...(guide.targetPublic ? { targetPublic: guide.targetPublic } : {}),
+        ...(guide.contenusRecentsSecteur.length > 0
+          ? { contenusRecentsSecteur: guide.contenusRecentsSecteur }
           : {}),
         ...(dbJob.targetAudienceSize ? { targetAudienceSize: dbJob.targetAudienceSize } : {}),
         ...(dbJob.targetAudienceOrganisation
