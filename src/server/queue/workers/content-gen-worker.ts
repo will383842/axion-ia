@@ -774,6 +774,7 @@ async function processJob(job: Job<ContentGenJobPayload>, token?: string): Promi
     // Éteint : aucune requête. Erreur de lecture : liste vide (journalisée), jamais un échec.
     const guide = await entreesGuideConviction({
       jobId: contentGenJobId,
+      contentType,
       size: dbJob.targetAudienceSize,
       org: dbJob.targetAudienceOrganisation,
       secteurPayload: inputPayload["targetSecteur"],

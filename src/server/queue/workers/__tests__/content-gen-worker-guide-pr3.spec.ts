@@ -38,6 +38,7 @@ describe("entreesGuideConviction", () => {
     delete process.env.CONTENU_GUIDE_CONVICTION_V1;
     const r = await entreesGuideConviction({
       jobId: "j1",
+      contentType: "blog_from_title",
       size: "PME",
       secteurPayload: "comptabilite_finance",
     });
@@ -55,6 +56,7 @@ describe("entreesGuideConviction", () => {
     findTrad.mockResolvedValue([{ articleId: "art1", title: "Titre B" }]);
     const r = await entreesGuideConviction({
       jobId: "j1",
+      contentType: "blog_from_title",
       size: "PME",
       secteurPayload: "comptabilite_finance",
     });
@@ -72,11 +74,28 @@ describe("entreesGuideConviction", () => {
     expect(arg.select).toEqual({ inputPayload: true, outputBlogPostId: true });
   });
 
+  it("allumé mais autre type de contenu : aucune requête, entrée sans les nouveaux champs", async () => {
+    process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    const r = await entreesGuideConviction({
+      jobId: "j1",
+      contentType: "blog_article",
+      size: "PME",
+      org: "mairie",
+      secteurPayload: "comptabilite_finance",
+    });
+    expect(r).toEqual({ contenusRecentsSecteur: [] });
+    expect(r.targetPublic).toBeUndefined();
+    expect(r.secteur).toBeUndefined();
+    expect(findJobs).not.toHaveBeenCalled();
+    expect(findTrad).not.toHaveBeenCalled();
+  });
+
   it("erreur de base : liste vide, aucune exception", async () => {
     process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
     findJobs.mockRejectedValue(new Error("base indisponible"));
     const r = await entreesGuideConviction({
       jobId: "j1",
+      contentType: "blog_from_title",
       secteurPayload: "comptabilite_finance",
       org: "mairie",
     });

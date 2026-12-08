@@ -79,6 +79,8 @@ export async function chargerContenusRecentsSecteur(
  */
 export async function entreesGuideConviction(a: {
   jobId: string;
+  /** Seuls les articles du plan (`blog_from_title`) reçoivent le guide ; tout autre type : rien. */
+  contentType?: string;
   size?: CompanySize | null | undefined;
   org?: OrganisationType | null | undefined;
   secteurPayload?: unknown;
@@ -88,7 +90,9 @@ export async function entreesGuideConviction(a: {
   secteur?: string;
   contenusRecentsSecteur: ContenuRecentSecteur[];
 }> {
-  if (!guideConvictionActif()) return { contenusRecentsSecteur: [] };
+  if (a.contentType !== "blog_from_title" || !guideConvictionActif()) {
+    return { contenusRecentsSecteur: [] };
+  }
   const secteur =
     typeof a.secteurPayload === "string" ? a.secteurPayload : (a.secteurPlan ?? undefined);
   const targetPublic = publicDuJob({ size: a.size, org: a.org });

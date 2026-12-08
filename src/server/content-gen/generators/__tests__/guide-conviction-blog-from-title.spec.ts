@@ -12,6 +12,7 @@ vi.mock("../../kb-client", () => ({ retrieve: vi.fn(async () => []) }));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 
 import { blogFromTitleGenerator } from "../blog-from-title";
+import { getPublic, serialiserFichePublic } from "../../kb/publics";
 import type { GeneratorBaseInput } from "../types";
 
 const BASE = {
@@ -59,6 +60,10 @@ describe("blog-from-title × guide de conviction", () => {
 
   it("allumé : fiches de public et de secteur, liste des contenus, pas d'ancrage de ville", async () => {
     process.env.CONTENU_GUIDE_CONVICTION_V1 = "true";
+    const fiche = getPublic("dirigeant-pme");
+    expect(fiche).toBeDefined();
+    const libellePublic = fiche!.libelle;
+    expect(serialiserFichePublic(fiche!)).toContain(`=== PUBLIC VISÉ : ${libellePublic} ===`);
     const sans = await promptsPlan(BASE);
     const avec = await promptsPlan(AVEC);
     expect(avec.length).toBeGreaterThan(0);
@@ -66,7 +71,8 @@ describe("blog-from-title × guide de conviction", () => {
       expect(p).toContain("=== SECTEUR VISÉ");
       expect(p).toContain("=== CONTENUS DÉJÀ ÉCRITS POUR CE SECTEUR ===");
       expect(p).toContain("- Relancer les pièces manquantes (tâche : Relances)");
-      expect(p).not.toMatch(/ANCRAGE LOCAL/i);
+      expect(p).toContain(`=== PUBLIC VISÉ : ${libellePublic} ===`);
+      expect(p).not.toMatch(/=== ANCRAGE/);
     }
     expect(hash(avec)).not.toBe(hash(sans));
   });
