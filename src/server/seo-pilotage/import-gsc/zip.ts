@@ -56,6 +56,14 @@ export async function lireDepot(nom: string, octets: Uint8Array): Promise<Result
   return { fichiers };
 }
 
+interface FluxZip {
+  on(e: "data", f: (m: Uint8Array) => void): FluxZip;
+  on(e: "error", f: (err: Error) => void): FluxZip;
+  on(e: "end", f: () => void): FluxZip;
+  pause(): void;
+  resume(): void;
+}
+
 /** Décompresse une entrée en comptant les octets RÉELS ; `null` dès que `budget` est dépassé (flux arrêté). */
 function lireEnFlux(
   entree: JSZip.JSZipObject,
@@ -65,7 +73,12 @@ function lireEnFlux(
     const morceaux: Uint8Array[] = [];
     let octets = 0;
     let fini = false;
-    const flux = entree.internalStream("uint8array");
+    // `internalStream` existe dans jszip mais pas dans ses types publics.
+    const flux = (
+      entree as unknown as {
+        internalStream: (t: "uint8array") => FluxZip;
+      }
+    ).internalStream("uint8array");
     flux
       .on("data", (morceau: Uint8Array) => {
         if (fini) return;
