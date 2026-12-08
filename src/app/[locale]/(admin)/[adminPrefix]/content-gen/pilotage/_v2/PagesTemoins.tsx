@@ -89,9 +89,9 @@ export function PagesTemoinsBloc({ donnees }: { readonly donnees: PagesTemoinsLu
             </p>
             {c.illisibles > 0 ? (
               <p className="text-sm">
-                {c.illisibles} page(s) n'ont pas répondu (délai ou réseau) : comptées à part, ni
-                régression ni validées. À partir de {SEUIL_ALERTE}, la version est relue au passage
-                suivant et une alerte « pages illisibles en masse » part.
+                {c.illisibles} page(s) n&apos;ont pas répondu (délai ou réseau) : comptées à part,
+                ni régression ni validées. À partir de {SEUIL_ALERTE}, la version est relue au
+                passage suivant et une alerte « pages illisibles en masse » part.
               </p>
             ) : null}
             {c.exemples.length > 0 ? (
