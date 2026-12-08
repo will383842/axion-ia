@@ -10,7 +10,14 @@ import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
+import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
+import {
+  lireAffectationDeLaDemande,
+  lireCollaborateursAffectables,
+} from "@/features/apporteurs-reseau/affectations-console";
+import { peutEngager } from "@/server/auth/habilitations";
 import { hhMm, jjmm, lireDemande } from "@/server/equipe/demandes/console";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -35,6 +42,24 @@ export default async function FicheDemandePage({
   if (!fiche) notFound();
   const { ligne } = fiche;
 
+  // [E10b] Journal : « Attribuée par affectation le … : {motif} ». Formulaire : super_admin seulement,
+  // interrupteur allumé, et tant que la demande n'a pas déjà donné lieu à une affectation.
+  const affectation = await lireAffectationDeLaDemande(id).catch(() => null);
+  const journal = affectation
+    ? [
+        ...fiche.journal,
+        {
+          quand: affectation.creeAt,
+          texte: `Attribuée par affectation le ${jjmm(affectation.creeAt)} : ${affectation.motif}`,
+        },
+      ].sort((a, b) => a.quand.getTime() - b.quand.getTime())
+    : fiche.journal;
+  const peutAffecter =
+    !affectation &&
+    peutEngager(acces.role, "affecter_de_force") &&
+    (await interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false));
+  const collaborateurs = peutAffecter ? await lireCollaborateursAffectables().catch(() => []) : [];
+
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader
@@ -58,13 +83,24 @@ export default async function FicheDemandePage({
       <section className="mb-6">
         <h2 className="mb-2 text-lg font-semibold">Journal</h2>
         <ul className="space-y-1">
-          {fiche.journal.map((j, i) => (
+          {journal.map((j, i) => (
             <li key={i}>
               {jjmm(j.quand)} à {hhMm(j.quand)} — {j.texte}
             </li>
           ))}
         </ul>
       </section>
+
+      {peutAffecter && collaborateurs.length > 0 ? (
+        <section className="mb-6">
+          <h2 className="mb-2 text-lg font-semibold">Attribuer cette entreprise</h2>
+          <AffecterDeForce
+            collaborateurs={collaborateurs}
+            {...(fiche.apporteurId ? { collaborateurId: fiche.apporteurId } : {})}
+            demandeId={id}
+          />
+        </section>
+      ) : null}
 
       <section>
         <h2 className="mb-2 text-lg font-semibold">Avant de rappeler</h2>
