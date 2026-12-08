@@ -26,17 +26,27 @@ export const SUPPORTS_TEXTES = {
   accordVerrouille: "Votre mention suit celle de votre page.",
   majApercu: "Mettre l'aperçu à jour",
   telechargerTitre: "Télécharger",
-  imprimeur: "Pour l'imprimeur (PDF, 2 pages)",
-  imprimeurAide: "Carte de 85 × 55 mm avec 3 mm de fond perdu. À envoyer tel quel à un imprimeur.",
-  planche: "Planche A4 (PDF, 2 pages)",
-  plancheAide:
-    "Dix cartes par feuille, avec les traits de coupe. Pour une impression à la maison ou en reprographie.",
+  telechargerAide:
+    "Une seule carte de 85 × 55 mm, avec 3 mm de fond perdu. Les fichiers sont vectoriels, en haute qualité d'impression.",
+  telechargerRecto: "Télécharger le recto",
+  telechargerVerso: "Télécharger le verso",
+  telechargerComplet: "Télécharger recto + verso (un seul fichier)",
+  completAide: "Pour les imprimeurs qui acceptent un seul fichier de deux pages.",
   conseilsTitre: "Conseils d'impression",
   conseils: [
     "Demandez toujours une épreuve papier avant de lancer une série : les couleurs d'un écran et d'une imprimante diffèrent.",
     "Papier mat ou satiné, de 350 g environ. Évitez le vernis qui masque le QR code.",
     "Scannez le QR code de l'épreuve avec votre téléphone avant d'imprimer en nombre.",
-    "Sur la planche A4, imprimez en recto verso, retournement sur le bord long, puis découpez sur les traits.",
+    "Nos fichiers sont en couleurs écran (RVB) : l'imprimeur les convertit en couleurs d'impression (CMJN), d'où l'intérêt de l'épreuve papier.",
+  ],
+  guideTitre: "Commander mes cartes",
+  guideIntro: "Cinq étapes, avec n'importe quel imprimeur en ligne.",
+  guideEtapes: [
+    "Choisissez « carte de visite », format 85 × 55 mm, impression recto verso.",
+    "Importez le recto, puis le verso (ou le fichier recto + verso si l'imprimeur n'en accepte qu'un).",
+    "Papier mat de 350 g environ, coins arrondis si vous le souhaitez. Évitez le vernis sur le QR code.",
+    "Regardez bien l'aperçu avant de payer : nom, téléphone, e-mail, QR code, rien ne doit être coupé.",
+    "Commandez 100 cartes pour commencer. Scannez d'abord le QR code d'une épreuve.",
   ],
   consoleSansCode:
     "Cet apporteur n'a pas encore ouvert l'onglet Supports : aucun code de carte n'existe.",

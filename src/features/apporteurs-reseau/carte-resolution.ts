@@ -21,6 +21,8 @@ const ACCUEIL = "/fr";
 const SLUG_CONFORME = /^[a-z0-9-]{1,120}$/;
 
 export interface EtatScan {
+  /** Code désactivé depuis la console : le QR imprimé mène à l'accueil. */
+  desactive?: boolean;
   apporteur: { statut: string; effaceLe: Date | null; resilieAt: Date | null } | null;
   retrait: Date | null;
   slug: string | null;
@@ -30,6 +32,7 @@ export interface EtatScan {
 /** PURE : le chemin cible (relatif au site) d'après l'état lu. */
 export function cibleDuScan(etat: EtatScan): string {
   const a = etat.apporteur;
+  if (etat.desactive) return ACCUEIL;
   if (!a || a.statut !== "signe" || a.effaceLe || a.resilieAt) return ACCUEIL;
   if (etat.retrait) return ACCUEIL;
   const slug = etat.slug;
@@ -67,6 +70,11 @@ export async function resoudreScanCarte(
     });
     if (!carte) return absolue(ACCUEIL);
     const id = carte.apporteurId;
+    // Colonne ajoutée après coup : tant que la migration n'a pas passé, personne n'est désactivé.
+    const desactive = await prisma.apporteurCarteCode
+      .findUnique({ where: { code }, select: { desactiveLe: true } })
+      .then((l) => l?.desactiveLe != null)
+      .catch(() => false);
 
     const apporteur = await prisma.apporteurReseau.findUnique({
       where: { id },
@@ -86,7 +94,7 @@ export async function resoudreScanCarte(
           ? { type: "membre", slug: r.membre.slug, category: r.membre.category }
           : { type: r?.type ?? "aucune", slug: null, category: null };
     }
-    return absolue(cibleDuScan({ apporteur, retrait, slug, fiche }));
+    return absolue(cibleDuScan({ desactive, apporteur, retrait, slug, fiche }));
   } catch {
     return absolue(ACCUEIL);
   }

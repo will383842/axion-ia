@@ -136,14 +136,36 @@ describe("l'aperçu", () => {
     expect(html).not.toMatch(/href="[^"]*\/c\//);
     expect(html).toContain("data:image/svg+xml;base64,");
   });
-  it("deux téléchargements vers la route PDF de la carte", async () => {
+  it("trois téléchargements (recto, verso, complet) vers la route PDF ; plus de planche", async () => {
     const html = await rendre();
-    expect(html).toContain(
-      `/apporteur/dossier/${ID}/jeton-valide/supports/carte/pdf?format=imprimeur&amp;accord=m&amp;dl=1`,
-    );
-    expect(html).toContain(
-      `/apporteur/dossier/${ID}/jeton-valide/supports/carte/pdf?format=planche&amp;accord=m&amp;dl=1`,
-    );
+    for (const f of ["recto", "verso", "complet"]) {
+      expect(html).toContain(
+        `/apporteur/dossier/${ID}/jeton-valide/supports/carte/pdf?format=${f}&amp;accord=m&amp;dl=1`,
+      );
+    }
+    expect(html).not.toMatch(/planche|format=imprimeur/i);
+    const t = texte(principal(html));
+    for (const l of [
+      "Télécharger le recto",
+      "Télécharger le verso",
+      "Télécharger recto + verso (un seul fichier)",
+    ])
+      expect(t).toContain(l);
+  });
+  it("guide « Commander mes cartes » en 5 étapes, sans nom d'imprimeur", async () => {
+    const html = await rendre();
+    const t = texte(principal(html));
+    expect(t).toContain("Commander mes cartes");
+    const guide = /aria-labelledby="guide-commande"[\s\S]*?<\/section>/.exec(html)?.[0] ?? "";
+    expect(guide.match(/<li>/g)?.length).toBe(5);
+    expect(t).not.toMatch(/Vistaprint|Moo\b|Printoclock|Exaprint/i);
+    expect(t).toContain("CMJN");
+  });
+  it("aperçu : recto et verso côte à côte", async () => {
+    const html = await rendre();
+    expect(html).toContain('data-carte="recto"');
+    expect(html).toContain('data-carte="verso"');
+    expect(html).toContain("grid-cols-2");
   });
   it("pastille du QR : « Ma page » si la page est en ligne, sinon « Axion-IA.com »", async () => {
     expect(texte(principal(await rendre()))).toContain("Ma page");

@@ -16710,6 +16710,8 @@ model ApporteurCarteCode {
   code        String   @id @db.VarChar(16)
   apporteurId String   @unique @map("apporteur_id") @db.Uuid
   creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+  /// Posé par la console (« QR codes & liens ») : le QR imprimé mène alors à l'accueil. Nullable.
+  desactiveLe DateTime? @map("desactive_le") @db.Timestamptz(3)
 
   @@map("apporteur_carte_codes")
 }

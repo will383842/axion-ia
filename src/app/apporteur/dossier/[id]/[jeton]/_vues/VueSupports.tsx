@@ -173,10 +173,13 @@ export async function VueSupports({
   });
   const qr = await qrEnDonnees(modele.urlQr);
   const choix = contexteCarte.accordPage === "n";
-  const lienPdf = (format: "imprimeur" | "planche"): string | null =>
+  const lienPdf = (format: "recto" | "verso" | "complet"): string | null =>
     lienDocument(ctx, `/supports/carte/pdf?format=${format}&accord=${accord}&dl=1`);
-  const imprimeur = lienPdf("imprimeur");
-  const planche = lienPdf("planche");
+  const boutons = [
+    { format: "recto", texte: T.telechargerRecto, aide: null },
+    { format: "verso", texte: T.telechargerVerso, aide: null },
+    { format: "complet", texte: T.telechargerComplet, aide: T.completAide },
+  ] as const;
 
   return (
     <>
@@ -232,28 +235,38 @@ export async function VueSupports({
         <h2 id="telecharger-carte" className="font-serif text-[22px] font-medium">
           {T.telechargerTitre}
         </h2>
-        <p className="mt-3 text-[16px] font-bold">{T.imprimeur}</p>
-        <p className="text-fg-soft text-[16px]">{T.imprimeurAide}</p>
-        {imprimeur ? (
-          <a href={imprimeur} className={LIEN}>
-            ↓ {T.imprimeur}
-          </a>
-        ) : (
-          <p className="text-fg-soft mt-1 text-[16px]">
-            <LienInerte texte={T.imprimeur} />
-          </p>
-        )}
-        <p className="mt-4 text-[16px] font-bold">{T.planche}</p>
-        <p className="text-fg-soft text-[16px]">{T.plancheAide}</p>
-        {planche ? (
-          <a href={planche} className={LIEN}>
-            ↓ {T.planche}
-          </a>
-        ) : (
-          <p className="text-fg-soft mt-1 text-[16px]">
-            <LienInerte texte={T.planche} />
-          </p>
-        )}
+        <p className="text-fg-soft mt-2 text-[16px]">{T.telechargerAide}</p>
+        <ul className="mt-2">
+          {boutons.map((b) => {
+            const lien = lienPdf(b.format);
+            return (
+              <li key={b.format} className="mt-2">
+                {lien ? (
+                  <a href={lien} className={LIEN} data-telechargement={b.format}>
+                    ↓ {b.texte}
+                  </a>
+                ) : (
+                  <p className="text-fg-soft text-[16px]">
+                    <LienInerte texte={b.texte} />
+                  </p>
+                )}
+                {b.aide ? <p className="text-fg-soft text-[15px]">{b.aide}</p> : null}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="mt-6" aria-labelledby="guide-commande">
+        <h2 id="guide-commande" className="font-serif text-[22px] font-medium">
+          {T.guideTitre}
+        </h2>
+        <p className="text-fg-soft mt-1 text-[16px]">{T.guideIntro}</p>
+        <ol className="mt-2 list-decimal pl-6 text-[16px] leading-relaxed">
+          {T.guideEtapes.map((e) => (
+            <li key={e}>{e}</li>
+          ))}
+        </ol>
       </section>
 
       <section className="mt-6" aria-labelledby="conseils-impression">
