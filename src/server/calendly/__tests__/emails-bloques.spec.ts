@@ -5,8 +5,6 @@ import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 import {
   dateDeReservation,
   reservationBloquee,
-  EMAILS_BLOQUES_SHA256,
-  emailEstBloque,
   lireInterdiction,
   normaliserEmail,
 } from "../emails-bloques";
@@ -15,29 +13,22 @@ vi.mock("@/lib/observability/sentry-capture", () => ({
   capturerException: (...a: unknown[]) => sentryMock(...a),
 }));
 
+vi.mock("@/lib/prisma", () => ({
+  prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
+  },
+}));
+
+import { fauxInterdictions } from "./faux-interdictions";
 import { reserverCreneau, type DemandeReservation } from "../reservation";
 
-// Adresse de test fictive dont le haché est dans la liste.
-const BLOQUEE = "adresse-interdite-test@example.com"; // adresse de test : son haché est dans la liste
+// Adresse de test fictive, interdite par une ligne insérée dans le faux client de base.
+const BLOQUEE = "adresse-interdite-test@example.com";
 
-describe("emailEstBloque", () => {
-  it("la liste ne contient que des hachés SHA-256 hex", () => {
-    for (const h of EMAILS_BLOQUES_SHA256) expect(h).toMatch(/^[0-9a-f]{64}$/);
-  });
-
-  it("refuse l'adresse bloquée, casse et espaces variés", () => {
-    expect(emailEstBloque(BLOQUEE)).toBe(true);
-    expect(emailEstBloque(`  ${BLOQUEE.toUpperCase()} `)).toBe(true);
-  });
-
-  it("refuse la variante avec +étiquette", () => {
-    const [local, domaine] = BLOQUEE.split("@");
-    expect(emailEstBloque(`${local}+promo@${domaine}`)).toBe(true);
-  });
-
-  it("accepte une autre adresse", () => {
-    expect(emailEstBloque("camille@exemple.test")).toBe(false);
-  });
+beforeEach(() => {
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer(BLOQUEE);
+  sentryMock.mockClear();
 });
 
 describe("normaliserEmail", () => {
@@ -55,13 +46,31 @@ describe("normaliserEmail", () => {
 });
 
 describe("lireInterdiction", () => {
-  it("adresse bloquée : interdit, sans id, avec date", async () => {
+  it("adresse bloquée : interdit, avec id et date", async () => {
     const r = await lireInterdiction(BLOQUEE);
-    expect(r).toMatchObject({ interdit: true, id: null });
+    expect(r).toMatchObject({ interdit: true, id: "interdiction-1" });
     expect(r.interdit && r.depuis).toBeInstanceOf(Date);
   });
   it("autre adresse : non interdit", async () => {
     expect(await lireInterdiction("camille@exemple.test")).toEqual({ interdit: false });
+  });
+  it("variantes : majuscules, +étiquette, espaces", async () => {
+    const [local, domaine] = BLOQUEE.split("@");
+    for (const e of [BLOQUEE.toUpperCase(), `${local}+promo@${domaine}`, `  ${BLOQUEE} `]) {
+      expect((await lireInterdiction(e)).interdit, e).toBe(true);
+    }
+  });
+  it("adresse levée : non interdite", async () => {
+    fauxInterdictions.table[0]!.leveLe = new Date();
+    expect((await lireInterdiction(BLOQUEE)).interdit).toBe(false);
+  });
+  it("base indisponible : on laisse réserver et l'erreur est signalée", async () => {
+    fauxInterdictions.panne = true;
+    expect(await lireInterdiction(BLOQUEE)).toEqual({ interdit: false });
+    expect(sentryMock).toHaveBeenCalledTimes(1);
+    expect(
+      await reservationBloquee({ email: BLOQUEE, reserveLe: new Date("2026-12-08T10:00:00Z") }),
+    ).toBe(false);
   });
 });
 
