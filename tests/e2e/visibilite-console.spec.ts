@@ -15,7 +15,7 @@
 // (`fixtures/visibilite-serveur.ts`, port 3101, même base) — ou sur le principal quand il est déjà allumé.
 // Sans build ni serveur allumé, ils se sautent avec leur motif écrit en local, et ÉCHOUENT en CI (`fixtures/saut-ou-echec.ts`).
 //
-// Ce que cette spec NE fait pas : les deux onglets « Bientôt disponible » (Prospects, Exploration) sont
+// Ce que cette spec NE fait pas : l'onglet « Bientôt disponible » (Exploration) est
 // vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leur lot (C7c) et ses tests.
 //
 // Pré-requis : serveur sur une base SEMÉE (`pnpm db:seed`), `ADMIN_SEED_*` ; comptes de rôle (éditeur,
@@ -59,7 +59,8 @@ const ONGLETS = [
 /** Ce que chaque onglet doit montrer, serveur ÉTEINT (état de Gate B). */
 const CONTENU_ETEINT: Readonly<Record<(typeof ONGLETS)[number]["cle"], RegExp>> = {
   sante: /Fiabilité des chiffres[\s\S]*Suivi éteint/,
-  prospects: /Audience du site[\s\S]*Bientôt disponible/,
+  prospects:
+    /Audience du site[\s\S]*Pages d'arrivée[\s\S]*Rendez-vous reliés[\s\S]*Demandes de contact/,
   google: /Suivi éteint/,
   exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
   "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
@@ -242,15 +243,22 @@ test.describe.serial("Visibilité — interrupteur éteint @visibilite", () => {
     await expect(zone).toContainText("indisponible pour l'instant");
   });
 
-  test("états vides : Prospects et Exploration annoncent « Bientôt disponible »", async () => {
-    for (const cle of ["prospects", "exploration"]) {
-      await ouvrir(page, cle);
-      await expect(principal(page).getByText("Bientôt disponible")).toBeVisible();
-      await expect(principal(page)).toContainText("Rien n'est perdu, rien n'est à faire ici");
-    }
-    // Prospects : le cadre d'audience annonce qu'il n'est pas configuré (jamais un tableau vide).
+  test("états vides : Exploration annonce « Bientôt disponible », Prospects dit son absence de données", async () => {
+    await ouvrir(page, "exploration");
+    await expect(principal(page).getByText("Bientôt disponible")).toBeVisible();
+    await expect(principal(page)).toContainText("Rien n'est perdu, rien n'est à faire ici");
+    // Prospects : le cadre d'audience annonce qu'il n'est pas configuré, et chaque bloc dit son vide
+    // (jamais un tableau de zéros).
     await ouvrir(page, "prospects");
-    await expect(principal(page)).toContainText("Tableau de bord intégré non configuré.");
+    const zone = principal(page);
+    await expect(zone).toContainText("Tableau de bord intégré non configuré.");
+    for (const titre of [
+      "Pages d'arrivée",
+      "Rendez-vous reliés à leur page d'arrivée",
+      "Demandes de contact",
+    ]) {
+      await expect(zone.getByRole("heading", { name: titre, exact: true }), titre).toBeVisible();
+    }
   });
 
   test("« IA et Bing » : aucune donnée = « Pas encore de relevé », jamais 0", async () => {
@@ -330,6 +338,10 @@ test.describe("Visibilité — droits par rôle @visibilite", () => {
           await expect(principal(page), role).toContainText("Réservé aux administrateurs");
           await expect(principal(page), role).not.toContainText("Appels facturés par poste");
           await expect(principal(page), role).not.toContainText("$");
+          // Prospects (données de personnes) : même réserve.
+          await page.goto(`${BASE}?onglet=prospects`, { waitUntil: "domcontentloaded" });
+          await expect(principal(page), role).toContainText("Réservé aux administrateurs");
+          await expect(principal(page), role).not.toContainText("Demandes de contact");
         } else {
           await expect(page.locator("h1").first(), role).not.toHaveText("Visibilité");
           await expect(principal(page), role).toContainText(
@@ -585,7 +597,8 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     poserChiffresGoogle();
     const allume: Record<string, RegExp> = {
       sante: /À faire maintenant[\s\S]*Les 6 domaines[\s\S]*Fiabilité des chiffres/,
-      prospects: /Audience du site[\s\S]*Bientôt disponible/,
+      prospects:
+        /Audience du site[\s\S]*Pages d'arrivée[\s\S]*Rendez-vous reliés[\s\S]*Demandes de contact/,
       google: /Résultats par type de page[\s\S]*Pages du site[\s\S]*Recherches des internautes/,
       exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
       "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
