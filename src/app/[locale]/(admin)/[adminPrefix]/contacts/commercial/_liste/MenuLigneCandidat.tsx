@@ -24,6 +24,10 @@ import {
   restoreSubmissionAction,
 } from "@/features/admin-submissions/reply-actions";
 import { eraseSubmissionAction } from "@/features/admin-submissions/actions";
+import {
+  DialoguesInterdiction,
+  type GesteInterdiction,
+} from "@/components/admin/contacts/DialoguesInterdiction";
 import { DialogEffacementCandidats } from "./DialogEffacementCandidats";
 
 interface Props {
@@ -42,6 +46,11 @@ interface Props {
    * La garde serveur est celle de la PR 3266 ; ici on ne fait que ne pas proposer le geste.
    */
   readonly dossierOuvert?: boolean;
+  /**
+   * Présent seulement pour qui peut interdire (super_admin, admin) : l'adresse de la fiche et
+   * l'interdiction active (`null` = pas interdite). Le serveur refuse aussi un apporteur sous contrat.
+   */
+  readonly interdiction?: { readonly adresse: string; readonly interditId: string | null };
 }
 
 const ITEM =
@@ -67,12 +76,15 @@ export function MenuLigneCandidat({
   corbeille,
   peutEffacer,
   dossierOuvert = false,
+  interdiction,
 }: Props): React.ReactElement {
   const router = useRouter();
   const [enCours, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [effacer, setEffacer] = useState(false);
   const [ouvert, setOuvert] = useState(false);
+  const [geste, setGeste] = useState<GesteInterdiction | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [position, setPosition] = useState<{ top: number; right: number; haut: boolean }>({
     top: 0,
     right: 0,
@@ -160,6 +172,15 @@ export function MenuLigneCandidat({
     router.refresh();
     return null;
   }
+
+  const messageInfo = info ? (
+    <span
+      role="status"
+      className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-fg-muted)]"
+    >
+      {info}
+    </span>
+  ) : null;
 
   const message = erreur ? (
     <span
@@ -261,6 +282,20 @@ export function MenuLigneCandidat({
               Classer sans suite
             </button>
           )}
+          {interdiction && (interdiction.interditId || !dossierOuvert) ? (
+            <button
+              type="button"
+              disabled={enCours}
+              onClick={() => {
+                fermer();
+                setInfo(null);
+                setGeste(interdiction.interditId ? "lever" : "interdire");
+              }}
+              className={ITEM}
+            >
+              {interdiction.interditId ? "Lever l'interdiction" : "Interdire de réserver"}
+            </button>
+          ) : null}
           {dossierOuvert ? (
             <LigneDossierOuvert />
           ) : (
@@ -276,6 +311,16 @@ export function MenuLigneCandidat({
           )}
         </div>
       ) : null}
+      {interdiction ? (
+        <DialoguesInterdiction
+          geste={geste}
+          adresse={interdiction.adresse}
+          interditId={interdiction.interditId}
+          onFermer={() => setGeste(null)}
+          onMessage={setInfo}
+        />
+      ) : null}
+      {messageInfo}
       {message}
     </div>
   );

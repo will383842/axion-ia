@@ -155,6 +155,7 @@ import {
   type ActiviteCommission,
 } from "./regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import { PREFIXE_JOB_RAPPEL_DOSSIER, dernierJourDuLien, jjmmParis } from "./expiration-lien";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -187,7 +188,7 @@ export function rappelDossierDu(lienEnvoyeAt: Date, maintenant: Date): 1 | 2 | n
 }
 
 /** Préfixe de la clé d'envoi d'un rappel : ces envois ne sont JAMAIS l'origine d'un délai. */
-export const PREFIXE_JOB_RAPPEL_DOSSIER = "apporteur-dossier-rappel-";
+export { PREFIXE_JOB_RAPPEL_DOSSIER } from "./expiration-lien";
 
 export interface EnvoiLienDossier {
   id: string;
@@ -2397,6 +2398,7 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     const { rappel } = decision;
     const jobId = decision.jobId(a.id);
     if (await dejaEnvoye(jobId)) continue;
+    const origineRappel = envois.find((e) => e.id === decision.origineId);
     const url = urlDossier(a.id, a.versionLien);
     const destinataire = decryptPii(a.email);
     if (!url || !destinataire) continue;
@@ -2412,6 +2414,10 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
         contactName: decryptPii(a.prenom) ?? "",
         dossierUrl: url,
         rappel,
+        // Date de fin du lien (30 jours après l'envoi d'origine) : le rappel 2 la dit.
+        ...(origineRappel?.sentAt
+          ? { lienValableJusquAu: jjmmParis(dernierJourDuLien(origineRappel.sentAt)) }
+          : {}),
         ...annexes.payload,
       },
       entityType: "ApporteurReseau",

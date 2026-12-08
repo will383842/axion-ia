@@ -16,6 +16,7 @@ const { lire, notFound } = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ notFound }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: lire,
+  etatLienDossier: vi.fn(async () => "invalide"),
   vigilanceDemandeeA: vi.fn(),
 }));
 
