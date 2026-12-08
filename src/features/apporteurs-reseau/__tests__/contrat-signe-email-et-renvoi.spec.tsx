@@ -84,7 +84,7 @@ describe("e-mail « contrat signé » (D5)", () => {
       .replace(/\s+/g, " ");
     expect(t).toContain("L'entreprise vous est réservée 60 jours à partir de votre déclaration.");
     expect(t).toContain(
-      "Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours.",
+      "Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours.",
     );
     expect(t).toContain("à compter de ce rendez-vous ou de cette commande");
     expect(h).not.toContain("comment-ca-marche.pdf");

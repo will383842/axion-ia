@@ -42,7 +42,7 @@ export type IssueExploration =
     };
 
 /** `null` = journal configuré mais illisible (≠ journal vide : « 0 vérifié » serait un faux chiffre). */
-async function lireFinJournal(chemin: string): Promise<string[] | null> {
+export async function lireFinJournal(chemin: string): Promise<string[] | null> {
   try {
     const f = await open(chemin, "r");
     try {

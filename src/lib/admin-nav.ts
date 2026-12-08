@@ -783,6 +783,14 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "contacts",
       navLevel: 0,
     },
+    {
+      href: `${base}/contacts/appels/interdits`,
+      label: "Adresses interdites",
+      icon: "Ban",
+      group: "contacts",
+      navLevel: 1,
+      parent: `${base}/contacts/appels`,
+    },
     // 🔴 2026-09-23 — « APPORTEURS » N'EST PAS UNE CATÉGORIE DE COURRIER.
     //    Elle était indentée sous « Messages », entre « Conférences » et
     //    « Podcast », comme si recevoir la candidature d'un apporteur était de
