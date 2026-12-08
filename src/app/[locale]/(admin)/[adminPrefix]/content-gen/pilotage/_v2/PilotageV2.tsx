@@ -35,6 +35,8 @@ import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
 import { IaGenerativeBloc } from "./IaGenerative";
+import { ObjectifsTendance } from "./ObjectifsTendance";
+import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -514,6 +516,8 @@ interface Props {
   readonly depensesLueLe?: string | undefined;
   /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
+  /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
+  readonly objectifs?: VueObjectifs | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -579,6 +583,7 @@ export function PilotageV2({
   iaBing = null,
   requeteProspect = null,
   opportunitesValeur,
+  objectifs,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -655,6 +660,7 @@ export function PilotageV2({
               </>
             )}
           </Section>
+          {objectifs !== undefined ? <ObjectifsTendance vue={objectifs} base={base} /> : null}
           <VerificationsMoteurs verifications={verifications} />
           <Section id="sec-fiabilite" titre="Fiabilité des chiffres">
             {m ? <Sante modele={m} sitemaps={sitemaps} /> : <SuiviEteint />}
