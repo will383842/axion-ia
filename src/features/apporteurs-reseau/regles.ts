@@ -199,7 +199,7 @@ export const LIBELLE_REFUS_ADMISSION: Readonly<Record<RefusAdmission, string>> =
   profession_exclue:
     "Les règles de votre profession interdisent de percevoir une commission pour un apport de clientèle : nous ne pouvons pas vous proposer ce contrat.",
   siren_de_la_societe:
-    "Ce numéro est celui d'Axion-IA : indiquez le numéro SIRET de votre propre activité.",
+    "Ce numéro est celui d'Axion-IA.com : indiquez le numéro SIRET de votre propre activité.",
 };
 
 /** Ce qui manque encore pour pouvoir signer. */

@@ -273,10 +273,10 @@ describe("variables : entreprise, date, motif, personne, apporteur", () => {
     expect(p.objetLibre).toBe("À propos de Boulangerie Dubois");
     expect(texte).toContain("Boulangerie Dubois");
     expect(texte).toContain("lundi 5 octobre");
-    expect(texte).toContain("un organisme avec lequel Axion-IA travaille déjà directement");
+    expect(texte).toContain("un organisme avec lequel Axion-IA.com travaille déjà directement");
     expect(texte).not.toContain("Société Exemple");
     expect(texte).not.toContain("Motif d'exemple");
-    expect(texte).not.toContain("déjà cliente d'Axion-IA");
+    expect(texte).not.toContain("déjà cliente d'Axion-IA.com");
     expect(texte).not.toMatch(/\{(entreprise|date|motif|prenom)\}/);
   });
 

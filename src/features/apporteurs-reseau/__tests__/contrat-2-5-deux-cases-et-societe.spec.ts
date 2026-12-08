@@ -70,7 +70,7 @@ describe("contrat 2.5", () => {
     expect(casesCompletes(CLES_DECLARATIONS, CLES_ACCEPTATIONS.slice(1))).toBe(false);
     // Le mandat de facturation reste une acceptation expresse (art. 289 CGI).
     expect(ACCEPTATIONS.find((a) => a.cle === "art_5_2")!.texte).toContain(
-      "Je donne mandat à Axion-IA d'établir mes factures",
+      "Je donne mandat à Axion-IA.com d'établir mes factures",
     );
   });
 
