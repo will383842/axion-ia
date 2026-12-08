@@ -13,13 +13,15 @@ export function ChiffresCles({
   chiffres: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
 }) {
   if (chiffres.length < 2) return null;
+  // Trois cartes au plus, comme la maquette : jamais une carte seule sur une deuxième ligne.
+  const retenus = chiffres.slice(0, 3);
   return (
     <ul
       role="list"
       aria-label="Chiffres clés"
-      className={`nums${chiffres.length >= 4 ? "nums4" : ""}`}
+      className={retenus.length === 2 ? "nums nums2" : "nums"}
     >
-      {chiffres.map((c, i) => {
+      {retenus.map((c, i) => {
         const Icone = iconeDe(c.icone);
         return (
           <li key={c.valeur + c.libelle} className={`${CARTES[i % CARTES.length]} rv`}>

@@ -4,6 +4,7 @@ import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { localiserDansDepartement, nomDepartement } from "@/lib/equipe/departements";
 import { titreDeSection } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
+import { aUnContour, CarteDepartement, villesDuDepartement } from "./CarteDepartement";
 import { Fleche, SectionPersonne } from "./SectionPersonne";
 
 /**
@@ -39,14 +40,25 @@ export function ZoneCollaborateur({
     v2.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nom: v2.regionNom } : null;
   const lieuCarte = villeChoisie ?? nomDepartement(departement) ?? null;
   const region = lienRegion?.nom ?? null;
+  const avecCarte = aUnContour(departement);
+  const villes = villesDuDepartement(departement, villeChoisie);
   return (
     <SectionPersonne id="zone" titre={titre} fond="fond" grille="zg">
-      <figure className="cz rv" aria-hidden="true">
-        <svg className="cz-pin" viewBox="0 0 36 36" width="64" height="64" focusable="false">
-          <use href="#m-pin" />
-        </svg>
-        {lieuCarte ? <span className="cz-lieu">{lieuCarte}</span> : null}
-        {region ? <span className="zn">{region}</span> : null}
+      <figure className={avecCarte ? "cz rv cz-carte" : "cz rv"} aria-hidden="true">
+        {avecCarte ? (
+          <>
+            <CarteDepartement departement={departement} villes={villes} />
+            {region ? <span className="zn">{region}</span> : null}
+          </>
+        ) : (
+          <>
+            <svg className="cz-pin" viewBox="0 0 36 36" width="64" height="64" focusable="false">
+              <use href="#m-pin" />
+            </svg>
+            {lieuCarte ? <span className="cz-lieu">{lieuCarte}</span> : null}
+            {region ? <span className="zn">{region}</span> : null}
+          </>
+        )}
       </figure>
       <div className="rv">
         <h2 id="zone-titre">{titre}</h2>
@@ -57,6 +69,15 @@ export function ZoneCollaborateur({
         ) : (
           <p className="cit">{phrase}</p>
         )}
+        {villes.length > 0 ? (
+          <ul className="zp" aria-label="Communes autour de chez vous">
+            {villes.map((v) => (
+              <li key={v.nom}>
+                <span className="pil">{v.nom}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <ul className="ll">
           {lienVille && villeChoisie ? (
             <li>

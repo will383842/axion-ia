@@ -27,18 +27,18 @@ describe("duDepartement", () => {
 describe("reponseCourte", () => {
   it("accord f, ville + deux secteurs : texte exact", () => {
     expect(reponseCourte(f("f", "Lyon", "69"), sect("Artisans du bâtiment", "Négoce"))).toBe(
-      "Camille est une collaboratrice du réseau Axion-IA.com à Lyon. Elle fait connaître Axion-IA.com aux dirigeants de TPE et de PME de Lyon et du Rhône. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils. Elle connaît bien artisans du bâtiment et négoce. Pour en parler, écrivez à Axion-IA.com depuis cette page.",
+      "Camille est une collaboratrice d'Axion-IA.com à Lyon. Elle fait connaître Axion-IA.com aux dirigeants de TPE et de PME de Lyon et du Rhône. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils. Elle connaît bien artisans du bâtiment et négoce. Pour en parler, écrivez à Axion-IA.com depuis cette page.",
     );
   });
   it("accord m, ville masquée : département", () => {
     const t = reponseCourte(f("m", undefined, "69"), sect("Santé"));
-    expect(t).toContain("Camille est un collaborateur du réseau Axion-IA.com dans le Rhône.");
+    expect(t).toContain("Camille est un collaborateur d'Axion-IA.com dans le Rhône.");
     expect(t).toContain("Il fait connaître Axion-IA.com aux dirigeants de TPE et de PME du Rhône.");
     expect(t).toContain("Il connaît bien santé.");
   });
   it("accord n : prénom à la place du pronom", () => {
     const t = reponseCourte(f("n", "Lyon", "69"), sect("Santé", "Droit", "Industrie"));
-    expect(t.startsWith("Camille, du réseau Axion-IA.com à Lyon. Camille fait connaître")).toBe(
+    expect(t.startsWith("Camille, de l'équipe Axion-IA.com à Lyon. Camille fait connaître")).toBe(
       true,
     );
     expect(t).toContain("Camille connaît bien santé, droit et industrie.");
@@ -64,7 +64,7 @@ describe("reponseCourte", () => {
   });
   it("département inconnu et ville masquée : le groupe de lieu est omis", () => {
     const t = reponseCourte(f("f"), sect());
-    expect(t.startsWith("Camille est une collaboratrice du réseau Axion-IA.com. Elle fait")).toBe(
+    expect(t.startsWith("Camille est une collaboratrice d'Axion-IA.com. Elle fait")).toBe(
       true,
     );
     expect(t).toContain("aux dirigeants de TPE et de PME. Axion-IA.com");

@@ -123,9 +123,7 @@ describe("GAB-2 : haut de page v2", () => {
 
   it("pastille de catégorie lisible par les lecteurs d'écran ; réponse avant la photo, boutons dans le héros", () => {
     const { container } = rendre(membre(CAMILLE_V2));
-    expect(container.querySelector(".sr")?.textContent).toContain(
-      "Collaboratrice · réseau Axion-IA.com",
-    );
+    expect(container.querySelector(".sr")?.textContent).toContain("Collaboratrice · Axion-IA.com");
     expect(container.textContent).not.toContain("Apporteur");
     const header = container.querySelector("header") as HTMLElement;
     expect(header.className).toContain("hero");
@@ -133,12 +131,24 @@ describe("GAB-2 : haut de page v2", () => {
     expect(container.querySelector('a[data-cta$="hero-contact"]')?.className).toContain("btn b1");
   });
 
+  it("héros de la maquette v4 : tampon rond, tuile du département, années de métier, note sous les boutons", () => {
+    const { container } = rendre(membre(CAMILLE_V2));
+    expect(container.querySelector("svg.tampon")).not.toBeNull();
+    expect(container.querySelector(".tu1 .cdep-forme")).not.toBeNull();
+    expect(container.querySelector(".tu1 .tu-nom")?.textContent).toContain("69");
+    expect(container.querySelector(".tu2")?.textContent).toMatch(/\d+\s*ans de métier/);
+    expect(container.querySelector(".note-hero")?.textContent).toContain(
+      "Votre message arrive à Camille et à Axion-IA.com.",
+    );
+    expect(container.textContent).not.toMatch(/r[ée]seau/i);
+  });
+
   it("collaborateur (thomas-v2) : pastille et titre au masculin", () => {
     const { container } = rendre(membre(THOMAS_V2));
     expect(container.querySelector("h1")?.textContent).toContain(
       "Thomas, collaborateur Axion-IA.com à ",
     );
-    expect(container.textContent).toContain("Collaborateur · réseau Axion-IA.com");
+    expect(container.textContent).toContain("Collaborateur · Axion-IA.com");
   });
 
   it("ville masquée → « … dans le Rhône »", () => {
@@ -147,7 +157,7 @@ describe("GAB-2 : haut de page v2", () => {
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
     expect(container.querySelector("[data-answer]")?.textContent).toContain(
-      "du réseau Axion-IA.com dans le Rhône.",
+      "d'Axion-IA.com dans le Rhône.",
     );
   });
 

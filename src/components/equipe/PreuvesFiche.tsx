@@ -68,7 +68,13 @@ export function PreuvesFiche({
   chiffres: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
 }) {
   const aDesChiffres = chiffres.length >= 2;
-  const reperes = contenu.v2 ? <RepereCollaborateur v2={contenu.v2} /> : null;
+  const reperes = contenu.v2 ? (
+    <RepereCollaborateur
+      v2={contenu.v2}
+      accord={fiche.accord}
+      anneeReference={Number(contenu.dateMiseAJour.slice(0, 4))}
+    />
+  ) : null;
   if (preuves.length === 0 && !aDesChiffres && !reperes) return null;
   return (
     <section className="s fond preuves" data-fond="clair" aria-label={`${fiche.nom} en chiffres`}>

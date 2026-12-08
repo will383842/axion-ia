@@ -8,6 +8,9 @@ import { FOND_FRANCE_PATH } from "./fond-france";
 
 /** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
 const SIEGE = projeter(45.1885, 5.7245);
+import { aUnContour, CarteDepartement } from "./CarteDepartement";
+import { anneesDeMetier } from "./RepereCollaborateur";
+import { nomDepartement } from "@/lib/equipe/departements";
 
 /** « 27 novembre 2026 » : fuseau UTC, pour que la date affichée soit celle de la donnée. */
 export function dateLisible(iso: string): string {
@@ -42,6 +45,11 @@ export function HeroCollaborateur({
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
   const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
+  const ans = v2 ? anneesDeMetier(v2, Number(contenu.dateMiseAJour.slice(0, 4))) : null;
+  const tuileCarte = Boolean(v2) && aUnContour(fiche.departement);
+  const nomDep = nomDepartement(fiche.departement);
+  const codeDep = (fiche.departement ?? "").trim();
+  const libelleCarte = [fiche.ville ?? nomDep, codeDep].filter(Boolean).join(" · ");
   return (
     <header data-fond="fonce" className="s vif hero">
       <div className="w">
@@ -110,6 +118,23 @@ export function HeroCollaborateur({
             <div className="actions">
               <ActionsFiche fiche={fiche} contenu={contenu} emplacement="hero" fond="fonce" v4 />
             </div>
+            {v2 && !fiche.estDirigeantPrincipal ? (
+              <p className="note-hero">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-sh" />
+                </svg>
+                <span>
+                  Votre message arrive à {fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un
+                  e-mail d&apos;Axion-IA.com pour réserver une visio si vous le souhaitez.
+                </span>
+              </p>
+            ) : null}
             <p className="maj">
               Mis à jour le{" "}
               <time dateTime={contenu.dateMiseAJour}>{dateLisible(contenu.dateMiseAJour)}</time>
@@ -171,9 +196,28 @@ export function HeroCollaborateur({
                   </text>
                 </svg>
               </>
-            ) : fiche.ville ? (
-              <span className="stk s1">{fiche.ville}</span>
-            ) : null}
+            ) : (
+              <>
+                {fiche.ville ? <span className="stk s1">{fiche.ville}</span> : null}
+                {v2 ? <Tampon /> : null}
+                {tuileCarte || ans !== null ? (
+                  <div className="tuiles">
+                    {tuileCarte ? (
+                      <div className="tu tu1">
+                        <CarteDepartement departement={fiche.departement} etiquettes={false} />
+                        <span className="tu-nom">{libelleCarte}</span>
+                      </div>
+                    ) : null}
+                    {ans !== null ? (
+                      <div className="tu tu2">
+                        <b>{ans}</b>
+                        <span>ans de métier</span>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </>
+            )}
             <figcaption className="cap">
               {v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`}
             </figcaption>
@@ -181,6 +225,30 @@ export function HeroCollaborateur({
         </div>
       </div>
     </header>
+  );
+}
+
+/**
+ * Tampon rond sur la photo (maquette v4) : le nom d'Axion-IA.com écrit en rond autour d'un « A ».
+ * Décoratif, SVG seul, aucun JavaScript.
+ */
+function Tampon() {
+  return (
+    <svg className="tampon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="tampon-cercle" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" />
+      </defs>
+      <circle cx="50" cy="50" r="48" className="tampon-fond" />
+      <text className="tampon-texte">
+        <textPath href="#tampon-cercle" startOffset="0" textLength="228" lengthAdjust="spacing">
+          Axion-IA.com · start-up française ·
+        </textPath>
+      </text>
+      <circle cx="50" cy="50" r="17" className="tampon-rond" />
+      <text x="50" y="59" textAnchor="middle" className="tampon-a">
+        A
+      </text>
+    </svg>
   );
 }
 

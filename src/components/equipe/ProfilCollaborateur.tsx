@@ -15,15 +15,20 @@ import { BarreContact } from "./BarreContact";
 import { FicheWilliams } from "./FicheWilliams";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
+import { MiseEnRelation } from "./MiseEnRelation";
+import { BandeauDevenirCollaborateur } from "./BandeauDevenirCollaborateur";
+import type { DonneesCarte } from "./carte-donnees";
+import { positionSurCarte } from "@/lib/equipe/geo";
 import { SectionsPersonneB } from "./SectionsPersonneB";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
 import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
 import { SPRITE_FICHE_SVG } from "./sprite-fiche";
 import { Link } from "@/i18n/navigation";
 import { nomDepartement } from "@/lib/equipe/departements";
-import { depuisEquipe } from "@/lib/equipe/reponse-courte";
+import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
 import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
 import { QuiDirigeFiche } from "./QuiDirigeFiche";
@@ -40,6 +45,22 @@ const SILHOUETTES: Readonly<Record<string, 1 | 2 | 3>> = {
   tpe: 2,
   pme: 3,
 };
+
+/** Les trois pilules sous « X en chiffres » (maquette v4) : textes communs, valables pour toute fiche v2. */
+const PREUVES_COLLABORATEUR = [
+  { libelle: "Start-up française", icone: "entreprise" },
+  { libelle: "Dirigée par Williams Jullin", icone: "personne" },
+  { libelle: "Avis clients relus avant publication", icone: "donnees" },
+] as const;
+
+/** Citation de l'encart de l'appel final : un texte court de la personne (sa région), sinon rien. */
+function citationEncart(texte: string | undefined): string | null {
+  const t = (texte ?? "").replace(/\s+/g, " ").trim();
+  if (t === "") return null;
+  if (t.length <= 170) return t;
+  const premiere = /^(.{20,170}?[.!?…])(\s|$)/.exec(t)?.[1];
+  return premiere ?? null;
+}
 
 const REASSURANCE_APPEL = ["45 minutes", "Sans engagement", "En visio ou par téléphone"] as const;
 
@@ -93,11 +114,14 @@ export function ProfilCollaborateur({
   fiche,
   contenu,
   indexable = false,
+  carteFrance,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
   /** Règle d'indexation de la fiche (posée par la route) ; sans effet pour le dirigeant principal. */
   indexable?: boolean;
+  /** Points réels de la carte des membres (même lecture que le hub), posés par la route ; absent : villes d'Axion-IA.com. */
+  carteFrance?: DonneesCarte;
 }) {
   // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
   if (fiche.estDirigeantPrincipal && contenu.v2)
@@ -134,9 +158,11 @@ export function ProfilCollaborateur({
   };
 
   const preuves = (
-    contenu.pastillesDetaillees && contenu.pastillesDetaillees.length > 0
-      ? contenu.pastillesDetaillees
-      : contenu.pastilles.map((libelle) => ({ libelle }))
+    v2 && !fiche.estDirigeantPrincipal
+      ? PREUVES_COLLABORATEUR
+      : contenu.pastillesDetaillees && contenu.pastillesDetaillees.length > 0
+        ? contenu.pastillesDetaillees
+        : contenu.pastilles.map((libelle) => ({ libelle }))
   ).slice(0, 4);
   const lieux = [
     ...new Set(
@@ -145,6 +171,8 @@ export function ProfilCollaborateur({
       ),
     ),
   ];
+  const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
+  const lieuCitation = lieuApres(fiche);
   const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
   const avis = contenu.v2 ? (
     <BlocAvis
@@ -164,6 +192,7 @@ export function ProfilCollaborateur({
         <FaqFiche
           items={contenu.faq}
           questionsEnTitre={!contenu.v2}
+          ouvrirPremiere={Boolean(contenu.v2)}
           {...(contenu.v2
             ? {
                 encart: (
@@ -188,7 +217,7 @@ export function ProfilCollaborateur({
 
   return (
     <div className="fv4">
-      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 }} />
+      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS }} />
       <svg
         width="0"
         height="0"
@@ -201,23 +230,29 @@ export function ProfilCollaborateur({
       <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
       <PreuvesFiche fiche={fiche} contenu={contenu} preuves={preuves} chiffres={chiffres} />
 
-      <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
-        <GrilleEnBref
-          lignes={contenu.identite}
-          jeton={jeton}
-          {...(contenu.liens.linkedin
-            ? {
-                lien: {
-                  href: contenu.liens.linkedin,
-                  libelle: `LinkedIn de ${fiche.nom}`,
-                  rel: fiche.estDirigeantPrincipal
-                    ? "me noopener noreferrer"
-                    : "noopener noreferrer",
-                },
-              }
-            : {})}
-        />
-      </SectionFiche>
+      {v2 ? null : (
+        <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
+          <GrilleEnBref
+            lignes={contenu.identite}
+            jeton={jeton}
+            {...(contenu.liens.linkedin
+              ? {
+                  lien: {
+                    href: contenu.liens.linkedin,
+                    libelle: `LinkedIn de ${fiche.nom}`,
+                    rel: fiche.estDirigeantPrincipal
+                      ? "me noopener noreferrer"
+                      : "noopener noreferrer",
+                  },
+                }
+              : {})}
+          />
+        </SectionFiche>
+      )}
+
+      {v2 ? (
+        <MiseEnRelation {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })} />
+      ) : null}
 
       {afficherVousEtes ? (
         <VousEtes
@@ -269,13 +304,6 @@ export function ProfilCollaborateur({
         />
       ) : null}
       {v2 ? (
-        <SectionsPersonneB
-          personne={{ prenom: fiche.nom, accord: fiche.accord }}
-          v2={v2}
-          partie="avant-zone"
-        />
-      ) : null}
-      {v2 ? (
         <ZoneCollaborateur
           prenom={fiche.nom}
           accord={fiche.accord}
@@ -288,7 +316,14 @@ export function ProfilCollaborateur({
         <SectionsPersonneB
           personne={{ prenom: fiche.nom, accord: fiche.accord }}
           v2={v2}
-          partie="apres-zone"
+          partie="terrain"
+        />
+      ) : null}
+      {v2 ? (
+        <SectionsPersonneB
+          personne={{ prenom: fiche.nom, accord: fiche.accord }}
+          v2={v2}
+          partie="pourquoi"
         />
       ) : null}
       {!v2 && contenu.sectionsCategorie ? (
@@ -328,7 +363,15 @@ export function ProfilCollaborateur({
         <>
           {services}
           {avis}
-          <ReseauFiche ville={fiche.ville} />
+          <ReseauFiche
+            ville={fiche.ville}
+            carte={carteFrance}
+            ici={
+              fiche.ville
+                ? positionSurCarte({ ville: fiche.ville, departement: fiche.departement ?? null })
+                : null
+            }
+          />
           {faq}
         </>
       ) : (
@@ -337,8 +380,26 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <BandeauAppel
-          titre="Parler de votre projet avec Axion-IA.com"
-          texte="Sans engagement. Axion-IA.com vous répond et organise la suite."
+          titre={`Écrire à ${fiche.nom} ou réserver une visio`}
+          texte="Sans engagement."
+          {...(fiche.estDirigeantPrincipal
+            ? {}
+            : {
+                note: `Votre message arrive à ${fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+              })}
+          {...(citation
+            ? {
+                encart: (
+                  <blockquote className="enc" data-origine="personne">
+                    <p>« {citation} »</p>
+                    <cite>
+                      {fiche.nom}
+                      {lieuCitation ? `, ${lieuCitation}` : ""}
+                    </cite>
+                  </blockquote>
+                ),
+              }
+            : {})}
           suite={<QuiDirigeFiche surPageFondateur={fiche.estDirigeantPrincipal} />}
         >
           <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" v4 />
@@ -355,22 +416,19 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
+          <BandeauDevenirCollaborateur fondateur={fiche.estDirigeantPrincipal} />
           <PiedFiche
             v2={{
               region:
                 v2.regionSlug && v2.regionNom
                   ? { slug: v2.regionSlug, nom: v2.regionNom }
                   : undefined,
+              sansRecrutement: true,
               ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />
           <BarreContact>
-            <ActionsFiche
-              fiche={fiche}
-              contenu={contenu}
-              emplacement="barre"
-              classeBouton="min-h-12 flex-1 px-3 text-sm"
-            />
+            <ActionsFiche fiche={fiche} contenu={contenu} emplacement="barre" v4 />
           </BarreContact>
         </>
       ) : (

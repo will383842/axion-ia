@@ -40,6 +40,9 @@ import {
   buildProfilePageAuteurJsonLd,
 } from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
+import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
+import { construireHubEquipe } from "@/lib/equipe/hub";
+import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -91,6 +94,18 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     });
   } catch {
     return ficheDepuisMembre(membre);
+  }
+});
+
+/** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
+const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
+  try {
+    const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+    const { fichesCarte } = construireHubEquipe(membres, points);
+    const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
+    return carte.total > 0 ? carte : undefined;
+  } catch {
+    return undefined;
   }
 });
 
@@ -313,6 +328,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
     const { indexable } = evaluerIndexabilite(resolu.membre);
+    const carteFrance = await carteDesMembres();
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
@@ -326,7 +342,12 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
-          <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+          <ProfilCollaborateur
+            fiche={publique}
+            contenu={contenu}
+            indexable={indexable}
+            {...(carteFrance ? { carteFrance } : {})}
+          />
         </FicheAvecPalette>
       </>
     );

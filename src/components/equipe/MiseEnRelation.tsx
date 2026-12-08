@@ -8,13 +8,10 @@ import { SectionPersonne, Ill } from "./SectionPersonne";
  */
 export type VarianteMiseEnRelation = "v1a" | "contact-page";
 
-const ETAPES_V1A: ReadonlyArray<{
-  numero: string;
-  titre: string;
-  texte: string;
-  qui: string;
-  ill: string;
-}> = [
+type Etape = { numero: string; titre: string; texte: string; qui: string; ill: string };
+
+/** Étapes génériques (page du fondateur, sans prénom à nommer). */
+const ETAPES_V1A: ReadonlyArray<Etape> = [
   {
     numero: "1",
     titre: "Vous écrivez à Axion-IA.com",
@@ -38,14 +35,60 @@ const ETAPES_V1A: ReadonlyArray<{
   },
 ];
 
-export function MiseEnRelation({ variante = "v1a" }: { variante?: VarianteMiseEnRelation }) {
+/** Étapes de la maquette v4, avec le prénom de la personne (texte commun FIXE, aucun délai promis). */
+function etapesPour(prenom: string): ReadonlyArray<Etape> {
+  return [
+    {
+      numero: "1",
+      titre: `Vous écrivez à ${prenom} depuis cette page`,
+      texte: `Votre message arrive à ${prenom} et à Axion-IA.com.`,
+      qui: "Avec vous",
+      ill: "ill-env",
+    },
+    {
+      numero: "2",
+      titre: "Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio",
+      texte: "Ou réservez-la directement, si vous préférez.",
+      qui: "Avec Axion-IA.com",
+      ill: "ill-agenda",
+    },
+    {
+      numero: "3",
+      titre: "Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail",
+      texte: `${prenom} reste un visage connu, près de chez vous.`,
+      qui: "Avec Axion-IA.com",
+      ill: "ill-poignee",
+    },
+  ];
+}
+
+export function MiseEnRelation({
+  variante = "v1a",
+  prenom,
+}: {
+  variante?: VarianteMiseEnRelation;
+  /** Prénom de la personne : les étapes de la maquette le nomment. Absent (fondateur) : étapes génériques. */
+  prenom?: string;
+}) {
   // `contact-page` : texte fourni par E1a, pas encore écrit ici.
   if (variante !== "v1a") return null;
   return (
-    <SectionPersonne id="mise-en-relation" titre="Comment se passe le premier échange" fond="nuit">
+    <SectionPersonne
+      id="mise-en-relation"
+      titre="Comment se passe la mise en relation"
+      fond="nuit"
+      enTete={
+        prenom ? (
+          <p className="chap">
+            {prenom} vous met en relation ; Axion-IA.com fait la proposition et réalise
+            l&apos;accompagnement.
+          </p>
+        ) : null
+      }
+    >
       <div className="fil">
         <ol className="etapes">
-          {ETAPES_V1A.map((e) => (
+          {(prenom ? etapesPour(prenom) : ETAPES_V1A).map((e) => (
             <li key={e.titre} className={`et e${e.numero} rv`}>
               <span className="gnum" aria-hidden="true">
                 0{e.numero}

@@ -6,8 +6,11 @@ import { SECTIONS_PAGE, titreDeSection, type SectionPageDef } from "@/lib/equipe
 import type { Accord } from "@/lib/equipe/types";
 import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
-/** Sections rendues par cette brique (GAB-4a). Les autres relèvent de GAB-2, GAB-4b et GAB-5. */
-export const SECTIONS_PERSONNE_A = ["presentation", "parcours", "secteurs", "chemin_ia"] as const;
+/**
+ * Sections rendues par cette brique : « Qui est X » (qui porte aussi le texte « venue à l'IA » et « sa région »,
+ * absents de la maquette en sections propres), parcours, secteurs.
+ */
+export const SECTIONS_PERSONNE_A = ["presentation", "parcours", "secteurs"] as const;
 type IdSectionA = (typeof SECTIONS_PERSONNE_A)[number];
 
 export interface PersonneA {
@@ -65,17 +68,23 @@ export function SectionsPersonneA({
   const lieu = lieuDe(personne);
   const rendu: Record<IdSectionA, () => ReactNode> = {
     presentation: () => {
-      if (!v2.presentation) return null;
+      if (!v2.presentation && !v2.cheminIa && !v2.regionAime) return null;
+      const texte = [v2.presentation, v2.cheminIa, v2.regionAime]
+        .filter((t): t is string => Boolean(t && t.trim() !== ""))
+        .join("\n\n");
       const lignes: Array<[string, string]> = [
         [
           "Rôle",
           v2.affichage?.role ??
-            `${accord === "f" ? "Collaboratrice" : "Collaborateur"} du réseau Axion-IA.com`,
+            `${accord === "f" ? "Collaboratrice" : "Collaborateur"} Axion-IA.com`,
         ],
       ];
       if (lieu) lignes.push(["Lieu", lieu]);
+      if (v2.secteurs.length > 0) {
+        lignes.push(["Secteurs connus", v2.secteurs.map((s) => s.nom).join(", ")]);
+      }
       if (v2.langues.length > 0) lignes.push(["Langues", v2.langues.join(", ")]);
-      if (v2.reseaux) lignes.push(["Réseaux", v2.reseaux]);
+      if (v2.reseaux) lignes.push(["Club", v2.reseaux]);
       if (tuiles && tuiles.length > 0) {
         lignes.length = 0;
         for (const t of tuiles.slice(0, 5)) lignes.push([t.terme, t.valeur]);
@@ -85,7 +94,7 @@ export function SectionsPersonneA({
           <div>
             <h2 id="presentation-titre">{titre("presentation")}</h2>
             <div className="hist rv">
-              <ParagraphesPersonne texte={v2.presentation} ouverture />
+              <ParagraphesPersonne texte={texte} ouverture surligner />
             </div>
           </div>
           <aside className="fk" aria-label={`${prenom} en bref`}>
@@ -101,7 +110,9 @@ export function SectionsPersonneA({
                   <dt>{terme}</dt>
                   <dd
                     data-origine={
-                      terme === "Réseaux" || terme === "Langues" ? "personne" : undefined
+                      terme === "Club" || terme === "Langues" || terme === "Secteurs connus"
+                        ? "personne"
+                        : undefined
                     }
                   >
                     {valeur}
@@ -146,7 +157,7 @@ export function SectionsPersonneA({
                 >
                   <use href="#i-q" />
                 </svg>
-                <h3>Dans le réseau Axion-IA.com depuis {v2.anneeArrivee}</h3>
+                <h3>Avec Axion-IA.com depuis {v2.anneeArrivee}</h3>
               </div>
             ) : null}
           </div>
@@ -167,14 +178,6 @@ export function SectionsPersonneA({
           </ul>
         </SectionPersonne>
       ),
-    chemin_ia: () =>
-      v2.cheminIa ? (
-        <SectionPersonne id="chemin-ia" titre={titre("chemin_ia")} fond="fond">
-          <div className="hist rv">
-            <ParagraphesPersonne texte={v2.cheminIa} ouverture />
-          </div>
-        </SectionPersonne>
-      ) : null,
   };
   return (
     <>

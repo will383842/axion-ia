@@ -169,32 +169,31 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   it("1 · arbre des titres de Camille (toutes réponses), dans l'ordre du tableau", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
+      [2, "Comment se passe la mise en relation"],
+      [3, "1. Vous écrivez à Camille depuis cette page"],
+      [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
+      [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
       [2, "Le parcours de Camille"],
       [3, "Avant Axion-IA.com"],
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
-      [3, "Dans le réseau Axion-IA.com depuis 2026"],
+      [3, "Avec Axion-IA.com depuis 2026"],
       [2, "Les secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],
-      [2, "Comment Camille est venue à l'IA"],
-      [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Où Camille intervient habituellement"],
-      [2, "Ce que Camille aime dans sa région"],
       [2, "Ce que Camille entend sur le terrain"],
-      [2, "Comment se passe le premier échange"],
-      [3, "1. Vous écrivez à Axion-IA.com"],
-      [3, "2. Axion-IA.com vous répond"],
-      [3, "3. Axion-IA.com réalise l'accompagnement"],
+      [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
       [3, "Formations IA"],
       [3, "Implémentation IA"],
       [3, "Coaching IA"],
       [2, "Axion-IA.com partout en France"],
-      [2, "Parler de votre projet avec Axion-IA.com"],
+      [2, "Écrire à Camille ou réserver une visio"],
       [2, "Qui dirige Axion-IA.com"],
+      [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
     // La place de « Questions fréquentes sur Camille » est vérifiée à part (ligne 1 bis).
     const reels = titres(camille.racine).filter(
@@ -212,9 +211,13 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       .map(([, t]) => t);
     const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
     expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
-    expect(h2.indexOf("Parler de votre projet avec Axion-IA.com")).toBeGreaterThan(h2.indexOf(FAQ));
-    expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(
-      h2.indexOf("Parler de votre projet avec Axion-IA.com") + 1,
+    const appel = h2.indexOf("Écrire à Camille ou réserver une visio");
+    expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
+    expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
+    expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);
+    // « Comment se passe la mise en relation » juste après les chiffres, avant « Qui est Camille ? ».
+    expect(h2.indexOf("Comment se passe la mise en relation")).toBeLessThan(
+      h2.indexOf("Qui est Camille ?"),
     );
   });
 
@@ -245,31 +248,38 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
 
   it("3 · mots absents ; un seul lien « Rejoindre le réseau Axion-IA.com » ; accord masculin de Thomas", () => {
     for (const c of [camille, thomas]) {
-      for (const interdit of [
-        "transformation",
-        "recommande",
-        "Devenir collaborateur",
-        "promesse",
-        "apporteur",
-      ]) {
+      for (const interdit of ["transformation", "recommande", "promesse", "apporteur"]) {
         expect(c.toutLeTexte.toLowerCase(), interdit).not.toContain(interdit.toLowerCase());
       }
       // « apport » au début d'un mot (apport, apporte…) ; « rapport » (garantie de la Journée IA) reste permis.
       expect(c.toutLeTexte, "apport").not.toMatch(/\bapport/i);
+      // Le bandeau « Devenir collaborateur d'Axion-IA.com » est voulu par la maquette v4 (décision de Will du
+      // 08/12/2026) : le tableau d'origine l'interdisait. Le seul « réseau » côté clients est ce lien.
+      expect(c.toutLeTexte).toContain("Devenir collaborateur d'Axion-IA.com");
       const rejoindre = c.liens.filter(
         (a) => a.textContent?.trim() === "Rejoindre le réseau Axion-IA.com",
       );
       expect(rejoindre).toHaveLength(1);
     }
-    expect(thomas.texte).toContain("est venu à l'IA");
+    expect(thomas.texte).toContain("secteurs qu'il connaît");
   });
 
-  // ESCALADE : le tableau interdit « premier échange », mais la fiche GAB-4b écrit elle-même, mot pour mot,
-  // « Axion-IA.com prend contact avec vous et organise un premier échange. » (H3 « 2. Axion-IA.com vous
-  // répond ») et la page le rend. Attendu en échec tant que Will n'a pas tranché la contradiction.
-  it.fails("3 bis · « premier échange » absent du texte de la page", () => {
+  // Contradiction levée par la maquette v4 : les trois étapes de la mise en relation n'écrivent plus
+  // « premier échange » (« Comment se passe la mise en relation »).
+  it("3 bis · « premier échange » absent du texte de la page", () => {
     for (const c of [camille, thomas]) {
       expect(c.toutLeTexte.toLowerCase()).not.toContain("premier échange");
+    }
+  });
+
+  it("3 ter · le mot « réseau » n'apparaît que dans le lien « Rejoindre le réseau Axion-IA.com »", () => {
+    for (const c of [camille, thomas]) {
+      // Texte visible ; le JSON-LD garde le `jobTitle` de la décision n° 50, et la tuile « Club » reprend
+      // telle quelle la réponse de la personne (le fixture y écrit « Réseau d'entrepreneurs du Rhône »).
+      const sans = c.texte
+        .replace(/Rejoindre le réseau Axion-IA\.com/g, "")
+        .replace(/Réseau d'entrepreneurs du Rhône/g, "");
+      expect(sans, "réseau").not.toMatch(/r[ée]seau/i);
     }
   });
 
@@ -483,12 +493,18 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(JSON.stringify(g.graphe)).toContain("Grenoble");
     // Même texte que la fiche Lyon, ville et prénom échangés : « Grenoble » n'apparaît nulle part où
     // « Lyon » n'apparaît pas, donc dans aucun texte commun propre à Grenoble.
-    const commeLyon = g.texte
+    // Les éléments propres au département (carte, communes, code) diffèrent légitimement.
+    const sansDepartement = (r: ReturnType<typeof rendre>) => {
+      const clone = r.racine.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll(".zp, .tu1, .cdep").forEach((e) => e.remove());
+      return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
+    };
+    const commeLyon = sansDepartement(g)
       .replace(/Grenoble/g, "Lyon")
       .replace(/Paul/g, "Camille")
       .replace(/de l'Isère/g, "du Rhône")
       .replace(/l'Isère/g, "le Rhône");
-    expect(commeLyon).toBe(lyon.texte);
+    expect(commeLyon).toBe(sansDepartement(lyon));
     expect(lyon.texte).not.toContain("Grenoble");
   });
 

@@ -33,6 +33,8 @@ export function PiedFiche({
         region?: { slug: string; nom: string } | undefined;
         /** Page du fondateur : le lien discret invite à rejoindre « l'équipe », sans le mot « réseau ». */
         fondateur?: boolean | undefined;
+        /** Le lien de recrutement est ailleurs (`BandeauDevenirCollaborateur`, fiche des collaborateurs). */
+        sansRecrutement?: boolean | undefined;
       }
     | undefined;
 }) {
@@ -61,14 +63,16 @@ export function PiedFiche({
               </li>
             ) : null}
           </ul>
-          <p className="rej-l">
-            <Link href={"/devenir-commercial-ia" as never} className="lt">
-              {v2.fondateur
-                ? "Rejoindre l'équipe Axion-IA.com"
-                : "Rejoindre le réseau Axion-IA.com"}
-              <Fleche />
-            </Link>
-          </p>
+          {v2.sansRecrutement ? null : (
+            <p className="rej-l">
+              <Link href={"/devenir-commercial-ia" as never} className="lt">
+                {v2.fondateur
+                  ? "Rejoindre l'équipe Axion-IA.com"
+                  : "Rejoindre le réseau Axion-IA.com"}
+                <Fleche />
+              </Link>
+            </p>
+          )}
           <p className="legal">{LIGNE_STATUT}</p>
         </div>
       </nav>

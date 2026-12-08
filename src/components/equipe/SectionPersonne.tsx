@@ -56,25 +56,53 @@ export function SectionPersonne({
   );
 }
 
-/** Paragraphes séparés par une ligne vide ; le premier peut être l'ouverture (`.ouv`). */
+/**
+ * Dernière phrase d'un paragraphe, séparée du début ; `null` sous deux phrases (rien à surligner).
+ * La concaténation `début + fin` redonne exactement le texte.
+ */
+export function separerDernierePhrase(p: string): { debut: string; fin: string } | null {
+  const m = /^(.*[.!?…»]["»]?\s+)([^.!?…]{12,}[.!?…]["»]?)$/s.exec(p);
+  return m && m[1] && m[2] ? { debut: m[1], fin: m[2] } : null;
+}
+
+/**
+ * Paragraphes séparés par une ligne vide ; le premier peut être l'ouverture (`.ouv`). Avec
+ * `surligner`, la dernière phrase du premier et du dernier paragraphe est surlignée au feutre
+ * (`<mark>`, maquette v4) : le texte reste celui de la personne, seul son habillage change.
+ */
 export function ParagraphesPersonne({
   texte,
   ouverture = false,
+  surligner = false,
 }: {
   texte: string;
   ouverture?: boolean;
+  surligner?: boolean;
 }) {
+  const ps = texte
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
   return (
     <>
-      {texte
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter((p) => p !== "")
-        .map((p, i) => (
+      {ps.map((p, i) => {
+        const coupe =
+          surligner && (i === 0 || i === ps.length - 1) && ps.length >= 2
+            ? separerDernierePhrase(p)
+            : null;
+        return (
           <p key={i} data-origine="personne" className={ouverture && i === 0 ? "ouv" : undefined}>
-            {p}
+            {coupe ? (
+              <>
+                {coupe.debut}
+                <mark>{coupe.fin}</mark>
+              </>
+            ) : (
+              p
+            )}
           </p>
-        ))}
+        );
+      })}
     </>
   );
 }

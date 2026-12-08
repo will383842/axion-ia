@@ -8,7 +8,7 @@ export interface QuestionFaqFiche {
 
 /**
  * FAQ de la fiche (maquette v4 : cartes blanches, plus rond coloré qui pivote à l'ouverture) :
- * `details/summary`, zéro JavaScript, fermés par défaut (Google lit leur contenu).
+ * `details/summary`, zéro JavaScript, fermés par défaut, sauf la première si `ouvrirPremiere` (Google lit leur contenu).
  * Le texte de chaque réponse est celui du `FAQPage` du `@graph` (la route l'émet, ce composant
  * non). Questions en H3 ; l'`id` de la question est l'ancre du `details`. `data-faq-q` et
  * `data-faq-a` sont lus par le `speakable` du `FAQPage` ; pas de `data-answer` (réservé au héros).
@@ -18,20 +18,23 @@ export function FaqFiche({
   items,
   questionsEnTitre = true,
   encart,
+  ouvrirPremiere = false,
 }: {
   items: ReadonlyArray<QuestionFaqFiche>;
   /** `false` (fiches v2) : la question reste dans le `summary`, sans titre `h3`. */
   questionsEnTitre?: boolean;
   encart?: ReactNode;
+  /** Maquette v4 : la première question est ouverte par défaut (`details open`). */
+  ouvrirPremiere?: boolean;
 }) {
   if (items.length === 0) return null;
   const Question = questionsEnTitre ? "h3" : "span";
   return (
     <div className="fqg">
       <ul role="list" className="fq">
-        {items.map((item) => (
+        {items.map((item, i) => (
           <li key={item.id}>
-            <details id={item.id}>
+            <details id={item.id} {...(ouvrirPremiere && i === 0 ? { open: true } : {})}>
               <summary>
                 <Question data-faq-q>{item.question}</Question>
                 <span className="pl" aria-hidden="true">
