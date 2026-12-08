@@ -104,9 +104,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
   const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
   const prospects =
-    ouvert === "prospects" && prospectsAutorise
-      ? await chargerProspects().catch(() => null)
-      : null;
+    ouvert === "prospects" && prospectsAutorise ? await chargerProspects().catch(() => null) : null;
   return (
     <PilotageV2
       modele={modele}

@@ -16,7 +16,10 @@ const rempli: ProspectsEcran = {
     ancien: false,
     tronque: false,
     totalVisites: 120,
-    canaux: [{ libelle: "Google", visites: 100 }, { libelle: "Bing", visites: "moins_de_3" }],
+    canaux: [
+      { libelle: "Google", visites: 100 },
+      { libelle: "Bing", visites: "moins_de_3" },
+    ],
     top: [
       {
         page: "/fr/blog",
@@ -31,7 +34,12 @@ const rempli: ProspectsEcran = {
     ],
     sansPassage: [{ page: "/fr/blog", visites: 100 }],
   },
-  rendezVous: { statut: "ok", total: 9, parCanal: [{ libelle: "Google", nombre: 9 }], parPage: [{ page: "/fr/blog", nombre: 9 }] },
+  rendezVous: {
+    statut: "ok",
+    total: 9,
+    parCanal: [{ libelle: "Google", nombre: 9 }],
+    parPage: [{ page: "/fr/blog", nombre: 9 }],
+  },
   contacts: { statut: "ok", total: 13, parType: [{ libelle: "Contact", nombre: "moins_de_3" }] },
 };
 
