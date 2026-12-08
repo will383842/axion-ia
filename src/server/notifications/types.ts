@@ -545,6 +545,8 @@ export type NotificationEvent =
          * « hôte », car l'appel part avec notre jeton, et refuse tout motif.
          */
         annuleDepuisLeSite?: boolean;
+        /** Annulé d'office par le site : adresse interdite de réservation. */
+        annuleCarInterdit?: boolean;
         inviteePhone?: string;
         typeRendezVous?: string;
         // Ajoutés le 2026-08-09 : une annulation qui ne dit ni QUI ni QUAND

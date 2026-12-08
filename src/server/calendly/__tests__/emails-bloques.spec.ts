@@ -3,11 +3,18 @@
 import { describe, expect, it, vi, afterEach, beforeEach } from "vitest";
 
 import {
+  dateDeReservation,
+  reservationBloquee,
   EMAILS_BLOQUES_SHA256,
   emailEstBloque,
   lireInterdiction,
   normaliserEmail,
 } from "../emails-bloques";
+const sentryMock = vi.fn();
+vi.mock("@/lib/observability/sentry-capture", () => ({
+  capturerException: (...a: unknown[]) => sentryMock(...a),
+}));
+
 import { reserverCreneau, type DemandeReservation } from "../reservation";
 
 // Adresse de test fictive dont le haché est dans la liste.
@@ -39,7 +46,8 @@ describe("normaliserEmail", () => {
     const g = ["gmail", "com"].join(".");
     const gg = ["googlemail", "com"].join(".");
     expect(normaliserEmail(` Jean.Dupont+x@${g.toUpperCase()} `)).toBe(`jeandupont@${g}`);
-    expect(normaliserEmail(`a.b@${gg}`)).toBe(`ab@${gg}`);
+    expect(normaliserEmail(`a.b@${gg}`)).toBe(`ab@${g}`);
+    expect(normaliserEmail(`A.B+x@${gg.toUpperCase()}`)).toBe(`ab@${g}`);
   });
   it("autre domaine : points gardés", () => {
     expect(normaliserEmail("a.b+t@exemple.test")).toBe("a.b@exemple.test");
@@ -81,5 +89,52 @@ describe("reserverCreneau : une seule porte", () => {
     const r = await reserverCreneau(demande(` ${BLOQUEE.toUpperCase()}`));
     expect(r).toEqual({ ok: false, raison: "email_bloque" });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("reservationBloquee : adresse interdite ET réservation postérieure", () => {
+  it("postérieure : bloquée", async () => {
+    const reserveLe = new Date("2026-12-08T10:00:00Z");
+    expect(await reservationBloquee({ email: BLOQUEE, reserveLe })).toBe(true);
+  });
+  it("antérieure : non bloquée", async () => {
+    const reserveLe = new Date("2026-12-06T10:00:00Z");
+    expect(await reservationBloquee({ email: BLOQUEE, reserveLe })).toBe(false);
+  });
+  it("autre adresse : non bloquée", async () => {
+    const reserveLe = new Date("2026-12-08T10:00:00Z");
+    expect(await reservationBloquee({ email: "camille@exemple.test", reserveLe })).toBe(false);
+  });
+  it("sans date ou sans adresse : non bloquée", async () => {
+    expect(await reservationBloquee({ email: BLOQUEE, reserveLe: null })).toBe(false);
+    expect(await reservationBloquee({ email: null, reserveLe: new Date() })).toBe(false);
+  });
+  it("erreur interne : non bloquée, et l'erreur est journalisée", async () => {
+    sentryMock.mockClear();
+    const reserveLe = new Date("2026-12-08T10:00:00Z");
+    // Une valeur qui n'est pas une chaîne fait lever la normalisation.
+    const email = 42 as unknown as string;
+    expect(await reservationBloquee({ email, reserveLe })).toBe(false);
+    expect(sentryMock).toHaveBeenCalledTimes(1);
+  });
+  it("écritures différentes (casse, +étiquette, espaces) : même verdict", async () => {
+    const reserveLe = new Date("2026-12-08T10:00:00Z");
+    const [local, domaine] = BLOQUEE.split("@");
+    for (const email of [BLOQUEE.toUpperCase(), `${local}+x@${domaine}`, ` ${BLOQUEE} `]) {
+      expect(await reservationBloquee({ email, reserveLe })).toBe(true);
+    }
+  });
+});
+
+describe("dateDeReservation : created_at, repli sur la capture", () => {
+  it("created_at valide l'emporte", () => {
+    const d = dateDeReservation("2026-12-08T10:00:00Z", new Date("2026-01-01T00:00:00Z"));
+    expect(d?.toISOString()).toBe("2026-12-08T10:00:00.000Z");
+  });
+  it("created_at absente ou illisible : repli", () => {
+    const repli = new Date("2026-01-01T00:00:00Z");
+    expect(dateDeReservation(undefined, repli)).toBe(repli);
+    expect(dateDeReservation("pas une date", repli)).toBe(repli);
+    expect(dateDeReservation(undefined, null)).toBeNull();
   });
 });

@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { capturerException } from "@/lib/observability/sentry-capture";
+
 /**
  * Adresses interdites de réservation, décision du 07/12/2026 ;
  * ajouter un haché SHA-256 (hex, minuscules) par ligne.
@@ -17,17 +19,19 @@ const DEPUIS_LISTE_EN_DUR = new Date("2026-12-07T00:00:00.000Z");
 
 /**
  * trim, minuscules, retrait de « +étiquette » ; retrait des points de la partie
- * locale pour gmail.com / googlemail.com (mêmes boîtes pour Google).
+ * locale pour gmail.com / googlemail.com (googlemail.com est ramené à gmail.com : même boîte).
  */
 export function normaliserEmail(email: string): string {
   const brut = email.trim().toLowerCase();
   const arobase = brut.lastIndexOf("@");
   if (arobase < 1) return brut;
   let local = brut.slice(0, arobase);
-  const domaine = brut.slice(arobase + 1);
+  let domaine = brut.slice(arobase + 1);
+  // googlemail.com et gmail.com sont la même boîte : on ramène au second.
+  if (domaine === "googlemail.com") domaine = "gmail.com";
   const plus = local.indexOf("+");
   if (plus > 0) local = local.slice(0, plus);
-  if (domaine === "gmail.com" || domaine === "googlemail.com") local = local.replaceAll(".", "");
+  if (domaine === "gmail.com") local = local.replaceAll(".", "");
   return `${local}@${domaine}`;
 }
 
@@ -46,4 +50,35 @@ export type Interdiction = { interdit: false } | { interdit: true; id: null; dep
 export async function lireInterdiction(email: string): Promise<Interdiction> {
   if (emailEstBloque(email)) return { interdit: true, id: null, depuis: DEPUIS_LISTE_EN_DUR };
   return { interdit: false };
+}
+
+/**
+ * Date de la réservation : `invitee.created_at` de la réponse de l'API Calendly, à défaut
+ * la date de capture de la ligne.
+ */
+export function dateDeReservation(createdAt: unknown, repli: Date | null | undefined): Date | null {
+  if (typeof createdAt === "string") {
+    const d = new Date(createdAt);
+    if (!Number.isNaN(d.getTime())) return d;
+  }
+  return repli && !Number.isNaN(repli.getTime()) ? repli : null;
+}
+
+/**
+ * Fonction UNIQUE qui décide si une réservation est bloquée : adresse interdite ET
+ * réservation faite à partir de la date d'interdiction (jamais avant). Sans date de
+ * réservation, ou en cas d'erreur, la réservation n'est PAS bloquée (l'erreur est journalisée).
+ */
+export async function reservationBloquee(p: {
+  email: string | null | undefined;
+  reserveLe: Date | null | undefined;
+}): Promise<boolean> {
+  try {
+    if (!p.email || !p.reserveLe || Number.isNaN(p.reserveLe.getTime())) return false;
+    const interdiction = await lireInterdiction(p.email);
+    return interdiction.interdit && p.reserveLe.getTime() >= interdiction.depuis.getTime();
+  } catch (e) {
+    capturerException(e, { tags: { service: "reservation-bloquee" } });
+    return false;
+  }
 }

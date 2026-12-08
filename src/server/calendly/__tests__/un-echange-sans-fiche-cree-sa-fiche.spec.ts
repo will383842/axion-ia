@@ -301,6 +301,45 @@ describe("suite de l'audit (07/10)", () => {
     expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
   });
 
+  it("🔴 filet : adresse interdite, réservation postérieure : aucune fiche", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    db.evenements[0]!["capturedAt"] = new Date("2026-12-08T10:00:00Z");
+    const r = await creerFicheDepuisRendezVous({
+      eventId: "evt_1",
+      email: adresse,
+      nom: "Kraft Bastine",
+      telephone: null,
+      reponses: null,
+    });
+    expect(r).toMatchObject({ cree: false, motif: "annule" });
+    expect(db.submissions).toHaveLength(0);
+  });
+
+  it("filet : la date de réservation transmise par l'appelant prime sur la capture", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    const r = await creerFicheDepuisRendezVous({
+      eventId: "evt_1",
+      email: adresse,
+      nom: "Kraft Bastine",
+      telephone: null,
+      reponses: null,
+      reserveLe: new Date("2026-12-08T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ cree: false, motif: "annule" });
+  });
+
+  it("filet : adresse interdite mais réservation ANTÉRIEURE à l'interdiction : fiche créée", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    const r = await creerFicheDepuisRendezVous({
+      eventId: "evt_1",
+      email: adresse,
+      nom: "Kraft Bastine",
+      telephone: null,
+      reponses: null,
+    });
+    expect(r.cree).toBe(true);
+  });
+
   it("le gabarit apporteur-demarrage lit l'adresse du site par le filet anti-localhost", () => {
     const src = readFileSync(
       resolve(__dirname, "../../../lib/email/templates/apporteur-demarrage.tsx"),

@@ -89,6 +89,7 @@ function rdv(over: Record<string, unknown> = {}) {
     location: "+33 7 00 00 00 00",
     cancelUrl: "https://calendly.com/cancellations/abc",
     rescheduleUrl: "https://calendly.com/reschedulings/abc",
+    capturedAt: new Date("2026-08-01T10:00:00Z"),
     ...over,
   };
 }
@@ -376,5 +377,37 @@ describe("les trois moments partagent un cœur, pas un marqueur", () => {
       expect(charge.cancelUrl, `${moment} : pas de lien d'annulation`).toBeTruthy();
       expect(charge.rescheduleUrl, `${moment} : pas de lien de report`).toBeTruthy();
     }
+  });
+});
+
+describe("réservation bloquée (adresse interdite, postérieure à l'interdiction)", () => {
+  const BLOQUEE = "adresse-interdite-test@example.com";
+
+  it("🔴 aucun rappel ni confirmation, aucun marqueur posé", async () => {
+    findMany.mockResolvedValue([
+      rdv({ inviteeEmail: BLOQUEE, capturedAt: new Date("2026-12-08T10:00:00Z") }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(0);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("réservation antérieure à l'interdiction : le rappel part comme avant", async () => {
+    findMany.mockResolvedValue([
+      rdv({ inviteeEmail: BLOQUEE, capturedAt: new Date("2026-11-01T10:00:00Z") }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(1);
+  });
+
+  it("lit la date de réservation dans la base", async () => {
+    await envoyerRappelsH1(MAINTENANT);
+    const select = (findMany.mock.calls[0]?.[0] as { select: Record<string, unknown> }).select;
+    expect(select["capturedAt"]).toBe(true);
   });
 });

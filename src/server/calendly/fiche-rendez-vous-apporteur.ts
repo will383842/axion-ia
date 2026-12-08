@@ -33,6 +33,7 @@ import { estApporteur, FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-applicat
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 import { LEAD_APPORTEUR_ETAPE } from "@/lib/commercial-application/lead-apporteur";
 import { estRendezVousApporteur } from "./appel-apporteur";
+import { reservationBloquee } from "./emails-bloques";
 import { motsDuNom } from "@/lib/calendly/nom-fiche";
 import {
   chargerFichesPourNoms,
@@ -73,6 +74,8 @@ export async function creerFicheDepuisRendezVous(e: {
   telephone: string | null;
   /** Réponses aux questions Calendly, en texte. */
   reponses: string | null;
+  /** Date de la réservation (`invitee.created_at`) ; à défaut, celle de la capture de la ligne. */
+  reserveLe?: Date | null;
   /** Fiches apporteur déjà chargées (rattrapage) : évite de relire la table à chaque ligne. */
   fichesPourNoms?: readonly FichePourNom[];
   /**
@@ -88,14 +91,18 @@ export async function creerFicheDepuisRendezVous(e: {
   const email = e.email.trim();
   const empreinte = hashEmailForLookup(email);
   if (!email || !empreinte) return { cree: false, motif: "sans_adresse" };
-
   // Une réservation déjà annulée au moment du traitement ne crée rien (statut relu ici :
   // l'enrichissement l'écrit avant d'appeler ce module).
   const rdv = await prisma.calendlyEvent.findUnique({
     where: { id: e.eventId },
-    select: { status: true },
+    select: { status: true, capturedAt: true },
   });
   if (rdv?.status === "canceled") return { cree: false, motif: "annule" };
+  // Filet : jamais de fiche pour une réservation bloquée (adresse interdite, réservation
+  // postérieure à l'interdiction). Erreur de lecture : on laisse passer.
+  if (await reservationBloquee({ email, reserveLe: e.reserveLe ?? rdv?.capturedAt })) {
+    return { cree: false, motif: "annule" };
+  }
 
   // Nom trop court pour être comparé (un seul mot, ou des mots de moins de 3 lettres) : le
   // garde-fou « même nom » ne peut pas jouer, et un candidat Indeed (adresse relais) aurait
