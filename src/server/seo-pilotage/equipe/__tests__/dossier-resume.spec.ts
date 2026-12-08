@@ -86,6 +86,26 @@ describe("résumé du dossier (L12)", () => {
     expect(r.format).toBe("resume");
   });
 
+  it("un texte de plus de 300 caractères est coupé à 299 + « … » et noté dans coupes", () => {
+    const r = resumerDossier(dossierLeGrosPossible());
+    const texte = (r["sondes"] as { texte: string }).texte;
+    expect(texte).toHaveLength(300);
+    expect(texte.endsWith("…")).toBe(true);
+    expect(r.coupes["sondes.texte"]).toBe(5000);
+  });
+
+  it("une section du dossier nommée format, coupes ou top n'écrase rien : elle est renommée", () => {
+    const d = { ...dossierLeGrosPossible(), format: "x", coupes: [1], top: "y" };
+    const r = resumerDossier(d as unknown as Dossier);
+    expect(r.format).toBe("resume");
+    expect(typeof r.coupes).toBe("object");
+    expect(Array.isArray(r.coupes)).toBe(false);
+    expect(typeof r.top).toBe("number");
+    expect(r["dossier_format"]).toBe("x");
+    expect(r["dossier_coupes"]).toEqual([1]);
+    expect(r["dossier_top"]).toBe("y");
+  });
+
   it("une section inconnue (suivi des corrections, budget restant) passe, réduite", () => {
     const d = { ...dossierLeGrosPossible(), suiviCorrections: { motifs: gros(60) }, budget: 12.5 };
     const r = resumerDossier(d as unknown as Dossier);

@@ -4,7 +4,7 @@
  *
  * Règles :
  * - tout tableau est ramené au « top N » (N = 20 d'abord) et son effectif d'origine est noté
- *   dans `coupes` ; un chemin absent de `coupes` n'a pas été coupé ;
+ *   dans `coupes` ; un chemin absent de `coupes` n'a pas été coupé (une chaîne > 300 caractères est coupée à 299 + « … » et notée de même) ;
  * - une section « indisponible » reste « indisponible » (jamais zéro, jamais retirée) ;
  * - les totaux, les alertes et les sections inconnues (suivi des corrections, budget restant…)
  *   passent tels quels, réduits par la même règle : le résumé ne dépend pas de la liste des sections ;
@@ -28,8 +28,12 @@ export interface ResumeDossier {
 }
 
 function reduire(v: unknown, top: number, chemin: string, coupes: Record<string, number>): unknown {
-  if (typeof v === "string")
-    return v.length > LONGUEUR_TEXTE_MAX ? v.slice(0, LONGUEUR_TEXTE_MAX) : v;
+  if (typeof v === "string") {
+    if (v.length <= LONGUEUR_TEXTE_MAX) return v;
+    // Texte coupé : marque visible « … » ET effectif d'origine (en caractères) dans `coupes`.
+    coupes[chemin] = v.length;
+    return `${v.slice(0, LONGUEUR_TEXTE_MAX - 1)}…`;
+  }
   if (Array.isArray(v)) {
     if (v.length > top) coupes[chemin] = v.length;
     return v.slice(0, top).map((x, i) => reduire(x, top, `${chemin}[${i}]`, coupes));
@@ -45,13 +49,22 @@ function reduire(v: unknown, top: number, chemin: string, coupes: Record<string,
   return v;
 }
 
+/** Noms réservés au résumé ; une section du dossier qui les porterait est renommée `dossier_<nom>`. */
+const NOMS_RESERVES = ["format", "coupes", "top"];
+
+function sansCollision(corps: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(corps).map(([k, x]) => [NOMS_RESERVES.includes(k) ? `dossier_${k}` : k, x]),
+  );
+}
+
 const taille = (o: unknown) => Buffer.byteLength(JSON.stringify(o));
 
 export function resumerDossier(d: Dossier): ResumeDossier {
   for (let top = TOP_RESUME; top >= 1; top = top > 1 ? Math.floor(top / 2) : 0) {
     const coupes: Record<string, number> = {};
     const corps = reduire(d, top, "", coupes) as Record<string, unknown>;
-    const r: ResumeDossier = { ...corps, format: "resume", coupes, top };
+    const r: ResumeDossier = { ...sansCollision(corps), format: "resume", coupes, top };
     if (taille(r) <= TAILLE_MAX_RESUME || top === 1) return r;
   }
   /* istanbul ignore next : la boucle rend toujours à top = 1 */
