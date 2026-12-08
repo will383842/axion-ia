@@ -64,9 +64,7 @@ describe("reponseCourte", () => {
   });
   it("département inconnu et ville masquée : le groupe de lieu est omis", () => {
     const t = reponseCourte(f("f"), sect());
-    expect(t.startsWith("Camille est une collaboratrice d'Axion-IA.com. Elle fait")).toBe(
-      true,
-    );
+    expect(t.startsWith("Camille est une collaboratrice d'Axion-IA.com. Elle fait")).toBe(true);
     expect(t).toContain("aux dirigeants de TPE et de PME. Axion-IA.com");
   });
   it("Paris : pas de « de Paris et de Paris » ; 6 départements spéciaux sans erreur", () => {
