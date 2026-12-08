@@ -6,7 +6,7 @@ import { Prospects } from "../_v2/Prospects";
 const vide: ProspectsEcran = {
   arrivees: { statut: "indisponible" },
   rendezVous: { statut: "eteint" },
-  contacts: { statut: "ok", total: 0, parType: [] },
+  contacts: { statut: "ok", total: 0, parType: { statut: "ok", lignes: [] } },
 };
 
 const rempli: ProspectsEcran = {
@@ -37,10 +37,10 @@ const rempli: ProspectsEcran = {
   rendezVous: {
     statut: "ok",
     total: 9,
-    parCanal: [{ libelle: "Google", nombre: 9 }],
-    parPage: [{ page: "/fr/blog", nombre: 9 }],
+    parCanal: { statut: "ok", lignes: [{ libelle: "Google", nombre: 9, estPage: false }] },
+    parPage: { statut: "ok", lignes: [{ libelle: "/fr/blog", nombre: 9, estPage: true }] },
   },
-  contacts: { statut: "ok", total: 13, parType: [{ libelle: "Contact", nombre: "moins_de_3" }] },
+  contacts: { statut: "ok", total: 13, parType: { statut: "trop_peu" } },
 };
 
 describe("onglet Prospects", () => {
@@ -57,6 +57,7 @@ describe("onglet Prospects", () => {
     expect(h).toContain("moins de 3");
     expect(h).toContain("indisponible");
     expect(h).toContain("Rendez-vous reliés (28 jours)");
+    expect(h).toContain("Trop peu de demandes pour détailler");
     expect(h).not.toMatch(/indépendant/i);
   });
 

@@ -14,6 +14,7 @@ import type {
   LignePage,
   LigneSansPassage,
   ProspectsEcran,
+  Repartition,
 } from "@/server/seo-pilotage/ecran/prospects";
 
 const nombre = (n: number): string => new Intl.NumberFormat("fr-FR").format(n);
@@ -117,6 +118,23 @@ function Arrivees({ a }: { readonly a: ProspectsEcran["arrivees"] }) {
   );
 }
 
+function RepartitionListe({ r, quoi }: { readonly r: Repartition; readonly quoi: string }) {
+  if (r.statut === "trop_peu") {
+    return <p className="text-sm">Trop peu de {quoi} pour détailler.</p>;
+  }
+  return (
+    <ul className="flex flex-wrap gap-2 text-sm">
+      {r.lignes.map((l) => (
+        <li key={l.libelle}>
+          <AdminBadge tone="info">
+            {l.estPage ? <code>{l.libelle}</code> : l.libelle} : {nombre(l.nombre)}
+          </AdminBadge>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   if (r.statut === "eteint") {
     return (
@@ -138,34 +156,10 @@ function RendezVous({ r }: { readonly r: ProspectsEcran["rendezVous"] }) {
   return (
     <div className="space-y-3">
       <AdminStatCard label="Rendez-vous reliés (28 jours)" value={texteCompte(r.total)} />
-      <ul className="flex flex-wrap gap-2 text-sm">
-        {r.parCanal.map((c) => (
-          <li key={c.libelle}>
-            <AdminBadge tone="info">
-              {c.libelle} : {texteCompte(c.nombre)}
-            </AdminBadge>
-          </li>
-        ))}
-      </ul>
-      <AdminTable
-        columns={[
-          {
-            key: "page",
-            header: "Page d'arrivée",
-            cell: (l: (typeof r.parPage)[number]) =>
-              l.page === "non_attribue" ? "Non attribué" : <code>{l.page}</code>,
-          },
-          {
-            key: "n",
-            header: "Rendez-vous",
-            align: "right",
-            cell: (l: (typeof r.parPage)[number]) => texteCompte(l.nombre),
-          },
-        ]}
-        rows={r.parPage}
-        getRowId={(l) => l.page}
-        caption="Rendez-vous par page d'arrivée"
-      />
+      <h3 className="text-base font-semibold">Par source</h3>
+      <RepartitionListe r={r.parCanal} quoi="rendez-vous" />
+      <h3 className="text-base font-semibold">Par page d&apos;arrivée</h3>
+      <RepartitionListe r={r.parPage} quoi="rendez-vous" />
     </div>
   );
 }
@@ -183,15 +177,7 @@ function Contacts({ c }: { readonly c: ProspectsEcran["contacts"] }) {
   return (
     <div className="space-y-3">
       <AdminStatCard label="Demandes reçues (28 jours)" value={texteCompte(c.total)} />
-      <ul className="flex flex-wrap gap-2 text-sm">
-        {c.parType.map((t) => (
-          <li key={t.libelle}>
-            <AdminBadge tone="info">
-              {t.libelle} : {texteCompte(t.nombre)}
-            </AdminBadge>
-          </li>
-        ))}
-      </ul>
+      <RepartitionListe r={c.parType} quoi="demandes" />
     </div>
   );
 }

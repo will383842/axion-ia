@@ -3,7 +3,8 @@
  *
  * Aucun calcul propre : les chiffres viennent de `lecture-unique/prospects.ts` (instantané Plausible
  * C7b, rendez-vous reliés C7a, demandes par type). Ici on ne fait que composer et PROTÉGER :
- * toute case de 1 ou 2 s'affiche « moins de 3 » (seuil des petits nombres, décision du 07/12), et
+ * visites Plausible : toute case de 1 ou 2 s'affiche « moins de 3 » (décision du 07/12) ; personnes
+ * (rendez-vous, demandes) : règle unique `repartirProtege` (décision du 08/12), et
  * aucune clé personnelle n'est lue ni rendue (ni nom, ni e-mail, ni identifiant).
  * `indisponible` n'est jamais un zéro.
  */
@@ -56,6 +57,50 @@ export function protegerGroupe(
   return { total: proteger(total), cases: sortie };
 }
 
+/** Total de personnes : au moins 3 pour s'afficher, sinon « moins de 3 » ; 0 reste 0. */
+export const protegerTotal = proteger;
+
+export const LIBELLE_AUTRES = "Autres (petites cases regroupées)";
+
+/**
+ * Règle unique des répartitions de PERSONNES (décision du pilote, 08/12).
+ * Les cases de 1 ou 2, celles à regrouper de force (pages privées) et celles au-delà de `max`
+ * vont dans UNE ligne « Autres ». Cette ligne doit valoir 0 (absente) ou au moins 3 ; sinon la
+ * répartition ENTIÈRE est remplacée par `trop_peu`. Toute case affichée vaut donc au moins 3 :
+ * aucune différence ni somme de cases affichées (ni avec le total, ni d'une répartition à
+ * l'autre) ne peut rendre 1 ou 2. Un vrai zéro n'est pas listé.
+ */
+export function repartirProtege(
+  entrees: ReadonlyArray<{
+    readonly libelle: string;
+    readonly nombre: number;
+    readonly estPage?: boolean;
+    readonly regrouper?: boolean;
+  }>,
+  max: number = Infinity,
+): Repartition {
+  const fusion = new Map<string, { nombre: number; estPage: boolean; regrouper: boolean }>();
+  for (const e of entrees) {
+    const f = fusion.get(e.libelle) ?? { nombre: 0, estPage: e.estPage === true, regrouper: false };
+    f.nombre += e.nombre;
+    f.regrouper ||= e.regrouper === true;
+    fusion.set(e.libelle, f);
+  }
+  let autres = 0;
+  const grandes: LigneRepartition[] = [];
+  for (const [libelle, f] of fusion) {
+    if (f.nombre <= 0) continue;
+    if (f.regrouper || f.nombre < SEUIL_PETITS_NOMBRES) autres += f.nombre;
+    else grandes.push({ libelle, nombre: f.nombre, estPage: f.estPage });
+  }
+  grandes.sort((a, b) => b.nombre - a.nombre);
+  const gardees = grandes.slice(0, max);
+  for (const coupee of grandes.slice(max)) autres += coupee.nombre;
+  if (autres > 0 && autres < SEUIL_PETITS_NOMBRES) return { statut: "trop_peu" };
+  if (autres > 0) gardees.push({ libelle: LIBELLE_AUTRES, nombre: autres, estPage: false });
+  return { statut: "ok", lignes: gardees };
+}
+
 const CANAUX = [
   { cle: "google", libelle: "Google" },
   { cle: "bing", libelle: "Bing" },
@@ -99,14 +144,28 @@ export type ArriveesEcran =
     }
   | { readonly statut: "indisponible" };
 
+/**
+ * Répartition de PERSONNES (rendez-vous, demandes) : soit toutes ses cases valent au moins 3,
+ * soit elle est remplacée en bloc par « trop peu pour détailler ».
+ */
+export interface LigneRepartition {
+  readonly libelle: string;
+  readonly nombre: number;
+  /** Vrai pour un chemin de page (rendu en code), faux pour « Non attribué » et « Autres ». */
+  readonly estPage: boolean;
+}
+export type Repartition =
+  | { readonly statut: "ok"; readonly lignes: ReadonlyArray<LigneRepartition> }
+  | { readonly statut: "trop_peu" };
+
 export type RendezVousEcran =
   | { readonly statut: "eteint" }
   | { readonly statut: "indisponible" }
   | {
       readonly statut: "ok";
       readonly total: Compte;
-      readonly parCanal: ReadonlyArray<{ readonly libelle: string; readonly nombre: Compte }>;
-      readonly parPage: ReadonlyArray<{ readonly page: string; readonly nombre: Compte }>;
+      readonly parCanal: Repartition;
+      readonly parPage: Repartition;
     };
 
 export type ContactsEcran =
@@ -114,7 +173,7 @@ export type ContactsEcran =
   | {
       readonly statut: "ok";
       readonly total: Compte;
-      readonly parType: ReadonlyArray<{ readonly libelle: string; readonly nombre: Compte }>;
+      readonly parType: Repartition;
     };
 
 export interface ProspectsEcran {
@@ -196,28 +255,29 @@ async function lireRendezVous(
   if (!arriveeActive(env)) return { statut: "eteint" };
   try {
     const r = await lireRendezVousParArrivee(db, depuis);
-    const g = protegerGroupe(
-      r.total,
-      r.parCanal.map((c) => c.nombre),
-    );
-    // `parPage` partitionne le MÊME total (pages + « Non attribué ») : on protège la partition
-    // complète AVANT de retirer les pages privées et de couper au top, sinon une ligne visible
-    // permet de déduire la case masquée par soustraction.
-    const gp = protegerGroupe(
-      r.total,
-      r.parPage.map((p) => p.nombre),
-    );
+    // CORRIGÉ : une seule règle pour des personnes. Chaque répartition (canaux, pages) est
+    // calculée sur la partition COMPLÈTE : petites cases et pages privées dans « Autres », et si
+    // « Autres » vaut 1 ou 2 la répartition entière est remplacée. Le total ne s'affiche que
+    // s'il vaut au moins 3. Aucune case < 3 n'existe nulle part : plus de déduction par
+    // différence, ni entre les canaux et les pages, ni avec le total.
     return {
       statut: "ok",
-      total: g.total,
-      parCanal: r.parCanal.map((c, i) => ({
-        libelle: LIBELLE_CANAL_RDV[c.canal] ?? "Autres sources",
-        nombre: g.cases[i] ?? "masque",
-      })),
-      parPage: r.parPage
-        .map((p, i) => ({ page: p.page, nombre: gp.cases[i] ?? ("masque" as const) }))
-        .filter((p) => p.page === "non_attribue" || cheminArriveeEstPublic(p.page))
-        .slice(0, PAGES_AFFICHEES),
+      total: protegerTotal(r.total),
+      parCanal: repartirProtege(
+        r.parCanal.map((c) => ({
+          libelle: LIBELLE_CANAL_RDV[c.canal] ?? "Autres sources",
+          nombre: c.nombre,
+        })),
+      ),
+      parPage: repartirProtege(
+        r.parPage.map((p) => ({
+          libelle: p.page === "non_attribue" ? "Non attribué" : p.page,
+          nombre: p.nombre,
+          estPage: p.page !== "non_attribue",
+          regrouper: p.page !== "non_attribue" && !cheminArriveeEstPublic(p.page),
+        })),
+        PAGES_AFFICHEES,
+      ),
     };
   } catch {
     return { statut: "indisponible" };
@@ -227,17 +287,16 @@ async function lireRendezVous(
 async function lireContacts(db: LecteurProspects, depuis: Date): Promise<ContactsEcran> {
   try {
     const r = await lireDemandesParType(db, depuis);
-    const g = protegerGroupe(
-      r.total,
-      r.parType.map((t) => t.nombre),
-    );
+    // CORRIGÉ : même règle unique que les rendez-vous (ce sont aussi des personnes).
     return {
       statut: "ok",
-      total: g.total,
-      parType: r.parType.map((t, i) => ({
-        libelle: LIBELLE_TYPE[t.type] ?? "Autre demande",
-        nombre: g.cases[i] ?? "masque",
-      })),
+      total: protegerTotal(r.total),
+      parType: repartirProtege(
+        r.parType.map((t) => ({
+          libelle: LIBELLE_TYPE[t.type] ?? "Autre demande",
+          nombre: t.nombre,
+        })),
+      ),
     };
   } catch {
     return { statut: "indisponible" };

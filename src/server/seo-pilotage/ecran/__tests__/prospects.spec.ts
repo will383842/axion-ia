@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { lireProspects, proteger, protegerGroupe } from "../prospects";
+import {
+  lireProspects,
+  proteger,
+  protegerGroupe,
+  protegerTotal,
+  LIBELLE_AUTRES,
+  repartirProtege,
+  type Compte,
+  type Repartition,
+} from "../prospects";
 import type { LecteurProspects } from "../../lecture-unique/prospects";
 
 const MAINTENANT = new Date("2026-12-08T10:00:00Z");
@@ -87,6 +96,113 @@ describe("protegerGroupe : pas de déduction par soustraction", () => {
     expect(protegerGroupe(4, [2, 2])).toEqual({
       total: "masque",
       cases: ["moins_de_3", "moins_de_3"],
+    });
+  });
+});
+
+// ───────────── Règle unique des personnes : test de propriété ─────────────
+
+/** Compositions de `t` en exactement `k` parts ≥ 0. */
+function compositions(t: number, k: number): number[][] {
+  if (k === 1) return [[t]];
+  const out: number[][] = [];
+  for (let i = 0; i <= t; i++)
+    for (const reste of compositions(t - i, k - 1)) out.push([i, ...reste]);
+  return out;
+}
+
+const somme = (xs: ReadonlyArray<number>) => xs.reduce((s, x) => s + x, 0);
+
+/**
+ * Ce qu'un lecteur peut déduire d'une répartition affichée à côté d'un total : la masse non
+ * affichée (total − Σ cases). Elle doit valoir 0 ou au moins 3, sinon 1 ou 2 se déduit.
+ */
+function verifier(total: number, affiche: Compte, r: Repartition, nom: string): void {
+  if (r.statut === "trop_peu") return;
+  for (const l of r.lignes) expect(l.nombre, `${nom} : case affichée`).toBeGreaterThanOrEqual(3);
+  if (typeof affiche === "number") {
+    const cachee = affiche - somme(r.lignes.map((l) => l.nombre));
+    expect(cachee === 0 || cachee >= 3, `${nom} : masse cachée ${cachee}`).toBe(true);
+  } else {
+    // total masqué : rien ne doit être détaillé, sinon la somme des cases le révélerait (1 ou 2)
+    expect(r.lignes, `${nom} : total masqué`).toEqual([]);
+    expect(total).toBeLessThan(3);
+  }
+}
+
+describe("repartirProtege : aucune valeur < 3 déductible (somme ni différence)", () => {
+  it("totaux 0-20, 1 à 3 canaux × 1 à 4 pages : rien ne se déduit, ni seul ni croisé", () => {
+    for (let total = 0; total <= 20; total++) {
+      const parCanaux: number[][] = [];
+      for (let k = 1; k <= 3; k++) parCanaux.push(...compositions(total, k));
+      const parPages: number[][] = [];
+      for (let k = 1; k <= 4; k++) parPages.push(...compositions(total, k));
+      const affTotal = protegerTotal(total);
+      const canaux = parCanaux.map((c) =>
+        repartirProtege(c.map((n, i) => ({ libelle: `c${i}`, nombre: n }))),
+      );
+      const pages = parPages.map((p) =>
+        repartirProtege(
+          p.map((n, i) => ({ libelle: `/fr/p${i}`, nombre: n, estPage: true })),
+          10,
+        ),
+      );
+      canaux.forEach((r, i) => verifier(total, affTotal, r, `canaux ${parCanaux[i]}`));
+      pages.forEach((r, i) => verifier(total, affTotal, r, `pages ${parPages[i]}`));
+      // total jamais lisible quand il vaut 1 ou 2
+      if (total === 1 || total === 2) expect(affTotal).toBe("moins_de_3");
+      // croisé : la différence entre les cases affichées des deux répartitions n'apprend rien de
+      // plus, car chacune a déjà une masse cachée de 0 ou ≥ 3 et des cases toutes ≥ 3.
+      for (const rc of canaux)
+        for (const rp of pages) {
+          if (rc.statut === "ok" && rp.statut === "ok") {
+            const d = Math.abs(
+              somme(rc.lignes.map((l) => l.nombre)) - somme(rp.lignes.map((l) => l.nombre)),
+            );
+            expect(d === 0 || d >= 3).toBe(true);
+          }
+        }
+    }
+  });
+
+  it("les deux exemples du verdict ne fuient plus", () => {
+    // 13 = Contact 12 + Devis 1 ; 9 = Google 7 + IA 2
+    expect(
+      repartirProtege([
+        { libelle: "Contact", nombre: 12 },
+        { libelle: "Devis", nombre: 1 },
+      ]),
+    ).toEqual({ statut: "trop_peu" });
+    expect(
+      repartirProtege([
+        { libelle: "Google", nombre: 7 },
+        { libelle: "IA", nombre: 2 },
+      ]),
+    ).toEqual({ statut: "trop_peu" });
+  });
+
+  it("un vrai zéro n'est pas listé ; les petites cases s'additionnent dans « Autres » si ≥ 3", () => {
+    expect(
+      repartirProtege([
+        { libelle: "A", nombre: 5 },
+        { libelle: "B", nombre: 0 },
+      ]),
+    ).toEqual({
+      statut: "ok",
+      lignes: [{ libelle: "A", nombre: 5, estPage: false }],
+    });
+    expect(
+      repartirProtege([
+        { libelle: "A", nombre: 5 },
+        { libelle: "B", nombre: 2 },
+        { libelle: "C", nombre: 1 },
+      ]),
+    ).toEqual({
+      statut: "ok",
+      lignes: [
+        { libelle: "A", nombre: 5, estPage: false },
+        { libelle: LIBELLE_AUTRES, nombre: 3, estPage: false },
+      ],
     });
   });
 });
@@ -188,7 +304,32 @@ describe("lireProspects", () => {
     expect(rendezVousArrivee.groupBy).not.toHaveBeenCalled();
   });
 
-  it("interrupteur allumé → rendez-vous par canal et par page, petits nombres protégés", async () => {
+  it("interrupteur allumé → rendez-vous : cases ≥ 3 détaillées, total lisible", async () => {
+    const { prisma } = base({
+      rdv: {
+        canaux: [
+          { canalArrivee: "google", _count: { _all: 7 } },
+          { canalArrivee: "bing", _count: { _all: 4 } },
+        ],
+        pages: [{ pageArrivee: "/fr/blog", _count: { _all: 11 } }],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.rendezVous).toEqual({
+      statut: "ok",
+      total: 11,
+      parCanal: {
+        statut: "ok",
+        lignes: [
+          { libelle: "Google", nombre: 7, estPage: false },
+          { libelle: "Bing", nombre: 4, estPage: false },
+        ],
+      },
+      parPage: { statut: "ok", lignes: [{ libelle: "/fr/blog", nombre: 11, estPage: true }] },
+    });
+  });
+
+  it("exemple du verdict : total 9, Google 7, IA 2 → répartition par canal remplacée", async () => {
     const { prisma } = base({
       rdv: {
         canaux: [
@@ -199,25 +340,20 @@ describe("lireProspects", () => {
       },
     });
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
-    expect(r.rendezVous).toEqual({
-      statut: "ok",
-      total: 9,
-      parCanal: [
-        { libelle: "Google", nombre: "masque" },
-        { libelle: "Assistants IA", nombre: "moins_de_3" },
-      ],
-      parPage: [{ page: "/fr/blog", nombre: 9 }],
-    });
+    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
+    expect(r.rendezVous.total).toBe(9);
+    expect(r.rendezVous.parCanal).toEqual({ statut: "trop_peu" });
+    expect(r.rendezVous.parPage.statut).toBe("ok");
   });
 
-  it("rendez-vous : le tableau par page est filtré AVANT la coupe au top, « Non attribué » reste", async () => {
+  it("rendez-vous : pages privées regroupées dans « Autres » ; coupe au top après regroupement", async () => {
     const privees = Array.from({ length: 12 }, (_, i) => ({
       pageArrivee: `/fr/portail/page-${i}`,
       _count: { _all: 50 },
     }));
     const { prisma } = base({
       rdv: {
-        canaux: [{ canalArrivee: "google", _count: { _all: 20 } }],
+        canaux: [{ canalArrivee: "google", _count: { _all: 613 } }],
         pages: [
           ...privees,
           { pageArrivee: "/fr/blog", _count: { _all: 9 } },
@@ -226,43 +362,67 @@ describe("lireProspects", () => {
       },
     });
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
-    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
-    expect(r.rendezVous.parPage.map((p) => p.page)).toEqual(["/fr/blog", "non_attribue"]);
-  });
-
-  it("rendez-vous par page : total 9, une page 7, « Non attribué » 2 → rien de déductible", async () => {
-    const { prisma } = base({
-      rdv: {
-        canaux: [{ canalArrivee: "google", _count: { _all: 9 } }],
-        pages: [
-          { pageArrivee: "/fr/audit-ia", _count: { _all: 7 } },
-          { pageArrivee: null, _count: { _all: 2 } },
-        ],
-      },
-    });
-    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
-    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
-    expect(r.rendezVous.parPage).toEqual([
-      { page: "/fr/audit-ia", nombre: "masque" },
-      { page: "non_attribue", nombre: "moins_de_3" },
+    if (r.rendezVous.statut !== "ok" || r.rendezVous.parPage.statut !== "ok")
+      throw new Error("attendu ok");
+    expect(r.rendezVous.parPage.lignes.map((l) => l.libelle)).toEqual([
+      "/fr/blog",
+      "Non attribué",
+      LIBELLE_AUTRES,
     ]);
+    expect(JSON.stringify(r)).not.toContain("portail");
   });
 
-  it("rendez-vous par page : une page privée masquée ne rend pas la case visible déductible", async () => {
+  it("rendez-vous croisés (verdict 3) : total 4, Google 4, pages 2 + 2 → rien de déductible", async () => {
     const { prisma } = base({
       rdv: {
-        canaux: [{ canalArrivee: "google", _count: { _all: 10 } }],
+        canaux: [{ canalArrivee: "google", _count: { _all: 4 } }],
         pages: [
-          { pageArrivee: "/fr/blog", _count: { _all: 8 } },
-          { pageArrivee: "/fr/portail/x", _count: { _all: 1 } },
-          { pageArrivee: null, _count: { _all: 1 } },
+          { pageArrivee: "/fr/a", _count: { _all: 2 } },
+          { pageArrivee: "/fr/b", _count: { _all: 2 } },
         ],
       },
     });
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
     if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
-    // Le 1 de la page privée est « moins de 3 » : la plus petite case restante (Non attribué) l'est aussi.
-    for (const p of r.rendezVous.parPage) expect(typeof p.nombre).not.toBe("number");
+    // « Autres » = 4 (≥ 3) : une ligne, sans nom de page ; aucun 2 n'est lisible.
+    expect(r.rendezVous.parPage).toEqual({
+      statut: "ok",
+      lignes: [{ libelle: LIBELLE_AUTRES, nombre: 4, estPage: false }],
+    });
+  });
+
+  it("rendez-vous croisés (sens inverse) : canaux 2 + 2, une page à 4 → canaux remplacés", async () => {
+    const { prisma } = base({
+      rdv: {
+        canaux: [
+          { canalArrivee: "google", _count: { _all: 2 } },
+          { canalArrivee: "bing", _count: { _all: 2 } },
+        ],
+        pages: [{ pageArrivee: "/fr/a", _count: { _all: 4 } }],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
+    expect(r.rendezVous.parCanal).toEqual({
+      statut: "ok",
+      lignes: [{ libelle: LIBELLE_AUTRES, nombre: 4, estPage: false }],
+    });
+  });
+
+  it("rendez-vous : total de 1 ou 2 → « moins de 3 » et aucune répartition détaillée", async () => {
+    const { prisma } = base({
+      rdv: {
+        canaux: [{ canalArrivee: "google", _count: { _all: 2 } }],
+        pages: [{ pageArrivee: "/fr/a", _count: { _all: 2 } }],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    expect(r.rendezVous).toEqual({
+      statut: "ok",
+      total: "moins_de_3",
+      parCanal: { statut: "trop_peu" },
+      parPage: { statut: "trop_peu" },
+    });
   });
 
   it("table des rendez-vous illisible → indisponible, pas d'erreur", async () => {
@@ -282,10 +442,8 @@ describe("lireProspects", () => {
     expect(r.contacts).toEqual({
       statut: "ok",
       total: 13,
-      parType: [
-        { libelle: "Contact", nombre: "masque" },
-        { libelle: "Demande de devis", nombre: "moins_de_3" },
-      ],
+      // exemple du verdict : 12 + 1 → la déduction « devis = 1 » n'existe plus
+      parType: { statut: "trop_peu" },
     });
     expect(submission.groupBy.mock.calls[0]?.[0].by).toEqual(["type"]);
     expect(JSON.stringify(r)).not.toMatch(/@|email|contactName|companyName/i);
