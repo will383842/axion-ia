@@ -20,6 +20,7 @@ vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
 }));
 // Composants asynchrones (lecture base/Redis) : remplacés par des coquilles pour le rendu statique.
 vi.mock("../_v2/EquipeSeo", () => ({ EquipeSeo: () => <p>rapports-equipe</p> }));
+vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
 vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> }));
 vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
 
