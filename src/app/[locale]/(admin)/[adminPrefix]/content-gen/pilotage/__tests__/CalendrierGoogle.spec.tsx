@@ -41,7 +41,21 @@ describe("CalendrierGoogleBloc", () => {
     expect(h).toContain("relue le");
   });
 
-  it("une baisse avec cause s'intitule « Baisse expliquée »", () => {
+  it("une baisse qui croise une mise à jour de Google le dit ; un simple événement du site ne « l'explique » pas", () => {
+    const site = { genre: "site" as const, debut: "2026-12-01", fin: "2026-12-01", libelle: "x" };
+    const h = renderToStaticMarkup(
+      <CalendrierGoogleBloc
+        donnees={{
+          ...calendrier,
+          baisses: [{ ...calendrier.baisses[0]!, causes: [site] }],
+        }}
+      />,
+    );
+    expect(h).toContain("Baisse avec événement voisin");
+    expect(h).not.toContain("Baisse expliquée");
+  });
+
+  it("une baisse avec cause s'intitule « Baisse qui coïncide avec une mise à jour de Google »", () => {
     const h = renderToStaticMarkup(
       <CalendrierGoogleBloc
         donnees={{
@@ -50,7 +64,7 @@ describe("CalendrierGoogleBloc", () => {
         }}
       />,
     );
-    expect(h).toContain("Baisse expliquée");
+    expect(h).toContain("coïncide avec une mise à jour de Google");
   });
 
   it("source illisible : « indisponible », pas un zéro", () => {

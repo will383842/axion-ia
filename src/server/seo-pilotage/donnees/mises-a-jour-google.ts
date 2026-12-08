@@ -80,4 +80,59 @@ export const MISES_A_JOUR_GOOGLE: ReadonlyArray<MiseAJourGoogle> = [
     debut: "2025-08-26",
     fin: "2025-09-22",
   },
+  // Relevé du 2026-12-08 : dates du tableau d'état de la Recherche Google, recoupées avec la presse
+  // spécialisée (Search Engine Land / Search Engine Journal / Search Engine Roundtable). Les mises à
+  // jour « Discover » (février 2026) et toute entrée sans date confirmée sont VOLONTAIREMENT absentes.
+  {
+    id: "2025-12-fond",
+    nature: "fond",
+    libelle: "Mise à jour de fond de décembre 2025",
+    debut: "2025-12-11",
+    fin: "2025-12-29",
+  },
+  {
+    id: "2026-03-spam",
+    nature: "spam",
+    libelle: "Mise à jour contre le spam de mars 2026",
+    debut: "2026-03-24",
+    fin: "2026-03-25",
+  },
+  {
+    id: "2026-03-fond",
+    nature: "fond",
+    libelle: "Mise à jour de fond de mars 2026",
+    debut: "2026-03-27",
+    fin: "2026-04-08",
+  },
+  {
+    id: "2026-05-fond",
+    nature: "fond",
+    libelle: "Mise à jour de fond de mai 2026",
+    debut: "2026-05-21",
+    fin: "2026-06-02",
+  },
+  {
+    id: "2026-06-spam",
+    nature: "spam",
+    libelle: "Mise à jour contre le spam de juin 2026",
+    debut: "2026-06-24",
+    fin: "2026-06-26",
+  },
+  {
+    id: "2026-08-spam",
+    nature: "spam",
+    libelle: "Mise à jour contre le spam d'août 2026",
+    debut: "2026-08-18",
+    fin: "2026-08-21",
+  },
+  {
+    id: "2026-11-fond",
+    nature: "fond",
+    libelle: "Mise à jour de fond de novembre 2026",
+    debut: "2026-11-10",
+    fin: "2026-11-24",
+  },
 ];
+
+/** Écart toléré entre la fin de la dernière entrée et la dernière vérification (Google en publie plusieurs par an). */
+export const ECART_MAX_VERIFICATION_JOURS = 183;

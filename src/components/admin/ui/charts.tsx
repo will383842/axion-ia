@@ -309,7 +309,7 @@ export function AdminCourbe({
           const b = Math.max(a, Math.min(n - 1, r.fin ?? r.debut));
           // Hors de la courbe : rien à poser.
           if (r.debut > n - 1 || (r.fin ?? r.debut) < 0) return null;
-          const demi = (COURBE_X1 - COURBE_X0) / (n - 1) / 2;
+          const demi = (COURBE_X1 - COURBE_X0) / Math.max(1, n - 1) / 2;
           return (
             <g key={`${r.genre}-${r.libelle}-${i}`}>
               <title>{r.libelle}</title>
@@ -322,7 +322,8 @@ export function AdminCourbe({
                   fill: "var(--color-admin-fg)",
                   opacity: r.genre === "google" ? 0.12 : 0.05,
                   stroke: r.genre === "google" ? "none" : "var(--color-admin-fg-soft)",
-                  strokeDasharray: r.genre === "google" ? undefined : "4 3",
+                  strokeDasharray:
+                    r.genre === "google" ? undefined : r.genre === "indexation" ? "1 3" : "4 3",
                   strokeWidth: 1,
                 }}
               />

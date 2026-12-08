@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DERNIERE_VERIFICATION, MISES_A_JOUR_GOOGLE } from "../../donnees/mises-a-jour-google";
+import {
+  DERNIERE_VERIFICATION,
+  ECART_MAX_VERIFICATION_JOURS,
+  MISES_A_JOUR_GOOGLE,
+} from "../../donnees/mises-a-jour-google";
 import {
   detecterBaisses,
   evenementCoincide,
@@ -182,5 +186,19 @@ describe("lireCalendrierGoogle (lecture seule, source unique)", () => {
         maintenant,
       ),
     ).rejects.toThrow("panne");
+  });
+});
+
+describe("liste des mises à jour de Google : honnêteté de la date de relecture", () => {
+  it("« relue le … » ne dépasse pas de plus de 6 mois la fin de la dernière mise à jour listée", () => {
+    const derniere = MISES_A_JOUR_GOOGLE.map((m) => m.fin)
+      .sort()
+      .at(-1)!;
+    const ecart = (Date.parse(DERNIERE_VERIFICATION) - Date.parse(derniere)) / MS;
+    expect(ecart).toBeLessThanOrEqual(ECART_MAX_VERIFICATION_JOURS);
+  });
+  it("identifiants uniques, dates valides, début ≤ fin", () => {
+    expect(new Set(MISES_A_JOUR_GOOGLE.map((m) => m.id)).size).toBe(MISES_A_JOUR_GOOGLE.length);
+    for (const m of MISES_A_JOUR_GOOGLE) expect(m.debut <= m.fin).toBe(true);
   });
 });

@@ -95,7 +95,11 @@ export function CalendrierGoogleBloc({ donnees }: { readonly donnees: Calendrier
           {donnees.baisses.map((b) => (
             <li key={b.debut} className="text-sm">
               <strong>
-                {b.causes.length > 0 ? "Baisse expliquée" : "Baisse sans cause connue"}
+                {b.causes.some((c) => c.genre === "google")
+                  ? "Baisse qui coïncide avec une mise à jour de Google"
+                  : b.causes.length > 0
+                    ? "Baisse avec événement voisin"
+                    : "Baisse sans cause connue"}
               </strong>
               {" : "}
               {b.phrase}
