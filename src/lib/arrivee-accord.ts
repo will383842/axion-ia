@@ -5,7 +5,7 @@
  */
 import { COOKIE_ACCORD, COOKIE_PROVENANCE_REFUSEE } from "@/lib/arrivee-accord-cookies";
 import type { SuiviArrivee } from "@/server/calendly/choix-rendez-vous";
-import { PARAMS_SUIVI_CALENDLY } from "@/server/calendly/choix-rendez-vous";
+import { PARAMS_SUIVI_CALENDLY, provenanceEnBloc } from "@/server/calendly/choix-rendez-vous";
 
 type LecteurCookies = (nom: string) => string | undefined;
 
@@ -43,4 +43,17 @@ export async function provenanceAccepteeDuVisiteur(suivi: SuiviArrivee): Promise
   } catch {
     return false;
   }
+}
+
+/**
+ * La provenance en bloc qui part chez Calendly à la réservation directe : celle de l'URL ET celle du
+ * cookie `axion_utm` ne comptent que si le visiteur a accepté la provenance. Sans accord, aucun
+ * `utm_*` (seul `utmTerm`, la position du bouton, reste : ce n'est pas une UTM d'arrivée).
+ */
+export function provenanceDeLaReservation(
+  suivi: SuiviArrivee,
+  cookieUtm: Parameters<typeof provenanceEnBloc>[1],
+  acceptee: boolean,
+): ReturnType<typeof provenanceEnBloc> {
+  return provenanceEnBloc(suiviSelonAccord(suivi, acceptee) ?? suivi, acceptee ? cookieUtm : {});
 }

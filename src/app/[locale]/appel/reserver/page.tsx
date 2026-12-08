@@ -314,7 +314,7 @@ export default async function ReserverPage({ params, searchParams }: Props) {
             champsCaches={{
               ...(choixExplicite ? { [CHAMP_RDV]: choixExplicite } : {}),
               ...(depuis ? { [CHAMP_DEPUIS]: depuis } : {}),
-              ...suivi,
+              ...suiviSelonAccord(suivi, await provenanceAccepteeDuVisiteur(suivi)),
             }}
           />
         </div>

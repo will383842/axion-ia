@@ -117,7 +117,7 @@ describe("🔴 aucune page du parcours ne relit l'URL Calendly en direct", () =>
   it("le formulaire maison réserve le type choisi et envoie l'arrivée en bloc", () => {
     const actions = sansCommentaires(lire("src/app/[locale]/appel/reserver/actions.ts"));
     expect(actions).toContain("resoudreChoix(choix)");
-    expect(actions).toContain("...provenanceEnBloc(suivi, utm)");
+    expect(actions).toContain("...provenanceDeLaReservation(suivi, utm, provenanceOk)");
     const pageReserver = sansCommentaires(lire("src/app/[locale]/appel/reserver/page.tsx"));
     // Le type choisi décide aussi du masquage (la visio du Tour demande la ville).
     expect(pageReserver).toMatch(/resoudreEventTypePourReservation\(resolu\.url, \{/);
