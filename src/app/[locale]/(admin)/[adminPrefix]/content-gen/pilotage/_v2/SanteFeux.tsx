@@ -7,6 +7,7 @@ import { AdminCard } from "@/components/admin/ui";
 import { AdminFeu } from "@/components/admin/ui/AdminFeu";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import { construireAFaireMaintenant } from "@/server/seo-pilotage/lecture-unique/a-faire-maintenant";
+import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
 
 const LIEN =
@@ -28,17 +29,26 @@ export function dateParis(iso: string): string {
   return `${v("day")} ${v("month")} à ${v("hour")} h ${v("minute")}`;
 }
 
+const ETIQUETTES_NATURE = {
+  probleme: "Problème : ",
+  a_valider: "À valider : ",
+  opportunite: "Piste : ",
+} as const;
+
 export function SanteFeux({
   vue,
   base,
   maintenant,
+  opportunites,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
   /** ISO complet ; injecté pour des tests déterministes. */
   readonly maintenant: string;
+  /** Pages à pistes classées par valeur (G5) ; `null` = illisible, absent = non chargé. */
+  readonly opportunites?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
 }) {
-  const aFaire = construireAFaireMaintenant(vue);
+  const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
   const feux = construireFeuxSante(vue, maintenant);
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (
@@ -60,7 +70,7 @@ export function SanteFeux({
             {aFaire.lignes.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span>
-                  <strong>{l.nature === "probleme" ? "Problème : " : "À valider : "}</strong>
+                  <strong>{ETIQUETTES_NATURE[l.nature]}</strong>
                   {l.texte}
                 </span>
                 {l.lien ? (
@@ -80,6 +90,12 @@ export function SanteFeux({
         {aFaire.incomplet && aFaire.lignes.length > 0 ? (
           <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
             La liste des textes à valider n&apos;a pas pu être lue : elle peut être incomplète.
+          </p>
+        ) : null}
+        {aFaire.opportunitesIllisibles ? (
+          <p className="text-sm text-[color:var(--color-admin-warning-fg)]">
+            Les pistes d&apos;amélioration n&apos;ont pas pu être classées : elles ne sont pas
+            montrées ici (voir l&apos;onglet Équipe).
           </p>
         ) : null}
         {vue.nonVerifie.length > 0 ? (
