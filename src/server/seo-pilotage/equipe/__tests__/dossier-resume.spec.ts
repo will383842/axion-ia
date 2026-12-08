@@ -46,6 +46,7 @@ function dossierLeGrosPossible(): Dossier {
     },
     lectureManuelle: "indisponible",
     visitesIa: gros(100),
+    objectifs: "indisponible",
     tronque: false,
   };
 }
