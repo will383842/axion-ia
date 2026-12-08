@@ -114,6 +114,15 @@ describe("les pièces réellement jointes, lues dans la copie de l'e-mail", () =
   });
 });
 
+describe("la date vient d'un e-mail absent des envois partis de cette fiche", () => {
+  it("pas de lien « Voir l'e-mail » : emailLogId null, la date reste celle de la règle unique", async () => {
+    h.lignes.mockResolvedValue([dossier("autre", null, "2026-10-05T09:00:00Z")]);
+    h.dateEnvoi.mockResolvedValue(T("2026-11-20T09:00:00Z"));
+    const s = await lireSuiviEnvoiContrat(ID);
+    expect(s.envoiDossier).toEqual({ le: T("2026-11-20T09:00:00Z"), emailLogId: null });
+  });
+});
+
 describe("joursDuRappel", () => {
   it("lit le jour dans la clé d'envoi du rappel", () => {
     expect(joursDuRappel("apporteur-dossier-rappel-A1-L1-j3")).toBe(3);

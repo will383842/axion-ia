@@ -28,6 +28,13 @@ export interface GeneratorBaseInput {
   readonly anchorRegionSlug?: string;
   /** PH3b — Secteur INDUSTRIE (pain-matrix), injecté par une campagne pilote. */
   readonly targetSecteur?: string;
+  /** Identifiant d'un public de `kb/publics.ts` (guide de conviction seulement). */
+  readonly targetPublic?: string;
+  /** Contenus récents du même secteur (guide de conviction seulement). */
+  readonly contenusRecentsSecteur?: ReadonlyArray<{
+    readonly titre: string;
+    readonly tache?: string;
+  }>;
   /** PH3b — Verticale (ServiceSector) pour la pain-matrix + le benefit-judge. */
   readonly vertical?: string;
   readonly primaryKeyword?: string;
