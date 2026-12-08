@@ -6,7 +6,7 @@
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const d = vi.hoisted(() => ({
   ctor: vi.fn(),
@@ -16,6 +16,8 @@ const d = vi.hoisted(() => ({
   facturation: vi.fn(),
   quotidien: vi.fn(),
   archivage: vi.fn(),
+  sansNouvelles: vi.fn(),
+  retourSansNouvelles: vi.fn(),
   annuler: vi.fn(),
   envoyes: vi.fn(),
 }));
@@ -52,6 +54,11 @@ vi.mock("@/features/commercial-application/archivage-auto-apporteurs", () => ({
   archiverApporteursTermines: (...a: unknown[]) => d.archivage(...a),
 }));
 
+vi.mock("@/features/commercial-application/archivage-sans-nouvelles", () => ({
+  archiverSansNouvelles: (...a: unknown[]) => d.sansNouvelles(...a),
+  rouvrirSansNouvelles: (...a: unknown[]) => d.retourSansNouvelles(...a),
+}));
+
 vi.mock("@/features/apporteurs-reseau/passage-quotidien", () => ({
   passerFacturationApporteurs: (...a: unknown[]) => d.facturation(...a),
   passerReseauApporteurs: (...a: unknown[]) => d.quotidien(...a),
@@ -78,6 +85,16 @@ beforeEach(() => {
   d.quotidien.mockResolvedValue({ autofacturesEmises: 0, erreurs: 0 });
   d.facturation.mockClear();
   d.quotidien.mockClear();
+  d.sansNouvelles.mockReset();
+  d.sansNouvelles.mockResolvedValue({
+    personnesExaminees: 0,
+    personnesArchivees: 0,
+    archivees: 0,
+    abandonnees: 0,
+    ecrit: true,
+  });
+  d.retourSansNouvelles.mockReset();
+  d.retourSansNouvelles.mockResolvedValue({ rouvertes: 0, personnes: 0, ecrit: true });
   d.archivage.mockReset();
   d.archivage.mockResolvedValue({
     archivees: 0,
@@ -114,6 +131,74 @@ describe("🔴 l'archivage automatique des apporteurs (2026-10-07)", () => {
     // Les cas suivants comptent leurs appels sans remise à zéro.
     d.reponses.mockClear();
     d.relances.mockClear();
+  });
+});
+
+describe("🔴 l'archivage des « Sans nouvelles » (2026-12-08)", () => {
+  // Les cas suivants du fichier comptent leurs appels sans remise à zéro.
+  afterEach(() => {
+    d.reponses.mockClear();
+    d.relances.mockClear();
+    d.invitations.mockClear();
+  });
+
+  it("`reseau-quotidien` range les « Sans nouvelles » en écrivant, AVANT le réseau", async () => {
+    const ordre: string[] = [];
+    d.sansNouvelles.mockImplementation(async () => {
+      ordre.push("archivage");
+      return { personnesExaminees: 0, personnesArchivees: 0, archivees: 0, abandonnees: 0 };
+    });
+    d.quotidien.mockImplementation(async () => {
+      ordre.push("reseau");
+      return { autofacturesEmises: 0, erreurs: 0 };
+    });
+    await processeur()({ name: "reseau-quotidien", data: { type: "reseau-quotidien" } });
+    expect(d.sansNouvelles).toHaveBeenCalledWith({ appliquer: true });
+    expect(ordre).toEqual(["archivage", "reseau"]);
+  });
+
+  it("une panne de l'archivage n'empêche pas le passage du réseau", async () => {
+    d.sansNouvelles.mockRejectedValue(new Error("base lente"));
+    d.quotidien.mockClear();
+    await expect(
+      processeur()({ name: "reseau-quotidien", data: { type: "reseau-quotidien" } }),
+    ).resolves.toBeUndefined();
+    expect(d.quotidien).toHaveBeenCalledTimes(1);
+  });
+
+  it("`relance-invitation` ne range plus rien : il n'est plus au programme", async () => {
+    await processeur()({ name: "relance-invitation", data: { type: "relance-invitation" } });
+    expect(d.sansNouvelles).not.toHaveBeenCalled();
+  });
+
+  it("le job qui déclenche l'archivage figure dans le `programme` de queues.ts", () => {
+    const queues = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    const debut = queues.indexOf("const programme: Array<{");
+    const fin = queues.indexOf("const wanted = new Set(programme", debut);
+    expect(debut).toBeGreaterThan(0);
+    expect(fin).toBeGreaterThan(debut);
+    expect(queues.slice(debut, fin)).toMatch(/type: "reseau-quotidien" as const/);
+  });
+
+  it("`invitation-auto` rouvre les « Sans nouvelles » qui se sont manifestés, et n'en range aucun", async () => {
+    await processeur()({ name: "invitation-auto", data: { type: "invitation-auto" } });
+    expect(d.retourSansNouvelles).toHaveBeenCalledWith({ appliquer: true });
+    expect(d.sansNouvelles).not.toHaveBeenCalled();
+  });
+
+  it("une panne du retour ne fait pas échouer les invitations", async () => {
+    d.retourSansNouvelles.mockRejectedValue(new Error("base lente"));
+    d.invitations.mockClear();
+    await expect(
+      processeur()({ name: "invitation-auto", data: { type: "invitation-auto" } }),
+    ).resolves.toBeUndefined();
+    expect(d.invitations).toHaveBeenCalledTimes(1);
+  });
+
+  it("`reponses-entrantes` ne touche pas aux « Sans nouvelles »", async () => {
+    await processeur()({ name: "reponses-entrantes", data: { type: "reponses-entrantes" } });
+    expect(d.sansNouvelles).not.toHaveBeenCalled();
+    expect(d.retourSansNouvelles).not.toHaveBeenCalled();
   });
 });
 

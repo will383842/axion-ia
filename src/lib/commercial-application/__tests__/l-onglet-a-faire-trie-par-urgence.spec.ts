@@ -64,29 +64,23 @@ describe("l'onglet d'une étape", () => {
 });
 
 describe("l'onglet « À faire »", () => {
-  it("réunit à contresigner, contrat à envoyer, à noter, nouveaux, sans nouvelles — et rien d'autre", () => {
+  it("réunit à contresigner, contrat à envoyer, à noter, nouveaux — et rien d'autre", () => {
     const dedans = ONGLETS_CANDIDATS.map((o) => o.onglet)
       .filter((o): o is OngletEtape => o !== "a-faire")
       .filter((o) => appartientALOnglet("a-faire", o));
     expect(dedans.sort()).toEqual(
-      ["a-contresigner", "a-noter", "contrat-a-envoyer", "nouveaux", "sans-nouvelles"].sort(),
+      ["a-contresigner", "a-noter", "contrat-a-envoyer", "nouveaux"].sort(),
     );
   });
 
-  it("classe l'urgence : à contresigner > contrat à envoyer > à noter > nouveaux > sans nouvelles", () => {
-    const ordre: OngletEtape[] = [
-      "a-contresigner",
-      "contrat-a-envoyer",
-      "a-noter",
-      "nouveaux",
-      "sans-nouvelles",
-    ];
-    expect(ordre.map(rangUrgence)).toEqual([0, 1, 2, 3, 4]);
+  it("classe l'urgence : à contresigner > contrat à envoyer > à noter > nouveaux", () => {
+    const ordre: OngletEtape[] = ["a-contresigner", "contrat-a-envoyer", "a-noter", "nouveaux"];
+    expect(ordre.map(rangUrgence)).toEqual([0, 1, 2, 3]);
+    expect(rangUrgence("sans-nouvelles")).toBeNull();
   });
 
   it("trie par rang puis le plus ancien d'abord", () => {
     const lignes = [
-      { id: "sn", onglet: "sans-nouvelles" as const, depuis: jours(40) },
       { id: "n-recent", onglet: "nouveaux" as const, depuis: jours(1) },
       { id: "c-recent", onglet: "contrat-a-envoyer" as const, depuis: jours(2) },
       { id: "c-ancien", onglet: "contrat-a-envoyer" as const, depuis: jours(9) },
@@ -101,7 +95,6 @@ describe("l'onglet « À faire »", () => {
       "note",
       "n-ancien",
       "n-recent",
-      "sn",
     ]);
   });
 
