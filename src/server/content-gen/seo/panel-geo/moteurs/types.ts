@@ -1,7 +1,8 @@
 /**
  * Moteurs externes du panel GEO (lot 18). Un moteur = une API de recherche + réponse, interrogée en
- * `fetch` natif (aucune dépendance). Il ne rend QUE les URL citées, le nombre de recherches et le coût :
- * jamais le texte de la réponse. Aucune clé n'apparaît dans une erreur.
+ * `fetch` natif (aucune dépendance). Il rend les URL citées, le nombre de recherches, le coût et (G8) le
+ * texte de la réponse, que la tâche ne GARDE que si la liste de concurrents est validée. Aucune clé
+ * n'apparaît dans une erreur.
  */
 export type Fetcher = typeof fetch;
 
@@ -11,6 +12,8 @@ export interface ReponseMoteur {
   readonly nbRecherches: number;
   readonly coutUsd: number;
   readonly tokens: { readonly input: number; readonly output: number };
+  /** Texte de la réponse (G8) ; absent si le moteur n'en a rendu aucun. */
+  readonly texte?: string;
 }
 
 export interface MoteurExterne {

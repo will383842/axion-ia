@@ -1,7 +1,8 @@
 /**
  * Panel GEO (P11) : chaque jour ouvré, 3 questions de la liste VALIDÉE sont posées à Claude
  * (Sonnet 5.5 + `web_search`, `max_uses: 2`, sortie ≈ 1 000 jetons, `user_location` France). On garde
- * les URL et domaines cités, la présence et le rang d'axion-ia.com ; JAMAIS le texte de la réponse.
+ * les URL et domaines cités, la présence et le rang d'axion-ia.com. Le texte de la réponse n'est gardé
+ * (G8, `concurrents.ts`) QUE si Will a validé une liste de concurrents dans la console : sinon JAMAIS.
  *
  * ÉTEINT par défaut, à trois verrous : `CONTENT_PILOTAGE_SEO` (worker), clé `geo_panel`
  * `{ actif: true }` de `la table de réglages du contenu`, et une liste de questions validée par Will
@@ -24,6 +25,9 @@ import { assertPlafondsClaude, interrupteurBlogClaude, MODELES } from "../../pro
 import { BlogClaudeRefusError, solderReservation } from "../../providers/blog-claude-ledger";
 import { creerJobPorteur, type JobPorteur } from "../../providers/job-porteur";
 import type { GenerationRequest } from "../../providers/IProvider";
+import { DOMAINE_SITE } from "./domaine-site";
+import { construireReponseGardee } from "./concurrents";
+import { garderReponse, lireConfig } from "./stockage-concurrents";
 import { moteursExternes, type MoteurExterne } from "./moteurs";
 import { listeValidee, type QuestionPanel } from "./panel-questions";
 
@@ -33,7 +37,7 @@ export const MOTEUR_PANEL = "claude-web-search";
 export const QUESTIONS_PAR_JOUR = 3;
 export const MAX_RECHERCHES_PANEL = 2;
 export const MAX_TOKENS_PANEL = 1000;
-export const DOMAINE_SITE = "axion-ia.com";
+export { DOMAINE_SITE };
 const MAX_URLS = 15;
 const MAX_DOMAINES = 15;
 /** Plafond de coût d'UNE passe (3 questions) sur le job porteur, en dollars. */
@@ -158,6 +162,8 @@ export interface DepsPanel {
 export interface ReponsePanel extends AnalysePanel {
   readonly nbRecherches: number;
   readonly coutUsd: number;
+  /** G8 : texte de la réponse ; gardé SEULEMENT si la liste de concurrents est validée (voir `concurrents.ts`). */
+  readonly texte?: string;
 }
 
 export async function poserQuestion(
@@ -234,7 +240,17 @@ export async function poserQuestion(
   if (erreurs > 0 && sources.size === 0) throw new Error("Recherche web indisponible");
   // On mesure la CITATION (liens des blocs de texte de la réponse), pas la simple présence dans les
   // résultats de recherche. Sans citation, la liste est vide : présente = false.
-  return { ...analyserSources(urlsCitees(rep)), nbRecherches, coutUsd };
+  const texte = rep.content
+    .filter((b) => b.type === "text" && typeof b.text === "string")
+    .map((b) => b.text as string)
+    .join("\n")
+    .trim();
+  return {
+    ...analyserSources(urlsCitees(rep)),
+    nbRecherches,
+    coutUsd,
+    ...(texte ? { texte } : {}),
+  };
 }
 
 /**
@@ -264,7 +280,12 @@ export async function poserQuestionExterne(
   );
   const rep = await moteur.interroger(question.texte);
   await solder(accord.reservation.id, rep.coutUsd, rep.tokens);
-  return { ...analyserSources(rep.urls), nbRecherches: rep.nbRecherches, coutUsd: rep.coutUsd };
+  return {
+    ...analyserSources(rep.urls),
+    nbRecherches: rep.nbRecherches,
+    coutUsd: rep.coutUsd,
+    ...(rep.texte ? { texte: rep.texte } : {}),
+  };
 }
 
 // ── Tâche `panel-geo` ─────────────────────────────────────────────────────────
@@ -329,6 +350,9 @@ export async function tachePanelGeo(
     })),
   ];
 
+  // G8 : sans liste de concurrents validée en console, le texte des réponses n'est jamais gardé.
+  const concurrents = await lireConfig(prisma).catch(() => null);
+
   const date = new Date(`${jour}T00:00:00Z`);
   const existantes = await prisma.geoPanelReponse.findMany({
     where: { date, version: liste.version, moteur: { in: moteurs.map((m) => m.id) } },
@@ -380,6 +404,21 @@ export async function tachePanelGeo(
           },
         });
         posees += 1;
+        if (concurrents?.actif && r.texte) {
+          // Garder la réponse ne doit jamais coûter la mesure : une panne ici est sans conséquence.
+          await garderReponse(
+            prisma,
+            construireReponseGardee({
+              date: jour,
+              questionId: q.id,
+              moteur: moteur.id,
+              question: q.texte,
+              texte: r.texte,
+              urls: r.urls,
+              config: concurrents,
+            }),
+          ).catch(() => undefined);
+        }
       } catch (err) {
         if (err instanceof BlogClaudeRefusError) {
           // La porte de coût est commune : un refus arrête TOUTE la passe, jamais de repli.
