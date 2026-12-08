@@ -9,14 +9,13 @@ const CLASSES = ["m1", "m2", "m3"] as const;
 
 export function TravailEquipe() {
   const mots = HUB_TRAVAIL_ETAPES.map((e) => e.titre);
-  const phrase = `${mots.join(", ")}.`;
   return (
     <div className="meth" data-travail-equipe>
       <div className="w">
         <h2 className="sr-only">{HUB_TRAVAIL_TITRE}</h2>
-        <p aria-label={phrase}>
+        <p>
           {mots.map((m, i) => (
-            <span key={m} className={`mt ${CLASSES[i % 3]}`} aria-hidden="true">
+            <span key={m} className={`mt ${CLASSES[i % 3]}`}>
               {i < mots.length - 1 ? `${m},` : `${m}.`}
               {i < mots.length - 1 ? " " : ""}
             </span>

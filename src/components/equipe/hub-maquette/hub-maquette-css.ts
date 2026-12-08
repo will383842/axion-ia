@@ -32,7 +32,7 @@ export const CSS_HUB = `.hubm {
   );
   --soleil: radial-gradient(
     circle at 35% 35%,
-    var(--color-hm-f5b08f) 0%,
+    var(--color-hm-peche-chaude) 0%,
     var(--color-terracotta-on-mocha) 38%,
     var(--color-terracotta) 72%
   );
