@@ -21,6 +21,9 @@ import { Coquille, EcranInvalide } from "../../Coquille";
 import { validerApercuAction } from "../actions-v2";
 import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
 
+// Les liens `@/i18n/navigation` n'ont besoin que du contexte ; `common` suffit aux composants du gabarit.
+const NAMESPACES_APERCU = ["_", "common"] as const;
+
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
@@ -60,7 +63,11 @@ export default async function ApercuMaPage({
   if (!apercu) redirect(`${base}/ma-page`);
   // Hors `[locale]/` : le proxy ne pose pas la langue ; les composants du gabarit (liens `@/i18n/navigation`)
   // ont besoin du contexte `next-intl`, sinon « No intl context found » (écran « Un souci est survenu »).
-  const messages = await getMessages({ locale: "fr" });
+  // Seuls les espaces de noms utiles (comme `messagesClient()` du layout `[locale]`) : pas tout fr.json (~37 Ko).
+  const tous = (await getMessages({ locale: "fr" })) as Record<string, unknown>;
+  const messages = Object.fromEntries(
+    NAMESPACES_APERCU.filter((ns) => ns in tous).map((ns) => [ns, tous[ns]]),
+  );
 
   return (
     <main className="mx-auto w-full max-w-[1100px] px-4 py-4">

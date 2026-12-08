@@ -1,4 +1,5 @@
 // Écran d'attente, aperçu prêt ou de repli, page d'aperçu réelle (B2c1). Prisma et lectures simulés.
+import { useLocale } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -19,7 +20,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 // Hors `[locale]/` la page fournit elle-même le contexte next-intl (messages lus côté serveur).
-vi.mock("next-intl/server", () => ({ getMessages: async () => ({}) }));
+vi.mock("next-intl/server", () => ({
+  getMessages: async () => ({ common: { a: "b" }, home: { gros: "x" } }),
+}));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   useRouter: () => ({ refresh: () => undefined }),
@@ -47,7 +50,7 @@ vi.mock("@/components/equipe/ProfilCollaborateur", async () => {
       fiche: Parameters<typeof PortraitCollaborateur>[0]["fiche"];
       contenu: { v2?: unknown };
     }) => (
-      <div>
+      <div data-locale={useLocale()}>
         <PortraitCollaborateur fiche={fiche} />
         <p data-contenu>{JSON.stringify(contenu.v2)}</p>
       </div>
@@ -213,6 +216,18 @@ describe("écrans de « Ma page » après « Préparer ma page »", () => {
     expect(html).toContain("Merci. Votre page est chez Axion-IA.com.");
     expect(html).toContain("Revoir l&#x27;aperçu");
     expect(html).not.toContain(esc(T.envoyer));
+  });
+});
+
+describe("aperçu réel : contexte next-intl", () => {
+  it("le gabarit se rend sans « No intl context found » (le fournisseur est posé par la page)", async () => {
+    // Le gabarit simulé lit le contexte comme les vrais composants (liens `@/i18n/navigation`).
+    await expect(rendreApercu()).resolves.toContain('data-locale="fr"');
+  });
+
+  it("ne passe au fournisseur que les espaces de noms utiles", async () => {
+    const html = await rendreApercu();
+    expect(html).not.toContain("gros");
   });
 });
 
