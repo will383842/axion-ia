@@ -279,70 +279,6 @@ export function precisionEtapeSuivi(e: EtapeSuivi): string | null {
   return e.type === "candidat" && e.motif ? LIBELLE_MOTIF[e.motif] : null;
 }
 
-// ── Les groupes d'étapes : les onglets de la liste (« qui est où ») ─────────
-
-export type GroupeEtape =
-  | "a-envoyer"
-  | "echanges-a-venir"
-  | "a-noter"
-  | "signature-attendue"
-  | "a-contresigner"
-  | "signes"
-  | "avant-echange"
-  | "clos";
-
-/** L'ordre des onglets, et leur libellé. « À envoyer » vient en premier : c'est ce qu'on ne doit jamais oublier. */
-export const GROUPES_ETAPE: ReadonlyArray<{
-  readonly groupe: GroupeEtape;
-  readonly libelle: string;
-}> = [
-  { groupe: "a-envoyer", libelle: "À envoyer : contrat" },
-  { groupe: "echanges-a-venir", libelle: "Échanges à venir" },
-  { groupe: "a-noter", libelle: "Échanges à noter" },
-  { groupe: "signature-attendue", libelle: "Signature attendue" },
-  { groupe: "a-contresigner", libelle: "À contresigner" },
-  { groupe: "signes", libelle: "Signés" },
-  { groupe: "avant-echange", libelle: "Avant l'échange" },
-  { groupe: "clos", libelle: "Clos" },
-];
-
-/** Le groupe d'une étape. Le `switch` est exhaustif : une étape ajoutée sans groupe ne compile pas. */
-export function groupeEtape(e: EtapeSuivi): GroupeEtape {
-  switch (e.type) {
-    case "retenu-sans-contrat":
-    case "retenu":
-      return "a-envoyer";
-    case "echange-reserve":
-      return "echanges-a-venir";
-    // Un report n'a pas encore de nouveau créneau : c'est une action à faire.
-    case "echange-reporte":
-    case "echange-fait":
-    case "absent":
-      return "a-noter";
-    case "contrat-envoye":
-    case "dossier-a-completer":
-      return "signature-attendue";
-    case "dossier-signe":
-      return "a-contresigner";
-    case "contrat-contresigne":
-      return "signes";
-    case "candidat":
-    case "lien-envoye":
-      return "avant-echange";
-    case "non-retenu":
-    case "dossier-refuse":
-    case "contrat-termine":
-    case "sans-suite":
-      return "clos";
-  }
-}
-
-/** Le groupe demandé par `?etape=` ; une valeur absente ou inconnue : `null` (tous). */
-export function lireGroupeEtape(sp: Record<string, string | undefined>): GroupeEtape | null {
-  const v = sp["etape"];
-  return GROUPES_ETAPE.find((g) => g.groupe === v)?.groupe ?? null;
-}
-
 /** Un clic sur l'étape ouvre le dossier apporteur s'il existe, sinon la fiche. */
 export function lienEtapeSuivi(
   d: DonneesEtapeSuivi,
@@ -353,9 +289,12 @@ export function lienEtapeSuivi(
 
 // ── L'archivage automatique ─────────────────────────────────────────────
 
-export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu";
+export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu" | "sans-nouvelles";
 
-/** Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules. */
+/**
+ * Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules.
+ * (« sans-nouvelles » vient d'une durée, pas d'une étape : voir `sans-nouvelles-archivage.ts`.)
+ */
 export function motifArchivageAuto(e: EtapeSuivi): MotifArchivageAuto | null {
   if (e.type === "contrat-contresigne") return "contrat-contresigne";
   if (e.type === "non-retenu") return "non-retenu";
@@ -388,15 +327,28 @@ export const MARQUE_ARCHIVAGE_AUTO_STATUT = "archivageAutoStatutAvant";
  */
 export const PREFIXE_RAPPEL_DOSSIER = "apporteur-dossier-rappel-";
 
-/** Cette ligne peut-elle être archivée automatiquement ? */
-export function doitArchiverAutomatiquement(l: {
-  readonly archivedAt: Date | null;
-  readonly deletedAt: Date | null;
-  readonly status: string;
-  readonly details: unknown;
-}): boolean {
+/**
+ * Cette ligne peut-elle être archivée automatiquement ?
+ *
+ * `ignorerSansNouvelles` : le chemin « contrat contresigné / non retenu » passe `true`.
+ * Une marque `sans-nouvelles` laissée par un désarchivage manuel n'y compte pas — la
+ * règle « rouverte à la main ⇒ plus jamais rangée » ne vaut que pour le rangement
+ * « sans nouvelles » lui-même (qui, lui, ne passe pas l'option).
+ */
+export function doitArchiverAutomatiquement(
+  l: {
+    readonly archivedAt: Date | null;
+    readonly deletedAt: Date | null;
+    readonly status: string;
+    readonly details: unknown;
+  },
+  opts: { readonly ignorerSansNouvelles?: boolean } = {},
+): boolean {
   if (l.archivedAt !== null || l.deletedAt !== null || l.status === "archived") return false;
   if (!estApporteur(l.details)) return false;
   const details = l.details as Record<string, unknown>;
-  return details[MARQUE_ARCHIVAGE_AUTO] === undefined;
+  if (details[MARQUE_ARCHIVAGE_AUTO] === undefined) return true;
+  return (
+    opts.ignorerSansNouvelles === true && details[MARQUE_ARCHIVAGE_AUTO_MOTIF] === "sans-nouvelles"
+  );
 }

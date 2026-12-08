@@ -38,6 +38,9 @@
 // les canaux de `src/server/notifications/`. Le proxy `@/env` refuse
 // d'être touché hors contexte serveur strict, ce qui casserait les tests de la
 // route de capture ; la variable reste déclarée et validée dans `src/env.ts`.
+
+import { nomDeLInvite } from "@/lib/calendly/nom-invite";
+
 const CALENDLY_API_BASE = "https://api.calendly.com";
 /** L'appel est déclenché dans le chemin d'une balise POST navigateur : on ne
  *  bloque jamais plus de 5 s, quitte à laisser la ligne non enrichie. */
@@ -338,7 +341,8 @@ export async function fetchCalendlyInvitee(
   return {
     ok: true,
     data: {
-      inviteeName: stringOrNull(invitee["name"], 255),
+      // Prénom + nom (types à deux champs), sinon `name` : `nomDeLInvite` (audit PR 3285).
+      inviteeName: stringOrNull(nomDeLInvite(invitee), 255),
       inviteeEmail: stringOrNull(invitee["email"], 255),
       inviteePhone: extractPhone(
         invitee["questions_and_answers"],

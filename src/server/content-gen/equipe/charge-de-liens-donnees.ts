@@ -12,6 +12,7 @@
  * le dépôt) : le contrôle d'opposition est prêt, mais exercé seulement par les tests.
  */
 
+import { lireDepensesUsd } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { prisma } from "@/lib/prisma";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
 import { ficheLocale } from "@/content/villes/fiches-locales";
@@ -89,8 +90,7 @@ export async function estOppose(email: string): Promise<boolean> {
 }
 
 export async function coutDejaEngage(jobId: string): Promise<number> {
-  const r = await prisma.costLedger.aggregate({ where: { jobId }, _sum: { costUsd: true } });
-  return Number(r._sum.costUsd ?? 0);
+  return lireDepensesUsd(prisma, { jobId });
 }
 
 function lireEntree(json: unknown): EntreeChargeLiens | null {

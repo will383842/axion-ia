@@ -31,11 +31,21 @@ import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
+import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { SanteFeux } from "./SanteFeux";
+import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { Prospects } from "./Prospects";
+import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { RequeteProspect } from "./RequeteProspect";
+import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
+import { Depenses, type DonneesDepenses } from "./Depenses";
+import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -432,6 +442,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   annule: "Modification annulée : l'ancien texte est remis.",
   introuvable: "Proposition introuvable.",
   lecture_deposee: "Lecture mensuelle déposée.",
+  import_fait: "Export importé.",
+  import_deja: "Cet export a déjà été importé : rien n'a changé.",
+  import_refuse:
+    "Export refusé, rien n'a été écrit : fichier .zip ou .csv de 2 Mo au plus, aperçu ou motif de la Search Console, 1 000 adresses au plus.",
+  import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
+  import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
@@ -457,6 +473,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
 };
 
 interface Props {
+  /** Dépenses réservées aux administrateurs : faux pour un éditeur. */
+  readonly voitLArgent?: boolean;
   readonly modele: ModelePilotage;
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
@@ -471,8 +489,22 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
+  readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
+  /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
+  readonly prospects?: ProspectsEcran | null | undefined;
+  /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
+  readonly prospectsAutorise?: boolean | undefined;
+  /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
+  readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Dépenses » : instant de la lecture (ISO). */
+  readonly depensesLueLe?: string | undefined;
+  /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
+  readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
+  /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
+  readonly iaBing?: DonneesIaBing | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -526,7 +558,15 @@ export function PilotageV2({
   aujourdhui = null,
   verifications = [],
   audience,
+  prospects = null,
+  prospectsAutorise = false,
+  depenses,
+  depensesLueLe,
   indexNowConfigure = false,
+  iaBing = null,
+  requeteProspect = null,
+  opportunitesValeur,
+  voitLArgent = false,
   resultat,
   adminPrefix,
   onglet,
@@ -543,6 +583,9 @@ export function PilotageV2({
   // les visites d'IA et IndexNow n'en dépendent pas et restent visibles s'il est éteint.
   const m = modele.etat === "actif" ? modele : null;
   const etat = m ? ETATS_SOURCE[m.source.etat] : null;
+  // `new Date()` au rendu : sûr tant que `page.tsx` reste `force-dynamic` (il l'est). Si la page devenait
+  // mise en cache, passer l'heure en prop depuis le serveur, sinon les périmés seraient figés.
+  const maintenantIso = new Date().toISOString();
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -588,7 +631,15 @@ export function PilotageV2({
             {aujourdhui === null ? (
               <Indisponible quoi="Le résumé du jour" />
             ) : (
-              <Aujourdhui vue={aujourdhui} base={base} />
+              <>
+                <SanteFeux
+                  vue={aujourdhui}
+                  base={base}
+                  maintenant={maintenantIso}
+                  opportunites={opportunitesValeur}
+                />
+                <Aujourdhui vue={aujourdhui} base={base} listes={false} />
+              </>
             )}
           </Section>
           <VerificationsMoteurs verifications={verifications} />
@@ -600,7 +651,14 @@ export function PilotageV2({
       {actif === "prospects" ? (
         <div className="space-y-8">
           {audience ? <AudienceSite audience={audience} /> : null}
-          <BientotDisponible titre="Les prospects venus des recherches" />
+          {prospectsAutorise ? (
+            <Prospects donnees={prospects} />
+          ) : (
+            <AdminEmptyState
+              title="Réservé aux administrateurs"
+              description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
+            />
+          )}
         </div>
       ) : null}
       {actif === "google" && !m ? <SuiviEteint /> : null}
@@ -615,8 +673,20 @@ export function PilotageV2({
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} />
           </Section>
+          <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
+            {prospectsAutorise ? (
+              <RequeteProspect donnees={requeteProspect} />
+            ) : (
+              <AdminEmptyState
+                title="Réservé aux administrateurs"
+                description="Les recherches qui amènent des demandes de contact ne sont visibles que par les administrateurs."
+              />
+            )}
+          </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
+            <ImportGsc autorise={prospectsAutorise} />
           </Section>
         </div>
       ) : null}
@@ -627,7 +697,16 @@ export function PilotageV2({
             <MoteursIa />
           </Section>
           <VisitesIA />
-          <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          <Section id="sec-robots" titre="Robots d'IA">
+            <RobotsIaBloc donnees={iaBing?.robots ?? null} />
+          </Section>
+          <Section id="sec-bing" titre="Bing">
+            <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-indexnow" titre="IndexNow">
+            <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />
+            <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          </Section>
         </div>
       ) : null}
       {actif === "equipe" && !m ? <SuiviEteint /> : null}
@@ -644,11 +723,17 @@ export function PilotageV2({
             <EnMesure lignes={decisions?.enMesure ?? null} />
           </Section>
           <Section id="sec-rapports" titre="Rapports de l'équipe">
-            <EquipeSeo />
+            <EquipeSeo voitLArgent={voitLArgent} />
           </Section>
         </div>
       ) : null}
-      {actif === "depenses" ? <BientotDisponible titre="Les dépenses" /> : null}
+      {actif === "depenses" ? (
+        depenses === undefined ? (
+          <Indisponible quoi="Les dépenses" />
+        ) : (
+          <Depenses donnees={depenses} lueLe={depensesLueLe ?? new Date().toISOString()} />
+        )
+      ) : null}
     </AdminPageShell>
   );
 }

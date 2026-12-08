@@ -16,6 +16,7 @@ import {
   PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_STATS_EXPLORATION_GSC,
+  PATTERN_SEO_SONDEUR_ROBOTS,
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
@@ -2071,6 +2072,12 @@ export async function bootRepeatableJobs(): Promise<void> {
       {
         tache: "stats-exploration-gsc",
         pattern: PATTERN_SEO_STATS_EXPLORATION_GSC,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
+      // H8 : à la FIN, avant les alertes qui la lisent. Éteint par `EXPLORATION_SONDEUR_ROBOTS_ENABLED`.
+      {
+        tache: "sondeur-robots",
+        pattern: PATTERN_SEO_SONDEUR_ROBOTS,
         tz: FUSEAU_SEO_PILOTAGE,
       },
       // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.

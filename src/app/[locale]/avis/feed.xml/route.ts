@@ -1,6 +1,7 @@
 // Flux RSS 2.0 des avis clients publiés (syndication + découverte IA/agrégateurs).
 // DB-driven → force-dynamic (jamais figé sur le build stub).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { datePublicationAffichee } from "@/lib/reviews/dates";
 import { routing } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
@@ -25,7 +26,7 @@ interface RouteContext {
   params: Promise<{ locale: string }>;
 }
 
-export async function GET(_req: Request, { params }: RouteContext): Promise<Response> {
+export async function GET(req: Request, { params }: RouteContext): Promise<Response> {
   // Règle automatique (src/content/preuves-sociales.ts) : pas de flux sans avis publié.
   if (!(await avisPublies())) return new Response("Not found", { status: 404 });
   const { locale } = await params;
@@ -68,7 +69,8 @@ ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",

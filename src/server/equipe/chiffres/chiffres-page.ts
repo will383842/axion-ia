@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { normaliserChemin } from "@/server/seo-pilotage/donnees/chemins";
 import { interrupteurEquipeActif, CLES_EQUIPE } from "@/server/equipe/interrupteurs";
 
+import { lireSommeClicsGoogle } from "@/server/seo-pilotage/lecture-unique/clics-google";
 import { lireVisitesPage, type VisitesPage } from "./plausible-page";
 
 export const JOURS_CHIFFRES = 28;
@@ -48,16 +49,12 @@ export async function lireChiffresPage(
     lireVisitesPage(`/fr/equipe/${slug}`, opts.env ?? process.env),
     (async (): Promise<SourceGoogle> => {
       try {
-        const r = await db.gscPageJour.aggregate({
-          where: { chemin, typeRecherche: "web", date: { gte: debut } },
-          _sum: { clics: true, impressions: true, positionSum: true },
-        });
-        const impressions = r._sum.impressions ?? 0;
+        const r = await lireSommeClicsGoogle(db, { chemin, debut });
         return {
           statut: "ok",
-          clics: r._sum.clics ?? 0,
-          impressions,
-          position: positionMoyenne(r._sum.positionSum ?? 0, impressions),
+          clics: r.clics,
+          impressions: r.impressions,
+          position: positionMoyenne(r.positionSum, r.impressions),
         };
       } catch {
         return { statut: "indisponible" };

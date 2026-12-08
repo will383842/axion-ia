@@ -42,6 +42,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
@@ -321,7 +322,7 @@ Provider: Axion-IA (France, EU)
 `;
 }
 
-export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response> {
+export async function GET(req: NextRequest, ctx: RouteParams): Promise<Response> {
   const { type, slug } = await ctx.params;
 
   if (!ALLOWED_TYPES.has(type)) {
@@ -343,7 +344,11 @@ export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response
       });
     }
     const body = buildMarkdown(content, slug, type);
-    return new Response(body, {
+    // H6 : ETag (empreinte du corps servi) → 304 pour Googlebot et pour la revalidation de
+    // Cloudflare. Last-Modified est publié mais NON honoré seul : `updatedAt` retombe parfois sur
+    // une date éditoriale de repli, et le corps dépend de prix résolus à la volée.
+    return reponseConditionnelle(req, body, {
+      modifieeLe: content.updatedAt,
       headers: {
         "Content-Type": "text/markdown; charset=utf-8",
         "Cache-Control":

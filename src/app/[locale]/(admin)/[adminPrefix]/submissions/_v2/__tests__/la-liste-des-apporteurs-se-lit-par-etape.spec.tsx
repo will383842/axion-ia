@@ -13,9 +13,32 @@ vi.mock("@/features/admin-submissions/actions", () => ({
 vi.mock("@/components/admin/contacts/AnnonceContratListe", () => ({
   AnnonceContratListe: () => null,
 }));
+vi.mock("@/features/commercial-application/invitation-apporteur", () => ({
+  lireSuiviInvitationListe: () => Promise.resolve(new Map()),
+}));
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+vi.mock("@/components/admin/contacts/CreerFicheEtContrat", () => ({
+  CreerFicheEtContrat: ({
+    calendlyEventId,
+    peutEnvoyer,
+  }: {
+    calendlyEventId: string;
+    peutEnvoyer: boolean;
+  }) =>
+    peutEnvoyer ? (
+      <button type="button">Créer la fiche et préparer le contrat ({calendlyEventId})</button>
+    ) : null,
+}));
+vi.mock("../../SubmissionFilters", () => ({ SubmissionFilters: () => null }));
+vi.mock("../SubmissionRowActions", () => ({ SubmissionRowActions: () => null }));
+vi.mock("@/components/admin/accuse/AccuseReceptionAuto", () => ({ MentionAccuse: () => null }));
 vi.mock(
   "@/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/MenuLigneCandidat",
   () => ({ MenuLigneCandidat: () => <span data-testid="menu" /> }),
+);
+vi.mock(
+  "@/app/[locale]/(admin)/[adminPrefix]/contacts/commercial/_liste/SelectionCandidats",
+  () => ({ SelectionCandidats: ({ children }: { children: React.ReactNode }) => <>{children}</> }),
 );
 vi.mock("@/components/admin/contacts/BoutonContratLigne", () => ({
   BoutonContratLigne: ({ calendlyEventId }: { calendlyEventId: string }) => (
@@ -89,6 +112,7 @@ function resultat(over: Record<string, unknown> = {}) {
     invitations: new Map([["p1", retenuSansContrat]]),
     dossiers: new Map(),
     motifs: new Map(),
+    retenusSansFiche: [] as Array<Record<string, unknown>>,
     etapeDe: new Map([["p1", etape]]),
     ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
     ...over,
@@ -249,5 +273,46 @@ describe("la ligne", () => {
     const ligneP1 = screen.getByRole("link", { name: "Jeanne Martin" }).closest("tr")!;
     expect(within(ligneP1).getByRole("button", { name: /^Message de/ })).toBeTruthy();
     expect(within(ligneP1).getAllByTestId("menu")).toHaveLength(1);
+  });
+});
+
+describe("« Retenus sans fiche » (onglet À envoyer)", () => {
+  const retenu = {
+    eventId: "evt_77",
+    nomAffiche: "ANDELE",
+    debut: new Date("2026-12-01T10:00:00Z"),
+    retenuLe: new Date("2026-12-02T10:00:00Z"),
+    source: "api_poll",
+  };
+
+  it("sur l'onglet « À envoyer » : le bloc, le lien vers le rendez-vous et le bouton de création", async () => {
+    lecture.mockResolvedValue({ ...resultat({ "a-envoyer": 1 }), retenusSansFiche: [retenu] });
+    await rendre({ sp: { onglet: "contrat-a-envoyer" }, peutEnvoyerContrat: true });
+    expect(screen.getByRole("heading", { name: /Retenus sans fiche \(1\)/ })).toBeTruthy();
+    expect(screen.getByText("ANDELE")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Voir le rendez-vous/ }).getAttribute("href")).toBe(
+      "/fr/admin/contacts/appels/evt_77",
+    );
+    expect(
+      screen.getByRole("button", { name: /Créer la fiche et préparer le contrat \(evt_77\)/ }),
+    ).toBeTruthy();
+  });
+
+  it("sans le droit d'engager : le bloc se lit, mais aucun bouton", async () => {
+    lecture.mockResolvedValue({ ...resultat({ "a-envoyer": 1 }), retenusSansFiche: [retenu] });
+    await rendre({ sp: { onglet: "contrat-a-envoyer" }, peutEnvoyerContrat: false });
+    expect(screen.getByTestId("retenus-sans-fiche")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Créer la fiche/ })).toBeNull();
+  });
+
+  it("hors de l'onglet « À envoyer » : aucun bloc", async () => {
+    lecture.mockResolvedValue({ ...resultat(), retenusSansFiche: [retenu] });
+    await rendre({ sp: { onglet: "signes" } });
+    expect(screen.queryByTestId("retenus-sans-fiche")).toBeNull();
+  });
+
+  it("aucun retenu sans fiche : aucun bloc", async () => {
+    await rendre({ sp: { onglet: "contrat-a-envoyer" } });
+    expect(screen.queryByTestId("retenus-sans-fiche")).toBeNull();
   });
 });

@@ -1,15 +1,13 @@
-// Les onglets d'une liste de messages (Actifs / Archivés / Corbeille), et ceux
-// de la liste des apporteurs (2026-10-07, demande de Will) :
-// « En cours » (par défaut) / « Archivés » / « Tous » / « Corbeille ».
+// Les onglets d'une liste de messages (Actifs / Archivés / Corbeille).
 //
 // Module PUR : la liste le lit, le test aussi.
 //
-// 🔑 Aucun paramètre nouveau : « Tous » est `includeArchived=true` sans filtre
-// de statut — ce que le serveur sait déjà lire. Les autres listes ne changent pas.
+// 2026-12-07 — la liste « Candidats apporteurs » (En cours / Archivés / Tous /
+// Corbeille, puis ses onglets d'étape) a son propre écran, avec ses propres
+// onglets : `contacts/commercial/_liste/`. Il ne reste ici que les trois
+// onglets des autres listes.
 
-import type { PerimetreSubmissions } from "./query";
-
-export type OngletListe = "active" | "archived" | "all" | "trash";
+export type OngletListe = "active" | "archived" | "trash";
 
 export interface OngletsListe {
   readonly options: ReadonlyArray<{ value: OngletListe; label: string; href: string }>;
@@ -17,36 +15,23 @@ export interface OngletsListe {
 }
 
 export function ongletsListe(input: {
-  readonly perimetre?: PerimetreSubmissions;
   readonly base: string;
   readonly searchParams: Record<string, string | undefined>;
 }): OngletsListe {
-  const { base, searchParams, perimetre } = input;
+  const { base, searchParams } = input;
   const deleted = searchParams["deleted"] === "true";
   const includeArchived = searchParams["includeArchived"] === "true";
   const archivesSeules = includeArchived && searchParams["status"] === "archived";
-  const apporteurs = perimetre === "apporteurs";
 
-  const current: OngletListe = deleted
-    ? "trash"
-    : archivesSeules
-      ? "archived"
-      : apporteurs && includeArchived
-        ? "all"
-        : "active";
+  const current: OngletListe = deleted ? "trash" : archivesSeules ? "archived" : "active";
+  const lien = (params: string): string => (params ? `${base}?${params}` : base);
 
-  // Apporteurs : changer de Vue garde l'onglet « Étape » choisi.
-  const etape = apporteurs ? searchParams["etape"] : undefined;
-  const lien = (params: string): string => {
-    const q = [params, etape ? `etape=${encodeURIComponent(etape)}` : ""].filter(Boolean).join("&");
-    return q ? `${base}?${q}` : base;
+  return {
+    options: [
+      { value: "active", label: "Actifs", href: lien("") },
+      { value: "archived", label: "Archivés", href: lien("includeArchived=true&status=archived") },
+      { value: "trash", label: "Corbeille", href: lien("deleted=true") },
+    ],
+    current,
   };
-
-  const options: Array<{ value: OngletListe; label: string; href: string }> = [
-    { value: "active", label: apporteurs ? "En cours" : "Actifs", href: lien("") },
-    { value: "archived", label: "Archivés", href: lien("includeArchived=true&status=archived") },
-  ];
-  if (apporteurs) options.push({ value: "all", label: "Tous", href: lien("includeArchived=true") });
-  options.push({ value: "trash", label: "Corbeille", href: lien("deleted=true") });
-  return { options, current };
 }

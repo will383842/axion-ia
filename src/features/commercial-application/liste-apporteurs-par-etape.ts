@@ -1,4 +1,4 @@
-// La liste « Candidats apporteurs » PAR ÉTAPE (2026-12-07, demande de Will).
+// La liste « Candidats apporteurs » PAR ONGLET (2026-12-07, demande de Will).
 //
 // Will se perdait : une seule file de personnes, où un « Retenu » sans contrat
 // se noyait parmi les autres. Ici, on lit TOUTES les personnes du périmètre,
@@ -29,19 +29,16 @@ import { canalPartnersOuvert } from "@/server/partners-sync/config";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import {
   etapeDuSuivi,
-  groupeEtape,
-  GROUPES_ETAPE,
   type DossierApporteurResume,
   type EtapeSuivi,
-  type GroupeEtape,
   type MotifSansLien,
 } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SuiviInvitation } from "@/lib/commercial-application/relance-invitation";
 
 import {
-  appartientALOnglet,
   comparerAFaire,
   dateUtile,
+  ligneDansAFaire,
   ongletDeLEtape,
   ONGLETS_CANDIDATS,
   type OngletCandidat,
@@ -51,35 +48,7 @@ import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-
 
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
-
-export type CompteursParGroupe = Readonly<Record<GroupeEtape, number>>;
-
-export interface ListeApporteursParEtape {
-  readonly items: SubmissionListItem[];
-  readonly total: number;
-  readonly page: number;
-  readonly pageSize: number;
-  readonly totalPages: number;
-  readonly transmissionPartnersOuverte: boolean;
-  /** Combien de personnes par groupe, dans la vue courante (onglet En cours / Archivés…). */
-  readonly compteurs: CompteursParGroupe;
-  /** Une lecture accessoire a échoué : les compteurs peuvent être faux, on le dit. */
-  readonly compteursIncomplets: boolean;
-  /** Les données de la PAGE (clé = id de la ligne affichée), pour la colonne « Étape ». */
-  readonly invitations: ReadonlyMap<string, SuiviInvitation>;
-  readonly dossiers: ReadonlyMap<string, DossierApporteurResume>;
-  readonly motifs: ReadonlyMap<string, MotifSansLien>;
-}
-
-function compteursVides(): Record<GroupeEtape, number> {
-  return Object.fromEntries(GROUPES_ETAPE.map((g) => [g.groupe, 0])) as Record<GroupeEtape, number>;
-}
-
-/** Depuis quand le contrat attend : la date de la décision « Retenu », sinon l'arrivée de la fiche. */
-function depuisLe(p: SubmissionListItem, suivi: SuiviInvitation | undefined): Date {
-  const d = suivi?.decision;
-  return d?.type === "retenu" ? d.le : p.submittedAt;
-}
+import { lireRetenusSansFiche, type RetenuSansFiche } from "./retenus-sans-fiche";
 
 interface SuivisCharges {
   readonly incomplets: boolean;
@@ -120,61 +89,6 @@ async function chargerSuivis(ids: readonly string[]): Promise<SuivisCharges> {
   return { incomplets, invitations, dossiers, motifs };
 }
 
-export async function listerApporteursParEtape(
-  input: Partial<ListSubmissionsInput>,
-  groupe: GroupeEtape | null,
-  maintenant: Date = new Date(),
-): Promise<ListeApporteursParEtape> {
-  const parsed = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
-  const personnes = await listerPersonnesApporteurs(parsed);
-
-  const ids = personnes
-    .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
-    .map((p) => p.id);
-
-  const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
-
-  const compteurs = compteursVides();
-  const etiquetees = personnes.map((p) => {
-    const etape: EtapeSuivi = etapeDuSuivi(
-      {
-        suivi: invitations.get(p.id) ?? null,
-        dossier: dossiers.get(p.id) ?? null,
-        sansSuite: p.sansSuiteAt !== null,
-        motifSansLien: motifs.get(p.id) ?? null,
-      },
-      maintenant,
-    );
-    const g = groupeEtape(etape);
-    compteurs[g] += 1;
-    return { p, g };
-  });
-
-  let retenues = etiquetees.filter((e) => groupe === null || e.g === groupe).map((e) => e.p);
-  // « À envoyer » : le plus ancien d'abord — c'est celui qui attend le plus longtemps.
-  if (groupe === "a-envoyer") {
-    retenues = [...retenues].sort(
-      (a, b) =>
-        depuisLe(a, invitations.get(a.id)).getTime() - depuisLe(b, invitations.get(b.id)).getTime(),
-    );
-  }
-
-  const debut = (parsed.page - 1) * parsed.pageSize;
-  return {
-    items: retenues.slice(debut, debut + parsed.pageSize),
-    total: retenues.length,
-    page: parsed.page,
-    pageSize: parsed.pageSize,
-    totalPages: Math.max(1, Math.ceil(retenues.length / parsed.pageSize)),
-    transmissionPartnersOuverte: canalPartnersOuvert(),
-    compteurs,
-    compteursIncomplets: incomplets,
-    invitations,
-    dossiers,
-    motifs,
-  };
-}
-
 // ── La liste par ONGLET (maquette du 2026-12-07) ───────────────────────────
 
 export type CompteursParOnglet = Readonly<Record<OngletCandidat, number>>;
@@ -211,6 +125,8 @@ export interface ListeCandidatsParOnglet {
   /** L'étape et l'onglet de chaque ligne (clé = id). */
   readonly etapeDe: ReadonlyMap<string, EtapeSuivi>;
   readonly ongletDe: ReadonlyMap<string, OngletEtape>;
+  /** Retenus sans fiche candidat : montrés à part, et COMPTÉS dans « Contrat à envoyer ». */
+  readonly retenusSansFiche: readonly RetenuSansFiche[];
 }
 
 function compteursOngletsVides(): Record<OngletCandidat, number> {
@@ -271,11 +187,22 @@ export async function listerCandidatsParOnglet(
   ]);
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];
-  const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  const { incomplets: incompletsSuivis, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  let incomplets = incompletsSuivis;
+
+  let retenusSansFiche: RetenuSansFiche[] = [];
+  try {
+    retenusSansFiche = await lireRetenusSansFiche();
+  } catch (err) {
+    incomplets = true;
+    Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "retenus-sans-fiche" } });
+  }
 
   const etapeDe = new Map<string, EtapeSuivi>();
   const ongletDe = new Map<string, OngletEtape>();
   const depuisDe = new Map<string, Date>();
+  // « À faire » : les seules actions réelles (ni « Sans nouvelles », ni un « À noter » ancien).
+  const aFaire = new Set<string>();
   for (const p of new Set([...actifs, ...affichees])) {
     const suivi = invitations.get(p.id) ?? null;
     const dossier = dossiers.get(p.id) ?? null;
@@ -292,20 +219,24 @@ export async function listerCandidatsParOnglet(
     etapeDe.set(p.id, etape);
     ongletDe.set(p.id, ongletDeLEtape(etape, ctx));
     depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
+    if (ligneDansAFaire(ongletDe.get(p.id) as OngletEtape, etape, ctx)) aFaire.add(p.id);
   }
 
   const compteurs = compteursOngletsVides();
   for (const p of actifs) {
     const o = ongletDe.get(p.id) as OngletEtape;
     compteurs[o] += 1;
-    if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
+    if (aFaire.has(p.id)) compteurs["a-faire"] += 1;
   }
+  // « Contrat à envoyer » reste dans « À faire » : ses retenus sans fiche aussi.
+  compteurs["contrat-a-envoyer"] += retenusSansFiche.length;
+  compteurs["a-faire"] += retenusSansFiche.length;
 
   // Hors « actifs », on lit tout : l'onglet d'étape ne s'applique qu'aux actifs.
   let retenues =
     vue === "actifs"
       ? affichees.filter((p) =>
-          appartientALOnglet(options.onglet, ongletDe.get(p.id) as OngletEtape),
+          options.onglet === "a-faire" ? aFaire.has(p.id) : ongletDe.get(p.id) === options.onglet,
         )
       : affichees;
   const estTest = (p: SubmissionListItem): boolean =>
@@ -342,5 +273,6 @@ export async function listerCandidatsParOnglet(
     motifs,
     etapeDe,
     ongletDe,
+    retenusSansFiche,
   };
 }

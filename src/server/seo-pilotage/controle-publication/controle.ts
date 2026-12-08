@@ -26,6 +26,9 @@ const TAILLE_MAX = 6_000_000;
 const JOURNAL_MAX = 200;
 const ALERTES_MAX = 300;
 const SILENCE_ALERTE_MS = 24 * 3_600_000;
+/** Plafond GLOBAL d'alertes détaillées par passage (= fenêtre de 10 min : un lot publié se contrôle en une fois). */
+export const PLAFOND_ALERTES_PASSAGE = 10;
+export const FENETRE_PASSAGE_MS = 10 * 60_000;
 const UA = "AxionIA-ControlePublication/1.0";
 
 export interface ReponseLue {
@@ -246,6 +249,12 @@ export interface JournalControlePublication {
   readonly derniers: readonly LigneJournal[];
   readonly parType: Readonly<Record<string, { controles: number; ecarts: number }>>;
   readonly alertes: Readonly<Record<string, string>>;
+  /** Passage en cours : alertes détaillées envoyées et écarts au-delà du plafond. Absent = aucun passage. */
+  readonly passage?: {
+    readonly debut: string;
+    readonly envoyees: number;
+    readonly en_plus: number;
+  };
 }
 
 export async function lireJournal(
@@ -266,6 +275,9 @@ export async function lireJournal(
     alertes: (typeof o["alertes"] === "object" && o["alertes"] !== null
       ? o["alertes"]
       : {}) as JournalControlePublication["alertes"],
+    ...(typeof o["passage"] === "object" && o["passage"] !== null
+      ? { passage: o["passage"] as NonNullable<JournalControlePublication["passage"]> }
+      : {}),
   };
 }
 
@@ -318,18 +330,43 @@ export async function tacheControlePublication(
   const derniereAlerte = alertes[r.chemin] ? Date.parse(alertes[r.chemin] as string) : NaN;
   const silence =
     Number.isFinite(derniereAlerte) && maintenant.getTime() - derniereAlerte < SILENCE_ALERTE_MS;
+  // Plafond global par passage : au plus PLAFOND_ALERTES_PASSAGE alertes détaillées, puis une ligne de synthèse.
+  let passage = precedent?.passage;
+  if (
+    !passage ||
+    !(maintenant.getTime() - Date.parse(passage.debut) < FENETRE_PASSAGE_MS) ||
+    maintenant.getTime() < Date.parse(passage.debut)
+  ) {
+    passage = { debut: maintenant.toISOString(), envoyees: 0, en_plus: 0 };
+  }
   if (!ok && !silence && deps.alerter) {
-    alerte = await deps
-      .alerter(
-        `Contrôle après publication (${r.type}) : ${r.chemin} — ${r.defauts.join(", ")}` +
-          (r.statut !== null ? ` (code ${r.statut})` : ""),
-      )
-      .catch(() => false);
-    if (alerte) alertes[r.chemin] = maintenant.toISOString();
+    if (passage.envoyees < PLAFOND_ALERTES_PASSAGE) {
+      alerte = await deps
+        .alerter(
+          `Contrôle après publication (${r.type}) : ${r.chemin} — ${r.defauts.join(", ")}` +
+            (r.statut !== null ? ` (code ${r.statut})` : ""),
+        )
+        .catch(() => false);
+      if (alerte) {
+        alertes[r.chemin] = maintenant.toISOString();
+        passage = { ...passage, envoyees: passage.envoyees + 1 };
+      }
+    } else {
+      const enPlus = passage.en_plus + 1;
+      passage = { ...passage, en_plus: enPlus };
+      // Synthèse au premier écart au-delà du plafond, puis tous les 10 : jamais une rafale.
+      if (enPlus === 1 || enPlus % 10 === 0) {
+        await deps
+          .alerter(
+            `Contrôle après publication : ${enPlus} autre${enPlus > 1 ? "s" : ""} écart${enPlus > 1 ? "s" : ""} au-delà de ${PLAFOND_ALERTES_PASSAGE} alertes (détail au journal du contrôle).`,
+          )
+          .catch(() => false);
+      }
+    }
   }
   alertes = Object.fromEntries(Object.entries(alertes).slice(-ALERTES_MAX));
 
-  const valeur: JournalControlePublication = { derniers, parType, alertes };
+  const valeur: JournalControlePublication = { derniers, parType, alertes, passage };
   const json = JSON.parse(JSON.stringify(valeur)) as object;
   await deps.prisma.contentGenConfig.upsert({
     where: { key: CLE_CONFIG_CONTROLE_PUBLICATION },

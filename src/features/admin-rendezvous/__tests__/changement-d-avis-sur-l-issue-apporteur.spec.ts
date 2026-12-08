@@ -34,6 +34,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("../issue-apporteur-envoi", () => ({
+  trouverFicheDuRendezVous: vi.fn(async () => null),
   preparerIssueApporteur: (...a: unknown[]) => preparer(...a),
   envoyerIssue: (...a: unknown[]) => envoyer(...(a as [])),
 }));
@@ -50,9 +51,9 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: vi.fn(async () => 0),
 }));
 vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
-vi.mock("@/server/calendly/rattachement-orphelins", () => ({
-  NOTE_RATTACHEMENT_AUTO: "",
-  rattacherRendezVousOrphelin: vi.fn(async () => ({ ficheId: "sub_1", rattache: false })),
+vi.mock("@/server/calendly/rattachement-orphelins", () => ({ NOTE_RATTACHEMENT_AUTO: "" }));
+vi.mock("@/server/calendly/assurer-fiche-apporteur", () => ({
+  assurerFicheApporteur: vi.fn(async () => ({ etat: "deja_rattache", submissionId: "sub_1" })),
 }));
 
 import {

@@ -29,6 +29,7 @@ import { SITE_URL } from "@/lib/site-url";
 import { OG_IMAGE_LARGEUR, OG_IMAGE_HAUTEUR } from "@/lib/og-format";
 import { surchargeOgPour } from "@/server/seo/og-overrides";
 import { PRIX_PUBLICS_AFFICHES } from "@/content/pricing";
+import { buildOffresOrganisation } from "@/lib/seo/organisation-offres";
 export { SITE_URL };
 
 /**
@@ -1221,6 +1222,9 @@ export const ORGANIZATION_SAME_AS: readonly string[] = [
   "https://www.f6s.com/axion-ia1",
   "https://www.crunchbase.com/organization/axion-ia",
   "https://www.youtube.com/@Axion-IA-com",
+  // G10 : Instagram et TikTok du fondateur (mêmes URL que `FOUNDER.profilsSociaux`).
+  FOUNDER.instagram,
+  FOUNDER.tiktok,
   // Profil pro Pinterest, créé le 26/11/2026.
   "https://www.pinterest.com/axion_ia/",
 ];
@@ -1292,6 +1296,9 @@ export function buildOrganizationJsonLd({
           position: 1,
           itemOffered: { "@id": JOURNEE_IA_SERVICE_ID },
         },
+        // G10 : une `Offer` par offre réelle, noms et descriptions lus dans `pricing.ts`,
+        // aucun prix (cf. `seo/organisation-offres.ts`).
+        ...buildOffresOrganisation(SITE_URL, `${SITE_URL}/#organization`, 2),
       ],
     },
     foundingDate: "2026",

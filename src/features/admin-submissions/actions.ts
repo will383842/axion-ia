@@ -33,11 +33,9 @@ import {
   type MotifEffacement,
 } from "./garde-suppression-candidat";
 import {
-  listerApporteursParEtape,
   listerCandidatsParOnglet,
   type OptionsCandidats,
 } from "@/features/commercial-application/liste-apporteurs-par-etape";
-import type { GroupeEtape } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SubmissionListResult } from "./reads";
 import {
   listSubmissionsSchema,
@@ -103,19 +101,6 @@ export async function listSubmissionsAction(
 ): Promise<SubmissionListResult> {
   await requireAdminReadSession();
   return listSubmissions(input);
-}
-
-/**
- * La liste « Candidats apporteurs » par étape : même garde que `listSubmissionsAction`
- * (une session suffit pour LIRE), puis le filtre par groupe d'étapes AVANT la pagination.
- * Appelée par la page serveur, jamais par un composant client.
- */
-export async function listApporteursParEtapeAction(
-  input: Partial<ListSubmissionsInput>,
-  groupe: GroupeEtape | null,
-) {
-  await requireAdminReadSession();
-  return listerApporteursParEtape(input, groupe);
 }
 
 /**

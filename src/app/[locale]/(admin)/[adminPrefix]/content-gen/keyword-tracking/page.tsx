@@ -1,8 +1,7 @@
 /**
  * Redirection 308 (permanente) vers l'onglet « Google » de l'écran « Visibilité ».
  * L'ancien tableau des positions n'était jamais alimenté (synchronisation non câblée) : les positions
- * réelles sont dans l'onglet « Google ». Le composant `_v2/KeywordTrackingV2` n'est plus monté
- * (retrait prévu au lot C9).
+ * réelles sont dans l'onglet « Google ». Le composant `_v2/KeywordTrackingV2` est retiré (lot C9a).
  */
 
 import { permanentRedirect } from "next/navigation";

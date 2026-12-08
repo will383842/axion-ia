@@ -177,8 +177,9 @@ export async function lireSuiviEnvoiContrat(apporteurId: string): Promise<SuiviE
     emailHash: a?.emailHash ?? null,
   });
   const partis = origines.filter((l) => l.status === "sent" && l.sentAt);
-  const montree =
-    partis.find((l) => l.sentAt?.getTime() === dateEnvoi?.getTime()) ?? partis[0] ?? null;
+  // Pas de repli sur `partis[0]` : si la date vient d'un e-mail absent de cette fiche, un lien
+  // « Voir l'e-mail » vers un AUTRE envoi daterait mal ; sans ligne, `emailLogId` reste null.
+  const montree = partis.find((l) => l.sentAt?.getTime() === dateEnvoi?.getTime()) ?? null;
   const espace = lignes.find((l) => l.template === GABARIT_LIEN_ESPACE);
   const relances = [
     ...new Set(

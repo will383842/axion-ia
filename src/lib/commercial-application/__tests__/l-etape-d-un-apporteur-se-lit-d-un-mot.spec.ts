@@ -24,9 +24,6 @@ import {
   tonEtapeSuivi,
   motifArchivageAuto,
   doitArchiverAutomatiquement,
-  groupeEtape,
-  lireGroupeEtape,
-  GROUPES_ETAPE,
   MARQUE_ARCHIVAGE_AUTO,
   type DossierApporteurResume,
 } from "../etape-suivi-apporteur";
@@ -283,58 +280,6 @@ describe("pourquoi le lien n'est pas parti — seulement ce que les données dis
   });
 });
 
-describe("les groupes d'étapes (les onglets de la liste)", () => {
-  const groupe = (d: Parameters<typeof etapeDuSuivi>[0]) =>
-    groupeEtape(etapeDuSuivi(d, MAINTENANT));
-  const retenu = suivi({ echange: "reserve", decision: { type: "retenu", le: MAINTENANT } });
-
-  it("retenu sans contrat et dossier ouvert sans envoi : « À envoyer »", () => {
-    expect(groupe({ suivi: retenu })).toBe("a-envoyer");
-    expect(groupe({ dossier: dossier() })).toBe("a-envoyer");
-  });
-
-  it("chaque étape tombe dans le groupe prévu", () => {
-    expect(groupe({})).toBe("avant-echange");
-    expect(groupe({ suivi: suivi() })).toBe("avant-echange");
-    expect(groupe({ suivi: suivi({ decision: { type: "absent", le: null } }) })).toBe("a-noter");
-    expect(
-      groupe({ suivi: suivi({ echange: "reserve", echangeLe: new Date("2026-10-20T10:00:00Z") }) }),
-    ).toBe("echanges-a-venir");
-    expect(
-      groupe({ suivi: suivi({ echange: "reserve", echangeLe: new Date("2026-10-01T10:00:00Z") }) }),
-    ).toBe("a-noter");
-    expect(groupe({ dossier: dossier({ contratEnvoyeLe: INVITE_LE }) })).toBe("signature-attendue");
-    expect(groupe({ dossier: dossier({ statut: "a_completer" }) })).toBe("signature-attendue");
-    expect(groupe({ dossier: dossier({ statut: "a_verifier" }) })).toBe("a-contresigner");
-    expect(groupe({ dossier: dossier({ statut: "signe" }) })).toBe("signes");
-    expect(groupe({ dossier: dossier({ statut: "refuse" }) })).toBe("clos");
-    expect(groupe({ dossier: dossier({ statut: "resilie" }) })).toBe("clos");
-    expect(groupe({ suivi: suivi({ decision: { type: "non-retenu", le: MAINTENANT } }) })).toBe(
-      "clos",
-    );
-    expect(groupe({ sansSuite: true })).toBe("clos");
-  });
-
-  it("les libellés des onglets sont ceux de la liste, dans l'ordre", () => {
-    expect(GROUPES_ETAPE.map((g) => g.libelle)).toEqual([
-      "À envoyer : contrat",
-      "Échanges à venir",
-      "Échanges à noter",
-      "Signature attendue",
-      "À contresigner",
-      "Signés",
-      "Avant l'échange",
-      "Clos",
-    ]);
-  });
-
-  it("?etape= : une valeur connue est lue, une valeur inconnue ou absente donne « tous »", () => {
-    expect(lireGroupeEtape({ etape: "a-envoyer" })).toBe("a-envoyer");
-    expect(lireGroupeEtape({ etape: "n-importe-quoi" })).toBeNull();
-    expect(lireGroupeEtape({})).toBeNull();
-  });
-});
-
 describe("« Reporté » ne se lit plus « Échange fait »", () => {
   it("un échange passé noté « Reporté » : « Échange reporté », à noter", () => {
     const s = suivi({
@@ -344,7 +289,6 @@ describe("« Reporté » ne se lit plus « Échange fait »", () => {
     });
     const e = etapeDuSuivi({ suivi: s }, MAINTENANT);
     expect(libelleEtapeSuivi(e)).toBe("Échange reporté");
-    expect(groupeEtape(e)).toBe("a-noter");
     expect(tonEtapeSuivi(e)).toBe("warning");
   });
 });

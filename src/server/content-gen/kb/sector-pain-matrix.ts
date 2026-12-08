@@ -8,6 +8,8 @@
  * Non seedé en base (KnowledgeBase) — injecté au prompt via prompt-augmentation.ts
  */
 
+import { TACHES_PAR_SECTEUR } from "./taches-secteurs";
+
 export type Verticale =
   "audits" | "interventions_formations" | "implementations" | "un_a_un" | "sites_web_augmentes";
 
@@ -26,6 +28,7 @@ export type Secteur =
 export interface SectorPainContext {
   secteur: Secteur;
   verticale: Verticale;
+  taches: readonly string[]; // Tâches concrètes du secteur (avant → après, sans chiffre) ; jamais affichées par les pages
   painStatement: string; // La douleur nommée dans le langage du client
   benefitMeasured: string; // Le gain CHIFFRÉ (temps, argent, erreurs)
   beforeScenario: string; // Vie d'avant (1-2 phrases concrètes)
@@ -45,6 +48,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "comptabilite_finance",
+    taches: TACHES_PAR_SECTEUR.comptabilite_finance,
     verticale: "audits",
     painStatement:
       "Vous passez des heures à chercher pourquoi vos chiffres ne tombent pas juste, sans savoir par où commencer avec l'IA.",
@@ -73,6 +77,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "comptabilite_finance",
+    taches: TACHES_PAR_SECTEUR.comptabilite_finance,
     verticale: "implementations",
     painStatement:
       "Vos collaborateurs passent plus de temps à chercher des infos dans les dossiers clients qu'à faire de la vraie comptabilité.",
@@ -100,6 +105,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "comptabilite_finance",
+    taches: TACHES_PAR_SECTEUR.comptabilite_finance,
     verticale: "interventions_formations",
     painStatement:
       "Vos collaborateurs ont peur de mal utiliser l'IA et de faire des erreurs qui engagent votre responsabilité.",
@@ -122,6 +128,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "comptabilite_finance",
+    taches: TACHES_PAR_SECTEUR.comptabilite_finance,
     verticale: "un_a_un",
     painStatement:
       "Vous êtes expert-comptable et vous voulez intégrer l'IA dans votre pratique, mais vous ne savez pas par où commencer sans prendre de risque.",
@@ -151,6 +158,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "btp_immobilier",
+    taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "audits",
     painStatement:
       "Vous refaites vos devis 3 fois parce que les infos chantier changent en permanence et la coordination entre équipes est chaotique.",
@@ -178,6 +186,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "btp_immobilier",
+    taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "implementations",
     painStatement:
       "Vos devis prennent 3 à 4 heures chacun et vos commerciaux passent plus de temps sur les docs que sur le terrain.",
@@ -204,6 +213,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "btp_immobilier",
+    taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site web génère des leads non qualifiés — des particuliers qui cherchent un artisan pour un petit dépannage alors que vous faites du chantier d'envergure.",
@@ -234,6 +244,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "restauration_hotellerie",
+    taches: TACHES_PAR_SECTEUR.restauration_hotellerie,
     verticale: "audits",
     painStatement:
       "Vos plannings prennent 3h chaque dimanche soir et vous gérez les remplacements de dernière minute par SMS chaotiques.",
@@ -261,6 +272,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "restauration_hotellerie",
+    taches: TACHES_PAR_SECTEUR.restauration_hotellerie,
     verticale: "implementations",
     painStatement:
       "Vos avis Google s'accumulent sans que vous ayez le temps d'y répondre, ce qui plombe votre référencement local.",
@@ -292,6 +304,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "sante_medecine",
+    taches: TACHES_PAR_SECTEUR.sante_medecine,
     verticale: "audits",
     painStatement:
       "Vos praticiens passent autant de temps sur les dossiers administratifs que sur les patients — et l'attente s'allonge.",
@@ -319,6 +332,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "sante_medecine",
+    taches: TACHES_PAR_SECTEUR.sante_medecine,
     verticale: "sites_web_augmentes",
     painStatement:
       "Vos patients appellent pour des demandes simples (disponibilités, renouvellements, documents) qui saturent votre secrétariat.",
@@ -350,6 +364,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "juridique",
+    taches: TACHES_PAR_SECTEUR.juridique,
     verticale: "audits",
     painStatement:
       "Vos collaborateurs passent des heures à chercher de la jurisprudence et à rédiger des actes répétitifs au lieu de conseiller les clients.",
@@ -378,6 +393,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "juridique",
+    taches: TACHES_PAR_SECTEUR.juridique,
     verticale: "implementations",
     painStatement:
       "Vos actes types et modèles sont dispersés, mal versionnés, et vos collaborateurs perdent du temps à retrouver le bon document.",
@@ -410,6 +426,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "commerce_retail",
+    taches: TACHES_PAR_SECTEUR.commerce_retail,
     verticale: "audits",
     painStatement:
       "Vous ne savez pas quels produits vont manquer avant qu'ils manquent, et vous avez toujours trop de stock sur ce qui ne se vend pas.",
@@ -437,6 +454,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "commerce_retail",
+    taches: TACHES_PAR_SECTEUR.commerce_retail,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site e-commerce génère des visites mais peu d'achats — vos clients partent sans trouver ce qu'ils cherchent.",
@@ -468,6 +486,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "industrie_logistique",
+    taches: TACHES_PAR_SECTEUR.industrie_logistique,
     verticale: "audits",
     painStatement:
       "Vos équipes maintenance passent autant de temps à chercher les historiques de pannes qu'à les réparer.",
@@ -495,6 +514,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "industrie_logistique",
+    taches: TACHES_PAR_SECTEUR.industrie_logistique,
     verticale: "implementations",
     painStatement:
       "Vos bons de commande et documents fournisseurs arrivent dans tous les formats et votre équipe ADV les ressaisit à la main.",
@@ -526,6 +546,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "artisanat_services",
+    taches: TACHES_PAR_SECTEUR.artisanat_services,
     verticale: "audits",
     painStatement:
       "Vous êtes artisan et vous perdez des contrats parce que vos devis arrivent trop tard ou ne sont pas assez professionnels.",
@@ -553,6 +574,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "artisanat_services",
+    taches: TACHES_PAR_SECTEUR.artisanat_services,
     verticale: "interventions_formations",
     painStatement:
       "Vous savez que l'IA pourrait vous faire gagner du temps mais vous ne savez pas par où commencer sans vous tromper d'outil.",
@@ -584,6 +606,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "rh_recrutement",
+    taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "audits",
     painStatement:
       "Vos recruteurs passent 60% de leur temps sur des tâches administratives et 40% à vraiment recruter.",
@@ -611,6 +634,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "rh_recrutement",
+    taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "implementations",
     painStatement:
       "Vos fiches de poste sont génériques, vos annonces ne se démarquent pas et votre taux de candidature est en baisse.",
@@ -643,6 +667,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "collectivites_public",
+    taches: TACHES_PAR_SECTEUR.collectivites_public,
     verticale: "audits",
     painStatement:
       "Vos agents passent trop de temps à répondre aux mêmes questions des administrés et à traiter des demandes répétitives.",
@@ -670,6 +695,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "collectivites_public",
+    taches: TACHES_PAR_SECTEUR.collectivites_public,
     verticale: "interventions_formations",
     painStatement:
       "Vos agents utilisent l'IA de façon non encadrée, avec des risques de confidentialité et de désinformation que vous ne maîtrisez pas.",
@@ -700,6 +726,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   // ─────────────────────────────────────────────
   {
     secteur: "comptabilite_finance",
+    taches: TACHES_PAR_SECTEUR.comptabilite_finance,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site cabinet attire des prospects mal qualifiés — des particuliers qui cherchent à déclarer leurs impôts alors que vous visez des dirigeants de PME.",
@@ -728,6 +755,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "btp_immobilier",
+    taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "interventions_formations",
     painStatement:
       "Vos équipes bureau perdent un temps fou sur les comptes rendus de chantier, les relances de sous-traitants et la paperasse, sans savoir quels outils IA pourraient les aider.",
@@ -756,6 +784,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "btp_immobilier",
+    taches: TACHES_PAR_SECTEUR.btp_immobilier,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez votre entreprise du bâtiment et vous sentez que l'IA pourrait vous faire gagner du temps, mais entre les chantiers vous n'avez ni le temps ni le recul pour vous y mettre.",
@@ -784,6 +813,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "restauration_hotellerie",
+    taches: TACHES_PAR_SECTEUR.restauration_hotellerie,
     verticale: "interventions_formations",
     painStatement:
       "Votre équipe perd du temps sur les réservations par téléphone, les réponses aux avis et la communication réseaux sociaux, sans méthode ni outils adaptés au rythme du service.",
@@ -812,6 +842,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "restauration_hotellerie",
+    taches: TACHES_PAR_SECTEUR.restauration_hotellerie,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez votre restaurant ou votre hôtel et vous courez du matin au soir, sans jamais le recul pour voir où l'IA pourrait vous soulager sur la gestion.",
@@ -839,6 +870,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "restauration_hotellerie",
+    taches: TACHES_PAR_SECTEUR.restauration_hotellerie,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site reçoit des demandes de réservation et de privatisation par mail auxquelles vous répondez tard le soir, et vous perdez des groupes qui réservent ailleurs entre-temps.",
@@ -867,6 +899,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "sante_medecine",
+    taches: TACHES_PAR_SECTEUR.sante_medecine,
     verticale: "interventions_formations",
     painStatement:
       "Vos soignants bricolent l'IA en cachette sur leurs comptes-rendus, sans personne pour leur dire ce qui est interdit avec le secret médical.",
@@ -895,6 +928,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "sante_medecine",
+    taches: TACHES_PAR_SECTEUR.sante_medecine,
     verticale: "implementations",
     painStatement:
       "Vos médecins dictent leurs comptes-rendus le soir et votre secrétariat ressaisit tout le lendemain, avec un délai qui retarde les courriers aux confrères.",
@@ -923,6 +957,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "sante_medecine",
+    taches: TACHES_PAR_SECTEUR.sante_medecine,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez un cabinet ou une maison de santé et vous voyez l'IA arriver, mais vous ne savez pas par où l'introduire sans risquer le secret médical ni braquer votre équipe.",
@@ -950,6 +985,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "juridique",
+    taches: TACHES_PAR_SECTEUR.juridique,
     verticale: "interventions_formations",
     painStatement:
       "Vos collaborateurs utilisent déjà l'IA pour dégrossir des actes, mais sans méthode ni contrôle — un risque direct pour votre responsabilité et le secret professionnel.",
@@ -978,6 +1014,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "juridique",
+    taches: TACHES_PAR_SECTEUR.juridique,
     verticale: "un_a_un",
     painStatement:
       "Vous êtes avocat ou notaire associé et vous voulez intégrer l'IA à votre pratique, mais pas au prix du secret professionnel ni d'une erreur dans un acte.",
@@ -1005,6 +1042,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "juridique",
+    taches: TACHES_PAR_SECTEUR.juridique,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site de cabinet reçoit des demandes de contact mal qualifiées — des particuliers hors de votre domaine — qui font perdre du temps à vos collaborateurs.",
@@ -1033,6 +1071,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "commerce_retail",
+    taches: TACHES_PAR_SECTEUR.commerce_retail,
     verticale: "interventions_formations",
     painStatement:
       "Vos vendeurs perdent du temps en réserve et en réassort au lieu d'être en surface de vente avec les clients, et personne ne sait comment l'IA pourrait les soulager.",
@@ -1061,6 +1100,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "commerce_retail",
+    taches: TACHES_PAR_SECTEUR.commerce_retail,
     verticale: "implementations",
     painStatement:
       "Vous pilotez votre réassort à l'instinct : vous êtes en rupture sur vos best-sellers le week-end et vous croulez sous le stock dormant sur les références qui ne tournent pas.",
@@ -1088,6 +1128,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "commerce_retail",
+    taches: TACHES_PAR_SECTEUR.commerce_retail,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez votre enseigne et vous sentez que l'IA peut vous aider sur le pilotage et le marketing, mais vous n'avez ni le temps ni le recul pour trancher entre tous les outils qu'on vous propose.",
@@ -1115,6 +1156,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "industrie_logistique",
+    taches: TACHES_PAR_SECTEUR.industrie_logistique,
     verticale: "interventions_formations",
     painStatement:
       "Vos équipes ordonnancement et préparation de commande savent que l'IA pourrait les aider, mais elles n'osent pas s'en servir sur la GPAO ou le WMS de peur de tout dérégler.",
@@ -1142,6 +1184,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "industrie_logistique",
+    taches: TACHES_PAR_SECTEUR.industrie_logistique,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez un site industriel ou logistique et vous voulez intégrer l'IA dans votre pilotage supply chain, mais vous ne savez pas par où commencer sans embarquer un projet ERP à 18 mois.",
@@ -1170,6 +1213,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "industrie_logistique",
+    taches: TACHES_PAR_SECTEUR.industrie_logistique,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site reçoit des demandes de devis logistiques ou industriels mal renseignées, et votre équipe commerciale perd des heures à rappeler chaque prospect pour obtenir tonnage, palettes et délais.",
@@ -1198,6 +1242,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "artisanat_services",
+    taches: TACHES_PAR_SECTEUR.artisanat_services,
     verticale: "implementations",
     painStatement:
       "Vous courez après vos clients pour vous faire payer, vos relances partent au hasard et votre trésorerie en souffre chaque fin de mois.",
@@ -1226,6 +1271,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "artisanat_services",
+    taches: TACHES_PAR_SECTEUR.artisanat_services,
     verticale: "un_a_un",
     painStatement:
       "Vous dirigez votre TPE de services, vous croulez sous les tâches du quotidien et vous ne savez pas par où l'IA pourrait réellement vous soulager.",
@@ -1253,6 +1299,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "artisanat_services",
+    taches: TACHES_PAR_SECTEUR.artisanat_services,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site vitrine ne vous rapporte aucun client — les visiteurs regardent vos photos puis appellent pendant que vous êtes sur le toit, et vous ne rappelez jamais à temps.",
@@ -1281,6 +1328,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "rh_recrutement",
+    taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "interventions_formations",
     painStatement:
       "Vos chargés de recrutement bricolent avec ChatGPT pour trier les CV et rédiger les annonces, sans méthode ni garde-fou, au risque de biais et d'erreurs.",
@@ -1308,6 +1356,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "rh_recrutement",
+    taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "un_a_un",
     painStatement:
       "Vous êtes DRH ou dirigeant d'un cabinet de recrutement et vous voulez intégrer l'IA dans vos process sans savoir par où démarrer ni quel garde-fou poser.",
@@ -1336,6 +1385,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "rh_recrutement",
+    taches: TACHES_PAR_SECTEUR.rh_recrutement,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre page carrières attire des visiteurs mais peu de candidatures qualifiées — les candidats lisent l'offre, hésitent, et partent sans postuler.",
@@ -1364,6 +1414,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "collectivites_public",
+    taches: TACHES_PAR_SECTEUR.collectivites_public,
     verticale: "implementations",
     painStatement:
       "Vos agents instruisent à la main des centaines de demandes d'état civil et d'urbanisme, recopient les mêmes informations d'un formulaire à l'autre, et les délais d'instruction s'allongent.",
@@ -1392,6 +1443,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "collectivites_public",
+    taches: TACHES_PAR_SECTEUR.collectivites_public,
     verticale: "un_a_un",
     painStatement:
       "Vous êtes DGS ou élu et vous devez arbitrer une stratégie IA pour votre collectivité, mais vous craignez de vous engager sur un outil mal cadré qui exposerait la responsabilité de la collectivité.",
@@ -1419,6 +1471,7 @@ export const SECTOR_PAIN_MATRIX: SectorPainContext[] = [
   },
   {
     secteur: "collectivites_public",
+    taches: TACHES_PAR_SECTEUR.collectivites_public,
     verticale: "sites_web_augmentes",
     painStatement:
       "Votre site de collectivité reçoit en continu des questions d'administrés sur les démarches, les horaires et les pièces à fournir — et votre accueil les répète au téléphone toute la journée.",

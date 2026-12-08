@@ -102,6 +102,19 @@ export function peutVoirLesAppels(role: string | null | undefined): boolean {
 }
 
 /**
+ * Qui peut INTERDIRE une adresse de réservation, et la lever : super_admin et admin
+ * seulement (plus étroit que la lecture). Décision de Will, 2026-12-07.
+ */
+export const ROLES_INTERDICTION_RESERVATION = [
+  "super_admin",
+  "admin",
+] as const satisfies ReadonlyArray<RoleAdmin>;
+
+export function peutInterdireReservation(role: string | null | undefined): boolean {
+  return (ROLES_INTERDICTION_RESERVATION as ReadonlyArray<string>).includes(role ?? "");
+}
+
+/**
  * Garde les pages du domaine « appels réservés ».
  *
  * 🔴 À APPELER EN PREMIÈRE INSTRUCTION, avant tout accès Prisma. Interroger la

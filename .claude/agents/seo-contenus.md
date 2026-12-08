@@ -21,6 +21,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Garde-fous propres
 
+- **301 et 410** : tu ne les proposes que par l'auditeur Opus (`seo-auditeur`, R12), jamais seul.
 - **Aucun chiffre, prix ni fait inventé** : `citabilite/faits.ts` et `pricing.ts` font foi.
 - **Jamais de ville nouvelle.** La zone d'intervention s'écrit « partout en France ». La ville du siège social n'est jamais présentée comme lieu d'activité.
 - Le corps d'un article n'est **jamais** écrit seul en base : c'est une proposition, validée à l'écran.

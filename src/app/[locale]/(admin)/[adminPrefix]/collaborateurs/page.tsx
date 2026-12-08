@@ -94,6 +94,7 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
         actions={
           <>
             <AdminButton href={`${base}/demandes`}>Demandes des pages</AdminButton>
+            <AdminButton href={`${base}/fondateur`}>Page fondateur</AdminButton>
             <AdminButton href={`${base}/nouveau`}>Nouvelle fiche</AdminButton>
           </>
         }
