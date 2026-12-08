@@ -16,6 +16,7 @@ import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { pingIndexNow } from "@/lib/indexnow";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 import { prisma } from "@/lib/prisma";
 import { SITE_URL } from "@/lib/site-url";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
@@ -192,6 +193,10 @@ export async function publierFicheEquipe(
   // Dans cet ordre, avec `await` : le cache d'abord, les moteurs ensuite (ils viendront lire la page à jour).
   const inv = await revaliderFicheEquipe(res.slug, zone);
   const moteurs = await signalerFicheAuxMoteurs(res.slug, zone);
+  // V5-1 : contrôle de la page ~60 s après la mise en ligne, indépendant du signalement aux moteurs.
+  await planifierControlePublication([
+    { url: `${SITE_URL}/fr/equipe/${res.slug}`, type: "equipe", origine: "equipe" },
+  ]);
   await prisma.teamMemberEvent
     .create({
       data: {

@@ -38,6 +38,7 @@ import {
 // héritaient du défaut BullMQ (1 tentative, aucune rétention bornée). Aligné
 // sur le module partagé job-options (retries + backoff + retention).
 import { CONTENT_GEN_JOB_OPTIONS } from "@/server/content-gen/queue/job-options";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 
 const INDEXNOW_QUEUE = "content-indexnow";
 const GOOGLE_INDEXING_QUEUE = "content-google-indexing";
@@ -216,6 +217,11 @@ export async function enqueueIndexingForTier1(
     }
   }
 
+  // V5-1 : contrôle de la page publique ~60 s après la publication (jamais bloquant, jamais pour un retrait).
+  if (event !== "delete") {
+    await planifierControlePublication([{ url, origine: input.origin }]);
+  }
+
   // Google Indexing API : JAMAIS pour un article (garde-fou 2026-11-28). L'API
   // n'est officiellement permise que pour JobPosting et BroadcastEvent ; un
   // article n'y a pas droit (hors règles Google, quota des offres gaspillé).
@@ -282,6 +288,11 @@ export async function enqueueIndexingForUrls(
         );
       }
     }
+  }
+
+  // V5-1 : contrôle ~60 s après la publication (type déduit du chemin ; rien pour un retrait).
+  if (event !== "delete") {
+    await planifierControlePublication(validUrls.map((url) => ({ url, origine: input.origin })));
   }
 
   // Google Indexing API : jamais pour le contenu (articles, KB), cf. ci-dessus.
