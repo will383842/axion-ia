@@ -243,6 +243,26 @@ describe("discoverNewCalendlyEvents", () => {
     await discoverNewCalendlyEvents();
 
     expect(notifyMock).toHaveBeenCalledTimes(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+  });
+
+  it("🔴 enrichissement en échec + adresse interdite, mais réservation ANTÉRIEURE à l'interdiction : l'alerte part", async () => {
+    routeFetch(
+      [EVENT],
+      [
+        {
+          uri: INVITEE_URI,
+          email: "adresse-interdite-test@example.com",
+          created_at: "2020-01-01T00:00:00Z",
+        },
+      ],
+    );
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
   });
 
   it("témoin : non bloquée, l'alerte et le CRM partent", async () => {

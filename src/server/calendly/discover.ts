@@ -36,7 +36,7 @@ import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { CALENDLY_API_BASE, isCalendlyApiConfigured } from "./api";
 import { enrichCalendlyEvent } from "./enrich";
-import { reservationBloquee } from "@/server/calendly/emails-bloques";
+import { dateDeReservation, reservationBloquee } from "@/server/calendly/emails-bloques";
 import { canalDuRendezVous, COULEUR_GOOGLE_CANAL } from "@/server/calendly/canal";
 import { colorerReservationCalendly } from "@/server/google-calendar/events";
 import {
@@ -417,7 +417,13 @@ export async function discoverNewCalendlyEvents(
     // l'annulation viendra du rafraîchissement (adresse confirmée par l'API).
     if (!enriched.ok) {
       const capturee = str(firstInvitee?.["email"], 320);
-      if (await reservationBloquee({ email: capturee, reserveLe: new Date() })) continue;
+      if (
+        await reservationBloquee({
+          email: capturee,
+          reserveLe: dateDeReservation(firstInvitee?.["created_at"], new Date()),
+        })
+      )
+        continue;
     }
 
     let inviteeName: string | null = null;
