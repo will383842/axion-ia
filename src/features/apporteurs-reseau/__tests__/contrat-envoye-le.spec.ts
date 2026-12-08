@@ -13,6 +13,9 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+// Le passage quotidien est importé pour sa constante : sans connexion Redis ni file réelle.
+vi.mock("@/server/queue/queues", () => ({ enqueueEmail: vi.fn() }));
+vi.mock("@/server/queue/connection", () => ({ getBullConnectionOrThrow: vi.fn() }));
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     submission: { findMany: (...a: unknown[]) => h.submissions(...a) },
@@ -108,10 +111,7 @@ describe("lireContratEnvoyeLe", () => {
   });
 
   it("les deux préfixes de rappel (liste et passage quotidien) sont égaux", async () => {
-    const q = (await import("node:fs")).readFileSync(
-      "src/features/apporteurs-reseau/passage-quotidien.ts",
-      "utf8",
-    );
-    expect(q).toContain(`PREFIXE_JOB_RAPPEL_DOSSIER = "${PREFIXE_RAPPEL_DOSSIER}"`);
-  });
+    const { PREFIXE_JOB_RAPPEL_DOSSIER } = await import("../passage-quotidien");
+    expect(PREFIXE_JOB_RAPPEL_DOSSIER).toBe(PREFIXE_RAPPEL_DOSSIER);
+  }, 60_000); // l'import du passage quotidien (gros module) est lent à froid
 });

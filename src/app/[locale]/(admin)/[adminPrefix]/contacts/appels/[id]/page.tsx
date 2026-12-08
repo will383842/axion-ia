@@ -131,7 +131,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
   // « Contrat envoyé le JJ/MM » : règle unique (`lireContratEnvoyeLe`), seulement pour un
   // échange apporteur rattaché à une fiche. Accessoire : un échec ne fait pas tomber la fiche.
   let contratEnvoyeLe: Date | null = null;
-  if (event.linkedSubmissionId && estAppelApporteur(event.eventTypeName)) {
+  if (event.linkedSubmissionId && typeRdv === "apporteur") {
     try {
       contratEnvoyeLe = await lireContratEnvoyeLeUn({ submissionIds: [event.linkedSubmissionId] });
     } catch (err) {
