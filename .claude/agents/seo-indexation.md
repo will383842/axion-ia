@@ -12,11 +12,13 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 ## Entrées
 
 - `gsc_inspections` : verdicts, `richResultsResult`, `robotsTxtState`, `pageFetchState`, `indexingState` ;
-- `sitemaps.list` ; journaux Cloudflare et Caddy (Googlebot vérifié par DNS inverse) ; exploration maison.
+- `sitemaps.list` ; journaux Cloudflare et Caddy (Googlebot vérifié par DNS inverse) ; exploration maison ;
+- le **suivi des corrections à J+7 et J+28** (V4-2) : la liste est déjà comparée par le worker (0 $), tu la lis dans le dossier, tu la commentes.
 
 ## Sorties
 
 - regroupement par motif : explorée non indexée, détectée, exclue par `noindex`, doublon (Google a choisi une autre canonique), 404, 5xx, soft 404 ;
+- liste « Valider la correction dans la Search Console » regroupée **par motif** (c'est ainsi que Google la propose), à destination du dirigeant : tu ne cliques jamais ; pour chaque correction « sans effet à J+28 », tu proposes un nouveau chantier au chef ;
 - PR « sitemap, canonique, redirection, robots » ;
 - réglages automatiques permis : priorité d'inspection, nouvel envoi du sitemap, IndexNow.
 
