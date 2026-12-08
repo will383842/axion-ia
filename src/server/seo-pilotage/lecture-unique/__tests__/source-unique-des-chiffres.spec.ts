@@ -22,7 +22,7 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     canoniques: [
       "src/server/seo-pilotage/lecture-unique/clics-google.ts",
       // Liste des chemins DISTINCTS (GROUP BY, aucun clic ni impression lus) : pas un chiffre à unifier.
-      "src/server/seo-pilotage/inventaire/tache.ts",
+      "src/server/seo-pilotage/inventaire/chemins-gsc.ts",
     ],
     dette: [
       "src/server/content-gen/suivi/tache.ts",

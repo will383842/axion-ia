@@ -20,10 +20,11 @@ import { SITE_URL } from "@/lib/seo";
 import { extraireLocs, extraireSousPlans } from "../coherence-plan/analyser";
 import { buildStub, estTableAbsente, pilotageSeoActif } from "../interrupteur";
 import { normaliserAdresse, type AdresseNormalisee } from "./adresse";
+import { lireCheminsGsc, PAGE_GSC, type PrismaGscChemins } from "./chemins-gsc";
 import { classerAdresse, type ContexteFamilles } from "./familles";
 
 export const TAILLE_LOT = 500;
-export const PAGE_GSC = 5_000;
+export { PAGE_GSC };
 export const MISES_A_JOUR_MAX = 2_000;
 export const MOIS_GSC = 16;
 // Aligné sur le contrôle V2-1 (`coherence-plan/tache.ts`, SOUS_PLANS_MAX = 200).
@@ -39,15 +40,7 @@ export function inventaireActif(
 
 export interface DepsInventaire {
   readonly prisma: Pick<PrismaClient, "siteRoute" | "seoUrlConnue"> & {
-    // Forme étroite de `groupBy` (le générique de Prisma ne se résout pas à travers un `Pick`).
-    readonly gscPageJour: {
-      groupBy(args: {
-        by: ["chemin"];
-        where: { date: { gte: Date }; chemin?: { gt: string } };
-        orderBy: { chemin: "asc" };
-        take: number;
-      }): Promise<Array<{ chemin: string }>>;
-    };
+    readonly gscPageJour: PrismaGscChemins["gscPageJour"];
   };
   readonly env?: Readonly<Record<string, string | undefined>>;
   readonly fetchImpl?: typeof fetch;
@@ -111,25 +104,6 @@ async function lirePlan(f: typeof fetch, base: string): Promise<string[] | null>
     out.push(...extraireLocs(xml));
   }
   return out;
-}
-
-/** Chemins distincts de Search Analytics sur 16 mois : par pages de 5 000, curseur sur le chemin. */
-async function lireCheminsGsc(prisma: DepsInventaire["prisma"], depuis: Date): Promise<string[]> {
-  const out: string[] = [];
-  let apres: string | null = null;
-  for (;;) {
-    // `groupBy` = GROUP BY côté SQL. Jamais `findMany({ distinct })` : sans `nativeDistinct`, Prisma
-    // dédoublonne EN MÉMOIRE après avoir lu toutes les lignes (des millions sur 16 mois).
-    const page: Array<{ chemin: string }> = await prisma.gscPageJour.groupBy({
-      by: ["chemin"],
-      where: { date: { gte: depuis }, ...(apres !== null ? { chemin: { gt: apres } } : {}) },
-      orderBy: { chemin: "asc" },
-      take: PAGE_GSC,
-    });
-    for (const l of page) out.push(l.chemin);
-    if (page.length < PAGE_GSC) return out;
-    apres = page[page.length - 1]!.chemin;
-  }
 }
 
 export async function tacheInventaireUrls(deps: DepsInventaire): Promise<IssueInventaire> {

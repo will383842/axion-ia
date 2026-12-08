@@ -247,17 +247,28 @@ describe("tâche inventaire-urls", () => {
   });
 
   it("un sous-plan illisible : aucun reclassement et pas de date « au plan » ce soir-là", async () => {
-    const { prisma, lignes } = fauxPrisma({ chemins: ["/fr/faq/x"] });
+    // Cas dangereux : une page À LA FOIS au plan et dans Search Analytics. Sous un plan lu à moitié,
+    // elle perdrait « au_plan » et serait reclassée (FAQ ⇒ noindex_voulu) : c'est ce que ce test interdit.
+    const { prisma, lignes } = fauxPrisma({ chemins: ["/fr/faq/x", "/fr/a-propos"] });
     const deps = { prisma, env: ENV, base: BASE, maintenant: () => MAINTENANT };
-    await tacheInventaireUrls({ ...deps, fetchImpl: fauxReseau(PLAN) });
-    const avant = JSON.stringify([...lignes.values()]);
+    await tacheInventaireUrls({ ...deps, fetchImpl: fauxReseau([...PLAN, `${BASE}/fr/faq/x`]) });
+    expect(lignes.get(`${BASE}/fr/faq/x`)).toMatchObject({ famille: "au_plan" });
+    // Seule la date GSC bouge (Search Analytics reste lu) : famille, état et date « au plan » non.
+    const figee = () =>
+      JSON.stringify(
+        [...lignes.values()].map((l) => [l.adresse, l.famille, l.etatAttendu, l.vuPlanLe]),
+      );
+    const avant = figee();
     const r = await tacheInventaireUrls({
       ...deps,
-      fetchImpl: fauxReseau(PLAN, { pagesEnPanne: true }),
+      maintenant: () => new Date("2026-12-09T05:00:00Z"),
+      fetchImpl: fauxReseau([...PLAN, `${BASE}/fr/faq/x`], { pagesEnPanne: true }),
     });
     expect(r).toMatchObject({ issue: "fait", reclassees: 0 });
-    expect(JSON.stringify([...lignes.values()])).toBe(avant);
-    expect(lignes.get(`${BASE}/fr/faq/x`)?.vuPlanLe).toBeNull();
+    expect(lignes.get(`${BASE}/fr/faq/x`)?.famille).toBe("au_plan");
+    expect(figee()).toBe(avant);
+    // La date « vu au plan » reste celle de la veille : pas de date posée avec un plan incomplet.
+    expect(lignes.get(`${BASE}/fr/faq/x`)?.vuPlanLe).toEqual(new Date("2026-12-08T00:00:00.000Z"));
   });
 
   it("plus de 200 sous-plans de pages : plan incomplet, aucune adresse du plan prise", async () => {
