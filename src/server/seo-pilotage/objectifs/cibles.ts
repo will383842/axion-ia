@@ -65,7 +65,7 @@ export const OBJECTIFS: ReadonlyArray<DefinitionObjectif> = [
     tolerance: 0.5,
     onglet: "google",
     explication:
-      "Part des pages que Google pourrait indexer (hors exclusions voulues) qu'il a réellement indexées.",
+      "Part des pages inspectées par Google (échantillon du relevé des motifs, hors exclusions voulues) qui sont réellement indexées.",
   },
   {
     cle: "clics",

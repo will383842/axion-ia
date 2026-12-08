@@ -15,8 +15,8 @@ const LIEN =
 const jourCourt = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}`;
 const jourLong = (j: string): string => `${j.slice(8, 10)}/${j.slice(5, 7)}/${j.slice(0, 4)}`;
 
-function valeur(l: LigneObjectif, v: number | null, masquable = false): string {
-  if (v === null) return masquable && l.masquee ? "moins de 3" : "indisponible";
+function valeur(v: number | null, masquee: boolean, l: LigneObjectif): string {
+  if (v === null) return masquee ? "moins de 3" : "indisponible";
   return formaterValeur(l, v);
 }
 
@@ -31,11 +31,11 @@ function Objectif({ l, base }: { readonly l: LigneObjectif; readonly base: strin
         <p className="admin-meta-block">{l.explication}</p>
         <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
           <dt>Actuel</dt>
-          <dd className="font-semibold">{valeur(l, l.actuelle, true)}</dd>
+          <dd className="font-semibold">{valeur(l.actuelle, l.masquee, l)}</dd>
           <dt>Il y a 28 jours</dt>
-          <dd>{valeur(l, l.il28, true)}</dd>
+          <dd>{valeur(l.il28, l.masqueIl28, l)}</dd>
           <dt>Il y a 90 jours</dt>
-          <dd>{valeur(l, l.il90, true)}</dd>
+          <dd>{valeur(l.il90, l.masqueIl90, l)}</dd>
           <dt>Cible au {jourLong(l.echeanceLe)}</dt>
           <dd>{l.cible === null ? "indisponible" : fmt(l.cible)}</dd>
         </dl>

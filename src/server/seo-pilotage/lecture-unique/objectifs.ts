@@ -21,6 +21,7 @@ import {
 } from "../objectifs/cibles";
 import {
   evaluerObjectif,
+  formaterValeur,
   phraseTendance,
   valeurAttendue,
   type EvaluationObjectif,
@@ -61,8 +62,12 @@ export interface LigneObjectif {
   readonly phrase: string;
   /** Renseignée seulement quand ça stagne ou recule. */
   readonly cause: CauseProbable | null;
-  /** Vrai quand une valeur existe mais est sous le seuil d'agrégat (jamais montrée). */
+  /** Vrai quand la valeur ACTUELLE existe mais est sous le seuil d'agrégat (jamais montrée). */
   readonly masquee: boolean;
+  /** Idem pour la valeur d'il y a 28 jours (un drapeau par valeur, jamais un seul pour trois). */
+  readonly masqueIl28: boolean;
+  /** Idem pour la valeur d'il y a 90 jours. */
+  readonly masqueIl90: boolean;
   readonly onglet: string;
   /** Courbe : un point par décalage de `DECALAGES_COURBE`. */
   readonly courbe: {
@@ -138,25 +143,48 @@ async function lireCitations(
   return l.map((v) => v ?? null);
 }
 
+interface LectureProspects extends SerieMasquee {
+  /** Fin de la fenêtre de départ réellement lue (la première fenêtre complète si le relevé est récent). */
+  readonly finsDepart: ReadonlyArray<string>;
+}
+
+/**
+ * `nbCourbe` : les `nbCourbe` premières fins sont celles de la courbe ; les suivantes sont celles des
+ * départs. Si le relevé des rendez-vous a commencé APRÈS la fenêtre de départ prévue, le départ est
+ * lu à la première fenêtre complète (28 jours après le premier rendez-vous), au lieu de rester
+ * « indisponible » pour toujours.
+ */
 async function lireProspects(
   db: Pick<PrismaClient, "rendezVousArrivee">,
   fins: ReadonlyArray<string>,
-): Promise<SerieMasquee> {
-  let premier: Date | null = null;
+  nbCourbe: number,
+): Promise<LectureProspects> {
+  let premierJour: string | null = null;
   try {
-    premier = await premierRendezVousLe(db);
+    const premier = await premierRendezVousLe(db);
+    premierJour = premier === null ? null : enJour(premier);
   } catch {
-    premier = null;
+    premierJour = null;
   }
-  const l = await parFenetre(fins, async (fin) => {
-    const debut = enDate(debutDe(fin));
+  const premiereFenetreComplete =
+    premierJour === null ? null : ajouterJours(premierJour, FENETRE_JOURS - 1);
+  const finsLues = fins.map((f, i) =>
+    i >= nbCourbe && premiereFenetreComplete !== null && f < premiereFenetreComplete
+      ? premiereFenetreComplete
+      : f,
+  );
+  const l = await parFenetre(finsLues, async (fin) => {
+    const debut = debutDe(fin);
+    // Un départ repoussé à la première fenêtre complète ne peut pas dépasser la dernière fenêtre lue.
+    if (fin > fins[nbCourbe - 1]!) return null;
     // Avant le début du relevé, « 0 rendez-vous » serait un faux zéro : indisponible.
-    if (premier === null || premier.getTime() > debut.getTime()) return null;
-    return compterProspectsRecherche(db, debut, enDate(ajouterJours(fin, 1)));
+    if (premierJour === null || premierJour > debut) return null;
+    return compterProspectsRecherche(db, enDate(debut), enDate(ajouterJours(fin, 1)));
   });
   return {
     valeurs: l.map((n) => (n === null || n < SEUIL_CASE_MINIMUM ? null : n)),
     masquees: l.map((n) => n !== null && n < SEUIL_CASE_MINIMUM),
+    finsDepart: finsLues.slice(nbCourbe),
   };
 }
 
@@ -263,6 +291,9 @@ export async function lireObjectifs(
   const departs = [...new Set(defs.map((d) => d.departLe))];
   const finsDepart = departs.map((d) => ajouterJours(d, -RETARD_DONNEES_JOURS));
   const fins = [...jours, ...finsDepart];
+  const finsDepartDe = (cle: CleObjectif, i: number): string =>
+    cle === "prospects" ? (prospectsDepart[i] ?? finsDepart[i]!) : finsDepart[i]!;
+  let prospectsDepart: ReadonlyArray<string> = finsDepart;
   const nbCourbe = jours.length;
 
   const vide = (): SerieMasquee => sansMasque(fins.map(() => null));
@@ -273,13 +304,14 @@ export async function lireObjectifs(
       position: fins.map(() => null),
     })),
     lireCitations(db, fins).then(sansMasque, vide),
-    lireProspects(db, fins).catch(vide),
+    lireProspects(db, fins, nbCourbe).catch((): LectureProspects => ({ ...vide(), finsDepart })),
     lireIndexation(db, fins).catch((): LectureIndexation => ({
       valeurs: fins.map(() => null),
       alertes: [],
     })),
   ]);
 
+  prospectsDepart = prospects.finsDepart;
   const parCle: Record<CleObjectif, SerieMasquee> = {
     clics: sansMasque(google.clics),
     affichages: sansMasque(google.affichages),
@@ -296,8 +328,28 @@ export async function lireObjectifs(
     const il28 = courbe[DECALAGES_COURBE.indexOf(28)] ?? null;
     const il90 = courbe[DECALAGES_COURBE.indexOf(90)] ?? null;
     const depart = s.valeurs[nbCourbe + departs.indexOf(def.departLe)] ?? null;
-    const ev = evaluerObjectif(def, { actuelle, il28, depart }, enJour(maintenant));
-    const attenduA = (j: string): number | null => valeurAttendue(def, depart, ev.cible, j);
+    const iDepart = departs.indexOf(def.departLe);
+    // La trajectoire part du JOUR où la valeur de départ a été mesurée (fin de sa fenêtre), et
+    // « aujourd'hui » pour le feu est la fin de la fenêtre lue, pas le jour de la lecture.
+    const defTrajet: DefinitionObjectif = { ...def, departLe: finsDepartDe(def.cle, iDepart) };
+    const iAct = nbCourbe - 1;
+    const i28 = DECALAGES_COURBE.indexOf(28);
+    const mAct = s.masquees[iAct] === true;
+    const mIl28 = s.masquees[i28] === true;
+    const mIl90 = s.masquees[DECALAGES_COURBE.indexOf(90)] === true;
+    // Sous le seuil, la valeur n'est jamais montrée, mais le SENS du mouvement l'est : de 12 à
+    // « moins de 3 » recule (rouge), de « moins de 3 » à 12 progresse. Aucune valeur n'est exposée.
+    const effondre = mAct && il28 !== null;
+    const emerge = !mAct && actuelle !== null && mIl28;
+    const ev = evaluerObjectif(defTrajet, { actuelle, il28: emerge ? 0 : il28, depart }, fin);
+    const attenduA = (j: string): number | null => valeurAttendue(defTrajet, depart, ev.cible, j);
+    const feu = effondre ? "alerte" : ev.feu;
+    const tendance = effondre ? "recule" : ev.tendance;
+    const phrase = effondre
+      ? `Ça recule : de ${formaterValeur(def, il28)} à moins de ${SEUIL_CASE_MINIMUM} en 28 jours.`
+      : emerge
+        ? `Ça progresse : de moins de ${SEUIL_CASE_MINIMUM} à ${formaterValeur(def, actuelle)} en 28 jours.`
+        : phraseTendance(def, ev.tendance, actuelle, il28);
     return {
       cle: def.cle,
       titre: def.titre,
@@ -311,11 +363,13 @@ export async function lireObjectifs(
       cible: ev.cible,
       attendu: ev.attendu,
       echeanceLe: def.echeanceLe,
-      feu: ev.feu,
-      tendance: ev.tendance,
-      phrase: phraseTendance(def, ev.tendance, actuelle, il28),
-      cause: causeProbable(def, ev.tendance, indexation.alertes),
-      masquee: s.masquees[nbCourbe - 1] === true,
+      feu,
+      tendance,
+      phrase,
+      cause: causeProbable(def, tendance, indexation.alertes),
+      masquee: mAct,
+      masqueIl28: mIl28,
+      masqueIl90: mIl90,
       onglet: def.onglet,
       courbe: { jours, valeurs: courbe, trajectoire: jours.map(attenduA) },
     };

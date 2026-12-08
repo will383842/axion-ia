@@ -149,4 +149,77 @@ describe("lireObjectifs", () => {
   it("prospects : 10 rendez-vous lus par fenêtre", async () => {
     expect((await ligne(db(), "prospects")).actuelle).toBe(10);
   });
+
+  // --- Réserves de la relecture (PR #3338) ---
+
+  it("réserve 1 : le feu et la courbe parlent du même jour (fin de fenêtre, départ mesuré à sa fin)", async () => {
+    const c = await ligne(db(), "clics");
+    // Départ 1000 mesuré fenêtre finissant le 2026-12-05 ; cible 1300 au 2027-03-08 ; lecture au 2027-01-22.
+    expect(c.depart).toBe(1000);
+    const jours = (a: string, b: string) => (Date.parse(b) - Date.parse(a)) / 86_400_000;
+    const attendu =
+      1000 + (300 * jours("2026-12-05", "2027-01-22")) / jours("2026-12-05", "2027-03-08");
+    expect(c.attendu).toBeCloseTo(attendu, 5);
+    expect(c.courbe.trajectoire.at(-1)).toBeCloseTo(c.attendu as number, 5);
+  });
+
+  it("réserve 2 : relevé prospects récent = départ lu à la première fenêtre complète, cible lisible", async () => {
+    const d = db({
+      rendezVousArrivee: {
+        findFirst: vi.fn().mockResolvedValue({ createdAt: new Date("2026-12-20T08:00:00Z") }),
+        count: vi.fn().mockResolvedValue(10),
+      },
+    });
+    const p = await ligne(d, "prospects");
+    expect(p.depart).toBe(10);
+    expect(p.cible).toBeCloseTo(13, 5);
+    expect(p.feu).not.toBe("indisponible");
+  });
+
+  it("réserve 2 : relevé qui n'a pas encore une fenêtre complète = départ indisponible, pas de faux zéro", async () => {
+    const d = db({
+      rendezVousArrivee: {
+        findFirst: vi.fn().mockResolvedValue({ createdAt: new Date("2027-01-10T08:00:00Z") }),
+        count: vi.fn().mockResolvedValue(10),
+      },
+    });
+    const p = await ligne(d, "prospects");
+    expect(p.depart).toBeNull();
+    expect(p.cible).toBeNull();
+  });
+
+  const rdvParFenetre = (recent: number, ancien: number) => ({
+    findFirst: vi.fn().mockResolvedValue({ createdAt: new Date("2026-06-01T00:00:00Z") }),
+    count: vi
+      .fn()
+      .mockImplementation(async ({ where }) =>
+        (where.createdAt.lt as Date).getTime() > Date.parse("2027-01-20") ? recent : ancien,
+      ),
+  });
+
+  it("réserve 3 : de 12 à moins de 3, rouge « recule » sans jamais montrer le chiffre", async () => {
+    const p = await ligne(db({ rendezVousArrivee: rdvParFenetre(1, 12) }), "prospects");
+    expect(p.actuelle).toBeNull();
+    expect(p.masquee).toBe(true);
+    expect(p.feu).toBe("alerte");
+    expect(p.tendance).toBe("recule");
+    expect(p.phrase).toContain("moins de 3");
+    expect(p.phrase).toContain("12");
+    expect(p.cause).not.toBeNull();
+  });
+
+  it("réserve 4 : un drapeau par valeur (28 jours masqué, actuel lisible)", async () => {
+    const p = await ligne(db({ rendezVousArrivee: rdvParFenetre(12, 1) }), "prospects");
+    expect(p.actuelle).toBe(12);
+    expect(p.masquee).toBe(false);
+    expect(p.il28).toBeNull();
+    expect(p.masqueIl28).toBe(true);
+    expect(p.tendance).toBe("progresse");
+    expect(p.phrase).toContain("moins de 3");
+  });
+
+  it("réserve 5 : l'explication de l'indexation parle des pages inspectées", async () => {
+    const i = await ligne(db(), "indexation");
+    expect(i.explication).toMatch(/inspectées/);
+  });
 });

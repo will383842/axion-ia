@@ -21,6 +21,8 @@ const ligne = (surcharge: Partial<LigneObjectif> = {}): LigneObjectif => ({
   phrase: "Ça progresse : de 1 000 à 1 200 en 28 jours.",
   cause: null,
   masquee: false,
+  masqueIl28: false,
+  masqueIl90: false,
   onglet: "google",
   courbe: {
     jours: ["2026-10-24", "2026-11-26", "2026-12-24", "2027-01-22"],
@@ -100,5 +102,19 @@ describe("ObjectifsTendance", () => {
   it("vue illisible : indisponible, pas de carte", () => {
     render(<ObjectifsTendance vue={null} base="/b" />);
     expect(screen.getByText(/indisponibles/)).toBeDefined();
+  });
+
+  it("« moins de 3 » seulement pour la valeur réellement masquée", () => {
+    const { container } = render(
+      <ObjectifsTendance
+        vue={vue(
+          ligne({ cle: "prospects", il28: null, masqueIl28: true, il90: null, masqueIl90: false }),
+        )}
+        base="/b"
+      />,
+    );
+    const t = container.textContent ?? "";
+    expect(t).toContain("Il y a 28 joursmoins de 3");
+    expect(t).toContain("Il y a 90 joursindisponible");
   });
 });
