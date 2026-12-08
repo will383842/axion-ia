@@ -223,6 +223,28 @@ describe("discoverNewCalendlyEvents", () => {
     expect(notifyMock).not.toHaveBeenCalled();
   });
 
+  it("🔴 enrichissement en échec + adresse interdite capturée : ni CRM « booked », ni alerte", async () => {
+    routeFetch([EVENT], [{ uri: INVITEE_URI, email: "adresse-interdite-test@example.com" }]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    const res = await discoverNewCalendlyEvents();
+
+    expect(res.created).toBe(1);
+    expect(syncCrmMock).not.toHaveBeenCalled();
+    expect(notifyMock).not.toHaveBeenCalled();
+  });
+
+  it("témoin : enrichissement en échec, adresse normale → parcours inchangé", async () => {
+    routeFetch([EVENT], [{ uri: INVITEE_URI, email: "marie@example.test" }]);
+    findFirstMock.mockResolvedValue(null);
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+
+    await discoverNewCalendlyEvents();
+
+    expect(notifyMock).toHaveBeenCalledTimes(1);
+  });
+
   it("témoin : non bloquée, l'alerte et le CRM partent", async () => {
     routeFetch([EVENT]);
     findFirstMock.mockResolvedValue(null);

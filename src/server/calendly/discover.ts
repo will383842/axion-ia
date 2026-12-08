@@ -36,6 +36,7 @@ import { notifierSelonMode, type OptionsNotifier } from "@/server/notifications/
 import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { CALENDLY_API_BASE, isCalendlyApiConfigured } from "./api";
 import { enrichCalendlyEvent } from "./enrich";
+import { reservationBloquee } from "@/server/calendly/emails-bloques";
 import { canalDuRendezVous, COULEUR_GOOGLE_CANAL } from "@/server/calendly/canal";
 import { colorerReservationCalendly } from "@/server/google-calendar/events";
 import {
@@ -412,6 +413,12 @@ export async function discoverNewCalendlyEvents(
     // Adresse interdite : la réservation est bloquée (annulée ou à réessayer ; alerte d'annulation
     // éventuelle déjà émise). Ni CRM « booked », ni alerte « nouvelle réservation ».
     if (enriched.ok && enriched.bloque) continue;
+    // Enrichissement en échec : on se fie à l'adresse capturée pour ne rien émettre ;
+    // l'annulation viendra du rafraîchissement (adresse confirmée par l'API).
+    if (!enriched.ok) {
+      const capturee = str(firstInvitee?.["email"], 320);
+      if (await reservationBloquee({ email: capturee, reserveLe: new Date() })) continue;
+    }
 
     let inviteeName: string | null = null;
     let inviteeEmail: string | null = null;
