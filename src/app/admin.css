@@ -2959,6 +2959,22 @@ a.admin-card-inline {
   box-shadow: var(--shadow-admin-3);
 }
 
+/* Centrage explicite : le reset (`* { margin: 0 }`, dans `@layer base`) supprime le `margin: auto`
+   natif d'un <dialog> modal, qui se collait alors en haut à gauche de l'écran.
+   Dans une COUCHE (déclarée après `base`) : le cliquet des règles hors couche ne monte pas, et
+   aucune règle hors couche ne pose position, inset, marge ni hauteur sur ces boîtes. */
+@layer admin-actions {
+  .admin-confirm-modal:modal,
+  .admin-conflict-modal:modal,
+  .admin-session-expiry-modal:modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: calc(100dvh - var(--space-admin-7));
+    overflow-y: auto;
+  }
+}
+
 /* Le voile : sans lui, la page reste pleinement lisible derrière la boîte et
    rien ne dit qu'une décision est attendue. */
 .admin-confirm-modal::backdrop,

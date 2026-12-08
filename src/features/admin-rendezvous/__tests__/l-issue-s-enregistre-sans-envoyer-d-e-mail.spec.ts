@@ -28,6 +28,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("../issue-apporteur-envoi", () => ({
+  trouverFicheDuRendezVous: vi.fn(async () => null),
   preparerIssueApporteur: (...a: unknown[]) => preparer(...a),
   envoyerIssue: vi.fn(),
 }));
@@ -46,6 +47,9 @@ vi.mock("@/features/commercial-application/relances-lead-apporteur", () => ({
   annulerRelancesLeadApporteur: (...a: unknown[]) => annulerRelances(...a),
 }));
 vi.mock("@/lib/email/templates", () => ({ renderEmailTemplate: vi.fn() }));
+vi.mock("@/server/calendly/assurer-fiche-apporteur", () => ({
+  assurerFicheApporteur: vi.fn(async () => ({ etat: "ignore", motif: "adresse_non_confirmee" })),
+}));
 
 import { enregistrerIssueApporteurAction } from "../issue-apporteur-actions";
 

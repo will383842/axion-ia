@@ -84,7 +84,7 @@ import {
 import { typeEffectif } from "@/server/calendly/type-effectif";
 import { enqueueEmail } from "@/server/queue/queues";
 import { lienConsole, prenomEtInitialeDepuisNomComplet } from "@/server/notifications/personne";
-import { reservationBloquee } from "./emails-bloques";
+import { dateDeReservation, reservationBloquee } from "./emails-bloques";
 import type { MomentAppel } from "@/lib/email/templates/appel-rappel";
 import type { MomentSalon } from "@/lib/email/templates/rdv-salon";
 
@@ -397,6 +397,14 @@ export function champsTypeClient(rdv: {
   return { typeRendezVous: type, ...(besoin ? { besoin } : {}) };
 }
 
+/** `invitee.created_at` de la charge brute de l'API Calendly, sinon undefined. */
+function creeLeDuBrut(brut: unknown): unknown {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return undefined;
+  const invitee = (brut as Record<string, unknown>)["invitee"];
+  if (!invitee || typeof invitee !== "object" || Array.isArray(invitee)) return undefined;
+  return (invitee as Record<string, unknown>)["created_at"];
+}
+
 /**
  * Exécute UN passage. Ne lève jamais : un cron ne doit pas rougir parce qu'une
  * base a hoqueté.
@@ -520,7 +528,9 @@ export async function executerPassage(
   for (const rdv of aTraiter) {
     if (!rdv.startTime || !rdv.inviteeEmail) continue;
     // Adresse interdite de réservation : aucune confirmation ni rappel.
-    if (await reservationBloquee({ email: rdv.inviteeEmail, reserveLe: rdv.capturedAt })) continue;
+    // Date de réservation : celle de l'API Calendly (comme à l'enrichissement), à défaut la capture.
+    const reserveLe = dateDeReservation(creeLeDuBrut(rdv.rawPayload), rdv.capturedAt);
+    if (await reservationBloquee({ email: rdv.inviteeEmail, reserveLe })) continue;
 
     // La durée réelle, dérivée des deux bornes du rendez-vous — jamais un
     // chiffre écrit à la main. C'est le même défaut que la page annonçait :

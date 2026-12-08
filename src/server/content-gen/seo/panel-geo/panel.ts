@@ -351,6 +351,7 @@ export async function tachePanelGeo(
     porteur = await (deps.creerPorteur ?? creerJobPorteur)({
       origine: "pilotage",
       plafondJobUsd: PLAFOND_PASSE_USD,
+      poste: "panel_ia",
     });
   } catch (err) {
     if (err instanceof BlogClaudeRefusError) return saute(`porte_de_cout:${err.code}`, true);

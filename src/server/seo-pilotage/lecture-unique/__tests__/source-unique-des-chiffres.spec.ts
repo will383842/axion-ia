@@ -1,0 +1,148 @@
+/**
+ * TEST « SOURCE UNIQUE » (lot C4 du plan I, 2026-12-07).
+ *
+ * Un chiffre = une fonction de lecture. Ce test échoue si une agrégation de clics Google
+ * (`gscPageJour.groupBy/aggregate`), de dépenses (`costLedger.groupBy/aggregate`) ou une requête
+ * Plausible (`api/v2/query`) réapparaît hors des modules canoniques.
+ *
+ * Les fichiers de la DETTE sont les anciens calculs pas encore redirigés (lots C6 à C9) : la liste
+ * ne peut que RÉTRÉCIR. Une entrée qui ne contient plus le motif fait échouer le test (« retire-la »),
+ * et un nouveau fichier fautif ne peut pas y être ajouté sans que ce test le dise en revue.
+ */
+import { describe, it, expect } from "vitest";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import path from "node:path";
+
+const RACINE = path.resolve(__dirname, "../../../../..");
+
+const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; dette: string[] }> = [
+  {
+    nom: "clics Google (gscPageJour.groupBy/aggregate)",
+    re: /gscPageJour\.(groupBy|aggregate)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/clics-google.ts"],
+    dette: [
+      "src/server/content-gen/suivi/tache.ts",
+      "src/server/queue/workers/content-monitoring-worker.ts",
+      "src/server/seo-pilotage/rapport-donnees.ts",
+      "src/server/seo-pilotage/sources-site/tache.ts",
+      "src/server/seo-pilotage/actions/mesure-tache.ts",
+      "src/server/seo-pilotage/inspection/donnees.ts",
+      "src/server/seo-pilotage/opportunites/tache.ts",
+      "src/server/seo-pilotage/equipe/dossier.ts",
+    ],
+  },
+  {
+    nom: "dépenses (costLedger.groupBy/aggregate)",
+    re: /costLedger\.(groupBy|aggregate)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    dette: [
+      "src/server/content-gen/providers/blog-claude-ledger.ts",
+      "src/server/content-gen/chaine/branchement/execution-io.ts",
+      "src/server/content-gen/chaine/vue-job-io.ts",
+      "src/server/queue/workers/content-quality-improver-worker.ts",
+      "scripts/content-gen/essai-blog-claude-brouillon.ts",
+    ],
+  },
+  {
+    nom: "dépenses (SQL brut FROM cost_ledger)",
+    re: /FROM\s+"?cost_ledger"?/,
+    // C8a : la lecture d'affichage par poste (7 j / semaine / mois, heure de Paris).
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
+    dette: [
+      "src/server/content-gen/providers/blog-claude-ledger.ts",
+      "src/server/content-gen/plan-365/plan-365-io.ts",
+      "src/server/seo-pilotage/alertes/tache.ts",
+    ],
+  },
+  {
+    nom: "dépenses (costLedger.findMany sommé côté JS)",
+    re: /costLedger\.findMany\b/,
+    canoniques: [],
+    dette: [
+      "src/server/content-gen/chaine/vue-console-io.ts",
+      "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
+    ],
+  },
+  {
+    nom: "clics Google (SQL brut FROM gsc_page_jours)",
+    re: /FROM\s+"?gsc_page_jours"?/,
+    canoniques: [],
+    dette: [],
+  },
+  {
+    nom: "prospects (rendezVousArrivee.groupBy/aggregate/count)",
+    re: /rendezVousArrivee\.(groupBy|aggregate|count)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/prospects.ts"],
+    dette: [],
+  },
+  {
+    nom: "champs SiteRoute.gsc* (un seul écrivain : le recalcul depuis l'historique)",
+    // Un champ gscClicks/gscImpressions/gscCtr/gscPosition AFFECTÉ d'une valeur (hors `: true` d'un
+    // select). Le motif du plan (`siteRoute.update…gscClicks` à moins de 200 caractères) ne
+    // reconnaît pas `recalcul.ts`, qui passe ses données par une variable : on cherche donc
+    // l'affectation elle-même.
+    re: /\bgsc(Clicks|Impressions|Ctr|Position)\s*:\s*(?!true\b)[A-Za-z_]/,
+    canoniques: ["src/server/seo-pilotage/recalcul.ts"],
+    // L'ancien robot par URL écrit encore ces champs tant que le lot C9b ne l'a pas retiré.
+    dette: ["src/server/queue/workers/site-route-gsc-worker.ts"],
+  },
+  {
+    nom: "visites Plausible (api/v2/query)",
+    re: /api\/v2\/query/,
+    canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
+    dette: ["src/server/equipe/chiffres/plausible-page.ts", "src/server/analytics/visites-ia.ts"],
+  },
+];
+
+function fichiers(dir: string, sortie: string[] = []): string[] {
+  for (const nom of readdirSync(dir)) {
+    if (nom === "node_modules" || nom === "generated" || nom.startsWith(".")) continue;
+    const p = path.join(dir, nom);
+    if (statSync(p).isDirectory()) fichiers(p, sortie);
+    else if (/\.(ts|tsx)$/.test(nom)) sortie.push(p);
+  }
+  return sortie;
+}
+
+const estTest = (f: string) => /(__tests__|\.spec\.|\.test\.)/.test(f);
+
+const TOUS = [...fichiers(path.join(RACINE, "src")), ...fichiers(path.join(RACINE, "scripts"))]
+  .filter((f) => !estTest(f))
+  .map((f) => ({ rel: path.relative(RACINE, f).split(path.sep).join("/"), f }));
+
+describe("source unique des chiffres", () => {
+  for (const m of MOTIFS) {
+    describe(m.nom, () => {
+      const contenant = TOUS.filter(({ f }) => m.re.test(readFileSync(f, "utf8"))).map(
+        (x) => x.rel,
+      );
+
+      it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
+        const inattendus = contenant.filter(
+          (r) => !m.canoniques.includes(r) && !m.dette.includes(r),
+        );
+        expect(
+          inattendus,
+          `Un second calcul est apparu : passe par le module canonique (${m.canoniques.join(", ")}).`,
+        ).toEqual([]);
+      });
+
+      it("la dette ne contient que des fichiers qui portent encore le motif (liste décroissante)", () => {
+        const perimes = m.dette.filter((r) => !contenant.includes(r));
+        expect(perimes, "Retire-les de la dette : le calcul a été redirigé.").toEqual([]);
+      });
+
+      it.skipIf(m.canoniques.length === 0)("le module canonique porte bien le calcul", () => {
+        for (const c of m.canoniques) expect(contenant).toContain(c);
+      });
+    });
+  }
+
+  it("la liste « À faire maintenant » n'est construite qu'à un seul endroit", () => {
+    const definitions = TOUS.filter(({ f }) =>
+      /function\s+construireAFaireMaintenant\b/.test(readFileSync(f, "utf8")),
+    ).map((x) => x.rel);
+    expect(definitions).toEqual(["src/server/seo-pilotage/lecture-unique/a-faire-maintenant.ts"]);
+  });
+});

@@ -6,6 +6,7 @@ export const TYPES_PUBLICATION = [
   "article",
   "actualite",
   "connaissance",
+  "guide",
   "qr",
   "equipe",
   "video",
@@ -58,6 +59,8 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
   article: ["/sitemap-blog.xml", "/sitemap-news-evergreen.xml"],
   actualite: ["/sitemap-news.xml", "/sitemap-news-evergreen.xml", "/sitemap-blog.xml"],
   connaissance: ["/sitemap-knowledge.xml"],
+  // Les guides individuels (`/guides/<slug>`) sont émis par le plan du blog (`resolveArticleRoute`).
+  guide: ["/sitemap-blog.xml"],
   qr: ["/sitemap/faq.xml"],
   equipe: ["/sitemap/pages.xml"],
   video: ["/sitemap-videos.xml"],

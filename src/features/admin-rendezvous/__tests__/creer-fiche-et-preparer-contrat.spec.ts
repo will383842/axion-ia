@@ -37,19 +37,14 @@ const enqueueEmail = vi.fn();
 vi.mock("@/server/queue/queues", () => ({ enqueueEmail: (...a: unknown[]) => enqueueEmail(...a) }));
 
 const creer = vi.fn();
-vi.mock("@/server/calendly/fiche-rendez-vous-apporteur", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/server/calendly/fiche-rendez-vous-apporteur")>()),
-  creerFicheDepuisRendezVous: (...a: unknown[]) => creer(...a),
+vi.mock("@/server/calendly/assurer-fiche-apporteur", () => ({
+  assurerFicheApporteur: (...a: unknown[]) => creer(...a),
 }));
 const invite = vi.fn();
 vi.mock("@/server/calendly/api", () => ({
   fetchCalendlyInvitee: (...a: unknown[]) => invite(...a),
 }));
-const rattacher = vi.fn();
-vi.mock("@/server/calendly/rattachement-orphelins", () => ({
-  NOTE_RATTACHEMENT_AUTO: " note",
-  rattacherRendezVousOrphelin: (...a: unknown[]) => rattacher(...a),
-}));
+vi.mock("@/server/calendly/rattachement-orphelins", () => ({ NOTE_RATTACHEMENT_AUTO: " note" }));
 const apercu = vi.fn();
 vi.mock("../apercu-contrat-apporteur", () => ({
   apercuContratApporteurAction: (...a: unknown[]) => apercu(...a),
@@ -84,8 +79,7 @@ beforeEach(() => {
     ok: true,
     data: { inviteeEmail: "Lea@x.fr", inviteeName: "Léa Calendly", inviteePhone: "0600000000" },
   });
-  creer.mockResolvedValue({ cree: true, submissionId: "sub_new" });
-  rattacher.mockResolvedValue({ ficheId: null, rattache: false });
+  creer.mockResolvedValue({ etat: "cree", submissionId: "sub_new" });
   apercu.mockResolvedValue(APERCU);
 });
 
@@ -100,10 +94,15 @@ describe("creerFicheEtPreparerContratAction", () => {
     expect(creer).toHaveBeenCalledTimes(1);
     // Les valeurs CONFIRMÉES par Calendly créent la fiche, pas les colonnes.
     expect(creer).toHaveBeenCalledWith(
+      "evt_1",
       expect.objectContaining({
-        email: "lea@x.fr",
-        nom: "Léa Calendly",
-        telephone: "0600000000",
+        source: "console",
+        forcerSiHomonymes: true,
+        confirme: expect.objectContaining({
+          email: "lea@x.fr",
+          nom: "Léa Calendly",
+          telephone: "0600000000",
+        }),
       }),
     );
     expect(r).toEqual({ ...APERCU, ficheCreee: true });
@@ -118,23 +117,20 @@ describe("creerFicheEtPreparerContratAction", () => {
     aucunEmail();
   });
 
-  it("fiche existante unique à la même adresse : rattache, pas de doublon", async () => {
-    creer.mockResolvedValue({ cree: false, motif: "fiche_existante", submissionId: "sub_9" });
-    rattacher.mockResolvedValue({ ficheId: "sub_9", rattache: true });
+  it("fiche existante à la même adresse : rattachée, pas de doublon, pas de « fiche créée »", async () => {
+    creer.mockResolvedValue({ etat: "rattache", submissionId: "sub_9", critere: "email" });
     const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
     expect(creer).toHaveBeenCalledTimes(1);
-    expect(rattacher).toHaveBeenCalledWith("evt_1", expect.anything());
     expect(r).toEqual({ ...APERCU, ficheCreee: false });
     aucunEmail();
   });
 
-  it("plusieurs fiches (rattachement impossible) : refus, renvoi vers « Même adresse e-mail »", async () => {
-    creer.mockResolvedValue({ cree: false, motif: "fiche_existante" });
+  it("seulement une fiche suspecte (robot) à l'adresse : refus, un humain tranche", async () => {
+    creer.mockResolvedValue({ etat: "ignore", motif: "fiche_suspecte_a_verifier" });
     const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
     expect(r.etat).toBe("erreur");
     expect(r).toMatchObject({ ficheCreee: false });
-    expect((r as { message: string }).message).toContain("Même adresse e-mail");
-    expect((r as { message: string }).message).toContain("rattachement impossible");
+    expect((r as { message: string }).message).toContain("suspecte");
     expect(apercu).not.toHaveBeenCalled();
     aucunEmail();
   });
@@ -149,7 +145,7 @@ describe("creerFicheEtPreparerContratAction", () => {
   });
 
   it("rendez-vous annulé : refus", async () => {
-    creer.mockResolvedValue({ cree: false, motif: "annule" });
+    creer.mockResolvedValue({ etat: "ignore", motif: "annule" });
     const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
     expect(r.etat).toBe("erreur");
     expect(apercu).not.toHaveBeenCalled();
@@ -217,16 +213,16 @@ describe("creerFicheEtPreparerContratAction", () => {
     expect(apercu).not.toHaveBeenCalled();
   });
 
-  it("rattaché entre-temps après création : refus, ficheCreee vrai, dit où", async () => {
-    creer.mockResolvedValue({ cree: false, motif: "rattache_entre_temps", submissionId: "sub_n" });
+  it("rattaché entre-temps : la création est annulée avec la transaction, refus, ficheCreee faux", async () => {
+    creer.mockResolvedValue({ etat: "ignore", motif: "rattache_entre_temps" });
     const r = await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
-    expect(r).toMatchObject({ etat: "erreur", ficheCreee: true });
-    expect((r as { message: string }).message).toContain("Fiche créée");
+    expect(r).toMatchObject({ etat: "erreur", ficheCreee: false });
+    expect((r as { message: string }).message).toContain("rattaché entre-temps");
     expect(apercu).not.toHaveBeenCalled();
   });
 
-  it("🔴 rattaché entre-temps après création : la page et le compteur sont rafraîchis", async () => {
-    creer.mockResolvedValue({ cree: false, motif: "rattache_entre_temps", submissionId: "sub_n" });
+  it("🔴 rattaché entre-temps : la page et le compteur sont rafraîchis", async () => {
+    creer.mockResolvedValue({ etat: "ignore", motif: "rattache_entre_temps" });
     await creerFicheEtPreparerContratAction({ calendlyEventId: "evt_1" });
     expect(revalidatePath).toHaveBeenCalledTimes(3);
     expect(updateTag).toHaveBeenCalledTimes(1);

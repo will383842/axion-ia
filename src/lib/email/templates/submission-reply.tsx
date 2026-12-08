@@ -50,7 +50,7 @@ export function SubmissionReplyEmail({
 }) {
   const p = payload as unknown as Payload;
   // Signature : « Williams » (JAMAIS « Williams Jullin » — règle de marque).
-  const signature = p.signature ?? "Williams\nAxion-IA · cabinet IA opérationnel";
+  const signature = p.signature ?? "Williams\nAxion-IA.com · cabinet IA opérationnel";
   const [sigName, ...sigRest] = signature.split("\n");
   const paragraphs = paragraphes(p.bodyMarkdown);
   const isEn = locale === "en";

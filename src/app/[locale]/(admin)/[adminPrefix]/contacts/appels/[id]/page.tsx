@@ -11,9 +11,11 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { markInboxRead } from "@/features/admin-inbox/reads";
 import { auth } from "@/auth";
-import { AdminPageHeader, AdminButton } from "@/components/admin/ui";
+import { AdminPageHeader, AdminButton, AdminBadge } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { gardeLectureAppels } from "@/features/admin-calendly/acces";
+import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
+import { lireInterdiction } from "@/server/calendly/emails-bloques";
+import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
 import { ExternalLink } from "lucide-react";
 import { CalendlyEventEditor } from "@/components/admin/contacts/CalendlyEventEditor";
 import { CreerFicheEtContrat } from "@/components/admin/contacts/CreerFicheEtContrat";
@@ -131,7 +133,7 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
   // « Contrat envoyé le JJ/MM » : règle unique (`lireContratEnvoyeLe`), seulement pour un
   // échange apporteur rattaché à une fiche. Accessoire : un échec ne fait pas tomber la fiche.
   let contratEnvoyeLe: Date | null = null;
-  if (event.linkedSubmissionId && estAppelApporteur(event.eventTypeName)) {
+  if (event.linkedSubmissionId && typeRdv === "apporteur") {
     try {
       contratEnvoyeLe = await lireContratEnvoyeLeUn({ submissionIds: [event.linkedSubmissionId] });
     } catch (err) {
@@ -167,6 +169,14 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
     emailConfirme
       ? { nom: event.inviteeName, email: emailConfirme, telephone: event.inviteePhone }
       : null;
+
+  // Adresse déjà interdite ? Lecture accessoire : en cas d'échec, `lireInterdiction` laisse passer.
+  const interdiction = event.inviteeEmail
+    ? await lireInterdiction(event.inviteeEmail)
+    : ({ interdit: false } as const);
+  const peutInterdire = peutInterdireReservation(
+    (session?.user as { role?: string } | undefined)?.role,
+  );
 
   const peutEnvoyer = peutEngager(
     (session?.user as { role?: string } | undefined)?.role,
@@ -211,6 +221,18 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
           </div>
         }
       />
+
+      {interdiction.interdit ? (
+        <div className="mt-[var(--space-admin-4)]">
+          <AdminBadge tone="destructive">
+            Adresse interdite depuis le {formatDateFr(interdiction.depuis)}
+          </AdminBadge>
+        </div>
+      ) : event.inviteeEmail && peutInterdire ? (
+        <div className="mt-[var(--space-admin-4)]">
+          <BoutonInterdireAdresse adresse={event.inviteeEmail} />
+        </div>
+      ) : null}
 
       {/* Explique pourquoi la fiche arrive vide, plutôt que de laisser croire
           à une perte de données. Affiché uniquement quand c'est le cas. */}

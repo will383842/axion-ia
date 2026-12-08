@@ -27,6 +27,7 @@
 // champs PII est conservee : elle ne coute rien et couvrirait un futur payload
 // plus riche.
 
+import { nomDeLInvite } from "@/lib/calendly/nom-invite";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireSameOrigin } from "@/lib/same-origin";
@@ -36,6 +37,7 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { enrichCalendlyEvent } from "@/server/calendly/enrich";
+import { reservationBloquee } from "@/server/calendly/emails-bloques";
 import { familleHorsClients } from "@/server/calendly/appel-apporteur";
 import { isCalendlyApiConfigured } from "@/server/calendly/api";
 import {
@@ -123,6 +125,11 @@ const InviteePiiSchema = z.object({
  */
 function dedupKeyDuFait(inviteeUri: string | undefined): string | undefined {
   return inviteeUri ? `cal-created:${inviteeUri}` : undefined;
+}
+
+/** La charge du navigateur sans ses clés privées de premier niveau (`_…`), réservées au serveur. */
+function sansClesPrivees(charge: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(charge).filter(([cle]) => !cle.startsWith("_")));
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -255,7 +262,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // peut donc plus lever, et l'entrée est un objet littéral construit ici même.
   // Un `safeParse` ajouterait une branche morte.
   const pii = InviteePiiSchema.parse({
-    ...(typeof invitee["name"] === "string" ? { name: invitee["name"] } : {}),
+    // Prénom + nom (types à deux champs), sinon `name` (audit PR 3285).
+    ...(nomDeLInvite(invitee) !== null ? { name: nomDeLInvite(invitee) } : {}),
     ...(typeof invitee["email"] === "string" ? { email: invitee["email"] } : {}),
   });
   const inviteeName = pii.name;
@@ -303,7 +311,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         ...(parsed.data.referrer ? { referrer: parsed.data.referrer } : {}),
         // _ipHash : trace de la provenance (le rejet « même IP < 60 s » est
         // retiré le 15/10, la clé reste pour l'audit d'abus).
-        rawPayload: { ...rawPayload, _ipHash: ipHash } as never,
+        // 🔴 Les clés PRIVÉES (`_…`) ne viennent jamais du navigateur (audit PR 3285) : elles portent
+        // des marqueurs serveur (`_refreshedAt` = charge confirmée par l'API Calendly, que
+        // `assurerFicheApporteur` lit comme preuve d'adresse ; `_detacheALaMain`, `_callBookedServeur`,
+        // `_scheduleMeta`…). Recopiées telles quelles, une requête forgée faisait passer une adresse
+        // quelconque pour confirmée.
+        rawPayload: { ...sansClesPrivees(rawPayload), _ipHash: ipHash } as never,
       },
       select: { id: true },
     });
@@ -436,7 +449,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const echangeFormateur = !apporteur && familleConfirmee === "formateur";
   // Réservation bloquée (adresse interdite, postérieure) : annulée ou à réessayer, alerte
   // d'annulation éventuelle déjà émise. Ni CRM « booked », ni alerte « nouvelle réservation ».
-  const interdit = enriched?.ok === true && enriched.bloque === true;
+  // Enrichissement en échec : l'adresse capturée (non confirmée) ne sert qu'à NE PAS émettre
+  // l'alerte ni le CRM ; l'annulation, elle, vient plus tard du rafraîchissement.
+  let interdit = enriched?.ok === true && enriched.bloque === true;
+  if (enriched?.ok === false && notifyEmail) {
+    interdit = await reservationBloquee({ email: notifyEmail, reserveLe: new Date() });
+  }
   if (notifyEmail && !echangeFormateur && !interdit) {
     await syncCalendlyEventToCrm({
       kind: "booked",

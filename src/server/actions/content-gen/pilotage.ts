@@ -19,6 +19,18 @@ import {
   type IndexationEcran,
   type SitemapsEcran,
 } from "@/server/seo-pilotage/ecran/indexation";
+import {
+  lireBingSemaines,
+  lireIndexNowJours,
+  lireRobotsIa,
+  type BingSemaines,
+  type IndexNowJours,
+  type RobotsIa,
+} from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireOpportunitesParValeur,
+  type OpportunitePageValeur,
+} from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -122,4 +134,31 @@ export async function chargerAujourdhui(
     indexation,
     depenses,
   });
+}
+
+/** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
+export interface DonneesIaBing {
+  readonly robots: RobotsIa | null;
+  readonly bing: BingSemaines | null;
+  readonly indexNow: IndexNowJours | null;
+}
+
+/**
+ * Onglet « Santé » : pages à pistes classées par valeur prospects. La valeur estimée du lot G3 n'est
+ * pas encore branchée (`valeurs` absent) : le classement retombe sur les affichages en position 5 à 20.
+ */
+export async function chargerOpportunitesValeur(): Promise<OpportunitePageValeur[]> {
+  await requireAdmin();
+  return lireOpportunitesParValeur(prisma, new Date());
+}
+
+export async function chargerIaBing(): Promise<DonneesIaBing> {
+  await requireAdmin();
+  const maintenant = new Date();
+  const [robots, bing, indexNow] = await Promise.all([
+    lireRobotsIa(prisma, maintenant),
+    lireBingSemaines(prisma, maintenant),
+    lireIndexNowJours(prisma, maintenant),
+  ]);
+  return { robots, bing, indexNow };
 }

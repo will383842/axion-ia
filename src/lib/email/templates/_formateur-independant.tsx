@@ -77,7 +77,7 @@ function premiereSouhaitable(paragraphes: readonly string[], objet: string): str
     .flatMap((l) => l.replace(/^•\s*/, "").split(/(?<=[.!?:])\s+/))
     .map((s) => s.trim())
     .filter((s) => s.length > 0);
-  return phrases.find((s) => norm(s) !== norm(objet)) ?? "Axion-IA, formateurs indépendants";
+  return phrases.find((s) => norm(s) !== norm(objet)) ?? "Axion-IA.com, formateurs indépendants";
 }
 
 export const sujetFormateur =

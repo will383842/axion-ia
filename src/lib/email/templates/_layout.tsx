@@ -212,7 +212,7 @@ export function avecDonneesRendu<T>(
   return RENDU_EN_COURS.run(donnees, rendu);
 }
 
-const BRAND = "Axion-IA";
+const BRAND = "Axion-IA.com";
 export const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
 /** La page publique « Retrouver mon espace » des apporteurs (aucun jeton dans cette adresse). */
 export const URL_RETROUVER_ESPACE_APPORTEUR = `${BASE_URL}/apporteur/dossier/retrouver`;
@@ -834,7 +834,7 @@ const TXT = {
       "Si ce document éclaire une décision qui ne vous appartient pas seul, transférez cet e-mail : il se lit aussi bien sans contexte. En B2B, la décision est collective.",
     referralCta: "Partager sur LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleFr,
-    signatureEquipe: "L'équipe Axion-IA",
+    signatureEquipe: "L'équipe Axion-IA.com",
     /** Positionnement (Will, 2026-09-23) — même phrase que les signatures Zoho. */
     signaturePositionnement:
       "Vous entendez parler d’IA partout et ne savez plus par où commencer ? On fait le tri, et on s’en occupe pour vous, de bout en bout.",
@@ -848,11 +848,11 @@ const TXT = {
     nda: "NDA",
     contact: "Contact :",
     /* « Suivez l'aventure » — registre startup, retiré le 2026-09-01. */
-    followBrand: "Axion-IA",
+    followBrand: "Axion-IA.com",
     followFounder: "Williams Jullin",
     rights: "Tous droits réservés.",
     unsubscribe: "Se désabonner",
-    opposition: "Ne plus recevoir de sollicitations commerciales d'Axion-IA",
+    opposition: "Ne plus recevoir de sollicitations commerciales d'Axion-IA.com",
     /** Pied de page réduit famille A — §6.3. Remplace tout le reste. */
     autoNotice: "Cet e-mail vous a été envoyé automatiquement suite à une action sur votre compte.",
     autoNoticeAsk: "Vous n'êtes pas à l'origine de cette demande ? Écrivez-nous :",
@@ -871,7 +871,7 @@ const TXT = {
       "If this document informs a decision that is not yours alone, forward this email: it reads just as well without context. In B2B, the decision is collective.",
     referralCta: "Share on LinkedIn",
     signatureRole: EMAIL_SIGNATURE.roleEn,
-    signatureEquipe: "The Axion-IA team",
+    signatureEquipe: "The Axion-IA.com team",
     signaturePositionnement:
       "Hearing about AI everywhere and no longer sure where to start? We cut through the noise, and handle it for you, end to end.",
     signatureServices: "AI audit · Automated systems implementation · Training · 1-to-1 coaching",
@@ -882,11 +882,11 @@ const TXT = {
     vat: "VAT",
     nda: "Training provider reg. no.",
     contact: "Contact:",
-    followBrand: "Axion-IA",
+    followBrand: "Axion-IA.com",
     followFounder: "Williams Jullin",
     rights: "All rights reserved.",
     unsubscribe: "Unsubscribe",
-    opposition: "Stop receiving commercial messages from Axion-IA",
+    opposition: "Stop receiving commercial messages from Axion-IA.com",
     autoNotice: "This email was sent automatically following an action on your account.",
     autoNoticeAsk: "Didn't request this? Write to us:",
   },

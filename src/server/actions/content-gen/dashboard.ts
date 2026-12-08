@@ -8,6 +8,7 @@
 
 "use server";
 
+import { lireDepensesUsd } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { whereHorsPorteurs } from "@/server/content-gen/providers/job-porteur";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
@@ -21,7 +22,10 @@ export interface DashboardKpis {
   readonly published7d: number;
   readonly failed7d: number;
   readonly pendingReview: number;
-  readonly costSpent7dUsd: number;
+  /** `null` = lecture impossible (jamais 0 $ : une panne n'est pas une absence de dépense). */
+  readonly costSpent7dUsd: number | null;
+  /** Vrai pour un éditeur : l'argent est réservé aux administrateurs (plan J, C8a). */
+  readonly costReserved: boolean;
   readonly avgQualityScore7d: number | null;
   readonly plagiarismBlocks7d: number;
   readonly activeQueue: {
@@ -57,7 +61,8 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
   // Pass B fix P0-4 — RBAC : aucune lecture KPIs sans session admin (sinon
   // server action POST publiquement appelable expose coûts + scores qualité +
   // stats opérationnelles).
-  await requireAdmin();
+  const session = await requireAdmin();
+  const voitLArgent = session.role === "super_admin" || session.role === "admin";
 
   const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
@@ -94,12 +99,9 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
       0,
     ),
     safeCount(prisma.reviewQueue.count({ where: { status: "pending" } }), 0),
-    safeCount(
-      prisma.costLedger.aggregate({
-        _sum: { costUsd: true },
-        where: { timestamp: { gte: sevenDaysAgo } },
-      }),
-      { _sum: { costUsd: null as unknown as null } },
+    safeCount<number | null>(
+      voitLArgent ? lireDepensesUsd(prisma, { depuis: sevenDaysAgo }) : Promise.resolve(null),
+      null,
     ),
     safeCount(
       prisma.contentGenJob.aggregate({
@@ -144,7 +146,8 @@ export async function getDashboardKpis(): Promise<DashboardKpis> {
     published7d: published,
     failed7d: failed,
     pendingReview,
-    costSpent7dUsd: aggCost._sum.costUsd ? Number(aggCost._sum.costUsd) : 0,
+    costSpent7dUsd: aggCost,
+    costReserved: !voitLArgent,
     avgQualityScore7d: aggQuality._avg.qualityScore ? Number(aggQuality._avg.qualityScore) : null,
     plagiarismBlocks7d: plagBlocks,
     activeQueue: { running, waiting, failed: failedActive },

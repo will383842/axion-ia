@@ -69,6 +69,11 @@ export interface ParamsJobPorteur {
   readonly origine: OrigineJobPorteur;
   /** Plafond de coût cumulé de CE porteur (somme des réservations), en dollars. */
   readonly plafondJobUsd: number;
+  /**
+   * Poste de dépense affiché dans l'onglet « Dépenses » (ex. `panel_ia`), posé dans
+   * `inputPayload.poste`. Sans effet sur la porte de coût ; absent = poste de l'origine.
+   */
+  readonly poste?: "panel_ia";
 }
 
 export interface JobPorteur {
@@ -103,7 +108,12 @@ export async function creerJobPorteur(p: ParamsJobPorteur): Promise<JobPorteur> 
         primaryProvider: "anthropic",
         completedAt: new Date(),
         errorMessage: "Job porteur : rattache des appels Claude hors génération à la porte de coût",
-        inputPayload: { origine: p.origine, plafondJobUsd: p.plafondJobUsd, porteur: true },
+        inputPayload: {
+          origine: p.origine,
+          plafondJobUsd: p.plafondJobUsd,
+          porteur: true,
+          ...(p.poste === undefined ? {} : { poste: p.poste }),
+        },
         createdBy: `porteur:${p.origine}`,
       },
       select: { id: true },

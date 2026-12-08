@@ -80,14 +80,8 @@ const ZONES = [
  * PR séparées sur des fichiers pris par un autre chantier. Chaque PR d'écran
  * RETIRE son entrée d'ici (le troisième test le réclame dès qu'elle est câblée).
  */
-/**
- * 2026-12-07 — `AdminFeu` (feu d'état ● ▲ ■ ○ + mot) est livrée AVANT son écran,
- * volontairement : la brique est isolée dans sa propre PR parce que l'écran
- * « Visibilité » (PilotageV2, admin-nav) est un autre lot sur des fichiers pris
- * par un autre chantier. La PR de l'écran RETIRE cette entrée (le troisième test
- * le réclame dès qu'elle est câblée).
- */
-const SANS_APPELANT_CONNUES: readonly string[] = ["AdminFeu"];
+/** 2026-12-07 — `AdminFeu` est câblée par l'onglet Santé (SanteFeux, lot C5) : entrée retirée. */
+const SANS_APPELANT_CONNUES: readonly string[] = [];
 
 /** Tous les fichiers `.tsx` de production sous une zone. */
 function fichiers(dossier: string, acc: string[] = []): string[] {

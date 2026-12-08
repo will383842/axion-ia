@@ -24,6 +24,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { Link } from "@/i18n/navigation";
 import { CtaBlock } from "@/components/sections/CtaBlock";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { FaqBlock } from "@/components/sections/FaqBlock";
 import { VilleServiceDetailSection } from "@/components/sections/VilleServiceDetailSection";
 import { cn } from "@/lib/utils";
@@ -780,6 +781,10 @@ export async function renderVilleServicePage({
           </ul>
         </Container>
       </div>
+
+      {isFr ? (
+        <LiensCommerciaux contexte="ville" slug={`${service}-${ville.slug}`} depuis="ville" />
+      ) : null}
 
       {/* CTA final pré-rempli ville × service */}
       <CtaBlock

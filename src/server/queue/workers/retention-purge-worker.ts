@@ -69,6 +69,7 @@ import { decryptPii } from "@/lib/pii-crypto";
 import { CAMPAGNE, limiteEffacement } from "@/lib/barometre-questionnaire/constantes";
 import { candidaturesAConserverPour } from "@/lib/rgpd-formateur-independant";
 import { nettoyerPiecesJointesContact } from "@/server/contact/pieces-jointes";
+import { effacerArriveesEchues } from "@/server/calendly/arrivee-purge";
 import { effacerConnexionsEchues } from "@/features/apporteurs-reseau/journal-connexions-effacement";
 import type { RetentionPurgeJobData } from "../types";
 
@@ -344,6 +345,19 @@ export async function executerPurgeRetention(): Promise<void> {
     counts.connexionsApporteurs = await effacerConnexionsEchues(new Date());
   } catch (err) {
     console.error("[retention-purge][connexions-apporteurs] étape en échec, reprise demain.");
+    captureWorkerError("retention-purge", "retention-purge", undefined, err);
+  }
+
+  // ── 9. Trace d'arrivée (page, canal, jour), 13 mois ───────────────────────────
+  // 🛑 Ne supprime RIEN : vide la page et le canal de `rendez_vous_arrivees` ; la table `submissions` n'est pas touchée
+  // (l'origine d'une demande suit la conservation de la demande) : jamais un contact, une demande ni un rendez-vous. Durée annoncée par la notice (C7d).
+  try {
+    const bilan = await effacerArriveesEchues(new Date());
+    console.log(
+      `[retention-purge][arrivees] rendezVous=${bilan.rendezVous} demandes=${bilan.demandes}`,
+    );
+  } catch (err) {
+    console.error("[retention-purge][arrivees] étape en échec, reprise demain.");
     captureWorkerError("retention-purge", "retention-purge", undefined, err);
   }
 

@@ -32,10 +32,17 @@ import type { PropositionMaj } from "@/server/content-gen/quality/source-opportu
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
+import { SanteFeux } from "./SanteFeux";
+import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
+import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
+import { Prospects } from "./Prospects";
+import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { Depenses, type DonneesDepenses } from "./Depenses";
+import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -457,6 +464,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
 };
 
 interface Props {
+  /** Dépenses réservées aux administrateurs : faux pour un éditeur. */
+  readonly voitLArgent?: boolean;
   readonly modele: ModelePilotage;
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
@@ -471,8 +480,20 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
+  readonly prospects?: ProspectsEcran | null | undefined;
+  /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
+  readonly prospectsAutorise?: boolean | undefined;
+  /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
+  readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Dépenses » : instant de la lecture (ISO). */
+  readonly depensesLueLe?: string | undefined;
+  /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
+  readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
+  /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
+  readonly iaBing?: DonneesIaBing | null | undefined;
   readonly resultat?: string | undefined;
   readonly adminPrefix: string;
   readonly onglet?: string | undefined;
@@ -526,7 +547,14 @@ export function PilotageV2({
   aujourdhui = null,
   verifications = [],
   audience,
+  prospects = null,
+  prospectsAutorise = false,
+  depenses,
+  depensesLueLe,
   indexNowConfigure = false,
+  iaBing = null,
+  opportunitesValeur,
+  voitLArgent = false,
   resultat,
   adminPrefix,
   onglet,
@@ -543,6 +571,9 @@ export function PilotageV2({
   // les visites d'IA et IndexNow n'en dépendent pas et restent visibles s'il est éteint.
   const m = modele.etat === "actif" ? modele : null;
   const etat = m ? ETATS_SOURCE[m.source.etat] : null;
+  // `new Date()` au rendu : sûr tant que `page.tsx` reste `force-dynamic` (il l'est). Si la page devenait
+  // mise en cache, passer l'heure en prop depuis le serveur, sinon les périmés seraient figés.
+  const maintenantIso = new Date().toISOString();
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -588,7 +619,15 @@ export function PilotageV2({
             {aujourdhui === null ? (
               <Indisponible quoi="Le résumé du jour" />
             ) : (
-              <Aujourdhui vue={aujourdhui} base={base} />
+              <>
+                <SanteFeux
+                  vue={aujourdhui}
+                  base={base}
+                  maintenant={maintenantIso}
+                  opportunites={opportunitesValeur}
+                />
+                <Aujourdhui vue={aujourdhui} base={base} listes={false} />
+              </>
             )}
           </Section>
           <VerificationsMoteurs verifications={verifications} />
@@ -600,7 +639,14 @@ export function PilotageV2({
       {actif === "prospects" ? (
         <div className="space-y-8">
           {audience ? <AudienceSite audience={audience} /> : null}
-          <BientotDisponible titre="Les prospects venus des recherches" />
+          {prospectsAutorise ? (
+            <Prospects donnees={prospects} />
+          ) : (
+            <AdminEmptyState
+              title="Réservé aux administrateurs"
+              description="Les prospects et les demandes de contact ne sont visibles que par les administrateurs."
+            />
+          )}
         </div>
       ) : null}
       {actif === "google" && !m ? <SuiviEteint /> : null}
@@ -627,7 +673,16 @@ export function PilotageV2({
             <MoteursIa />
           </Section>
           <VisitesIA />
-          <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          <Section id="sec-robots" titre="Robots d'IA">
+            <RobotsIaBloc donnees={iaBing?.robots ?? null} />
+          </Section>
+          <Section id="sec-bing" titre="Bing">
+            <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-indexnow" titre="IndexNow">
+            <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />
+            <IndexNowBloc cleConfiguree={indexNowConfigure} />
+          </Section>
         </div>
       ) : null}
       {actif === "equipe" && !m ? <SuiviEteint /> : null}
@@ -644,11 +699,17 @@ export function PilotageV2({
             <EnMesure lignes={decisions?.enMesure ?? null} />
           </Section>
           <Section id="sec-rapports" titre="Rapports de l'équipe">
-            <EquipeSeo />
+            <EquipeSeo voitLArgent={voitLArgent} />
           </Section>
         </div>
       ) : null}
-      {actif === "depenses" ? <BientotDisponible titre="Les dépenses" /> : null}
+      {actif === "depenses" ? (
+        depenses === undefined ? (
+          <Indisponible quoi="Les dépenses" />
+        ) : (
+          <Depenses donnees={depenses} lueLe={depensesLueLe ?? new Date().toISOString()} />
+        )
+      ) : null}
     </AdminPageShell>
   );
 }

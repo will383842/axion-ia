@@ -20,7 +20,9 @@
 // · Chaque rattachement est écrit dans `activityLog` (`rendez_vous.rattachement_auto`), avec le
 //   critère et l'auteur (admin du clic, ou « formulaire »).
 // · Rien n'est jamais supprimé.
-// `trouverFicheDuRendezVous` ne fait que LIRE (aperçu). Aucune dépendance Next. Ne lève jamais.
+// Côté RENDEZ-VOUS (clic admin, aperçu), la règle est `assurerFicheApporteur` (2026-12-07) : ce module
+// ne garde que le côté FICHE (`rattacherOrphelinsDeLaFiche`), prudent (une seule fiche, ≤ 3 RDV).
+// Aucune dépendance Next. Ne lève jamais.
 
 import * as Sentry from "@sentry/nextjs";
 import { prisma } from "@/lib/prisma";
@@ -43,13 +45,6 @@ export interface AuteurRattachement {
   libelle: string;
 }
 export const AUTEUR_FORMULAIRE: AuteurRattachement = { adminUserId: null, libelle: "formulaire" };
-
-export interface ResultatRattachement {
-  /** La fiche à laquelle le rendez-vous est (ou vient d'être) rattaché, sinon `null`. */
-  ficheId: string | null;
-  /** Vrai seulement si CET appel a écrit le lien. */
-  rattache: boolean;
-}
 
 /** Phrase à ajouter au message de retour de la console quand un lien vient d'être posé. */
 export const NOTE_RATTACHEMENT_AUTO =
@@ -107,28 +102,6 @@ const SELECT_ORPHELIN = {
   linkedJobApplicationId: true,
 } as const;
 
-/**
- * LECTURE SEULE : la fiche à laquelle ce rendez-vous orphelin se rattacherait (adresse confirmée
- * par Calendly, une seule fiche), sinon `null`. N'écrit rien — c'est ce qu'utilise l'aperçu.
- */
-export async function trouverFicheDuRendezVous(eventId: string): Promise<string | null> {
-  try {
-    const evt = await prisma.calendlyEvent.findUnique({
-      where: { id: eventId },
-      select: SELECT_ORPHELIN,
-    });
-    if (!evt) return null;
-    if (evt.linkedSubmissionId) return evt.linkedSubmissionId;
-    if (evt.linkedJobApplicationId || !estRendezVousApporteur(evt)) return null;
-    const adresse = await adresseConfirmee(evt);
-    if (!adresse) return null;
-    const fiches = await fichesAvecAdresse(adresse);
-    return fiches.length === 1 ? fiches[0]! : null;
-  } catch {
-    return null;
-  }
-}
-
 async function journaliser(
   fiche: string,
   evenements: readonly string[],
@@ -150,44 +123,6 @@ async function journaliser(
     });
   } catch (e) {
     Sentry.captureException(e, { tags: { service: "rattachement-orphelins-journal" } });
-  }
-}
-
-/** Au clic admin : rattache le rendez-vous orphelin s'il y a EXACTEMENT une fiche à l'adresse confirmée. */
-export async function rattacherRendezVousOrphelin(
-  eventId: string,
-  auteur: AuteurRattachement,
-): Promise<ResultatRattachement> {
-  try {
-    const evt = await prisma.calendlyEvent.findUnique({
-      where: { id: eventId },
-      select: SELECT_ORPHELIN,
-    });
-    if (!evt) return { ficheId: null, rattache: false };
-    if (evt.linkedSubmissionId) return { ficheId: evt.linkedSubmissionId, rattache: false };
-    if (evt.linkedJobApplicationId || !estRendezVousApporteur(evt)) {
-      return { ficheId: null, rattache: false };
-    }
-    const adresse = await adresseConfirmee(evt);
-    if (!adresse) return { ficheId: null, rattache: false };
-    const fiches = await fichesAvecAdresse(adresse);
-    if (fiches.length !== 1) return { ficheId: null, rattache: false }; // 0 ou plusieurs : on ne devine pas
-    const cible = fiches[0]!;
-    const { count } = await prisma.calendlyEvent.updateMany({
-      where: { id: eventId, linkedSubmissionId: null, linkedJobApplicationId: null },
-      data: { linkedSubmissionId: cible },
-    });
-    if (count === 1) {
-      await journaliser(cible, [eventId], auteur);
-      return { ficheId: cible, rattache: true };
-    }
-    const relu = await prisma.calendlyEvent.findUnique({
-      where: { id: eventId },
-      select: { linkedSubmissionId: true },
-    });
-    return { ficheId: relu?.linkedSubmissionId ?? null, rattache: false };
-  } catch {
-    return { ficheId: null, rattache: false }; // un rattachement raté laisse le message actuel
   }
 }
 
