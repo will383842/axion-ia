@@ -11,6 +11,7 @@ import {
   chargerAujourdhui,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerRequeteProspect,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
@@ -87,6 +88,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const requeteProspect =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerRequeteProspect().catch(() => null)
+      : null;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -114,6 +119,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       audience={audience}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      requeteProspect={requeteProspect}
       voitLArgent={["super_admin", "admin"].includes(acces.role)}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}

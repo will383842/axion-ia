@@ -39,6 +39,8 @@ import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { RequeteProspect } from "./RequeteProspect";
+import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -476,6 +478,8 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
+  readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -535,6 +539,7 @@ export function PilotageV2({
   audience,
   indexNowConfigure = false,
   iaBing = null,
+  requeteProspect = null,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -629,6 +634,9 @@ export function PilotageV2({
           </Section>
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} />
+          </Section>
+          <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
+            <RequeteProspect donnees={requeteProspect} />
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />

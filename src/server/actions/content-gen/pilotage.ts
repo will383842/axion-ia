@@ -27,6 +27,10 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireRequeteProspect,
+  type EstimationRequeteProspect,
+} from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -137,6 +141,12 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
+export async function chargerRequeteProspect(): Promise<EstimationRequeteProspect> {
+  await requireAdmin();
+  return lireRequeteProspect(prisma, new Date());
 }
 
 export async function chargerIaBing(): Promise<DonneesIaBing> {
