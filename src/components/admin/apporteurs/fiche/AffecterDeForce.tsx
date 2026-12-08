@@ -111,7 +111,7 @@ export function AffecterDeForce({
           </span>
         </label>
         <div>
-          <button type="submit" disabled={enCours} className="admin-button-primary min-h-11">
+          <button type="submit" disabled={enCours} className="admin-button-cta min-h-11">
             Attribuer
           </button>
         </div>
