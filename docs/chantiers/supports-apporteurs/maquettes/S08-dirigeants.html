@@ -1,0 +1,112 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>S08 Dirigeants · Axion-IA.com</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@1,9..144,400,0..100&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{--sans:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;--serif:"Fraunces",Georgia,serif;--brique:#b23f16;--brique-f:#8c3010;--ivoire:#faf8f3;--ivoire-c:#f7f3ea;--sable:#f0e9da;--sable-d:#e6dcc4;--peche:#f5e3d8;--mocha:#2a2520;--encre:#14100e;--texte:#1a1815;--doux:#524b41;--safran:#ffb000;--corail:#eb8560}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#8a8277;font:500 10.5pt/1.4 var(--sans);color:var(--texte)}
+.bandeau{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;padding:6px}
+.feuille{width:var(--W);height:var(--H);margin:14px auto;background:var(--ivoire);position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.haut{position:relative;color:var(--ivoire-c);padding:9mm var(--P) 8mm;background:radial-gradient(120mm 80mm at 100% 0%,rgba(178,63,22,.9),transparent 70%),radial-gradient(90mm 60mm at 0% 100%,rgba(235,133,96,.35),transparent 70%),linear-gradient(160deg,#14100e,#2a2520)}
+.haut::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,255,255,.08) .25mm,transparent .4mm) 0 0/2mm 2mm}
+.haut>*{position:relative;z-index:1}
+.haut img{height:9mm;width:auto;display:block}
+.sur{display:inline-block;margin:3mm 0 0;background:var(--safran);color:var(--encre);font-weight:800;font-size:9pt;border-radius:99px;padding:.8mm 3.5mm;rotate:-2deg}
+h1{margin:3mm 0 2mm;font-weight:800;font-size:var(--H1);line-height:1;letter-spacing:-.04em;max-width:17ch}
+h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:#ffd27a;letter-spacing:-.01em}
+.chapo{margin:0;font-weight:700;font-size:12pt;line-height:1.3;max-width:42ch;color:var(--ivoire-c)}
+.corps{flex:1;padding:8mm var(--P) 6mm;display:flex;flex-direction:column;gap:4mm;min-height:0}
+h2{margin:0;font-weight:800;font-size:15pt;letter-spacing:-.03em;line-height:1.1}
+h2 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--brique)}
+p{margin:0}
+.tuiles{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.tuile{border-radius:5mm;padding:3.5mm 4.5mm;background:#fff;border:.4mm solid var(--sable-d);display:flex;flex-direction:column;gap:1.5mm}
+.tuile .ico{width:9mm;height:9mm;border-radius:50%;background:var(--brique);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13pt}
+.tuile h3{margin:0;font-size:12.5pt;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.tuile p{font-size:10.5pt;line-height:1.35}
+.tuile.t2{background:var(--safran)}.tuile.t2 .ico{background:var(--encre)}
+.tuile.t3{background:var(--peche)}
+.tuile.t4{background:var(--mocha);color:var(--ivoire-c)}.tuile.t4 .ico{background:var(--corail);color:var(--encre)}
+.frise{display:flex;align-items:stretch;gap:3mm}
+.etape{flex:1;background:var(--sable);border-radius:4mm;padding:3.5mm 3mm;text-align:center;font-size:10.5pt;line-height:1.25;font-weight:600}
+.etape b{display:grid;place-items:center;width:9mm;height:9mm;margin:0 auto 1.5mm;border-radius:50%;background:var(--encre);color:#ffb000;border:.5mm solid #ffb000;font-weight:800}
+.pastilles{display:flex;flex-wrap:wrap;gap:2.5mm;margin:0;padding:0;list-style:none}
+.pastilles li{background:var(--peche);color:var(--brique-f);font-weight:800;border-radius:99px;padding:1.5mm 4mm;font-size:10.5pt}
+.contact{margin-top:auto;display:flex;gap:5mm;align-items:center;background:#fff;border:.5mm solid var(--brique);border-radius:5mm;padding:4mm 5mm}
+.cqr{width:27mm;flex:none;text-align:center;font-weight:800;font-size:9pt;color:var(--brique-f)}
+.cqr svg{display:block;width:27mm;height:27mm;border:1mm solid #fff;outline:.3mm solid var(--sable-d)}
+.cinfo{flex:1}
+.cl{font-size:9pt;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--brique)}
+.cn{font-size:15pt;font-weight:800;letter-spacing:-.03em;margin:.5mm 0 1.5mm}
+.cinfo ul{margin:0;padding:0;list-style:none;font-size:10.5pt;font-weight:700;display:grid;gap:.6mm}
+.cinfo b{color:var(--brique);display:inline-block;min-width:11mm}
+.mention{font-size:8pt;line-height:1.3;color:var(--doux);margin-top:2mm;font-weight:500}
+.pied{background:var(--encre);color:var(--ivoire-c);text-align:center;font-size:9pt;font-weight:700;padding:3mm;letter-spacing:.02em}
+@media print{@page{size:var(--S);margin:0}body{background:none}.bandeau{display:none}.feuille{margin:0;box-shadow:none;break-after:page}}
+
+:root{--W:210mm;--H:297mm;--P:13mm;--H1:36pt}
+@page{size:A4;margin:0}
+
+/* v2 flyer */
+.haut{overflow:hidden}
+.haut::before{content:"";position:absolute;right:-26mm;bottom:-36mm;width:92mm;height:92mm;border-radius:50%;border:5mm solid rgba(255,176,0,.38)}
+.feuille{background:linear-gradient(180deg,#f8eadb 0,#f4e4d0 100%)}.corps{position:relative;padding-bottom:0;padding-top:6mm;gap:3.2mm}
+.corps::before{content:"";position:absolute;left:-20mm;top:62mm;width:48mm;height:48mm;border-radius:50%;background:rgba(235,133,96,.30);z-index:0}
+.corps>*{position:relative;z-index:1}
+.contact{margin:auto calc(-1*var(--P)) 0;border:0;border-radius:9mm 9mm 0 0;background:var(--brique);color:#fff;padding:6mm var(--P) 5mm;position:relative;overflow:hidden}
+.contact::before{content:"";position:absolute;right:-22mm;top:-30mm;width:78mm;height:78mm;border-radius:50%;background:rgba(255,176,0,.22)}
+.contact>*{position:relative}
+.cqr{width:31mm;color:#fff}
+.cqr svg{width:31mm;height:31mm;border:3mm solid #fff;background:#fff;border-radius:6mm;box-shadow:0 0 0 1.5mm rgba(255,255,255,.35);outline:0}
+.cl{color:#ffd98a;font-size:10pt}
+.cn{color:#fff;font-size:17pt}
+.cinfo ul{color:#fff}.cinfo b{color:#ffd98a}
+.mention{color:#fff}
+.pied{padding:2.5mm}
+h1 em{white-space:nowrap}.corps{justify-content:space-between}.contact{margin-top:0}
+/* PEPS v2 (calqué sur S03) */
+:root{--H1:40pt}
+.haut{padding:6mm var(--P) 8mm}.haut::before{right:-22mm;top:-26mm;bottom:auto;width:80mm;height:80mm}
+.haut img{height:12mm}.sur{font-size:10.5pt;padding:1.2mm 4.5mm;box-shadow:0 2mm 3mm -1.5mm rgba(0,0,0,.45)}
+h1{margin:3mm 0 2mm;line-height:1.02;max-width:20ch}
+h1 em{position:relative;display:inline-block}
+h1 em::after{content:"";position:absolute;left:-2%;right:-2%;bottom:-2mm;height:3.2mm;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'><path d='M2 9 C 25 2, 62 1, 98 6' fill='none' stroke='%23ff5a1f' stroke-width='3.4' stroke-linecap='round'/></svg>") center/100% 100% no-repeat}
+.chapo{font-size:13pt}
+.feuille{background:#faf8f3}.corps::before{display:none}.corps{padding-top:0;gap:4mm;justify-content:flex-start}.corps>*{flex:none}
+.sb{margin:0 calc(-1*var(--P));padding:6mm var(--P) 7mm;background:#ffb000;position:relative;clip-path:polygon(0 0,100% 3mm,100% 100%,0 calc(100% - 3mm))}
+.sb::before{content:"";position:absolute;right:-12mm;top:-14mm;width:44mm;height:44mm;border-radius:50%;background:#ff5a1f;opacity:.9}
+.sb>*{position:relative}.sb h2{margin-bottom:3mm}.sb h2 em{color:#8c3010}
+.tuile{box-shadow:0 3mm 5mm -2mm rgba(20,16,14,.45);border:0;padding:4mm 4.5mm}
+.tuile.t2{background:#fff}.tuile.t2 .ico{background:#b23f16}.tuile.t3{background:#ffd27a}.tuile.t3 .ico{background:#2a2520;color:#ffd27a}.tuile .ico{background:#2a2520;color:#ffd27a}.tuile.t4 .ico{background:#ffb000}
+.tuile h3{font-size:13.5pt}
+.frise{background:#b23f16;border-radius:6mm;padding:4.5mm 5mm;rotate:.6deg;position:relative;overflow:hidden;box-shadow:0 3mm 6mm -3mm rgba(178,63,22,.6)}
+.frise::after{content:"";position:absolute;right:-8mm;bottom:-10mm;width:20mm;height:20mm;border-radius:50%;background:#ffb000}
+.etape{position:relative;z-index:1;background:#fff;box-shadow:0 2mm 3mm -1.5mm rgba(20,16,14,.45)}.etape:nth-child(3){background:#ffd27a}.etape b{background:#2a2520;color:#ffd27a}
+.pastilles li{font-size:11pt;background:#ffb000;color:#14100e;box-shadow:0 2mm 3mm -1.5mm rgba(20,16,14,.4);rotate:-1.5deg}.pastilles li:nth-child(2){background:#ffd27a;rotate:1deg}.pastilles li:nth-child(3){background:#eb8560;rotate:-.5deg}
+.corps>.contact,.contact{margin:auto calc(-1*var(--P)) 0;background:#2a2520;border-radius:0;padding:5mm var(--P) 4mm}
+.contact::before{background:rgba(178,63,22,.8)}
+.contact::after{content:"";position:absolute;left:58%;bottom:-16mm;width:44mm;height:44mm;border-radius:50%;border:2.5mm solid rgba(242,200,103,.35)}
+.cl{color:#ffd27a}.cinfo b{color:#ff8a4c}.mention{font-size:10.5pt}.cn{font-size:18pt}
+.pied{background:#b23f16;color:#fff}
+.haut{padding:5mm var(--P) 6mm}.sur{margin-top:2mm}.sb{padding:5mm var(--P) 6mm}.tuile{padding:3mm 4.5mm}.tuiles{gap:3.5mm}.corps{gap:3mm}.frise{padding:3.5mm 5mm}.corps>.contact,.contact{padding:4mm var(--P) 3mm}.cqr{width:28mm}.cqr svg{width:28mm;height:28mm}
+</style></head><body>
+<p class="bandeau">Maquette S08 · A4 · coordonnées fictives · aucun code produit</p>
+<div class="feuille"><header class="haut"><img src="img/logo-couleur.svg" alt="Axion-IA.com"><span class="sur">Sur devis · partout en France</span>
+<h1>Votre cap IA, en <em>tête-à-tête</em></h1>
+<p class="chapo">Une journée avec un expert d’Axion-IA.com, sur vos vrais sujets, pour décider avec clarté.</p></header>
+<main class="corps">
+<div class="sb"><h2>Quatre façons de <em>commencer</em></h2>
+<div class="tuiles">
+<div class="tuile"><span class="ico">1</span><h3>Coaching dirigeant</h3><p>Une journée, parfois deux, rien que pour vous. Vous repartez avec une note de cadrage écrite sous 7 jours.</p></div>
+<div class="tuile t2"><span class="ico">2</span><h3>Vision IA stratégique</h3><p>Le panorama de votre secteur et 5 à 10 leviers classés par impact et par urgence. Un déclic, pas un audit complet.</p></div>
+<div class="tuile t3"><span class="ico">3</span><h3>Coaching d’un collaborateur clé</h3><p>Secrétariat, compta, vente : un cahier de prompts et un plan d’action bâtis sur ses vrais dossiers.</p></div>
+<div class="tuile t4"><span class="ico">4</span><h3>Conférence</h3><p>Un temps fort devant vos dirigeants ou vos équipes, pour poser les repères sur l’IA.</p></div>
+</div>
+</div><h2>Le déroulé, <em>simple</em></h2>
+<div class="frise"><div class="etape"><b>1</b>Préparation sur votre poste</div><div class="etape"><b>2</b>Diagnostic IA gratuit de 45 min</div><div class="etape"><b>3</b>Journée de 7 à 8 h</div><div class="etape"><b>4</b>Livrable écrit sous 7 jours</div></div>
+<ul class="pastilles"><li>Sur site, à distance ou mixte</li><li>Un seul interlocuteur</li><li>Vos dossiers restent chez vous</li></ul>
+<div class="contact"><div class="cqr"><svg viewBox="0 0 21 21" fill="#14100e" shape-rendering="crispEdges" aria-label="QR factice"><rect x="0" y="0" width="1.02" height="1.02"/><rect x="0" y="1" width="1.02" height="1.02"/><rect x="0" y="2" width="1.02" height="1.02"/><rect x="0" y="3" width="1.02" height="1.02"/><rect x="0" y="4" width="1.02" height="1.02"/><rect x="0" y="5" width="1.02" height="1.02"/><rect x="0" y="6" width="1.02" height="1.02"/><rect x="0" y="8" width="1.02" height="1.02"/><rect x="0" y="9" width="1.02" height="1.02"/><rect x="0" y="11" width="1.02" height="1.02"/><rect x="0" y="14" width="1.02" height="1.02"/><rect x="0" y="15" width="1.02" height="1.02"/><rect x="0" y="16" width="1.02" height="1.02"/><rect x="0" y="17" width="1.02" height="1.02"/><rect x="0" y="18" width="1.02" height="1.02"/><rect x="0" y="19" width="1.02" height="1.02"/><rect x="0" y="20" width="1.02" height="1.02"/><rect x="1" y="0" width="1.02" height="1.02"/><rect x="1" y="6" width="1.02" height="1.02"/><rect x="1" y="8" width="1.02" height="1.02"/><rect x="1" y="9" width="1.02" height="1.02"/><rect x="1" y="11" width="1.02" height="1.02"/><rect x="1" y="12" width="1.02" height="1.02"/><rect x="1" y="14" width="1.02" height="1.02"/><rect x="1" y="20" width="1.02" height="1.02"/><rect x="2" y="0" width="1.02" height="1.02"/><rect x="2" y="2" width="1.02" height="1.02"/><rect x="2" y="3" width="1.02" height="1.02"/><rect x="2" y="4" width="1.02" height="1.02"/><rect x="2" y="6" width="1.02" height="1.02"/><rect x="2" y="8" width="1.02" height="1.02"/><rect x="2" y="9" width="1.02" height="1.02"/><rect x="2" y="10" width="1.02" height="1.02"/><rect x="2" y="12" width="1.02" height="1.02"/><rect x="2" y="14" width="1.02" height="1.02"/><rect x="2" y="16" width="1.02" height="1.02"/><rect x="2" y="17" width="1.02" height="1.02"/><rect x="2" y="18" width="1.02" height="1.02"/><rect x="2" y="20" width="1.02" height="1.02"/><rect x="3" y="0" width="1.02" height="1.02"/><rect x="3" y="2" width="1.02" height="1.02"/><rect x="3" y="3" width="1.02" height="1.02"/><rect x="3" y="4" width="1.02" height="1.02"/><rect x="3" y="6" width="1.02" height="1.02"/><rect x="3" y="8" width="1.02" height="1.02"/><rect x="3" y="12" width="1.02" height="1.02"/><rect x="3" y="14" width="1.02" height="1.02"/><rect x="3" y="16" width="1.02" height="1.02"/><rect x="3" y="17" width="1.02" height="1.02"/><rect x="3" y="18" width="1.02" height="1.02"/><rect x="3" y="20" width="1.02" height="1.02"/><rect x="4" y="0" width="1.02" height="1.02"/><rect x="4" y="2" width="1.02" height="1.02"/><rect x="4" y="3" width="1.02" height="1.02"/><rect x="4" y="4" width="1.02" height="1.02"/><rect x="4" y="6" width="1.02" height="1.02"/><rect x="4" y="9" width="1.02" height="1.02"/><rect x="4" y="11" width="1.02" height="1.02"/><rect x="4" y="12" width="1.02" height="1.02"/><rect x="4" y="14" width="1.02" height="1.02"/><rect x="4" y="16" width="1.02" height="1.02"/><rect x="4" y="17" width="1.02" height="1.02"/><rect x="4" y="18" width="1.02" height="1.02"/><rect x="4" y="20" width="1.02" height="1.02"/><rect x="5" y="0" width="1.02" height="1.02"/><rect x="5" y="6" width="1.02" height="1.02"/><rect x="5" y="8" width="1.02" height="1.02"/><rect x="5" y="9" width="1.02" height="1.02"/><rect x="5" y="11" width="1.02" height="1.02"/><rect x="5" y="14" width="1.02" height="1.02"/><rect x="5" y="20" width="1.02" height="1.02"/><rect x="6" y="0" width="1.02" height="1.02"/><rect x="6" y="1" width="1.02" height="1.02"/><rect x="6" y="2" width="1.02" height="1.02"/><rect x="6" y="3" width="1.02" height="1.02"/><rect x="6" y="4" width="1.02" height="1.02"/><rect x="6" y="5" width="1.02" height="1.02"/><rect x="6" y="6" width="1.02" height="1.02"/><rect x="6" y="9" width="1.02" height="1.02"/><rect x="6" y="11" width="1.02" height="1.02"/><rect x="6" y="12" width="1.02" height="1.02"/><rect x="6" y="14" width="1.02" height="1.02"/><rect x="6" y="15" width="1.02" height="1.02"/><rect x="6" y="16" width="1.02" height="1.02"/><rect x="6" y="17" width="1.02" height="1.02"/><rect x="6" y="18" width="1.02" height="1.02"/><rect x="6" y="19" width="1.02" height="1.02"/><rect x="6" y="20" width="1.02" height="1.02"/><rect x="7" y="8" width="1.02" height="1.02"/><rect x="7" y="10" width="1.02" height="1.02"/><rect x="7" y="11" width="1.02" height="1.02"/><rect x="8" y="0" width="1.02" height="1.02"/><rect x="8" y="1" width="1.02" height="1.02"/><rect x="8" y="4" width="1.02" height="1.02"/><rect x="8" y="9" width="1.02" height="1.02"/><rect x="8" y="11" width="1.02" height="1.02"/><rect x="8" y="12" width="1.02" height="1.02"/><rect x="8" y="14" width="1.02" height="1.02"/><rect x="8" y="16" width="1.02" height="1.02"/><rect x="9" y="0" width="1.02" height="1.02"/><rect x="9" y="4" width="1.02" height="1.02"/><rect x="9" y="7" width="1.02" height="1.02"/><rect x="9" y="9" width="1.02" height="1.02"/><rect x="9" y="14" width="1.02" height="1.02"/><rect x="9" y="15" width="1.02" height="1.02"/><rect x="9" y="17" width="1.02" height="1.02"/><rect x="9" y="18" width="1.02" height="1.02"/><rect x="9" y="19" width="1.02" height="1.02"/><rect x="9" y="20" width="1.02" height="1.02"/><rect x="10" y="0" width="1.02" height="1.02"/><rect x="10" y="2" width="1.02" height="1.02"/><rect x="10" y="3" width="1.02" height="1.02"/><rect x="10" y="4" width="1.02" height="1.02"/><rect x="10" y="6" width="1.02" height="1.02"/><rect x="10" y="7" width="1.02" height="1.02"/><rect x="10" y="12" width="1.02" height="1.02"/><rect x="10" y="13" width="1.02" height="1.02"/><rect x="10" y="14" width="1.02" height="1.02"/><rect x="10" y="17" width="1.02" height="1.02"/><rect x="10" y="18" width="1.02" height="1.02"/><rect x="10" y="19" width="1.02" height="1.02"/><rect x="10" y="20" width="1.02" height="1.02"/><rect x="11" y="2" width="1.02" height="1.02"/><rect x="11" y="3" width="1.02" height="1.02"/><rect x="11" y="4" width="1.02" height="1.02"/><rect x="11" y="5" width="1.02" height="1.02"/><rect x="11" y="12" width="1.02" height="1.02"/><rect x="11" y="17" width="1.02" height="1.02"/><rect x="11" y="18" width="1.02" height="1.02"/><rect x="11" y="19" width="1.02" height="1.02"/><rect x="12" y="0" width="1.02" height="1.02"/><rect x="12" y="1" width="1.02" height="1.02"/><rect x="12" y="2" width="1.02" height="1.02"/><rect x="12" y="3" width="1.02" height="1.02"/><rect x="12" y="4" width="1.02" height="1.02"/><rect x="12" y="5" width="1.02" height="1.02"/><rect x="12" y="6" width="1.02" height="1.02"/><rect x="12" y="7" width="1.02" height="1.02"/><rect x="12" y="8" width="1.02" height="1.02"/><rect x="12" y="9" width="1.02" height="1.02"/><rect x="12" y="10" width="1.02" height="1.02"/><rect x="12" y="13" width="1.02" height="1.02"/><rect x="12" y="14" width="1.02" height="1.02"/><rect x="12" y="15" width="1.02" height="1.02"/><rect x="12" y="16" width="1.02" height="1.02"/><rect x="12" y="17" width="1.02" height="1.02"/><rect x="12" y="20" width="1.02" height="1.02"/><rect x="13" y="9" width="1.02" height="1.02"/><rect x="13" y="10" width="1.02" height="1.02"/><rect x="13" y="11" width="1.02" height="1.02"/><rect x="13" y="12" width="1.02" height="1.02"/><rect x="13" y="14" width="1.02" height="1.02"/><rect x="13" y="15" width="1.02" height="1.02"/><rect x="13" y="18" width="1.02" height="1.02"/><rect x="13" y="20" width="1.02" height="1.02"/><rect x="14" y="0" width="1.02" height="1.02"/><rect x="14" y="1" width="1.02" height="1.02"/><rect x="14" y="2" width="1.02" height="1.02"/><rect x="14" y="3" width="1.02" height="1.02"/><rect x="14" y="4" width="1.02" height="1.02"/><rect x="14" y="5" width="1.02" height="1.02"/><rect x="14" y="6" width="1.02" height="1.02"/><rect x="14" y="12" width="1.02" height="1.02"/><rect x="14" y="13" width="1.02" height="1.02"/><rect x="14" y="14" width="1.02" height="1.02"/><rect x="14" y="18" width="1.02" height="1.02"/><rect x="14" y="19" width="1.02" height="1.02"/><rect x="15" y="0" width="1.02" height="1.02"/><rect x="15" y="6" width="1.02" height="1.02"/><rect x="15" y="13" width="1.02" height="1.02"/><rect x="15" y="15" width="1.02" height="1.02"/><rect x="15" y="16" width="1.02" height="1.02"/><rect x="15" y="17" width="1.02" height="1.02"/><rect x="15" y="18" width="1.02" height="1.02"/><rect x="15" y="19" width="1.02" height="1.02"/><rect x="16" y="0" width="1.02" height="1.02"/><rect x="16" y="2" width="1.02" height="1.02"/><rect x="16" y="3" width="1.02" height="1.02"/><rect x="16" y="4" width="1.02" height="1.02"/><rect x="16" y="6" width="1.02" height="1.02"/><rect x="16" y="9" width="1.02" height="1.02"/><rect x="16" y="13" width="1.02" height="1.02"/><rect x="16" y="14" width="1.02" height="1.02"/><rect x="16" y="15" width="1.02" height="1.02"/><rect x="16" y="16" width="1.02" height="1.02"/><rect x="16" y="17" width="1.02" height="1.02"/><rect x="17" y="0" width="1.02" height="1.02"/><rect x="17" y="2" width="1.02" height="1.02"/><rect x="17" y="3" width="1.02" height="1.02"/><rect x="17" y="4" width="1.02" height="1.02"/><rect x="17" y="6" width="1.02" height="1.02"/><rect x="17" y="8" width="1.02" height="1.02"/><rect x="17" y="11" width="1.02" height="1.02"/><rect x="17" y="16" width="1.02" height="1.02"/><rect x="17" y="17" width="1.02" height="1.02"/><rect x="17" y="19" width="1.02" height="1.02"/><rect x="18" y="0" width="1.02" height="1.02"/><rect x="18" y="2" width="1.02" height="1.02"/><rect x="18" y="3" width="1.02" height="1.02"/><rect x="18" y="4" width="1.02" height="1.02"/><rect x="18" y="6" width="1.02" height="1.02"/><rect x="18" y="9" width="1.02" height="1.02"/><rect x="18" y="10" width="1.02" height="1.02"/><rect x="18" y="13" width="1.02" height="1.02"/><rect x="18" y="14" width="1.02" height="1.02"/><rect x="18" y="15" width="1.02" height="1.02"/><rect x="18" y="18" width="1.02" height="1.02"/><rect x="19" y="0" width="1.02" height="1.02"/><rect x="19" y="6" width="1.02" height="1.02"/><rect x="19" y="9" width="1.02" height="1.02"/><rect x="19" y="11" width="1.02" height="1.02"/><rect x="19" y="12" width="1.02" height="1.02"/><rect x="19" y="17" width="1.02" height="1.02"/><rect x="19" y="20" width="1.02" height="1.02"/><rect x="20" y="0" width="1.02" height="1.02"/><rect x="20" y="1" width="1.02" height="1.02"/><rect x="20" y="2" width="1.02" height="1.02"/><rect x="20" y="3" width="1.02" height="1.02"/><rect x="20" y="4" width="1.02" height="1.02"/><rect x="20" y="5" width="1.02" height="1.02"/><rect x="20" y="6" width="1.02" height="1.02"/><rect x="20" y="8" width="1.02" height="1.02"/><rect x="20" y="9" width="1.02" height="1.02"/><rect x="20" y="10" width="1.02" height="1.02"/><rect x="20" y="12" width="1.02" height="1.02"/><rect x="20" y="13" width="1.02" height="1.02"/><rect x="20" y="14" width="1.02" height="1.02"/><rect x="20" y="16" width="1.02" height="1.02"/><rect x="20" y="17" width="1.02" height="1.02"/><rect x="20" y="20" width="1.02" height="1.02"/></svg><span>Scannez</span></div>
+<div class="cinfo"><p class="cl">Votre contact</p><p class="cn">Léa Marchand</p>
+<ul><li><b>Tél.</b> 06 12 34 56 78</li><li><b>@</b> lea.marchand@exemple.fr</li><li><b>Web</b> axion-ia.com/c/exemple</li></ul>
+<p class="mention">Apporteuse d’affaires indépendante Axion-IA.com. Coordonnées et QR fictifs, pour la maquette.</p></div></div></main><footer class="pied">Axion-IA.com · AXION IA SAS</footer></div></body></html>
