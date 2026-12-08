@@ -8,9 +8,11 @@ vi.mock("@/lib/security/email-hash", () => ({
 }));
 vi.mock("@/lib/rgpd-erase", () => ({ ERASED_PLACEHOLDER: "[effacé]" }));
 vi.mock("@/lib/observability/sentry-capture", () => ({ capturerException: vi.fn() }));
+const noms = vi.hoisted(() => ({ plafond: false, auNom: [] as string[] }));
 vi.mock("../rattachement-apporteur", () => ({
   chargerFichesPourNoms: async () => [],
-  fichesAuNomDans: () => [],
+  chargerFichesPourNomsAvecPlafond: async () => ({ fiches: [], plafondAtteint: noms.plafond }),
+  fichesAuNomDans: () => noms.auNom,
 }));
 const fetchInvitee = vi.fn();
 vi.mock("../api", () => ({ fetchCalendlyInvitee: (...a: unknown[]) => fetchInvitee(...a) }));
@@ -75,6 +77,8 @@ beforeEach(() => {
   etat.critere = null;
   etat.creees = 0;
   etat.panne = false;
+  noms.plafond = false;
+  noms.auNom = [];
   fetchInvitee.mockReset();
   fetchInvitee.mockResolvedValue({ ok: false, reason: "network_error" });
 });
@@ -129,5 +133,27 @@ describe("rattraperFichesApporteur", () => {
     etat.panne = true;
     const b = await rattraperFichesApporteur();
     expect(b.erreurs).toBe(1);
+  });
+
+  // Audit PR 3285 : garde héritée de l'ancien rattrapage (« plafond atteint : ambigu »).
+  it("liste des fiches au nom tronquée (plafond) : une fiche au nom → à vérifier, rien de créé", async () => {
+    etat.lignes = [
+      l("a", { rawPayload: { invitee: { email: "a@exemple.fr", name: "Marie Dupont" } } }),
+    ];
+    noms.plafond = true;
+    noms.auNom = ["fn1"];
+    const b = await rattraperFichesApporteur();
+    expect(b.rattaches).toBe(0);
+    expect(b.crees).toBe(0);
+    expect(b.ignores["homonymes_a_verifier"]).toBe(1);
+  });
+
+  it("témoin : sans plafond, la fiche unique au nom est rattachée", async () => {
+    etat.lignes = [
+      l("a", { rawPayload: { invitee: { email: "a@exemple.fr", name: "Marie Dupont" } } }),
+    ];
+    noms.auNom = ["fn1"];
+    const b = await rattraperFichesApporteur();
+    expect(b.rattaches).toBe(1);
   });
 });

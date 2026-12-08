@@ -35,6 +35,10 @@ vi.mock("../rattachement-apporteur", async () => {
   return {
     ...(reel ?? {}),
     chargerFichesPourNoms: async () => etat.fichesNom,
+    chargerFichesPourNomsAvecPlafond: async () => ({
+      fiches: etat.fichesNom,
+      plafondAtteint: false,
+    }),
     fichesAuNomDans: (
       liste: Array<{ id: string; nom: string | null; email: string | null }>,
       nom: string | null | undefined,
@@ -424,5 +428,67 @@ describe("assurerFicheApporteur — verrou, course, idempotence, essai", () => {
     });
     expect(r).toEqual({ etat: "sans_fiche" });
     expect(etat.submissions).toHaveLength(0);
+  });
+});
+
+// ── Audit PR 3285 (2026-12-07) ─────────────────────────────────────────────
+
+describe("audit — prénom et nom séparés dans la charge confirmée", () => {
+  it("`first_name` + `last_name` sans `name` : la fiche porte le nom complet, comparable", async () => {
+    etat.evenements = [
+      rdv({
+        rawPayload: {
+          invitee: { email: "a@b.fr", name: null, first_name: "Marie", last_name: "Dupont" },
+        },
+      }),
+    ];
+    etat.fichesNom = [{ id: "fn1", nom: "Marie Dupont", email: "relais@indeedemail.com" }];
+    // Le nom complet se compare : la fiche au nom est trouvée (adresse relais).
+    expect(await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).toEqual({
+      etat: "rattache",
+      submissionId: "fn1",
+      critere: "nom",
+    });
+  });
+
+  it("création : `contactName` = prénom + nom, pas de « nom à vérifier »", async () => {
+    etat.evenements = [
+      rdv({
+        rawPayload: { invitee: { email: "a@b.fr", first_name: "Andele", last_name: "Fambi" } },
+      }),
+    ];
+    expect((await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).etat).toBe("cree");
+    expect(etat.submissions[0]!["contactName"]).toBe("Andele Fambi");
+    const d = etat.submissions[0]!["details"] as Record<string, unknown>;
+    expect(d["nomAVerifier"]).toBeUndefined();
+  });
+});
+
+describe("audit — liste des fiches au nom tronquée (plafond de lecture)", () => {
+  const nomComplet = { rawPayload: { invitee: { email: "a@b.fr", name: "Marie Dupont" } } };
+
+  it("plafond atteint : UNE fiche au nom ne prouve pas l'unicité → à vérifier, rien d'écrit", async () => {
+    etat.evenements = [rdv(nomComplet)];
+    etat.fichesNom = [{ id: "fn1", nom: "Marie Dupont", email: "relais@indeedemail.com" }];
+    const r = await assurerFicheApporteur("rdv-1", {
+      source: "rattrapage",
+      fichesPourNoms: etat.fichesNom,
+      plafondNomsAtteint: true,
+    });
+    expect(r).toEqual({ etat: "ignore", motif: "homonymes_a_verifier" });
+    expect(etat.submissions).toHaveLength(0);
+    expect(etat.journal).toHaveLength(0);
+  });
+
+  it("plafond atteint, mais un humain force (console) : la création passe", async () => {
+    etat.evenements = [rdv(nomComplet)];
+    etat.fichesNom = [{ id: "fn1", nom: "Marie Dupont", email: "relais@indeedemail.com" }];
+    const r = await assurerFicheApporteur("rdv-1", {
+      source: "console",
+      fichesPourNoms: etat.fichesNom,
+      plafondNomsAtteint: true,
+      forcerSiHomonymes: true,
+    });
+    expect(r.etat).toBe("cree");
   });
 });

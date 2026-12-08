@@ -17,6 +17,7 @@ import type { Prisma } from "../../../prisma/generated/client";
 import { encryptPii } from "@/lib/pii-crypto";
 import { CANDIDATURE_COMMERCIALE_SUBTYPE } from "@/lib/commercial-application/model";
 import { LEAD_APPORTEUR_ETAPE } from "@/lib/commercial-application/lead-apporteur";
+import { nomDeLInvite } from "@/lib/calendly/nom-invite";
 
 /** Valeur de `details.origine` des fiches nées d'une réservation. */
 export const ORIGINE_RENDEZ_VOUS_APPORTEUR = "rendez-vous-apporteur";
@@ -81,6 +82,15 @@ export function champConfirme(rawPayload: unknown, champ: string): string | null
   if (!invitee || typeof invitee !== "object" || Array.isArray(invitee)) return null;
   const v = (invitee as Record<string, unknown>)[champ];
   return typeof v === "string" && v.trim() ? v.trim() : null;
+}
+
+/**
+ * Le NOM que l'API Calendly a confirmé : `first_name` + `last_name` (types à deux champs), sinon
+ * `name` (`nomDeLInvite`, audit PR 3285). `null` sinon.
+ */
+export function nomConfirme(rawPayload: unknown): string | null {
+  if (!rawPayload || typeof rawPayload !== "object" || Array.isArray(rawPayload)) return null;
+  return nomDeLInvite((rawPayload as Record<string, unknown>)["invitee"]);
 }
 
 /** L'adresse que l'API Calendly a confirmée, ou `null`. */

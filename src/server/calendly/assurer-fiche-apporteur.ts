@@ -34,9 +34,10 @@ import {
   adresseConfirmee,
   champConfirme,
   creerFicheApporteurDansTx,
+  nomConfirme,
 } from "./fiche-rendez-vous-apporteur";
 import {
-  chargerFichesPourNoms,
+  chargerFichesPourNomsAvecPlafond,
   fichesAuNomDans,
   type FichePourNom,
 } from "./rattachement-apporteur";
@@ -66,6 +67,12 @@ export interface OptionsAssurer {
   readonly essai?: boolean;
   /** Fiches apporteur déjà chargées (rattrapage par lot). */
   readonly fichesPourNoms?: readonly FichePourNom[];
+  /**
+   * La liste `fichesPourNoms` a touché son plafond de lecture (tronquée) : une fiche UNIQUE au nom n'y
+   * prouve plus l'unicité (un homonyme peut être au-delà) ⇒ « à vérifier », sauf `forcerSiHomonymes`.
+   * Garde reprise de l'ancien rattrapage (« plafond atteint : ambigu »), audit PR 3285.
+   */
+  readonly plafondNomsAtteint?: boolean;
 }
 
 export type MotifIgnore =
@@ -183,7 +190,8 @@ async function preparer(
   // 4. L'adresse : jamais la colonne, sauf saisie par un admin.
   const verifiee = chargeBruteVerifiee(ligne.rawPayload);
   let email = options.confirme?.email ?? adresseDeLaChargeBrute(ligne.rawPayload);
-  let nom = options.confirme?.nom ?? (verifiee ? champConfirme(ligne.rawPayload, "name") : null);
+  // Prénom + nom séparés (types à deux champs), sinon `name` : `nomConfirme` (audit PR 3285).
+  let nom = options.confirme?.nom ?? (verifiee ? nomConfirme(ligne.rawPayload) : null);
   let telephone =
     options.confirme?.telephone ??
     (verifiee ? champConfirme(ligne.rawPayload, "text_reminder_number") : null);
@@ -236,11 +244,21 @@ async function choisir(
 
   // Aucune fiche à l'adresse : le nom (adresse relais Indeed). Nom en un mot : on saute.
   if (motsDuNom(p.nom).length > 0) {
-    const liste = options.fichesPourNoms ?? (await chargerFichesPourNoms());
+    let liste = options.fichesPourNoms;
+    let tronquee = options.plafondNomsAtteint === true;
+    if (!liste) {
+      const lu = await chargerFichesPourNomsAvecPlafond();
+      liste = lu.fiches;
+      tronquee = lu.plafondAtteint;
+    }
     const auNom = fichesAuNomDans(liste, p.nom);
-    if (auNom.length === 1) return { genre: "rattache", submissionId: auNom[0]!, critere: "nom" };
-    if (auNom.length > 1 && !options.forcerSiHomonymes) {
+    // Liste tronquée : une fiche unique au nom ne prouve pas l'unicité (homonyme possible au-delà).
+    const ambigu = auNom.length > 1 || (auNom.length === 1 && tronquee);
+    if (ambigu && !options.forcerSiHomonymes) {
       return { genre: "ignore", motif: "homonymes_a_verifier" };
+    }
+    if (auNom.length === 1 && !tronquee) {
+      return { genre: "rattache", submissionId: auNom[0]!, critere: "nom" };
     }
   }
   return options.creer === false ? { genre: "sans_fiche" } : { genre: "cree" };
@@ -402,7 +420,7 @@ export async function rattraperFichesApporteur(
       .map((l) => ({ ...l, retenu: l.suivi?.decision === "retenu" }))
       .sort((a, b) => Number(b.retenu) - Number(a.retenu));
 
-    let fichesPourNoms: FichePourNom[] | null = null;
+    let fichesPourNoms: { fiches: FichePourNom[]; plafondAtteint: boolean } | null = null;
     let relectures = 0;
     const relecturesMax = options.relecturesApiMax ?? RELECTURES_API_MAX;
     for (const l of lignes) {
@@ -411,12 +429,13 @@ export async function rattraperFichesApporteur(
         // La relecture de l'API ne sert que sans adresse confirmée, et reste bornée.
         const relire = !adresseDeLaChargeBrute(l.rawPayload) && relectures < relecturesMax;
         if (relire) relectures += 1;
-        fichesPourNoms ??= await chargerFichesPourNoms();
+        fichesPourNoms ??= await chargerFichesPourNomsAvecPlafond();
         const r = await assurerFicheApporteur(l.id, {
           source: "rattrapage",
           essai,
           relireCalendly: relire,
-          fichesPourNoms,
+          fichesPourNoms: fichesPourNoms.fiches,
+          plafondNomsAtteint: fichesPourNoms.plafondAtteint,
         });
         const decision: LigneRattrapage["decision"] =
           r.etat === "cree" ? "cree" : r.etat === "rattache" ? "rattache" : "ignore";
