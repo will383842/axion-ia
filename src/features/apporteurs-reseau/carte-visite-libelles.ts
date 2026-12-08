@@ -4,7 +4,7 @@
  */
 export const LIBELLES_CARTE = {
   marque: "Axion-IA.com",
-  phrase: "L'IA concrète pour votre entreprise",
+  phrase: "Transformez votre entreprise par l'IA",
   mentionM: "Apporteur d'affaires indépendant",
   mentionF: "Apporteuse d'affaires indépendante",
   titrePdf: "Carte de visite Axion-IA.com",
