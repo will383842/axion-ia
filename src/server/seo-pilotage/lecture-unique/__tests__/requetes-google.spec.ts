@@ -33,7 +33,7 @@ function fauxPrisma(lignes: Ligne[], jours = 28) {
       ),
     },
     gscPageRequeteJour: {
-      groupBy: vi.fn(async () => {
+      groupBy: vi.fn(async (a?: { take?: number }) => {
         const m = new Map<string, Ligne>();
         for (const l of lignes) {
           const k = `${l.chemin}|${l.requeteId}`;
@@ -46,6 +46,7 @@ function fauxPrisma(lignes: Ligne[], jours = 28) {
         return [...m.values()]
           .filter((c) => c.impressions > 0)
           .sort((a, b) => b.clics - a.clics || b.impressions - a.impressions)
+          .slice(0, a?.take ?? Number.POSITIVE_INFINITY)
           .map((c) => ({
             chemin: c.chemin,
             requeteId: c.requeteId,
@@ -97,6 +98,45 @@ describe("lireRequetesParPage", () => {
       clics: 30,
     });
     expect(r!.map((x) => x.clics)).toEqual([...r!.map((x) => x.clics)].sort((a, b) => b - a));
+  });
+
+  it("plafond de lecture atteint : null (incomplet), jamais un top 10 coupé qui prive les pages à faible trafic", async () => {
+    // Une grosse page (15 requêtes cliquées) et une petite (3 requêtes peu cliquées) : un plafond global
+    // à 15 couples garderait la grosse page et ferait disparaître TOUTE la petite.
+    const grosse = lignesPage("/fr/blog/x", 15);
+    const petite = lignesPage("/fr/services/petite", 3).map((l) => ({
+      ...l,
+      requeteId: l.requeteId + 20,
+      clics: 0,
+    }));
+    const { base } = fauxPrisma([...grosse, ...petite]);
+    const r = await lireRequetesParPage(base as unknown as LecteurRequetesGoogle, {
+      maintenant: () => MAINTENANT,
+      limite: 15,
+    });
+    expect(r).toBeNull();
+  });
+
+  it("sans plafond atteint : la petite page garde ses requêtes (pas de biais vers les gros volumes)", async () => {
+    const grosse = lignesPage("/fr/blog/x", 15);
+    const petite = lignesPage("/fr/services/petite", 3).map((l) => ({
+      ...l,
+      requeteId: l.requeteId + 20,
+      clics: 0,
+    }));
+    const { base } = fauxPrisma([...grosse, ...petite]);
+    const r = await lireRequetesParPage(base as unknown as LecteurRequetesGoogle, {
+      maintenant: () => MAINTENANT,
+    });
+    expect(r!.filter((x) => x.chemin === "/fr/services/petite")).toHaveLength(3);
+  });
+
+  it("périmètre élargi, assumé : une page service (pas seulement un article) possède ses requêtes", async () => {
+    const { base } = fauxPrisma(lignesPage("/fr/services/audit", 4));
+    const r = await lireRequetesParPage(base as unknown as LecteurRequetesGoogle, {
+      maintenant: () => MAINTENANT,
+    });
+    expect(r!.map((x) => x.chemin)).toEqual(Array(4).fill("/fr/services/audit"));
   });
 
   it("historique incomplet (un jour manque) : null, jamais une liste vide", async () => {

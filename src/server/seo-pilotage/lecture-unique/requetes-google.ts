@@ -35,17 +35,26 @@ export interface RequetePage {
 export interface OptionsRequetesGoogle {
   /** Fenêtre en jours (28 au minimum, comme `fenetreHistorique`). */
   readonly jours?: number;
-  /** Nombre maximal de couples (page, requête) lus, les plus cliqués d'abord. */
+  /**
+   * Garde-fou mémoire : nombre maximal de couples (page, requête) lus. Atteint ⇒ la lecture rend `null`
+   * (« incomplet »). JAMAIS une troncature silencieuse : couper le classement global AVANT le top 10 par
+   * page ferait perdre toutes leurs requêtes aux pages à faible trafic, et une requête déjà possédée par
+   * l'une d'elles passerait pour « libre ».
+   */
   readonly limite?: number;
   readonly maintenant?: () => Date;
 }
 
-export const LIMITE_REQUETES_DEFAUT = 20_000;
+export const LIMITE_REQUETES_DEFAUT = 500_000;
 const LOT_TEXTES = 1000;
 
 /**
  * Top `MOTS_CLES_PAR_PAGE` requêtes de chaque page sur la fenêtre (clics, puis impressions, puis
- * identifiant), ou `null` si l'historique ne couvre pas la fenêtre.
+ * identifiant), ou `null` si l'historique ne couvre pas la fenêtre OU si le plafond de lecture est atteint.
+ *
+ * PÉRIMÈTRE : TOUTES les pages du site qui reçoivent des requêtes (articles, services, villes, FAQ…).
+ * L'ancienne copie `KeywordTracking` ne couvrait que les articles de niveau 1/2 publiés depuis 7 jours :
+ * une requête possédée par une page service est désormais « couverte » pour la chaîne éditoriale.
  */
 export async function lireRequetesParPage(
   db: LecteurRequetesGoogle,
@@ -55,6 +64,7 @@ export async function lireRequetesParPage(
   const f = await fenetreHistorique(db, jours, opts.maintenant);
   if (!f) return null;
 
+  const limite = opts.limite ?? LIMITE_REQUETES_DEFAUT;
   const groupes = await db.gscPageRequeteJour.groupBy({
     by: ["chemin", "requeteId"],
     where: {
@@ -64,8 +74,11 @@ export async function lireRequetesParPage(
     _sum: { clics: true, impressions: true, positionSum: true },
     having: { impressions: { _sum: { gt: 0 } } },
     orderBy: [{ _sum: { clics: "desc" } }, { _sum: { impressions: "desc" } }],
-    take: opts.limite ?? LIMITE_REQUETES_DEFAUT,
+    take: limite,
   });
+  // Plafond atteint : le classement est coupé quelque part, donc forcément incomplet pour les pages
+  // à faible trafic. On le dit (« indisponible »), on ne le présente pas comme complet.
+  if (groupes.length >= limite) return null;
 
   type Cumul = { requeteId: number; clics: number; impressions: number; positionSum: number };
   const parPage = new Map<string, Cumul[]>();
