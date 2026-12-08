@@ -97,6 +97,22 @@ ligne « fait » apparaît avant de passer au suivant.
    semaines de mesures propres : `CONTENT_PILOTAGE_ALERTES` (e-mail),
    `INDEXATION_CANONIQUE_ALERT_ENABLED` (Telegram), `SOURCES_SITE_INDEXNOW_ENABLED` (IndexNow).
 
+## Vérifier la valeur en production (lecture seule)
+
+`GSC_TYPES_ENABLED` et `CONTROLE_IMAGES_ENABLED` sont lus par le **worker** seulement
+(`process.env`, valeur exacte `"true"`), et n'agissent que si `CONTENT_PILOTAGE_SEO` vaut aussi `"true"`.
+Pour les lire sans rien modifier :
+
+```bash
+# coolify-lire-drapeaux.yml ne liste PAS ces deux clés (seulement CONTENT_PILOTAGE_SEO) : lire sur le VPS.
+ssh root@178.105.55.15 'docker exec <conteneur-worker> printenv' | grep -E '^(CONTENT_PILOTAGE_SEO|GSC_TYPES_ENABLED|CONTROLE_IMAGES_ENABLED)='
+ssh root@178.105.55.15 'docker logs --since 48h <conteneur-worker> 2>&1' | grep -E 'ingestion-gsc-types|controle-images'
+```
+
+Un journal « sauté : eteinte » (ou `controle_images_eteint`) veut dire interrupteur absent ou différent de `true`.
+`controle-images` couvre aussi, depuis V5-2, **tous** les plans d'images (`sitemaps/images-*.xml`,
+`sitemap-images-*.xml`) : instantané `seo:images-plans`.
+
 ## Si quelque chose tourne mal
 
 Éteindre l'interrupteur concerné (`valeur=false`, même cible). Pour tout arrêter d'un coup :
