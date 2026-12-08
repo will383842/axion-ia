@@ -106,7 +106,7 @@ export function PageHubType({
           data-bandeau-recrutement
         >
           <Container className="flex max-w-5xl flex-wrap items-center justify-between gap-3 py-3">
-            <p x>{HUB_TYPE_BANDEAU_TEXTE}</p>
+            <p className={`${T_PETIT} font-medium`}>{HUB_TYPE_BANDEAU_TEXTE}</p>
             <a
               href={HUB_TYPE_BANDEAU_HREF}
               className={`text-mocha-fg inline-flex min-h-12 items-center ${T_BOUTON} font-semibold underline underline-offset-4`}
