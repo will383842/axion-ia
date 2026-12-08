@@ -91,8 +91,10 @@ export function releverPage(
 
 /** Écarts d'UNE page ; rien si la page n'était déjà pas lisible avant (rien à comparer). */
 export function ecartsDePage(avant: PageTemoin, apres: PageTemoin): GenreEcart[] {
-  // Une page illisible AVANT (réseau) ne sert pas de référence ; une page illisible APRÈS est un écart de statut.
-  if (avant.s === null) return [];
+  // Une page illisible AVANT ou APRÈS (délai de 15 s, réseau, bascule de conteneur, purge Cloudflare) n'est
+  // PAS une régression : on ne sait rien d'elle. Elle est comptée à part (`illisibles`), sans alerte.
+  // Une réponse reçue en 4xx/5xx, elle, reste un écart de statut.
+  if (avant.s === null || apres.s === null) return [];
   const g: GenreEcart[] = [];
   if (avant.s === 200 && apres.s !== 200) return ["statut"];
   if (avant.s !== 200) return [];
@@ -115,10 +117,15 @@ export function comparer(
   >;
   const exemples: Ecart[] = [];
   let comparees = 0;
+  let illisibles = 0;
   for (const chemin of Object.keys(apres).sort()) {
     const a = avant[chemin];
     const b = apres[chemin];
     if (!a || !b) continue;
+    if (b.s === null && a.s !== null) {
+      illisibles += 1;
+      continue;
+    }
     comparees += 1;
     for (const genre of ecartsDePage(a, b)) {
       parGenre[genre] += 1;
@@ -135,5 +142,5 @@ export function comparer(
     if (a && b && ecartsDePage(a, b).some((g) => GENRES_REGRESSION.includes(g)))
       touchees.add(chemin);
   }
-  return { comparees, parGenre, regressions: touchees.size, exemples };
+  return { comparees, illisibles, parGenre, regressions: touchees.size, exemples };
 }

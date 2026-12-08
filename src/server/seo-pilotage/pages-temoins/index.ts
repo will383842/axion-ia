@@ -227,11 +227,20 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
   }
 
   const comparaison = precedent ? comparer(precedent.pages, pages) : null;
+  // Une page illisible ce soir garde sa référence précédente : la prochaine version se compare à ce
+  // qu'on a VU, pas à un trou (sinon trois délais dépassés effaceraient trois références).
+  const pagesRetenues: Record<string, PageTemoin> = { ...pages };
+  if (precedent) {
+    for (const [chemin, p] of Object.entries(pages)) {
+      const ancienne = precedent.pages[chemin];
+      if (p.s === null && ancienne && ancienne.s !== null) pagesRetenues[chemin] = ancienne;
+    }
+  }
   const alerte = comparaison !== null && comparaison.regressions >= SEUIL_ALERTE;
   const releve: ReleveTemoins = {
     sha,
     releveLe: maintenant.toISOString(),
-    pages,
+    pages: pagesRetenues,
     dernier: precedent && comparaison ? { precedentSha: precedent.sha, comparaison, alerte } : null,
   };
   await ecrire(

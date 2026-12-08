@@ -77,9 +77,9 @@ const base: PageTemoin = {
 };
 describe("ecartsDePage : régressions et simples changements", () => {
   it("rien ne bouge → aucun écart", () => expect(ecartsDePage(base, base)).toEqual([]));
-  it("statut 200 → 500 ou illisible = statut (seul écart retenu)", () => {
+  it("statut 200 → 500 = statut (seul écart retenu) ; 200 → illisible n'est PAS une régression", () => {
     expect(ecartsDePage(base, { ...base, s: 500, t: "", c: null })).toEqual(["statut"]);
-    expect(ecartsDePage(base, { s: null, t: "", c: null, n: false, j: [] })).toEqual(["statut"]);
+    expect(ecartsDePage(base, { s: null, t: "", c: null, n: false, j: [] })).toEqual([]);
   });
   it("devient noindex, canonique perdue ou changée, JSON-LD perdu, titre vidé", () => {
     expect(ecartsDePage(base, { ...base, n: true })).toEqual(["robots"]);
@@ -96,6 +96,21 @@ describe("ecartsDePage : régressions et simples changements", () => {
   it("une page illisible AVANT ne sert pas de référence ; une page qui n'était pas 200 non plus", () => {
     expect(ecartsDePage({ s: null, t: "", c: null, n: false, j: [] }, base)).toEqual([]);
     expect(ecartsDePage({ s: 404, t: "", c: null, n: false, j: [] }, base)).toEqual([]);
+  });
+});
+
+describe("comparer : pages illisibles comptées à part", () => {
+  it("3 pages illisibles après (réseau, délai) : aucune régression, comptées dans `illisibles`", () => {
+    const avant: Record<string, PageTemoin> = {};
+    const apres: Record<string, PageTemoin> = {};
+    for (let i = 0; i < 10; i++) {
+      avant[`/p${i}`] = base;
+      apres[`/p${i}`] = i < 3 ? { s: null, t: "", c: null, n: false, j: [] } : base;
+    }
+    const c = comparer(avant, apres);
+    expect(c.regressions).toBe(0);
+    expect(c.illisibles).toBe(3);
+    expect(c.comparees).toBe(7);
   });
 });
 
@@ -265,6 +280,35 @@ describe("tâche pages-temoins", () => {
     expect(f.upsert.mock.calls.map((c) => (c[0] as { where: { key: string } }).where.key)).toEqual([
       CLE_VERIF_TEMOINS,
     ]);
+  });
+  it("3 pages illisibles (délai, bascule de conteneur) : aucune alerte, et leur référence est conservée", async () => {
+    const f = fausseBase();
+    await tachePagesTemoins({
+      prisma: f.prisma,
+      lire: lecteur(),
+      lireSha: async () => "aaaaaaa1",
+      env: ENV,
+      maintenant: MAINTENANT,
+    });
+    const alerter = vi.fn(async () => true);
+    const base2 = lecteur();
+    const reseau = vi.fn(async (url: string) =>
+      URLS.indexOf(url) >= 0 && URLS.indexOf(url) < SEUIL_ALERTE ? null : base2(url),
+    );
+    const r = await tachePagesTemoins({
+      prisma: f.prisma,
+      lire: reseau,
+      lireSha: async () => "bbbbbbb2",
+      alerter,
+      env: ENV,
+      maintenant: MAINTENANT,
+    });
+    expect(r).toMatchObject({ issue: "fait", regressions: 0, alerte: false });
+    expect(alerter).not.toHaveBeenCalled();
+    const rel = f.v.get(CLE_RELEVE_TEMOINS) as ReleveTemoins;
+    for (const u of URLS.slice(0, SEUIL_ALERTE)) {
+      expect(rel.pages[new URL(u).pathname]?.s).toBe(200); // référence précédente gardée
+    }
   });
   it("nouvelle version avec ≥ seuil de régressions : relevé comparé, alerte UNE fois, avec la clé de la version", async () => {
     const f = fausseBase();

@@ -47,6 +47,8 @@ export interface Ecart {
 
 export interface Comparaison {
   readonly comparees: number;
+  /** Pages relevées avant et illisibles après (réseau, délai) : comptées à part, jamais une régression. */
+  readonly illisibles?: number;
   readonly parGenre: Readonly<Record<GenreEcart, number>>;
   readonly regressions: number;
   readonly exemples: ReadonlyArray<Ecart>;
