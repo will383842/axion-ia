@@ -3,6 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   JOURS_ESTIMATION,
+  LIMITE_LIGNES,
   estimerProspectsParRequete,
   lireDemandesParPageArrivee,
   lireRequeteProspect,
@@ -41,6 +42,32 @@ describe("estimerProspectsParRequete", () => {
     expect(r.vide).toBe(false);
   });
 
+  it("une requête à moins de 3 clics n'est JAMAIS nommée, même avec ≈ 3 prospects estimés", () => {
+    const r = estimerProspectsParRequete(
+      [ligne("nom d'une société", "/fr/x", 1, 50), ligne("autre", "/fr/x", 1, 50)],
+      [{ chemin: "/fr/x", demandes: 6 }],
+    );
+    expect(r.lignes).toEqual([]);
+  });
+
+  it("l'estimation d'une requête est plafonnée à ses clics (10 demandes, 1 clic ≠ ≈ 10 prospects)", () => {
+    const r = estimerProspectsParRequete(
+      [ligne("seule", "/fr/y", 4, 100)],
+      [{ chemin: "/fr/y", demandes: 10 }],
+    );
+    expect(r.lignes[0]?.prospectsEstimes).toBe(4);
+  });
+
+  it("zéro demande reste 0, jamais « moins de 3 » ; 1 ou 2 est masqué", () => {
+    expect(estimerProspectsParRequete([], []).demandesAttribuees).toBe(0);
+    expect(estimerProspectsParRequete([], [{ chemin: "/a", demandes: 2 }]).demandesAttribuees).toBe(
+      "moins de 3",
+    );
+    expect(
+      estimerProspectsParRequete([ligne("q", "/a", 5)], [{ chemin: "/b", demandes: 5 }]).sousSeuil,
+    ).toBe("moins de 3");
+  });
+
   it("une page à 1 ou 2 demandes n'est jamais répartie (seuil « moins de 3 »)", () => {
     const r = estimerProspectsParRequete(
       [ligne("devis ia", "/fr/devis", 50)],
@@ -68,7 +95,7 @@ describe("estimerProspectsParRequete", () => {
       [
         ligne("rare", "/fr/p", 5, 2),
         ligne("formation ia grenoble", "/fr/p", 5, 100),
-        ligne("ia pme", "/fr/p", 5, 100),
+        ligne("ia pme", "/fr/p", 10, 100),
       ],
       [{ chemin: "/fr/p", demandes: 6 }],
     );
@@ -81,7 +108,7 @@ describe("estimerProspectsParRequete", () => {
     const r = estimerProspectsParRequete([ligne("ia pme", "/fr/p", 5)], []);
     expect(r.vide).toBe(true);
     expect(r.lignes).toEqual([]);
-    expect(r.demandesAttribuees).toBe("moins de 3");
+    expect(r.demandesAttribuees).toBe(0); // 0 = 0, aligné sur l'onglet Prospects
   });
 
   it("aucune clé personnelle dans la sortie (comptes par requête seulement)", () => {
@@ -137,6 +164,43 @@ describe("lectures", () => {
       { chemin: "/fr/a", demandes: 2 },
       { chemin: "/fr/a", demandes: 3 },
     ]);
+  });
+
+  it("seules les arrivées du canal google sont comptées (rendez-vous et formulaires)", async () => {
+    let filtreRdv: unknown;
+    let sql = "";
+    const db = {
+      rendezVousArrivee: {
+        groupBy: async (a: { where: unknown }) => {
+          filtreRdv = a.where;
+          return [];
+        },
+      },
+      $queryRaw: async (s: TemplateStringsArray) => {
+        sql = s.join("?");
+        return [];
+      },
+    } as never;
+    await lireDemandesParPageArrivee(db, new Date());
+    expect(filtreRdv).toMatchObject({ canalArrivee: "google" });
+    expect(sql).toContain("'ca' = 'google'");
+  });
+
+  it("plafond de lecture atteint : erreur (« indisponible »), jamais une coupe muette", async () => {
+    const db = {
+      gscPageRequeteJour: {
+        groupBy: async () =>
+          Array.from({ length: LIMITE_LIGNES }, (_, i) => ({
+            requeteId: i,
+            chemin: "/p",
+            _sum: { clics: 1, impressions: 5 },
+          })),
+      },
+      gscRequete: { findMany: async () => [] },
+      rendezVousArrivee: { groupBy: async () => [] },
+      $queryRaw: async () => [],
+    } as never;
+    await expect(lireRequeteProspect(db, new Date())).rejects.toThrow("incomplète");
   });
 
   it("lecture complète : requêtes jointes par identifiant, estimation rendue", async () => {

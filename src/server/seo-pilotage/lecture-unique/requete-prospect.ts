@@ -25,7 +25,8 @@ export const SEUIL_PETITS_NOMBRES = 3;
 export const JOURS_ESTIMATION = 90;
 /** Requêtes affichées au plus. */
 export const MAX_REQUETES_PROSPECT = 20;
-const LIMITE_LIGNES = 20_000;
+/** Garde-fou mémoire : atteint ⇒ lecture en erreur (« indisponible »), jamais une coupe muette. */
+export const LIMITE_LIGNES = 100_000;
 const MS_JOUR = 86_400_000;
 
 export interface ClicsRequetePage {
@@ -68,7 +69,9 @@ export function normaliserChemin(brut: string): string {
   return sans.length > 1 ? sans.replace(/\/+$/, "") : sans;
 }
 
-const masquer = (n: number): number | "moins de 3" => (n < SEUIL_PETITS_NOMBRES ? "moins de 3" : n);
+/** Zéro reste zéro (comme l'onglet Prospects) ; seuls 1 et 2 sont masqués. */
+const masquer = (n: number): number | "moins de 3" =>
+  n > 0 && n < SEUIL_PETITS_NOMBRES ? "moins de 3" : n;
 
 /**
  * Fonction PURE. Les pages à moins de 3 demandes ne sont pas réparties (un 1 ou un 2 pourrait
@@ -111,22 +114,27 @@ export function estimerProspectsParRequete(
     const c = normaliserChemin(l.chemin);
     const d = parPage.get(c) ?? 0;
     const totalPage = clicsParPage.get(c) ?? 0;
-    const part = d >= SEUIL_PETITS_NOMBRES && totalPage > 0 ? (d * l.clics) / totalPage : 0;
+    // Plafond : une requête ne peut pas amener plus de demandes qu'elle n'a apporté de clics.
+    const part =
+      d >= SEUIL_PETITS_NOMBRES && totalPage > 0 ? Math.min((d * l.clics) / totalPage, l.clics) : 0;
     const cur = estimeParRequete.get(l.requete) ?? { clics: 0, estimation: 0 };
     estimeParRequete.set(l.requete, {
       clics: cur.clics + l.clics,
       estimation: cur.estimation + part,
     });
   }
+  // Une requête n'est NOMMÉE que si son estimation ET ses clics atteignent le seuil : une recherche
+  // à 1 ou 2 clics (un nom de société ou de personne) ne s'affiche jamais, même avec « ≈ 3 prospects ».
+  const estNommable = (v: { clics: number; estimation: number }): boolean =>
+    Math.round(v.estimation) >= SEUIL_PETITS_NOMBRES && v.clics >= SEUIL_PETITS_NOMBRES;
   const toutes = [...estimeParRequete.entries()]
     .map(([requete, v]) => ({ requete, clics: v.clics, estimation: v.estimation }))
     .filter((v) => v.clics > 0);
   const atteignent = toutes
-    .filter((v) => Math.round(v.estimation) >= SEUIL_PETITS_NOMBRES)
+    .filter(estNommable)
     .sort((a, b) => b.estimation - a.estimation || a.requete.localeCompare(b.requete))
     .slice(0, MAX_REQUETES_PROSPECT);
-  const sous =
-    toutes.length - toutes.filter((v) => Math.round(v.estimation) >= SEUIL_PETITS_NOMBRES).length;
+  const sous = toutes.length - toutes.filter(estNommable).length;
 
   return {
     estime: true,
@@ -163,6 +171,8 @@ export async function lireClicsRequetesParPage(
     take: LIMITE_LIGNES,
   });
   if (lignes.length === 0) return [];
+  if (lignes.length >= LIMITE_LIGNES)
+    throw new Error("requêtes trop nombreuses : lecture incomplète");
   const textes = await db.gscRequete.findMany({
     where: { id: { in: [...new Set(lignes.map((l) => l.requeteId))] } },
     select: { id: true, texte: true },
@@ -183,7 +193,7 @@ export async function lireClicsRequetesParPage(
 }
 
 /**
- * Demandes par page d'arrivée : rendez-vous (`RendezVousArrivee`) et formulaires (chemin d'arrivée
+ * Demandes par page d'arrivée (canal Google seulement) : rendez-vous (`RendezVousArrivee`) et formulaires (chemin d'arrivée
  * du `details` JSON). Seuls des comptes par chemin sortent ; aucune colonne de contact n'est lue.
  */
 export async function lireDemandesParPageArrivee(
@@ -193,7 +203,8 @@ export async function lireDemandesParPageArrivee(
   const [rdv, formulaires] = await Promise.all([
     db.rendezVousArrivee.groupBy({
       by: ["pageArrivee"],
-      where: { createdAt: { gte: depuis }, pageArrivee: { not: null } },
+      // Seules les arrivées par la recherche Google sont réparties sur des requêtes Google.
+      where: { createdAt: { gte: depuis }, pageArrivee: { not: null }, canalArrivee: "google" },
       _count: { _all: true },
     }),
     db.$queryRaw<Array<{ chemin: string | null; n: bigint | number }>>`
@@ -202,6 +213,7 @@ export async function lireDemandesParPageArrivee(
       WHERE submitted_at >= ${depuis}
         AND deleted_at IS NULL
         AND details->'funnel'->'arrivee'->>'pa' IS NOT NULL
+        AND details->'funnel'->'arrivee'->>'ca' = 'google'
       GROUP BY 1`,
   ]);
   const sortie: DemandesPage[] = [];

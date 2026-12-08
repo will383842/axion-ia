@@ -126,6 +126,11 @@ describe("PilotageV2", () => {
     expect(prospects).not.toContain("Suivi éteint");
   });
 
+  it("onglet Google : l'estimation requête → prospect est réservée aux administrateurs", () => {
+    const sans = rendre(base, "google");
+    expect(sans).toContain("Réservé aux administrateurs");
+  });
+
   it("vue d'ensemble : date des données, types de page, évolution en mots simples", () => {
     const html = rendre(base, "google");
     expect(html).toContain("Données jusqu&#x27;au 25/11");
@@ -272,8 +277,8 @@ describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
     }
   });
 
-  it("Prospects, Exploration : état vide « Bientôt disponible »", () => {
-    for (const cle of ["prospects", "exploration"]) {
+  it("Exploration : état vide « Bientôt disponible »", () => {
+    for (const cle of ["exploration"]) {
       expect(rendre(base, cle), cle).toContain("Bientôt disponible");
     }
   });

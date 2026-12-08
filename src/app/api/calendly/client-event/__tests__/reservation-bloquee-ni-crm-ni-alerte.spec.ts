@@ -61,7 +61,7 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 
-function requete(slug: string): NextRequest {
+function requete(slug: string, email = "camille@exemple.test"): NextRequest {
   return new NextRequest("https://test.local/api/calendly/client-event", {
     method: "POST",
     headers: {
@@ -72,7 +72,7 @@ function requete(slug: string): NextRequest {
     },
     body: JSON.stringify({
       eventName: "calendly.event_scheduled",
-      payload: { invitee: { name: "Camille", email: "camille@exemple.test" } },
+      payload: { invitee: { name: "Camille", email } },
       eventTypeSlug: slug,
       pageUrl: "https://axion-ia.com/fr/appel",
     }),
@@ -99,6 +99,23 @@ describe("réservation bloquée", () => {
 
   it("témoin : non bloquée, le CRM et l'alerte partent", async () => {
     enrichMock.mockResolvedValue({ ok: true, updatedFields: [], answersText: null });
+    const { POST } = await import("../route");
+    await POST(requete("premier-contact"));
+    expect(enfilerCrm).toHaveBeenCalledTimes(1);
+    expect(notifier).toHaveBeenCalledTimes(1);
+  });
+
+  it("🔴 enrichissement en échec + adresse interdite capturée : ni CRM, ni alerte", async () => {
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
+    const { POST } = await import("../route");
+    const res = await POST(requete("premier-contact", "adresse-interdite-test@example.com"));
+    expect(res.status).toBe(200);
+    expect(enfilerCrm).not.toHaveBeenCalled();
+    expect(notifier).not.toHaveBeenCalled();
+  });
+
+  it("témoin : enrichissement en échec, adresse normale → CRM et alerte partent", async () => {
+    enrichMock.mockResolvedValue({ ok: false, reason: "api_error" });
     const { POST } = await import("../route");
     await POST(requete("premier-contact"));
     expect(enfilerCrm).toHaveBeenCalledTimes(1);

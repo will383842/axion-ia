@@ -6,6 +6,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
+import { exigerAdministrateur } from "@/server/equipe-garde";
 import {
   sourceOpportunitesActive,
   type PropositionMaj,
@@ -31,6 +32,10 @@ import {
   lireRequeteProspect,
   type EstimationRequeteProspect,
 } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
+import {
+  lireOpportunitesParValeur,
+  type OpportunitePageValeur,
+} from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -145,8 +150,17 @@ export interface DonneesIaBing {
 
 /** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
 export async function chargerRequeteProspect(): Promise<EstimationRequeteProspect> {
-  await requireAdmin();
+  await exigerAdministrateur(); // données de personnes (demandes de contact) : admin seulement
   return lireRequeteProspect(prisma, new Date());
+}
+
+/**
+ * Onglet « Santé » : pages à pistes classées par valeur prospects. La valeur estimée du lot G3 n'est
+ * pas encore branchée (`valeurs` absent) : le classement retombe sur les affichages en position 5 à 20.
+ */
+export async function chargerOpportunitesValeur(): Promise<OpportunitePageValeur[]> {
+  await requireAdmin();
+  return lireOpportunitesParValeur(prisma, new Date());
 }
 
 export async function chargerIaBing(): Promise<DonneesIaBing> {

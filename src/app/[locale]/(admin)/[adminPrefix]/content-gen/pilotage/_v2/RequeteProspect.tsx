@@ -44,10 +44,13 @@ export function RequeteProspect({
     <div className="space-y-3">
       <p className="admin-meta-block">
         <AdminBadge tone="info">estimé</AdminBadge> Sur les {donnees.jours} derniers jours, les
-        demandes (rendez-vous et formulaires) dont la page d&apos;arrivée est connue sont réparties
-        entre les recherches qui font venir cette page, au prorata de leurs clics. Ce n&apos;est pas
-        une mesure : Google ne dit pas quelle recherche a fait venir quelle personne, et aucune
-        personne n&apos;est reconnue ici. Sous 3, le chiffre n&apos;est pas montré.
+        demandes (rendez-vous et formulaires) venues de la recherche Google, dont la page
+        d&apos;arrivée est connue, sont réparties entre les recherches qui font venir cette page, au
+        prorata de leurs clics. Ce n&apos;est pas une mesure : Google ne dit pas quelle recherche a
+        fait venir quelle personne, et aucune personne n&apos;est reconnue ici. Sous 3, le chiffre
+        n&apos;est pas montré ; une recherche à moins de 3 clics n&apos;est jamais nommée. Les
+        arrivées déjà enregistrées restent comptées même si l&apos;enregistrement est éteint depuis
+        (fenêtre de 90 jours, plus longue que celle de l&apos;onglet Prospects).
       </p>
       <p className="admin-meta-block">
         Demandes dont la page d&apos;arrivée est connue :{" "}

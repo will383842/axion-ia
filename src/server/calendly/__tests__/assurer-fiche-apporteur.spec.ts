@@ -324,6 +324,42 @@ describe("assurerFicheApporteur — adresse", () => {
     expect((await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).etat).toBe("cree");
   });
 
+  it("🔴 réservation bloquée : created_at de l'API antérieur à l'interdiction, capture postérieure → fiche gardée", async () => {
+    etat.evenements = [
+      rdv({
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: {
+          _refreshedAt: "2026-12-08T10:00:00Z",
+          invitee: {
+            email: "adresse-interdite-test@example.com",
+            name: "Vrai Nom",
+            created_at: "2026-11-01T10:00:00Z",
+          },
+        },
+      }),
+    ];
+    expect((await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).etat).toBe("cree");
+  });
+
+  it("témoin : même adresse, réservation postérieure à l'interdiction → aucune fiche", async () => {
+    etat.evenements = [
+      rdv({
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: {
+          _refreshedAt: "2026-12-08T10:00:00Z",
+          invitee: {
+            email: "adresse-interdite-test@example.com",
+            name: "Vrai Nom",
+            created_at: "2026-12-08T09:00:00Z",
+          },
+        },
+      }),
+    ];
+    const r = await assurerFicheApporteur("rdv-1", { source: "rattrapage" });
+    expect(r).toEqual({ etat: "ignore", motif: "annule" });
+    expect(etat.submissions).toHaveLength(0);
+  });
+
   it("avec relireCalendly : lit l'API et utilise l'adresse confirmée", async () => {
     etat.evenements = [rdv(sansAdresse)];
     fetchInvitee.mockResolvedValue({
