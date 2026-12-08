@@ -269,7 +269,7 @@ export function sectionQuestionsCompletesLlms(siteUrl: string): string {
 
 /** La ligne du glossaire (`llms.txt`, section « Ressources de référence »). */
 export function ligneGlossaireLlms(siteUrl: string): string {
-  return `- [Glossaire de l’IA en entreprise](${siteUrl}/fr/glossaire): ${TERMES_GLOSSAIRE.length} termes définis en clair (définition, exemple en PME, limite), mis à jour le ${dateFr(GLOSSAIRE_DATE_MISE_A_JOUR)}. Version texte de chaque terme : ${siteUrl}/api/markdown/glossaire/{slug}.`;
+  return `- [Glossaire de l’IA en entreprise](${siteUrl}/fr/glossaire): ${TERMES_GLOSSAIRE.length} termes définis en clair (définition, exemple en PME, limite), mis à jour le ${dateFr(GLOSSAIRE_DATE_MISE_A_JOUR)}. Version texte des termes indexables seulement : ${siteUrl}/api/markdown/glossaire/{slug} (404 pour une page non indexée).`;
 }
 
 /**

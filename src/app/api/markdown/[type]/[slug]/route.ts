@@ -42,6 +42,7 @@ import type { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { SITE_URL, SITE_EDITORIAL_DATE } from "@/lib/seo";
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
 interface RouteParams {
@@ -71,6 +72,8 @@ interface MarkdownContent {
   readonly body: string;
   readonly updatedAt: Date;
   readonly canonicalSegment: string;
+  /** H3 : la page HTML est indexable. Sinon aucune version Markdown (404), jamais un 200. */
+  readonly indexable: boolean;
 }
 
 /**
@@ -117,6 +120,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: type,
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
@@ -139,6 +143,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: translation.bodyText ?? translation.body,
       updatedAt: translation.updatedAt,
       canonicalSegment: "guides",
+      indexable: paliersIndexable(translation.article.indexationTier),
     };
   }
 
@@ -172,6 +177,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body,
       updatedAt: new Date(cs.datePublished ?? SITE_EDITORIAL_DATE),
       canonicalSegment: "cas-concrets",
+      indexable: true,
     };
   }
 
@@ -196,13 +202,14 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       // publique déclare dans son JSON-LD `Article`.
       updatedAt: new Date(SITE_EDITORIAL_DATE),
       canonicalSegment: "centre-aide",
+      indexable: true,
     };
   }
 
   if (type === "glossaire") {
     // GEO-038 — même source que `/glossaire/[slug]` : le SSOT fichier
     // `glossary-extension` (aucun appel DB, donc insensible au stub de build).
-    const { getGlossaryTermBySlug, GLOSSARY_UPDATED_ISO } =
+    const { getGlossaryTermBySlug, GLOSSARY_UPDATED_ISO, isGlossaryTermIndexable } =
       await import("@/content/glossary-extension");
     const term = getGlossaryTermBySlug(slug);
     if (!term) return null;
@@ -225,6 +232,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
         .join("\n"),
       updatedAt: new Date(GLOSSARY_UPDATED_ISO),
       canonicalSegment: "glossaire",
+      indexable: isGlossaryTermIndexable(slug),
     };
   }
 
@@ -245,6 +253,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: sanitizeTiptapHtml(entry.body),
       updatedAt: entry.updatedAt,
       canonicalSegment: "connaissances",
+      indexable: true,
     };
   }
 
@@ -260,7 +269,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
     // On lit désormais la MÊME source que la page. La table Prisma reste
     // interrogée en second pour récupérer un `updatedAt` réel quand la Q/R en
     // a un ; sinon on retombe sur la date de révision éditoriale.
-    const { getFaqBySlug } = await import("@/lib/knowledge/readers");
+    const { getFaqBySlug, isFaqItemIndexable } = await import("@/lib/knowledge/readers");
     const entry = await getFaqBySlug(slug);
     if (!entry) return null;
 
@@ -271,6 +280,7 @@ async function loadContent(type: string, slug: string): Promise<MarkdownContent 
       body: entry.answerFr,
       updatedAt: dbRow?.updatedAt ?? new Date(entry.reviewedAt ?? FAQ_MARKDOWN_FALLBACK_DATE),
       canonicalSegment: "faq",
+      indexable: isFaqItemIndexable(entry),
     };
   }
 
@@ -325,7 +335,8 @@ export async function GET(_req: NextRequest, ctx: RouteParams): Promise<Response
     // Audit Qualiopi du 16/10/2026 — même réécriture que les pages publiques
     // (articles et FAQ EN BASE), selon l'interrupteur : cf. `affirmations-en-base.ts`.
     const content = neutraliserSelonInterrupteur(await loadContent(type, slug));
-    if (!content) {
+    // H3 : une page noindex n'a pas de version Markdown (404, pas de 200 même noindex).
+    if (!content || !content.indexable) {
       return new Response(`Not found: /${type}/${slug}`, {
         status: 404,
         headers: { "Content-Type": "text/plain; charset=utf-8" },

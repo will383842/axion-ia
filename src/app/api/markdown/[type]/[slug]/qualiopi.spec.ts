@@ -25,7 +25,7 @@ vi.mock("@/lib/prisma", () => ({
         body: CORPS,
         bodyText: null,
         updatedAt: new Date("2026-10-01T00:00:00Z"),
-        article: {},
+        article: { indexationTier: "tier_1_indexable" },
       }),
     },
   },

@@ -109,6 +109,7 @@ const etapes = (n: number) =>
 const base: ArticleGuidePilierProps = {
   locale: "fr",
   slug: "mettre-en-place-ia-pme",
+  lienMarkdown: true,
   titreComplet: "Mettre en place l’IA : le guide complet",
   titre: decouperTitre("Mettre en place l’IA : le guide complet"),
   tldr: "Sept temps pour démarrer.",

@@ -144,7 +144,9 @@ export default async function GlossaryTermPage({ params }: Props) {
 
   return (
     <>
-      <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
+      {isGlossaryTermIndexable(slug) ? (
+        <link rel="alternate" type="text/markdown" href={`/api/markdown/glossaire/${slug}`} />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>

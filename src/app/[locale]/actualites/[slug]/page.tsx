@@ -15,6 +15,7 @@
  *   n'existait pas → 404 + IndexNow ping mort).
  */
 
+import { paliersIndexable } from "@/lib/seo/markdown-alternate";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -415,6 +416,7 @@ export default async function NewsArticlePage({ params }: Props) {
     return (
       <GabaritActualite
         locale="fr"
+        lienMarkdown={paliersIndexable(t.article.indexationTier)}
         slug={slug}
         // `splitTitleEm` coupe « X : Y » avant les deux-points : le gabarit v2 le garde (le titre se lit en entier).
         titre={{
@@ -493,12 +495,14 @@ export default async function NewsArticlePage({ params }: Props) {
 
       {/* P1-17 — alternate format markdown brut pour LLM ingestion (Cursor /
           Claude Code / Perplexity Spaces). React 19 hoist auto vers <head>. */}
-      <link
-        rel="alternate"
-        type="text/markdown"
-        href={`/api/markdown/actualites/${slug}`}
-        title={`${t.title} (markdown)`}
-      />
+      {paliersIndexable(t.article.indexationTier) ? (
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href={`/api/markdown/actualites/${slug}`}
+          title={`${t.title} (markdown)`}
+        />
+      ) : null}
       <Container className="border-border border-b py-3">
         <Breadcrumbs items={breadcrumbItems} />
       </Container>
