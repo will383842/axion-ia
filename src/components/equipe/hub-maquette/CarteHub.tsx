@@ -56,7 +56,7 @@ function Fiche({
       </span>
       {f.ligneCarte ? <p className="ligne">{f.ligneCarte}</p> : null}
       <a className="voir" href={href}>
-        Voir la page<span className="sr-only"> de {f.nom}</span> <span aria-hidden="true">→</span>
+        Voir la page de {f.nom} <span aria-hidden="true">→</span>
       </a>
     </div>
   );

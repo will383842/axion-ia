@@ -155,7 +155,7 @@ export default async function HubEquipePage({ params }: Props) {
 
       <SectionRejoindre
         titre={HUB_REJOINDRE_TITRE}
-        motAccent="réseau"
+        motAccent="équipe"
         texte={HUB_REJOINDRE_TEXTE}
         lien={HUB_APPORTEURS_LIEN}
         href="/devenir-commercial-ia"

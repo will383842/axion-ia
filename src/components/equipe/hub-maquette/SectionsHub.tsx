@@ -11,11 +11,11 @@ import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
 import { WILLIAMS_PHOTO } from "@/lib/seo/williams-person";
 import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
-import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
+import { PICTOS_PRESTATIONS_HUB, PRESTATIONS_HUB } from "./prestations-hub";
 import { PHRASE_CONFIANCE_DIRIGEANT } from "../BlocQuiDirige";
 import { libelleRole, paletteCarte } from "../libelle-role";
 import { TravailEquipe } from "../TravailEquipe";
-import { Fleche, Marque, PICTO_PRESTATION, Picto, ROLE_DE, Visage, decouperTitre } from "./roles";
+import { Fleche, Marque, Picto, ROLE_DE, Visage, decouperTitre } from "./roles";
 import {
   HUB_STICKER_REJOINDRE,
   HUB_TYPE_APPEL_BOUTON,
@@ -132,11 +132,11 @@ export function HeroHub({
             </div>
             {cacherPrestations ? null : (
               <ul className="achat achat-bas" aria-label="Ce que fait Axion-IA.com">
-                {PRESTATIONS_NAV.filter((p) => p.icone !== "web").map((p) => (
+                {PRESTATIONS_HUB.map((p) => (
                   <li key={p.id}>
                     <Link href={p.href as never}>
-                      <Picto id={PICTO_PRESTATION[p.icone]} />
-                      {p.labelFr}
+                      <Picto id={PICTOS_PRESTATIONS_HUB[p.id]} />
+                      {p.pilule}
                     </Link>
                   </li>
                 ))}
@@ -277,7 +277,7 @@ export function CartePersonne({
       </div>
       {phrase ? <p className="phr">{phrase}</p> : null}
       <Link href={href as never} className="voir">
-        Voir la page<span className="sr-only"> de {fiche.nom}</span> <Fleche />
+        Voir la page de {fiche.nom} <Fleche />
       </Link>
     </article>
   );
@@ -453,7 +453,7 @@ export function SectionDirection() {
 /* ───────────── 5. Ce que fait Axion-IA.com + bandeau de méthode ───────────── */
 
 export function SectionPrestations() {
-  const [premiere, ...autres] = PRESTATIONS_NAV.filter((p) => p.icone !== "web");
+  const [premiere, ...autres] = PRESTATIONS_HUB;
   return (
     <section className="fait" aria-labelledby="t-fait">
       <div className="w">
@@ -465,24 +465,25 @@ export function SectionPrestations() {
             <article className="tv">
               <span className="sun" aria-hidden="true" />
               <span className="ico-b">
-                <Picto id={PICTO_PRESTATION[premiere.icone]} />
+                <Picto id={PICTOS_PRESTATIONS_HUB[premiere.id]} />
               </span>
-              <h3>{premiere.labelFr}</h3>
-              <p>{premiere.descriptionFr}</p>
+              <span className="vd">{premiere.pastille}</span>
+              <h3>{premiere.titre}</h3>
+              <p>{premiere.texte}</p>
               <Link className="btn" href={premiere.href as never}>
-                Découvrir {premiere.labelFr} <Fleche />
+                {premiere.lien} <Fleche />
               </Link>
             </article>
           ) : null}
-          {autres.slice(0, 3).map((p, i) => (
+          {autres.map((p, i) => (
             <article key={p.id} className={`tl tl-${i + 1}`}>
               <span className="ib">
-                <Picto id={PICTO_PRESTATION[p.icone]} />
+                <Picto id={PICTOS_PRESTATIONS_HUB[p.id]} />
               </span>
-              <h3>{p.labelFr}</h3>
-              <p>{p.descriptionFr}</p>
+              <h3>{p.titre}</h3>
+              <p>{p.texte}</p>
               <Link href={p.href as never}>
-                Voir {p.labelFr} <Fleche />
+                {p.lien} <Fleche />
               </Link>
             </article>
           ))}
@@ -566,8 +567,8 @@ export function SectionFaq({
           </h2>
         </div>
         <div className="faq">
-          {items.map((qr) => (
-            <details key={qr.question} name="faq">
+          {items.map((qr, i) => (
+            <details key={qr.question} name="faq" open={i === 0}>
               <summary data-faq-q>{qr.question}</summary>
               <p data-faq-a>{qr.answer}</p>
             </details>

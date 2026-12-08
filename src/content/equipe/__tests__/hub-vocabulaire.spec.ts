@@ -33,20 +33,20 @@ describe("hub — vocabulaire public", () => {
   });
 
   it("libellés mot pour mot", () => {
-    expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre le réseau Axion-IA.com");
-    expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre le réseau Axion-IA.com");
+    expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre l'équipe d'Axion-IA.com");
+    expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre le réseau");
     expect(hub.HUB_REJOINDRE_TEXTE).toBe(
-      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
+      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Des collaboratrices et collaborateurs partout en France font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
     );
     const faq = Object.fromEntries(hub.HUB_FAQ.map((f) => [f.id, f]));
     expect(faq["apporteur-ou-consultant"]?.question).toBe(
-      "Que fait un collaborateur du réseau Axion-IA.com ?",
+      "Que fait un collaborateur d'Axion-IA.com ?",
     );
     expect(faq["apporteur-ou-consultant"]?.answer).toBe(
       "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
     );
     expect(faq["rejoindre"]?.answer).toBe(
-      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs d'Axion-IA.com.",
+      "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre les collaborateurs d'Axion-IA.com.",
     );
   });
 
@@ -84,6 +84,15 @@ describe("hub — vocabulaire public", () => {
     expect(textes.join("\n")).not.toMatch(
       /relais inutile|sans intermédiaire inutile|met en relation|mettons en relation/i,
     );
+  });
+});
+
+describe("hub principal : vocabulaire côté clients", () => {
+  it("« réseau » seulement dans le libellé de lien ; jamais indépendant ni « Axion-IA » seul", () => {
+    const textes = toutesLesChaines(Object.values(hub).filter((v) => typeof v !== "function"));
+    const sansLien = textes.filter((x) => x !== hub.HUB_APPORTEURS_LIEN);
+    expect(sansLien.filter((x) => /r[ée]seau|ind[ée]pendant/i.test(x))).toEqual([]);
+    expect(textes.filter((x) => /Axion-IA(?!\.com)/.test(x))).toEqual([]);
   });
 });
 

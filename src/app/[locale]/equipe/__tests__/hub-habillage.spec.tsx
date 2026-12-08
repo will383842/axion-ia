@@ -99,7 +99,7 @@ describe("hub équipe — habillage (HUB-1b)", () => {
 
   it("le lien de la carte porte le nom ; la pastille de rôle reste écrite", async () => {
     const html = await rendre();
-    expect(html).toContain('Voir la page<span class="sr-only"> de Camille</span>');
+    expect(html).toContain("Voir la page de Camille");
   });
 
   it("les deux liens du haut : la carte seulement s'il y a des points, l'appel toujours", async () => {
