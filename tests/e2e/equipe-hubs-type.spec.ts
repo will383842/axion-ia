@@ -205,10 +205,13 @@ test.describe("hubs par type automatiques", () => {
       .toBe(true);
     expect(await (await request.get("/llms.txt")).text()).toContain(`/fr/equipe/${HUB}`);
 
-    // Page réelle : H1, aucune « réseau », carte → la personne, 1280 puis 360 px sans débordement.
+    // Page réelle : H1, aucun « réseau » hors du lien de recrutement, carte → la personne, 1280 puis 360 px sans débordement.
     await page.goto(`/fr/equipe/${HUB}`, { waitUntil: "domcontentloaded" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITRE);
-    expect(await page.locator("main").innerText()).not.toMatch(/r[ée]seau|apporteu/i);
+    // Décision n° 43 : « réseau » seulement dans le lien « Rejoindre le réseau ».
+    expect(
+      (await page.locator("main").innerText()).replaceAll("Rejoindre le réseau", ""),
+    ).not.toMatch(/r[ée]seau|apporteu/i);
     const debordement = () =>
       page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
