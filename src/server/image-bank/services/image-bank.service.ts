@@ -13,6 +13,7 @@ import type {
 
 import { prisma } from "@/lib/prisma";
 import { contentIndexNowQueue } from "@/server/queue/queues";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 
 import {
   CACHE_TAGS,
@@ -200,6 +201,12 @@ export class ImageBankService {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://axion-ia.com";
     const segment = lang === "fr" ? "galerie" : "gallery";
     const imageUrl = `${siteUrl}/${lang}/${segment}/${tr.slug}`;
+    // V5-1 : contrôle de la page galerie ~60 s après la publication.
+    if (lang === "fr") {
+      await planifierControlePublication([
+        { url: imageUrl, type: "image_banque", origine: "image-bank-publish" },
+      ]);
+    }
     if (contentIndexNowQueue) {
       await contentIndexNowQueue
         .add(`indexnow-image-${tr.slug}`, { urls: [imageUrl], origin: "image-bank-publish" })
