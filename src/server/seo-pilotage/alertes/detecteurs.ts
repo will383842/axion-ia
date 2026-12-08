@@ -160,6 +160,7 @@ export interface SondeurRobotsLu {
     readonly erreurs5xx: number;
   } | null;
   readonly bingRefus: number;
+  readonly bingErreurs5xx: number;
   readonly ttfbP75Ms: number | null;
   readonly robotsTxtModifieLe: string | null;
 }
@@ -167,8 +168,10 @@ export interface SondeurRobotsLu {
 export const FRAICHEUR_SONDEUR_ROBOTS_JOURS = 3;
 /** Sous ce nombre de requêtes vérifiées, une part n'est que du bruit. */
 export const PLANCHER_REQUETES_GOOGLEBOT = 200;
-export const SEUIL_PART_AUTRE = 0.3;
+/** Seul seuil : une alerte quand moins de la moitié des requêtes vérifiées visent des pages. */
 export const SEUIL_PART_PAGES = 0.5;
+/** Un refus ou une 5xx isolés ne sont pas une alerte : il en faut au moins ce nombre. */
+export const PLANCHER_REFUS_OU_ERREURS = 3;
 export const SEUIL_TTFB_P75_MS = 500;
 /** Une modification de robots.txt reste signalée ce nombre de jours. */
 export const FENETRE_ROBOTS_TXT_JOURS = 2;
@@ -182,7 +185,7 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
   const g = s.googlebot;
   if (g && g.total >= PLANCHER_REQUETES_GOOGLEBOT) {
     const partPages = g.page / g.total;
-    if (1 - partPages > SEUIL_PART_AUTRE || partPages < SEUIL_PART_PAGES) {
+    if (partPages < SEUIL_PART_PAGES) {
       sortie.push({
         cle: "robots-part-autre",
         titre: "Googlebot explore surtout autre chose que des pages",
@@ -193,8 +196,8 @@ export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date
     }
   }
   const refus = (g?.refus ?? 0) + s.bingRefus;
-  const erreurs = g?.erreurs5xx ?? 0;
-  if (refus > 0 || erreurs > 0) {
+  const erreurs = (g?.erreurs5xx ?? 0) + s.bingErreurs5xx;
+  if (refus >= PLANCHER_REFUS_OU_ERREURS || erreurs >= PLANCHER_REFUS_OU_ERREURS) {
     sortie.push({
       cle: "robots-refus",
       titre: "Un moteur de recherche vérifié a reçu un refus ou une erreur",

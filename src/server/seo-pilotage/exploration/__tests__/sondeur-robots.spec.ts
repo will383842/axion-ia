@@ -8,6 +8,7 @@ import {
   ECHANTILLON_TTFB,
   etatRobotsTxt,
   mesurerTtfb,
+  PARALLELISME_DNS,
   tacheSondeurRobots,
   typeDeUrl,
 } from "../sondeur-robots";
@@ -66,6 +67,30 @@ describe("analyserJournalRobots", () => {
   });
 });
 
+describe("analyserJournalRobots : DNS en parallèle borné", () => {
+  it("vérifie les adresses par lots de PARALLELISME_DNS, sans fuite d'adresse", async () => {
+    let enCours = 0;
+    let max = 0;
+    const dnsLent = {
+      reverse: async () => {
+        enCours += 1;
+        max = Math.max(max, enCours);
+        await new Promise((r) => setTimeout(r, 5));
+        enCours -= 1;
+        return ["crawl.googlebot.com"];
+      },
+      resolve: async () => ["198.51.100.1"],
+    };
+    const lignes = Array.from({ length: 20 }, (_, i) =>
+      ligne(GB, `198.51.100.${i + 1}`, "/fr", 200),
+    );
+    const r = await analyserJournalRobots(lignes, dnsLent);
+    expect(max).toBeGreaterThan(1);
+    expect(max).toBeLessThanOrEqual(PARALLELISME_DNS);
+    expect(JSON.stringify(r)).not.toMatch(/198\.51\.100/);
+  });
+});
+
 describe("mesurerTtfb", () => {
   it("p75 des délais, les 5xx comptent comme échecs", async () => {
     let t = 0;
@@ -84,6 +109,24 @@ describe("mesurerTtfb", () => {
       pause: async () => undefined,
     });
     expect(r).toEqual({ mesures: 3, echecs: 1, p75Ms: 300 });
+  });
+  it("un 3xx ou un 404 n'est pas une mesure (seuls les 2xx comptent)", async () => {
+    let t = 0;
+    const statuts = [301, 404, 200];
+    let i = 0;
+    const fetcher = vi.fn(async () => {
+      t += 1;
+      return new Response(null, { status: statuts[i++] ?? 200 });
+    });
+    const r = await mesurerTtfb({
+      fetcher: fetcher as never,
+      hote: "axion-ia.com",
+      chemins: ["/a", "/b", "/c"],
+      horloge: () => t,
+      pause: async () => undefined,
+    });
+    expect(r.mesures).toBe(1);
+    expect(r.echecs).toBe(2);
   });
   it("échantillon : 30 pages, les 12 stratégiques d'abord, sans doublon", () => {
     const urls = Array.from({ length: 100 }, (_, i) => `https://axion-ia.com/fr/p${i}`);
@@ -157,6 +200,7 @@ describe("alertesSondeurRobots", () => {
     mesureLe: "2026-12-08T07:47:00Z",
     googlebot: { total: 1000, page: 800, refus: 0, erreurs5xx: 0 },
     bingRefus: 0,
+    bingErreurs5xx: 0,
     ttfbP75Ms: 300,
     robotsTxtModifieLe: null,
   };
@@ -170,8 +214,12 @@ describe("alertesSondeurRobots", () => {
   it("part « autre » > 30 % (ou pages < 50 %), seulement au-dessus du plancher", () => {
     const cles = (s: SondeurRobotsLu) => alertesSondeurRobots(s, NOW).map((a) => a.cle);
     expect(
-      cles({ ...sain, googlebot: { total: 1000, page: 600, refus: 0, erreurs5xx: 0 } }),
+      cles({ ...sain, googlebot: { total: 1000, page: 400, refus: 0, erreurs5xx: 0 } }),
     ).toEqual(["robots-part-autre"]);
+    // 60 % de pages : plus d'alerte (ancien seuil réel de 70 %)
+    expect(
+      cles({ ...sain, googlebot: { total: 1000, page: 600, refus: 0, erreurs5xx: 0 } }),
+    ).toEqual([]);
     expect(cles({ ...sain, googlebot: { total: 100, page: 10, refus: 0, erreurs5xx: 0 } })).toEqual(
       [],
     );
@@ -180,16 +228,27 @@ describe("alertesSondeurRobots", () => {
     const cles = alertesSondeurRobots(
       {
         ...sain,
-        googlebot: { total: 1000, page: 800, refus: 2, erreurs5xx: 0 },
+        googlebot: { total: 1000, page: 800, refus: 3, erreurs5xx: 0 },
         ttfbP75Ms: 650,
         robotsTxtModifieLe: "2026-12-08T07:47:00Z",
       },
       NOW,
     ).map((a) => a.cle);
     expect(cles).toEqual(["robots-refus", "robots-ttfb", "robots-txt-modifie"]);
-    expect(alertesSondeurRobots({ ...sain, bingRefus: 1 }, NOW).map((a) => a.cle)).toEqual([
+    expect(alertesSondeurRobots({ ...sain, bingRefus: 3 }, NOW).map((a) => a.cle)).toEqual([
       "robots-refus",
     ]);
+    // un 503 ou un 429 isolés ne déclenchent rien
+    expect(
+      alertesSondeurRobots(
+        { ...sain, googlebot: { total: 1000, page: 800, refus: 1, erreurs5xx: 2 }, bingRefus: 1 },
+        NOW,
+      ),
+    ).toEqual([]);
+    // les chiffres de Bing ne mélangent plus refus et 5xx
+    const a = alertesSondeurRobots({ ...sain, bingErreurs5xx: 4 }, NOW)[0];
+    expect(a?.quoi).toContain("0 refus");
+    expect(a?.quoi).toContain("4 erreur");
     expect(
       alertesSondeurRobots({ ...sain, robotsTxtModifieLe: "2026-12-01T00:00:00Z" }, NOW),
     ).toEqual([]);

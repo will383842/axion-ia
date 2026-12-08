@@ -245,7 +245,8 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
             erreurs5xx: Number(g["erreurs5xx"] ?? 0),
           }
         : null,
-      bingRefus: Number(b?.["refus"] ?? 0) + Number(b?.["erreurs5xx"] ?? 0),
+      bingRefus: Number(b?.["refus"] ?? 0),
+      bingErreurs5xx: Number(b?.["erreurs5xx"] ?? 0),
       ttfbP75Ms: typeof v.ttfb?.p75Ms === "number" ? v.ttfb.p75Ms : null,
       robotsTxtModifieLe: typeof v.robotsTxt?.modifieLe === "string" ? v.robotsTxt.modifieLe : null,
     };

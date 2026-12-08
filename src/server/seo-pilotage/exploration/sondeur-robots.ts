@@ -21,7 +21,7 @@ import { PAGES_STRATEGIQUES } from "../inspection/priorites";
 import { HOTE_PAR_DEFAUT, requeteBornee, texteBorne, type Fetcher } from "../sondes/http";
 import { urlsDuSitemap } from "../sondes/tache";
 import { DNS_SYSTEME, MAX_ADRESSES, verifierRobotParDnsInverse, type Dns } from "./caddy";
-import { classerRobotExploration, estRobotMoteur } from "./robots";
+import { classerRobotExploration, estRobotMoteur, type RobotMoteur } from "./robots";
 import { lireFinJournal } from "./tache";
 
 export const CLE_SONDEUR_ROBOTS = "exploration_sondeur_robots";
@@ -98,6 +98,9 @@ interface LigneJournal {
   duration?: unknown;
 }
 
+/** Vérifications DNS inverses simultanées (3 s au plus chacune). */
+export const PARALLELISME_DNS = 5;
+
 interface Cumul {
   verifie: boolean;
   total: number;
@@ -114,13 +117,38 @@ export async function analyserJournalRobots(
   const verifications = new Map<string, boolean>();
   const cumuls = new Map<string, Cumul>();
   let ecartes = 0;
+  const analysees: LigneJournal[] = [];
   for (const brut of lignes) {
-    let l: LigneJournal;
     try {
-      l = JSON.parse(brut) as LigneJournal;
+      analysees.push(JSON.parse(brut) as LigneJournal);
     } catch {
       continue;
     }
+  }
+  // Vérifications DNS inverses par lots de PARALLELISME_DNS ; la clé (avec l'IP) ne
+  // vit que dans cette Map locale, jamais écrite ni journalisée.
+  const aVerifier: Array<[string, RobotMoteur, string]> = [];
+  for (const l of analysees) {
+    const entetes = l.request?.headers ?? {};
+    const uaBrut = entetes["User-Agent"] ?? entetes["user-agent"];
+    const robot = classerRobotExploration(
+      Array.isArray(uaBrut) ? String(uaBrut[0] ?? "") : String(uaBrut ?? ""),
+    );
+    if (!robot || !Number.isInteger(Number(l.status)) || !estRobotMoteur(robot)) continue;
+    const ipBrute = l.request?.client_ip ?? l.request?.remote_ip;
+    const ip = typeof ipBrute === "string" ? ipBrute : "";
+    const cle = `${robot}|${ip}`;
+    if (ip === "" || verifications.has(cle) || aVerifier.some((a) => a[0] === cle)) continue;
+    if (aVerifier.length < MAX_ADRESSES) aVerifier.push([cle, robot, ip]);
+  }
+  for (let i = 0; i < aVerifier.length; i += PARALLELISME_DNS) {
+    const lot = aVerifier.slice(i, i + PARALLELISME_DNS);
+    const rendus = await Promise.all(
+      lot.map(([, robot, ip]) => verifierRobotParDnsInverse(robot, ip, dnsImpl).catch(() => false)),
+    );
+    lot.forEach(([cle], k) => verifications.set(cle, rendus[k] === true));
+  }
+  for (const l of analysees) {
     const entetes = l.request?.headers ?? {};
     const uaBrut = entetes["User-Agent"] ?? entetes["user-agent"];
     const ua = Array.isArray(uaBrut) ? String(uaBrut[0] ?? "") : String(uaBrut ?? "");
@@ -132,14 +160,7 @@ export async function analyserJournalRobots(
       const ipBrute = l.request?.client_ip ?? l.request?.remote_ip;
       const ip = typeof ipBrute === "string" ? ipBrute : "";
       const cle = `${robot}|${ip}`;
-      let ok = verifications.get(cle);
-      if (ok === undefined) {
-        ok =
-          ip !== "" && verifications.size < MAX_ADRESSES
-            ? await verifierRobotParDnsInverse(robot, ip, dnsImpl)
-            : false;
-        verifications.set(cle, ok);
-      }
+      const ok = verifications.get(cle) === true;
       if (!ok) {
         ecartes += 1;
         continue;
@@ -205,7 +226,7 @@ export async function mesurerTtfb(deps: {
       headers: { "user-agent": "AxionIA-SondeurRobots/1.0 (+https://axion-ia.com)" },
     });
     const dt = horloge() - t0;
-    if (!r.ok || r.res.status >= 500) echecs += 1;
+    if (!r.ok || r.res.status < 200 || r.res.status >= 300) echecs += 1;
     else durees.push(dt);
     if (r.ok) await r.res.body?.cancel().catch(() => undefined);
     await pause();
