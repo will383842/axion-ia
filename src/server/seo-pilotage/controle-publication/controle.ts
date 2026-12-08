@@ -12,7 +12,9 @@ import { HOTE_SITE } from "../citabilite/score";
 import { analyserHtml, decoderEntitesHtml, normaliserUrl, verdictPublication } from "./analyse";
 import {
   CLE_CONFIG_CONTROLE_PUBLICATION,
+  PLANS_MAX_EPINGLE,
   PLANS_PAR_TYPE,
+  TOUS_LES_PLANS_DE_PAGES,
   type ControlePublicationJobData,
   type DefautPublication,
   type TypePublication,
@@ -73,15 +75,54 @@ async function lirePublic(url: string): Promise<ReponseLue | null> {
   }
 }
 
-/** Ensemble des adresses normalisées des plans donnés ; `null` si AUCUN plan n'a pu être lu. */
+/**
+ * Plans de pages listés par `sitemap-index.xml` (hôte du site, hors plans d'images). `null` si l'index
+ * est illisible : l'appelant traite alors le plan comme indisponible (jamais une fausse alerte).
+ */
+async function plansDePagesDeLIndex(
+  lire: (u: string) => Promise<ReponseLue | null>,
+  cle: string,
+): Promise<string[] | null> {
+  const r = await lire(`https://${HOTE_SITE}/sitemap-index.xml${cle}`);
+  if (!r || r.statut !== 200) return null;
+  const chemins: string[] = [];
+  for (const m of r.corps.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
+    try {
+      const u = new URL(decoderEntitesHtml(m[1] ?? ""));
+      if (u.protocol !== "https:" || u.hostname !== HOTE_SITE) continue;
+      if (/\/(?:sitemaps\/images-[^/]+|sitemap-images-[^/]+)\.xml$/.test(u.pathname)) continue;
+      chemins.push(u.pathname + u.search);
+    } catch {
+      /* loc illisible : ignorée */
+    }
+  }
+  return chemins.slice(0, PLANS_MAX_EPINGLE);
+}
+
+/**
+ * Ensemble des adresses normalisées des plans donnés ; `null` si AUCUN plan n'a pu être lu.
+ * FRAÎCHEUR : les plans sont servis avec `s-maxage=600, stale-while-revalidate=3600` derrière Cloudflare
+ * et la publication ne les purge pas. Une requête portant un paramètre unique ne correspond à aucune entrée
+ * du cache : la route (force-dynamic) répond d'après la base du moment, donc elle voit l'article publié.
+ */
 async function lirePlans(
   paths: readonly string[],
   lire: (u: string) => Promise<ReponseLue | null>,
+  cleFraicheur: string,
 ): Promise<Set<string> | null> {
+  let chemins = paths;
+  if (paths.includes(TOUS_LES_PLANS_DE_PAGES)) {
+    const deIndex = await plansDePagesDeLIndex(lire, cleFraicheur);
+    if (deIndex === null) return null;
+    chemins = [...paths.filter((p) => p !== TOUS_LES_PLANS_DE_PAGES), ...deIndex];
+  }
   const ensemble = new Set<string>();
   let lus = 0;
-  for (const p of paths) {
-    const r = await lire(`https://${HOTE_SITE}${p}`);
+  for (const p of chemins) {
+    const sep = p.includes("?") ? "&" : "?";
+    const r = await lire(
+      `https://${HOTE_SITE}${p}${cleFraicheur ? `${sep}${cleFraicheur.slice(1)}` : ""}`,
+    );
     if (!r || r.statut !== 200) continue;
     lus += 1;
     for (const m of r.corps.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
@@ -118,7 +159,11 @@ export async function controlerPublication(
   const analyse = page.statut === 200 ? analyserHtml(page.corps, page.enTeteRobots) : null;
   let dansPlan: boolean | null = null;
   if (analyse !== null) {
-    const plans = await lirePlans(PLANS_PAR_TYPE[job.type], lire);
+    const plans = await lirePlans(
+      PLANS_PAR_TYPE[job.type],
+      lire,
+      `?controle=${Date.now().toString(36)}`,
+    );
     const cle = normaliserUrl(job.url);
     dansPlan = plans === null || cle === null ? null : plans.has(cle);
   }

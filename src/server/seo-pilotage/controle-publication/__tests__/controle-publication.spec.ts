@@ -5,7 +5,11 @@ import { describe, expect, it, vi } from "vitest";
 import { analyserHtml, normaliserUrl, verdictPublication } from "../analyse";
 import { lireJournal, tacheControlePublication, type ReponseLue } from "../controle";
 import { typeDepuisUrl } from "../planifier";
-import { CLE_CONFIG_CONTROLE_PUBLICATION, type ControlePublicationJobData } from "../types";
+import {
+  CLE_CONFIG_CONTROLE_PUBLICATION,
+  PLANS_PAR_TYPE,
+  type ControlePublicationJobData,
+} from "../types";
 
 const H = "https://axion-ia.com";
 const URL1 = `${H}/fr/blog/mon-article`;
@@ -30,7 +34,7 @@ function faux() {
 function lecteur(p: string, planXml: string | null) {
   return async (u: string): Promise<ReponseLue | null> => {
     if (u === URL1) return ok(p);
-    if (u.endsWith(".xml"))
+    if (u.split("?")[0]!.endsWith(".xml"))
       return planXml === null ? { statut: 404, enTeteRobots: null, corps: "" } : ok(planXml);
     return null;
   };
@@ -227,5 +231,88 @@ describe("branchement : chaque publication planifie un contrôle", () => {
   it("aucune forme de job existante n'est touchée : nouvelle file dédiée", () => {
     const src = lire("src/server/seo-pilotage/controle-publication/types.ts");
     expect(src).toContain('NOM_FILE_CONTROLE_PUBLICATION = "controle-publication"');
+  });
+});
+
+describe("plans par type : pas de fausse alerte (V5-1 suite)", () => {
+  it("une fiche galerie est cherchée dans le plan qui l'annonce vraiment (images-fr.xml)", () => {
+    expect(PLANS_PAR_TYPE.image_banque).toEqual(["/sitemaps/images-fr.xml"]);
+  });
+  it("galerie présente dans images-fr.xml : aucun écart", async () => {
+    const url = `${H}/fr/galerie/une-image`;
+    const { prisma } = faux();
+    const r = await tacheControlePublication(
+      { type: "image_banque", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        lire: async (u) => {
+          if (u === url) return ok(page({ canon: url }));
+          if (u.startsWith(`${H}/sitemaps/images-fr.xml`)) return ok(plan(url));
+          return null;
+        },
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+  });
+  it("une épingle sur une page de ville est trouvée dans le plan de ville (index parcouru)", async () => {
+    const url = `${H}/fr/implantations/lyon`;
+    const { prisma } = faux();
+    const lues: string[] = [];
+    const r = await tacheControlePublication(
+      { type: "epingle", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        lire: async (u) => {
+          lues.push(u);
+          if (u === url) return ok(page({ canon: url }));
+          if (u.startsWith(`${H}/sitemap-index.xml`))
+            return ok(
+              plan(
+                `${H}/sitemap/pages.xml`,
+                `${H}/sitemap/villes-aura.xml`,
+                `${H}/sitemaps/images-fr.xml`,
+              ),
+            );
+          if (u.startsWith(`${H}/sitemap/villes-aura.xml`)) return ok(plan(url));
+          if (u.startsWith(`${H}/sitemap/pages.xml`)) return ok(plan(`${H}/fr/autre`));
+          return null;
+        },
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+    expect(lues.some((u) => u.includes("images-fr"))).toBe(false);
+  });
+  it("index illisible : plan indisponible, jamais une alerte", async () => {
+    const url = `${H}/fr/implantations/lyon`;
+    const { prisma } = faux();
+    const alerter = vi.fn().mockResolvedValue(true);
+    const r = await tacheControlePublication(
+      { type: "epingle", url, origine: "test" },
+      {
+        prisma,
+        env: ENV,
+        alerter,
+        lire: async (u) => (u === url ? ok(page({ canon: url })) : null),
+      },
+    );
+    expect(r).toMatchObject({ issue: "fait", ok: true });
+    expect(alerter).not.toHaveBeenCalled();
+  });
+  it("les plans sont lus avec un paramètre unique : le cache Cloudflare est contourné", async () => {
+    const { prisma } = faux();
+    const lues: string[] = [];
+    await tacheControlePublication(JOB, {
+      prisma,
+      env: ENV,
+      lire: async (u) => {
+        lues.push(u);
+        return u === URL1 ? ok(page()) : ok(plan(URL1));
+      },
+    });
+    const plans = lues.filter((u) => u.includes(".xml"));
+    expect(plans.length).toBeGreaterThan(0);
+    for (const u of plans) expect(u).toMatch(/\?controle=[a-z0-9]+$/);
   });
 });
