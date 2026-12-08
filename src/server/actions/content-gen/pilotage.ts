@@ -27,6 +27,10 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireProspectsObjectifs,
+  type ProspectsObjectifs,
+} from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -148,4 +152,10 @@ export async function chargerIaBing(): Promise<DonneesIaBing> {
     lireIndexNowJours(prisma, maintenant),
   ]);
   return { robots, bing, indexNow };
+}
+
+/** Onglet « Prospects » (G1) : conversions par page d'arrivée × objectif. `null` = illisible. Lecture seule. */
+export async function chargerProspectsObjectifs(): Promise<ProspectsObjectifs | null> {
+  await requireAdmin();
+  return lireProspectsObjectifs(prisma, new Date());
 }

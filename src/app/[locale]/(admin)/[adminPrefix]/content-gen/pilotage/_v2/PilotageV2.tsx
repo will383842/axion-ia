@@ -33,6 +33,8 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
+import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
+import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -481,6 +483,8 @@ interface Props {
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
+  /** Onglet « Prospects » : conversions par page d'arrivée × objectif (`null` = illisible, absent = non chargé). */
+  readonly prospects?: ProspectsObjectifs | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -542,6 +546,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  prospects,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -621,6 +626,7 @@ export function PilotageV2({
       ) : null}
       {actif === "prospects" ? (
         <div className="space-y-8">
+          {prospects !== undefined ? <ProspectsObjectifsBloc donnees={prospects} /> : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           <BientotDisponible titre="Les prospects venus des recherches" />
         </div>

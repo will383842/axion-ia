@@ -8,8 +8,11 @@ import { REFERENTS_IA } from "@/lib/analytics/referents-ia-pur";
 
 import { classerOrigine, cheminSeul } from "./referents";
 import type {
+  JourObjectif,
+  LigneObjectifArrivee,
   LignePageArrivee,
   LignePagePlausible,
+  ResultatObjectifs,
   ResultatPagesArrivee,
   ResultatPlausible,
 } from "./types";
@@ -262,4 +265,161 @@ export function pagesArriveeDeLInstantane(instantane: unknown): ResultatPagesArr
       : undefined;
   if (v && typeof v === "object" && "statut" in v) return v as ResultatPagesArrivee;
   return { statut: "indisponible", raison: "instantane_ancien" };
+}
+
+// ── G1 : objectifs au PLURIEL × page d'arrivée × canal (même module, même clé, même hôte) ───────
+
+/** Objectifs suivis au plus : chacun est une valeur de filtre, jamais une requête de plus. */
+export const OBJECTIFS_MAX = 12;
+/** Pages d'arrivée gardées (toutes lignes objectif confondues) dans l'instantané. */
+export const LIGNES_OBJECTIFS_MAX = 300;
+
+/**
+ * Objectifs configurés : `PLAUSIBLE_GOALS` (noms séparés par des virgules), sinon l'objectif unique
+ * historique `PLAUSIBLE_GOAL_CONVERSION`. Doublons et blancs retirés, ordre conservé, borné.
+ */
+export function listeObjectifs(env: Env = process.env): string[] {
+  const brut = env["PLAUSIBLE_GOALS"] ?? env["PLAUSIBLE_GOAL_CONVERSION"] ?? "";
+  const vus = new Set<string>();
+  for (const n of brut.split(",")) {
+    const nom = n.trim().slice(0, 100);
+    if (nom) vus.add(nom);
+  }
+  return [...vus].slice(0, OBJECTIFS_MAX);
+}
+
+/** Lignes `[page d'arrivée, objectif, source]` (métrique : visiteurs) → une ligne par page × objectif. */
+export function agregerObjectifs(
+  rows: unknown,
+  objectifs: readonly string[],
+): LigneObjectifArrivee[] {
+  const autorises = new Set(objectifs);
+  const m = new Map<string, LigneObjectifArrivee>();
+  for (const l of lignes(rows)) {
+    const page = cheminSeul(dim(l, 0));
+    const objectif = dim(l, 1);
+    if (!page || !autorises.has(objectif)) continue;
+    const source = dim(l, 2).trim();
+    const o = classerOrigine(source, "");
+    const v = met(l, 0);
+    const cle = `${page}\u0000${objectif}`;
+    const c = m.get(cle) ?? {
+      page,
+      objectif,
+      google: 0,
+      bing: 0,
+      ia: 0,
+      direct: 0,
+      autres: 0,
+      conversions: 0,
+    };
+    const n = { ...c, conversions: c.conversions + v };
+    if (o) n[o.origine] += v;
+    else if (source === "" || SOURCE_DIRECTE.test(source)) n.direct += v;
+    else n.autres += v;
+    m.set(cle, n);
+  }
+  return [...m.values()].sort(
+    (a, b) =>
+      b.conversions - a.conversions ||
+      a.page.localeCompare(b.page) ||
+      a.objectif.localeCompare(b.objectif),
+  );
+}
+
+/** Lignes `[jour, objectif]` (métrique : visiteurs) → série par jour, bornée aux objectifs demandés. */
+export function agregerJoursObjectifs(rows: unknown, objectifs: readonly string[]): JourObjectif[] {
+  const autorises = new Set(objectifs);
+  const m = new Map<string, JourObjectif>();
+  for (const l of lignes(rows)) {
+    const jour = dim(l, 0).slice(0, 10);
+    const objectif = dim(l, 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(jour) || !autorises.has(objectif)) continue;
+    const cle = `${jour}\u0000${objectif}`;
+    const c = m.get(cle) ?? { jour, objectif, conversions: 0 };
+    m.set(cle, { ...c, conversions: c.conversions + met(l, 0) });
+  }
+  return [...m.values()].sort(
+    (a, b) => a.jour.localeCompare(b.jour) || a.objectif.localeCompare(b.objectif),
+  );
+}
+
+/**
+ * Deux requêtes sur 28 jours, toutes deux filtrées `event:goal is <objectifs>` : (1) `visit:entry_page ×
+ * event:goal × visit:source` ; (2) `time:day × event:goal`. Aucun objectif configuré → indisponible,
+ * sans appel. La (1) en échec → indisponible ; la (2) en échec → les lignes restent, `jours` vaut `null`.
+ */
+export async function lireObjectifs28j(
+  env: Env = process.env,
+  appel: Fetcheur = (u, i) => fetch(u, i),
+): Promise<ResultatObjectifs> {
+  const cle = env["PLAUSIBLE_API_KEY"];
+  const site = env["PLAUSIBLE_SITE_ID"];
+  if (!cle || !site) return { statut: "indisponible", raison: "plausible_non_configure" };
+  const objectifs = listeObjectifs(env);
+  if (objectifs.length === 0) return { statut: "indisponible", raison: "objectifs_non_configures" };
+  const api = (env["NEXT_PUBLIC_PLAUSIBLE_API_URL"] ?? "https://plausible.axion-ia.com").replace(
+    /\/+$/,
+    "",
+  );
+  const post = async (corps: unknown): Promise<unknown> => {
+    const res = await appel(`${api}/api/v2/query`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${cle}`, "content-type": "application/json" },
+      body: JSON.stringify(corps),
+      signal: AbortSignal.timeout(DELAI_MS),
+      cache: "no-store",
+    });
+    if (!res.ok) throw new Error(`http_${res.status}`);
+    return ((await res.json()) as { results?: unknown }).results ?? [];
+  };
+  const filtres = [["is", "event:goal", objectifs]];
+  let arrivees: unknown;
+  try {
+    arrivees = await post({
+      site_id: site,
+      metrics: ["visitors"],
+      date_range: "28d",
+      dimensions: ["visit:entry_page", "event:goal", "visit:source"],
+      filters: filtres,
+      pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
+    });
+  } catch {
+    // Motif fixe : ni la clé, ni l'URL, ni le corps de la réponse.
+    return { statut: "indisponible", raison: "plausible_injoignable" };
+  }
+  let jours: JourObjectif[] | null = null;
+  try {
+    const r = await post({
+      site_id: site,
+      metrics: ["visitors"],
+      date_range: "28d",
+      dimensions: ["time:day", "event:goal"],
+      filters: filtres,
+      pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
+    });
+    jours = agregerJoursObjectifs(r, objectifs);
+  } catch {
+    jours = null;
+  }
+  const brutes = lignes(arrivees);
+  const toutes = agregerObjectifs(arrivees, objectifs);
+  const tronque = brutes.length >= LIMITE_LIGNES_PLAUSIBLE || toutes.length > LIGNES_OBJECTIFS_MAX;
+  return {
+    statut: "ok",
+    objectifs,
+    lignes: toutes.slice(0, LIGNES_OBJECTIFS_MAX),
+    jours,
+    tronque,
+  };
+}
+
+/** Les objectifs d'un instantané relu ; absent (éteint ou ancien) → indisponible, jamais 0. */
+export function objectifsDeLInstantane(instantane: unknown): ResultatObjectifs {
+  const v =
+    instantane && typeof instantane === "object"
+      ? (instantane as { objectifs28j?: unknown }).objectifs28j
+      : undefined;
+  if (v && typeof v === "object" && "statut" in v) return v as ResultatObjectifs;
+  return { statut: "indisponible", raison: "objectifs_non_releves" };
 }
