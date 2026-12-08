@@ -147,7 +147,12 @@
   line-gap-override: 0%;
 }
 
-@theme {
+/* `static` : TOUS les jetons sont émis, utilisés ou non. Sans lui, Tailwind v4 retire de la sortie
+   (--color-role-partenaire, --color-chart-*, --color-pep-anis…, mesuré : 54 sur 195) tout jeton qu'il ne
+   voit référencé nulle part ; or le hub équipe les lit par `var()` dans une feuille posée en ligne (hors de
+   sa vue). Un jeton absent rend `color: var(--ivory)` invalide, donc hérité du corps : texte brun sur fond
+   sombre, invisible. Verrouillé par src/components/equipe/hub-maquette/__tests__/hub-textes-visibles.spec.ts. */
+@theme static {
   /* ----- Surfaces : 4 tons éditoriaux (sans noir) ----- */
   --color-bg: #faf8f3; /* canvas — ivoire chaud (était blanc froid) */
   --color-paper: #ffffff; /* papier blanc pur — cards, sections de contraste */
