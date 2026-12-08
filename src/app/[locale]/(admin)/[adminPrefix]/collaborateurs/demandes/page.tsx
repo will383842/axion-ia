@@ -11,12 +11,25 @@ import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { gardeLectureEchanges } from "@/features/dossier-client/acces";
 import { prisma } from "@/lib/prisma";
-import { hhMm, jjmm, lireDemandesPages, LIBELLES_ISSUE } from "@/server/equipe/demandes/console";
+import {
+  hhMm,
+  jjmm,
+  lireDemandesPages,
+  LIBELLES_ISSUE,
+  type LigneDemandePage,
+} from "@/server/equipe/demandes/console";
 import { changerIssueForm, noterRappelForm } from "@/server/actions/equipe/demandes";
 import { FileRappel } from "@/components/admin/collaborateurs/FileRappel";
 import { RafraichirFile } from "@/components/admin/collaborateurs/RafraichirFile";
 import { lireFileRappel } from "@/server/equipe/demandes/file-rappel";
-import { CLES_EQUIPE, lireInterrupteursEquipe } from "@/server/equipe/interrupteurs";
+import {
+  CLES_EQUIPE,
+  interrupteurEquipeActif,
+  lireInterrupteursEquipe,
+} from "@/server/equipe/interrupteurs";
+import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
+import { lireCollaborateursAffectables } from "@/features/apporteurs-reseau/affectations-console";
+import { peutEngager } from "@/server/auth/habilitations";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -49,6 +62,23 @@ export default async function DemandesDesPagesPage({
   if (!acces.autorise) return <AccesRefuse motif={acces.motif} retourHref={base} />;
 
   const maintenant = new Date();
+
+  // [E10b] Bouton « Affecter à {Prénom} » d'une visio réservée depuis une page : super_admin seulement,
+  // interrupteur `equipe.affectation_forcee` allumé. Les autres rôles ne voient aucun bouton.
+  const peutAffecter =
+    peutEngager(acces.role, "affecter_de_force") &&
+    (await interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false));
+  const collaborateurs = peutAffecter ? await lireCollaborateursAffectables().catch(() => []) : [];
+  const formulaireVisio = (a: NonNullable<LigneDemandePage["affectation"]>) => (
+    <AffecterDeForce
+      collaborateurs={collaborateurs}
+      collaborateurId={a.apporteurId}
+      evenementId={a.evenementId}
+      personneNom={a.personneNom}
+      personneEmail={a.personneEmail}
+      titre={`Affecter à ${a.prenom}`}
+    />
+  );
 
   // Fenêtre de rappel allumée : la liste devient la file de rappel, triée par urgence.
   const fenetreAllumee = (await lireInterrupteursEquipe([CLES_EQUIPE.fenetreRappel]))[
@@ -89,6 +119,7 @@ export default async function DemandesDesPagesPage({
               {visios.map((v, i) => (
                 <li key={i}>
                   {jjmm(v.recueAt)} à {hhMm(v.recueAt)} — {v.origine} · {v.entreprise} · {v.visio}
+                  {peutAffecter && v.affectation ? formulaireVisio(v.affectation) : null}
                 </li>
               ))}
             </ul>
@@ -237,7 +268,10 @@ export default async function DemandesDesPagesPage({
                         </span>
                       ) : null}
                     </td>
-                    <td className="p-2">{l.origine}</td>
+                    <td className="p-2">
+                      {l.origine}
+                      {peutAffecter && l.affectation ? formulaireVisio(l.affectation) : null}
+                    </td>
                     <td className="p-2">{l.pageDe}</td>
                     <td className="p-2">{l.entreprise}</td>
                     <td className="p-2">
