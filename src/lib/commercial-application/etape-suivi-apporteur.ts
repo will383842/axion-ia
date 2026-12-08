@@ -289,9 +289,12 @@ export function lienEtapeSuivi(
 
 // ── L'archivage automatique ─────────────────────────────────────────────
 
-export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu";
+export type MotifArchivageAuto = "contrat-contresigne" | "non-retenu" | "sans-nouvelles";
 
-/** Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules. */
+/**
+ * Les deux étapes qui rangent la personne d'elles-mêmes, et elles seules.
+ * (« sans-nouvelles » vient d'une durée, pas d'une étape : voir `sans-nouvelles-archivage.ts`.)
+ */
 export function motifArchivageAuto(e: EtapeSuivi): MotifArchivageAuto | null {
   if (e.type === "contrat-contresigne") return "contrat-contresigne";
   if (e.type === "non-retenu") return "non-retenu";

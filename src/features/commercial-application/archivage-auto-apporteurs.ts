@@ -75,9 +75,10 @@ export interface BilanArchivageAuto {
   readonly ecrit: boolean;
 }
 
-const MOTIF_RELANCES: Readonly<Record<MotifArchivageAuto, string>> = {
+export const MOTIF_RELANCES: Readonly<Record<MotifArchivageAuto, string>> = {
   "contrat-contresigne": "Envoi annulé : le contrat est contresigné, la fiche est archivée.",
   "non-retenu": "Envoi annulé : l'issue « Non retenu » est enregistrée, la fiche est archivée.",
+  "sans-nouvelles": "Envoi annulé : sans nouvelles depuis 30 jours, la fiche est archivée.",
 };
 
 const cle = (l: { id: string; contactEmailHash: string | null }) =>
