@@ -14,6 +14,9 @@ import type {
 /** Les étapes qui ne naissent que d'un dossier du réseau (cf. `etapeDuSuivi`). */
 const ETAPES_AVEC_DOSSIER: ReadonlySet<EtapeSuivi["type"]> = new Set([
   "retenu",
+  // Décision « retenu » sans dossier encore : même règle que `decider` côté serveur
+  // (REFUS_RETENU) — on archive, on ne supprime pas.
+  "retenu-sans-contrat",
   "contrat-envoye",
   "dossier-a-completer",
   "dossier-signe",

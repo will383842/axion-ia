@@ -186,7 +186,7 @@ export function ligneCandidat(d: DonneesLigne): {
           {date.texte}
         </time>
       </div>,
-      <div key="message" className={BOITE}>
+      <div key="message" className={`${HAUTEUR_LIGNE} flex flex-col justify-center`}>
         {s.messageExtrait ? (
           <details className="relative">
             <summary

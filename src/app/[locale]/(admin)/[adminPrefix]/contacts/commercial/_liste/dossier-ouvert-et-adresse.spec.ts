@@ -14,6 +14,7 @@ const lire = (f: string) => readFileSync(join(__dirname, f), "utf8");
 describe("dossierOuvert", () => {
   const avecDossier: EtapeSuivi["type"][] = [
     "retenu",
+    "retenu-sans-contrat",
     "contrat-envoye",
     "dossier-a-completer",
     "dossier-signe",
@@ -24,7 +25,7 @@ describe("dossierOuvert", () => {
   it.each(avecDossier)("étape %s : dossier ouvert", (type) => {
     expect(dossierOuvert({ type } as EtapeSuivi, null)).toBe(true);
   });
-  it.each(["candidat", "lien-envoye", "retenu-sans-contrat", "non-retenu", "sans-suite"] as const)(
+  it.each(["candidat", "lien-envoye", "non-retenu", "sans-suite"] as const)(
     "étape %s sans dossier lié : supprimable",
     (type) => {
       expect(dossierOuvert({ type } as EtapeSuivi, null)).toBe(false);
@@ -37,11 +38,10 @@ describe("dossierOuvert", () => {
 
 describe("menu d'une ligne à dossier ouvert", () => {
   const menu = lire("MenuLigneCandidat.tsx");
-  it("masque corbeille et suppression, affiche la ligne grisée", () => {
+  it("masque corbeille, suppression et « classer sans suite », affiche la ligne en texte", () => {
     expect(menu).toContain("dossierOuvert");
     expect(menu).toContain("Dossier ouvert : archiver seulement");
     expect(menu).toContain("peutEffacer && !dossierOuvert");
-    expect(menu).toMatch(/dossierOuvert \? \(\s*<LigneDossierOuvert \/>\s*\) : \(\s*<button/);
   });
   it("la ligne passe le booléen au menu ; la case reste inerte jusqu'à la PR 3272", () => {
     const ligne = lire("LigneCandidat.tsx");

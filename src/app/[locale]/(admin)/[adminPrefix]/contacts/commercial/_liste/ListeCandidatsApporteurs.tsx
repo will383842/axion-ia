@@ -143,7 +143,13 @@ export async function ListeCandidatsApporteurs({
     }),
   );
   const colonnes: ReadonlyArray<AdminTableColumn<(typeof lignes)[number]>> = [
-    { key: "case", header: "", cell: (l) => l.cells[0], width: "2.5rem" },
+    {
+      key: "case",
+      header: "Sélection",
+      headerSrOnly: true,
+      cell: (l) => l.cells[0],
+      width: "2.5rem",
+    },
     { key: "personne", header: "Personne", cell: (l) => l.cells[1] },
     { key: "etape", header: "Étape", cell: (l) => l.cells[2] },
     { key: "date", header: "Date utile", cell: (l) => l.cells[3] },

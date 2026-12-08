@@ -13,7 +13,7 @@
 // actions serveur, mêmes gardes). On n'y touche pas.
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { MoreHorizontal } from "lucide-react";
 import {
   archiveSubmissionAction,
@@ -57,9 +57,7 @@ const ITEM =
 function LigneDossierOuvert(): React.ReactElement {
   return (
     <span
-      className={`${ITEM} cursor-not-allowed opacity-60`}
-      role="menuitem"
-      aria-disabled="true"
+      className={`${ITEM} block cursor-not-allowed opacity-60`}
       title="Un dossier ou un contrat existe : on archive, on ne supprime pas"
     >
       Dossier ouvert : archiver seulement
@@ -83,9 +81,64 @@ export function MenuLigneCandidat({
   const [motif, setMotif] = useState<MotifEffacement>("test");
   const [detail, setDetail] = useState("");
   const [mot, setMot] = useState("");
+  const [ouvert, setOuvert] = useState(false);
+  const [position, setPosition] = useState<{ top: number; right: number; haut: boolean }>({
+    top: 0,
+    right: 0,
+    haut: false,
+  });
+  const racine = useRef<HTMLDivElement>(null);
+  const declencheur = useRef<HTMLButtonElement>(null);
+
+  const fermer = useCallback((): void => setOuvert(false), []);
+
+  // Le menu est en position FIXE, calculée sur le bouton : le wrapper `overflow-x-auto` du
+  // tableau ne le rogne pas. Il s'ouvre vers le haut quand le bas de l'écran manque de place.
+  function basculer(): void {
+    if (ouvert) {
+      fermer();
+      return;
+    }
+    const r = declencheur.current?.getBoundingClientRect();
+    if (r) {
+      const HAUTEUR_MENU = 160;
+      const haut = window.innerHeight - r.bottom < HAUTEUR_MENU && r.top > HAUTEUR_MENU;
+      setPosition({
+        top: haut ? r.top - 8 : r.bottom + 8,
+        right: Math.max(8, window.innerWidth - r.right),
+        haut,
+      });
+    }
+    setOuvert(true);
+  }
+
+  useEffect(() => {
+    if (!ouvert) return;
+    const surClic = (e: MouseEvent): void => {
+      if (racine.current && !racine.current.contains(e.target as Node)) fermer();
+    };
+    const surTouche = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") {
+        fermer();
+        declencheur.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", surClic);
+    document.addEventListener("keydown", surTouche);
+    // Position calculée une fois : si la page bouge, on ferme plutôt que de laisser le menu flotter.
+    window.addEventListener("scroll", fermer, true);
+    window.addEventListener("resize", fermer);
+    return () => {
+      document.removeEventListener("mousedown", surClic);
+      document.removeEventListener("keydown", surTouche);
+      window.removeEventListener("scroll", fermer, true);
+      window.removeEventListener("resize", fermer);
+    };
+  }, [ouvert, fermer]);
 
   function lancer(geste: () => Promise<unknown>): void {
     setErreur(null);
+    fermer();
     startTransition(async () => {
       const res = await geste();
       if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
@@ -209,18 +262,30 @@ export function MenuLigneCandidat({
   }
 
   return (
-    <div className="relative z-[2] flex items-center justify-end gap-[var(--space-admin-2)]">
-      <details className="relative">
-        <summary
-          className="admin-button-ghost admin-button-sm cursor-pointer list-none"
-          aria-label={`Plus d'actions pour ${nom}`}
-          title="Plus d'actions"
-        >
-          <MoreHorizontal size={16} aria-hidden="true" />
-        </summary>
+    <div
+      ref={racine}
+      className="relative z-[2] flex items-center justify-end gap-[var(--space-admin-2)]"
+    >
+      <button
+        ref={declencheur}
+        type="button"
+        className="admin-button-ghost admin-button-sm cursor-pointer"
+        aria-label={`Plus d'actions pour ${nom}`}
+        aria-expanded={ouvert}
+        aria-haspopup="true"
+        title="Plus d'actions"
+        onClick={basculer}
+      >
+        <MoreHorizontal size={16} aria-hidden="true" />
+      </button>
+      {ouvert ? (
         <div
-          className="absolute right-0 z-10 mt-[var(--space-admin-2)] min-w-[12rem] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-2)] shadow-lg"
-          role="menu"
+          className="fixed z-50 min-w-[12rem] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-2)] shadow-lg"
+          style={{
+            right: position.right,
+            top: position.top,
+            transform: position.haut ? "translateY(-100%)" : undefined,
+          }}
         >
           <button
             type="button"
@@ -229,7 +294,6 @@ export function MenuLigneCandidat({
               lancer(() => (archive ? unarchiveSubmissionAction(id) : archiveSubmissionAction(id)))
             }
             className={ITEM}
-            role="menuitem"
           >
             {archive ? "Désarchiver" : "Archiver"}
           </button>
@@ -239,17 +303,15 @@ export function MenuLigneCandidat({
               disabled={enCours}
               onClick={() => lancer(() => remettreATraiterAction(id))}
               className={ITEM}
-              role="menuitem"
             >
               Remettre à traiter
             </button>
-          ) : (
+          ) : dossierOuvert ? null : (
             <button
               type="button"
               disabled={enCours}
               onClick={() => lancer(() => classerSansSuiteAction(id))}
               className={ITEM}
-              role="menuitem"
               title="On ne donne pas suite : les relances en attente sont retirées"
             >
               Classer sans suite
@@ -263,14 +325,13 @@ export function MenuLigneCandidat({
               disabled={enCours}
               onClick={() => lancer(() => softDeleteSubmissionAction(id))}
               className={`${ITEM} text-[color:var(--color-admin-danger)]`}
-              role="menuitem"
               title="Déplacer vers la corbeille (récupérable)"
             >
               Mettre à la corbeille
             </button>
           )}
         </div>
-      </details>
+      ) : null}
       {message}
     </div>
   );

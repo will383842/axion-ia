@@ -13,7 +13,7 @@ describe("une seule colonne d'actions", () => {
 
   it("six colonnes : case, Personne, Étape, Date utile, Message, Action", () => {
     const entetes = [...liste.matchAll(/header: "([^"]*)"/g)].map((m) => m[1]);
-    expect(entetes).toEqual(["", "Personne", "Étape", "Date utile", "Message", "Action"]);
+    expect(entetes).toEqual(["Sélection", "Personne", "Étape", "Date utile", "Message", "Action"]);
   });
 
   it("pas de colonne « Actions » en double, pas de chevron « › », pas de ligne cliquable", () => {

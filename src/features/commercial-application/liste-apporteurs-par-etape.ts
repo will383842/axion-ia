@@ -252,18 +252,22 @@ export async function listerCandidatsParOnglet(
   const actifs = await listerPersonnesApporteurs(pourVue("actifs"));
   const clesActifs = await clesPersonnesApporteurs(pourVue("actifs"));
   const optionsArchives = { exclureCles: clesActifs, seulementRangees: true } as const;
+  // « Corbeille » : même règle, une personne déjà active n'est pas aussi dans la corbeille.
+  const optionsCorbeille = { exclureCles: clesActifs } as const;
 
   const lireVueAffichee = async (): Promise<SubmissionListItem[]> => {
     if (vue === "actifs") return actifs;
     if (vue === "archives") return listerPersonnesApporteurs(pourVue("archives"), optionsArchives);
-    return listerPersonnesApporteurs(pourVue("corbeille"));
+    return listerPersonnesApporteurs(pourVue("corbeille"), optionsCorbeille);
   };
   const [affichees, nombreArchives, nombreCorbeille] = await Promise.all([
     lireVueAffichee(),
     vue === "archives"
       ? Promise.resolve(null)
       : compterPersonnesApporteurs(pourVue("archives"), optionsArchives),
-    vue === "corbeille" ? Promise.resolve(null) : compterPersonnesApporteurs(pourVue("corbeille")),
+    vue === "corbeille"
+      ? Promise.resolve(null)
+      : compterPersonnesApporteurs(pourVue("corbeille"), optionsCorbeille),
   ]);
 
   const ids = [...new Set([...actifs, ...affichees].filter(estUnApporteur).map((p) => p.id))];

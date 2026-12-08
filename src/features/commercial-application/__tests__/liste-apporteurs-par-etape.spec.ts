@@ -246,4 +246,17 @@ describe("listerCandidatsParOnglet", () => {
       true,
     );
   });
+
+  it("« Corbeille » exclut aussi les personnes actives, en liste comme au compteur", async () => {
+    lectures([personne("a", 1)], [], [personne("z", 7)]);
+    cles.mockResolvedValue(new Set(["h-a"]));
+    await listerCandidatsParOnglet({}, { onglet: "a-faire", vue: "corbeille" }, MAINTENANT);
+    const lue = personnes.mock.calls.find((c) => (c[0] as { deleted: boolean }).deleted)![1];
+    expect(lue).toEqual({ exclureCles: new Set(["h-a"]) });
+    personnes.mockClear();
+    comptes.mockClear();
+    await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    const compte = comptes.mock.calls.find((c) => c[0].deleted)!;
+    expect(compte[1]?.exclureCles?.has("h-a")).toBe(true);
+  });
 });
