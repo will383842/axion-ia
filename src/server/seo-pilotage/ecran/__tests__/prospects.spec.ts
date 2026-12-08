@@ -207,6 +207,48 @@ describe("repartirProtege : aucune valeur < 3 déductible (somme ni différence)
   });
 });
 
+describe("repartirProtege : liste de libellés FERMÉE (types de demande, canaux)", () => {
+  // CORRIGÉ : « Autres : 4 » à côté de trois types sur cinq = 2 + 2 se déduisait ; « Autres : 10 » = 5 × 2.
+  const TYPES = ["Contact", "Audit", "Implémentation", "Intervention", "Devis"];
+
+  it("les deux exemples du verdict (« Autres : 4 » et « Autres : 10 ») → répartition remplacée", () => {
+    const ex1 = [5, 4, 3, 2, 2].map((n, i) => ({ libelle: TYPES[i] as string, nombre: n }));
+    const ex2 = [2, 2, 2, 2, 2].map((n, i) => ({ libelle: TYPES[i] as string, nombre: n }));
+    expect(repartirProtege(ex1, Infinity, true)).toEqual({ statut: "trop_peu" });
+    expect(repartirProtege(ex2, Infinity, true)).toEqual({ statut: "trop_peu" });
+  });
+
+  it("propriété : 5 types, cases de 0 à 6 → jamais de ligne « Autres », jamais une case de 1 ou 2 déductible", () => {
+    for (const cases of compositionsBornees(5, 6)) {
+      const r = repartirProtege(
+        cases.map((n, i) => ({ libelle: TYPES[i] as string, nombre: n })),
+        Infinity,
+        true,
+      );
+      const petite = cases.some((n) => n === 1 || n === 2);
+      if (petite) {
+        expect(r, `cases ${cases}`).toEqual({ statut: "trop_peu" });
+      } else {
+        expect(r.statut).toBe("ok");
+        if (r.statut === "ok") {
+          expect(r.lignes.map((l) => l.libelle)).not.toContain(LIBELLE_AUTRES);
+          for (const l of r.lignes) expect(l.nombre).toBeGreaterThanOrEqual(3);
+          // tout libellé absent vaut exactement 0
+          expect(r.lignes).toHaveLength(cases.filter((n) => n > 0).length);
+        }
+      }
+    }
+  });
+});
+
+function compositionsBornees(k: number, max: number): number[][] {
+  if (k === 0) return [[]];
+  const out: number[][] = [];
+  for (let i = 0; i <= max; i++)
+    for (const r of compositionsBornees(k - 1, max)) out.push([i, ...r]);
+  return out;
+}
+
 describe("proteger : petits nombres", () => {
   it("1 et 2 → moins de 3 ; 0 et 3 restent des nombres", () => {
     expect(proteger(1)).toBe("moins_de_3");
@@ -403,10 +445,8 @@ describe("lireProspects", () => {
     });
     const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
     if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
-    expect(r.rendezVous.parCanal).toEqual({
-      statut: "ok",
-      lignes: [{ libelle: LIBELLE_AUTRES, nombre: 4, estPage: false }],
-    });
+    // CORRIGÉ : liste de canaux fermée → pas de ligne « Autres » (2 + 2 s'y lirait), répartition remplacée.
+    expect(r.rendezVous.parCanal).toEqual({ statut: "trop_peu" });
   });
 
   it("rendez-vous : total de 1 ou 2 → « moins de 3 » et aucune répartition détaillée", async () => {

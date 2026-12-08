@@ -60,7 +60,7 @@ export function protegerGroupe(
 /** Total de personnes : au moins 3 pour s'afficher, sinon « moins de 3 » ; 0 reste 0. */
 export const protegerTotal = proteger;
 
-export const LIBELLE_AUTRES = "Autres (petites cases regroupées)";
+export const LIBELLE_AUTRES = "Autres";
 
 /**
  * Règle unique des répartitions de PERSONNES (décision du pilote, 08/12).
@@ -69,6 +69,12 @@ export const LIBELLE_AUTRES = "Autres (petites cases regroupées)";
  * répartition ENTIÈRE est remplacée par `trop_peu`. Toute case affichée vaut donc au moins 3 :
  * aucune différence ni somme de cases affichées (ni avec le total, ni d'une répartition à
  * l'autre) ne peut rendre 1 ou 2. Un vrai zéro n'est pas listé.
+ *
+ * CORRIGÉ : `fermee` (canaux, types de demande) : le lecteur connaît la liste complète des
+ * libellés, il déduirait les libellés cachés d'une ligne « Autres » (ex. « Autres : 4 » à côté de
+ * trois types affichés sur cinq = 2 + 2). Une seule case de 1 ou 2 remplace alors TOUTE la
+ * répartition, sans ligne « Autres ». Le libellé « Autres » ne dit plus « petites cases » et le
+ * nombre de catégories regroupées n'est jamais montré.
  */
 export function repartirProtege(
   entrees: ReadonlyArray<{
@@ -78,6 +84,7 @@ export function repartirProtege(
     readonly regrouper?: boolean;
   }>,
   max: number = Infinity,
+  fermee = false,
 ): Repartition {
   const fusion = new Map<string, { nombre: number; estPage: boolean; regrouper: boolean }>();
   for (const e of entrees) {
@@ -85,6 +92,10 @@ export function repartirProtege(
     f.nombre += e.nombre;
     f.regrouper ||= e.regrouper === true;
     fusion.set(e.libelle, f);
+  }
+  if (fermee) {
+    for (const f of fusion.values())
+      if (f.nombre > 0 && f.nombre < SEUIL_PETITS_NOMBRES) return { statut: "trop_peu" };
   }
   let autres = 0;
   const grandes: LigneRepartition[] = [];
@@ -268,6 +279,8 @@ async function lireRendezVous(
           libelle: LIBELLE_CANAL_RDV[c.canal] ?? "Autres sources",
           nombre: c.nombre,
         })),
+        Infinity,
+        true,
       ),
       parPage: repartirProtege(
         r.parPage.map((p) => ({
@@ -296,6 +309,8 @@ async function lireContacts(db: LecteurProspects, depuis: Date): Promise<Contact
           libelle: LIBELLE_TYPE[t.type] ?? "Autre demande",
           nombre: t.nombre,
         })),
+        Infinity,
+        true,
       ),
     };
   } catch {
