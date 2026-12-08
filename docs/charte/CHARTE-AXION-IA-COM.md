@@ -242,6 +242,19 @@ Couples utiles hors tableau :
 
 **En une phrase** : les couleurs **sombres** portent du texte clair et s'écrivent sur ivoire ou sable ; les couleurs **claires** (corail, or, anis, safran, braise, versions claires) portent du texte `#1a1815` et s'écrivent sur mocha ou encre, **jamais en texte sur ivoire**. L'ocre `#b06a12` ne passe 4,5:1 nulle part : icônes et grands titres seulement ; en texte, `#7d4a0a`.
 
+### 5.5 La palette du fondateur (page de Williams Jullin seulement)
+
+Décision de la direction du 07/12/2026 (cahier D § 7), maquette v8 validée le 08/12/2026. **Une seule page** la porte : `/fr/equipe/williams` (gabarit FONDATEUR). Aucune autre page ne la prend, et elle ne se mélange pas aux familles « elle » / « lui » du § 5.1 ni au vert sauge.
+
+| Couleur        | Code      | Jeton                                    | Usage                                                      |
+| -------------- | --------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Terracotta     | `#9a3412` | `--color-pep-fondateur-terracotta`       | boutons, liens sur clair, filets de carte, aplat « offre » |
+| Terracotta fon | `#7c2a0e` | `--color-pep-fondateur-terracotta-fonce` | survol du bouton                                           |
+| Doré           | `#c9a227` | `--color-pep-fondateur-or`               | liens, chiffres, pastilles et macaron **sur nuit**         |
+| Nuit           | `#1c1917` | `--color-pep-fondateur-nuit`             | héros, méthode, fondateur, contact                         |
+
+Fonds clairs : ivoire du socle `--color-bg`. Contrastes mesurés : doré sur nuit **7,23:1** ; terracotta sur ivoire **6,88:1** ; blanc sur terracotta **7,31:1** ; ivoire chaud `#fff7ed` sur terracotta 6,88:1. **Interdits** : doré en texte sur ivoire (2,28:1 ✗) ; doré en texte sur terracotta (3,02:1, filet et bordure seulement).
+
 ---
 
 ## 6. Règles d'usage et proportions
@@ -4231,6 +4244,11 @@ Ajoutés dans `src/app/globals.css` du site (PR « Charte Axion-IA.com »), **sa
   --color-chart-4: #1c5b38;
   --color-chart-5: #bcc93c;
   --color-chart-6: #7a6a5c;
+  /* Page fondateur seulement (§ 5.5) */
+  --color-pep-fondateur-terracotta: #9a3412;
+  --color-pep-fondateur-terracotta-fonce: #7c2a0e;
+  --color-pep-fondateur-or: #c9a227;
+  --color-pep-fondateur-nuit: #1c1917;
 }
 ```
 
@@ -4278,7 +4296,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.1 du 05/12/2026.
+- **Version en vigueur** : 3.3 du 08/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4292,6 +4310,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
+| 3.3     | 08/12/2026 | Palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                                                                              |
 
 ---
 

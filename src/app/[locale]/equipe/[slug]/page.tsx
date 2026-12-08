@@ -54,6 +54,10 @@ import {
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
+import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
+import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
+import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
+import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -64,6 +68,13 @@ import {
 
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
+
+/** F1 : page fondateur v8, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
+const chargerPageFondateurV2 = cache(() =>
+  chargerFondateurSansCache({
+    financementPublic: isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue(),
+  }),
+);
 
 /** Fiche d'un membre publié : textes en vigueur et année d'arrivée lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
@@ -102,11 +113,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Williams = fiche fondateur statique (vraie personne, pas une persona DB).
   if (slug === "williams") {
     const { contenu } = ficheDepuisWilliams();
+    // F1 allumé : titre et description v8 ; éteint : ceux d'aujourd'hui.
+    const v2 = await chargerPageFondateurV2();
+    const titre = v2 ? FONDATEUR_V8.titreSeo : contenu.titreSeo;
     const meta = await buildProductMetadata({
       locale,
       path: `/equipe/williams`,
-      title: contenu.titreSeo,
-      description: contenu.metaDescription,
+      title: titre,
+      description: v2 ? FONDATEUR_V8.metaDescription : contenu.metaDescription,
       alternates: { fr: `/equipe/williams` },
       ogEyebrow: WILLIAMS_FONCTION,
     });
@@ -121,7 +135,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
     return {
       ...meta,
-      title: { absolute: contenu.titreSeo },
+      title: { absolute: titre },
       openGraph: { ...meta.openGraph, images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
@@ -227,6 +241,20 @@ export default async function PublicAuthorPage({ params }: Props) {
     // certification réelle conditionnent les Q/R de financement de la FAQ.
     const financementPublic =
       isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue();
+
+    // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit FONDATEUR v8 ; éteint, rien ne change.
+    const v2 = await chargerPageFondateurV2();
+    if (v2) {
+      return (
+        <>
+          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
+          <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <TransparenceIaAuteur />
+          <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
+        </>
+      );
+    }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
     if (!publique) notFound();
