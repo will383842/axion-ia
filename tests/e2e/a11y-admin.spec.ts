@@ -122,7 +122,6 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/2fa/setup`, label: "/2fa/setup" },
   { path: `/fr/${ADMIN_PREFIX}/activity-logs`, label: "/activity-logs" },
   { path: `/fr/${ADMIN_PREFIX}/alerts`, label: "/alerts" },
-  { path: `/fr/${ADMIN_PREFIX}/analytics`, label: "/analytics" },
   { path: `/fr/${ADMIN_PREFIX}/annonces`, label: "/annonces" },
   { path: `/fr/${ADMIN_PREFIX}/annonces/liens`, label: "/annonces/liens" },
   { path: `/fr/${ADMIN_PREFIX}/avis`, label: "/avis" },
@@ -210,14 +209,14 @@ const PAGES_ADMIN = [
   { path: `/fr/${ADMIN_PREFIX}/content-gen/hero-images`, label: "/content-gen/hero-images" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/jobs`, label: "/content-gen/jobs" },
   { path: `/fr/${ADMIN_PREFIX}/content-gen/kb-readonly`, label: "/content-gen/kb-readonly" },
-  {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/keyword-strategy`,
-    label: "content-gen · keyword-strategy",
-  },
-  {
-    path: `/fr/${ADMIN_PREFIX}/content-gen/keyword-tracking`,
-    label: "content-gen · keyword-tracking",
-  },
+  // Les anciens écrans analytics, keyword-strategy et keyword-tracking redirigent (308) vers
+  // l'écran « Visibilité » : on mesure l'arrivée, onglet par onglet.
+  ...["sante", "prospects", "google", "exploration", "ia-bing", "equipe", "depenses"].map(
+    (onglet) => ({
+      path: `/fr/${ADMIN_PREFIX}/content-gen/pilotage?onglet=${onglet}`,
+      label: `content-gen · pilotage · ${onglet}`,
+    }),
+  ),
   {
     path: `/fr/${ADMIN_PREFIX}/content-gen/landing-variants`,
     label: "content-gen · landing-variants",

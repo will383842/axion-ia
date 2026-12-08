@@ -15,6 +15,14 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
   refuserMajArticle: async () => {},
 }));
 
+vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
+  pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
+}));
+// Composants asynchrones (lecture base/Redis) : remplacés par des coquilles pour le rendu statique.
+vi.mock("../_v2/EquipeSeo", () => ({ EquipeSeo: () => <p>rapports-equipe</p> }));
+vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> }));
+vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
+
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { PilotageV2 } from "../_v2/PilotageV2";
 
@@ -90,14 +98,36 @@ const rendre = (modele: Parameters<typeof PilotageV2>[0]["modele"], onglet?: str
   renderToStaticMarkup(<PilotageV2 modele={modele} adminPrefix="admin" onglet={onglet} />);
 
 describe("PilotageV2", () => {
-  it("pilotage éteint : l'écrit, sans onglets de données", () => {
-    const html = rendre({ etat: "eteint" });
-    expect(html).toContain("Pilotage éteint");
-    expect(html).not.toContain("Vue d&#x27;ensemble");
+  it("pilotage éteint : les blocs Google disent « Suivi éteint », sans chiffres", () => {
+    const google = rendre({ etat: "eteint" }, "google");
+    expect(google).toContain("Suivi éteint");
+    expect(google).toContain("Visibilité");
+    expect(google).not.toContain("Vue d&#x27;ensemble");
+    expect(rendre({ etat: "eteint" }, "equipe")).toContain("Suivi éteint");
+    expect(rendre({ etat: "eteint" }, "sante")).toContain("Suivi éteint");
+  });
+
+  it("pilotage éteint : « IA et Bing » et « Prospects » restent affichés", () => {
+    const ia = rendre({ etat: "eteint" }, "ia-bing");
+    expect(ia).not.toContain("Suivi éteint");
+    expect(ia).toContain("Note de citabilité");
+    const prospects = renderToStaticMarkup(
+      <PilotageV2
+        modele={{ etat: "eteint" }}
+        adminPrefix="admin"
+        onglet="prospects"
+        audience={{
+          lienPartage: undefined,
+          domaine: "axion-ia.com",
+          adresseOutil: "https://p.example",
+        }}
+      />,
+    );
+    expect(prospects).not.toContain("Suivi éteint");
   });
 
   it("vue d'ensemble : date des données, types de page, évolution en mots simples", () => {
-    const html = rendre(base, "ensemble");
+    const html = rendre(base, "google");
     expect(html).toContain("Données jusqu&#x27;au 25/11");
     expect(html).toContain("Articles");
     expect(html).toContain("+20");
@@ -118,7 +148,7 @@ describe("PilotageV2", () => {
     expect(html).toContain("indisponible");
     expect(html).not.toContain("Données jusqu");
     expect(html).not.toMatch(/>0</);
-    for (const onglet of ["pages", "requetes", "opportunites", "sante"]) {
+    for (const onglet of ["google", "equipe", "sante"]) {
       const h = rendre(
         { ...base, vue: null, pages: null, requetes: null, opportunites: null, imports: null },
         onglet,
@@ -129,14 +159,14 @@ describe("PilotageV2", () => {
   });
 
   it("requêtes : intention en français et cannibalisation signalée", () => {
-    const html = rendre(base, "requetes");
+    const html = rendre(base, "google");
     expect(html).toContain("formation ia lyon");
     expect(html).toContain("Locale");
     expect(html).toContain("Plusieurs pages");
   });
 
   it("opportunités : les signalements sont à part", () => {
-    const html = rendre(base, "opportunites");
+    const html = rendre(base, "equipe");
     expect(html).toContain("Page proche de la première page");
     expect(html).toContain("À décider par une personne");
     expect(html.indexOf("Page proche")).toBeLessThan(html.indexOf("À décider par une personne"));
@@ -155,13 +185,15 @@ describe("PilotageV2", () => {
       },
       "sante",
     );
+    expect(html).toContain("Fiabilité des chiffres");
     expect(html).toContain("24/11/2026");
     expect(html).toContain("quota");
   });
 
-  it("onglet inconnu : retombe sur « Aujourd'hui », l'onglet ouvert par défaut", () => {
+  it("onglet inconnu : retombe sur « Santé », l'onglet ouvert par défaut", () => {
     expect(rendre(base, "n-importe-quoi")).toContain('aria-current="page"');
     expect(rendre(base, "n-importe-quoi")).toContain("Le résumé du jour");
+    expect(rendre(base, "n-importe-quoi")).toBe(rendre(base, "sante"));
   });
 
   it("aucun « Grenoble » dans l'écran", () => {
@@ -171,15 +203,102 @@ describe("PilotageV2", () => {
   it("fenêtre incomplète : l'écran le dit", () => {
     const html = rendre(
       { ...base, fenetreCouranteComplete: false, comparaisonPossible: false },
-      "ensemble",
+      "google",
     );
     expect(html).toContain("Les chiffres sont partiels");
     expect(html).toContain("Évolution indisponible");
   });
 
   it("filtre de pages : tous les types restent proposés", () => {
-    const html = rendre(base, "pages");
+    const html = rendre(base, "google");
     expect(html).toContain("Pages de villes");
     expect(html).toContain("Galerie");
+  });
+});
+
+describe("PilotageV2 : écran « Visibilité » à 7 onglets", () => {
+  const CLES = ["sante", "prospects", "google", "exploration", "ia-bing", "equipe", "depenses"];
+  const LIBELLES = [
+    "Santé",
+    "Prospects",
+    "Google",
+    "Exploration",
+    "IA et Bing",
+    "Équipe",
+    "Dépenses",
+  ];
+
+  it("titre « Visibilité », fil d'Ariane Console › Visibilité, 7 onglets ?onglet=", () => {
+    const html = rendre(base, "sante");
+    expect(html).toContain("<h1");
+    expect(html).toMatch(/<h1[^>]*>Visibilité<\/h1>/);
+    expect(html).toMatch(/Console<\/a>/);
+    for (const [i, cle] of CLES.entries()) {
+      expect(html).toContain(`?onglet=${cle}`);
+      expect(html).toContain(LIBELLES[i]);
+    }
+    expect(html).not.toContain("Pilotage SEO");
+  });
+
+  it("chaque onglet marque son propre lien comme actif, et lui seul", () => {
+    for (const cle of CLES) {
+      const liens = rendre(base, cle).match(/<a [^>]*\?onglet=[a-z-]+"[^>]*>/g) ?? [];
+      const actifs = liens.filter((a) => a.includes('aria-current="page"'));
+      expect(actifs, cle).toHaveLength(1);
+      expect(actifs[0], cle).toContain(`?onglet=${cle}"`);
+    }
+  });
+
+  it("répartition sans perte : chaque ancien contenu est dans son nouvel onglet", () => {
+    const attendu: Record<string, string[]> = {
+      sante: ["Le résumé du jour", "Fiabilité des chiffres", "Site réclamé chez"],
+      google: [
+        "Résultats par type de page",
+        "Pages du site",
+        "Recherches des internautes",
+        "Pages présentes dans Google",
+      ],
+      "ia-bing": ["Note de citabilité", "visites-ia", "Prévenir Bing"],
+      equipe: [
+        "Pistes d&#x27;amélioration",
+        "À valider",
+        "Changements publiés",
+        "Rapports de l&#x27;équipe",
+      ],
+    };
+    for (const [cle, textes] of Object.entries(attendu)) {
+      const html = rendre(base, cle);
+      for (const t of textes) expect(html, `${cle} : ${t}`).toContain(t);
+    }
+  });
+
+  it("Prospects, Exploration, Dépenses : état vide « Bientôt disponible »", () => {
+    for (const cle of ["prospects", "exploration", "depenses"]) {
+      expect(rendre(base, cle), cle).toContain("Bientôt disponible");
+    }
+  });
+
+  it("l'audience (cadre Plausible) est dans Prospects", () => {
+    const html = renderToStaticMarkup(
+      <PilotageV2
+        modele={base}
+        adminPrefix="admin"
+        onglet="prospects"
+        audience={{
+          lienPartage: "https://plausible.example/share/x",
+          domaine: "axion-ia.com",
+          adresseOutil: "https://plausible.example",
+        }}
+      />,
+    );
+    expect(html).toContain("<iframe");
+    expect(html).toContain("Audience du site");
+  });
+
+  it("vocabulaire à l'écran : jamais GSC, GEO, HCU, Analytics", () => {
+    for (const cle of CLES) {
+      const texte = rendre(base, cle).replace(/<[^>]*>/g, " ");
+      expect(texte, cle).not.toMatch(/\b(GSC|GEO|HCU|Analytics)\b/);
+    }
   });
 });

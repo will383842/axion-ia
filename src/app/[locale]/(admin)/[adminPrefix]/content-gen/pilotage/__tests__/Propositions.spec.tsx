@@ -17,14 +17,21 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
 
 import type { ModeleActif } from "@/server/seo-pilotage/ecran/modele";
 import { EnMesure } from "../_v2/EnMesure";
+vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
+  pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
+}));
+// Composants asynchrones (lecture base/Redis) : remplacés par des coquilles pour le rendu statique.
+vi.mock("../_v2/EquipeSeo", () => ({ EquipeSeo: () => <p>rapports-equipe</p> }));
+vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> }));
+vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
 import { Propositions } from "../_v2/Propositions";
-import { ONGLETS } from "../_v2/PilotageV2";
+import { ONGLETS, resoudreOnglet } from "../_v2/PilotageV2";
 
 describe("onglets Propositions et En mesure", () => {
-  it("les deux onglets sont déclarés", () => {
-    const cles = ONGLETS.map((o) => o.cle);
-    expect(cles).toContain("propositions");
-    expect(cles).toContain("en_mesure");
+  it("les deux anciens onglets sont portés par l'onglet « Équipe »", () => {
+    expect(ONGLETS.map((o) => o.cle)).toContain("equipe");
+    expect(resoudreOnglet("propositions")).toBe("equipe");
+    expect(resoudreOnglet("en_mesure")).toBe("equipe");
   });
 
   it("aucune proposition : état vide clair", () => {

@@ -69,6 +69,12 @@ export function EquipeEditorialeClient({
   return (
     <div className="space-y-8 p-6">
       <h1 className="text-2xl font-semibold">Équipe éditoriale</h1>
+      <p className="text-sm">
+        Rapports et pistes de l’équipe :{" "}
+        <a className="underline" href={`/fr/${adminPrefix}/content-gen/pilotage?onglet=equipe`}>
+          Visibilité › Équipe
+        </a>
+      </p>
       {message && (
         <p role="status" className="rounded border p-3 text-sm">
           {message}

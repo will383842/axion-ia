@@ -35,6 +35,7 @@ import {
   Clapperboard,
   Factory,
   Activity,
+  Radar,
   ChevronRight,
   Menu,
   X,
@@ -90,6 +91,8 @@ const ALL_POLE_KEYS: ReadonlyArray<string> = Object.values(GROUP_POLE_ORDER).fla
 // lucide) résolu par `navIcon()` — l'ancien ICON_MAP par label est supprimé
 // (refonte visuelle console 2026-08, chantier icônes).
 const GROUP_ICON_MAP: Record<AdminNavGroup, LucideIcon> = {
+  // Créé en C1 : l'écran « Visibilité », premier groupe du menu.
+  visibilite: Radar,
   // Créé le 2026-10-25 : fiches clients en tête du menu.
   clients: Building2,
   // « Planification » (ex-« Activité quotidienne ») depuis le 2026-09-28.
