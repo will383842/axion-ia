@@ -42,4 +42,42 @@ describe("deploy-coolify.yml — contrôle des pages services × villes", () => 
     expect(warm).toContain("needs: deploy");
     expect(warm.indexOf("Préchauffage + contrôle des pages services × villes")).toBeGreaterThan(0);
   });
+
+  it("borne la durée : curl -m 15 par page et 8 minutes sur l'étape", () => {
+    expect(ETAPE).toContain("timeout-minutes: 8");
+    expect(ETAPE).toMatch(/curl -sS -m 15 [^\n]*-D "\$\{hdr\}"/);
+    expect(ETAPE).not.toMatch(/-m 40/);
+  });
+
+  it("alerte Telegram dans une étape dédiée, sur écart ET sur dépassement du délai", () => {
+    const alerte = ETAPE.slice(ETAPE.indexOf("name: Alerte du contrôle services × villes"));
+    expect(ETAPE).toContain("id: controle-villes");
+    expect(alerte).toContain("if: failure() && steps.controle-villes.outcome == 'failure'");
+    expect(alerte).toContain("/api/internal/deploy-notify");
+    expect(alerte).toContain("X-Revalidate-Secret: ${REVALIDATE_SECRET}");
+    expect(alerte).toContain("success:false");
+    // le site est en ligne : le libellé le dit (catégorie DEPLOY_FAILED, sinon « déploiement échoué »)
+    expect(alerte).toContain("Site EN LIGNE — contrôle SEO");
+    // libellé court : le service refuse plus de 40 caractères
+    expect(alerte).toContain('--arg deployResult "${court:0:40}"');
+    // l'étape de contrôle n'envoie plus rien elle-même
+    const controle = ETAPE.slice(0, ETAPE.indexOf("name: Alerte du contrôle services × villes"));
+    expect(controle).not.toContain("deploy-notify");
+  });
+
+  it("l'alerte ne réutilise pas le sha nu : la déduplication de 600 s avalerait l'alerte du worker", () => {
+    const depuis = ETAPE.slice(ETAPE.indexOf("name: Alerte du contrôle services × villes"));
+    const alerte = depuis.slice(0, depuis.indexOf("notify — annonce"));
+    expect(alerte).toContain('--arg sha "${GITHUB_SHA:0:8}-warm"');
+    expect(alerte).not.toMatch(/--arg sha "\$\{GITHUB_SHA:0:8\}"/);
+  });
+
+  it("ne fabrique plus le code « 000000 » quand curl échoue", () => {
+    expect(ETAPE).not.toMatch(/-w '%\{http_code\}'[^\n]*\|\| echo 000/);
+    expect(ETAPE).toContain('code="${code:-000}"');
+  });
+
+  it("ne prétend plus que chaque GET est un rendu d'origine", () => {
+    expect(WORKFLOW).not.toContain("chaque GET est un rendu");
+  });
 });
