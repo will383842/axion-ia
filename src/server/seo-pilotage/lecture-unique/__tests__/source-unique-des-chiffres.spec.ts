@@ -71,6 +71,12 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: [],
   },
   {
+    nom: "prospects (rendezVousArrivee.groupBy/aggregate/count)",
+    re: /rendezVousArrivee\.(groupBy|aggregate|count)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/prospects.ts"],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],

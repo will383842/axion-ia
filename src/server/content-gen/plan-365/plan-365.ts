@@ -21,6 +21,7 @@ import {
   type JobPlanVue,
   type ResumeEtatPlan,
 } from "./reprise";
+import { TACHES_PAR_SECTEUR } from "../kb/taches-secteurs";
 import type { SujetPlan365 } from "./types";
 
 export const INTERRUPTEUR_PLAN_365 = "CONTENT_PLAN_365";
@@ -124,6 +125,26 @@ function normaliserTexte(t: string): string {
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+}
+
+/**
+ * Tâche du secteur qui correspond au sujet (étiquette pure, jamais un refus) : le premier libellé
+ * (texte avant « : » ou « → ») dont tous les mots de plus de 4 lettres figurent dans la question
+ * et le mot-clé. `null` si aucun, ou si le sujet n'a pas de secteur.
+ */
+export function tacheDuSujet(s: SujetPlan365): string | null {
+  if (!s.secteurSlug) return null;
+  if (!Object.prototype.hasOwnProperty.call(TACHES_PAR_SECTEUR, s.secteurSlug)) return null;
+  const taches = TACHES_PAR_SECTEUR[s.secteurSlug as keyof typeof TACHES_PAR_SECTEUR];
+  const sujet = ` ${normaliserTexte(`${s.question} ${s.motCle}`)} `;
+  for (const t of taches) {
+    const libelle = t.split(/\s*(?::|→)\s*/)[0]!.trim();
+    const mots = normaliserTexte(libelle)
+      .split(" ")
+      .filter((m) => m.length > 4);
+    if (mots.length > 0 && mots.every((m) => sujet.includes(` ${m} `))) return libelle;
+  }
+  return null;
 }
 
 export function preControleSujet(

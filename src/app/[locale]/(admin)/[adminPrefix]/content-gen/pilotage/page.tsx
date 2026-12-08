@@ -11,13 +11,17 @@ import {
   chargerAujourdhui,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerOpportunitesValeur,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
+import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
+import { prisma } from "@/lib/prisma";
+import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -92,6 +96,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerAujourdhui(modele.source).catch(() => null)
       : null;
+  const opportunitesValeur =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerOpportunitesValeur().catch(() => null)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
   const audience =
@@ -102,8 +110,23 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
         }
       : undefined;
+  // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
+  const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
+  const prospects =
+    ouvert === "prospects" && prospectsAutorise ? await chargerProspects().catch(() => null) : null;
+  // Argent : lu seulement pour super_admin et admin ; un éditeur reçoit « réservé ».
+  const voitLArgent = acces.role === "super_admin" || acces.role === "admin";
+  const maintenant = new Date();
+  const depenses =
+    ouvert === "depenses"
+      ? voitLArgent
+        ? await lireDepenses(prisma, maintenant)
+        : ("reserve" as const)
+      : undefined;
   return (
     <PilotageV2
+      depenses={depenses}
+      depensesLueLe={maintenant.toISOString()}
       modele={modele}
       aujourdhui={aujourdhui}
       indexation={indexation}
@@ -112,9 +135,12 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       majArticles={majArticles}
       verifications={verifications}
       audience={audience}
+      prospects={prospects}
+      prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
-      voitLArgent={["super_admin", "admin"].includes(acces.role)}
+      opportunitesValeur={opportunitesValeur}
+      voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

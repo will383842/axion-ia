@@ -1,5 +1,6 @@
 // RSS 2.0 feed for case studies (per locale).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { CASE_STUDIES } from "@/content/case-studies";
 import { routing, type Locale } from "@/i18n/routing";
@@ -12,7 +13,7 @@ interface RouteContext {
   params: Promise<{ locale: string }>;
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -45,8 +46,8 @@ ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=900, stale-while-revalidate=86400, stale-if-error=604800",
