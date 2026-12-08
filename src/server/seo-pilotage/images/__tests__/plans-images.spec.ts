@@ -192,7 +192,11 @@ describe("tâche plans d'images", () => {
     expect((second["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
   });
   it("deux images /_next/image?url=A et ?url=B : la clé garde la requête, l'une en 404 ne s'efface pas devant l'autre en 200", async () => {
-    const { prisma, upsert } = faux({ "/fr/a": true, "/fr/galerie": true, "/fr/blog/ville-x": true });
+    const { prisma, upsert } = faux({
+      "/fr/a": true,
+      "/fr/galerie": true,
+      "/fr/blog/ville-x": true,
+    });
     const A = `${H}/_next/image?url=A&amp;w=1200&amp;q=75`;
     const B = `${H}/_next/image?url=B&amp;w=1200&amp;q=75`;
     const s: Record<string, string> = {
@@ -213,9 +217,7 @@ describe("tâche plans d'images", () => {
     const v = (upsert.mock.calls[0]![0] as { create: { value: Record<string, unknown> } }).create
       .value;
     expect((v["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
-    expect(Object.keys(v["defautsImages"] as object)).toEqual([
-      "/_next/image?url=A&w=1200&q=75",
-    ]);
+    expect(Object.keys(v["defautsImages"] as object)).toEqual(["/_next/image?url=A&w=1200&q=75"]);
   });
   it("l'échantillon est réparti par type de défaut", async () => {
     const { prisma, upsert } = faux({ "/fr/a": false, "/fr/galerie": true });
