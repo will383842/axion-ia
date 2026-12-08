@@ -15,8 +15,9 @@
 // (`fixtures/visibilite-serveur.ts`, port 3101, même base) — ou sur le principal quand il est déjà allumé.
 // Sans build ni serveur allumé, ils se sautent avec leur motif écrit en local, et ÉCHOUENT en CI (`fixtures/saut-ou-echec.ts`).
 //
-// Ce que cette spec NE fait pas : les deux onglets « Bientôt disponible » (Prospects, Exploration) sont
-// vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leur lot (C7c) et ses tests.
+// Ce que cette spec NE fait pas : l'onglet « Bientôt disponible » (Exploration) n'est vérifié que dans
+// son état d'aujourd'hui ; son contenu viendra avec son lot et ses tests. Prospects (C7c) a son contenu :
+// la spec vérifie ses titres, pas ses chiffres.
 //
 // Pré-requis : serveur sur une base SEMÉE (`pnpm db:seed`), `ADMIN_SEED_*` ; comptes de rôle (éditeur,
 // lecteur) créés par `apporteurs-ui/outillage/monde.ts`, donc bac à sable armé (CI sur la base d'e2e locale).
@@ -59,7 +60,7 @@ const ONGLETS = [
 /** Ce que chaque onglet doit montrer, serveur ÉTEINT (état de Gate B). */
 const CONTENU_ETEINT: Readonly<Record<(typeof ONGLETS)[number]["cle"], RegExp>> = {
   sante: /Fiabilité des chiffres[\s\S]*Suivi éteint/,
-  prospects: /Audience du site[\s\S]*Bientôt disponible/,
+  prospects: /Audience du site[\s\S]*(Demandes de contact|Les prospects : indisponible)/,
   google: /Suivi éteint/,
   exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
   "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
@@ -242,12 +243,10 @@ test.describe.serial("Visibilité — interrupteur éteint @visibilite", () => {
     await expect(zone).toContainText("indisponible pour l'instant");
   });
 
-  test("états vides : Prospects et Exploration annoncent « Bientôt disponible »", async () => {
-    for (const cle of ["prospects", "exploration"]) {
-      await ouvrir(page, cle);
-      await expect(principal(page).getByText("Bientôt disponible")).toBeVisible();
-      await expect(principal(page)).toContainText("Rien n'est perdu, rien n'est à faire ici");
-    }
+  test("état vide : Exploration annonce « Bientôt disponible »", async () => {
+    await ouvrir(page, "exploration");
+    await expect(principal(page).getByText("Bientôt disponible")).toBeVisible();
+    await expect(principal(page)).toContainText("Rien n'est perdu, rien n'est à faire ici");
     // Prospects : le cadre d'audience annonce qu'il n'est pas configuré (jamais un tableau vide).
     await ouvrir(page, "prospects");
     await expect(principal(page)).toContainText("Tableau de bord intégré non configuré.");
@@ -585,7 +584,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     poserChiffresGoogle();
     const allume: Record<string, RegExp> = {
       sante: /À faire maintenant[\s\S]*Les 6 domaines[\s\S]*Fiabilité des chiffres/,
-      prospects: /Audience du site[\s\S]*Bientôt disponible/,
+      prospects: /Audience du site[\s\S]*(Demandes de contact|Les prospects : indisponible)/,
       google: /Résultats par type de page[\s\S]*Pages du site[\s\S]*Recherches des internautes/,
       exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
       "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
