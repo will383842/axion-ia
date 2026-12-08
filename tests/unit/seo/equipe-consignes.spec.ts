@@ -2,7 +2,7 @@
 /**
  * Lot 13 du plan « équipe SEO/GEO » : les consignes de l'équipe.
  *
- * - les onze rôles existent et déclarent chacun leur `model:` ;
+ * - les onze rôles (G11 : fusions, R11 prospects, R12 auditeur) existent et déclarent chacun leur `model:` ;
  * - le chef (R0) et le relecteur (R8) sont Opus ;
  * - aucun rôle Haiku n'a d'outil qui écrit du code ;
  * - aucune consigne ne contient le nom de la ville du siège ;
@@ -21,19 +21,37 @@ const ROLES: Record<string, "opus" | "sonnet" | "haiku"> = {
   "seo-chef": "opus",
   "seo-performances": "sonnet",
   "seo-indexation": "sonnet",
-  "seo-donnees-structurees": "sonnet",
-  "seo-signaux-web": "sonnet",
+  "seo-technique-page": "sonnet",
   "seo-liens": "sonnet",
   "seo-geo": "sonnet",
   "seo-contenus": "sonnet",
   "seo-relecteur": "opus",
-  "seo-greffier": "haiku",
-  "seo-vigie": "haiku",
+  "seo-greffier-vigie": "haiku",
+  "seo-prospects": "sonnet",
+  "seo-auditeur": "opus",
 };
+
+/** Rôles supprimés par la fusion G11 : leur nom ne doit plus apparaître dans docs/ ni .github/. */
+const ROLES_SUPPRIMES = [
+  "seo-vigie",
+  "seo-signaux-web",
+  "seo-donnees-structurees",
+  /seo-greffier(?!-vigie)/,
+];
 
 const OUTILS_QUI_ECRIVENT = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
 const lire = (rel: string) => readFileSync(join(racine, rel), "utf8");
+
+function fichiersDe(dossier: string): string[] {
+  const sortie: string[] = [];
+  for (const e of readdirSync(join(racine, dossier), { withFileTypes: true })) {
+    const rel = `${dossier}/${e.name}`;
+    if (e.isDirectory()) sortie.push(...fichiersDe(rel));
+    else sortie.push(rel);
+  }
+  return sortie;
+}
 
 function enTete(contenu: string): Record<string, string> {
   const bloc = /^---\n([\s\S]*?)\n---\n/.exec(contenu);
@@ -72,6 +90,23 @@ describe("équipe SEO/GEO : définitions des rôles", () => {
     });
   }
 
+  it("l'auditeur (R12) n'a ni Edit ni Write, parle de forfait et n'est jamais lancé en secours", () => {
+    const texte = lire(".claude/agents/seo-auditeur.md");
+    const outils = (enTete(texte).tools ?? "").split(",").map((o) => o.trim());
+    for (const interdit of OUTILS_QUI_ECRIVENT) expect(outils).not.toContain(interdit);
+    expect(texte).toMatch(/forfait/);
+    expect(texte).toMatch(/jamais en secours/);
+    expect(enTete(texte).model).toBe("opus");
+  });
+
+  it("le prospects (R11) cite le budget Web Vitals d'AGENTS.md et exclut les données personnelles", () => {
+    const texte = lire(".claude/agents/seo-prospects.md");
+    expect(texte).toContain("AGENTS.md");
+    expect(texte).toMatch(/LCP ≤ 1 800 ms/);
+    expect(texte).toMatch(/INP ≤ 100 ms/);
+    expect(texte).toMatch(/Aucune donnée personnelle/);
+  });
+
   it("le chef (R0) et le relecteur (R8) sont Opus", () => {
     expect(enTete(lire(".claude/agents/seo-chef.md")).model).toBe("opus");
     expect(enTete(lire(".claude/agents/seo-relecteur.md")).model).toBe("opus");
@@ -93,6 +128,26 @@ describe("équipe SEO/GEO : définitions des rôles", () => {
       const texte = lire(f);
       expect(texte, f).toContain(CONSIGNE);
       expect(texte, f).toContain(GARDE_FOUS);
+    }
+  });
+});
+
+describe("équipe SEO/GEO : aucune consigne ne promet un champ qui n'existe pas encore", () => {
+  it("l'onglet Prospects du dossier et le budget du verrou sont marqués « à venir » (L9, L6)", () => {
+    expect(lire(".claude/agents/seo-prospects.md")).toMatch(
+      /onglet Prospects[^\n]*à venir avec L9/,
+    );
+    expect(lire(".claude/agents/seo-chef.md")).toMatch(/budget restant[^\n]*à venir avec L6/);
+  });
+  it("les plafonds jour et semaine sont dits non appliqués tant que L6/L7 ne sont pas en ligne", () => {
+    const c = lire("docs/equipe-seo-geo/CONSIGNE.md");
+    expect(c).toMatch(/écrits, pas appliqués par le code/);
+    expect(c).toMatch(/Coût par jour[^\n]*à venir avec L6\/L7/);
+    expect(c).toMatch(/Coût par semaine[^\n]*à venir avec L6\/L7/);
+  });
+  it("« aucun fichier écrit par Bash » est présenté comme une consigne, pas comme une garde", () => {
+    for (const r of ["seo-auditeur", "seo-greffier-vigie"]) {
+      expect(lire(`.claude/agents/${r}.md`)).toMatch(/consigne, pas une garde technique/);
     }
   });
 });
@@ -150,6 +205,50 @@ describe("équipe SEO/GEO : consignes communes", () => {
     expect(t).toMatch(/chiffre de trafic/);
     expect(t).toMatch(/AGENTS\.md/);
     expect(t).toMatch(/Tout recul = arrêt et question au dirigeant/);
+  });
+
+  it("CONSIGNE.md ne parle plus des semaines ISO paires, et R6 passe chaque semaine", () => {
+    expect(lire(CONSIGNE)).not.toMatch(/semaines? ISO paires?/i);
+    expect(lire(".claude/agents/seo-geo.md")).not.toMatch(/semaines? ISO paires?/i);
+    expect(lire(CONSIGNE)).toMatch(/R6 \(GEO\) tourne \*\*chaque semaine\*\*/);
+  });
+
+  it("CONSIGNE.md : R12 le 1er lundi du mois au forfait seulement, R3 sur alerte", () => {
+    const t = lire(CONSIGNE);
+    expect(t).toMatch(/R12 \(auditeur\) tourne le \*\*premier lundi du mois\*\*/);
+    expect(t).toMatch(/jamais en secours/);
+    expect(t).toMatch(/R3 \(technique de page\) tourne \*\*sur alerte\*\*/);
+  });
+
+  it("CONSIGNE.md cite chaque rôle existant, et seulement des rôles existants (deux sens)", () => {
+    const cites = [...lire(CONSIGNE).matchAll(/\.claude\/agents\/(seo-[a-z-]+)\.md/g)].map(
+      (m) => m[1] as string,
+    );
+    expect([...new Set(cites)].sort()).toEqual(Object.keys(ROLES).sort());
+    for (const nom of new Set(cites)) {
+      expect(existsSync(join(racine, `.claude/agents/${nom}.md`)), nom).toBe(true);
+    }
+  });
+
+  it("aucun nom de rôle supprimé n'apparaît dans docs/ ni .github/", () => {
+    const fichiers = [
+      ...fichiersDe("docs").filter((f) => /\.(md|ya?ml)$/.test(f)),
+      ...fichiersDe(".github"),
+    ];
+    for (const f of fichiers) {
+      const texte = lire(f);
+      for (const nom of ROLES_SUPPRIMES) {
+        const touche = typeof nom === "string" ? texte.includes(nom) : nom.test(texte);
+        expect(touche, `${f} cite encore ${String(nom)}`).toBe(false);
+      }
+    }
+  });
+
+  it("GARDE-FOUS.md : R11 et R12 sans donnée personnelle, sans nom de concurrent", () => {
+    const t = lire(GARDE_FOUS);
+    expect(t).toMatch(/R11 \(prospects\) et R12 \(auditeur\)/);
+    expect(t).toMatch(/Aucun nom de concurrent dans le dépôt/);
+    expect(t).toMatch(/30 \$ par jour, 35 \$ par semaine/);
   });
 
   it("CONSIGNE.md décrit le déroulé complet d'un passage", () => {
