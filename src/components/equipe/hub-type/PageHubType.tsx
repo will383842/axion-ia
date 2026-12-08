@@ -2,7 +2,7 @@
  * F2 (lot L4) : page d'un hub par type (`/fr/equipe/<hub_slug>`), maquette v8 validée.
  *
  * Server Component, AUCUN JavaScript client neuf : carte = `CarteFrance` existante telle quelle, grille =
- * `CarteCollaborateur`, Q/R en `<details>`. Peu de texte, corps ≤ 17 px (15-16 px), jetons de la charte
+ * `CarteCollaborateur`, Q/R en `<details>`. Peu de texte, échelle agrandie du 08/12 (jetons de ./echelle), jetons de la charte
  * seulement (aucune valeur hex). En-tête et pied de page : ceux du site (rendus par le gabarit racine).
  * Le bandeau de recrutement n'existe que pour le type `apporteur` ; c'est le seul endroit où le mot paraît.
  */
@@ -12,6 +12,7 @@ import { CarteCollaborateur } from "@/components/equipe/CarteCollaborateur";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
 import { varCss } from "@/components/equipe/couleurs-categorie";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
+import { STYLE_TYPO, T_BOUTON, T_CORPS, T_H1, T_H2, T_PETIT } from "./echelle";
 import type { HubType } from "@/lib/equipe/hub-type";
 import { HUB_STATUT_LIGNE } from "@/content/equipe/hub";
 import {
@@ -31,8 +32,7 @@ import {
   compteHubType,
 } from "@/content/equipe/hub-type";
 
-const BOUTON =
-  "bg-terracotta text-paper inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-mocha)]";
+const BOUTON = `bg-terracotta text-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 ${T_BOUTON} font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-mocha)]`;
 
 export function PageHubType({
   hub,
@@ -49,7 +49,7 @@ export function PageHubType({
   const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: false }).total;
 
   return (
-    <div data-hub-type={type.slug}>
+    <div data-hub-type={type.slug} style={STYLE_TYPO}>
       <Container className="border-border border-b py-3">
         <Breadcrumbs
           emitJsonLd={false}
@@ -71,12 +71,12 @@ export function PageHubType({
         <Container className="relative max-w-5xl">
           <h1
             id="titre-hub"
-            className="text-fg max-w-3xl text-[clamp(28px,4.2vw,40px)] leading-[1.15] font-semibold tracking-tight"
+            className={`text-fg max-w-3xl ${T_H1} leading-[1.15] font-semibold tracking-tight`}
           >
             {type.titreHub}
           </h1>
           {type.phraseHub ? (
-            <p data-answer className="text-fg mt-4 max-w-[65ch] text-base leading-normal">
+            <p data-answer className={`text-fg mt-4 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
               {type.phraseHub}
             </p>
           ) : null}
@@ -85,7 +85,7 @@ export function PageHubType({
               {bouton} <span aria-hidden="true">→</span>
             </a>
             <span
-              className="text-fg inline-flex items-center gap-2 text-[15px] font-semibold"
+              className={`text-fg inline-flex items-center gap-2 ${T_PETIT} font-semibold`}
               data-hub-compte
             >
               <span
@@ -106,10 +106,10 @@ export function PageHubType({
           data-bandeau-recrutement
         >
           <Container className="flex max-w-5xl flex-wrap items-center justify-between gap-3 py-3">
-            <p className="text-[15px] font-medium">{HUB_TYPE_BANDEAU_TEXTE}</p>
+            <p x>{HUB_TYPE_BANDEAU_TEXTE}</p>
             <a
               href={HUB_TYPE_BANDEAU_HREF}
-              className="text-mocha-fg inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-4"
+              className={`text-mocha-fg inline-flex min-h-12 items-center ${T_BOUTON} font-semibold underline underline-offset-4`}
             >
               {HUB_TYPE_BANDEAU_LIEN} <span aria-hidden="true">&nbsp;→</span>
             </a>
@@ -122,11 +122,11 @@ export function PageHubType({
           <Container className="max-w-5xl">
             <h2
               id="hub-type-carte-titre"
-              className="text-fg text-[clamp(20px,2.6vw,26px)] font-semibold tracking-tight"
+              className={`text-fg ${T_H2} font-semibold tracking-tight`}
             >
               {HUB_TYPE_CARTE_TITRE}
             </h2>
-            <p className="text-fg-soft mt-1 text-[15px]">{HUB_TYPE_CARTE_AIDE}</p>
+            <p className={`text-fg-soft mt-1 ${T_PETIT}`}>{HUB_TYPE_CARTE_AIDE}</p>
             <div className="mt-5">
               <CarteFrance
                 fiches={fichesCarte}
@@ -136,11 +136,11 @@ export function PageHubType({
                 hrefFiche={(slug) => `/fr/equipe/${slug}`}
               />
             </div>
-            <p className="text-fg mt-5 flex flex-wrap items-center gap-3 text-[15px]">
+            <p className={`text-fg mt-5 flex flex-wrap items-center gap-3 ${T_PETIT}`}>
               {HUB_TYPE_PERSONNE_PRES}
               <a
                 href={appel}
-                className="text-terracotta inline-flex min-h-11 items-center font-semibold underline"
+                className={`text-terracotta inline-flex min-h-12 items-center ${T_BOUTON} font-semibold underline`}
               >
                 {bouton}
               </a>
@@ -153,7 +153,7 @@ export function PageHubType({
         <Container className="max-w-6xl">
           <h2
             id="hub-type-liste-titre"
-            className="text-fg border-l-8 pl-4 text-[clamp(20px,2.6vw,26px)] font-semibold tracking-tight"
+            className={`text-fg border-l-8 pl-4 ${T_H2} font-semibold tracking-tight`}
             style={{ borderColor: couleur }}
           >
             {HUB_TYPE_LISTE_TITRE}
@@ -177,11 +177,13 @@ export function PageHubType({
           <div className="rounded-3xl bg-[var(--color-pep-peche)] p-6 sm:p-10">
             <h2
               id="hub-type-appel-titre"
-              className="text-fg text-[clamp(20px,2.6vw,26px)] font-semibold tracking-tight"
+              className={`text-fg ${T_H2} font-semibold tracking-tight`}
             >
               {HUB_TYPE_APPEL_TITRE}
             </h2>
-            <p className="text-fg mt-3 text-base">{HUB_TYPE_APPEL_TEXTE}</p>
+            <p className={`text-fg mt-3 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
+              {HUB_TYPE_APPEL_TEXTE}
+            </p>
             <p className="mt-5">
               <a href={appel} className={BOUTON}>
                 {bouton} <span aria-hidden="true">→</span>
@@ -191,7 +193,7 @@ export function PageHubType({
               {HUB_TYPE_ETAPES.map((etape, i) => (
                 <li
                   key={etape}
-                  className="bg-paper text-fg flex items-center gap-3 rounded-2xl p-3 text-[15px]"
+                  className={`bg-paper text-fg flex items-center gap-3 rounded-2xl p-3 ${T_PETIT}`}
                 >
                   <span
                     aria-hidden="true"
@@ -210,10 +212,7 @@ export function PageHubType({
       {type.faq.length > 0 ? (
         <section className="py-8 sm:py-10" aria-labelledby="hub-type-faq-titre">
           <Container className="max-w-3xl">
-            <h2
-              id="hub-type-faq-titre"
-              className="text-fg text-[clamp(20px,2.6vw,26px)] font-semibold tracking-tight"
-            >
+            <h2 id="hub-type-faq-titre" className={`text-fg ${T_H2} font-semibold tracking-tight`}>
               {HUB_TYPE_FAQ_TITRE}
             </h2>
             <div className="mt-5 grid gap-3">
@@ -226,11 +225,14 @@ export function PageHubType({
                 >
                   <summary
                     data-faq-q
-                    className="text-fg min-h-11 cursor-pointer text-base font-semibold"
+                    className={`text-fg min-h-12 cursor-pointer ${T_CORPS} font-semibold`}
                   >
                     {qr.question}
                   </summary>
-                  <p data-faq-a className="text-fg-soft mt-2 text-base leading-normal">
+                  <p
+                    data-faq-a
+                    className={`text-fg-soft mt-2 max-w-[68ch] ${T_CORPS} leading-[1.6]`}
+                  >
                     {qr.reponse}
                   </p>
                 </details>
@@ -241,7 +243,7 @@ export function PageHubType({
       ) : null}
 
       <Container className="max-w-3xl pb-8">
-        <p className="text-fg-soft text-xs leading-relaxed">{HUB_STATUT_LIGNE}</p>
+        <p className={`text-fg-soft ${T_PETIT} leading-relaxed`}>{HUB_STATUT_LIGNE}</p>
       </Container>
     </div>
   );
