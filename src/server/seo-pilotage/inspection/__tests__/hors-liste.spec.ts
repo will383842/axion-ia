@@ -8,7 +8,7 @@ import {
   type CandidatHorsListe,
   type DepsHorsListe,
 } from "../hors-liste";
-import type { MagasinQuota } from "../quota";
+import { cleQuota, jourPacifique, type MagasinQuota } from "../quota";
 import type { ResultatInspection } from "../rotation";
 
 const MAINTENANT = new Date("2026-12-08T07:00:00Z");
@@ -352,9 +352,9 @@ describe("passage", () => {
     const p = prismaFactice([]);
     p.definir([cand(1), cand(2)]);
     const m = magasin();
-    await m.reserver("gsc:inspection:quota:2026-12-08", "rotation", 1400, 1400, 2000);
-    await m.reserver("gsc:inspection:quota:2026-12-08", "suivi", 200, 200, 2000);
-    await m.reserver("gsc:inspection:quota:2026-12-08", "manuel", 400, 400, 2000);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "rotation", 1400, 1400, 2000);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "suivi", 200, 200, 2000);
+    await m.reserver(cleQuota(jourPacifique(MAINTENANT)), "manuel", 400, 400, 2000);
     const d = deps(p, { magasinQuota: m });
     expect(await tacheInspectionHorsListe(d)).toMatchObject({
       issue: "fait",
