@@ -44,12 +44,7 @@ export default async function PageFondateurAdmin({ params, searchParams }: PageP
   return (
     <AdminPageShell>
       <AdminPageHeader title="Page fondateur" />
-      <ReglageFondateur
-        peutEcrire
-        retour={ici}
-        erreur={sp.erreur}
-        enregistre={sp.ok === "1"}
-      />
+      <ReglageFondateur peutEcrire retour={ici} erreur={sp.erreur} enregistre={sp.ok === "1"} />
     </AdminPageShell>
   );
 }
