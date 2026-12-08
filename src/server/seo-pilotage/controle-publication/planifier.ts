@@ -50,6 +50,8 @@ export function typeDepuisUrl(url: string): TypePublication | null {
       return "actualite";
     case "connaissances":
       return "connaissance";
+    case "guides":
+      return "guide";
     case "faq":
       return "qr";
     case "equipe":
