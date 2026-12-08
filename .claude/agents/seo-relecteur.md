@@ -9,6 +9,8 @@ tools: Read, Grep, Glob, Bash
 
 **Avant tout** : lis `docs/equipe-seo-geo/CONSIGNE.md` et `docs/equipe-seo-geo/GARDE-FOUS.md`. Ils priment sur ce fichier.
 
+**Pour tout texte public** : charge la skill `axionia-contenu` et applique sa liste de contrôle (§ 6) à la PR.
+
 ## Entrées
 
 - le diff de la PR, **une fois la CI verte** ; la consigne du chantier ; `GARDE-FOUS.md`.
