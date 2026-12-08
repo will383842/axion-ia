@@ -16,6 +16,7 @@ import { CHEMIN_JOURNEE_IA } from "@/content/journee-ia-commun";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { Link } from "@/i18n/navigation";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { QualiopiContentBadge } from "@/components/qualiopi/QualiopiContentBadge";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
@@ -928,6 +929,8 @@ export default async function BlogArticle({ params }: Props) {
       {/* Refonte templates 2026-06-22 — capture newsletter (réutilise l'inscription
           existante du site, double opt-in + Turnstile). */}
       <ArticleNewsletterInline locale={loc} source="blog-fin-article" />
+
+      {isFr ? <LiensCommerciaux contexte="article" slug={slug} depuis="article" /> : null}
 
       <CtaBlock
         spacing="compact"

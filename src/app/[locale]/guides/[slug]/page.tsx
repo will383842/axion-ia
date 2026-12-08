@@ -27,6 +27,7 @@ import { Cta } from "@/components/marketing/Cta";
 import { InfographiesDeLaPage } from "@/components/epingles/InfographiesDeLaPage";
 import { CtaBlock } from "@/components/sections/CtaBlock";
 import { JsonLd } from "@/components/marketing/JsonLd";
+import { LiensCommerciaux } from "@/components/sections/LiensCommerciaux";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { AnswerCard } from "@/components/marketing/AnswerCard";
 import { AuthorByline } from "@/components/knowledge/public/AuthorByline";
@@ -476,6 +477,8 @@ export default async function GuidePiliersPage({ params }: Props) {
       <ArticleNewsletterInline locale="fr" source="guides-fin-article" />
 
       <InfographiesDeLaPage chemin={`/fr/guides/${slug}`} locale={locale} />
+
+      <LiensCommerciaux contexte="guide" slug={slug} depuis="guide" />
 
       <CtaBlock
         title="Besoin d'un accompagnement opérationnel ?"
