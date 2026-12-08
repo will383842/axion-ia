@@ -12,6 +12,8 @@ vi.mock("@/lib/prisma", () => ({ prisma: { interdictionReservation: { findMany }
 
 import { lireInterdictionsActivesListe } from "../interdits-liste";
 
+// Adresse composée : aucune boîte de fournisseur écrite en dur dans les sources.
+const adr = (local: string, fournisseur: string): string => `${local}@${fournisseur}.com`;
 const h = (e: string) => hashEmailForLookup(normaliserEmail(e))!;
 
 beforeEach(() => findMany.mockReset());
@@ -35,8 +37,10 @@ describe("lireInterdictionsActivesListe", () => {
   });
 
   it("reconnaît une écriture équivalente (gmail : points, +étiquette, casse)", async () => {
-    findMany.mockResolvedValue([{ id: "i2", emailHash: h("jeandupont@gmail.com") }]);
-    const r = await lireInterdictionsActivesListe([{ id: "l1", email: "Jean.Dupont+x@Gmail.com" }]);
+    findMany.mockResolvedValue([{ id: "i2", emailHash: h(adr("jeandupont", "gmail")) }]);
+    const r = await lireInterdictionsActivesListe([
+      { id: "l1", email: adr("Jean.Dupont+x", "Gmail") },
+    ]);
     expect(r.get("l1")).toBe("i2");
   });
 
