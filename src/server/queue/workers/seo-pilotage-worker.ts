@@ -98,6 +98,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V4-2 : suivi des corrections à 7 et 28 jours (mesure seule, 0 $ d'IA), À LA FIN (un ancien worker
   // l'ignore : tâche inconnue). Éteint par `SEO_SUIVI_CORRECTIONS_ENABLED`.
   "suivi-corrections",
+  // V2-4 : inventaire des adresses connues de Google, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_INVENTAIRE_ENABLED`. Aucune forme de job existante n'est modifiée.
+  "inventaire-urls",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -532,6 +535,22 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une adresse.
       console.log(
         `[seo-pilotage-worker] suivi-corrections (${mode}) : ${b.suivies} suivie(s), ${b.j7} relevé(s) J+7, ${b.corrigees} corrigée(s), ${b.aRevoir} à revoir`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "inventaire-urls") {
+      // Interrupteur propre `SEO_INVENTAIRE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { inventaireActif, tacheInventaireUrls } =
+        await import("@/server/seo-pilotage/inventaire");
+      if (!inventaireActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheInventaireUrls({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] inventaire-urls sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] inventaire-urls (${mode}) : ${b.total} adresse(s), ${b.creees} nouvelle(s), ${b.reclassees} reclassée(s)`,
       );
       return { issue: "fait", tache };
     }

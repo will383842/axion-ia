@@ -72,3 +72,5 @@ export const PATTERN_SEO_COHERENCE_PLAN = "12 2,3,4,5,6 * * *";
 export const PATTERN_SEO_BATTEMENT = "23 * * * *";
 /** Suivi des corrections à 7 et 28 jours (V2-2) : le mardi, 08 h 37 à Paris, hebdomadaire ; jamais sur la minute 0. Éteint par `SEO_SUIVI_CORRECTIONS_ENABLED`. */
 export const PATTERN_SEO_SUIVI_CORRECTIONS = "37 8 * * 2";
+/** Inventaire des adresses connues de Google (V2-4) : tous les jours à 06 h 52 à Paris, après l'ingestion de 06 h 37 ; jamais sur la minute 0. Éteint par `SEO_INVENTAIRE_ENABLED`. */
+export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";

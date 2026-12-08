@@ -128,6 +128,6 @@ describe("V4-2 tâche branchée", () => {
     const p = readFileSync("src/server/seo-pilotage/planification.ts", "utf8");
     expect(p).toContain('PATTERN_SEO_SUIVI_CORRECTIONS = "37 8 * * 2"');
     const w = readFileSync("src/server/queue/workers/seo-pilotage-worker.ts", "utf8");
-    expect(w).toMatch(/"battement",[\s\S]*"suivi-corrections",\n\] as const/);
+    expect(w).toMatch(/"battement",[\s\S]*"suivi-corrections",[\s\S]*\] as const/);
   });
 });

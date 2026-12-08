@@ -40,6 +40,7 @@ function prismaVide(surcharges: Record<string, unknown> = {}) {
     geoPanelReponse: vide,
     robotIaJour: vide,
     bingPageSemaine: vide,
+    rendezVousArrivee: vide,
     ...surcharges,
   };
 }
@@ -282,5 +283,37 @@ describe("dossier complet (lot 29)", () => {
     expect(Buffer.byteLength(json)).toBeLessThanOrEqual(TAILLE_MAX_DOSSIER);
     expect(json).not.toMatch(/@/);
     expect(json).not.toMatch(/06 12 34 56 78/);
+  });
+});
+
+describe("dossier : section objectifs (G14)", () => {
+  it("sans source lisible : « indisponible », jamais six lignes à zéro", async () => {
+    const d = (await construireDossier(prismaVide() as never, "2026-S50", NOW)) as unknown as {
+      objectifs: unknown;
+      sources: Record<string, string>;
+    };
+    expect(d.objectifs).toBe("indisponible");
+    expect(d.sources["objectifs"]).toBe("indisponible");
+  });
+
+  it("avec des clics : valeurs, feux et tendance par objectif", async () => {
+    const p = prismaVide({
+      gscPageJour: {
+        findMany: vi.fn().mockResolvedValue([]),
+        groupBy: vi.fn().mockResolvedValue([]),
+        aggregate: vi
+          .fn()
+          .mockResolvedValue({ _sum: { clics: 100, impressions: 2000, positionSum: 20000 } }),
+      },
+    });
+    const d = (await construireDossier(p as never, "2026-S50", NOW)) as unknown as {
+      objectifs: { objectifs: Array<{ cle: string; actuelle: number | null; feu: string }> };
+      sources: Record<string, string>;
+    };
+    expect(d.sources["objectifs"]).toBe("ok");
+    const clics = d.objectifs.objectifs.find((o) => o.cle === "clics");
+    expect(clics?.actuelle).toBe(100);
+    expect(d.objectifs.objectifs).toHaveLength(6);
+    expect(d.objectifs.objectifs.find((o) => o.cle === "prospects")?.actuelle).toBeNull();
   });
 });

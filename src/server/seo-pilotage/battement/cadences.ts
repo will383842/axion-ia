@@ -47,6 +47,7 @@ export const CADENCES_MS: Readonly<Record<string, number>> = {
   "tendances-indexation": 7 * 24 * H,
   alertes: 6 * H,
   "suivi-corrections": 7 * 24 * H,
+  "inventaire-urls": 24 * H,
 };
 
 export const CLE_PASSAGES = "seo:passages";
