@@ -15,8 +15,9 @@ export function identiteCarteDe(d: IdentiteCarte): IdentiteCarte {
   return { prenom: d.prenom, nom: d.nom, telephone: d.telephone, email: d.email };
 }
 
-export type FormatCarte = "imprimeur" | "planche";
-export const FORMATS_CARTE: readonly FormatCarte[] = ["imprimeur", "planche"];
+/** `recto` et `verso` : un fichier d'une page chacun ; `complet` : deux pages (recto puis verso). */
+export type FormatCarte = "recto" | "verso" | "complet";
+export const FORMATS_CARTE: readonly FormatCarte[] = ["recto", "verso", "complet"];
 
 /** « 06 12 34 56 78 » ; « +33 6 12 34 56 78 » ; autre : tel quel, épuré. Vide → `null`. */
 export function formaterTelephone(brut: string | null | undefined): string | null {

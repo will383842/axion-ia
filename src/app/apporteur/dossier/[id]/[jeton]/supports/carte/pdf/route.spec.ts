@@ -33,7 +33,7 @@ vi.mock("@/features/apporteurs-reseau/carte-visite-pdf", async () => {
   >("@/features/apporteurs-reseau/carte-visite-pdf");
   return {
     ...reel,
-    rendreCartePdf: vi.fn(async (modele: unknown, format: "imprimeur" | "planche") => {
+    rendreCartePdf: vi.fn(async (modele: unknown, format: "recto" | "verso" | "complet") => {
       h.modeles.push(modele);
       return reel.rendreCartePdf(modele as never, format);
     }),
@@ -45,7 +45,7 @@ import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
-const appel = (q = "format=imprimeur", id = ID) =>
+const appel = (q = "format=recto", id = ID) =>
   GET(new Request(`https://axion-ia.com/x?${q}`), {
     params: Promise.resolve({ id, jeton: "jeton-valide" }),
   });
@@ -68,27 +68,26 @@ beforeEach(() => {
 });
 
 describe("la carte de visite en PDF", () => {
-  it.each(["imprimeur", "planche"])(
-    "apporteur signé, format %s : PDF privé, non indexé, nom neutre",
-    async (f) => {
-      const r = await appel(`format=${f}`);
-      expect(r.status).toBe(200);
-      expect(r.headers.get("content-type")).toBe("application/pdf");
-      expect(r.headers.get("content-disposition")).toBe(
-        `inline; filename="${f === "planche" ? "carte-visite-axion-ia-com-planche-a4.pdf" : "carte-visite-axion-ia-com-imprimeur.pdf"}"`,
-      );
-      expect(r.headers.get("cache-control")).toBe("private, no-store");
-      expect(r.headers.get("x-robots-tag")).toContain("noindex");
-      expect(r.headers.get("referrer-policy")).toBe("same-origin");
-      expect(
-        Buffer.from(await r.arrayBuffer())
-          .subarray(0, 5)
-          .toString(),
-      ).toBe("%PDF-");
-    },
-  );
+  it.each([
+    ["recto", "carte-visite-axion-ia-com-recto.pdf"],
+    ["verso", "carte-visite-axion-ia-com-verso.pdf"],
+    ["complet", "carte-visite-axion-ia-com-recto-verso.pdf"],
+  ])("apporteur signé, format %s : PDF privé, non indexé, nom neutre", async (f, nom) => {
+    const r = await appel(`format=${f}`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("application/pdf");
+    expect(r.headers.get("content-disposition")).toBe(`inline; filename="${nom}"`);
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(r.headers.get("x-robots-tag")).toContain("noindex");
+    expect(r.headers.get("referrer-policy")).toBe("same-origin");
+    expect(
+      Buffer.from(await r.arrayBuffer())
+        .subarray(0, 5)
+        .toString(),
+    ).toBe("%PDF-");
+  });
   it("dl=1 : téléchargement", async () => {
-    expect((await appel("format=imprimeur&dl=1")).headers.get("content-disposition")).toMatch(
+    expect((await appel("format=recto&dl=1")).headers.get("content-disposition")).toMatch(
       /^attachment/,
     );
   });
@@ -106,21 +105,23 @@ describe("la carte de visite en PDF", () => {
     expect(r.headers.get("cache-control")).toBe("private, no-store");
   });
   it("404 neutre : dossier d'exemple, format inconnu ou absent", async () => {
-    expect((await appel("format=imprimeur", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    expect((await appel("format=recto", ID_DOSSIER_EXEMPLE)).status).toBe(404);
     expect((await appel("format=autre")).status).toBe(404);
+    expect((await appel("format=planche")).status).toBe(404);
+    expect((await appel("format=imprimeur")).status).toBe(404);
     expect((await appel("")).status).toBe(404);
   });
   it("accord : choisi dans l'onglet si la page ne dit rien", async () => {
-    await appel("format=imprimeur&accord=f");
+    await appel("format=recto&accord=f");
     expect((h.modeles[0] as { mention: string }).mention).toBe(
       "Apporteuse d'affaires indépendante",
     );
-    await appel("format=imprimeur&accord=zz");
+    await appel("format=recto&accord=zz");
     expect((h.modeles[1] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
   });
   it("accord « m » de la page : `accord=f` est ignoré", async () => {
     h.contexte.accordPage = "m";
-    await appel("format=imprimeur&accord=f");
+    await appel("format=recto&accord=f");
     expect((h.modeles[0] as { mention: string }).mention).toBe("Apporteur d'affaires indépendant");
   });
   it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {

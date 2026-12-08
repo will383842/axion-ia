@@ -22,6 +22,7 @@ export const LIBELLE_QR = {
 } as const;
 
 export const NOMS_FICHIERS_CARTE = {
-  imprimeur: "carte-visite-axion-ia-com-imprimeur.pdf",
-  planche: "carte-visite-axion-ia-com-planche-a4.pdf",
+  recto: "carte-visite-axion-ia-com-recto.pdf",
+  verso: "carte-visite-axion-ia-com-verso.pdf",
+  complet: "carte-visite-axion-ia-com-recto-verso.pdf",
 } as const;

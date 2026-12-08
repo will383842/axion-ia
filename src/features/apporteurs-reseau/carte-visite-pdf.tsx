@@ -1,16 +1,14 @@
-// La CARTE DE VISITE d'un apporteur en vrai PDF : deux pages (recto, verso), en deux formats.
-// Module SERVEUR, appelé seulement par la route `supports/carte/pdf` ; jamais importé par une page ni un composant
-// client. Il ne lit ni la base ni le dossier : tout vient du `ModeleCarte` (pur). QR VECTORIEL, logo en chemins.
-//
-// Géométrie (mm) : carte 85 × 55 + fond perdu 3 → face de 91 × 61 ; zone de sécurité 4,5 mm.
-//  · « imprimeur » : 2 pages de 91 × 61, SANS traits de coupe (ils tomberaient dans le fond perdu).
-//  · « planche » : 2 pages A4, 10 cartes jointives (2 × 5), zone utile x 20→190, y 11→286, traits de coupe dans
-//    les marges seulement ; le fond perdu est rogné côté jointif. Planche symétrique : le verso s'aligne.
+// La CARTE DE VISITE d'un apporteur en vrai PDF, UNE SEULE carte, en trois fichiers :
+// `recto` (1 page), `verso` (1 page), `complet` (2 pages). Module SERVEUR, appelé seulement par la route
+// `supports/carte/pdf`. Il ne lit ni la base ni le dossier : tout vient du `ModeleCarte` (pur).
+// Qualité d'impression : tout est VECTORIEL (texte en polices incorporées, logo en chemins, QR en rectangles,
+// jamais d'image matricielle). Géométrie (mm) : carte 85 × 55 + fond perdu 3 → page de 91 × 61, le fond déborde
+// jusqu'au bord de la page ; zone de sécurité 4,5 mm pour tout texte et le QR ; AUCUN trait de coupe.
+// Limite connue : react-pdf sort du RVB ; la conversion en CMJN est faite par l'imprimeur.
 
 import {
   Defs,
   Document,
-  Line,
   LinearGradient,
   Page,
   Path,
@@ -35,14 +33,11 @@ const mm = (v: number): number => v * PT;
 
 const CARTE = { l: 85, h: 55, fp: 3, sur: 4.5 } as const;
 const FACE = { l: CARTE.l + 2 * CARTE.fp, h: CARTE.h + 2 * CARTE.fp } as const; // 91 × 61
-const A4 = { l: 210, h: 297 } as const;
-const GRILLE = { x: 20, y: 11, colonnes: 2, lignes: 5 } as const;
 
 const F = { serif: "Fraunces", sans: "Manrope" } as const;
 
-/** Les tailles de page, en points. */
-export const TAILLE_IMPRIMEUR: [number, number] = [mm(FACE.l), mm(FACE.h)];
-export const TAILLE_PLANCHE: [number, number] = [mm(A4.l), mm(A4.h)];
+/** La taille de page (91 × 61 mm), en points. */
+export const TAILLE_PAGE: [number, number] = [mm(FACE.l), mm(FACE.h)];
 
 type Face = "recto" | "verso";
 
@@ -62,11 +57,11 @@ function Logo({ variante, largeur }: { variante: "blanc" | "couleur"; largeur: n
   );
 }
 
-/** QR vectoriel : modules sombres fusionnés par plages d'une ligne, zone calme de 3 modules. */
+/** QR vectoriel : modules sombres fusionnés par plages d'une ligne, zone de silence de 4 modules, correction M. */
 function CodeQr({ url, cote, couleur }: { url: string; cote: number; couleur: string }) {
   const qr = QRCode.create(url, { errorCorrectionLevel: "M" });
   const n = qr.modules.size;
-  const calme = 3;
+  const calme = 4;
   const total = n + 2 * calme;
   const rects: { x: number; y: number; w: number }[] = [];
   for (let y = 0; y < n; y++) {
@@ -247,64 +242,6 @@ function FaceCarte({ m, face }: { m: ModeleCarte; face: Face }) {
   return face === "recto" ? <Recto m={m} /> : <Verso m={m} />;
 }
 
-/** Une carte de la planche : la face complète, rognée côté jointif (le fond perdu reste aux bords extérieurs). */
-function CellulePlanche({ m, face, c, r }: { m: ModeleCarte; face: Face; c: number; r: number }) {
-  const g = c === 0 ? CARTE.fp : 0;
-  const d = c === GRILLE.colonnes - 1 ? CARTE.fp : 0;
-  const h = r === 0 ? CARTE.fp : 0;
-  const b = r === GRILLE.lignes - 1 ? CARTE.fp : 0;
-  const x = GRILLE.x + c * CARTE.l - g;
-  const y = GRILLE.y + r * CARTE.h - h;
-  return (
-    <View
-      style={{
-        position: "absolute",
-        left: mm(x),
-        top: mm(y),
-        width: mm(CARTE.l + g + d),
-        height: mm(CARTE.h + h + b),
-        overflow: "hidden",
-      }}
-    >
-      <View style={{ position: "absolute", left: -mm(CARTE.fp - g), top: -mm(CARTE.fp - h) }}>
-        <FaceCarte m={m} face={face} />
-      </View>
-    </View>
-  );
-}
-
-/** Traits de coupe : dans les marges seulement, jamais sur le fond perdu. */
-function TraitsDeCoupe() {
-  const W = mm(A4.l);
-  const H = mm(A4.h);
-  const xs = Array.from({ length: GRILLE.colonnes + 1 }, (_, i) => mm(GRILLE.x + i * CARTE.l));
-  const ys = Array.from({ length: GRILLE.lignes + 1 }, (_, i) => mm(GRILLE.y + i * CARTE.h));
-  const haut = [mm(3), mm(GRILLE.y - CARTE.fp - 1.5)] as const;
-  const bas = [mm(GRILLE.y + GRILLE.lignes * CARTE.h + CARTE.fp + 1.5), mm(A4.h - 3)] as const;
-  const gauche = [mm(3), mm(GRILLE.x - CARTE.fp - 1.5)] as const;
-  const droite = [mm(GRILLE.x + GRILLE.colonnes * CARTE.l + CARTE.fp + 1.5), mm(A4.l - 3)] as const;
-  const t = { stroke: "#000000", strokeWidth: 0.4 };
-  return (
-    <Svg
-      viewBox={`0 0 ${W} ${H}`}
-      style={{ position: "absolute", left: 0, top: 0, width: W, height: H - 1 }}
-    >
-      {xs.map((x, i) => (
-        <Line key={`h${i}`} x1={x} y1={haut[0]} x2={x} y2={haut[1]} {...t} />
-      ))}
-      {xs.map((x, i) => (
-        <Line key={`b${i}`} x1={x} y1={bas[0]} x2={x} y2={bas[1]} {...t} />
-      ))}
-      {ys.map((y, i) => (
-        <Line key={`g${i}`} x1={gauche[0]} y1={y} x2={gauche[1]} y2={y} {...t} />
-      ))}
-      {ys.map((y, i) => (
-        <Line key={`d${i}`} x1={droite[0]} y1={y} x2={droite[1]} y2={y} {...t} />
-      ))}
-    </Svg>
-  );
-}
-
 /** Métadonnées neutres : ni sujet, ni mots-clés, rien de la personne. */
 const META = {
   title: LIBELLES_CARTE.titrePdf,
@@ -312,11 +249,17 @@ const META = {
   creator: LIBELLES_CARTE.auteurPdf,
 } as const;
 
-export function DocumentImprimeur({ modele }: { modele: ModeleCarte }) {
+const FACES: Record<FormatCarte, readonly Face[]> = {
+  recto: ["recto"],
+  verso: ["verso"],
+  complet: ["recto", "verso"],
+};
+
+export function DocumentCarte({ modele, format }: { modele: ModeleCarte; format: FormatCarte }) {
   return (
     <Document {...META}>
-      {(["recto", "verso"] as const).map((face) => (
-        <Page key={face} size={TAILLE_IMPRIMEUR} style={{ padding: 0 }}>
+      {FACES[format].map((face) => (
+        <Page key={face} size={TAILLE_PAGE} style={{ padding: 0 }}>
           <FaceCarte m={modele} face={face} />
         </Page>
       ))}
@@ -324,31 +267,8 @@ export function DocumentImprimeur({ modele }: { modele: ModeleCarte }) {
   );
 }
 
-export function DocumentPlanche({ modele }: { modele: ModeleCarte }) {
-  return (
-    <Document {...META}>
-      {(["recto", "verso"] as const).map((face) => (
-        <Page key={face} size={TAILLE_PLANCHE} style={{ padding: 0, backgroundColor: "#ffffff" }}>
-          {Array.from({ length: GRILLE.lignes }, (_, r) =>
-            Array.from({ length: GRILLE.colonnes }, (_, c) => (
-              <CellulePlanche key={`${r}-${c}`} m={modele} face={face} c={c} r={r} />
-            )),
-          )}
-          <TraitsDeCoupe />
-        </Page>
-      ))}
-    </Document>
-  );
-}
-
 export async function rendreCartePdf(modele: ModeleCarte, format: FormatCarte): Promise<Buffer> {
-  return enBuffer(
-    format === "imprimeur" ? (
-      <DocumentImprimeur modele={modele} />
-    ) : (
-      <DocumentPlanche modele={modele} />
-    ),
-  );
+  return enBuffer(<DocumentCarte modele={modele} format={format} />);
 }
 
 /** Réponse PDF : privée, non indexée, nom de fichier neutre. `dl=1` force l'enregistrement. */
