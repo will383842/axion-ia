@@ -43,7 +43,9 @@ describe("une seule colonne d'actions", () => {
     }
     // L'effacement définitif : super_admin seulement, derrière une confirmation à saisir.
     expect(menu).toContain("peutEffacer");
-    expect(menu).toContain('requireTypeToConfirm="EFFACER"');
+    // Motif + mot EFFACER exigés, comme sur la liste des messages (gardes serveur déjà sur main).
+    expect(menu).toContain("MOT_CONFIRMATION");
+    expect(menu).toContain('fd.set("motif", motif)');
   });
 
   it("la hauteur d'une ligne est fixe (CLS 0) et 50 lignes par page", () => {

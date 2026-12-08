@@ -24,7 +24,13 @@ import {
   restoreSubmissionAction,
 } from "@/features/admin-submissions/reply-actions";
 import { eraseSubmissionAction } from "@/features/admin-submissions/actions";
-import { AdminConfirmDialog } from "@/components/admin/ui/AdminConfirmDialog";
+import {
+  DETAIL_AUTRE_MIN,
+  LIBELLE_MOTIF,
+  MOTIFS_EFFACEMENT,
+  MOT_CONFIRMATION,
+  type MotifEffacement,
+} from "@/features/admin-submissions/motifs-effacement";
 
 interface Props {
   readonly id: string;
@@ -74,26 +80,47 @@ export function MenuLigneCandidat({
   const [enCours, startTransition] = useTransition();
   const [erreur, setErreur] = useState<string | null>(null);
   const [effacer, setEffacer] = useState(false);
+  const [motif, setMotif] = useState<MotifEffacement>("test");
+  const [detail, setDetail] = useState("");
+  const [mot, setMot] = useState("");
 
   function lancer(geste: () => Promise<unknown>): void {
     setErreur(null);
     startTransition(async () => {
       const res = await geste();
       if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
+        // Refus de la garde serveur (dossier ouvert, candidat retenu) : on le lit tel quel.
         const m = (res as { message?: unknown }).message;
         setErreur(typeof m === "string" ? m : "Le geste a échoué. Rien n'a été changé.");
+      } else if (res && typeof res === "object") {
+        // Succès avec une consigne à lire (échange Calendly prévu à décommander).
+        const av = (res as { avertissement?: unknown }).avertissement;
+        if (typeof av === "string" && av) setErreur(av);
       }
       router.refresh();
     });
   }
 
-  async function effacerPourDeBon(): Promise<void> {
-    const fd = new FormData();
-    fd.set("id", id);
-    fd.set("reason", "Suppression définitive depuis la corbeille (console admin).");
-    const res = await eraseSubmissionAction({ ok: true }, fd);
-    if (!res.ok) setErreur(res.error);
-    router.refresh();
+  function effacerPourDeBon(): void {
+    setErreur(null);
+    if (motif === "autre" && detail.trim().length < DETAIL_AUTRE_MIN) {
+      setErreur(`Motif « Autre » : précisez-le (${DETAIL_AUTRE_MIN} caractères au moins).`);
+      return;
+    }
+    startTransition(async () => {
+      const fd = new FormData();
+      fd.set("id", id);
+      fd.set("motif", motif);
+      if (detail.trim()) fd.set("reason", detail.trim());
+      fd.set("mot", mot);
+      const res = await eraseSubmissionAction({ ok: true }, fd);
+      if (!res.ok) {
+        // Le refus du serveur (dossier ouvert, retenu, mot faux) s'affiche tel quel.
+        setErreur(res.error);
+        return;
+      }
+      router.refresh();
+    });
   }
 
   const message = erreur ? (
@@ -121,21 +148,58 @@ export function MenuLigneCandidat({
             <button
               type="button"
               disabled={enCours}
-              onClick={() => setEffacer(true)}
+              onClick={() => setEffacer((v) => !v)}
               className="admin-button-ghost admin-button-ghost-danger"
             >
               Supprimer définitivement…
             </button>
-            <AdminConfirmDialog
-              open={effacer}
-              onOpenChange={setEffacer}
-              title={`Supprimer définitivement ${nom} ?`}
-              description="La fiche et ses données sont effacées pour de bon (RGPD). Cela ne peut pas être annulé."
-              destructive
-              confirmLabel="Supprimer définitivement"
-              requireTypeToConfirm="EFFACER"
-              onConfirm={effacerPourDeBon}
-            />
+            {effacer ? (
+              <div className="flex flex-col items-end gap-[var(--space-admin-1)]">
+                <label className="admin-meta-small" htmlFor={`motif-${id}`}>
+                  Motif de l&apos;effacement de {nom}
+                </label>
+                <select
+                  id={`motif-${id}`}
+                  className="admin-input"
+                  value={motif}
+                  onChange={(e) => setMotif(e.target.value as MotifEffacement)}
+                >
+                  {MOTIFS_EFFACEMENT.map((m) => (
+                    <option key={m} value={m}>
+                      {LIBELLE_MOTIF[m]}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  className="admin-input"
+                  aria-label={
+                    motif === "autre" ? "Détail du motif (obligatoire)" : "Détail du motif"
+                  }
+                  placeholder={motif === "autre" ? "Détail (obligatoire)" : "Détail (facultatif)"}
+                  maxLength={500}
+                  value={detail}
+                  onChange={(e) => setDetail(e.target.value)}
+                />
+                <input
+                  type="text"
+                  className="admin-input"
+                  aria-label={`Tapez ${MOT_CONFIRMATION} pour confirmer`}
+                  placeholder={`Tapez ${MOT_CONFIRMATION}`}
+                  value={mot}
+                  onChange={(e) => setMot(e.target.value)}
+                />
+                <button
+                  type="button"
+                  disabled={enCours || mot.trim() !== MOT_CONFIRMATION}
+                  onClick={effacerPourDeBon}
+                  className="admin-button-refuse admin-button-sm"
+                  title="Suppression RGPD irréversible"
+                >
+                  Confirmer l&apos;effacement
+                </button>
+              </div>
+            ) : null}
           </>
         ) : null}
         {peutEffacer && dossierOuvert ? <LigneDossierOuvert /> : null}
