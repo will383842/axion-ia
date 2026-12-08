@@ -77,6 +77,7 @@ export const POSTES = [
   { cle: "panel_ia", libelle: "Panel de citations par les IA" },
   { cle: "pilotage", libelle: "Pilotage SEO (propositions)" },
   { cle: "equipe_maj", libelle: "Mises à jour d'articles (équipe)" },
+  { cle: "equipe_fiches", libelle: "Fiches des collaborateurs (équipe)" },
   { cle: "generation", libelle: "Génération de contenus" },
   { cle: "autres", libelle: "Autres" },
 ] as const;
@@ -101,7 +102,7 @@ export interface LigneFournisseur extends MontantsPeriodes {
 
 export interface DepensesJournal {
   readonly periodes: PeriodesDepenses;
-  /** Les 6 postes, toujours présents (0 = vraiment rien, la lecture a réussi). */
+  /** Les 7 postes, toujours présents (0 = vraiment rien, la lecture a réussi). */
   readonly postes: ReadonlyArray<LignePoste>;
   /** Σ des postes. Jamais recalculé ailleurs. */
   readonly total: MontantsPeriodes;
@@ -201,7 +202,8 @@ export async function lireDepensesJournal(
         WHEN cl."jobId" LIKE 'visio-%' THEN 'visio'
         WHEN j."inputPayload"->>'poste' = 'panel_ia' THEN 'panel_ia'
         WHEN j."idempotencyKey" LIKE 'porteur:pilotage:%' THEN 'pilotage'
-        WHEN j."idempotencyKey" LIKE 'porteur:equipe_maj:%' OR cl."role" = 'equipe_page' THEN 'equipe_maj'
+        WHEN j."idempotencyKey" LIKE 'porteur:equipe_maj:%' THEN 'equipe_maj'
+        WHEN cl."role" = 'equipe_page' THEN 'equipe_fiches'
         WHEN j."id" IS NOT NULL AND j."idempotencyKey" NOT LIKE 'porteur:%' THEN 'generation'
         ELSE 'autres'
       END AS poste,

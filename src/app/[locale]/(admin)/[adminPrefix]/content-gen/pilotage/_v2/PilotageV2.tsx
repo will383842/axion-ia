@@ -460,6 +460,8 @@ const RESULTATS: Readonly<Record<string, string>> = {
 };
 
 interface Props {
+  /** Dépenses réservées aux administrateurs : faux pour un éditeur. */
+  readonly voitLArgent?: boolean;
   readonly modele: ModelePilotage;
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
@@ -533,6 +535,7 @@ export function PilotageV2({
   audience,
   indexNowConfigure = false,
   iaBing = null,
+  voitLArgent = false,
   resultat,
   adminPrefix,
   onglet,
@@ -665,7 +668,7 @@ export function PilotageV2({
             <EnMesure lignes={decisions?.enMesure ?? null} />
           </Section>
           <Section id="sec-rapports" titre="Rapports de l'équipe">
-            <EquipeSeo />
+            <EquipeSeo voitLArgent={voitLArgent} />
           </Section>
         </div>
       ) : null}

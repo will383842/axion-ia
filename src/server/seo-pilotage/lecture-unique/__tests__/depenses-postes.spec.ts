@@ -22,7 +22,7 @@ const l = (
 });
 
 describe("assemblerDepensesJournal", () => {
-  it("zéro : aucune ligne = les 6 postes à 0, total 0 (la lecture a réussi)", () => {
+  it("zéro : aucune ligne = tous les postes à 0, total 0 (la lecture a réussi)", () => {
     const j = assemblerDepensesJournal([], P);
     expect(j.postes.map((p) => p.cle)).toEqual(POSTES.map((p) => p.cle));
     expect(j.total).toEqual({ sept: 0, semaine: 0, mois: 0 });
@@ -150,5 +150,18 @@ describe("formaterDollars", () => {
     expect(formaterDollars(12345)).toBe("1,23 $");
     expect(formaterDollars(12350)).toBe("1,24 $");
     expect(formaterDollars(1_000_000)).toBe("100,00 $");
+  });
+});
+
+describe("poste « fiches des collaborateurs »", () => {
+  it("existe à part : le coût des fiches ne se range plus sous « mises à jour d'articles »", () => {
+    const cles = POSTES.map((p) => p.cle);
+    expect(cles).toContain("equipe_fiches");
+    const j = assemblerDepensesJournal(
+      [l({ poste: "equipe_fiches", provider: "anthropic", sept: "5", semaine: "5", mois: "5" })],
+      P,
+    );
+    expect(j.postes.find((p) => p.cle === "equipe_fiches")?.mois).toBe(5);
+    expect(j.postes.find((p) => p.cle === "equipe_maj")?.mois).toBe(0);
   });
 });
