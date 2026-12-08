@@ -62,91 +62,104 @@ function Tache({ t }: { readonly t: LigneTache }) {
   );
 }
 
-export function Aujourdhui({ vue, base }: { readonly vue: VueAujourdhui; readonly base: string }) {
+export function Aujourdhui({
+  vue,
+  base,
+  listes = true,
+}: {
+  readonly vue: VueAujourdhui;
+  readonly base: string;
+  /** `false` : n'affiche que « fait » et « tâches » ; la liste d'actions est alors celle de SanteFeux. */
+  readonly listes?: boolean;
+}) {
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (
     <div className="space-y-6">
-      <p
-        role="status"
-        className={
-          vue.bilan === "probleme"
-            ? "text-base font-semibold text-[color:var(--color-admin-destructive)]"
-            : "text-base font-semibold"
-        }
-      >
-        {vue.bilan === "probleme" ? "⚠ " : ""}
-        {vue.phraseBilan}
-      </p>
-
-      <section aria-labelledby="auj-problemes" className="space-y-2">
-        <h2 id="auj-problemes" className="text-base font-semibold">
-          Ce qui ne va pas
-        </h2>
-        {vue.problemes.length === 0 ? (
-          <p className="text-sm">
-            {vue.nonVerifie.length === 0
-              ? "Rien à signaler."
-              : "Aucun problème repéré parmi ce qui a pu être vérifié."}
+      {listes ? (
+        <>
+          <p
+            role="status"
+            className={
+              vue.bilan === "probleme"
+                ? "text-base font-semibold text-[color:var(--color-admin-destructive)]"
+                : "text-base font-semibold"
+            }
+          >
+            {vue.bilan === "probleme" ? "⚠ " : ""}
+            {vue.phraseBilan}
           </p>
-        ) : (
-          <ul className="space-y-3">
-            {vue.problemes.map((p) => (
-              <li
-                key={p.id}
-                className="rounded border-2 border-[color:var(--color-admin-destructive)] p-3"
-              >
-                <p className="font-semibold text-[color:var(--color-admin-destructive)]">
-                  <span aria-hidden="true">⚠ </span>
-                  <span className="sr-only">Problème : </span>
-                  {p.titre}
-                </p>
-                <p className="text-sm">
-                  <strong>Quoi faire :</strong> {p.quoiFaire}
-                </p>
-                {p.lien ? (
-                  <Link href={href(p.lien.onglet)} className={LIEN}>
-                    {p.lien.texte}
-                  </Link>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {vue.nonVerifie.length > 0 ? (
-          <div className="text-sm text-[color:var(--color-admin-warning-fg)]">
-            <strong>Je n&apos;ai pas pu vérifier :</strong>
-            <ul className="list-disc pl-5">
-              {vue.nonVerifie.map((n) => (
-                <li key={n}>{n}</li>
-              ))}
-            </ul>
-            Ce n&apos;est pas un « tout va bien » : ces points sont simplement inconnus pour
-            l&apos;instant.
-          </div>
-        ) : null}
-      </section>
 
-      <section aria-labelledby="auj-valider" className="space-y-2">
-        <h2 id="auj-valider" className="text-base font-semibold">
-          Ce qui attend votre validation
-        </h2>
-        {enSection(
-          vue.aValider,
-          (l) => (
-            <ul className="space-y-2">
-              {l.map((a) => (
-                <li key={a.id}>
-                  {a.phrase}{" "}
-                  <Link href={href(a.lien.onglet)} className={LIEN}>
-                    {a.lien.texte}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ),
-          "Rien n'attend votre accord pour l'instant.",
-        )}
-      </section>
+          <section aria-labelledby="auj-problemes" className="space-y-2">
+            <h2 id="auj-problemes" className="text-base font-semibold">
+              Ce qui ne va pas
+            </h2>
+            {vue.problemes.length === 0 ? (
+              <p className="text-sm">
+                {vue.nonVerifie.length === 0
+                  ? "Rien à signaler."
+                  : "Aucun problème repéré parmi ce qui a pu être vérifié."}
+              </p>
+            ) : (
+              <ul className="space-y-3">
+                {vue.problemes.map((p) => (
+                  <li
+                    key={p.id}
+                    className="rounded border-2 border-[color:var(--color-admin-destructive)] p-3"
+                  >
+                    <p className="font-semibold text-[color:var(--color-admin-destructive)]">
+                      <span aria-hidden="true">⚠ </span>
+                      <span className="sr-only">Problème : </span>
+                      {p.titre}
+                    </p>
+                    <p className="text-sm">
+                      <strong>Quoi faire :</strong> {p.quoiFaire}
+                    </p>
+                    {p.lien ? (
+                      <Link href={href(p.lien.onglet)} className={LIEN}>
+                        {p.lien.texte}
+                      </Link>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {vue.nonVerifie.length > 0 ? (
+              <div className="text-sm text-[color:var(--color-admin-warning-fg)]">
+                <strong>Je n&apos;ai pas pu vérifier :</strong>
+                <ul className="list-disc pl-5">
+                  {vue.nonVerifie.map((n) => (
+                    <li key={n}>{n}</li>
+                  ))}
+                </ul>
+                Ce n&apos;est pas un « tout va bien » : ces points sont simplement inconnus pour
+                l&apos;instant.
+              </div>
+            ) : null}
+          </section>
+
+          <section aria-labelledby="auj-valider" className="space-y-2">
+            <h2 id="auj-valider" className="text-base font-semibold">
+              Ce qui attend votre validation
+            </h2>
+            {enSection(
+              vue.aValider,
+              (l) => (
+                <ul className="space-y-2">
+                  {l.map((a) => (
+                    <li key={a.id}>
+                      {a.phrase}{" "}
+                      <Link href={href(a.lien.onglet)} className={LIEN}>
+                        {a.lien.texte}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ),
+              "Rien n'attend votre accord pour l'instant.",
+            )}
+          </section>
+        </>
+      ) : null}
 
       <section aria-labelledby="auj-fait" className="space-y-2">
         <h2 id="auj-fait" className="text-base font-semibold">

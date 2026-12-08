@@ -32,6 +32,7 @@ import type { PropositionMaj } from "@/server/content-gen/quality/source-opportu
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
+import { SanteFeux } from "./SanteFeux";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
@@ -543,6 +544,9 @@ export function PilotageV2({
   // les visites d'IA et IndexNow n'en dépendent pas et restent visibles s'il est éteint.
   const m = modele.etat === "actif" ? modele : null;
   const etat = m ? ETATS_SOURCE[m.source.etat] : null;
+  // `new Date()` au rendu : sûr tant que `page.tsx` reste `force-dynamic` (il l'est). Si la page devenait
+  // mise en cache, passer l'heure en prop depuis le serveur, sinon les périmés seraient figés.
+  const maintenantIso = new Date().toISOString();
   return (
     <AdminPageShell>
       <AdminPageHeader
@@ -588,7 +592,10 @@ export function PilotageV2({
             {aujourdhui === null ? (
               <Indisponible quoi="Le résumé du jour" />
             ) : (
-              <Aujourdhui vue={aujourdhui} base={base} />
+              <>
+                <SanteFeux vue={aujourdhui} base={base} maintenant={maintenantIso} />
+                <Aujourdhui vue={aujourdhui} base={base} listes={false} />
+              </>
             )}
           </Section>
           <VerificationsMoteurs verifications={verifications} />
