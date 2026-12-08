@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { deciderDepotIa } from "../depot";
-import { lireExportIa, PAGES_GARDEES, TAILLE_MAX_OCTETS } from "../lecture-csv";
+import { lireExportIa, lireNombre, PAGES_GARDEES, TAILLE_MAX_OCTETS } from "../lecture-csv";
 import { CLES_IA, empreinteDe, importerIa } from "../stockage";
 import {
   construireLectureIa,
@@ -138,6 +138,20 @@ describe("importerIa / deciderDepotIa", () => {
     });
     expect(f.upsert).not.toHaveBeenCalled();
   });
+  it("colonnes inconnues → un message qui dit lesquelles sont attendues, selon le type déclaré", async () => {
+    const f = faussePrisma();
+    const depot = (source: string) =>
+      deciderDepotIa({
+        role: "admin",
+        source,
+        texte: "Foo,Bar\n1,2",
+        prisma: f.prisma,
+        maintenant: MAINTENANT,
+      });
+    expect(await depot("google")).toBe("ia_colonnes_google");
+    expect(await depot("bing")).toBe("ia_colonnes_bing");
+    expect(f.upsert).not.toHaveBeenCalled();
+  });
   it("rôle non administrateur → interdit, sans lecture du fichier ni écriture", async () => {
     const f = faussePrisma();
     for (const role of ["editor", "reader", ""]) {
@@ -217,5 +231,54 @@ describe("lireIaGenerative", () => {
       },
     } as never;
     expect(await lireIaGenerative(ko, MAINTENANT)).toEqual({ google: null, bing: null });
+  });
+});
+
+describe("lireNombre : décimales et milliers", () => {
+  it.each([
+    ["12,5", 12.5],
+    ["12.5", 12.5],
+    ["0,125", 0.125],
+    ["1 234", 1234],
+    ["1\u202f234", 1234],
+    ["1.234", 1234],
+    ["1,234", 1234],
+    ["1.234.567", 1234567],
+    ["1.234,5", 1234.5],
+    ["1,234.5", 1234.5],
+    ["42", 42],
+  ])("%s → %s", (brut, attendu) => {
+    expect(lireNombre(brut)).toBe(attendu);
+  });
+  it.each(["", "abc", "-3", "1,2,3", "12,", "1.2.3,4", "12%"])("%j → null", (brut) => {
+    expect(lireNombre(brut)).toBeNull();
+  });
+  it("une décimale n'est plus gonflée en entier dans les totaux", () => {
+    const r = lireExportIa(
+      "bing",
+      'Date,Page,Citations\n2026-11-01,/fr/a,"12,5"\n2026-11-01,/fr/a,"2,5"',
+    );
+    expect(r.ok && r.total.citations).toBe(15);
+  });
+});
+
+describe("lireExportIa : en-têtes en variantes", () => {
+  it.each([
+    "Total des clics;Total des impressions;Date\n3;40;2026-11-01",
+    "Clics (30 j);Impressions IA;Jour\n3;40;01/11/2026",
+    "CLICS;AFFICHAGES;DATE\n3;40;2026-11-01",
+  ])("Google « %s » est reconnu", (csv) => {
+    expect(lireExportIa("google", csv).ok).toBe(true);
+  });
+  it("Bing « Nombre de citations » et « Pages citées » reconnus ; « Page citée » n'est pas prise pour la mesure", () => {
+    expect(lireExportIa("bing", "Pages citées;Nombre de citations\n/fr/a;3").ok).toBe(true);
+    expect(lireExportIa("bing", "Date;Page citée\n2026-11-01;/fr/a")).toMatchObject({
+      ok: false,
+      raison: "colonnes_manquantes",
+    });
+  });
+  it("une colonne de requêtes n'est jamais prise pour la page", () => {
+    const r = lireExportIa("google", "Requête,Clics\nprix formation,3");
+    expect(r).toMatchObject({ ok: false, raison: "colonnes_manquantes" });
   });
 });

@@ -444,8 +444,10 @@ const RESULTATS: Readonly<Record<string, string>> = {
   ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
   ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
   ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
-  ia_colonnes_manquantes:
-    "Colonnes non reconnues dans ce fichier (il faut une mesure et une date ou une page) : rien n'a été écrit.",
+  ia_colonnes_google:
+    "Colonnes non reconnues : il faut une colonne « Clics » ou « Impressions », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Google et que le type choisi est le bon : rien n'a été écrit.",
+  ia_colonnes_bing:
+    "Colonnes non reconnues : il faut une colonne « Citations », et une colonne « Date » ou « Page ». Vérifier que le fichier est bien un export Bing et que le type choisi est le bon : rien n'a été écrit.",
   ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
   ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",

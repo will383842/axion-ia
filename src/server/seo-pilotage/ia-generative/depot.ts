@@ -13,7 +13,8 @@ export type CodeDepotIa =
   | "ia_type_inconnu"
   | "ia_fichier_vide"
   | "ia_fichier_trop_gros"
-  | "ia_colonnes_manquantes"
+  | "ia_colonnes_google"
+  | "ia_colonnes_bing"
   | "ia_aucune_ligne"
   | "ia_indisponible";
 
@@ -41,7 +42,7 @@ export async function deciderDepotIa(entree: {
       case "trop_gros":
         return "ia_fichier_trop_gros";
       case "colonnes_manquantes":
-        return "ia_colonnes_manquantes";
+        return entree.source === "google" ? "ia_colonnes_google" : "ia_colonnes_bing";
       default:
         return "ia_aucune_ligne";
     }

@@ -102,8 +102,30 @@ const COL = {
   ],
 } as const;
 
-const trouver = (entetes: readonly string[], candidats: readonly string[]): number =>
-  entetes.findIndex((h) => candidats.includes(h));
+/**
+ * Mots-clés du repli tolérant : si aucun nom exact ne correspond, un en-tête qui CONTIENT le mot (sans mot
+ * d'exclusion) est retenu (« Total des clics », « Clics (30 j) », « Impressions IA »…).
+ */
+const MOTS = {
+  date: { contient: ["date", "jour", "day", "periode"], exclut: [] as string[] },
+  page: { contient: ["page", "url"], exclut: ["requete", "query", "prompt"] },
+  clics: { contient: ["clic", "click"], exclut: ["taux", "rate", "ctr"] },
+  impressions: { contient: ["impression", "affichage"], exclut: ["taux", "rate"] },
+  citations: { contient: ["citation"], exclut: ["requete", "query", "prompt"] },
+} as const;
+
+type CleColonne = keyof typeof MOTS;
+
+const trouver = (entetes: readonly string[], cle: CleColonne): number => {
+  const exact = entetes.findIndex((h) => (COL[cle] as readonly string[]).includes(h));
+  if (exact >= 0) return exact;
+  const { contient, exclut } = MOTS[cle];
+  return entetes.findIndex(
+    (h) =>
+      contient.some((m) => h.includes(m)) &&
+      !(exclut as readonly string[]).some((m) => h.includes(m)),
+  );
+};
 
 function detecterSeparateur(texte: string): string {
   const premiere = texte.replace(/^﻿/, "").split(/\r?\n/, 1)[0] ?? "";
@@ -114,9 +136,43 @@ function detecterSeparateur(texte: string): string {
   return ",";
 }
 
-function lireNombre(brut: string | undefined): number | null {
-  const s = (brut ?? "").replace(/[\s  .,]/g, "");
-  return /^\d{1,12}$/.test(s) ? Number(s) : null;
+/**
+ * Nombre d'un export, entier ou décimal : « 12,5 » et « 12.5 » valent 12,5 ; « 1 234 », « 1.234 » et
+ * « 1,234 » (trois chiffres après l'unique séparateur, partie entière de 1 à 3 chiffres hors zéro) valent 1234 ;
+ * « 1.234,5 » et « 1,234.5 » valent 1234,5 (le dernier séparateur est la virgule décimale). Autre forme → null.
+ */
+export function lireNombre(brut: string | undefined): number | null {
+  const s = (brut ?? "").replace(/[\s  ]/g, "");
+  if (!/^\d[\d.,]*$/.test(s) || s.length > 20) return null;
+  const separateurs = s.match(/[.,]/g) ?? [];
+  let entier = s;
+  let decimale = "";
+  if (separateurs.length > 0) {
+    const dernier = Math.max(s.lastIndexOf("."), s.lastIndexOf(","));
+    const sep = s[dernier]!;
+    const avant = s.slice(0, dernier);
+    const apres = s.slice(dernier + 1);
+    const lesDeux = separateurs.includes(".") && separateurs.includes(",");
+    const milliersSeuls = /^[1-9]\d{0,2}(?:[.,]\d{3})*$/.test(avant);
+    if (!/^\d+$/.test(apres)) return null;
+    if (lesDeux) {
+      // « 1.234,5 » / « 1,234.5 » : les séparateurs d'avant sont tous de l'autre sorte, par groupes de trois.
+      if (avant.includes(sep) || !milliersSeuls) return null;
+      entier = avant.replace(/[.,]/g, "");
+      decimale = apres;
+    } else if (separateurs.length > 1) {
+      // « 1.234.567 » : milliers seulement.
+      if (!/^[1-9]\d{0,2}(?:[.,]\d{3})+$/.test(s)) return null;
+      entier = s.replace(/[.,]/g, "");
+    } else if (apres.length === 3 && /^[1-9]\d{0,2}$/.test(avant)) {
+      entier = avant + apres; // « 1,234 » : milliers.
+    } else {
+      entier = avant;
+      decimale = apres; // « 12,5 », « 0,125 » : décimale.
+    }
+  }
+  if (!/^\d{1,12}$/.test(entier)) return null;
+  return Number(decimale ? `${entier}.${decimale}` : entier);
 }
 
 function lireDate(brut: string | undefined): string | null {
@@ -132,18 +188,18 @@ function lireDate(brut: string | undefined): string | null {
 }
 
 const somme = (a: number | null, b: number | null): number | null =>
-  a === null && b === null ? null : (a ?? 0) + (b ?? 0);
+  a === null && b === null ? null : Math.round(((a ?? 0) + (b ?? 0)) * 1000) / 1000;
 
 export function lireExportIa(source: SourceIa, contenu: string): ResultatLectureIa {
   if (contenu.replace(/^﻿/, "").trim() === "") return { ok: false, raison: "vide" };
   if (contenu.length > TAILLE_MAX_OCTETS) return { ok: false, raison: "trop_gros" };
   const { headers, rows } = parseCsvRows(contenu, detecterSeparateur(contenu));
   const n = headers.map(normaliser);
-  const iDate = trouver(n, COL.date);
-  const iPage = trouver(n, COL.page);
-  const iClics = source === "google" ? trouver(n, COL.clics) : -1;
-  const iImpr = source === "google" ? trouver(n, COL.impressions) : -1;
-  const iCit = source === "bing" ? trouver(n, COL.citations) : -1;
+  const iDate = trouver(n, "date");
+  const iPage = trouver(n, "page");
+  const iClics = source === "google" ? trouver(n, "clics") : -1;
+  const iImpr = source === "google" ? trouver(n, "impressions") : -1;
+  const iCit = source === "bing" ? trouver(n, "citations") : -1;
   // Indispensable : au moins une mesure, ET une date ou une page pour savoir « quand » ou « où ».
   const mesure = source === "google" ? iClics >= 0 || iImpr >= 0 : iCit >= 0;
   if (!mesure || (iDate < 0 && iPage < 0)) {
