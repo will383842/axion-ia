@@ -19,6 +19,7 @@ const INTERDITS: ReadonlyArray<[RegExp, string]> = [
   [/\d\s?(€|euros?)/i, "un prix chiffré"],
   [/grenoble/i, "« Grenoble » (réservé aux mentions de siège)"],
   [/axion-ia(?!\.com)/i, "« Axion-IA » sans « .com »"],
+  [/[<>]/, "du HTML brut (« < » ou « > »)"],
 ];
 
 const texte = (max: number) =>
@@ -33,7 +34,13 @@ const texte = (max: number) =>
       }
     });
 
-const jour = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Date au format AAAA-MM-JJ.");
+const jour = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date au format AAAA-MM-JJ.")
+  .refine((s) => {
+    const d = new Date(`${s}T00:00:00Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+  }, "Cette date n'existe pas.");
 const urlHttps = z
   .string()
   .trim()

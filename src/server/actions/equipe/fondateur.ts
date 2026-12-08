@@ -46,6 +46,7 @@ export async function enregistrerContenuFondateurAction(
         targetType: "site_setting",
         // Jamais le texte : seulement le nombre d'éléments par bloc.
         changes: {
+          cle: CLE_CONTENU_FONDATEUR,
           parcours: c.parcours.length,
           citations: c.citations.length,
           refus: c.refus.length,
@@ -59,8 +60,9 @@ export async function enregistrerContenuFondateurAction(
         },
       },
     });
-  } catch {
-    // Journal en échec : le contenu est déjà écrit.
+  } catch (e) {
+    // Journal en échec : le contenu est déjà écrit ; l'échec ne doit pas rester muet.
+    console.error("[equipe.fondateur] journal d'audit non écrit", e);
   }
   revalidatePath("/fr/equipe/williams");
   revalidatePath("/[locale]/[adminPrefix]/collaborateurs/fondateur", "page");

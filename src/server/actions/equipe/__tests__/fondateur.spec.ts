@@ -54,6 +54,7 @@ describe("enregistrerContenuFondateurAction", () => {
     expect(j.action).toBe("equipe.fondateur_contenu");
     expect(JSON.stringify(j.changes)).not.toContain("déclic");
     expect(j.changes.refus).toBe(2);
+    expect(j.changes.cle).toBe("equipe.fondateur.contenu");
     expect(m.revalidatePath).toHaveBeenCalledWith("/fr/equipe/williams");
   });
 
@@ -64,9 +65,12 @@ describe("enregistrerContenuFondateurAction", () => {
     expect(m.ss.upsert).not.toHaveBeenCalled();
   });
 
-  it("journal en échec : le contenu reste écrit", async () => {
+  it("journal en échec : le contenu reste écrit, mais l'échec est signalé", async () => {
     session("super_admin");
     m.log.create.mockRejectedValue(new Error("x"));
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await enregistrerContenuFondateurAction(null, fd({}))).ok).toBe(true);
+    expect(err).toHaveBeenCalled();
+    err.mockRestore();
   });
 });

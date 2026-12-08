@@ -92,3 +92,23 @@ describe("schéma strict", () => {
     );
   });
 });
+
+describe("durcissement (relecture L2)", () => {
+  it("refuse le HTML brut", () => {
+    for (const declic of ["<script>x</script>", "a <b>gras</b>", "x > y"]) {
+      expect(SchemaContenuFondateur.safeParse({ declic }).success).toBe(false);
+    }
+  });
+  it("refuse une date qui n'existe pas", () => {
+    const cit = { texte: "t", contexte: "c" };
+    expect(
+      SchemaContenuFondateur.safeParse({ citations: [{ ...cit, date: "2026-13-45" }] }).success,
+    ).toBe(false);
+    expect(
+      SchemaContenuFondateur.safeParse({ citations: [{ ...cit, date: "2026-02-30" }] }).success,
+    ).toBe(false);
+    expect(
+      SchemaContenuFondateur.safeParse({ citations: [{ ...cit, date: "2026-02-28" }] }).success,
+    ).toBe(true);
+  });
+});

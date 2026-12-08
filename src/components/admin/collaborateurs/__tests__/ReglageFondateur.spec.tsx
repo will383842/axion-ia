@@ -37,6 +37,8 @@ describe("ReglageFondateur (écran « Page fondateur »)", () => {
     expect(ecriture).toContain("2026-12-08");
     const seule = await html(false);
     expect(seule).not.toMatch(/<form|<textarea|<button/);
+    expect(seule).not.toContain("Un déclic réel.");
+    expect(seule).not.toContain("2026-12-08");
     expect(seule).toContain("Lecture seule");
   });
 

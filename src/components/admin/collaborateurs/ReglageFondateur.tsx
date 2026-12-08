@@ -75,8 +75,11 @@ const BLOCS: ReadonlyArray<{ nom: string; titre: string; aide: string; lignes: n
 ];
 
 export async function ReglageFondateur({ peutEcrire, retour, erreur, enregistre }: Props) {
-  const { contenu, updatedAt } = await lireContenuFondateurServeur();
-  const textes = contenuVersTextes(contenu);
+  // Lecture réservée au super administrateur : sans droit d'écriture, on ne lit même pas la base.
+  const { contenu, updatedAt } = peutEcrire
+    ? await lireContenuFondateurServeur()
+    : { contenu: null, updatedAt: null };
+  const textes = contenu ? contenuVersTextes(contenu) : {};
   const base = retour ?? "";
 
   async function enregistrer(fd: FormData) {
