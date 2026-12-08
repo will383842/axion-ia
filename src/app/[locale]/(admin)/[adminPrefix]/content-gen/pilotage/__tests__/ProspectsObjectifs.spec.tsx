@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { construireProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
-import { ProspectsObjectifsBloc } from "../_v2/ProspectsObjectifs";
+import { ProspectsObjectifsBloc, etiquettesJours } from "../_v2/ProspectsObjectifs";
 
 const MAINTENANT = new Date("2026-12-08T10:00:00.000Z");
 const donnees = construireProspectsObjectifs(
@@ -49,8 +49,30 @@ describe("ProspectsObjectifsBloc (rendu)", () => {
         donnees={{ etat: "indisponible", raison: "objectifs_non_releves" }}
       />,
     );
-    expect(h).toContain("PROSPECTS_OBJECTIFS_ENABLED");
+    expect(h).toContain("éteint ou n&#x27;a pas encore tourné");
     expect(h).not.toContain("<svg");
+  });
+  it("aucun nom de variable d'environnement dans le texte visible, quel que soit le motif", () => {
+    for (const raison of [
+      "plausible_non_configure",
+      "objectifs_non_configures",
+      "objectifs_non_releves",
+      "instantane_absent",
+      "plausible_injoignable",
+    ] as const) {
+      const h = renderToStaticMarkup(
+        <ProspectsObjectifsBloc donnees={{ etat: "indisponible", raison } as never} />,
+      );
+      expect(h).not.toMatch(/[A-Z]{3,}_[A-Z_]{3,}/);
+    }
+  });
+  it("les étiquettes de la courbe sont des dates, le dernier point est le jour du relevé", () => {
+    const e = etiquettesJours(28, "2026-12-08T04:00:00.000Z");
+    expect(e).toHaveLength(28);
+    expect(e[27]).toBe("08/12");
+    expect(e[26]).toBe("07/12");
+    expect(e[0]).toBe("11/11");
+    expect(etiquettesJours(3, null)).toEqual(["J-2", "J-1", "J-0"]);
   });
   it("les mots bannis de l'interface n'y sont pas", () => {
     const h = renderToStaticMarkup(<ProspectsObjectifsBloc donnees={donnees} />);

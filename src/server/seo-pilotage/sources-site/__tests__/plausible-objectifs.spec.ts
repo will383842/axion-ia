@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   agregerJoursObjectifs,
   agregerObjectifs,
+  completerJoursObjectifs,
+  fenetreDeJours,
   lireObjectifs28j,
   listeObjectifs,
   objectifsDeLInstantane,
@@ -72,6 +74,29 @@ describe("agregerObjectifs : page d'arrivée × objectif × canal", () => {
   });
 });
 
+describe("jours sans visiteur : zéros explicites", () => {
+  it("fenetreDeJours : 28 dates consécutives se terminant à la date donnée", () => {
+    const f = fenetreDeJours("2026-12-08");
+    expect(f).toHaveLength(28);
+    expect(f[27]).toBe("2026-12-08");
+    expect(f[0]).toBe("2026-11-11");
+  });
+  it("un jour absent de la réponse Plausible vaut 0 et garde sa place ; hors fenêtre écarté", () => {
+    const f = fenetreDeJours("2026-12-03", 3); // 01, 02, 03
+    const j = completerJoursObjectifs(
+      [
+        { jour: "2026-12-01", objectif: "R", conversions: 4 },
+        { jour: "2026-12-03", objectif: "R", conversions: 2 },
+        { jour: "2026-10-01", objectif: "R", conversions: 9 },
+      ],
+      ["R"],
+      f,
+    );
+    expect(j.map((x) => x.conversions)).toEqual([4, 0, 2]);
+    expect(j.map((x) => x.jour)).toEqual(["2026-12-01", "2026-12-02", "2026-12-03"]);
+  });
+});
+
 describe("lireObjectifs28j", () => {
   it("clé absente ou aucun objectif → indisponible, SANS appel réseau", async () => {
     const appel = vi.fn();
@@ -93,7 +118,7 @@ describe("lireObjectifs28j", () => {
       .mockResolvedValueOnce(
         reponse({ results: [{ dimensions: ["2026-12-01", "Rendez-vous"], metrics: [4] }] }),
       );
-    const r = await lireObjectifs28j(ENV, appel);
+    const r = await lireObjectifs28j(ENV, appel, () => new Date("2026-12-08T10:00:00Z"));
     expect(appel).toHaveBeenCalledTimes(2);
     const c1 = JSON.parse(appel.mock.calls[0]![1].body);
     const c2 = JSON.parse(appel.mock.calls[1]![1].body);
@@ -103,12 +128,17 @@ describe("lireObjectifs28j", () => {
       dimensions: ["visit:entry_page", "event:goal", "visit:source"],
       filters: [["is", "event:goal", ["Rendez-vous", "Choix appel"]]],
     });
-    expect(c2).toMatchObject({ dimensions: ["time:day", "event:goal"] });
+    expect(c2).toMatchObject({
+      dimensions: ["time:day", "event:goal"],
+      date_range: ["2026-11-11", "2026-12-08"],
+    });
     expect(JSON.stringify(c1)).not.toContain("secret-xyz");
     expect(r.statut).toBe("ok");
     if (r.statut === "ok") {
       expect(r.lignes[0]).toMatchObject({ page: "/fr/a", objectif: "Rendez-vous", conversions: 4 });
-      expect(r.jours).toHaveLength(1);
+      // 2 objectifs × 28 jours ; seul le jour lu est non nul : un point par jour et par objectif.
+      expect(r.jours).toHaveLength(56);
+      expect(r.jours?.filter((j) => j.conversions === 0)).toHaveLength(55);
       expect(r.tronque).toBe(false);
     }
   });

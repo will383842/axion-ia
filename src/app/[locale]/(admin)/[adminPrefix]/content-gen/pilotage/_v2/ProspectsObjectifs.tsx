@@ -17,14 +17,33 @@ const nombre = (n: number): string => new Intl.NumberFormat("fr-FR").format(n);
 const MOTIFS: Readonly<Record<string, string>> = {
   plausible_non_configure: "La mesure d'audience n'est pas reliée à la console.",
   objectifs_non_configures:
-    "Aucun objectif n'est suivi : renseigner la liste des objectifs (variable PLAUSIBLE_GOALS, séparés par des virgules).",
+    "Aucun objectif n'est suivi : la liste des objectifs à suivre n'est pas encore renseignée dans la configuration du site.",
   objectifs_non_releves:
-    "Le relevé des objectifs est éteint (variable PROSPECTS_OBJECTIFS_ENABLED) ou n'a pas encore tourné.",
+    "Le relevé des objectifs est éteint ou n'a pas encore tourné : il se rallume depuis les réglages du pilotage.",
   instantane_absent: "Aucun relevé des sources du site n'a encore été fait.",
   plausible_injoignable: "La mesure d'audience n'a pas répondu au dernier relevé.",
 };
 
-function ObjectifBloc({ o }: { readonly o: ObjectifProspects }) {
+const jourCourt = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
+
+/** Une étiquette par jour, datée : le dernier point est le jour du relevé, les précédents reculent d'un jour. */
+export function etiquettesJours(n: number, calculeLe: string | null): string[] {
+  const t = calculeLe ? new Date(calculeLe).getTime() : Number.NaN;
+  if (Number.isNaN(t)) return Array.from({ length: n }, (_, i) => `J-${n - 1 - i}`);
+  const fin = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(t));
+  const f = new Date(`${fin}T00:00:00Z`).getTime();
+  return Array.from({ length: n }, (_, i) =>
+    jourCourt(new Date(f - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10)),
+  );
+}
+
+function ObjectifBloc({
+  o,
+  calculeLe,
+}: {
+  readonly o: ObjectifProspects;
+  readonly calculeLe: string | null;
+}) {
   const colonnes: AdminTableColumn<ObjectifProspects["pages"][number]>[] = [
     {
       key: "page",
@@ -49,7 +68,7 @@ function ObjectifBloc({ o }: { readonly o: ObjectifProspects }) {
         <AdminCourbe
           titre={`${o.objectif} : visiteurs par jour`}
           series={[{ nom: "Visiteurs", valeurs: [...o.parJour] }]}
-          etiquettes={o.parJour.map((_, i) => `J${i + 1}`)}
+          etiquettes={etiquettesJours(o.parJour.length, calculeLe)}
           vide="Aucun visiteur sur la période."
         />
       ) : (
@@ -116,7 +135,7 @@ export function ProspectsObjectifsBloc({
           </p>
         ) : null}
         {donnees.objectifs.map((o) => (
-          <ObjectifBloc key={o.objectif} o={o} />
+          <ObjectifBloc key={o.objectif} o={o} calculeLe={donnees.calculeLe || null} />
         ))}
       </div>
     </AdminCard>

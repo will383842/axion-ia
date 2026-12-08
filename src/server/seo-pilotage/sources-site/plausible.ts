@@ -344,6 +344,40 @@ export function agregerJoursObjectifs(rows: unknown, objectifs: readonly string[
   );
 }
 
+const JOURS_COURBE = 28;
+
+/** Date `AAAA-MM-JJ` d'un instant, à l'heure de Paris. */
+export function jourDeParis(t: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(t);
+}
+
+/** Les `n` jours se terminant à `fin` (inclus), du plus ancien au plus récent. Calcul en UTC sur la date seule. */
+export function fenetreDeJours(fin: string, n: number = JOURS_COURBE): string[] {
+  const f = new Date(`${fin}T00:00:00Z`).getTime();
+  return Array.from({ length: n }, (_, i) =>
+    new Date(f - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10),
+  );
+}
+
+/**
+ * Plausible n'envoie pas les jours sans visiteur : on les écrit à 0 (la donnée a bien été lue), pour
+ * chaque objectif, afin que la courbe ait un point par jour de la fenêtre. Les jours hors fenêtre sont écartés.
+ */
+export function completerJoursObjectifs(
+  jours: readonly JourObjectif[],
+  objectifs: readonly string[],
+  fenetre: readonly string[],
+): JourObjectif[] {
+  const lus = new Map(jours.map((j) => [`${j.jour}\u0000${j.objectif}`, j.conversions]));
+  return fenetre.flatMap((jour) =>
+    objectifs.map((objectif) => ({
+      jour,
+      objectif,
+      conversions: lus.get(`${jour}\u0000${objectif}`) ?? 0,
+    })),
+  );
+}
+
 /**
  * Deux requêtes sur 28 jours, toutes deux filtrées `event:goal is <objectifs>` : (1) `visit:entry_page ×
  * event:goal × visit:source` ; (2) `time:day × event:goal`. Aucun objectif configuré → indisponible,
@@ -352,6 +386,7 @@ export function agregerJoursObjectifs(rows: unknown, objectifs: readonly string[
 export async function lireObjectifs28j(
   env: Env = process.env,
   appel: Fetcheur = (u, i) => fetch(u, i),
+  maintenant: () => Date = () => new Date(),
 ): Promise<ResultatObjectifs> {
   const cle = env["PLAUSIBLE_API_KEY"];
   const site = env["PLAUSIBLE_SITE_ID"];
@@ -390,15 +425,16 @@ export async function lireObjectifs28j(
   }
   let jours: JourObjectif[] | null = null;
   try {
+    const fenetre = fenetreDeJours(jourDeParis(maintenant()));
     const r = await post({
       site_id: site,
       metrics: ["visitors"],
-      date_range: "28d",
+      date_range: [fenetre[0], fenetre[fenetre.length - 1]],
       dimensions: ["time:day", "event:goal"],
       filters: filtres,
       pagination: { limit: LIMITE_LIGNES_PLAUSIBLE, offset: 0 },
     });
-    jours = agregerJoursObjectifs(r, objectifs);
+    jours = completerJoursObjectifs(agregerJoursObjectifs(r, objectifs), objectifs, fenetre);
   } catch {
     jours = null;
   }
