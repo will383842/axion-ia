@@ -16705,6 +16705,7 @@ model ApporteurReseau {
 
 /// Code court et aléatoire du QR de la carte de visite (`/c/<code>`). Un par apporteur, stable à vie,
 /// jamais supprimé ni réattribué. Aucune donnée personnelle. Lu par l'app seulement (jamais par le worker).
+/// rgpd: technique — code aléatoire et identifiant interne de l'apporteur ; aucune donnée sur la personne (la fiche, elle, est neutralisée à l'effacement)
 model ApporteurCarteCode {
   code        String   @id @db.VarChar(16)
   apporteurId String   @unique @map("apporteur_id") @db.Uuid
