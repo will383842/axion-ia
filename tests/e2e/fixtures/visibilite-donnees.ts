@@ -14,7 +14,9 @@ import { execFileSync } from "node:child_process";
 export function baseLocaleDeTest(url: string | undefined = process.env["DATABASE_URL"]): boolean {
   try {
     const u = new URL(url ?? "");
-    return ["localhost", "127.0.0.1"].includes(u.hostname) && /(e2e|test|bac)/i.test(u.pathname);
+    return (
+      ["localhost", "127.0.0.1"].includes(u.hostname) && /(_e2e|_test|_bac)(\W|$)/i.test(u.pathname)
+    );
   } catch {
     return false;
   }

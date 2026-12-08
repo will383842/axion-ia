@@ -13,7 +13,7 @@
 // Gate B lance `pnpm start` sans lui (état « éteint ») : les parcours « éteint » y tournent sur le serveur
 // de la suite. Les parcours « allumé » tournent sur un SECOND serveur démarré par la spec
 // (`fixtures/visibilite-serveur.ts`, port 3101, même base) — ou sur le principal quand il est déjà allumé.
-// Sans build ni serveur allumé, ils se sautent avec leur motif écrit.
+// Sans build ni serveur allumé, ils se sautent avec leur motif écrit en local, et ÉCHOUENT en CI (`fixtures/saut-ou-echec.ts`).
 //
 // Ce que cette spec NE fait pas : les deux onglets « Bientôt disponible » (Prospects, Exploration) sont
 // vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leur lot (C7c) et ses tests.
@@ -34,6 +34,7 @@ import {
   retirerChiffresGoogle,
   retirerRapportEquipe,
 } from "./fixtures/visibilite-donnees";
+import { motifDeSautHorsCi } from "./fixtures/saut-ou-echec";
 import {
   BASE_ALLUME,
   PRINCIPAL_ALLUME,
@@ -359,13 +360,16 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
 
   test.beforeAll(async ({ browser }) => {
     if (!baseLocaleDeTest()) {
-      motifDeSaut = "Le décor (imports Google) ne se pose que sur la base locale d'e2e.";
+      motifDeSaut = motifDeSautHorsCi(
+        "Le décor (imports Google) ne se pose que sur la base locale d'e2e.",
+      );
       return;
     }
     serveur = await demarrerServeurAllume(ADMIN_PREFIX);
     if (serveur === null) {
-      motifDeSaut =
-        "Ni serveur allumé (CONTENT_PILOTAGE_SEO=true) ni build de production pour en démarrer un second.";
+      motifDeSaut = motifDeSautHorsCi(
+        "Ni serveur allumé (CONTENT_PILOTAGE_SEO=true) ni build de production pour en démarrer un second.",
+      );
       return;
     }
     // Une seule connexion pour tout le bloc (cf. le bloc « éteint »).
