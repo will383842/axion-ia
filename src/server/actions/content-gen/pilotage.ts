@@ -27,6 +27,10 @@ import {
   type IndexNowJours,
   type RobotsIa,
 } from "@/server/seo-pilotage/lecture-unique/ia-bing";
+import {
+  lireIaGenerative,
+  type IaGenerative,
+} from "@/server/seo-pilotage/lecture-unique/ia-generative";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
   construireAujourdhui,
@@ -134,6 +138,8 @@ export async function chargerAujourdhui(
 
 /** Onglet « IA et Bing » : chaque source est lue séparément (`null` = illisible). Lecture seule. */
 export interface DonneesIaBing {
+  /** G7 : imports « IA générative » (Google) et « AI Performance » (Bing). */
+  readonly iaGenerative?: IaGenerative;
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
@@ -142,10 +148,11 @@ export interface DonneesIaBing {
 export async function chargerIaBing(): Promise<DonneesIaBing> {
   await requireAdmin();
   const maintenant = new Date();
-  const [robots, bing, indexNow] = await Promise.all([
+  const [robots, bing, indexNow, iaGenerative] = await Promise.all([
     lireRobotsIa(prisma, maintenant),
     lireBingSemaines(prisma, maintenant),
     lireIndexNowJours(prisma, maintenant),
+    lireIaGenerative(prisma, maintenant),
   ]);
-  return { robots, bing, indexNow };
+  return { robots, bing, indexNow, iaGenerative };
 }

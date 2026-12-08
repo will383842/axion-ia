@@ -17,6 +17,9 @@ vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
   refuserPropositionSeo: async () => {},
   annulerEnMesureSeo: async () => {},
 }));
+vi.mock("@/server/actions/content-gen/pilotage-ia-generative", () => ({
+  deposerIaGenerative: async () => {},
+}));
 vi.mock("@/server/actions/content-gen/pilotage-lecture-mensuelle", () => ({
   deposerLectureMensuelleSeo: async () => {},
 }));

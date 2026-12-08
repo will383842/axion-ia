@@ -33,6 +33,7 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
+import { IaGenerativeBloc } from "./IaGenerative";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
 import type { DonneesIaBing } from "@/server/actions/content-gen/pilotage";
 import { AudienceSite, type DonneesAudience } from "./AudienceSite";
@@ -437,6 +438,16 @@ const RESULTATS: Readonly<Record<string, string>> = {
   lecture_deposee: "Lecture mensuelle déposée.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
+  ia_deposee: "Fichier déposé : les chiffres sont à jour.",
+  ia_deja_deposee: "Ce fichier est identique au dernier dépôt : rien n'a changé.",
+  ia_interdit: "Le dépôt est réservé aux administrateurs : rien n'a été écrit.",
+  ia_type_inconnu: "Type de fichier inconnu : rien n'a été écrit.",
+  ia_fichier_vide: "Fichier vide ou absent : rien n'a été écrit.",
+  ia_fichier_trop_gros: "Fichier trop gros (2 Mo au plus) : rien n'a été écrit.",
+  ia_colonnes_manquantes:
+    "Colonnes non reconnues dans ce fichier (il faut une mesure et une date ou une page) : rien n'a été écrit.",
+  ia_aucune_ligne: "Aucune ligne lisible dans ce fichier : rien n'a été écrit.",
+  ia_indisponible: "Fichier non déposé : le stockage est indisponible, réessayer.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
   deja_traitee: "Cette proposition a déjà été traitée.",
   eteint: "Le pilotage est éteint : rien n'a été écrit.",
@@ -647,6 +658,18 @@ export function PilotageV2({
           </Section>
           <Section id="sec-bing" titre="Bing">
             <BingBloc donnees={iaBing?.bing ?? null} />
+          </Section>
+          <Section id="sec-ia-generative" titre="Réponses d'IA : Google et Bing">
+            <IaGenerativeBloc
+              source="google"
+              donnees={iaBing?.iaGenerative?.google ?? null}
+              peutDeposer={voitLArgent}
+            />
+            <IaGenerativeBloc
+              source="bing"
+              donnees={iaBing?.iaGenerative?.bing ?? null}
+              peutDeposer={voitLArgent}
+            />
           </Section>
           <Section id="sec-indexnow" titre="IndexNow">
             <IndexNowJoursBloc donnees={iaBing?.indexNow ?? null} />
