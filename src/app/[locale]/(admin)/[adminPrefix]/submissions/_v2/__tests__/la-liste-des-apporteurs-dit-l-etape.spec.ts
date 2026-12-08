@@ -1,10 +1,11 @@
-// La liste « Apporteurs » (2026-10-07, demande de Will) :
-//   · la colonne « Réponse » devient « Étape » — pour CE périmètre seulement ;
-//   · un filtre « En cours » (par défaut) / « Archivés » / « Tous » ;
+// La liste « Candidats apporteurs » (état du 2026-12-08), ce que ce fichier garde :
+//   · les autres listes (Messages, Clients, Presse…) gardent leurs onglets Actifs /
+//     Archivés / Corbeille, et SubmissionsV2 ne porte plus la branche des apporteurs ;
+//   · la colonne « Étape » se dit en un mot, la lecture des dossiers reste accessoire ;
 //   · « Archiver » / « Désarchiver » sur la ligne ET sur la fiche ;
 //   · l'archivage automatique tourne dans un passage existant, et un rattrapage
 //     se lance à la main.
-// Les autres listes (Messages, Clients, Presse…) ne changent pas.
+// (L'ancien en-tête décrivait la liste du 2026-10-07 : filtre « En cours », colonne « Réponse ».)
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
