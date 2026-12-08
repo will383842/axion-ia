@@ -170,6 +170,9 @@ on:
           - "TENDANCES_INDEXATION_ENABLED"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
+          # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
+          # du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
+          - "SEO_IMPORT_GSC_ENABLED"
           # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
           # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
           # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
@@ -330,6 +333,9 @@ jobs:
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.

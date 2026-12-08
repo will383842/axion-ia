@@ -19,6 +19,11 @@ export const CLES_LIGNES = [
   "bing_ai_performance",
   "associations",
   "emails_google",
+  // V2-5 : les motifs d'exclusion (export « Pages ») et les trois autres lectures du mois.
+  "pages_motifs",
+  "signaux_web",
+  "https",
+  "ameliorations",
 ] as const;
 export type CleLigne = (typeof CLES_LIGNES)[number];
 
@@ -33,6 +38,10 @@ export const LIBELLES_LIGNES: Readonly<Record<CleLigne, string>> = {
   bing_ai_performance: "Bing Webmaster : AI Performance",
   associations: "Associations (Search Console)",
   emails_google: "E-mails de Google (Search Console)",
+  pages_motifs: "Pages : aperçu et plus gros motifs d'exclusion (exports déposés)",
+  signaux_web: "Signaux Web essentiels (Search Console)",
+  https: "HTTPS (Search Console)",
+  ameliorations: "Améliorations (données structurées, liens, extraits)",
 };
 
 /**
@@ -81,7 +90,6 @@ export type ResultatDepot =
 
 const MAX_NOTE = 1000;
 const RE_DATE = /^\d{4}-\d{2}-\d{2}$/;
-const RE_INTERDIT = /grenoble/i;
 const JOUR_MS = 86_400_000;
 
 function jourMs(s: string): number | null {
@@ -99,8 +107,18 @@ function texte(v: unknown): string | null {
   return typeof v === "string" ? v.trim().slice(0, MAX_NOTE) : null;
 }
 
-/** Valide le dépôt du formulaire. Toute lacune est refusée : jamais d'« ok » par omission. */
-export function validerDepotFiche(brut: unknown): ResultatDepot {
+/**
+ * Valide le dépôt du formulaire. Toute lacune est refusée : jamais d'« ok » par omission.
+ *
+ * `relecture: true` (fiche DÉJÀ stockée, relue par la console et le dossier de l'équipe) : une ligne
+ * ABSENTE vaut « non lue » (jamais « rien à signaler »). Une fiche déposée avant l'ajout de lignes
+ * (10 lignes au lieu de 14) reste ainsi lisible, et seules les nouvelles lignes sont « non lu ».
+ * Le DÉPÔT garde l'exigence de toutes les lignes.
+ */
+export function validerDepotFiche(
+  brut: unknown,
+  options: { readonly relecture?: boolean } = {},
+): ResultatDepot {
   if (!estObjet(brut)) return { ok: false, erreurs: ["La fiche doit être un objet."] };
   const erreurs: string[] = [];
 
@@ -112,6 +130,10 @@ export function validerDepotFiche(brut: unknown): ResultatDepot {
   for (const cle of CLES_LIGNES) {
     const l = lignesBrutes[cle];
     const nom = LIBELLES_LIGNES[cle];
+    if (l === undefined && options.relecture === true) {
+      lignes[cle] = { statut: "non_lue" };
+      continue;
+    }
     if (!estObjet(l)) {
       erreurs.push(`Ligne « ${nom} » absente.`);
       continue;
@@ -124,10 +146,6 @@ export function validerDepotFiche(brut: unknown): ResultatDepot {
     const note = l["note"] === undefined ? "" : texte(l["note"]);
     if (note === null) {
       erreurs.push(`Ligne « ${nom} » : note illisible.`);
-      continue;
-    }
-    if (RE_INTERDIT.test(note)) {
-      erreurs.push(`Ligne « ${nom} » : la note contient un mot interdit.`);
       continue;
     }
     if (statut === "a_signaler" && note === "") {
@@ -146,8 +164,6 @@ export function validerDepotFiche(brut: unknown): ResultatDepot {
     const reponse = estObjet(c) && c["question"] === question ? texte(c["reponse"]) : null;
     if (reponse === null || reponse === "") {
       erreurs.push(`Question Copilot n° ${i + 1} : réponse absente.`);
-    } else if (RE_INTERDIT.test(reponse)) {
-      erreurs.push(`Question Copilot n° ${i + 1} : la réponse contient un mot interdit.`);
     } else {
       copilot.push({ question, reponse });
     }
