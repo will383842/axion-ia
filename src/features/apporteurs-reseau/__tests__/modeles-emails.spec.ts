@@ -378,6 +378,28 @@ describe("relecture Opus (PR 5)", () => {
       );
     }
   });
+  it("le nom de marque Axion-IA.com passe, une adresse qui le contient est refusée", () => {
+    for (const texte of [
+      "contact@Axion-IA.com",
+      "sub.Axion-IA.com",
+      "monAxion-IA.com",
+      "Axion-IA.com.fr",
+      "Axion-IA.com?x=1",
+      "Axion-IA.com/x",
+      "www.Axion-IA.com",
+      "https://Axion-IA.com",
+    ]) {
+      expect(validerModele("apporteur-dossier-lien", { objet: "Salut", texte }).ok, texte).toBe(
+        false,
+      );
+    }
+    expect(
+      validerModele("apporteur-dossier-lien", {
+        objet: "Salut",
+        texte: "Bienvenue dans le réseau Axion-IA.com.",
+      }).ok,
+    ).toBe(true);
+  });
   it("refuse un modèle identique au texte par défaut", async () => {
     const texte = texteParDefautEnVariables("apporteur-dossier-refuse") ?? "";
     const objet = await objetParDefaut("apporteur-dossier-refuse");
