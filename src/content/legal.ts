@@ -7,6 +7,14 @@
 // partagée avec les factures). Will renseigne SIREN/SIRET/capital/adresse/TVA
 // une seule fois en console admin → page (ISR) + factures se synchronisent.
 
+import {
+  ARRIVEE_CONSERVATION_EN,
+  ARRIVEE_FINALITES_EN,
+  ARRIVEE_CONSERVATION_FR,
+  ARRIVEE_FINALITES_FR,
+  ARRIVEE_JOUR_EN,
+  ARRIVEE_JOUR_FR,
+} from "./arrivee-notice";
 import { complementsNotice, sectionRendezVousDecouverte } from "./visio-annonce-textes";
 import { TITRE_ARTICLE_VIOLENCES, VIOLENCES_PROCEDURE } from "./prevention-violences";
 import { CGV_VERSION_LIBELLE, CGV_VERSION_LIBELLE_EN } from "./cgv-version";
@@ -578,7 +586,14 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Page et canal d'arrivée (avec votre accord)",
-          body: "Si vous cliquez sur « Accepter » dans la bannière cookies, nous enregistrons, pour savoir comment vous nous avez trouvés : la page du site où vous avez donné cet accord (son chemin seulement), le canal d'origine (Google, Bing, un assistant d'IA, un autre site ou un accès direct ; jamais l'adresse du site d'origine), le jour de votre première visite et, le cas échéant, la campagne. Ces informations transitent par le cookie axion_utm (30 jours), puis sont rattachées à votre demande de contact ou à votre rendez-vous. Base légale : votre consentement (RGPD art. 6.1.a), que vous pouvez retirer à tout moment (« Refuser » ou page Préférences cookies), pour l'avenir. Destinataires : notre équipe interne seulement. Conservation : avec votre demande ou votre rendez-vous, aussi longtemps que la fiche correspondante existe. Vos droits : accès, effacement, retrait du consentement, et réclamation auprès de la CNIL. Si vous refusez, ce cookie n'est pas déposé et ni votre page ni votre canal d'arrivée ne sont enregistrés.",
+          body:
+            "Si vous cliquez sur « Accepter » dans la bannière cookies, nous enregistrons, pour savoir comment vous nous avez trouvés : la page du site où vous avez donné cet accord (son chemin seulement), le canal d'origine (Google, Bing, un assistant d'IA, un autre site ou un accès direct ; jamais l'adresse du site d'origine), " +
+            ARRIVEE_JOUR_FR +
+            " et, le cas échéant, la campagne. Ces informations transitent par le cookie axion_utm (30 jours), puis sont rattachées à votre demande de contact ou à votre rendez-vous. Base légale : votre consentement (RGPD art. 6.1.a), que vous pouvez retirer à tout moment (« Refuser » ou page Préférences cookies), pour l'avenir. Destinataires : notre équipe interne ; Calendly, pour la provenance, si vous prenez rendez-vous. Conservation :" +
+            ARRIVEE_CONSERVATION_FR +
+            ". " +
+            ARRIVEE_FINALITES_FR +
+            "Vos droits : accès, effacement, retrait du consentement, et réclamation auprès de la CNIL. Si vous refusez, ce cookie n'est pas déposé et ni votre page ni votre canal d'arrivée ne sont enregistrés.",
         },
         {
           title: "Données collectées",
@@ -751,7 +766,14 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Arrival page and channel (with your consent)",
-          body: "If you click “Accept” in the cookie banner, we record, to know how you found us: the page of the site on which you gave that consent (its path only), the channel you came from (Google, Bing, an AI assistant, another site or direct access; never the address of the site you came from), the day of your first visit and, where applicable, the campaign. This information travels in the axion_utm cookie (30 days), then is attached to your contact request or appointment. Legal basis: your consent (GDPR art. 6.1.a), which you may withdraw at any time (“Decline” or the Cookie preferences page), for the future. Recipients: our internal team only. Retention: with your request or appointment, for as long as the corresponding record exists. Your rights: access, erasure, withdrawal of consent, and a complaint to the CNIL. If you decline, this cookie is not set and neither your arrival page nor your channel is recorded.",
+          body:
+            "If you click “Accept” in the cookie banner, we record, to know how you found us: the page of the site on which you gave that consent (its path only), the channel you came from (Google, Bing, an AI assistant, another site or direct access; never the address of the site you came from), " +
+            ARRIVEE_JOUR_EN +
+            " and, where applicable, the campaign. This information travels in the axion_utm cookie (30 days), then is attached to your contact request or appointment. Legal basis: your consent (GDPR art. 6.1.a), which you may withdraw at any time (“Decline” or the Cookie preferences page), for the future. Recipients: our internal team; Calendly, for the origin details, if you book an appointment. Retention: " +
+            ARRIVEE_CONSERVATION_EN +
+            ". " +
+            ARRIVEE_FINALITES_EN +
+            "Your rights: access, erasure, withdrawal of consent, and a complaint to the CNIL. If you decline, this cookie is not set and neither your arrival page nor your channel is recorded.",
         },
         {
           title: "Data collected",
@@ -893,7 +915,14 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Cookie de provenance de campagne (axion_utm)",
-          body: "Le cookie axion_utm n'est déposé qu'après votre accord dans la bannière cookies (bouton « Accepter »),, à chaque accord donné. Il est déposé sur notre seul domaine, conservé 30 jours ; il est HttpOnly, Secure et SameSite Lax. Il sert à rattacher votre visite à son origine : la page du site où vous donnez cet accord (son chemin seulement), le canal d'origine (Google, Bing, un assistant d'IA, un autre site ou un accès direct ; jamais l'adresse du site d'origine), le jour de votre première visite et, le cas échéant, la campagne (source, support, nom, terme et contenu). Sa base légale est votre consentement (RGPD art. 6.1.a). Si vous nous écrivez (formulaire de contact) ou prenez ensuite un rendez-vous, ces informations — page, canal, jour et campagne (source, support, nom et contenu) — sont enregistrées avec votre demande ou votre rendez-vous, qui est nominatif : ce cookie n'est donc pas un cookie strictement nécessaire. Pour vous y opposer, cliquez sur « Refuser » dans la bannière : le cookie est alors supprimé s'il avait déjà été déposé. Si vous avez déjà répondu, le bouton « Réinitialiser mon choix » de la page Préférences cookies supprime aussi ce cookie et vous propose de nouveau la bannière. Vous pouvez également le supprimer dans les réglages de votre navigateur, ou écrire à contact@axion-ia.com. Sans ce cookie, le site et la prise de rendez-vous fonctionnent normalement ; seule l'origine de votre visite peut ne plus être rattachée à votre demande ou à votre rendez-vous. Ces informations ne sont lues que par notre équipe et sont conservées avec votre demande ou votre rendez-vous, aussi longtemps que la fiche correspondante existe. Retirer votre consentement vaut pour l'avenir : les données déjà rattachées restent consultables et effaçables sur demande (accès, effacement), et vous pouvez saisir la CNIL d'une réclamation.",
+          body:
+            "Le cookie axion_utm n'est déposé qu'après votre accord dans la bannière cookies (bouton « Accepter »), à chaque accord donné. Il est déposé sur notre seul domaine, conservé 30 jours ; il est HttpOnly, Secure et SameSite Lax. Il sert à rattacher votre visite à son origine : la page du site où vous donnez cet accord (son chemin seulement), le canal d'origine (Google, Bing, un assistant d'IA, un autre site ou un accès direct ; jamais l'adresse du site d'origine), " +
+            ARRIVEE_JOUR_FR +
+            " et, le cas échéant, la campagne (source, support, nom, terme et contenu). Sa base légale est votre consentement (RGPD art. 6.1.a). Si vous nous écrivez (formulaire de contact) ou prenez ensuite un rendez-vous, ces informations — page, canal, jour et campagne (source, support, nom et contenu) — sont enregistrées avec votre demande ou votre rendez-vous, qui est nominatif : ce cookie n'est donc pas un cookie strictement nécessaire. Pour vous y opposer, cliquez sur « Refuser » dans la bannière : le cookie est alors supprimé s'il avait déjà été déposé. Si vous avez déjà répondu, le bouton « Réinitialiser mon choix » de la page Préférences cookies supprime aussi ce cookie et vous propose de nouveau la bannière. Vous pouvez également le supprimer dans les réglages de votre navigateur, ou écrire à contact@axion-ia.com. Sans ce cookie, le site et la prise de rendez-vous fonctionnent normalement ; seule l'origine de votre visite peut ne plus être rattachée à votre demande ou à votre rendez-vous. Ces informations ne sont lues que par notre équipe. Conservation : " +
+            ARRIVEE_CONSERVATION_FR +
+            ". " +
+            ARRIVEE_FINALITES_FR +
+            "Retirer votre consentement vaut pour l'avenir : les données déjà rattachées restent consultables et effaçables sur demande (accès, effacement), et vous pouvez saisir la CNIL d'une réclamation.",
         },
         {
           title: "Statistiques anonymes",
@@ -937,7 +966,14 @@ export const LEGAL_PAGES: ReadonlyArray<LegalContent> = [
         },
         {
           title: "Campaign-origin cookie (axion_utm)",
-          body: "The axion_utm cookie is set only after you agree in the cookie banner (“Accept” button), each time you agree. It is set on our own domain only and kept for 30 days; it is HttpOnly, Secure and SameSite Lax. It ties your visit to its origin: the page of the site on which you agree (its path only), the channel you came from (Google, Bing, an AI assistant, another site or direct access; never the address of the site you came from), the day of your first visit and, where applicable, the campaign (source, medium, name, term and content). Its legal basis is your consent (GDPR art. 6.1.a). If you write to us (contact form) or then book an appointment, this information — page, channel, day and campaign (source, medium, name and content) — is recorded with your request or your appointment, which is in your name: this cookie is therefore not a strictly necessary cookie. To object, click “Decline” in the banner: the cookie is then deleted if it had already been set. If you have already answered, the “Reset my choice” button on the Cookie preferences page also deletes this cookie and shows you the banner again. You may also delete it in your browser settings, or write to contact@axion-ia.com. Without this cookie, the site and the booking flow work normally; only the origin of your visit may no longer be attached to your request or appointment. This information is read only by our team and is kept with your request or appointment for as long as the corresponding record exists. Withdrawing your consent applies for the future: data already attached stays available and erasable on request (access, erasure), and you may lodge a complaint with the CNIL.",
+          body:
+            "The axion_utm cookie is set only after you agree in the cookie banner (“Accept” button), each time you agree. It is set on our own domain only and kept for 30 days; it is HttpOnly, Secure and SameSite Lax. It ties your visit to its origin: the page of the site on which you agree (its path only), the channel you came from (Google, Bing, an AI assistant, another site or direct access; never the address of the site you came from), " +
+            ARRIVEE_JOUR_EN +
+            " and, where applicable, the campaign (source, medium, name, term and content). Its legal basis is your consent (GDPR art. 6.1.a). If you write to us (contact form) or then book an appointment, this information — page, channel, day and campaign (source, medium, name and content) — is recorded with your request or your appointment, which is in your name: this cookie is therefore not a strictly necessary cookie. To object, click “Decline” in the banner: the cookie is then deleted if it had already been set. If you have already answered, the “Reset my choice” button on the Cookie preferences page also deletes this cookie and shows you the banner again. You may also delete it in your browser settings, or write to contact@axion-ia.com. Without this cookie, the site and the booking flow work normally; only the origin of your visit may no longer be attached to your request or appointment. This information is read only by our team. Retention: " +
+            ARRIVEE_CONSERVATION_EN +
+            ". " +
+            ARRIVEE_FINALITES_EN +
+            "Withdrawing your consent applies for the future: data already attached stays available and erasable on request (access, erasure), and you may lodge a complaint with the CNIL.",
         },
         {
           title: "Anonymous statistics",

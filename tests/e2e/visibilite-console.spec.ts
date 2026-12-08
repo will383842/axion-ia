@@ -15,9 +15,8 @@
 // (`fixtures/visibilite-serveur.ts`, port 3101, même base) — ou sur le principal quand il est déjà allumé.
 // Sans build ni serveur allumé, ils se sautent avec leur motif écrit.
 //
-// Ce que cette spec NE fait pas : les trois onglets « Bientôt disponible » (Prospects, Exploration,
-// Dépenses) sont vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leurs lots
-// (C7c, C8b) et leurs propres tests.
+// Ce que cette spec NE fait pas : les deux onglets « Bientôt disponible » (Prospects, Exploration) sont
+// vérifiés dans leur état d'aujourd'hui seulement ; leur contenu viendra avec leur lot (C7c) et ses tests.
 //
 // Pré-requis : serveur sur une base SEMÉE (`pnpm db:seed`), `ADMIN_SEED_*` ; comptes de rôle (éditeur,
 // lecteur) créés par `apporteurs-ui/outillage/monde.ts`, donc bac à sable armé (CI sur la base d'e2e locale).
@@ -64,7 +63,7 @@ const CONTENU_ETEINT: Readonly<Record<(typeof ONGLETS)[number]["cle"], RegExp>> 
   exploration: /Bientôt disponible[\s\S]*L'exploration du site/,
   "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
   equipe: /Suivi éteint/,
-  depenses: /Bientôt disponible[\s\S]*Les dépenses/,
+  depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe SEO/,
 };
 
 /** Erreurs console, exceptions de page et réponses 5xx de la page, jusqu'à l'appel de `verifier()`. */
@@ -242,8 +241,8 @@ test.describe.serial("Visibilité — interrupteur éteint @visibilite", () => {
     await expect(zone).toContainText("indisponible pour l'instant");
   });
 
-  test("états vides : Prospects, Exploration et Dépenses annoncent « Bientôt disponible »", async () => {
-    for (const cle of ["prospects", "exploration", "depenses"]) {
+  test("états vides : Prospects et Exploration annoncent « Bientôt disponible »", async () => {
+    for (const cle of ["prospects", "exploration"]) {
       await ouvrir(page, cle);
       await expect(principal(page).getByText("Bientôt disponible")).toBeVisible();
       await expect(principal(page)).toContainText("Rien n'est perdu, rien n'est à faire ici");
@@ -325,6 +324,11 @@ test.describe("Visibilité — droits par rôle @visibilite", () => {
         await page.goto(BASE, { waitUntil: "domcontentloaded" });
         if (ouvre) {
           await expect(page.locator("h1").first(), role).toHaveText("Visibilité");
+          // L'argent : l'onglet Dépenses est réservé aux administrateurs, il ne montre aucun montant.
+          await page.goto(`${BASE}?onglet=depenses`, { waitUntil: "domcontentloaded" });
+          await expect(principal(page), role).toContainText("Réservé aux administrateurs");
+          await expect(principal(page), role).not.toContainText("Appels facturés par poste");
+          await expect(principal(page), role).not.toContainText("$");
         } else {
           await expect(page.locator("h1").first(), role).not.toHaveText("Visibilité");
           await expect(principal(page), role).toContainText(
@@ -524,6 +528,14 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       }
     };
 
+    // Dépenses : l'administrateur lit les montants en dollars, par poste.
+    await ouvrir(page, "depenses");
+    await expect(principal(page).getByText("Montants en dollars, heure de Paris.")).toBeVisible();
+    await expect(principal(page).getByRole("table", { name: "Dépenses par poste" })).toBeVisible();
+    await expect(
+      principal(page).getByRole("heading", { name: "Équipe SEO", exact: true }),
+    ).toBeVisible();
+
     const admin = await voir(undefined);
     expect(admin.colonneCout).toBe(1);
     expect(admin.phrase).toContain("et le coût");
@@ -575,7 +587,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
       "ia-bing": /Note de citabilité[\s\S]*Robots d'IA[\s\S]*Bing[\s\S]*IndexNow/,
       equipe:
         /Pistes d'amélioration[\s\S]*À valider[\s\S]*Changements publiés[\s\S]*Rapports de l'équipe/,
-      depenses: /Bientôt disponible[\s\S]*Les dépenses/,
+      depenses: /Mis à jour le[\s\S]*Appels facturés par poste[\s\S]*Équipe SEO/,
     };
     await parcourirLesOnglets(page, allume, false);
   });

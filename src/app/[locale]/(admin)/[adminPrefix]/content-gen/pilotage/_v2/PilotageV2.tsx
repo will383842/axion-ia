@@ -39,6 +39,7 @@ import { AudienceSite, type DonneesAudience } from "./AudienceSite";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { Depenses, type DonneesDepenses } from "./Depenses";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
@@ -476,6 +477,10 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Dépenses » : lecture déjà faite, ou `"reserve"` pour un éditeur. */
+  readonly depenses?: DonneesDepenses | undefined;
+  /** Onglet « Dépenses » : instant de la lecture (ISO). */
+  readonly depensesLueLe?: string | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -533,6 +538,8 @@ export function PilotageV2({
   aujourdhui = null,
   verifications = [],
   audience,
+  depenses,
+  depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
   voitLArgent = false,
@@ -672,7 +679,13 @@ export function PilotageV2({
           </Section>
         </div>
       ) : null}
-      {actif === "depenses" ? <BientotDisponible titre="Les dépenses" /> : null}
+      {actif === "depenses" ? (
+        depenses === undefined ? (
+          <Indisponible quoi="Les dépenses" />
+        ) : (
+          <Depenses donnees={depenses} lueLe={depensesLueLe ?? new Date().toISOString()} />
+        )
+      ) : null}
     </AdminPageShell>
   );
 }
