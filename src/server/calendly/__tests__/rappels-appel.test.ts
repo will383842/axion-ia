@@ -405,6 +405,20 @@ describe("réservation bloquée (adresse interdite, postérieure à l'interdicti
     expect(res.envoyes).toBe(1);
   });
 
+  it("🔴 created_at de l'API antérieur à l'interdiction, capturedAt postérieur : le rappel part", async () => {
+    findMany.mockResolvedValue([
+      rdv({
+        inviteeEmail: BLOQUEE,
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: { invitee: { created_at: "2026-11-01T10:00:00Z" } },
+      }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(1);
+  });
+
   it("lit la date de réservation dans la base", async () => {
     await envoyerRappelsH1(MAINTENANT);
     const select = (findMany.mock.calls[0]?.[0] as { select: Record<string, unknown> }).select;
