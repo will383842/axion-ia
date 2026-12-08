@@ -7,6 +7,7 @@
 // gardes du dossier) : cet écran n'est qu'une porte, pas une garantie.
 
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import {
   DETAIL_AUTRE_MIN,
@@ -37,7 +38,7 @@ interface Props {
  * dialogue est ouvert : chaque ouverture repart de zéro, le bouton de confirmation est grisé.
  */
 export function DialogEffacementCandidats(props: Props): React.ReactElement | null {
-  if (!props.open) return null;
+  if (!props.open || typeof document === "undefined") return null;
   return <ContenuDialogue {...props} />;
 }
 
@@ -79,7 +80,9 @@ function ContenuDialogue({
     }
   }
 
-  return (
+  // Portail sur <body> : rendu dans une cellule de tableau ou une barre collante, le dialogue
+  // héritait de leur contexte d'empilement et de leur mise en page (collé en haut à gauche).
+  return createPortal(
     <dialog
       ref={ref}
       aria-labelledby="effacement-titre"
@@ -165,6 +168,7 @@ function ContenuDialogue({
           Supprimer définitivement
         </button>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }
