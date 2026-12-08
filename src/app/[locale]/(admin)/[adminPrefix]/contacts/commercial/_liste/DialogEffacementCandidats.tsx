@@ -33,6 +33,14 @@ interface Props {
   }) => Promise<string | null>;
 }
 
+/** Racine de la console, porteuse des jetons admin ; <body> seulement si elle est introuvable. */
+function racineConsole(): HTMLElement {
+  return (
+    document.querySelector<HTMLElement>(".admin-layout-v2, .admin-v2, .admin-layout") ??
+    document.body
+  );
+}
+
 /**
  * Le contenu (et donc tout son état : motif, détail, mot, erreur) n'existe que pendant que le
  * dialogue est ouvert : chaque ouverture repart de zéro, le bouton de confirmation est grisé.
@@ -80,8 +88,10 @@ function ContenuDialogue({
     }
   }
 
-  // Portail sur <body> : rendu dans une cellule de tableau ou une barre collante, le dialogue
-  // héritait de leur contexte d'empilement et de leur mise en page (collé en haut à gauche).
+  // Portail hors du tableau / de la barre collante (contexte d'empilement, mise en page), mais
+  // DANS la racine de la console : les jetons `--*-admin-*` (fond, bordure, espacement, largeur)
+  // ne sont définis que sous `.admin-layout*` ; sur <body> ils étaient indéfinis et la boîte
+  // s'affichait sans fond, sans bordure ni largeur.
   return createPortal(
     <dialog
       ref={ref}
@@ -169,6 +179,6 @@ function ContenuDialogue({
         </button>
       </div>
     </dialog>,
-    document.body,
+    racineConsole(),
   );
 }
