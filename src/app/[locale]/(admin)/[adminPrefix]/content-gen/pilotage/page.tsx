@@ -15,6 +15,7 @@ import {
   chargerPilotageSeo,
   chargerSitemapsSeo,
 } from "@/server/actions/content-gen/pilotage";
+import { chargerProspects } from "@/server/actions/content-gen/prospects";
 import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { resoudreOnglet } from "./_v2/onglets";
@@ -100,6 +101,12 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
           adresseOutil: env.NEXT_PUBLIC_PLAUSIBLE_API_URL ?? "https://plausible.axion-ia.com",
         }
       : undefined;
+  // C7c : les demandes de contact sont des données de personnes : administrateurs seulement.
+  const prospectsAutorise = acces.role === "super_admin" || acces.role === "admin";
+  const prospects =
+    ouvert === "prospects" && prospectsAutorise
+      ? await chargerProspects().catch(() => null)
+      : null;
   return (
     <PilotageV2
       modele={modele}
@@ -110,6 +117,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       majArticles={majArticles}
       verifications={verifications}
       audience={audience}
+      prospects={prospects}
+      prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
