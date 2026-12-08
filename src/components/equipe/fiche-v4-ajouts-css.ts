@@ -7,15 +7,15 @@
 export const CSS_FICHE_V4_AJOUTS =
   // Héros : tampon rond, tuiles (carte du département, années de métier), note sous les boutons.
   ".fv4 .tampon{position:absolute;z-index:4;top:4px;left:-6px;width:92px;height:92px;rotate:-12deg;filter:drop-shadow(0 10px 18px color-mix(in srgb,var(--p-nuit) 60%,transparent))}" +
-  ".fv4 .tampon-fond{fill:var(--t)}.fv4 .tampon-texte{fill:var(--color-paper);font-family:var(--sans);font-size:8.4px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}" +
+  ".fv4 .tampon-fond{fill:var(--t)}.fv4 .tampon-texte{fill:var(--color-paper);font-family:var(--sans);font-size:9.6px;font-weight:800;letter-spacing:0;text-transform:uppercase}" +
   ".fv4 .tampon-rond{fill:var(--color-paper)}.fv4 .tampon-a{fill:var(--t);font-family:var(--sans);font-size:24px;font-weight:800}" +
   ".fv4 .tuiles{display:flex;gap:12px;justify-content:center;margin-top:16px}" +
   ".fv4 .tu{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;gap:6px;max-width:200px;padding:14px;border-radius:var(--r);box-shadow:var(--sh);text-align:center}" +
   ".fv4 .tu1{background:var(--color-paper);color:var(--n)}.fv4 .tu1 .cdep{width:100%;max-width:120px}" +
   ".fv4 .tu-nom{font-size:var(--fs-small,1rem);font-weight:800;line-height:1.2}" +
-  ".fv4 .tu2{background:var(--t);color:var(--color-paper)}.fv4 .tu2 b{font-size:clamp(2.75rem,2rem + 3vw,4rem);font-weight:800;line-height:1;letter-spacing:-.04em}" +
-  ".fv4 .tu2 span{font-size:var(--fs-small,1rem);font-weight:700}" +
-  ".fv4 .note-hero{display:flex;gap:10px;align-items:flex-start;margin-top:18px;max-width:54ch;font-size:var(--fs-small,1rem);font-weight:600;line-height:1.4}" +
+  ".fv4 .tu2{background:var(--t);color:var(--color-paper)}.fv4 .tu2 b{font-size:clamp(3.5rem,6vw,5.5rem);font-weight:800;line-height:.85;letter-spacing:-.05em}" +
+  ".fv4 .tu2 span{margin-top:8px;font-size:.9375rem;font-weight:700}" +
+  ".fv4 .note-hero{display:flex;gap:10px;align-items:flex-start;margin-top:18px;max-width:54ch;font-size:.9375rem;font-weight:600;line-height:1.4}" +
   ".fv4 .note-hero svg{width:20px;height:20px;flex:none;margin-top:2px;color:var(--s)}" +
   "@media(min-width:1180px){.fv4 .tuiles{display:contents}.fv4 .tu{max-width:none}.fv4 .tu1{grid-column:2;grid-row:1}.fv4 .tu2{grid-column:2;grid-row:2}}" +
   // Carte d'un département : contour, villes en étiquettes.
@@ -30,7 +30,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .zp{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.fv4 .zp .pil{min-height:44px;padding:8px 18px}" +
   ".fv4 .zp li:nth-child(3n+2) .pil{background:var(--color-paper)}.fv4 .zp li:nth-child(3n) .pil{background:var(--d)}" +
   // Passages surlignés du texte de présentation : à la taille du texte qui les porte.
-  ".fv4 .hist mark{font-size:1em}.fv4 .hist p:not(.ouv) mark{font-size:1.15em}" +
+  ".fv4 .hist mark{font-size:1em}.fv4 .hist p:not(.ouv) mark{font-size:1.15em}@media(min-width:600px){.fv4 .hist mark,.fv4 .hist p:not(.ouv) mark{font-size:27px}}" +
   // Repères : deux cartes seulement, côte à côte.
   ".fv4 .nums2 li.n1{grid-column:auto}@media(min-width:1024px){.fv4 .nums.nums2{grid-template-columns:repeat(2,minmax(0,1fr))}}" +
   // « Pourquoi » : une ou deux cartes (le trois est la grille de base).
@@ -44,7 +44,7 @@ export const CSS_FICHE_V4_AJOUTS =
   ".fv4 .enc cite{display:block;margin-top:14px;font-size:var(--fs-small,1rem);font-style:normal;font-weight:700;color:var(--color-terracotta-on-mocha)}" +
   // Carte de France : trois chiffres et légende des formes.
   ".fv4 .rt .rn.rn3{grid-template-columns:repeat(3,minmax(0,1fr))}" +
-  ".fv4 .leg{display:grid;gap:10px;margin:22px 0;font-size:1.0625rem;font-weight:700}.fv4 .leg li{display:flex;align-items:center;gap:12px}" +
+  ".fv4 .leg{display:grid;gap:10px;margin:22px 0;font-size:1.125rem;font-weight:700}.fv4 .leg li{display:flex;align-items:center;gap:12px}" +
   // Bandeau « Devenir collaborateur » (fond clair).
   ".fv4 .dev{color:var(--e)}.fv4 .dev .dev-t{margin-top:14px;max-width:44ch;font-size:1.25rem;font-weight:600}.fv4 .dev .rej-l{margin-top:20px}" +
   // Barre collante du téléphone : masquée dès 768 px.
