@@ -85,6 +85,8 @@ export const TACHES_SEO_PILOTAGE = [
   "tendances-indexation",
   // H12 : statistiques d'exploration Search Console (export CSV), À LA FIN, éteinte par défaut.
   "stats-exploration-gsc",
+  // H8 : sondeur des robots (journal Caddy vérifié, TTFB, robots.txt), À LA FIN, éteint par défaut.
+  "sondeur-robots",
   // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
   "alertes",
   // V2-1 : contrôle quotidien de cohérence du plan du site, À LA FIN (un ancien worker l'ignore : tâche
@@ -434,6 +436,19 @@ export async function runSeoPilotageJob(
       // Des nombres seulement.
       console.log(
         `[seo-pilotage-worker] stats-exploration-gsc (${mode}) : ${b.jours} jour(s), baisse ${b.baisse === null ? "non comparable" : `${Math.round(b.baisse * 100)} %`}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "sondeur-robots") {
+      const { tacheSondeurRobots } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheSondeurRobots({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sondeur-robots sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais d'adresse IP ni de chemin.
+      console.log(
+        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots} robot(s), ${b.ttfbMesures} mesure(s) TTFB`,
       );
       return { issue: "fait", tache };
     }

@@ -9,3 +9,4 @@ export * from "./propositions";
 export * from "./tache-dossiers";
 export * from "./stats-gsc";
 export * from "./tache-stats-gsc";
+export * from "./sondeur-robots";
