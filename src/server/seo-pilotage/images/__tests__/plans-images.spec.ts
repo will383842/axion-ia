@@ -42,6 +42,7 @@ function faux(indexables: Record<string, boolean>) {
   );
   return {
     upsert,
+    findUnique,
     findMany,
     prisma: { siteRoute: { findMany }, contentGenConfig: { upsert, findUnique } } as never,
   };
@@ -133,9 +134,79 @@ describe("tâche plans d'images", () => {
       upsert.mock.calls[0]![0] as { create: { value: { parDefaut: Record<string, number> } } }
     ).create.value.parDefaut;
     expect(v.page_non_indexable).toBe(1);
+    expect(v.page_inconnue_inventaire).toBe(0);
     expect(v.image_non_200).toBe(1);
     expect(v.image_pas_une_image).toBe(1);
     expect(v.page_hors_plan_de_pages).toBe(1);
+  });
+  it("page absente de l'inventaire : défaut distinct, jamais « non indexable »", async () => {
+    const { prisma, upsert } = faux({ "/fr/a": true });
+    await tacheControlePlansImages({
+      prisma,
+      env: ENV,
+      lireTexte,
+      attendre: async () => {},
+      sonderImage: async () => ({ statut: 200, contentType: "image/webp" }),
+    });
+    const v = (
+      upsert.mock.calls[0]![0] as { create: { value: { parDefaut: Record<string, number> } } }
+    ).create.value.parDefaut;
+    expect(v.page_inconnue_inventaire).toBe(1);
+    expect(v.page_non_indexable).toBe(0);
+  });
+  it("un défaut d'image est gardé au passage suivant tant que l'image n'est pas re-sondée", async () => {
+    const { prisma, upsert, findUnique } = faux({
+      "/fr/a": true,
+      "/fr/galerie": true,
+      "/fr/blog/ville-x": true,
+    });
+    const s: Record<string, string> = {
+      ...SOURCES,
+      [`${H}/sitemap-blog.xml`]: `<urlset><url><loc>${H}/fr/blog/ville-x</loc></url></urlset>`,
+    };
+    const sonderImage = async (u: string) =>
+      u.endsWith("a.webp")
+        ? { statut: 404, contentType: null }
+        : { statut: 200, contentType: "image/webp" };
+    await tacheControlePlansImages({
+      prisma,
+      env: ENV,
+      lireTexte: async (u) => s[u] ?? null,
+      attendre: async () => {},
+      sonderImage,
+    });
+    const premier = (upsert.mock.calls[0]![0] as { create: { value: Record<string, unknown> } })
+      .create.value;
+    expect((premier["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
+    // Second passage repris au curseur 1 : a.webp n'est pas re-sondée, son défaut est conservé.
+    findUnique.mockResolvedValue({ value: { ...premier, curseur: 1 } });
+    await tacheControlePlansImages({
+      prisma,
+      env: ENV,
+      lireTexte: async (u) => s[u] ?? null,
+      attendre: async () => {},
+      sonderImage: async () => ({ statut: 200, contentType: "image/webp" }),
+    });
+    const second = (upsert.mock.calls[1]![0] as { create: { value: Record<string, unknown> } })
+      .create.value;
+    expect((second["parDefaut"] as Record<string, number>).image_non_200).toBe(1);
+  });
+  it("l'échantillon est réparti par type de défaut", async () => {
+    const { prisma, upsert } = faux({ "/fr/a": false, "/fr/galerie": true });
+    await tacheControlePlansImages({
+      prisma,
+      env: ENV,
+      lireTexte,
+      attendre: async () => {},
+      sonderImage: async () => ({ statut: 404, contentType: null }),
+    });
+    const e = (
+      upsert.mock.calls[0]![0] as {
+        create: { value: { echantillon: Array<{ defaut: string }> } };
+      }
+    ).create.value.echantillon;
+    expect(e.some((x) => x.defaut === "image_non_200")).toBe(true);
+    expect(e.some((x) => x.defaut === "page_hors_plan_de_pages")).toBe(true);
   });
   it("tout est conforme : zéro défaut", async () => {
     const { prisma } = faux({ "/fr/a": true, "/fr/galerie": true, "/fr/blog/ville-x": true });

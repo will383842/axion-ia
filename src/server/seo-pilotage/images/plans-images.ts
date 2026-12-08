@@ -25,7 +25,8 @@ export const SITEMAP_INDEX = `https://${HOTE_SITE}/sitemap-index.xml`;
 export const IMAGES_PAR_PASSAGE = 250;
 /** Plafond de plans lus (index + pages) : protège le passage d'un index devenu énorme. */
 export const PLANS_MAX = 120;
-export const ECHANTILLON_DEFAUTS = 20;
+/** Échantillon par TYPE de défaut (5 types × 4 = 20 chemins au plus) : aucun type n'évince les autres. */
+export const ECHANTILLON_PAR_DEFAUT = 4;
 const TIMEOUT_MS = 10_000;
 const PAUSE_MS = 200;
 const TAILLE_XML_MAX = 8_000_000;
@@ -35,6 +36,7 @@ export const DEFAUTS_PLANS_IMAGES = [
   "image_pas_une_image",
   "page_hors_plan_de_pages",
   "page_non_indexable",
+  "page_inconnue_inventaire",
 ] as const;
 export type DefautPlanImages = (typeof DEFAUTS_PLANS_IMAGES)[number];
 
@@ -141,9 +143,14 @@ export interface InstantanePlansImages {
   readonly couples: number;
   readonly imagesDistinctes: number;
   readonly imagesSondees: number;
-  /** Nombre de défauts par type, sur tout l'inventaire (pages) ou le tour sondé (images). */
+  /** Nombre de défauts par type, sur tout l'inventaire (pages) et tous les défauts d'image gardés. */
   readonly parDefaut: Record<DefautPlanImages, number>;
-  /** Échantillon borné de chemins (jamais d'URL complète). */
+  /**
+   * Défauts d'image gardés PAR CHEMIN jusqu'à leur nouveau sondage : un défaut vu sur une tranche
+   * ne disparaît pas au passage suivant (une image cassée reste visible tout le cycle).
+   */
+  readonly defautsImages: Record<string, DefautPlanImages>;
+  /** Échantillon borné de chemins, ECHANTILLON_PAR_DEFAUT par type (jamais d'URL complète). */
   readonly echantillon: ReadonlyArray<{
     readonly defaut: DefautPlanImages;
     readonly chemin: string;
@@ -264,11 +271,17 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     image_pas_une_image: 0,
     page_hors_plan_de_pages: 0,
     page_non_indexable: 0,
+    page_inconnue_inventaire: 0,
   };
   const echantillon: Array<{ defaut: DefautPlanImages; chemin: string }> = [];
+  const parTypeEchantillon: Record<string, number> = {};
   const noter = (defaut: DefautPlanImages, chemin: string) => {
     parDefaut[defaut] += 1;
-    if (echantillon.length < ECHANTILLON_DEFAUTS) echantillon.push({ defaut, chemin });
+    const deja = parTypeEchantillon[defaut] ?? 0;
+    if (deja < ECHANTILLON_PAR_DEFAUT) {
+      parTypeEchantillon[defaut] = deja + 1;
+      echantillon.push({ defaut, chemin });
+    }
   };
 
   // Défauts de PAGE : une fois par page distincte.
@@ -279,26 +292,42 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     if (cle === null || chemin === null || pagesVues.has(cle)) continue;
     pagesVues.add(cle);
     if (!dansPlanPages.has(cle)) noter("page_hors_plan_de_pages", chemin);
-    else if (nonIndexables.has(chemin) || !connues.has(chemin)) {
-      // Inconnue de l'inventaire = pas prouvée indexable : comptée, jamais ignorée.
-      noter("page_non_indexable", chemin);
-    }
+    else if (nonIndexables.has(chemin)) noter("page_non_indexable", chemin);
+    // Absente de SiteRoute (galerie, vues…) : pas forcément non indexable → défaut distinct,
+    // compté mais jamais confondu avec une page prouvée non indexable.
+    else if (!connues.has(chemin)) noter("page_inconnue_inventaire", chemin);
   }
 
-  // Défauts d'IMAGE : tranche bornée, reprise au curseur.
+  // Défauts d'IMAGE : tranche bornée, reprise au curseur. Les défauts des tranches précédentes sont
+  // gardés par chemin jusqu'à leur nouveau sondage (une image qui sort des plans est oubliée).
   const images = [...new Set(couples.map((c) => c.image))]
     .filter((u) => cheminSite(u) !== null)
     .sort();
   const precedent = await lireInstantanePlans(deps.prisma);
   let curseur = precedent && precedent.curseur < images.length ? precedent.curseur : 0;
   const tranche = images.slice(curseur, curseur + IMAGES_PAR_PASSAGE);
+  const cheminsImages = new Set(images.map((u) => cheminSite(u) ?? ""));
+  const defautsImages: Record<string, DefautPlanImages> = {};
+  const gardes = precedent?.defautsImages;
+  if (gardes && typeof gardes === "object" && !Array.isArray(gardes)) {
+    for (const [chemin, d] of Object.entries(gardes)) {
+      if (cheminsImages.has(chemin) && (d === "image_non_200" || d === "image_pas_une_image")) {
+        defautsImages[chemin] = d;
+      }
+    }
+  }
   let sondees = 0;
   for (const u of tranche) {
-    const v = verdictImage(await sonder(u));
+    const chemin = cheminSite(u) ?? "";
+    const r = await sonder(u);
+    const v = verdictImage(r);
     sondees += 1;
-    if (v !== null) noter(v, cheminSite(u) ?? "");
+    if (v !== null) defautsImages[chemin] = v;
+    // Injoignable (statut null) : on garde le verdict précédent ; image revenue en 200 : défaut levé.
+    else if (r.statut !== null) delete defautsImages[chemin];
     await attendre(PAUSE_MS);
   }
+  for (const [chemin, d] of Object.entries(defautsImages)) noter(d, chemin);
   curseur += tranche.length;
   if (curseur >= images.length) curseur = 0;
 
@@ -311,6 +340,7 @@ export async function tacheControlePlansImages(deps: DepsPlansImages): Promise<I
     imagesDistinctes: images.length,
     imagesSondees: sondees,
     parDefaut,
+    defautsImages,
     echantillon,
     plansPagesIllisibles: pagesIllisibles,
   };
