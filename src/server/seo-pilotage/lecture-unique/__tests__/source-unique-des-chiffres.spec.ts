@@ -29,8 +29,6 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/seo-pilotage/inspection/donnees.ts",
       "src/server/seo-pilotage/opportunites/tache.ts",
       "src/server/seo-pilotage/equipe/dossier.ts",
-      // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
-      "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
     ],
   },
   {
@@ -115,6 +113,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
       "src/server/seo-pilotage/ecran/lecture.ts",
       "src/server/seo-pilotage/ingestion/purge.ts",
       "src/server/seo-pilotage/equipe/dossier.ts",
+      // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
+      "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
     ],
   },
   {
