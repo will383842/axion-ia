@@ -26,6 +26,7 @@ vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
 }));
 // Composants asynchrones (lecture base/Redis) : remplacés par des coquilles pour le rendu statique.
 vi.mock("../_v2/EquipeSeo", () => ({ EquipeSeo: () => <p>rapports-equipe</p> }));
+vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
 vi.mock("../_v2/MoteursIa", () => ({ MoteursIa: () => <p>note-de-citabilite</p> }));
 vi.mock("../_v2/VisitesIA", () => ({ VisitesIA: () => <p>visites-ia</p> }));
 
@@ -130,6 +131,11 @@ describe("PilotageV2", () => {
       />,
     );
     expect(prospects).not.toContain("Suivi éteint");
+  });
+
+  it("onglet Google : l'estimation requête → prospect est réservée aux administrateurs", () => {
+    const sans = rendre(base, "google");
+    expect(sans).toContain("Réservé aux administrateurs");
   });
 
   it("vue d'ensemble : date des données, types de page, évolution en mots simples", () => {

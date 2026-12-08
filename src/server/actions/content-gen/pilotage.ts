@@ -6,6 +6,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "./_auth";
+import { exigerAdministrateur } from "@/server/equipe-garde";
 import {
   sourceOpportunitesActive,
   type PropositionMaj,
@@ -36,6 +37,10 @@ import {
   lireSaisieConcurrents,
   type GeoConcurrents,
 } from "@/server/seo-pilotage/lecture-unique/geo-concurrents";
+import {
+  lireRequeteProspect,
+  type EstimationRequeteProspect,
+} from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
@@ -156,6 +161,12 @@ export interface DonneesIaBing {
   readonly robots: RobotsIa | null;
   readonly bing: BingSemaines | null;
   readonly indexNow: IndexNowJours | null;
+}
+
+/** Onglet « Google » : estimation requête → prospect (toujours « estimé », aucune donnée personnelle). */
+export async function chargerRequeteProspect(): Promise<EstimationRequeteProspect> {
+  await exigerAdministrateur(); // données de personnes (demandes de contact) : admin seulement
+  return lireRequeteProspect(prisma, new Date());
 }
 
 /**

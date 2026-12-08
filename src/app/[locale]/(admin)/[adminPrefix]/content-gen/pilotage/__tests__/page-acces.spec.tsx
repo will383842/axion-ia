@@ -41,6 +41,7 @@ vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
 }));
 vi.mock("@/env", () => ({ env: {} }));
+vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
 
 import PilotageSeoPage, { metadata } from "../page";
 

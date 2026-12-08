@@ -74,7 +74,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "prospects (rendezVousArrivee.groupBy/aggregate/count)",
     re: /rendezVousArrivee\.(groupBy|aggregate|count)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/prospects.ts"],
-    dette: [],
+    // G3 : compte les arrivées PAR PAGE (canal Google), un autre grain que les totaux du module canonique.
+    dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
   },
   {
     nom: "champs SiteRoute.gsc* (un seul écrivain : le recalcul depuis l'historique)",
