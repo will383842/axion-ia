@@ -227,6 +227,26 @@ export async function tachePagesTemoins(deps: DepsPagesTemoins): Promise<IssuePa
   }
 
   const comparaison = precedent ? comparer(precedent.pages, pages) : null;
+  // Pages illisibles EN MASSE (rendu bloqué, conteneur muet alors que le HEAD du sha passe) : ni
+  // « régression » ni « rien à signaler ». On ne marque PAS le relevé fait pour ce sha (le passage
+  // suivant, 20 min plus tard, relit la version) et on alerte à part, une fois par version.
+  if (comparaison !== null && (comparaison.illisibles ?? 0) >= SEUIL_ALERTE) {
+    const illisibles = comparaison.illisibles ?? 0;
+    await marquer(sha, "pages_illisibles_en_masse");
+    if (deps.alerter) {
+      await deps
+        .alerter({
+          titre: "Pages témoins : pages illisibles en masse après la mise en ligne",
+          detail:
+            `Version ${sha.slice(0, 8)} : ${illisibles} pages sur ${comparaison.comparees + illisibles} ` +
+            `ne répondent pas (délai ou erreur réseau). Aucun relevé enregistré pour cette version : ` +
+            `elle sera relue au prochain passage. Si cela dure, le site ne répond plus.`,
+          cle: `seo-pages-temoins-illisibles:${sha.slice(0, 12)}`,
+        })
+        .catch(() => false);
+    }
+    return { issue: "saute", motif: "pages_illisibles_en_masse" };
+  }
   // Une page illisible ce soir garde sa référence précédente : la prochaine version se compare à ce
   // qu'on a VU, pas à un trou (sinon trois délais dépassés effaceraient trois références).
   const pagesRetenues: Record<string, PageTemoin> = { ...pages };

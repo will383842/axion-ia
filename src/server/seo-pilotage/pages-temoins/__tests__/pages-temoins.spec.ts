@@ -281,7 +281,7 @@ describe("tâche pages-temoins", () => {
       CLE_VERIF_TEMOINS,
     ]);
   });
-  it("3 pages illisibles (délai, bascule de conteneur) : aucune alerte, et leur référence est conservée", async () => {
+  it("moins de SEUIL_ALERTE pages illisibles (délai, bascule de conteneur) : aucune alerte, et leur référence est conservée", async () => {
     const f = fausseBase();
     await tachePagesTemoins({
       prisma: f.prisma,
@@ -293,7 +293,7 @@ describe("tâche pages-temoins", () => {
     const alerter = vi.fn(async () => true);
     const base2 = lecteur();
     const reseau = vi.fn(async (url: string) =>
-      URLS.indexOf(url) >= 0 && URLS.indexOf(url) < SEUIL_ALERTE ? null : base2(url),
+      URLS.indexOf(url) >= 0 && URLS.indexOf(url) < SEUIL_ALERTE - 1 ? null : base2(url),
     );
     const r = await tachePagesTemoins({
       prisma: f.prisma,
@@ -306,9 +306,49 @@ describe("tâche pages-temoins", () => {
     expect(r).toMatchObject({ issue: "fait", regressions: 0, alerte: false });
     expect(alerter).not.toHaveBeenCalled();
     const rel = f.v.get(CLE_RELEVE_TEMOINS) as ReleveTemoins;
-    for (const u of URLS.slice(0, SEUIL_ALERTE)) {
+    for (const u of URLS.slice(0, SEUIL_ALERTE - 1)) {
       expect(rel.pages[new URL(u).pathname]?.s).toBe(200); // référence précédente gardée
     }
+  });
+  it("≥ SEUIL_ALERTE pages illisibles : relevé NON marqué fait, alerte distincte, nouvel essai au passage suivant", async () => {
+    const f = fausseBase();
+    await tachePagesTemoins({
+      prisma: f.prisma,
+      lire: lecteur(),
+      lireSha: async () => "aaaaaaa1",
+      env: ENV,
+      maintenant: MAINTENANT,
+    });
+    const alerter = vi.fn(async () => true);
+    const base2 = lecteur();
+    const muet = async (url: string) =>
+      URLS.indexOf(url) >= 0 && URLS.indexOf(url) < SEUIL_ALERTE ? null : base2(url);
+    const r = await tachePagesTemoins({
+      prisma: f.prisma,
+      lire: muet,
+      lireSha: async () => "bbbbbbb2",
+      alerter,
+      env: ENV,
+      maintenant: MAINTENANT,
+    });
+    expect(r).toEqual({ issue: "saute", motif: "pages_illisibles_en_masse" });
+    expect(alerter).toHaveBeenCalledTimes(1);
+    expect(alerter.mock.calls[0]![0]).toMatchObject({
+      titre: expect.stringContaining("illisibles en masse"),
+      cle: "seo-pages-temoins-illisibles:bbbbbbb2",
+    });
+    // Le relevé de la version précédente reste la référence : la version bbbbbbb2 sera relue.
+    expect((f.v.get(CLE_RELEVE_TEMOINS) as ReleveTemoins).sha).toBe("aaaaaaa1");
+    const r2 = await tachePagesTemoins({
+      prisma: f.prisma,
+      lire: base2,
+      lireSha: async () => "bbbbbbb2",
+      alerter,
+      env: ENV,
+      maintenant: MAINTENANT,
+    });
+    expect(r2).toMatchObject({ issue: "fait" });
+    expect((f.v.get(CLE_RELEVE_TEMOINS) as ReleveTemoins).sha).toBe("bbbbbbb2");
   });
   it("nouvelle version avec ≥ seuil de régressions : relevé comparé, alerte UNE fois, avec la clé de la version", async () => {
     const f = fausseBase();
