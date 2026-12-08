@@ -114,6 +114,7 @@ function resultat(over: Record<string, unknown> = {}) {
     dossiers: new Map(),
     motifs: new Map(),
     retenusSansFiche: [] as Array<Record<string, unknown>>,
+    interdits: new Map<string, string>(),
     etapeDe: new Map([["p1", etape]]),
     ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
     ...over,

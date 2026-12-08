@@ -48,6 +48,7 @@ import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-
 
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
+import { lireInterdictionsActivesListe } from "./interdits-liste";
 import { lireRetenusSansFiche, type RetenuSansFiche } from "./retenus-sans-fiche";
 
 interface SuivisCharges {
@@ -127,6 +128,8 @@ export interface ListeCandidatsParOnglet {
   readonly ongletDe: ReadonlyMap<string, OngletEtape>;
   /** Retenus sans fiche candidat : montrés à part, et COMPTÉS dans « Contrat à envoyer ». */
   readonly retenusSansFiche: readonly RetenuSansFiche[];
+  /** Lignes de la page dont l'adresse est interdite de réservation : id ligne → id interdiction. */
+  readonly interdits: ReadonlyMap<string, string>;
 }
 
 function compteursOngletsVides(): Record<OngletCandidat, number> {
@@ -257,8 +260,19 @@ export async function listerCandidatsParOnglet(
   }
 
   const debut = (base.page - 1) * base.pageSize;
+  const page = retenues.slice(debut, debut + base.pageSize);
+  // Adresses interdites parmi les lignes de la page : une requête groupée. Lecture accessoire.
+  let interdits = new Map<string, string>();
+  try {
+    interdits = await lireInterdictionsActivesListe(
+      page.map((p) => ({ id: p.id, email: p.contactEmail })),
+    );
+  } catch (err) {
+    Sentry.captureException(err, { tags: { ecran: "apporteurs", etape: "interdits" } });
+  }
   return {
-    items: retenues.slice(debut, debut + base.pageSize),
+    interdits,
+    items: page,
     total: retenues.length,
     page: base.page,
     pageSize: base.pageSize,
