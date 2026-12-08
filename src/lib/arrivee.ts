@@ -13,11 +13,14 @@ export interface Arrivee {
   readonly pa: string;
   /** Canal : google | bing | ia | direct | autre. */
   readonly ca: string;
-  /** Jour du premier contact, AAAA-MM-JJ. */
+  /** Jour du premier ACCORD donné (rien n'est gardé avant le clic), AAAA-MM-JJ. */
   readonly le: string;
 }
 
 export const DUREE_ARRIVEE_JOURS = 30;
+
+/** Conservation de la trace d'arrivée (page, canal, jour), en mois : purgée par le worker, annoncée par la notice. */
+export const ARRIVEE_CONSERVATION_MOIS = 13;
 export const PA_MAX = 300;
 
 export function arriveeActive(

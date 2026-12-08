@@ -28,6 +28,11 @@
 
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
+import {
+  provenanceAcceptee,
+  provenanceDeLaReservation,
+  suiviSelonAccord,
+} from "@/lib/arrivee-accord";
 
 import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
 import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
@@ -55,7 +60,6 @@ import {
   lireDepuis,
   lireSuiviArrivee,
   parametresDuChoix,
-  provenanceEnBloc,
   resoudreChoix,
   utmSourceParDefaut,
   avecParametre,
@@ -158,7 +162,12 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
   const depuis = lireDepuis(fd.get(CHAMP_DEPUIS));
   // Les UTM d'arrivée, recopiés par la page en champs cachés (L5a) : chaque
   // renvoi (erreur, drapeau éteint) les garde dans l'URL.
-  const suivi = lireSuiviArrivee(Object.fromEntries(fd.entries()));
+  // C7d : sans accord à la provenance, les `utm_*` recopiés par la page ne servent à rien, ni dans
+  // les liens de renvoi ni dans le bloc envoyé à Calendly (le formulaire peut avoir été forgé).
+  const jarAccord = await cookies();
+  const provenanceOk = provenanceAcceptee((nom) => jarAccord.get(nom)?.value);
+  const suiviBrut = lireSuiviArrivee(Object.fromEntries(fd.entries()));
+  const suivi = suiviSelonAccord(suiviBrut, provenanceOk) ?? suiviBrut;
   const params = parametresDuChoix(choix, depuis, suivi);
   // Le calendrier DU BON TYPE (`lienDuCalendrier`) : l'adresse historique pour les
   // deux types publics, la leur pour l'échange apporteur et le salon.
@@ -256,7 +265,7 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     // La provenance en BLOC (L5a) : celle de l'arrivée recopiée par le
     // parcours si elle porte une UTM, sinon celle du cookie (réécrit à chaque
     // URL avec UTM, donc la DERNIÈRE vue). Jamais un mélange des deux.
-    ...provenanceEnBloc(suivi, utm),
+    ...provenanceDeLaReservation(suivi, utm, provenanceOk),
     // Le Tour France IA se reconnaît à sa source même sans campagne.
     utmSourceParDefaut: utmSourceParDefaut(choix),
     // Les formats DE CE TYPE, jugés comme la page du formulaire les a annoncés.
