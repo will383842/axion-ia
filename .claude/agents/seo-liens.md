@@ -11,11 +11,13 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Entrées
 
+- les pages commerciales à renforcer (G4, `src/content/liens-commerciaux.ts`) ;
 - carte des mots-clés et détecteur de cannibalisation (P7) ; graphe des liens internes ; liens entrants Bing ; CSV GSC déposé à la main.
 
 ## Sorties
 
 - PR de liens internes : la page qui doit gagner reçoit des liens des pages qui la concurrencent ;
+- liens vers les pages commerciales listées dans `src/content/liens-commerciaux.ts` ;
 - liste des pages orphelines (rapport privé).
 
 ## Garde-fous propres

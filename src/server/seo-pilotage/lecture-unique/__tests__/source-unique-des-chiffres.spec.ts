@@ -74,7 +74,19 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "prospects (rendezVousArrivee.groupBy/aggregate/count)",
     re: /rendezVousArrivee\.(groupBy|aggregate|count)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/prospects.ts"],
-    dette: [],
+    // G3 : compte les arrivées PAR PAGE (canal Google), un autre grain que les totaux du module canonique.
+    dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
+  },
+  {
+    nom: "champs SiteRoute.gsc* (un seul écrivain : le recalcul depuis l'historique)",
+    // Un champ gscClicks/gscImpressions/gscCtr/gscPosition AFFECTÉ d'une valeur (hors `: true` d'un
+    // select). Le motif du plan (`siteRoute.update…gscClicks` à moins de 200 caractères) ne
+    // reconnaît pas `recalcul.ts`, qui passe ses données par une variable : on cherche donc
+    // l'affectation elle-même.
+    re: /\bgsc(Clicks|Impressions|Ctr|Position)\s*:\s*(?!true\b)[A-Za-z_]/,
+    canoniques: ["src/server/seo-pilotage/recalcul.ts"],
+    // L'ancien robot par URL écrit encore ces champs tant que le lot C9b ne l'a pas retiré.
+    dette: ["src/server/queue/workers/site-route-gsc-worker.ts"],
   },
   {
     nom: "visites Plausible (api/v2/query)",
