@@ -31,6 +31,7 @@ import type { Categorie } from "@/lib/equipe/types";
 import { construireHubEquipe } from "@/lib/equipe/hub";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 import {
   HUB_APPORTEURS_LIEN,
   HUB_STATUT_LIGNE,
@@ -87,12 +88,17 @@ export default async function HubEquipePage({ params }: Props) {
   setRequestLocale(locale as Locale);
 
   // Lectures stub-aware : sur la base stub, `[]` sans appeler Prisma (Williams reste présent).
-  const [membres, points, miniFiches] = await Promise.all([
+  const [membres, points, miniFiches, hubsType] = await Promise.all([
     listPublishedMembers(),
     listMapPoints(),
     // Petite fiche de la carte : éteinte par défaut (`equipe.mini_fiche_carte`), visible au plus tard 1 h après (ISR).
     interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte),
+    // F2 : hubs par type INDEXABLES (N ≥ 2) ; interrupteur `equipe.hubs_par_type` éteint → `[]`, page inchangée.
+    lireHubsIndexables(),
   ]);
+  // Section → hub de son type, seulement quand le type de la base correspond exactement à la catégorie.
+  const hubDeSection = (id: string): string | null =>
+    hubsType.find((h) => h.type.slug.replaceAll("_", "-") === id)?.hubSlug ?? null;
   const hub = construireHubEquipe(membres, points);
   const { sections, fichesCarte, indexables } = hub;
   // Le titre de la carte n'est rendu que si au moins un point est réellement placé.
@@ -182,39 +188,52 @@ export default async function HubEquipePage({ params }: Props) {
         </section>
       ) : null}
 
-      {sections.map(({ categorie, fiches: groupe }) => (
-        <section key={categorie.id} className="py-8 sm:py-10">
-          <Container className="max-w-6xl">
-            <h2
-              className="text-fg border-l-8 pl-4 text-2xl font-semibold tracking-tight"
-              style={{ borderColor: varCss(jetonsDe(categorie.id as Categorie).forme) }}
-            >
-              {categorie.libellePluriel}
-            </h2>
-            <ul className="mt-5 grid list-none gap-4 p-0 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1200px]:grid-cols-4">
-              {groupe.map((fiche) => (
-                <li key={fiche.slug}>
-                  <CarteCollaborateur
-                    fiche={fiche}
-                    href={`/${locale}/equipe/${fiche.slug}`}
-                    niveauTitre="h3"
-                  />
-                </li>
-              ))}
-            </ul>
-            {categorie.id === "apporteur" ? (
-              <p className="mt-4">
-                <Link
-                  href={"/devenir-commercial-ia" as never}
-                  className="text-terracotta inline-flex min-h-11 items-center underline"
-                >
-                  {HUB_APPORTEURS_LIEN}
-                </Link>
-              </p>
-            ) : null}
-          </Container>
-        </section>
-      ))}
+      {sections.map(({ categorie, fiches: groupe }) => {
+        const hubSection = hubDeSection(categorie.id);
+        return (
+          <section key={categorie.id} className="py-8 sm:py-10">
+            <Container className="max-w-6xl">
+              <h2
+                className="text-fg border-l-8 pl-4 text-2xl font-semibold tracking-tight"
+                style={{ borderColor: varCss(jetonsDe(categorie.id as Categorie).forme) }}
+              >
+                {hubSection ? (
+                  <a
+                    href={`/${locale}/equipe/${hubSection}`}
+                    data-lien-hub-type
+                    className="hover:text-terracotta-deep underline-offset-4 hover:underline"
+                  >
+                    {categorie.libellePluriel}
+                  </a>
+                ) : (
+                  categorie.libellePluriel
+                )}
+              </h2>
+              <ul className="mt-5 grid list-none gap-4 p-0 min-[600px]:grid-cols-2 min-[900px]:grid-cols-3 min-[1200px]:grid-cols-4">
+                {groupe.map((fiche) => (
+                  <li key={fiche.slug}>
+                    <CarteCollaborateur
+                      fiche={fiche}
+                      href={`/${locale}/equipe/${fiche.slug}`}
+                      niveauTitre="h3"
+                    />
+                  </li>
+                ))}
+              </ul>
+              {categorie.id === "apporteur" ? (
+                <p className="mt-4">
+                  <Link
+                    href={"/devenir-commercial-ia" as never}
+                    className="text-terracotta inline-flex min-h-11 items-center underline"
+                  >
+                    {HUB_APPORTEURS_LIEN}
+                  </Link>
+                </p>
+              ) : null}
+            </Container>
+          </section>
+        );
+      })}
 
       <section className="py-8 sm:py-10">
         <Container className="max-w-5xl">

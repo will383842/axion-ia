@@ -123,6 +123,11 @@ export default async function CollaborateursPage({ params, searchParams }: PageP
           À valider : <strong>{aValider}</strong>
         </Link>
       </p>
+      <p className="mb-4">
+        <Link className="underline" href={`${base}/types`} data-lien-types>
+          Types de collaborateur et leurs hubs
+        </Link>
+      </p>
       {postsARetirer > 0 ? (
         <p className="mb-4" data-pastille="posts-a-retirer">
           <AdminBadge tone="warning">Posts à retirer : {postsARetirer}</AdminBadge>
