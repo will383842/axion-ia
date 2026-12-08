@@ -27,7 +27,7 @@ async function lireFiche(redis: RedisLecture | undefined): Promise<FicheMensuell
   if (!redis) throw new Error("redis absent");
   const brut = await redis.get(CLE_FICHE_MENSUELLE);
   if (brut === null) throw new Error("absente");
-  const r = validerDepotFiche(JSON.parse(brut) as unknown);
+  const r = validerDepotFiche(JSON.parse(brut) as unknown, { relecture: true });
   if (!r.ok) throw new Error("fiche invalide");
   return r.fiche;
 }

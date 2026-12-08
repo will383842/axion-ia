@@ -31,6 +31,7 @@ import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
+import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -439,6 +440,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   annule: "Modification annulée : l'ancien texte est remis.",
   introuvable: "Proposition introuvable.",
   lecture_deposee: "Lecture mensuelle déposée.",
+  import_fait: "Export importé.",
+  import_deja: "Cet export a déjà été importé : rien n'a changé.",
+  import_refuse:
+    "Export refusé, rien n'a été écrit : fichier .zip ou .csv de 2 Mo au plus, aperçu ou motif de la Search Console, 1 000 adresses au plus.",
+  import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
+  import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
@@ -663,6 +670,8 @@ export function PilotageV2({
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
+            <ImportGsc autorise={prospectsAutorise} />
           </Section>
         </div>
       ) : null}
