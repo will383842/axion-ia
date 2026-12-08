@@ -13,6 +13,7 @@ L'équipe a **un seul jeu de consignes** : les onze fichiers `.claude/agents/seo
 | **Routine cloud, forfait Max** | **Lundi** vers 10 h 45 (Paris) | le forfait Max (consomme le quota de la semaine, pas d'$)       | **mode normal**                                      |
 | **Workflow, crédits API**      | **Mardi**                      | les crédits API Anthropic (plafond 30 $ / passage, 80 $ / mois) | **secours** : seulement si le lundi n'est pas `fini` |
 
+- ⚠️ Les plafonds par jour (30 $) et par semaine (35 $) sont **écrits, pas appliqués par le code** tant que le verrou de dépense (L6/L7, V4-1) n'est pas en ligne : **ne pas allumer l'équipe (V4-4) en comptant dessus**. L'argent est relu par un relecteur Opus au moment de V4-1 et V4-4.
 - Le secours est **éteint par défaut** : il ne tourne que si la variable de dépôt `SEO_EQUIPE_SECOURS` vaut exactement `true`.
 - Le secours **ne s'allume jamais** si le passage du lundi est `fini`. Il prend la semaine seulement si le verrou est libre ou `echoue`.
 
@@ -51,11 +52,14 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 - Le dossier contient des requêtes de recherche : il **n'est jamais écrit dans le dépôt**, jamais affiché dans un journal.
 - Le chef lit aussi le rapport de la semaine précédente, le budget restant (mode crédits API) et, par le greffier, les PR et branches `seo-equipe/*` encore ouvertes.
 
-### Étape 3 — Analyses (spécialistes R1 à R7, vigie R10)
+### Étape 3 — Analyses (spécialistes R1 à R7, R11, auditeur R12, greffier-vigie R9)
 
 - Le chef choisit **3 à 6 chantiers au plus**, chacun confié à un seul rôle.
-- R6 (GEO) ne tourne que les **semaines ISO paires**.
-- La vigie R10 tourne **à chaque passage**. Une alerte rouge (sécurité, action manuelle, utilisateur inconnu) part **tout de suite** au dirigeant, sans attendre la fin.
+- Le chef classe les pistes **par prospects**.
+- R6 (GEO) tourne **chaque semaine**.
+- R3 (technique de page) tourne **sur alerte** seulement.
+- R12 (auditeur) tourne le **premier lundi du mois**, au **forfait Max seulement** : **jamais en secours** (il coûte trop cher en crédits API).
+- La vigie (rôle R9, greffier-vigie) tourne **à chaque passage**. Une alerte rouge (sécurité, action manuelle, utilisateur inconnu) part **tout de suite** au dirigeant, sans attendre la fin.
 - Aucun chantier sur un fichier déjà touché par une PR ouverte.
 
 ### Étape 4 — Les PR
@@ -89,28 +93,30 @@ En mode crédits API, **avant le premier appel payant** (et avant de lancer le c
 
 ## 3. Plafonds
 
-| Plafond                | Valeur                                    | Mode        |
-| ---------------------- | ----------------------------------------- | ----------- |
-| Tours par rôle         | chef 60, spécialiste 80, relecteur 40     | les deux    |
-| Coût par passage       | 30 $ ; arrêt propre du chef à 80 % (24 $) | crédits API |
-| Coût par mois          | 80 $ ; au-delà, le créneau saute + alerte | crédits API |
-| PR de code par passage | 3                                         | les deux    |
-| Chantiers par passage  | 6                                         | les deux    |
+| Plafond                | Valeur                                              | Mode        |
+| ---------------------- | --------------------------------------------------- | ----------- |
+| Tours par rôle         | chef 60, spécialiste 80, relecteur 40               | les deux    |
+| Coût par passage       | 30 $ ; arrêt propre du chef à 80 % (24 $)           | crédits API |
+| Coût par jour          | 30 $ (verrou de dépense, V4-1 : à venir avec L6/L7) | crédits API |
+| Coût par semaine       | 35 $ (verrou de dépense, V4-1 : à venir avec L6/L7) | crédits API |
+| Coût par mois          | 80 $ ; au-delà, le créneau saute + alerte           | crédits API |
+| PR de code par passage | 3                                                   | les deux    |
+| Chantiers par passage  | 6                                                   | les deux    |
 
 ## 4. Les rôles
 
-| Rôle | Fichier                                     | Modèle |
-| ---- | ------------------------------------------- | ------ |
-| R0   | `.claude/agents/seo-chef.md`                | Opus   |
-| R1   | `.claude/agents/seo-performances.md`        | Sonnet |
-| R2   | `.claude/agents/seo-indexation.md`          | Sonnet |
-| R3   | `.claude/agents/seo-donnees-structurees.md` | Sonnet |
-| R4   | `.claude/agents/seo-signaux-web.md`         | Sonnet |
-| R5   | `.claude/agents/seo-liens.md`               | Sonnet |
-| R6   | `.claude/agents/seo-geo.md`                 | Sonnet |
-| R7   | `.claude/agents/seo-contenus.md`            | Sonnet |
-| R8   | `.claude/agents/seo-relecteur.md`           | Opus   |
-| R9   | `.claude/agents/seo-greffier.md`            | Haiku  |
-| R10  | `.claude/agents/seo-vigie.md`               | Haiku  |
+| Rôle | Fichier                                | Modèle | Cadence                                  |
+| ---- | -------------------------------------- | ------ | ---------------------------------------- |
+| R0   | `.claude/agents/seo-chef.md`           | Opus   | chaque semaine                           |
+| R1   | `.claude/agents/seo-performances.md`   | Sonnet | chaque semaine                           |
+| R2   | `.claude/agents/seo-indexation.md`     | Sonnet | chaque semaine                           |
+| R3   | `.claude/agents/seo-technique-page.md` | Sonnet | sur alerte                               |
+| R5   | `.claude/agents/seo-liens.md`          | Sonnet | chaque semaine                           |
+| R6   | `.claude/agents/seo-geo.md`            | Sonnet | chaque semaine                           |
+| R7   | `.claude/agents/seo-contenus.md`       | Sonnet | chaque semaine                           |
+| R8   | `.claude/agents/seo-relecteur.md`      | Opus   | chaque semaine                           |
+| R9   | `.claude/agents/seo-greffier-vigie.md` | Haiku  | chaque passage                           |
+| R11  | `.claude/agents/seo-prospects.md`      | Sonnet | chaque semaine                           |
+| R12  | `.claude/agents/seo-auditeur.md`       | Opus   | 1er lundi du mois, forfait Max seulement |
 
-Aucun Haiku n'écrit de code ni de texte publié.
+Aucun Haiku n'écrit de code ni de texte publié. R12 ne code pas non plus (ni `Edit` ni `Write`) et n'est jamais lancé en secours.

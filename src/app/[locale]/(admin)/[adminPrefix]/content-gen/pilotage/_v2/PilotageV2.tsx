@@ -31,6 +31,7 @@ import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
+import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -43,6 +44,8 @@ import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMo
 import { VisitesIA } from "./VisitesIA";
 import { CalendrierGoogleBloc } from "./CalendrierGoogle";
 import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
+import { RequeteProspect } from "./RequeteProspect";
+import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { Depenses, type DonneesDepenses } from "./Depenses";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
@@ -441,6 +444,12 @@ const RESULTATS: Readonly<Record<string, string>> = {
   annule: "Modification annulée : l'ancien texte est remis.",
   introuvable: "Proposition introuvable.",
   lecture_deposee: "Lecture mensuelle déposée.",
+  import_fait: "Export importé.",
+  import_deja: "Cet export a déjà été importé : rien n'a changé.",
+  import_refuse:
+    "Export refusé, rien n'a été écrit : fichier .zip ou .csv de 2 Mo au plus, aperçu ou motif de la Search Console, 1 000 adresses au plus.",
+  import_indisponible: "Export non importé : le stockage est indisponible, réessayer plus tard.",
+  import_eteint: "Le dépôt d'exports est éteint : rien n'a été écrit.",
   lecture_refusee:
     "Lecture refusée, rien n'a été écrit : une note est obligatoire pour « À signaler » et les 10 réponses Copilot sont exigées.",
   lecture_indisponible: "Lecture non déposée : le stockage est indisponible, réessayer.",
@@ -484,6 +493,8 @@ interface Props {
   readonly audience?: DonneesAudience | undefined;
   /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
   readonly calendrier?: CalendrierGoogle | null | undefined;
+  /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
+  readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
   readonly prospects?: ProspectsEcran | null | undefined;
   /** Onglet « Prospects » : le rôle peut-il voir les demandes ? (administrateurs seulement) */
@@ -558,6 +569,7 @@ export function PilotageV2({
   indexNowConfigure = false,
   iaBing = null,
   calendrier = null,
+  requeteProspect = null,
   opportunitesValeur,
   voitLArgent = false,
   resultat,
@@ -669,8 +681,20 @@ export function PilotageV2({
           <Section id="sec-recherches" titre="Recherches des internautes">
             <Requetes lignes={m.requetes} />
           </Section>
+          <Section id="sec-prospects-requetes" titre="Recherches et prospects (estimé)">
+            {prospectsAutorise ? (
+              <RequeteProspect donnees={requeteProspect} />
+            ) : (
+              <AdminEmptyState
+                title="Réservé aux administrateurs"
+                description="Les recherches qui amènent des demandes de contact ne sont visibles que par les administrateurs."
+              />
+            )}
+          </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
+            <ImportGsc autorise={prospectsAutorise} />
           </Section>
         </div>
       ) : null}

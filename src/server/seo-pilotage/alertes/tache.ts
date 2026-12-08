@@ -24,6 +24,8 @@ import {
   alertesDepense,
   alertesDesindexation,
   alertesExploration,
+  alertesSondeurRobots,
+  type SondeurRobotsLu,
   alertesPagesEnPanne,
   type StatsExplorationLues,
   type Alerte,
@@ -217,6 +219,39 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  const sondeurRobots = await sans<SondeurRobotsLu | null>(async () => {
+    const ligne = await d.prisma.contentGenConfig.findUnique({
+      where: { key: "exploration_sondeur_robots" },
+    });
+    const v = ligne?.value as {
+      mesureLe?: unknown;
+      caddy?: { robots?: Array<Record<string, unknown>> } | null;
+      ttfb?: { p75Ms?: unknown } | null;
+      robotsTxt?: { modifieLe?: unknown } | null;
+    } | null;
+    if (!v || typeof v.mesureLe !== "string") return null;
+    const robots = v.caddy?.robots ?? null;
+    const g = robots?.find((r) => r["robot"] === "googlebot");
+    const b = robots?.find((r) => r["robot"] === "bingbot");
+    const type = (r: Record<string, unknown> | undefined, k: string): number =>
+      Number((r?.["parType"] as Record<string, unknown> | undefined)?.[k] ?? 0);
+    return {
+      mesureLe: v.mesureLe,
+      googlebot: g
+        ? {
+            total: Number(g["total"] ?? 0),
+            page: type(g, "page"),
+            refus: Number(g["refus"] ?? 0),
+            erreurs5xx: Number(g["erreurs5xx"] ?? 0),
+          }
+        : null,
+      bingRefus: Number(b?.["refus"] ?? 0),
+      bingErreurs5xx: Number(b?.["erreurs5xx"] ?? 0),
+      ttfbP75Ms: typeof v.ttfb?.p75Ms === "number" ? v.ttfb.p75Ms : null,
+      robotsTxtModifieLe: typeof v.robotsTxt?.modifieLe === "string" ? v.robotsTxt.modifieLe : null,
+    };
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -227,6 +262,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesDesindexation(inspections, maintenant),
     ...alertesChute(donnees?.courante ?? null, donnees?.precedente ?? null),
     ...alertesExploration(statsExploration, maintenant),
+    ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),
     ...alertesDepense(depense),
   ];

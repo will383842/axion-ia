@@ -74,7 +74,8 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "prospects (rendezVousArrivee.groupBy/aggregate/count)",
     re: /rendezVousArrivee\.(groupBy|aggregate|count)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/prospects.ts"],
-    dette: [],
+    // G3 : compte les arrivées PAR PAGE (canal Google), un autre grain que les totaux du module canonique.
+    dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
   },
   {
     nom: "champs SiteRoute.gsc* (un seul écrivain : le recalcul depuis l'historique)",
@@ -86,6 +87,38 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     canoniques: ["src/server/seo-pilotage/recalcul.ts"],
     // L'ancien robot par URL écrit encore ces champs tant que le lot C9b ne l'a pas retiré.
     dette: ["src/server/queue/workers/site-route-gsc-worker.ts"],
+  },
+  {
+    nom: "copie gelée des requêtes (keywordTracking.*)",
+    re: /keywordTracking\./,
+    // C9a : plus aucune lecture de la chaîne éditoriale ; la table est GELÉE (lot C9b retire les
+    // derniers écrivains, puis cette dette sera vide).
+    canoniques: [],
+    dette: [
+      "src/server/seo-pilotage/recalcul.ts",
+      "src/server/queue/workers/content-keyword-sync-worker.ts",
+      "src/server/queue/workers/keyword-opportunity-detector.ts",
+    ],
+  },
+  {
+    nom: "requêtes Google par page (gscPageRequeteJour.findMany/groupBy/aggregate)",
+    re: /gscPageRequeteJour\.(findMany|groupBy|aggregate)\b/,
+    canoniques: ["src/server/seo-pilotage/lecture-unique/requetes-google.ts"],
+    // Liste réelle mesurée en C9a : anciens calculs locaux, à rediriger ou à justifier (la purge
+    // de l'ingestion est une maintenance, pas un affichage). Ne peut que rétrécir.
+    dette: [
+      "src/server/content-gen/chaine/reserve-besoins-io.ts",
+      "src/server/seo-pilotage/rapport-donnees.ts",
+      "src/server/seo-pilotage/opportunites/tache.ts",
+      "src/server/seo-pilotage/recalcul.ts",
+      "src/server/seo-pilotage/ecran/lecture.ts",
+      "src/server/seo-pilotage/ingestion/purge.ts",
+      "src/server/seo-pilotage/equipe/dossier.ts",
+      // G5 (fusionné après C9a) : classement des pages par valeur, un autre grain (par page, pas par requête).
+      "src/server/seo-pilotage/lecture-unique/opportunites-valeur.ts",
+      // G3 (fusionné après C9a) : estimation requête → prospect, groupBy par page × requête (autre grain).
+      "src/server/seo-pilotage/lecture-unique/requete-prospect.ts",
+    ],
   },
   {
     nom: "visites Plausible (api/v2/query)",
