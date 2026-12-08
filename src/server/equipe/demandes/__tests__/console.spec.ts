@@ -125,8 +125,7 @@ describe("pastille #12 [E3]", () => {
 
 describe("lecture de la liste [E3]", () => {
   const maintenant = paris("2026-12-08T20:00");
-  function db(opts: { occupant?: boolean } = {}) {
-    void opts;
+  function db(opts: { occupant?: boolean; rappelPar?: string; admins?: boolean } = {}) {
     return {
       teamMemberDemande: {
         findMany: async (a: { where?: { calendlyEventId?: unknown } }) =>
@@ -141,9 +140,9 @@ describe("lecture de la liste [E3]", () => {
                   rappelSouhaite: true,
                   informe: "avec_coordonnees",
                   transmiseAt: paris("2026-12-08T10:01"),
-                  rappelAxionAt: null,
-                  rappelAxionPar: null,
-                  rappelAxionIssue: null,
+                  rappelAxionAt: opts.rappelPar ? paris("2026-12-08T11:00") : null,
+                  rappelAxionPar: opts.rappelPar ?? null,
+                  rappelAxionIssue: opts.rappelPar ? "joint" : null,
                   calendlyEventId: null,
                   presentationId: null,
                   declareeAt: null,
@@ -151,6 +150,9 @@ describe("lecture de la liste [E3]", () => {
                   creeAt: paris("2026-12-08T10:00"),
                 },
               ],
+      },
+      adminUser: {
+        findMany: async () => (opts.admins ? [{ id: "adm-uuid", name: "Will" }] : []),
       },
       submission: {
         findMany: async () => [
@@ -229,6 +231,16 @@ describe("lecture de la liste [E3]", () => {
     const json = JSON.stringify(r);
     expect(json).not.toMatch(/"(moyenne|taux|rang|delaiCollaborateur)"/);
     expect(json).not.toContain("Jullin");
+  });
+  it("affiche le nom de l'administrateur qui a noté le rappel", async () => {
+    const r = await lireDemandesPages({}, maintenant, db({ rappelPar: "adm-uuid", admins: true }));
+    const ecrite = r.lignes.find((l) => l.origine === "Demande écrite");
+    expect(ecrite?.rappelAxion).toBe("fait le 08/12 à 11 h 00 par Will — joint");
+  });
+  it("garde l'identifiant si le nom est introuvable (jamais bloquant)", async () => {
+    const r = await lireDemandesPages({}, maintenant, db({ rappelPar: "adm-uuid" }));
+    const ecrite = r.lignes.find((l) => l.origine === "Demande écrite");
+    expect(ecrite?.rappelAxion).toBe("fait le 08/12 à 11 h 00 par adm-uuid — joint");
   });
 });
 

@@ -74,6 +74,15 @@ function rendre(m: MembrePublic) {
 const mots = (t: string) => t.trim().split(/\s+/).length;
 
 describe("GAB-2 : haut de page v2", () => {
+  it("W41 (essais Z2) : le halo décoratif de la photo ne fait jamais défiler la page à 320 px", () => {
+    // Le cercle décoratif sort de 20 px de la photo (`-inset-5`) : à 320 px il dépassait de 4 px.
+    // L'en-tête le rogne sans devenir un conteneur de défilement (`overflow-x-clip`).
+    const { container } = rendre(membre(CAMILLE_V2));
+    const entete = container.querySelector("header");
+    expect(entete?.className).toContain("overflow-x-clip");
+    expect(entete?.querySelector("svg.-inset-5")).not.toBeNull();
+  });
+
   it("un seul h1 au texte exact ; alt === h1 === figcaption ; photoAlt ignoré", () => {
     const { container } = rendre(membre(CAMILLE_V2));
     const h1 = container.querySelectorAll("h1");

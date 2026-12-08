@@ -12,7 +12,7 @@ import { JOB_ID_DEMANDE_VIA_PAGE } from "@/server/equipe/demandes/reprise";
 
 type Db = Pick<
   typeof prisma,
-  "teamMemberDemande" | "submission" | "teamMember" | "emailLog" | "calendlyEvent"
+  "teamMemberDemande" | "submission" | "teamMember" | "emailLog" | "calendlyEvent" | "adminUser"
 >;
 
 export const ISSUES = [
@@ -278,6 +278,24 @@ export async function lireDemandesPages(
       take: LIMITE,
     });
 
+    // « fait le … par … » : le nom de l'administrateur, jamais son identifiant. Sans nom lisible,
+    // l'identifiant reste (jamais bloquant).
+    const nomsAdmin = new Map<string, string>();
+    const idsAdmin = [
+      ...new Set(demandes.map((d) => d.rappelAxionPar).filter((x): x is string => !!x)),
+    ];
+    if (idsAdmin.length > 0) {
+      try {
+        const admins = await db.adminUser.findMany({
+          where: { id: { in: idsAdmin } },
+          select: { id: true, name: true },
+        });
+        for (const a of admins) if (a.name.trim()) nomsAdmin.set(a.id, a.name.trim());
+      } catch {
+        // table illisible : on garde l'identifiant
+      }
+    }
+
     // Visios directes (décision n° 52) : seulement sans filtre « À rappeler » (aucun rappel à noter).
     const evenements = filtres.aRappeler
       ? []
@@ -400,7 +418,12 @@ export async function lireDemandesPages(
         emailEntreprise: etatEmailEntreprise(
           logEntrepriseParSubmission.get(d.submissionId) ?? null,
         ),
-        rappelAxion: libelleRappel(d),
+        rappelAxion: libelleRappel({
+          ...d,
+          rappelAxionPar: d.rappelAxionPar
+            ? (nomsAdmin.get(d.rappelAxionPar) ?? d.rappelAxionPar)
+            : null,
+        }),
         delaiRappel: d.rappelAxionAt ? libelleDelaiRappel(recueAt, d.rappelAxionAt) : null,
         visio: etatVisio(
           d.calendlyEventId ? (statutParEvenement.get(d.calendlyEventId) ?? null) : null,

@@ -62,7 +62,11 @@ export function HeroCollaborateur({
       : contenu.pastilles.map((libelle) => ({ libelle }))
   ).slice(0, 4);
   return (
-    <header style={HALO_TERRACOTTA} data-fond="fonce" className="bg-mocha text-mocha-fg relative">
+    <header
+      style={HALO_TERRACOTTA}
+      data-fond="fonce"
+      className="bg-mocha text-mocha-fg relative overflow-x-clip"
+    >
       <Container className="py-14 sm:py-18 lg:py-24">
         <div
           className={
