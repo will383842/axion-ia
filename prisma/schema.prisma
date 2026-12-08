@@ -20649,6 +20649,24 @@ model ContenuRendezVousOrigine {
   @@map("contenu_rendez_vous_origines")
 }
 
+/// Page et canal d'ARRIVÉE du visiteur qui a réservé un rendez-vous (lot C7a). Écrite par l'action de
+/// réservation seulement si `PROSPECTS_ARRIVEE_ENABLED="true"` ET que le visiteur a accepté le cookie `axion_utm` ;
+/// premier contact (jamais réécrite) ; une ligne par rendez-vous. Rattachée à la personne par `event_uri` (celui de
+/// `calendly_events`) : exportée (art. 15, `rgpd-dossier-client.ts`) et vidée avec elle (art. 17, `rgpd-erase.ts`).
+/// rgpd: dossier-client
+model RendezVousArrivee {
+  id           String   @id @default(cuid())
+  /// URI de l'événement Calendly réservé (clé d'unicité : un rendez-vous, une arrivée).
+  eventUri     String   @unique @map("event_uri") @db.VarChar(255)
+  /// Chemin public de la page d'arrivée, jamais une URL complète ni une requête.
+  pageArrivee  String?  @map("page_arrivee") @db.VarChar(300)
+  /// Canal en un mot : google, bing, ia, direct, autre.
+  canalArrivee String?  @map("canal_arrivee") @db.VarChar(20)
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("rendez_vous_arrivees")
+}
+
 /// Proposition de l'analyste hebdomadaire : rien ne s'applique seul (§ 7.4).
 /// rgpd: technique — propositions de l'analyste hebdomadaire sur des contenus ; aucune donnée sur une personne, seul le nom du décideur de l'équipe figure
 model ContenuProposition {

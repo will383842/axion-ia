@@ -32,7 +32,7 @@ describe.each([
     /Si vous êtes arrivé par un lien/,
     /terme/i,
     /^L'emplacement du bouton/,
-    /^Si vous prenez ensuite/,
+    /^Si vous nous écrivez/,
   ],
   [
     "en",
@@ -46,7 +46,7 @@ describe.each([
     /If you arrived through a campaign link/,
     /term/i,
     /^The position of the button/,
-    /^If you then book/,
+    /^If you write to us/,
   ],
 ] as const)(
   "politique de cookies (%s)",
@@ -76,7 +76,8 @@ describe.each([
 
     it("une section dédiée décrit le cookie et l'opposition", () => {
       expect(utm).toBeDefined();
-      expect(utm!.body).toMatch(/utm_\*/);
+      expect(utm!.body).toMatch(/page du site|page of the site/);
+      expect(utm!.body).toMatch(/6\.1\.a/);
       expect(utm!.body).toMatch(/30/);
       expect(utm!.body).toMatch(/HttpOnly/);
       expect(utm!.body).toMatch(/SameSite Lax/);

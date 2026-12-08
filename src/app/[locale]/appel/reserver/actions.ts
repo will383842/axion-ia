@@ -30,7 +30,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 
 import { prevenir, signalerRepliPermanent } from "@/server/calendly/alertes-reservation";
-import { readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
+import { readArriveeCookie, readUtmCookie, UTM_COOKIE_NAME } from "@/lib/utm";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getClientIp } from "@/lib/client-ip";
 import { signalerHoneypot } from "@/lib/security/honeypot-observable";
@@ -62,6 +62,7 @@ import {
   lienDuCalendrier,
 } from "@/server/calendly/choix-rendez-vous";
 import { formatsProposes } from "@/server/calendly/types-reservables";
+import { enregistrerArrivee } from "@/server/calendly/arrivee-ecriture";
 import { enregistrerPageOrigine } from "@/server/calendly/page-origine-ecriture";
 
 /**
@@ -331,6 +332,12 @@ export async function soumettreLaReservation(fd: FormData): Promise<void> {
     // C12 : l'article lu avant la réservation (attribution « au dernier article lu »). Éteint par
     // défaut, jamais bloquant : la réservation est faite, une mesure manquée se tait.
     await enregistrerPageOrigine({ eventUri: r.eventUri, po: suivi.po, choix });
+    // C7a : page et canal d'arrivée (cookie posé après « Accepter » seulement). Éteint par défaut,
+    // jamais bloquant, silencieux si la table n'est pas encore migrée.
+    await enregistrerArrivee({
+      eventUri: r.eventUri,
+      arrivee: readArriveeCookie(jar.get(UTM_COOKIE_NAME)?.value),
+    });
     if (!r.numeroTransmis) {
       // 🔴 LE CHAMP OBLIGATOIRE N'A SERVI À RIEN, ET C'EST LE GENRE DE PANNE
       // QUI NE SE VOIT PAS.

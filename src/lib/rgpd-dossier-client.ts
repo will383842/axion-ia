@@ -897,6 +897,39 @@ export async function exporterDossierClientPour(email: string): Promise<ExportDo
   }
 }
 
+/**
+ * Droit d'accès (art. 15) à la page et au canal d'ARRIVÉE de ses rendez-vous (C7a, `rendez_vous_arrivees`).
+ * La ligne ne porte que l'URI de l'événement : on la retrouve par les rendez-vous DE CETTE ADRESSE
+ * (`inviteeEmail` désigne le titulaire, jamais ses invités). Ne lève pas : une lecture impossible rend
+ * `null`, et la route l'écrit en avertissement.
+ */
+export async function exporterArriveesRendezVousPour(email: string): Promise<ReadonlyArray<{
+  readonly pageArrivee: string | null;
+  readonly canalArrivee: string | null;
+  readonly creeLe: Date;
+}> | null> {
+  try {
+    const evenements = await prisma.calendlyEvent.findMany({
+      where: { inviteeEmail: email },
+      select: { eventUri: true },
+    });
+    const uris = evenements.map((e) => e.eventUri).filter((u): u is string => !!u);
+    if (uris.length === 0) return [];
+    const lignes = await prisma.rendezVousArrivee.findMany({
+      where: { eventUri: { in: uris } },
+      orderBy: { createdAt: "desc" },
+      select: { pageArrivee: true, canalArrivee: true, createdAt: true },
+    });
+    return lignes.map((l) => ({
+      pageArrivee: l.pageArrivee,
+      canalArrivee: l.canalArrivee,
+      creeLe: l.createdAt,
+    }));
+  } catch {
+    return null;
+  }
+}
+
 /** Ce que reçoit un SALARIÉ (ou le référent informatique) qui exerce son droit d'accès. */
 export interface ExportReponsesPreauditMembre {
   readonly ref: string;
