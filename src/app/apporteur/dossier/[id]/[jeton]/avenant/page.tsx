@@ -16,7 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
   dateFrancaise,
@@ -54,7 +54,7 @@ const AVENANT = {
 
 export default async function AvenantPage({ params }: PageProps) {
   const { id, jeton } = await params;
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier) notFound();
   // Retiré du réseau (restreint) ou non signé : aucune acceptation (résilié : plus de lien).
   if (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {

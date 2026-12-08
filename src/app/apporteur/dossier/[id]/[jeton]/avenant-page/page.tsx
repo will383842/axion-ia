@@ -11,7 +11,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { lireAvenantPage } from "@/features/apporteurs-reseau/avenant-page/depot";
 import { avenantPageEligible } from "@/features/apporteurs-reseau/avenant-page/eligibilite";
 import {
@@ -75,7 +75,7 @@ function messageDeRefus(brut: string | string[] | undefined): string | null {
 
 export default async function AvenantPagePage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const ligne = await lireAvenantPage(dossier.id);
