@@ -127,7 +127,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       audience={audience}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
-      voitLArgent={["super_admin", "admin"].includes(acces.role)}
+      voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
       onglet={sp.onglet}

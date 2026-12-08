@@ -21,7 +21,17 @@ import {
 
 export type DonneesDepenses = DepensesLues | "reserve";
 
-const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
+/** Jour affiché à l'heure de Paris (jamais le jour UTC : entre 0 h et 2 h, la veille s'afficherait). */
+const jourFr = (iso: string): string => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "date inconnue";
+  return new Intl.DateTimeFormat("fr-FR", {
+    timeZone: "Europe/Paris",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  }).format(d);
+};
 
 function Indisponible({ quoi }: { readonly quoi: string }) {
   return (
@@ -99,6 +109,10 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
         rows={[...j.postes]}
         getRowId={(l) => l.cle}
       />
+      <p className="admin-meta-block text-sm">
+        Chaque montant est arrondi au cent à l&apos;affichage : la somme des postes affichés peut
+        différer d&apos;un cent du total, sans que ce soit une erreur.
+      </p>
       {j.parFournisseur.length === 0 ? (
         <AdminEmptyState
           title="Aucune dépense ce mois-ci"
