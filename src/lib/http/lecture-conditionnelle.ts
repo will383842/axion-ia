@@ -14,13 +14,25 @@
  *    inchangé, et un 304 à tort figerait une page périmée chez le moteur. (Brique pour V2-6 : les
  *    dates de modification réelles pourront passer `dateFiable: true`.)
  *
- * Module serveur Node (node:crypto) : ne PAS l'importer depuis `src/proxy.ts` (edge).
+ * Module PUR, edge-safe (aucun import Node : une route `runtime = "edge"` l'utilise). L'empreinte
+ * n'est pas cryptographique : c'est un validateur de cache, pas une preuve d'intégrité.
  */
-import { createHash } from "node:crypto";
+/** Empreinte 2 × 32 bits (deux passes FNV-1a de graines différentes) + longueur, en 16 hex. */
+function empreinte(corps: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x9747b28c;
+  for (let i = 0; i < corps.length; i++) {
+    const c = corps.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x85ebca6b) ^ (h2 >>> 13);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return hex(h1) + hex(h2 ^ corps.length);
+}
 
-/** ETag faible `W/"…"` : empreinte SHA-256 tronquée (16 hex) du corps servi. */
+/** ETag faible `W/"…"` : empreinte (16 hex) du corps servi. */
 export function etagFaible(corps: string): string {
-  return `W/"${createHash("sha256").update(corps).digest("hex").slice(0, 16)}"`;
+  return `W/"${empreinte(corps)}"`;
 }
 
 function sansFaiblesse(etag: string): string {

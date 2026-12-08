@@ -21,3 +21,10 @@ describe("H6 : lecture conditionnelle des flux et du Markdown", () => {
     });
   }
 });
+
+describe("H6 : le module reste utilisable en runtime edge", () => {
+  it('n\'importe rien de Node (le flux cas-concrets est en `runtime = "edge"`)', () => {
+    const src = readFileSync(path.join(RACINE, "lib/http/lecture-conditionnelle.ts"), "utf8");
+    expect(src).not.toMatch(/from\s+["']node:/);
+  });
+});
