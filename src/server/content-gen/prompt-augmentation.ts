@@ -15,6 +15,7 @@
 import type { ContentType, SearchIntent } from "../../../prisma/generated/client";
 import { guideConvictionActif } from "./brand/guide-conviction";
 import { secteurDePage } from "./kb/correspondance-secteurs";
+import { escapeLlmInput } from "./shared/prompt-input-escape";
 import { getPublic, serialiserFichePublic } from "./kb/publics";
 import { serialiserFicheSecteur, TACHES_PAR_SECTEUR } from "./kb/taches-secteurs";
 import { resolveQualityProfile } from "./profiles/quality-profile-table";
@@ -38,7 +39,15 @@ export interface Ph3AugmentationInput {
   readonly vertical?: string;
   /** Identifiant d'un public de `kb/publics.ts` (fiche injectée seulement si le guide est allumé). */
   readonly targetPublic?: string;
+  /** Contenus récents du même secteur (titre + tâche), pour varier les angles. Guide allumé seulement. */
+  readonly contenusRecentsSecteur?: ReadonlyArray<{
+    readonly titre: string;
+    readonly tache?: string;
+  }>;
 }
+
+const CONTENUS_RECENTS_MAX = 20;
+const TITRE_RECENT_MAX = 160;
 
 /**
  * Construit le bloc d'augmentation à appendre au system prompt. Pur, déterministe,
@@ -73,20 +82,8 @@ export function buildPh3PromptAugmentation(input: Ph3AugmentationInput): string 
   }
 
   // 3. Guide de conviction (derrière `CONTENU_GUIDE_CONVICTION_V1`, allumé en production) :
-  //    la fiche du public visé et UNE SEULE fiche de secteur, jamais la liste entière.
-  //    Le bloc n'est pas limité au profil commercial. La fiche de secteur ne contient aucun
-  //    prix. La fiche de public n'est pas encore transmise par le worker (`targetPublic` n'y
-  //    est pas passé) : seule la fiche de secteur sort aujourd'hui en production.
-  //    Interrupteur éteint : rien n'est ajouté, la sortie est identique à l'existant.
-  if (guideConvictionActif()) {
-    const fichePublic = input.targetPublic ? getPublic(input.targetPublic) : undefined;
-    if (fichePublic) parts.push(serialiserFichePublic(fichePublic));
-    const secteur = resoudreSecteurFiche(input.targetSecteur);
-    if (secteur) {
-      const ficheSecteur = serialiserFicheSecteur(secteur);
-      if (ficheSecteur) parts.push(ficheSecteur);
-    }
-  }
+  //    voir `blocGuideConviction`. Interrupteur éteint : rien n'est ajouté.
+  parts.push(...blocGuideConviction(input));
 
   return parts.length > 0 ? `\n\n${parts.join("\n\n")}` : "";
 }
@@ -96,4 +93,38 @@ function resoudreSecteurFiche(brut: string | undefined): Secteur | null {
   if (!brut) return null;
   if (Object.prototype.hasOwnProperty.call(TACHES_PAR_SECTEUR, brut)) return brut as Secteur;
   return secteurDePage(brut);
+}
+
+/**
+ * Bloc 3 — guide de conviction : la fiche du public visé (transmise par le worker pour les
+ * articles) et UNE SEULE fiche de secteur, jamais la liste entière, puis les contenus déjà écrits
+ * pour ce secteur. Le bloc n'est pas limité au profil commercial. La fiche de secteur ne contient
+ * aucun prix. Interrupteur éteint : `[]`, la sortie est identique à l'existant.
+ */
+export function blocGuideConviction(input: Ph3AugmentationInput): string[] {
+  if (!guideConvictionActif()) return [];
+  const parts: string[] = [];
+  const fichePublic = input.targetPublic ? getPublic(input.targetPublic) : undefined;
+  if (fichePublic) parts.push(serialiserFichePublic(fichePublic));
+  const secteur = resoudreSecteurFiche(input.targetSecteur);
+  if (secteur) {
+    const ficheSecteur = serialiserFicheSecteur(secteur);
+    if (ficheSecteur) parts.push(ficheSecteur);
+  }
+  const recents = (input.contenusRecentsSecteur ?? []).slice(0, CONTENUS_RECENTS_MAX);
+  if (recents.length > 0) {
+    const lignes = recents.map((c) => {
+      const titre = escapeLlmInput(c.titre, { maxLen: TITRE_RECENT_MAX });
+      const tache = c.tache ? ` (tâche : ${escapeLlmInput(c.tache)})` : "";
+      return `- ${titre}${tache}`;
+    });
+    parts.push(
+      [
+        "=== CONTENUS DÉJÀ ÉCRITS POUR CE SECTEUR ===",
+        "N'en reprenez aucun exemple, aucune tâche ni aucun angle.",
+        ...lignes,
+      ].join("\n"),
+    );
+  }
+  return parts;
 }
