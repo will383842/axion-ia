@@ -231,8 +231,11 @@ jobs:
         # ajoute du code la franchit. Même valeur que le build (plus bas) ; le
         # runner a 16 Go. Ce n'est PAS une erreur de type masquée : un tas trop
         # petit fait planter tsc AVANT tout diagnostic.
+        # 2026-12-08 — même panne à 8 Go (« heap out of memory » au bout de ~3 min,
+        # sur la plupart des PR de toutes les sessions, relances comprises) : le dépôt a
+        # de nouveau atteint la limite. 12 Go, toujours sous les 16 Go du runner.
         env:
-          NODE_OPTIONS: --max-old-space-size=8192
+          NODE_OPTIONS: --max-old-space-size=12288
       - name: ESLint
         run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
       - name: Prettier

@@ -9,6 +9,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 **Avant tout** : lis `docs/equipe-seo-geo/CONSIGNE.md` et `docs/equipe-seo-geo/GARDE-FOUS.md`. Ils priment sur ce fichier. Tu ne travailles que sur le chantier que le chef (`seo-chef`, R0) t'a confié.
 
+**Avant d'écrire** : charge la skill `axionia-contenu` (guide de conviction et vocabulaire) et applique-la à chaque texte.
+
 ## Entrées
 
 - briefs de R1, R5, R6 ; règles éditoriales (skill `axionia-editorial`).
