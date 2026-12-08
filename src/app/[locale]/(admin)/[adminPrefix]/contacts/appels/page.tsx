@@ -82,11 +82,14 @@ import {
   AdminPagination,
   AdminEmptyState,
   AdminButton,
+  AdminBadge,
 } from "@/components/admin/ui";
 import { ArrowLeft, ArrowRight, ExternalLink } from "lucide-react";
 import type { AdminTableColumn } from "@/components/admin/ui";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
-import { gardeLectureAppels } from "@/features/admin-calendly/acces";
+import { gardeLectureAppels, peutInterdireReservation } from "@/features/admin-calendly/acces";
+import { BoutonInterdireAdresse } from "@/components/admin/contacts/BoutonInterdireAdresse";
+import { lireInterdictionsActivesListe } from "@/features/commercial-application/interdits-liste";
 import { ManualCalendlyEventButton } from "@/components/admin/contacts/ManualCalendlyEventButton";
 import { RejoindreVisioBouton } from "@/components/admin/contacts/RejoindreVisioBouton";
 import { enregistrementPropose } from "@/components/admin/contacts/enregistrement-propose";
@@ -181,6 +184,57 @@ function lien(base: string, params: Record<string, string | number | undefined>)
   return texte ? `${base}?${texte}` : base;
 }
 
+/** Ce que la page sait de l'interdiction des adresses affichées (calculé une fois par page). */
+interface InterdictionLigne {
+  readonly peutInterdire: boolean;
+  /** Clé de ligne (`UnifiedRdv.key`) → identifiant de l'interdiction active. */
+  readonly actives: ReadonlyMap<string, string>;
+}
+
+/** Badge « Interdit de réservation » et bouton Interdire / Lever, pour une réservation Calendly. */
+function InterdictionRdv({
+  r,
+  interdiction,
+}: {
+  r: UnifiedRdv;
+  interdiction: InterdictionLigne | undefined;
+}) {
+  if (r.source !== "calendly" || !interdiction) return null;
+  const interditId = interdiction.actives.get(r.key) ?? null;
+  const bouton = interdiction.peutInterdire && r.contactEmail;
+  if (!interditId && !bouton) return null;
+  // Au-dessus du lien étiré de la ligne (`z-[2]`), comme la visio.
+  return (
+    <span className="relative z-[2] flex flex-wrap items-center gap-2">
+      {interditId ? <AdminBadge tone="destructive">Interdit de réservation</AdminBadge> : null}
+      {bouton ? (
+        <BoutonInterdireAdresse
+          adresse={r.contactEmail as string}
+          interditId={interditId}
+          compact
+        />
+      ) : null}
+    </span>
+  );
+}
+
+/** Les adresses interdites parmi les lignes affichées : UNE requête. Accessoire : jamais bloquant. */
+async function interditsDe(
+  rows: readonly UnifiedRdv[],
+  peutInterdire: boolean,
+): Promise<InterdictionLigne> {
+  try {
+    const actives = await lireInterdictionsActivesListe(
+      rows
+        .filter((r) => r.source === "calendly")
+        .map((r) => ({ id: r.key, email: r.contactEmail })),
+    );
+    return { peutInterdire, actives };
+  } catch {
+    return { peutInterdire, actives: new Map() };
+  }
+}
+
 /**
  * Une ligne de rendez-vous, telle que la montrent les vues Jour et Calendrier.
  *
@@ -192,7 +246,15 @@ function lien(base: string, params: Record<string, string | number | undefined>)
 // Le bouton suit `momentVisio` (il disparaît 30 min après la fin), PAS le
 // statut affiché : celui-ci passe à « Passé » dès l'heure de fin, et un appel
 // qui déborde perdrait son bouton en pleine visio. Seule l'annulation le retire.
-function LigneRdv({ r, point }: { r: UnifiedRdv; point?: PointLu | undefined }) {
+function LigneRdv({
+  r,
+  point,
+  interdiction,
+}: {
+  r: UnifiedRdv;
+  point?: PointLu | undefined;
+  interdiction?: InterdictionLigne | undefined;
+}) {
   const quand = r.timeConfirmed && r.startTime ? timeInParis(r.startTime) : "heure ?";
   return (
     <li className="flex flex-wrap items-stretch gap-2">
@@ -224,6 +286,7 @@ function LigneRdv({ r, point }: { r: UnifiedRdv; point?: PointLu | undefined }) 
           />
         </span>
       ) : null}
+      <InterdictionRdv r={r} interdiction={interdiction} />
     </li>
   );
 }
@@ -282,6 +345,7 @@ export default async function AppelsPage({
     return <AccesRefuse motif={acces.motif} retourHref={`/${locale}/${adminPrefix}`} />;
   }
 
+  const peutInterdire = peutInterdireReservation(acces.role);
   const sp = await searchParams;
   const base = `/fr/${adminPrefix}/contacts/appels`;
   // « Jour » par défaut (2026-09-19) : les deux autres vues se demandent.
@@ -468,6 +532,7 @@ export default async function AppelsPage({
     const next = month === 12 ? { y: year + 1, m: 1 } : { y: year, m: month + 1 };
     const dayRdv = selectedDate ? (byDay.get(selectedDate) ?? []) : [];
     const pointsJourChoisi = await pointsDe(dayRdv);
+    const interdictionJourChoisi = await interditsDe(dayRdv, peutInterdire);
 
     return (
       <>
@@ -521,7 +586,12 @@ export default async function AppelsPage({
             ) : (
               <ul className="mt-[var(--space-admin-3)] space-y-2">
                 {dayRdv.map((r) => (
-                  <LigneRdv key={r.key} r={r} point={pointsJourChoisi.get(r.sourceRecordId)} />
+                  <LigneRdv
+                    key={r.key}
+                    r={r}
+                    point={pointsJourChoisi.get(r.sourceRecordId)}
+                    interdiction={interdictionJourChoisi}
+                  />
                 ))}
               </ul>
             )}
@@ -544,6 +614,7 @@ export default async function AppelsPage({
     const compte = compterParType(rdvTousDuJour);
     const rdvJour = filtrerParPublic(rdvTousDuJour, publicRdv);
     const pointsJour = await pointsDe(rdvJour);
+    const interdictionJour = await interditsDe(rdvJour, peutInterdire);
     const veille = decalerJour(jour, -1);
     const lendemain = decalerJour(jour, 1);
 
@@ -594,7 +665,12 @@ export default async function AppelsPage({
         ) : (
           <ul className="mt-[var(--space-admin-3)] space-y-2">
             {rdvJour.map((r) => (
-              <LigneRdv key={r.key} r={r} point={pointsJour.get(r.sourceRecordId)} />
+              <LigneRdv
+                key={r.key}
+                r={r}
+                point={pointsJour.get(r.sourceRecordId)}
+                interdiction={interdictionJour}
+              />
             ))}
           </ul>
         )}
@@ -615,6 +691,7 @@ export default async function AppelsPage({
   });
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const points = await pointsDe(rows);
+  const interdictionListe = await interditsDe(rows, peutInterdire);
 
   const columns: ReadonlyArray<AdminTableColumn<UnifiedRdv>> = [
     {
@@ -694,6 +771,11 @@ export default async function AppelsPage({
           />
         </span>
       ),
+    },
+    {
+      key: "interdiction",
+      header: "Interdiction",
+      cell: (r) => <InterdictionRdv r={r} interdiction={interdictionListe} />,
     },
   ];
 

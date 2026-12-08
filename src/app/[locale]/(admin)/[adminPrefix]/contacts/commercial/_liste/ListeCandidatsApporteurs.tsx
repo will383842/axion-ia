@@ -39,6 +39,8 @@ interface Props {
   readonly peutEnvoyerContrat: boolean;
   /** super_admin : seul à pouvoir effacer pour de bon, depuis la corbeille. */
   readonly peutEffacer: boolean;
+  /** super_admin et admin : interdire une adresse de réservation, ou lever l'interdiction. */
+  readonly peutInterdire?: boolean;
 }
 
 const PARAMS_RECHERCHE = ["search", "dateFrom", "dateTo"] as const;
@@ -48,6 +50,7 @@ export async function ListeCandidatsApporteurs({
   searchParams,
   peutEnvoyerContrat,
   peutEffacer,
+  peutInterdire = false,
 }: Props): Promise<React.ReactElement> {
   const base = `/fr/${adminPrefix}/contacts/commercial`;
   const onglet = lireOnglet(searchParams);
@@ -142,6 +145,8 @@ export async function ListeCandidatsApporteurs({
       peutEnvoyerContrat,
       peutEffacer,
       corbeille: vue === "corbeille",
+      peutInterdire,
+      interditId: liste.interdits.get(item.id) ?? null,
     }),
   );
   const colonnes: ReadonlyArray<AdminTableColumn<(typeof lignes)[number]>> = [
