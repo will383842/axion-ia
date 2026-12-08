@@ -108,7 +108,7 @@ export function ongletDeLEtape(etape: EtapeSuivi, c: ContexteLigne): OngletEtape
 /**
  * Le rang d'urgence dans « À faire » (0 = le plus urgent), ou `null` si la
  * personne n'y figure pas. À contresigner > Contrat à envoyer > À noter >
- * Nouveaux > Sans nouvelles.
+ * Nouveaux. « Sans nouvelles » n'y est plus (2026-12-08) : ce n'est pas un geste.
  */
 export function rangUrgence(onglet: OngletEtape): number | null {
   switch (onglet) {
@@ -120,8 +120,6 @@ export function rangUrgence(onglet: OngletEtape): number | null {
       return 2;
     case "nouveaux":
       return 3;
-    case "sans-nouvelles":
-      return 4;
     default:
       return null;
   }
@@ -134,6 +132,21 @@ export function estAFaire(onglet: OngletEtape): boolean {
 /** Cette personne figure-t-elle dans l'onglet demandé ? */
 export function appartientALOnglet(onglet: OngletCandidat, de: OngletEtape): boolean {
   return onglet === "a-faire" ? estAFaire(de) : onglet === de;
+}
+
+/** Un « À noter » plus ancien que cela quitte « À faire » (il reste dans son onglet). */
+export const JOURS_A_NOTER_DANS_A_FAIRE = 30;
+
+/**
+ * Cette ligne figure-t-elle dans « À faire » ? Seules les actions réelles : rang
+ * non nul, et pour « À noter » (échange fait, absent, reporté) moins de 30 jours
+ * depuis l'échange. Les onglets d'étape, eux, gardent `appartientALOnglet`.
+ */
+export function ligneDansAFaire(de: OngletEtape, etape: EtapeSuivi, c: ContexteLigne): boolean {
+  if (rangUrgence(de) === null) return false;
+  if (de !== "a-noter") return true;
+  const depuis = c.suivi?.echangeLe ?? dateUtile(etape, c).depuis;
+  return joursDepuis(depuis, c.maintenant) < JOURS_A_NOTER_DANS_A_FAIRE;
 }
 
 // ── La date utile ──────────────────────────────────────────────────────────
