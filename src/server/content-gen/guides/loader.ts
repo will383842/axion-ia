@@ -173,6 +173,7 @@ export async function loadGuideForView(
       indexationTier: translation.article.indexationTier,
       isNews: translation.article.isNews,
       qualityScore: translation.article.qualityScore,
+      publishedAt: translation.article.publishedAt,
     }),
     steps,
     hasStructuredSteps: steps.length >= 2,

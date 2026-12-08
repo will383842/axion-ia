@@ -37,6 +37,13 @@ describe("cibleRedirectionPaginationBlog", () => {
   });
 });
 
+describe("version anglaise désactivée : un seul saut", () => {
+  it("/en/blog?page=2 vise directement /fr/blog/page/2", () => {
+    expect(cible("/en/blog", q("page=2&utm_source=x"), true)).toBe("/fr/blog/page/2?utm_source=x");
+    expect(cible("/en/blog", q("page=2"), false)).toBe("/en/blog/page/2");
+  });
+});
+
 describe("branchement", () => {
   it("le proxy appelle la fonction ; l'ancienne règle de next.config (qui recopiait le paramètre) a disparu", () => {
     expect(lire("src/proxy.ts")).toContain("cibleRedirectionPaginationBlog(");

@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   articleDansLePlanBlog,
+  BARRIERE_NOTE_DEPUIS,
   BLOG_SITEMAP_MIN_QUALITY_SCORE,
   tierEffectifArticle,
   WHERE_ARTICLE_DANS_LE_PLAN_BLOG,
@@ -24,6 +25,9 @@ const TIERS: IndexationTierDb[] = [
   "tier_3_noindex_nofollow",
 ];
 const NOTES = [null, 0, 69, 69.9, 70, 71, 100];
+const ANCIEN = new Date(BARRIERE_NOTE_DEPUIS.getTime() - 86_400_000);
+const NOUVEAU = new Date(BARRIERE_NOTE_DEPUIS.getTime() + 86_400_000);
+const DATES = [null, ANCIEN, NOUVEAU];
 const lire = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 /** Évalue le fragment `where` Prisma du plan sur une ligne (équivalent de la requête SQL). */
@@ -31,54 +35,76 @@ function correspondAuWhere(row: {
   indexationTier: string;
   isNews: boolean;
   qualityScore: number | null;
+  publishedAt: Date | null;
 }) {
   const w = WHERE_ARTICLE_DANS_LE_PLAN_BLOG;
   return (
     row.indexationTier === w.indexationTier &&
     row.isNews === w.isNews &&
-    row.qualityScore !== null &&
-    row.qualityScore >= w.qualityScore.gte
+    w.OR.some((c) => {
+      if ("qualityScore" in c)
+        return row.qualityScore !== null && row.qualityScore >= c.qualityScore.gte;
+      if (c.publishedAt === null) return row.publishedAt === null;
+      return row.publishedAt !== null && row.publishedAt < c.publishedAt.lt;
+    })
   );
 }
 
 describe("page ↔ plan : la même décision sur toute la grille", () => {
   for (const tier of TIERS)
     for (const note of NOTES)
-      for (const isNews of [false, true]) {
-        it(`${tier} · note ${note} · actualité ${isNews}`, () => {
-          const a = { indexationTier: tier, isNews, qualityScore: note };
-          const dansPlan = articleDansLePlanBlog(a);
-          // Le plan (requête) et la fonction disent la même chose.
-          expect(dansPlan).toBe(
-            correspondAuWhere({ indexationTier: tier, isNews, qualityScore: note }),
-          );
-          if (!isNews) {
-            // La page : indexable ⇔ dans le plan (hors plan = noindex).
-            expect(tierEffectifArticle(a) === "tier_1_indexable").toBe(dansPlan);
-          }
-        });
-      }
+      for (const isNews of [false, true])
+        for (const publishedAt of DATES) {
+          it(`${tier} · note ${note} · actualité ${isNews} · publié ${publishedAt?.toISOString() ?? "?"}`, () => {
+            const a = { indexationTier: tier, isNews, qualityScore: note, publishedAt };
+            const dansPlan = articleDansLePlanBlog(a);
+            // Le plan (requête) et la fonction disent la même chose.
+            expect(dansPlan).toBe(
+              correspondAuWhere({
+                indexationTier: tier,
+                isNews,
+                qualityScore: note,
+                publishedAt,
+              }),
+            );
+            if (!isNews) {
+              // La page : indexable ⇔ dans le plan (hors plan = noindex).
+              expect(tierEffectifArticle(a) === "tier_1_indexable").toBe(dansPlan);
+            }
+          });
+        }
 
-  it("un tier 1 sous le seuil ou jamais noté devient noindex,follow (tier 2) ; les autres tiers ne bougent pas", () => {
-    expect(tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: 69 })).toBe(
-      "tier_2_noindex_follow",
-    );
-    expect(tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: null })).toBe(
-      "tier_2_noindex_follow",
-    );
-    expect(tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: 70 })).toBe(
-      "tier_1_indexable",
-    );
+  it("ROUGIT si un article existant sort de l'index : jamais de noindex sur un article publié avant la barrière", () => {
+    for (const note of NOTES)
+      for (const publishedAt of [null, ANCIEN, new Date("2025-01-01")]) {
+        const a = { indexationTier: "tier_1_indexable" as const, qualityScore: note, publishedAt };
+        expect(tierEffectifArticle(a), `note ${note}`).toBe("tier_1_indexable");
+        expect(articleDansLePlanBlog(a), `note ${note}`).toBe(true);
+      }
+  });
+
+  it("un article publié APRÈS la barrière, sous le seuil ou jamais noté, est noindex,follow ; les autres tiers ne bougent pas", () => {
+    const n = { publishedAt: NOUVEAU };
     expect(
-      tierEffectifArticle({ indexationTier: "tier_3_noindex_nofollow", qualityScore: 95 }),
+      tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: 69, ...n }),
+    ).toBe("tier_2_noindex_follow");
+    expect(
+      tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: null, ...n }),
+    ).toBe("tier_2_noindex_follow");
+    expect(
+      tierEffectifArticle({ indexationTier: "tier_1_indexable", qualityScore: 70, ...n }),
+    ).toBe("tier_1_indexable");
+    expect(
+      tierEffectifArticle({ indexationTier: "tier_3_noindex_nofollow", qualityScore: 95, ...n }),
     ).toBe("tier_3_noindex_nofollow");
   });
 
-  it("le seuil du plan est le seuil de la règle (70), exporté par sitemap.ts sous le même nom", () => {
+  it("le seuil du plan est le seuil de la règle (70) ; sitemap.ts branche le fragment, sans where en dur", () => {
     expect(BLOG_SITEMAP_MIN_QUALITY_SCORE).toBe(70);
     const s = lire("src/app/sitemap.ts");
     expect(s).toContain('from "@/lib/seo/indexabilite-article"');
-    expect(s).toMatch(/qualityScore: \{ gte: BLOG_SITEMAP_MIN_QUALITY_SCORE \}/);
+    expect(s.match(/\.\.\.WHERE_ARTICLE_DANS_LE_PLAN_BLOG/g)).toHaveLength(2);
+    expect(s).not.toMatch(/qualityScore: \{ gte: BLOG_SITEMAP_MIN_QUALITY_SCORE \}/);
   });
 });
 
@@ -87,7 +113,9 @@ describe("les pages lisent la règle unique", () => {
     expect(lire("src/server/content-gen/blog/loader.ts")).toContain("tierEffectifArticle(");
     expect(lire("src/server/content-gen/guides/loader.ts")).toContain("tierEffectifArticle(");
   });
-  it("le chargeur de blog lit la note (sinon la règle ne voit rien)", () => {
-    expect(lire("src/server/content-gen/blog/loader.ts")).toMatch(/qualityScore: true/);
+  it("le chargeur de blog lit la note et la date de publication (sinon la règle ne voit rien)", () => {
+    expect(lire("src/server/content-gen/blog/loader.ts")).toMatch(
+      /qualityScore: true,\s*publishedAt: true/,
+    );
   });
 });

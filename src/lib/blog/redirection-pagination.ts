@@ -9,10 +9,13 @@
  *
  * `?page=1` n'est pas redirigé : le hub sert déjà la page 1 avec sa canonique `/blog` (pas de boucle).
  * Les autres paramètres (utm…) sont conservés.
+ * Version anglaise désactivée (`enDesactive`) : `/en/blog?page=2` vise directement `/fr/blog/page/2`
+ * (un seul saut, au lieu de `/en/blog/page/2` puis la 301 EN → FR).
  */
 export function cibleRedirectionPaginationBlog(
   pathname: string,
   searchParams: URLSearchParams,
+  enDesactive = false,
 ): string | null {
   const m = /^\/(fr|en)\/blog\/?$/.exec(pathname);
   if (!m) return null;
@@ -21,5 +24,6 @@ export function cibleRedirectionPaginationBlog(
   const reste = new URLSearchParams();
   for (const [k, v] of searchParams) if (k !== "page") reste.append(k, v);
   const q = reste.toString();
-  return `/${m[1]}/blog/page/${page}${q ? `?${q}` : ""}`;
+  const langue = enDesactive ? "fr" : m[1];
+  return `/${langue}/blog/page/${page}${q ? `?${q}` : ""}`;
 }

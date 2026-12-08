@@ -288,10 +288,11 @@ describe("S2-4 · la page et le plan du site appellent le même prédicat d'inde
     });
   }
 
-  it("blog : le plan du site ne retient que tier-1 + note ≥ 70, la page déduit son robots du tier", () => {
+  it("blog : le plan du site ne retient que tier-1 (note ≥ 70 pour les articles publiés depuis la barrière), la page déduit son robots du tier", () => {
     const sitemap = sansCommentairesStrict(source("src/app/sitemap.ts"));
     const page = sansCommentairesStrict(source("src/app/[locale]/blog/[slug]/page.tsx"));
-    expect(sitemap).toContain('indexationTier: "tier_1_indexable"');
+    // Règle unique : le `where` vient de `@/lib/seo/indexabilite-article` (tier 1 + barrière de note non rétroactive).
+    expect(sitemap).toContain("...WHERE_ARTICLE_DANS_LE_PLAN_BLOG");
     expect(sitemap).toContain("BLOG_SITEMAP_MIN_QUALITY_SCORE");
     expect(page).toContain('view.tier === "tier-2-noindex-follow"');
     expect(page).toContain('view.tier === "tier-3-noindex-nofollow"');

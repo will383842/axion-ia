@@ -197,7 +197,11 @@ const authPipeline = auth(async (req) => {
 
   // 0-blog. `/blog?page=N` (N ≥ 2) → `/blog/page/N` sans recopier `page` (cf. lib/blog/redirection-pagination.ts).
   {
-    const destBlog = cibleRedirectionPaginationBlog(req.nextUrl.pathname, req.nextUrl.searchParams);
+    const destBlog = cibleRedirectionPaginationBlog(
+      req.nextUrl.pathname,
+      req.nextUrl.searchParams,
+      isEnLocaleDisabled(),
+    );
     if (destBlog) return NextResponse.redirect(new URL(destBlog, req.url), 301);
   }
 
