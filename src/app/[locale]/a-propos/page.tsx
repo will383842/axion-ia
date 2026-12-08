@@ -47,7 +47,7 @@ interface Props {
   params: Promise<{ locale: string }>;
 }
 
-const TITRE_FR = "Qui est Axion-IA ? Start-up française de l’IA en entreprise";
+const TITRE_FR = "Qui est Axion-IA.com ? Start-up française de l’IA";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
@@ -58,7 +58,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: locale === "fr" ? TITRE_FR : "About · operational AI consultancy · Axion-IA.com",
     description:
       locale === "fr"
-        ? `Axion-IA est une start-up française fondée par ${FOUNDER.fullName}. Ses collaborateurs aident les entreprises à passer à l’IA avec un plan, partout en France.`
+        ? `Axion-IA.com est une start-up française fondée par ${FOUNDER.fullName}. Ses équipes aident les entreprises à passer à l’IA avec un plan clair, partout en France.`
         : "Axion-IA.com — operational AI consultancy for companies. Mission, team, values, timeline.",
     alternates: { fr: "/a-propos", en: "/about" },
   });
