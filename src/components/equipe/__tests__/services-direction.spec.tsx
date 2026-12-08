@@ -80,7 +80,7 @@ describe("ServicesEtDirection (GAB-6)", () => {
     const img = carte?.querySelector("img");
     expect(img?.getAttribute("src")).toContain("home-founder-william");
     expect(img?.getAttribute("alt")).toBe(
-      "Portrait de Williams Jullin, fondateur et dirigeant d'Axion-IA",
+      "Portrait de Williams Jullin, fondateur et dirigeant d'Axion-IA.com",
     );
     expect(img?.getAttribute("loading")).toBe("lazy");
     const t = carte?.textContent ?? "";

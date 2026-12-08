@@ -116,29 +116,25 @@ describe("page d'un hub par type", () => {
     expect((graphe[0] as { isPartOf: { name: string } }).isPartOf.name).toBe("Axion-IA.com");
   });
 
-  it("vocabulaire : « apporteur » seulement dans le bandeau ; jamais « réseau », prix, Grenoble", async () => {
+  it("même rendu que le hub : héros, carte, cartes de personnes, Qui dirige, méthode, Rejoindre, Q/R", async () => {
     m.hub.mockResolvedValue(hubDe(DEUX));
     const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
-    const sansBandeau = html.replace(/<aside[^>]*data-bandeau-recrutement[\s\S]*?<\/aside>/, "");
-    expect(html).toContain("Apporteur d’affaires ? Rejoignez-nous.");
-    expect(html).toContain('href="/fr/devenir-commercial-ia"');
-    const texte = sansBandeau.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-    expect(texte).not.toMatch(/apporteu|r[ée]seau|gratuit|€|grenoble|aucun gain garanti/i);
-    expect(texte).not.toMatch(/Axion-IA(?!\.com)/);
+    expect(html).toContain("Réserver un appel avec Axion-IA.com");
+    expect(html).toContain('id="qui-dirige-titre"');
+    expect(html).toContain("Comment l&#x27;équipe travaille avec vous");
+    expect(html).toContain("Rejoindre l’équipe d’Axion-IA.com");
+    expect(html).not.toContain("data-bandeau-recrutement");
   });
 
-  it("le bandeau de recrutement n'existe que pour le type `apporteur`", async () => {
-    const dev = { ...TYPE_APPORTEUR, slug: "developpeur", hubSlug: "developpement" };
-    m.hub.mockResolvedValue({
-      type: "hub",
-      hub: composerHubType(dev, [
-        indexable({ slug: "lea-lyon", category: "developpeur" }),
-        indexable({ slug: "paul-lyon", category: "developpeur" }),
-      ]),
-    });
-    const html = renderToStaticMarkup(await Page({ params: params("developpement") }));
-    expect(html).not.toContain("data-bandeau-recrutement");
-    expect(html).not.toMatch(/apporteu/i);
+  it("vocabulaire : « réseau » seulement dans le lien « Rejoindre le réseau » ; jamais apporteur, indépendant, prix, Grenoble", async () => {
+    m.hub.mockResolvedValue(hubDe(DEUX));
+    const html = renderToStaticMarkup(await Page({ params: params("mise-en-relation") }));
+    expect(html).toContain('href="/fr/devenir-commercial-ia"');
+    const texte = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+    expect(texte).toContain("Rejoindre le réseau");
+    expect(texte.replaceAll("Rejoindre le réseau", "")).not.toMatch(/r[ée]seau/i);
+    expect(texte).not.toMatch(/apporteu|ind[ée]pendant|gratuit|€|grenoble|aucun gain garanti/i);
+    expect(texte).not.toMatch(/Axion-IA(?!\.com)/);
   });
 
   it("ancienne adresse d'un hub → 301 vers l'actuelle", async () => {

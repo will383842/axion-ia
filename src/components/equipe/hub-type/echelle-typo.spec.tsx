@@ -36,7 +36,6 @@ describe("échelle typographique des hubs (décision de Will, 08/12/2026)", () =
     expect(html).not.toContain("clamp(28px");
     expect(html).not.toContain("clamp(20px");
     expect(html).not.toContain("max-w-[65ch]");
-    expect(html).not.toContain("min-h-11");
     expect(html).toContain("min-h-12");
     expect(html).toContain("max-w-[68ch]");
   });

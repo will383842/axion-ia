@@ -19,6 +19,7 @@ import { JsonLdGraph } from "@/components/marketing/JsonLdGraph";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { BlocQuiDirige } from "@/components/equipe/BlocQuiDirige";
+import { TravailEquipe } from "@/components/equipe/TravailEquipe";
 import { CarteCollaborateur } from "@/components/equipe/CarteCollaborateur";
 import { jetonsDe, varCss } from "@/components/equipe/couleurs-categorie";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
@@ -45,9 +46,6 @@ import {
   HUB_REPONSE,
   HUB_TITRE,
   HUB_TRANSPARENCE_TEXTE,
-  HUB_TRAVAIL_ETAPES,
-  HUB_TRAVAIL_INTRO,
-  HUB_TRAVAIL_TITRE,
 } from "@/content/equipe/hub";
 
 /** Boutons du hub : cible ≥ 44 px, anneau de focus mocha (jamais bleu), aucune animation. */
@@ -241,30 +239,7 @@ export default async function HubEquipePage({ params }: Props) {
         </Container>
       </section>
 
-      <section className="py-8 sm:py-10">
-        <Container className="max-w-3xl">
-          <h2 className="text-fg text-2xl font-semibold tracking-tight">{HUB_TRAVAIL_TITRE}</h2>
-          <p className="text-fg-soft mt-4 leading-relaxed">{HUB_TRAVAIL_INTRO}</p>
-          <ol className="mt-4 grid list-none gap-3 p-0">
-            {HUB_TRAVAIL_ETAPES.map((etape, i) => (
-              <li
-                key={etape.titre}
-                className="bg-paper border-border text-fg-soft flex items-start gap-4 rounded-2xl border p-4 leading-relaxed"
-              >
-                <span
-                  aria-hidden="true"
-                  className="bg-terracotta text-paper flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-semibold"
-                >
-                  {i + 1}
-                </span>
-                <span>
-                  <strong className="text-fg">{etape.titre}</strong> : {etape.texte}
-                </span>
-              </li>
-            ))}
-          </ol>
-        </Container>
-      </section>
+      <TravailEquipe />
 
       <section className="py-8 sm:py-10">
         <Container className="max-w-5xl">

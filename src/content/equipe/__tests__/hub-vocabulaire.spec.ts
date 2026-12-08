@@ -87,10 +87,13 @@ describe("hub — vocabulaire public", () => {
   });
 });
 
-describe("F2 : bandeau de recrutement du hub, texte exact de la maquette v8", () => {
-  it("« Apporteur d’affaires ? Rejoignez-nous. » et jamais « commercial »", async () => {
-    const { HUB_TYPE_BANDEAU_TEXTE } = await import("../hub-type");
-    expect(HUB_TYPE_BANDEAU_TEXTE).toBe("Apporteur d’affaires ? Rejoignez-nous.");
-    expect(HUB_TYPE_BANDEAU_TEXTE.toLowerCase()).not.toContain("commercial");
+describe("F2 : textes communs des hubs par type (maquette v10b)", () => {
+  it("« réseau » seulement dans le lien « Rejoindre le réseau » ; jamais apporteur, indépendant, prix", async () => {
+    const t = await import("../hub-type");
+    const textes = toutesLesChaines(Object.values(t).filter((v) => typeof v !== "function"));
+    expect(t.HUB_TYPE_REJOINDRE_LIEN).toBe("Rejoindre le réseau");
+    const sansLien = textes.filter((x) => x !== t.HUB_TYPE_REJOINDRE_LIEN);
+    expect(sansLien.filter((x) => /r[ée]seau|apporteu|ind[ée]pendant|€/i.test(x))).toEqual([]);
+    expect(textes.filter((x) => /Axion-IA(?!\.com)/.test(x))).toEqual([]);
   });
 });

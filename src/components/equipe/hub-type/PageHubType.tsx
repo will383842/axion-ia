@@ -1,38 +1,51 @@
 /**
- * F2 (lot L4) : page d'un hub par type (`/fr/equipe/<hub_slug>`), maquette v8 validée.
+ * F2 (lot L4) : page d'un hub par type (`/fr/equipe/<hub_slug>`), maquette v10b validée (08/12/2026).
  *
- * Server Component, AUCUN JavaScript client neuf : carte = `CarteFrance` existante telle quelle, grille =
- * `CarteCollaborateur`, Q/R en `<details>`. Peu de texte, échelle agrandie du 08/12 (jetons de ./echelle), jetons de la charte
- * seulement (aucune valeur hex). En-tête et pied de page : ceux du site (rendus par le gabarit racine).
- * Le bandeau de recrutement n'existe que pour le type `apporteur` ; c'est le seul endroit où le mot paraît.
+ * C'est la page `/fr/equipe` filtrée sur UN type : même héros, même carte, mêmes cartes de collaborateurs,
+ * même bloc « Qui dirige », mêmes sections. Seules les données changent (titre, phrase de tête et Q/R du type ;
+ * personnes du type). Composants du hub réutilisés tels quels : `CarteFrance`, `CarteCollaborateur`,
+ * `BlocQuiDirige`, `TravailEquipe`. Server Component, aucun JavaScript client neuf. Échelle de texte du 08/12
+ * (jetons de ./echelle). En-tête et pied de page : ceux du site.
  */
 import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
+import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
+import { BlocQuiDirige } from "@/components/equipe/BlocQuiDirige";
 import { CarteCollaborateur } from "@/components/equipe/CarteCollaborateur";
 import { CarteFrance } from "@/components/equipe/CarteFrance";
+import { TravailEquipe } from "@/components/equipe/TravailEquipe";
 import { varCss } from "@/components/equipe/couleurs-categorie";
 import { preparerCarte } from "@/components/equipe/carte-donnees";
 import { STYLE_TYPO, T_BOUTON, T_CORPS, T_H1, T_H2, T_PETIT } from "./echelle";
 import type { HubType } from "@/lib/equipe/hub-type";
-import { HUB_STATUT_LIGNE } from "@/content/equipe/hub";
+import { HUB_STATUT_LIGNE, HUB_TRANSPARENCE_TEXTE } from "@/content/equipe/hub";
 import {
-  HUB_TYPE_APPEL_TEXTE,
-  HUB_TYPE_APPEL_TITRE,
-  HUB_TYPE_BANDEAU_HREF,
-  HUB_TYPE_BANDEAU_LIEN,
-  HUB_TYPE_BANDEAU_TEXTE,
-  HUB_TYPE_CARTE_AIDE,
+  HUB_TYPE_APPEL_BOUTON,
+  HUB_TYPE_CARTE_BOUTON,
   HUB_TYPE_CARTE_TITRE,
   HUB_TYPE_ETAPES,
   HUB_TYPE_FAQ_TITRE,
   HUB_TYPE_LISTE_TITRE,
   HUB_TYPE_PERSONNE_PRES,
-  TYPE_AVEC_BANDEAU_RECRUTEMENT,
-  boutonHubType,
+  HUB_TYPE_REJOINDRE_HREF,
+  HUB_TYPE_REJOINDRE_LIEN,
+  HUB_TYPE_REJOINDRE_TEXTE,
+  HUB_TYPE_REJOINDRE_TITRE,
   compteHubType,
 } from "@/content/equipe/hub-type";
 
-const BOUTON = `bg-terracotta text-paper inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 ${T_BOUTON} font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-mocha)]`;
+const FOCUS =
+  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-mocha)]";
+const BOUTON_BASE = `inline-flex min-h-12 items-center justify-center rounded-full px-6 ${T_BOUTON} font-semibold ${FOCUS}`;
+const BOUTON_PLEIN = `${BOUTON_BASE} bg-terracotta text-paper`;
+const BOUTON_CONTOUR = `${BOUTON_BASE} border-border-strong bg-paper text-fg border`;
+
+const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 export function PageHubType({
   hub,
@@ -42,9 +55,8 @@ export function PageHubType({
   /** Interrupteur `equipe.mini_fiche_carte`, lu par la route. */
   miniFiches?: boolean;
 }) {
-  const { type, hubSlug, fiches, fichesCarte } = hub;
+  const { type, hubSlug, fiches, fichesCarte, derniereMaj } = hub;
   const appel = `/fr/appel?depuis=equipe-${hubSlug}`;
-  const bouton = boutonHubType(type.slug);
   const couleur = varCss(type.jetonCouleur);
   const pointsCarte = preparerCarte(fichesCarte, [], { avecDirigeant: false }).total;
 
@@ -61,12 +73,16 @@ export function PageHubType({
       </Container>
 
       <section
-        className="bg-bg relative overflow-hidden py-10 sm:py-14"
+        className="bg-bg relative overflow-hidden py-12 sm:py-16"
         aria-labelledby="titre-hub"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full bg-[var(--color-pep-peche)] sm:h-80 sm:w-80"
+          className="pointer-events-none absolute -top-28 -right-28 h-72 w-72 rounded-full bg-[var(--color-pep-peche)] sm:h-96 sm:w-96"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 bottom-0 hidden h-44 w-32 rounded-t-[999px] bg-[var(--color-pep-framboise-soft)] min-[900px]:block"
         />
         <Container className="relative max-w-5xl">
           <h1
@@ -76,57 +92,66 @@ export function PageHubType({
             {type.titreHub}
           </h1>
           {type.phraseHub ? (
-            <p data-answer className={`text-fg mt-4 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
+            <p data-answer className={`text-fg mt-5 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
               {type.phraseHub}
             </p>
           ) : null}
-          <p className="mt-6 flex flex-wrap items-center gap-4">
-            <a href={appel} className={BOUTON}>
-              {bouton} <span aria-hidden="true">→</span>
-            </a>
+          <p
+            className={`text-fg mt-4 inline-flex items-center gap-2 ${T_PETIT} font-semibold`}
+            data-hub-compte
+          >
             <span
-              className={`text-fg inline-flex items-center gap-2 ${T_PETIT} font-semibold`}
-              data-hub-compte
-            >
-              <span
-                aria-hidden="true"
-                className="inline-block h-3 w-3 rounded-full"
-                style={{ background: couleur }}
-              />
-              {compteHubType(hub.total)}
-            </span>
+              aria-hidden="true"
+              className="inline-block h-3 w-3 rounded-full"
+              style={{ background: couleur }}
+            />
+            {compteHubType(hub.total)}
           </p>
+          {derniereMaj ? (
+            <p className={`text-fg-muted mt-2 ${T_PETIT}`}>
+              Mis à jour le{" "}
+              <time dateTime={derniereMaj.toISOString().slice(0, 10)}>
+                {DATE_LISIBLE.format(derniereMaj)}
+              </time>
+            </p>
+          ) : null}
+          <p className="mt-6 flex flex-wrap gap-3">
+            {pointsCarte > 0 ? (
+              <a href="#hub-type-carte-titre" className={BOUTON_PLEIN}>
+                {HUB_TYPE_CARTE_BOUTON}
+              </a>
+            ) : null}
+            <a href={appel} className={pointsCarte > 0 ? BOUTON_CONTOUR : BOUTON_PLEIN}>
+              {HUB_TYPE_APPEL_BOUTON}
+            </a>
+          </p>
+          <ul
+            className="mt-6 flex list-none flex-wrap gap-2 p-0"
+            aria-label="Ce que fait Axion-IA.com"
+          >
+            {PRESTATIONS_NAV.filter((p) => p.icone !== "web").map((p) => (
+              <li key={p.id}>
+                <a
+                  href={`/fr${p.href}`}
+                  className={`bg-paper border-border text-fg hover:text-terracotta-deep inline-flex min-h-12 items-center rounded-full border px-4 ${T_PETIT} font-medium`}
+                >
+                  {p.labelFr}
+                </a>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
-      {type.slug === TYPE_AVEC_BANDEAU_RECRUTEMENT ? (
-        <aside
-          aria-label="Rejoindre l’équipe"
-          className="bg-mocha text-mocha-fg"
-          data-bandeau-recrutement
-        >
-          <Container className="flex max-w-5xl flex-wrap items-center justify-between gap-3 py-3">
-            <p className={`${T_PETIT} font-medium`}>{HUB_TYPE_BANDEAU_TEXTE}</p>
-            <a
-              href={HUB_TYPE_BANDEAU_HREF}
-              className={`text-mocha-fg inline-flex min-h-12 items-center ${T_BOUTON} font-semibold underline underline-offset-4`}
-            >
-              {HUB_TYPE_BANDEAU_LIEN} <span aria-hidden="true">&nbsp;→</span>
-            </a>
-          </Container>
-        </aside>
-      ) : null}
-
       {pointsCarte > 0 ? (
-        <section className="bg-sand py-10 sm:py-12" aria-labelledby="hub-type-carte-titre">
+        <section className="bg-sand py-10 sm:py-14">
           <Container className="max-w-5xl">
             <h2
               id="hub-type-carte-titre"
-              className={`text-fg ${T_H2} font-semibold tracking-tight`}
+              className={`text-fg mx-auto max-w-4xl ${T_H2} font-semibold tracking-tight`}
             >
               {HUB_TYPE_CARTE_TITRE}
             </h2>
-            <p className={`text-fg-soft mt-1 ${T_PETIT}`}>{HUB_TYPE_CARTE_AIDE}</p>
             <div className="mt-5">
               <CarteFrance
                 fiches={fichesCarte}
@@ -142,14 +167,14 @@ export function PageHubType({
                 href={appel}
                 className={`text-terracotta inline-flex min-h-12 items-center ${T_BOUTON} font-semibold underline`}
               >
-                {bouton}
+                {HUB_TYPE_APPEL_BOUTON}
               </a>
             </p>
           </Container>
         </section>
       ) : null}
 
-      <section className="py-10 sm:py-12" aria-labelledby="hub-type-liste-titre">
+      <section className="py-8 sm:py-10" aria-labelledby="hub-type-liste-titre">
         <Container className="max-w-6xl">
           <h2
             id="hub-type-liste-titre"
@@ -172,21 +197,29 @@ export function PageHubType({
         </Container>
       </section>
 
-      <section className="py-8 sm:py-10" aria-labelledby="hub-type-appel-titre">
+      <section className="py-8 sm:py-10">
+        <Container className="max-w-5xl">
+          <BlocQuiDirige />
+        </Container>
+      </section>
+
+      <TravailEquipe />
+
+      <section className="py-8 sm:py-10" aria-labelledby="hub-type-rejoindre-titre">
         <Container className="max-w-5xl">
           <div className="rounded-3xl bg-[var(--color-pep-peche)] p-6 sm:p-10">
             <h2
-              id="hub-type-appel-titre"
+              id="hub-type-rejoindre-titre"
               className={`text-fg ${T_H2} font-semibold tracking-tight`}
             >
-              {HUB_TYPE_APPEL_TITRE}
+              {HUB_TYPE_REJOINDRE_TITRE}
             </h2>
-            <p className={`text-fg mt-3 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
-              {HUB_TYPE_APPEL_TEXTE}
+            <p className={`text-fg mt-4 max-w-[68ch] ${T_CORPS} leading-[1.6]`}>
+              {HUB_TYPE_REJOINDRE_TEXTE}
             </p>
             <p className="mt-5">
-              <a href={appel} className={BOUTON}>
-                {bouton} <span aria-hidden="true">→</span>
+              <a href={HUB_TYPE_REJOINDRE_HREF} className={BOUTON_PLEIN}>
+                {HUB_TYPE_REJOINDRE_LIEN} <span aria-hidden="true">&nbsp;→</span>
               </a>
             </p>
             <ol className="mt-6 grid list-none gap-3 p-0 sm:grid-cols-3">
@@ -241,6 +274,16 @@ export function PageHubType({
           </Container>
         </section>
       ) : null}
+
+      <aside className="pt-4 pb-8">
+        <Container className="max-w-3xl">
+          <p
+            className={`border-border bg-sand text-fg-soft rounded-2xl border p-4 ${T_PETIT} leading-relaxed`}
+          >
+            {HUB_TRANSPARENCE_TEXTE}
+          </p>
+        </Container>
+      </aside>
 
       <Container className="max-w-3xl pb-8">
         <p className={`text-fg-soft ${T_PETIT} leading-relaxed`}>{HUB_STATUT_LIGNE}</p>
