@@ -7,11 +7,21 @@ const h = vi.hoisted(() => ({
   fiche: vi.fn(),
   envoyer: vi.fn(),
   limite: vi.fn(),
+  renouveler: vi.fn(async (..._a: unknown[]) => "envoye"),
+  refusee: vi.fn(async (..._a: unknown[]) => undefined),
+  logs: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
   noter: vi.fn(async (..._a: unknown[]) => undefined),
   argent: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { apporteurReseau: { findUnique: (...a: unknown[]) => h.fiche(...a) } },
+  prisma: {
+    apporteurReseau: { findUnique: (...a: unknown[]) => h.fiche(...a) },
+    emailLog: { findMany: (...a: unknown[]) => h.logs(...a) },
+  },
+}));
+vi.mock("@/features/apporteurs-reseau/renouvellement-lien", () => ({
+  renouvelerLienExpire: (...a: unknown[]) => h.renouveler(...a),
+  alerterDemandeLienRefusee: (...a: unknown[]) => h.refusee(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   envoyer: (...a: unknown[]) => h.envoyer(...a),
@@ -214,5 +224,49 @@ describe("historique des connexions : « lien demandé »", () => {
     h.fiche.mockResolvedValue({ ...fiche, statut: "refuse" });
     await demande({ email: "claire@exemple.fr" });
     expect(h.noter).not.toHaveBeenCalled();
+  });
+});
+
+describe("lien du dossier expiré (30 jours)", () => {
+  const dossier = (o: Record<string, unknown> = {}) => ({
+    id: ID,
+    prenom: "Claire",
+    statut: "dossier_en_cours",
+    versionLien: 3,
+    email: "chiffre:claire.enregistree@exemple.fr",
+    signeParApporteurAt: null,
+    submissionId: null,
+    creeAt: new Date(Date.now() - 90 * 86_400_000),
+    ...o,
+  });
+  it("renouvelle le lien au lieu d'envoyer un lien mort ; réponse inchangée", async () => {
+    h.fiche.mockResolvedValue(dossier());
+    expect(await demande({ email: "claire@exemple.fr" })).toEqual({
+      envoye: true,
+      message: MESSAGE_RETROUVER,
+    });
+    expect(h.renouveler).toHaveBeenCalledWith(ID, 3);
+    expect(h.envoyer).not.toHaveBeenCalled();
+  });
+  it("quota par dossier dépassé : rien n'est renouvelé, même réponse", async () => {
+    h.fiche.mockResolvedValue(dossier());
+    h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":10min:") }));
+    expect((await demande({ email: "claire@exemple.fr" })).message).toBe(MESSAGE_RETROUVER);
+    expect(h.renouveler).not.toHaveBeenCalled();
+    expect(h.refusee).toHaveBeenCalledWith(ID);
+  });
+  it("quota des 10 min refusé : le quota du JOUR n'est pas consommé", async () => {
+    h.fiche.mockResolvedValue(dossier());
+    h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":10min:") }));
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.limite.mock.calls.map((c) => String(c[0]))).not.toContain(
+      `apporteur:lien-expire:jour:${ID}`,
+    );
+  });
+  it("lien encore valide : le lien de l'espace part comme avant", async () => {
+    h.fiche.mockResolvedValue(dossier({ creeAt: new Date() }));
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.renouveler).not.toHaveBeenCalled();
+    expect(h.envoyer).toHaveBeenCalled();
   });
 });
