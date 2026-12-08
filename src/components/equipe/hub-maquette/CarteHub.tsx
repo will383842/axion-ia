@@ -137,7 +137,7 @@ export function CarteHub({
   hrefFiche = (slug) => `/fr/equipe/${slug}`,
   miniFiches = false,
   filtreInitial = "tous",
-  appelHref = "/fr/appel?depuis=equipe",
+  appelHref = "/fr/appel",
 }: {
   fiches: ReadonlyArray<FichePublique>;
   villes?: ReadonlyArray<VilleConnue>;

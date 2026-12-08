@@ -145,7 +145,7 @@ export default async function HubEquipePage({ params }: Props) {
       <SectionPersonnes
         groupes={groupes}
         locale={locale}
-        appelHref="/fr/appel?depuis=equipe"
+        appelHref="/fr/appel"
         lienJoindre={{ href: "/devenir-commercial-ia", libelle: HUB_APPORTEURS_LIEN }}
       />
 
