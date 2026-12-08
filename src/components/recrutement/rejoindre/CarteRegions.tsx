@@ -4,6 +4,7 @@
 import { FOND_FRANCE_PATH } from "@/components/equipe/fond-france";
 import { HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe/geo";
 import type { PresenceRegion } from "@/lib/equipe/presence-par-region";
+import { T_PETIT } from "./echelle";
 import { regionsPresentes } from "@/lib/equipe/presence-par-region";
 
 function libelleRegion(r: PresenceRegion): string {
@@ -53,8 +54,8 @@ export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceReg
               data-etat={r.presents > 0 ? "present" : "libre"}
               className={
                 r.presents > 0
-                  ? "bg-terracotta text-paper inline-flex items-center gap-2 rounded-full px-3 py-1 text-[15px] font-semibold"
-                  : "border-border text-fg bg-paper inline-flex items-center gap-2 rounded-full border border-dashed px-3 py-1 text-[15px] font-semibold"
+                  ? `bg-terracotta text-paper inline-flex items-center gap-2 rounded-full px-3 py-1 ${T_PETIT} font-semibold`
+                  : `border-border text-fg bg-paper inline-flex items-center gap-2 rounded-full border border-dashed px-3 py-1 ${T_PETIT} font-semibold`
               }
             >
               <span aria-hidden="true">{r.presents > 0 ? "●" : "○"}</span>
@@ -65,7 +66,7 @@ export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceReg
             </li>
           ))}
         </ul>
-        <p className="text-fg-muted mt-3 text-sm">
+        <p className={`text-fg-muted mt-3 ${T_PETIT}`}>
           <span aria-hidden="true">●</span> Déjà présent · <span aria-hidden="true">○</span> Place
           libre
         </p>
@@ -78,7 +79,7 @@ export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceReg
               r.personnes.map((p) => (
                 <li
                   key={p.slug}
-                  className="bg-paper border-border text-fg rounded-full border px-3 py-1 text-[15px] font-semibold"
+                  className={`bg-paper border-border text-fg rounded-full border px-3 py-1 ${T_PETIT} font-semibold`}
                 >
                   <a href={`/fr/equipe/${p.slug}`} className="no-underline">
                     {p.prenom}
@@ -89,7 +90,7 @@ export function CarteRegions({ presence }: { presence: ReadonlyArray<PresenceReg
             )}
           </ul>
         ) : (
-          <p className="text-fg-muted mt-4 text-[15px]">
+          <p className={`text-fg-muted mt-4 ${T_PETIT}`}>
             Aucun collaborateur n’est encore présenté dans cette zone : toutes les régions sont
             ouvertes.
           </p>
