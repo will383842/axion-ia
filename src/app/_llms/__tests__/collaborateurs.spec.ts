@@ -106,7 +106,7 @@ describe("sectionCollaborateursLlms", () => {
     expect(personnes).toHaveLength(3);
     for (const l of [...lignes.slice(2)]) expect(l).toMatch(LIEN_NORME);
     expect(personnes[0]).toBe(
-      "- [aane, du réseau Axion-IA.com](https://axion-ia.com/fr/equipe/aane): collaboratrice du réseau Axion-IA.com ; met en relation les dirigeants de TPE et de PME avec Axion-IA.com.",
+      "- [aane, du réseau Axion-IA.com](https://axion-ia.com/fr/equipe/aane): collaboratrice du réseau Axion-IA.com ; fait connaître Axion-IA.com aux dirigeants de TPE et de PME.",
     );
   });
 

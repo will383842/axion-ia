@@ -36,14 +36,14 @@ describe("hub — vocabulaire public", () => {
     expect(hub.HUB_REJOINDRE_TITRE).toBe("Rejoindre le réseau Axion-IA.com");
     expect(hub.HUB_APPORTEURS_LIEN).toBe("Rejoindre le réseau Axion-IA.com");
     expect(hub.HUB_REJOINDRE_TEXTE).toBe(
-      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font la mise en relation, Axion-IA.com établit le devis et réalise la mission.",
+      "Vous connaissez des dirigeants de TPE ou de PME que l'IA pourrait aider ? Le réseau Axion-IA.com accueille des collaborateurs partout en France : ils font connaître Axion-IA.com ; Axion-IA.com établit le devis et réalise la mission.",
     );
     const faq = Object.fromEntries(hub.HUB_FAQ.map((f) => [f.id, f]));
     expect(faq["apporteur-ou-consultant"]?.question).toBe(
       "Que fait un collaborateur du réseau Axion-IA.com ?",
     );
     expect(faq["apporteur-ou-consultant"]?.answer).toBe(
-      "Il met en relation : il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Le devis est établi par Axion-IA.com, et la mission est réalisée par l'équipe.",
+      "Il fait connaître Axion-IA.com à un dirigeant ; il ne vend pas, ne négocie pas et ne signe rien au nom d'Axion-IA.com. Axion-IA.com établit le devis et réalise la mission avec ses équipes.",
     );
     expect(faq["rejoindre"]?.answer).toBe(
       "Les offres ouvertes sont sur la page Carrières. Si vous connaissez des dirigeants de TPE ou de PME, vous pouvez aussi rejoindre le réseau des collaborateurs d'Axion-IA.com.",
@@ -59,11 +59,30 @@ describe("hub — vocabulaire public", () => {
       "apporteur-ou-consultant",
       "rejoindre",
     ]);
-    expect(hub.HUB_TITRE).toBe("L'équipe d'Axion-IA");
-    expect(hub.HUB_META_TITRE).toBe("L’équipe d’Axion-IA : le fondateur et les collaborateurs");
+    expect(hub.HUB_TITRE).toBe("L'équipe d'Axion-IA.com");
+    expect(hub.HUB_META_TITRE).toBe("L’équipe d’Axion-IA.com : le fondateur et les collaborateurs");
+    expect(hub.HUB_META_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
   it("date de mise à jour = jour de la fiche", () => {
     expect(hub.HUB_DATE_MAJ).toBe("2026-12-05");
+  });
+
+  it("interlocuteur Axion-IA.com : texte exact, phrases courtes", () => {
+    expect(hub.HUB_TRAVAIL_INTRO).toContain(
+      "Votre interlocuteur Axion-IA.com est la personne qui répond à votre premier échange et suit votre dossier, toujours la même.",
+    );
+    expect(hub.HUB_TRAVAIL_INTRO).not.toContain(" ; nous ");
+    const faq = hub.HUB_FAQ.find((f) => f.id === "interlocuteurs");
+    expect(faq?.answer).toContain(
+      "Votre interlocuteur Axion-IA.com : la personne qui répond à votre premier échange et suit votre dossier, toujours la même",
+    );
+  });
+
+  it("aucun texte du hub ne parle de relais ou de mise en relation", () => {
+    const textes = toutesLesChaines(Object.values(hub));
+    expect(textes.join("\n")).not.toMatch(
+      /relais inutile|sans intermédiaire inutile|met en relation|mettons en relation/i,
+    );
   });
 });

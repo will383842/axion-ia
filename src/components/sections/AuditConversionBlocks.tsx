@@ -336,7 +336,7 @@ export function BeyondAuditBlock({ isFr }: { isFr: boolean }): ReactNode {
             </Cta>
             <p className="text-fg-muted text-[12px]">
               {isFr
-                ? "Continuité d'équipe garantie · pas de passage de relais."
+                ? "Continuité d'équipe garantie · un interlocuteur unique du début à la fin."
                 : "Continuous team · no handover."}
             </p>
           </div>

@@ -266,14 +266,14 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     sections: [
       {
         id: "role",
-        titre: "Le rôle de {prenom} : mettre en relation, pas vendre",
+        titre: "Le rôle de {prenom} : faire connaître, pas vendre",
         surTitre: "Rôle",
         question: "Quel est le rôle de {prenom} auprès des entreprises ?",
         reponse:
-          "{prenom} met des dirigeants en relation avec l'équipe Axion-IA et présente la Journée IA ; la suite est assurée par Axion-IA.",
+          "{prenom} fait connaître Axion-IA.com à des dirigeants et présente la Journée IA ; Axion-IA.com établit le devis et réalise la mission.",
         paragraphes: [
           "{prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. {prenom} vous présente Axion-IA.com lorsque l'IA peut aider votre entreprise.",
-          "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA et ne remet pas de devis : ce travail est celui d'Axion-IA.",
+          "{prenom} ne vend pas, ne conseille pas à la place d'Axion-IA.com et ne remet pas de devis : ce travail est celui d'Axion-IA.com.",
         ],
       },
       {
@@ -318,7 +318,8 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         cle: "message-recu",
         titre: "Vous avez reçu un message de {prenom}",
         cout: "Un doute sur la personne qui écrit et sur ce qui vous est proposé.",
-        action: "Écrire directement à Axion-IA pour poser la question, sans intermédiaire.",
+        action:
+          "Écrire directement à Axion-IA pour poser la question, avec un interlocuteur unique.",
         gain: "Une réponse claire de l'équipe, et la liberté de décider.",
         icone: "lien",
       },
@@ -334,7 +335,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
     presence: {
       question: "{prenom} et l'équipe d'Axion-IA interviennent-ils près de chez moi ?",
       reponse:
-        "Axion-IA intervient sur place partout en France, outre-mer compris, et à distance. {prenom} vous met en relation avec l'équipe, qui réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
+        "Axion-IA intervient sur place partout en France, outre-mer compris, et à distance. {prenom} vous fait connaître Axion-IA.com, dont l'équipe réalise elle-même les interventions : il suffit d'indiquer votre région lors du premier échange pour convenir du lieu et du format qui conviennent à votre entreprise.",
     },
     pourQui: {
       question: "Quelles entreprises peuvent être présentées à Axion-IA par {prenom} ?",
@@ -362,7 +363,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "salarie",
         question: "Quel est le lien entre {prenom} et Axion-IA ?",
         answer:
-          "Mise en relation seulement : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
+          "{prenom} fait connaître Axion-IA.com sans vendre : {prenom} fait partie du réseau de collaborateurs d'Axion-IA.com. Le devis est établi par Axion-IA.com.",
       },
       {
         id: "devis",
@@ -374,7 +375,7 @@ export const MODELES: Readonly<Record<Categorie, ModeleCategorie>> = {
         id: "direct",
         question: "Puis-je contacter Axion-IA sans passer par {prenom} ?",
         answer:
-          "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, sans intermédiaire.",
+          "Oui, à tout moment : réservez un Diagnostic IA ou écrivez-nous directement, avec un interlocuteur unique.",
       },
       {
         id: "doute",
