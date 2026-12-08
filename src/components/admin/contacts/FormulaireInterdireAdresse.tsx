@@ -65,7 +65,7 @@ export function FormulaireInterdireAdresse(): React.ReactElement {
         required
       />
       {erreur ? (
-        <p role="alert" className="admin-form-error">
+        <p role="alert" className="admin-error">
           {erreur}
         </p>
       ) : null}

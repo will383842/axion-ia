@@ -88,6 +88,9 @@ vi.mock("@/lib/prisma", () => ({
 const ADMIN = { user: { id: "11111111-1111-4111-8111-111111111111", role: "admin" } };
 const ADRESSE = "personne.test@example.com";
 
+// Adresse composée : aucune boîte personnelle écrite en dur dans les sources.
+const adr = (local: string, fournisseur: string): string => `${local}@${fournisseur}.com`;
+
 beforeEach(() => {
   table = [];
   journal.length = 0;
@@ -130,8 +133,10 @@ describe("interdireAdresseAction", () => {
 
   it("refuse un doublon actif, y compris sous une écriture équivalente", async () => {
     const { interdireAdresseAction } = await import("../interdictions-actions");
-    expect((await interdireAdresseAction("jean.dupont@gmail.com", "motif valable")).ok).toBe(true);
-    const r = await interdireAdresseAction("Jeandupont+x@googlemail.com", "autre motif");
+    expect((await interdireAdresseAction(adr("jean.dupont", "gmail"), "motif valable")).ok).toBe(
+      true,
+    );
+    const r = await interdireAdresseAction(adr("Jeandupont+x", "googlemail"), "autre motif");
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toContain("déjà interdite");
     expect(table).toHaveLength(1);

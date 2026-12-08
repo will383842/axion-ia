@@ -80,7 +80,7 @@ export function DialogueMotif({
         aria-required="true"
       />
       {erreur ? (
-        <p role="alert" className="admin-form-error">
+        <p role="alert" className="admin-error">
           {erreur}
         </p>
       ) : null}
