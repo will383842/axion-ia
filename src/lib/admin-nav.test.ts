@@ -229,7 +229,8 @@ describe("buildAdminNav SSOT", () => {
     // C1 « Visibilité » (2026-12-07) : +1 entrée de 1er niveau (route content-gen/pilotage) ; −1
     // « Pilotage SEO & IA » (même route, déplacée), −1 « Statistiques & SEO » (analytics → 308),
     // −1 « Suivi des positions » (keyword-tracking → 308) : 197 + 1 − 3 = 195.
-    expect(items.length).toBe(195);
+    // +1 « Adresses interdites » (2026-12-08, sous les réservations Calendly) : 195 + 1 = 196.
+    expect(items.length).toBe(196);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -851,6 +852,7 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/contacts",
   "/contacts/a-traiter",
   "/contacts/appels",
+  "/contacts/appels/interdits",
   "/contacts/messages",
   "/contacts/clients",
   "/contacts/presse",
