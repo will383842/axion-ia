@@ -35,6 +35,13 @@ import {
   restoreSubmissionAction,
 } from "@/features/admin-submissions/reply-actions";
 import { eraseSubmissionAction } from "@/features/admin-submissions/actions";
+import {
+  DETAIL_AUTRE_MIN,
+  LIBELLE_MOTIF,
+  MOTIFS_EFFACEMENT,
+  MOT_CONFIRMATION,
+  type MotifEffacement,
+} from "@/features/admin-submissions/motifs-effacement";
 import type { ErreurPretASigner } from "@/features/admin-submissions/transitions";
 import { MoreHorizontal, Undo2 } from "lucide-react";
 
@@ -93,6 +100,9 @@ export function SubmissionRowActions({
   const [isPending, startTransition] = useTransition();
   const [confirmErase, setConfirmErase] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [motif, setMotif] = useState<MotifEffacement>("test");
+  const [detail, setDetail] = useState("");
+  const [mot, setMot] = useState("");
 
   function run(fn: () => Promise<unknown>) {
     setError(null);
@@ -102,6 +112,10 @@ export function SubmissionRowActions({
       if (res && typeof res === "object" && (res as { ok?: unknown }).ok === false) {
         const m = (res as { message?: unknown }).message;
         if (typeof m === "string") setError(m);
+      } else if (res && typeof res === "object") {
+        // Succès avec une consigne à lire (ex. échange Calendly prévu à décommander).
+        const av = (res as { ok?: unknown; avertissement?: unknown }).avertissement;
+        if ((res as { ok?: unknown }).ok === true && typeof av === "string" && av) setError(av);
       }
       router.refresh();
     });
@@ -129,10 +143,16 @@ export function SubmissionRowActions({
 
   function eraseForever() {
     setError(null);
+    if (motif === "autre" && detail.trim().length < DETAIL_AUTRE_MIN) {
+      setError(`Motif « Autre » : précisez-le (${DETAIL_AUTRE_MIN} caractères au moins).`);
+      return;
+    }
     startTransition(async () => {
       const fd = new FormData();
       fd.set("id", id);
-      fd.set("reason", "Suppression définitive depuis la corbeille (console admin).");
+      fd.set("motif", motif);
+      if (detail.trim()) fd.set("reason", detail.trim());
+      fd.set("mot", mot);
       const res = await eraseSubmissionAction({ ok: true }, fd);
       if (!res.ok) {
         setError(res.error);
@@ -162,7 +182,7 @@ export function SubmissionRowActions({
           {confirmErase ? (
             <button
               type="button"
-              disabled={isPending}
+              disabled={isPending || mot.trim() !== MOT_CONFIRMATION}
               onClick={eraseForever}
               className="admin-button-refuse admin-button-sm"
               title="Suppression RGPD irréversible"
@@ -181,6 +201,42 @@ export function SubmissionRowActions({
             </button>
           )}
         </div>
+        {confirmErase ? (
+          <div className="flex flex-col items-end gap-[var(--space-admin-1)]">
+            <label className="admin-meta-small" htmlFor={`motif-${id}`}>
+              Motif de l&apos;effacement
+            </label>
+            <select
+              id={`motif-${id}`}
+              className="admin-input"
+              value={motif}
+              onChange={(e) => setMotif(e.target.value as MotifEffacement)}
+            >
+              {MOTIFS_EFFACEMENT.map((m) => (
+                <option key={m} value={m}>
+                  {LIBELLE_MOTIF[m]}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              className="admin-input"
+              aria-label={motif === "autre" ? "Détail du motif (obligatoire)" : "Détail du motif"}
+              placeholder={motif === "autre" ? "Détail (obligatoire)" : "Détail (facultatif)"}
+              maxLength={500}
+              value={detail}
+              onChange={(e) => setDetail(e.target.value)}
+            />
+            <input
+              type="text"
+              className="admin-input"
+              aria-label={`Tapez ${MOT_CONFIRMATION} pour confirmer`}
+              placeholder={`Tapez ${MOT_CONFIRMATION}`}
+              value={mot}
+              onChange={(e) => setMot(e.target.value)}
+            />
+          </div>
+        ) : null}
         {error ? (
           <span className="text-[length:var(--text-admin-xs)] text-[color:var(--color-admin-danger)]">
             {error}

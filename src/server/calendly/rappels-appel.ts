@@ -461,7 +461,11 @@ export async function executerPassage(
       // FAUX — relevé dans le compte le 2026-09-21 : Calendly envoie une
       // INVITATION D'AGENDA, ses rappels par e-mail sont `Off` et aucun
       // workflow n'existe. Le candidat ne recevait donc rien de personne.
+      //
+      // 🔴 Une fiche mise à la corbeille ne reçoit plus de rappel : sa personne n'est plus suivie.
+      // Écrit en `OR` explicite (pas `NOT`) : un échange sans fiche liée reste concerné.
       AND: [...filtres],
+      OR: [{ linkedSubmissionId: null }, { linkedSubmission: { is: { deletedAt: null } } }],
     };
     const requete = {
       where,

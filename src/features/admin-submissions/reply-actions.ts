@@ -30,6 +30,7 @@ import { appliquerTransition, marquerPretASigner, type ResultatPretASigner } fro
 import { refusSiDossierOuvert } from "@/features/admin-rendezvous/dossier-ouvert";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { enregistrerOppositionPourAdresse } from "@/server/email/opposition";
+import { garderSuppressionCandidat } from "./garde-suppression-candidat";
 import { annulerRelancesLeadApporteur } from "@/features/commercial-application/relances-lead-apporteur";
 
 async function requireAdminWriteSession() {
@@ -495,39 +496,153 @@ export async function bulkUnarchiveSubmissionsAction(
 // suppression DÉFINITIVE reste l'effacement RGPD (`eraseSubmissionAction`,
 // super_admin, dans admin-submissions/actions.ts).
 
-export async function softDeleteSubmissionAction(id: string): Promise<{ ok: boolean }> {
-  try {
-    await requireAdminWriteSession();
-  } catch {
-    return { ok: false };
-  }
-  const parsed = singleIdSchema.safeParse({ id });
-  if (!parsed.success) return { ok: false };
-  await prisma.submission.update({
-    where: { id: parsed.data.id },
-    data: { deletedAt: new Date(), needsAttention: false },
+export type ResultatCorbeille = { ok: boolean; message?: string; avertissement?: string };
+
+/** Mise à la corbeille d'UNE fiche : partagée entre l'action unitaire et le lot. */
+async function mettreUneFicheALaCorbeille(userId: string, id: string): Promise<ResultatCorbeille> {
+  const avant = await prisma.submission.findUnique({
+    where: { id },
+    select: { contactEmail: true },
   });
-  revalidatePath(adminPath("fr", "contacts/messages"));
-  updateTag("admin:contacts-unread");
-  updateTag(INBOX_COUNTS_TAG);
-  return { ok: true };
+  // Garde ET écriture dans la même transaction, sous verrou de ligne : un dossier apporteur ou
+  // une décision « retenu » posés entre la lecture et l'écriture ne passent pas à travers.
+  let decision: Awaited<ReturnType<typeof garderSuppressionCandidat>> | null = null;
+  let mise = false;
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM submissions WHERE id = ${id}::uuid FOR UPDATE`;
+    decision = await garderSuppressionCandidat(id, tx);
+    if (!decision.corbeillePermise) return;
+    const r = await tx.submission.updateMany({
+      where: { id, deletedAt: null },
+      data: { deletedAt: new Date(), needsAttention: false },
+    });
+    if (r.count !== 1) return; // déjà à la corbeille (ou disparue) : rien à journaliser
+    mise = true;
+    // Trace SANS nom ni e-mail : seulement qui, quoi, quand (horodatage de la ligne).
+    await tx.activityLog.create({
+      data: {
+        adminUserId: userId,
+        action: "submission.trashed",
+        targetType: "submission",
+        targetId: id,
+        changes: {},
+      },
+    });
+  });
+  const d = decision as Awaited<ReturnType<typeof garderSuppressionCandidat>> | null;
+  if (d && !d.corbeillePermise) {
+    return { ok: false, message: d.refus ?? "Corbeille refusée : archivez ce dossier." };
+  }
+  if (!mise) return { ok: false, message: "Cette fiche est déjà à la corbeille." };
+  // Une fiche à la corbeille ne doit plus recevoir les relances J+2 / J+7 programmées.
+  if (avant?.contactEmail) {
+    try {
+      const adresse = decryptPii(avant.contactEmail);
+      if (adresse) {
+        await annulerRelancesLeadApporteur(adresse, "Envoi annulé : fiche mise à la corbeille.");
+      }
+    } catch (err) {
+      Sentry.captureException(err, {
+        tags: { action: "softDeleteSubmissionAction", step: "annuler-relances" },
+      });
+    }
+  }
+  return d?.avertissement ? { ok: true, avertissement: d.avertissement } : { ok: true };
 }
 
-export async function restoreSubmissionAction(id: string): Promise<{ ok: boolean }> {
+function rafraichirApresCorbeille(): void {
+  revalidatePath(adminPath("fr", "contacts/messages"));
+  revalidatePath(adminPath("fr", "contacts/commercial"));
+  updateTag("admin:contacts-unread");
+  updateTag(INBOX_COUNTS_TAG);
+}
+
+export async function softDeleteSubmissionAction(id: string): Promise<ResultatCorbeille> {
+  let userId: string;
   try {
-    await requireAdminWriteSession();
+    userId = (await requireAdminWriteSession()).userId;
   } catch {
     return { ok: false };
   }
   const parsed = singleIdSchema.safeParse({ id });
   if (!parsed.success) return { ok: false };
-  await prisma.submission.update({
-    where: { id: parsed.data.id },
-    data: { deletedAt: null },
+  const r = await mettreUneFicheALaCorbeille(userId, parsed.data.id);
+  if (r.ok) rafraichirApresCorbeille();
+  return r;
+}
+
+/** Corbeille en lot : même logique fiche par fiche, détail ok / refusé + raison. */
+export async function bulkCorbeilleCandidatsAction(ids: string[]): Promise<{
+  ok: boolean;
+  details: { id: string; ok: boolean; raison?: string; avertissement?: string }[];
+}> {
+  let userId: string;
+  try {
+    userId = (await requireAdminWriteSession()).userId;
+  } catch {
+    return {
+      ok: false,
+      details: ids.map((id) => ({ id, ok: false, raison: "Permission insuffisante." })),
+    };
+  }
+  const parsed = z.array(z.string().uuid()).min(1).max(100).safeParse(ids);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      details: ids.map((id) => ({ id, ok: false, raison: "Liste invalide (100 max)." })),
+    };
+  }
+  const details: { id: string; ok: boolean; raison?: string; avertissement?: string }[] = [];
+  // Doublons écartés ; un échec isolé n'interrompt pas le lot (comme `bulkEffacerCandidatsAction`).
+  for (const id of new Set(parsed.data)) {
+    try {
+      const r = await mettreUneFicheALaCorbeille(userId, id);
+      details.push({
+        id,
+        ok: r.ok,
+        ...(r.message ? { raison: r.message } : {}),
+        ...(r.avertissement ? { avertissement: r.avertissement } : {}),
+      });
+    } catch (err) {
+      Sentry.captureException(err, { tags: { action: "bulkCorbeilleCandidatsAction" } });
+      details.push({ id, ok: false, raison: "Mise à la corbeille impossible : réessayez." });
+    }
+  }
+  if (details.some((d) => d.ok)) rafraichirApresCorbeille();
+  return { ok: details.every((d) => d.ok), details };
+}
+
+export async function restoreSubmissionAction(
+  id: string,
+): Promise<{ ok: boolean; message?: string }> {
+  let userId: string;
+  try {
+    userId = (await requireAdminWriteSession()).userId;
+  } catch {
+    return { ok: false };
+  }
+  const parsed = singleIdSchema.safeParse({ id });
+  if (!parsed.success) return { ok: false };
+  const restauree = await prisma.$transaction(async (tx) => {
+    const r = await tx.submission.updateMany({
+      where: { id: parsed.data.id, deletedAt: { not: null } },
+      data: { deletedAt: null },
+    });
+    if (r.count !== 1) return false;
+    await tx.activityLog.create({
+      data: {
+        adminUserId: userId,
+        action: "submission.restored",
+        targetType: "submission",
+        targetId: parsed.data.id,
+        changes: {},
+      },
+    });
+    return true;
   });
-  revalidatePath(adminPath("fr", "contacts/messages"));
-  updateTag("admin:contacts-unread");
-  updateTag(INBOX_COUNTS_TAG);
+  if (!restauree)
+    return { ok: false, message: "Rien à restaurer : la fiche n'est pas à la corbeille." };
+  rafraichirApresCorbeille();
   return { ok: true };
 }
 

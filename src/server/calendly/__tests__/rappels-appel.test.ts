@@ -189,6 +189,20 @@ describe("ce qu'on ne rappelle JAMAIS", () => {
     expect(where["NOT"]).toEqual({ inviteeName: ERASED_PLACEHOLDER });
   });
 
+  it("🔴 exclut les rendez-vous dont la fiche liée est à la corbeille (tous les passages)", async () => {
+    // Un échange sans fiche liée reste rappelé ; une fiche à la corbeille n'est plus suivie :
+    // lui écrire serait écrire à quelqu'un que l'équipe vient d'écarter.
+    for (const passage of PASSAGES) {
+      findMany.mockClear();
+      await executerPassage(passage, MAINTENANT);
+      const where = (findMany.mock.calls[0]?.[0] as { where: Record<string, unknown> }).where;
+      expect(where["OR"]).toEqual([
+        { linkedSubmissionId: null },
+        { linkedSubmission: { is: { deletedAt: null } } },
+      ]);
+    }
+  });
+
   it("cherche une fenêtre bien plus large que la cadence du cron", async () => {
     // La passe tourne toutes les minutes sur une fenêtre de 15 : un passage sauté
     // est rattrapé par les suivants. Une fenêtre égale à la cadence perdrait

@@ -24,6 +24,8 @@ const h = vi.hoisted(() => ({
   createEnErreur: false,
   cree: vi.fn(),
   retire: false,
+  verrou: vi.fn(),
+  sortie: vi.fn(),
 }));
 
 vi.mock("../envois", () => ({
@@ -50,8 +52,14 @@ vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string | null) => v,
 }));
 vi.mock("@/lib/security/email-hash", () => ({ hashEmailForLookup: () => "empreinte" }));
-vi.mock("@/lib/prisma", () => ({
-  prisma: {
+vi.mock("../sortir-candidat-corbeille", () => ({
+  sortirCandidatDeLaCorbeille: (...a: unknown[]) => h.sortie(...a),
+}));
+vi.mock("@/lib/prisma", () => {
+  const prisma = {
+    // La création manuelle passe par UNE transaction : le client de transaction est le même mock.
+    $transaction: async (f: (t: unknown) => unknown) => f(prisma),
+    $queryRaw: (...a: unknown[]) => h.verrou(...a),
     emailLog: { findFirst: vi.fn(async () => h.dernierLien) },
     // Le filtre d'adresse est appliqué pour de vrai (07/10 : fiche reliée si l'adresse concorde).
     submission: {
@@ -73,8 +81,9 @@ vi.mock("@/lib/prisma", () => ({
         return { id: "nouvel-apporteur" };
       }),
     },
-  },
-}));
+  };
+  return { prisma };
+});
 
 import {
   envoyerLien,
@@ -202,6 +211,26 @@ describe("12) « Nouvel apporteur » : dossier relié à la fiche candidat de la
     h.dejaRelie = { id: "autre" };
     await nouveau();
     expect(h.cree.mock.calls[0]![0]).not.toHaveProperty("submissionId");
+  });
+
+  it("🔴 fiche liée : verrou FOR UPDATE AVANT la création, puis sortie de la corbeille, même transaction", async () => {
+    h.candidatures = [
+      { id: "sub-1", details: { unifiedType: "recrutement", subType: "candidature-commerciale" } },
+    ];
+    await nouveau();
+    expect(String((h.verrou.mock.calls[0]?.[0] as string[]).join(""))).toContain("FOR UPDATE");
+    expect(h.verrou.mock.invocationCallOrder[0]).toBeLessThan(h.cree.mock.invocationCallOrder[0]!);
+    expect(h.sortie).toHaveBeenCalledTimes(1);
+    expect(h.sortie.mock.calls[0]?.[1]).toBe("nouvel-apporteur");
+    expect(h.sortie.mock.invocationCallOrder[0]).toBeGreaterThan(
+      h.cree.mock.invocationCallOrder[0]!,
+    );
+  });
+
+  it("sans fiche liée : pas de verrou, mais la sortie de corbeille (même empreinte) a lieu", async () => {
+    await nouveau();
+    expect(h.verrou).not.toHaveBeenCalled();
+    expect(h.sortie).toHaveBeenCalledTimes(1);
   });
 
   it("menu « Apporteurs » ; page : « Actifs » par défaut, puis « Dossier en cours »", () => {
