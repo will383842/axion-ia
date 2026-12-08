@@ -1,6 +1,6 @@
 /**
  * G8 · Stockage SANS migration : la liste de concurrents (`geo_panel_concurrents`) et les réponses
- * gardées, une ligne `ContentGenConfig` par mois (`seo:geo-reponses:AAAA-MM`), conservées 3 mois.
+ * gardées, une ligne `ContentGenConfig` par mois (`seo:geo-reponses:AAAA-MM`), conservées 3 mois puis vidées (jamais supprimées).
  * Une erreur de base REMONTE à l'appelant ; la tâche du panel l'attrape pour ne jamais perdre la mesure.
  */
 import type { PrismaClient } from "../../../../../prisma/generated/client";
@@ -62,13 +62,16 @@ export async function garderReponse(prisma: Base, r: ReponseGardee): Promise<voi
       description: "Réponses d'IA gardées du panel, avec mentions de concurrents (G8)",
     },
   });
-  await prisma.contentGenConfig.deleteMany({
+  // Neutralise (ne supprime pas : cliquet RGPD « les suppressions ne font que baisser ») les mois
+  // au-delà de la rétention : la ligne reste, son contenu est vidé. Idempotent, sans effet sur les mois récents.
+  await prisma.contentGenConfig.updateMany({
     where: {
       key: {
         startsWith: PREFIXE_REPONSES,
         lt: `${PREFIXE_REPONSES}${moisAvant(r.date, MOIS_CONSERVES)}`,
       },
     },
+    data: { value: { reponses: [] } },
   });
 }
 

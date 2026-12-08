@@ -161,7 +161,7 @@ describe("construireReponseGardee", () => {
 
 function fausseBase() {
   const valeurs = new Map<string, unknown>();
-  const deleteMany = vi.fn(async () => ({ count: 0 }));
+  const updateMany = vi.fn(async () => ({ count: 0 }));
   const upsert = vi.fn(
     async (a: { where: { key: string }; update: { value: unknown } }) =>
       void valeurs.set(a.where.key, a.update.value),
@@ -171,10 +171,10 @@ function fausseBase() {
       findUnique: async (a: { where: { key: string } }) =>
         valeurs.has(a.where.key) ? { value: valeurs.get(a.where.key) } : null,
       upsert,
-      deleteMany,
+      updateMany,
     },
   } as never;
-  return { valeurs, upsert, deleteMany, prisma };
+  return { valeurs, upsert, updateMany, prisma };
 }
 
 describe("stockage : sans migration, un mois par ligne, 3 mois conservés", () => {
@@ -195,13 +195,14 @@ describe("stockage : sans migration, un mois par ligne, 3 mois conservés", () =
     await garderReponse(b.prisma, rep("2026-12-01", "gemini"));
     expect(reponsesDuMois(b.valeurs.get(cleMois("2026-12-01")))).toHaveLength(2);
   });
-  it("retire les mois de plus de 3 mois (borne exacte)", async () => {
+  it("vide (sans supprimer) les mois de plus de 3 mois (borne exacte)", async () => {
     const b = fausseBase();
     await garderReponse(b.prisma, rep("2026-12-08"));
     expect(moisAvant("2026-12-08", 3)).toBe("2026-09");
     expect(moisAvant("2026-01-15", 2)).toBe("2025-11");
-    expect(b.deleteMany).toHaveBeenCalledWith({
+    expect(b.updateMany).toHaveBeenCalledWith({
       where: { key: { startsWith: PREFIXE_REPONSES, lt: `${PREFIXE_REPONSES}2026-09` } },
+      data: { value: { reponses: [] } },
     });
   });
   it("enregistrerConcurrents : rien n'est écrit si la saisie est refusée", async () => {
@@ -295,7 +296,7 @@ function prismaTache(configConcurrents: unknown) {
         return base.valeurs.has(a.where.key) ? { value: base.valeurs.get(a.where.key) } : null;
       }),
       upsert: base.upsert,
-      deleteMany: base.deleteMany,
+      updateMany: base.updateMany,
     },
     geoPanelReponse: { findMany: vi.fn(async () => []), create },
   } as never;
