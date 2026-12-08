@@ -59,6 +59,7 @@ describe("cadences des tâches du lot 1 (opportunités, propositions, mesure d'e
       "propositions-maj",
       "tendances-indexation",
       "stats-exploration-gsc",
+      "sondeur-robots",
       "alertes",
       "coherence-plan",
       "battement",

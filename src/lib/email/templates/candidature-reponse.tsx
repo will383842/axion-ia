@@ -68,7 +68,7 @@ export function CandidatureReponseEmail({
 }) {
   const p = payload as unknown as Payload;
   const isEn = locale === "en";
-  const signature = p.signature ?? "Williams\nAxion-IA · cabinet IA opérationnel";
+  const signature = p.signature ?? "Williams\nAxion-IA.com · cabinet IA opérationnel";
   const [nomSignature, ...resteSignature] = signature.split("\n");
   const corps = paragraphes(p.bodyMarkdown);
 

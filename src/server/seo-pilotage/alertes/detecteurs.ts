@@ -149,6 +149,87 @@ export function alertesExploration(s: StatsExplorationLues | null, maintenant: D
   ];
 }
 
+/** Instantané `exploration_sondeur_robots` (H8), déjà lu : des nombres et des dates seulement. */
+export interface SondeurRobotsLu {
+  readonly mesureLe: string;
+  /** Googlebot vérifié : total et répartition (`null` : journal Caddy non lu). */
+  readonly googlebot: {
+    readonly total: number;
+    readonly page: number;
+    readonly refus: number;
+    readonly erreurs5xx: number;
+  } | null;
+  readonly bingRefus: number;
+  readonly bingErreurs5xx: number;
+  readonly ttfbP75Ms: number | null;
+  readonly robotsTxtModifieLe: string | null;
+}
+
+export const FRAICHEUR_SONDEUR_ROBOTS_JOURS = 3;
+/** Sous ce nombre de requêtes vérifiées, une part n'est que du bruit. */
+export const PLANCHER_REQUETES_GOOGLEBOT = 200;
+/** Seul seuil : une alerte quand moins de la moitié des requêtes vérifiées visent des pages. */
+export const SEUIL_PART_PAGES = 0.5;
+/** Un refus ou une 5xx isolés ne sont pas une alerte : il en faut au moins ce nombre. */
+export const PLANCHER_REFUS_OU_ERREURS = 3;
+export const SEUIL_TTFB_P75_MS = 500;
+/** Une modification de robots.txt reste signalée ce nombre de jours. */
+export const FENETRE_ROBOTS_TXT_JOURS = 2;
+
+export function alertesSondeurRobots(s: SondeurRobotsLu | null, maintenant: Date): Alerte[] {
+  if (!s) return [];
+  const t = Date.parse(s.mesureLe);
+  if (!Number.isFinite(t)) return [];
+  if (maintenant.getTime() - t > FRAICHEUR_SONDEUR_ROBOTS_JOURS * 86_400_000) return [];
+  const sortie: Alerte[] = [];
+  const g = s.googlebot;
+  if (g && g.total >= PLANCHER_REQUETES_GOOGLEBOT) {
+    const partPages = g.page / g.total;
+    if (partPages < SEUIL_PART_PAGES) {
+      sortie.push({
+        cle: "robots-part-autre",
+        titre: "Googlebot explore surtout autre chose que des pages",
+        quoi: `Seulement ${pct(partPages)} des ${g.total} requêtes vérifiées de Googlebot visent des pages (le reste : préchargements, Markdown, fichiers).`,
+        action:
+          "Regarder la répartition par type dans la console (Exploration) ; vérifier les liens qui déclenchent des préchargements et robots.txt.",
+      });
+    }
+  }
+  const refus = (g?.refus ?? 0) + s.bingRefus;
+  const erreurs = (g?.erreurs5xx ?? 0) + s.bingErreurs5xx;
+  if (refus >= PLANCHER_REFUS_OU_ERREURS || erreurs >= PLANCHER_REFUS_OU_ERREURS) {
+    sortie.push({
+      cle: "robots-refus",
+      titre: "Un moteur de recherche vérifié a reçu un refus ou une erreur",
+      quoi: `Dans le journal du serveur : ${refus} refus (403/429) et ${erreurs} erreur(s) serveur (5xx) servis à Googlebot ou Bingbot vérifiés.`,
+      action:
+        "Vérifier Cloudflare (Security Events, Bot Fight Mode) et les erreurs 5xx du site : un moteur qui se fait refuser réduit son exploration.",
+    });
+  }
+  if (s.ttfbP75Ms !== null && s.ttfbP75Ms > SEUIL_TTFB_P75_MS) {
+    sortie.push({
+      cle: "robots-ttfb",
+      titre: "Le site répond lentement",
+      quoi: `Délai de première réponse (p75) de ${s.ttfbP75Ms} ms sur l'échantillon de 30 pages (seuil ${SEUIL_TTFB_P75_MS} ms).`,
+      action:
+        "Regarder les pages sans cache (appel, connaissances) et la charge du serveur ; la lenteur freine l'exploration.",
+    });
+  }
+  if (s.robotsTxtModifieLe) {
+    const m = Date.parse(s.robotsTxtModifieLe);
+    if (Number.isFinite(m) && maintenant.getTime() - m <= FENETRE_ROBOTS_TXT_JOURS * 86_400_000) {
+      sortie.push({
+        cle: "robots-txt-modifie",
+        titre: "robots.txt a changé",
+        quoi: "Le contenu de robots.txt servi par le site n'est plus celui du passage précédent.",
+        action:
+          "Vérifier que la modification est voulue (aucun moteur de recherche bloqué par erreur).",
+      });
+    }
+  }
+  return sortie;
+}
+
 export function alertesDepense(d: Depense | null): Alerte[] {
   if (!d) return [];
   const sortie: Alerte[] = [];

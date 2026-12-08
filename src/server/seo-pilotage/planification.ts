@@ -41,6 +41,8 @@ export const PATTERN_SEO_EXPLORATION = "37 7 * * *";
 export const PATTERN_SEO_EXPLORATION_DOSSIERS = "57 7 * * 1";
 /** Statistiques d'exploration Search Console (H12) : le lundi, 08 h 07 à Paris, hebdomadaire ; jamais sur la minute 0. Éteinte par `EXPLORATION_STATS_GSC_ENABLED`. */
 export const PATTERN_SEO_STATS_EXPLORATION_GSC = "7 8 * * 1";
+/** Sondeur des robots (H8) : tous les jours, 07 h 47 à Paris, après la collecte ; jamais sur la minute 0. Éteint par `EXPLORATION_SONDEUR_ROBOTS_ENABLED`. */
+export const PATTERN_SEO_SONDEUR_ROBOTS = "47 7 * * *";
 /** Sources du site (lot 31) : tous les jours, 09 h 57 à Paris, après la collecte et le recalcul ; jamais sur la minute 0. Éteinte par `SOURCES_SITE_ENABLED`. */
 export const PATTERN_SEO_SOURCES_SITE = "57 9 * * *";
 
