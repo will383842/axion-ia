@@ -1,8 +1,8 @@
-import { Container } from "@/components/layout/Container";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
 import { titreDeSection } from "@/lib/equipe/sections-page";
 import type { Accord } from "@/lib/equipe/types";
 import { MiseEnRelation, type VarianteMiseEnRelation } from "./MiseEnRelation";
+import { Ill, ParagraphesPersonne, SectionPersonne } from "./SectionPersonne";
 
 /**
  * Sections de la personne (2) : pourquoi Axion-IA.com, sa région, le terrain, puis la mise en
@@ -11,53 +11,6 @@ import { MiseEnRelation, type VarianteMiseEnRelation } from "./MiseEnRelation";
  * la page pose donc cette brique en deux temps.
  */
 export type PartieSectionsB = "avant-zone" | "apres-zone";
-
-function Section({
-  id,
-  titre,
-  fond,
-  children,
-}: {
-  id: string;
-  titre: string;
-  fond: "bg-bg" | "bg-sand";
-  children: React.ReactNode;
-}) {
-  return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-titre`}
-      data-fond="clair"
-      className={`${fond} text-fg py-16 sm:py-20 lg:py-24`}
-    >
-      <Container>
-        <h2
-          id={`${id}-titre`}
-          className="max-w-3xl font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight tracking-tight"
-        >
-          {titre}
-        </h2>
-        <div className="mt-8 max-w-3xl space-y-4 text-lg leading-relaxed lg:mt-10">{children}</div>
-      </Container>
-    </section>
-  );
-}
-
-function Paragraphes({ texte }: { texte: string }) {
-  return (
-    <>
-      {texte
-        .split(/\n\s*\n/)
-        .map((p) => p.trim())
-        .filter((p) => p !== "")
-        .map((p, i) => (
-          <p key={i} data-origine="personne">
-            {p}
-          </p>
-        ))}
-    </>
-  );
-}
 
 export function SectionsPersonneB({
   personne,
@@ -72,41 +25,59 @@ export function SectionsPersonneB({
 }) {
   const { prenom, accord } = personne;
   if (partie === "avant-zone") {
-    return v2.pourquoiAxion ? (
-      <Section
+    if (!v2.pourquoiAxion) return null;
+    const paragraphes = v2.pourquoiAxion
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter((p) => p !== "");
+    const ILLS = ["ill-mesure", "ill-integrer", "ill-coach"] as const;
+    return (
+      <SectionPersonne
         id="pourquoi-axion"
         titre={titreDeSection("pourquoi_axion", prenom, accord)}
-        fond="bg-sand"
+        fond="pq"
       >
-        <Paragraphes texte={v2.pourquoiAxion} />
-      </Section>
-    ) : null;
+        <ul className={`rg${paragraphes.length < 3 ? ` rg${paragraphes.length}` : ""}`}>
+          {paragraphes.slice(0, 3).map((p, i) => (
+            <li key={i} className={`rs r${i + 1} rv`}>
+              <Ill id={ILLS[i] ?? "ill-mesure"} taille={96} />
+              <p data-origine="personne">{p}</p>
+            </li>
+          ))}
+        </ul>
+      </SectionPersonne>
+    );
   }
   return (
     <>
       {v2.regionAime ? (
-        <Section
+        <SectionPersonne
           id="region-aime"
           titre={titreDeSection("region_aime", prenom, accord)}
-          fond="bg-sand"
+          fond="tendre"
         >
-          <Paragraphes texte={v2.regionAime} />
-        </Section>
+          <div className="hist rv hist-large">
+            <ParagraphesPersonne texte={v2.regionAime} ouverture />
+          </div>
+        </SectionPersonne>
       ) : null}
       {v2.citations.length > 0 ? (
-        <Section id="terrain" titre={titreDeSection("terrain", prenom, accord)} fond="bg-bg">
-          <div className="space-y-6">
-            {v2.citations.slice(0, 3).map((c, i) => (
-              <blockquote
-                key={i}
-                data-origine="personne"
-                className="border-terracotta-deep border-l-4 pl-5 font-serif text-xl leading-relaxed italic"
-              >
-                {c}
-              </blockquote>
-            ))}
+        <SectionPersonne id="terrain" titre={titreDeSection("terrain", prenom, accord)} fond="noir">
+          <div className="tg">
+            {v2.citations.slice(0, 3).map((c, i) =>
+              i === 0 ? (
+                <blockquote key={i} data-origine="personne" className="aff rv">
+                  <span className="gm" aria-hidden="true" />
+                  <p>{c}</p>
+                </blockquote>
+              ) : (
+                <blockquote key={i} data-origine="personne" className={`pos p${i} inc rv`}>
+                  <p>{c}</p>
+                </blockquote>
+              ),
+            )}
           </div>
-        </Section>
+        </SectionPersonne>
       ) : null}
       <MiseEnRelation variante={variante} />
     </>

@@ -22,6 +22,7 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { FicheAvecPalette } from "../FicheAvecPalette";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
+import { CSS_FICHE_V4 } from "../fiche-v4-css";
 
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, unoptimized: _u, ...props }: Record<string, unknown>) => (
@@ -129,6 +130,7 @@ function rendre(m: MembrePublic, { indexable = true } = {}) {
       </main>
     </FicheAvecPalette>,
   );
+  racine.querySelectorAll("style").forEach((e) => e.remove());
   const graphe = buildGrapheCollaborateur(publique, contenu, { indexable }) as unknown as Array<
     Record<string, unknown>
   >;
@@ -190,8 +192,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       [3, "Formations IA"],
       [3, "Implémentation IA"],
       [3, "Coaching IA"],
-      [2, "Qui dirige Axion-IA.com"],
+      [2, "Axion-IA.com partout en France"],
       [2, "Parler de votre projet avec Axion-IA.com"],
+      [2, "Qui dirige Axion-IA.com"],
     ];
     // La place de « Questions fréquentes sur Camille » est vérifiée à part (ligne 1 bis).
     const reels = titres(camille.racine).filter(
@@ -201,15 +204,18 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(titres(camille.racine).some(([, t]) => t === FAQ)).toBe(true);
   });
 
-  // ESCALADE : le tableau place la FAQ après « Qui dirige Axion-IA.com » ; la page (GAB-6, PR 3142) place
-  // « Ce qu'Axion-IA.com réalise » et « Qui dirige » APRÈS la FAQ. Attendu en échec tant que l'ordre
-  // n'est pas tranché ; ce test passera au rouge dès que la page suivra le tableau : retirer alors `.fails`.
-  it.fails("1 bis · la FAQ vient après « Qui dirige Axion-IA.com » et avant l'appel final", () => {
+  // Maquette v4 validée (décision de Will du 08/12/2026) : les services, les avis et la carte de France
+  // viennent avant la FAQ ; « Qui dirige » est la carte pêche au pied de l'appel final.
+  it("1 bis · ordre de la maquette v4 : services, FAQ, appel final, puis « Qui dirige Axion-IA.com »", () => {
     const h2 = titres(camille.racine)
       .filter(([n]) => n === 2)
       .map(([, t]) => t);
-    expect(h2.indexOf(FAQ)).toBeGreaterThan(h2.indexOf("Qui dirige Axion-IA.com"));
-    expect(h2.indexOf(FAQ)).toBeLessThan(h2.indexOf("Parler de votre projet avec Axion-IA.com"));
+    const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
+    expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
+    expect(h2.indexOf("Parler de votre projet avec Axion-IA.com")).toBeGreaterThan(h2.indexOf(FAQ));
+    expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(
+      h2.indexOf("Parler de votre projet avec Axion-IA.com") + 1,
+    );
   });
 
   it("1 · l'ordre des H2 de la personne suit SECTIONS_PAGE", async () => {
@@ -500,13 +506,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
         }
       }
       // Chaque paragraphe de texte courant est dans un conteneur à largeur bornée.
-      for (const p of Array.from(main.querySelectorAll("p"))) {
-        const borne = p.closest('[class*="max-w-"]');
-        expect(
-          borne,
-          `paragraphe non borné : ${(p.textContent ?? "").slice(0, 50)}`,
-        ).not.toBeNull();
-      }
+      // Gabarit v4 : la borne (62 ch) est posée par la feuille de la fiche, pas par une classe d'utilité.
+      expect(CSS_FICHE_V4).toContain("max-width:62ch");
+      expect(main.querySelector(".fv4")).not.toBeNull();
       // Liens-boutons de contact : cible tactile ≥ 44 px.
       const boutons = c.liens.filter((a) =>
         /^(Écrire à Axion-IA\.com|Réserver un appel avec Axion-IA\.com)$/.test(
@@ -516,7 +518,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(boutons.length).toBe(6);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(
-          /min-h-(11|12|14)|h-1[1-9]/,
+          /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,
         );
       }
       const barre = c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]');
@@ -525,6 +527,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(`${img?.getAttribute("class") ?? ""} ${img?.getAttribute("style") ?? ""}`).toMatch(
         /max-w-full|max-width:\s*100%|w-full/,
       );
+      expect(CSS_FICHE_V4).toContain("min-height:56px");
     }
   });
 

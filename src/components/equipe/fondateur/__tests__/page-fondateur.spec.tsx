@@ -1,8 +1,8 @@
 // F1 (lot L3) : rendu de la page fondateur sur le gabarit d'un collaborateur homme (maquette v10b).
 // Sans contenu fourni = aucune section vide ni texte provisoire ; avec parcours = section « parcours » ;
 // garde lexicale de la charte sur tout le texte visible.
+import { renderSansStyle } from "../../__tests__/sans-style";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
 
 import { faqFondateurV8 } from "@/content/equipe/fondateur-v8";
 import type { ContenuFondateur } from "@/lib/equipe/fondateur/contenu-provisoire";
@@ -42,7 +42,8 @@ const DATE = "2026-12-08T00:00:00.000Z";
 const faq = faqFondateurV8({ financementPublic: false });
 
 function rendre(contenu: ContenuFondateur = {}) {
-  return render(<PageFondateur contenu={contenu} faq={faq} dateModified={DATE} />).container;
+  return renderSansStyle(<PageFondateur contenu={contenu} faq={faq} dateModified={DATE} />)
+    .container;
 }
 const texteDe = (c: HTMLElement) => (c.textContent ?? "").replace(/\s+/g, " ");
 
@@ -75,17 +76,18 @@ describe("page fondateur — sans aucun contenu fourni", () => {
       "Qui est Williams Jullin ?",
       "Où Williams Jullin intervient habituellement",
       "Comment se passe le premier échange",
-      "Questions fréquentes",
       "Ce qu'Axion-IA.com réalise pour les entreprises",
-      "Qui dirige Axion-IA.com",
+      "Axion-IA.com partout en France",
+      "Questions fréquentes",
       "Parler de votre projet avec Axion-IA.com",
+      "Qui dirige Axion-IA.com",
     ]);
     expect(texteDe(rendre())).not.toMatch(/à fournir|provisoire/i);
   });
 
   it("FAQ : 4 questions, exactement celles du FAQPage", () => {
     const c = rendre();
-    const questions = Array.from(c.querySelectorAll("details summary")).map((s) =>
+    const questions = Array.from(c.querySelectorAll("details summary [data-faq-q]")).map((s) =>
       (s.textContent ?? "").trim(),
     );
     expect(questions).toHaveLength(4);

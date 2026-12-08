@@ -1,5 +1,4 @@
 import { Link } from "@/i18n/navigation";
-import { Container } from "@/components/layout/Container";
 import { PRESTATIONS_NAV } from "@/components/nav/prestations-nav";
 import {
   CHEMIN_JOURNEE_IA,
@@ -9,15 +8,14 @@ import {
 } from "@/content/journee-ia-commun";
 import { aVille, enRegion } from "@/content/villes/journee-ia-locale";
 import type { ContenuV2 } from "@/lib/equipe/contenu";
-import { BlocQuiDirige } from "./BlocQuiDirige";
+import { Fleche, Ill, SectionPersonne } from "./SectionPersonne";
 
 const IDS_SERVICES = ["formations", "implementation", "unAUn"] as const;
 
-const LIEN =
-  "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 items-center font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2";
-
 /**
- * Bas de fiche v2 : la Journée IA, trois services, puis la carte « Qui dirige Axion-IA.com ».
+ * Services de la fiche v2 (fond vif, maquette v4) : la Journée IA en carte vedette avec sa garantie,
+ * trois services en cartes colorées. La carte « Qui dirige Axion-IA.com » est posée au pied de l'appel
+ * final (`QuiDirigeFiche`).
  * Composant serveur. Tous les textes sont importés des sources du site (aucun prix, aucun montant).
  * Le seul paragraphe repris de « En bref » est le déroulé (`[1]`) : `[0]` nomme une taille
  * d'entreprise et `[2]` porte le prix.
@@ -25,13 +23,10 @@ const LIEN =
 export function ServicesEtDirection({
   v2,
   ville,
-  surPageFondateur = false,
 }: {
   v2?: Pick<ContenuV2, "regionNom" | "regionSlug" | "villeIndexee"> | undefined;
   /** Nom de la ville, seulement si la personne a choisi de l'afficher. */
   ville?: string | undefined;
-  /** Page du fondateur : la carte « Qui dirige » n'y renvoie pas à la page où elle se trouve. */
-  surPageFondateur?: boolean;
 }) {
   const services = IDS_SERVICES.map((id) => PRESTATIONS_NAV.find((p) => p.id === id)).filter(
     (p): p is NonNullable<typeof p> => p !== undefined,
@@ -40,75 +35,72 @@ export function ServicesEtDirection({
   const region =
     v2?.regionSlug && v2.regionNom ? { slug: v2.regionSlug, nameFr: v2.regionNom } : null;
 
+  const ILLS: Readonly<Record<string, string>> = {
+    formations: "ill-former",
+    implementation: "ill-integrer",
+    unAUn: "ill-coach",
+  };
+  const lienLocal =
+    indexee && ville ? (
+      <Link
+        className="lt"
+        href={{
+          pathname: "/implantations/[region]/[ville]",
+          params: { region: indexee.regionSlug, ville: indexee.slug },
+        }}
+      >
+        {`La Journée IA ${aVille(ville)}`}
+        <Fleche />
+      </Link>
+    ) : region ? (
+      <Link
+        className="lt"
+        href={{ pathname: "/implantations/[region]", params: { region: region.slug } }}
+      >
+        {`La Journée IA ${enRegion(region)}`}
+        <Fleche />
+      </Link>
+    ) : null;
   return (
-    <section
+    <SectionPersonne
       id="services"
-      aria-labelledby="services-titre"
-      data-fond="clair"
-      className="bg-bg text-fg py-16 sm:py-20 lg:py-24"
+      titre="Ce qu'Axion-IA.com réalise pour les entreprises"
+      fond="vif"
     >
-      <Container>
-        <h2
-          id="services-titre"
-          className="max-w-3xl font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight tracking-tight"
-        >
-          Ce qu&apos;Axion-IA.com réalise pour les entreprises
-        </h2>
-
-        <div className="mt-8 max-w-3xl">
-          <h3 className="text-xl font-semibold">La Journée IA</h3>
-          <p className="text-fg-soft mt-3 leading-relaxed">{EN_BREF_JOURNEE_IA_PARAGRAPHES[1]}</p>
-          <p className="text-fg mt-3 leading-relaxed">
-            {GARANTIE_PHRASE} {CONDITION_GARANTIE}
-          </p>
-          <p className="mt-3 flex flex-wrap gap-x-6">
-            <Link href={CHEMIN_JOURNEE_IA as never} className={LIEN}>
+      <div className="vg">
+        <article className="vedette rv" data-service-vedette="">
+          <div className="vh">
+            <span className="bdg">La porte d&apos;entrée</span>
+            <Ill id="ill-journee" taille={88} classe="big" />
+          </div>
+          <h3>La Journée IA</h3>
+          <p>{EN_BREF_JOURNEE_IA_PARAGRAPHES[1]}</p>
+          <div className="lk">
+            <Link href={CHEMIN_JOURNEE_IA as never} className="lt">
               Découvrir la Journée IA
+              <Fleche />
             </Link>
-            {indexee && ville ? (
-              <Link
-                href={{
-                  pathname: "/implantations/[region]/[ville]",
-                  params: { region: indexee.regionSlug, ville: indexee.slug },
-                }}
-                className={LIEN}
-              >
-                {`La Journée IA ${aVille(ville)}`}
-              </Link>
-            ) : region ? (
-              <Link
-                href={{ pathname: "/implantations/[region]", params: { region: region.slug } }}
-                className={LIEN}
-              >
-                {`La Journée IA ${enRegion(region)}`}
-              </Link>
-            ) : null}
-          </p>
-        </div>
-
-        <ul role="list" className="mt-10 grid gap-4 md:grid-cols-3">
-          {services.map((s) => (
-            <li key={s.id} className="bg-paper border-border rounded-2xl border p-6">
-              <h3 className="text-lg font-semibold">
-                <Link
-                  href={s.href as never}
-                  className="hover:text-terracotta-deep focus-visible:outline-terracotta underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  {s.labelFr}
-                </Link>
-              </h3>
-              <p className="text-fg-soft mt-2 leading-relaxed">{s.descriptionFr}</p>
-            </li>
-          ))}
-        </ul>
-
-        <h2 className="mt-16 max-w-3xl font-serif text-[clamp(1.75rem,3.2vw,2.5rem)] leading-tight tracking-tight">
-          Qui dirige Axion-IA.com
-        </h2>
-        <div className="mt-8">
-          <BlocQuiDirige surPageFondateur={surPageFondateur} />
-        </div>
-      </Container>
-    </section>
+            {lienLocal}
+          </div>
+          <div className="gar">
+            <p className="gt">La garantie de la Journée IA</p>
+            <blockquote>
+              {GARANTIE_PHRASE} {CONDITION_GARANTIE}
+            </blockquote>
+          </div>
+        </article>
+        {services.map((s, i) => (
+          <article key={s.id} className={`sv sv${i + 1} hv rv`}>
+            <Ill id={ILLS[s.id] ?? "ill-integrer"} taille={88} />
+            <h3>{s.labelFr}</h3>
+            <p>{s.descriptionFr}</p>
+            <Link href={s.href as never} className="lt">
+              {s.labelFr}
+              <Fleche />
+            </Link>
+          </article>
+        ))}
+      </div>
+    </SectionPersonne>
   );
 }

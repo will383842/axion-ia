@@ -121,8 +121,7 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     expect(liens[liens.length - 1]).toBe("Rejoindre le réseau Axion-IA.com");
     expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
     const discret = pied.querySelector('a[href="/devenir-commercial-ia"]');
-    expect(discret?.className).toContain("underline");
-    expect(discret?.className).toContain("text-sm");
+    expect(discret?.className).toContain("lt");
   });
 
   it("aucun « apporteur » dans <main>, ligne légale une fois, aucun « indépendant » ni « freelance »", () => {

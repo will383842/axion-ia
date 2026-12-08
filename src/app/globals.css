@@ -294,6 +294,10 @@
   --color-pep-fondateur-terracotta-fonce: #7c2a0e;
   --color-pep-fondateur-or: #c9a227;
   --color-pep-fondateur-nuit: #1c1917;
+  /* Fiche collaborateur v4 (maquettes validées du 05/12/2026, décision de Will du 08/12/2026) : fiche-pop et rôles de la carte. */
+  --color-carte-creme: #fff4dc; /* fiche ouverte d'un point de carte ; texte --color-fg dessus */
+  --color-role-carte-formateur: #ff4d5e; /* losange « formateur » de la carte, décor ; texte --color-ink dessus */
+  --color-role-carte-equipe: #e6b52e; /* étoile « équipe » de la carte, décor ; texte --color-ink dessus */
 
   /* ----- Typography v3 ----- */
   --font-sans:

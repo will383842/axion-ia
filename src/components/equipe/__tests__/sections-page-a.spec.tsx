@@ -1,5 +1,5 @@
+import { renderSansStyle } from "./sans-style";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
 import { fichePublique } from "@/lib/equipe";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { CAMILLE_V2, type FicheV2Fixture } from "@/lib/equipe/__fixtures__/camille-v2";
@@ -71,7 +71,9 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
     m,
     anneeArrivee !== undefined ? { anneeArrivee } : {},
   );
-  const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+  const vue = renderSansStyle(
+    <ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />,
+  );
   const c = vue.container;
   const titres = (n: string) =>
     Array.from(c.querySelectorAll(n)).map((h) => (h.textContent ?? "").replace(/\s+/g, " ").trim());
@@ -116,7 +118,7 @@ describe("GAB-4a : sections de la personne (1)", () => {
     const r = rendre(membre(THOMAS_V2));
     expect(r.h2).toContain("Comment Thomas est venu à l'IA");
     expect(r.c.textContent).toContain("Collaborateur du réseau Axion-IA.com");
-    expect(r.c.textContent).toContain("Langues :anglais, espagnol");
+    expect(r.c.textContent).toContain("Languesanglais, espagnol");
     expect(r.h4).toHaveLength(4);
     expect(r.c.querySelectorAll("#secteurs h3")).toHaveLength(3);
   });
@@ -125,8 +127,8 @@ describe("GAB-4a : sections de la personne (1)", () => {
     const r = rendre(membre(CAMILLE_V2, { chemin_ia: "" }));
     expect(r.h2.some((t) => t.startsWith("Comment Camille"))).toBe(false);
     expect(r.h3.some((t) => t.startsWith("Dans le réseau"))).toBe(false);
-    expect(r.c.textContent).not.toContain("Réseaux :");
-    expect(r.c.textContent).not.toContain("Langues :");
+    expect(r.c.textContent).not.toContain("Réseaux");
+    expect(r.c.textContent).not.toContain("Langues");
   });
 
   it("aucun mot interdit, plan sans saut de niveau", () => {
