@@ -1,16 +1,37 @@
 /**
  * Quota d'inspection d'URL PARTAGÉ (P5). Google accorde 2 000 inspections par jour et par
  * propriété, et 600 par minute. UN seul compteur Redis par jour du Pacifique
- * (`gsc:inspection:quota:<jour>`, un hash : un champ par usage), trois usages qui ne se mangent
- * pas entre eux : suivi après publication (200), rotation (1 400), console manuelle (400).
+ * (`gsc:inspection:quota:<jour>`, un hash : un champ par usage), quatre usages qui ne se
+ * mangent pas entre eux : suivi après publication (200), rotation (1 400), console manuelle (400) et,
+ * quand son interrupteur est allumé, inspection hors liste (400, prise sur la rotation : 1 000).
  *
  * La réservation est ATOMIQUE (script Lua) : deux workers ne peuvent pas dépasser le plafond.
  * Module sans I/O direct : le magasin est injecté.
  */
 export const CLE_QUOTA_PREFIXE = "gsc:inspection:quota:";
 export const PLAFOND_JOUR = 2000;
-export const QUOTA_PAR_USAGE = { suivi: 200, rotation: 1400, manuel: 400 } as const;
+export const QUOTA_PAR_USAGE = {
+  suivi: 200,
+  rotation: 1400,
+  hors_liste: 400,
+  manuel: 400,
+} as const;
 export type UsageQuota = keyof typeof QUOTA_PAR_USAGE;
+
+/**
+ * Part réellement accordée à la rotation : 1 400, ou 1 000 quand l'inspection hors liste est allumée
+ * (ses 400 sont prises sur la rotation, jamais sur le suivi ni la console). Le plafond de 2 000 reste
+ * vérifié dans le script Lua sur la somme de TOUS les champs : un ancien worker qui ignore
+ * `hors_liste` ne peut pas faire dépasser le total.
+ */
+export function partRotation(horsListeActif: boolean): number {
+  return QUOTA_PAR_USAGE.rotation - (horsListeActif ? QUOTA_PAR_USAGE.hors_liste : 0);
+}
+
+export interface OptionsReservation {
+  /** Interrupteur « hors liste » allumé : la rotation cède 400. */
+  readonly horsListeActif?: boolean;
+}
 /** 600 par minute chez Google ; on reste à la moitié (5 appels par seconde). */
 export const DEBIT_MAX_PAR_MINUTE = 300;
 export const INTERVALLE_MIN_MS = Math.ceil(60_000 / DEBIT_MAX_PAR_MINUTE);
@@ -47,6 +68,7 @@ export async function reserverInspections(
   usage: UsageQuota,
   n: number,
   maintenant: Date,
+  options: OptionsReservation = {},
 ): Promise<number> {
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
@@ -54,7 +76,7 @@ export async function reserverInspections(
     cleQuota(jourPacifique(maintenant)),
     usage,
     demande,
-    QUOTA_PAR_USAGE[usage],
+    usage === "rotation" ? partRotation(options.horsListeActif === true) : QUOTA_PAR_USAGE[usage],
     PLAFOND_JOUR,
   );
 }

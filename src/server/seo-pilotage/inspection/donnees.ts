@@ -5,8 +5,15 @@
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { normaliserChemin } from "../donnees/chemins";
+import { normaliserAdresse } from "../inventaire/adresse";
+import { recopierDansInventaire } from "./recopie-inventaire";
 import type { CandidatInspection } from "./priorites";
-import type { DepsRotation, LigneInspection, ResultatsEnrichis } from "./rotation";
+import {
+  URL_SITE,
+  type DepsRotation,
+  type LigneInspection,
+  type ResultatsEnrichis,
+} from "./rotation";
 
 export const CLE_DERNIER_PASSAGE = "gsc:inspection:derniere";
 const JOUR_MS = 86_400_000;
@@ -167,44 +174,62 @@ export async function chargerCandidats(
   return sortie;
 }
 
-export function accesLignes(
+/** Dernière ligne d'inspection d'un chemin (colonnes comparées par la règle « une ligne si un champ change »). */
+export async function derniereLigneInspection(
   prisma: Pick<PrismaClient, "gscInspection">,
+  chemin: string,
+): Promise<Omit<LigneInspection, "chemin"> | null> {
+  const l = await prisma.gscInspection.findFirst({
+    where: { chemin },
+    orderBy: { inspecteLe: "desc" },
+    select: {
+      verdict: true,
+      couverture: true,
+      canoniqueGoogle: true,
+      canoniqueDeclaree: true,
+      dernierPassageRobot: true,
+      robotsTxtState: true,
+      pageFetchState: true,
+      indexingState: true,
+      richResultsResult: true,
+    },
+  });
+  if (!l) return null;
+  const { richResultsResult, ...reste } = l;
+  // Une ancienne ligne porte NULL partout : lisible, sans erreur.
+  return {
+    ...reste,
+    resultatsEnrichis: (richResultsResult as ResultatsEnrichis | null) ?? null,
+  };
+}
+
+/** Données Prisma d'une ligne d'inspection (JSON : NULL SQL quand il n'y a rien). */
+export function donneesLigneInspection(l: LigneInspection) {
+  const { resultatsEnrichis, ...champs } = l;
+  return {
+    ...champs,
+    ...(resultatsEnrichis ? { richResultsResult: { ...resultatsEnrichis } } : {}),
+  };
+}
+
+export function accesLignes(
+  prisma: Pick<PrismaClient, "gscInspection"> & Partial<Pick<PrismaClient, "seoUrlConnue">>,
   redis: Pick<RedisPassages, "hset">,
 ): Pick<DepsRotation, "derniereLigne" | "ecrireLigne" | "marquerVue"> {
   return {
-    derniereLigne: async (chemin) => {
-      const l = await prisma.gscInspection.findFirst({
-        where: { chemin },
-        orderBy: { inspecteLe: "desc" },
-        select: {
-          verdict: true,
-          couverture: true,
-          canoniqueGoogle: true,
-          canoniqueDeclaree: true,
-          dernierPassageRobot: true,
-          robotsTxtState: true,
-          pageFetchState: true,
-          indexingState: true,
-          richResultsResult: true,
-        },
-      });
-      if (!l) return null;
-      const { richResultsResult, ...reste } = l;
-      // Une ancienne ligne porte NULL partout : lisible, sans erreur.
-      return {
-        ...reste,
-        resultatsEnrichis: (richResultsResult as ResultatsEnrichis | null) ?? null,
-      };
-    },
+    derniereLigne: (chemin) => derniereLigneInspection(prisma, chemin),
     ecrireLigne: async (l: LigneInspection) => {
-      const { resultatsEnrichis, ...champs } = l;
-      await prisma.gscInspection.create({
-        data: {
-          ...champs,
-          // JSON Prisma : NULL SQL quand il n'y a rien (et non le JSON `null`).
-          ...(resultatsEnrichis ? { richResultsResult: { ...resultatsEnrichis } } : {}),
-        },
-      });
+      await prisma.gscInspection.create({ data: donneesLigneInspection(l) });
+      // K4 : le motif est aussi recopié dans l'inventaire (best-effort : table absente ⇒ ignoré).
+      const norm = normaliserAdresse(`${URL_SITE}${l.chemin}`);
+      if (norm) {
+        await recopierDansInventaire(
+          prisma,
+          norm.adresse,
+          { couverture: l.couverture, verdict: l.verdict },
+          new Date(),
+        );
+      }
     },
     marquerVue: async (chemin, quand) => {
       await redis.hset(CLE_DERNIER_PASSAGE, chemin, String(quand.getTime()));
