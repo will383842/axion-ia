@@ -14,7 +14,7 @@ const CTA = "Je veux devenir apporteur d’affaires";
 
 export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRegion> }) {
   return (
-    <main className="text-[16px] leading-normal" data-page-rejoindre>
+    <div className="text-[16px] leading-normal" data-page-rejoindre>
       <section className="bg-bg py-10 sm:py-14">
         <Container className="max-w-4xl">
           <h1 className="text-fg text-[clamp(28px,4.2vw,40px)] leading-tight font-semibold tracking-tight">
@@ -120,6 +120,6 @@ export function PageRejoindre({ presence }: { presence: ReadonlyArray<PresenceRe
           </p>
         </Container>
       </section>
-    </main>
+    </div>
   );
 }

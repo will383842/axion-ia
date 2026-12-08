@@ -63,6 +63,10 @@ describe("PageRejoindre", () => {
     expect(h).not.toMatch(/gratuit|réseau|Grenoble|Aucun gain garanti/i);
   });
 
+  it("aucune balise <main> : le layout en porte déjà une (un seul repère main par page)", () => {
+    expect(rendu()).not.toMatch(/<main[\s>]/);
+  });
+
   it("la phrase exacte n'est présente qu'une fois", () => {
     const h = rendu().replace(/&#x27;/g, "’");
     expect(h.split(PHRASE_REGIONS).length - 1).toBe(1);
