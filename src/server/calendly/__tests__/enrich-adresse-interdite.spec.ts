@@ -2,6 +2,7 @@
 // par une adresse interdite de réservation.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { fauxInterdictions } from "./faux-interdictions";
 
 const fetchInviteeMock = vi.fn();
 vi.mock("../api", () => ({
@@ -18,6 +19,7 @@ const findUniqueMock = vi.fn();
 const updateMock = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     calendlyEvent: {
       findUnique: (...args: unknown[]) => findUniqueMock(...args),
       update: (...args: unknown[]) => updateMock(...args),
@@ -128,6 +130,9 @@ function api(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer(ADRESSE_INTERDITE);
+
   process.env.CALENDLY_API_TOKEN = "pat_test";
   updateMock.mockResolvedValue({});
   notifyMock.mockResolvedValue({ ok: true, channels: {} });

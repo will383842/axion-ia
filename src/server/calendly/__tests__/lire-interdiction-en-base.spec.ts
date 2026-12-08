@@ -93,11 +93,4 @@ describe("lireInterdiction — base", () => {
     expect((await lireInterdiction("camille.martin@example.com")).interdit).toBe(false);
     expect(sentryMock).toHaveBeenCalledTimes(1);
   });
-
-  it("la liste en dur continue de bloquer sans toucher la base", async () => {
-    panne = true;
-    const r = await lireInterdiction("adresse-interdite-test@example.com");
-    expect(r).toMatchObject({ interdit: true, id: null });
-    expect(sentryMock).not.toHaveBeenCalled();
-  });
 });
