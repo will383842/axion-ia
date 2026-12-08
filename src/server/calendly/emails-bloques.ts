@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
+import { prisma } from "@/lib/prisma";
 import { capturerException } from "@/lib/observability/sentry-capture";
+import { hashEmailForLookup } from "@/lib/security/email-hash";
 
 /**
  * Adresses interdites de réservation, décision du 07/12/2026 ;
@@ -41,14 +43,31 @@ export function emailEstBloque(email: string): boolean {
   return EMAILS_BLOQUES_SHA256.has(h);
 }
 
-export type Interdiction = { interdit: false } | { interdit: true; id: null; depuis: Date };
+export type Interdiction =
+  { interdit: false } | { interdit: true; id: string | null; depuis: Date };
 
 /**
- * Point d'entrée UNIQUE des gardes. Asynchrone dès maintenant : la liste
- * viendra bientôt de la base (console), sans changer les appelants.
+ * Point d'entrée UNIQUE des gardes : la liste en dur d'abord, puis la table
+ * `reservations_interdites` (interdictions actives seulement, c'est-à-dire non levées).
+ * L'empreinte porte sur l'adresse NORMALISÉE, comme à l'écriture.
+ *
+ * Base indisponible : on laisse réserver (une panne ne doit pas fermer la prise de
+ * rendez-vous) et l'erreur part à Sentry.
  */
 export async function lireInterdiction(email: string): Promise<Interdiction> {
   if (emailEstBloque(email)) return { interdit: true, id: null, depuis: DEPUIS_LISTE_EN_DUR };
+  try {
+    const empreinte = hashEmailForLookup(normaliserEmail(email));
+    if (!empreinte) return { interdit: false };
+    const ligne = await prisma.interdictionReservation.findFirst({
+      where: { emailHash: empreinte, leveLe: null },
+      orderBy: { creeLe: "asc" },
+      select: { id: true, creeLe: true },
+    });
+    if (ligne) return { interdit: true, id: ligne.id, depuis: ligne.creeLe };
+  } catch (e) {
+    capturerException(e, { tags: { service: "lire-interdiction" } });
+  }
   return { interdit: false };
 }
 

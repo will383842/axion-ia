@@ -1,0 +1,103 @@
+"use client";
+// use-client: <dialog> + état local. Dialogue qui demande un motif obligatoire avant un geste.
+
+import { useEffect, useRef, useState } from "react";
+
+interface Props {
+  readonly ouvert: boolean;
+  readonly onFermer: () => void;
+  readonly titre: string;
+  readonly description: string;
+  readonly libelleMotif: string;
+  readonly confirmer: string;
+  /** Rend un message d'erreur en français, ou `null` si le geste a réussi. */
+  readonly onValider: (motif: string) => Promise<string | null>;
+}
+
+export function DialogueMotif({
+  ouvert,
+  onFermer,
+  titre,
+  description,
+  libelleMotif,
+  confirmer,
+  onValider,
+}: Props): React.ReactElement | null {
+  const ref = useRef<HTMLDialogElement | null>(null);
+  const [motif, setMotif] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [enCours, setEnCours] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !ouvert || el.open) return;
+    if (typeof el.showModal === "function") el.showModal();
+    else el.setAttribute("open", "");
+  }, [ouvert]);
+
+  if (!ouvert) return null;
+
+  const valider = async (): Promise<void> => {
+    if (motif.trim().length < 3) {
+      setErreur("Le motif est obligatoire (au moins 3 caractères).");
+      return;
+    }
+    setEnCours(true);
+    setErreur(null);
+    try {
+      const retour = await onValider(motif.trim());
+      if (retour) setErreur(retour);
+      else {
+        setMotif("");
+        onFermer();
+      }
+    } finally {
+      setEnCours(false);
+    }
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      className="admin-confirm-modal"
+      aria-labelledby="dialogue-motif-titre"
+      onClose={onFermer}
+    >
+      <h2 id="dialogue-motif-titre" style={{ marginTop: 0 }}>
+        {titre}
+      </h2>
+      <p>{description}</p>
+      <label htmlFor="dialogue-motif-champ" className="admin-label">
+        {libelleMotif}
+      </label>
+      <textarea
+        id="dialogue-motif-champ"
+        className="admin-input"
+        rows={3}
+        maxLength={500}
+        value={motif}
+        onChange={(e) => setMotif(e.target.value)}
+        aria-required="true"
+      />
+      {erreur ? (
+        <p role="alert" className="admin-form-error">
+          {erreur}
+        </p>
+      ) : null}
+      <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+        <button type="button" className="admin-button-ghost" onClick={onFermer} disabled={enCours}>
+          Annuler
+        </button>
+        <button
+          type="button"
+          className="admin-button"
+          onClick={() => void valider()}
+          disabled={enCours}
+          aria-busy={enCours}
+        >
+          {enCours ? "Patientez…" : confirmer}
+        </button>
+      </div>
+    </dialog>
+  );
+}
