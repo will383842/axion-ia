@@ -18,6 +18,11 @@
  *     (`features/commercial-application/archivage-auto-apporteurs.ts`) ; les
  *     fiches plus anciennes relèvent du rattrapage manuel
  *     (`pnpm rattrapage:archivage-apporteurs`).
+ *     Il RETIRE aussi (2026-12-08) les « Sans nouvelles » à 30 jours, et les
+ *     RÉOUVRE dès que la personne se manifeste
+ *     (`features/commercial-application/archivage-sans-nouvelles.ts`). Le rangement
+ *     court au passage `reseau-quotidien` (07:00 UTC), avant le réseau ; le retour,
+ *     au passage de 5 minutes.
  *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
  *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
  *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
@@ -99,12 +104,16 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     return;
   }
   if (job.name === "reseau-quotidien" || job.data?.type === "reseau-quotidien") {
+    // Le rangement des « Sans nouvelles » court ici : `relance-invitation` n'est plus
+    // au programme depuis le 26/10. Sa panne n'empêche pas le reste du passage.
+    await passerArchivageSansNouvelles(job);
     await passerReseau();
     return;
   }
   if (type === "invitation-auto") {
     await passerInvitations();
     await passerArchivage(job);
+    await passerRetourSansNouvelles(job);
     await passerSurveillance(job);
     await passerControlePublication(job);
     return;
@@ -174,6 +183,55 @@ async function passerArchivage(job: Job<ApporteurCronJobData>): Promise<void> {
     }
   } catch (err) {
     console.error("[apporteur-crons] archivage automatique en échec :", nomErreurNeutre(err));
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
+  }
+}
+
+/** Range les « Sans nouvelles » de 30 jours. Une panne se rapporte ; les rappels suivent quand même. */
+async function passerArchivageSansNouvelles(job: Job<ApporteurCronJobData>): Promise<void> {
+  try {
+    const { archiverSansNouvelles } =
+      await import("@/features/commercial-application/archivage-sans-nouvelles");
+    const r = await archiverSansNouvelles({ appliquer: true });
+    if (r.archivees > 0) {
+      console.warn(
+        `[apporteur-crons] sans nouvelles : ${r.archivees} fiche(s) archivée(s) ` +
+          `pour ${r.personnesArchivees} personne(s) — écartées à la revérification : ${r.abandonnees}`,
+      );
+    }
+  } catch (err) {
+    console.error(
+      "[apporteur-crons] archivage des sans nouvelles en échec :",
+      nomErreurNeutre(err),
+    );
+    captureWorkerError(
+      "apporteur-crons",
+      APPORTEUR_CRONS_QUEUE_NAME,
+      job,
+      erreurNeutre(err, "apporteur-crons"),
+    );
+  }
+}
+
+/** Rouvre les « Sans nouvelles » dont la personne s'est manifestée. Une panne se rapporte seulement. */
+async function passerRetourSansNouvelles(job: Job<ApporteurCronJobData>): Promise<void> {
+  try {
+    const { rouvrirSansNouvelles } =
+      await import("@/features/commercial-application/archivage-sans-nouvelles");
+    const r = await rouvrirSansNouvelles({ appliquer: true });
+    if (r.rouvertes > 0) {
+      console.warn(
+        `[apporteur-crons] sans nouvelles : ${r.rouvertes} fiche(s) rouverte(s) ` +
+          `pour ${r.personnes} personne(s) (signe de vie)`,
+      );
+    }
+  } catch (err) {
+    console.error("[apporteur-crons] retour des sans nouvelles en échec :", nomErreurNeutre(err));
     captureWorkerError(
       "apporteur-crons",
       APPORTEUR_CRONS_QUEUE_NAME,

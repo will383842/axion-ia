@@ -44,12 +44,12 @@ describe("la mention obligatoire est partout", () => {
     expect(titreLinkedin(a)).toContain(m);
     expect(signatureTexte("Marie Dupont", a)).toContain(m);
     for (const p of textesPublication(a))
-      expect(p.texte).toMatch(/d'affaires indépendante? pour Axion-IA/);
+      expect(p.texte).toMatch(/d'affaires indépendante? pour Axion-IA.com/);
   });
 
   it("l'accord suit le choix de l'apporteur", () => {
-    expect(mention("m")).toBe("Apporteur d'affaires indépendant — réseau Axion-IA");
-    expect(mention("f")).toBe("Apporteuse d'affaires indépendante — réseau Axion-IA");
+    expect(mention("m")).toBe("Apporteur d'affaires indépendant — réseau Axion-IA.com");
+    expect(mention("f")).toBe("Apporteuse d'affaires indépendante — réseau Axion-IA.com");
   });
 });
 

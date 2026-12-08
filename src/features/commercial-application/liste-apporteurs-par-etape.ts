@@ -36,9 +36,9 @@ import {
 import type { SuiviInvitation } from "@/lib/commercial-application/relance-invitation";
 
 import {
-  appartientALOnglet,
   comparerAFaire,
   dateUtile,
+  ligneDansAFaire,
   ongletDeLEtape,
   ONGLETS_CANDIDATS,
   type OngletCandidat,
@@ -201,6 +201,8 @@ export async function listerCandidatsParOnglet(
   const etapeDe = new Map<string, EtapeSuivi>();
   const ongletDe = new Map<string, OngletEtape>();
   const depuisDe = new Map<string, Date>();
+  // « À faire » : les seules actions réelles (ni « Sans nouvelles », ni un « À noter » ancien).
+  const aFaire = new Set<string>();
   for (const p of new Set([...actifs, ...affichees])) {
     const suivi = invitations.get(p.id) ?? null;
     const dossier = dossiers.get(p.id) ?? null;
@@ -217,24 +219,24 @@ export async function listerCandidatsParOnglet(
     etapeDe.set(p.id, etape);
     ongletDe.set(p.id, ongletDeLEtape(etape, ctx));
     depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
+    if (ligneDansAFaire(ongletDe.get(p.id) as OngletEtape, etape, ctx)) aFaire.add(p.id);
   }
 
   const compteurs = compteursOngletsVides();
   for (const p of actifs) {
     const o = ongletDe.get(p.id) as OngletEtape;
     compteurs[o] += 1;
-    if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
+    if (aFaire.has(p.id)) compteurs["a-faire"] += 1;
   }
+  // « Contrat à envoyer » reste dans « À faire » : ses retenus sans fiche aussi.
   compteurs["contrat-a-envoyer"] += retenusSansFiche.length;
-  if (appartientALOnglet("a-faire", "contrat-a-envoyer")) {
-    compteurs["a-faire"] += retenusSansFiche.length;
-  }
+  compteurs["a-faire"] += retenusSansFiche.length;
 
   // Hors « actifs », on lit tout : l'onglet d'étape ne s'applique qu'aux actifs.
   let retenues =
     vue === "actifs"
       ? affichees.filter((p) =>
-          appartientALOnglet(options.onglet, ongletDe.get(p.id) as OngletEtape),
+          options.onglet === "a-faire" ? aFaire.has(p.id) : ongletDe.get(p.id) === options.onglet,
         )
       : affichees;
   const estTest = (p: SubmissionListItem): boolean =>

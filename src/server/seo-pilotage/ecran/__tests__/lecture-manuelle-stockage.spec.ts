@@ -56,6 +56,27 @@ describe("lireFiche", () => {
     expect(await lireFiche(redisFactice("{pas du json"))).toBeNull();
     expect(await lireFiche(redisFactice('{"lueLe":"x"}'))).toBeNull();
   });
+  it("une fiche stockée à 10 lignes (avant K3) reste lue : les 4 lignes absentes sont « non lues », le reste intact", async () => {
+    const lignes: Record<string, unknown> = {};
+    for (const c of CLES_LIGNES) lignes[c] = { statut: "rien_a_signaler" };
+    for (const c of ["pages_motifs", "signaux_web", "https", "ameliorations"]) delete lignes[c];
+    const json = JSON.stringify({
+      lueLe: "2026-12-01",
+      lignes,
+      copilot: QUESTIONS_COPILOT.map((question) => ({ question, reponse: "ok" })),
+    });
+    const f = await lireFiche(redisFactice(json));
+    expect(f).not.toBeNull();
+    expect(f!.lignes["pages_motifs"]).toEqual({ statut: "non_lue" });
+    expect(f!.lignes["securite"]).toEqual({ statut: "rien_a_signaler" });
+  });
+  it("le DÉPÔT exige toujours les 14 lignes (la tolérance ne vaut que pour la relecture)", async () => {
+    const f = formulaireComplet();
+    f.delete("statut_pages_motifs");
+    const redis = redisFactice();
+    expect((await deposerFiche(redis, brutDepuisFormulaire(f))).ok).toBe(false);
+    expect(redis.set).not.toHaveBeenCalled();
+  });
   it("relit une fiche déposée", async () => {
     const redis = redisFactice();
     await deposerFiche(redis, brutDepuisFormulaire(formulaireComplet()));

@@ -158,6 +158,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     quotidienne: false,
   },
   {
+    cle: "sondeur-robots",
+    libelle: "Visites des robots, vitesse de réponse et robots.txt",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
+  {
     cle: "stats-exploration-gsc",
     libelle: "Statistiques d'exploration de Google (export)",
     cadence: "chaque lundi",
