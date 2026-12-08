@@ -31,6 +31,19 @@ const DATE_LISIBLE = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "UTC",
 });
 
+/** « Axion-IA.com » ne se coupe jamais en fin de ligne (le texte reste celui du code). */
+function sansCoupure(texte: string): ReactNode {
+  return texte.split(/(Axion-IA\.com)/).map((t, i) =>
+    t === "Axion-IA.com" ? (
+      <span key={i} className="nb">
+        {t}
+      </span>
+    ) : (
+      t
+    ),
+  );
+}
+
 function Accent({
   titre,
   mot,
@@ -86,8 +99,7 @@ export function HeroHub({
   libelleCarte?: string;
   cacherPrestations?: boolean;
 }) {
-  // Trait d'union insécable dans la marque : « Axion-IA.com » ne se coupe jamais en fin de ligne.
-  const d = decouperTitre(titre.replaceAll("Axion-IA", "Axion\u2011IA"), motAccent);
+  const d = decouperTitre(titre, motAccent);
   const maj = majIso ? new Date(`${majIso}T00:00:00Z`) : null;
   const classeAppel = `btn btn-s ${appelPlausible ?? ""}`.trim();
   return (
@@ -103,7 +115,7 @@ export function HeroHub({
                     {d[0]}
                     <span className="accent sou">{d[1]}</span>
                   </span>{" "}
-                  <span className="l">{d[2].trim()}</span>
+                  <span className="l">{sansCoupure(d[2].trim())}</span>
                 </>
               ) : (
                 <span className="l">{titre}</span>
