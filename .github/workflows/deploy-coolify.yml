@@ -462,7 +462,8 @@ jobs:
       - name: TypeScript strict
         run: pnpm typecheck
         env:
-          NODE_OPTIONS: --max-old-space-size=8192
+          # 2026-12-08 : 12 Go comme la Gate A (ci.yml), même tsc, même plafond atteint à 8 Go.
+          NODE_OPTIONS: --max-old-space-size=12288
 
   deploy:
     name: Trigger Coolify deploy

@@ -159,7 +159,15 @@ export type ActeEngageant =
    * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL, comme `decider_annonce` : ce
    * que voient les apporteurs d'un challenge publié ne se corrige pas à plusieurs niveaux de rôle.
    */
-  | "ajouter_cartes_affiche";
+  | "ajouter_cartes_affiche"
+  /**
+   * Affectation forcée (fiche E10b) : attribuer une entreprise à un collaborateur, motif écrit. Le
+   * geste crée une attribution confirmée, donc une commission possible : de l'argent.
+   *
+   * 🔴 RÈGLE DU DIRIGEANT : le rôle le plus élevé, `super_admin` SEUL. `admin` ne voit ni le
+   * formulaire ni le bouton « Attribuer ».
+   */
+  | "affecter_de_force";
 
 /**
  * Les rôles du produit, du plus au moins étendu.
@@ -339,6 +347,7 @@ export const HABILITATIONS: Readonly<Record<ActeEngageant, ReadonlyArray<RoleAdm
   valider_prime: ["super_admin"],
   decider_annonce: ["super_admin"],
   ajouter_cartes_affiche: ["super_admin"],
+  affecter_de_force: ["super_admin"],
 };
 
 /**
@@ -389,6 +398,9 @@ export const MOTIF_REFUS: Readonly<Record<ActeEngageant, string>> = {
     "acte réservé au rôle le plus élevé (super administrateur).",
   ajouter_cartes_affiche:
     "Ajouter des cartes à l'affiche d'un challenge déjà publié change ce que voient les apporteurs : " +
+    "acte réservé au rôle le plus élevé (super administrateur).",
+  affecter_de_force:
+    "Attribuer une entreprise à un collaborateur ouvre droit à une commission : " +
     "acte réservé au rôle le plus élevé (super administrateur).",
 };
 
