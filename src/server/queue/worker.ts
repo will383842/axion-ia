@@ -33,6 +33,7 @@ import { startSimilarityMonitorWorker } from "./workers/content-similarity-monit
 import { startNewsLifecycleWorker } from "./workers/content-news-lifecycle-worker";
 import { startPublishWorker } from "./workers/content-publish-worker";
 import { startIndexNowWorker } from "./workers/content-indexnow-worker";
+import { startControlePublicationWorker } from "./workers/controle-publication-worker";
 import { startGoogleIndexingWorker } from "./workers/content-google-indexing-worker";
 import { startSitemapSubmitWorker } from "./workers/content-sitemap-submit-worker";
 import { startContentQaExtractWorker } from "./workers/content-qa-extract-worker";
@@ -153,6 +154,7 @@ async function main() {
     startNewsLifecycleWorker(),
     startPublishWorker(),
     startIndexNowWorker(),
+    startControlePublicationWorker(), // V5-1 : contrôle ~60 s après chaque publication (éteint par CONTROLE_PUBLICATION_ENABLED)
     startGoogleIndexingWorker(),
     startSitemapSubmitWorker(), // indexation rapide : sitemaps.submit GSC (éteint par défaut)
     startContentQaExtractWorker(), // Pass B fix P0-7 — Q/R post-process § 29

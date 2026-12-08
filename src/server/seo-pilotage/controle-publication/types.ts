@@ -1,0 +1,58 @@
+/**
+ * Contrôle automatique après CHAQUE publication (V5-1). Types partagés par le planificateur
+ * (site ET worker), l'analyse et le worker. Aucune donnée personnelle : des chemins publics seulement.
+ */
+export const TYPES_PUBLICATION = [
+  "article",
+  "actualite",
+  "connaissance",
+  "qr",
+  "equipe",
+  "video",
+  "epingle",
+  "image_banque",
+] as const;
+export type TypePublication = (typeof TYPES_PUBLICATION)[number];
+
+/** Délai entre la publication (purge faite) et le contrôle. */
+export const DELAI_CONTROLE_MS = 60_000;
+export const NOM_FILE_CONTROLE_PUBLICATION = "controle-publication";
+export const CLE_CONFIG_CONTROLE_PUBLICATION = "seo:controle-publication";
+
+/**
+ * Charge du job. NOUVELLE file : aucune forme de job existante n'est touchée (règle « DEUX conteneurs »).
+ * Un worker qui ne connaît pas encore la file laisse simplement les jobs en attente.
+ */
+export interface ControlePublicationJobData {
+  readonly type: TypePublication;
+  /** URL absolue de la page publiée (hôte du site). */
+  readonly url: string;
+  /** `index` / `noindex` si l'appelant le sait ; sinon la règle « dans son plan ⇔ indexable » s'applique. */
+  readonly robotsAttendu?: "index" | "noindex";
+  readonly origine: string;
+}
+
+export const DEFAUTS_PUBLICATION = [
+  "page_illisible",
+  "statut_non_200",
+  "robots_inattendu",
+  "indexable_hors_plan",
+  "noindex_dans_plan",
+  "canonique_absente",
+  "canonique_differente",
+  "jsonld_illisible",
+  "jsonld_absent",
+] as const;
+export type DefautPublication = (typeof DEFAUTS_PUBLICATION)[number];
+
+/** Plans de pages où une page INDEXABLE de ce type doit figurer (chemins de l'hôte du site). */
+export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>> = {
+  article: ["/sitemap-blog.xml", "/sitemap-news-evergreen.xml"],
+  actualite: ["/sitemap-news.xml", "/sitemap-news-evergreen.xml", "/sitemap-blog.xml"],
+  connaissance: ["/sitemap-knowledge.xml"],
+  qr: ["/sitemap/faq.xml"],
+  equipe: ["/sitemap/pages.xml"],
+  video: ["/sitemap-videos.xml"],
+  epingle: ["/sitemap/pages.xml"],
+  image_banque: ["/sitemap/pages.xml"],
+};

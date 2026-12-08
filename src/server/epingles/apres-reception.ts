@@ -16,6 +16,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { submitToIndexNow } from "@/lib/indexnow";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 import { revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { imageVersionFor } from "@/server/image-bank/utils/paths";
@@ -130,6 +131,21 @@ export async function apresReception(
         ? deps.purgerImages(urlsImages)
         : revalidateAndPurge(urlsImages, () => undefined, "epingles"));
     }
+  });
+
+  // V5-1 : contrôle des pages qui portent l'épingle ~60 s après la réception (jamais pour un retrait).
+  await etape("controle-publication", async () => {
+    if (effet.type === "retrait") return;
+    const base = (
+      deps.siteUrl ??
+      process.env.NEXT_PUBLIC_SITE_URL ??
+      "https://axion-ia.com"
+    ).replace(/\/+$/, "");
+    await planifierControlePublication(
+      chemins
+        .slice(0, 10)
+        .map((c) => ({ url: `${base}${c}`, type: "epingle" as const, origine: "epingle" })),
+    );
   });
 
   await etape("indexnow", async () => {

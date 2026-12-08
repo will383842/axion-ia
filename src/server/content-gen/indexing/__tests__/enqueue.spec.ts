@@ -17,6 +17,13 @@ vi.mock("bullmq", () => ({
   Queue: queueCtorMock,
 }));
 
+// V5-1 : le contrôle après publication a sa propre file ; il est isolé ici pour que les compteurs
+// d'appels `add` ne mesurent que les pings d'indexation. Son branchement est vérifié plus bas.
+const { planifierMock } = vi.hoisted(() => ({ planifierMock: vi.fn().mockResolvedValue(1) }));
+vi.mock("@/server/seo-pilotage/controle-publication/planifier", () => ({
+  planifierControlePublication: planifierMock,
+}));
+
 import {
   enqueueIndexingForTier1,
   enqueueGoogleIndexingForUrls,
@@ -40,6 +47,28 @@ describe("enqueueIndexingForTier1", () => {
 
   afterEach(() => {
     process.env = originalEnv;
+  });
+
+  it("V5-1 : une publication planifie le contrôle de la page, un retrait non", async () => {
+    delete process.env.INDEXNOW_KEY;
+    planifierMock.mockClear();
+    await enqueueIndexingForTier1({
+      articleId: "a-1",
+      slug: "my-post",
+      isNews: false,
+      origin: "content-gen",
+    });
+    expect(planifierMock).toHaveBeenCalledTimes(1);
+    expect(planifierMock.mock.calls[0]![0][0].url).toContain("/blog/my-post");
+    planifierMock.mockClear();
+    await enqueueIndexingForTier1({
+      articleId: "a-1",
+      slug: "my-post",
+      isNews: false,
+      origin: "content-gen",
+      lifecycleEvent: "delete",
+    });
+    expect(planifierMock).not.toHaveBeenCalled();
   });
 
   it("returns indexnowEnqueued=false when INDEXNOW_KEY missing", async () => {

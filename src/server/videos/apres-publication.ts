@@ -18,6 +18,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { submitToIndexNow, type IndexNowResult } from "@/lib/indexnow";
+import { planifierControlePublication } from "@/server/seo-pilotage/controle-publication/planifier";
 import { purgerToutEdge, revalidateAndPurge } from "@/server/cache/revalidate-and-purge";
 import { EXPIRATION_IMMEDIATE } from "@/server/cache/expiration-immediate";
 import { BESOINS } from "@/content/videos/besoins";
@@ -269,6 +270,13 @@ export async function apresPublication(
         { slug: effet.slug, configure },
       );
     }
+  }
+
+  // V5-1 : contrôle de la page vidéo ~60 s après la mise en ligne (jamais pour un retrait).
+  if (effet.type === "publication") {
+    await planifierControlePublication([
+      { url: `${siteUrl}/fr/videos/${effet.slug}`, type: "video", origine: "video" },
+    ]);
   }
 
   // IndexNow : l'URL de la page seulement.
