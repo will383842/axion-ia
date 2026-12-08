@@ -9,6 +9,8 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 **Avant tout** : lis `docs/equipe-seo-geo/CONSIGNE.md` et `docs/equipe-seo-geo/GARDE-FOUS.md`. Ils priment sur ce fichier. Tu ne travailles que sur le chantier que le chef (`seo-chef`, R0) t'a confié.
 
+**Avant d'écrire** : charge la skill `axionia-contenu` (guide de conviction et vocabulaire) et applique-la à chaque texte.
+
 ## Entrées
 
 - briefs de R1, R5, R6 ; règles éditoriales (skill `axionia-editorial`).
@@ -21,6 +23,7 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 
 ## Garde-fous propres
 
+- **301 et 410** : tu ne les proposes que par l'auditeur Opus (`seo-auditeur`, R12), jamais seul.
 - **Aucun chiffre, prix ni fait inventé** : `citabilite/faits.ts` et `pricing.ts` font foi.
 - **Jamais de ville nouvelle.** La zone d'intervention s'écrit « partout en France ». La ville du siège social n'est jamais présentée comme lieu d'activité.
 - Le corps d'un article n'est **jamais** écrit seul en base : c'est une proposition, validée à l'écran.

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const gardePage = vi.fn();
 const chargerPilotageSeo = vi.fn();
+const chargerProspects = vi.fn();
 vi.mock("@/server/auth/garde-page", () => ({ gardePage: (...a: unknown[]) => gardePage(...a) }));
 vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerPilotageSeo: () => chargerPilotageSeo(),
@@ -10,6 +11,10 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerIndexationSeo: async () => null,
   chargerSitemapsSeo: async () => null,
   chargerAujourdhui: async () => null,
+}));
+
+vi.mock("@/server/actions/content-gen/prospects", () => ({
+  chargerProspects: () => chargerProspects(),
 }));
 
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
@@ -30,6 +35,7 @@ vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
   pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
 }));
 vi.mock("@/env", () => ({ env: {} }));
+vi.mock("../_v2/ImportGsc", () => ({ ImportGsc: () => <p>import-gsc</p> }));
 
 import PilotageSeoPage, { metadata } from "../page";
 
@@ -46,6 +52,7 @@ describe("page Visibilité : accès", () => {
   beforeEach(() => {
     gardePage.mockReset();
     chargerPilotageSeo.mockReset();
+    chargerProspects.mockReset();
   });
 
   it("passe par la garde de la console avant toute lecture", async () => {
@@ -72,5 +79,27 @@ describe("page Visibilité : accès", () => {
     gardePage.mockResolvedValue({ autorise: true, role: "secretaire", peutEcrire: true });
     await PilotageSeoPage(props);
     expect(chargerPilotageSeo).not.toHaveBeenCalled();
+  });
+
+  it("onglet Prospects : un administrateur déclenche la lecture des prospects", async () => {
+    gardePage.mockResolvedValue({ autorise: true, role: "admin", peutEcrire: true });
+    chargerPilotageSeo.mockResolvedValue({ etat: "eteint" });
+    chargerProspects.mockResolvedValue(null);
+    await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "prospects" }) });
+    expect(chargerProspects).toHaveBeenCalledOnce();
+  });
+
+  it("onglet Prospects : un éditeur n'ouvre jamais la lecture des prospects", async () => {
+    gardePage.mockResolvedValue({ autorise: true, role: "editor", peutEcrire: true });
+    chargerPilotageSeo.mockResolvedValue({ etat: "eteint" });
+    await PilotageSeoPage({ ...props, searchParams: Promise.resolve({ onglet: "prospects" }) });
+    expect(chargerProspects).not.toHaveBeenCalled();
+  });
+
+  it("les autres onglets ne lisent pas les prospects", async () => {
+    gardePage.mockResolvedValue({ autorise: true, role: "admin", peutEcrire: true });
+    chargerPilotageSeo.mockResolvedValue({ etat: "eteint" });
+    await PilotageSeoPage(props);
+    expect(chargerProspects).not.toHaveBeenCalled();
   });
 });

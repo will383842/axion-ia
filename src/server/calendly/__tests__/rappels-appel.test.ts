@@ -21,11 +21,13 @@
 // file » est celui qui l'empêche de revenir.
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { fauxInterdictions } from "./faux-interdictions";
 
 const findMany = vi.fn();
 const update = vi.fn();
 vi.mock("@/lib/prisma", () => ({
   prisma: {
+    interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
     calendlyEvent: {
       findMany: (...a: unknown[]) => findMany(...a),
       update: (...a: unknown[]) => update(...a),
@@ -96,6 +98,9 @@ function rdv(over: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
+
   findMany.mockResolvedValue([rdv()]);
   update.mockResolvedValue({});
   enqueueEmail.mockResolvedValue({ enqueued: true });
@@ -398,6 +403,20 @@ describe("réservation bloquée (adresse interdite, postérieure à l'interdicti
   it("réservation antérieure à l'interdiction : le rappel part comme avant", async () => {
     findMany.mockResolvedValue([
       rdv({ inviteeEmail: BLOQUEE, capturedAt: new Date("2026-11-01T10:00:00Z") }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(1);
+  });
+
+  it("🔴 created_at de l'API antérieur à l'interdiction, capturedAt postérieur : le rappel part", async () => {
+    findMany.mockResolvedValue([
+      rdv({
+        inviteeEmail: BLOQUEE,
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: { invitee: { created_at: "2026-11-01T10:00:00Z" } },
+      }),
     ]);
 
     const res = await envoyerRappelsH1(MAINTENANT);

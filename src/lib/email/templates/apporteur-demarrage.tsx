@@ -208,7 +208,7 @@ export const COPY_DEMARRAGE = {
       "Nous vous répondons pour vous confirmer que c'est noté.",
       "L'entreprise vous est réservée 60 jours à partir de votre déclaration.",
       (mois: number) =>
-        `Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours. Toutes ses commandes signées pendant ${mois} mois à compter de ce rendez-vous ou de cette commande vous sont commissionnées. Vous n'avez pas à suivre le client : nous nous en occupons.`,
+        `Elle vous est attribuée dès son premier rendez-vous avec nous, s'il a été pris pendant ces 60 jours (même s'il a lieu après ; un rendez-vous annulé par Axion-IA.com compte comme tenu), ou dès qu'elle signe une commande pendant ces 60 jours. Toutes ses commandes signées pendant ${mois} mois à compter de ce rendez-vous ou de cette commande vous sont commissionnées. Vous n'avez pas à suivre le client : nous nous en occupons.`,
     ],
     // Règle du silence (contrats antérieurs à la 2.8, ou drapeau éteint) : texte d'origine.
     ensuiteSilence: [
@@ -251,11 +251,11 @@ export const COPY_DEMARRAGE = {
       `Merci pour votre présentation de ${e || "l'entreprise"}${d ? ` du ${d}` : ""}.`,
     motif: {
       "deja-connue":
-        "Nous ne pouvons pas vous la réserver : elle est déjà cliente d'Axion-IA, ou elle a reçu un devis de notre part récemment.",
+        "Nous ne pouvons pas vous la réserver : elle est déjà cliente d'Axion-IA.com, ou elle a reçu un devis de notre part récemment.",
       "pas-disponible":
-        "Nous ne pouvons pas vous la réserver : cette entreprise est déjà suivie par Axion-IA, et nous ne pouvons pas la rattacher à votre déclaration.",
+        "Nous ne pouvons pas vous la réserver : cette entreprise est déjà suivie par Axion-IA.com, et nous ne pouvons pas la rattacher à votre déclaration.",
       "hors-champ":
-        "Nous ne pouvons pas vous la réserver : il s'agit d'un organisme avec lequel Axion-IA travaille déjà directement (administration, organisme public ou organisme de formation), ou d'une entreprise qui a cessé son activité.",
+        "Nous ne pouvons pas vous la réserver : il s'agit d'un organisme avec lequel Axion-IA.com travaille déjà directement (administration, organisme public ou organisme de formation), ou d'une entreprise qui a cessé son activité.",
     } satisfies Record<MotifRefus, string>,
     contester: (j: number) =>
       `Si vous pensez qu'il y a une erreur, dites-le-nous en répondant à cet e-mail : nous vous répondrons dans les ${j} jours.`,
@@ -277,13 +277,13 @@ export const COPY_DEMARRAGE = {
     subject: (a: string) => (a ? `${a} m'a parlé de vous` : "On m'a parlé de vous"),
     title: "Faisons connaissance",
     preview:
-      "Quelques mots sur Axion-IA, et la possibilité d'en parler 30 minutes si le sujet vous intéresse.",
+      "Quelques mots sur Axion-IA.com, et la possibilité d'en parler 30 minutes si le sujet vous intéresse.",
     bonjour: (civ: string | null, nom: string | null, prenom: string) =>
       civ && nom ? `Bonjour ${civ} ${nom},` : bonjour(prenom),
     presentation: (a: string, e: string | null) =>
       `${a || "Une personne de notre réseau"} m'a parlé de votre intérêt pour l'intelligence artificielle${e ? ` chez ${e}` : ""}, et je me permets de vous écrire pour me présenter.`,
     quiSommesNous:
-      "Je dirige Axion-IA, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place, de bout en bout.",
+      "Je dirige Axion-IA.com, un cabinet qui aide les entreprises à tirer parti de l'IA : former les équipes, repérer ce qui peut être automatisé, puis le mettre en place, de bout en bout.",
     proposition:
       "Si le sujet vous intéresse, nous pouvons en parler 30 minutes, sans engagement : vous me dites où vous en êtes, je vous dis ce qui est possible.",
     info: (responsable: string, adresse: string) =>
@@ -420,7 +420,7 @@ export const COPY_DEMARRAGE = {
       `Votre commission de ${montant || "la somme indiquée en pièce jointe"} hors taxes est facturée en votre nom et pour votre compte : la facture est jointe à ce message. Les reprises en cours sur votre compte (article 4.5) s'imputent sur cette commission par compensation (article 12.4 de votre contrat) : l'avoir correspondant est joint.`,
     net: "Net : 0,00 €, rien à virer. Le solde des reprises qui n'ont pas encore été imputées s'imputera sur vos prochaines commissions.",
     facture: (n: string) =>
-      `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
+      `Votre facture${n ? ` n° ${n}` : ""} est établie en votre nom par Axion-IA.com (mandat d'autofacturation, annexe 2 de votre contrat). Vous disposez de trente jours pour la contester ; à défaut, elle est réputée acceptée.`,
   },
   manquement: {
     // Contrat 2.3, art. 4.5 bis : notification avec les faits, contestation écrite, réponse

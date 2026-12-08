@@ -85,6 +85,8 @@ export const TACHES_SEO_PILOTAGE = [
   "tendances-indexation",
   // H12 : statistiques d'exploration Search Console (export CSV), À LA FIN, éteinte par défaut.
   "stats-exploration-gsc",
+  // H8 : sondeur des robots (journal Caddy vérifié, TTFB, robots.txt), À LA FIN, éteint par défaut.
+  "sondeur-robots",
   // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
   "alertes",
   // V2-1 : contrôle quotidien de cohérence du plan du site, À LA FIN (un ancien worker l'ignore : tâche
@@ -93,6 +95,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-2 : battement de cœur par tâche (alerte Telegram « sans passage depuis 2 cadences »), À LA FIN
   // (un ancien worker l'ignore : tâche inconnue). Éteint par `SEO_BATTEMENT_ENABLED`.
   "battement",
+  // V2-4 : inventaire des adresses connues de Google, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteint par `SEO_INVENTAIRE_ENABLED`. Aucune forme de job existante n'est modifiée.
+  "inventaire-urls",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -437,6 +442,19 @@ export async function runSeoPilotageJob(
       );
       return { issue: "fait", tache };
     }
+    if (tache === "sondeur-robots") {
+      const { tacheSondeurRobots } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheSondeurRobots({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] sondeur-robots sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais d'adresse IP ni de chemin.
+      console.log(
+        `[seo-pilotage-worker] sondeur-robots (${mode}) : ${b.robots} robot(s), ${b.ttfbMesures} mesure(s) TTFB`,
+      );
+      return { issue: "fait", tache };
+    }
     if (tache === "sources-site") {
       const { tacheSourcesSite } = await import("@/server/seo-pilotage/sources-site");
       const b = await tacheSourcesSite({ prisma });
@@ -498,6 +516,22 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une URL.
       console.log(
         `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "inventaire-urls") {
+      // Interrupteur propre `SEO_INVENTAIRE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { inventaireActif, tacheInventaireUrls } =
+        await import("@/server/seo-pilotage/inventaire");
+      if (!inventaireActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheInventaireUrls({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] inventaire-urls sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] inventaire-urls (${mode}) : ${b.total} adresse(s), ${b.creees} nouvelle(s), ${b.reclassees} reclassée(s)`,
       );
       return { issue: "fait", tache };
     }

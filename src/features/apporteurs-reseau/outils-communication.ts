@@ -32,15 +32,16 @@ export type LigneTitre = Segment[];
 
 export const mention = (a: Accord) =>
   a === "f"
-    ? "Apporteuse d'affaires indépendante — réseau Axion-IA"
-    : "Apporteur d'affaires indépendant — réseau Axion-IA";
+    ? "Apporteuse d'affaires indépendante — réseau Axion-IA.com"
+    : "Apporteur d'affaires indépendant — réseau Axion-IA.com";
 
 /** [F2b] Texte court, facultatif, à publier quand la page est en ligne : garde la mention contractuelle. */
 export const textePageEnLigne = (a: Accord, adresse: string) =>
   `Ma page de présentation est en ligne sur le site d'Axion-IA.com : ${adresse}\n${mention(a)}`;
 
 /** Bas des visuels communs : neutre, puisqu'ils sont les mêmes pour tous. */
-export const MENTION_VISUEL = "Publié par un apporteur d'affaires indépendant — réseau Axion-IA";
+export const MENTION_VISUEL =
+  "Publié par un apporteur d'affaires indépendant — réseau Axion-IA.com";
 
 /** Un visuel de publication (carré 1080 × 1080, ou story 1080 × 1920). */
 export interface Visuel {
@@ -164,7 +165,7 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Par où commencer",
     texte:
       "« L'IA, il faut s'y mettre… mais par où commencer ? » C'est une question que se posent beaucoup d'entreprises.\n\n" +
-      `Je suis ${apporteur(a)} d'affaires ${independant(a)} pour Axion-IA, qui forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
+      `Je suis ${apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, qui forme et accompagne les entreprises sur l'IA, à partir de leurs vrais dossiers.\n\n` +
       "Si le sujet vous parle, écrivez-moi : je vous mets en relation.",
   },
   {
@@ -172,16 +173,16 @@ export const textesPublication = (a: Accord): { cle: string; libelle: string; te
     libelle: "Formations",
     texte:
       "Former ses équipes à l'IA, ce n'est pas regarder des démonstrations : c'est travailler sur ses propres dossiers.\n\n" +
-      "Axion-IA intervient sur site, avec des formations construites pour chaque métier.\n\n" +
-      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA, je peux vous mettre en relation : écrivez-moi.`,
+      "Axion-IA.com intervient sur site, avec des formations construites pour chaque métier.\n\n" +
+      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, je peux vous mettre en relation : écrivez-moi.`,
   },
   {
     cle: "audit-mise-en-place",
     libelle: "Audit et mise en place",
     texte:
       "Avant d'acheter un outil d'IA, mieux vaut savoir où il servira vraiment.\n\n" +
-      "Axion-IA réalise des audits et met en place des outils IA adaptés à chaque entreprise.\n\n" +
-      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA, je peux vous mettre en relation : écrivez-moi.`,
+      "Axion-IA.com réalise des audits et met en place des outils IA adaptés à chaque entreprise.\n\n" +
+      `${Apporteur(a)} d'affaires ${independant(a)} pour Axion-IA.com, je peux vous mettre en relation : écrivez-moi.`,
   },
 ];
 
@@ -197,7 +198,7 @@ export const signatureHtml = (nomComplet: string, a: Accord) =>
   `<table cellpadding="0" cellspacing="0" style="font-family:Arial,sans-serif;color:#241d15">` +
   `<tr><td style="font-size:15px;font-weight:bold;padding-bottom:2px">${echapper(nomComplet)}</td></tr>` +
   `<tr><td style="font-size:13px;color:#6b6153;padding-bottom:8px">${echapper(mention(a))}</td></tr>` +
-  `<tr><td><img src="${LOGO_SIGNATURE}" alt="Axion-IA" height="28" style="height:28px;display:block"></td></tr>` +
+  `<tr><td><img src="${LOGO_SIGNATURE}" alt="Axion-IA.com" height="28" style="height:28px;display:block"></td></tr>` +
   `</table>`;
 
 /** Tous les textes qu'une pièce peut montrer, pour la garde de vocabulaire. */

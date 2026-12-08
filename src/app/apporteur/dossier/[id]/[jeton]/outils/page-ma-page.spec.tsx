@@ -54,7 +54,7 @@ describe("section « Ma page sur le site »", () => {
     expect(html).toContain(
       `Ma page de présentation est en ligne sur le site d&#x27;Axion-IA.com : ${SITE_URL}/fr/equipe/marie-lyon`,
     );
-    expect(t).toContain("Apporteur d'affaires indépendant — réseau Axion-IA");
+    expect(t).toContain("Apporteur d'affaires indépendant — réseau Axion-IA.com");
     expect(html).toContain(`href="/apporteur/dossier/${ID}/jeton-valide/ma-page"`);
     expect(t).toContain("Mon QR code et ma page");
   });
@@ -63,7 +63,7 @@ describe("section « Ma page sur le site »", () => {
     h.accord = "f";
     const html = renderToStaticMarkup(await Page(params));
     expect(html).toContain(
-      `/fr/equipe/marie-lyon\nApporteuse d&#x27;affaires indépendante — réseau Axion-IA</textarea>`,
+      `/fr/equipe/marie-lyon\nApporteuse d&#x27;affaires indépendante — réseau Axion-IA.com</textarea>`,
     );
   });
 

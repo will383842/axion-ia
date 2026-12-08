@@ -16,10 +16,12 @@ import {
   PATTERN_SEO_EXPLORATION,
   PATTERN_SEO_EXPLORATION_DOSSIERS,
   PATTERN_SEO_STATS_EXPLORATION_GSC,
+  PATTERN_SEO_SONDEUR_ROBOTS,
   PATTERN_SEO_SOURCES_SITE,
   PATTERN_SEO_ALERTES,
   PATTERN_SEO_COHERENCE_PLAN,
   PATTERN_SEO_BATTEMENT,
+  PATTERN_SEO_INVENTAIRE,
   PATTERN_SEO_PROPOSITIONS_MAJ,
   PATTERN_SEO_LIENS,
   PATTERN_SEO_CONTROLE_IMAGES,
@@ -2073,12 +2075,20 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: PATTERN_SEO_STATS_EXPLORATION_GSC,
         tz: FUSEAU_SEO_PILOTAGE,
       },
+      // H8 : à la FIN, avant les alertes qui la lisent. Éteint par `EXPLORATION_SONDEUR_ROBOTS_ENABLED`.
+      {
+        tache: "sondeur-robots",
+        pattern: PATTERN_SEO_SONDEUR_ROBOTS,
+        tz: FUSEAU_SEO_PILOTAGE,
+      },
       // Alertes e-mail immédiates : à la FIN (un ancien worker ignore le nom). Éteintes par `CONTENT_PILOTAGE_ALERTES`.
       { tache: "alertes", pattern: PATTERN_SEO_ALERTES, tz: FUSEAU_SEO_PILOTAGE },
       // V2-1 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_COHERENCE_PLAN_ENABLED`.
       { tache: "coherence-plan", pattern: PATTERN_SEO_COHERENCE_PLAN, tz: FUSEAU_SEO_PILOTAGE },
       // V2-2 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_BATTEMENT_ENABLED`.
       { tache: "battement", pattern: PATTERN_SEO_BATTEMENT, tz: FUSEAU_SEO_PILOTAGE },
+      // V2-4 : à la FIN (un ancien worker ignore le nom). Éteint par `SEO_INVENTAIRE_ENABLED`.
+      { tache: "inventaire-urls", pattern: PATTERN_SEO_INVENTAIRE, tz: FUSEAU_SEO_PILOTAGE },
     ] as const;
     for (const { tache, pattern, tz } of programmeSeo) {
       await seoPilotageQueue.add(

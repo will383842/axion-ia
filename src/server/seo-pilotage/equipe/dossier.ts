@@ -27,7 +27,7 @@ async function lireFiche(redis: RedisLecture | undefined): Promise<FicheMensuell
   if (!redis) throw new Error("redis absent");
   const brut = await redis.get(CLE_FICHE_MENSUELLE);
   if (brut === null) throw new Error("absente");
-  const r = validerDepotFiche(JSON.parse(brut) as unknown);
+  const r = validerDepotFiche(JSON.parse(brut) as unknown, { relecture: true });
   if (!r.ok) throw new Error("fiche invalide");
   return r.fiche;
 }
@@ -36,6 +36,7 @@ import { CLE_CONFIG_HOTE } from "../hote/tache";
 import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
+import { lireObjectifs } from "../lecture-unique/objectifs";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
@@ -58,6 +59,7 @@ type Deps = Pick<
   | "geoPanelReponse"
   | "robotIaJour"
   | "bingPageSemaine"
+  | "rendezVousArrivee"
 >;
 
 type Indisponible = "indisponible";
@@ -87,6 +89,11 @@ export interface Dossier {
   lectureManuelle: unknown;
   /** Lot 31 : visites par page venues des moteurs et des IA (instantané `seo:sources-site`). */
   visitesIa: unknown;
+  /**
+   * G14 : six objectifs chiffrés (valeur actuelle, il y a 28 et 90 jours, cible, tendance, feu,
+   * cause probable). Le chef part de là. Aucun chiffre en double : lu par `lireObjectifs`.
+   */
+  objectifs: unknown;
   tronque: boolean;
 }
 
@@ -157,6 +164,7 @@ export async function construireDossier(
     geo: "indisponible",
     lectureManuelle: "indisponible",
     visitesIa: "indisponible",
+    objectifs: "indisponible",
     tronque: false,
   };
   if (buildStub()) return { ...base, fenetre: null };
@@ -178,6 +186,7 @@ export async function construireDossier(
     geo,
     fiche,
     visitesIa,
+    objectifs,
   ] = await Promise.all([
     lire(async () => {
       const l = await prisma.gscImportRun.groupBy({
@@ -430,6 +439,26 @@ export async function construireDossier(
         throw new Error("indisponible");
       return v.plausible.pages.slice(0, NB_PAGES_MAX);
     }),
+    lire(async () => {
+      const vue = await lireObjectifs(prisma, maintenant);
+      // Aucune valeur lisible nulle part : la section est « indisponible », pas six lignes vides.
+      if (vue.lignes.every((l) => l.actuelle === null)) throw new Error("indisponible");
+      return {
+        finFenetre: vue.finFenetre,
+        objectifs: vue.lignes.map((l) => ({
+          cle: l.cle,
+          actuelle: l.actuelle,
+          il28: l.il28,
+          il90: l.il90,
+          cible: l.cible,
+          echeanceLe: l.echeanceLe,
+          feu: l.feu,
+          tendance: l.tendance,
+          phrase: l.phrase,
+          cause: l.cause ? l.cause.texte : null,
+        })),
+      };
+    }),
   ]);
 
   const d: Dossier = {
@@ -452,6 +481,7 @@ export async function construireDossier(
       etatLectureMensuelle(fiche === "indisponible" ? null : fiche, enJour(maintenant)),
     ) as ReturnType<typeof etatLectureMensuelle>,
     visitesIa,
+    objectifs,
   };
   d.sources = Object.fromEntries(
     (
@@ -471,6 +501,7 @@ export async function construireDossier(
         "geo",
         "lectureManuelle",
         "visitesIa",
+        "objectifs",
       ] as const
     ).map((k) => [k, d[k] === "indisponible" ? "indisponible" : "ok"]),
   );

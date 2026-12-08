@@ -2,6 +2,7 @@
 // (PLAN-FICHE-MANQUANTE § 2). Chaque règle du plan a son test.
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { fauxInterdictions } from "./faux-interdictions";
 
 vi.mock("@/lib/pii-crypto", () => ({
   encryptPii: (v: string | null) => v,
@@ -104,6 +105,7 @@ vi.mock("@/lib/prisma", () => {
         findMany: async () => etat.evenements,
       },
       submission: tx.submission,
+      interdictionReservation: { findFirst: (a: never) => fauxInterdictions.findFirst(a) },
       $transaction: async (fn: (t: typeof tx) => Promise<unknown>) => {
         const sub = etat.submissions.map((s) => ({ ...s }));
         const ev = etat.evenements.map((e) => ({ ...e }));
@@ -155,6 +157,8 @@ function fiche(id: string, hash: string, extra: Ligne = {}): Ligne {
 import { assurerFicheApporteur } from "../assurer-fiche-apporteur";
 
 beforeEach(() => {
+  fauxInterdictions.reinitialiser();
+  fauxInterdictions.inserer("adresse-interdite-test@example.com");
   etat.evenements = [];
   etat.submissions = [];
   etat.journal = [];
@@ -322,6 +326,42 @@ describe("assurerFicheApporteur — adresse", () => {
       }),
     ];
     expect((await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).etat).toBe("cree");
+  });
+
+  it("🔴 réservation bloquée : created_at de l'API antérieur à l'interdiction, capture postérieure → fiche gardée", async () => {
+    etat.evenements = [
+      rdv({
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: {
+          _refreshedAt: "2026-12-08T10:00:00Z",
+          invitee: {
+            email: "adresse-interdite-test@example.com",
+            name: "Vrai Nom",
+            created_at: "2026-11-01T10:00:00Z",
+          },
+        },
+      }),
+    ];
+    expect((await assurerFicheApporteur("rdv-1", { source: "rattrapage" })).etat).toBe("cree");
+  });
+
+  it("témoin : même adresse, réservation postérieure à l'interdiction → aucune fiche", async () => {
+    etat.evenements = [
+      rdv({
+        capturedAt: new Date("2026-12-08T10:00:00Z"),
+        rawPayload: {
+          _refreshedAt: "2026-12-08T10:00:00Z",
+          invitee: {
+            email: "adresse-interdite-test@example.com",
+            name: "Vrai Nom",
+            created_at: "2026-12-08T09:00:00Z",
+          },
+        },
+      }),
+    ];
+    const r = await assurerFicheApporteur("rdv-1", { source: "rattrapage" });
+    expect(r).toEqual({ etat: "ignore", motif: "annule" });
+    expect(etat.submissions).toHaveLength(0);
   });
 
   it("avec relireCalendly : lit l'API et utilise l'adresse confirmée", async () => {

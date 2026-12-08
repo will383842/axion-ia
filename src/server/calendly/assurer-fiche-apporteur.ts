@@ -29,7 +29,7 @@ import { capturerException } from "@/lib/observability/sentry-capture";
 import { estApporteur, FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-application/est-apporteur";
 import { motsDuNom } from "@/lib/calendly/nom-fiche";
 import { SEULS_APPELS_APPORTEUR, estRendezVousApporteur } from "./appel-apporteur";
-import { reservationBloquee } from "./emails-bloques";
+import { dateDeReservation, reservationBloquee } from "./emails-bloques";
 import { fetchCalendlyInvitee } from "./api";
 import {
   adresseConfirmee,
@@ -220,7 +220,9 @@ async function preparer(
   if (!email || !empreinte) return { ignore: { etat: "ignore", motif: "adresse_non_confirmee" } };
   // Filet : jamais de fiche pour une réservation bloquée (adresse interdite, réservation postérieure
   // à l'interdiction). Erreur de lecture : on laisse passer.
-  if (await reservationBloquee({ email, reserveLe: options.reserveLe ?? ligne.capturedAt })) {
+  const creeLe = (brut?.["invitee"] as Record<string, unknown> | null | undefined)?.["created_at"];
+  const reserveLe = options.reserveLe ?? dateDeReservation(creeLe, ligne.capturedAt);
+  if (await reservationBloquee({ email, reserveLe })) {
     return { ignore: { etat: "ignore", motif: "annule" } };
   }
   return {

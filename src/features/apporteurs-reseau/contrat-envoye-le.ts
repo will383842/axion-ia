@@ -13,9 +13,11 @@
  *
  * Lecture seule, un nombre FIXE de requêtes pour toute la liste (jamais une par ligne).
  * Aucune pièce jointe ici : la liste fermée des lecteurs des annexes le refuserait.
+ *
+ * Pas de `server-only` (2026-12-08) : le worker lit le dossier des apporteurs par
+ * `etape-apporteur-liste` (archivage des « Sans nouvelles »), et `server-only` n'y
+ * résout pas. Le module ne lit que Prisma ; aucun secret, aucune écriture.
  */
-
-import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import { PREFIXE_RAPPEL_DOSSIER } from "@/lib/commercial-application/etape-suivi-apporteur";
