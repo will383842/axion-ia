@@ -20,7 +20,7 @@ const manropeEquipe = localFont({
   adjustFontFallback: false,
 });
 
-const fraunces = localFont({
+const frauncesEquipe = localFont({
   src: [
     { path: "../../../fonts/fraunces-latin-var.woff2", weight: "100 900", style: "normal" },
     { path: "../../../fonts/fraunces-latin-var-italic.woff2", weight: "100 900", style: "italic" },
@@ -33,7 +33,7 @@ const fraunces = localFont({
 export default function EquipeLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className={`police-equipe ${manropeEquipe.variable} ${fraunces.variable}`}
+      className={`police-equipe ${manropeEquipe.variable} ${frauncesEquipe.variable}`}
       style={{ display: "contents" }}
     >
       {children}
