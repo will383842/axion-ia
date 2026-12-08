@@ -108,7 +108,9 @@ test.describe("12 · menu latéral : entrée « Visibilité »", () => {
     await lien.click();
     await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText("Visibilité");
     // Fil d'Ariane : Console › Visibilité.
-    await expect(page.getByRole("navigation", { name: /fil d'ariane|breadcrumb/i })).toContainText(
+    // Le layout de `content-gen` porte son propre bandeau « Fil d'ariane du générateur de contenus » :
+    // on vise le fil d'Ariane de la page par son nom exact.
+    await expect(page.getByRole("navigation", { name: "Fil d'Ariane", exact: true })).toContainText(
       /Console.*Visibilité/s,
     );
   });
