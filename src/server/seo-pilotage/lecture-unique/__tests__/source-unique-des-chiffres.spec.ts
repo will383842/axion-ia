@@ -77,6 +77,21 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: [],
   },
   {
+    // V2-4 (plan K) : l'inventaire des adresses connues. Les modules canoniques (K6 : `inventaire.ts`) ne
+    // sont pas encore là : la liste est vide, donc AUCUN fichier ne peut compter l'inventaire.
+    nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
+    re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
+    re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
+    canoniques: [],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
