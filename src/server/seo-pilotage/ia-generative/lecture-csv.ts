@@ -144,7 +144,7 @@ function detecterSeparateur(texte: string): string {
 export function lireNombre(brut: string | undefined): number | null {
   const s = (brut ?? "").replace(/[\s  ]/g, "");
   if (!/^\d[\d.,]*$/.test(s) || s.length > 20) return null;
-  const separateurs = s.match(/[.,]/g) ?? [];
+  const separateurs: string[] = s.match(/[.,]/g) ?? [];
   let entier = s;
   let decimale = "";
   if (separateurs.length > 0) {
