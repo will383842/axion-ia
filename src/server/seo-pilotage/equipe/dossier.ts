@@ -9,6 +9,7 @@ import type { PrismaClient } from "../../../../prisma/generated/client";
 import { filtrerDonneesPersonnelles } from "../donnees/personnel";
 import { ajouterJours, enDate, enJour } from "../ingestion/dates";
 import { buildStub } from "../interrupteur";
+import { lireClicsGoogleParChemin } from "../lecture-unique/clics-google";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import {
   CLE_FICHE_MENSUELLE,
@@ -197,20 +198,14 @@ export async function construireDossier(
       return l.map((x) => ({ statut: x.statut, jours: x._count._all }));
     }),
     lire(async () => {
-      const l = await prisma.gscPageJour.groupBy({
-        by: ["chemin"],
-        where: { typeRecherche: "web", date: dates },
-        _sum: { clics: true, impressions: true, positionSum: true },
-      });
+      const l = await lireClicsGoogleParChemin(prisma, { debut: dates.gte, fin: dates.lte });
       const triees = l
         .map((x) => ({
           chemin: x.chemin,
-          clics: x._sum.clics ?? 0,
-          impressions: x._sum.impressions ?? 0,
+          clics: x.clics,
+          impressions: x.impressions,
           position:
-            (x._sum.impressions ?? 0) > 0
-              ? Math.round(((x._sum.positionSum ?? 0) / (x._sum.impressions ?? 1)) * 10) / 10
-              : null,
+            x.impressions > 0 ? Math.round((x.positionSum / x.impressions) * 10) / 10 : null,
         }))
         .filter((x) => !RE_E.test(x.chemin))
         .sort((a, b) => b.impressions - a.impressions);

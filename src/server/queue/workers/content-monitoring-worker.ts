@@ -64,6 +64,10 @@ import { verifierCoupeCircuitPorte } from "@/server/content-gen/porte-qualite-co
 import { ssrfSafeFetch } from "@/lib/ssrf-safe-fetch";
 import { redis as sharedRedis } from "@/lib/redis";
 import {
+  lireClicsGoogleParChemin,
+  lireJoursCouvertsGoogle,
+} from "@/server/seo-pilotage/lecture-unique/clics-google";
+import {
   ANTI_REPETITION_SECONDES,
   detecterIndexationStagnante,
 } from "@/server/content-gen/monitoring/indexation-stagnante";
@@ -234,24 +238,11 @@ async function checkIndexationStagnant(): Promise<void> {
       });
     },
     lireJoursCouverts: async (depuis) => {
-      const jours = await prisma.gscPageJour.groupBy({
-        by: ["date"],
-        where: { date: { gte: depuis }, typeRecherche: "web" },
-      });
-      return jours.length;
+      return lireJoursCouvertsGoogle(prisma, { debut: depuis });
     },
     lireMesures: async (chemins, depuis) => {
-      const rows = await prisma.gscPageJour.groupBy({
-        by: ["chemin"],
-        where: { date: { gte: depuis }, typeRecherche: "web", chemin: { in: chemins } },
-        _sum: { impressions: true, clics: true },
-      });
-      return new Map(
-        rows.map((r) => [
-          r.chemin,
-          { impressions: r._sum.impressions ?? 0, clics: r._sum.clics ?? 0 },
-        ]),
-      );
+      const rows = await lireClicsGoogleParChemin(prisma, { debut: depuis, chemins });
+      return new Map(rows.map((r) => [r.chemin, { impressions: r.impressions, clics: r.clics }]));
     },
     reserverAlerte: async (slug) =>
       (await sharedRedis.set(
