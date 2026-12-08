@@ -37,6 +37,7 @@ import { notifyApresReponse } from "@/server/notifications/apres-reponse";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
 import { enrichCalendlyEvent } from "@/server/calendly/enrich";
+import { reservationBloquee } from "@/server/calendly/emails-bloques";
 import { familleHorsClients } from "@/server/calendly/appel-apporteur";
 import { isCalendlyApiConfigured } from "@/server/calendly/api";
 import {
@@ -448,7 +449,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const echangeFormateur = !apporteur && familleConfirmee === "formateur";
   // Réservation bloquée (adresse interdite, postérieure) : annulée ou à réessayer, alerte
   // d'annulation éventuelle déjà émise. Ni CRM « booked », ni alerte « nouvelle réservation ».
-  const interdit = enriched?.ok === true && enriched.bloque === true;
+  // Enrichissement en échec : l'adresse capturée (non confirmée) ne sert qu'à NE PAS émettre
+  // l'alerte ni le CRM ; l'annulation, elle, vient plus tard du rafraîchissement.
+  let interdit = enriched?.ok === true && enriched.bloque === true;
+  if (enriched?.ok === false && notifyEmail) {
+    interdit = await reservationBloquee({ email: notifyEmail, reserveLe: new Date() });
+  }
   if (notifyEmail && !echangeFormateur && !interdit) {
     await syncCalendlyEventToCrm({
       kind: "booked",

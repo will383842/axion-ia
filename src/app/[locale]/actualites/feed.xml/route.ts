@@ -19,6 +19,7 @@
 // Fail-soft : si DB inaccessible (stub.invalid build OR P2021 bootstrap),
 // retourne XML vide valide (feed reader ignore gracieusement).
 
+import { reponseConditionnelle } from "@/lib/http/lecture-conditionnelle";
 import { prisma } from "@/lib/prisma";
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
@@ -82,7 +83,7 @@ async function fetchRecentNewsRows(locale: Locale): Promise<NewsRow[]> {
   }
 }
 
-export async function GET(_req: Request, { params }: RouteContext) {
+export async function GET(req: Request, { params }: RouteContext) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     return new Response("Unknown locale", { status: 404 });
@@ -135,8 +136,8 @@ ${items}
   </channel>
 </rss>`;
 
-  return new Response(xml, {
-    status: 200,
+  // H6 : ETag (empreinte du flux servi) → 304 sur lecture conditionnelle.
+  return reponseConditionnelle(req, xml, {
     headers: {
       "Content-Type": "application/rss+xml; charset=utf-8",
       "Cache-Control": "public, max-age=300, stale-while-revalidate=3600, stale-if-error=604800",
