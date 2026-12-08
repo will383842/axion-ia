@@ -86,3 +86,11 @@ describe("hub — vocabulaire public", () => {
     );
   });
 });
+
+describe("F2 : bandeau de recrutement du hub, texte exact de la maquette v8", () => {
+  it("« Apporteur d’affaires ? Rejoignez-nous. » et jamais « commercial »", async () => {
+    const { HUB_TYPE_BANDEAU_TEXTE } = await import("../hub-type");
+    expect(HUB_TYPE_BANDEAU_TEXTE).toBe("Apporteur d’affaires ? Rejoignez-nous.");
+    expect(HUB_TYPE_BANDEAU_TEXTE.toLowerCase()).not.toContain("commercial");
+  });
+});

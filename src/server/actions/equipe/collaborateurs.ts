@@ -27,6 +27,7 @@ import {
   idSchema,
   slugSchema,
 } from "@/lib/equipe/console/schemas";
+import { cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
@@ -588,8 +589,12 @@ export async function modifierCollaborateur(
           ancienneAdresse = actuel.slug;
         }
         // L-REG : l'ancienne ET la nouvelle région / ville (le lieu a pu changer).
+        // F2 : changement de catégorie → le hub de l'ANCIEN type est purgé aussi (le nouveau l'est par la fiche).
+        const hubAncienType =
+          actuel.category !== v.category ? await cheminsHubDeCategorie(actuel.category) : [];
         extras = [
           ...new Set([
+            ...hubAncienType,
             ...cheminsZoneCollaborateur(actuel),
             ...cheminsZoneCollaborateur({ ...lieu, afficherVille: actuel.afficherVille }),
           ]),

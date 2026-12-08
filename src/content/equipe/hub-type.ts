@@ -8,7 +8,7 @@
 /** Seul type dont le hub montre le bandeau de recrutement. */
 export const TYPE_AVEC_BANDEAU_RECRUTEMENT = "apporteur";
 
-export const HUB_TYPE_BANDEAU_TEXTE = "Vous êtes commercial ou apporteur d’affaires ?";
+export const HUB_TYPE_BANDEAU_TEXTE = "Apporteur d’affaires ? Rejoignez-nous.";
 export const HUB_TYPE_BANDEAU_LIEN = "Rejoindre l’équipe";
 export const HUB_TYPE_BANDEAU_HREF = "/fr/devenir-commercial-ia";
 
