@@ -119,7 +119,7 @@ describe("les gestes en lot", () => {
     fireEvent.change(screen.getByLabelText(/Tapez/), { target: { value: "EFFACER" } });
     expect((confirmer as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(confirmer);
-    await vi.waitFor(() => expect(effacer).toHaveBeenCalledWith([A], "test", "EFFACER"));
+    await vi.waitFor(() => expect(effacer).toHaveBeenCalledWith([A], "test", "EFFACER", undefined));
   });
 
   it("le motif « Autre » exige un détail", async () => {

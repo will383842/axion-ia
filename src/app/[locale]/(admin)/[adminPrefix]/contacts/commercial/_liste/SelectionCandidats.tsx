@@ -227,8 +227,8 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
         open={effacer}
         onOpenChange={setEffacer}
         titre={`Supprimer définitivement ${ids.length} fiche${ids.length > 1 ? "s" : ""} ?`}
-        onConfirm={async ({ motif, mot }) => {
-          const r = await bulkEffacerCandidatsAction([...ids], motif, mot);
+        onConfirm={async ({ motif, reason, mot }) => {
+          const r = await bulkEffacerCandidatsAction([...ids], motif, mot, reason || undefined);
           // Un refus qui vaut pour tout le lot (droit, mot, motif) reste dans le dialogue.
           if (
             r.details.length > 0 &&

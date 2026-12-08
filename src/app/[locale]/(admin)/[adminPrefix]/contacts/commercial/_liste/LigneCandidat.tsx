@@ -143,9 +143,6 @@ export function ligneCandidat(d: DonneesLigne): {
           type="checkbox"
           data-selection-candidat={s.id}
           aria-label={`Sélectionner ${libelle}`}
-          // Branchée par la PR 3272 (sélection en lot) : inerte d'ici là.
-          disabled
-          title="Sélection en lot bientôt disponible"
           className="size-4"
         />
       </div>,
