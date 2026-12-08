@@ -90,6 +90,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-1 : contrôle quotidien de cohérence du plan du site, À LA FIN (un ancien worker l'ignore : tâche
   // inconnue). Éteint par `SEO_COHERENCE_PLAN_ENABLED`. Aucune forme de job existante n'est modifiée.
   "coherence-plan",
+  // V2-2 : battement de cœur par tâche (alerte Telegram « sans passage depuis 2 cadences »), À LA FIN
+  // (un ancien worker l'ignore : tâche inconnue). Éteint par `SEO_BATTEMENT_ENABLED`.
+  "battement",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -147,6 +150,34 @@ function estTacheConnue(t: unknown): t is TacheSeoPilotage {
   return (TACHES_SEO_PILOTAGE as ReadonlyArray<unknown>).includes(t);
 }
 
+/** Tâche `battement` (V2-2) : alerte Telegram technique pour chaque tâche sans passage depuis 2 cadences. */
+async function tacheBattementWorker(): Promise<IssueJob> {
+  const { battementActif, tacheBattement } = await import("@/server/seo-pilotage/battement");
+  if (!battementActif()) return { issue: "saute", motif: "battement_eteint" };
+  if (buildStub()) return { issue: "saute", motif: "stub" };
+  const [{ redis }, { notify }] = await Promise.all([
+    import("@/lib/redis"),
+    import("@/server/notifications"),
+  ]);
+  const b = await tacheBattement({
+    redis: redis as unknown as Parameters<typeof tacheBattement>[0]["redis"],
+    alerter: async (a) => {
+      const r = await notify({
+        category: "MONITORING_ALERT",
+        payload: { kind: "seo_battement", details: { titre: a.titre, detail: a.detail } },
+        dedupKey: a.cle,
+      });
+      return Object.values(r.channels).includes("sent");
+    },
+  });
+  if (b.issue === "saute") return { issue: "saute", motif: b.motif };
+  // Des nombres seulement.
+  (b.enRetard > 0 ? console.warn : console.log)(
+    `[seo-pilotage-worker] battement : ${b.enRetard} tâche(s) sans passage depuis 2 cadences, ${b.envoyees} alerte(s) envoyée(s)`,
+  );
+  return { issue: "fait", tache: "battement" };
+}
+
 export async function runSeoPilotageJob(
   job: Pick<Job<SeoPilotageJobData>, "data">,
   panelGeo?: TachePanelGeoInjectee,
@@ -162,6 +193,9 @@ export async function runSeoPilotageJob(
     console.warn(`[seo-pilotage-worker] tâche inconnue ignorée : ${vue}`);
     return { issue: "ignoree" };
   }
+  // Le battement ne dépend PAS de `CONTENT_PILOTAGE_SEO` : il surveille justement les passages,
+  // et son propre interrupteur `SEO_BATTEMENT_ENABLED` est lu dans la tâche.
+  if (tache === "battement") return tacheBattementWorker();
   if (!pilotageSeoActif()) return { issue: "saute", motif: "interrupteur_eteint" };
   if (buildStub()) {
     console.log("[seo-pilotage-worker] build stub : saut.");
@@ -569,7 +603,19 @@ export function startSeoPilotageWorker(
 
   workerInstance = new Worker<SeoPilotageJobData>(
     SEO_PILOTAGE_QUEUE_NAME,
-    (j) => runSeoPilotageJob(j, panelGeo, lirePagesBing, autres),
+    async (j) => {
+      const issue = await runSeoPilotageJob(j, panelGeo, lirePagesBing, autres);
+      // V2-2 : un passage est écrit pour toute tâche connue, y compris sautée (le worker l'a bien prise).
+      if (issue.issue !== "ignoree" && j.data?.tache !== "battement") {
+        const { battementActif, enregistrerPassage } =
+          await import("@/server/seo-pilotage/battement");
+        if (battementActif()) {
+          const { redis } = await import("@/lib/redis");
+          await enregistrerPassage(redis, String(j.data.tache));
+        }
+      }
+      return issue;
+    },
     {
       connection: { url: redisUrl },
       // Un seul passage à la fois : l'ingestion et le rattrapage ne se chevauchent jamais.
