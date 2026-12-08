@@ -112,15 +112,38 @@ describe("listerCandidatsParOnglet", () => {
     );
   }
 
-  it("« À faire » réunit les retenus, les nouveaux et les sans nouvelles, les plus urgents d'abord", async () => {
+  it("« À faire » réunit les retenus et les nouveaux, les plus urgents d'abord, sans les « Sans nouvelles »", async () => {
     lectures([personne("a", 1), personne("b", 2), personne("c", 3), personne("d", 4)]);
     const r = await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
-    // a, b : contrat à envoyer (b plus ancien) ; d : nouveau ; c : lien depuis le 03/11 (> 14 j).
-    expect(r.items.map((i) => i.id)).toEqual(["b", "a", "d", "c"]);
-    expect(r.compteurs["a-faire"]).toBe(4);
+    // a, b : contrat à envoyer (b plus ancien) ; d : nouveau ; c : lien depuis le 03/11 (> 14 j) :
+    // « Sans nouvelles », compté dans son onglet mais plus dans « À faire ».
+    expect(r.items.map((i) => i.id)).toEqual(["b", "a", "d"]);
+    expect(r.compteurs["a-faire"]).toBe(3);
     expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
     expect(r.compteurs["sans-nouvelles"]).toBe(1);
     expect(r.compteurs["nouveaux"]).toBe(1);
+  });
+
+  it("« À faire » exclut aussi un « À noter » de 30 jours ou plus ; son onglet le compte", async () => {
+    const fait = (jourEchange: string): SuiviInvitation => ({
+      invitation: new Date("2026-09-01T10:00:00Z"),
+      relances: [],
+      echange: "reserve",
+      echangeLe: new Date(`${jourEchange}T10:00:00Z`),
+    });
+    suivis.mockResolvedValue(
+      new Map<string, SuiviInvitation>([
+        ["a", fait("2026-11-20")], // 17 j : dedans
+        ["b", fait("2026-11-07")], // 30 j : dehors
+      ]),
+    );
+    lectures([personne("a", 1), personne("b", 2)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["a"]);
+    expect(r.compteurs["a-faire"]).toBe(1);
+    expect(r.compteurs["a-noter"]).toBe(2);
+    const onglet = await listerCandidatsParOnglet({}, { onglet: "a-noter" }, MAINTENANT);
+    expect(onglet.items.map((i) => i.id).sort()).toEqual(["a", "b"]);
   });
 
   it("un onglet étape ne montre que son étape, les compteurs restent ceux des actifs", async () => {
