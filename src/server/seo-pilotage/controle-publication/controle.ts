@@ -12,6 +12,7 @@ import { HOTE_SITE } from "../citabilite/score";
 import { analyserHtml, decoderEntitesHtml, normaliserUrl, verdictPublication } from "./analyse";
 import {
   CLE_CONFIG_CONTROLE_PUBLICATION,
+  PLANS_ISR,
   PLANS_MAX_EPINGLE,
   PLANS_PAR_TYPE,
   TOUS_LES_PLANS_DE_PAGES,
@@ -75,6 +76,30 @@ async function lirePublic(url: string): Promise<ReponseLue | null> {
   }
 }
 
+/** Durée de vie du cache de lecture des plans dans le worker (un lot d'épingles lit les mêmes plans). */
+export const CACHE_PLANS_MS = 2 * 60_000;
+const cachePlans = new Map<string, { le: number; valeur: Set<string> | string[] | null }>();
+
+/** Vide le cache des plans (tests, ou lecture forcée). */
+export function viderCachePlans(): void {
+  cachePlans.clear();
+}
+
+async function lireAvecCache<T extends Set<string> | string[]>(
+  cle: string,
+  frais: boolean,
+  lecture: () => Promise<T | null>,
+): Promise<{ valeur: T | null; depuisCache: boolean }> {
+  const e = cachePlans.get(cle);
+  if (!frais && e && Date.now() - e.le < CACHE_PLANS_MS) {
+    return { valeur: e.valeur as T | null, depuisCache: true };
+  }
+  const valeur = await lecture();
+  // Une lecture ratée n'est jamais gardée : le passage suivant réessaie.
+  if (valeur !== null) cachePlans.set(cle, { le: Date.now(), valeur });
+  return { valeur, depuisCache: false };
+}
+
 /**
  * Plans de pages listés par `sitemap-index.xml` (hôte du site, hors plans d'images). `null` si l'index
  * est illisible : l'appelant traite alors le plan comme indisponible (jamais une fausse alerte).
@@ -103,34 +128,52 @@ async function plansDePagesDeLIndex(
  * Ensemble des adresses normalisées des plans donnés ; `null` si AUCUN plan n'a pu être lu.
  * FRAÎCHEUR : les plans sont servis avec `s-maxage=600, stale-while-revalidate=3600` derrière Cloudflare
  * et la publication ne les purge pas. Une requête portant un paramètre unique ne correspond à aucune entrée
- * du cache : la route (force-dynamic) répond d'après la base du moment, donc elle voit l'article publié.
+ * du cache Cloudflare : les routes `force-dynamic` (blog, actualités, connaissances, vidéos, images)
+ * répondent d'après la base du moment. ⚠️ Les plans `/sitemap/*.xml` (`qr`, `equipe`) sortent de la route
+ * de métadonnées en ISR (86 400 s) : le paramètre ne contourne PAS ce cache, ces plans peuvent être plus
+ * vieux que la publication — ils ne sont donc pas contrôlés ici (voir `PLANS_ISR`).
+ *
+ * CHARGE : l'index et chaque plan sont gardés `CACHE_PLANS_MS` dans le worker, pour qu'un lot d'épingles
+ * ne relise pas ~60 plans par adresse. `frais` = relecture forcée, sans cache.
  */
 async function lirePlans(
   paths: readonly string[],
   lire: (u: string) => Promise<ReponseLue | null>,
   cleFraicheur: string,
-): Promise<Set<string> | null> {
+  frais: boolean,
+): Promise<{ plans: Set<string> | null; depuisCache: boolean }> {
   let chemins = paths;
+  let depuisCache = false;
   if (paths.includes(TOUS_LES_PLANS_DE_PAGES)) {
-    const deIndex = await plansDePagesDeLIndex(lire, cleFraicheur);
-    if (deIndex === null) return null;
-    chemins = [...paths.filter((p) => p !== TOUS_LES_PLANS_DE_PAGES), ...deIndex];
+    const idx = await lireAvecCache<string[]>("index", frais, () =>
+      plansDePagesDeLIndex(lire, cleFraicheur),
+    );
+    if (idx.valeur === null) return { plans: null, depuisCache: false };
+    depuisCache = idx.depuisCache;
+    chemins = [...paths.filter((p) => p !== TOUS_LES_PLANS_DE_PAGES), ...idx.valeur];
   }
   const ensemble = new Set<string>();
   let lus = 0;
   for (const p of chemins) {
     const sep = p.includes("?") ? "&" : "?";
-    const r = await lire(
-      `https://${HOTE_SITE}${p}${cleFraicheur ? `${sep}${cleFraicheur.slice(1)}` : ""}`,
-    );
-    if (!r || r.statut !== 200) continue;
+    const un = await lireAvecCache<Set<string>>(`plan:${p}`, frais, async () => {
+      const r = await lire(
+        `https://${HOTE_SITE}${p}${cleFraicheur ? `${sep}${cleFraicheur.slice(1)}` : ""}`,
+      );
+      if (!r || r.statut !== 200) return null;
+      const locs = new Set<string>();
+      for (const m of r.corps.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
+        const k = normaliserUrl(decoderEntitesHtml(m[1] ?? ""));
+        if (k !== null) locs.add(k);
+      }
+      return locs;
+    });
+    if (un.valeur === null) continue;
+    if (un.depuisCache) depuisCache = true;
     lus += 1;
-    for (const m of r.corps.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
-      const k = normaliserUrl(decoderEntitesHtml(m[1] ?? ""));
-      if (k !== null) ensemble.add(k);
-    }
+    for (const k of un.valeur) ensemble.add(k);
   }
-  return lus === 0 ? null : ensemble;
+  return { plans: lus === 0 ? null : ensemble, depuisCache };
 }
 
 export interface ResultatControle {
@@ -158,13 +201,17 @@ export async function controlerPublication(
   }
   const analyse = page.statut === 200 ? analyserHtml(page.corps, page.enTeteRobots) : null;
   let dansPlan: boolean | null = null;
-  if (analyse !== null) {
-    const plans = await lirePlans(
-      PLANS_PAR_TYPE[job.type],
-      lire,
-      `?controle=${Date.now().toString(36)}`,
-    );
+  // Plans ISR (qr, equipe) : non contrôlés ici, jamais comptés « indisponibles » (choix, pas panne).
+  const planControle = !PLANS_ISR.includes(job.type);
+  if (analyse !== null && planControle) {
     const cle = normaliserUrl(job.url);
+    const fraicheur = `?controle=${Date.now().toString(36)}`;
+    let { plans, depuisCache } = await lirePlans(PLANS_PAR_TYPE[job.type], lire, fraicheur, false);
+    // Absente d'un plan LU DU CACHE : le plan a pu être gardé avant la publication → une relecture fraîche
+    // tranche (rare : seulement les vraies absences).
+    if (plans !== null && cle !== null && !plans.has(cle) && depuisCache) {
+      ({ plans } = await lirePlans(PLANS_PAR_TYPE[job.type], lire, fraicheur, true));
+    }
     dansPlan = plans === null || cle === null ? null : plans.has(cle);
   }
   const defauts = analyse
@@ -181,7 +228,7 @@ export async function controlerPublication(
     chemin,
     statut: page.statut,
     defauts: analyse === null && page.statut !== 200 ? ["statut_non_200"] : defauts,
-    planIndisponible: analyse !== null && dansPlan === null,
+    planIndisponible: analyse !== null && planControle && dansPlan === null,
   };
 }
 

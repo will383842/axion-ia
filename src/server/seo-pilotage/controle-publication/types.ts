@@ -65,5 +65,13 @@ export const PLANS_PAR_TYPE: Readonly<Record<TypePublication, readonly string[]>
   image_banque: ["/sitemaps/images-fr.xml"],
 };
 
+/**
+ * Types dont le plan sort de la route de métadonnées en ISR (`src/app/sitemap.ts`, 86 400 s) : un paramètre de
+ * requête ne contourne pas ce cache et ni la publication d'une Q/R ni celle d'une fiche d'équipe ne le revalide.
+ * Une nouvelle page y est absente jusqu'à 24 h : contrôler le plan à 60 s ferait une fausse alerte
+ * `indexable_hors_plan`. Ces types ne sont donc pas contrôlés contre leur plan (page, robots, canonique, JSON-LD le sont).
+ */
+export const PLANS_ISR: readonly TypePublication[] = ["qr", "equipe"];
+
 /** Plafond de plans lus pour le marqueur « tous les plans de pages ». */
 export const PLANS_MAX_EPINGLE = 60;
