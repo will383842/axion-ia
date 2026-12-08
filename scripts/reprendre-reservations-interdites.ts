@@ -61,18 +61,25 @@ async function main(): Promise<void> {
       }
       aInserer++;
       if (ECRIRE) {
-        await prisma.interdictionReservation.create({
-          data: { emailHash: empreinte, emailChiffre: encryptPii(adresse.toLowerCase()), motif },
-        });
+        try {
+          await prisma.interdictionReservation.create({
+            data: { emailHash: empreinte, emailChiffre: encryptPii(adresse.toLowerCase()), motif },
+          });
+        } catch (err) {
+          // Index unique partiel : une interdiction active est apparue entre la lecture et l'écriture.
+          if ((err as { code?: string } | null)?.code !== "P2002") throw err;
+          aInserer--;
+          doublons++;
+        }
       }
     }
   } finally {
+    console.log(
+      `[reprise-interdictions] reçues=${brutes.length} invalides=${invalides} déjà actives/doublons=${doublons} ` +
+        `${ECRIRE ? "insérées" : "à insérer"}=${aInserer}`,
+    );
     await prisma.$disconnect();
   }
-  console.log(
-    `[reprise-interdictions] reçues=${brutes.length} invalides=${invalides} déjà actives/doublons=${doublons} ` +
-      `${ECRIRE ? "insérées" : "à insérer"}=${aInserer}`,
-  );
 }
 
 main().catch((e: unknown) => {

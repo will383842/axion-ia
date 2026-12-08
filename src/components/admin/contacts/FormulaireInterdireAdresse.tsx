@@ -64,6 +64,7 @@ export function FormulaireInterdireAdresse(): React.ReactElement {
         onChange={(e) => setMotif(e.target.value)}
         required
       />
+      <p className="admin-help">Ne recopiez pas d&apos;adresse dans le motif.</p>
       {erreur ? (
         <p role="alert" className="admin-error">
           {erreur}

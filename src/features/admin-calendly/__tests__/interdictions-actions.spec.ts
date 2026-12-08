@@ -142,6 +142,29 @@ describe("interdireAdresseAction", () => {
     expect(table).toHaveLength(1);
   });
 
+  it("course : create lève P2002 → « déjà interdite », aucune entrée au journal", async () => {
+    const { prisma } = await import("@/lib/prisma");
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    const crea = vi
+      .spyOn(prisma.interdictionReservation, "create")
+      .mockRejectedValueOnce({ code: "P2002" });
+    const r = await interdireAdresseAction(ADRESSE, "motif valable");
+    expect(crea).toHaveBeenCalledTimes(1);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain("déjà interdite");
+    expect(journal).toHaveLength(0);
+  });
+
+  it("journal : toute adresse recopiée dans le motif est masquée, la base garde le motif saisi", async () => {
+    const { interdireAdresseAction } = await import("../interdictions-actions");
+    const recopie = "voir " + "autre.test@example.com" + " svp";
+    await interdireAdresseAction(ADRESSE, recopie);
+    expect(table[0]!.motif).toBe(recopie);
+    const brut = JSON.stringify(journal);
+    expect(brut).not.toContain("example.com");
+    expect(brut).toContain("voir [adresse] svp");
+  });
+
   it("journalise sans l'adresse (identifiant et motif seulement)", async () => {
     const { interdireAdresseAction } = await import("../interdictions-actions");
     await interdireAdresseAction(ADRESSE, "motif valable");

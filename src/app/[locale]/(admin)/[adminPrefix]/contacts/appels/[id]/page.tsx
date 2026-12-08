@@ -223,15 +223,15 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
       />
 
       {interdiction.interdit ? (
-        <p className="mt-[var(--space-admin-4)]">
+        <div className="mt-[var(--space-admin-4)]">
           <AdminBadge tone="destructive">
             Adresse interdite depuis le {formatDateFr(interdiction.depuis)}
           </AdminBadge>
-        </p>
+        </div>
       ) : event.inviteeEmail && peutInterdire ? (
-        <p className="mt-[var(--space-admin-4)]">
+        <div className="mt-[var(--space-admin-4)]">
           <BoutonInterdireAdresse adresse={event.inviteeEmail} />
-        </p>
+        </div>
       ) : null}
 
       {/* Explique pourquoi la fiche arrive vide, plutôt que de laisser croire

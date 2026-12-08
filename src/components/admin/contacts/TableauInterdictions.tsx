@@ -86,6 +86,7 @@ export function TableauInterdictions({
           : {})}
       />
       <DialogueMotif
+        key={aLever?.id ?? "aucun"}
         ouvert={aLever !== null}
         onFermer={() => setALever(null)}
         titre="Lever l'interdiction"

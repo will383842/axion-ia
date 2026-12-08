@@ -79,6 +79,9 @@ export function DialogueMotif({
         onChange={(e) => setMotif(e.target.value)}
         aria-required="true"
       />
+      <p className="admin-help" id="dialogue-motif-aide">
+        Ne recopiez pas d&apos;adresse dans le motif.
+      </p>
       {erreur ? (
         <p role="alert" className="admin-error">
           {erreur}

@@ -29,6 +29,11 @@ import {
 const MOTIF_MIN = 3;
 const MOTIF_MAX = 500;
 
+/** Le journal ne porte jamais d'adresse : celles recopiées dans un motif y sont masquées. */
+function masquerAdressesDuMotif(motif: string): string {
+  return motif.replace(/[^\s@]+@[^\s@]+/g, "[adresse]");
+}
+
 const MSG_ECRITURE =
   "Droits insuffisants : seuls les administrateurs peuvent interdire une adresse.";
 const MSG_LECTURE = "Droits insuffisants pour consulter les adresses interdites.";
@@ -94,7 +99,7 @@ export async function interdireAdresseAction(
       action: "calendly.interdiction.creer",
       targetType: "interdiction_reservation",
       targetId: ligne.id,
-      changes: { motif: m.data },
+      changes: { motif: masquerAdressesDuMotif(m.data) },
       session: { userId: s.userId },
     });
     revalider();
@@ -132,7 +137,7 @@ export async function leverInterdictionAction(
       action: "calendly.interdiction.lever",
       targetType: "interdiction_reservation",
       targetId: id,
-      changes: { motifLevee: m.data },
+      changes: { motifLevee: masquerAdressesDuMotif(m.data) },
       session: { userId: s.userId },
     });
     revalider();
