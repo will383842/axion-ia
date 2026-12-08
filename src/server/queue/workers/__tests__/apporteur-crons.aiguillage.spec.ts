@@ -142,28 +142,42 @@ describe("🔴 l'archivage des « Sans nouvelles » (2026-12-08)", () => {
     d.invitations.mockClear();
   });
 
-  it("`relance-invitation` range les « Sans nouvelles » en écrivant, AVANT les rappels", async () => {
+  it("`reseau-quotidien` range les « Sans nouvelles » en écrivant, AVANT le réseau", async () => {
     const ordre: string[] = [];
     d.sansNouvelles.mockImplementation(async () => {
       ordre.push("archivage");
       return { personnesExaminees: 0, personnesArchivees: 0, archivees: 0, abandonnees: 0 };
     });
-    d.relances.mockImplementation(async () => {
-      ordre.push("rappels");
-      return { personnes: 0, envoyees: { j3: 0, j7: 0 }, ecartees: {} };
+    d.quotidien.mockImplementation(async () => {
+      ordre.push("reseau");
+      return { autofacturesEmises: 0, erreurs: 0 };
     });
-    await processeur()({ name: "relance-invitation", data: { type: "relance-invitation" } });
+    await processeur()({ name: "reseau-quotidien", data: { type: "reseau-quotidien" } });
     expect(d.sansNouvelles).toHaveBeenCalledWith({ appliquer: true });
-    expect(ordre).toEqual(["archivage", "rappels"]);
+    expect(ordre).toEqual(["archivage", "reseau"]);
   });
 
-  it("une panne de l'archivage n'empêche pas les rappels", async () => {
+  it("une panne de l'archivage n'empêche pas le passage du réseau", async () => {
     d.sansNouvelles.mockRejectedValue(new Error("base lente"));
-    d.relances.mockClear();
+    d.quotidien.mockClear();
     await expect(
-      processeur()({ name: "relance-invitation", data: { type: "relance-invitation" } }),
+      processeur()({ name: "reseau-quotidien", data: { type: "reseau-quotidien" } }),
     ).resolves.toBeUndefined();
-    expect(d.relances).toHaveBeenCalledTimes(1);
+    expect(d.quotidien).toHaveBeenCalledTimes(1);
+  });
+
+  it("`relance-invitation` ne range plus rien : il n'est plus au programme", async () => {
+    await processeur()({ name: "relance-invitation", data: { type: "relance-invitation" } });
+    expect(d.sansNouvelles).not.toHaveBeenCalled();
+  });
+
+  it("le job qui déclenche l'archivage figure dans le `programme` de queues.ts", () => {
+    const queues = readFileSync(join(process.cwd(), "src/server/queue/queues.ts"), "utf8");
+    const debut = queues.indexOf("const programme: Array<{");
+    const fin = queues.indexOf("const wanted = new Set(programme", debut);
+    expect(debut).toBeGreaterThan(0);
+    expect(fin).toBeGreaterThan(debut);
+    expect(queues.slice(debut, fin)).toMatch(/type: "reseau-quotidien" as const/);
   });
 
   it("`invitation-auto` rouvre les « Sans nouvelles » qui se sont manifestés, et n'en range aucun", async () => {

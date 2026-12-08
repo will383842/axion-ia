@@ -71,7 +71,10 @@ export interface BilanRetourSansNouvelles {
   readonly ecrit: boolean;
 }
 
-type Client = Pick<Prisma.TransactionClient, "submission" | "apporteurReseau" | "calendlyEvent">;
+type Client = Pick<
+  Prisma.TransactionClient,
+  "submission" | "apporteurReseau" | "calendlyEvent" | "submissionInboundReply"
+>;
 
 const cle = (l: { id: string; contactEmailHash: string | null }) =>
   l.contactEmailHash ?? `id:${l.id}`;
@@ -140,15 +143,28 @@ async function lignesARanger(
     },
   });
   if (dossiers > 0) return null;
-  // Un échange à venir (non annulé).
+  // Un échange à venir (non annulé), sur TOUTES les lignes de l'empreinte : une sœur
+  // déjà rangée à la main peut porter l'échange.
+  const toutesLesLignes = lues.map((l) => l.id);
   const aVenir = await client.calendlyEvent.count({
     where: {
-      linkedSubmissionId: { in: [...p.ids] },
+      linkedSubmissionId: { in: toutesLesLignes },
       status: { not: "canceled" },
       startTime: { gt: p.maintenant },
     },
   });
   if (aVenir > 0) return null;
+  // Une réponse humaine de moins de 30 jours. Lecture SANS repli (`lireSuiviInvitationListe`
+  // avale cette erreur) : si elle échoue, l'erreur remonte, la transaction est défaite et
+  // personne n'est archivé sur une lecture manquante.
+  const reponses = await client.submissionInboundReply.count({
+    where: {
+      submissionId: { in: toutesLesLignes },
+      auto: false,
+      receivedAt: { gt: new Date(p.maintenant.getTime() - 30 * JOUR_MS) },
+    },
+  });
+  if (reponses > 0) return null;
   return actives;
 }
 
@@ -222,17 +238,26 @@ export async function archiverSansNouvelles(opts: {
       if (!aRanger) return null;
       const ecrites: LigneLue[] = [];
       for (const l of aRanger) {
-        const details = {
-          ...detailsDe(l.details),
+        // 🔑 Fusion EN BASE : `details` n'est jamais relu puis réécrit en entier, une clé
+        // posée entre-temps (webhook, geste de Will) survit. Mêmes gardes qu'avant, plus
+        // le statut lu : la marque « statut d'avant » doit rester exacte.
+        const marques = JSON.stringify({
           [MARQUE_ARCHIVAGE_AUTO]: maintenant.toISOString(),
           [MARQUE_ARCHIVAGE_AUTO_MOTIF]: MOTIF,
           [MARQUE_ARCHIVAGE_AUTO_STATUT]: l.status,
-        } as Prisma.InputJsonObject;
-        const r = await tx.submission.updateMany({
-          where: { id: l.id, archivedAt: null, deletedAt: null },
-          data: { status: "archived", archivedAt: maintenant, needsAttention: false, details },
         });
-        if (r.count === 0) continue;
+        const touchees = await tx.$executeRaw`
+          UPDATE "submissions"
+             SET "status" = 'archived'::"SubmissionStatus",
+                 "archived_at" = ${maintenant},
+                 "needs_attention" = false,
+                 "updated_at" = now(),
+                 "details" = COALESCE("details", '{}'::jsonb) || ${marques}::jsonb
+           WHERE "id" = ${l.id}::uuid
+             AND "archived_at" IS NULL
+             AND "deleted_at" IS NULL
+             AND "status" = ${l.status}::"SubmissionStatus"`;
+        if (touchees === 0) continue;
         await tx.activityLog.create({
           data: {
             adminUserId: null,
@@ -354,7 +379,8 @@ export async function rouvrirSansNouvelles(opts: {
       { suivi, dossier: dossiers.get(recente.id) ?? null, sansSuite: false },
       maintenant,
     );
-    // La marque la plus récente de la personne : un signe plus ancien est déjà connu.
+    // La marque la plus ANCIENNE de la personne (`Math.min`) : tout signe postérieur à la première
+    // ligne rangée compte, et un signe plus ancien qu'elle est déjà connu.
     const marque = new Date(
       Math.min(
         ...(parPersonne.get(cle(recente)) as LigneLue[]).map((l) =>
@@ -382,27 +408,27 @@ export async function rouvrirSansNouvelles(opts: {
           select: { details: true, archivedAt: true, deletedAt: true, status: true },
         });
         if (!fraiche || !rangeeParLePassage(fraiche)) return false;
-        const {
-          [MARQUE_ARCHIVAGE_AUTO]: _date,
-          [MARQUE_ARCHIVAGE_AUTO_MOTIF]: _motif,
-          [MARQUE_ARCHIVAGE_AUTO_STATUT]: statutAvant,
-          ...reste
-        } = detailsDe(fraiche.details);
+        const statutAvant = detailsDe(fraiche.details)[MARQUE_ARCHIVAGE_AUTO_STATUT];
         const statut =
           typeof statutAvant === "string" && STATUTS_ACTIFS.has(statutAvant)
             ? statutAvant
             : "in_progress";
-        // 🔑 Conditionnée à l'archivage QUE CE PASSAGE a posé : une fiche ré-archivée
-        // à la main entre-temps n'est pas touchée.
-        const r = await tx.submission.updateMany({
-          where: { id: l.id, archivedAt: fraiche.archivedAt, status: "archived" },
-          data: {
-            status: statut as SubmissionStatus,
-            archivedAt: null,
-            details: reste as Prisma.InputJsonObject,
-          },
-        });
-        if (r.count === 0) return false;
+        // 🔑 Retrait des trois marques EN BASE (`details - clé`), jamais une réécriture
+        // entière. Conditionnée à l'archivage QUE CE PASSAGE a posé : une fiche
+        // ré-archivée à la main entre-temps n'est pas touchée.
+        const touchees = await tx.$executeRaw`
+          UPDATE "submissions"
+             SET "status" = ${statut}::"SubmissionStatus",
+                 "archived_at" = NULL,
+                 "updated_at" = now(),
+                 "details" = "details" - ${MARQUE_ARCHIVAGE_AUTO}::text
+                                        - ${MARQUE_ARCHIVAGE_AUTO_MOTIF}::text
+                                        - ${MARQUE_ARCHIVAGE_AUTO_STATUT}::text
+           WHERE "id" = ${l.id}::uuid
+             AND "archived_at" = ${fraiche.archivedAt as Date}
+             AND "status" = 'archived'::"SubmissionStatus"
+             AND "deleted_at" IS NULL`;
+        if (touchees === 0) return false;
         await tx.activityLog.create({
           data: {
             adminUserId: null,

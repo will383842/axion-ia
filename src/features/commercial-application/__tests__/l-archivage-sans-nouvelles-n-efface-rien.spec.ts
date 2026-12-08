@@ -38,6 +38,11 @@ const db = vi.hoisted(() => ({
   suivis: new Map<string, Record<string, unknown>>(),
   suivisErreur: null as Error | null,
   updateManyZero: false,
+  /** Réponses entrantes humaines/auto : { submissionId, receivedAt, auto }. */
+  reponses: [] as Array<{ submissionId: string; receivedAt: Date; auto: boolean }>,
+  reponsesErreur: null as Error | null,
+  /** Écritures SQL brutes reçues (texte joint par « ? »). */
+  sql: [] as string[],
   effacements: vi.fn(),
 }));
 
@@ -92,22 +97,6 @@ vi.mock("@/lib/prisma", () => {
       const l = db.lignes.find((x) => x.id === where.id);
       return l ? copie(l) : null;
     }),
-    updateMany: vi.fn(async ({ where, data }: { where: Record<string, any>; data: object }) => {
-      if (db.updateManyZero) return { count: 0 };
-      const l = db.lignes.find(
-        (x) =>
-          x.id === where["id"] &&
-          (where["archivedAt"] === undefined ||
-            (where["archivedAt"] === null
-              ? x.archivedAt === null
-              : x.archivedAt?.getTime() === (where["archivedAt"] as Date).getTime())) &&
-          (where["deletedAt"] === undefined || x.deletedAt === null) &&
-          (where["status"] === undefined || x.status === where["status"]),
-      );
-      if (!l) return { count: 0 };
-      Object.assign(l, data);
-      return { count: 1 };
-    }),
     delete: db.effacements,
     deleteMany: db.effacements,
   };
@@ -146,7 +135,69 @@ vi.mock("@/lib/prisma", () => {
         ).length,
     ),
   };
-  const client = { submission, activityLog, apporteurReseau, calendlyEvent };
+  const submissionInboundReply = {
+    count: vi.fn(
+      async ({
+        where,
+      }: {
+        where: { submissionId: { in: string[] }; auto: boolean; receivedAt: { gt: Date } };
+      }) => {
+        if (db.reponsesErreur) throw db.reponsesErreur;
+        return db.reponses.filter(
+          (r) =>
+            dans(r.submissionId, where.submissionId) &&
+            r.auto === where.auto &&
+            r.receivedAt > where.receivedAt.gt,
+        ).length;
+      },
+    ),
+  };
+  // `UPDATE` brut : `details` est fusionné / amputé EN BASE, jamais réécrit en entier.
+  const $executeRaw = vi.fn(async (strings: TemplateStringsArray, ...v: any[]) => {
+    const sql = strings.join("?");
+    db.sql.push(sql);
+    if (db.updateManyZero) return 0;
+    if (sql.includes('"archived_at" IS NULL')) {
+      const [maintenant, marques, id, statutAvant] = v as [Date, string, string, string];
+      const l = db.lignes.find(
+        (x) =>
+          x.id === id && x.archivedAt === null && x.deletedAt === null && x.status === statutAvant,
+      );
+      if (!l) return 0;
+      Object.assign(l, {
+        status: "archived",
+        archivedAt: maintenant,
+        needsAttention: false,
+        details: { ...l.details, ...JSON.parse(marques) },
+      });
+      return 1;
+    }
+    const [statut, cleA, cleM, cleS, id, archivedAt] = v as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      Date,
+    ];
+    const l = db.lignes.find(
+      (x) =>
+        x.id === id && x.status === "archived" && x.archivedAt?.getTime() === archivedAt.getTime(),
+    );
+    if (!l) return 0;
+    const details = { ...l.details };
+    for (const k of [cleA, cleM, cleS]) delete details[k];
+    Object.assign(l, { status: statut, archivedAt: null, details });
+    return 1;
+  });
+  const client = {
+    submission,
+    activityLog,
+    apporteurReseau,
+    calendlyEvent,
+    submissionInboundReply,
+    $executeRaw,
+  };
   return {
     prisma: { ...client, $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(client)) },
   };
@@ -209,6 +260,9 @@ beforeEach(() => {
   db.suivis = new Map();
   db.suivisErreur = null;
   db.updateManyZero = false;
+  db.reponses = [];
+  db.reponsesErreur = null;
+  db.sql = [];
   db.effacements.mockClear();
 });
 
@@ -331,7 +385,7 @@ describe("l'archivage des « Sans nouvelles » n'efface rien", () => {
     expect(db.journal).toHaveLength(0);
   });
 
-  it("un updateMany à 0 ligne n'est ni compté, ni journalisé, ni suivi de relances annulées", async () => {
+  it("une écriture à 0 ligne n'est ni compté, ni journalisé, ni suivi de relances annulées", async () => {
     db.lignes = [ligne("a", "h1")];
     db.suivis.set("a", suiviLien(40));
     db.updateManyZero = true;
@@ -349,6 +403,89 @@ describe("l'archivage des « Sans nouvelles » n'efface rien", () => {
     const r = await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
     expect(r.archivees).toBe(1);
     expect(lire("a").status).toBe("archived");
+  });
+
+  it("une personne qui a répondu il y a moins de 30 jours n'est pas archivée", async () => {
+    db.lignes = [ligne("a", "h1")];
+    db.suivis.set("a", suiviLien(40));
+    db.reponses = [{ submissionId: "a", receivedAt: jours(5), auto: false }];
+    const r = await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
+    expect(r).toMatchObject({ archivees: 0, abandonnees: 1 });
+    expect(lire("a").archivedAt).toBeNull();
+    expect(db.journal).toHaveLength(0);
+  });
+
+  it("une réponse automatique ou ancienne de plus de 30 jours ne retient pas", async () => {
+    db.lignes = [ligne("a", "h1"), ligne("b", "h2")];
+    db.suivis.set("a", suiviLien(60));
+    db.suivis.set("b", suiviLien(60));
+    db.reponses = [
+      { submissionId: "a", receivedAt: jours(5), auto: true },
+      { submissionId: "b", receivedAt: jours(40), auto: false },
+    ];
+    const r = await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
+    expect(r.archivees).toBe(2);
+  });
+
+  it("une réponse reçue sur la ligne SŒUR (déjà rangée à la main) retient aussi la personne", async () => {
+    db.lignes = [
+      ligne("a", "h1"),
+      ligne("a-sœur", "h1", { archivedAt: jours(5), status: "archived" }),
+    ];
+    db.suivis.set("a", suiviLien(40));
+    db.reponses = [{ submissionId: "a-sœur", receivedAt: jours(3), auto: false }];
+    const r = await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
+    expect(r.archivees).toBe(0);
+    expect(lire("a").archivedAt).toBeNull();
+  });
+
+  it("la lecture des réponses en échec : l'erreur remonte, rien n'est écrit", async () => {
+    db.lignes = [ligne("a", "h1")];
+    db.suivis.set("a", suiviLien(40));
+    db.reponsesErreur = new Error("table des réponses illisible");
+    await expect(
+      archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT }),
+    ).rejects.toThrow("table des réponses illisible");
+    expect(lire("a").archivedAt).toBeNull();
+    expect(db.sql).toHaveLength(0);
+    expect(db.journal).toHaveLength(0);
+  });
+
+  it("un échange à venir sur une ligne SŒUR déjà rangée retient la personne", async () => {
+    db.lignes = [
+      ligne("a", "h1"),
+      ligne("a-sœur", "h1", { archivedAt: jours(5), status: "archived" }),
+    ];
+    db.suivis.set("a", suiviLien(40));
+    db.evenements = [{ linkedSubmissionId: "a-sœur", status: "active", startTime: jours(-2) }];
+    const r = await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
+    expect(r).toMatchObject({ archivees: 0, abandonnees: 1 });
+    expect(lire("a").archivedAt).toBeNull();
+  });
+
+  it("`details` s'écrit par fusion SQL : une clé posée entre la lecture et l'écriture survit", async () => {
+    db.lignes = [ligne("a", "h1")];
+    db.suivis.set("a", suiviLien(40));
+    // posée APRÈS la lecture du début du passage : seule une fusion en base la garde
+    const { prisma } = await import("@/lib/prisma");
+    const vrai = prisma.$transaction;
+    vi.spyOn(prisma, "$transaction").mockImplementation(((fn: any) => {
+      lire("a").details["poseeEntreTemps"] = "oui";
+      return vrai.call(prisma, fn);
+    }) as any);
+    await archiverSansNouvelles({ appliquer: true, maintenant: MAINTENANT });
+    expect(lire("a").details["poseeEntreTemps"]).toBe("oui");
+    expect(lire("a").details[MARQUE_ARCHIVAGE_AUTO]).toBe(MAINTENANT.toISOString());
+    expect(db.sql).toHaveLength(1);
+    expect(db.sql[0]).toContain("COALESCE");
+    expect(db.sql[0]).toContain('"archived_at" IS NULL');
+    expect(db.sql[0]).toContain('"deleted_at" IS NULL');
+    vi.restoreAllMocks();
+  });
+
+  it("aucune écriture ne passe par `updateMany` sur `details`", () => {
+    const src = readFileSync(join(__dirname, "..", "archivage-sans-nouvelles.ts"), "utf8");
+    expect(src).not.toMatch(/submission\.updateMany/);
   });
 
   it("aucun `.delete(` dans le module", () => {

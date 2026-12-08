@@ -81,6 +81,9 @@ export const MOTIF_RELANCES: Readonly<Record<MotifArchivageAuto, string>> = {
   "sans-nouvelles": "Envoi annulé : sans nouvelles depuis 30 jours, la fiche est archivée.",
 };
 
+/** Une marque « sans-nouvelles » (désarchivage manuel) ne protège pas d'un contrat contresigné / non retenu. */
+const OPTS_CONTRAT = { ignorerSansNouvelles: true } as const;
+
 const cle = (l: { id: string; contactEmailHash: string | null }) =>
   l.contactEmailHash ?? `id:${l.id}`;
 
@@ -252,7 +255,7 @@ export async function archiverApporteursTermines(opts: {
   for (const l of lignes) {
     const motif = motifPar.get(cle(l));
     if (!motif) continue;
-    if (!doitArchiverAutomatiquement(l)) {
+    if (!doitArchiverAutomatiquement(l, OPTS_CONTRAT)) {
       const d = l.details as Record<string, unknown> | null;
       if (
         l.archivedAt === null &&
@@ -274,7 +277,7 @@ export async function archiverApporteursTermines(opts: {
         where: { id: l.id },
         select: { details: true, archivedAt: true, deletedAt: true, status: true },
       });
-      if (!fraiche || !doitArchiverAutomatiquement(fraiche)) return false;
+      if (!fraiche || !doitArchiverAutomatiquement(fraiche, OPTS_CONTRAT)) return false;
       const details = {
         ...(fraiche.details as Record<string, unknown>),
         [MARQUE_ARCHIVAGE_AUTO]: maintenant.toISOString(),

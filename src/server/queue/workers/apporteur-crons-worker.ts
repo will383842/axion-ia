@@ -21,8 +21,8 @@
  *     Il RETIRE aussi (2026-12-08) les « Sans nouvelles » à 30 jours, et les
  *     RÉOUVRE dès que la personne se manifeste
  *     (`features/commercial-application/archivage-sans-nouvelles.ts`). Le rangement
- *     court avant les rappels, au passage `relance-invitation` (08:00 UTC) ; le
- *     retour, au passage de 5 minutes.
+ *     court au passage `reseau-quotidien` (07:00 UTC), avant le réseau ; le retour,
+ *     au passage de 5 minutes.
  *   · `emails-zoho-envoyes` (toutes les 15 minutes, décalé, 2026-12) — relève le dossier « Envoyés »
  *     de Zoho : un e-mail écrit à la main à une personne connue apparaît dans l'historique de sa
  *     fiche (`features/admin-emails/zoho-envoyes/passage.ts`). ÉTEINT par défaut (`ZOHO_ENVOYES_SYNC`).
@@ -104,6 +104,9 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     return;
   }
   if (job.name === "reseau-quotidien" || job.data?.type === "reseau-quotidien") {
+    // Le rangement des « Sans nouvelles » court ici : `relance-invitation` n'est plus
+    // au programme depuis le 26/10. Sa panne n'empêche pas le reste du passage.
+    await passerArchivageSansNouvelles(job);
     await passerReseau();
     return;
   }
@@ -119,9 +122,6 @@ async function processJob(job: Job<ApporteurCronJobData>): Promise<void> {
     await passerReponses();
     return;
   }
-  // Les « Sans nouvelles » de 30 jours sont rangés AVANT les rappels : une fiche rangée
-  // n'en reçoit plus. Une panne ici n'empêche pas les rappels.
-  await passerArchivageSansNouvelles(job);
   // Import PARESSEUX : le passage tire `queues.ts`, importé par toute Server
   // Action — chargé à l'exécution, ce coût n'existe que dans le worker.
   const { passerRelancesInvitation } =
