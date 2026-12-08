@@ -38,6 +38,7 @@ function prisma() {
       return {};
     }),
     update: vi.fn(),
+    groupBy: vi.fn(async () => []),
     updateMany: vi.fn(async () => ({})),
   };
   return {

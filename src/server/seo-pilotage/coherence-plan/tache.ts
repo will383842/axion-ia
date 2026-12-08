@@ -410,7 +410,10 @@ export async function tacheCoherencePlan(deps: DepsCoherence): Promise<IssueCohe
   if (suivreEmpreintes && releves.length > 0) {
     try {
       const b = await appliquerReleves(
-        { seoPageEmpreinte: deps.prisma.seoPageEmpreinte! },
+        {
+          seoPageEmpreinte: deps.prisma.seoPageEmpreinte!,
+          contentGenConfig: deps.prisma.contentGenConfig,
+        },
         releves,
         {
           jour: new Date(`${jour}T00:00:00.000Z`),

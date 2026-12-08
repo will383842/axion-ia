@@ -6,10 +6,11 @@
  *  - AMORÇAGE (page jamais vue) : `modifieeLe` = `<lastmod>` déjà annoncé par le plan s'il est passé, sinon
  *    aujourd'hui 00:00 (jour de Paris). JAMAIS `now` à la seconde. `origineDate = amorcage`.
  *  - Empreinte différente ⇒ `empreinteCandidate` + `candidateLe`, RIEN d'autre. Elle est CONFIRMÉE à un relevé
- *    d'un autre jour si la même nouvelle empreinte revient : `empreinte` remplacée, `modifieeLe = candidateLe`,
+ *    d'un autre jour si la même nouvelle empreinte revient : `empreinte` remplacée, `modifieeLe = candidateLe` (l'HORODATAGE du premier relevé, à la seconde — pas le début du jour : le plan dit « jour du premier relevé », la précision est volontaire et évite les lots « même seconde »),
  *    `origineDate = empreinte`. Une page qui oscille (A/B/A : bloc tournant oublié) n'est jamais datée.
- *  - GARDE GABARIT : si plus de 20 % des pages d'un sous-plan (et au moins 30) ou plus de 300 pages en tout
- *    confirment un changement le même passage, on remplace les empreintes SANS toucher `modifieeLe` et on
+ *  - GARDE GABARIT, comptée PAR JOUR (le contrôle V2-1 tourne en plusieurs passages par nuit) : si plus de
+ *    20 % des pages d'un sous-plan (et au moins 30) ou plus de 300 pages en tout confirment un changement
+ *    le même JOUR (cumul des passages, relu dans `ContentGenConfig` « seo-empreintes-jour »), on remplace les empreintes SANS toucher `modifieeLe` et on
  *    le signale une fois (« changement de gabarit ignoré : N pages »).
  *  - `verifieeLe` : `updateMany` par lots de 500.
  *
@@ -49,7 +50,41 @@ export interface BilanSuivi {
 }
 export type IssueSuivi = BilanSuivi | { readonly issue: "saute"; readonly motif: string };
 
-type PrismaEmpreintes = Pick<PrismaClient, "seoPageEmpreinte">;
+/** `contentGenConfig` porte le cumul du jour ; absent (tests, appel isolé), la garde ne voit que l'appel. */
+type PrismaEmpreintes = Pick<PrismaClient, "seoPageEmpreinte"> &
+  Partial<Pick<PrismaClient, "contentGenConfig">>;
+
+export const CLE_CUMUL_JOUR = "seo-empreintes-jour";
+
+/** Confirmations DÉJÀ traitées (datées ou ignorées) par les passages précédents du même jour. */
+interface CumulJour {
+  readonly jour: string;
+  readonly total: number;
+  readonly confirmees: Readonly<Record<string, number>>;
+}
+
+async function lireCumul(prisma: PrismaEmpreintes, jour: string): Promise<CumulJour> {
+  const vide: CumulJour = { jour, total: 0, confirmees: {} };
+  if (!prisma.contentGenConfig) return vide;
+  const ligne = await prisma.contentGenConfig.findUnique({ where: { key: CLE_CUMUL_JOUR } });
+  const v = ligne?.value as Partial<CumulJour> | null | undefined;
+  if (!v || v.jour !== jour) return vide; // jour précédent : on repart de zéro
+  return {
+    jour,
+    total: typeof v.total === "number" ? v.total : 0,
+    confirmees: v.confirmees ?? {},
+  };
+}
+
+async function ecrireCumul(prisma: PrismaEmpreintes, c: CumulJour): Promise<void> {
+  if (!prisma.contentGenConfig) return;
+  const value = { jour: c.jour, total: c.total, confirmees: c.confirmees };
+  await prisma.contentGenConfig.upsert({
+    where: { key: CLE_CUMUL_JOUR },
+    create: { key: CLE_CUMUL_JOUR, value, description: "V2-6 : cumul du jour de la garde gabarit" },
+    update: { value },
+  });
+}
 
 const lots = <T>(l: ReadonlyArray<T>, n: number): T[][] => {
   const out: T[][] = [];
@@ -114,20 +149,45 @@ export async function appliquerReleves(
       }
     }
 
-    // Garde gabarit : sur les confirmations de CE passage.
-    const vusParSousPlan = new Map<string, number>();
-    for (const r of liste)
-      vusParSousPlan.set(r.sousPlan, (vusParSousPlan.get(r.sousPlan) ?? 0) + 1);
-    const confirmeesParSousPlan = new Map<string, number>();
-    for (const { r } of aConfirmer) {
-      confirmeesParSousPlan.set(r.sousPlan, (confirmeesParSousPlan.get(r.sousPlan) ?? 0) + 1);
+    // Garde gabarit : sur le JOUR ENTIER, pas sur la tranche de ce passage. Le contrôle V2-1 lit 100 % des pages
+    // en plusieurs passages ; les confirmations POSSIBLES de la nuit = les candidates en attente en base
+    // (relues avant d'écrire, donc celles de toutes les tranches) + ce que les passages précédents du jour
+    // ont déjà traité (cumul en `ContentGenConfig`).
+    const jourTxt = o.jour.toISOString().slice(0, 10);
+    const cumulAvant = await lireCumul(prisma, jourTxt);
+    const enAttente = await prisma.seoPageEmpreinte.groupBy({
+      by: ["sousPlan"],
+      where: { empreinteCandidate: { not: null }, candidateLe: { lt: o.jour } },
+      _count: { _all: true },
+    });
+    const lignesParSousPlan = await prisma.seoPageEmpreinte.groupBy({
+      by: ["sousPlan"],
+      _count: { _all: true },
+    });
+    const pages: Record<string, number> = {};
+    for (const g of lignesParSousPlan) pages[g.sousPlan ?? ""] = g._count._all;
+    const possibles: Record<string, number> = { ...cumulAvant.confirmees };
+    let totalJour = cumulAvant.total;
+    for (const g of enAttente) {
+      const sp = g.sousPlan ?? "";
+      possibles[sp] = (possibles[sp] ?? 0) + g._count._all;
+      totalJour += g._count._all;
     }
     const sousPlansGabarit = new Set<string>();
-    for (const [sp, n] of confirmeesParSousPlan) {
-      const vues = vusParSousPlan.get(sp) ?? 0;
-      if (vues >= GABARIT_MIN_PAGES && n / vues > GABARIT_PART_SOUS_PLAN) sousPlansGabarit.add(sp);
+    for (const [sp, n] of Object.entries(possibles)) {
+      const nbPages = pages[sp] ?? 0;
+      if (nbPages >= GABARIT_MIN_PAGES && n / nbPages > GABARIT_PART_SOUS_PLAN)
+        sousPlansGabarit.add(sp);
     }
-    const toutIgnorer = aConfirmer.length > GABARIT_MAX_TOTAL;
+    const toutIgnorer = totalJour > GABARIT_MAX_TOTAL;
+    const confirmeesJour: Record<string, number> = { ...cumulAvant.confirmees };
+    for (const { r } of aConfirmer)
+      confirmeesJour[r.sousPlan] = (confirmeesJour[r.sousPlan] ?? 0) + 1;
+    await ecrireCumul(prisma, {
+      jour: jourTxt,
+      total: cumulAvant.total + aConfirmer.length,
+      confirmees: confirmeesJour,
+    });
     const ignorees: Array<{ r: Releve }> = [];
     const vraies: Array<{ r: Releve; candidateLe: Date }> = [];
     for (const c of aConfirmer) {

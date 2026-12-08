@@ -30,6 +30,23 @@ function faux(initial: Ligne[] = [], tableAbsente = false) {
         Object.assign(t.get(a.where.chemin)!, a.data);
         return {};
       }),
+      groupBy: vi.fn(
+        async (a: {
+          by: ["sousPlan"];
+          where?: { candidateLe: { lt: Date }; empreinteCandidate: { not: null } };
+        }) => {
+          const n = new Map<string | null, number>();
+          for (const l of t.values()) {
+            if (
+              a.where &&
+              (l.empreinteCandidate === null || !(l.candidateLe! < a.where.candidateLe.lt))
+            )
+              continue;
+            n.set(l.sousPlan, (n.get(l.sousPlan) ?? 0) + 1);
+          }
+          return [...n].map(([sousPlan, c]) => ({ sousPlan, _count: { _all: c } }));
+        },
+      ),
       updateMany: vi.fn(
         async (a: {
           where: { chemin: { in: string[] }; verifieeLe: { lt: Date } };
@@ -44,7 +61,22 @@ function faux(initial: Ligne[] = [], tableAbsente = false) {
       ),
     },
   };
-  return { prisma: prisma as never, t };
+  // Cumul du jour (ContentGenConfig) : une seule ligne, comme en base.
+  const config = new Map<string, { key: string; value: unknown }>();
+  const contentGenConfig = {
+    findUnique: vi.fn(async (a: { where: { key: string } }) => config.get(a.where.key) ?? null),
+    upsert: vi.fn(
+      async (a: {
+        where: { key: string };
+        create: { key: string; value: unknown };
+        update: { value: unknown };
+      }) => {
+        config.set(a.where.key, { key: a.where.key, value: a.update.value });
+        return {};
+      },
+    ),
+  };
+  return { prisma: { ...prisma, contentGenConfig } as never, t };
 }
 
 const J1 = new Date("2026-12-08T00:00:00Z");
@@ -178,6 +210,48 @@ describe("garde gabarit", () => {
     expect(r).toMatchObject({ confirmees: 0 });
     expect(r.issue === "fait" && r.gabarit?.pages).toBeGreaterThan(300);
     expect(t.get("/fr/S0/0")!.origineDate).toBe("amorcage");
+  });
+});
+
+describe("garde gabarit comptée PAR JOUR (plusieurs passages dans la nuit)", () => {
+  const sp = (n: number, nom: string, e: string) =>
+    Array.from({ length: n }, (_, i) => rel(`/fr/${nom}/${i}`, e, { sousPlan: nom }));
+
+  it("350 pages changent, réparties sur 2 passages de 175 : aucune n'est datée (seuil 300 par JOUR)", async () => {
+    const { prisma, t } = faux();
+    const tous = Array.from({ length: 20 }, (_, k) => sp(100, `S${k}`, "v1")).flat(); // 2 000 pages
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    // 350 pages changent (jamais plus de 17,5 % d'un sous-plan), toutes réparties sur la nuit.
+    const nuit = tous.map((r, i) =>
+      i % 20 < 3 || (i % 20 === 3 && i % 40 < 20) ? { ...r, empreinte: "v2" } : r,
+    );
+    const changees = nuit.filter((r, i) => r.empreinte !== tous[i]!.empreinte).length;
+    expect(changees).toBeGreaterThan(300);
+    await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) }); // candidates posées
+    const avant = new Map([...t].map(([k, v]) => [k, v.modifieeLe.getTime()]));
+    // Nuit 3 : deux passages (tranches) le MÊME jour.
+    const p1 = await appliquerReleves(prisma, nuit.slice(0, 1000), {
+      jour: J3,
+      maintenant: maint(J3),
+    });
+    const p2 = await appliquerReleves(prisma, nuit.slice(1000), {
+      jour: J3,
+      maintenant: maint(J3),
+    });
+    expect(p1).toMatchObject({ confirmees: 0 });
+    expect(p2).toMatchObject({ confirmees: 0 });
+    for (const [k, v] of t) expect(v.modifieeLe.getTime()).toBe(avant.get(k));
+    expect([...t.values()].filter((l) => l.origineDate === "empreinte")).toHaveLength(0);
+  });
+
+  it("un autre jour repart de zéro : le cumul d'hier ne pèse pas", async () => {
+    const { prisma } = faux();
+    const tous = sp(100, "A", "v1");
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    const nuit = tous.map((r, i) => (i < 5 ? { ...r, empreinte: "v2" } : r));
+    await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, nuit, { jour: J3, maintenant: maint(J3) });
+    expect(r).toMatchObject({ confirmees: 5, gabarit: null });
   });
 });
 
