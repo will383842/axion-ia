@@ -18,8 +18,8 @@ export function cibleRedirectionPaginationBlog(
   if (!m) return null;
   const page = searchParams.get("page");
   if (page === null || !/^[1-9]\d*$/.test(page) || Number(page) < 2) return null;
-  const reste = new URLSearchParams(searchParams);
-  reste.delete("page");
+  const reste = new URLSearchParams();
+  for (const [k, v] of searchParams) if (k !== "page") reste.append(k, v);
   const q = reste.toString();
   return `/${m[1]}/blog/page/${page}${q ? `?${q}` : ""}`;
 }
