@@ -26,7 +26,6 @@ import {
 import { getAllComparisonSlugs } from "@/content/comparaisons";
 import { livresPublies } from "@/content/livres";
 import {
-  ARTICLE_PLAN_BLOG_WHERE,
   BLOG_SITEMAP_MIN_QUALITY_SCORE,
   articleEstAuPlanBlog,
   pageStatiqueAuPlan,
@@ -88,6 +87,7 @@ import { communiqueIndexable } from "@/server/press/indexabilite";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
 import { avisPublies } from "@/server/reviews/presence";
+import { WHERE_ARTICLE_DANS_LE_PLAN_BLOG } from "@/lib/seo/indexabilite-article";
 
 // Next.js 16 sitemap-index pattern via `generateSitemaps()`.
 //
@@ -847,9 +847,7 @@ async function dateDernierArticleBlog(): Promise<Date | null> {
     const row = await prisma.article.findFirst({
       where: {
         status: "published",
-        indexationTier: "tier_1_indexable",
-        isNews: false,
-        qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE },
+        ...WHERE_ARTICLE_DANS_LE_PLAN_BLOG,
         publishedAt: { not: null, lte: new Date() },
       },
       orderBy: { publishedAt: "desc" },
@@ -1027,7 +1025,9 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
   try {
     const rows = await prisma.article.findMany({
       // Filtre COMMUN au plan d'images du blog (lot 9 : plancher de qualité, `null` exclu).
-      where: { ...ARTICLE_PLAN_BLOG_WHERE },
+      // Règle unique page ↔ plan (`@/lib/seo/indexabilite-article`) : plancher de qualité pour les articles
+      // publiés depuis la barrière ; les articles existants restent au plan quelle que soit leur note.
+      where: { status: "published", ...WHERE_ARTICLE_DANS_LE_PLAN_BLOG },
       select: {
         publishedAt: true,
         updatedAt: true,

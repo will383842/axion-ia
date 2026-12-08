@@ -30,6 +30,7 @@ import { cheminMalEncode, reponseEncodageInvalide } from "./lib/http/encodage-ur
 import { isEnLocaleDisabled, mapEnToFr } from "./lib/i18n/en-to-fr-redirect";
 import { resolveLegacyRedirect } from "./lib/legacy-redirects";
 import { cheminRedirectionGalerie } from "./lib/galerie/redirections-g9-3";
+import { cibleRedirectionPaginationBlog } from "./lib/blog/redirection-pagination";
 import { cheminVisibilite } from "./lib/visibilite-redirections";
 import { reponseGoneSiRetiree } from "./lib/videos/retirees-edge";
 import { isNoindexStubRoute } from "./lib/seo-noindex-routes";
@@ -193,6 +194,16 @@ const authPipeline = auth(async (req) => {
     if (destGalerie) {
       return NextResponse.redirect(new URL(destGalerie + req.nextUrl.search, req.url), 301);
     }
+  }
+
+  // 0-blog. `/blog?page=N` (N ≥ 2) → `/blog/page/N` sans recopier `page` (cf. lib/blog/redirection-pagination.ts).
+  {
+    const destBlog = cibleRedirectionPaginationBlog(
+      req.nextUrl.pathname,
+      req.nextUrl.searchParams,
+      isEnLocaleDisabled(),
+    );
+    if (destBlog) return NextResponse.redirect(new URL(destBlog, req.url), 301);
   }
 
   // 0a. Racine `/` → 301 (permanent) vers `/fr`. next-intl émet un 307 (temporaire)

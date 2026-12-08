@@ -11,18 +11,22 @@ import {
   resolveArticleRoute,
 } from "@/server/content-gen/blog/resolve-article-route";
 
-/** Plancher de qualité du plan blog (lot 9, audit du 24/10/2026). */
-export const BLOG_SITEMAP_MIN_QUALITY_SCORE = 70;
+import {
+  BLOG_SITEMAP_MIN_QUALITY_SCORE,
+  WHERE_ARTICLE_DANS_LE_PLAN_BLOG,
+} from "./indexabilite-article";
+
+/** Plancher de qualité du plan blog : défini dans la règle unique `indexabilite-article`. */
+export { BLOG_SITEMAP_MIN_QUALITY_SCORE };
 
 /**
- * Filtre base de données commun au plan blog et au plan d'images du blog. `qualityScore` à `null`
- * (jamais noté) est exclu aussi.
+ * Filtre base de données commun au plan blog et au plan d'images du blog : la règle unique page ↔ plan
+ * (`indexabilite-article` : plancher de qualité pour les articles publiés depuis la barrière, articles
+ * existants conservés).
  */
 export const ARTICLE_PLAN_BLOG_WHERE = {
   status: "published",
-  indexationTier: "tier_1_indexable",
-  isNews: false,
-  qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE },
+  ...WHERE_ARTICLE_DANS_LE_PLAN_BLOG,
 } as const;
 
 /**

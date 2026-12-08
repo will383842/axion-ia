@@ -19,6 +19,7 @@ import { BLOG_POSTS, getBlogPost } from "@/content/transversal";
 import type { BlogPost } from "@/content/blog";
 import { resolveTier } from "@/content/blog";
 import { findArticleBySlug, listPublishedArticles } from "@/lib/knowledge/readers";
+import { tierEffectifArticle } from "@/lib/seo/indexabilite-article";
 import { prisma } from "@/lib/prisma";
 import { EDITORIAL_BASELINE_ISO } from "@/lib/seo/fraicheur";
 import { slugify } from "@/lib/slug";
@@ -187,6 +188,26 @@ function mapIndexationTier(
 }
 
 /**
+ * Tier servi par la page : `mapIndexationTier` + règle unique page ↔ plan (`@/lib/seo/indexabilite-article`).
+ * Si la lecture de la note a échoué (`catTags` nul), le tier de base est conservé : jamais de noindex inventé.
+ */
+function tierDeLaPage(
+  tier: Parameters<typeof mapIndexationTier>[0],
+  catTags: { isNews: boolean; qualityScore: number | null; publishedAt: Date | null } | null,
+): BlogArticleView["tier"] {
+  const base = mapIndexationTier(tier);
+  if (!catTags || base !== "tier-1-indexable") return base;
+  return mapIndexationTier(
+    tierEffectifArticle({
+      indexationTier: tier,
+      isNews: catTags.isNews,
+      qualityScore: catTags.qualityScore,
+      publishedAt: catTags.publishedAt,
+    }),
+  );
+}
+
+/**
  * Charge un article par slug, DB-first avec fallback FS.
  * Retourne `null` si introuvable dans les deux sources.
  */
@@ -246,6 +267,9 @@ export async function loadBlogArticleForView(
             // Séparation Actualités (2026-07-01) — discriminant pour le redirect
             // 308 /blog/<slug> → /actualites/<slug> côté route.
             isNews: true,
+            // Règle unique page ↔ plan : un tier 1 sous le seuil de qualité est hors plan, donc noindex.
+            qualityScore: true,
+            publishedAt: true,
             // Gabarits d'articles (PR S1) — job d'origine, pour retrouver le type de contenu.
             generatedByJobId: true,
           },
@@ -277,7 +301,7 @@ export async function loadBlogArticleForView(
       // (avant : hardcodé tier-2 → un article promu tier-1 restait noindex alors
       // qu'il était au sitemap = jamais indexé). KnowledgeEntry n'expose pas le
       // tier → défaut sûr tier-2-noindex-follow.
-      tier: mapIndexationTier(dbArticle.indexationTier),
+      tier: tierDeLaPage(dbArticle.indexationTier, catTags),
       source: "db",
       // Séparation Actualités (2026-07-01) — `catTags` (findUnique Article) porte
       // `isNews`. KnowledgeEntry unifié → catTags null → false (éditorial).
