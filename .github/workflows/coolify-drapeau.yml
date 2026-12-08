@@ -198,8 +198,9 @@ on:
           - "CONTENT_CHAINE_ROLE_EXPERT"
           - "CONTENT_CHAINE_ROLE_VERIFICATEUR"
           - "CONTENT_CHAINE_ROLE_EDITEUR"
-          # Page et canal d'arrivée du prospect (C7a) : l'app enregistre l'arrivée, le worker porte la purge
-          # à 13 mois : cible « les-deux ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret ici.
+          # Page et canal d'arrivée du prospect (C7a) : lu par le SITE seulement (bannière cookies, formulaire,
+          # réservation d'appel, onglet Prospects). La purge à 13 mois du worker ne lit PAS le drapeau : elle
+          # tourne toujours, même éteint. Cible « site ». Valeurs : true | false. ÉTEINT par défaut. Aucun secret.
           - "PROSPECTS_ARRIVEE_ENABLED"
       valeur:
         description: "Valeur : true, false, essai, une date ISO (DOSSIER_FICHE_AUTO_DEPUIS, ORIGINES_SUIVANTES_DEPUIS en UTC « Z »), un identifiant de salon, une adresse d'essai, ou 1 à 5 adresses @axion-ia.com (GUIDES_RESEAU_ESSAI_ADRESSES ; vide pour retirer)"
@@ -351,9 +352,10 @@ jobs:
           if [[ "$CLE" =~ ^CONTENT_CHAINE_ROLE_(STRATEG|COLLECTEUR|REDACTEUR|EXPERT|VERIFICATEUR|EDITEUR)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
-          # Arrivée du prospect : l'app enregistre, le worker purge à 13 mois : toujours les deux.
-          if [ "$CLE" = "PROSPECTS_ARRIVEE_ENABLED" ] && [ "$CIBLE" != "les-deux" ]; then
-            echo "::error::$CLE se pose sur « les-deux »"; exit 1
+          # Arrivée du prospect : lue par le site seulement ; la purge du worker tourne sans drapeau.
+          # Poser « les-deux » redéploierait le worker pour rien (fenêtre app ↔ worker rouverte).
+          if [ "$CLE" = "PROSPECTS_ARRIVEE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "ORIGINES_SUIVANTES_DEPUIS" ] && [ "$CIBLE" != "les-deux" ]; then
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
