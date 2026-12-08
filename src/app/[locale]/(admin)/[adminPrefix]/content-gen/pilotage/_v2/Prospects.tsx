@@ -17,7 +17,8 @@ import type {
 } from "@/server/seo-pilotage/ecran/prospects";
 
 const nombre = (n: number): string => new Intl.NumberFormat("fr-FR").format(n);
-export const texteCompte = (c: Compte): string => (c === "moins_de_3" ? "moins de 3" : nombre(c));
+export const texteCompte = (c: Compte): string =>
+  c === "moins_de_3" ? "moins de 3" : c === "masque" ? "masqué" : nombre(c);
 const jourFr = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`;
 
 function Titre({ id, children }: { readonly id: string; readonly children: React.ReactNode }) {

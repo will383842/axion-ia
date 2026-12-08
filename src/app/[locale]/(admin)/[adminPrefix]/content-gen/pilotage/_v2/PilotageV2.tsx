@@ -534,7 +534,7 @@ export function PilotageV2({
   verifications = [],
   audience,
   prospects = null,
-  prospectsAutorise = true,
+  prospectsAutorise = false,
   indexNowConfigure = false,
   resultat,
   adminPrefix,

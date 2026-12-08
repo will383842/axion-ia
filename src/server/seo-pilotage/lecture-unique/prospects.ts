@@ -54,7 +54,6 @@ export interface RendezVousParArrivee {
 export async function lireRendezVousParArrivee(
   db: LecteurProspects,
   depuis: Date,
-  limitePages: number,
 ): Promise<RendezVousParArrivee> {
   const where = { createdAt: { gte: depuis } };
   const [canaux, pages] = await Promise.all([
@@ -63,8 +62,6 @@ export async function lireRendezVousParArrivee(
       by: ["pageArrivee"],
       where,
       _count: { _all: true },
-      orderBy: { _count: { pageArrivee: "desc" } },
-      take: limitePages,
     }),
   ]);
   const parCanal = canaux.map((c) => ({
@@ -74,7 +71,12 @@ export async function lireRendezVousParArrivee(
   return {
     total: parCanal.reduce((s, c) => s + c.nombre, 0),
     parCanal,
-    parPage: pages.map((p) => ({ page: p.pageArrivee ?? "non_attribue", nombre: p._count._all })),
+    // Toutes les pages, triées ici : le filtre des pages privées et la coupe au top se font
+    // ensuite (un `take` en base tronquerait avant le filtre ; `pageArrivee = null` n'est pas
+    // compté par un tri sur `_count.pageArrivee`).
+    parPage: pages
+      .map((p) => ({ page: p.pageArrivee ?? "non_attribue", nombre: p._count._all }))
+      .sort((a, b) => b.nombre - a.nombre),
   };
 }
 

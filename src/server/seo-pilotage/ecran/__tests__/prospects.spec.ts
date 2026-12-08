@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { lireProspects, proteger } from "../prospects";
+import { lireProspects, proteger, protegerGroupe } from "../prospects";
 import type { LecteurProspects } from "../../lecture-unique/prospects";
 
 const MAINTENANT = new Date("2026-12-08T10:00:00Z");
@@ -49,6 +49,48 @@ function base(opts: {
 
 const ALLUME = { PROSPECTS_ARRIVEE_ENABLED: "true" };
 
+describe("protegerGroupe : pas de déduction par soustraction", () => {
+  const cache = (c: unknown) => c === "moins_de_3" || c === "masque";
+
+  it("total 13, cases 12 et 1 : la case de 12 est masquée aussi", () => {
+    expect(protegerGroupe(13, [12, 1])).toEqual({ total: 13, cases: ["masque", "moins_de_3"] });
+  });
+
+  it("jamais une seule case cachée à côté d'un total lisible (toutes les combinaisons de 4 cases de 0 à 6)", () => {
+    for (let a = 0; a <= 6; a++)
+      for (let b = 0; b <= 6; b++)
+        for (let c = 0; c <= 6; c++)
+          for (let d = 0; d <= 6; d++) {
+            const cases = [a, b, c, d];
+            const total = a + b + c + d;
+            const g = protegerGroupe(total, cases);
+            const cachees = g.cases.filter(cache).length;
+            if (typeof g.total === "number") {
+              // total lisible : soit rien n'est caché, soit au moins deux cases le sont
+              expect(cachees === 0 || cachees >= 2).toBe(true);
+              // et la somme cachée ne retombe jamais à 1 ou 2 (valeur exacte déductible)
+              const lisibles = g.cases.reduce<number>(
+                (s, x) => s + (typeof x === "number" ? x : 0),
+                0,
+              );
+              const cachee = total - lisibles;
+              expect(cachee === 0 || cachee >= 3).toBe(true);
+            }
+            // un vrai zéro reste 0
+            cases.forEach((n, i) => {
+              if (n === 0) expect(g.cases[i]).toBe(0);
+            });
+          }
+  });
+
+  it("aucune case de remplacement possible : le total est masqué aussi (2 + 2 ne se déduit pas)", () => {
+    expect(protegerGroupe(4, [2, 2])).toEqual({
+      total: "masque",
+      cases: ["moins_de_3", "moins_de_3"],
+    });
+  });
+});
+
 describe("proteger : petits nombres", () => {
   it("1 et 2 → moins de 3 ; 0 et 3 restent des nombres", () => {
     expect(proteger(1)).toBe("moins_de_3");
@@ -83,9 +125,8 @@ describe("lireProspects", () => {
     expect(r.arrivees.ancien).toBe(false);
     // Bing : 2 visites au total → « moins de 3 »
     expect(r.arrivees.canaux.find((c) => c.libelle === "Bing")?.visites).toBe("moins_de_3");
-    expect(r.arrivees.canaux.find((c) => c.libelle === "Google")?.visites).toBe(
-      pages.reduce((s, p) => s + p.google, 0),
-    );
+    // Google (seule autre case non nulle) est masquée à son tour : sinon total − Google = Bing.
+    expect(r.arrivees.canaux.find((c) => c.libelle === "Google")?.visites).toBe("masque");
   });
 
   it("liste « sans passage vers /appel » : trafic ≥ 3 et 0 passage ; illisible → null", async () => {
@@ -162,11 +203,31 @@ describe("lireProspects", () => {
       statut: "ok",
       total: 9,
       parCanal: [
-        { libelle: "Google", nombre: 7 },
+        { libelle: "Google", nombre: "masque" },
         { libelle: "Assistants IA", nombre: "moins_de_3" },
       ],
       parPage: [{ page: "/fr/blog", nombre: 9 }],
     });
+  });
+
+  it("rendez-vous : le tableau par page est filtré AVANT la coupe au top, « Non attribué » reste", async () => {
+    const privees = Array.from({ length: 12 }, (_, i) => ({
+      pageArrivee: `/fr/portail/page-${i}`,
+      _count: { _all: 50 },
+    }));
+    const { prisma } = base({
+      rdv: {
+        canaux: [{ canalArrivee: "google", _count: { _all: 20 } }],
+        pages: [
+          ...privees,
+          { pageArrivee: "/fr/blog", _count: { _all: 9 } },
+          { pageArrivee: null, _count: { _all: 4 } },
+        ],
+      },
+    });
+    const r = await lireProspects({ prisma, maintenant: MAINTENANT, env: ALLUME });
+    if (r.rendezVous.statut !== "ok") throw new Error("attendu ok");
+    expect(r.rendezVous.parPage.map((p) => p.page)).toEqual(["/fr/blog", "non_attribue"]);
   });
 
   it("table des rendez-vous illisible → indisponible, pas d'erreur", async () => {
@@ -187,7 +248,7 @@ describe("lireProspects", () => {
       statut: "ok",
       total: 13,
       parType: [
-        { libelle: "Contact", nombre: 12 },
+        { libelle: "Contact", nombre: "masque" },
         { libelle: "Demande de devis", nombre: "moins_de_3" },
       ],
     });

@@ -21,11 +21,39 @@ export const FENETRE_JOURS = 28;
 /** Au-delà, l'instantané des pages d'arrivée est signalé comme ancien. */
 export const INSTANTANE_ANCIEN_JOURS = 3;
 
-export type Compte = number | "moins_de_3";
+export type Compte = number | "moins_de_3" | "masque";
 
 /** 1 et 2 → « moins de 3 » ; 0 reste 0 (vrai zéro) ; le reste passe tel quel. */
 export function proteger(n: number): Compte {
   return n > 0 && n < SEUIL_PETITS_NOMBRES ? "moins_de_3" : n;
+}
+
+/**
+ * Protège un TOTAL et ses CASES ensemble (suppression complémentaire).
+ * Protéger chaque nombre isolément laisse déduire une case masquée par soustraction : total 13,
+ * « Contact : 12 » visible → l'autre case vaut 1. Dès qu'une case est masquée (1 ou 2), on masque
+ * aussi la plus petite case restante non nulle : la somme masquée vaut alors au moins 4 et ne
+ * s'obtient plus que par une infinité de partages (au moins deux possibles). Sans case restante à
+ * masquer, le total l'est aussi : il révélerait le contenu des cases (2 + 2 = 4).
+ * Un vrai zéro reste 0.
+ */
+export function protegerGroupe(
+  total: number,
+  cases: ReadonlyArray<number>,
+): { readonly total: Compte; readonly cases: ReadonlyArray<Compte> } {
+  const sortie: Compte[] = cases.map(proteger);
+  if (sortie.some((c) => c === "moins_de_3")) {
+    let petit = -1;
+    cases.forEach((n, i) => {
+      if (sortie[i] === n && n > 0 && (petit === -1 || n < (cases[petit] ?? Infinity))) petit = i;
+    });
+    if (petit >= 0) {
+      sortie[petit] = "masque";
+      return { total: proteger(total), cases: sortie };
+    }
+    return { total: "masque", cases: sortie };
+  }
+  return { total: proteger(total), cases: sortie };
 }
 
 const CANAUX = [
@@ -118,6 +146,10 @@ async function lireArrivees(db: LecteurProspects, maintenant: Date): Promise<Arr
   const publiques = pages.pages.filter((p) => cheminArriveeEstPublic(p.page));
   const somme = (cle: CleCanal): number => pages.pages.reduce((s, p) => s + p[cle], 0);
   const total = pages.pages.reduce((s, p) => s + p.total, 0);
+  const globaux = protegerGroupe(
+    total,
+    CANAUX.map((c) => somme(c.cle)),
+  );
   const passageLisible = publiques.every((p) => p.versAppel !== null);
   const ancien =
     calculeLe === null ||
@@ -127,21 +159,24 @@ async function lireArrivees(db: LecteurProspects, maintenant: Date): Promise<Arr
     calculeLe,
     ancien,
     tronque: pages.tronque === true,
-    totalVisites: proteger(total),
-    canaux: CANAUX.map((c) => ({ libelle: c.libelle, visites: proteger(somme(c.cle)) })),
+    totalVisites: globaux.total,
+    canaux: CANAUX.map((c, i) => ({ libelle: c.libelle, visites: globaux.cases[i] ?? "masque" })),
     top: [...publiques]
       .sort((a, b) => b.total - a.total)
       .slice(0, PAGES_AFFICHEES)
-      .map((p) => ({
-        page: p.page,
-        total: proteger(p.total),
-        google: proteger(p.google),
-        bing: proteger(p.bing),
-        ia: proteger(p.ia),
-        direct: proteger(p.direct),
-        autres: proteger(p.autres),
-        versAppel: p.versAppel === null ? null : proteger(p.versAppel),
-      })),
+      .map((p) => {
+        const g = protegerGroupe(p.total, [p.google, p.bing, p.ia, p.direct, p.autres]);
+        return {
+          page: p.page,
+          total: g.total,
+          google: g.cases[0] ?? "masque",
+          bing: g.cases[1] ?? "masque",
+          ia: g.cases[2] ?? "masque",
+          direct: g.cases[3] ?? "masque",
+          autres: g.cases[4] ?? "masque",
+          versAppel: p.versAppel === null ? null : proteger(p.versAppel),
+        };
+      }),
     sansPassage: passageLisible
       ? publiques
           .filter((p) => p.versAppel === 0 && p.total >= SEUIL_PETITS_NOMBRES)
@@ -160,16 +195,21 @@ async function lireRendezVous(
   // Suivi éteint : rien n'a été écrit, on n'interroge pas la table (état vide clair, pas d'erreur).
   if (!arriveeActive(env)) return { statut: "eteint" };
   try {
-    const r = await lireRendezVousParArrivee(db, depuis, PAGES_AFFICHEES);
+    const r = await lireRendezVousParArrivee(db, depuis);
+    const g = protegerGroupe(
+      r.total,
+      r.parCanal.map((c) => c.nombre),
+    );
     return {
       statut: "ok",
-      total: proteger(r.total),
-      parCanal: r.parCanal.map((c) => ({
+      total: g.total,
+      parCanal: r.parCanal.map((c, i) => ({
         libelle: LIBELLE_CANAL_RDV[c.canal] ?? "Autres sources",
-        nombre: proteger(c.nombre),
+        nombre: g.cases[i] ?? "masque",
       })),
       parPage: r.parPage
         .filter((p) => p.page === "non_attribue" || cheminArriveeEstPublic(p.page))
+        .slice(0, PAGES_AFFICHEES)
         .map((p) => ({ page: p.page, nombre: proteger(p.nombre) })),
     };
   } catch {
@@ -180,12 +220,16 @@ async function lireRendezVous(
 async function lireContacts(db: LecteurProspects, depuis: Date): Promise<ContactsEcran> {
   try {
     const r = await lireDemandesParType(db, depuis);
+    const g = protegerGroupe(
+      r.total,
+      r.parType.map((t) => t.nombre),
+    );
     return {
       statut: "ok",
-      total: proteger(r.total),
-      parType: r.parType.map((t) => ({
+      total: g.total,
+      parType: r.parType.map((t, i) => ({
         libelle: LIBELLE_TYPE[t.type] ?? "Autre demande",
-        nombre: proteger(t.nombre),
+        nombre: g.cases[i] ?? "masque",
       })),
     };
   } catch {
