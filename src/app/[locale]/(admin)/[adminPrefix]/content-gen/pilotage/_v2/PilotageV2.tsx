@@ -26,6 +26,7 @@ import type { LigneVue } from "@/server/seo-pilotage/ecran/vue";
 import type { DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import { EnMesure } from "./EnMesure";
 import { MoteursIa } from "./MoteursIa";
+import { CorrectionsASuivreEnLigne } from "./CorrectionsASuivre";
 import { MajArticles } from "./MajArticles";
 import { Propositions } from "./Propositions";
 import type { PropositionMaj } from "@/server/content-gen/quality/source-opportunites";
@@ -718,6 +719,7 @@ export function PilotageV2({
           <Section id="sec-avalider" titre="À valider">
             <Propositions lignes={decisions?.propositions ?? null} />
             <MajArticles donnees={majArticles} />
+            <CorrectionsASuivreEnLigne peutDecider={voitLArgent} />
           </Section>
           <Section id="sec-publies" titre="Changements publiés">
             <EnMesure lignes={decisions?.enMesure ?? null} />

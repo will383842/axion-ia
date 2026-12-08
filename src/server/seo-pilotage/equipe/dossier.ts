@@ -36,6 +36,7 @@ import { CLE_CONFIG_HOTE } from "../hote/tache";
 import { CLE_CONFIG_SONDES } from "../sondes/tache";
 import { CLE_EXPLORATION } from "../exploration/tache";
 import { CLE_CONFIG_CITABILITE } from "../citabilite/tache";
+import { lireSuiviCorrections } from "../suivi-corrections/lecture";
 
 export const TAILLE_MAX_DOSSIER = 1_500_000;
 const FENETRE_JOURS = 28;
@@ -44,6 +45,7 @@ const NB_PAGES_MAX = 100;
 const NB_URLS_GEO_MAX = 2000;
 const NB_ROBOTS_MAX = 30;
 const NB_BING_MAX = 100;
+const ADRESSES_SUIVI_MAX = 200;
 
 type Deps = Pick<
   PrismaClient,
@@ -87,6 +89,8 @@ export interface Dossier {
   lectureManuelle: unknown;
   /** Lot 31 : visites par page venues des moteurs et des IA (instantané `seo:sources-site`). */
   visitesIa: unknown;
+  /** V4-2 : suivi des corrections à 7 et 28 jours (motifs agrégés, ≤ 200 adresses ; aucune requête de recherche). */
+  suiviCorrections: unknown;
   tronque: boolean;
 }
 
@@ -157,6 +161,7 @@ export async function construireDossier(
     geo: "indisponible",
     lectureManuelle: "indisponible",
     visitesIa: "indisponible",
+    suiviCorrections: "indisponible",
     tronque: false,
   };
   if (buildStub()) return { ...base, fenetre: null };
@@ -178,6 +183,7 @@ export async function construireDossier(
     geo,
     fiche,
     visitesIa,
+    suiviCorrections,
   ] = await Promise.all([
     lire(async () => {
       const l = await prisma.gscImportRun.groupBy({
@@ -430,6 +436,29 @@ export async function construireDossier(
         throw new Error("indisponible");
       return v.plausible.pages.slice(0, NB_PAGES_MAX);
     }),
+    lire(async () => {
+      const r = await lireSuiviCorrections(prisma, maintenant);
+      // Illisible : « indisponible », jamais « aucune correction ».
+      if (r.etat !== "ok") throw new Error("indisponible");
+      let restant = ADRESSES_SUIVI_MAX;
+      return {
+        majLe: r.majLe,
+        perime: r.perime,
+        compteurs: r.compteurs,
+        aValider: r.aValider,
+        aRevoir: r.aRevoir.map((g) => {
+          const chemins = g.chemins.slice(0, restant);
+          restant -= chemins.length;
+          return {
+            motif: g.motif,
+            libelle: g.libelle,
+            adresses: g.adresses,
+            depuis: g.depuis,
+            chemins,
+          };
+        }),
+      };
+    }),
   ]);
 
   const d: Dossier = {
@@ -452,6 +481,7 @@ export async function construireDossier(
       etatLectureMensuelle(fiche === "indisponible" ? null : fiche, enJour(maintenant)),
     ) as ReturnType<typeof etatLectureMensuelle>,
     visitesIa,
+    suiviCorrections,
   };
   d.sources = Object.fromEntries(
     (
@@ -471,6 +501,7 @@ export async function construireDossier(
         "geo",
         "lectureManuelle",
         "visitesIa",
+        "suiviCorrections",
       ] as const
     ).map((k) => [k, d[k] === "indisponible" ? "indisponible" : "ok"]),
   );

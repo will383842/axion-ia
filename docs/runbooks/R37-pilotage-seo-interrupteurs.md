@@ -114,6 +114,19 @@ ligne « fait » apparaît avant de passer au suivant.
   des pages qu'il vient de lire.
 - **Liste tronquée** : au-delà de 500 écarts, l'alerte le dit ; les « nouveaux » peuvent alors osciller.
 
+## Suivi des corrections (`SEO_SUIVI_CORRECTIONS_ENABLED`) : V4-2, éteint
+
+- **Cible : worker.** Valeur exacte `"true"`, lue à l'exécution. Éteint (défaut) : la tâche saute avant toute lecture.
+- **Ce qu'elle fait** : le mardi à 08 h 37 (Paris), elle compare, 7 et 28 jours après leur mise en ligne, l'état Google
+  des adresses corrigées (lignes `SeoOpportunite` « traitee » dont l'action vise l'indexation, et chantiers déclarés
+  dans les rapports de l'équipe). Mesure seule : aucun appel externe, 0 $ d'IA, aucune migration.
+- **Ordre d'allumage** : l'app et le worker doivent être au MÊME commit avant de l'allumer (le worker écrit les états
+  `corrigee` / `a_revoir` / `validee_gsc`, que seule la nouvelle console sait afficher).
+- **⚠️ Pas encore posable par `coolify-drapeau.yml`** : cette PR n'a pas touché aux workflows (consigne). Tant que la clé
+  n'est pas ajoutée à la liste fermée de ce workflow (garde « worker »), la poser à la main dans Coolify (worker, scope RUN),
+  puis ajouter la ligne au tableau ci-dessus dans la PR qui étend le workflow (le test R37 exige les deux ensemble).
+- **Lire le résultat** : onglet Équipe › À valider › « Valider la correction dans la Search Console ».
+
 ## Vérifier la valeur en production (lecture seule)
 
 `GSC_TYPES_ENABLED` et `CONTROLE_IMAGES_ENABLED` sont lus par le **worker** seulement

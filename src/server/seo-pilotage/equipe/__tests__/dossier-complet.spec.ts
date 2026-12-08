@@ -51,6 +51,27 @@ const panne = {
   count: vi.fn().mockRejectedValue(new Error("x")),
 };
 
+describe("dossier : suivi des corrections (V4-2)", () => {
+  it("section déclarée dans `sources`, « indisponible » si la lecture échoue (jamais zéro)", async () => {
+    const d = (await construireDossier(
+      prismaVide({ seoOpportunite: panne }) as never,
+      "2026-S50",
+      NOW,
+    )) as unknown as Record<string, unknown> & { sources: Record<string, string> };
+    expect(d.suiviCorrections).toBe("indisponible");
+    expect(d.sources["suiviCorrections"]).toBe("indisponible");
+  });
+  it("aucune correction suivie : section lisible, compteurs à 0 réels, aucune requête de recherche", async () => {
+    const d = (await construireDossier(prismaVide() as never, "2026-S50", NOW)) as unknown as {
+      suiviCorrections: { compteurs: { suivies: number }; aValider: unknown[] };
+      sources: Record<string, string>;
+    };
+    expect(d.sources["suiviCorrections"]).toBe("ok");
+    expect(d.suiviCorrections.compteurs.suivies).toBe(0);
+    expect(JSON.stringify(d.suiviCorrections)).not.toMatch(/requete/i);
+  });
+});
+
 describe("dossier complet (lot 29)", () => {
   it("porte les nouvelles sections et les déclare dans `sources`", async () => {
     const d = (await construireDossier(

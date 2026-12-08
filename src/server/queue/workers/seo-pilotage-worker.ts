@@ -95,6 +95,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-2 : battement de cœur par tâche (alerte Telegram « sans passage depuis 2 cadences »), À LA FIN
   // (un ancien worker l'ignore : tâche inconnue). Éteint par `SEO_BATTEMENT_ENABLED`.
   "battement",
+  // V4-2 : suivi des corrections à 7 et 28 jours (mesure seule, 0 $ d'IA), À LA FIN (un ancien worker
+  // l'ignore : tâche inconnue). Éteint par `SEO_SUIVI_CORRECTIONS_ENABLED`.
+  "suivi-corrections",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -513,6 +516,22 @@ export async function runSeoPilotageJob(
       // Des nombres seulement : jamais une URL.
       console.log(
         `[seo-pilotage-worker] coherence-plan (${mode}) : ${b.controlees} URL contrôlée(s), ${b.termine ? "terminé" : "à reprendre"}, ${b.nouveaux} nouvelle(s) incohérence(s)`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "suivi-corrections") {
+      // Interrupteur propre `SEO_SUIVI_CORRECTIONS_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { suiviCorrectionsActif, tacheSuiviCorrections } =
+        await import("@/server/seo-pilotage/suivi-corrections");
+      if (!suiviCorrectionsActif()) return { issue: "saute", motif: "eteint" };
+      const b = await tacheSuiviCorrections({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] suivi-corrections sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] suivi-corrections (${mode}) : ${b.suivies} suivie(s), ${b.j7} relevé(s) J+7, ${b.corrigees} corrigée(s), ${b.aRevoir} à revoir`,
       );
       return { issue: "fait", tache };
     }
