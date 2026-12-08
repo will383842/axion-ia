@@ -8,6 +8,7 @@ const h = vi.hoisted(() => ({
   envoyer: vi.fn(),
   limite: vi.fn(),
   renouveler: vi.fn(async (..._a: unknown[]) => "envoye"),
+  refusee: vi.fn(async (..._a: unknown[]) => undefined),
   logs: vi.fn(async (..._a: unknown[]) => [] as unknown[]),
   noter: vi.fn(async (..._a: unknown[]) => undefined),
   argent: vi.fn<(...a: unknown[]) => Promise<boolean>>(async () => false),
@@ -20,6 +21,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/renouvellement-lien", () => ({
   renouvelerLienExpire: (...a: unknown[]) => h.renouveler(...a),
+  alerterDemandeLienRefusee: (...a: unknown[]) => h.refusee(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/envois", () => ({
   envoyer: (...a: unknown[]) => h.envoyer(...a),
@@ -251,6 +253,15 @@ describe("lien du dossier expiré (30 jours)", () => {
     h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":10min:") }));
     expect((await demande({ email: "claire@exemple.fr" })).message).toBe(MESSAGE_RETROUVER);
     expect(h.renouveler).not.toHaveBeenCalled();
+    expect(h.refusee).toHaveBeenCalledWith(ID);
+  });
+  it("quota des 10 min refusé : le quota du JOUR n'est pas consommé", async () => {
+    h.fiche.mockResolvedValue(dossier());
+    h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":10min:") }));
+    await demande({ email: "claire@exemple.fr" });
+    expect(h.limite.mock.calls.map((c) => String(c[0]))).not.toContain(
+      `apporteur:lien-expire:jour:${ID}`,
+    );
   });
   it("lien encore valide : le lien de l'espace part comme avant", async () => {
     h.fiche.mockResolvedValue(dossier({ creeAt: new Date() }));

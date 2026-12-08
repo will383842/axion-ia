@@ -4,6 +4,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   fiche: vi.fn(),
   logs: vi.fn(),
+  retrait: vi.fn(async () => null as Date | null),
+}));
+vi.mock("../retrait", () => ({
+  retraitDe: (...a: unknown[]) => h.retrait(...(a as [])),
+  argentEnJeu: async () => false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("react", async (orig) => ({
@@ -37,14 +42,19 @@ beforeEach(() => {
   process.env["AUTH_SECRET"] = "secret-de-test-de-plus-de-trente-deux-caracteres";
   delete process.env["DATABASE_URL"];
   h.logs.mockResolvedValue([]);
+  h.retrait.mockResolvedValue(null);
 });
 
 describe("lien expiré", () => {
   beforeEach(() => h.fiche.mockResolvedValue(fiche()));
 
   it("jeton valide, plus de 30 jours : « expire » et aucun dossier lu", async () => {
-    expect(await etatLienDossier(ID, jeton(2))).toBe("expire");
+    expect(await etatLienDossier(ID, jeton(2))).toEqual({ expire: true, versionLien: 2 });
     expect(await lireDossierParLien(ID, jeton(2))).toBeNull();
+  });
+  it("fiche RETIRÉE du réseau + expirée : « invalide » (404 neutre), jamais « expire »", async () => {
+    h.retrait.mockResolvedValue(new Date());
+    expect(await etatLienDossier(ID, jeton(2))).toBe("invalide");
   });
   it("jeton falsifié ou ancienne version : « invalide », jamais « expire »", async () => {
     expect(await etatLienDossier(ID, "x".repeat(43))).toBe("invalide");

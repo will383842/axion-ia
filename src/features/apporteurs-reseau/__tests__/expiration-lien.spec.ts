@@ -9,6 +9,7 @@ vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 import {
   LIEN_DOSSIER_VALIDITE_JOURS,
   PREFIXE_JOB_RAPPEL_DOSSIER,
+  dernierJourDuLien,
   finValidite,
   jjmmParis,
   lienConcerne,
@@ -104,5 +105,14 @@ describe("jjmmParis", () => {
     // 23 h 30 UTC le 14 décembre = 0 h 30 le 15 à Paris (hiver)
     expect(jjmmParis(T("2026-12-14T23:30:00Z"))).toBe("15/12");
     expect(jjmmParis(T("2026-12-05T12:00:00Z"))).toBe("05/12");
+  });
+});
+
+describe("dernierJourDuLien", () => {
+  it("la veille de la fin de validité : le jour affiché, le lien marche encore", () => {
+    const o = new Date("2026-11-20T10:00:00Z");
+    expect(dernierJourDuLien(o)).toEqual(new Date("2026-12-19T10:00:00Z"));
+    expect(lienExpire(o, o, dernierJourDuLien(o))).toBe(false);
+    expect(lienExpire(o, o, finValidite(o))).toBe(true);
   });
 });

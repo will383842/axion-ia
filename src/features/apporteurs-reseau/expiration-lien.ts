@@ -48,6 +48,14 @@ export function finValidite(origine: Date): Date {
   return new Date(origine.getTime() + LIEN_DOSSIER_VALIDITE_JOURS * JOUR_MS);
 }
 
+/**
+ * Dernier jour où le lien fonctionne (celui qu'on AFFICHE : « valable jusqu'au JJ/MM ») : la veille
+ * de `finValidite`, puisque le lien est mort dès `origine + 30 j`.
+ */
+export function dernierJourDuLien(origine: Date): Date {
+  return new Date(finValidite(origine).getTime() - JOUR_MS);
+}
+
 /** Expiré dès que `maintenant >= origine + 30 j`. Sans envoi, l'origine est la création de la fiche. */
 export function lienExpire(origine: Date | null, creeAt: Date, maintenant: Date): boolean {
   return maintenant.getTime() >= finValidite(origine ?? creeAt).getTime();

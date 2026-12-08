@@ -385,7 +385,10 @@ async function dossierSelonStatut(
 }
 
 export type EtatLienDossier =
-  "invalide" | "expire" | { ok: true; statut: string; versionLien: number };
+  | "invalide"
+  // `versionLien` : la version contre laquelle le jeton vient d'être validé (garde du renouvellement).
+  | { expire: true; versionLien: number }
+  | { ok: true; statut: string; versionLien: number };
 
 /**
  * État du lien : « invalide » (faux, mal formé, ancienne version, inconnu), « expiré » (jeton
@@ -414,8 +417,11 @@ async function etatLienDossierBrut(
   });
   if (!a || !jetonDossierValide(id, a.versionLien, jeton)) return "invalide";
   if (lienConcerne(a)) {
+    // Fiche retirée du réseau : 404 neutre, jamais d'écran « expiré » ni de bouton.
+    if (await retraitDe(id)) return "invalide";
     const origine = await origineEnBase(id, a.submissionId);
-    if (lienExpire(origine, a.creeAt, maintenant)) return "expire";
+    if (lienExpire(origine, a.creeAt, maintenant))
+      return { expire: true, versionLien: a.versionLien };
   }
   return { ok: true, statut: a.statut, versionLien: a.versionLien };
 }
@@ -429,7 +435,7 @@ async function lireDossierParLienBrut(
   jeton: string,
 ): Promise<DossierVue | null> {
   const etat = await etatLienDossier(apporteurId, jeton);
-  if (typeof etat === "string") return null;
+  if (typeof etat === "string" || "expire" in etat) return null;
   return dossierSelonStatut(apporteurId.toLowerCase(), etat.statut as ApporteurReseauStatut);
 }
 

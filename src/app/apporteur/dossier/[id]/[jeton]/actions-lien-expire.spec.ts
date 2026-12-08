@@ -4,8 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const h = vi.hoisted(() => ({
   etat: vi.fn(),
   limite: vi.fn(),
-  fiche: vi.fn(),
   renouveler: vi.fn(),
+  refusee: vi.fn(),
   sentry: vi.fn(),
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
@@ -13,12 +13,10 @@ vi.mock("@/features/apporteurs-reseau/donnees", () => ({
 }));
 vi.mock("@/features/apporteurs-reseau/renouvellement-lien", () => ({
   renouvelerLienExpire: (...a: unknown[]) => h.renouveler(...a),
+  alerterDemandeLienRefusee: (...a: unknown[]) => h.refusee(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/signaler", () => ({
   signalerErreurReseau: (...a: unknown[]) => h.sentry(...a),
-}));
-vi.mock("@/lib/prisma", () => ({
-  prisma: { apporteurReseau: { findUnique: (...a: unknown[]) => h.fiche(...a) } },
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: (...a: unknown[]) => h.limite(...a) }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.7" }));
@@ -36,9 +34,8 @@ const demande = (extra: Record<string, string> = {}) => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  h.etat.mockResolvedValue("expire");
+  h.etat.mockResolvedValue({ expire: true, versionLien: 4 });
   h.limite.mockResolvedValue({ allowed: true });
-  h.fiche.mockResolvedValue({ versionLien: 4 });
   h.renouveler.mockResolvedValue("envoye");
 });
 
@@ -60,6 +57,7 @@ describe("demanderNouveauLien", () => {
     expect(r.envoye).toBe(true);
     expect(h.renouveler).toHaveBeenCalledTimes(1);
     expect(h.renouveler).toHaveBeenCalledWith(ID, 4);
+    expect(r.message).toMatch(/nouveau lien vient de partir/);
     expect(JSON.stringify(r)).not.toMatch(/pirate|@/);
   });
   it("quotas : 1 / 10 min et 3 / jour par dossier", async () => {
@@ -81,6 +79,26 @@ describe("demanderNouveauLien", () => {
     h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":jour:") }));
     expect((await demande()).message).toMatch(/vient déjà de vous être envoyé/);
     expect(h.renouveler).not.toHaveBeenCalled();
+  });
+  it("quota par IP atteint : message neutre, jamais « un lien vient de vous être envoyé »", async () => {
+    h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":ip:") }));
+    const r = await demande();
+    expect(r.message).toBe("Trop de demandes. Réessayez un peu plus tard.");
+    expect(h.etat).not.toHaveBeenCalled();
+  });
+  it("quota des 10 min refusé : le quota du jour n'est pas consommé, l'admin est prévenu", async () => {
+    h.limite.mockImplementation(async (cle: string) => ({ allowed: !cle.includes(":10min:") }));
+    await demande();
+    expect(h.limite.mock.calls.map((c) => String(c[0]))).not.toContain(
+      `apporteur:lien-expire:jour:${ID}`,
+    );
+    expect(h.refusee).toHaveBeenCalledWith(ID);
+  });
+  it("panne d'envoi : message d'erreur, pas « c'est fait »", async () => {
+    h.renouveler.mockResolvedValue("rien");
+    const r = await demande();
+    expect(r.envoye).toBe(false);
+    expect(r.message).toBe("Une erreur est survenue, réessayez dans quelques minutes.");
   });
   it("panne du limiteur : refusée (le limiteur répond « refusé » sur panne)", async () => {
     h.limite.mockResolvedValue({ allowed: false });

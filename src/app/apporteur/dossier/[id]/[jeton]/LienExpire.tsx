@@ -16,7 +16,7 @@ export function LienExpire({ id, jeton }: { id: string; jeton: string }) {
     <main className="mx-auto max-w-xl px-4 py-16">
       <h1 className="text-2xl font-semibold">Ce lien a expiré</h1>
       <p className="mt-4">
-        Ce lien a expiré. Pour votre sécurité, un lien n&apos;est valable que 30 jours. Vos
+        Pour votre sécurité, le lien de votre dossier n&apos;est valable que 30 jours. Vos
         informations déjà saisies sont conservées.
       </p>
       <form action={action} className="mt-6">

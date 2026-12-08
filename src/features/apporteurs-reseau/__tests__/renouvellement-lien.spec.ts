@@ -25,7 +25,7 @@ vi.mock("../journal-connexions-requete", () => ({
   noterConnexionDeLaRequete: (...a: unknown[]) => h.noter(...a),
 }));
 
-import { renouvelerLienExpire } from "../renouvellement-lien";
+import { alerterDemandeLienRefusee, renouvelerLienExpire } from "../renouvellement-lien";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const NOW = new Date("2026-12-08T10:00:00Z");
@@ -71,7 +71,7 @@ describe("renouvelerLienExpire", () => {
     );
     expect(h.alerte).toHaveBeenCalledWith(
       expect.objectContaining({
-        jobId: `apporteur-lien-renouvele-${ID}-5`,
+        jobId: `apporteur-lien-demande-${ID}-2026-12-08`,
         code: "apporteur_lien_renouvele",
         cibleType: "ApporteurReseau",
         cibleId: ID,
@@ -80,9 +80,33 @@ describe("renouvelerLienExpire", () => {
     );
     expect(h.noter).toHaveBeenCalledWith(ID, "lien_renouvele", 5);
   });
+  it("preparerLien refuse (fiche retirée, fermée, secret absent) : version inchangée, rien d'envoyé", async () => {
+    h.prep.mockResolvedValue({ ok: false, message: "retirée" });
+    expect(await renouvelerLienExpire(ID, 4, NOW)).toBe("rien");
+    for (const f of [h.updateMany, h.log, h.envoyer, h.noter]) expect(f).not.toHaveBeenCalled();
+    expect(h.alerte).not.toHaveBeenCalled();
+  });
+  it("envoi en échec : alerte « échec d'envoi du nouveau lien », pas « nouveau lien parti »", async () => {
+    h.envoyer.mockResolvedValue("echec");
+    expect(await renouvelerLienExpire(ID, 4, NOW)).toBe("rien");
+    expect(h.alerte).toHaveBeenCalledTimes(1);
+    expect(h.alerte.mock.calls[0]?.[0]).toMatchObject({ code: "apporteur_lien_renouvele_echec" });
+    expect(h.alerte.mock.calls[0]?.[0].titre).toMatch(/échec/i);
+  });
+  it("au plus UNE alerte par dossier et par jour, même clé quelle que soit la nature", async () => {
+    await renouvelerLienExpire(ID, 4, NOW);
+    h.envoyer.mockResolvedValue("echec");
+    await renouvelerLienExpire(ID, 5, NOW);
+    await alerterDemandeLienRefusee(ID, NOW);
+    const cles = h.alerte.mock.calls.map((c) => c[0].jobId);
+    expect(new Set(cles).size).toBe(1);
+    expect(cles[0]).toBe(`apporteur-lien-demande-${ID}-2026-12-08`);
+    expect(h.alerte.mock.calls[2]?.[0].titre).toMatch(/trop de demandes/i);
+  });
   it("version déjà changée (count 0) : aucun envoi, ni journal, ni alerte", async () => {
     h.updateMany.mockResolvedValue({ count: 0 });
     expect(await renouvelerLienExpire(ID, 4, NOW)).toBe("rien");
-    for (const f of [h.log, h.prep, h.envoyer, h.alerte, h.noter]) expect(f).not.toHaveBeenCalled();
+    expect(h.prep).toHaveBeenCalledTimes(1); // le contrôle seul, avant la version
+    for (const f of [h.log, h.envoyer, h.alerte, h.noter]) expect(f).not.toHaveBeenCalled();
   });
 });

@@ -155,7 +155,7 @@ import {
   type ActiviteCommission,
 } from "./regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
-import { PREFIXE_JOB_RAPPEL_DOSSIER, finValidite, jjmmParis } from "./expiration-lien";
+import { PREFIXE_JOB_RAPPEL_DOSSIER, dernierJourDuLien, jjmmParis } from "./expiration-lien";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -2416,7 +2416,7 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
         rappel,
         // Date de fin du lien (30 jours après l'envoi d'origine) : le rappel 2 la dit.
         ...(origineRappel?.sentAt
-          ? { lienValableJusquAu: jjmmParis(finValidite(origineRappel.sentAt)) }
+          ? { lienValableJusquAu: jjmmParis(dernierJourDuLien(origineRappel.sentAt)) }
           : {}),
         ...annexes.payload,
       },

@@ -61,8 +61,8 @@ export default async function DossierApporteurPage({ params }: PageProps) {
   if (!dossier) {
     // Lien VALIDE mais plus de 30 jours après le dernier envoi : on propose d'en recevoir un
     // nouveau. Faux, mal formé, ancien : 404 neutre (rien ne dit lequel).
-    if ((await etatLienDossier(id, jeton)) === "expire")
-      return <LienExpire id={id} jeton={jeton} />;
+    const etat = await etatLienDossier(id, jeton);
+    if (typeof etat === "object" && "expire" in etat) return <LienExpire id={id} jeton={jeton} />;
     notFound();
   }
   // Mode restreint (retiré ou résilié, argent en jeu) : la vue l'affiche. Fermé : 404 neutre.

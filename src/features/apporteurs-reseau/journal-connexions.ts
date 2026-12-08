@@ -19,6 +19,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 import { jetonDossierValide } from "./jeton";
 import { lienConcerne, lienExpire, origineEnBase } from "./expiration-lien";
+import { retraitDe } from "./retrait";
 import { signalerErreurReseau } from "./signaler";
 import {
   PLAFOND_LIGNES_HEURE,
@@ -151,6 +152,8 @@ export async function motifEchecLien(
     if (jetonDossierValide(id, a.versionLien, jeton)) {
       // Jeton valide mais aucun dossier lu : le lien a expiré (30 jours) — ou le dossier est fermé.
       if (lienConcerne(a)) {
+        // Fiche retirée du réseau : le visiteur voit le 404 neutre, pas « lien expiré ».
+        if (await retraitDe(id)) return null;
         const origine = await origineEnBase(id, a.submissionId);
         if (lienExpire(origine, a.creeAt, new Date())) {
           return { evenement: "echec_lien_expire", versionLien: a.versionLien };

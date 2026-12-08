@@ -29,7 +29,7 @@ beforeEach(() => {
 
 describe("page d'un lien expiré", () => {
   it("expiré : message, bouton, aucune donnée personnelle", async () => {
-    h.etat.mockResolvedValue("expire");
+    h.etat.mockResolvedValue({ expire: true, versionLien: 2 });
     const html = renderToStaticMarkup(await Page({ params })).replace(/&#x27;/g, "'");
     expect(html).toContain("Ce lien a expiré");
     expect(html).toContain("Recevoir un nouveau lien");

@@ -20,6 +20,8 @@ vi.mock("@/lib/prisma", () => ({
   },
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.limite }));
+const retrait = vi.hoisted(() => vi.fn(async () => null as Date | null));
+vi.mock("../retrait", () => ({ retraitDe: (...a: unknown[]) => retrait(...(a as [])) }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: m.signaler }));
 
 import { jetonDossier } from "../jeton";
@@ -242,6 +244,12 @@ describe("motifEchecLien : lien expiré", () => {
       evenement: "echec_lien_expire",
       versionLien: 4,
     });
+  });
+  it("fiche retirée du réseau + expirée : aucune ligne « lien expiré »", async () => {
+    m.findUnique.mockResolvedValue(fiche());
+    m.logs.mockResolvedValue([]);
+    retrait.mockResolvedValueOnce(new Date());
+    expect(await motifEchecLien(ID, jetonDossier(ID, 4)!)).toBeNull();
   });
   it("jeton valide, dossier signé : pas un échec", async () => {
     m.findUnique.mockResolvedValue(fiche({ statut: "signe", signeParApporteurAt: new Date() }));

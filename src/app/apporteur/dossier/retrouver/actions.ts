@@ -19,7 +19,10 @@ import {
   lienExpire,
   origineEnBase,
 } from "@/features/apporteurs-reseau/expiration-lien";
-import { renouvelerLienExpire } from "@/features/apporteurs-reseau/renouvellement-lien";
+import {
+  alerterDemandeLienRefusee,
+  renouvelerLienExpire,
+} from "@/features/apporteurs-reseau/renouvellement-lien";
 import { noterConnexionDeLaRequete } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -102,13 +105,18 @@ export async function demanderLienEspace(
           windowSec: 600,
           surPanne: "refuser",
         });
-        const parJour = await checkRateLimit(`apporteur:lien-expire:jour:${fiche.id}`, {
-          limit: 3,
-          windowSec: 86_400,
-          surPanne: "refuser",
-        });
-        if (parDix.allowed && parJour.allowed) {
+        // Le quota du jour n'est consommé que si le quota des 10 min a laissé passer.
+        const parJour = parDix.allowed
+          ? await checkRateLimit(`apporteur:lien-expire:jour:${fiche.id}`, {
+              limit: 3,
+              windowSec: 86_400,
+              surPanne: "refuser",
+            })
+          : null;
+        if (parDix.allowed && parJour?.allowed) {
           await renouvelerLienExpire(fiche.id, fiche.versionLien);
+        } else {
+          await alerterDemandeLienRefusee(fiche.id);
         }
         return { envoye: true, message: MESSAGE_RETROUVER };
       }
