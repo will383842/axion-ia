@@ -27,7 +27,16 @@ interface Props {
   }) => Promise<string | null>;
 }
 
-export function DialogEffacementCandidats({
+/**
+ * Le contenu (et donc tout son état : motif, détail, mot, erreur) n'existe que pendant que le
+ * dialogue est ouvert : chaque ouverture repart de zéro, le bouton de confirmation est grisé.
+ */
+export function DialogEffacementCandidats(props: Props): React.ReactElement | null {
+  if (!props.open) return null;
+  return <ContenuDialogue {...props} />;
+}
+
+function ContenuDialogue({
   open,
   onOpenChange,
   titre,
@@ -44,8 +53,6 @@ export function DialogEffacementCandidats({
     const d = ref.current;
     if (open && d && !d.open) d.showModal();
   }, [open]);
-
-  if (!open) return null;
 
   const detailManquant = motif === "autre" && reason.trim() === "";
   const peutConfirmer =

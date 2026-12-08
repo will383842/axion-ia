@@ -17,7 +17,7 @@
 //   corbeille : Restaurer · Supprimer définitivement… (super_admin)
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { AdminBulkActions } from "@/components/admin/ui/AdminBulkActions";
 import { AdminConfirmDialog } from "@/components/admin/ui/AdminConfirmDialog";
@@ -48,6 +48,15 @@ interface DetailLot {
 
 const SELECTEUR = "input[type='checkbox'][data-selection-candidat]";
 
+/**
+ * Un refus qui vaut pour TOUT le lot et ne désigne aucune fiche : le droit (super_admin),
+ * le mot de confirmation, le motif. Il reste dans le dialogue, où l'on peut le corriger.
+ * Tout autre refus (dossier ouvert, retenu, pas à la corbeille…) concerne UNE fiche : il est
+ * listé avec son nom.
+ */
+const REFUS_GLOBAL =
+  /^(Permission insuffisante|Effacement RGPD réservé|Choisissez un motif|Tapez le mot|Motif «)/;
+
 export function SelectionCandidats({ vue, peutEffacer, children }: Props): React.ReactElement {
   const router = useRouter();
   const zone = useRef<HTMLDivElement | null>(null);
@@ -60,13 +69,31 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
   function cases(): HTMLInputElement[] {
     return Array.from(zone.current?.querySelectorAll<HTMLInputElement>(SELECTEUR) ?? []);
   }
+  /**
+   * Les identifiants des cases RÉELLEMENT cochées et affichées, lus dans le DOM à cet instant.
+   * Jamais l'état `ids` : il peut dater d'avant un changement de page, de filtre ou un
+   * rafraîchissement, et désigner des fiches qu'on ne voit plus (sélection fantôme).
+   */
+  function idsCoches(): string[] {
+    return cases()
+      .filter((c) => c.checked)
+      .map((c) => c.dataset["selectionCandidat"] ?? "")
+      .filter((id) => id !== "");
+  }
   function relire(): void {
-    setIds(
-      cases()
-        .filter((c) => c.checked)
-        .map((c) => c.dataset["selectionCandidat"] ?? ""),
+    const lus = idsCoches();
+    setIds((avant) =>
+      avant.length === lus.length && avant.every((x, i) => x === lus[i]) ? avant : lus,
     );
   }
+  // Après tout rafraîchissement (les lignes ont changé), la sélection est relue sur ce qui
+  // est affiché : une fiche archivée ou disparue n'y figure plus.
+  useEffect(() => {
+    // Synchronisation avec un système externe (le DOM des cases) : le setState est voulu.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    relire();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- relire() ne lit que le DOM
+  }, [children]);
   function vider(): void {
     for (const c of cases()) c.checked = false;
     setIds([]);
@@ -107,41 +134,45 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
   }
 
   /** Archiver / désarchiver rendent un NOMBRE, pas un détail : on dit « N sur M », sans désigner de fiche. */
-  function compterLesFaites(faites: number, verbe: string): void {
-    const total = ids.length;
+  function compterLesFaites(total: number, faites: number, verbe: string): void {
     setCompteRendu([
       faites >= total
         ? `${total} fiche${total > 1 ? "s" : ""} : ${verbe}.`
         : `${faites} fiche${faites > 1 ? "s" : ""} sur ${total} : ${verbe}. Les autres n'ont pas été changées.`,
     ]);
+    // Total : on vide. Partiel : on ignore lesquelles sont parties, donc la sélection est
+    // relue après le rafraîchissement (les fiches parties n'y sont plus).
     if (faites >= total) vider();
+    else relire();
     router.refresh();
   }
   const archiver = (): void => {
     setCompteRendu(null);
     startTransition(async () => {
-      const r = await bulkArchiveSubmissionsAction([...ids]);
-      compterLesFaites(r.archived, "archivées");
+      const lot = idsCoches();
+      const r = await bulkArchiveSubmissionsAction(lot);
+      compterLesFaites(lot.length, r.archived, "archivées");
     });
   };
   const desarchiver = (): void => {
     setCompteRendu(null);
     startTransition(async () => {
-      const r = await bulkUnarchiveSubmissionsAction([...ids]);
-      compterLesFaites(r.unarchived, "sorties des archives");
+      const lot = idsCoches();
+      const r = await bulkUnarchiveSubmissionsAction(lot);
+      compterLesFaites(lot.length, r.unarchived, "sorties des archives");
     });
   };
   const restaurer = (): void =>
     lancer("restaurée", async () => {
       const details: DetailLot[] = [];
-      for (const id of ids) {
+      for (const id of idsCoches()) {
         const r = await restoreSubmissionAction(id);
         details.push({ id, ok: r.ok, raison: "n'a pas pu être restaurée." });
       }
       return details;
     });
   const mettreALaCorbeille = async (): Promise<void> => {
-    const r = await bulkCorbeilleCandidatsAction([...ids]);
+    const r = await bulkCorbeilleCandidatsAction(idsCoches());
     rendreCompte("mise à la corbeille", r.details);
   };
 
@@ -228,13 +259,16 @@ export function SelectionCandidats({ vue, peutEffacer, children }: Props): React
         onOpenChange={setEffacer}
         titre={`Supprimer définitivement ${ids.length} fiche${ids.length > 1 ? "s" : ""} ?`}
         onConfirm={async ({ motif, reason, mot }) => {
-          const r = await bulkEffacerCandidatsAction([...ids], motif, mot, reason || undefined);
-          // Un refus qui vaut pour tout le lot (droit, mot, motif) reste dans le dialogue.
+          const r = await bulkEffacerCandidatsAction(idsCoches(), motif, mot, reason || undefined);
+          // Seuls les refus de droit, de mot ou de motif restent dans le dialogue ; le reste
+          // se lit fiche par fiche, avec le nom de la personne.
+          const premier = r.details[0];
           if (
-            r.details.length > 0 &&
-            r.details.every((d) => !d.ok && d.raison === r.details[0]!.raison)
+            premier &&
+            r.details.every((d) => !d.ok && d.raison === premier.raison) &&
+            REFUS_GLOBAL.test(premier.raison ?? "")
           ) {
-            return r.details[0]!.raison ?? "Refusé.";
+            return premier.raison ?? "Refusé.";
           }
           rendreCompte("effacée", r.details);
           return null;

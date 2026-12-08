@@ -278,7 +278,23 @@ export async function ListeCandidatsApporteurs({
         </span>
       </form>
 
-      <SelectionCandidats vue={vue} peutEffacer={peutEffacer}>
+      {/* La clé reprend tout ce que l'adresse dit : un changement de vue, d'onglet, de page, de
+          recherche ou de filtre REMONTE la sélection, donc la vide (aucune sélection fantôme). */}
+      <SelectionCandidats
+        key={JSON.stringify([
+          vue,
+          onglet,
+          page,
+          searchParams["search"] ?? "",
+          filtres.tri ?? "",
+          filtres.dateFrom ?? "",
+          filtres.dateTo ?? "",
+          seulementTests,
+          seulementDoublons,
+        ])}
+        vue={vue}
+        peutEffacer={peutEffacer}
+      >
         <AdminTable
           caption="Candidats apporteurs"
           columns={colonnes}
