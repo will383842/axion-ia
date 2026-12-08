@@ -3,7 +3,7 @@
 //
 // Colonnes : case à cocher · Personne · Étape · Date utile · Message · Action.
 // Hauteur fixe (CLS 0) : chaque cellule tient dans une boîte de `HAUTEUR_LIGNE`,
-// le message se déplie dans un panneau flottant qui ne pousse pas les lignes.
+// le message se déplie dans un panneau fixe qui ne pousse pas les lignes.
 
 import Link from "next/link";
 import {
@@ -40,6 +40,7 @@ import { splitNomPrenom } from "@/lib/nom-prenom";
 
 import { dossierOuvert } from "@/lib/commercial-application/dossier-ouvert";
 import { MenuLigneCandidat } from "./MenuLigneCandidat";
+import { MessageCandidat } from "./MessageCandidat";
 
 /** Hauteur fixe de la boîte de chaque cellule : aucune ligne ne change de taille. */
 const HAUTEUR_LIGNE = "h-11";
@@ -188,17 +189,7 @@ export function ligneCandidat(d: DonneesLigne): {
       </div>,
       <div key="message" className={`${HAUTEUR_LIGNE} flex flex-col justify-center`}>
         {s.messageExtrait ? (
-          <details className="relative">
-            <summary
-              className={`${PETIT} block max-w-[28ch] cursor-pointer truncate`}
-              aria-label={`Message de ${libelle}`}
-            >
-              {s.messageExtrait}
-            </summary>
-            <p className="absolute top-full left-0 z-10 mt-[var(--space-admin-1)] w-[28rem] max-w-[80vw] rounded-[var(--radius-admin-md)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] p-[var(--space-admin-3)] text-[length:var(--text-admin-sm)] whitespace-pre-wrap shadow-lg">
-              {s.messageExtrait}
-            </p>
-          </details>
+          <MessageCandidat extrait={s.messageExtrait} nom={libelle} fiche={fiche} />
         ) : (
           <span className={PETIT}>—</span>
         )}

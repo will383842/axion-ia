@@ -242,12 +242,12 @@ describe("la ligne", () => {
     expect(screen.getByText("Test ?")).toBeTruthy();
   });
 
-  it("la date de candidature est en infobulle de la date utile ; le message se déplie dans un <details>", async () => {
+  it("la date de candidature est en infobulle de la date utile ; le message se déplie dans un panneau fixe", async () => {
     await rendre();
     const t = screen.getByText(/Retenu il y a/);
     expect(t.getAttribute("title")).toMatch(/^Candidature du 01\/11\/2026/);
     const ligneP1 = screen.getByRole("link", { name: "Jeanne Martin" }).closest("tr")!;
-    expect(ligneP1.querySelector("details")).toBeTruthy();
+    expect(within(ligneP1).getByRole("button", { name: /^Message de/ })).toBeTruthy();
     expect(within(ligneP1).getAllByTestId("menu")).toHaveLength(1);
   });
 });
