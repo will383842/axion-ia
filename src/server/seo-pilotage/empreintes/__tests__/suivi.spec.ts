@@ -1,0 +1,194 @@
+import { describe, expect, it, vi } from "vitest";
+import { appliquerReleves, dateAmorcage, type Releve } from "../suivi";
+
+interface Ligne {
+  chemin: string;
+  sousPlan: string | null;
+  empreinte: string;
+  empreinteCandidate: string | null;
+  candidateLe: Date | null;
+  modifieeLe: Date;
+  origineDate: string;
+  verifieeLe: Date;
+}
+
+function faux(initial: Ligne[] = [], tableAbsente = false) {
+  const t = new Map(initial.map((l) => [l.chemin, { ...l }]));
+  const prisma = {
+    seoPageEmpreinte: {
+      findMany: vi.fn(async (a: { where: { chemin: { in: string[] } } }) => {
+        if (tableAbsente) throw Object.assign(new Error("x"), { code: "P2021" });
+        return a.where.chemin.in.flatMap((c) => (t.has(c) ? [t.get(c)!] : []));
+      }),
+      createMany: vi.fn(async (a: { data: Array<Partial<Ligne> & { chemin: string }> }) => {
+        for (const d of a.data)
+          if (!t.has(d.chemin))
+            t.set(d.chemin, { empreinteCandidate: null, candidateLe: null, ...d } as Ligne);
+        return {};
+      }),
+      update: vi.fn(async (a: { where: { chemin: string }; data: Partial<Ligne> }) => {
+        Object.assign(t.get(a.where.chemin)!, a.data);
+        return {};
+      }),
+      updateMany: vi.fn(
+        async (a: {
+          where: { chemin: { in: string[] }; verifieeLe: { lt: Date } };
+          data: { verifieeLe: Date };
+        }) => {
+          for (const c of a.where.chemin.in) {
+            const l = t.get(c);
+            if (l && l.verifieeLe < a.where.verifieeLe.lt) l.verifieeLe = a.data.verifieeLe;
+          }
+          return {};
+        },
+      ),
+    },
+  };
+  return { prisma: prisma as never, t };
+}
+
+const J1 = new Date("2026-12-08T00:00:00Z");
+const J2 = new Date("2026-12-09T00:00:00Z");
+const J3 = new Date("2026-12-10T00:00:00Z");
+const maint = (j: Date) => new Date(j.getTime() + 3 * 3_600_000);
+const rel = (chemin: string, empreinte: string, extra: Partial<Releve> = {}): Releve => ({
+  chemin,
+  sousPlan: "/sitemaps/pages.xml",
+  empreinte,
+  lastmodAnnonce: null,
+  ...extra,
+});
+
+describe("amorçage", () => {
+  it("date = lastmod annoncé s'il est passé, sinon le début du jour : jamais now à la seconde", async () => {
+    const { prisma, t } = faux();
+    await appliquerReleves(
+      prisma,
+      [
+        rel("/fr/a", "h1", { lastmodAnnonce: "2026-11-01T10:20:30Z" }),
+        rel("/fr/b", "h2"),
+        rel("/fr/c", "h3", { lastmodAnnonce: "2027-01-01T00:00:00Z" }),
+      ],
+      { jour: J1, maintenant: maint(J1) },
+    );
+    expect(t.get("/fr/a")!.modifieeLe.toISOString()).toBe("2026-11-01T10:20:30.000Z");
+    expect(t.get("/fr/b")!.modifieeLe.toISOString()).toBe("2026-12-08T00:00:00.000Z");
+    expect(t.get("/fr/c")!.modifieeLe.toISOString()).toBe("2026-12-08T00:00:00.000Z");
+    expect(t.get("/fr/a")!.origineDate).toBe("amorcage");
+    expect(dateAmorcage(null, J1, maint(J1))).toBe(J1);
+  });
+});
+
+describe("candidate, confirmation, oscillation", () => {
+  it("changement non confirmé ⇒ date inchangée ; confirmé au relevé suivant ⇒ date = jour du premier relevé", async () => {
+    const { prisma, t } = faux();
+    await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J1, maintenant: maint(J1) });
+    const date0 = t.get("/fr/a")!.modifieeLe.getTime();
+    const r1 = await appliquerReleves(prisma, [rel("/fr/a", "B")], {
+      jour: J2,
+      maintenant: maint(J2),
+    });
+    expect(r1).toMatchObject({ candidates: 1, confirmees: 0 });
+    expect(t.get("/fr/a")).toMatchObject({ empreinte: "A", empreinteCandidate: "B" });
+    expect(t.get("/fr/a")!.modifieeLe.getTime()).toBe(date0);
+    const r2 = await appliquerReleves(prisma, [rel("/fr/a", "B")], {
+      jour: J3,
+      maintenant: maint(J3),
+    });
+    expect(r2).toMatchObject({ confirmees: 1 });
+    expect(t.get("/fr/a")).toMatchObject({
+      empreinte: "B",
+      empreinteCandidate: null,
+      origineDate: "empreinte",
+    });
+    expect(t.get("/fr/a")!.modifieeLe.toISOString()).toBe(maint(J2).toISOString());
+  });
+
+  it("oscillation A/B/A : jamais datée", async () => {
+    const { prisma, t } = faux();
+    await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J1, maintenant: maint(J1) });
+    const date0 = t.get("/fr/a")!.modifieeLe.getTime();
+    await appliquerReleves(prisma, [rel("/fr/a", "B")], { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, [rel("/fr/a", "A")], {
+      jour: J3,
+      maintenant: maint(J3),
+    });
+    expect(r).toMatchObject({ retablies: 1, confirmees: 0 });
+    expect(t.get("/fr/a")).toMatchObject({ empreinte: "A", empreinteCandidate: null });
+    expect(t.get("/fr/a")!.modifieeLe.getTime()).toBe(date0);
+  });
+
+  it("un second relevé le MÊME jour ne confirme pas", async () => {
+    const { prisma, t } = faux();
+    await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J1, maintenant: maint(J1) });
+    await appliquerReleves(prisma, [rel("/fr/a", "B")], { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, [rel("/fr/a", "B")], {
+      jour: J2,
+      maintenant: maint(J2),
+    });
+    expect(r).toMatchObject({ confirmees: 0 });
+    expect(t.get("/fr/a")!.empreinte).toBe("A");
+  });
+
+  it("verifieeLe suit le jour du relevé", async () => {
+    const { prisma, t } = faux();
+    await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J1, maintenant: maint(J1) });
+    await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J2, maintenant: maint(J2) });
+    expect(t.get("/fr/a")!.verifieeLe).toEqual(J2);
+  });
+});
+
+describe("garde gabarit", () => {
+  const sp = (n: number, nom: string, e: string) =>
+    Array.from({ length: n }, (_, i) => rel(`/fr/${nom}/${i}`, e, { sousPlan: nom }));
+
+  it("25 % d'un sous-plan (≥ 30 pages) confirme le même jour ⇒ aucune date ne bouge, une alerte", async () => {
+    const { prisma, t } = faux();
+    const tous = [...sp(120, "A", "v1"), ...sp(80, "B", "v1")];
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    const avant = new Map([...t].map(([k, v]) => [k, v.modifieeLe.getTime()]));
+    // Nuit 2 : 30 pages sur 120 du sous-plan A changent (25 %).
+    const nuit = (e: string) =>
+      tous.map((r, i) => (r.sousPlan === "A" && i < 30 ? { ...r, empreinte: e } : r));
+    await appliquerReleves(prisma, nuit("v2"), { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, nuit("v2"), { jour: J3, maintenant: maint(J3) });
+    expect(r).toMatchObject({ confirmees: 0, gabarit: { pages: 30, sousPlans: ["A"] } });
+    for (const [k, v] of t) expect(v.modifieeLe.getTime()).toBe(avant.get(k));
+    expect(t.get("/fr/A/0")!.empreinte).toBe("v2");
+  });
+
+  it("sous le seuil : les changements confirmés sont datés", async () => {
+    const { prisma, t } = faux();
+    const tous = sp(100, "A", "v1");
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    const nuit = tous.map((r, i) => (i < 10 ? { ...r, empreinte: "v2" } : r));
+    await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, nuit, { jour: J3, maintenant: maint(J3) });
+    expect(r).toMatchObject({ confirmees: 10, gabarit: null });
+    expect(t.get("/fr/A/0")!.modifieeLe.toISOString()).toBe(maint(J2).toISOString());
+  });
+
+  it("plus de 300 pages en tout ⇒ gabarit même si aucun sous-plan ne dépasse 20 %", async () => {
+    const { prisma, t } = faux();
+    const tous = Array.from({ length: 20 }, (_, k) => sp(100, `S${k}`, "v1")).flat(); // 2 000 pages
+    await appliquerReleves(prisma, tous, { jour: J1, maintenant: maint(J1) });
+    const nuit = tous.map((r, i) => (i % 6 === 0 ? { ...r, empreinte: "v2" } : r)); // ~16 % par sous-plan, 334 pages
+    await appliquerReleves(prisma, nuit, { jour: J2, maintenant: maint(J2) });
+    const r = await appliquerReleves(prisma, nuit, { jour: J3, maintenant: maint(J3) });
+    expect(r).toMatchObject({ confirmees: 0 });
+    expect(r.issue === "fait" && r.gabarit?.pages).toBeGreaterThan(300);
+    expect(t.get("/fr/S0/0")!.origineDate).toBe("amorcage");
+  });
+});
+
+describe("table absente", () => {
+  it("saute, sans erreur", async () => {
+    const { prisma } = faux([], true);
+    expect(
+      await appliquerReleves(prisma, [rel("/fr/a", "A")], { jour: J1, maintenant: maint(J1) }),
+    ).toEqual({
+      issue: "saute",
+      motif: "table_absente",
+    });
+  });
+});

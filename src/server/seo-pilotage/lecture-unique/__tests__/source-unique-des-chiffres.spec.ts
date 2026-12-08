@@ -77,6 +77,14 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: [],
   },
   {
+    // V2-6 (plan K) : les empreintes par page. Lues seulement par le suivi (qui compare) ; le lecteur du
+    // plan du site (K8 : `lecture-unique/lastmod-reel.ts`) s'ajoutera à cette liste.
+    nom: "empreintes de pages (seoPageEmpreinte.findMany)",
+    re: /seoPageEmpreinte\.findMany\b/,
+    canoniques: ["src/server/seo-pilotage/empreintes/suivi.ts"],
+    dette: [],
+  },
+  {
     nom: "visites Plausible (api/v2/query)",
     re: /api\/v2\/query/,
     canoniques: ["src/server/seo-pilotage/sources-site/plausible.ts"],
