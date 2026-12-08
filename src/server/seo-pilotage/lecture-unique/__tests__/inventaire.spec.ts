@@ -1,0 +1,140 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { lireInventaire } from "../inventaire";
+
+type Groupe = {
+  famille: string;
+  etatAttendu: string;
+  dernierCode: string | null;
+  _count: { _all: number };
+};
+const g = (
+  famille: string,
+  etatAttendu: string,
+  dernierCode: string | null,
+  n: number,
+): Groupe => ({
+  famille,
+  etatAttendu,
+  dernierCode,
+  _count: { _all: n },
+});
+
+function prismaFactice(
+  groupes: Groupe[],
+  surcharge: {
+    suivies?: number;
+    horsListe?: number;
+    maxVu?: Partial<Record<"vuPlanLe" | "vuSiteRouteLe" | "vuGscPerfLe", Date | null>>;
+  } = {},
+) {
+  const groupBy = vi.fn().mockResolvedValue(groupes);
+  const count = vi
+    .fn()
+    .mockImplementation(async (args: { where: { siteRouteId: unknown } }) =>
+      args.where.siteRouteId === null ? (surcharge.horsListe ?? 0) : (surcharge.suivies ?? 0),
+    );
+  const aggregate = vi.fn().mockResolvedValue({
+    _max: { vuPlanLe: null, vuSiteRouteLe: null, vuGscPerfLe: null, ...surcharge.maxVu },
+  });
+  const findMany = vi.fn();
+  return {
+    prisma: { seoUrlConnue: { groupBy, count, aggregate, findMany } },
+    groupBy,
+    count,
+    findMany,
+  };
+}
+
+describe("lireInventaire", () => {
+  it("compte par famille avec UN groupBy, jamais un findMany + somme en JS", async () => {
+    const p = prismaFactice([g("en", "redirection", "redirection", 3)], { suivies: 2 });
+    await lireInventaire(p.prisma as never);
+    expect(p.groupBy).toHaveBeenCalledTimes(1);
+    expect(p.groupBy.mock.calls[0]![0].by).toEqual(["famille", "etatAttendu", "dernierCode"]);
+    expect(p.findMany).not.toHaveBeenCalled();
+  });
+
+  it("total, suivies, à classer, par famille et écarts", async () => {
+    const p = prismaFactice(
+      [
+        g("en", "redirection", "redirection", 40),
+        g("en", "redirection", "introuvable_404", 2),
+        g("en", "redirection", null, 8),
+        g("siteroute_indexable", "indexable", "indexe", 90),
+        g("siteroute_indexable", "indexable", "noindex", 4),
+        g("inconnue", "a_classer", null, 6),
+        g("inconnue", "a_classer", "indexe", 1),
+      ],
+      { suivies: 94, horsListe: 12, maxVu: { vuPlanLe: new Date("2026-12-08T00:00:00Z") } },
+    );
+    const v = await lireInventaire(p.prisma as never);
+    expect(v).not.toBeNull();
+    expect(v!.total).toBe(151);
+    expect(v!.suivies).toBe(94);
+    expect(v!.aClasser).toBe(7);
+    expect(v!.controlees).toBe(137);
+    expect(v!.horsListeInspectees).toBe(12);
+    expect(v!.ecartsIndexables).toBe(4);
+    const en = v!.parFamille.find((f) => f.famille === "en")!;
+    expect(en).toMatchObject({ total: 50, ecarts: 2, parEtatAttendu: { redirection: 50 } });
+    const a = v!.parFamille.find((f) => f.famille === "inconnue")!;
+    expect(a.ecarts).toBe(0); // à classer : jamais d'écart
+    expect(v!.majLe).toBe("2026-12-08");
+  });
+
+  it("familles triées par taille décroissante, puis par nom", async () => {
+    const p = prismaFactice([
+      g("b", "indexable", null, 1),
+      g("a", "indexable", null, 1),
+      g("c", "indexable", null, 5),
+    ]);
+    const v = await lireInventaire(p.prisma as never);
+    expect(v!.parFamille.map((f) => f.famille)).toEqual(["c", "a", "b"]);
+  });
+
+  it("hors liste jamais inspectée : « indisponible » (null), pas 0", async () => {
+    const v = await lireInventaire(
+      prismaFactice([g("en", "redirection", null, 3)], { horsListe: 0 }).prisma as never,
+    );
+    expect(v!.horsListeInspectees).toBeNull();
+  });
+
+  it("aucune adresse inspectée : écarts indisponibles (null), pas 0", async () => {
+    const v = await lireInventaire(
+      prismaFactice([g("en", "redirection", null, 3)]).prisma as never,
+    );
+    expect(v!.controlees).toBe(0);
+    expect(v!.ecartsIndexables).toBeNull();
+    expect(v!.parFamille[0]!.ecarts).toBeNull();
+  });
+
+  it("inventaire vide : null (indisponible), pas un zéro", async () => {
+    expect(await lireInventaire(prismaFactice([]).prisma as never)).toBeNull();
+  });
+
+  it("table absente ou panne : null, sans lever", async () => {
+    const prisma = {
+      seoUrlConnue: {
+        groupBy: vi.fn().mockRejectedValue(Object.assign(new Error("x"), { code: "P2021" })),
+        count: vi.fn(),
+        aggregate: vi.fn(),
+      },
+    };
+    expect(await lireInventaire(prisma as never)).toBeNull();
+  });
+
+  it("6 000 adresses : rien n'est tronqué (compte exact)", async () => {
+    const v = await lireInventaire(
+      prismaFactice([g("en", "redirection", "redirection", 6000)]).prisma as never,
+    );
+    expect(v!.total).toBe(6000);
+  });
+
+  it("date « mis à jour » inconnue : null", async () => {
+    const v = await lireInventaire(
+      prismaFactice([g("en", "redirection", null, 1)]).prisma as never,
+    );
+    expect(v!.majLe).toBeNull();
+  });
+});

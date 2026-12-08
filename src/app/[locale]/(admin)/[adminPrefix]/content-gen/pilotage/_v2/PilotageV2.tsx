@@ -33,6 +33,8 @@ import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
+import { Exploration } from "./Exploration";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { SanteFeux } from "./SanteFeux";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
@@ -505,6 +507,8 @@ interface Props {
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
   readonly objectifs?: VueObjectifs | null | undefined;
+  /** Onglets « Exploration » et « Santé » : inventaire des adresses (`null` = illisible, absent = non chargé). */
+  readonly inventaire?: VueInventaire | null | undefined;
   /** Onglet « IA et Bing » : la clé IndexNow est-elle en place ? */
   readonly indexNowConfigure?: boolean | undefined;
   /** Onglet « IA et Bing » : robots d'IA, Bing par page, envois IndexNow (`null` = non chargé). */
@@ -535,15 +539,6 @@ function Section({
   );
 }
 
-function BientotDisponible({ titre }: { readonly titre: string }) {
-  return (
-    <AdminEmptyState
-      title="Bientôt disponible"
-      description={`${titre} : cet onglet sera rempli dans une prochaine mise à jour. Rien n'est perdu, rien n'est à faire ici pour l'instant.`}
-    />
-  );
-}
-
 function SuiviEteint() {
   return (
     <AdminEmptyState
@@ -571,6 +566,7 @@ export function PilotageV2({
   requeteProspect = null,
   opportunitesValeur,
   objectifs,
+  inventaire,
   voitLArgent = false,
   resultat,
   adminPrefix,
@@ -642,6 +638,7 @@ export function PilotageV2({
                   base={base}
                   maintenant={maintenantIso}
                   opportunites={opportunitesValeur}
+                  inventaire={inventaire}
                 />
                 <Aujourdhui vue={aujourdhui} base={base} listes={false} />
               </>
@@ -696,7 +693,9 @@ export function PilotageV2({
           </Section>
         </div>
       ) : null}
-      {actif === "exploration" ? <BientotDisponible titre="L'exploration du site" /> : null}
+      {actif === "exploration" ? (
+        <Exploration inventaire={inventaire} adminPrefix={adminPrefix} />
+      ) : null}
       {actif === "ia-bing" ? (
         <div className="space-y-8">
           <Section id="sec-citabilite" titre="Note de citabilité">

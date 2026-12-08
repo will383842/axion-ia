@@ -7,6 +7,7 @@ import { AdminCard } from "@/components/admin/ui";
 import { AdminFeu } from "@/components/admin/ui/AdminFeu";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
 import { construireAFaireMaintenant } from "@/server/seo-pilotage/lecture-unique/a-faire-maintenant";
+import type { VueInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { construireFeuxSante } from "@/server/seo-pilotage/lecture-unique/feux-sante";
 
@@ -40,6 +41,7 @@ export function SanteFeux({
   base,
   maintenant,
   opportunites,
+  inventaire,
 }: {
   readonly vue: VueAujourdhui;
   readonly base: string;
@@ -47,9 +49,11 @@ export function SanteFeux({
   readonly maintenant: string;
   /** Pages à pistes classées par valeur (G5) ; `null` = illisible, absent = non chargé. */
   readonly opportunites?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
+  /** Inventaire des adresses (K6) ; `null` = illisible, absent = non chargé : le feu « Écarts » dit « indisponible ». */
+  readonly inventaire?: VueInventaire | null | undefined;
 }) {
   const aFaire = construireAFaireMaintenant(vue, undefined, opportunites);
-  const feux = construireFeuxSante(vue, maintenant);
+  const feux = construireFeuxSante(vue, maintenant, inventaire);
   const href = (onglet: string): string => `${base}?onglet=${onglet}`;
   return (
     <div className="space-y-6">
@@ -112,7 +116,7 @@ export function SanteFeux({
 
       <section aria-labelledby="sante-feux" className="space-y-2">
         <h2 id="sante-feux" className="text-base font-semibold">
-          Les 6 domaines
+          Les {feux.length} domaines
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {feux.map((f) => (

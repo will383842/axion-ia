@@ -24,6 +24,7 @@ import { env } from "@/env";
 import { gardePage } from "@/server/auth/garde-page";
 import { prisma } from "@/lib/prisma";
 import { lireDepenses } from "@/server/seo-pilotage/lecture-unique/depenses";
+import { lireInventaire } from "@/server/seo-pilotage/lecture-unique/inventaire";
 import { resoudreOnglet } from "./_v2/onglets";
 import { PilotageV2 } from "./_v2/PilotageV2";
 import type { VerificationMoteur } from "./_v2/VerificationsMoteurs";
@@ -113,6 +114,11 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerObjectifs().catch(() => null)
       : undefined;
+  // K6 : l'inventaire sert l'onglet Exploration et le feu « Écarts » de la Santé.
+  const inventaire =
+    ouvert === "exploration" || (ouvert === "sante" && modele.etat === "actif")
+      ? await lireInventaire(prisma)
+      : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
   const audience =
@@ -155,6 +161,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}
+      inventaire={inventaire}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
