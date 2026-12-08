@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...rest }: { href: string; children?: ReactNode }) => (
+    <a href={href} {...rest}>
+      {children}
+    </a>
+  ),
+}));
+
+import { PageRejoindre } from "../PageRejoindre";
+import { jsonLdRejoindre } from "../jsonld";
+import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
+import { FAQ_REJOINDRE, PHRASE_REGIONS } from "../contenu";
+
+const vide = composerPresenceRegions([], () => true);
+const deux = composerPresenceRegions(
+  [
+    {
+      slug: "ana",
+      category: "apporteur",
+      firstName: "Ana",
+      departmentCode: "38",
+      afficherVille: false,
+      citySlug: null,
+      locationLabel: null,
+    },
+    {
+      slug: "luc",
+      category: "apporteur",
+      firstName: "Luc",
+      departmentCode: "69",
+      afficherVille: true,
+      citySlug: "lyon",
+      locationLabel: null,
+    },
+  ],
+  () => true,
+);
+const rendu = (p = vide) => renderToStaticMarkup(<PageRejoindre presence={p} />);
+
+describe("PageRejoindre", () => {
+  it("carte vide : message sobre, 13 régions « place libre », aucune personne", () => {
+    const h = rendu();
+    expect(h).toContain("toutes les régions sont ouvertes");
+    expect((h.match(/data-etat="libre"/g) ?? []).length).toBe(13);
+    expect(h).not.toContain('data-etat="present"');
+    expect(h).not.toContain("/fr/equipe/");
+  });
+
+  it("deux apporteurs en Auvergne-Rhône-Alpes : région « déjà présent », prénoms visibles", () => {
+    const h = rendu(deux);
+    expect((h.match(/data-etat="present"/g) ?? []).length).toBe(1);
+    expect(h).toContain("Ana");
+    expect(h).toContain("Luc · Lyon");
+  });
+
+  it("aucun montant, pourcentage, « gratuit », « réseau », « Grenoble », « Aucun gain garanti »", () => {
+    const h = rendu(deux).replace(/<[^>]+>/g, " ");
+    expect(h).not.toMatch(/\d+\s?(€|%)/);
+    expect(h).not.toMatch(/gratuit|réseau|Grenoble|Aucun gain garanti/i);
+  });
+
+  it("la phrase exacte n'est présente qu'une fois", () => {
+    const h = rendu().replace(/&#x27;/g, "’");
+    expect(h.split(PHRASE_REGIONS).length - 1).toBe(1);
+  });
+
+  it("H1, bouton vers la candidature, aucun client", () => {
+    const h = rendu();
+    expect(h).toContain("Devenez apporteur d’affaires");
+    expect(h).toContain('href="/appel/apporteur?depuis=rejoindre"');
+    expect(h).not.toMatch(/<script/);
+  });
+
+  it("FAQPage = les Q/R visibles", () => {
+    const h = rendu();
+    for (const f of FAQ_REJOINDRE) expect(h).toContain(f.question.replace(/’/g, "’"));
+    const ld = JSON.stringify(jsonLdRejoindre("fr"));
+    expect(ld).toContain("FAQPage");
+    for (const f of FAQ_REJOINDRE) expect(ld).toContain(f.question);
+    expect(ld).not.toMatch(/salary|baseSalary|AggregateRating|Review/);
+  });
+});

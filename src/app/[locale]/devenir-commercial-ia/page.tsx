@@ -36,6 +36,14 @@ import { chiffresApporteurs } from "@/components/recrutement/landings/chiffres";
 import { SectionsPrincipale } from "@/components/recrutement/landings/SectionsPrincipale";
 import { ShellLanding } from "@/components/recrutement/landings/ShellLanding";
 import { BlocAvisCollaborateurs } from "@/components/reviews/BlocAvisCollaborateurs";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { PageRejoindre } from "@/components/recrutement/rejoindre/PageRejoindre";
+import { chargerPresenceRegions } from "@/components/recrutement/rejoindre/chargement";
+import { jsonLdRejoindre } from "@/components/recrutement/rejoindre/jsonld";
+import {
+  DESCRIPTION_PAGE as DESCRIPTION_REJOINDRE,
+  TITRE_PAGE as TITRE_REJOINDRE,
+} from "@/components/recrutement/rejoindre/contenu";
 
 export const revalidate = 3600;
 
@@ -71,6 +79,18 @@ function textesMeta() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
+  // F3 : interrupteur allumé = textes de la page « Rejoindre l'équipe » (adresse et canonical inchangés).
+  if (await interrupteurEquipeActif(CLES_EQUIPE.pageRejoindre)) {
+    return {
+      ...(await buildProductMetadata({
+        locale,
+        path: PATH,
+        title: TITRE_REJOINDRE,
+        description: DESCRIPTION_REJOINDRE,
+      })),
+      title: { absolute: TITRE_REJOINDRE },
+    };
+  }
   const { title, description } = textesMeta();
   return {
     ...(await buildProductMetadata({ locale, path: PATH, title, description })),
@@ -84,6 +104,31 @@ export default async function DevenirCommercialHub({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const loc = locale as Locale;
+
+  // F3 : nouvelle page derrière `equipe.page_rejoindre` (éteint par défaut = page actuelle, inchangée).
+  if (await interrupteurEquipeActif(CLES_EQUIPE.pageRejoindre)) {
+    const presence = await chargerPresenceRegions();
+    const jobPostingRejoindre = buildApporteurJobPostingJsonLd(locale);
+    return (
+      <>
+        <Container className="border-border border-b py-3">
+          <Breadcrumbs
+            items={[
+              { href: "/equipe", label: "Équipe" },
+              { href: PATH, label: "Rejoindre l'équipe" },
+            ]}
+          />
+        </Container>
+        <PageRejoindre presence={presence} />
+        {jsonLdRejoindre(loc).map((d, i) => (
+          <JsonLd key={i} data={d} scriptId={`jsonld-rejoindre-${i}`} />
+        ))}
+        {jobPostingRejoindre ? (
+          <JsonLd data={jobPostingRejoindre} scriptId="jsonld-commercial-jobposting" />
+        ) : null}
+      </>
+    );
+  }
 
   const p = chiffresApporteurs();
   const faq = faqPrincipale(p);
