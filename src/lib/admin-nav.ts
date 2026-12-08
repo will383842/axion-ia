@@ -43,6 +43,7 @@ export const ID_TRAME_ECHANGE_APPORTEUR = "trame-echange-apporteur";
 // « Appels réservés » du groupe `contacts`, désormais organisé par CANAL
 // D'ENTRÉE (appel / message / candidature / podcast) plutôt que par table.
 export type AdminNavGroup =
+  | "visibilite"
   | "clients"
   | "main"
   | "contacts"
@@ -199,6 +200,10 @@ export interface AdminNavItem {
 //    position. Aucune page supprimée, aucune URL changée : seuls les groupes,
 //    leur ordre et les libellés du MENU bougent (les titres de page restent).
 export const ADMIN_NAV_GROUP_LABELS: Record<AdminNavGroup, string> = {
+  // Créé en C1 (centralisation « Visibilité ») : l'écran unique qui dit comment le site se comporte
+  // dans Google, Bing et les IA. Premier niveau, visible en mode Simple ; il remplace « Pilotage SEO & IA »
+  // (Génération > Réglages, avancé, donc caché en mode Simple) et « Statistiques & SEO » (Technique).
+  visibilite: "Visibilité",
   // Créé le 2026-10-25 (demande de Will) : la fiche client est le point d'entrée
   // de tout le reste (rendez-vous, e-mails, questionnaire, prestations). Elle
   // vivait dans « Formations & prestations », comme si un client n'existait que
@@ -392,6 +397,7 @@ export const GROUP_POLE_LABELS: Partial<Record<AdminNavGroup, Readonly<Record<st
 // génération, tunnels), puis ce qu'on consulte rarement, et la technique en
 // dernier.
 export const ADMIN_NAV_GROUP_ORDER: ReadonlyArray<AdminNavGroup> = [
+  "visibilite",
   "clients",
   "contacts",
   "apporteurs",
@@ -538,6 +544,15 @@ export function ordreDesGroupesNav(
 function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
   const base = `/fr/${adminPrefix}`;
   return [
+    // ── Visibilité (C1) — entrée de 1er niveau, SANS `tier` : visible en mode Simple. La route reste
+    //    `content-gen/pilotage` ; les anciens écrans `analytics`, `keyword-tracking` et
+    //    `keyword-strategy` y redirigent (308, lot C3).
+    {
+      href: `${base}/content-gen/pilotage`,
+      label: "Visibilité",
+      icon: "Radar",
+      group: "visibilite",
+    },
     // ── main (« Activité quotidienne ») — 3 pôles (refonte UX 2026-07-08) ───
     // ▸ VUE D'ENSEMBLE (ex-« Agenda & réservations »)
     //   Les pôles « agenda » (Calendrier/Réservations/Options 48h) et
@@ -1097,7 +1112,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     // et par ⌘K (masquées par `parent`, motif boîte de réception).
     {
       href: `${base}/content-gen/coverage-map`,
-      label: "Couverture des villes",
+      label: "Couverture géographique · villes",
       icon: "Map",
       group: "content_gen",
       subGroup: "villes",
@@ -1123,7 +1138,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/cities-coverage`,
-      label: "Couverture — par palier de population",
+      label: "Couverture géographique · par palier de population",
       icon: "Building2",
       group: "content_gen",
       subGroup: "villes",
@@ -1132,7 +1147,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/city-equity`,
-      label: "Couverture — par type de contenu",
+      label: "Couverture géographique · par type de contenu",
       icon: "Scale",
       group: "content_gen",
       subGroup: "villes",
@@ -1141,7 +1156,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/geo`,
-      label: "Couverture — production par région",
+      label: "Couverture géographique · production par région",
       icon: "Globe",
       group: "content_gen",
       subGroup: "villes",
@@ -1150,7 +1165,7 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     {
       href: `${base}/content-gen/geo/coverage-table`,
-      label: "Couverture — croisé ville × secteur",
+      label: "Couverture géographique · croisé ville × secteur",
       icon: "Table",
       group: "content_gen",
       subGroup: "villes",
@@ -1270,25 +1285,6 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
       group: "content_gen",
       subGroup: "reglages",
       tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/pilotage`,
-      label: "Pilotage SEO & IA",
-      icon: "Radar",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-    },
-    {
-      href: `${base}/content-gen/keyword-tracking`,
-      label: "Suivi des positions",
-      icon: "Target",
-      group: "content_gen",
-      subGroup: "reglages",
-      tier: "advanced",
-      // Masqué de la sidebar tant que la page est un placeholder (sync GSC/SerpAPI
-      // non câblé, Sprint 12.5). Voir note `parent` sur « Détection de doublons ».
-      parent: `${base}/content-gen`,
     },
     {
       href: `${base}/content-gen/landing-variants`,
@@ -2119,7 +2115,6 @@ function buildAdminNavSocle(adminPrefix: string): ReadonlyArray<AdminNavItem> {
     },
     { href: `${base}/chatbot/reglages`, label: "Réglages", icon: "Settings", group: "chatbot" },
     // ── Technique (ex-« Ops & monitoring » + « Système », 2026-09-28) ───
-    { href: `${base}/analytics`, label: "Statistiques & SEO", icon: "BarChart3", group: "ops" },
     { href: `${base}/web-vitals`, label: "Vitesse du site", icon: "Activity", group: "ops" },
     // ── e-mails ──────────────────────────────────────────────────────────
     // Les 44 gabarits, avec leur rendu reel, leur declencheur et leur

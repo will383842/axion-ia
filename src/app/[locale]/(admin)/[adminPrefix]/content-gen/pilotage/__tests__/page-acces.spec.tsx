@@ -7,6 +7,9 @@ vi.mock("@/server/actions/content-gen/pilotage", () => ({
   chargerPilotageSeo: () => chargerPilotageSeo(),
   chargerDecisionsSeo: async () => null,
   chargerMajArticlesAValider: async () => null,
+  chargerIndexationSeo: async () => null,
+  chargerSitemapsSeo: async () => null,
+  chargerAujourdhui: async () => null,
 }));
 
 vi.mock("@/server/actions/content-gen/pilotage-decider", () => ({
@@ -23,14 +26,23 @@ vi.mock("@/server/actions/content-gen/pilotage-maj-articles", () => ({
   refuserMajArticle: async () => {},
 }));
 
-import PilotageSeoPage from "../page";
+vi.mock("@/server/actions/content-gen/indexnow-ping", () => ({
+  pingIndexNowAction: async () => ({ ok: true, status: 200, message: "", urlsPinged: 0 }),
+}));
+vi.mock("@/env", () => ({ env: {} }));
+
+import PilotageSeoPage, { metadata } from "../page";
 
 const props = {
   params: Promise.resolve({ locale: "fr", adminPrefix: "admin" }),
   searchParams: Promise.resolve({}),
 };
 
-describe("page Pilotage SEO & IA : accès", () => {
+describe("page Visibilité : accès", () => {
+  it("titre de l'onglet du navigateur : « Visibilité | Axion-IA.com »", () => {
+    expect(metadata.title).toBe("Visibilité | Axion-IA.com");
+  });
+
   beforeEach(() => {
     gardePage.mockReset();
     chargerPilotageSeo.mockReset();

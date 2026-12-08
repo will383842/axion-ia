@@ -9,6 +9,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { AdminPageShell, AdminPageHeader, AdminCard } from "@/components/admin/ui";
+import { LienVisibilite } from "@/components/admin/LienVisibilite";
 import {
   enregistrerActionManuelleAction,
   enregistrerReglagesPorte,
@@ -705,6 +706,11 @@ export default async function PorteQualitePage({ params, searchParams }: PagePro
       <AdminPageHeader
         title="Porte qualité"
         description="La porte note les contenus générés. En observation, elle n’en bloque aucun."
+      />
+      <LienVisibilite
+        adminPrefix={adminPrefix}
+        onglet="ia-bing"
+        texte="Note de citabilité des pages :"
       />
       <nav aria-label="Onglets">
         <Link

@@ -92,3 +92,26 @@ test.describe("12 · console des apporteurs : sous-navigation", () => {
     expect(bleu).not.toBe("");
   });
 });
+
+test.describe("12 · menu latéral : entrée « Visibilité »", () => {
+  test("12.3 « Visibilité » est au premier niveau du menu et ouvre son écran", async ({ page }) => {
+    test.setTimeout(300_000);
+    await loginAsAdmin(page);
+    await page.goto(`/fr/${ADMIN_PREFIX}/apporteurs`, { waitUntil: "domcontentloaded" });
+    // La barre latérale est un accordéon : le groupe de 1er niveau est un bouton, replié tant que la
+    // page courante n'en fait pas partie. On l'ouvre, puis on suit le lien qu'il contient.
+    const groupe = page.getByRole("button", { name: "Visibilité", exact: true });
+    await expect(groupe).toBeVisible();
+    if ((await groupe.getAttribute("aria-expanded")) === "false") await groupe.click();
+    const lien = page.getByRole("link", { name: "Visibilité", exact: true }).first();
+    await expect(lien).toBeVisible();
+    await lien.click();
+    await expect(page.getByRole("heading", { level: 1 }).first()).toHaveText("Visibilité");
+    // Fil d'Ariane : Console › Visibilité.
+    // Le layout de `content-gen` porte son propre bandeau « Fil d'ariane du générateur de contenus » :
+    // on vise le fil d'Ariane de la page par son nom exact.
+    await expect(page.getByRole("navigation", { name: "Fil d'Ariane", exact: true })).toContainText(
+      /Console.*Visibilité/s,
+    );
+  });
+});

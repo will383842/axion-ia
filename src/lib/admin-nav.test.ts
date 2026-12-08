@@ -226,7 +226,10 @@ describe("buildAdminNav SSOT", () => {
     // demande, effacement des avis d'une personne : 191 + 4 = 195.
     // +1 Plan 365 (pôle Qualité & coûts, 2026-12-05) : sujets reportés, en reprise, bloqués, périmés : 196.
     // +1 Demandes reçues (DEM-1j, 2026-12, groupe content) : 196 + 1 = 197.
-    expect(items.length).toBe(197);
+    // C1 « Visibilité » (2026-12-07) : +1 entrée de 1er niveau (route content-gen/pilotage) ; −1
+    // « Pilotage SEO & IA » (même route, déplacée), −1 « Statistiques & SEO » (analytics → 308),
+    // −1 « Suivi des positions » (keyword-tracking → 308) : 197 + 1 − 3 = 195.
+    expect(items.length).toBe(195);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {
@@ -904,7 +907,6 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/content-gen/rss",
   "/content-gen/templates",
   "/content-gen/pilotage",
-  "/content-gen/keyword-tracking",
   "/content-gen/landing-variants",
   "/content-gen/author/manon",
   "/blog",
@@ -997,7 +999,6 @@ const HREFS_AVANT_REFONTE: ReadonlyArray<string> = [
   "/chatbot/conversations",
   "/chatbot/prompt",
   "/chatbot/reglages",
-  "/analytics",
   "/web-vitals",
   "/emails/gabarits",
   "/emails-envoyes",
@@ -1052,6 +1053,7 @@ describe("menu rangé par fréquence d'usage (2026-09-28)", () => {
 
   it("les groupes suivent l'ordre d'usage demandé", () => {
     expect(ADMIN_NAV_GROUP_ORDER.map((g) => ADMIN_NAV_GROUP_LABELS[g])).toEqual([
+      "Visibilité",
       "Clients",
       "Contacts & demandes",
       "Apporteurs d'affaires",
@@ -1246,5 +1248,48 @@ describe("« Formations & prestations » : 10 entrées au plus (lot L4, 2026-09-
   it("Sessions ouvre le pôle des dossiers : c'est l'unique porte vers la fiche session", () => {
     const dossiers = visibles.filter((it) => it.subGroup === "dossiers");
     expect(dossiers[0]?.href).toBe("/fr/p/qualiopi/sessions");
+  });
+});
+
+// ─── C1 · « Visibilité » : entrée de 1er niveau, visible en mode Simple ────────────────────────
+describe("entrée « Visibilité » (C1)", () => {
+  const base = "/fr/p";
+  const items = buildAdminNav("p");
+  const visibilite = items.find((it) => it.label === "Visibilité");
+
+  it("pointe la route existante content-gen/pilotage, en 1er niveau, sans tier advanced", () => {
+    expect(visibilite?.href).toBe(`${base}/content-gen/pilotage`);
+    expect(visibilite?.group).toBe("visibilite");
+    expect(visibilite?.tier).not.toBe("advanced");
+    expect(visibilite?.parent).toBeUndefined();
+    expect(visibilite?.subGroup).toBeUndefined();
+  });
+
+  it("est le premier groupe du menu", () => {
+    expect(ADMIN_NAV_GROUP_ORDER[0]).toBe("visibilite");
+    expect(ADMIN_NAV_GROUP_LABELS.visibilite).toBe("Visibilité");
+  });
+
+  it("« Pilotage SEO & IA » et « Statistiques & SEO » ne sont plus des entrées de menu", () => {
+    const libelles = items.map((it) => it.label);
+    expect(libelles).not.toContain("Pilotage SEO & IA");
+    expect(libelles).not.toContain("Statistiques & SEO");
+    // Une seule entrée vers la route : plus de doublon sous Génération > Réglages.
+    expect(items.filter((it) => it.href === `${base}/content-gen/pilotage`)).toHaveLength(1);
+  });
+
+  it("les anciens écrans redirigés (analytics, keyword-tracking) n'ont plus d'entrée", () => {
+    const hrefs = items.map((it) => it.href);
+    expect(hrefs).not.toContain(`${base}/analytics`);
+    expect(hrefs).not.toContain(`${base}/content-gen/keyword-tracking`);
+  });
+
+  it("C10 · les entrées « Couverture … » portent « Couverture géographique · »", () => {
+    // « Couverture médias » (Salle de presse) n'est pas une couverture géographique.
+    const couvertures = items.filter((it) => /^Couverture (?!médias)/.test(it.label));
+    expect(couvertures.length).toBeGreaterThanOrEqual(5);
+    for (const it of couvertures) {
+      expect(it.label, it.href).toMatch(/^Couverture géographique · /);
+    }
   });
 });

@@ -456,7 +456,7 @@ export default async function AdminInfraPage({ params }: PageProps) {
       externalUrl: "https://www.indexnow.org/documentation",
       status: process.env["INDEXNOW_KEY"] ? "ok" : "not-configured",
       detail: process.env["INDEXNOW_KEY"]
-        ? "Clé configurée · ping auto sur publication blog · ping manuel via /analytics"
+        ? "Clé configurée · ping auto sur publication blog · ping manuel dans Visibilité › IA et Bing"
         : "INDEXNOW_KEY manquante",
       paid: "0 €",
     },

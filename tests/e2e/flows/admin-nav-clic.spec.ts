@@ -157,3 +157,44 @@ test.describe("navigation admin — chaque entrée s'OUVRE @admin-nav", () => {
     expect(pannes, `${pannes.length} entrée(s) de navigation en panne`).toEqual([]);
   });
 });
+
+// C1 — « Visibilité » : entrée de 1er niveau, visible en mode Simple, qui s'ouvre sur son titre.
+test.describe("entrée « Visibilité » du menu @admin-nav", () => {
+  test("elle est déclarée sans tier avancé et sans parent", () => {
+    const entree = ENTREES.find((e) => e.label === "Visibilité");
+    expect(entree?.href).toBe(`/fr/${ADMIN_PREFIX}/content-gen/pilotage`);
+    expect(entree?.tier).not.toBe("advanced");
+    expect(entree?.parent).toBeUndefined();
+  });
+
+  test("elle s'ouvre : titre « Visibilité » et titre d'onglet du navigateur", async ({
+    page,
+  }, info) => {
+    test.skip(
+      !cibleLocale() || !identifiantsFournis(),
+      "Cible locale ET identifiants de seed requis.",
+    );
+    test.skip(info.project.name !== "chromium", "Parcours de couverture : chromium suffit.");
+    await loginAsAdmin(page);
+    await page.goto(`/fr/${ADMIN_PREFIX}/content-gen/pilotage`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator("h1").first()).toHaveText("Visibilité");
+    await expect(page).toHaveTitle("Visibilité | Axion-IA.com");
+  });
+
+  test("les anciennes adresses redirigent vers Visibilité", async ({ page }, info) => {
+    test.skip(
+      !cibleLocale() || !identifiantsFournis(),
+      "Cible locale ET identifiants de seed requis.",
+    );
+    test.skip(info.project.name !== "chromium", "Parcours de couverture : chromium suffit.");
+    await loginAsAdmin(page);
+    for (const [ancien, onglet] of [
+      ["analytics", "prospects"],
+      ["content-gen/keyword-tracking", "google"],
+      ["content-gen/keyword-strategy", "google"],
+    ] as const) {
+      await page.goto(`/fr/${ADMIN_PREFIX}/${ancien}`, { waitUntil: "domcontentloaded" });
+      await expect(page).toHaveURL(new RegExp(`/content-gen/pilotage\\?onglet=${onglet}$`));
+    }
+  });
+});
