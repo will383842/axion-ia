@@ -145,9 +145,12 @@ describe("écriture", () => {
   });
 });
 
-it("(10) 23 clés, toutes préfixées equipe.", () => {
+it("(10) 26 clés, toutes préfixées equipe.", () => {
   const v = Object.values(CLES_EQUIPE);
-  expect(v.length).toBe(23);
+  expect(v.length).toBe(26);
+  expect(v).toContain("equipe.page_fondateur_v2");
+  expect(v).toContain("equipe.hubs_par_type");
+  expect(v).toContain("equipe.page_rejoindre");
   expect(v).toContain("equipe.fenetre_rappel");
   expect(v).toContain("equipe.examen_pages");
   expect(v.every((c) => c.startsWith("equipe."))).toBe(true);
@@ -200,5 +203,39 @@ describe("RED-4c : examen des pages, vision, forçage", () => {
   it("autorisés : liste lue", async () => {
     h.lignes = [ligne(CLE_AUTORISES_FORCAGE, { adminIds: ["u-1"] })];
     expect(await lireAutorisesForcage()).toEqual(["u-1"]);
+  });
+});
+
+describe("F1·F2·F3 : trois nouvelles clés, éteintes par défaut", () => {
+  const nouvelles = [
+    CLES_EQUIPE.pageFondateurV2,
+    CLES_EQUIPE.hubsParType,
+    CLES_EQUIPE.pageRejoindre,
+  ] as const;
+
+  it("noms exacts", () => {
+    expect(nouvelles).toEqual([
+      "equipe.page_fondateur_v2",
+      "equipe.hubs_par_type",
+      "equipe.page_rejoindre",
+    ]);
+  });
+
+  it("clé absente, base HS : éteint", async () => {
+    h.lignes = [];
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+    viderCacheInterrupteursEquipe();
+    h.erreur = true;
+    for (const c of nouvelles) expect(await interrupteurEquipeActif(c)).toBe(false);
+  });
+
+  it("chacune a un libellé complet (nom, allumé, éteint)", () => {
+    for (const c of nouvelles) {
+      const l = LIBELLES_INTERRUPTEURS[c];
+      expect(l.nom.length).toBeGreaterThan(5);
+      expect(l.allume.length).toBeGreaterThan(10);
+      expect(l.eteint.length).toBeGreaterThan(10);
+      expect(`${l.nom}${l.allume}${l.eteint}`).not.toMatch(/réseau|gratuit|Grenoble/i);
+    }
   });
 });
