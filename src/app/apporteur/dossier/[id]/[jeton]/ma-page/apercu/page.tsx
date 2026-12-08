@@ -3,6 +3,8 @@
 // fiche absente ou publiée : retour à « Ma page » ou page neutre.
 
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
@@ -56,6 +58,9 @@ export default async function ApercuMaPage({
   if (!(await maPageV2Active())) redirect(`${base}/ma-page`);
   const apercu = await lireApercu(dossier, base);
   if (!apercu) redirect(`${base}/ma-page`);
+  // Hors `[locale]/` : le proxy ne pose pas la langue ; les composants du gabarit (liens `@/i18n/navigation`)
+  // ont besoin du contexte `next-intl`, sinon « No intl context found » (écran « Un souci est survenu »).
+  const messages = await getMessages({ locale: "fr" });
 
   return (
     <main className="mx-auto w-full max-w-[1100px] px-4 py-4">
@@ -67,9 +72,11 @@ export default async function ApercuMaPage({
         {T.bandeauApercu}
       </p>
       <div inert className="mt-4" data-apercu-inert>
-        <FicheAvecPalette palette={paletteDe(apercu.categoryAnswers)}>
-          <ProfilCollaborateur fiche={apercu.fiche} contenu={apercu.contenu} indexable={false} />
-        </FicheAvecPalette>
+        <NextIntlClientProvider locale="fr" messages={messages}>
+          <FicheAvecPalette palette={paletteDe(apercu.categoryAnswers)}>
+            <ProfilCollaborateur fiche={apercu.fiche} contenu={apercu.contenu} indexable={false} />
+          </FicheAvecPalette>
+        </NextIntlClientProvider>
       </div>
       <div className="mt-6 flex flex-col items-start gap-3">
         {apercu.statut === "en_apercu" ? (

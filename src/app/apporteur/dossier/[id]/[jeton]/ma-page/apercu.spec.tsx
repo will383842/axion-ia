@@ -18,6 +18,8 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
+// Hors `[locale]/` la page fournit elle-même le contexte next-intl (messages lus côté serveur).
+vi.mock("next-intl/server", () => ({ getMessages: async () => ({}) }));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   useRouter: () => ({ refresh: () => undefined }),
