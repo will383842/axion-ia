@@ -50,6 +50,8 @@ import { categorieAlerteCalendly } from "@/server/calendly/categorie-alerte";
 import { syncCalendlyEventToCrm } from "@/server/crm-sync";
 import { fetchCalendlyInvitee, isCalendlyApiConfigured } from "./api";
 import { assurerFicheApporteur } from "./assurer-fiche-apporteur";
+import { annulerRendezVous } from "./annulation";
+import { dateDeReservation, reservationBloquee } from "./emails-bloques";
 import { rattacherVisioDemandePage } from "./rattachement-demande-page";
 import { rattacherEchangeFormateur } from "./rattachement-formateur";
 import { estEchangeFormateur } from "./echange-formateur";
@@ -99,6 +101,7 @@ const SELECT_LIGNE = {
   linkedJobApplicationId: true,
   // Fenêtre de recherche de la demande écrite à laquelle rattacher la visio (E8b).
   capturedAt: true,
+  notes: true,
 } as const;
 
 /**
@@ -123,6 +126,12 @@ export type EnrichOutcome =
        * notification de création uniquement.
        */
       answersText: string | null;
+      /**
+       * Vrai quand la réservation est BLOQUÉE (adresse interdite ET réservation postérieure
+       * à l'interdiction), que l'annulation ait réussi ou non. L'appelant n'émet alors ni
+       * CRM « booked » ni alerte de réservation.
+       */
+      bloque?: true;
     }
   | { ok: false; reason: string };
 
@@ -183,6 +192,7 @@ export async function enrichCalendlyEvent(
     linkedSubmissionId: string | null;
     linkedJobApplicationId: string | null;
     capturedAt: Date;
+    notes: string | null;
     // La colonne admet `formateur` (schéma n° 1 formateurs freelance), que le
     // classement ne produit pas encore : seule la comparaison ci-dessous la lit.
     typeRendezVous: TypeRendezVous | "formateur" | null;
@@ -287,6 +297,62 @@ export async function enrichCalendlyEvent(
     updatedFields.push("status");
   }
 
+  // ── Adresse interdite de réservation : annulation automatique ─────────────
+  //
+  // Une personne interdite peut réserver DIRECTEMENT sur calendly.com, sans passer par
+  // le formulaire du site. Seule l'adresse CONFIRMÉE par l'API décide (jamais la colonne,
+  // que la route publique peut avoir remplie), et seulement pour une réservation faite
+  // APRÈS la date d'interdiction (`invitee.created_at`, à défaut la capture).
+  //
+  // `bloque` (adresse interdite ET réservation postérieure) est distinct de `annule`
+  // (l'annulation a réussi) : une réservation bloquée ne sort JAMAIS vers le CRM, les
+  // rattachements, Meta ni Plausible, que l'annulation ait réussi ou non. Échec ou silence
+  // de l'annulation : la ligne reste « scheduled », la passe suivante (refresh.ts) réessaie.
+  // Aucun motif : l'API le refuse par ce chemin. Aucun e-mail n'est envoyé.
+  const reserveLe = dateDeReservation(d.raw?.invitee?.["created_at"], row.capturedAt);
+  const bloque = await reservationBloquee({ email: d.inviteeEmail, reserveLe });
+  let annule = false;
+  if (
+    bloque &&
+    row.status === "scheduled" &&
+    d.calendlyStatus === "active" &&
+    !d.noShow &&
+    row.eventUri
+  ) {
+    try {
+      const annulation = await annulerRendezVous(row.eventUri);
+      if (annulation.ok) {
+        annule = true;
+        data["status"] = "canceled";
+        if (!updatedFields.includes("status")) updatedFields.push("status");
+        const mention = "Annulé automatiquement : adresse interdite de réservation";
+        data["notes"] = row.notes ? `${row.notes}\n${mention}` : mention;
+        updatedFields.push("notes");
+      } else {
+        // Alerte dédupliquée par ligne, SANS l'adresse.
+        try {
+          await notifierSelonMode(
+            {
+              category: "MONITORING_ALERT",
+              payload: {
+                kind: "calendly_annulation_interdite_echec",
+                details: { eventId, raison: annulation.raison },
+              },
+              dedupKey: `cal-interdit-echec-${eventId}`,
+              dedupTtlSec: 86_400,
+            },
+            options.notifier,
+            "calendly-enrich",
+          );
+        } catch (e) {
+          capturerException(e);
+        }
+      }
+    } catch (e) {
+      capturerException(e, { tags: { service: "calendly-annulation-interdite" } });
+    }
+  }
+
   // ── La charge brute, remontee a chaque passage ───────────────────────────
   //
   // 🔴 ELLE N'ETAIT ECRITE QU'A LA CAPTURE. Le statut, les horaires et le
@@ -368,6 +434,7 @@ export async function enrichCalendlyEvent(
     // `Call Booked` la couvre (sans cela Plausible compterait deux fois).
     // Émis APRÈS l'écriture réussie : un échec d'écriture ne marque rien.
     const echangeApporteurActif =
+      !bloque &&
       d.calendlyStatus === "active" &&
       !d.noShow &&
       estRendezVousApporteur({
@@ -425,6 +492,42 @@ export async function enrichCalendlyEvent(
     return { ok: false, reason: "db_write_failed" };
   }
 
+  // Réservation bloquée (adresse interdite, réservation postérieure) : sortie anticipée
+  // TOUJOURS — ni rapprochement, rattachement, fiche apporteur, relances, Meta, Plausible,
+  // ni CRM. Seule l'alerte d'annulation part (sans adresse ni téléphone), quand la
+  // réservation vient d'être annulée, par nous ou chez Calendly.
+  if (bloque) {
+    if (annule || canceled) {
+      try {
+        const rdv = {
+          typeRendezVous,
+          eventTypeName: (data["eventTypeName"] as string | undefined) ?? row.eventTypeName,
+        };
+        await notifierSelonMode(
+          {
+            category: categorieAlerteCalendly("annulation", rdv),
+            payload: {
+              eventUri: eventId,
+              inviteeEmail: "",
+              annuleCarInterdit: true,
+              ...(d.inviteeName ? { inviteeName: d.inviteeName } : {}),
+              eventName: rdv.eventTypeName,
+              typeRendezVous,
+              ...(row.startTime ? { eventStartTime: row.startTime.toISOString() } : {}),
+            },
+            dedupKey: `cal-cancel-${eventId}`,
+            dedupTtlSec: 86_400,
+          },
+          options.notifier,
+          "calendly-enrich",
+        );
+      } catch (e) {
+        capturerException(e);
+      }
+    }
+    return { ok: true, updatedFields, answersText: d.answersText, bloque: true };
+  }
+
   // ── Proposition de rapprochement avec une entreprise présentée (lot 5, 2026-11-25) ──
   // APRÈS l'écriture réussie (`enrichedAt` posé). L'outil PROPOSE, le dirigeant valide : rien
   // n'est validé ni envoyé ici. Interrupteur éteint : la fonction rend 0 sans lire la base.
@@ -475,6 +578,7 @@ export async function enrichCalendlyEvent(
     if (inviteeEmail) {
       const issue = await assurerFicheApporteur(eventId, {
         source: "enrichissement",
+        reserveLe,
         confirme: {
           email: inviteeEmail,
           nom: d.inviteeName ?? null,

@@ -7,7 +7,9 @@
 // convention Next 16 metadata), modelé sur `app/sitemaps/images-fr.xml`.
 // Référencé dans `app/sitemap-index.xml` (CUSTOM_SITEMAPS).
 //
-// Portée : articles publiés tier-1 (isNews=false) ayant une featuredImage. FR
+// Portée : MÊMES articles que `sitemap-blog.xml` (filtre et contrôle d'honnêteté des études de
+// cas partagés, `lib/seo/indexabilite-plan.ts`), ayant une featuredImage : une URL de page
+// absente du plan blog ne doit pas figurer ici (07/12/2026 : 28 études de cas `noindex`). FR
 // uniquement (EN désactivé 301→FR). Route par type : guide-* → /guides, sinon
 // /blog (parité avec le routage href du reste du site). Image absolue : URL
 // externe (héros Unsplash) telle quelle, sinon préfixée par SITE_URL.
@@ -15,6 +17,12 @@
 // Fail-soft + stub-safe (ADR 0026) : XML vide valide si DB absente / build stub.
 
 import { prisma } from "@/lib/prisma";
+import {
+  ARTICLE_PLAN_BLOG_WHERE,
+  articleEstAuPlanBlog,
+  segmentArticleAuPlan,
+} from "@/lib/seo/indexabilite-plan";
+import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { SITE_URL } from "@/lib/seo";
 import { escapeXml } from "@/lib/xml";
 
@@ -28,6 +36,7 @@ interface Row {
   featuredImageAltFr: string | null;
   updatedAt: Date;
   publishedAt: Date | null;
+  templateVariant: string | null;
   translations: Array<{ slug: string; title: string }>;
 }
 
@@ -36,9 +45,7 @@ async function fetchArticles(): Promise<Row[]> {
   try {
     return await prisma.article.findMany({
       where: {
-        status: "published",
-        isNews: false,
-        indexationTier: "tier_1_indexable",
+        ...ARTICLE_PLAN_BLOG_WHERE,
         featuredImage: { not: null },
       },
       select: {
@@ -46,6 +53,7 @@ async function fetchArticles(): Promise<Row[]> {
         featuredImageAltFr: true,
         updatedAt: true,
         publishedAt: true,
+        templateVariant: true,
         translations: { where: { locale: "fr" }, select: { slug: true, title: true }, take: 1 },
       },
       orderBy: { publishedAt: "desc" },
@@ -93,12 +101,14 @@ function absoluteImage(src: string): string {
 
 export async function GET(): Promise<Response> {
   const rows = await fetchArticles();
+  const casMasques = await slugsCasNonConformes();
   const urlBlocks: string[] = [];
 
   for (const a of rows) {
     const tr = a.translations[0];
     if (!tr?.slug || !a.featuredImage) continue;
-    const segment = tr.slug.startsWith("guide-") ? "guides" : "blog";
+    if (!articleEstAuPlanBlog(tr.slug, casMasques)) continue;
+    const segment = segmentArticleAuPlan(tr.slug, a.templateVariant);
     const pageUrl = `${SITE_URL}/fr/${segment}/${tr.slug}`;
     const imageUrl = absoluteImage(a.featuredImage);
     const lastmod = (a.updatedAt ?? a.publishedAt ?? new Date(0)).toISOString();

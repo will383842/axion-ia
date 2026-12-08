@@ -68,8 +68,14 @@ const PRICING: Record<
     cacheRead: 0.1 / 1_000_000,
     cacheWrite: 2.5 / 1_000_000,
   },
-  // Haiku 5.5 : prix NON connu à ce jour -> volontairement `null`.
-  "claude-haiku-5-5": null,
+  // Haiku 5.5 : tranche BASSE (requête jusqu'à 100 000 jetons d'entrée). La tranche
+  // haute est dans `HAIKU_5_5_HAUTE` ; `computeCost` choisit selon la taille de la requête.
+  "claude-haiku-5-5": {
+    input: 0.1 / 1_000_000,
+    output: 0.5 / 1_000_000,
+    cacheRead: 0.01 / 1_000_000,
+    cacheWrite: 0.125 / 1_000_000,
+  },
   "claude-sonnet-4-6": {
     input: 3.0 / 1_000_000,
     output: 15.0 / 1_000_000,
@@ -101,10 +107,19 @@ const PRICING: Record<
   },
 };
 
+/** Seuil de tranche de Haiku 5.5 : au-delà, TOUTE la requête est facturée au tarif haut. */
+export const HAIKU_5_5_SEUIL_JETONS = 100_000;
+const HAIKU_5_5_HAUTE = {
+  input: 0.5 / 1_000_000,
+  output: 2.5 / 1_000_000,
+  cacheRead: 0.05 / 1_000_000,
+  cacheWrite: 0.625 / 1_000_000,
+} as const;
+
 /** Exporté pour les tests. Lève si le prix du modèle est explicitement inconnu. */
 /** Prix inconnu : entrée `null` OU toute variante (datée) de Haiku 5.5. */
 function hasUnknownPrice(model: string): boolean {
-  return PRICING[model] === null || model.startsWith("claude-haiku-5-5");
+  return PRICING[model] === null;
 }
 
 export function computeCost(
@@ -117,8 +132,13 @@ export function computeCost(
   if (hasUnknownPrice(model)) {
     throw new Error(`Anthropic : prix inconnu pour le modèle ${model} — calcul de coût refusé`);
   }
-  const rates = PRICING[model] ?? PRICING["claude-sonnet-4-6"];
+  let rates = PRICING[model] ?? PRICING["claude-sonnet-4-6"];
   if (!rates) return 0;
+  // Haiku 5.5 (y compris variante datée) : deux tranches selon la taille d'entrée de la requête.
+  if (model.startsWith("claude-haiku-5-5")) {
+    const entree = tokensInput + cacheRead + cacheWrite;
+    rates = entree > HAIKU_5_5_SEUIL_JETONS ? HAIKU_5_5_HAUTE : PRICING["claude-haiku-5-5"]!;
+  }
   return (
     tokensInput * rates.input +
     tokensOutput * rates.output +
@@ -360,7 +380,7 @@ export const anthropicProvider: IProvider = {
     }
     const model = req.model ?? config.model;
 
-    // Prix explicitement inconnu (Haiku 5.5) : on refuse AVANT le plafond de coût
+    // Prix inconnu (entrée `null` dans PRICING) : on refuse AVANT le plafond de coût
     // et AVANT l'appel payant — sinon on dépenserait sans pouvoir comptabiliser.
     // Non retryable : réessayer ou basculer de fournisseur n'y change rien.
     if (hasUnknownPrice(model)) {
@@ -412,7 +432,10 @@ export const anthropicProvider: IProvider = {
       "claude-mythos-5",
     ]);
     const sendTemperature =
-      req.temperature !== undefined && !SAMPLING_PARAM_REJECTING_MODELS.has(model);
+      req.temperature !== undefined &&
+      !SAMPLING_PARAM_REJECTING_MODELS.has(model) &&
+      // Haiku 5.5 rejette lui aussi les paramètres d'échantillonnage (variantes datées comprises).
+      !model.startsWith("claude-haiku-5-5");
 
     // Consigne JSON : UNIQUEMENT sur le chemin blog Claude (jamais pour les appelants
     // `preferredProvider` : Qualiopi, chatbot, baromètre…).

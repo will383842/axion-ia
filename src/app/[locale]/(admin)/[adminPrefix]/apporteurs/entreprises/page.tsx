@@ -28,6 +28,7 @@ import {
   lireEmailsDesEntites,
   type EmailsDEntite,
 } from "@/features/admin-emails/emails-des-entites";
+import { lireFenetrePage } from "@/features/apporteurs-reseau/fenetre-page";
 import { libelleGabaritApporteur } from "@/features/apporteurs-reseau/libelle-gabarit";
 import {
   compterParOnglet,
@@ -139,15 +140,22 @@ export default async function EntreprisesPresenteesPage({ params, searchParams }
     await Promise.all(
       lignes
         .filter((p) => p.aTraiter)
-        .map(
-          async (p) =>
-            [
-              p.id,
-              (await lireSignalements(p.siren, maintenant, p.id, p.etablissement)).map(
-                libelleSignalement,
-              ),
-            ] as const,
-        ),
+        .map(async (p) => {
+          // E9b : devis et factures émis après la transmission de la demande sont signalés inopposables.
+          const fenetre = await lireFenetrePage(p.id);
+          return [
+            p.id,
+            (
+              await lireSignalements(
+                p.siren,
+                maintenant,
+                p.id,
+                p.etablissement,
+                fenetre ?? undefined,
+              )
+            ).map(libelleSignalement),
+          ] as const;
+        }),
     ),
   );
 

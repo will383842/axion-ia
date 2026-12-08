@@ -67,4 +67,13 @@ describe("declarerEntrepriseAction", () => {
     expect(await declarerEntrepriseAction(formulaire())).toEqual({ ok: true });
     expect(declarerEntreprise.mock.calls[0]![0]).toBe(ID);
   });
+
+  it("[E9c] `demandeId` du formulaire est transmis tel quel à la déclaration (le contrôle est dans le service)", async () => {
+    const fd = formulaire();
+    fd.set("demandeId", "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee");
+    await declarerEntrepriseAction(fd);
+    expect(declarerEntreprise.mock.calls[0]![1]).toMatchObject({
+      demandeId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    });
+  });
 });

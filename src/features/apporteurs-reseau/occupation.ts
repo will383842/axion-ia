@@ -178,6 +178,15 @@ interface PriseEnChargeVue {
 }
 
 /**
+ * Option de la fenêtre d'une demande venue d'une page (E9b) : une ligne enregistrée APRÈS cette date
+ * est ignorée (ce que la Société fait après la transmission n'est pas opposable). Sans l'option :
+ * comportement identique.
+ */
+export interface OptionsPrisesEnCharge {
+  ignorerEnregistreesApres?: Date;
+}
+
+/**
  * Les prises en charge du SIREN. Table absente (P2021) ou délégué absent de la copie : aucune.
  * Toute autre erreur remonte.
  */
@@ -185,13 +194,14 @@ export async function lirePrisesEnChargeVivantes(
   siren: string,
   maintenant: Date,
   db?: DbSociete,
+  options?: OptionsPrisesEnCharge,
 ): Promise<PriseEnChargeVue[]> {
   // Le client de l'appelant (transaction) s'il porte la table, sinon le client global.
   const delegate =
     db?.priseEnChargeSociete ?? (prisma as unknown as DbSociete).priseEnChargeSociete;
   if (!delegate) return [];
   try {
-    return await delegate.findMany({
+    const lignes = await delegate.findMany({
       // Filtre en base : une ligne terminée, ou échue depuis plus de 32 jours (30 jours de repos
       // + marge), n'occupe plus rien ; sans ce filtre, `take` pouvait écarter une ligne vivante.
       // « À la date » : la ligne terminée APRÈS `maintenant` était vivante à cette date (une déclaration
@@ -221,6 +231,9 @@ export async function lirePrisesEnChargeVivantes(
       },
       take: 100,
     });
+    const borne = options?.ignorerEnregistreesApres;
+    if (!borne) return lignes;
+    return lignes.filter((l) => !(l.enregistreeAt.getTime() > borne.getTime()));
   } catch (err) {
     if (tableAbsente(err)) return [];
     throw err;
@@ -273,8 +286,9 @@ export async function priseEnChargeSocieteOccupe(
   perimetre: { siren: string; siret: string | null; entreprise: boolean },
   maintenant: Date,
   db?: DbSociete,
+  options?: OptionsPrisesEnCharge,
 ): Promise<boolean> {
-  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, maintenant, db))
+  for (const l of await lirePrisesEnChargeVivantes(perimetre.siren, maintenant, db, options))
     if (priseEnChargeOccupe(perimetre, l, maintenant)) return true;
   return false;
 }

@@ -18,6 +18,10 @@ import { join, relative } from "node:path";
 import { prisma } from "@/lib/prisma";
 import { adminPath } from "@/lib/admin-path";
 import { SITE_URL } from "@/lib/seo";
+import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
+import { membresIndexablesEquipe } from "@/lib/equipe/hub";
+import { SLUG_DIRIGEANT_PRINCIPAL } from "@/lib/equipe/regles";
+import { videosSiteActives } from "@/server/videos/config";
 
 import { VILLES, getIndexableVilles } from "@/content/villes";
 import { REGIONS } from "@/content/regions";
@@ -235,7 +239,12 @@ async function enumGallery(): Promise<EnumeratedRoute[]> {
   return out;
 }
 
-async function enumAuthors(): Promise<EnumeratedRoute[]> {
+/**
+ * Table `authors` : alimente aujourd'hui `/fr/equipe/williams` et `/fr/equipe/manon` (slugs
+ * réservés, jamais dans `team_members`). GARDÉE : la retirer ferait disparaître ces deux fiches
+ * du recensement. Source prioritaire en cas de doublon de chemin avec `team_members`.
+ */
+export async function enumAuthors(): Promise<EnumeratedRoute[]> {
   const items = await prisma.author.findMany({ select: { id: true, slug: true } });
   return items
     .filter((a): a is { id: string; slug: string } => !!a.slug)
@@ -246,6 +255,64 @@ async function enumAuthors(): Promise<EnumeratedRoute[]> {
         sourceDbId: a.id,
       }),
     );
+}
+
+/**
+ * Fiches `TeamMember` au statut PUBLIÉ seulement (jamais brouillon, à valider, aperçu ni retrait,
+ * ni demande d'effacement) → `/fr/equipe/<slug>`. Données personnelles : on ne copie QUE l'id et
+ * le slug. Une fiche publiée mais non indexable (`evaluerIndexabilite`, via le filtre unique
+ * `membresIndexablesEquipe`) est recensée avec le palier `tier_2_noindex_follow` : elle reste noindex.
+ * Williams et Manon ont une fiche d'éditorial toujours indexée : jamais marquées noindex ici.
+ */
+export async function enumTeamMembers(): Promise<EnumeratedRoute[]> {
+  const rows = await prisma.teamMember.findMany({
+    where: { status: "publie", erasureRequestedAt: null },
+    select: { id: true, slug: true },
+  });
+  if (rows.length === 0) return [];
+  const indexables = new Set<string>([
+    SLUG_DIRIGEANT_PRINCIPAL,
+    "manon",
+    ...membresIndexablesEquipe(await listPublishedMembers()).map((m) => m.slug),
+  ]);
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/equipe/[slug]`, r.slug, {
+        source: "prisma:team_members",
+        sourceDbTable: "team_members",
+        sourceDbId: r.id,
+        ...(indexables.has(r.slug) ? {} : { articleTier: "tier_2_noindex_follow" }),
+      }),
+    );
+  }
+  return out;
+}
+
+/** Vidéos du site publiées, SEULEMENT si l'interrupteur `VIDEOS_SITE_ENABLED` est allumé (sinon /fr/videos = 404). */
+export async function enumVideos(): Promise<EnumeratedRoute[]> {
+  if (!videosSiteActives()) return [];
+  const rows = await prisma.siteVideo.findMany({
+    where: { statut: "publiee" },
+    select: { id: true, slug: true },
+  });
+  const vus = new Set<string>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of rows) {
+    if (!r.slug || vus.has(r.slug)) continue;
+    vus.add(r.slug);
+    out.push(
+      dbRoute(`/fr/videos/[slug]`, r.slug, {
+        source: "prisma:site_videos",
+        sourceDbTable: "site_videos",
+        sourceDbId: r.id,
+      }),
+    );
+  }
+  return out;
 }
 
 async function enumKnowledge(): Promise<EnumeratedRoute[]> {
@@ -425,16 +492,49 @@ export async function enumerateAllRoutes(): Promise<EnumeratedRoute[]> {
     ["articles", enumArticles],
     ["case-studies", enumCaseStudiesDb],
     ["gallery", enumGallery],
-    ["authors", enumAuthors],
+    ["authors", enumAuthors], // avant team-members : la source authors gagne sur williams/manon
+    ["team-members", enumTeamMembers],
+    ["videos", enumVideos],
     ["knowledge", enumKnowledge],
   ];
+  // Le dédoublonnage ne vaut QUE pour les sources ajoutées par ce lot (authors, team-members,
+  // videos) : les sources existantes gardent leur comportement exact (aucun changement silencieux).
+  const nouvelles: EnumeratedRoute[] = [];
+  const SOURCES_DEDOUBLONNEES = new Set(["authors", "team-members", "videos"]);
   for (const [name, fn] of asyncSources) {
     try {
-      all.push(...(await fn()));
+      const routes = await fn();
+      if (SOURCES_DEDOUBLONNEES.has(name)) nouvelles.push(...routes);
+      else all.push(...routes);
     } catch (e) {
       console.warn(`[route-enumerator] source "${name}" failed:`, (e as Error).message);
     }
   }
 
-  return all;
+  return [...all, ...dedoublonnerParChemin(nouvelles)];
+}
+
+/**
+ * Un même chemin rendu n'est recensé qu'une fois : la PREMIÈRE source gagne. Aucune route n'est
+ * supprimée en silence : chaque doublon écarté est journalisé (chemin, source gardée, source écartée).
+ */
+export function dedoublonnerParChemin(routes: EnumeratedRoute[]): EnumeratedRoute[] {
+  const gardees = new Map<string, EnumeratedRoute>();
+  const out: EnumeratedRoute[] = [];
+  for (const r of routes) {
+    if (!r.pathRendered) {
+      out.push(r);
+      continue;
+    }
+    const deja = gardees.get(r.pathRendered);
+    if (deja) {
+      console.warn(
+        `[route-enumerator] doublon de chemin ${r.pathRendered} : source "${deja.source}" gardée, "${r.source}" écartée`,
+      );
+      continue;
+    }
+    gardees.set(r.pathRendered, r);
+    out.push(r);
+  }
+  return out;
 }

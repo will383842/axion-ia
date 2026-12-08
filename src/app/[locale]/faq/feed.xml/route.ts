@@ -4,7 +4,7 @@
 import { routing, type Locale } from "@/i18n/routing";
 import { hasLocale } from "next-intl";
 import { SITE_URL } from "@/lib/seo";
-import { listFaqs } from "@/lib/knowledge/readers";
+import { listIndexableFaqsCompletes } from "@/lib/knowledge/readers";
 import { collapsePriceProseDuplicates, resolvePriceTokens } from "@/content/pricing-tokens";
 import { neutraliserSelonInterrupteur } from "@/components/qualiopi/affirmations-en-base";
 
@@ -44,7 +44,13 @@ export async function GET(_req: Request, { params }: RouteContext) {
   // Audit Qualiopi du 16/10/2026 — certaines FAQ EN BASE (extraites des articles)
   // nient ou affirment la certification : neutralisées au rendu selon
   // l'interrupteur, cf. `affirmations-en-base.ts`.
-  const faqs = neutraliserSelonInterrupteur(await listFaqs());
+  //
+  // V1-5 — le flux ne liste QUE les Q/R indexables (même règle que le plan du
+  // site et que la page). Lecture par `listIndexableFaqsCompletes()` (lecture complète : le flux imprime questions et réponses ; requête directe, SANS le plafond
+  // de `listFaqs()`) : aucune Q/R indexable n'est perdue au-delà de 5 000 lignes. Il annonçait ~4 400 questions,
+  // dont ~4 300 en noindex (Track B non promues) : autant d'adresses montrées à
+  // Google par nos soins. Les pages ne sont pas supprimées, seulement non annoncées.
+  const faqs = neutraliserSelonInterrupteur(await listIndexableFaqsCompletes());
   const items = faqs
     .map((f) => {
       const link = `${SITE_URL}/${locale}/faq/${f.slug}`;

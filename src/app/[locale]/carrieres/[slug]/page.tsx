@@ -27,6 +27,7 @@ import { buildProductMetadata, buildWebPageJsonLd } from "@/lib/seo";
 import { modeFormateurFreelance } from "@/lib/careers/formulaire-formateur-freelance";
 import { lireEtatsEntree } from "@/server/qualiopi/formateurs-independants/etats-entree";
 import { buildJobPostingJsonLd } from "@/lib/seo/job-posting";
+import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { CAREER_VERTICALS } from "@/content/careers/categories";
 import { EMPLOYER_BRAND } from "@/content/careers/employer-brand";
 import { careerImage, CAREERS_HERO } from "@/content/careers/careers-images";
@@ -183,6 +184,8 @@ export default async function JobOfferDetailPage({
   const sal = salaryLabel(offer, isFr);
   const applyHref = `/carrieres/${offer.slug}/postuler`;
   const isClosed = isOfferClosed(offer);
+  // Vivier (défaut) : pas de JobPosting, mention « prochains recrutements ».
+  const vivier = estOffreVivier(offer.slug);
 
   const perks: PerkItem[] = Array.isArray(offer.perks) ? (offer.perks as PerkItem[]) : [];
   const suggested = await listSuggestedOffers(offer, 4);
@@ -325,7 +328,13 @@ export default async function JobOfferDetailPage({
                   aria-hidden="true"
                   className="bg-terracotta inline-block h-1.5 w-1.5 rounded-full"
                 />
-                {isFr ? "Vivier de talents" : "Talent pool"}
+                {vivier
+                  ? isFr
+                    ? "Vivier de talents"
+                    : "Talent pool"
+                  : isFr
+                    ? "Poste ouvert"
+                    : "Open position"}
                 <span aria-hidden="true" className="text-fg-muted">
                   ·
                 </span>
@@ -382,7 +391,7 @@ export default async function JobOfferDetailPage({
                   petit texte (décision de Will, 2026-10-11). */}
               <p className="text-fg-muted mt-4 text-xs">
                 {mentionDate}
-                {!isClosed ? (
+                {!isClosed && vivier ? (
                   <>
                     <br />
                     {isFr ? RECRUTEMENT_REGULIER.fr : RECRUTEMENT_REGULIER.en}

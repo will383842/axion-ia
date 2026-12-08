@@ -25,6 +25,12 @@ import {
 } from "@/content/transversal";
 import { getAllComparisonSlugs } from "@/content/comparaisons";
 import { livresPublies } from "@/content/livres";
+import {
+  ARTICLE_PLAN_BLOG_WHERE,
+  BLOG_SITEMAP_MIN_QUALITY_SCORE,
+  articleEstAuPlanBlog,
+  pageStatiqueAuPlan,
+} from "@/lib/seo/indexabilite-plan";
 import { AUTOMATISATION_SLUGS_FR, AUTOMATISATION_SLUGS_EN } from "@/content/automatisations";
 import { getIndexableRegions } from "@/content/regions";
 import { VILLES, getIndexableVilles, isVilleIndexable } from "@/content/villes";
@@ -131,8 +137,8 @@ const SITEMAP_CHUNK_SIZE = 1000;
 // plafond pour planifier ce chantier.
 const BLOG_SITEMAP_MAX_URLS = 45_000;
 const BLOG_SITEMAP_ALERT_THRESHOLD = 40_000;
-// Plancher de qualité du sitemap blog (lot 9, audit 24/10/2026).
-export const BLOG_SITEMAP_MIN_QUALITY_SCORE = 70;
+// Plancher de qualité du sitemap blog (lot 9, audit 24/10/2026) : défini avec le filtre commun.
+export { BLOG_SITEMAP_MIN_QUALITY_SCORE };
 
 // Drip indexation (Will 2026-05-28) — le sitemap se régénère toutes les 24h
 // (ISR). La cohorte indexable (`getIndexableVilles` / `isVilleIndexable`) est
@@ -867,6 +873,9 @@ function buildPagesSitemap(
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
     if (EXCLUDED_FROM_INDEX.includes(key)) continue;
+    // Règle GÉNÉRALE (07/12/2026) : une page `noindex` n'entre jamais au plan. La fonction est celle
+    // que lit la page (`indexabilite-plan.ts`) ; ex. `/livres` tant qu'aucun livre n'est en vente.
+    if (!pageStatiqueAuPlan(key)) continue;
     // Vérification en ligne du 04/12/2026 : `/fr/avis` répond 404 tant qu'aucun avis n'est publié
     // (règle automatique de `avisPublies`) mais figurait dans pages.xml. Il revient seul au 1er avis.
     if (key === "/avis" && !avisAffiches) continue;
@@ -1017,13 +1026,8 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
   }> = [];
   try {
     const rows = await prisma.article.findMany({
-      where: {
-        status: "published",
-        indexationTier: "tier_1_indexable",
-        isNews: false,
-        // Lot 9 : plancher de qualité réel. `null` (jamais noté) est exclu aussi.
-        qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE },
-      },
+      // Filtre COMMUN au plan d'images du blog (lot 9 : plancher de qualité, `null` exclu).
+      where: { ...ARTICLE_PLAN_BLOG_WHERE },
       select: {
         publishedAt: true,
         updatedAt: true,
@@ -1079,7 +1083,7 @@ async function buildBlogSitemap(now: Date, strict = false): Promise<MetadataRout
   // P-CAS : les études de cas qui ne passent pas le contrôle d'honnêteté sont hors sitemap
   // (noindex posé aussi sur la page). Filet temporaire, réversible, rien n'est supprimé.
   const casMasques = await slugsCasNonConformes();
-  if (casMasques.size > 0) dbArticles = dbArticles.filter((a) => !casMasques.has(a.slug));
+  dbArticles = dbArticles.filter((a) => articleEstAuPlanBlog(a.slug, casMasques));
 
   // Inject DB slugs not already in FS
   for (const a of dbArticles) {

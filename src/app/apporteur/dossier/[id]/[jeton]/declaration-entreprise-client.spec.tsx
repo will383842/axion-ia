@@ -83,3 +83,47 @@ describe("DeclarationEntreprise", () => {
     expect(date.max).toBe("2027-01-01");
   });
 });
+
+describe("[E9c] DeclarationEntreprise pré-remplie depuis une demande", () => {
+  const PREREMPLI = {
+    demandeId: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    siret: "73282932000074",
+    denomination: "Boulangerie Martin",
+    personneNom: "Claire Durand",
+    personneEmail: "claire@exemple.fr",
+    personneTelephone: "0612345678",
+  };
+
+  it("les champs de l'entreprise et de la personne sont remplis ; la date du contact reste VIDE", () => {
+    const { container } = render(
+      <DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} prerempli={PREREMPLI} />,
+    );
+    const val = (nom: string) =>
+      (container.querySelector(`input[name="${nom}"]`) as HTMLInputElement).value;
+    expect(val("siret")).toBe("73282932000074");
+    expect(val("denomination")).toBe("Boulangerie Martin");
+    expect(val("personneNom")).toBe("Claire Durand");
+    expect(val("personneEmail")).toBe("claire@exemple.fr");
+    expect(val("personneTelephone")).toBe("0612345678");
+    expect(val("dateContact")).toBe("");
+  });
+
+  it("à l'envoi, `demandeId` part avec le formulaire", async () => {
+    h.declarer.mockResolvedValue({ ok: true });
+    const { container } = render(
+      <DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} prerempli={PREREMPLI} />,
+    );
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    const fd = h.declarer.mock.calls[0]![0] as FormData;
+    expect(fd.get("demandeId")).toBe(PREREMPLI.demandeId);
+  });
+
+  it("sans pré-remplissage : aucun `demandeId` dans l'envoi", async () => {
+    h.declarer.mockResolvedValue({ ok: true });
+    const { container } = render(<DeclarationEntreprise id="i" jeton="j" lignesComment={ACTUEL} />);
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(h.declarer).toHaveBeenCalledTimes(1));
+    expect((h.declarer.mock.calls[0]![0] as FormData).get("demandeId")).toBeNull();
+  });
+});

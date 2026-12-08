@@ -89,6 +89,7 @@ function rdv(over: Record<string, unknown> = {}) {
     location: "+33 7 00 00 00 00",
     cancelUrl: "https://calendly.com/cancellations/abc",
     rescheduleUrl: "https://calendly.com/reschedulings/abc",
+    capturedAt: new Date("2026-08-01T10:00:00Z"),
     ...over,
   };
 }
@@ -187,6 +188,20 @@ describe("ce qu'on ne rappelle JAMAIS", () => {
     await envoyerRappelsH1(MAINTENANT);
     const where = (findMany.mock.calls[0]?.[0] as { where: Record<string, unknown> }).where;
     expect(where["NOT"]).toEqual({ inviteeName: ERASED_PLACEHOLDER });
+  });
+
+  it("🔴 exclut les rendez-vous dont la fiche liée est à la corbeille (tous les passages)", async () => {
+    // Un échange sans fiche liée reste rappelé ; une fiche à la corbeille n'est plus suivie :
+    // lui écrire serait écrire à quelqu'un que l'équipe vient d'écarter.
+    for (const passage of PASSAGES) {
+      findMany.mockClear();
+      await executerPassage(passage, MAINTENANT);
+      const where = (findMany.mock.calls[0]?.[0] as { where: Record<string, unknown> }).where;
+      expect(where["OR"]).toEqual([
+        { linkedSubmissionId: null },
+        { linkedSubmission: { is: { deletedAt: null } } },
+      ]);
+    }
   });
 
   it("cherche une fenêtre bien plus large que la cadence du cron", async () => {
@@ -362,5 +377,37 @@ describe("les trois moments partagent un cœur, pas un marqueur", () => {
       expect(charge.cancelUrl, `${moment} : pas de lien d'annulation`).toBeTruthy();
       expect(charge.rescheduleUrl, `${moment} : pas de lien de report`).toBeTruthy();
     }
+  });
+});
+
+describe("réservation bloquée (adresse interdite, postérieure à l'interdiction)", () => {
+  const BLOQUEE = "adresse-interdite-test@example.com";
+
+  it("🔴 aucun rappel ni confirmation, aucun marqueur posé", async () => {
+    findMany.mockResolvedValue([
+      rdv({ inviteeEmail: BLOQUEE, capturedAt: new Date("2026-12-08T10:00:00Z") }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(0);
+    expect(enqueueEmail).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("réservation antérieure à l'interdiction : le rappel part comme avant", async () => {
+    findMany.mockResolvedValue([
+      rdv({ inviteeEmail: BLOQUEE, capturedAt: new Date("2026-11-01T10:00:00Z") }),
+    ]);
+
+    const res = await envoyerRappelsH1(MAINTENANT);
+
+    expect(res.envoyes).toBe(1);
+  });
+
+  it("lit la date de réservation dans la base", async () => {
+    await envoyerRappelsH1(MAINTENANT);
+    const select = (findMany.mock.calls[0]?.[0] as { select: Record<string, unknown> }).select;
+    expect(select["capturedAt"]).toBe(true);
   });
 });

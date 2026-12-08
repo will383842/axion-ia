@@ -83,6 +83,8 @@ export const TACHES_SEO_PILOTAGE = [
   "propositions-maj",
   // Lot 29 : tendances d'indexation (sitemaps, motifs d'exclusion), À LA FIN, éteinte par défaut.
   "tendances-indexation",
+  // H12 : statistiques d'exploration Search Console (export CSV), À LA FIN, éteinte par défaut.
+  "stats-exploration-gsc",
   // Alertes e-mail immédiates (toutes les 6 h), À LA FIN (un ancien worker l'ignore). Éteinte par `CONTENT_PILOTAGE_ALERTES`.
   "alertes",
 ] as const;
@@ -383,6 +385,19 @@ export async function runSeoPilotageJob(
       const b = await tacheTendancesIndexation({ prisma, lister: () => gscListerSitemaps() });
       if (b.issue === "saute") return { issue: "saute", motif: b.motif };
       console.log(`[seo-pilotage-worker] tendances-indexation (${mode}) : ${b.alertes} alerte(s)`);
+      return { issue: "fait", tache };
+    }
+    if (tache === "stats-exploration-gsc") {
+      const { tacheStatsExplorationGsc } = await import("@/server/seo-pilotage/exploration");
+      const b = await tacheStatsExplorationGsc({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] stats-exploration-gsc sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement.
+      console.log(
+        `[seo-pilotage-worker] stats-exploration-gsc (${mode}) : ${b.jours} jour(s), baisse ${b.baisse === null ? "non comparable" : `${Math.round(b.baisse * 100)} %`}`,
+      );
       return { issue: "fait", tache };
     }
     if (tache === "sources-site") {

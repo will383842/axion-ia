@@ -28,6 +28,7 @@ import type {
 } from "../../../prisma/generated/client";
 
 import { alerteInterne } from "./alerte-interne";
+import { sortirCandidatDeLaCorbeille } from "./sortir-candidat-corbeille";
 import { alerterPieceVigilance } from "./alerte-vigilance";
 import { chiffrerContenuPiece } from "./pieces-chiffrement";
 import { jetonDossierValide, lienDossierBienForme } from "./jeton";
@@ -182,17 +183,39 @@ export async function ouvrirDossierDepuisCandidature(
   // `creer: false` (aperçu de la console) : on lit, on n'écrit rien.
   if (options.creer === false) return { ok: false, message: "Dossier pas encore ouvert." };
   const { prenom, nom } = separerNom(decryptPii(s.contactName) ?? "");
-  const cree = await prisma.apporteurReseau.create({
-    data: {
-      submissionId: s.id,
-      prenom: encryptPii(prenom),
-      nom: encryptPii(nom),
-      email: encryptPii(email),
-      emailHash,
-      telephone: s.contactPhone ? encryptPii(decryptPii(s.contactPhone) ?? null) : null,
+  // Même verrou de ligne que la corbeille et l'effacement : une fiche qu'on met à la corbeille ou
+  // qu'on efface au même instant attend la fin de cette transaction (et inversement). La fiche est
+  // relue sous verrou : à la corbeille ou disparue, aucun dossier n'est créé.
+  const resultat = await prisma.$transaction(
+    async (tx) => {
+      await tx.$queryRaw`SELECT id FROM submissions WHERE id = ${s.id}::uuid FOR UPDATE`;
+      const fiche = await tx.submission.findUnique({
+        where: { id: s.id },
+        select: { deletedAt: true },
+      });
+      if (!fiche) return { refus: "Candidature introuvable." };
+      if (fiche.deletedAt) {
+        return { refus: "Candidature à la corbeille : restaurez-la avant d'ouvrir un dossier." };
+      }
+      const c = await tx.apporteurReseau.create({
+        data: {
+          submissionId: s.id,
+          prenom: encryptPii(prenom),
+          nom: encryptPii(nom),
+          email: encryptPii(email),
+          emailHash,
+          telephone: s.contactPhone ? encryptPii(decryptPii(s.contactPhone) ?? null) : null,
+        },
+        select: { id: true, versionLien: true },
+      });
+      // Une autre candidature de la même personne, restée à la corbeille, en sort.
+      await sortirCandidatDeLaCorbeille(tx, c.id);
+      return { cree: c };
     },
-    select: { id: true, versionLien: true },
-  });
+    { timeout: 15_000 },
+  );
+  if ("refus" in resultat) return { ok: false, message: resultat.refus as string };
+  const cree = resultat.cree;
   return {
     ok: true,
     apporteurId: cree.id,

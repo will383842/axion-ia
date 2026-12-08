@@ -29,6 +29,7 @@ import { capturerException } from "@/lib/observability/sentry-capture";
 import { estApporteur, FILTRE_APPORTEUR_PRISMA } from "@/lib/commercial-application/est-apporteur";
 import { motsDuNom } from "@/lib/calendly/nom-fiche";
 import { SEULS_APPELS_APPORTEUR, estRendezVousApporteur } from "./appel-apporteur";
+import { reservationBloquee } from "./emails-bloques";
 import { fetchCalendlyInvitee } from "./api";
 import {
   adresseConfirmee,
@@ -73,6 +74,8 @@ export interface OptionsAssurer {
    * Garde reprise de l'ancien rattrapage (« plafond atteint : ambigu »), audit PR 3285.
    */
   readonly plafondNomsAtteint?: boolean;
+  /** Date de la réservation (`invitee.created_at`) ; à défaut, la capture de la ligne. Filet « adresse interdite ». */
+  readonly reserveLe?: Date | null;
 }
 
 export type MotifIgnore =
@@ -110,6 +113,7 @@ const SELECT_LIGNE = {
   inviteeUri: true,
   eventUri: true,
   rawPayload: true,
+  capturedAt: true,
 } as const;
 
 interface Preparation {
@@ -214,6 +218,11 @@ async function preparer(
   email = email ? normaliser(email) : null;
   const empreinte = email ? hashEmailForLookup(email) : null;
   if (!email || !empreinte) return { ignore: { etat: "ignore", motif: "adresse_non_confirmee" } };
+  // Filet : jamais de fiche pour une réservation bloquée (adresse interdite, réservation postérieure
+  // à l'interdiction). Erreur de lecture : on laisse passer.
+  if (await reservationBloquee({ email, reserveLe: options.reserveLe ?? ligne.capturedAt })) {
+    return { ignore: { etat: "ignore", motif: "annule" } };
+  }
   return {
     prepare: {
       eventId,

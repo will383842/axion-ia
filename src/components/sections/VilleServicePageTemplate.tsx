@@ -846,18 +846,11 @@ export async function renderVilleServicePage({
           consolidé dans `AiContentDisclaimer`. */}
       <AiContentDisclaimer locale={loc} />
 
-      {/* JSON-LD posé en fin de page (audit Web Vitals 2026-05-15 §1.6) — Phase C
-          2026-05-20 : schémas combinés (Service + BreadcrumbList
-          + FAQPage Speakable + HowTo + référence plume IA + WebPage + ItemList villes proches)
-          via buildVilleServiceJsonLdGraph. Cumul ~4 services × 2 150 villes = ~17 200 SSG.
-          V-04 P0i (Sprint Correctif 2026-05-22) — strategy="afterInteractive"
-          défère l'injection multi-schémas (~3 KB JSON sur villes pilotes) après
-          hydratation, retire du parsing HTML initial (-300 à -500 ms TBT). */}
-      <JsonLdGraph
-        schemas={jsonLdSchemas}
-        strategy="afterInteractive"
-        scriptId={`jsonld-ville-service-${villeSlug}-${service}`}
-      />
+      {/* JSON-LD posé en fin de page, DANS le HTML servi (H11 : les robots sans JavaScript doivent
+          lire Service + BreadcrumbList). Schémas combinés par buildVilleServiceJsonLdGraph : Service,
+          BreadcrumbList, FAQPage + Speakable, HowTo, plume IA, WebPage, ItemList villes proches.
+          Jamais de Review ni d'AggregateRating : aucune note n'existe pour ces pages. */}
+      <JsonLdGraph schemas={jsonLdSchemas} />
     </>
   );
 }

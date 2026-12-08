@@ -54,6 +54,9 @@ function detailsCorrespond(l: Ligne, and: unknown): boolean {
 }
 function submissionCorrespond(l: Ligne, w: Record<string, unknown>): boolean {
   if (w["deletedAt"] === null && l["deletedAt"] != null) return false;
+  // Sortie de corbeille d'un dossier apporteur : ne cible que les fiches à la corbeille.
+  if (typeof w["deletedAt"] === "object" && w["deletedAt"] !== null && l["deletedAt"] == null)
+    return false;
   if (typeof w["contactEmailHash"] === "string" && l["contactEmailHash"] !== w["contactEmailHash"])
     return false;
   const inIds = (w["contactEmailHash"] as { in?: string[] } | undefined)?.in;
@@ -102,6 +105,7 @@ vi.mock("@/lib/prisma", () => {
         async (a: { where: { id: string } }) =>
           db.submissions.find((l) => l["id"] === a.where.id) ?? null,
       ),
+      updateMany: vi.fn(async () => ({ count: 0 })),
       create: vi.fn(async (a: { data: Ligne }) => {
         const l = { id: uuid(), deletedAt: null, submittedAt: new Date(), ...a.data };
         db.submissions.push(l);
@@ -141,8 +145,12 @@ vi.mock("@/lib/prisma", () => {
     },
     apporteurReseau: {
       findUnique: vi.fn(
-        async (a: { where: { emailHash: string } }) =>
-          db.apporteurs.find((l) => l["emailHash"] === a.where.emailHash) ?? null,
+        async (a: { where: { emailHash?: string; id?: string } }) =>
+          db.apporteurs.find((l) =>
+            a.where.id !== undefined
+              ? l["id"] === a.where.id
+              : l["emailHash"] === a.where.emailHash,
+          ) ?? null,
       ),
       create: vi.fn(async (a: { data: Ligne }) => {
         if (db.creationEnPanne) throw new Error("base injoignable");
@@ -161,7 +169,9 @@ vi.mock("@/lib/prisma", () => {
       }),
     },
     // Prisma 5.22 : `$queryRaw` sur `pg_advisory_xact_lock` (qui rend `void`) LÈVE.
-    $queryRaw: vi.fn(async () => {
+    // Le verrou de ligne (`FOR UPDATE`) rend des lignes : il ne lève pas.
+    $queryRaw: vi.fn(async (q?: TemplateStringsArray) => {
+      if (q && q.join("").includes("FOR UPDATE")) return [];
       throw new Error("Failed to deserialize column of type 'void'");
     }),
     $executeRaw: vi.fn(async () => 1),
@@ -308,6 +318,36 @@ describe("suite de l'audit (07/10)", () => {
     expect(await creer()).toEqual({ etat: "ignore", motif: "annule" });
     expect(db.submissions).toHaveLength(0);
     expect(db.evenements[0]!["linkedSubmissionId"]).toBeNull();
+  });
+
+  it("🔴 filet : adresse interdite, réservation postérieure : aucune fiche", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    db.evenements[0]!["capturedAt"] = new Date("2026-12-08T10:00:00Z");
+    const r = await assurerFicheApporteur("evt_1", {
+      source: "enrichissement",
+      confirme: { email: adresse, nom: "Kraft Bastine", telephone: null, reponses: null },
+    });
+    expect(r).toMatchObject({ etat: "ignore", motif: "annule" });
+    expect(db.submissions).toHaveLength(0);
+  });
+
+  it("filet : la date de réservation transmise par l'appelant prime sur la capture", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    const r = await assurerFicheApporteur("evt_1", {
+      source: "enrichissement",
+      confirme: { email: adresse, nom: "Kraft Bastine", telephone: null, reponses: null },
+      reserveLe: new Date("2026-12-08T10:00:00Z"),
+    });
+    expect(r).toMatchObject({ etat: "ignore", motif: "annule" });
+  });
+
+  it("filet : adresse interdite mais réservation ANTÉRIEURE à l'interdiction : fiche créée", async () => {
+    const adresse = "adresse-interdite-test@example.com";
+    const r = await assurerFicheApporteur("evt_1", {
+      source: "enrichissement",
+      confirme: { email: adresse, nom: "Kraft Bastine", telephone: null, reponses: null },
+    });
+    expect(r.etat).toBe("cree");
   });
 
   it("le gabarit apporteur-demarrage lit l'adresse du site par le filet anti-localhost", () => {

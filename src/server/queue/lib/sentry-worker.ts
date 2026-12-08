@@ -55,6 +55,7 @@ export type WorkerName =
   | "gen"
   | "orchestrator"
   | "indexnow"
+  | "controle-publication"
   | "quality-improver"
   | "fact-check"
   | "weekly-report"

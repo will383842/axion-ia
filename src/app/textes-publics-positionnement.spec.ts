@@ -112,7 +112,7 @@ describe("llms.txt / llms-full.txt — cible, rendez-vous, Qualiopi", () => {
     // officielle (`DESCRIPTION_ENTITE_FR`), en citation juste sous le titre. Le slogan des données
     // structurées (`POSITIONNEMENT`) reste verrouillé plus bas, sur le nœud Organization.
     const corps = await (await get()).text();
-    expect(corps.startsWith(`# Axion-IA\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
+    expect(corps.startsWith(`# Axion-IA.com\n\n> ${DESCRIPTION_ENTITE_FR}\n`)).toBe(true);
     expect(DESCRIPTION_ENTITE_FR).toMatch(
       /^Axion-IA est une entreprise française qui aide les TPE et PME/,
     );

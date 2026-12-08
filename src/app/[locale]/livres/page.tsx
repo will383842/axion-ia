@@ -21,7 +21,8 @@ import { Container } from "@/components/layout/Container";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { FOUNDER } from "@/lib/brand";
 import { buildProductMetadata } from "@/lib/seo";
-import { LIVRES, estPublie, livresPublies } from "@/content/livres";
+import { pageLivresIndexable } from "@/lib/seo/indexabilite-plan";
+import { LIVRES, estPublie } from "@/content/livres";
 
 export const revalidate = 86400;
 
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { fr: "/livres" },
   });
 
-  return livresPublies().length > 0 ? base : { ...base, robots: "noindex, follow" };
+  return pageLivresIndexable() ? base : { ...base, robots: "noindex, follow" };
 }
 
 export default async function HubLivresPage({ params }: Props) {

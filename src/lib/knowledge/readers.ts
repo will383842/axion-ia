@@ -455,6 +455,17 @@ export async function listIndexableFaqs(): Promise<readonly FaqItem[]> {
 }
 
 /**
+ * Lecture COMPLÈTE des Q/R indexables (questions et réponses FR/EN comprises), pour le flux RSS
+ * `/faq/feed.xml` : le flux imprime `questionFr/En` et `answerFr/En`. Nom et contrat identiques à
+ * ceux de #3258, qui rend `listIndexableFaqs` léger (sitemap, `generateStaticParams`) : le flux
+ * ne doit JAMAIS lire la vue légère, sinon ses titres et descriptions sortent vides.
+ * Si #3258 est fusionnée avant ou après, le conflit sur cette fonction se résout en gardant la sienne.
+ */
+export async function listIndexableFaqsCompletes(): Promise<readonly FaqItem[]> {
+  return listIndexableFaqs();
+}
+
+/**
  * Fusionne 2 sources FAQ en dédoublonnant par slug (priorité à la source A).
  * Utilisé pour merger {FAQ_GLOBAL | KnowledgeEntry} avec table `faqs` DB.
  */

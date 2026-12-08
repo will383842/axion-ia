@@ -94,8 +94,8 @@ const CUSTOM_SITEMAPS: ReadonlyArray<string> = [
   // urlset vide et le flaggait « Balise XML manquante : url » (2026-07-06). On ne
   // le référence donc que quand EN est réactivé. Symétrique du gating KB/blog.
   "/sitemaps/images-en.xml",
-  // Photos de l'équipe (C3) — listé CONDITIONNELLEMENT : seulement si ≥ 1 fiche indexable porte une
-  // photo publique (sinon la route répond 404). Cf. `app/sitemaps/images-equipe.xml/route.ts`.
+  // Photos de l'équipe (C3) — toujours listé : la route répond 200 avec au moins le portrait de
+  // Williams (statique), même sans membre publié ni base. Cf. `app/sitemaps/images-equipe.xml/route.ts`.
   "/sitemaps/images-equipe.xml",
   // Image Sitemap — services (73 images marketing) + villes France (2 157 communes).
   // image-bank-complet audit 2026-05-20.
@@ -353,8 +353,9 @@ export async function GET(): Promise<Response> {
     // `images-en.xml` est vide tant qu'EN est désactivé (301→FR) → ne pas le
     // lister (sinon urlset vide flaggé par GSC). Réapparaît si EN réactivé.
     if (path === "/sitemaps/images-en.xml") return EN_LOCALE_ENABLED;
-    // 0 fiche indexable avec photo → la route répond 404 → pas de plan d'images de l'équipe.
-    if (path === "/sitemaps/images-equipe.xml") return imagesEquipe.length > 0;
+    // La route répond toujours 200 : Williams (statique) y figure même sans base ni membre publié.
+    // Le plan est donc toujours annoncé (il compte au moins le portrait de Williams).
+    if (path === "/sitemaps/images-equipe.xml") return true;
     // Tour France IA refermé → landing en 404 → pas de sitemap du Tour.
     if (path === "/sitemap-tour-france-ia.xml") return TOUR_PUBLIC;
     return true;

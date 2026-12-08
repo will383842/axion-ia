@@ -124,7 +124,7 @@ export function buildPersonWilliamsJsonLd(_locale: string = "fr"): Record<string
     url: founderUrl(),
     mainEntityOfPage: { "@id": `${founderUrl()}#profilepage` },
     image: buildWilliamsImageObject(),
-    sameAs: [WILLIAMS_LINKEDIN],
+    sameAs: [...FOUNDER.profilsSociaux],
     // La flèche inverse (`Organization.founder` → cet `@id`) est posée par
     // `buildOrganizationJsonLd`. Les deux citent la même chaîne, jamais une
     // redescription : `FOUNDER_PERSON_ID`.

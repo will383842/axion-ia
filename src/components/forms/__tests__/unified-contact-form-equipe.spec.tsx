@@ -118,7 +118,10 @@ describe("UnifiedContactForm — props [E1b]", () => {
     expect(screen.getByText(phrase)).toBeTruthy();
     expect(screen.getByText("Une simple question ? Nous vous répondons par e-mail.")).toBeTruthy();
     const bouton = screen.getByText("Réserver un appel (45 min, gratuit)");
-    expect(bouton.getAttribute("href")).toBe("/appel?depuis=equipe-marie-lyon-email");
+    expect(bouton.getAttribute("href")).toBe("/appel");
+    expect(bouton.getAttribute("class")).toContain(
+      "plausible-event-name=Appel+clic plausible-event-depuis=equipe-marie-lyon-email",
+    );
     // L'action liée reçoit SIRET et case ; l'action par défaut n'est pas appelée.
     const fd = action.mock.calls[0]![1] as FormData;
     expect(fd.get("siret")).toBe("12345678901234");

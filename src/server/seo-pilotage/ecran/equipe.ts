@@ -7,6 +7,7 @@
  * `null` = non lu (jamais 0). Aucune donnée personnelle.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { RE_SEMAINE } from "../equipe/verrou";
 import { etatLectureMensuelle, type EtatLectureMensuelle } from "./lecture-manuelle";
 import { lireFiche, type RedisFiche } from "./lecture-manuelle-stockage";
 
@@ -29,7 +30,7 @@ export interface PassageEquipe {
   readonly recuLe: string;
   readonly nbChantiers: number | null;
   /** `null` = coût non indiqué dans le rapport, pas zéro. */
-  readonly coutEur: number | null;
+  readonly coutUsd: number | null;
 }
 export interface EquipeEcran {
   readonly onglets: OngletGscLu[];
@@ -125,7 +126,6 @@ const PREFIXE_RAPPORT = "seo_equipe_rapport:";
 const PREFIXE_LECTURE = "seo_gsc_lecture_manuelle:";
 const MAX_RAPPORTS = 12;
 const RE_JOUR = /^\d{4}-\d{2}-\d{2}$/;
-const RE_SEMAINE = /^\d{4}-W\d{2}$/;
 
 const objet = (v: unknown): Record<string, unknown> | null =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
@@ -139,14 +139,14 @@ export function resumerRapport(l: { key: string; value: unknown }): PassageEquip
   if (typeof mode !== "string" || !/^[a-z_]{1,20}$/.test(mode)) return null;
   if (typeof recuLe !== "string" || Number.isNaN(Date.parse(recuLe))) return null;
   const r = objet(v.rapport);
-  const cout = r?.coutEur;
+  const cout = r?.cout_usd ?? r?.coutUsd ?? v.cout_usd ?? v.coutUsd;
   const chantiers = r?.chantiers;
   return {
     semaine,
     mode,
     recuLe,
     nbChantiers: Array.isArray(chantiers) ? chantiers.length : null,
-    coutEur: typeof cout === "number" && Number.isFinite(cout) && cout >= 0 ? cout : null,
+    coutUsd: typeof cout === "number" && Number.isFinite(cout) && cout >= 0 ? cout : null,
   };
 }
 

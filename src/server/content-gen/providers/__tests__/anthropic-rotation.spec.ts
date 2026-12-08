@@ -367,20 +367,6 @@ describe("réservation : cas limites (constats G2)", () => {
     expect(solderReservation.mock.calls[0]![1]).toBe(0);
   });
 
-  it("A-M2 : modèle au prix inconnu = refus avant l'appel, soldée à zéro", async () => {
-    await expect(
-      anthropicProvider.generate({
-        ...base,
-        model: "claude-haiku-5-5",
-        blogClaudeRole: "ecriture",
-        reservationId: "res-9",
-      } as never),
-    ).rejects.toBeInstanceOf(ProviderError);
-    expect(create).not.toHaveBeenCalled();
-    expect(solderReservation).toHaveBeenCalledTimes(1);
-    expect(solderReservation.mock.calls[0]![1]).toBe(0);
-  });
-
   it("M4 : JSON tronqué par max_tokens = erreur reconnaissable par les boucles de plan", async () => {
     create.mockImplementation(async () => flux('{"a":', "max_tokens"));
     const err = await anthropicProvider

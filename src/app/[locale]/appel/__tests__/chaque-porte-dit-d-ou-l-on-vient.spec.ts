@@ -59,8 +59,14 @@ describe("🔑 chaque lien principal porte son emplacement", () => {
   it.each(PORTES)("%s → depuis=%s", (fichier, depuis, texte) => {
     expect(lireDepuis(depuis)).toBe(depuis);
     const code = sansCommentaires(lire(fichier));
-    const forme = new RegExp(`/appel\\?depuis=${depuis}"|query: \\{ depuis: "${depuis}" \\}`);
-    expect(code).toMatch(forme);
+    // H10 : plus de `?depuis=` dans l'adresse ; l'emplacement part dans l'événement
+    // Plausible « Appel clic » (classe lue par l'extension tagged-events, sans JS).
+    expect(code).not.toMatch(new RegExp(`/appel\\?depuis=${depuis}"`));
+    expect(code).toMatch(
+      new RegExp(
+        `plausible-event-name=Appel\\+clic plausible-event-depuis=${depuis}|evenementDepuis="${depuis}"|classeEvenementAppel\\("${depuis}"\\)`,
+      ),
+    );
     expect(code).toContain(texte);
   });
 

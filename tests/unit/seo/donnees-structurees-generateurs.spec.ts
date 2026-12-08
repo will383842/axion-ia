@@ -7,7 +7,15 @@
  * Aucun générateur d'`Event` n'existe dans le code : voir le `it.todo` en fin de fichier.
  * Les règles elles-mêmes sont éprouvées sur des cas faux dans `donnees-structurees-regles.spec.ts`.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Ces tests portent sur la FORME du JobPosting : on le suppose émis pour une offre
+// ouverte. La règle « un vivier n'émet aucun JobPosting » est dans offre-vivier.spec.ts.
+vi.mock("@/lib/careers/offre-ouverte", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/careers/offre-ouverte")>()),
+  estOffreExplicitementOuverte: () => true,
+  estOffreVivier: () => false,
+}));
 import {
   buildBreadcrumbJsonLd,
   buildCourseJsonLd,

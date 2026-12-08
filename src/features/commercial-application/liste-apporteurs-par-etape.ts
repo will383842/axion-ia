@@ -36,6 +36,17 @@ import {
 } from "@/lib/commercial-application/etape-suivi-apporteur";
 import type { SuiviInvitation } from "@/lib/commercial-application/relance-invitation";
 
+import {
+  appartientALOnglet,
+  comparerAFaire,
+  dateUtile,
+  ongletDeLEtape,
+  ONGLETS_CANDIDATS,
+  type OngletCandidat,
+  type OngletEtape,
+} from "@/lib/commercial-application/onglets-candidats-apporteurs";
+import { ficheDeTestProbable } from "@/lib/commercial-application/fiche-de-test-probable";
+
 import { lireDossiersApporteurListe, lireMotifsSansLien } from "./etape-apporteur-liste";
 import { lireSuiviInvitationListe } from "./invitation-apporteur";
 import { lireRetenusSansFiche, type RetenuSansFiche } from "./retenus-sans-fiche";
@@ -74,18 +85,15 @@ function depuisLe(p: SubmissionListItem, suivi: SuiviInvitation | undefined): Da
   return d?.type === "retenu" ? d.le : p.submittedAt;
 }
 
-export async function listerApporteursParEtape(
-  input: Partial<ListSubmissionsInput>,
-  groupe: GroupeEtape | null,
-  maintenant: Date = new Date(),
-): Promise<ListeApporteursParEtape> {
-  const parsed = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
-  const personnes = await listerPersonnesApporteurs(parsed);
+interface SuivisCharges {
+  readonly incomplets: boolean;
+  readonly invitations: Map<string, SuiviInvitation>;
+  readonly dossiers: Map<string, DossierApporteurResume>;
+  readonly motifs: Map<string, MotifSansLien>;
+}
 
-  const ids = personnes
-    .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
-    .map((p) => p.id);
-
+/** Les lectures accessoires : si l'une échoue, on le DIT (`incomplets`), la liste tient. */
+async function chargerSuivis(ids: readonly string[]): Promise<SuivisCharges> {
   let incomplets = false;
   let invitations = new Map<string, SuiviInvitation>();
   let dossiers = new Map<string, DossierApporteurResume>();
@@ -113,6 +121,23 @@ export async function listerApporteursParEtape(
       }
     }
   }
+  return { incomplets, invitations, dossiers, motifs };
+}
+
+export async function listerApporteursParEtape(
+  input: Partial<ListSubmissionsInput>,
+  groupe: GroupeEtape | null,
+  maintenant: Date = new Date(),
+): Promise<ListeApporteursParEtape> {
+  const parsed = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
+  const personnes = await listerPersonnesApporteurs(parsed);
+
+  const ids = personnes
+    .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
+    .map((p) => p.id);
+
+  const { incomplets: incompletsSuivis, invitations, dossiers, motifs } = await chargerSuivis(ids);
+  let incomplets = incompletsSuivis;
 
   let retenusSansFiche: RetenuSansFiche[] = [];
   try {
@@ -162,5 +187,113 @@ export async function listerApporteursParEtape(
     dossiers,
     motifs,
     retenusSansFiche,
+  };
+}
+
+// ── La liste par ONGLET (maquette du 2026-12-07) ───────────────────────────
+
+export type CompteursParOnglet = Readonly<Record<OngletCandidat, number>>;
+
+export interface ListeCandidatsParOnglet {
+  readonly items: SubmissionListItem[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalPages: number;
+  readonly transmissionPartnersOuverte: boolean;
+  readonly compteurs: CompteursParOnglet;
+  /** Combien de fiches de test probables (filtre « Tests (n) »), dans la vue courante. */
+  readonly nombreTests: number;
+  readonly compteursIncomplets: boolean;
+  readonly invitations: ReadonlyMap<string, SuiviInvitation>;
+  readonly dossiers: ReadonlyMap<string, DossierApporteurResume>;
+  readonly motifs: ReadonlyMap<string, MotifSansLien>;
+  /** L'onglet de chaque ligne de la PAGE (clé = id), pour l'étape et l'action. */
+  readonly ongletDe: ReadonlyMap<string, OngletEtape>;
+}
+
+function compteursOngletsVides(): Record<OngletCandidat, number> {
+  return Object.fromEntries(ONGLETS_CANDIDATS.map((o) => [o.onglet, 0])) as Record<
+    OngletCandidat,
+    number
+  >;
+}
+
+/**
+ * Les candidats d'un onglet. Les compteurs sont ceux de la vue entière (avant
+ * le filtre « Tests »), comme avant : on ne cache rien. « À faire » se trie par
+ * urgence puis le plus ancien d'abord ; les autres onglets gardent l'ordre du
+ * serveur (le plus récent d'abord).
+ */
+export async function listerCandidatsParOnglet(
+  input: Partial<ListSubmissionsInput>,
+  onglet: OngletCandidat,
+  options: { readonly seulementTests?: boolean } = {},
+  maintenant: Date = new Date(),
+): Promise<ListeCandidatsParOnglet> {
+  const parsed = listSubmissionsSchema.parse({ ...input, perimetre: "apporteurs" });
+  const personnes = await listerPersonnesApporteurs(parsed);
+  const ids = personnes
+    .filter((p) => estApporteur({ unifiedType: p.unifiedType, subType: p.subType }))
+    .map((p) => p.id);
+  const { incomplets, invitations, dossiers, motifs } = await chargerSuivis(ids);
+
+  const compteurs = compteursOngletsVides();
+  const ongletDe = new Map<string, OngletEtape>();
+  const depuisDe = new Map<string, Date>();
+  let nombreTests = 0;
+  for (const p of personnes) {
+    const suivi = invitations.get(p.id) ?? null;
+    const dossier = dossiers.get(p.id) ?? null;
+    const etape = etapeDuSuivi(
+      {
+        suivi,
+        dossier,
+        sansSuite: p.sansSuiteAt !== null,
+        motifSansLien: motifs.get(p.id) ?? null,
+      },
+      maintenant,
+    );
+    const ctx = { suivi, dossier, submittedAt: p.submittedAt, maintenant };
+    const o = ongletDeLEtape(etape, ctx);
+    ongletDe.set(p.id, o);
+    depuisDe.set(p.id, dateUtile(etape, ctx).depuis);
+    compteurs[o] += 1;
+    if (appartientALOnglet("a-faire", o)) compteurs["a-faire"] += 1;
+    if (ficheDeTestProbable({ nom: p.contactName, email: p.contactEmail })) nombreTests += 1;
+  }
+
+  let retenues = personnes.filter((p) =>
+    appartientALOnglet(onglet, ongletDe.get(p.id) as OngletEtape),
+  );
+  if (options.seulementTests) {
+    retenues = retenues.filter((p) =>
+      ficheDeTestProbable({ nom: p.contactName, email: p.contactEmail }),
+    );
+  }
+  if (onglet === "a-faire") {
+    retenues = [...retenues].sort((a, b) =>
+      comparerAFaire(
+        { onglet: ongletDe.get(a.id) as OngletEtape, depuis: depuisDe.get(a.id) as Date },
+        { onglet: ongletDe.get(b.id) as OngletEtape, depuis: depuisDe.get(b.id) as Date },
+      ),
+    );
+  }
+
+  const debut = (parsed.page - 1) * parsed.pageSize;
+  return {
+    items: retenues.slice(debut, debut + parsed.pageSize),
+    total: retenues.length,
+    page: parsed.page,
+    pageSize: parsed.pageSize,
+    totalPages: Math.max(1, Math.ceil(retenues.length / parsed.pageSize)),
+    transmissionPartnersOuverte: canalPartnersOuvert(),
+    compteurs,
+    nombreTests,
+    compteursIncomplets: incomplets,
+    invitations,
+    dossiers,
+    motifs,
+    ongletDe,
   };
 }

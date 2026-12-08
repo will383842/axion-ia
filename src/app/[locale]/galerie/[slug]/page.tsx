@@ -40,6 +40,16 @@ import { TRADUCTION_SANS_RETIREES } from "@/lib/galerie/images-retirees";
 
 export const revalidate = 3600;
 
+// H4 — fiche cachable. Une route à segment dynamique SANS `generateStaticParams` n'est pas
+// rangée en ISR : Next la sert en `no-store`, malgré `revalidate` (docs Next,
+// generate-static-params.md : « You must return an empty array … in order to revalidate (ISR)
+// paths at runtime »). Le tableau vide ne prérend RIEN au build (aucun appel base : contrat
+// des stubs `stub.invalid` intact) ; chaque fiche est rendue à la première visite, puis
+// servie en `s-maxage` pendant `revalidate`, puis régénérée en arrière-plan.
+export function generateStaticParams(): Array<{ slug: string }> {
+  return [];
+}
+
 interface PageProps {
   params: Promise<{ locale: "fr" | "en"; slug: string }>;
 }

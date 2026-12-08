@@ -169,8 +169,8 @@ export function resumerDemande(event: EvenementClient): ResumeDemande {
       const p = event.payload;
       return resume("calendly", "annule", {
         nom: p.inviteeName,
-        telephone: p.inviteePhone,
-        email: p.inviteeEmail,
+        telephone: p.annuleCarInterdit ? undefined : p.inviteePhone,
+        email: p.annuleCarInterdit ? undefined : p.inviteeEmail,
         rdv: humanDateOrText(p.eventStartTime),
       });
     }

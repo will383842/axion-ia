@@ -82,7 +82,7 @@ function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
   if (f.ville) zones.push(deVille(f.ville));
   if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);
   const zone = zones.length > 0 ? ` ${zones.join(" et ")}` : "";
-  const deuxieme = `${pronom} met en relation les dirigeants de TPE et de PME${zone} avec Axion-IA.com, start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
+  const deuxieme = `${pronom} fait connaître Axion-IA.com aux dirigeants de TPE et de PME${zone}. Axion-IA.com est une start-up française qui forme les équipes à l'IA et l'intègre dans leurs outils.`;
   const troisieme = secteurs.length > 0 ? `${pronom} connaît bien ${liste(secteurs)}.` : "";
   const derniere = "Pour en parler, écrivez à Axion-IA.com depuis cette page.";
   return [premiere, deuxieme, troisieme, derniere].filter((p) => p !== "").join(" ");

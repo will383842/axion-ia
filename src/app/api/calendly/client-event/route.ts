@@ -446,7 +446,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     familleHorsClients({ typeRendezVous, eventTypeName: nomType }) === "apporteur" ||
     familleHorsClients({ eventTypeName: parsed.data.eventTypeSlug }) === "apporteur";
   const echangeFormateur = !apporteur && familleConfirmee === "formateur";
-  if (notifyEmail && !echangeFormateur) {
+  // Réservation bloquée (adresse interdite, postérieure) : annulée ou à réessayer, alerte
+  // d'annulation éventuelle déjà émise. Ni CRM « booked », ni alerte « nouvelle réservation ».
+  const interdit = enriched?.ok === true && enriched.bloque === true;
+  if (notifyEmail && !echangeFormateur && !interdit) {
     await syncCalendlyEventToCrm({
       kind: "booked",
       subjectRef: `site:calendly_event:${event.id}`,
@@ -482,7 +485,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // 9. Notif Telegram via hub — jamais pour un échange formateur (8 ter).
   //    Décision Will 15/10 : un CLIENT part au salon « Clients », avec tout le
   //    détail ; un échange apporteur reste au salon 📅 Calendly.
-  if (!echangeFormateur) {
+  if (!echangeFormateur && !interdit) {
     const cleDuFait = dedupKeyDuFait(inviteeUri);
     // Après la réponse (`after`) : les relances Telegram ne retardent plus
     // le navigateur du visiteur (relecture PR 1553).

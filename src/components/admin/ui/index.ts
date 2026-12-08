@@ -43,6 +43,8 @@ export { AdminEmptyState } from "./AdminEmptyState";
 export { AdminLoadingState } from "./AdminLoadingState";
 export { AdminErrorState } from "./AdminErrorState";
 export { AdminBadge, AdminStatusBadge } from "./AdminBadge";
+export { AdminFeu } from "./AdminFeu";
+export type { AdminFeuEtat } from "./AdminFeu";
 export { AdminEtatBooleen } from "./AdminEtatBooleen";
 export { AdminBreadcrumbs } from "./AdminBreadcrumbs";
 export type { AdminBreadcrumbItem } from "./AdminBreadcrumbs";

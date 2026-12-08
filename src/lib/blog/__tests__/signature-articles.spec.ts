@@ -61,7 +61,7 @@ describe("JSON-LD de l'auteur d'un article", () => {
       name: "Williams Jullin",
       url: founderUrl(),
       jobTitle: FOUNDER.jobTitleFr,
-      sameAs: [FOUNDER.linkedin],
+      sameAs: [...FOUNDER.profilsSociaux],
     });
     expect((auteur.worksFor as { "@id": string })["@id"]).toMatch(/\/#organization$/);
     expect(String(auteur.image)).toMatch(/^https?:\/\/.+\/illustrations\//);

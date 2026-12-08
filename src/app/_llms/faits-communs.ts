@@ -161,7 +161,7 @@ export function faitsClesLlms(siteUrl: string): string[] {
  */
 export function enteteLlms(siteUrl: string): string {
   return [
-    "# Axion-IA",
+    "# Axion-IA.com",
     "",
     `> ${DESCRIPTION_ENTITE_FR}`,
     "",
