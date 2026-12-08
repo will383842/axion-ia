@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { construireDossier, type RedisLecture } from "./dossier";
+import { resumerDossier } from "./dossier-resume";
 import { jetonAttendu, jetonValide } from "./jeton";
 import { enregistrerRapport, estModeEquipe } from "./rapport";
 import { ETATS_VERROU, poserVerrou, RE_SEMAINE, type EtatVerrou } from "./verrou";
@@ -38,7 +39,12 @@ export async function traiterDossier(req: Request, d: DepsRoute): Promise<NextRe
   if (!autorise(req, d)) return introuvable();
   const semaine = new URL(req.url).searchParams.get("semaine") ?? "";
   if (!RE_SEMAINE.test(semaine)) return json({ erreur: "semaine invalide (AAAA-Sss)" }, 400);
-  return json(await construireDossier(d.prisma, semaine, undefined, d.redis));
+  // `format=resume` (L12) : version courte pour le chef ; sans paramètre, le dossier complet.
+  const format = new URL(req.url).searchParams.get("format");
+  if (format !== null && format !== "resume" && format !== "complet")
+    return json({ erreur: "format invalide (resume | complet)" }, 400);
+  const dossier = await construireDossier(d.prisma, semaine, undefined, d.redis);
+  return json(format === "resume" ? resumerDossier(dossier) : dossier);
 }
 
 export async function traiterVerrou(req: Request, d: DepsRoute): Promise<NextResponse> {

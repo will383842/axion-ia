@@ -80,6 +80,38 @@ export async function lireRendezVousParArrivee(
   };
 }
 
+/** Canaux d'arrivée qui comptent comme « venus de la recherche » (Google et Bing ; l'IA a son propre objectif). */
+export const CANAUX_RECHERCHE: ReadonlyArray<string> = ["google", "bing"];
+
+/**
+ * Rendez-vous venus de la recherche entre deux instants (début inclus, fin exclue), en UN nombre :
+ * jamais une ligne par personne (lot G14).
+ */
+export async function compterProspectsRecherche(
+  db: Pick<PrismaClient, "rendezVousArrivee">,
+  debut: Date,
+  finExclue: Date,
+): Promise<number> {
+  const r = await db.rendezVousArrivee.count({
+    where: {
+      createdAt: { gte: debut, lt: finExclue },
+      canalArrivee: { in: [...CANAUX_RECHERCHE] },
+    },
+  });
+  return r;
+}
+
+/** Date du plus ancien rendez-vous relié (début du relevé) ; `null` si aucun : alors rien n'est lisible. */
+export async function premierRendezVousLe(
+  db: Pick<PrismaClient, "rendezVousArrivee">,
+): Promise<Date | null> {
+  const l = await db.rendezVousArrivee.findFirst({
+    orderBy: { createdAt: "asc" },
+    select: { createdAt: true },
+  });
+  return l ? l.createdAt : null;
+}
+
 export interface DemandesParType {
   readonly total: number;
   readonly parType: ReadonlyArray<{ readonly type: string; readonly nombre: number }>;

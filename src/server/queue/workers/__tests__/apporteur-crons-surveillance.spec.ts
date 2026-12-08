@@ -32,6 +32,14 @@ vi.mock("@/features/commercial-application/invitation-auto", () => ({
 vi.mock("@/features/commercial-application/archivage-auto-apporteurs", () => ({
   archiverApporteursTermines: vi.fn(async () => ({ archivees: 0, desarchivees: 0 })),
 }));
+vi.mock("@/features/commercial-application/archivage-sans-nouvelles", () => ({
+  archiverSansNouvelles: vi.fn(async () => ({
+    archivees: 0,
+    personnesArchivees: 0,
+    abandonnees: 0,
+  })),
+  rouvrirSansNouvelles: vi.fn(async () => ({ rouvertes: 0, personnes: 0 })),
+}));
 vi.mock("@/features/apporteurs-reseau/passage-quotidien", () => ({
   passerReseauApporteurs: (...a: unknown[]) => d.quotidien(...a),
   passerFacturationApporteurs: (...a: unknown[]) => d.facturation(...a),

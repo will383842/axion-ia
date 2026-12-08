@@ -165,12 +165,16 @@ on:
           - "SEO_BATTEMENT_ENABLED"
           - "SEO_COHERENCE_PLAN_ENABLED"
           - "SEO_EMPREINTES_ENABLED"
+          - "SEO_INVENTAIRE_ENABLED"
           - "SEO_SONDES_ENABLED"
           - "SOURCES_SITE_ENABLED"
           - "SOURCES_SITE_INDEXNOW_ENABLED"
           - "TENDANCES_INDEXATION_ENABLED"
           # Lecture des sitemaps Search Console par la CONSOLE du site : cible « site » seulement.
           - "GSC_SITEMAPS_LECTURE_ENABLED"
+          # Dépôt d'un export « Pages » de la Search Console dans la console (V2-5) : lu par l'action serveur
+          # du SITE seulement : cible « site ». Valeurs : true | false. ÉTEINT par défaut.
+          - "SEO_IMPORT_GSC_ENABLED"
           # Équipe éditoriale (docs/pilotage-seo-geo/DECOUPAGE.md) : lue par le WORKER (génération, vérification,
           # mise à jour) ET par le SITE (données structurées des articles, console) : cible « les-deux ».
           # Valeurs : true | false. ÉTEINT par défaut. Ne suffit pas seule : voir les prérequis de la PR.
@@ -327,10 +331,13 @@ jobs:
             echo "::error::$CLE se pose sur « les-deux »"; exit 1
           fi
           # Pilotage SEO : tâches lues par le worker seulement ; la lecture des sitemaps, par le site seulement.
-          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
+          if [[ "$CLE" =~ ^(CONTENT_PILOTAGE_ALERTES|CONTROLE_IMAGES_ENABLED|CONTROLE_PUBLICATION_ENABLED|EXPLORATION_DOSSIERS_ENABLED|EXPLORATION_MAISON_ENABLED|EXPLORATION_STATS_GSC_ENABLED|GSC_APPARENCES_ENABLED|GSC_TYPES_ENABLED|HOTE_ENABLED|INDEXATION_CANONIQUE_ALERT_ENABLED|LIENS_PILOTAGE_ENABLED|SEO_BATTEMENT_ENABLED|SEO_COHERENCE_PLAN_ENABLED|SEO_EMPREINTES_ENABLED|SEO_INVENTAIRE_ENABLED|SEO_SONDES_ENABLED|SOURCES_SITE_ENABLED|SOURCES_SITE_INDEXNOW_ENABLED|TENDANCES_INDEXATION_ENABLED)$ ]] && [ "$CIBLE" != "worker" ]; then
             echo "::error::$CLE se pose sur « worker » seulement"; exit 1
           fi
           if [ "$CLE" = "GSC_SITEMAPS_LECTURE_ENABLED" ] && [ "$CIBLE" != "site" ]; then
+            echo "::error::$CLE se pose sur « site » seulement"; exit 1
+          fi
+          if [ "$CLE" = "SEO_IMPORT_GSC_ENABLED" ] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           # Équipe éditoriale : le worker agit, le site affiche (JSON-LD, console) : toujours les deux.

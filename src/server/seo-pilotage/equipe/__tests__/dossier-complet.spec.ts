@@ -40,6 +40,7 @@ function prismaVide(surcharges: Record<string, unknown> = {}) {
     geoPanelReponse: vide,
     robotIaJour: vide,
     bingPageSemaine: vide,
+    rendezVousArrivee: vide,
     ...surcharges,
   };
 }
@@ -174,6 +175,38 @@ describe("dossier complet (lot 29)", () => {
     expect(d.lectureManuelle.lignes.every((l) => l.etat === "rien_a_signaler")).toBe(true);
   });
 
+  it("lecture manuelle : une fiche stockée à 10 lignes (avant K3) ne rend pas le dossier « indisponible »", async () => {
+    const lignes: Record<string, unknown> = {};
+    for (const c of CLES_LIGNES) lignes[c] = { statut: "rien_a_signaler" };
+    for (const c of ["pages_motifs", "signaux_web", "https", "ameliorations"]) delete lignes[c];
+    const magasin = new Map<string, string>([
+      [
+        CLE_FICHE_MENSUELLE,
+        JSON.stringify({
+          lueLe: "2026-12-03",
+          lignes,
+          copilot: QUESTIONS_COPILOT.map((question) => ({ question, reponse: "ok" })),
+        }),
+      ],
+    ]);
+    const redis = { get: async (k: string) => magasin.get(k) ?? null };
+    const d = (await construireDossier(
+      prismaVide() as never,
+      "2026-S50",
+      NOW,
+      redis,
+    )) as unknown as {
+      lectureManuelle: { global: string; lignes: { cle: string; etat: string }[] };
+    };
+    expect(d.lectureManuelle).not.toBeNull();
+    expect(d.lectureManuelle.lignes.filter((l) => l.etat === "non_lu").map((l) => l.cle)).toEqual([
+      "pages_motifs",
+      "signaux_web",
+      "https",
+      "ameliorations",
+    ]);
+  });
+
   it("lecture manuelle : une note citant un e-mail ou un téléphone ne sort pas dans le dossier", async () => {
     const lignes: Record<string, unknown> = {};
     for (const c of CLES_LIGNES) lignes[c] = { statut: "rien_a_signaler" };
@@ -229,5 +262,37 @@ describe("dossier complet (lot 29)", () => {
     expect(Buffer.byteLength(json)).toBeLessThanOrEqual(TAILLE_MAX_DOSSIER);
     expect(json).not.toMatch(/@/);
     expect(json).not.toMatch(/06 12 34 56 78/);
+  });
+});
+
+describe("dossier : section objectifs (G14)", () => {
+  it("sans source lisible : « indisponible », jamais six lignes à zéro", async () => {
+    const d = (await construireDossier(prismaVide() as never, "2026-S50", NOW)) as unknown as {
+      objectifs: unknown;
+      sources: Record<string, string>;
+    };
+    expect(d.objectifs).toBe("indisponible");
+    expect(d.sources["objectifs"]).toBe("indisponible");
+  });
+
+  it("avec des clics : valeurs, feux et tendance par objectif", async () => {
+    const p = prismaVide({
+      gscPageJour: {
+        findMany: vi.fn().mockResolvedValue([]),
+        groupBy: vi.fn().mockResolvedValue([]),
+        aggregate: vi
+          .fn()
+          .mockResolvedValue({ _sum: { clics: 100, impressions: 2000, positionSum: 20000 } }),
+      },
+    });
+    const d = (await construireDossier(p as never, "2026-S50", NOW)) as unknown as {
+      objectifs: { objectifs: Array<{ cle: string; actuelle: number | null; feu: string }> };
+      sources: Record<string, string>;
+    };
+    expect(d.sources["objectifs"]).toBe("ok");
+    const clics = d.objectifs.objectifs.find((o) => o.cle === "clics");
+    expect(clics?.actuelle).toBe(100);
+    expect(d.objectifs.objectifs).toHaveLength(6);
+    expect(d.objectifs.objectifs.find((o) => o.cle === "prospects")?.actuelle).toBeNull();
   });
 });

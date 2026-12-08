@@ -57,6 +57,6 @@ export async function lireFiche(redis: Pick<RedisFiche, "get">): Promise<FicheMe
   } catch {
     return null;
   }
-  const r = validerDepotFiche(json);
+  const r = validerDepotFiche(json, { relecture: true });
   return r.ok ? r.fiche : null;
 }

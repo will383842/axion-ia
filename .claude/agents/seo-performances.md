@@ -12,11 +12,12 @@ tools: Read, Grep, Glob, Bash, Edit, Write
 ## Entrées
 
 - Search Analytics du dossier de passage : `web`, `image`, `video`, `discover`, `searchAppearance` ;
-- la table `seo_opportunites` (tâche `opportunites`, P7).
+- la table `seo_opportunites` (tâche `opportunites`, P7) ;
+- les requêtes perdues, la séparation marque / hors marque et les mises à jour Google (G12).
 
 ## Sorties
 
-- une liste chiffrée : requêtes en position 5 à 20, taux de clic bas, pages en déclin, requêtes sans page ;
+- une liste chiffrée : requêtes en position 5 à 20, taux de clic bas, pages en déclin, requêtes sans page, requêtes perdues, marque contre hors marque, effet d'une mise à jour Google ;
 - les candidats aux propositions titre/description (P14, champs sûrs) ;
 - pour une requête sans page : un **brief** pour `seo-contenus` (R7).
 

@@ -11,7 +11,9 @@ import {
   chargerAujourdhui,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerRequeteProspect,
   chargerOpportunitesValeur,
+  chargerObjectifs,
   chargerMajArticlesAValider,
   chargerIndexationSeo,
   chargerPilotageSeo,
@@ -91,6 +93,13 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
+  const requeteProspect =
+    ouvert === "google" &&
+    modele.etat === "actif" &&
+    (acces.role === "super_admin" || acces.role === "admin")
+      ? await chargerRequeteProspect().catch(() => null)
+      : null;
   const sitemaps = ouvert === "sante" ? await chargerSitemapsSeo() : null;
   const aujourdhui =
     ouvert === "sante" && modele.etat === "actif"
@@ -99,6 +108,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
   const opportunitesValeur =
     ouvert === "sante" && modele.etat === "actif"
       ? await chargerOpportunitesValeur().catch(() => null)
+      : undefined;
+  const objectifs =
+    ouvert === "sante" && modele.etat === "actif"
+      ? await chargerObjectifs().catch(() => null)
       : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
@@ -139,7 +152,9 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
+      objectifs={objectifs}
       voitLArgent={voitLArgent}
       resultat={sp.resultat}
       adminPrefix={adminPrefix}
