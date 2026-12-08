@@ -89,9 +89,12 @@ export function reponseConditionnelle(
         ? correspondEtag(inm, etag)
         : options.dateFiable === true && date !== null && !modifieeDepuis(ims, date);
     if (inchange && (inm !== null || ims !== null)) {
-      headers.delete("Content-Type");
-      headers.delete("Content-Length");
-      return new Response(null, { status: 304, headers });
+      // Un 304 n'a pas de corps : on ne recopie ni son type ni sa longueur.
+      const entetes304 = new Headers();
+      headers.forEach((valeur, nom) => {
+        if (nom !== "content-type" && nom !== "content-length") entetes304.set(nom, valeur);
+      });
+      return new Response(null, { status: 304, headers: entetes304 });
     }
   }
   return new Response(corps, { status: 200, headers });
