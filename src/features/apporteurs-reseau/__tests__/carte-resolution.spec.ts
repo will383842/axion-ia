@@ -73,6 +73,8 @@ describe("cibleDuScan (pure)", () => {
     fiche: { type: "membre" as const, slug: SLUG, category: "apporteur" },
   };
   it("page en ligne → /fr/equipe/<slug>", () => expect(cibleDuScan(ok)).toBe(`/fr/equipe/${SLUG}`));
+  it("code désactivé depuis la console → /fr (accueil)", () =>
+    expect(cibleDuScan({ ...ok, desactive: true })).toBe("/fr"));
   it.each([
     ["apporteur absent", { ...ok, apporteur: null }],
     ["résilié", { ...ok, apporteur: { ...ok.apporteur, statut: "resilie" } }],
