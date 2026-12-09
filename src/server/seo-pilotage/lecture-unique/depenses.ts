@@ -68,6 +68,46 @@ export async function lireDepensesParFournisseur(
   }));
 }
 
+export interface CoutJobRole {
+  readonly jobId: string | null;
+  readonly role: string | null;
+  readonly costUsd: number;
+}
+
+/**
+ * Lignes de coût (job × rôle) d'une fenêtre, rôle renseigné : la lecture des tableaux de la chaîne
+ * éditoriale (suivi, analyse hebdomadaire). `avant` borne la fin (exclue) ; `limite` borne le nombre
+ * de lignes lues (l'appelant demande une ligne de plus pour savoir qu'il y a troncature). Les
+ * erreurs sont laissées à l'appelant : une panne n'est pas « 0 $ ».
+ */
+export async function lireCoutsParJobEtRole(
+  db: LecteurDepenses,
+  f: { readonly depuis: Date; readonly avant?: Date; readonly limite?: number },
+): Promise<CoutJobRole[]> {
+  const lignes = await db.costLedger.findMany({
+    where: {
+      timestamp: f.avant === undefined ? { gte: f.depuis } : { gte: f.depuis, lt: f.avant },
+      role: { not: null },
+    },
+    select: { jobId: true, role: true, costUsd: true },
+    ...(f.limite === undefined ? {} : { take: f.limite }),
+  });
+  return lignes.map((r) => ({ jobId: r.jobId, role: r.role, costUsd: Number(r.costUsd) }));
+}
+
+/** Dépenses d'un job de génération, par rôle (panneau de la chaîne). */
+export async function lireDepensesParRoleDuJob(
+  db: LecteurDepenses,
+  jobId: string,
+): Promise<Array<{ role: string; usd: number }>> {
+  const lignes = await db.costLedger.groupBy({
+    by: ["role"],
+    where: { jobId, role: { not: null } },
+    _sum: { costUsd: true },
+  });
+  return lignes.map((l) => ({ role: l.role ?? "(sans rôle)", usd: Number(l._sum.costUsd ?? 0) }));
+}
+
 // ───────────────────────── C8a : dépenses par poste, 7 j / semaine ISO / mois (Paris) ─────────
 
 /**

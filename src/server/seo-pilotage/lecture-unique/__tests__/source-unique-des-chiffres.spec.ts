@@ -15,7 +15,25 @@ import path from "node:path";
 
 const RACINE = path.resolve(__dirname, "../../../../..");
 
-const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; dette: string[] }> = [
+/**
+ * GARDES (C9d) : fichiers qui lisent le journal des coûts pour APPLIQUER un plafond, pas pour
+ * l'afficher. Ils doivent relire le journal dans leur propre transaction (réserver puis vérifier,
+ * atomiquement) : les rediriger vers une lecture d'affichage casserait cette atomicité. Chaque
+ * entrée porte sa justification ; la liste ne peut que rétrécir (une garde qui ne porte plus le
+ * motif fait échouer le test).
+ */
+interface Garde {
+  readonly fichier: string;
+  readonly justification: string;
+}
+
+const MOTIFS: ReadonlyArray<{
+  nom: string;
+  re: RegExp;
+  canoniques: string[];
+  dette: string[];
+  gardes?: ReadonlyArray<Garde>;
+}> = [
   {
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
@@ -39,12 +57,14 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "dépenses (costLedger.groupBy/aggregate)",
     re: /costLedger\.(groupBy|aggregate)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/chaine/branchement/execution-io.ts",
-      "src/server/content-gen/chaine/vue-job-io.ts",
-      "src/server/queue/workers/content-quality-improver-worker.ts",
-      "scripts/content-gen/essai-blog-claude-brouillon.ts",
+    // C9d : dette VIDE. Toute réapparition est un défaut.
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "Réserve puis vérifie le plafond du job dans la même transaction (`coutCumuleJobUsd` : plafond non vérifiable = relecture humaine, jamais zéro).",
+      },
     ],
   },
   {
@@ -52,21 +72,31 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     re: /FROM\s+"?cost_ledger"?/,
     // C8a : la lecture d'affichage par poste (7 j / semaine / mois, heure de Paris).
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/plan-365/plan-365-io.ts",
-      "src/server/seo-pilotage/alertes/tache.ts",
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "Cumuls jour/mois du contenu et du pilotage relus SOUS VERROU, dans la transaction de la réservation : c'est le plafond lui-même.",
+      },
+      {
+        fichier: "src/server/content-gen/plan-365/plan-365-io.ts",
+        justification:
+          "Somme Anthropic du mois comparée au plafond du plan 365 avant de lancer un lot ; filtre propre (jobs de contenu) ; un échec rend NaN = plafond non vérifiable, jamais zéro.",
+      },
+      {
+        fichier: "src/server/seo-pilotage/alertes/tache.ts",
+        justification:
+          "L'alerte « plafond du pilotage approché » doit relire le MÊME filtre que le plafond appliqué par `blog-claude-ledger` (origine pilotage) : une lecture d'affichage pourrait diverger.",
+      },
     ],
   },
   {
     nom: "dépenses (costLedger.findMany sommé côté JS)",
     re: /costLedger\.findMany\b/,
-    canoniques: [],
-    dette: [
-      "src/server/content-gen/chaine/vue-console-io.ts",
-      "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
-    ],
+    // C9d : les lignes (job × rôle) des tableaux de la chaîne passent par `lireCoutsParJobEtRole`.
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    dette: [],
   },
   {
     nom: "clics Google (SQL brut FROM gsc_page_jours)",
@@ -185,8 +215,9 @@ describe("source unique des chiffres", () => {
       );
 
       it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
+        const gardes = (m.gardes ?? []).map((g) => g.fichier);
         const inattendus = contenant.filter(
-          (r) => !m.canoniques.includes(r) && !m.dette.includes(r),
+          (r) => !m.canoniques.includes(r) && !m.dette.includes(r) && !gardes.includes(r),
         );
         expect(
           inattendus,
@@ -197,6 +228,16 @@ describe("source unique des chiffres", () => {
       it("la dette ne contient que des fichiers qui portent encore le motif (liste décroissante)", () => {
         const perimes = m.dette.filter((r) => !contenant.includes(r));
         expect(perimes, "Retire-les de la dette : le calcul a été redirigé.").toEqual([]);
+      });
+
+      it("chaque garde porte encore le motif et sa justification (liste décroissante)", () => {
+        for (const g of m.gardes ?? []) {
+          expect(
+            contenant,
+            `${g.fichier} ne porte plus le motif : retire-le des gardes.`,
+          ).toContain(g.fichier);
+          expect(g.justification.length).toBeGreaterThan(40);
+        }
       });
 
       it.skipIf(m.canoniques.length === 0)("le module canonique porte bien le calcul", () => {

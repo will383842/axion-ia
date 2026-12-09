@@ -15,6 +15,7 @@
 import { verifierConditionsAvantPorte } from "@/server/content-gen/plan-365/publication-auto";
 import { Queue, Worker, type Job } from "bullmq";
 import { prisma } from "@/lib/prisma";
+import { lireDepensesUsd } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { readContentGenConfig } from "@/server/actions/content-gen/_settings";
 // Fix 2026-08-15 (audit e2e, C8) — `readKillSwitchFailSafe` : une erreur DB
 // transitoire ne doit pas « dé-geler » silencieusement un arrêt d'urgence.
@@ -426,11 +427,11 @@ async function processJob(job: Job<QualityImproveJobPayload>): Promise<void> {
     // une clé jamais incrémentée). Lu dans CostLedger (le provider y trace chaque
     // appel avec jobId) ; fail-open : un ledger indisponible ne casse pas le job.
     try {
-      const judgeSpend = await prisma.costLedger.aggregate({
-        _sum: { costUsd: true },
-        where: { jobId: contentGenJobId, timestamp: { gte: judgePassStartedAt } },
+      const judgeSpend = await lireDepensesUsd(prisma, {
+        jobId: contentGenJobId,
+        depuis: judgePassStartedAt,
       });
-      await addQualityLoopSpend(Number(judgeSpend._sum.costUsd ?? 0), contentGenJobId);
+      await addQualityLoopSpend(judgeSpend, contentGenJobId);
     } catch (err) {
       console.warn(
         "[quality-loop] lecture coût juge (CostLedger) échouée (fail-open):",
