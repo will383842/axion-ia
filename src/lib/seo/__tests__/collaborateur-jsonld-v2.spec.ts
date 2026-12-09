@@ -77,7 +77,7 @@ describe("Person v2", () => {
     expect(person.name).toBe("Camille");
     expect(person.givenName).toBe("Camille");
     expect(person).not.toHaveProperty("familyName");
-    expect(person.jobTitle).toBe("Collaboratrice du réseau Axion-IA");
+    expect(person.jobTitle).toBe("Collaboratrice d'Axion-IA.com");
     expect(person.description).toBe(noeuds(membre()).publique.reponseQui);
     expect(person.affiliation).toEqual({ "@id": `${BRAND.url}/#organization` });
     expect(person.workLocation).toEqual({
@@ -88,14 +88,15 @@ describe("Person v2", () => {
     expect(person.knowsAbout).toEqual(contenu.v2!.secteurs.map((s) => s.nom));
   });
 
-  it("jobTitle : « .com » absent aux trois accords (décision n° 50, fiche v3.2)", () => {
-    expect(noeuds(membre()).person.jobTitle).not.toContain(".com");
+  it("jobTitle : « .com » présent, sans « réseau », aux trois accords", () => {
+    expect(noeuds(membre()).person.jobTitle).toContain(".com");
+    expect(noeuds(membre()).person.jobTitle).not.toContain("réseau");
     const hom = membre({
       categoryAnswers: { commun: { presenteeComme: "collaborateur" }, categorie: {} },
     });
-    expect(noeuds(hom).person.jobTitle).toBe("Collaborateur du réseau Axion-IA");
+    expect(noeuds(hom).person.jobTitle).toBe("Collaborateur d'Axion-IA.com");
     const n = membre({ categoryAnswers: { commun: {}, categorie: {} } });
-    expect(noeuds(n).person.jobTitle).toBe("Membre du réseau des collaborateurs d'Axion-IA");
+    expect(noeuds(n).person.jobTitle).toBe("Membre de l'équipe d'Axion-IA.com");
   });
 
   it("knowsLanguage égal aux langues affichées", () => {

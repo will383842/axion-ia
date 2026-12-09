@@ -44,6 +44,9 @@ import {
   buildProfilePageAuteurJsonLd,
 } from "@/lib/seo/collaborateur-jsonld";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
+import { preparerCarte, type DonneesCarte } from "@/components/equipe/carte-donnees";
+import { construireHubEquipe } from "@/lib/equipe/hub";
+import { listMapPoints, listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { paletteDe } from "@/lib/equipe/palette";
 import { estIndexable, fichePublique, ficheDepuisWilliams } from "@/lib/equipe";
@@ -62,6 +65,10 @@ import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-
 import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
 import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
 import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
+import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
+import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
+import { FONDATEUR_V8 } from "@/content/equipe/fondateur-v8";
 // Doctrine financement : les Q/R OPCO / France Travail ne sont émises que si la
 // certification Qualiopi est RÉELLEMENT obtenue. Le drapeau est la garde
 // primaire — cf. `server/qualiopi/config/flag.ts`.
@@ -73,6 +80,13 @@ import {
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
 const resoudreHubType = cache(resoudreHubSansCache);
+
+/** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
+const chargerPageFondateurV2 = cache(() =>
+  chargerFondateurSansCache({
+    financementPublic: isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue(),
+  }),
+);
 
 /** Fiche d'un membre publié : textes en vigueur et année d'arrivée lus une fois (base stub ou erreur : réponses brutes). */
 const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
@@ -89,6 +103,18 @@ const ficheDuMembre = cache(async (slug: string, membre: MembrePublic) => {
     });
   } catch {
     return ficheDepuisMembre(membre);
+  }
+});
+
+/** Points réels de la carte de France d'une fiche (même lecture que le hub) ; base stub ou erreur : `undefined`. */
+const carteDesMembres = cache(async (): Promise<DonneesCarte | undefined> => {
+  try {
+    const [membres, points] = await Promise.all([listPublishedMembers(), listMapPoints()]);
+    const { fichesCarte } = construireHubEquipe(membres, points);
+    const carte = preparerCarte(fichesCarte, [], { avecDirigeant: false });
+    return carte.total > 0 ? carte : undefined;
+  } catch {
+    return undefined;
   }
 });
 
@@ -111,11 +137,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // Williams = fiche fondateur statique (vraie personne, pas une persona DB).
   if (slug === "williams") {
     const { contenu } = ficheDepuisWilliams();
+    // F1 allumé : titre et description du fondateur ; éteint : ceux d'aujourd'hui.
+    const v2 = await chargerPageFondateurV2();
+    const titre = v2 ? FONDATEUR_V8.titreSeo : contenu.titreSeo;
     const meta = await buildProductMetadata({
       locale,
       path: `/equipe/williams`,
-      title: contenu.titreSeo,
-      description: contenu.metaDescription,
+      title: titre,
+      description: v2 ? FONDATEUR_V8.metaDescription : contenu.metaDescription,
       alternates: { fr: `/equipe/williams` },
       ogEyebrow: WILLIAMS_FONCTION,
     });
@@ -130,7 +159,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
     return {
       ...meta,
-      title: { absolute: contenu.titreSeo },
+      title: { absolute: titre },
       openGraph: { ...meta.openGraph, images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
     };
@@ -260,6 +289,34 @@ export default async function PublicAuthorPage({ params }: Props) {
     // certification réelle conditionnent les Q/R de financement de la FAQ.
     const financementPublic =
       isQualiopiPublicDisclosureEnabled() && isQualiopiCertificationObtenue();
+
+    // Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une
+    // autre personne. Un seul élément, partagé par les deux gabarits (garde `infographies-pose-pages`).
+    const infographies = <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />;
+
+    // F1 (`equipe.page_fondateur_v2`) : allumé, gabarit collaborateur (données de Williams) ; éteint, rien ne change.
+    const v2 = await chargerPageFondateurV2();
+    if (v2) {
+      return (
+        <>
+          {/* Un seul `@graph` : Person, ProfilePage, Organization (référence), BreadcrumbList, FAQPage. */}
+          <JsonLdGraph schemas={buildGrapheFondateur(v2)} />
+          {/* Même fil d'Ariane qu'une fiche de collaborateur (le JSON-LD est dans le @graph ci-dessus). */}
+          <Container className="border-border border-b py-3">
+            <Breadcrumbs
+              emitJsonLd={false}
+              items={[
+                { href: "/equipe", label: "Équipe" },
+                { href: `/equipe/williams`, label: FOUNDER.fullName },
+              ]}
+            />
+          </Container>
+          <PageFondateur contenu={v2.contenu} faq={v2.faq} dateModified={v2.dateModified} />
+          <TransparenceIaAuteur />
+          {infographies}
+        </>
+      );
+    }
     const { fiche, contenu } = ficheDepuisWilliams({ financementPublic });
     const publique = fichePublique(fiche);
     if (!publique) notFound();
@@ -288,8 +345,7 @@ export default async function PublicAuthorPage({ params }: Props) {
         <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={estIndexable(fiche)} />
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
-        {/* Infographies reçues pour cette page — après la bio. Branche williams SEULEMENT : jamais une autre personne. */}
-        <InfographiesDeLaPage chemin="/fr/equipe/williams" locale={locale} />
+        {infographies}
       </>
     );
   }
@@ -318,6 +374,7 @@ export default async function PublicAuthorPage({ params }: Props) {
     const publique = fichePublique(fiche);
     if (!publique || publique.slug !== fiche.slug) notFound();
     const { indexable } = evaluerIndexabilite(resolu.membre);
+    const carteFrance = await carteDesMembres();
     return (
       <>
         <JsonLdGraph schemas={buildGrapheCollaborateur(publique, contenu, { indexable })} />
@@ -331,7 +388,12 @@ export default async function PublicAuthorPage({ params }: Props) {
           />
         </Container>
         <FicheAvecPalette palette={paletteDe(resolu.membre.categoryAnswers)}>
-          <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />
+          <ProfilCollaborateur
+            fiche={publique}
+            contenu={contenu}
+            indexable={indexable}
+            {...(carteFrance ? { carteFrance } : {})}
+          />
         </FicheAvecPalette>
       </>
     );

@@ -86,6 +86,7 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
 import { avisPublies } from "@/server/reviews/presence";
 import { WHERE_ARTICLE_DANS_LE_PLAN_BLOG } from "@/lib/seo/indexabilite-article";
@@ -679,6 +680,7 @@ async function construireSitemap(props: {
           await dateDernierArticleBlog(),
           await avisPublies(),
           await hubsTypeSitemap(),
+          await lastmodPageFondateur(),
         ),
       );
     case "blog":
@@ -885,6 +887,7 @@ function buildPagesSitemap(
   dernierArticleBlog: Date | null = null,
   avisAffiches = true,
   hubsType: ReadonlyArray<{ hubSlug: string; lastModified: Date | null }> = [],
+  lastmodFondateur: Date = new Date(WILLIAMS_REVISION_DATE),
 ): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
@@ -964,7 +967,8 @@ function buildPagesSitemap(
     url: `${SITE_URL}/fr/equipe/williams`,
     // Date de révision éditoriale (celle de la fiche et du JSON-LD), pas « maintenant » : un
     // `lastModified` qui avance à chaque génération n'est plus un signal de fraîcheur.
-    lastModified: new Date(WILLIAMS_REVISION_DATE),
+    // F1 allumé : la date de la page v8 (= `dateModified` = date visible) ; éteint : inchangé.
+    lastModified: lastmodFondateur,
     changeFrequency: "monthly",
     priority: 0.8,
   });

@@ -1,24 +1,29 @@
 import type { ReactNode } from "react";
-import { Container } from "@/components/layout/Container";
 import { EnteteQuestion } from "./EnteteQuestion";
 
 /**
- * Halo terracotta (jamais le halo bleu des fonds foncés du site), plus, quand la fiche a une
- * palette, un second halo de la couleur d'appoint en bas à gauche (`--fiche-halo`, absent = rien).
+ * Fond de section de la fiche (gabarit v4, maquettes validées du 05/12/2026) : des aplats colorés
+ * (`.fv4` : ivoire, sable, mocha à halo, couleur d'appoint de la palette), chaque section
+ * recouvrant la précédente par un bord en arche (`.arc`). Les halos viennent de `fiche-v4-css.ts`.
  */
-export const HALO_TERRACOTTA = {
-  backgroundImage:
-    "radial-gradient(at 85% 15%, rgba(194, 74, 27, 0.22) 0px, transparent 55%), radial-gradient(at 8% 95%, color-mix(in srgb, var(--fiche-halo, transparent) 30%, transparent) 0px, transparent 50%)",
-} as const;
+export const HALO_TERRACOTTA = undefined;
 
-export type TonSection = "ivoire" | "creme" | "papier" | "fonce" | "terracotta";
+export type TonSection =
+  "ivoire" | "creme" | "papier" | "fonce" | "terracotta" | "noir" | "solaire" | "pq" | "vif";
 
-const FOND: Record<TonSection, { classes: string; data: "clair" | "fonce" | "terracotta" }> = {
-  ivoire: { classes: "bg-bg text-fg", data: "clair" },
-  creme: { classes: "bg-sand text-fg", data: "clair" },
-  papier: { classes: "bg-paper text-fg", data: "clair" },
-  fonce: { classes: "bg-mocha text-mocha-fg", data: "fonce" },
-  terracotta: { classes: "bg-terracotta-deep text-mocha-fg", data: "terracotta" },
+const FOND: Record<
+  TonSection,
+  { classes: string; data: "clair" | "fonce" | "terracotta"; entete: "clair" | "fonce" }
+> = {
+  ivoire: { classes: "fond", data: "clair", entete: "clair" },
+  creme: { classes: "tendre", data: "clair", entete: "clair" },
+  papier: { classes: "fond", data: "clair", entete: "clair" },
+  fonce: { classes: "nuit", data: "fonce", entete: "fonce" },
+  terracotta: { classes: "grad ctc", data: "terracotta", entete: "fonce" },
+  noir: { classes: "noir", data: "fonce", entete: "fonce" },
+  solaire: { classes: "sol", data: "clair", entete: "clair" },
+  pq: { classes: "pq", data: "clair", entete: "clair" },
+  vif: { classes: "vif v2", data: "fonce", entete: "fonce" },
 };
 
 /**
@@ -44,21 +49,20 @@ export function SectionFiche({
       id={id}
       aria-labelledby={entete ? `${id}-titre` : undefined}
       data-fond={fond.data}
-      style={ton === "fonce" ? HALO_TERRACOTTA : undefined}
-      className={`${fond.classes} py-16 sm:py-20 lg:py-24${className ? ` ${className}` : ""}`}
+      className={`s ${fond.classes} arc${className ? ` ${className}` : ""}`}
     >
-      <Container>
+      <div className="w">
         {entete ? (
           <EnteteQuestion
             id={id}
             surTitre={entete.surTitre}
             question={entete.question}
             {...(entete.reponse ? { reponse: entete.reponse } : {})}
-            ton={ton === "fonce" || ton === "terracotta" ? "fonce" : "clair"}
+            ton={fond.entete}
           />
         ) : null}
-        <div className={entete ? "mt-10 lg:mt-14" : undefined}>{children}</div>
-      </Container>
+        {children}
+      </div>
     </section>
   );
 }
