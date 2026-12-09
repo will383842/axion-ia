@@ -1,5 +1,6 @@
 // Email — confirmation demande implementation (Sprint 15 / M8 step 4).
 
+import { DELAI_MISE_EN_PLACE_FR } from "@/content/faits-reference";
 import { CAS_CONCRETS_AFFICHES } from "@/content/preuves-sociales";
 import { Text } from "@react-email/components";
 import { EmailLayout, emailStyles } from "./_layout";
@@ -24,7 +25,7 @@ const COPY = {
     preview: "Nous revenons vers vous avec une proposition cadrée.",
     body: (i: string | undefined, b: string | undefined) =>
       `Nous avons bien reçu votre demande d'implémentation${i ? ` (${i})` : ""}${b ? `, fourchette ${b}` : ""}. Notre équipe revient vers vous avec une proposition cadrée.`,
-    next: "Délais types : 1 à 3 semaines automatisation simple, 6 à 10 semaines projet complet, 4 à 12 semaines IA custom. Tous nos déploiements sont hébergés sur infrastructure UE Hetzner conforme RGPD.",
+    next: `${DELAI_MISE_EN_PLACE_FR} Tous nos déploiements sont hébergés sur infrastructure UE Hetzner conforme RGPD.`,
     cta: "Cas concrets",
     refRow: (id: string) => `Référence : ${id}`,
   },
@@ -33,7 +34,7 @@ const COPY = {
     preview: "We will get back to you with a scoped proposal.",
     body: (i: string | undefined, b: string | undefined) =>
       `We received your implementation request${i ? ` (${i})` : ""}${b ? `, ${b} budget range` : ""}. Our team gets back to you with a scoped proposal.`,
-    next: "Typical timelines: 1-3 weeks simple automation, 6-10 weeks complete project, 4-12 weeks custom AI. All our deployments are hosted on EU Hetzner infrastructure, GDPR-compliant.",
+    next: "Lead times are specified in the quote. All our deployments are hosted on EU Hetzner infrastructure, GDPR-compliant.",
     cta: "Case studies",
     refRow: (id: string) => `Reference: ${id}`,
   },
