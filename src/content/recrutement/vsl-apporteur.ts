@@ -33,12 +33,12 @@ export const VSL_PATH = VSL_PAGE_PATH;
 export const VSL_META = {
   title: "Apporteur d'affaires IA : présentez, nous faisons le reste",
   description:
-    "Vous connaissez des dirigeants de PME ? Présentez-les à Axion-IA. Nous nous occupons de la vente, de la facturation et de la formation.",
+    "Vous connaissez des dirigeants d'entreprises, de la PME au grand groupe ? Présentez-les à Axion-IA. Nous nous occupons de la vente, de la facturation et de la formation.",
 } as const;
 
 export const VSL_HERO = {
   badge: "Apporteur d'affaires indépendant",
-  h1: "Vous connaissez des dirigeants de PME ?",
+  h1: "Vous connaissez des dirigeants d'entreprises ?",
   h1Em: "Présentez-les. Nous nous occupons du reste.",
   sousTitre:
     "Axion-IA forme les équipes des entreprises à l'IA. Vous recommandez, nous nous occupons de la vente, de la facturation et de la formation.",
@@ -127,7 +127,7 @@ export function commissionVsl(montant: string | null): {
  */
 export const VSL_POUR_QUI: readonly string[] = [
   "Vous apportez déjà des affaires : l'IA complète ce que vous recommandez, sans exclusivité",
-  "Vous avez des contacts de dirigeants de PME",
+  "Vous avez des contacts de dirigeants d'entreprises, de la PME au grand groupe",
   "Vous gardez votre activité",
   "Aucune négociation, aucune explication technique à fournir",
 ];

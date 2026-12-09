@@ -6,6 +6,8 @@ import {
   RAPPORT_COMPLET,
   remplacerJetons,
 } from "@/content/journee-ia-commun";
+import { DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
+import { EFFECTIF_CIBLE } from "@/content/offre";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import type { FicheTextes } from "../types";
@@ -32,8 +34,7 @@ export function ficheJourneeIa(dateFiche: string): FicheTextes {
       avant: "En une journée, vous savez où l’IA vous fait ",
       accent: "gagner du temps",
       apres: "",
-      chapo:
-        "Le matin, nous repérons vos plus gros gains. L’après-midi, nous formons vos équipes à s’en servir. Pour les entreprises de 2 à 250 salariés.",
+      chapo: `${DEROULE_PUBLIC_JOURNEE_IA_FR} Pour les entreprises ${EFFECTIF_CIBLE}.`,
       pastilles: [
         `${prix} par journée`,
         "4 h de formation",
@@ -45,7 +46,7 @@ export function ficheJourneeIa(dateFiche: string): FicheTextes {
       {
         numero: "1",
         etiquette: "Le matin",
-        titre: "Audit, 2 à 4 h",
+        titre: "Audit",
         texte:
           "Nous passons vos services en revue avec vous et vos équipes. Nous retenons les 3 à 5 tâches qui rapportent le plus.",
       },
