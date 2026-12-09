@@ -192,6 +192,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-hook-form": "^7.85.0",
+    "satori": "0.25.0",
     "sharp": "^0.35.0",
     "simple-icons": "^16.28.0",
     "sonner": "^2.0.8",

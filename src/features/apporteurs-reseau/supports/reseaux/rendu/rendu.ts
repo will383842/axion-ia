@@ -1,0 +1,144 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+import type { ReactElement } from "react";
+import satori from "satori";
+import sharp from "sharp";
+import { jetonsFiche } from "@/lib/equipe/palette";
+import { specVisuel } from "../zones";
+import { OCTETS_MIN_GOOGLE } from "../zones";
+import type { CleReseau, FichierKit, PersonneKit, SpecVisuel } from "../types";
+import { GABARITS } from "./registre";
+import { logoOfficiel } from "./logo";
+import { photoPng } from "./photo";
+import { chargerPolices } from "./polices";
+
+/** Monte à CHAQUE changement visuel d'un gabarit : invalide le cache mémoire. */
+export const VERSION_GABARITS = 1;
+
+export interface OptionsRendu {
+  format?: "png" | "svg";
+  /** Mode contrôle (plan § 9.3) : interne, jamais exporté par `index.ts`. */
+  controle?: boolean;
+}
+
+const CACHE_MAX = 24;
+const cache = new Map<string, FichierKit>();
+
+function cle(p: PersonneKit, reseau: CleReseau, id: string, o: OptionsRendu): string {
+  const trie = JSON.stringify(
+    Object.fromEntries(Object.entries(p).sort(([a], [b]) => a.localeCompare(b))),
+  );
+  return createHash("sha256")
+    .update(
+      `${VERSION_GABARITS}|${reseau}|${id}|${o.format ?? "png"}|${o.controle ? "c" : ""}|${trie}`,
+    )
+    .digest("hex");
+}
+
+/** Ce visuel exige-t-il la photo publique de la personne ? (sans elle : pas de visuel, jamais un faux.) */
+export function exigePhoto(spec: SpecVisuel): boolean {
+  return (
+    spec.nature === "photo-profil" ||
+    spec.nature === "photo-activite" ||
+    spec.gabarit === "instagram-publication" ||
+    spec.gabarit === "tiktok-publication"
+  );
+}
+
+/** L'arbre JSX d'un visuel (avant satori) ; `null` si le gabarit n'est pas encore écrit ou la photo manque. */
+export async function construireArbre(
+  p: PersonneKit,
+  spec: SpecVisuel,
+  controle = false,
+): Promise<ReactElement | null> {
+  const gabarit = GABARITS[spec.gabarit];
+  if (!gabarit) return null;
+  if (exigePhoto(spec) && !p.jetonPhoto) return null;
+  const photo = controle ? null : await photoPng(p.jetonPhoto);
+  if (exigePhoto(spec) && !controle && !photo) return null;
+  return gabarit({
+    p,
+    spec,
+    jetons: jetonsFiche(p.palette),
+    logo: await logoOfficiel(),
+    photo,
+    controle,
+  });
+}
+
+/**
+ * Rend un visuel du kit. `null` = visuel inconnu, gabarit absent ou photo manquante (la route répond 404).
+ * Lève si le fichier rendu ne respecte pas la spécification : jamais de fichier faux.
+ */
+export async function rendreVisuel(
+  p: PersonneKit,
+  reseau: CleReseau,
+  idVisuel: string,
+  opts: OptionsRendu = {},
+): Promise<FichierKit | null> {
+  const spec = specVisuel(reseau, idVisuel);
+  if (!spec) return null;
+  const k = cle(p, reseau, idVisuel, opts);
+  const deja = cache.get(k);
+  if (deja) {
+    cache.delete(k);
+    cache.set(k, deja);
+    return deja;
+  }
+  const arbre = await construireArbre(p, spec, opts.controle ?? false);
+  if (!arbre) return null;
+  const svg = await satori(arbre, {
+    width: spec.largeur,
+    height: spec.hauteur,
+    fonts: await chargerPolices(),
+  });
+
+  let fichier: FichierKit;
+  if (opts.format === "svg") {
+    fichier = {
+      octets: Buffer.from(svg),
+      type: "image/svg+xml",
+      nomFichier: spec.nomFichier(p.slug).replace(/\.png$/, ".svg"),
+      largeur: spec.largeur,
+      hauteur: spec.hauteur,
+    };
+  } else {
+    const png = await sharp(Buffer.from(svg), { density: 72 })
+      .resize(spec.largeur, spec.hauteur, { fit: "fill" })
+      .toColourspace("srgb")
+      .png({ compressionLevel: 9, adaptiveFiltering: true })
+      .toBuffer();
+    const meta = await sharp(png).metadata();
+    if (meta.width !== spec.largeur || meta.height !== spec.hauteur) {
+      throw new Error(
+        `visuel ${reseau}/${idVisuel} : dimensions ${meta.width}×${meta.height} au lieu de ${spec.largeur}×${spec.hauteur}`,
+      );
+    }
+    if (png.length > spec.octetsMax) {
+      throw new Error(
+        `visuel ${reseau}/${idVisuel} : ${png.length} octets, plafond ${spec.octetsMax}`,
+      );
+    }
+    if (spec.nature === "photo-activite" && !opts.controle && png.length < OCTETS_MIN_GOOGLE) {
+      throw new Error(
+        `visuel ${reseau}/${idVisuel} : ${png.length} octets, plancher Google ${OCTETS_MIN_GOOGLE}`,
+      );
+    }
+    fichier = {
+      octets: png,
+      type: "image/png",
+      nomFichier: spec.nomFichier(p.slug),
+      largeur: spec.largeur,
+      hauteur: spec.hauteur,
+    };
+  }
+  cache.set(k, fichier);
+  if (cache.size > CACHE_MAX) cache.delete(cache.keys().next().value as string);
+  return fichier;
+}
+
+/** Vide le cache (tests). */
+export function viderCacheRendu(): void {
+  cache.clear();
+}
