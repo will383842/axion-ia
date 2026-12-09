@@ -74,11 +74,10 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     dette: ["src/server/seo-pilotage/lecture-unique/requete-prospect.ts"],
   },
   {
-    // V2-4 (plan K) : l'inventaire des adresses connues. Les modules canoniques (K6 : `inventaire.ts`) ne
-    // sont pas encore là : la liste est vide, donc AUCUN fichier ne peut compter l'inventaire.
+    // V2-4 (plan K) : l'inventaire des adresses connues. Canonique : K6, `lecture-unique/inventaire.ts`.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
-    canoniques: [],
+    canoniques: ["src/server/seo-pilotage/lecture-unique/inventaire.ts"],
     dette: [],
   },
   {

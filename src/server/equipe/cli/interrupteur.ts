@@ -11,6 +11,7 @@
 
 import { prisma } from "@/lib/prisma";
 import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
   autoriserForcage,
   CLES_EQUIPE,
   ecrireInterrupteurEquipe,
@@ -49,7 +50,8 @@ export async function lancer(
   const positionnels = args.filter((a) => !a.startsWith("--") && !valeurs.has(a));
   const [cle, verbe] = positionnels;
 
-  if (cible === undefined) {
+  const groupe = cible === undefined && !reglage && cle === "pages";
+  if (cible === undefined && !groupe) {
     const permises = (
       reglage ? Object.values(REGLAGES_EQUIPE) : Object.values(CLES_EQUIPE)
     ) as string[];
@@ -99,8 +101,21 @@ export async function lancer(
     return 0;
   }
 
-  const cleEquipe = cle as CleEquipe | CleReglageEquipe;
   const actif = verbe === "allumer";
+  if (groupe) {
+    sortie(`Allumage des pages : ${ALLUMAGE_PAGES_COLLABORATEURS.join(", ")}`);
+    if (!appliquer) {
+      sortie(
+        `Essai à blanc : ${actif ? "allumerait" : "éteindrait"} ces ${ALLUMAGE_PAGES_COLLABORATEURS.length} interrupteurs. Ajouter --appliquer pour écrire.`,
+      );
+      return 0;
+    }
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS)
+      await ecrireInterrupteurEquipe(c, actif, admin.id);
+    sortie("Pages à revalider : /fr/equipe et les fiches publiées");
+    return 0;
+  }
+  const cleEquipe = cle as CleEquipe | CleReglageEquipe;
   const avant = (await lireInterrupteursEquipe([cleEquipe]))[cleEquipe];
   sortie(`${cle} : actuellement ${avant.actif ? "allumé" : "éteint"}.`);
   if (!appliquer) {
