@@ -110,7 +110,7 @@ describe("LinkedIn · rendu", () => {
     const m = await sharp(f!.octets).metadata();
     expect([m.width, m.height, m.format]).toEqual([1584, 396, "png"]);
     expect(f!.octets.length).toBeLessThanOrEqual(8 * 1024 * 1024);
-    expect(f!.nomFichier).toBe(`axion-ia-com-linkedin-banniere-${id.split("-")[1]}-${p.slug}.png`);
+    expect(f!.nomFichier).toBe(`axion-ia-com-linkedin-banniere-${id.split("-")[1]}-${p.nom.toLowerCase()}.png`);
   });
 
   it.each(PERSONNES.map((p) => [p.nom, p] as const))(
