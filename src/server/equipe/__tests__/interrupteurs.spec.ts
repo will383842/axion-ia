@@ -35,6 +35,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import {
+  ALLUMAGE_PAGES_COLLABORATEURS,
   CLE_AUTORISES_FORCAGE,
   CLES_EQUIPE,
   examenVisionActif,
@@ -203,6 +204,26 @@ describe("RED-4c : examen des pages, vision, forçage", () => {
   it("autorisés : liste lue", async () => {
     h.lignes = [ligne(CLE_AUTORISES_FORCAGE, { adminIds: ["u-1"] })];
     expect(await lireAutorisesForcage()).toEqual(["u-1"]);
+  });
+});
+
+describe("allumage des pages : registre", () => {
+  it("inclut signalement aux moteurs, logo sur les photos et llms.txt, et rien d'inconnu", () => {
+    for (const c of [
+      CLES_EQUIPE.signalementMoteurs,
+      CLES_EQUIPE.logoPhoto,
+      CLES_EQUIPE.llmsCollaborateurs,
+    ]) {
+      expect(ALLUMAGE_PAGES_COLLABORATEURS).toContain(c);
+    }
+    const connues = Object.values(CLES_EQUIPE) as string[];
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS) expect(connues).toContain(c);
+    expect(new Set(ALLUMAGE_PAGES_COLLABORATEURS).size).toBe(ALLUMAGE_PAGES_COLLABORATEURS.length);
+  });
+  it("éteints par défaut : clé absente = éteint", async () => {
+    h.lignes = [];
+    for (const c of ALLUMAGE_PAGES_COLLABORATEURS)
+      expect(await interrupteurEquipeActif(c)).toBe(false);
   });
 });
 

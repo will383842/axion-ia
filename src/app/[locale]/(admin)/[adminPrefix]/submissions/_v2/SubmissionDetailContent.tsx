@@ -31,6 +31,7 @@ import { GestesApporteur } from "@/components/admin/contacts/GestesApporteur";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
 import { contratDemandeLeDe } from "@/lib/commercial-application/etape-suivi-apporteur";
 import { ApresEchangeApporteur } from "@/components/admin/contacts/ApresEchangeApporteur";
+import { AppelsRelanceApporteur } from "@/components/admin/contacts/AppelsRelanceApporteur";
 import { RendezVousApporteur } from "@/components/admin/contacts/RendezVousApporteur";
 import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRecuesApporteur";
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
@@ -281,6 +282,11 @@ export async function SubmissionDetailContent({
             />
             <ReponsesRecuesApporteur submissionId={submission.id} />
             <RendezVousApporteur submissionId={submission.id} role={role} />
+            <AppelsRelanceApporteur
+              submissionId={submission.id}
+              role={role}
+              nom={submission.contactName || "ce candidat"}
+            />
             {/* Les gestes de la fiche : classer, ou noter que la personne ne veut plus rien recevoir. */}
             <div className="admin-card p-[var(--space-admin-4)]">
               <GestesApporteur

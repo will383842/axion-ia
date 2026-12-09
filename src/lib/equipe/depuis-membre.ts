@@ -260,10 +260,10 @@ function contenuV2(m: MembrePublic, ville: string, options: OptionsFiche): Conte
     etapes.push({ periode, texte: t, ...(annee ? { annee: Number(annee) } : {}) });
   }
   const secteurs: ContenuV2["secteurs"] = [];
-  for (let n = 1; n <= 3; n++) {
+  for (let n = 1; n <= 5; n++) {
     const nom = texte(`secteur_${n}_nom`);
-    const phrase = texte(`secteur_${n}_phrase`);
-    if (nom && phrase) secteurs.push({ nom, phrase });
+    const phrase = n <= 3 ? texte(`secteur_${n}_phrase`) : undefined;
+    if (nom) secteurs.push({ nom, phrase: phrase ?? "" });
   }
   const citations = ["terrain_phrase", "terrain_temps_perdu", "terrain_comprendre"]
     .map(propreBrut)

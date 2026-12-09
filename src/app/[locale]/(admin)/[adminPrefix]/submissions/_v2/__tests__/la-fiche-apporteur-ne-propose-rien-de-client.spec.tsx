@@ -58,6 +58,9 @@ vi.mock("@/components/admin/contacts/BlocInvitationApporteur", () => ({
 vi.mock("@/components/admin/contacts/RendezVousApporteur", () => ({
   RendezVousApporteur: () => null,
 }));
+vi.mock("@/components/admin/contacts/AppelsRelanceApporteur", () => ({
+  AppelsRelanceApporteur: () => null,
+}));
 // Même cause, troisième voisin (2026-09-27) : les réponses reçues par e-mail
 // sont lues par un composant SERVEUR asynchrone.
 vi.mock("@/components/admin/contacts/ReponsesRecuesApporteur", () => ({
