@@ -23,7 +23,7 @@ export type EntreeFilVideos =
       readonly slug: string;
       readonly titre: string;
       /** Page de thème (≥ 3 vidéos) à intercaler. */
-      readonly theme?: { readonly libelle: string; readonly href: string } | null;
+      readonly theme?: { readonly libelle: string; readonly href: string } | null | undefined;
     };
 
 export function filVideos(e: EntreeFilVideos): ReadonlyArray<NiveauFilVideos> {
