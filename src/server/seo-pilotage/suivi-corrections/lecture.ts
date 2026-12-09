@@ -69,6 +69,9 @@ function grouper<T extends Brute>(
     const motif = b.suivi.motif ?? null;
     const cle = motif ?? "";
     const g = m.get(cle) ?? { motif, adresses: 0, depuis: b.suivi.depuis, chemins: [] };
+    // « adresses » = adresses réellement corrigées (j28) pour une ligne « corrigée », sinon le
+    // total suivi : la phrase affichée distingue les deux cas, ne pas relire ce champ comme un
+    // seul compteur.
     g.adresses +=
       b.suivi.j28?.adressesCorrigees && b.etat === "corrigee"
         ? b.suivi.j28.adressesCorrigees

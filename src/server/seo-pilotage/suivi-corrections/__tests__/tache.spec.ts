@@ -210,4 +210,45 @@ describe("V4-2 tâche suivi-corrections", () => {
     };
     expect(Object.values(a.update.value.chantiers)[0]?.etat).toBe("corrigee");
   });
+  it("un chantier au verdict rendu dont le rapport sort des 8 derniers est conservé", async () => {
+    const p = prismaDe({
+      rapports: [],
+      stamp: {
+        chantiers: {
+          "seo_equipe_rapport:2026-S40:routine#0": {
+            etat: "corrigee",
+            suivi: { depuis: "2026-10-01" },
+            adresses: 3,
+          },
+        },
+      },
+    });
+    await tacheSuiviCorrections({ prisma: p.prisma, maintenant: NOW, env });
+    const a = p.upsert.mock.calls[0]![0] as {
+      update: { value: { chantiers: Record<string, { etat: string }> } };
+    };
+    expect(a.update.value.chantiers["seo_equipe_rapport:2026-S40:routine#0"]?.etat).toBe(
+      "corrigee",
+    );
+  });
+
+  it("relit `details` avant d'écrire : une écriture concurrente n'est pas perdue", async () => {
+    const p = prismaDe({
+      opportunites: [ligne({ details: { action: "redirection_301", adresses: ["/fr/a"] } })],
+      connues: [connue("/fr/a", "indexe")],
+    });
+    p.seoOpportunite.findMany
+      .mockResolvedValueOnce([
+        ligne({ details: { action: "redirection_301", adresses: ["/fr/a"] } }),
+      ])
+      .mockResolvedValue([
+        {
+          id: "o1",
+          details: { action: "redirection_301", adresses: ["/fr/a"], ecritParK10: true },
+        },
+      ]);
+    await tacheSuiviCorrections({ prisma: p.prisma, maintenant: NOW, env });
+    const a = p.updateMany.mock.calls[0]![0] as { data: { details: Record<string, unknown> } };
+    expect(a.data.details["ecritParK10"]).toBe(true);
+  });
 });
