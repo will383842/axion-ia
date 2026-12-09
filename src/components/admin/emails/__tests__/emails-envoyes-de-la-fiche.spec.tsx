@@ -54,6 +54,47 @@ describe("EmailsEnvoyesDeLaFiche", () => {
     );
   });
 
+  it("range un événement de la fiche (contrat demandé) dans la chronologie, sans le compter comme e-mail", () => {
+    const html = rendre({
+      emails: [
+        ligne({ id: "ancien", objet: "Premier e-mail", date: new Date("2026-12-08T09:00:00Z") }),
+        ligne({ id: "recent", objet: "Rappel", date: new Date("2026-12-11T09:00:00Z") }),
+      ],
+      evenements: [
+        {
+          date: new Date("2026-12-09T13:05:00Z"),
+          libelle: "Contrat demandé par le candidat (bouton de l'e-mail)",
+        },
+      ],
+    });
+    expect(html).toContain("Historique des e-mails (2)");
+    expect(html).toContain("Contrat demandé par le candidat (bouton de l&#x27;e-mail)");
+    // Du plus récent au plus ancien : le rappel, puis le clic, puis le premier e-mail.
+    expect(html.indexOf("Rappel")).toBeLessThan(html.indexOf("Contrat demandé par le candidat"));
+    expect(html.indexOf("Contrat demandé par le candidat")).toBeLessThan(
+      html.indexOf("Premier e-mail"),
+    );
+  });
+
+  it("un événement seul suffit à montrer le tableau (aucun e-mail dans le journal)", () => {
+    const html = rendre({
+      emails: [],
+      evenements: [
+        {
+          date: new Date("2026-12-09T13:05:00Z"),
+          libelle: "Contrat demandé par le candidat (bouton de l'e-mail)",
+        },
+      ],
+    });
+    expect(html).not.toContain("Aucun e-mail envoyé à cette personne");
+    expect(html).toContain("Contrat demandé par le candidat");
+    expect(html).toContain("Historique des e-mails (0)");
+  });
+
+  it("sans événement, rien ne change : même rendu que l'attribut absent", () => {
+    expect(rendre({ evenements: [] })).toBe(rendre());
+  });
+
   it("dit à quelles adresses ces e-mails ont été envoyés", () => {
     const html = rendre({ adresses: [ADRESSE] });
     expect(html).toContain(`E-mails adressés à : ${ADRESSE}`);

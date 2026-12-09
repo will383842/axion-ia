@@ -1,13 +1,16 @@
-import { Check } from "lucide-react";
-import { Container } from "@/components/layout/Container";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { ActionsFiche } from "./ActionsFiche";
 import { libellePastille, segmenterReponse, titreFiche } from "@/lib/equipe/reponse-courte";
 import { PastilleCategorie } from "./PastilleCategorie";
 import { PortraitCollaborateur } from "./PortraitCollaborateur";
-import { ChiffresCles } from "./visuels/ChiffresCles";
-import { iconeDe } from "./visuels/icones";
-import { HALO_TERRACOTTA } from "./visuels/SectionFiche";
+import { HAUTEUR_CARTE, LARGEUR_CARTE, projeter } from "@/lib/equipe/geo";
+import { FOND_FRANCE_PATH } from "./fond-france";
+
+/** Siège d'Axion-IA.com (Grenoble) sur la carte du héros de la page du fondateur. */
+const SIEGE = projeter(45.1885, 5.7245);
+import { aUnContour, CarteDepartement } from "./CarteDepartement";
+import { anneesDeMetier } from "./RepereCollaborateur";
+import { nomDepartement } from "@/lib/equipe/departements";
 
 /** « 27 novembre 2026 » : fuseau UTC, pour que la date affichée soit celle de la donnée. */
 export function dateLisible(iso: string): string {
@@ -23,96 +26,79 @@ export function dateLisible(iso: string): string {
  * Héros de la fiche : l'UNIQUE H1 (le nom), puis la réponse auto-portante, sur fond foncé.
  * Sur mobile le texte passe avant la photo (la réponse est l'élément LCP, rapide) ;
  * le portrait a un conteneur carré réservé : CLS 0. Aucune animation sur H1 ni réponse.
- * `chiffres` (≥ 2) : rangée de chiffres clés, dernière rangée du héros. `pastillesDetaillees` :
- * preuves avec icône ; à défaut, `contenu.pastilles` avec l'icône « coche ».
+ * Les preuves (pastilles) et les chiffres suivent le bandeau défilant : voir `PreuvesFiche`.
  */
 export function HeroCollaborateur({
   fiche,
   contenu,
-  chiffres,
-  pastillesDetaillees,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
-  chiffres?: ReadonlyArray<{ valeur: string; libelle: string; icone?: string }>;
-  pastillesDetaillees?: ReadonlyArray<{ libelle: string; icone?: string }>;
 }) {
-  // Collaborateur du réseau (réponses v2) : haut de page de GAB-2 ; les autres fiches, Williams compris,
-  // gardent le rendu historique.
-  const v2 = fiche.categorie === "apporteur" ? contenu.v2 : undefined;
-  const titre = v2 ? titreFiche(fiche) : "";
-  const ORDRES = { 1: " order-1", 2: " order-2", 4: " order-4", 5: " order-5" } as const;
-  const ordre = (n: keyof typeof ORDRES) => (v2 ? ORDRES[n] : "");
+  // Réponses v2 (collaborateur, ou fondateur sur le même gabarit) : haut de page de GAB-2 ; les autres
+  // fiches gardent le rendu historique.
+  const v2 = contenu.v2;
+  const titre = v2 ? (v2.affichage?.titre ?? titreFiche(fiche)) : "";
   // Dirigeant principal : le nom de famille en terracotta italique (deux mots exactement).
   const mots = fiche.nom.split(" ");
   const nomEnDeuxTemps = fiche.estDirigeantPrincipal && mots.length >= 2;
   const premiers = mots.slice(0, -1).join(" ");
   const dernier = mots[mots.length - 1];
-  // Assemblées par `join` : le formateur de classes retire l'espace en tête d'un fragment de gabarit.
-  const classesPastille = [
-    "bg-bg inline-flex w-fit rounded-full px-3 py-1",
-    v2 ? "-rotate-2 motion-reduce:rotate-0" : "",
-    ordre(1).trim(),
-  ]
-    .filter(Boolean)
-    .join(" ");
-  const preuves: ReadonlyArray<{ libelle: string; icone?: string }> = (
-    pastillesDetaillees && pastillesDetaillees.length > 0
-      ? pastillesDetaillees
-      : contenu.pastilles.map((libelle) => ({ libelle }))
-  ).slice(0, 4);
+  const reste = v2 ? titre.slice(fiche.nom.length).replace(/^,?\s*/, "") : "";
+  const ans = v2 ? anneesDeMetier(v2, Number(contenu.dateMiseAJour.slice(0, 4))) : null;
+  const tuileCarte = Boolean(v2) && aUnContour(fiche.departement);
+  const nomDep = nomDepartement(fiche.departement);
+  const codeDep = (fiche.departement ?? "").trim();
+  const libelleCarte = [fiche.ville ?? nomDep, codeDep].filter(Boolean).join(" · ");
   return (
-    <header style={HALO_TERRACOTTA} data-fond="fonce" className="bg-mocha text-mocha-fg relative">
-      <Container className="py-14 sm:py-18 lg:py-24">
-        <div
-          className={
-            v2
-              ? "grid items-start gap-y-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-x-12"
-              : "grid items-start gap-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
-          }
-        >
-          <div
-            className={
-              v2 ? "contents lg:col-start-1 lg:row-start-1 lg:block" : "max-w-2xl lg:max-w-none"
-            }
-          >
-            <span className={classesPastille}>
+    <header data-fond="fonce" className="s vif hero overflow-x-clip">
+      <div className="w">
+        <div className="hg">
+          <div className="ht">
+            {/* Pastille de catégorie : gardée pour les lecteurs d'écran (la maquette dit la même chose dans le sous-titre). */}
+            <span className="sr">
               <PastilleCategorie
                 categorie={fiche.categorie}
-                {...(v2 ? { libelle: libellePastille(fiche.accord) } : {})}
+                {...(v2
+                  ? { libelle: v2.affichage?.pastille ?? libellePastille(fiche.accord) }
+                  : {})}
               />
             </span>
-            <div className={`lg:mt-5${ordre(2)}`}>
-              <h1 className={`display-editorial text-mocha-fg ${v2 ? "break-words" : "mt-5"}`}>
-                {v2 ? (
-                  <>
+            <h1>
+              {v2 ? (
+                <>
+                  <span className="pn">
                     <span data-origine="personne">{fiche.nom}</span>
-                    {titre.slice(fiche.nom.length)}
-                  </>
-                ) : nomEnDeuxTemps ? (
-                  <>
-                    {premiers}{" "}
-                    <span
-                      className="text-terracotta-on-mocha italic"
-                      style={{ fontFamily: "var(--font-serif)" }}
-                    >
-                      {dernier}
-                    </span>
-                  </>
-                ) : (
-                  fiche.nom
-                )}
-              </h1>
-              <p
-                className="text-mocha-fg mt-4 text-lg font-semibold"
-                {...(v2 ? { "data-origine": "personne" } : {})}
-              >
-                {contenu.sousTitre}
-              </p>
-            </div>
+                    {titre.slice(fiche.nom.length).startsWith(",") ? "," : ""}
+                    <Feutre />
+                  </span>{" "}
+                  <span className="sous">
+                    <span>{reste || titre.slice(fiche.nom.length)}</span>
+                  </span>
+                </>
+              ) : nomEnDeuxTemps ? (
+                <>
+                  <span className="pn">
+                    {premiers}
+                    <Feutre />
+                  </span>{" "}
+                  <span className="sous">
+                    <span>{dernier}</span>
+                  </span>
+                </>
+              ) : (
+                <span className="pn">
+                  {fiche.nom}
+                  <Feutre />
+                </span>
+              )}
+            </h1>
+            <p className="acc" {...(v2 ? { "data-origine": "personne" } : {})}>
+              {contenu.sousTitre}
+            </p>
             {/* Réponse auto-portante : les trois accroches déclarées au JSON-LD (`speakable`). */}
             <p
-              className={`speakable text-mocha-fg mt-6 max-w-2xl text-xl leading-snug sm:text-2xl${ordre(5)}`}
+              className="rep speakable"
               itemProp="text"
               data-answer=""
               {...(v2 ? { "data-origine": "commun" } : {})}
@@ -129,70 +115,155 @@ export function HeroCollaborateur({
                   )
                 : fiche.reponseQui}
             </p>
-            {preuves.length > 0 ? (
-              <ul className={`mt-7 flex flex-wrap gap-2.5${ordre(5)}`}>
-                {preuves.map((p) => {
-                  const Icone = p.icone ? iconeDe(p.icone) : Check;
-                  return (
-                    <li
-                      key={p.libelle}
-                      className="border-border-on-mocha bg-mocha-soft/60 text-mocha-fg inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm"
-                    >
-                      <Icone
-                        aria-hidden="true"
-                        focusable="false"
-                        className="text-terracotta-on-mocha h-4 w-4"
-                      />
-                      <span>{p.libelle}</span>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : null}
-            <div
-              className={`mt-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center [&>a]:w-full sm:[&>a]:w-auto${ordre(4)}`}
-            >
-              <ActionsFiche fiche={fiche} contenu={contenu} emplacement="hero" fond="fonce" />
+            <div className="actions">
+              <ActionsFiche fiche={fiche} contenu={contenu} emplacement="hero" fond="fonce" v4 />
             </div>
-            <p className={`text-mocha-fg mt-6 text-sm${ordre(5)}`}>
+            {v2 && !fiche.estDirigeantPrincipal ? (
+              <p className="note-hero">
+                <svg
+                  viewBox="0 0 20 20"
+                  width="20"
+                  height="20"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <use href="#i-sh" />
+                </svg>
+                <span>
+                  Votre message arrive à {fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un
+                  e-mail d&apos;Axion-IA.com pour réserver une visio si vous le souhaitez.
+                </span>
+              </p>
+            ) : null}
+            <p className="maj">
               Mis à jour le{" "}
               <time dateTime={contenu.dateMiseAJour}>{dateLisible(contenu.dateMiseAJour)}</time>
             </p>
           </div>
-          <figure
-            className={
-              v2
-                ? "relative order-3 mx-auto w-full max-w-[300px] sm:max-w-[360px] lg:col-start-2 lg:row-start-1 lg:mx-0 lg:ml-auto lg:max-w-[440px]"
-                : "relative mx-auto w-full max-w-56 sm:max-w-sm lg:mx-0 lg:ml-auto lg:max-w-md"
-            }
-          >
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              viewBox="0 0 100 100"
-              className="stroke-terracotta pointer-events-none absolute -inset-5 h-[calc(100%+2.5rem)] w-[calc(100%+2.5rem)] fill-none opacity-50"
-            >
-              <path d="M8 50a42 42 0 0 1 42-42" strokeWidth="0.8" strokeLinecap="round" />
-              <path d="M92 50a42 42 0 0 1-42 42" strokeWidth="0.8" strokeLinecap="round" />
-            </svg>
-            <PortraitCollaborateur
-              fiche={fiche}
-              priority
-              arche={Boolean(v2)}
-              sizes={
-                v2
-                  ? "(min-width: 1024px) 440px, (min-width: 640px) 360px, 300px"
-                  : "(min-width: 1024px) 420px, (min-width: 640px) 384px, 224px"
-              }
-              className="border-border-on-mocha relative border"
-            />
-            <figcaption className="text-mocha-fg mt-3 text-center text-sm lg:text-left">
+          <figure className="portrait">
+            <div className="arche plein">
+              <PortraitCollaborateur
+                fiche={fiche}
+                priority
+                arche
+                sizes="(min-width: 1180px) 360px, (min-width: 900px) 440px, 360px"
+                className="portrait-photo"
+              />
+            </div>
+            {fiche.estDirigeantPrincipal && v2 ? (
+              <>
+                <span className="stk s1">Fondateur</span>
+                <div className="tl t1">
+                  <svg
+                    viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path d={FOND_FRANCE_PATH} className="fs" />
+                    {SIEGE ? (
+                      <>
+                        <circle cx={SIEGE.x} cy={SIEGE.y} r="60" className="ft" />
+                        <circle cx={SIEGE.x} cy={SIEGE.y} r="24" className="fi" />
+                      </>
+                    ) : null}
+                  </svg>
+                  <span>Siège · Grenoble</span>
+                </div>
+                <div className="tl t2">
+                  <b>CEO</b>
+                  <span>d’Axion-IA.com</span>
+                </div>
+                <svg
+                  className="stamp"
+                  viewBox="0 0 104 104"
+                  width="78"
+                  height="78"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle cx="52" cy="52" r="52" className="sb" />
+                  <circle cx="52" cy="52" r="14" className="sc" />
+                  <path d="M45 59 52 44l7 15M47.5 54.5h9" className="sp" />
+                  <path
+                    id="cercle-fondateur"
+                    className="sn"
+                    d="M16 52a36 36 0 1 1 72 0a36 36 0 1 1-72 0"
+                  />
+                  <text>
+                    <textPath href="#cercle-fondateur" textLength="218" lengthAdjust="spacing">
+                      Axion-IA.com · Fondateur · CEO ·{" "}
+                    </textPath>
+                  </text>
+                </svg>
+              </>
+            ) : (
+              <>
+                {fiche.ville ? <span className="stk s1">{fiche.ville}</span> : null}
+                {v2 ? <Tampon /> : null}
+                {tuileCarte || ans !== null ? (
+                  <div className="tuiles">
+                    {tuileCarte ? (
+                      <div className="tu tu1">
+                        <CarteDepartement departement={fiche.departement} etiquettes={false} />
+                        <span className="tu-nom">{libelleCarte}</span>
+                      </div>
+                    ) : null}
+                    {ans !== null ? (
+                      <div className="tu tu2">
+                        <b>{ans}</b>
+                        <span>ans de métier</span>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </>
+            )}
+            <figcaption className="cap">
               {v2 ? titre : `${fiche.nom}${fiche.fonction ? `, ${fiche.fonction}` : ""}`}
             </figcaption>
           </figure>
         </div>
-        {chiffres ? <ChiffresCles chiffres={chiffres} /> : null}
-      </Container>
+      </div>
     </header>
+  );
+}
+
+/**
+ * Tampon rond sur la photo (maquette v4) : le nom d'Axion-IA.com écrit en rond autour d'un « A ».
+ * Décoratif, SVG seul, aucun JavaScript.
+ */
+function Tampon() {
+  return (
+    <svg className="tampon" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="tampon-cercle" d="M50 50m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" />
+      </defs>
+      <circle cx="50" cy="50" r="48" className="tampon-fond" />
+      <text className="tampon-texte">
+        <textPath href="#tampon-cercle" startOffset="0" textLength="228" lengthAdjust="spacing">
+          Axion-IA.com · start-up française ·
+        </textPath>
+      </text>
+      <circle cx="50" cy="50" r="17" className="tampon-rond" />
+      <text x="50" y="59" textAnchor="middle" className="tampon-a">
+        A
+      </text>
+    </svg>
+  );
+}
+
+/** Trait de feutre sous le prénom (tracé en CSS seul, coupé par `prefers-reduced-motion`). */
+function Feutre() {
+  return (
+    <svg
+      className="feutre"
+      viewBox="0 0 300 20"
+      width="300"
+      height="20"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path className="trace" pathLength="1" d="M4 12C60 4 120 16 180 8s90 2 116 4" />
+    </svg>
   );
 }

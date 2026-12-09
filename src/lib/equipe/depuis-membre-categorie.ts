@@ -18,3 +18,17 @@ export function categoriePublique(categorieBase: string): Categorie {
       return "partenaire";
   }
 }
+
+const CATEGORIES_DU_CODE: ReadonlyArray<string> = [
+  "direction",
+  "apporteur",
+  "developpeur",
+  "specialiste_ia",
+  "partenaire",
+  "autres", // liste figée : garde son comportement d'avant (modèle partenaire)
+];
+
+/** Vrai si la catégorie de la base a un modèle de fiche propre dans le code. Sinon : modèle neutre. */
+export function categorieAUnModele(categorieBase: string): boolean {
+  return CATEGORIES_DU_CODE.includes(categorieBase);
+}

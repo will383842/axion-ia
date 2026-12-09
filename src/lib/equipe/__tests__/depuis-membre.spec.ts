@@ -238,3 +238,12 @@ describe("ficheDepuisMembre : registre R2c2", () => {
     for (const x of v) expect(x.href).toBe(`/audit/par-ville/${x.slug}`);
   });
 });
+
+describe("F2 : type créé en console (catégorie inconnue du code)", () => {
+  it("fiche d'un type « comptable » : modèle neutre, jamais le mot « partenaire »", () => {
+    const { contenu } = ficheDepuisMembre(membre({ category: "comptable" }));
+    const texte = JSON.stringify(contenu).toLowerCase();
+    expect(texte).not.toContain("partenaire");
+    expect(texte).toContain("axion-ia.com");
+  });
+});

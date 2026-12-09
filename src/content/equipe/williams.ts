@@ -383,7 +383,7 @@ export const WILLIAMS_PARCOURS = {
         "Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
     },
     {
-      titre: "Fondateur et dirigeant d'Axion-IA.",
+      titre: "Fondateur et dirigeant d'Axion-IA.com.",
       texte:
         "Il a fondé Axion-IA pour donner aux TPE et PME ce qu'il aurait voulu avoir comme dirigeant : une équipe qui dit où l'IA rapporte, chiffre ce gain, puis s'occupe de tout. Axion-IA applique d'abord à elle-même ce qu'elle installe chez ses clients.",
     },

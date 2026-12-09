@@ -103,6 +103,20 @@ export function libelleMotifSansLien(m: MotifSansLien): string {
   return LIBELLE_MOTIF[m];
 }
 
+/**
+ * La date de la demande de contrat (`details.contratDemande.le`, ISO) ou `null`. Lecture DÉFENSIVE : le
+ * JSON vient de la base. Écrite par le clic du bouton de l'e-mail « après l'échange »
+ * (`features/commercial-application/demande-contrat.ts`).
+ */
+export function contratDemandeLeDe(details: unknown): Date | null {
+  if (!details || typeof details !== "object" || Array.isArray(details)) return null;
+  const d = (details as Record<string, unknown>)["contratDemande"];
+  const le = d && typeof d === "object" ? (d as { le?: unknown }).le : undefined;
+  if (typeof le !== "string") return null;
+  const date = new Date(le);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
 /** Le statut du dossier du réseau — miroir de l'énumération `ApporteurReseauStatut`. */
 export type StatutDossierApporteur =
   "dossier_en_cours" | "a_verifier" | "a_completer" | "signe" | "refuse" | "resilie";
@@ -124,6 +138,12 @@ export interface DonneesEtapeSuivi {
   readonly dossier?: DossierApporteurResume | null;
   /** La fiche est classée « sans suite » (`details.sansSuiteAt`). */
   readonly sansSuite?: boolean;
+  /**
+   * Le candidat a cliqué « Je souhaite devenir apporteur d'affaires – recevoir mon contrat » dans
+   * l'e-mail « après notre échange » (`details.contratDemande.le`, toutes les lignes de la personne :
+   * la plus récente). Aucun contrat n'est parti : Williams doit l'envoyer.
+   */
+  readonly contratDemandeLe?: Date | null;
   /** Pourquoi le lien n'est pas parti, s'il n'est pas parti (`motifSansLien`). */
   readonly motifSansLien?: MotifSansLien | null;
 }
@@ -140,6 +160,12 @@ export type EtapeSuivi =
   | { readonly type: "retenu" }
   /** Décision « Retenu » notée, mais AUCUN dossier ouvert : le contrat n'est pas parti. */
   | { readonly type: "retenu-sans-contrat" }
+  /**
+   * Le candidat a DEMANDÉ son contrat (bouton de l'e-mail « après l'échange ») : aucun dossier n'est
+   * ouvert, le contrat n'est pas parti. L'emporte sur toute décision et sur « sans suite », jamais
+   * sur un dossier ouvert (le contrat est alors déjà en route).
+   */
+  | { readonly type: "contrat-demande"; readonly le: Date }
   | { readonly type: "contrat-envoye"; readonly le: Date }
   | { readonly type: "dossier-a-completer" }
   | { readonly type: "dossier-signe" }
@@ -174,6 +200,9 @@ export function etapeDuSuivi(d: DonneesEtapeSuivi, maintenant: Date): EtapeSuivi
           : { type: "retenu" };
     }
   }
+
+  // Le candidat attend son contrat : devant toute décision et « sans suite » (il vient de se manifester).
+  if (d.contratDemandeLe) return { type: "contrat-demande", le: d.contratDemandeLe };
 
   const s = d.suivi ?? null;
   const decision = s?.decision ?? null;
@@ -226,6 +255,8 @@ export function libelleEtapeSuivi(e: EtapeSuivi): string {
     case "retenu":
     case "retenu-sans-contrat":
       return "Retenu · contrat à envoyer";
+    case "contrat-demande":
+      return `Contrat demandé le ${jourMois(e.le)}`;
     case "contrat-envoye":
       return `Contrat envoyé le ${jourMois(e.le)}`;
     case "dossier-a-completer":
@@ -256,6 +287,7 @@ export function tonEtapeSuivi(e: EtapeSuivi): TonEtape {
       return "success";
     case "retenu":
     case "retenu-sans-contrat":
+    case "contrat-demande":
     case "dossier-signe":
     case "dossier-a-completer":
     case "absent":

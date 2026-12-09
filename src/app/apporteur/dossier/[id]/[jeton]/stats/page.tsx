@@ -13,7 +13,7 @@ import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireStatsEspace } from "@/features/apporteurs-reseau/stats-espace-lecture";
@@ -26,7 +26,7 @@ import { VueStats } from "../_vues/VueStats";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mes statistiques — Axion-IA",
+  title: "Mes statistiques — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -51,7 +51,7 @@ export default async function StatsPage({
       </Coquille>
     );
   }
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
 
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;

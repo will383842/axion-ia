@@ -20,7 +20,7 @@ export function PastilleCategorie({
   const j = jetonsDe(categorie);
   return (
     <span
-      className={`inline-flex items-center gap-2 text-xs font-semibold tracking-wide uppercase${className ? ` ${className}` : ""}`}
+      className={`inline-flex items-center gap-2 text-sm font-semibold tracking-wide uppercase${className ? ` ${className}` : ""}`}
       style={{ color: varCss(j.fort) }}
     >
       <FormeCategorie forme={def.forme} couleur={varCss(j.forme)} />

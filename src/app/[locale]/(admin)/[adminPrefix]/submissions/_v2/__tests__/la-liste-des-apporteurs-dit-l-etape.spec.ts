@@ -110,7 +110,7 @@ describe("l'archivage automatique et le rattrapage", () => {
   it("le préfixe des rappels du dossier est celui du passage quotidien", async () => {
     const { PREFIXE_RAPPEL_DOSSIER } =
       await import("@/lib/commercial-application/etape-suivi-apporteur");
-    const q = lire("src/features/apporteurs-reseau/passage-quotidien.ts");
+    const q = lire("src/features/apporteurs-reseau/expiration-lien.ts");
     expect(q).toContain(`PREFIXE_JOB_RAPPEL_DOSSIER = "${PREFIXE_RAPPEL_DOSSIER}"`);
   });
 });
