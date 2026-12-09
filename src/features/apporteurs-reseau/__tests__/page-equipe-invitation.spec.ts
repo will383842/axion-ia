@@ -23,6 +23,12 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findUnique: m.membre, findFirst: m.membreExemple },
     teamPageBrouillon: { findUnique: m.brouillon },
     siteSetting: { findUnique: m.reglage },
+    apporteurReseauRetrait: {
+      findUnique: async () => ((await m.retrait()) ? { remisLe: null } : null),
+    },
+    apporteurResiliation: {
+      findUnique: async () => ((await m.preavis()) ? { executeeAt: null } : null),
+    },
   },
 }));
 vi.mock("@/lib/pii-crypto", () => ({
@@ -105,10 +111,9 @@ describe("eligibiliteInvitationPage : un cas par motif, rien n'est enfilé", () 
     m.retrait.mockResolvedValue(new Date());
     expect(await eligibiliteInvitationPage(ID)).toEqual({ ok: false, motif: "retire" });
   });
-  it("préavis de résiliation (lu par lireResiliationEnCours)", async () => {
+  it("préavis de résiliation (lecture directe, comme lireResiliationEnCours)", async () => {
     m.preavis.mockResolvedValue({ notifieeLe: "x", effetLe: "y", dernierJourLe: "z" });
     expect(await eligibiliteInvitationPage(ID)).toEqual({ ok: false, motif: "preavis" });
-    expect(m.preavis).toHaveBeenCalledWith(ID);
   });
   it("refus actif", async () => {
     m.refus.mockResolvedValue({ depuis: new Date() });
@@ -176,7 +181,7 @@ describe("eligibiliteAccordV2", () => {
 });
 
 describe("envoyerInvitationPage : envoi par la file", () => {
-  it("cas valide : enqueueEmail avec le jobId du jour (heure de Paris)", async () => {
+  it("cas valide : enqueueEmail avec le jobId du rang 0 (sans date)", async () => {
     const r = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
@@ -185,7 +190,7 @@ describe("envoyerInvitationPage : envoi par la file", () => {
     });
     expect(r).toEqual({
       resultat: "envoye",
-      jobId: `apporteur-page-invitation-${ID}-r0-20261207`,
+      jobId: `apporteur-page-invitation-${ID}-r0-contresignature`,
     });
     const [gabarit, dest, , payload, opts] = m.enqueue.mock.calls[0]!;
     expect(gabarit).toBe("apporteur-page-invitation");
@@ -195,10 +200,10 @@ describe("envoyerInvitationPage : envoi par la file", () => {
     expect(opts).toMatchObject({
       entityType: "ApporteurReseau",
       entityId: ID,
-      jobId: `apporteur-page-invitation-${ID}-r0-20261207`,
+      jobId: `apporteur-page-invitation-${ID}-r0-contresignature`,
     });
   });
-  it("deux clics le même jour : même jobId ; le lendemain : un autre", async () => {
+  it("rang 0 : même jobId, quel que soit le jour (une seule invitation par personne)", async () => {
     const a = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
@@ -218,16 +223,16 @@ describe("envoyerInvitationPage : envoi par la file", () => {
       maintenant: new Date("2026-12-08T09:00:00Z"),
     });
     expect((a as { jobId: string }).jobId).toBe((b as { jobId: string }).jobId);
-    expect((c as { jobId: string }).jobId).not.toBe((a as { jobId: string }).jobId);
+    expect((c as { jobId: string }).jobId).toBe((a as { jobId: string }).jobId);
   });
-  it("minuit passé à Paris : la date est celle de Paris, pas celle d'UTC", async () => {
+  it("rappel 1 : minuit passé à Paris, la date de la clé est celle de Paris, pas celle d'UTC", async () => {
     const r = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
-      rappel: 0,
+      rappel: 1,
       maintenant: new Date("2026-12-07T23:30:00Z"),
     });
-    expect((r as { jobId: string }).jobId).toMatch(/-20261208$/);
+    expect((r as { jobId: string }).jobId).toMatch(/-r1-20261208$/);
   });
   it("rappel 2 : r2 dans la clé, lienExemple présent", async () => {
     const r = await envoyerInvitationPage({

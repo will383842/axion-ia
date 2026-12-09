@@ -20,11 +20,18 @@ describe(NOM, () => {
 
   it("(a) affiche l'adresse en clair et en lien, avec le bouton « Voir ma page »", async () => {
     const r = await rendre({ prenom: "Camille", adresse: ADRESSE, lienEspace: ESPACE });
-    expect(r.subject).toBe("Votre page est en ligne sur axion-ia.com");
+    expect(r.subject).toBe("Votre page est en ligne sur Axion-IA.com");
     expect(plat(r.text)).toContain("Votre page est en ligne. La voici : " + ADRESSE);
     expect(r.html).toContain(`href="${ADRESSE}"`);
     expect(r.html).toContain("Voir ma page");
-    expect(plat(r.text)).toContain("Merci de votre confiance.");
+    expect(plat(r.text)).toContain("Merci de votre confiance, et bienvenue parmi nous.");
+  });
+
+  it("2a : QR code et lien utilisables auprès des dirigeants (texte validé)", async () => {
+    const t = plat((await rendre({ adresse: ADRESSE, lienEspace: ESPACE })).text);
+    expect(t).toContain(
+      "Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
+    );
   });
 
   it("liens « Signaler une correction » et « Retirer ma page » vers l'espace", async () => {

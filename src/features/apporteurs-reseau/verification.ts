@@ -38,6 +38,7 @@ import { libelleIssueEnvoi } from "./libelle-issue-envoi";
 import { avecTexteLibre, envoyer, type EnvoiApporteur, type GabaritApporteur } from "./envois";
 import { urlDossier } from "./jeton";
 import { signalerErreurReseau } from "./signaler";
+import { programmerInvitationPageApresContresignature } from "./page-equipe-invitation";
 import { demanderAvisApresContresignature } from "@/server/reviews/a-la-contresignature";
 import { type ResultatRegistre } from "./annuaire";
 import { lireRegistreUneFois } from "./registre-une-fois";
@@ -819,6 +820,13 @@ export async function appliquerDecision(
       await demanderAvisApresContresignature(apporteurId, maintenant);
     } catch (err) {
       signalerErreurReseau("contresignature : demande d'avis", err);
+    }
+    // Invitation à créer sa page : différée de 15 minutes, même interrupteur que le filet quotidien
+    // (`equipe.invitation_auto`). Jamais bloquante ; un échec est rattrapé par le passage quotidien.
+    try {
+      await programmerInvitationPageApresContresignature(apporteurId, maintenant);
+    } catch (err) {
+      signalerErreurReseau("contresignature : invitation à créer sa page", err);
     }
     return {
       ok: true,

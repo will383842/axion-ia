@@ -28,7 +28,7 @@ interface Payload {
 }
 
 export const COPY_PAGE_EN_LIGNE = {
-  subject: "Votre page est en ligne sur axion-ia.com",
+  subject: "Votre page est en ligne sur Axion-IA.com",
   preview: "Votre page est en ligne. Vous pouvez la corriger ou la retirer quand vous voulez.",
   title: "Votre page est en ligne",
   bouton: "Voir ma page",
@@ -47,14 +47,14 @@ export const COPY_PAGE_EN_LIGNE = {
   retraitApres: ". Elle est alors retirée du site sans délai.",
   retraitSansLien:
     "Vous pouvez retirer votre page à tout moment, sans motif, depuis votre espace, rubrique « Ma page ». Elle est alors retirée du site sans délai.",
-  qr: "Le lien de votre page et son QR code sont dans votre espace, rubrique « Ma page ». Vous pouvez les utiliser si vous le souhaitez.",
+  qr: "Le lien de votre page et son QR code sont dans votre espace, rubrique « Ma page ». Vous pouvez les utiliser si vous le souhaitez, sur votre carte de visite, dans votre signature d'e-mail ou auprès des dirigeants que vous rencontrez.",
   demandesSansAvenant:
     "Si une entreprise écrit à Axion-IA.com depuis votre page, Axion-IA.com lui répond et peut vous en informer par e-mail. Si vous joignez vous-même cette entreprise, vous pouvez la déclarer depuis votre espace, comme toute entreprise que vous avez jointe. C'est toujours facultatif.",
   demandesAvecAvenant:
     "Si une entreprise écrit à Axion-IA.com depuis votre page, Axion-IA.com lui répond et peut vous en informer par e-mail. Si vous joignez vous-même cette entreprise, vous pouvez la déclarer depuis votre espace : chaque e-mail vous indique jusqu'à quelle date votre déclaration compte pour vous, selon l'avenant « Demandes reçues par votre page ». C'est toujours facultatif.",
   moteurs:
     "Les moteurs de recherche découvrent une page nouvelle en général en quelques jours ; nous ne pouvons pas garantir quand elle y apparaîtra.",
-  merci: "Merci de votre confiance.",
+  merci: "Merci de votre confiance, et bienvenue parmi nous.",
 } as const;
 
 export const apporteurPageEnLigneSubject = (): string => COPY_PAGE_EN_LIGNE.subject;

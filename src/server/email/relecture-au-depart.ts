@@ -22,6 +22,7 @@
  * Le code F17 l'est sur son échéance.
  */
 
+import { eligibiliteInvitationPage } from "@/features/apporteurs-reseau/page-equipe-eligibilite";
 import { motifRetenueRelanceInvitation } from "@/features/commercial-application/relance-invitation-etat";
 import { GABARIT_RELANCE_INVITATION } from "@/lib/commercial-application/relance-invitation";
 import {
@@ -70,6 +71,23 @@ const relireRelanceInvitationApporteur: LecteurAuDepart = async (job) => {
     return "rappel d'invitation sans fiche liée — état invérifiable";
   }
   return motifRetenueRelanceInvitation(job.entityId);
+};
+
+/**
+ * Invitation à créer sa page, rang 0 (15 minutes après la contresignature) : l'éligibilité est relue AU DÉPART.
+ * Page demandée, brouillon commencé, refus, préavis, retrait ou contrat non signé entre-temps → retenue
+ * (clos « annulé », sans essai compté). Rappels (rang 1 et 2) et accord v2 : inchangés (rien de plus à lire).
+ * Échec fermé : une base muette fait réessayer le job (jamais d'envoi sans relecture).
+ */
+const relireInvitationPageRang0: LecteurAuDepart = async (job) => {
+  const p = (job.payload ?? {}) as { variante?: unknown; rappel?: unknown };
+  const estRang0 =
+    (p.variante === undefined || p.variante === "invitation") &&
+    (p.rappel === undefined || p.rappel === 0);
+  if (!estRang0) return null;
+  if (job.entityType !== "ApporteurReseau" || !job.entityId) return null;
+  const e = await eligibiliteInvitationPage(job.entityId);
+  return e.ok ? null : `invitation à créer sa page : plus d'actualité (${e.motif})`;
 };
 
 /**
@@ -669,5 +687,6 @@ export const RELECTURES_AU_DEPART: ReadonlyMap<string, LecteurAuDepart> = new Ma
   [F21, relireRelanceNda],
   [F61, relireRelanceBilan],
   [F17, relireCodeSignature],
+  ["apporteur-page-invitation", relireInvitationPageRang0],
   ["devis-code-signature", relireCodeDevis],
 ]);

@@ -14,76 +14,14 @@ import {
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 
 import { envoyerEmailInvitationPage, type ResultatEnvoi } from "./envois";
-import { aAccordPageV2 } from "./page-equipe-regles";
-import { refusActif } from "./page-equipe-refus";
-import { lireResiliationEnCours } from "./resiliation";
-import { retraitDe } from "./retrait";
+import { eligibiliteAccordV2, eligibiliteInvitationPage } from "./page-equipe-eligibilite";
 
 import type { MotifSansInvitation } from "./page-equipe-invitation-motifs";
 
 export type { MotifSansInvitation };
 
-export type Eligibilite = { ok: true } | { ok: false; motif: MotifSansInvitation };
-
-/** Contrôles communs aux deux variantes, dans l'ordre : dossier signé, retrait, préavis (W8), refus (B2e). */
-async function exclusionsCommunes(apporteurId: string): Promise<MotifSansInvitation | null> {
-  const a = await prisma.apporteurReseau.findUnique({
-    where: { id: apporteurId },
-    select: { statut: true, resilieAt: true, effaceLe: true },
-  });
-  if (!a || a.statut !== "signe" || a.resilieAt || a.effaceLe) return "non_signe";
-  if ((await retraitDe(apporteurId)) !== null) return "retire";
-  if ((await lireResiliationEnCours(apporteurId)) !== null) return "preavis";
-  if ((await refusActif(apporteurId)) !== null) return "refus";
-  return null;
-}
-
-async function ficheLiee(
-  apporteurId: string,
-): Promise<{ status: string; publicationConsentVersion: string | null } | null> {
-  return prisma.teamMember.findUnique({
-    where: { apporteurReseauId: apporteurId },
-    select: { status: true, publicationConsentVersion: true },
-  });
-}
-
-async function aUnBrouillon(apporteurId: string): Promise<boolean> {
-  try {
-    const l = await prisma.teamPageBrouillon.findUnique({
-      where: { apporteurId },
-      select: { id: true },
-    });
-    return l !== null;
-  } catch (e) {
-    if (estTableAbsente(e)) return false;
-    throw e;
-  }
-}
-
-/** Invitation (#1) et rappels (#2) : seulement à qui n'a pas encore demandé sa page ni commencé un brouillon. */
-export async function eligibiliteInvitationPage(apporteurId: string): Promise<Eligibilite> {
-  const motif = await exclusionsCommunes(apporteurId);
-  if (motif) return { ok: false, motif };
-  const fiche = await ficheLiee(apporteurId);
-  if (fiche && fiche.status !== "retire") return { ok: false, motif: "page_demandee" };
-  if (await aUnBrouillon(apporteurId)) return { ok: false, motif: "brouillon" };
-  return { ok: true };
-}
-
-/**
- * Nouvel accord (#5) : une fiche liée, pas encore publiée, dont l'accord n'est pas déjà la v2.
- * Sans fiche exploitable, le motif est « non_signe » (phrase générique) ; accord déjà v2 : « page_demandee ».
- */
-export async function eligibiliteAccordV2(apporteurId: string): Promise<Eligibilite> {
-  const motif = await exclusionsCommunes(apporteurId);
-  if (motif) return { ok: false, motif };
-  const fiche = await ficheLiee(apporteurId);
-  if (!fiche || fiche.status === "publie" || fiche.status === "retire") {
-    return { ok: false, motif: "non_signe" };
-  }
-  if (aAccordPageV2(fiche)) return { ok: false, motif: "page_demandee" };
-  return { ok: true };
-}
+export { eligibiliteAccordV2, eligibiliteInvitationPage } from "./page-equipe-eligibilite";
+export type { Eligibilite } from "./page-equipe-eligibilite";
 
 /** AAAAMMJJ, jour de Paris (au plus une sollicitation par jour et par personne). */
 function jourParisCompact(d: Date): string {
@@ -103,6 +41,11 @@ export function jobIdInvitationPage(e: {
   rappel: 0 | 1 | 2;
   maintenant: Date;
 }): string {
+  // Rang 0 : clé SANS date. L'enfilage à la contresignature et le filet quotidien produisent la
+  // même clé, donc le second est rejeté (une seule invitation par personne, même passée minuit).
+  if (e.variante === "invitation" && e.rappel === 0) {
+    return `apporteur-page-invitation-${e.apporteurId}-r0-contresignature`;
+  }
   const jour = jourParisCompact(e.maintenant);
   return e.variante === "accord_v2"
     ? `apporteur-page-invitation-${e.apporteurId}-accord-${jour}`
@@ -148,7 +91,8 @@ export async function invitationAutoActive(): Promise<boolean> {
   return interrupteurEquipeActif(CLES_EQUIPE.invitationAuto);
 }
 
-const DELAI_CONTRESIGNATURE_MS = 48 * 60 * 60 * 1000;
+/** L'invitation part 15 minutes après la contresignature (était 48 h, par le seul passage quotidien). */
+export const DELAI_INVITATION_APRES_CONTRESIGNATURE_MS = 15 * 60 * 1000;
 /** Au plus dix invitations par passage ; une toutes les 6 minutes (40 par heure : débit commun du site). */
 const MAX_PAR_PASSAGE = 10;
 const ECART_ENVOIS_MS = 6 * 60 * 1000;
@@ -188,7 +132,8 @@ export const noterInvitationRang0 = (l: Omit<Parameters<typeof noterInvitationRa
   noterInvitationRang({ ...l, rang: 0 });
 
 /**
- * [B3b] Étape du passage quotidien : l'invitation #1 part deux jours après la contresignature, seulement pour un
+ * [B3b] Étape du passage quotidien, FILET de `programmerInvitationPageApresContresignature` (rattrape un enfilage
+ * raté) : l'invitation #1 part au plus tôt 15 minutes après la contresignature, seulement pour un
  * contrat contresigné APRÈS la date d'allumage de `equipe.invitation_auto` (aucune invitation rétroactive).
  * Une seule fois par personne (ligne de rang 0, même pour une opposition), dix par passage au plus.
  * Une exclusion (préavis, refus, page demandée, brouillon…) n'écrit rien : elle est relue au passage suivant.
@@ -209,7 +154,7 @@ export async function passerInvitationsAutomatiques(
         resilieAt: null,
         signeParSocieteAt: {
           gte: etat.depuis,
-          lte: new Date(maintenant.getTime() - DELAI_CONTRESIGNATURE_MS),
+          lte: new Date(maintenant.getTime() - DELAI_INVITATION_APRES_CONTRESIGNATURE_MS),
         },
       },
       orderBy: { signeParSocieteAt: "asc" },
@@ -255,6 +200,69 @@ export async function passerInvitationsAutomatiques(
     throw e;
   }
   return bilan;
+}
+
+export type ResultatProgrammation =
+  | { statut: "programmee"; jobId: string; partiraA: Date }
+  | {
+      statut: "ignoree";
+      raison: "eteint" | "avant_allumage" | "deja" | "sans_signature" | MotifSansInvitation;
+    };
+
+/**
+ * Appelée à la contresignature (jumeau de `demanderAvisApresContresignature`) : enfile l'invitation #1 avec un
+ * délai de 15 minutes. Même interrupteur que le filet quotidien (`equipe.invitation_auto`) et même règle : aucune
+ * invitation pour un contrat contresigné avant la date d'allumage. Une exclusion n'écrit rien (le filet relit).
+ * La ligne de rang 0 est écrite à l'enfilage (pas au départ) : le filet quotidien ne peut plus doubler l'envoi.
+ * L'éligibilité est relue au départ par le worker (`relecture-au-depart.ts`). Ne lève jamais pour l'appelant
+ * hors erreur de base : l'appelant l'enveloppe dans un try/catch.
+ */
+export async function programmerInvitationPageApresContresignature(
+  apporteurId: string,
+  maintenant: Date,
+): Promise<ResultatProgrammation> {
+  const etat = (await lireInterrupteursEquipe([CLES_EQUIPE.invitationAuto]))[
+    CLES_EQUIPE.invitationAuto
+  ];
+  if (!etat.actif || !etat.depuis) return { statut: "ignoree", raison: "eteint" };
+  const a = await prisma.apporteurReseau.findUnique({
+    where: { id: apporteurId },
+    select: { signeParSocieteAt: true },
+  });
+  if (!a?.signeParSocieteAt) return { statut: "ignoree", raison: "sans_signature" };
+  if (a.signeParSocieteAt.getTime() < etat.depuis.getTime()) {
+    return { statut: "ignoree", raison: "avant_allumage" };
+  }
+  try {
+    const deja = await prisma.teamPageInvitation.findFirst({
+      where: { apporteurId, rang: 0 },
+      select: { id: true },
+    });
+    if (deja) return { statut: "ignoree", raison: "deja" };
+  } catch (e) {
+    if (estTableAbsente(e)) return { statut: "ignoree", raison: "eteint" };
+    throw e;
+  }
+  const r = await envoyerInvitationPage({
+    apporteurId,
+    variante: "invitation",
+    rappel: 0,
+    maintenant,
+    delaiMs: DELAI_INVITATION_APRES_CONTRESIGNATURE_MS,
+  });
+  if (typeof r === "string") return { statut: "ignoree", raison: r };
+  const partiraA = new Date(maintenant.getTime() + DELAI_INVITATION_APRES_CONTRESIGNATURE_MS);
+  await noterInvitationRang0({
+    apporteurId,
+    variante: "invitation",
+    source: "auto",
+    jobId: r.jobId,
+    resultat: r.resultat,
+    // Les rappels J+5 / J+12 se comptent depuis l'ENVOI, pas depuis la contresignature.
+    enfileeAt: partiraA,
+    parId: "systeme",
+  });
+  return { statut: "programmee", jobId: r.jobId, partiraA };
 }
 
 const JOUR_MS = 24 * 60 * 60 * 1000;

@@ -27,6 +27,12 @@ vi.mock("@/lib/prisma", () => ({
     teamMember: { findUnique: m.membre, findFirst: vi.fn().mockResolvedValue(null) },
     teamPageBrouillon: { findUnique: m.brouillon },
     siteSetting: { findUnique: vi.fn().mockResolvedValue(null) },
+    apporteurReseauRetrait: {
+      findUnique: async () => ((await m.retrait()) ? { remisLe: null } : null),
+    },
+    apporteurResiliation: {
+      findUnique: async () => ((await m.preavis()) ? { executeeAt: null } : null),
+    },
   },
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
@@ -62,7 +68,7 @@ const JOUR = 24 * 60 * 60 * 1000;
 const T0 = new Date("2026-12-01T09:00:00Z"); // invitation (rang 0) enfilée
 const apresJours = (j: number) => new Date(T0.getTime() + j * JOUR);
 const id = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
-const JOB0 = `apporteur-page-invitation-${id(1)}-r0-20261201`;
+const JOB0 = `apporteur-page-invitation-${id(1)}-r0-contresignature`;
 
 const ligne = (rang: number, source = "auto") => ({
   apporteurId: id(1),
