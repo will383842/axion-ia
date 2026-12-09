@@ -1967,7 +1967,6 @@ async function handleOffresFraicheur(): Promise<void> {
  */
 async function handleOffresFinAnnonce(): Promise<void> {
   const { notifierFinsDAnnonce } = await import("@/server/careers/fin-annonce");
-  const { estOffreExplicitementOuverte } = await import("@/lib/careers/offre-ouverte");
   const { enqueueGoogleIndexingForUrls } = await import("@/server/content-gen/indexing/enqueue");
   const { redis } = await import("@/lib/redis");
   const now = new Date();
@@ -1983,7 +1982,9 @@ async function handleOffresFinAnnonce(): Promise<void> {
         },
         select: { slug: true, validThrough: true },
       });
-      return rows.filter((o) => estOffreExplicitementOuverte(o.slug));
+      // Décision du 09/12 : toute offre publiée non pourvue porte un JobPosting (vivier compris),
+      // donc toute fin d'annonce est à notifier : aucun filtre par slug.
+      return rows;
     },
     // SET NX : vrai si le marqueur existait déjà. Posé AVANT l'envoi : au pire un envoi
     // manqué, jamais un doublon.
