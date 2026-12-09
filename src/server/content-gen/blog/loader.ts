@@ -193,7 +193,12 @@ function mapIndexationTier(
  */
 function tierDeLaPage(
   tier: Parameters<typeof mapIndexationTier>[0],
-  catTags: { isNews: boolean; qualityScore: number | null; publishedAt: Date | null } | null,
+  catTags: {
+    isNews: boolean;
+    qualityScore: number | null;
+    plagiarismScore?: { toString(): string } | null;
+    publishedAt: Date | null;
+  } | null,
 ): BlogArticleView["tier"] {
   const base = mapIndexationTier(tier);
   if (!catTags || base !== "tier-1-indexable") return base;
@@ -202,6 +207,7 @@ function tierDeLaPage(
       indexationTier: tier,
       isNews: catTags.isNews,
       qualityScore: catTags.qualityScore,
+      plagiarismScore: catTags.plagiarismScore ?? null,
       publishedAt: catTags.publishedAt,
     }),
   );
@@ -270,6 +276,8 @@ export async function loadBlogArticleForView(
             // Règle unique page ↔ plan : un tier 1 sous le seuil de qualité est hors plan, donc noindex.
             qualityScore: true,
             publishedAt: true,
+            // V5-4 : ressemblance interne mesurée à la génération (barrière des NOUVEAUX articles).
+            plagiarismScore: true,
             // Gabarits d'articles (PR S1) — job d'origine, pour retrouver le type de contenu.
             generatedByJobId: true,
           },
