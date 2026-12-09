@@ -1,17 +1,13 @@
 // « Mon kit réseaux » : réservé à un apporteur signé, hors mode restreint, interrupteur allumé ; sinon l'écran
-// « Réservé » (jamais un 404). Les ÉTAPES de démonstration ci-dessous ne vivent que dans ce test.
+// « Réservé » (jamais un 404). L'API du kit (`lirePersonneKit`, `kitDe`) est simulée : un kit de démonstration.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const h = vi.hoisted(() => ({
   dossier: null as Record<string, unknown> | null,
   actif: true,
-  code: "abcdefghjk" as string | null,
-  contexte: {
-    pageEnLigne: true,
-    palette: null as string | null,
-    accordPage: "n" as "f" | "m" | "n",
-  },
+  etat: "pret" as "pret" | "page-hors-ligne" | "sans-accord" | "indisponible",
+  google: false,
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
@@ -32,13 +28,51 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-challenges-espace", () => ({
   challengesEspaceActifs: () => true,
 }));
 vi.mock("../../actions-deconnexion", () => ({ seDeconnecterAction: async () => {} }));
-vi.mock("@/features/apporteurs-reseau/carte-code", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/features/apporteurs-reseau/carte-code")>()),
-  assurerCodeCarte: vi.fn(async () => h.code),
-}));
-vi.mock("@/features/apporteurs-reseau/carte-visite-donnees", () => ({
-  lireContexteCarte: vi.fn(async () => h.contexte),
-}));
+vi.mock("@/features/apporteurs-reseau/supports/reseaux", () => {
+  const spec = (id: string, libelle: string) => ({
+    id,
+    libelle,
+    usage: "Où la poser.",
+    largeur: 820,
+    hauteur: 312,
+  });
+  const reseau = (cle: string, nom: string, visuels: unknown[]) => ({
+    cle,
+    nom,
+    pourquoi: `Pourquoi ${nom}.`,
+    dureeEstimee: "10 minutes",
+    visuels,
+    champs: [{ champ: "Intro", longueur: "court", max: 80, lienPermis: true }],
+    champLien: "Site web",
+    avertissements: [],
+    etapesAdaptees: [{ numero: 1, titre: `Ouvrez ${nom}`, texte: "Texte neutre." }],
+  });
+  return {
+    CLES_RESEAUX: ["facebook", "instagram", "linkedin", "tiktok", "google-business"],
+    lirePersonneKit: vi.fn(async () =>
+      h.etat === "pret"
+        ? { etat: "pret", personne: { url: "https://axion-ia.com/fr/equipe/lea" } }
+        : { etat: h.etat },
+    ),
+    kitDe: (personne: { url: string }) => ({
+      personne,
+      descriptif: {
+        titre: "Titre démo",
+        court: "Court démo",
+        moyen: "Moyen démo",
+        long: "Long démo",
+        longSansLien: "Sans lien démo",
+      },
+      reseaux: [
+        reseau("facebook", "Facebook", [spec("banniere-telephone", "Bannière pour téléphone")]),
+        reseau("instagram", "Instagram", []),
+        reseau("linkedin", "LinkedIn", []),
+        reseau("tiktok", "TikTok", []),
+        ...(h.google ? [reseau("google-business", "Google Business", [])] : []),
+      ],
+    }),
+  };
+});
 
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
@@ -62,8 +96,8 @@ const texte = (x: string) =>
 
 beforeEach(() => {
   h.actif = true;
-  h.code = "abcdefghjk";
-  h.contexte = { pageEnLigne: true, palette: null, accordPage: "n" };
+  h.etat = "pret";
+  h.google = false;
   h.dossier = { id: ID, statut: "signe", restreint: false, prenom: "Lea", nom: "Marchand" };
 });
 
@@ -72,25 +106,45 @@ describe("la page « Mon kit réseaux »", () => {
     expect(metadata.robots).toMatchObject({ index: false, follow: false });
   });
 
-  it("apporteur signé : les cinq réseaux, le descriptif, le lien de SA page, les trois images, le prompt", async () => {
+  it("apporteur signé : un onglet par réseau du kit, l'écran du premier, ses images et ses textes", async () => {
     const x = await rendre();
     const t = texte(x);
-    for (const n of ["Facebook", "Instagram", "LinkedIn", "TikTok", "Google Business"])
-      expect(t).toContain(n);
-    expect(x).toContain("data-descriptif");
-    expect(x).toContain("Collaborateur Axion-IA.com");
-    expect(x).toMatch(/value="[^"]*\/c\/abcdefghjk"/);
-    for (const p of ["banniere-bureau", "banniere-mobile", "photo-profil"])
-      expect(x).toContain(`/supports/kit-reseaux/${p}/png`);
+    for (const c of ["facebook", "instagram", "linkedin", "tiktok"])
+      expect(x).toContain(`data-onglet="${c}"`);
+    expect(x).toContain('data-reseau="facebook"');
+    expect(t).toContain("Ouvrez Facebook");
+    expect(x).toContain("/supports/kit-reseaux/facebook/banniere-telephone/png");
     expect(x).toContain("dl=1");
+    expect(x).toContain("Court démo");
+    expect(x).toMatch(/value="https:\/\/axion-ia\.com\/fr\/equipe\/lea"/);
     expect(x).toContain("data-prompt-photo");
-    expect(t).toContain("Les étapes de ce réseau arrivent bientôt.");
   });
 
-  it("accord féminin (adresse ou fiche)", async () => {
-    expect(texte(await rendre({ accord: "f" }))).toContain("Collaboratrice Axion-IA.com");
-    h.contexte.accordPage = "f";
-    expect(await rendre()).toContain("Collaboratrice Axion-IA.com");
+  it("l'onglet demandé par l'adresse change d'écran ; un réseau inconnu retombe sur le premier", async () => {
+    const x = await rendre({ reseau: "instagram" });
+    expect(x).toContain('data-reseau="instagram"');
+    expect(x).not.toContain('data-reseau="facebook"');
+    expect(texte(x)).toContain("Les images de ce réseau arrivent bientôt.");
+    expect(await rendre({ reseau: "myspace" })).toContain('data-reseau="facebook"');
+  });
+
+  it("l'onglet Google est masqué si kitDe ne renvoie pas google, affiché sinon", async () => {
+    expect(await rendre()).not.toContain('data-onglet="google-business"');
+    expect(await rendre({ reseau: "google-business" })).toContain('data-reseau="facebook"');
+    h.google = true;
+    expect(await rendre()).toContain('data-onglet="google-business"');
+    expect(await rendre({ reseau: "google-business" })).toContain('data-reseau="google-business"');
+  });
+
+  it.each([
+    ["page-hors-ligne", "Votre kit s'ouvre quand votre page est en ligne."],
+    ["sans-accord", "Indiquez-le dans Ma page"],
+    ["indisponible", "pas disponible pour le moment"],
+  ] as const)("kit %s : message, aucun onglet", async (etat, phrase) => {
+    h.etat = etat;
+    const x = await rendre();
+    expect(texte(x)).toContain(phrase);
+    expect(x).not.toContain("data-onglet");
   });
 
   it.each([
@@ -102,7 +156,7 @@ describe("la page « Mon kit réseaux »", () => {
     regler();
     const x = await rendre();
     expect(x).toContain("Réservé");
-    expect(x).not.toContain("data-descriptif");
+    expect(x).not.toContain("data-onglet");
   });
 
   it("lien d'exemple : « Réservé »", async () => {
@@ -117,21 +171,29 @@ describe("la vue du kit", () => {
     jeton: "j",
     base: `/apporteur/dossier/${ID}/j`,
   } as const;
-  const demo = [
-    {
-      cle: "facebook",
-      nom: "Réseau de démonstration",
-      etapes: [
-        { titre: "Premier geste", texte: "Texte neutre un." },
-        { titre: "Second geste", texte: "Texte neutre deux." },
-      ],
-    },
-  ] as const;
+  const kit = {
+    personne: { url: "https://x.test/p" },
+    descriptif: { titre: "T", court: "C", moyen: "M", long: "L", longSansLien: "S" },
+    reseaux: [
+      {
+        cle: "facebook",
+        nom: "Réseau de démonstration",
+        pourquoi: "",
+        dureeEstimee: "",
+        visuels: [{ id: "v1", libelle: "Visuel", usage: "Ici.", largeur: 10, hauteur: 10 }],
+        champs: [{ champ: "Intro", longueur: "court", max: 80, lienPermis: true }],
+        champLien: "",
+        avertissements: [],
+        etapesAdaptees: [
+          { numero: 1, titre: "Premier geste", texte: "Texte neutre un." },
+          { numero: 2, titre: "Second geste", texte: "Texte neutre deux." },
+        ],
+      },
+    ],
+  } as never;
 
   it("les étapes fournies s'affichent dans l'ordre, numérotées", () => {
-    const t = texte(
-      renderToStaticMarkup(<VueKitReseaux ctx={ctx} reseaux={demo} accord="m" lienPage={null} />),
-    );
+    const t = texte(renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={kit} />));
     expect(t.indexOf("Étape 1")).toBeLessThan(t.indexOf("Étape 2"));
     expect(t).toContain("Premier geste");
     expect(t).not.toContain("arrivent bientôt");
@@ -141,9 +203,7 @@ describe("la vue du kit", () => {
     const x = renderToStaticMarkup(
       <VueKitReseaux
         ctx={{ mode: "console", id: ID, base: "/fr/x/apporteurs/1/espace" }}
-        reseaux={demo}
-        accord="m"
-        lienPage={null}
+        kit={kit}
       />,
     );
     expect(x).not.toContain("/png");
@@ -151,9 +211,7 @@ describe("la vue du kit", () => {
   });
 
   it("aucun texte sous 18 px", () => {
-    const x = renderToStaticMarkup(
-      <VueKitReseaux ctx={ctx} reseaux={demo} accord="m" lienPage="https://x.test/c/a" />,
-    );
+    const x = renderToStaticMarkup(<VueKitReseaux ctx={ctx} kit={kit} />);
     for (const m of x.matchAll(/text-\[(\d+)px\]/g))
       expect(Number(m[1])).toBeGreaterThanOrEqual(18);
   });

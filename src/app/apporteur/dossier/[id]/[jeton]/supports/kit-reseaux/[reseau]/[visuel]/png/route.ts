@@ -1,23 +1,26 @@
-// Les IMAGES du kit réseaux (bannières ordinateur et mobile, photo de profil), RÉSERVÉES aux apporteurs sous
-// contrat signé : `/apporteur/dossier/<id>/<jeton>/supports/kit-reseaux/<pièce>/png[?accord=f|m][&dl=1]`.
+// Les IMAGES du kit réseaux, RÉSERVÉES aux apporteurs sous contrat signé :
+// `/apporteur/dossier/<id>/<jeton>/supports/kit-reseaux/<réseau>/<visuel>/png[?dl=1]`.
 // Même garde que les fiches PDF : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple
-// exclu, interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`, LISTE BLANCHE des pièces. Tout autre cas : 404 neutre.
-// Jamais en cache partagé, jamais indexée, nom de fichier neutre. Palette : prune pour « elle », vert pour
-// « lui », neutre sinon (page hors ligne). Le logo officiel n'est jamais modifié.
+// exclu, interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`. Le rendu est celui de `rendreVisuelKit` (#3393) ; le
+// réseau et le visuel doivent figurer dans `kitDe` (liste blanche : Google Business absent tant que son
+// interrupteur d'équipe est éteint). Tout autre cas : 404 neutre. Jamais en cache partagé, jamais indexée.
+// Le nom du fichier est `FichierKit.nomFichier`, tel que fourni (prénom seul), jamais reconstruit.
 
 import { CONSULTATION, ENREGISTREMENT, enTeteContentDisposition } from "@/lib/content-disposition";
 import { getClientIp } from "@/lib/client-ip";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { hashIp } from "@/lib/security/ip-hash";
-import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
-import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
-import { rendreKitPng } from "@/features/apporteurs-reseau/supports/kit-reseaux-visuels";
-import { pieceKit } from "@/features/apporteurs-reseau/supports/kit-reseaux-types";
+import {
+  CLES_RESEAUX,
+  kitDe,
+  lirePersonneKit,
+  rendreVisuelKit,
+} from "@/features/apporteurs-reseau/supports/reseaux";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,13 +45,13 @@ const limite = (): Response =>
 
 export async function GET(
   requete: Request,
-  { params }: { params: Promise<{ id: string; jeton: string; piece: string }> },
+  { params }: { params: Promise<{ id: string; jeton: string; reseau: string; visuel: string }> },
 ): Promise<Response> {
-  const { id, jeton, piece: brute } = await params;
+  const { id, jeton, reseau, visuel } = await params;
   if (!kitReseauxActif()) return introuvable();
-  // Liste blanche AVANT tout accès : une pièce inconnue ne coûte ni débit ni base.
-  const piece = pieceKit(brute);
-  if (!piece) return introuvable();
+  // Liste blanche AVANT tout accès : un réseau ou un visuel de forme inconnue ne coûte ni débit ni base.
+  const cle = CLES_RESEAUX.find((c) => c === reseau);
+  if (!cle || !/^[a-z0-9-]{1,60}$/.test(visuel)) return introuvable();
   let ip: string | null = null;
   try {
     ip = hashIp(await getClientIp());
@@ -67,28 +70,26 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
-    const ctx = await lireContexteCarte(dossier.id);
-    const accord = ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
-    const octets = await rendreKitPng(
-      piece,
-      { prenom: dossier.prenom, nom: dossier.nom },
-      clePalette(ctx.pageEnLigne, ctx.palette),
-      accord,
-    );
-    return new Response(new Uint8Array(octets), {
+    const etat = await lirePersonneKit(dossier.id);
+    if (etat.etat !== "pret") return introuvable();
+    const catalogue = kitDe(etat.personne).reseaux.find((r) => r.cle === cle);
+    if (!catalogue?.visuels.some((v) => v.id === visuel)) return introuvable();
+    const fichier = await rendreVisuelKit(etat.personne, cle, visuel);
+    if (!fichier) return introuvable();
+    return new Response(new Uint8Array(fichier.octets), {
       status: 200,
       headers: {
-        "Content-Type": "image/png",
-        "Content-Length": String(octets.length),
+        "Content-Type": fichier.type,
+        "Content-Length": String(fichier.octets.length),
         "Content-Disposition": enTeteContentDisposition(
           q.get("dl") === "1" ? ENREGISTREMENT : CONSULTATION,
-          `axion-ia-${piece}.png`,
+          fichier.nomFichier,
         ),
         ...ENTETES_PRIVES,
       },
     });
   } catch (err) {
-    console.error(`[kit-reseaux-png] rendu en échec (pièce « ${piece} »)`, nomErreurNeutre(err));
+    console.error(`[kit-reseaux-png] rendu en échec (${cle}/${visuel})`, nomErreurNeutre(err));
     return introuvable();
   }
 }

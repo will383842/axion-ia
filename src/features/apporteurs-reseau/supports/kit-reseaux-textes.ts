@@ -1,8 +1,6 @@
 // Les textes de « Mon kit réseaux ». Phrases courtes, aucun point d'exclamation, « Axion-IA.com » en entier,
 // « collaborateur / collaboratrice » seulement. Le descriptif est le MÊME sur tous les réseaux.
 
-export type AccordKit = "m" | "f";
-
 export const KIT_RESEAUX = {
   famille: {
     titre: "Mon kit réseaux",
@@ -15,21 +13,25 @@ export const KIT_RESEAUX = {
   intro:
     "Un parcours pas à pas par réseau, des images à votre nom et un descriptif identique partout. Rien n'est obligatoire : prenez ce qui vous sert.",
   retour: "Retour à Mes supports",
-  reseauxTitre: "Le parcours, réseau par réseau",
+  reseauxTitre: "Choisissez un réseau",
+  etapesTitre: "Le parcours pas à pas",
   etapesBientot: "Les étapes de ce réseau arrivent bientôt.",
+  duree: (d: string) => `Compter ${d}.`,
+  textesTitre: "Vos textes à copier",
+  textesAide: "Copiez chaque texte tel quel dans le champ indiqué.",
+  champ: (nom: string, max: number) => `Champ « ${nom} » (${max} caractères au plus)`,
+  imagesBientot: "Les images de ce réseau arrivent bientôt.",
+  pasDeKit: {
+    "page-hors-ligne": "Votre kit s'ouvre quand votre page est en ligne.",
+    "sans-accord": "Indiquez-le dans Ma page : collaborateur ou collaboratrice.",
+    indisponible: "Votre kit n'est pas disponible pour le moment. Revenez dans quelques minutes.",
+  },
   etape: (n: number) => `Étape ${n}`,
-  descriptifTitre: "Votre descriptif, le même partout",
-  descriptifAide: "Copiez-le tel quel dans la présentation de chaque réseau.",
   lienTitre: "Le lien de votre page",
   lienAide: "À placer dans le champ « site web » ou « lien » de chaque réseau.",
   imagesTitre: "Vos images",
   imagesAide:
     "Générées à votre nom, aux couleurs de votre page. Le logo d'Axion-IA.com n'est jamais modifié.",
-  pieces: {
-    "banniere-bureau": { titre: "Bannière pour ordinateur", format: "PNG · 1640 × 624" },
-    "banniere-mobile": { titre: "Bannière pour mobile", format: "PNG · 1080 × 608" },
-    "photo-profil": { titre: "Photo de profil", format: "PNG · 800 × 800" },
-  },
   telecharger: "Télécharger l'image",
   promptTitre: "Un prompt pour optimiser ma photo",
   promptAide:
@@ -39,13 +41,3 @@ export const KIT_RESEAUX = {
   promptEtiquette: "Texte à copier",
   bientot: "Bientôt disponible. Revenez dans quelques jours.",
 } as const;
-
-/** Le descriptif commun, accordé. Aucune donnée personnelle : le nom de la personne n'y figure pas. */
-export function descriptifKit(accord: AccordKit): string {
-  const titre = accord === "f" ? "collaboratrice" : "collaborateur";
-  return `${titre.charAt(0).toUpperCase()}${titre.slice(1)} Axion-IA.com. J'oriente les dirigeants de TPE et PME vers un diagnostic IA gratuit de 45 minutes pour voir où l'IA peut leur faire gagner du temps.`;
-}
-
-export function titreKit(accord: AccordKit): string {
-  return accord === "f" ? "Collaboratrice Axion-IA.com" : "Collaborateur Axion-IA.com";
-}

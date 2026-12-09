@@ -1,18 +1,16 @@
-// MON KIT RÉSEAUX — parcours pas à pas, descriptif commun, images à son nom, prompt de photo.
+// MON KIT RÉSEAUX — un écran par réseau : parcours, images à son nom, textes à copier, prompt de photo.
 //
 // `/apporteur/dossier/<apporteurId>/<jeton>/supports/kit-reseaux`. Même garde que « Mes supports » : lien
 // personnel valide, dossier signé, hors mode restreint, lien d'exemple exclu, plus l'interrupteur
 // `APPORTEUR_KIT_RESEAUX_ENABLED`. Sinon : l'écran « Réservé » sobre. Composant SERVEUR, aucun JavaScript client.
-// Distinct du dossier `supports/reseaux/**`, réservé aux contenus livrés par une autre session.
+// Consomme l'API publique de `supports/reseaux` (`lirePersonneKit`, `kitDe`) sans rien y modifier.
 
 import type { Metadata } from "next";
 
-import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-code";
-import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { kitDe, lirePersonneKit } from "@/features/apporteurs-reseau/supports/reseaux";
 import { kitReseauxActif } from "@/features/apporteurs-reseau/supports/interrupteur-kit-reseaux";
-import { RESEAUX_KIT } from "@/features/apporteurs-reseau/supports/kit-reseaux-donnees";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
@@ -53,11 +51,10 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const contexte = await lireContexteCarte(dossier.id);
-  const demande = (await searchParams).accord;
-  const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
-  const accord = contexte.accordPage === "n" ? choisi : contexte.accordPage;
-  const code = await assurerCodeCarte(dossier.id).catch(() => null);
+  const etat = await lirePersonneKit(dossier.id);
+  const kit = etat.etat === "pret" ? kitDe(etat.personne) : null;
+  const demande = (await searchParams).reseau;
+  const reseau = Array.isArray(demande) ? demande[0] : demande;
   return (
     <EspaceCadre
       actif="supports"
@@ -69,9 +66,9 @@ export default async function KitReseauxPage({ params, searchParams }: PageProps
     >
       <VueKitReseaux
         ctx={{ mode: "apporteur", id: dossier.id, jeton, base }}
-        reseaux={RESEAUX_KIT}
-        accord={accord}
-        lienPage={code ? urlCarte(code) : null}
+        kit={kit}
+        raison={etat.etat === "pret" ? undefined : etat.etat}
+        reseauDemande={reseau}
       />
     </EspaceCadre>
   );

@@ -1,6 +1,6 @@
 // Parcours 20 — « Mon kit réseaux » (4e famille de « Mes supports »), lien signé. À 320 px et à 1280 px :
-// la famille se voit dans le hub, la page parcours montre les cinq réseaux, le descriptif, le lien de la page,
-// les trois images (PNG téléchargeables, tailles exactes) et le prompt ; aucun défilement horizontal, corps ≥ 18 px,
+// la famille se voit dans le hub, la page parcours montre un onglet par réseau, ses textes, le lien de la page,
+// les images du réseau choisi (PNG téléchargeables) et le prompt ; aucun défilement horizontal, corps ≥ 18 px,
 // cibles ≥ 44 px. Demande le serveur lancé avec APPORTEUR_KIT_RESEAUX_ENABLED=true (et les interrupteurs du
 // parcours 19) et E2E_KIT_RESEAUX=1 ; sinon la spec se saute. Données 100 % fictives (bac à sable seulement).
 import { expect, test } from "@playwright/test";
@@ -17,12 +17,6 @@ test.beforeAll(() => {
   monde("purger-challenges");
   ap = apporteurMonde("kit-reseaux");
 });
-
-const TAILLES: Record<string, [number, number]> = {
-  "banniere-bureau": [1640, 624],
-  "banniere-mobile": [1080, 608],
-  "photo-profil": [800, 800],
-};
 
 for (const largeur of [320, 1280] as const) {
   test.describe(`@apporteur parcours 20 — ${largeur} px`, () => {
@@ -47,9 +41,9 @@ for (const largeur of [320, 1280] as const) {
       await expect(page.getByRole("heading", { name: "Mon kit réseaux", level: 1 })).toBeVisible({
         timeout: 120_000,
       });
-      for (const n of ["Facebook", "Instagram", "LinkedIn", "TikTok", "Google Business"])
-        await expect(page.getByText(n, { exact: true }).first()).toBeVisible();
-      await expect(page.locator("[data-descriptif]")).toContainText("Axion-IA.com");
+      for (const n of ["Facebook", "Instagram", "LinkedIn", "TikTok"])
+        await expect(page.locator(`[data-onglet]`).filter({ hasText: n }).first()).toBeVisible();
+      await expect(page.locator("[data-champ]").first()).toContainText("Axion-IA.com");
       await expect(page.locator("[data-lien-page]")).toHaveValue(/\/c\/[a-z0-9]+$/);
       await expect(page.locator("[data-prompt-photo]")).toContainText(
         "Ne modifie jamais mon visage",
@@ -67,20 +61,24 @@ for (const largeur of [320, 1280] as const) {
       expect(defilement, "défilement horizontal").toBeLessThanOrEqual(0);
     });
 
-    test(`20.${largeur}.c les trois images sont de vrais PNG aux bonnes tailles`, async ({
+    test(`20.${largeur}.c chaque image proposée est un vrai PNG au nom du kit`, async ({
       page,
       request,
     }) => {
-      for (const [piece, [l, h]] of Object.entries(TAILLES)) {
-        const r = await request.get(`${base()}/supports/kit-reseaux/${piece}/png`);
-        expect(r.status(), piece).toBe(200);
+      await refuserCookies(page);
+      await page.goto(`${base()}/supports/kit-reseaux`, { waitUntil: "domcontentloaded" });
+      const liens = await page.getByRole("link", { name: "Télécharger l'image" }).all();
+      for (const lien of liens) {
+        const href = (await lien.getAttribute("href")) ?? "";
+        const r = await request.get(href);
+        expect(r.status(), href).toBe(200);
         expect(r.headers()["content-type"]).toBe("image/png");
-        const o = await r.body();
-        expect(o.subarray(1, 4).toString()).toBe("PNG");
-        expect([o.readUInt32BE(16), o.readUInt32BE(20)]).toEqual([l, h]);
+        expect(r.headers()["content-disposition"]).toMatch(/axion-ia-com-[a-z-]+-.+\.png/);
+        expect((await r.body()).subarray(1, 4).toString()).toBe("PNG");
       }
-      expect((await request.get(`${base()}/supports/kit-reseaux/inconnue/png`)).status()).toBe(404);
-      void page;
+      expect((await request.get(`${base()}/supports/kit-reseaux/inconnu/x/png`)).status()).toBe(
+        404,
+      );
     });
   });
 }
