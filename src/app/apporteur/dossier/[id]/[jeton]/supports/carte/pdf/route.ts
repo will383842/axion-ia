@@ -1,10 +1,13 @@
 // La CARTE DE VISITE de l'apporteur en PDF, RÉSERVÉE aux apporteurs sous contrat signé.
 //
-// `/apporteur/dossier/<id>/<jeton>/supports/carte/pdf?format=imprimeur|planche[&accord=f|m][&dl=1]`.
+// `/apporteur/dossier/<id>/<jeton>/supports/carte/pdf?format=recto|verso|complet[&accord=f|m][&dl=1]`.
 // Même garde que l'affiche du challenge : interrupteur des cartes, lien personnel valide, dossier signé, hors mode
 // restreint, lien d'exemple exclu. Tout autre cas (format inconnu, table absente…) : 404 neutre, sans rien dire du
 // cas. Jamais en cache partagé, jamais indexée. Sous `apporteur/dossier/` : déjà hors du proxy.
 
+import { getClientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/lib/security/ip-hash";
 import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-code";
 import {
   FORMATS_CARTE,
@@ -35,12 +38,30 @@ const introuvable = (): Response =>
     headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
   });
 
+const limite = (): Response =>
+  new Response("Trop de demandes", {
+    status: 429,
+    headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+  });
+
 export async function GET(
   requete: Request,
   { params }: { params: Promise<{ id: string; jeton: string }> },
 ): Promise<Response> {
   const { id, jeton } = await params;
   if (!carteVisiteActive()) return introuvable();
+  let ip: string | null = null;
+  try {
+    ip = hashIp(await getClientIp());
+  } catch {
+    ip = null;
+  }
+  const debit = await checkRateLimit(`apporteur-dossier:carte:${ip ?? "sans-ip"}`, {
+    limit: 20,
+    windowSec: 900,
+    surPanne: "laisser-passer",
+  });
+  if (!debit.allowed) return limite();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) return introuvable();
   try {
     const q = new URL(requete.url).searchParams;

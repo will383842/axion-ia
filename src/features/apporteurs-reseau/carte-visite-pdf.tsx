@@ -165,18 +165,18 @@ function Recto({ m }: { m: ModeleCarte }) {
           </Text>
         ))}
         <Text style={{ fontFamily: F.sans, fontSize: 7, color: p.tendre, marginTop: 4 }}>
-          {m.mention}
+          {txt(m.mention)}
         </Text>
       </View>
       <View style={{ ...pos, right: bord, bottom: bord, alignItems: "flex-end" }}>
         {m.telephone ? (
           <Text style={{ fontFamily: F.sans, fontWeight: "bold", fontSize: 8, color: "#ffffff" }}>
-            {m.telephone}
+            {txt(m.telephone)}
           </Text>
         ) : null}
         {m.email.lignes.map((l, i) => (
           <Text key={i} style={{ fontFamily: F.sans, fontSize: m.email.taille, color: "#ffffff" }}>
-            {l}
+            {txt(l)}
           </Text>
         ))}
       </View>

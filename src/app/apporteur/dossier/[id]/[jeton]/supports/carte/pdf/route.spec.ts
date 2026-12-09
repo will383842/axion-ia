@@ -12,6 +12,12 @@ const h = vi.hoisted(() => ({
     accordPage: "n" as "f" | "m" | "n",
   },
   modeles: [] as unknown[],
+  permis: true,
+}));
+vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
+vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
+vi.mock("@/lib/rate-limit", () => ({
+  checkRateLimit: vi.fn(async () => ({ allowed: h.permis })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
@@ -65,6 +71,7 @@ beforeEach(() => {
   h.code = "abcdefghjk";
   h.contexte = { pageEnLigne: true, palette: null, accordPage: "n" };
   h.modeles.length = 0;
+  h.permis = true;
 });
 
 describe("la carte de visite en PDF", () => {
@@ -85,6 +92,14 @@ describe("la carte de visite en PDF", () => {
         .subarray(0, 5)
         .toString(),
     ).toBe("%PDF-");
+  });
+  it("429 : trop de demandes, en-têtes privés", async () => {
+    h.permis = false;
+    const r = await appel();
+    expect(r.status).toBe(429);
+    expect(await r.text()).toBe("Trop de demandes");
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(r.headers.get("x-robots-tag")).toContain("noindex");
   });
   it("dl=1 : téléchargement", async () => {
     expect((await appel("format=recto&dl=1")).headers.get("content-disposition")).toMatch(
