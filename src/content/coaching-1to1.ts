@@ -34,6 +34,7 @@
 //
 // 100 % statique, importable côté serveur sans coût JS client (budget Web Vitals).
 
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import type { Locale } from "@/i18n/routing";
 import {
   type Family,
@@ -69,8 +70,7 @@ export const COACHING_1TO1_FORMULES: ReadonlyArray<Coaching1to1Formule> = [
     id: "dirigeant",
     family: "dirigeants",
     priceTierId: "intervention-dirigeant-vision",
-    deliverable:
-      "Note de cadrage stratégique remise sous 7 jours : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et par urgence.",
+    deliverable: `Note de cadrage stratégique remise dans le ${DELAI_AU_DEVIS_FR} : le panorama IA de votre secteur, sourcé, et vos 5 à 10 leviers hiérarchisés par impact et par urgence.`,
     takeaways: [
       "Le panorama IA de votre secteur, préparé en amont et discuté avec vous",
       "5 à 10 leviers hiérarchisés par impact et par urgence",
@@ -82,8 +82,7 @@ export const COACHING_1TO1_FORMULES: ReadonlyArray<Coaching1to1Formule> = [
     id: "membre-equipe",
     family: "individuel",
     priceTierId: "intervention-membre-equipe",
-    deliverable:
-      "Cahier de prompts personnel et plan d'action remis sous 7 jours, construits sur les dossiers réellement travaillés pendant la journée.",
+    deliverable: `Cahier de prompts personnel et plan d'action remis dans le ${DELAI_AU_DEVIS_FR}, construits sur les dossiers réellement travaillés pendant la journée.`,
     takeaways: [
       "3 à 5 méthodes pratiquées sur vos vrais dossiers, utilisables dès le lendemain",
       "La cartographie de vos tâches répétitives, reprises une à une",
@@ -174,7 +173,7 @@ export const COACHING_1TO1_DEROULE: ReadonlyArray<Coaching1to1Etape> = [
   },
   {
     id: "livrable",
-    title: "Livrable écrit sous 7 jours",
+    title: `Livrable écrit, ${DELAI_AU_DEVIS_FR}`,
     detail:
       "Note de cadrage stratégique pour un dirigeant, cahier de prompts et plan d'action pour un collaborateur. Écrit, nominatif, réutilisable sans nous.",
   },

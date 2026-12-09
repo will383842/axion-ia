@@ -25,6 +25,7 @@
 // La famille Prisma (`un_a_un`) diffère du BookingCategoryId (`un-a-un`) :
 // cf. FAMILLE_TO_BOOKING / BOOKING_TO_FAMILLE.
 
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import {
   BOOKING_CATALOG,
   type BookingCategoryId,
@@ -370,7 +371,7 @@ const UN_A_UN_SLOTS: ReadonlyArray<DocSlot> = [
     visibilite: "formateur",
     formats: ["docx"],
     ordre: 4,
-    note: "Gabarit du livrable remis sous 7 jours. La version personnalisée part au client par email — le hub ne stocke que le modèle.",
+    note: `Gabarit du livrable remis dans le ${DELAI_AU_DEVIS_FR}. La version personnalisée part au client par email — le hub ne stocke que le modèle.`,
   },
   {
     key: "memo_methode",

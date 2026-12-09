@@ -1,3 +1,4 @@
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { hasLocale } from "next-intl";
@@ -330,8 +331,7 @@ export default async function IndividuelFamilyPage({ params }: Props) {
                     {
                       id: "format",
                       question: "Comment se passe un coaching individuel ?",
-                      answer:
-                        "Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé, remis sous 7 jours.",
+                      answer: `Un coaching IA individuel se déroule en tête-à-tête, sur un parcours construit avec vous : nous passons votre poste en revue, puis nous prenons en main les bons outils sur vos vrais cas. Vous repartez avec des méthodes applicables tout de suite et avec un plan d'action priorisé, remis dans le ${DELAI_AU_DEVIS_FR}.`,
                     },
                     {
                       id: "donnees",
