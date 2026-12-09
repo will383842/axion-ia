@@ -51,7 +51,15 @@ const TOUTES: ReadonlyMap<string, Question> = new Map(
   [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2].map((q) => [q.id, q]),
 );
 
-function Question({ q, valeur, libelle }: { q: Question; valeur: string; libelle?: string }) {
+function Question({
+  q,
+  valeur,
+  libelle,
+}: {
+  q: Question;
+  valeur: string;
+  libelle?: string | undefined;
+}) {
   const note = q.obligatoire || q.id === "secteurs_choix" ? T.necessaire : T.facultatif;
   const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
