@@ -112,15 +112,15 @@ export function messagePhotosNonSupprimees(n: number): string {
  * l'état local est perdu : le message du refus disparaissait avec lui (premier clic « sans effet »).
  * On le garde ici, le temps du remontage, et le formulaire neuf le reprend une seule fois.
  */
-const refusEnAttente = new Map<string, string>();
+let refusEnAttente: { id: string; message: string } | null = null;
 function garderRefus(id: string | undefined, message: string): void {
-  if (id) refusEnAttente.set(id, message);
+  if (id) refusEnAttente = { id, message };
 }
 function reprendreRefus(id: string | undefined): string | null {
-  if (!id) return null;
-  const m = refusEnAttente.get(id) ?? null;
-  refusEnAttente.delete(id);
-  return m;
+  const r = refusEnAttente;
+  if (!id || r === null || r.id !== id) return null;
+  refusEnAttente = null;
+  return r.message;
 }
 
 export function CollaborateurForm({
