@@ -6,11 +6,20 @@
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
 import { seDeconnecterAction } from "./actions-deconnexion";
 import { icone } from "./Coquille";
 import { estConsole, lienOnglet, type ContexteEspace } from "./_vues/contexte";
-import { ONGLETS, TEXTES_ESPACE, type Onglet } from "./textes-espace";
+import {
+  MENU_COURT,
+  MENU_LONG,
+  ONGLETS,
+  SOUS_ONGLETS,
+  TEXTES_ESPACE,
+  type Onglet,
+  type OngletMenu,
+} from "./textes-espace";
 
 /** Les tracés SVG de chaque onglet (24 × 24). */
 const ICONES: Record<Onglet, string> = {
@@ -56,6 +65,15 @@ function chemins(base: string, contexte?: ContexteEspace): Record<Onglet, string
  */
 export function ongletsVisibles(): Onglet[] {
   const commissions = mesCommissionsActive();
+  if (menuSimplifie()) {
+    // Cinq entrées au plus : « Mes supports » seulement si la carte ou les fiches sont allumées,
+    // « Mes commissions » suit son interrupteur, « Mon compte » (l'adresse /documents) est toujours là.
+    const menu: Onglet[] = ["accueil", "entreprises"];
+    if (carteVisiteActive() || supportsFichesActifs()) menu.push("supports");
+    if (commissions) menu.push("commissions");
+    menu.push("documents");
+    return menu;
+  }
   const onglets: Onglet[] = ["accueil", "entreprises", "mapage"];
   if (commissions) onglets.push("commissions", "stats");
   if (challengesEspaceActifs()) onglets.push("challenge");
@@ -66,8 +84,30 @@ export function ongletsVisibles(): Onglet[] {
   return onglets;
 }
 
+/**
+ * Le menu à cinq entrées est derrière l'interrupteur des fiches : ÉTEINT, l'espace reste tel qu'il était.
+ */
+export function menuSimplifie(): boolean {
+  return supportsFichesActifs();
+}
+
+/** L'entrée du menu simplifié qui porte une page : factures et stats sont sous « Mes commissions », etc. */
+export function entreeDuMenu(actif: Onglet): OngletMenu {
+  if (actif === "stats" || actif === "factures") return "commissions";
+  if (actif === "mapage" || actif === "aide" || actif === "challenge") return "documents";
+  return actif;
+}
+
+function libelleMenu(o: Onglet, court: boolean): string {
+  if (!menuSimplifie()) return ONGLETS[o];
+  return (court ? MENU_COURT : MENU_LONG)[o as OngletMenu] ?? ONGLETS[o];
+}
+
 /** La marque, avec le « · » dans le terracotta lisible sur le fond mocha. */
 function Marque() {
+  if (menuSimplifie()) {
+    return <p className="text-[17px] font-bold">{TEXTES_ESPACE.marqueCom}</p>;
+  }
   const [avant = "", apres = ""] = TEXTES_ESPACE.marque.split("·");
   return (
     <p className="text-[18px] font-bold tracking-[0.08em] uppercase">
@@ -76,6 +116,21 @@ function Marque() {
       {apres}
     </p>
   );
+}
+
+/** Les liens sous le titre, dans le menu simplifié : les pages qui n'ont plus d'entrée de menu. */
+function sousOngletsDe(
+  entree: OngletMenu,
+  lien: (o: Onglet) => string | null,
+): { cle: Onglet; libelle: string; href: string | null }[] {
+  if (entree !== "commissions" && entree !== "documents") return [];
+  const table: Partial<Record<Onglet, string>> = SOUS_ONGLETS[entree];
+  const sortie: { cle: Onglet; libelle: string; href: string | null }[] = [];
+  for (const cle of Object.keys(table) as Onglet[]) {
+    if (cle === "challenge" && !challengesEspaceActifs()) continue;
+    sortie.push({ cle, libelle: table[cle] ?? ONGLETS[cle], href: lien(cle) });
+  }
+  return sortie;
 }
 
 /** Un lien de la colonne d'ordinateur. */
@@ -88,11 +143,12 @@ function LienAside({
   actif: boolean;
   href: string | null;
 }) {
+  const libelle = libelleMenu(onglet, false);
   if (href === null) {
     return (
       <span className="text-mocha-fg-muted flex min-h-[48px] items-center gap-3 rounded-xl px-3 text-[16px] font-semibold opacity-60">
         {icone(ICONES[onglet], "h-6 w-6")}
-        <span>{ONGLETS[onglet]}</span>
+        <span>{libelle}</span>
       </span>
     );
   }
@@ -105,7 +161,7 @@ function LienAside({
       }`}
     >
       {icone(ICONES[onglet], "h-6 w-6")}
-      <span>{ONGLETS[onglet]}</span>
+      <span>{libelle}</span>
     </a>
   );
 }
@@ -128,11 +184,16 @@ function LienOnglet({
   actif: boolean;
   href: string | null;
 }) {
+  const libelle = libelleMenu(onglet, true);
+  // Menu simplifié : 13 px dès 360 px, 12 px en dessous (quatre cases, jamais d'icône seule).
+  const taille = menuSimplifie() ? "text-[12px] min-[360px]:text-[13px]" : "text-[11px]";
   if (href === null) {
     return (
-      <span className="text-mocha-fg-muted flex flex-col items-center justify-center gap-1 text-[11px] opacity-60 max-[359px]:gap-0.5">
+      <span
+        className={`text-mocha-fg-muted flex flex-col items-center justify-center gap-1 ${taille} opacity-60 max-[359px]:gap-0.5`}
+      >
         {icone(ICONES[onglet], "h-6 w-6")}
-        <span>{ONGLETS[onglet]}</span>
+        <span>{libelle}</span>
       </span>
     );
   }
@@ -140,12 +201,12 @@ function LienOnglet({
     <a
       href={href}
       aria-current={actif ? "page" : undefined}
-      className={`flex flex-col items-center justify-center gap-1 text-[11px] max-[359px]:gap-0.5 ${
+      className={`flex flex-col items-center justify-center gap-1 ${taille} max-[359px]:gap-0.5 ${
         actif ? "text-terracotta-on-mocha" : "text-mocha-fg-muted"
       }`}
     >
       {icone(ICONES[onglet], "h-6 w-6")}
-      <span>{ONGLETS[onglet]}</span>
+      <span>{libelle}</span>
     </a>
   );
 }
@@ -209,9 +270,15 @@ export function EspaceCadre(p: {
   const visibles = ongletsVisibles();
   // Les onglets du bas : tout sauf factures, aide, « Ma page » et « Supports » (six au plus, toujours ;
   // « Supports » vit dans la colonne d'ordinateur et se rejoint depuis « Documents » sur téléphone).
-  const dansLeBas = visibles.filter(
-    (o) => o !== "factures" && o !== "aide" && o !== "mapage" && o !== "supports",
-  );
+  const simplifie = menuSimplifie();
+  const dansLeBas = simplifie
+    ? visibles.filter((o) => o !== "documents")
+    : visibles.filter(
+        (o) => o !== "factures" && o !== "aide" && o !== "mapage" && o !== "supports",
+      );
+  const entree = entreeDuMenu(actif);
+  const actifMenu = simplifie ? entree : actif;
+  const sousOnglets = simplifie ? sousOngletsDe(entree, lien) : [];
   const DEUX_RANGEES = dansLeBas.length >= 5 ? DEUX_RANGEES_CLASSES : "";
   const initiale = prenom.trim().charAt(0).toUpperCase() || "·";
 
@@ -238,7 +305,12 @@ export function EspaceCadre(p: {
         <Marque />
         <nav aria-label={TEXTES_ESPACE.menu} className="mt-8 flex flex-col gap-1">
           {visibles.map((onglet) => (
-            <LienAside key={onglet} onglet={onglet} actif={onglet === actif} href={lien(onglet)} />
+            <LienAside
+              key={onglet}
+              onglet={onglet}
+              actif={onglet === actifMenu}
+              href={lien(onglet)}
+            />
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-3 pt-6">
@@ -265,7 +337,16 @@ export function EspaceCadre(p: {
       >
         <Marque />
         <div className="flex items-center gap-1 max-[359px]:gap-0">
-          {visibles.includes("factures") && lien("factures") !== null ? (
+          {simplifie && lien("documents") !== null ? (
+            <a
+              href={lien("documents") ?? undefined}
+              aria-current={entree === "documents" ? "page" : undefined}
+              className="flex min-h-[44px] items-center px-2 text-[15px] font-semibold underline-offset-4 aria-[current=page]:underline"
+            >
+              {MENU_COURT.documents}
+            </a>
+          ) : null}
+          {simplifie ? null : visibles.includes("factures") && lien("factures") !== null ? (
             <a
               href={lien("factures") ?? undefined}
               aria-label={ONGLETS.factures}
@@ -274,7 +355,7 @@ export function EspaceCadre(p: {
               {icone(ICONES.factures, "h-6 w-6")}
             </a>
           ) : null}
-          {lien("mapage") !== null ? (
+          {!simplifie && lien("mapage") !== null ? (
             <a
               href={lien("mapage") ?? undefined}
               aria-label={ONGLETS.mapage}
@@ -283,7 +364,7 @@ export function EspaceCadre(p: {
               {icone(ICONES.mapage, "h-6 w-6")}
             </a>
           ) : null}
-          {lien("aide") !== null ? (
+          {!simplifie && lien("aide") !== null ? (
             <a
               href={lien("aide") ?? undefined}
               aria-label={ONGLETS.aide}
@@ -300,7 +381,38 @@ export function EspaceCadre(p: {
         id="contenu"
         className="mx-auto w-full max-w-5xl px-4 pt-5 pb-28 min-[900px]:px-10 min-[900px]:pb-12"
       >
-        <h1 className="font-serif text-[28px] leading-tight font-medium">{titre}</h1>
+        <h1
+          className={
+            simplifie
+              ? "font-serif text-[36px] leading-tight font-medium min-[900px]:text-[44px]"
+              : "font-serif text-[28px] leading-tight font-medium"
+          }
+        >
+          {titre}
+        </h1>
+        {sousOnglets.length > 1 ? (
+          <nav aria-label={SOUS_ONGLETS.titre} className="mt-4 flex flex-wrap gap-2">
+            {sousOnglets.map((o) =>
+              o.href === null ? (
+                <span
+                  key={o.cle}
+                  className="border-border text-fg-soft inline-flex min-h-[48px] items-center rounded-full border px-4 text-[17px] font-semibold"
+                >
+                  {o.libelle}
+                </span>
+              ) : (
+                <a
+                  key={o.cle}
+                  href={o.href}
+                  aria-current={o.cle === actif ? "page" : undefined}
+                  className="border-border text-fg aria-[current=page]:bg-terracotta inline-flex min-h-[48px] items-center rounded-full border px-4 text-[17px] font-semibold aria-[current=page]:border-transparent aria-[current=page]:text-white"
+                >
+                  {o.libelle}
+                </a>
+              ),
+            )}
+          </nav>
+        ) : null}
         {children}
       </main>
 
@@ -314,7 +426,12 @@ export function EspaceCadre(p: {
         }
       >
         {dansLeBas.map((onglet) => (
-          <LienOnglet key={onglet} onglet={onglet} actif={onglet === actif} href={lien(onglet)} />
+          <LienOnglet
+            key={onglet}
+            onglet={onglet}
+            actif={onglet === actifMenu}
+            href={lien(onglet)}
+          />
         ))}
       </nav>
     </div>

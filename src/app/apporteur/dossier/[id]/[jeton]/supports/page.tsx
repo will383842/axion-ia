@@ -14,18 +14,21 @@ import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-don
 import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 
 import { Coquille, EcranEtat } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
+import { VueMesSupports } from "../_vues/VueMesSupports";
+import { MES_SUPPORTS } from "../_vues/textes-mes-supports";
 import { VueSupports } from "../_vues/VueSupports";
 import { SUPPORTS_BIENTOT, SUPPORTS_RESERVE } from "../_vues/textes-supports";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes supports — Axion-IA" },
+  title: { absolute: "Mes supports — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -37,8 +40,10 @@ interface PageProps {
 
 export default async function MesSupportsPage({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
+  // Fiches allumées : la page devient « Mes supports » en trois familles ; éteintes : la carte seule, comme avant.
+  const fiches = supportsFichesActifs();
   const dossier =
-    !carteVisiteActive() || id.toLowerCase() === ID_DOSSIER_EXEMPLE
+    !(carteVisiteActive() || fiches) || id.toLowerCase() === ID_DOSSIER_EXEMPLE
       ? null
       : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
@@ -53,7 +58,7 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const code = await assurerCodeCarte(dossier.id).catch(() => null);
+  const code = carteVisiteActive() ? await assurerCodeCarte(dossier.id).catch(() => null) : null;
   const cadre = (titre: string, enfants: React.ReactNode) => (
     <EspaceCadre
       actif="supports"
@@ -66,6 +71,25 @@ export default async function MesSupportsPage({ params, searchParams }: PageProp
       {enfants}
     </EspaceCadre>
   );
+  if (fiches) {
+    const brut = (await searchParams).q;
+    const q = (Array.isArray(brut) ? brut[0] : brut) ?? "";
+    const contexteCarte = code ? await lireContexteCarte(dossier.id) : null;
+    const demande = (await searchParams).accord;
+    const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
+    const ctx = { mode: "apporteur", id: dossier.id, jeton, base } as const;
+    const carte =
+      code && contexteCarte
+        ? await VueSupports({
+            ctx,
+            identite: identiteCarteDe(dossier),
+            code,
+            contexteCarte,
+            accord: contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage,
+          })
+        : null;
+    return cadre(MES_SUPPORTS.titre, <VueMesSupports ctx={ctx} q={q.slice(0, 80)} carte={carte} />);
+  }
   if (!code) {
     return cadre(
       SUPPORTS_BIENTOT.titre,
