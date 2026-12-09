@@ -1,4 +1,5 @@
 import { cheminsPublicsFiche } from "./chemins-publics";
+import { cheminsHubDuMembre } from "./hubs-type-lecture";
 
 /**
  * Invalidation d'une fiche depuis le worker : `revalidatePath` n'y a pas de contexte de requête,
@@ -20,7 +21,9 @@ export async function revaliderFicheDepuisLeWorker(
     const res = await fetch(`${base.replace(/\/$/, "")}/api/internal/revalidate`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Revalidate-Secret": secret },
-      body: JSON.stringify({ paths: cheminsPublicsFiche(slug, extras) }),
+      body: JSON.stringify({
+        paths: cheminsPublicsFiche(slug, [...(await cheminsHubDuMembre(slug)), ...extras]),
+      }),
       signal: controle.signal,
     });
     if (!res.ok) journaliser(`http_${res.status}`);

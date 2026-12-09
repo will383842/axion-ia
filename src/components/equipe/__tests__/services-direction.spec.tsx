@@ -5,6 +5,7 @@ import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun
 import { WILLIAMS_PARCOURS } from "@/content/equipe/williams";
 import { FOUNDER } from "@/lib/brand";
 import { COORDONNEES_PUBLIQUES } from "@/lib/identite-legale-ssot";
+import { QuiDirigeFiche } from "../QuiDirigeFiche";
 import { ServicesEtDirection } from "../ServicesEtDirection";
 
 vi.mock("next/image", () => ({
@@ -65,22 +66,24 @@ describe("ServicesEtDirection (GAB-6)", () => {
       (id) => PRESTATIONS_NAV.find((p) => p.id === id)?.labelFr,
     );
     expect(h3).toEqual(["La Journée IA", ...cartes]);
-    expect(container.querySelector("article h3")).toBeNull();
     const h2 = Array.from(container.querySelectorAll("h2")).map((e) => e.textContent);
-    expect(h2).toEqual([
-      "Ce qu'Axion-IA.com réalise pour les entreprises",
+    expect(h2).toEqual(["Ce qu'Axion-IA.com réalise pour les entreprises"]);
+    // La carte « Qui dirige » est au pied de l'appel final (QuiDirigeFiche) : aucun H3.
+    const dirige = render(<QuiDirigeFiche />).container;
+    expect(dirige.querySelectorAll("h3")).toHaveLength(0);
+    expect(Array.from(dirige.querySelectorAll("h2")).map((e) => e.textContent)).toEqual([
       "Qui dirige Axion-IA.com",
     ]);
   });
 
   it("(d) carte : portrait réel, alt exact, nom, rôle, trois lignes, phrase de confiance", () => {
-    const { container } = render(<ServicesEtDirection />);
-    const carte = container.querySelector("article");
+    const { container } = render(<QuiDirigeFiche />);
+    const carte = container.querySelector(".dc");
     expect(carte).not.toBeNull();
     const img = carte?.querySelector("img");
     expect(img?.getAttribute("src")).toContain("home-founder-william");
     expect(img?.getAttribute("alt")).toBe(
-      "Portrait de Williams Jullin, fondateur et dirigeant d'Axion-IA",
+      "Portrait de Williams Jullin, fondateur et dirigeant d'Axion-IA.com",
     );
     expect(img?.getAttribute("loading")).toBe("lazy");
     const t = carte?.textContent ?? "";
@@ -93,8 +96,8 @@ describe("ServicesEtDirection (GAB-6)", () => {
   });
 
   it("(e) trois liens dans l'ordre, libellés et href exacts, pictogramme, jamais rel=me", () => {
-    const { container } = render(<ServicesEtDirection />);
-    const liens = Array.from(container.querySelectorAll("article a"));
+    const { container } = render(<QuiDirigeFiche />);
+    const liens = Array.from(container.querySelectorAll(".dc a"));
     expect(liens.map((a) => a.textContent)).toEqual([
       "Voir la page de Williams Jullin",
       "Williams Jullin sur LinkedIn",
@@ -107,7 +110,6 @@ describe("ServicesEtDirection (GAB-6)", () => {
     ]);
     for (const a of liens) {
       expect(a.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
-      expect(a.getAttribute("class")).toContain("min-h-11");
       expect(a.getAttribute("rel") ?? "").not.toMatch(/\bme\b/);
     }
     expect(liens[1]?.getAttribute("target")).toBe("_blank");

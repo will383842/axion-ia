@@ -56,6 +56,9 @@ export const PAYLOAD_EXEMPLE: Readonly<Record<string, unknown>> = {
   calendlyUrl: "https://exemple.invalid/lien-de-demonstration",
   cancelUrl: "https://exemple.invalid/lien-de-demonstration",
   demandeId: "demo-demande-0000",
+  // `apporteur-apres-echange` : le bouton « recevoir mon contrat » et les pièces d'un premier envoi.
+  demandeUrl: "https://exemple.invalid/lien-de-demonstration",
+  piecesJointes: ["rejoindre-le-reseau", "fiche-commissions", "fiche-loi-ia", "affiche-challenge"],
   dossierUrl: "https://exemple.invalid/lien-de-demonstration",
   downloadToken: "jeton-de-demonstration",
   etape: "j2",
@@ -350,6 +353,10 @@ export const VARIANTES_EXEMPLE: Readonly<
     "rappel-1": { variante: "invitation", rappel: 1 },
     "rappel-2": { variante: "invitation", rappel: 2 },
     "accord-v2": { variante: "accord_v2" },
+  },
+  "apporteur-apres-echange": {
+    "rappel-1": { rappel: 1 },
+    "rappel-2": { rappel: 2 },
   },
   "apporteur-invitation-relance": {
     j7: { etape: "j7" },

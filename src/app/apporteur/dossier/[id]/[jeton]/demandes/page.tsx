@@ -8,7 +8,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -45,7 +45,7 @@ export default async function DemandesPage({
       </Coquille>
     );
   }
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   if (!(await fenetreRappelAllumee())) notFound();
 

@@ -1,0 +1,83 @@
+# PLAN — E-mail « après notre échange » (chantier 4) — concepteur Opus, 08/12/2026
+
+Code lu sur origin/main fb5945ae0. Textes des fiches : `TEXTES-FICHES-REJOINDRE.md` (même dossier).
+
+## Décisions produit (08/12, ne pas redemander)
+
+- Envoi À LA MAIN depuis la fiche du candidat, quel que soit le statut. Si le gérant envoie directement le contrat, il n'envoie pas cet e-mail (deux circuits distincts).
+- Bouton : « Je souhaite devenir apporteur d'affaires – recevoir mon contrat ».
+- Pièces jointes : affiche des challenges du mois + fiches « Rejoindre » (UN PDF de 3 pages : « Devenir apporteur d'affaires » puis « Comment ça se passe », reco du rédacteur) + **fiche des commissions** + **fiche Loi IA** (du kit). PAS le livret ni le guide de démarrage (ils partent avec le contrat). `ANNEXES_APRES_ECHANGE = [fiche commissions, fiche Loi IA]` (ids réels de `DOCUMENTS_ANNEXES`).
+- Relances J+3 et J+5 SANS pièces jointes ; elles partent même si la fiche est « non retenu »/« sans suite » ; arrêt si archivé APRÈS l'envoi, contrat demandé/envoyé/signé, corbeille, rebond, opposition, interdit, effacé. Pas d'e-mail d'accusé après le clic (la page suffit).
+- le gérant relit les textes des fiches avant mise en ligne.
+
+## Contraintes trouvées dans le code
+
+- Circuit contrat inchangé : `BoutonContratLigne.tsx` → `ouvrirDossierEtEnvoyerLienAction` (`features/admin-rendezvous/issue-apporteur-actions.ts` l.578) → `envoyerLien`. Aperçu `apercu-contrat-apporteur.ts` l.95-115.
+- Kit : `features/apporteurs-reseau/documents-joints.ts` (`DOCUMENTS_ANNEXES`, PDF R2 privés). Worker n'accepte que des clés R2 (`server/email/pieces-jointes.ts` l.62), `facultative: true` toléré, total ≤ 8 Mo (`TAILLE_MAX_PIECES_OCTETS`) → déposer les PDF fabriqués sur R2 (`uploadToR2`, `lib/r2-storage.ts` l.111) avant l'envoi.
+- Affiche challenge : `rendreAffichePdf(modeleAffiche(vue))` (`challenge-affiche-pdf.tsx`), `nomFichierAffiche`, challenge en cours `lireEncartChallenge(jourParis)` (`challenge-donnees.ts` l.76), filtres de `lireChallengeDuMois` l.164 (`challengesEspaceActifs()`, `formulesInterdites`).
+- Liens signés : `lib/security/lien-signe.ts` (`fabriqueLienSigne`), modèle `jeton-changement-iban.ts`. Règle : la page GET n'écrit RIEN, le bouton POSTe (`app/apporteur/dossier/compte/[demande]/[signature]/page.tsx` + `actions.ts` + `FormulaireLien`). `/apporteur/dossier/...` hors proxy, noindex, no-store (`app/apporteur/layout.tsx`).
+- Alertes : `AlerteSysteme` via `creerOuDedup` (`server/qualiopi/alertes/alertes-service.ts`, ex. `envoi-argent.ts` l.83) ; code déclaré dans `server/qualiopi/alertes/catalogue.ts` (ex. `apporteur_changement_iban_confirme` l.1869) ; `SEGMENT_PAR_CIBLE` (`lien-cible.ts`) ; e-mail interne `alerteInterne` (`features/apporteurs-reseau/alerte-interne.ts`).
+- Onglets : `lib/commercial-application/etape-suivi-apporteur.ts` (`etapeDuSuivi`), `onglets-candidats-apporteurs.ts` (`ongletDeLEtape`, `rangUrgence`, `prochaineAction`) ; « Contrat à envoyer » = `retenu`/`retenu-sans-contrat`, rang 1.
+- Rappels : modèle `etapeRappelsDossier` (`features/apporteurs-reseau/passage-quotidien.ts` l.2359, `rappelDossierAEnvoyer` l.204, `dejaEnvoye(jobId)`). #3336 et « À appeler » touchent aussi ce fichier.
+- Historique fiche : `features/admin-emails/emails-de-la-personne.ts` l.196 (lit `email_logs` par adresse).
+- Opposition : `verdictAvantEnvoi(..., {sollicitation:true})` + `GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION` (`server/email/verdict-envoi.ts` l.91). Interdits : `lireInterdiction(email)` (`server/calendly/emails-bloques.ts` l.57).
+- Textes interdits : `features/apporteurs-reseau/challenge-textes-interdits.ts` (test obligatoire sur tous nos textes).
+- Deux conteneurs (AGENTS.md l.303) : aucune énumération/forme de job modifiée, PAS de migration.
+- Fiche candidat : `app/[locale]/(admin)/[adminPrefix]/submissions/_v2/SubmissionDetailContent.tsx` l.263-278 (carte `GestesApporteur`). « À appeler » insère `AppelsRelanceApporteur` après `RendezVousApporteur` : ne pas toucher cette ligne.
+
+## Solution
+
+- Donnée : `Submission.details.contratDemande = { le: ISO }` (relu dans la transaction). Pas de migration.
+- Gabarit unique `apporteur-apres-echange`, variante `rappel: 1|2`, via `enqueueEmail`, `entityType "Submission"`.
+- PDF fabriqués à l'envoi, déposés sur R2 à `documents-apporteurs/generes/<nom>-<sha256 12>.pdf` (pas de redépôt si présent), tous `facultative`.
+- Lien signé : domaine `apporteur-demande-contrat` v1, charge `<submissionId>`, échéance 60 j ; page `/apporteur/dossier/demande-contrat/<id>/<signature>` ; GET = bouton, POST = enregistre, idempotent.
+- Alerte : code `apporteur_contrat_demande`, cible `CandidatApporteur` → `contacts/commercial/<id>`, + `alerteInterne` jobId `apporteur-contrat-demande-<id>`.
+- Rappels : étape `relances-apres-echange` du passage quotidien (pas de jobs différés), décision = fonction pure.
+- Liste : étape `contrat-demande` (l'emporte sur toute décision et « sans suite », pas sur un dossier ouvert) → onglet « Contrat à envoyer », rang 1 ; geste = « Envoyer le contrat » habituel.
+
+## PR 1 `feat/apporteurs-email-apres-echange`
+
+- **É1 Gabarit** `src/lib/email/templates/apporteur-apres-echange.tsx` (modèle `apporteur-issue-echange.tsx` l.305-376 : `EmailLayout famille="B"`, `signature="fondateur-court"`, `sansReseauxSociaux`, `cta` + `ctaSecret: true`, `MotPersonnel`). Charge : `contactName`, `demandeUrl`, `rappel?`, `motPersonnel?`, `piecesJointes?: string[]`. Sans URL valide : pas de bouton. Enregistrer partout où `apporteur-invitation-relance` l'est (`templates/index.tsx`, `server/queue/types.ts` EmailJobName, `server/email/apercu/catalogue.ts` source `features/commercial-application/apres-echange.ts`, `payloads-exemple.ts`, `GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION`). PAS dans `EMAILS_A_VALIDER_PAR_DEFAUT`. Test `__tests__/apporteur-apres-echange.spec.tsx` (3 variantes, objets distincts, libellé exact du bouton, `formulesInterdites == []`, « Axion-IA.com », pas « Grenoble », pas de bouton sans URL, phrase des pièces = pièces réellement jointes).
+- **É2 Lien signé** `src/features/commercial-application/jeton-demande-contrat.ts` (`fabriqueLienSigne({domaine:"apporteur-demande-contrat", version:1, cle:"axion-apporteur-demande-contrat"})`), `lienDemandeContrat(submissionId, maintenant)` (+60 j, `null` sans secret), `signatureDemandeValide`. Tests aller-retour, falsification, échéance, autre id, `null` sans `AUTH_SECRET` en prod.
+- **É3 Fiches PDF** `src/features/apporteurs-reseau/fiches-rejoindre-textes.ts` (texte mot pour mot de `TEXTES-FICHES-REJOINDRE.md`, montants depuis les constantes : `PALIERS_FORMATION`, `TAUX_BPS` (`regles.ts`), commission Journée IA (`journee-ia-grille.ts`), jamais en dur) ; `fiches-rejoindre-pdf.tsx` calqué sur `challenge-affiche-pdf.tsx` (`COULEURS_MARQUE`, Fraunces/Manrope via `registre-pdf`, A4) → UN PDF de 3 pages `Axion-IA.com-Rejoindre-le-reseau.pdf`. Ne citer « Ma page » / page web que si en ligne en prod (sinon bloc retiré). Route d'aperçu admin `app/[locale]/(admin)/[adminPrefix]/apporteurs/fiches-rejoindre/pdf/route.ts` (`gardePage("consultation")`, `reponsePdf`). Test : formules interdites, « Axion-IA.com », pas « Grenoble »/« Aucun gain garanti »/« ! », montants = constantes, PDF `%PDF` < 1 Mo.
+- **É4 Moteur** `src/features/commercial-application/apres-echange.ts` : `preparerApresEchange({submissionId, motPersonnel?, pourEnvoi})` refuse : fiche absente/corbeille/effacée ; pas apporteur (`estApporteur`) ; archivée (« Fiche archivée : désarchivez-la d'abord… ») ; dossier `ApporteurReseau` existant (par submissionId ou emailHash : « Le contrat est déjà parti ou le dossier est ouvert : rien à envoyer. ») ; `contratDemande` présent ; déjà envoyé/en file/en validation (« Déjà envoyé le JJ/MM », modèle `dernierEnvoiIssue` de `issue-apporteur-envoi.ts`, personne via `lignesDeLaPersonne`) ; opposition ; interdit. Avertissement non bloquant si aucun échange passé. `piecesApresEchange()` ne lève jamais : affiche du challenge (si active et textes OK), PDF Rejoindre, `ANNEXES_APRES_ECHANGE` via `etatDesAnnexes()` (ids présents seulement). Aperçu ne dépose rien. `envoyerApresEchange` → `enqueueEmail("apporteur-apres-echange", …)` jobId `apporteur-apres-echange-<empreinte sans « : »>` ; rend `envoye | en-validation | retenu | file-indisponible`. `activityLog apporteur.apres_echange_envoye` sans donnée perso.
+- **É5 Actions** `apres-echange-actions.ts` (`"use server"`) : `apercuApresEchangeAction`, `envoyerApresEchangeAction` ; droits `peutEngager(role,"contresigner")`, `protegerAction`, zod (uuid, `MOT_PERSONNEL_MAX`), `revalidatePath`. Tests : refus, droits, idempotence, pièce absente → e-mail part, journal sans donnée perso.
+- **É6 Console** `src/components/admin/contacts/ApresEchangeApporteur.tsx` (serveur : « Envoyé le JJ/MM », « Rappel J+3 envoyé le… », « Contrat demandé le JJ/MM à HH h MM ») + `BoutonApresEchange.tsx` (dialogue chargé par `import()` : aperçu exact, « Mot personnel (facultatif) », « Confirmer l'envoi »). Inséré DANS la carte `GestesApporteur` (l.273-278). Visible si `estContactApporteur` et `peutEnvoyerContrat`. `pnpm bundle:check` avant/après (dépassement → STOP, demander à le gérant).
+- **É7 Page publique** cœur `src/features/commercial-application/demande-contrat.ts` `enregistrerDemandeContrat` : signature invalide/expirée/corbeille → `{ok:false}` neutre ; dossier existant → `deja-en-route` sans alerte ; sinon transaction (relire details ; `deja` si présent ; écrire `contratDemande`) ; `activityLog apporteur.contrat_demande` ; `creerOuDedup({code:"apporteur_contrat_demande", niveau:"important", titre:"Un candidat demande son contrat", message:"Contrat demandé par le bouton de l'e-mail « après l'échange ». Envoyez-le depuis Candidats apporteurs › Contrat à envoyer.", cibleType:"CandidatApporteur", cibleId})` ; `alerteInterne`. Catalogue + `SEGMENT_PAR_CIBLE.CandidatApporteur = "contacts/commercial"`. Page `src/app/apporteur/dossier/demande-contrat/[fiche]/[signature]/page.tsx` + `actions.ts` (réutilise `FormulaireLien`, `Coquille`, `EcranEtat` ; force-dynamic, noindex, no-referrer ; limite de débit comme `retrouver/actions.ts`). Vérifier le matcher de `src/proxy.ts`. Tests cœur, page (GET n'écrit rien), catalogue.
+- **É8 Rappels** fonction pure `src/lib/commercial-application/relance-apres-echange.ts` (`rappelDu` : rien avant J+3, 1 sur [J+3, J+5[, 2 sur [J+5, J+10[, rien après ; si J+3 raté et J+5 atteint, seul le 2) ; `motifSansRelance` (contrat-demande, dossier, corbeille, archive postérieur à l'envoi, rebond, oppose, interdit, efface — PAS sans-suite/non retenu, décision produit) ; préfixe `apporteur-apres-echange-rappel-`, clé `<préfixe><empreinte>-<idEmailLogOrigine>-j3|j5`. Module worker `src/features/commercial-application/relances-apres-echange.ts` (pas de `server-only`, n'importe ni `contrat-envoye-le.ts` ni `etape-apporteur-liste.ts`) ; enfile SANS pièces jointes. Étape `relances-apres-echange` ajoutée AVANT `["rappels-dossier", …]` dans `passer()` (`passage-quotidien.ts` l.517) via `await import`. Tests bornes, motifs, un rappel par étape, horloge jamais relancée.
+- **É9** prisma:generate, typecheck, lint, vitest ciblé, bundle:check ; relecture Opus après CI verte (lien public + details).
+
+## PR 2 `feat/apporteurs-contrat-demande-liste`
+
+- **É10** `etape-suivi-apporteur.ts` : `contratDemandeLe?`, étape `{type:"contrat-demande", le}` juste après le switch du dossier, avant `decision` ; libellé « Contrat demandé le JJ/MM », ton warning.
+- **É11** `onglets-candidats-apporteurs.ts` : → `"contrat-a-envoyer"`, `dateUtile` « Contrat demandé », `prochaineAction` « Envoyer le contrat » ; compléter tous les switch (`git grep -n 'case "retenu-sans-contrat"'` : `prochaine-etape-apporteur.ts`, `etape-en-un-mot.ts`, `BandeauProchaineEtape`, `LigneCandidat`). Ne pas renuméroter `rangUrgence`.
+- **É12** `liste-apporteurs-par-etape.ts` : lire `details.contratDemande.le` (toutes les lignes de l'empreinte).
+- **É13** Historique : `EmailsEnvoyesDeLaFiche` prop `evenements?` ; événement « Contrat demandé par le candidat (bouton de l'e-mail) ».
+- **É14** Tests liste/onglets/compteur/historique. **É15** relecteur Sonnet.
+- PR 1 et PR 2 fusionnées AVANT la même mise en ligne.
+
+## Ordre
+
+#3336 d'abord (passage-quotidien.ts) → PR 1 (rebase) → PR 2 (après PR 2 « À appeler » si commencée, sinon avant ; annoncer au journal).
+
+## Textes (vouvoiement, sans « ! »)
+
+- E-mail : objet « Merci pour notre échange : tout pour la suite, à votre rythme » ; aperçu « Comment ça se passe, votre statut d'apporteur et les challenges du mois, en pièces jointes. » Corps : « Bonjour {prénom}, [mot perso] Merci pour notre échange. J'ai pris plaisir à faire votre connaissance et à vous présenter Axion-IA.com. Comme promis, voici de quoi y voir clair, à tête reposée : • Devenir apporteur d'affaires Axion-IA.com et comment ça se passe • La fiche des commissions • La fiche Loi IA • Les challenges du mois en cours (lignes présentes seulement si la pièce est jointe). Le principe tient en une phrase : vous ne vendez rien, vous recommandez. Nous faisons tout le reste. Si l'aventure vous tente, un clic suffit : vous recevrez votre contrat, à lire et à signer en ligne. [Je souhaite devenir apporteur d'affaires – recevoir mon contrat] Ce clic ne vous engage à rien : vous signerez seulement si le contrat vous convient. »
+- Rappel J+3 : objet « Rappel : votre contrat d'apporteur d'affaires, quand vous le souhaitez » ; « Je reviens vers vous après notre échange. Avez-vous pu parcourir les documents joints à mon premier e-mail ? Si vous souhaitez rejoindre le réseau Axion-IA.com, cliquez ci-dessous : votre contrat vous sera envoyé, à signer en ligne. [bouton] Une question avant de vous décider ? Répondez à cet e-mail, je vous réponds personnellement. »
+- Rappel J+5 : objet « Dernier rappel : votre contrat d'apporteur d'affaires Axion-IA.com » ; « C'est mon dernier message à ce sujet : je ne veux pas encombrer votre boîte. Si vous souhaitez rejoindre le réseau, le bouton ci-dessous fonctionne toujours. Vous recevrez votre contrat, à lire et à signer en ligne. [bouton] Si ce n'est pas le bon moment, aucun souci : notre porte reste ouverte. »
+- Page GET : « Recevoir votre contrat d'apporteur d'affaires » / « Un clic pour nous dire que vous souhaitez rejoindre le réseau Axion-IA.com. Nous vous enverrons votre contrat, à lire et à signer en ligne. » / bouton / « Aucun engagement : vous signerez seulement si le contrat vous convient. » Après clic : « Merci, c'est noté. Votre demande est bien enregistrée. Williams vous envoie votre contrat très prochainement, par e-mail, avec le lien pour le signer en ligne. Une question d'ici là ? Répondez simplement à notre e-mail. » Répété : « Votre demande est déjà enregistrée, merci. Votre contrat arrive très prochainement. » Dossier ouvert : « Votre contrat est déjà en route : utilisez le lien personnel reçu par e-mail. » Lien mort : « Ce lien n'est plus valable. Répondez à notre e-mail : nous vous aidons. »
+
+## Pièges
+
+Conflits (ordre ci-dessus) ; pas de Redeploy du worker seul, contrôle `docker exec <worker> grep -rl "apporteur-apres-echange" /app/src` ; sécurité du lien (GET n'écrit rien, HMAC à échéance, réponse neutre, limite de débit, noindex, aucune donnée perso) ; R2 en panne → pièce omise, e-mail part ; PDF jamais versés au dépôt public ; aucun contrat envoyé automatiquement.
+
+## Vérifications Chrome après mise en ligne
+
+1. Fiche d'un candidat de TEST (adresse produit) : bloc « Après l'échange » visible. 2. Aperçu : texte, libellé, pièces ; PDF via `/apporteurs/fiches-rejoindre/pdf`. 3. Envoi → « envoyé » ; 2e clic « Déjà envoyé le… » ; historique. 4. Boîte de test : pièces s'ouvrent, bouton → page, page n'écrit rien avant clic. 5. Clic → confirmation ; reclic « déjà enregistrée ». 6. Une seule alerte console + un e-mail d'alerte. 7. Liste : « Contrat à envoyer » + tête de « À faire » ; ne PAS cliquer « Envoyer le contrat » hors fiche de test. 8. Fiche de test : contrat envoyé → plus de rappel après-échange. 9. Rappels J+3/J+5 sur une 2e fiche de test (date simulée). 10. Lien falsifié → page neutre, aucune alerte, noindex.
+
+## Écarts relevés par le rédacteur (à traiter)
+
+- Trame d'échange `docs/imprimes/trame-echange-apporteur.html` partie 3 PÉRIMÉE (relevé mensuel, virement 10 j ouvrés, minimum 50 €, « espace d'ici un mois ») ≠ contrat 2.9.
+- Ancienne plaquette `docs/imprimes/devenir-apporteur-d-affaires.html` à ne pas réutiliser.
+- Interrupteur `APPORTEURS_VALIDATION_RDV` à vérifier en prod (règle des 60 jours).
+- « Ma page » v2 éteinte : bloc page web marqué [À CONFIRMER].

@@ -230,7 +230,8 @@ describe("buildAdminNav SSOT", () => {
     // « Pilotage SEO & IA » (même route, déplacée), −1 « Statistiques & SEO » (analytics → 308),
     // −1 « Suivi des positions » (keyword-tracking → 308) : 197 + 1 − 3 = 195.
     // +1 « Adresses interdites » (2026-12-08, sous les réservations Calendly) : 195 + 1 = 196.
-    expect(items.length).toBe(196);
+    // +1 « Cartes de visite apporteurs » (sous-onglet QR, dérivé de `QR_CATEGORIES`) : 196 + 1 = 197.
+    expect(items.length).toBe(197);
   });
 
   it("prefixes all INTERNAL hrefs with /fr/<adminPrefix>", () => {

@@ -14,7 +14,48 @@ export interface LigneInterdiction {
   readonly motifLevee: string | null;
 }
 
-export type ResultatInterdiction = { ok: true; id?: string } | { ok: false; error: string };
+/** Ce qu'a donné l'annulation des rendez-vous à venir demandée avec l'interdiction. */
+export interface ResumeAnnulation {
+  /** Rendez-vous actifs à venir trouvés pour l'adresse. */
+  readonly trouves: number;
+  readonly annules: number;
+  /** Raison de l'échec (sans adresse), ou `null` si tout est passé. */
+  readonly echec: string | null;
+  /** Annulables restants après le plafond par appel. */
+  readonly restants?: number;
+  /** Rendez-vous à plusieurs, non annulés. */
+  readonly partages?: number;
+}
+
+export type ResultatInterdiction =
+  { ok: true; id?: string; annulation?: ResumeAnnulation } | { ok: false; error: string };
+
+/** La phrase affichée après l'interdiction. */
+export function messageAnnulation(a: ResumeAnnulation | undefined): string {
+  if (!a) return "";
+  if (a.echec) {
+    const fait = a.annules > 0 ? `${a.annules} annulé${a.annules > 1 ? "s" : ""}, mais ` : "";
+    return `Rendez-vous à venir : ${fait}impossible d'annuler la suite : ${a.echec}`;
+  }
+  const suite: string[] = [];
+  const restants = a.restants ?? 0;
+  const partages = a.partages ?? 0;
+  if (restants > 0) {
+    suite.push(`${restants} rendez-vous restent à annuler`);
+  }
+  if (partages > 0) {
+    suite.push(
+      `${partages} rendez-vous à plusieurs non annulé${partages > 1 ? "s" : ""} (une autre personne y est invitée)`,
+    );
+  }
+  const fin = suite.length > 0 ? ` ${suite.join(" ; ")}.` : "";
+  if (a.annules === 0) {
+    return suite.length > 0
+      ? `Aucun rendez-vous annulé.${fin}`
+      : "Aucun rendez-vous à venir à annuler.";
+  }
+  return `${a.annules} rendez-vous annulé${a.annules > 1 ? "s" : ""}.${fin}`;
+}
 
 export type ResultatListe =
   | { ok: true; lignes: LigneInterdiction[]; actives: number; levees: number }

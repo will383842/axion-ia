@@ -6,7 +6,13 @@
  */
 import { z } from "zod";
 
-import { TEAM_CATEGORY_SLUGS, estSlugReserve } from "../donnees";
+import { estSlugReserve } from "../donnees";
+
+/**
+ * F2 : catégorie OUVERTE (types créés en console). Ici la FORME seulement ; l'appartenance (liste figée ∪
+ * types actifs en base) est vérifiée par l'action (`categorieEquipeValide`).
+ */
+export const SLUG_CATEGORIE = /^[a-z][a-z0-9_]{1,39}$/;
 
 export const SLUG_COLLABORATEUR = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Note de preuve exigée quand un accord est saisi depuis la console (vérifiée dans l'action). */
@@ -79,7 +85,7 @@ export const slugSchema = z
 
 const ficheBaseSchema = z
   .object({
-    category: z.enum(TEAM_CATEGORY_SLUGS as unknown as [string, ...string[]]),
+    category: z.string().trim().regex(SLUG_CATEGORIE, "Catégorie invalide"),
     firstName: z.string().trim().min(1).max(80).regex(PRENOM, "Prénom seul : un mot, sans chiffre"),
     organizationName: optionnel(160),
     jobTitle: z.string().trim().min(1).max(120).refine(sansHtml, "Pas de HTML"),

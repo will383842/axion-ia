@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import {
   chargerAujourdhui,
+  chargerCalendrierGoogle,
   chargerDecisionsSeo,
   chargerIaBing,
   chargerRequeteProspect,
@@ -93,6 +94,10 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
     ouvert === "equipe" && modele.etat === "actif" ? await chargerMajArticlesAValider() : null;
   const indexation =
     ouvert === "google" && modele.etat === "actif" ? await chargerIndexationSeo() : null;
+  const calendrier =
+    ouvert === "google" && modele.etat === "actif"
+      ? await chargerCalendrierGoogle().catch(() => null)
+      : null;
   // Données de personnes (demandes de contact) : administrateurs seulement, comme l'onglet Prospects.
   const requeteProspect =
     ouvert === "google" &&
@@ -152,6 +157,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      calendrier={calendrier}
       requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
       objectifs={objectifs}

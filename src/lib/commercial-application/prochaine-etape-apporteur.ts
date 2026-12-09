@@ -125,6 +125,17 @@ export function prochaineEtape(
         phrase += " Aucun échange n'est rattaché à cette fiche : rattachez-le d'abord.";
       }
       break;
+    case "contrat-demande":
+      phrase = `Le candidat a demandé son contrat le ${jourMois(etape.le)} : il attend, envoyez-le.`;
+      if (!ctx.peutEngager) {
+        phrase += " Un administrateur doit l'envoyer.";
+      } else if (ctx.aUnEchange) {
+        bouton = { type: "ouvrir-contrat" };
+      } else {
+        phrase += " Aucun échange n'est rattaché à cette fiche : rattachez-le d'abord.";
+        bouton = { type: "ancre", libelle: "Voir l'échange", href: ANCRE_ECHANGE };
+      }
+      break;
     case "retenu":
       phrase =
         "Dossier ouvert, mais le lien du contrat n'est pas parti : envoyez-le depuis le dossier.";

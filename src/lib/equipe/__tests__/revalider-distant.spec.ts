@@ -3,6 +3,12 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("../hubs-type-lecture", () => ({
+  cheminsHubDuMembre: vi.fn(async (slug: string) =>
+    slug === "camille-hub" ? ["/fr/equipe/mise-en-relation"] : [],
+  ),
+}));
+
 import { revaliderFicheDepuisLeWorker } from "../revalider-distant";
 
 const SEPT = [
@@ -39,6 +45,13 @@ describe("revaliderFicheDepuisLeWorker", () => {
     expect(init.method).toBe("POST");
     expect(init.headers["X-Revalidate-Secret"]).toBe("secret-de-test");
     expect(JSON.parse(init.body)).toEqual({ paths: SEPT });
+  });
+
+  it("F2 : le hub du type de la fiche fait partie des chemins purgés par le worker", async () => {
+    fetchMock.mockResolvedValue({ ok: true });
+    await revaliderFicheDepuisLeWorker("camille-hub");
+    const { paths } = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(paths).toContain("/fr/equipe/mise-en-relation");
   });
 
   it("secret absent : false, aucun appel", async () => {

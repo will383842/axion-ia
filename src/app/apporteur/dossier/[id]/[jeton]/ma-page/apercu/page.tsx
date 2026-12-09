@@ -3,12 +3,14 @@
 // fiche absente ou publiée : retour à « Ma page » ou page neutre.
 
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
@@ -18,6 +20,9 @@ import { paletteDe } from "@/lib/equipe/palette";
 import { Coquille, EcranInvalide } from "../../Coquille";
 import { validerApercuAction } from "../actions-v2";
 import { TEXTES_MA_PAGE_V2 as T } from "../textes-v2";
+
+// Les liens `@/i18n/navigation` n'ont besoin que du contexte ; `common` suffit aux composants du gabarit.
+const NAMESPACES_APERCU = ["_", "common"] as const;
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +44,7 @@ export default async function ApercuMaPage({
 }) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (
     !dossier ||
     etatDeLaPage(dossier.statut) !== "signe" ||
@@ -56,6 +61,13 @@ export default async function ApercuMaPage({
   if (!(await maPageV2Active())) redirect(`${base}/ma-page`);
   const apercu = await lireApercu(dossier, base);
   if (!apercu) redirect(`${base}/ma-page`);
+  // Hors `[locale]/` : le proxy ne pose pas la langue ; les composants du gabarit (liens `@/i18n/navigation`)
+  // ont besoin du contexte `next-intl`, sinon « No intl context found » (écran « Un souci est survenu »).
+  // Seuls les espaces de noms utiles (comme `messagesClient()` du layout `[locale]`) : pas tout fr.json (~37 Ko).
+  const tous = (await getMessages({ locale: "fr" })) as Record<string, unknown>;
+  const messages = Object.fromEntries(
+    NAMESPACES_APERCU.filter((ns) => ns in tous).map((ns) => [ns, tous[ns]]),
+  );
 
   return (
     <main className="mx-auto w-full max-w-[1100px] px-4 py-4">
@@ -67,9 +79,11 @@ export default async function ApercuMaPage({
         {T.bandeauApercu}
       </p>
       <div inert className="mt-4" data-apercu-inert>
-        <FicheAvecPalette palette={paletteDe(apercu.categoryAnswers)}>
-          <ProfilCollaborateur fiche={apercu.fiche} contenu={apercu.contenu} indexable={false} />
-        </FicheAvecPalette>
+        <NextIntlClientProvider locale="fr" messages={messages}>
+          <FicheAvecPalette palette={paletteDe(apercu.categoryAnswers)}>
+            <ProfilCollaborateur fiche={apercu.fiche} contenu={apercu.contenu} indexable={false} />
+          </FicheAvecPalette>
+        </NextIntlClientProvider>
       </div>
       <div className="mt-6 flex flex-col items-start gap-3">
         {apercu.statut === "en_apercu" ? (

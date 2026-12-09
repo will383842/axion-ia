@@ -1,0 +1,31 @@
+// Les textes de l'accueil « Que voulez-vous faire ? » (menu simplifié). Phrases courtes, aucun « ! »,
+// « Axion-IA.com » en entier. Un seul endroit : une garde peut les lire sans rendre la page.
+
+export const ACCUEIL = {
+  afaireTitre: "À faire maintenant",
+  avenant: "Un avenant à votre contrat attend votre accord",
+  pieces: "Déposez vos attestations de vigilance",
+  compteBancaire: "Ajoutez votre compte bancaire pour recevoir vos virements",
+  rappel: "Une entreprise vous a demandé un rappel",
+  preavis: (date: string) => `Votre contrat prend fin le ${date}.`,
+  questionTitre: "Que voulez-vous faire ?",
+  declarer: "Déclarer une entreprise",
+  declarerAide: "Quelques champs, environ 2 minutes.",
+  remettre: "Remettre une fiche à un client",
+  remettreAide: "Une page claire à imprimer ou à envoyer.",
+  commander: "Commander mes cartes et fiches",
+  commanderAide: "Vos cartes de visite à votre nom, prêtes pour l'imprimeur.",
+  commissions: "Voir mes commissions",
+  virement: (montant: string, date: string) => `Prochain virement : ${montant} HT, le ${date}`,
+  virementEnVerification: (date: string) => `Prochain virement : en vérification, le ${date}`,
+  aucunVirement: "Aucun virement prévu pour le moment.",
+  jourTitre: "Votre premier jour · 3 minutes",
+  jour1: "1. Lisez votre guide de démarrage (1 minute)",
+  jour2: "2. Choisissez une fiche à remettre à un client",
+  jour3: "3. Déclarez une première entreprise",
+  entreprisesTitre: "Où en sont mes entreprises",
+  entreprisesVide:
+    "Vous n'avez encore déclaré aucune entreprise. Commencez par une que vous connaissez bien.",
+  toutesLesEntreprises: "Voir toutes mes entreprises",
+  prochainRdv: (nom: string, date: string) => `Prochain rendez-vous : ${nom}, le ${date}`,
+} as const;

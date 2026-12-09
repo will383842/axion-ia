@@ -52,6 +52,7 @@ import { isNoindexStubRoute } from "@/lib/seo-noindex-routes";
 import { slugsCasNonConformes } from "@/server/content-gen/quality/controle-cas-io";
 import { listPublishedMembers } from "@/lib/equipe/collaborateurs";
 import { fichesSitemapEquipe } from "@/lib/equipe/hub";
+import { lireHubsIndexables } from "@/lib/equipe/hubs-type-lecture";
 import { SitemapDbIndisponibleError } from "@/lib/seo/sitemap-erreur";
 // Sprint S+4-A 2026-05-18 — glossary extension (60 termes /glossaire/[slug]).
 import {
@@ -85,6 +86,7 @@ import { CLIENT_SECTORS } from "@/content/sectors";
 import { barometreEstPublic } from "@/content/barometre-2027/donnees";
 import { communiqueIndexable } from "@/server/press/indexabilite";
 import { WILLIAMS_REVISION_DATE } from "@/content/equipe/williams";
+import { lastmodPageFondateur } from "@/lib/equipe/fondateur/page-v2";
 import { hubGuidesEstIndexable } from "@/server/content-gen/guides/hub-indexable";
 import { avisPublies } from "@/server/reviews/presence";
 import { WHERE_ARTICLE_DANS_LE_PLAN_BLOG } from "@/lib/seo/indexabilite-article";
@@ -677,6 +679,8 @@ async function construireSitemap(props: {
           await fichesEquipeSitemap(),
           await dateDernierArticleBlog(),
           await avisPublies(),
+          await hubsTypeSitemap(),
+          await lastmodPageFondateur(),
         ),
       );
     case "blog":
@@ -833,6 +837,21 @@ async function fichesEquipeSitemap(): Promise<Array<{ slug: string; lastModified
 }
 
 /**
+ * F2 : hubs par type INDEXABLES (N ≥ 2 fiches indexables). Interrupteur `equipe.hubs_par_type` éteint,
+ * build stub ou base en erreur : `[]`. Un hub `noindex` (N = 1) n'entre jamais au plan.
+ */
+async function hubsTypeSitemap(): Promise<Array<{ hubSlug: string; lastModified: Date | null }>> {
+  try {
+    return (await lireHubsIndexables()).map((h) => ({
+      hubSlug: h.hubSlug,
+      lastModified: h.derniereMaj,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+/**
  * Date du dernier article du blog publié (ou modifié). Sert au `lastmod` de l'accueil du blog
  * (`/fr/blog`) : la liste change à chaque article publié, et Google se sert du lastmod pour
  * décider de revenir (Search Console 28/11/2026 : pas de retour sur /fr/blog depuis le 11/09).
@@ -867,6 +886,8 @@ function buildPagesSitemap(
   fichesEquipe: ReadonlyArray<{ slug: string; lastModified: Date }> = [],
   dernierArticleBlog: Date | null = null,
   avisAffiches = true,
+  hubsType: ReadonlyArray<{ hubSlug: string; lastModified: Date | null }> = [],
+  lastmodFondateur: Date = new Date(WILLIAMS_REVISION_DATE),
 ): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   for (const key of Object.keys(routing.pathnames) as PathnameKey[]) {
@@ -946,7 +967,8 @@ function buildPagesSitemap(
     url: `${SITE_URL}/fr/equipe/williams`,
     // Date de révision éditoriale (celle de la fiche et du JSON-LD), pas « maintenant » : un
     // `lastModified` qui avance à chaque génération n'est plus un signal de fraîcheur.
-    lastModified: new Date(WILLIAMS_REVISION_DATE),
+    // F1 allumé : la date de la page v8 (= `dateModified` = date visible) ; éteint : inchangé.
+    lastModified: lastmodFondateur,
     changeFrequency: "monthly",
     priority: 0.8,
   });
@@ -960,6 +982,15 @@ function buildPagesSitemap(
       lastModified: f.lastModified,
       changeFrequency: "monthly",
       priority: 0.5,
+    });
+  }
+  // F2 : hubs par type indexables (lastmod = dernière publication ou modification d'une fiche du type).
+  for (const h of hubsType) {
+    entries.push({
+      url: `${SITE_URL}/fr/equipe/${h.hubSlug}`,
+      ...(h.lastModified ? { lastModified: h.lastModified } : {}),
+      changeFrequency: "weekly",
+      priority: 0.6,
     });
   }
   /**

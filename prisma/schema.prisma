@@ -16703,6 +16703,19 @@ model ApporteurReseau {
   @@map("apporteurs_reseau")
 }
 
+/// Code court et aléatoire du QR de la carte de visite (`/c/<code>`). Un par apporteur, stable à vie,
+/// jamais supprimé ni réattribué. Aucune donnée personnelle. Lu par l'app seulement (jamais par le worker).
+/// rgpd: technique — code aléatoire et identifiant interne de l'apporteur ; aucune donnée sur la personne (la fiche, elle, est neutralisée à l'effacement)
+model ApporteurCarteCode {
+  code        String   @id @db.VarChar(16)
+  apporteurId String   @unique @map("apporteur_id") @db.Uuid
+  creeLe      DateTime @default(now()) @map("cree_le") @db.Timestamptz(3)
+  /// Posé par la console (« QR codes & liens ») : le QR imprimé mène alors à l'accueil. Nullable.
+  desactiveLe DateTime? @map("desactive_le") @db.Timestamptz(3)
+
+  @@map("apporteur_carte_codes")
+}
+
 /// Un message REÇU d'un apporteur après son invitation (2026-11-27) : un e-mail relevé dans la
 /// boîte Zoho dont l'expéditeur est l'adresse de sa fiche (`source = "email"`, idempotent par
 /// `zohoMessageId`), ou une demande d'aide envoyée depuis son espace (`source = "demande_aide"`).

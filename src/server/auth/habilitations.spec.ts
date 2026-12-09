@@ -24,6 +24,7 @@ import {
 
 /** Les actes que seul le `super_admin` peut poser (règle du dirigeant) : une liste fermée, vérifiée ci-dessous. */
 const ACTES_SUPER_ADMIN_SEUL: ReadonlyArray<ActeEngageant> = [
+  "affecter_de_force",
   "ajouter_cartes_affiche",
   "decider_annonce",
   "valider_changement_iban",
@@ -143,6 +144,7 @@ describe("matrice d'habilitation — invariants de structure", () => {
     // et c'était son travail : un acte engageant ne s'ajoute pas sans qu'on
     // décide, explicitement, qui peut le poser.
     const attendus: ActeEngageant[] = [
+      "affecter_de_force",
       "ajouter_cartes_affiche",
       "attester",
       "conclure_devis",

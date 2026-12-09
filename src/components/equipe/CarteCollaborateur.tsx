@@ -66,7 +66,7 @@ export function CarteCollaborateur({
       ) : null}
       <Link
         href={href}
-        className="text-fg mt-auto inline-flex min-h-11 items-center gap-1 pt-1 text-[15px] font-semibold underline underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-3xl"
+        className="text-fg mt-auto inline-flex min-h-12 items-center gap-1 pt-1 text-base font-semibold underline underline-offset-4 outline-none after:absolute after:inset-0 after:rounded-3xl"
       >
         Voir la page<span className="sr-only"> de {fiche.nom}</span>
         <span aria-hidden="true">→</span>

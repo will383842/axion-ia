@@ -22,7 +22,10 @@ vi.mock("@/lib/prisma", () => ({
     },
   },
 }));
-vi.mock("@/features/apporteurs-reseau/donnees", () => ({ lireDossierParLien: m.dossierParLien }));
+vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
+  lireDossierParLien: m.dossierParLien,
+}));
 vi.mock("@/features/apporteurs-reseau/avenant-page/depot", () => ({
   lireAvenantPage: m.lireAvenantPage,
 }));
