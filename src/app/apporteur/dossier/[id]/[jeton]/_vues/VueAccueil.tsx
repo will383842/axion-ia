@@ -570,7 +570,7 @@ export async function VueAccueil({
     const prochainVirement = virements[0] ?? null;
     // « Entreprises suivies » : tout ce qui n'est pas terminé (expiré ou non disponible).
     const enCours = declarations.filter(
-      (d) => d.etat !== "expiree" && d.etat !== "non_disponible",
+      (d) => d.etat !== "expiree" && d.etat !== "terminee" && d.etat !== "non_disponible",
     ).length;
     // Les six derniers mois de la période lue (12 mois), du plus ancien au plus récent.
     const mois6 = stats ? stats.mois.slice(-6) : [];

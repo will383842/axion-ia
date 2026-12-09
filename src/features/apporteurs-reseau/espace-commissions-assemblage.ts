@@ -15,6 +15,7 @@ import {
   type EtatPrincipal,
   type StatutLigne,
 } from "./etat-commission";
+import { reservationPourAffichage } from "./regle-attribution";
 import { libellePalierFormation } from "./regles";
 
 export type RegimeTva = "assujetti" | "franchise_293b" | null;
@@ -32,6 +33,7 @@ export interface ReservationLue {
   presentationId: string;
   reserveeJusquAt: Date;
   valideeAt: Date | null;
+  rendezVousPrisAt?: Date | null;
 }
 
 export interface CommissionLue {
@@ -335,7 +337,7 @@ export function assemblerEspaceCommissions(e: {
     const etat = etatPourApporteur(
       p,
       e.maintenant,
-      r ? { recueAt: p.recueAt, reserveeJusquAt: r.reserveeJusquAt } : undefined,
+      reservationPourAffichage(p.recueAt, r) ?? undefined,
     );
     if (!etat) continue;
     entreprises.push({

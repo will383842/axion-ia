@@ -25,6 +25,8 @@ export type EtatDeclaration =
   | "confirmee"
   | "non_disponible"
   | "expiree"
+  | "terminee"
+  | "validee"
   | "en_attente";
 
 export const LIBELLE_ETAT_DECLARATION: Record<EtatDeclaration, string> = {
@@ -36,6 +38,9 @@ export const LIBELLE_ETAT_DECLARATION: Record<EtatDeclaration, string> = {
   confirmee: "Confirmée",
   non_disponible: "Non disponible",
   expiree: "Expirée",
+  // Avec une réservation seulement (jamais pour un apporteur sans ligne) : la date est le terme.
+  terminee: "Terminée",
+  validee: "Validée",
   // Art. 3.5 : déclaration conservée en attente. Ne dit rien du rang ni de l'occupant.
   en_attente: "En attente (l'entreprise n'est pas disponible pour le moment)",
 };
@@ -78,8 +83,11 @@ export function etatPourApporteur(
       }
       return { etat: fin.getTime() < maintenant.getTime() ? "expiree" : "reservee", jusquAu: fin };
     case "confirmee":
+      if (reservation?.validee && fin.getTime() >= maintenant.getTime())
+        return { etat: "validee", jusquAu: fin };
       return { etat: fin.getTime() < maintenant.getTime() ? "expiree" : "confirmee", jusquAu: fin };
     case "terminee":
+      if (reservation) return { etat: "terminee", jusquAu: reservation.reserveeJusquAt };
       return { etat: "expiree", jusquAu: fin };
     case "deja_connue":
     case "hors_champ":

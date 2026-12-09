@@ -33,6 +33,8 @@ export const TEXTES_DECLARATION = {
   // de réponse promis. La durée vient de `PROTECTION_MOIS` (jamais écrite à la main).
   commentTitre: "Comment ça se passe",
   jusquAu: (date: string) => `jusqu'au ${date}`,
+  leDate: (date: string) => `le ${date}`,
+  aVousJusquAu: (date: string) => `à vous jusqu'au ${date}`,
   // Contrat 2.3, art. 4.2 : la commission naît de la prestation RÉALISÉE et entièrement payée.
   prestationEnAttente: "Prestation commandée, en attente de réalisation",
   prestationRealisee: (date: string) => `Prestation réalisée le ${date}`,

@@ -16,7 +16,19 @@ const STYLE: Record<EtatDeclaration, string> = {
   non_disponible: "bg-terracotta-soft text-terracotta-deep",
   en_attente: "bg-sand text-fg",
   expiree: "bg-sand text-fg-soft",
+  terminee: "bg-sand text-fg-soft",
+  validee: "bg-sage-soft text-sage",
 };
+
+/** « Réservée jusqu'au … », « Terminée le … », « Validée, à vous jusqu'au … » (jamais « Expirée jusqu'au »). */
+function texteEtat(etat: EtatDeclaration, jusquAu: Date | null): string {
+  const base = LIBELLE_ETAT_DECLARATION[etat];
+  if (!jusquAu) return base;
+  const d = dateCourte(jusquAu);
+  if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
+  if (etat === "validee") return `${base}, ${T.aVousJusquAu(d)}`;
+  return `${base} ${T.jusquAu(d)}`;
+}
 
 /** « 05/04/2027 », heure de Paris. */
 const dateCourte = (d: Date) =>
@@ -84,11 +96,8 @@ export function ListeDeclarations({
                 ) : null}
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
-              <span
-                className={`${STYLE[d.etat]} shrink-0 rounded-full px-3 py-1 text-[14px] font-bold`}
-              >
-                {LIBELLE_ETAT_DECLARATION[d.etat]}
-                {d.jusquAu ? ` ${T.jusquAu(dateCourte(d.jusquAu))}` : ""}
+              <span className={`${STYLE[d.etat]} rounded-full px-3 py-1 text-[18px] font-bold`}>
+                {texteEtat(d.etat, d.jusquAu)}
               </span>
             </li>
           ))}
