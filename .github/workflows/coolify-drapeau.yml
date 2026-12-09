@@ -123,6 +123,10 @@ on:
           # Changement de RIB par l'apporteur (gel des virements tant qu'une demande est ouverte, #2453).
           # Cible : site seulement (cf. `src/env.ts`). Valeurs : true | false. ÉTEINT par défaut.
           - "APPORTEUR_CHANGEMENT_IBAN_ENABLED"
+          # Cartes de visite des apporteurs (onglet « Supports » et trois PDF) et fiches de supports.
+          # Cible : site seulement. Valeurs : true | false. ÉTEINTS par défaut.
+          - "APPORTEUR_CARTE_VISITE_ENABLED"
+          - "APPORTEUR_SUPPORTS_FICHES_ENABLED"
           # Écriture plus lisible des contenus générés (#2410). Lue au démarrage du worker : cible les-deux.
           # Valeurs : true | false. ÉTEINT par défaut.
           - "CONTENU_LISIBILITE_V2"
@@ -294,7 +298,7 @@ jobs:
           if [[ "$CLE" =~ ^(GUIDES|OPPOSITIONS|PAGE_GUIDE)_RESEAU_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
-          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
+          if [[ "$CLE" =~ ^APPORTEUR_(CHALLENGES_(CONSOLE|ESPACE)|CHANGEMENT_IBAN|CARTE_VISITE|SUPPORTS_FICHES)_ENABLED$ ]] && [ "$CIBLE" != "site" ]; then
             echo "::error::$CLE se pose sur « site » seulement"; exit 1
           fi
           if [ "$CLE" = "GUIDES_RESEAU_FABRIQUE_ENABLED" ] && [ "$CIBLE" != "site" ]; then

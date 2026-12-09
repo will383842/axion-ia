@@ -14,6 +14,15 @@ import { argentEnJeu } from "@/features/apporteurs-reseau/retrait";
 import { z } from "zod";
 
 import { envoyer } from "@/features/apporteurs-reseau/envois";
+import {
+  lienConcerne,
+  lienExpire,
+  origineEnBase,
+} from "@/features/apporteurs-reseau/expiration-lien";
+import {
+  alerterDemandeLienRefusee,
+  renouvelerLienExpire,
+} from "@/features/apporteurs-reseau/renouvellement-lien";
 import { noterConnexionDeLaRequete } from "@/features/apporteurs-reseau/journal-connexions-requete";
 import { urlDossier } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -68,7 +77,16 @@ export async function demanderLienEspace(
 
   const fiche = await prisma.apporteurReseau.findUnique({
     where: { emailHash: empreinte },
-    select: { id: true, prenom: true, statut: true, versionLien: true, email: true },
+    select: {
+      id: true,
+      prenom: true,
+      statut: true,
+      versionLien: true,
+      email: true,
+      signeParApporteurAt: true,
+      submissionId: true,
+      creeAt: true,
+    },
   });
   // B1 bis (lot L1b) : un résilié dont de l'argent est encore en jeu retrouve son espace
   // (mode restreint) ; sans argent, rien.
@@ -77,6 +95,32 @@ export async function demanderLienEspace(
     (etatDeLaPage(fiche.statut) !== "neutre" ||
       (fiche.statut === "resilie" && (await argentEnJeu(fiche.id))))
   ) {
+    // Lien du dossier EXPIRÉ (30 jours, contrat non signé) : un lien mort ne servirait à rien, on
+    // en renouvelle un (mêmes limites par dossier que la page « lien expiré »). Réponse inchangée.
+    if (lienConcerne(fiche)) {
+      const origine = await origineEnBase(fiche.id, fiche.submissionId);
+      if (lienExpire(origine, fiche.creeAt, new Date())) {
+        const parDix = await checkRateLimit(`apporteur:lien-expire:10min:${fiche.id}`, {
+          limit: 1,
+          windowSec: 600,
+          surPanne: "refuser",
+        });
+        // Le quota du jour n'est consommé que si le quota des 10 min a laissé passer.
+        const parJour = parDix.allowed
+          ? await checkRateLimit(`apporteur:lien-expire:jour:${fiche.id}`, {
+              limit: 3,
+              windowSec: 86_400,
+              surPanne: "refuser",
+            })
+          : null;
+        if (parDix.allowed && parJour?.allowed) {
+          await renouvelerLienExpire(fiche.id, fiche.versionLien);
+        } else {
+          await alerterDemandeLienRefusee(fiche.id);
+        }
+        return { envoye: true, message: MESSAGE_RETROUVER };
+      }
+    }
     const lien = urlDossier(fiche.id, fiche.versionLien);
     // Relecture sécurité (a1) : l'envoi part à l'adresse ENREGISTRÉE sur la fiche, jamais à
     // celle tapée dans le formulaire (même empreinte ne vaut pas même adresse).

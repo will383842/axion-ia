@@ -10,8 +10,10 @@ interface Props {
   readonly description: string;
   readonly libelleMotif: string;
   readonly confirmer: string;
+  /** Case à cocher facultative (libellé, valeur de départ) : remise à sa valeur à chaque ouverture. */
+  readonly caseACocher?: { readonly libelle: string; readonly cocheeParDefaut: boolean };
   /** Rend un message d'erreur en français, ou `null` si le geste a réussi. */
-  readonly onValider: (motif: string) => Promise<string | null>;
+  readonly onValider: (motif: string, coche: boolean) => Promise<string | null>;
 }
 
 /** Rendu seulement quand le dialogue est ouvert : démonté à la fermeture, il repart vide. */
@@ -27,12 +29,14 @@ function ContenuDialogue({
   description,
   libelleMotif,
   confirmer,
+  caseACocher,
   onValider,
 }: Props): React.ReactElement {
   const ref = useRef<HTMLDialogElement | null>(null);
   const [motif, setMotif] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  const [coche, setCoche] = useState(caseACocher?.cocheeParDefaut ?? false);
 
   useEffect(() => {
     const el = ref.current;
@@ -49,7 +53,7 @@ function ContenuDialogue({
     setEnCours(true);
     setErreur(null);
     try {
-      const retour = await onValider(motif.trim());
+      const retour = await onValider(motif.trim(), coche);
       if (retour) setErreur(retour);
       else {
         setMotif("");
@@ -87,6 +91,12 @@ function ContenuDialogue({
       <p className="admin-help" id="dialogue-motif-aide">
         Ne recopiez pas d&apos;adresse dans le motif.
       </p>
+      {caseACocher ? (
+        <label className="admin-help" style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <input type="checkbox" checked={coche} onChange={(e) => setCoche(e.target.checked)} />
+          {caseACocher.libelle}
+        </label>
+      ) : null}
       {erreur ? (
         <p role="alert" className="admin-error">
           {erreur}

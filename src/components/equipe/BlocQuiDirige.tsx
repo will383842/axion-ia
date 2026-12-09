@@ -19,7 +19,7 @@ const BOUTON =
  * Composant serveur, sans prop : réutilisé tel quel par le hub. Aucun JSON-LD (le lien
  * `Organization.founder` est posé par le layout).
  */
-export function BlocQuiDirige() {
+export function BlocQuiDirige({ surPageFondateur = false }: { surPageFondateur?: boolean } = {}) {
   return (
     <article
       aria-labelledby="qui-dirige-titre"
@@ -31,7 +31,7 @@ export function BlocQuiDirige() {
           width={2048}
           height={2048}
           sizes="(min-width: 768px) 160px, 112px"
-          alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA`}
+          alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
           loading="lazy"
           className="h-full w-full object-cover"
         />
@@ -50,13 +50,15 @@ export function BlocQuiDirige() {
           {PHRASE_CONFIANCE_DIRIGEANT}
         </p>
         <div className="mt-6 flex flex-col gap-3 md:flex-row md:flex-wrap">
-          <Link
-            href={{ pathname: "/equipe/[slug]", params: { slug: "williams" } }}
-            className={BOUTON}
-          >
-            <UserRound aria-hidden="true" focusable="false" className="h-5 w-5" />
-            Voir la page de Williams Jullin
-          </Link>
+          {surPageFondateur ? null : (
+            <Link
+              href={{ pathname: "/equipe/[slug]", params: { slug: "williams" } }}
+              className={BOUTON}
+            >
+              <UserRound aria-hidden="true" focusable="false" className="h-5 w-5" />
+              Voir la page de Williams Jullin
+            </Link>
+          )}
           <a href={FOUNDER.linkedin} target="_blank" rel="noopener" className={BOUTON}>
             <ExternalLink aria-hidden="true" focusable="false" className="h-5 w-5" />
             Williams Jullin sur LinkedIn

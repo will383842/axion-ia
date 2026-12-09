@@ -44,6 +44,8 @@ export function etapeEnUnMot(etape: EtapeSuivi, onglet: OngletEtape): EtapeEnUnM
     case "retenu":
     case "retenu-sans-contrat":
       return { mot: "Retenu", ton: "warning", icone: "contrat" };
+    case "contrat-demande":
+      return { mot: "Contrat demandé", ton: "warning", icone: "contrat" };
     case "contrat-envoye":
       return { mot: "Contrat envoyé", ton: "success", icone: "contrat" };
     case "dossier-a-completer":

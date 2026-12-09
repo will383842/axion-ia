@@ -60,7 +60,11 @@ import {
   sectionRubriquesGalerieLlms,
 } from "@/app/_llms/rubriques-galerie";
 import { imagesPharesPourLlms, sectionImagesPharesLlms } from "@/app/_llms/images-phares";
-import { collaborateursPourLlms, sectionCollaborateursLlms } from "@/app/_llms/collaborateurs";
+import {
+  collaborateursPourLlms,
+  hubsTypePourLlms,
+  sectionCollaborateursLlms,
+} from "@/app/_llms/collaborateurs";
 import { videosPubliees } from "@/server/videos/lecture";
 import { sectionVideosLlms } from "@/server/videos/llms";
 
@@ -99,6 +103,8 @@ export async function GET() {
     await collaborateursPourLlms(),
     SITE_URL,
     Infinity,
+    // F2 : hubs par type indexables (N ≥ 2), sous `equipe.hubs_par_type` en plus.
+    await hubsTypePourLlms(),
   );
   const ligneInfographies = ligneInfographiesLlms(await pagesAvecInfographiesPourLlms(), SITE_URL);
   const sectionInfographies = ligneInfographies ? `\n## Infographies\n\n${ligneInfographies}` : "";

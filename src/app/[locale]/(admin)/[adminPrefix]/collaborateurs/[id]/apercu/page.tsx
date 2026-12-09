@@ -76,8 +76,8 @@ export default async function ApercuConsolePage({
   const [enVigueur, versions, etat, ameliorerEncoreActif] = await Promise.all([
     lireTextesEnVigueur(m.id).catch(() => ({})),
     lireToutesVersions(m.id).catch(() => ({})),
-    lireEtatAmelioration(m.id).catch(() => ({
-      etat: "aucune" as const,
+    lireEtatAmelioration(m.id).catch((): Awaited<ReturnType<typeof lireEtatAmelioration>> => ({
+      etat: "aucune",
       motif: null,
       demandeLe: null,
     })),
@@ -107,7 +107,8 @@ export default async function ApercuConsolePage({
         retour={`/${locale}/${adminPrefix}/collaborateurs/${m.id}/apercu`}
         etat={etat.etat}
         motif={etat.motif}
-        termineLe={null}
+        termineLe={etat.termineLe ?? etat.demandeLe}
+        sectionsGardees={etat.sectionsGardees ?? 0}
         ameliorerEncoreActif={ameliorerEncoreActif}
         propositions={propositions}
       />

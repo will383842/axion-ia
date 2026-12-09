@@ -21,6 +21,7 @@ import { echangeDuBandeau } from "@/features/admin-rendezvous/echange-a-ouvrir";
 import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
 import { peutEngager } from "@/server/auth/habilitations";
 import {
+  contratDemandeLeDe,
   etapeDuSuivi,
   motifSansLien,
   tonEtapeSuivi,
@@ -66,6 +67,7 @@ export async function BandeauProchaineEtape({
       dossier,
       sansSuite: typeof details?.["sansSuiteAt"] === "string",
       motifSansLien: motifSansLien({ details, opposee: false }),
+      contratDemandeLe: contratDemandeLeDe(details),
     },
     maintenant,
   );
@@ -75,7 +77,7 @@ export async function BandeauProchaineEtape({
   // on ne le cherche que si le geste est possible.
   // Même échange que la liste : celui noté « retenu » ; le premier échange apporteur sert de repli.
   let echangeId: string | null = null;
-  if (etape.type === "retenu-sans-contrat" && admin) {
+  if ((etape.type === "retenu-sans-contrat" || etape.type === "contrat-demande") && admin) {
     try {
       echangeId = await echangeDuBandeau(suivi?.echangeRetenuId, () =>
         listRendezVousDeLaPersonne(submissionId),

@@ -11,6 +11,9 @@
 import { Section } from "@/components/layout/Section";
 import { Link } from "@/i18n/navigation";
 import { ReviewCard } from "./ReviewCard";
+import { reviewAuthorName } from "@/lib/reviews/display";
+import { getOffre } from "@/lib/reviews/offres";
+import { offreDeAvis } from "@/lib/reviews/offre-avis";
 import { avisPourBloc } from "@/server/reviews/vitrine";
 import { slugFacetteOffre } from "@/lib/reviews/offre-avis";
 import { FACET_MIN_COUNT } from "@/lib/reviews/config";
@@ -21,6 +24,7 @@ export async function BlocAvis({
   titre = "Ce que disent nos clients",
   ton,
   chapeau,
+  habillage,
 }: {
   portee: PorteeBloc;
   titre?: string;
@@ -28,6 +32,8 @@ export async function BlocAvis({
   ton?: "chaud";
   /** Phrase sous le H2 (facultative). */
   chapeau?: string;
+  /** `"fiche"` : habillage de la fiche collaborateur (maquette v4), notes colorées légèrement penchées. */
+  habillage?: "fiche";
 }) {
   const { items, total, portee: retenue } = await avisPourBloc(portee);
   if (items.length === 0) return null;
@@ -38,6 +44,55 @@ export async function BlocAvis({
   const offreUnique =
     portee.genre === "offres" && portee.offres.length === 1 ? portee.offres[0] : undefined;
   const lienFacette = offreUnique && total >= FACET_MIN_COUNT ? offreUnique : undefined;
+
+  if (habillage === "fiche") {
+    return (
+      <section id="avis" aria-labelledby="avis-titre" data-fond="clair" className="s tendre arc">
+        <div className="w">
+          <h2 id="avis-titre">{titreAffiche}</h2>
+          {chapeau ? <p className="chap">{chapeau}</p> : null}
+          <ul className="ng">
+            {items.slice(0, 3).map((r, i) => {
+              const offre = getOffre(offreDeAvis(r));
+              return (
+                <li key={r.id} className={`nt nb${(i % 3) + 1} rv`}>
+                  <div className="stars" role="img" aria-label={`${r.rating} sur 5`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <svg
+                        key={n}
+                        className={n > r.rating ? "vide" : undefined}
+                        viewBox="0 0 20 20"
+                        width="24"
+                        height="24"
+                        aria-hidden="true"
+                        focusable="false"
+                      >
+                        <use href={n > r.rating ? "#st-v" : "#st"} />
+                      </svg>
+                    ))}
+                  </div>
+                  <p className="tx">{r.comment}</p>
+                  <p className="au">
+                    <strong>{reviewAuthorName(r)}</strong>
+                    {offre ? `${offre.libelle} · ` : ""}avis relu
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+          <p className="pav">
+            Chaque avis est relu avant publication.{" "}
+            <Link href="/avis/charte" className="lt">
+              Comment nous contrôlons les avis
+            </Link>{" "}
+            <Link href="/avis" className="lt">
+              Voir tous les avis →
+            </Link>
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <Section tone="sand">

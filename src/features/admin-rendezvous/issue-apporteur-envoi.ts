@@ -119,7 +119,7 @@ function dateLongueParis(d: Date): string {
 }
 
 /** Les lignes NON supprimées de la personne, par empreinte ; sans empreinte, la fiche seule. */
-async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
+export async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
   if (!fiche.contactEmailHash) return [fiche.id];
   const lignes = await prisma.submission.findMany({
     where: { contactEmailHash: fiche.contactEmailHash, deletedAt: null },
@@ -136,7 +136,8 @@ async function lignesDeLaPersonne(fiche: FicheIssue): Promise<string[]> {
  * pas : ils ne sont pas arrivés. Lève si la base ne répond pas.
  */
 export async function dernierEnvoiIssue(
-  gabarit: GabaritIssueApporteur,
+  // Les gabarits de l'issue, et « après notre échange » (même lecture : journal + corbeille).
+  gabarit: GabaritIssueApporteur | "apporteur-apres-echange",
   lignes: readonly string[],
 ): Promise<Date | null> {
   const [journal, corbeille] = await Promise.all([

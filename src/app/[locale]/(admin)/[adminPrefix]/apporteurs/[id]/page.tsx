@@ -101,6 +101,9 @@ import {
   lireReservations,
   suitLaRegleRendezVous,
 } from "@/features/apporteurs-reseau/reservation-presentation";
+import { AffecterDeForce } from "@/components/admin/apporteurs/fiche/AffecterDeForce";
+import { lireAffectationsDe } from "@/features/apporteurs-reseau/affectations-console";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { gardePage } from "@/server/auth/garde-page";
 import {
   peutEngager,
@@ -886,12 +889,19 @@ async function OngletActivite({
   const { dossier: d } = fiche;
   // Règle de chaque présentation : la ligne de réservation fait foi (règle calculée à la
   // déclaration) ; sans ligne, la présentation est d'avant la règle du rendez-vous.
-  const [reservations, releves, pageEquipe] = await Promise.all([
+  // [E10b] Affectations faites par l'administrateur ; le formulaire : super_admin seulement, contrat
+  // signé, interrupteur `equipe.affectation_forcee` allumé. Une panne de lecture ne casse pas la fiche.
+  const peutAffecter = peutEngager(role, "affecter_de_force") && d.statut === "signe";
+  const [reservations, releves, pageEquipe, affectations, affectationAllumee] = await Promise.all([
     lireReservations(fiche.entreprises.map((e) => e.id)),
     // Relevés mensuels (lecture seule) : mêmes rôles que le dossier (montants par apporteur).
     voitPii ? lireRelevesDeLApporteur(d.id) : Promise.resolve([]),
     // Page « Équipe » : une panne de lecture ne casse pas la fiche (le bloc dit « aucune page »).
     lirePageEquipeDeLApporteur(d.id).catch(() => null),
+    lireAffectationsDe(d.id).catch(() => []),
+    peutAffecter
+      ? interrupteurEquipeActif(CLES_EQUIPE.affectationForcee).catch(() => false)
+      : false,
   ]);
   // Fiches à relier : seulement pour les administrateurs, et seulement tant que le dossier n'a pas de fiche.
   const candidats =
@@ -962,6 +972,33 @@ async function OngletActivite({
             </table>
           </div>
         )}
+      </AdminCard>
+
+      <AdminCard as="section">
+        <h2 className="mb-[var(--space-admin-3)] font-semibold">
+          Affectations faites par Williams ({affectations.length})
+        </h2>
+        {affectations.length === 0 ? (
+          <p className="text-[color:var(--color-admin-fg-muted)]">
+            Aucune entreprise n&apos;a été attribuée à ce collaborateur par affectation.
+          </p>
+        ) : (
+          <ul className="flex flex-col gap-[var(--space-admin-1)] text-[length:var(--text-admin-sm)]">
+            {affectations.map((a) => (
+              <li key={a.id}>
+                {jourHeure(a.creeAt)} · <strong>{a.entreprise}</strong> ({a.siren}) : {a.motif}
+              </li>
+            ))}
+          </ul>
+        )}
+        {peutAffecter && affectationAllumee ? (
+          <AffecterDeForce
+            collaborateurs={[
+              { id: d.id, libelle: `${d.prenom} ${d.nom}`.trim() || "Ce collaborateur" },
+            ]}
+            collaborateurId={d.id}
+          />
+        ) : null}
       </AdminCard>
 
       <div id="commissions" className="scroll-mt-[var(--space-admin-6)]">

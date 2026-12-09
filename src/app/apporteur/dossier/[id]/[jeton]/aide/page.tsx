@@ -12,7 +12,7 @@ import type { Metadata } from "next";
 
 import { envoyerDemandeAide } from "@/features/apporteurs-reseau/demande-aide";
 import { SUJETS_AIDE, TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -24,7 +24,7 @@ import { FormulaireAide } from "./FormulaireAide";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Besoin d'aide ? — Axion-IA" },
+  title: { absolute: "Besoin d'aide ? — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -40,7 +40,7 @@ export default async function AideApporteurPage({ params, searchParams }: PagePr
   const sujetBrut = Array.isArray(brut) ? brut[0] : brut;
   const sujetInitial = SUJETS_AIDE.find((s) => s.cle === sujetBrut)?.cle;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) === "neutre") {
     return (
       <Coquille>
