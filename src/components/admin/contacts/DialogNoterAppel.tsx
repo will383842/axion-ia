@@ -52,6 +52,9 @@ export function DialogNoterAppel({
   const [motif, setMotif] = useState("");
   const [erreur, setErreur] = useState<string | null>(null);
   const [enCours, setEnCours] = useState(false);
+  // Le message du serveur (ex. « Le lien expire le JJ/MM : renvoyez-le. ») reste affiché : le
+  // dialogue ne se ferme qu'au clic sur « Fermer ».
+  const [fait, setFait] = useState<string | null>(null);
 
   useEffect(() => {
     const d = ref.current;
@@ -77,7 +80,7 @@ export function DialogNoterAppel({
         ...(decision === "clore" ? { motif: motif.trim() } : {}),
       });
       if (!r.ok) setErreur(r.message);
-      else onClose();
+      else setFait(r.message);
     } catch {
       setErreur("Le geste a été interrompu : rechargez la page pour voir ce qui est parti.");
     } finally {
@@ -183,6 +186,11 @@ export function DialogNoterAppel({
           </>
         ) : null}
       </div>
+      {fait ? (
+        <p role="status" className="mt-[var(--space-admin-3)]">
+          {fait}
+        </p>
+      ) : null}
       {erreur ? (
         <p
           role="alert"
@@ -192,22 +200,30 @@ export function DialogNoterAppel({
         </p>
       ) : null}
       <div className="mt-[var(--space-admin-4)] flex justify-end gap-[var(--space-admin-3)]">
-        <button
-          type="button"
-          className="admin-button-secondary"
-          disabled={enCours}
-          onClick={() => ref.current?.close()}
-        >
-          Annuler
-        </button>
-        <button
-          type="button"
-          className="admin-button"
-          disabled={!peut}
-          onClick={() => void confirmer()}
-        >
-          Enregistrer l&apos;appel
-        </button>
+        {fait ? (
+          <button type="button" className="admin-button" onClick={onClose}>
+            Fermer
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="admin-button-secondary"
+              disabled={enCours}
+              onClick={() => ref.current?.close()}
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              className="admin-button"
+              disabled={!peut}
+              onClick={() => void confirmer()}
+            >
+              Enregistrer l&apos;appel
+            </button>
+          </>
+        )}
       </div>
     </dialog>,
     racineConsole(),

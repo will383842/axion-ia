@@ -2,7 +2,8 @@
 //
 // Pas de `server-only` : ce module tourne dans le WORKER. Il n'importe NI `contrat-envoye-le` NI
 // `etape-apporteur-liste` (qui, eux, ne résolvent pas dans le worker) : l'origine du délai est lue par
-// `origineEnBase` (journal d'e-mails, hors rappels), la même règle que le lien du dossier.
+// `origineEnBase(…, { partisSeulement: true })` : les envois PARTIS (`sent`), hors rappels — la même
+// définition que « Contrat envoyé le » de la liste.
 //
 // Une alerte par échéance (clé `cleAlerte`), jamais le nom de la personne. Un retard de plus de
 // 7 jours n'alerte pas (la liste le montre) : pas de rafale au démarrage.
@@ -44,7 +45,8 @@ async function idsClasses(): Promise<Set<string>> {
 export async function etapeAAppeler(maintenant: Date): Promise<number> {
   const [candidats, retires] = await Promise.all([
     prisma.apporteurReseau.findMany({
-      where: { statut: "dossier_en_cours", signeParApporteurAt: null },
+      // `effaceLe: null` : un dossier effacé (RGPD, plan É12) n'est plus appelé.
+      where: { statut: "dossier_en_cours", signeParApporteurAt: null, effaceLe: null },
       select: { id: true, submissionId: true },
     }),
     idsClasses(),
@@ -55,7 +57,7 @@ export async function etapeAAppeler(maintenant: Date): Promise<number> {
   const plancher = jourParisPlus(maintenant, -RETARD_ALERTE_MAX_JOURS);
   let alertes = 0;
   for (const c of actifs) {
-    const origine = await origineEnBase(c.id, c.submissionId);
+    const origine = await origineEnBase(c.id, c.submissionId, { partisSeulement: true });
     if (!origine) continue;
     const etape = { type: "contrat-envoye", le: origine } as const;
     const resume = appels.get(c.id) ?? AUCUN_APPEL;

@@ -45,6 +45,12 @@ describe("passage « À appeler »", () => {
     expect(a.code).toBe("apporteur_a_appeler");
   });
 
+  it("ne lit que les dossiers non effacés, et l'origine = envois partis (comme la liste)", async () => {
+    await etapeAAppeler(MAINTENANT);
+    expect(h.candidats.mock.calls[0]![0].where.effaceLe).toBeNull();
+    expect(h.origine).toHaveBeenCalledWith("d1", null, { partisSeulement: true });
+  });
+
   it("J+9 : rien", async () => {
     expect(await etapeAAppeler(new Date("2026-12-10T09:00:00Z"))).toBe(0);
   });

@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/features/commercial-application/appels-relance-actions", () => ({
   noterAppelAction: vi.fn(async () => ({ ok: true, message: "ok" })),
 }));
 
+import { noterAppelAction } from "@/features/commercial-application/appels-relance-actions";
 import { DialogNoterAppel } from "./DialogNoterAppel";
 
 beforeAll(() => {
@@ -42,5 +43,20 @@ describe("le dialogue « Noter l'appel »", () => {
     expect(bouton.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText(/Motif/), { target: { value: "Ne veut pas" } });
     expect(bouton.disabled).toBe(false);
+  });
+
+  it("ok:true : le message du serveur est affiché, le dialogue ne se ferme qu'au clic sur Fermer", async () => {
+    vi.mocked(noterAppelAction).mockResolvedValueOnce({
+      ok: true,
+      message: "Appel noté. Le lien expire le 19/12 : renvoyez-le.",
+    });
+    const onClose = vi.fn();
+    render(<DialogNoterAppel apporteurId="a" nom="Test" nombreAppels={0} onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Enregistrer l'appel" }));
+    const statut = await waitFor(() => screen.getByRole("status"));
+    expect(statut.textContent).toContain("Le lien expire le 19/12 : renvoyez-le.");
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Fermer" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
   });
 });

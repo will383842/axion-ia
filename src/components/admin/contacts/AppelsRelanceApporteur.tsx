@@ -10,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { decryptPii } from "@/lib/pii-crypto";
 import { peutEngager } from "@/server/auth/habilitations";
 import { formatDateFrShort } from "@/lib/format-date-fr";
+import { origineEnBase } from "@/features/apporteurs-reseau/expiration-lien";
+import { retraitDe } from "@/features/apporteurs-reseau/retrait";
 import { BoutonNoterAppel } from "./BoutonNoterAppel";
 
 const LIBELLE_DECISION: Readonly<Record<string, string>> = {
@@ -73,7 +75,15 @@ async function lire(submissionId: string) {
           ...(fiche?.contactEmailHash ? [{ emailHash: fiche.contactEmailHash }] : []),
         ],
       },
-      select: { id: true, statut: true, signeParApporteurAt: true },
+      // Plusieurs dossiers possibles pour la même personne : le plus récent, toujours.
+      orderBy: { creeAt: "desc" },
+      select: {
+        id: true,
+        statut: true,
+        signeParApporteurAt: true,
+        submissionId: true,
+        effaceLe: true,
+      },
     });
     if (!dossier) return null;
     const lignes = await prisma.apporteurAppel.findMany({
@@ -89,7 +99,18 @@ async function lire(submissionId: string) {
         parNom: true,
       },
     });
-    const eligible = dossier.statut === "dossier_en_cours" && dossier.signeParApporteurAt === null;
+    // Le bouton suit le serveur : ni signé, ni effacé, ni classé ; et un contrat PARTI (sans lui, le
+    // dossier n'est pas « à appeler »).
+    let eligible =
+      dossier.statut === "dossier_en_cours" &&
+      dossier.signeParApporteurAt === null &&
+      dossier.effaceLe === null;
+    if (eligible && (await retraitDe(dossier.id))) eligible = false;
+    if (
+      eligible &&
+      !(await origineEnBase(dossier.id, dossier.submissionId, { partisSeulement: true }))
+    )
+      eligible = false;
     if (lignes.length === 0 && !eligible) return null;
     // Notes déchiffrées côté serveur, jamais journalisées.
     const appels = lignes.map((l) => ({ ...l, notes: l.notes ? decryptPii(l.notes) : null }));
