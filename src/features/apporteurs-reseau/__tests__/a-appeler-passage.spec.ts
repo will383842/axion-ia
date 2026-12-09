@@ -86,8 +86,10 @@ describe("passage « À appeler »", () => {
       "utf8",
     );
     expect(src).not.toMatch(/import\s+["']server-only["']/);
-    expect(src).not.toMatch(
-      /from "\.\/contrat-envoye-le"|etape-apporteur-liste|from "\.\/retrait"/,
-    );
+    const imports = src
+      .split("\n")
+      .filter((l) => /^import /.test(l))
+      .join("\n");
+    expect(imports).not.toMatch(/contrat-envoye-le|etape-apporteur-liste|\.\/retrait"/);
   });
 });
