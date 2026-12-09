@@ -21,6 +21,10 @@ export type BlocFiche =
       garantie?: { etiquette: string; phrase: string; condition: string };
     }
   | { type: "garantie"; etiquette: string; phrase: string; condition: string }
+  /** Un paragraphe (S07, S10) : attaque en gras, pastille « Sur devis » et largeur (mm, pour éviter l'arche) facultatives. */
+  | { type: "note"; titre?: string; texte: string; pastille?: string; largeur?: number }
+  /** Lignes à remplir à la main (S10, A5) : un titre et `nombre` traits. */
+  | { type: "lignes"; titre: string; accent: string; nombre: number }
   | {
       type: "mise-en-avant";
       grand: string;
@@ -32,6 +36,10 @@ export type BlocFiche =
 
 export interface FicheTextes {
   cle: string;
+  /** Format fini de la fiche : A4 par défaut (S02, S03…), A5 pour S10. Un format = un gabarit. */
+  format?: "A4" | "A5";
+  /** Phrase du QR quand la page de la personne est en ligne, si la fiche a la sienne (S10). */
+  phraseQr?: string;
   titreDocument: string;
   hero: {
     /** Nom de l'offre, au-dessus du titre (le titre dit le bénéfice d'abord). */
@@ -40,6 +48,8 @@ export interface FicheTextes {
     accent: string;
     apres: string;
     chapo: string;
+    /** Hauteur du bandeau sombre (mm), si la fiche a besoin d'autre chose que la valeur du style (A4). */
+    hauteur?: number;
     pastilles: string[];
     arche: string;
   };
