@@ -15,7 +15,24 @@ import path from "node:path";
 
 const RACINE = path.resolve(__dirname, "../../../../..");
 
-const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; dette: string[] }> = [
+/**
+ * GARDES (C9d) : fichiers qui lisent le journal des coûts pour APPLIQUER un plafond, pas pour
+ * l'afficher, avec un filtre qui leur est propre (certains sous verrou, dans la transaction de la
+ * réservation). Chaque entrée porte sa justification ; la liste ne peut que rétrécir (une garde qui
+ * ne porte plus le motif fait échouer le test, et le nombre de gardes est figé).
+ */
+interface Garde {
+  readonly fichier: string;
+  readonly justification: string;
+}
+
+const MOTIFS: ReadonlyArray<{
+  nom: string;
+  re: RegExp;
+  canoniques: string[];
+  dette: string[];
+  gardes?: ReadonlyArray<Garde>;
+}> = [
   {
     nom: "clics Google (gscPageJour.groupBy/aggregate)",
     re: /gscPageJour\.(groupBy|aggregate)\b/,
@@ -39,12 +56,14 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     nom: "dépenses (costLedger.groupBy/aggregate)",
     re: /costLedger\.(groupBy|aggregate)\b/,
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/chaine/branchement/execution-io.ts",
-      "src/server/content-gen/chaine/vue-job-io.ts",
-      "src/server/queue/workers/content-quality-improver-worker.ts",
-      "scripts/content-gen/essai-blog-claude-brouillon.ts",
+    // C9d : dette VIDE. Toute réapparition est un défaut.
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "`coutCumuleJobUsd`, lecture du plafond de 3 $ par article : une panne est levée (plafond non vérifiable = relecture humaine), jamais zéro.",
+      },
     ],
   },
   {
@@ -52,23 +71,36 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     re: /FROM\s+"?cost_ledger"?/,
     // C8a : la lecture d'affichage par poste (7 j / semaine / mois, heure de Paris).
     canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
-    // Plafonds journaliers/mensuels du chemin Claude : à garder ou à rediriger en C8.
-    dette: [
-      "src/server/content-gen/providers/blog-claude-ledger.ts",
-      "src/server/content-gen/plan-365/plan-365-io.ts",
-      "src/server/seo-pilotage/alertes/tache.ts",
-      // F159 : plafond de coût PAR JOB (cumul d'un seul job avant un appel payant), pas un chiffre affiché.
-      "src/server/content-gen/providers/plafond-job.ts",
+    dette: [],
+    gardes: [
+      {
+        fichier: "src/server/content-gen/providers/blog-claude-ledger.ts",
+        justification:
+          "Cumuls jour/mois du contenu et du pilotage relus SOUS VERROU, dans la transaction de la réservation : c'est le plafond lui-même.",
+      },
+      {
+        fichier: "src/server/content-gen/plan-365/plan-365-io.ts",
+        justification:
+          "Somme Anthropic du mois comparée au plafond du plan 365 avant de lancer un lot ; filtre propre (jobs de contenu) ; un échec rend NaN = plafond non vérifiable, jamais zéro.",
+      },
+      {
+        fichier: "src/server/seo-pilotage/alertes/tache.ts",
+        justification:
+          "L'alerte « plafond du pilotage approché » doit relire le MÊME filtre que le plafond appliqué par `blog-claude-ledger` (origine pilotage) : une lecture d'affichage pourrait diverger.",
+      },
+      {
+        fichier: "src/server/content-gen/providers/plafond-job.ts",
+        justification:
+          "F159 : plafond de coût PAR JOB, cumul d'un seul job relu avant un appel payant ; ce n'est pas un chiffre affiché.",
+      },
     ],
   },
   {
     nom: "dépenses (costLedger.findMany sommé côté JS)",
     re: /costLedger\.findMany\b/,
-    canoniques: [],
-    dette: [
-      "src/server/content-gen/chaine/vue-console-io.ts",
-      "src/server/content-gen/chaine/analyse-hebdo/tache.ts",
-    ],
+    // C9d : les lignes (job × rôle) des tableaux de la chaîne passent par `lireCoutsParJobEtRole`.
+    canoniques: ["src/server/seo-pilotage/lecture-unique/depenses.ts"],
+    dette: [],
   },
   {
     nom: "clics Google (SQL brut FROM gsc_page_jours)",
@@ -232,8 +264,9 @@ describe("source unique des chiffres", () => {
       const contenant = TOUS.filter(({ f }) => m.re.test(lire(f))).map((x) => x.rel);
 
       it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
+        const gardes = (m.gardes ?? []).map((g) => g.fichier);
         const inattendus = contenant.filter(
-          (r) => !m.canoniques.includes(r) && !m.dette.includes(r),
+          (r) => !m.canoniques.includes(r) && !m.dette.includes(r) && !gardes.includes(r),
         );
         expect(
           inattendus,
@@ -246,11 +279,27 @@ describe("source unique des chiffres", () => {
         expect(perimes, "Retire-les de la dette : le calcul a été redirigé.").toEqual([]);
       });
 
+      it("chaque garde porte encore le motif et sa justification (liste décroissante)", () => {
+        for (const g of m.gardes ?? []) {
+          expect(
+            contenant,
+            `${g.fichier} ne porte plus le motif : retire-le des gardes.`,
+          ).toContain(g.fichier);
+          expect(g.justification.length).toBeGreaterThan(40);
+        }
+      });
+
       it.skipIf(m.canoniques.length === 0)("le module canonique porte bien le calcul", () => {
         for (const c of m.canoniques) expect(contenant).toContain(c);
       });
     });
   }
+
+  it("aucune garde de plafond ajoutée sans le dire", () => {
+    const gardes = MOTIFS.flatMap((m) => (m.gardes ?? []).map((g) => g.fichier));
+    expect(gardes).toHaveLength(5);
+    expect(new Set(gardes).size).toBe(4);
+  });
 
   it("la liste « À faire maintenant » n'est construite qu'à un seul endroit", () => {
     const definitions = TOUS.filter(({ f }) =>
