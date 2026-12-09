@@ -1,0 +1,101 @@
+// Les FICHES de support en PDF (Journée IA, services…), RÉSERVÉES aux apporteurs sous contrat signé.
+//
+// `/apporteur/dossier/<id>/<jeton>/supports/fiche/<clé>/pdf[?accord=f|m][&sortie=imprimeur|bureau][&dl=1]`.
+// Même garde que la carte de visite : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple
+// exclu ; plus l'interrupteur des fiches, la LISTE BLANCHE du catalogue et `valideeParWill`. Tout autre cas (clé
+// inconnue, fiche non validée, table absente…) : 404 neutre, sans rien dire du cas. Jamais en cache partagé,
+// jamais indexée, nom de fichier neutre. Sous `apporteur/dossier/` : déjà hors du proxy.
+
+import { getClientIp } from "@/lib/client-ip";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { hashIp } from "@/lib/security/ip-hash";
+import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-code";
+import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
+import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
+import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
+import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
+import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import {
+  rendreFichePdf,
+  reponseFichePdf,
+  sortieDe,
+} from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
+import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { modeleFiche } from "@/features/apporteurs-reseau/supports/modele-fiche";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const ENTETES_PRIVES = {
+  "Cache-Control": "private, no-store",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "Referrer-Policy": "same-origin",
+} as const;
+
+const introuvable = (): Response =>
+  new Response("Page introuvable.", {
+    status: 404,
+    headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+  });
+
+const limite = (): Response =>
+  new Response("Trop de demandes", {
+    status: 429,
+    headers: { "Content-Type": "text/plain; charset=utf-8", ...ENTETES_PRIVES },
+  });
+
+export async function GET(
+  requete: Request,
+  { params }: { params: Promise<{ id: string; jeton: string; cle: string }> },
+): Promise<Response> {
+  const { id, jeton, cle } = await params;
+  if (!supportsFichesActifs()) return introuvable();
+  // Liste blanche AVANT tout accès : une clé inconnue ou non validée ne coûte ni débit ni base.
+  const fiche = ficheServie(cle);
+  if (!fiche) return introuvable();
+  let ip: string | null = null;
+  try {
+    ip = hashIp(await getClientIp());
+  } catch {
+    ip = null;
+  }
+  const debit = await checkRateLimit(`apporteur-dossier:fiche:${ip ?? "sans-ip"}`, {
+    limit: 20,
+    windowSec: 900,
+    surPanne: "laisser-passer",
+  });
+  if (!debit.allowed) return limite();
+  if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) return introuvable();
+  try {
+    const q = new URL(requete.url).searchParams;
+    const dossier = await lireDossierParLien(id, jeton);
+    if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
+      return introuvable();
+    const textes = textesDeLaFiche(fiche.cle);
+    if (!textes) return introuvable();
+    const code = await assurerCodeCarte(dossier.id);
+    if (!code) return introuvable();
+    const ctx = await lireContexteCarte(dossier.id);
+    // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
+    const accord = ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
+    const modele = modeleFiche(textes, identiteCarteDe(dossier), {
+      palette: clePalette(ctx.pageEnLigne, ctx.palette),
+      accord,
+      urlQr: urlCarte(code),
+      pageEnLigne: ctx.pageEnLigne,
+    });
+    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut).
+    const sortie = sortieDe(q.get("sortie"));
+    const octets = await rendreFichePdf(modele, sortie);
+    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie);
+  } catch (err) {
+    // Neutre pour la personne (404), mais pas muet pour l'exploitation : le NOM de l'erreur et la clé de fiche
+    // (catalogue public) seulement — ni jeton, ni identifiant de dossier ou de personne.
+    console.error(`[fiche-pdf] rendu en échec (fiche « ${fiche.cle} »)`, nomErreurNeutre(err));
+    return introuvable();
+  }
+}
