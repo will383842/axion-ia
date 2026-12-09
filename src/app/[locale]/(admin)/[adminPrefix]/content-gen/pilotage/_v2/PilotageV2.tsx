@@ -34,6 +34,8 @@ import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
+import { ProspectsObjectifsBloc } from "./ProspectsObjectifs";
+import type { ProspectsObjectifs } from "@/server/seo-pilotage/lecture-unique/prospects-objectifs";
 import { ObjectifsTendance } from "./ObjectifsTendance";
 import type { VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { BingBloc, IndexNowJoursBloc, RobotsIaBloc } from "./IaBing";
@@ -505,6 +507,8 @@ interface Props {
   readonly depenses?: DonneesDepenses | undefined;
   /** Onglet « Dépenses » : instant de la lecture (ISO). */
   readonly depensesLueLe?: string | undefined;
+  /** Onglet « Prospects » : conversions par page d'arrivée × objectif (`null` = illisible, absent = non chargé). */
+  readonly prospectsObjectifs?: ProspectsObjectifs | null | undefined;
   /** Onglet « Santé » : pages à pistes classées par valeur prospects (`null` = illisible, absent = non chargé). */
   readonly opportunitesValeur?: ReadonlyArray<OpportunitePageValeur> | null | undefined;
   /** Onglet « Santé » : objectifs chiffrés et tendance (G14) ; `null` = illisible, absent = non chargé. */
@@ -572,6 +576,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  prospectsObjectifs,
   calendrier = null,
   requeteProspect = null,
   opportunitesValeur,
@@ -661,6 +666,9 @@ export function PilotageV2({
       ) : null}
       {actif === "prospects" ? (
         <div className="space-y-8">
+          {prospectsObjectifs !== undefined ? (
+            <ProspectsObjectifsBloc donnees={prospectsObjectifs} />
+          ) : null}
           {audience ? <AudienceSite audience={audience} /> : null}
           {prospectsAutorise ? (
             <Prospects donnees={prospects} />

@@ -12,6 +12,7 @@ import {
   chargerCalendrierGoogle,
   chargerDecisionsSeo,
   chargerIaBing,
+  chargerProspectsObjectifs,
   chargerRequeteProspect,
   chargerOpportunitesValeur,
   chargerObjectifs,
@@ -119,6 +120,8 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       ? await chargerObjectifs().catch(() => null)
       : undefined;
   const iaBing = ouvert === "ia-bing" ? await chargerIaBing().catch(() => null) : null;
+  const prospectsObjectifs =
+    ouvert === "prospects" ? await chargerProspectsObjectifs().catch(() => null) : undefined;
   const verifications = ouvert === "sante" ? lireVerifications() : undefined;
   const audience =
     ouvert === "prospects"
@@ -157,6 +160,7 @@ export default async function PilotageSeoPage({ params, searchParams }: PageProp
       prospectsAutorise={prospectsAutorise}
       indexNowConfigure={Boolean(env.INDEXNOW_KEY)}
       iaBing={iaBing}
+      prospectsObjectifs={prospectsObjectifs}
       calendrier={calendrier}
       requeteProspect={requeteProspect}
       opportunitesValeur={opportunitesValeur}
