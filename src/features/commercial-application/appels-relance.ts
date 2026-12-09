@@ -3,7 +3,11 @@
 //
 // Règles (plan PLAN-A-APPELER, décisions de Will) :
 //   · le 2e appel tranche : « Il va signer » ou « Clore », jamais un 2e rappel ;
-//   · « Clore » = `retirerDuReseau` (lien fermé, aucun e-mail, rien d'effacé, rouvrable) ;
+//   · « Clore » = classement du dossier (lien fermé, aucun e-mail, rien d'effacé, rouvrable), fait
+//     DANS la transaction qui écrit l'appel : jamais de ligne « clore » sans classement ;
+//   · un verrou de transaction par dossier (`pg_advisory_xact_lock`) sérialise les appels : le
+//     décompte et les contrôles sont refaits sous le verrou (deux administrateurs simultanés ne
+//     contournent pas la règle du 2e appel) ;
 //   · les notes sont chiffrées (`encryptPii`) ; le journal d'audit ne reçoit JAMAIS notes ni nom.
 
 import { z } from "zod";
@@ -18,9 +22,10 @@ import {
 } from "@/lib/commercial-application/a-appeler";
 import { dernierJourDuLien, origineEnBase } from "@/features/apporteurs-reseau/expiration-lien";
 import {
+  apresClassement,
+  classerDansTransaction,
   MOTIF_MAX,
   MOTIF_MIN,
-  retirerDuReseau,
   retraitDe,
 } from "@/features/apporteurs-reseau/retrait";
 import { envoyerLien } from "@/features/apporteurs-reseau/verification";
@@ -41,6 +46,12 @@ export const SchemaAppel = z.object({
 export type EntreeAppel = z.infer<typeof SchemaAppel>;
 
 export const JOURS_MAX_RAPPEL = 60;
+
+/**
+ * Fenêtre de reprise : le même administrateur qui note la même décision sur le même dossier dans
+ * ce délai REPREND l'appel déjà écrit (échec du renvoi du lien, double clic) : aucune nouvelle ligne.
+ */
+export const FENETRE_REPRISE_MS = 10 * 60_000;
 
 export interface Auteur {
   readonly adminId: string;
@@ -68,32 +79,18 @@ export async function noterAppel(
 
   const a = await prisma.apporteurReseau.findUnique({
     where: { id: e.apporteurId },
-    select: { id: true, statut: true, signeParApporteurAt: true, submissionId: true },
+    select: {
+      id: true,
+      statut: true,
+      signeParApporteurAt: true,
+      submissionId: true,
+      effaceLe: true,
+    },
   });
   if (!a) return { ok: false, message: "Dossier introuvable." };
-  if (a.statut !== "dossier_en_cours" || a.signeParApporteurAt !== null) {
-    return {
-      ok: false,
-      message: "Ce dossier n'est plus à appeler (signé ou en cours de vérification).",
-    };
-  }
+  const refusEtat = refusDossier(a);
+  if (refusEtat) return { ok: false, message: refusEtat };
   if (await retraitDe(a.id)) return { ok: false, message: "Ce dossier est classé." };
-
-  let rang = 0;
-  try {
-    rang = await prisma.apporteurAppel.count({ where: { apporteurId: a.id } });
-  } catch (err) {
-    if (!tableAbsente(err)) throw err;
-    return {
-      ok: false,
-      message:
-        "L'enregistrement des appels n'est pas encore disponible. Réessayez dans un instant.",
-    };
-  }
-
-  if (e.decision === "rappeler" && !decisionsPermises(rang).includes("rappeler")) {
-    return { ok: false, message: "Deuxième appel : décision définitive (Il signe ou Clore)." };
-  }
 
   let revoirLe: string | null = null;
   if (e.decision === "clore") {
@@ -117,50 +114,96 @@ export async function noterAppel(
   }
   const renvoyer = e.decision === "va_signer" && e.renvoyerLien === true;
 
-  const appel = await prisma.$transaction(async (tx) => {
-    const cree = await tx.apporteurAppel.create({
-      data: {
-        apporteurId: a.id,
-        joint: e.joint,
-        notes: notes ? encryptPii(notes) : null,
-        decision: e.decision,
-        revoirLe: revoirLe ? new Date(`${revoirLe}T00:00:00.000Z`) : null,
-        lienRenvoye: renvoyer,
-        parAdminId: auteur.adminId,
-        parNom: auteur.nom ? auteur.nom.slice(0, 255) : null,
-        appeleAt: maintenant,
-      },
-      select: { id: true },
-    });
-    // Journal d'audit : des faits, jamais le texte des notes ni le nom de la personne.
-    await tx.activityLog.create({
-      data: {
-        adminUserId: auteur.adminId,
-        action: "apporteur.appel_note",
-        targetType: "apporteur_reseau",
-        targetId: a.id,
-        changes: {
-          joint: e.joint,
+  type Issue = { refus: string } | { appelId: string; reprise: boolean; classe: boolean };
+  let issue: Issue;
+  try {
+    issue = await prisma.$transaction(async (tx): Promise<Issue> => {
+      // Le verrou tient jusqu'à la fin de la transaction : tout est relu et recompté dessous.
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteur_appel:${a.id}`}))`;
+      const frais = await tx.apporteurReseau.findUnique({
+        where: { id: a.id },
+        select: { statut: true, signeParApporteurAt: true, effaceLe: true },
+      });
+      if (!frais) return { refus: "Dossier introuvable." };
+      const refus = refusDossier(frais);
+      if (refus) return { refus };
+
+      // Reprise : même administrateur, même décision, moins de 10 minutes → on n'écrit rien de plus.
+      const recent = await tx.apporteurAppel.findFirst({
+        where: {
+          apporteurId: a.id,
+          parAdminId: auteur.adminId,
           decision: e.decision,
-          revoirLe,
-          rang: rang + 1,
-          notesSaisies: notes.length > 0,
-          lienRenvoye: renvoyer,
+          appeleAt: { gte: new Date(maintenant.getTime() - FENETRE_REPRISE_MS) },
         },
-      },
+        orderBy: { appeleAt: "desc" },
+        select: { id: true },
+      });
+      if (recent) return { appelId: recent.id, reprise: true, classe: false };
+
+      const rang = await tx.apporteurAppel.count({ where: { apporteurId: a.id } });
+      if (e.decision === "rappeler" && !decisionsPermises(rang).includes("rappeler")) {
+        return { refus: "Deuxième appel : décision définitive (Il signe ou Clore)." };
+      }
+
+      // « Clore » : le classement d'abord, dans cette transaction. S'il est refusé, rien n'est écrit.
+      if (e.decision === "clore") {
+        const c = await classerDansTransaction(tx, a.id, auteur.adminId, motif);
+        if (!c.ok) return { refus: `Le classement a échoué : ${c.message}` };
+      }
+
+      const cree = await tx.apporteurAppel.create({
+        data: {
+          apporteurId: a.id,
+          joint: e.joint,
+          notes: notes ? encryptPii(notes) : null,
+          decision: e.decision,
+          revoirLe: revoirLe ? new Date(`${revoirLe}T00:00:00.000Z`) : null,
+          lienRenvoye: renvoyer,
+          parAdminId: auteur.adminId,
+          parNom: auteur.nom ? auteur.nom.slice(0, 255) : null,
+          appeleAt: maintenant,
+        },
+        select: { id: true },
+      });
+      // Journal d'audit : des faits, jamais le texte des notes ni le nom de la personne.
+      await tx.activityLog.create({
+        data: {
+          adminUserId: auteur.adminId,
+          action: "apporteur.appel_note",
+          targetType: "apporteur_reseau",
+          targetId: a.id,
+          changes: {
+            joint: e.joint,
+            decision: e.decision,
+            revoirLe,
+            rang: rang + 1,
+            notesSaisies: notes.length > 0,
+            lienRenvoye: renvoyer,
+          },
+        },
+      });
+      return { appelId: cree.id, reprise: false, classe: e.decision === "clore" };
     });
-    return cree;
-  });
+  } catch (err) {
+    if (!tableAbsente(err)) throw err;
+    return {
+      ok: false,
+      message:
+        "L'enregistrement des appels n'est pas encore disponible. Réessayez dans un instant.",
+    };
+  }
+  if ("refus" in issue) return { ok: false, message: issue.refus };
+  const appel = { id: issue.appelId };
 
   if (e.decision === "clore") {
-    const r = await retirerDuReseau(a.id, auteur.adminId, motif);
-    if (!r.ok)
-      return { ok: false, message: `Appel noté, mais le classement a échoué : ${r.message}` };
+    if (issue.classe) await apresClassement(a.id);
     return { ok: true, message: "Appel noté. Dossier classé : le lien ne fonctionne plus." };
   }
 
   if (e.decision === "va_signer") {
     if (renvoyer) {
+      // Clé fixe par appel : réessayer après un échec ne crée ni nouvelle ligne ni second envoi.
       const r = await envoyerLien(
         a.id,
         null,
@@ -171,7 +214,7 @@ export async function noterAppel(
       if (!r.ok)
         return {
           ok: false,
-          message: `Appel noté, mais le lien n'a pas pu être renvoyé : ${r.message}`,
+          message: `Appel noté, mais le lien n'a pas pu être renvoyé : ${r.message} Réessayez : l'appel ne sera pas noté une seconde fois.`,
         };
       return { ok: true, message: "Appel noté. Lien renvoyé." };
     }
@@ -183,5 +226,18 @@ export async function noterAppel(
       };
     }
   }
-  return { ok: true, message: "Appel noté." };
+  return { ok: true, message: issue.reprise ? "Appel déjà noté." : "Appel noté." };
+}
+
+/** Le dossier peut-il encore être appelé ? `null` = oui. */
+function refusDossier(a: {
+  statut: string;
+  signeParApporteurAt: Date | null;
+  effaceLe: Date | null;
+}): string | null {
+  if (a.effaceLe) return "Ce dossier a été effacé : il ne s'appelle plus.";
+  if (a.statut !== "dossier_en_cours" || a.signeParApporteurAt !== null) {
+    return "Ce dossier n'est plus à appeler (signé ou en cours de vérification).";
+  }
+  return null;
 }
