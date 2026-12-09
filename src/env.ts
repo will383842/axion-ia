@@ -249,7 +249,7 @@ export const env = createEnv({
     // (`TELEGRAM_CHAT_ID_RDV`) — jamais dans le salon Calendly, où ce bot-là
     // n'est pas membre. Cf. `resolveTelegramTarget()` dans notifications/routing.ts.
     //
-    // Les `TELEGRAM_CHAT_ID_<GROUPE>` (dont `TELEGRAM_CHAT_ID_APPORTEURS`, 2026-11-27) ne sont volontairement PAS déclarés ici :
+    // Les `TELEGRAM_CHAT_ID_<GROUPE>` (dont `TELEGRAM_CHAT_ID_APPORTEURS`, 2026-11-27, et `TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS`, 2026-12-09, salon « Message apporteur » ; à poser sur l'app ET le worker) ne sont volontairement PAS déclarés ici :
     // ils sont lus par `process.env` direct dans `routing.ts`, comme les 3
     // existants depuis 2026-07-09. Les déclarer ici obligerait à toucher deux
     // fichiers pour ajouter un groupe.

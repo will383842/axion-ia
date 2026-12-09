@@ -85,7 +85,8 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
   // --- Reply admin (Chantier 5) — décision Will figée : pas de notif ---
   ADMIN_REPLIED_TO_SUBMISSION: { channels: [], severity: "info" },
   // --- Réponse entrante d'un candidat apporteur (2026-09-27) ---
-  APPORTEUR_REPLIED: { channels: ["telegram"], severity: "info" },
+  // `warn` : le message SONNE (`info` part en silencieux). Salon « 💬 Message apporteur ».
+  APPORTEUR_REPLIED: { channels: ["telegram"], severity: "warn" },
   CANDIDAT_REPLIED: { channels: ["telegram"], severity: "info" },
   TRAINER_DOSSIER_RECU: { channels: ["telegram"], severity: "info" },
   // Questionnaire avant audit (2026-10-26) : une réponse SONNE (warn), le suivi est silencieux
@@ -154,7 +155,8 @@ const ROUTING: Record<NotificationCategory, RoutingEntry> = {
 
 /**
  * Catégories MUETTES (décision du fondateur, 14/11/2026) : candidatures, recrutement,
- * formateurs et apporteurs n'envoient plus aucune alerte. La table `ROUTING` reste
+ * formateurs et apporteurs n'envoient plus aucune alerte (sauf la réponse e-mail d'un apporteur,
+ * rallumée le 2026-12-09 vers le salon « Message apporteur »). La table `ROUTING` reste
  * intacte : pour rallumer une catégorie, retirer sa ligne de cette liste.
  *
  * Exceptions volontaires, qui gardent leur route : `TRAINER_CHANGEMENT_DEMANDE` (garde
@@ -173,7 +175,8 @@ export const CATEGORIES_SANS_ALERTE: ReadonlySet<NotificationCategory> =
     "FORMATEUR_REPLIED",
     "VIDEO_EDITOR_APPLICATION_RECEIVED",
     "COMMERCIAL_APPLICATION_RECEIVED",
-    "APPORTEUR_REPLIED",
+    // `APPORTEUR_REPLIED` RALLUMÉ le 2026-12-09 (décision de Will) : salon « 💬 Message apporteur »,
+    // qui sonne dès qu'un apporteur écrit.
   ]);
 
 export function getRouting(category: NotificationCategory): RoutingEntry {
@@ -224,6 +227,10 @@ export type TelegramGroup =
   // Réseau d'apporteurs — ENTREPRISE PRÉSENTÉE : salon DISTINCT de celui de la
   // signature/contresignature. Aucune catégorie du hub n'y mène non plus.
   | "presentations"
+  // Réseau d'apporteurs — MESSAGE REÇU (2026-12-09) : salon « 💬 Message apporteur », qui SONNE.
+  // Reçoit la réponse e-mail d'un apporteur (catégorie `APPORTEUR_REPLIED`) ; la demande d'aide
+  // de l'espace y part depuis `apporteurs-reseau/demande-aide.ts`.
+  | "messages-apporteurs"
   | "system";
 
 /**
@@ -291,7 +298,7 @@ const CATEGORY_GROUP: Record<NotificationCategory, TelegramGroup> = {
   COMMERCIAL_APPLICATION_RECEIVED: "commercial-memo",
   // La réponse d'un candidat apporteur à son invitation (2026-09-27) : même
   // fil que sa candidature — c'est la suite de la même conversation.
-  APPORTEUR_REPLIED: "commercial-memo",
+  APPORTEUR_REPLIED: "messages-apporteurs",
 
   // 📰 Presse
   PRESS_REQUEST_SUBMITTED: "presse",
@@ -480,6 +487,7 @@ const CHAT_ID_ENV: Record<TelegramGroup, string> = {
   tour: "TELEGRAM_CHAT_ID_TOUR",
   apporteurs: "TELEGRAM_CHAT_ID_APPORTEURS",
   presentations: "TELEGRAM_CHAT_ID_PRESENTATIONS",
+  "messages-apporteurs": "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS",
   system: "TELEGRAM_CHAT_ID_SYSTEM",
 };
 
@@ -541,6 +549,14 @@ const CHAT_ID_FALLBACKS: Record<TelegramGroup, readonly string[]> = {
   // Entreprises présentées (2026-11-30) : AUCUN repli, comme « apporteurs ». Variable absente
   // = rien n'est envoyé, sans erreur (ces salons de repli ont d'autres membres).
   presentations: [],
+  // Message apporteur (2026-12-09) : tant que le salon 💬 n'existe pas, repli sur le salon
+  // d'avant (commercial-memo, puis ses propres replis) : rien ne change sans la variable.
+  "messages-apporteurs": [
+    "TELEGRAM_CHAT_ID_COMMERCIAL_MEMO",
+    "TELEGRAM_CHAT_ID_CANDIDATURES",
+    "TELEGRAM_CHAT_ID_MESSAGES",
+    "TELEGRAM_CHAT_ID",
+  ],
   // Le salon général (`TELEGRAM_CHAT_ID`) se nomme « 🔧 Axion-IA — Technique » dans Telegram.
   system: ["TELEGRAM_CHAT_ID"],
 };
