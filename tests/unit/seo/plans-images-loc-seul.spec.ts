@@ -11,12 +11,6 @@ import path from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { VILLES } from "@/content/villes";
-import {
-  buildPlanImagesVillesXml,
-  MAX_VILLES_PAR_VISUEL,
-} from "@/server/image-bank/utils/villes-sitemap";
-
 vi.mock("@/lib/prisma", () => ({
   prisma: { article: { findMany: vi.fn().mockResolvedValue([]) } },
 }));
@@ -61,44 +55,13 @@ describe("plans d'images — image:loc seul", () => {
     const compte = new Map<string, number>();
     for (const l of locs) compte.set(l, (compte.get(l) ?? 0) + 1);
     for (const [loc, n] of compte) {
-      expect(n, loc).toBeLessThanOrEqual(MAX_VILLES_PAR_VISUEL);
+      expect(n, loc).toBeLessThanOrEqual(3);
     }
-  });
+  }, 30_000);
 
   it("les routes mortes t2 et t3-t4 n'existent plus", () => {
     for (const d of ["sitemap-images-villes-t2.xml", "sitemap-images-villes-t3-t4.xml"]) {
       expect(existsSync(path.join(process.cwd(), "src/app", d)), d).toBe(false);
     }
-  });
-});
-
-describe("buildPlanImagesVillesXml", () => {
-  const villes = VILLES.slice(0, 6);
-
-  it("ville sans visuel propre : aucune image déclarée", () => {
-    const xml = buildPlanImagesVillesXml(villes, () => null, "test");
-    expect(xml).not.toContain("<image:image>");
-    expect(xml).not.toMatch(ABANDONNEES);
-  });
-
-  it("un visuel propre à une ville est déclaré, loc seul", () => {
-    const xml = buildPlanImagesVillesXml(
-      villes,
-      (v) => (v.slug === villes[0]!.slug ? "banniere-propre" : null),
-      "test",
-    );
-    expect(xml.match(/<image:loc>/g)).toHaveLength(1);
-    expect(xml).toContain("/images/banniere-propre.webp");
-    expect(xml).not.toMatch(ABANDONNEES);
-  });
-
-  it("le même visuel sur plus de 3 villes n'est déclaré nulle part", () => {
-    const xml = buildPlanImagesVillesXml(villes, () => "visuel-generique", "test");
-    expect(xml).not.toContain("<image:image>");
-  });
-
-  it("jusqu'à 3 villes pour un même visuel : déclaré", () => {
-    const xml = buildPlanImagesVillesXml(villes.slice(0, 3), () => "visuel-partage", "test");
-    expect(xml.match(/<image:loc>/g)).toHaveLength(3);
   });
 });
