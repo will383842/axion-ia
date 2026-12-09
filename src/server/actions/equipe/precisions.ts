@@ -52,7 +52,7 @@ export async function demanderPrecisionsAction(fd: FormData): Promise<void> {
   if (!PREFIXE_ADMIN.test(prefixe)) return;
   const ecran = `/fr/${prefixe}/collaborateurs/a-valider`;
   const retour = (code: "ok" | "demain" | "erreur"): never =>
-    redirect(`${ecran}?precisions=${code}`);
+    redirect(`${ecran}?precisions=${code}&fiche=${encodeURIComponent(txt(fd, "id").slice(0, 40))}`);
 
   // 2. Entrées : motifs de la liste fermée (au moins un), mot facultatif, photo.
   const motifs = [

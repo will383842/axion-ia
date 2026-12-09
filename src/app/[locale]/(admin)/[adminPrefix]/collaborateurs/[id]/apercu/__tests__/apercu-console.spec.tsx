@@ -6,6 +6,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const etatMock = vi.hoisted(() => ({
+  v: { etat: "repli", motif: "delai", demandeLe: new Date() } as Record<string, unknown>,
+}));
 const garde = vi.fn();
 vi.mock("@/features/dossier-client/acces", () => ({
   gardeLectureEchanges: (...a: unknown[]) => garde(...a),
@@ -32,7 +35,7 @@ vi.mock("@/server/equipe/textes/lecture", () => ({
   }),
 }));
 vi.mock("@/server/equipe/textes/demander", () => ({
-  lireEtatAmelioration: async () => ({ etat: "repli", motif: "delai", demandeLe: new Date() }),
+  lireEtatAmelioration: async () => etatMock.v,
 }));
 vi.mock("@/server/equipe/interrupteurs", () => ({
   CLES_EQUIPE: { redactionAuto: "redaction_auto" },
@@ -102,6 +105,23 @@ describe("[CON-1c] aperçu de la page dans la console", () => {
       expect(html).toContain(l);
     }
     expect(html.indexOf("Améliorer encore")).toBeLessThan(html.indexOf("data-profil"));
+  });
+
+  it("« Textes améliorés le … » : la date de fin et les sections gardées sont affichées", async () => {
+    etatMock.v = {
+      etat: "terminee_partielle",
+      motif: null,
+      demandeLe: new Date("2026-12-07T10:00:00Z"),
+      termineLe: new Date("2026-12-08T10:00:00Z"),
+      sectionsGardees: 2,
+    };
+    try {
+      const html = await rendre();
+      expect(html).toContain("Textes améliorés le 08/12/2026 ; 2 section(s) gardée(s)");
+      expect(html).not.toMatch(/Textes améliorés le ;/);
+    } finally {
+      etatMock.v = { etat: "repli", motif: "delai", demandeLe: new Date() };
+    }
   });
 
   it("fiche introuvable : 404", async () => {

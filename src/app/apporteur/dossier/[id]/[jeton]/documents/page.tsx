@@ -17,7 +17,7 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { DOCUMENTS_RESERVES, DOCUMENTS_TITRE } from "@/features/apporteurs-reseau/documents-remis";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
@@ -30,7 +30,7 @@ import { VueDocuments } from "../_vues/VueDocuments";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes documents — Axion-IA" },
+  title: { absolute: "Mes documents — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -42,7 +42,7 @@ interface PageProps {
 export default async function MesDocumentsPage({ params }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   const etat = dossier && !dossier.restreint ? etatDeLaPage(dossier.statut) : "neutre";
   if (!dossier || etat === "neutre") {
     return (

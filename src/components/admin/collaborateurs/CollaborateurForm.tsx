@@ -111,8 +111,11 @@ export function CollaborateurForm({
   initial,
   modeValidation = false,
   textes,
+  categories,
 }: {
   initial: FicheInitiale;
+  /** F2 : catégories ouvertes (liste figée ∪ types actifs de la base), lues par la page. Absent : liste figée. */
+  categories?: ReadonlyArray<{ slug: string; libelle: string }> | undefined;
   /** Fiche v2 : textes de la page, section par section (CON-1b). */
   textes?: TextesConsole | undefined;
   /** Écran « À valider » : les trois décisions remplacent « Publier » (pas de consentement saisi ici). */
@@ -377,11 +380,20 @@ export function CollaborateurForm({
         <label className="flex flex-col gap-1">
           Catégorie
           <select value={f.category} onChange={(e) => maj("category", e.target.value)}>
-            {TEAM_CATEGORIES.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.singulier}
-              </option>
-            ))}
+            {(categories ?? TEAM_CATEGORIES.map((c) => ({ slug: c.slug, libelle: c.singulier })))
+              .concat(
+                // Catégorie enregistrée d'un type désactivé depuis : toujours affichée, donc gardée.
+                (categories ?? TEAM_CATEGORIES.map((c) => ({ slug: c.slug }))).some(
+                  (c) => c.slug === f.category,
+                )
+                  ? []
+                  : [{ slug: f.category, libelle: f.category }],
+              )
+              .map((c) => (
+                <option key={c.slug} value={c.slug}>
+                  {c.libelle}
+                </option>
+              ))}
           </select>
         </label>
         <label className="flex flex-col gap-1">

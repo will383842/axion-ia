@@ -77,10 +77,10 @@ export default async function AValiderPage({
   searchParams,
 }: {
   params: Promise<{ locale: "fr" | "en"; adminPrefix: string }>;
-  searchParams?: Promise<{ precisions?: string; examen?: string }>;
+  searchParams?: Promise<{ precisions?: string; fiche?: string; examen?: string }>;
 }) {
   const { locale, adminPrefix } = await params;
-  const { precisions, examen: resultatExamen } = (await searchParams) ?? {};
+  const { precisions, fiche: ficheConcernee, examen: resultatExamen } = (await searchParams) ?? {};
   const login = `/${locale}/${adminPrefix}/login`;
   const acces = await gardeLectureEchanges(
     login,
@@ -295,7 +295,10 @@ export default async function AValiderPage({
                   version={m.updatedAt.toISOString()}
                   prenom={m.firstName}
                   adminPrefix={adminPrefix}
-                  resultat={precisions}
+                  // Le message ne se lit que sur la fiche concernée (sinon « revenue chez Camille » sur toutes les cartes).
+                  resultat={
+                    ficheConcernee === undefined || ficheConcernee === m.id ? precisions : undefined
+                  }
                 />
               ) : null}
             </article>

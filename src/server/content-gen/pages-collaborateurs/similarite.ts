@@ -7,6 +7,7 @@
 import { prisma } from "@/lib/prisma";
 import { SECTIONS_PAGE } from "@/lib/equipe/sections-page";
 import { cheminsPublicsFiche } from "@/lib/equipe/chemins-publics";
+import { cheminsHubDuMembre } from "@/lib/equipe/hubs-type-lecture";
 import { interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { revalidateContent } from "../shared/revalidate-content";
 import { checkPlagiarism } from "../quality/plagiarism";
@@ -198,7 +199,8 @@ export async function executerSimilarite(
         where: { id: ligne.memberId },
         select: { slug: true, status: true },
       });
-      if (fiche?.status === "publie") await revalider(cheminsPublicsFiche(fiche.slug));
+      if (fiche?.status === "publie")
+        await revalider(cheminsPublicsFiche(fiche.slug, await cheminsHubDuMembre(fiche.slug)));
     }
     return "terminee";
   } catch (e) {

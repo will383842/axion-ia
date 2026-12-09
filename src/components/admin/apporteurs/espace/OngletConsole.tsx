@@ -6,15 +6,20 @@
 //   · mes-commissions   : `mesCommissionsActive()` et `peutLireSesPieces` ;
 //   · stats, factures   : `mesCommissionsActive()`, signé hors mode restreint ;
 //   · challenge         : `challengesEspaceActifs()`, signé hors mode restreint ;
+//   · supports          : `carteVisiteActive()`, signé hors mode restreint ;
 //   · documents, aide   : jamais de 404, un écran neutre (comme la page apporteur).
 // `null` = 404. Toutes les lectures partent de `dossier.id`, UNE valeur issue de la base ; le
 // régime de TVA est celui de CE dossier. Aucun jeton, aucune action serveur, aucune écriture.
 
+import { lireCodeCarte } from "@/features/apporteurs-reseau/carte-code";
+import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
+import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
 import { peutLireSesPieces } from "@/features/apporteurs-reseau/acces-pieces";
 import { TEXTES_AIDE } from "@/features/apporteurs-reseau/demande-aide-textes";
 import type { DossierVue } from "@/features/apporteurs-reseau/donnees";
 import { DOCUMENTS_RESERVES, DOCUMENTS_TITRE } from "@/features/apporteurs-reseau/documents-remis";
 import { lireEspaceCommissions } from "@/features/apporteurs-reseau/espace-commissions";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { mesCommissionsActive } from "@/features/apporteurs-reseau/interrupteur-mes-commissions";
 import { relevesDeLEspace } from "@/features/apporteurs-reseau/releve-mensuel/espace";
@@ -33,6 +38,7 @@ import { VueDocuments } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueDocu
 import { VueEntreprises } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueEntreprises";
 import { VueFactures } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueFactures";
 import { VueMesCommissions } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueMesCommissions";
+import { VueSupports } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueSupports";
 import { VueStats } from "@/app/apporteur/dossier/[id]/[jeton]/_vues/VueStats";
 
 import { EnveloppeConsole } from "./EnveloppeConsole";
@@ -61,6 +67,8 @@ export function ongletOuvert(onglet: Onglet, d: DossierVue): boolean {
       return mesCommissionsActive() && estSigneHorsRestreint(d);
     case "challenge":
       return challengesEspaceActifs() && estSigneHorsRestreint(d);
+    case "supports":
+      return carteVisiteActive() && estSigneHorsRestreint(d);
   }
 }
 
@@ -173,6 +181,29 @@ export async function OngletConsole({
         </EspaceCadre>
       ) : (
         <EnveloppeConsole titre={DOCUMENTS_TITRE}>{contenu}</EnveloppeConsole>
+      );
+    }
+    case "supports": {
+      // Lecture seule : `lireCodeCarte`, JAMAIS `assurerCodeCarte` (la console ne crée aucun code).
+      const code = await lireCodeCarte(dossier.id).catch(() => null);
+      const contexteCarte = await lireContexteCarte(dossier.id);
+      return (
+        <EspaceCadre
+          actif="supports"
+          base={base}
+          id={dossier.id}
+          prenom={dossier.prenom}
+          titre="Ma carte de visite"
+          contexte={contexte}
+        >
+          {await VueSupports({
+            ctx: contexte,
+            identite: identiteCarteDe(dossier),
+            code,
+            contexteCarte,
+            accord: contexteCarte.accordPage === "f" ? "f" : "m",
+          })}
+        </EspaceCadre>
       );
     }
     case "aide": {

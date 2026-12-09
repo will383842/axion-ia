@@ -29,6 +29,8 @@ import { lireCandidatureSalariee, lireCvCandidat } from "@/lib/commercial-applic
 import { BlocInvitationApporteur } from "@/components/admin/contacts/BlocInvitationApporteur";
 import { GestesApporteur } from "@/components/admin/contacts/GestesApporteur";
 import { estApporteur } from "@/lib/commercial-application/est-apporteur";
+import { contratDemandeLeDe } from "@/lib/commercial-application/etape-suivi-apporteur";
+import { ApresEchangeApporteur } from "@/components/admin/contacts/ApresEchangeApporteur";
 import { RendezVousApporteur } from "@/components/admin/contacts/RendezVousApporteur";
 import { ReponsesRecuesApporteur } from "@/components/admin/contacts/ReponsesRecuesApporteur";
 import { PiecesJointesMessage } from "@/components/admin/contacts/PiecesJointesMessage";
@@ -183,6 +185,17 @@ export async function SubmissionDetailContent({
   // est ACCESSOIRE : si le journal ne répond pas, on l'écrit (« illisible ») et
   // la fiche s'affiche quand même — elle ne tombe jamais pour lui.
   const voitEmails = peutVoirEmailsDesFiches(role);
+  // Faits de la fiche rangés dans la chronologie des e-mails : le clic du bouton de l'e-mail « après
+  // l'échange » (jamais un e-mail lui-même, donc absent du journal des envois).
+  const contratDemandeLe = contratDemandeLeDe(details);
+  const evenementsFiche = contratDemandeLe
+    ? [
+        {
+          date: contratDemandeLe,
+          libelle: "Contrat demandé par le candidat (bouton de l'e-mail)",
+        },
+      ]
+    : [];
   let adressesEmails: string[] = [];
   let emailsEnvoyes: EmailDeLaFiche[] = [];
   let emailsTronques = false;
@@ -274,6 +287,14 @@ export async function SubmissionDetailContent({
                 id={submission.id}
                 close={submission.status === "archived" || submission.archivedAt !== null}
                 reponduAilleurs={typeof details?.["reponduHorsCircuitAt"] === "string"}
+              />
+              {/* « Après l'échange » (2026-12-08) : l'e-mail envoyé à la main, ses rappels, la demande de contrat. */}
+              <ApresEchangeApporteur
+                submissionId={submission.id}
+                contactEmailHash={empreintePersonne ?? null}
+                details={details}
+                nom={(submission.contactName ?? "").trim().split(/\s+/)[0] || "ce candidat"}
+                role={role}
               />
             </div>
             {candidatureSalariee ? <CadreCandidatureSalariee info={candidatureSalariee} /> : null}
@@ -434,6 +455,7 @@ export async function SubmissionDetailContent({
               tronque={emailsTronques}
               adresses={adressesEmails}
               panne={emailsIllisibles}
+              evenements={evenementsFiche}
             />
           </div>
         ) : null}

@@ -1,5 +1,5 @@
+import { renderSansStyle } from "./sans-style";
 import { describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
 import { fichePublique } from "@/lib/equipe";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { CAMILLE_V2, type FicheV2Fixture } from "@/lib/equipe/__fixtures__/camille-v2";
@@ -71,7 +71,9 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
     m,
     anneeArrivee !== undefined ? { anneeArrivee } : {},
   );
-  const vue = render(<ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />);
+  const vue = renderSansStyle(
+    <ProfilCollaborateur fiche={fichePublique(fiche)!} contenu={contenu} />,
+  );
   const c = vue.container;
   const titres = (n: string) =>
     Array.from(c.querySelectorAll(n)).map((h) => (h.textContent ?? "").replace(/\s+/g, " ").trim());
@@ -81,52 +83,59 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
 describe("GAB-4a : sections de la personne (1)", () => {
   it("camille-v2 : ordre et titres, accord féminin", () => {
     const r = rendre(membre(CAMILLE_V2), 2026);
-    const ids = ["presentation", "parcours", "secteurs", "chemin-ia"].map((i) =>
-      r.c.querySelector(`#${i}`),
-    );
+    const ids = ["presentation", "parcours", "secteurs"].map((i) => r.c.querySelector(`#${i}`));
     expect(ids.every(Boolean)).toBe(true);
+    // « venue à l'IA » n'a plus de section propre : son texte est un paragraphe de « Qui est Camille ? ».
+    expect(r.c.querySelector("#chemin-ia")).toBeNull();
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
-    expect(
-      ordre.filter((i) => ["presentation", "parcours", "secteurs", "chemin-ia"].includes(i)),
-    ).toEqual(["presentation", "parcours", "secteurs", "chemin-ia"]);
+    expect(ordre.filter((i) => ["presentation", "parcours", "secteurs"].includes(i))).toEqual([
+      "presentation",
+      "parcours",
+      "secteurs",
+    ]);
     expect(r.h2).toEqual(
       expect.arrayContaining([
         "Qui est Camille ?",
         "Le parcours de Camille",
         "Les secteurs que Camille connaît",
-        "Comment Camille est venue à l'IA",
       ]),
     );
+    expect(r.h2).not.toContain("Comment Camille est venue à l'IA");
+    expect(r.h2).not.toContain("Camille en bref");
     expect(r.h3).toEqual(
       expect.arrayContaining([
         "En bref",
         "Avant Axion-IA.com",
-        "Dans le réseau Axion-IA.com depuis 2026",
+        "Avec Axion-IA.com depuis 2026",
         "Artisans du bâtiment",
         "Négoce de matériaux",
       ]),
     );
     expect(r.h4).toHaveLength(2);
-    expect(r.c.textContent).toContain("Collaboratrice du réseau Axion-IA.com");
+    expect(r.c.textContent).toContain("Collaboratrice Axion-IA.com");
     expect(r.c.textContent).toContain("Le travail est réalisé par Axion-IA.com.");
     expect(r.c.querySelectorAll("[data-origine='personne']").length).toBeGreaterThan(5);
   });
 
   it("thomas-v2 : accord masculin, langues", () => {
     const r = rendre(membre(THOMAS_V2));
-    expect(r.h2).toContain("Comment Thomas est venu à l'IA");
-    expect(r.c.textContent).toContain("Collaborateur du réseau Axion-IA.com");
-    expect(r.c.textContent).toContain("Langues :anglais, espagnol");
+    expect(r.h2).not.toContain("Comment Thomas est venu à l'IA");
+    expect(r.c.textContent).toContain("Collaborateur Axion-IA.com");
+    expect(r.c.querySelector("#presentation")?.textContent).toContain("Secteurs connus");
+    expect(r.c.textContent).toContain("Languesanglais, espagnol");
     expect(r.h4).toHaveLength(4);
     expect(r.c.querySelectorAll("#secteurs h3")).toHaveLength(3);
   });
 
-  it("chemin_ia vide : H2 absent ; année absente : H3 absent ; réseaux vides : ligne absente", () => {
+  it("« Qui est X » porte aussi le texte « venue à l'IA » ; année absente : H3 absent ; club vide : ligne absente", () => {
+    const avec = rendre(membre(CAMILLE_V2, { chemin_ia: "Un soir, un ami m'a montré un outil." }));
+    expect(avec.c.querySelector("#presentation")?.textContent).toContain("Un soir, un ami");
     const r = rendre(membre(CAMILLE_V2, { chemin_ia: "" }));
-    expect(r.h2.some((t) => t.startsWith("Comment Camille"))).toBe(false);
-    expect(r.h3.some((t) => t.startsWith("Dans le réseau"))).toBe(false);
-    expect(r.c.textContent).not.toContain("Réseaux :");
-    expect(r.c.textContent).not.toContain("Langues :");
+    expect(r.c.textContent).not.toContain("Un soir, un ami");
+    expect(r.h3.some((t) => t.startsWith("Avec Axion-IA.com depuis"))).toBe(false);
+    expect(r.c.textContent).not.toContain("Réseaux");
+    expect(r.c.textContent).not.toMatch(/Club/);
+    expect(r.c.textContent).not.toContain("Langues");
   });
 
   it("aucun mot interdit, plan sans saut de niveau", () => {

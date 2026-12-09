@@ -16,7 +16,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { empreinte, texteDuContrat } from "@/features/apporteurs-reseau/contrat-pdf";
 import {
   dateFrancaise,
@@ -32,7 +32,7 @@ import { AcceptationAvenant } from "./AcceptationAvenant";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Mise à jour de votre contrat — Axion-IA",
+  title: "Mise à jour de votre contrat — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -54,7 +54,7 @@ const AVENANT = {
 
 export default async function AvenantPage({ params }: PageProps) {
   const { id, jeton } = await params;
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier) notFound();
   // Retiré du réseau (restreint) ou non signé : aucune acceptation (résilié : plus de lien).
   if (dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
@@ -90,7 +90,7 @@ export default async function AvenantPage({ params }: PageProps) {
     const enregistre = avenant.enregistreAt !== null;
     const ligne = avenant.enregistreAt
       ? `Elle prend effet le ${dateFrancaise(avenant.enregistreAt)}.`
-      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA vous indiquera par e-mail.";
+      : "Merci. La version 2.8 de votre contrat s'appliquera à partir de la date d'effet qu'Axion-IA.com vous indiquera par e-mail.";
     return (
       <Coquille titre={titre}>
         <EcranEtat

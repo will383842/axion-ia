@@ -223,10 +223,13 @@ export default async function AppelDetailPage({ params }: PageProps): Promise<Re
       />
 
       {interdiction.interdit ? (
-        <div className="mt-[var(--space-admin-4)]">
+        <div className="mt-[var(--space-admin-4)] flex flex-wrap items-center gap-2">
           <AdminBadge tone="destructive">
             Adresse interdite depuis le {formatDateFr(interdiction.depuis)}
           </AdminBadge>
+          {event.inviteeEmail && peutInterdire && interdiction.id ? (
+            <BoutonInterdireAdresse adresse={event.inviteeEmail} interditId={interdiction.id} />
+          ) : null}
         </div>
       ) : event.inviteeEmail && peutInterdire ? (
         <div className="mt-[var(--space-admin-4)]">

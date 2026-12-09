@@ -231,8 +231,11 @@ jobs:
         # ajoute du code la franchit. Même valeur que le build (plus bas) ; le
         # runner a 16 Go. Ce n'est PAS une erreur de type masquée : un tas trop
         # petit fait planter tsc AVANT tout diagnostic.
+        # 2026-12-08 — même panne à 8 Go (« heap out of memory » au bout de ~3 min,
+        # sur la plupart des PR de toutes les sessions, relances comprises) : le dépôt a
+        # de nouveau atteint la limite. 12 Go, toujours sous les 16 Go du runner.
         env:
-          NODE_OPTIONS: --max-old-space-size=8192
+          NODE_OPTIONS: --max-old-space-size=12288
       - name: ESLint
         run: pnpm lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/
       - name: Prettier
@@ -1193,6 +1196,36 @@ jobs:
         # en « success », et un relevé fait sur une suite tronquée ressemble
         # exactement à un relevé complet.
         timeout-minutes: 30
+
+      # Parcours 19 (espace apporteur réorganisé, menu à 5 entrées, « Mes supports ») : il ne se joue
+      # qu'INTERRUPTEUR ALLUMÉ, alors que les parcours 11, 16 et 17 mesurent l'ancien menu (interrupteur
+      # éteint) sur le serveur ci-dessus. On ne peut donc pas allumer l'interrupteur pour toute la suite :
+      # un SECOND serveur (port 3001, même build, même base) porte APPORTEUR_SUPPORTS_FICHES_ENABLED, et
+      # `E2E_SUPPORTS_FICHES=1` ne se pose que pour ce spec, qui sinon se saute (serveur sans l'interrupteur).
+      - name: Parcours 19 — espace apporteur, interrupteur des supports allumé (second serveur)
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          DIRECT_URL: "postgresql://axion_ia_e2e:ci_password_dummy@localhost:5432/axion_ia_e2e?schema=public"
+          REDIS_URL: "redis://localhost:6379"
+          TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA"
+          APPORTEUR_MES_COMMISSIONS_ENABLED: "true"
+          APPORTEUR_CHALLENGES_ESPACE_ENABLED: "true"
+          APPORTEURS_VALIDATION_RDV: "true"
+          BULLMQ_DISABLED: "false"
+          APPORTEUR_SUPPORTS_FICHES_ENABLED: "true"
+          APPORTEUR_CARTE_VISITE_ENABLED: "true"
+          E2E_SUPPORTS_FICHES: "1"
+          E2E_BASE_URL: "http://localhost:3001"
+        run: |
+          set -e
+          PORT=3001 pnpm start > "$RUNNER_TEMP/serveur-parcours-19.log" 2>&1 &
+          for i in $(seq 1 90); do
+            curl -fs -o /dev/null http://localhost:3001/fr && break
+            sleep 2
+          done
+          pnpm test:e2e --project=chromium tests/e2e/apporteurs-ui/19-espace-menu-5-entrees-supports.spec.ts
+        timeout-minutes: 15
 
       # 🔵 Rapport de mesure a11y — récupéré quand il y en a un.
       #

@@ -292,6 +292,11 @@ const CONSOMMATEURS_ASSUMES: ReadonlySet<string> = new Set([
   //    file d'e-mails est précisément le cas où l'alerte par e-mail ne partirait pas. Voie unique du
   //    domaine, rien d'autre n'en est importé. Nommé seul.
   "src/features/apporteurs-reseau/envoi-argent.ts",
+  // E-mail « après notre échange » (2026-12-08) — le clic du candidat sur le bouton « recevoir mon contrat »
+  //    lève UNE alerte dans la console (`creerOuDedup`, import PARESSEUX) EN PLUS de l'e-mail interne : même
+  //    motif que `envoi-argent.ts`, la panne de la file d'e-mails est le cas où seule l'alerte console tient.
+  //    Voie unique du domaine, rien d'autre n'en est importé. Nommé seul.
+  "src/features/commercial-application/demande-contrat.ts",
   // Producteur partners-sync des événements de devis, INT-T46-A (arbitrage de la coordination
   //    du 07/10) : il émet `devis.emis` et `devis.signe` vers Partners, et lit le prix public UNITAIRE
   //    d'une ligne par `resolveOffrePriceEur`, la source qui pré-remplit le PU HT du devis, et rien d'autre.

@@ -22,54 +22,64 @@ const camille: ContenuV2 = {
   anneeArrivee: 2026,
 };
 
-const lignes = (v2: ContenuV2) =>
-  Array.from(render(<RepereCollaborateur v2={v2} />).container.querySelectorAll("li")).map(
-    (li) => li.textContent,
-  );
+const REF = 2026;
+const rendu = (v2: ContenuV2, accord: "f" | "m" | "n" = "f") =>
+  render(<RepereCollaborateur v2={v2} accord={accord} anneeReference={REF} />);
+const lignes = (v2: ContenuV2, accord: "f" | "m" | "n" = "f") =>
+  Array.from(rendu(v2, accord).container.querySelectorAll("li")).map((li) => li.textContent);
 
 describe("RepereCollaborateur", () => {
   it("un seul repère : rien", () => {
-    const { container } = render(<RepereCollaborateur v2={{ ...base, anneeArrivee: 2026 }} />);
-    expect(container.innerHTML).toBe("");
+    expect(rendu({ ...base, anneeArrivee: 2026 }).container.innerHTML).toBe("");
   });
   it("aucun repère : rien", () => {
-    expect(render(<RepereCollaborateur v2={base} />).container.innerHTML).toBe("");
+    expect(rendu(base).container.innerHTML).toBe("");
   });
-  it("camille-v2 + anneeArrivee 2026 : trois repères aux libellés exacts", () => {
+  it("camille-v2 : années de métier, secteurs qu'elle connaît, arrivée chez Axion-IA.com", () => {
     expect(lignes(camille)).toEqual([
-      "Parcours depuis 2004",
-      "2 secteurs connus",
-      "Dans le réseau depuis 2026",
+      "22 ans de métier",
+      "2 secteurs qu'elle connaît",
+      "2026 Arrivée chez Axion-IA.com",
     ]);
   });
-  it("singulier, langues (≥ 2 seulement), quatre repères au plus", () => {
-    const un = { ...camille, secteurs: [camille.secteurs[0]!], langues: ["Français"] };
-    expect(lignes(un)).toEqual([
-      "Parcours depuis 2004",
-      "1 secteur connu",
-      "Dans le réseau depuis 2026",
-    ]);
-    expect(lignes({ ...camille, langues: ["Français", "Anglais"] })).toEqual([
-      "Parcours depuis 2004",
-      "2 secteurs connus",
-      "Dans le réseau depuis 2026",
-      "2 langues",
+  it("accord masculin, neutre et singulier", () => {
+    expect(lignes(camille, "m")[1]).toBe("2 secteurs qu'il connaît");
+    expect(lignes(camille, "n")[1]).toBe("2 secteurs connus");
+    const un = { ...camille, secteurs: [camille.secteurs[0]!] };
+    expect(lignes(un)[1]).toBe("1 secteur qu'elle connaît");
+  });
+  it("trois cartes au plus : jamais une carte seule sur une deuxième ligne", () => {
+    expect(lignes({ ...camille, langues: ["Français", "Anglais"] })).toHaveLength(3);
+  });
+  it("sans langues : sans année de parcours, les langues complètent jusqu'à trois", () => {
+    const sans = {
+      ...camille,
+      etapes: [{ periode: "récemment", texte: "a" }],
+      langues: ["Français", "Anglais"],
+    };
+    expect(lignes(sans)).toEqual([
+      "2 secteurs qu'elle connaît",
+      "2026 Arrivée chez Axion-IA.com",
+      "2 langues parlées",
     ]);
   });
-  it("étapes sans année : pas de repère « Parcours »", () => {
+  it("deux repères seulement : classe nums2 (deux colonnes)", () => {
     const sans = { ...camille, etapes: [{ periode: "récemment", texte: "a" }] };
-    expect(lignes(sans)).toEqual(["2 secteurs connus", "Dans le réseau depuis 2026"]);
+    expect(lignes(sans)).toEqual(["2 secteurs qu'elle connaît", "2026 Arrivée chez Axion-IA.com"]);
+    expect(rendu(sans).container.querySelector("ul")?.className).toContain("nums2");
   });
   it("aria-label « Repères », aucun titre, valeurs en origine « personne », mots fixes en commun", () => {
-    const { container } = render(<RepereCollaborateur v2={camille} />);
-    const liste = container.querySelector("[aria-label='Repères']");
-    expect(liste).not.toBeNull();
+    const { container } = rendu(camille);
+    expect(container.querySelector("[aria-label='Repères']")).not.toBeNull();
     expect(container.querySelector("h1,h2,h3,h4,h5,h6")).toBeNull();
     const valeurs = Array.from(container.querySelectorAll('[data-origine="personne"]')).map(
       (e) => e.textContent,
     );
-    expect(valeurs).toEqual(["2004", "2", "2026"]);
+    expect(valeurs).toEqual(["22 ans", "2", "2026"]);
     expect(container.querySelector("li")?.getAttribute("data-origine")).toBe("commun");
+  });
+  it("le mot « réseau » n'apparaît pas", () => {
+    expect(lignes(camille).join(" ")).not.toMatch(/r[ée]seau/i);
   });
   it("aucun chiffre d'activité", () => {
     expect(lignes(camille).join(" ")).not.toMatch(/client|demande|vente|contact/i);

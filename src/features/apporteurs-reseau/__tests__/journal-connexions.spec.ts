@@ -9,15 +9,19 @@ const m = vi.hoisted(() => ({
   findUnique: vi.fn(),
   limite: vi.fn(),
   signaler: vi.fn(),
+  logs: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     apporteurConnexion: { findFirst: m.findFirst, create: m.create, update: m.update },
     apporteurReseau: { findUnique: m.findUnique },
+    emailLog: { findMany: m.logs },
   },
 }));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.limite }));
+const retrait = vi.hoisted(() => vi.fn(async () => null as Date | null));
+vi.mock("../retrait", () => ({ retraitDe: (...a: unknown[]) => retrait(...(a as [])) }));
 vi.mock("../signaler", () => ({ signalerErreurReseau: m.signaler }));
 
 import { jetonDossier } from "../jeton";
@@ -221,6 +225,39 @@ describe("motifEchecLien", () => {
   it("au-delà de 20 versions en arrière : lien invalide", async () => {
     m.findUnique.mockResolvedValue({ versionLien: 30 });
     expect((await motifEchecLien(ID, jetonDossier(ID, 5)!))?.evenement).toBe("echec_lien_invalide");
+  });
+});
+
+describe("motifEchecLien : lien expiré", () => {
+  const fiche = (o: Record<string, unknown> = {}) => ({
+    versionLien: 4,
+    statut: "dossier_en_cours",
+    signeParApporteurAt: null,
+    submissionId: null,
+    creeAt: new Date(Date.now() - 90 * 86_400_000),
+    ...o,
+  });
+  it("jeton valide, dossier en cours, plus de 30 jours : echec_lien_expire", async () => {
+    m.findUnique.mockResolvedValue(fiche());
+    m.logs.mockResolvedValue([]);
+    expect(await motifEchecLien(ID, jetonDossier(ID, 4)!)).toEqual({
+      evenement: "echec_lien_expire",
+      versionLien: 4,
+    });
+  });
+  it("fiche retirée du réseau + expirée : aucune ligne « lien expiré »", async () => {
+    m.findUnique.mockResolvedValue(fiche());
+    m.logs.mockResolvedValue([]);
+    retrait.mockResolvedValueOnce(new Date());
+    expect(await motifEchecLien(ID, jetonDossier(ID, 4)!)).toBeNull();
+  });
+  it("jeton valide, dossier signé : pas un échec", async () => {
+    m.findUnique.mockResolvedValue(fiche({ statut: "signe", signeParApporteurAt: new Date() }));
+    expect(await motifEchecLien(ID, jetonDossier(ID, 4)!)).toBeNull();
+  });
+  it("jeton falsifié sur un dossier expiré : lien invalide, jamais « expiré »", async () => {
+    m.findUnique.mockResolvedValue(fiche());
+    expect((await motifEchecLien(ID, "x".repeat(43)))?.evenement).toBe("echec_lien_invalide");
   });
 });
 

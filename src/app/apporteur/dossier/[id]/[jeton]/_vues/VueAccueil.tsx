@@ -59,14 +59,20 @@ import { MonCompteBancaire, type VueCompte } from "../MonCompteBancaire";
 import { lireSectionCompte } from "@/features/apporteurs-reseau/changement-iban-espace-lecture";
 import { dateReponseAuPlusTot } from "@/features/apporteurs-reseau/changement-iban-espace";
 
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { fichesAffichables } from "@/features/apporteurs-reseau/supports/catalogue";
+import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
+import { prisma } from "@/lib/prisma";
+
 import { ActionReservee } from "./ActionReservee";
+import { ACCUEIL } from "./textes-accueil";
 import { CompteEtat } from "./CompteEtat";
 import {
   AnnonceChallengeConsole,
   EncartChallengeConsole,
   LienReglementsPassesConsole,
 } from "./ChallengeConsole";
-import { estConsole, lienOnglet, type ContexteEspace } from "./contexte";
+import { estConsole, lienDocument, lienOnglet, type ContexteEspace } from "./contexte";
 import { LienInerte } from "./LienInerte";
 import { PieceEtat } from "./PieceEtat";
 import { TEXTES_VUES_CONSOLE } from "./textes-vues-console";
@@ -160,6 +166,257 @@ function Enveloppe({
       <p className="mb-3 font-serif text-[22px] font-medium">{titre}</p>
       {children}
     </div>
+  );
+}
+
+/** Un avenant « proposé » attend l'accord de la personne (jamais une erreur de lecture : alors, rien). */
+async function avenantAttend(apporteurId: string): Promise<boolean> {
+  try {
+    const a = await prisma.apporteurAvenant.findFirst({
+      where: { apporteurId },
+      orderBy: { numero: "desc" },
+      select: { statut: true },
+    });
+    return a?.statut === "propose";
+  } catch {
+    return false;
+  }
+}
+
+const ACTION_BASE =
+  "flex min-h-[96px] min-w-0 flex-col justify-center rounded-2xl border p-4 text-[18px] leading-snug";
+
+/** Une action de « Que voulez-vous faire ? » : un titre, une phrase, un lien (ou son texte inerte en console). */
+function Action({
+  titre,
+  aide,
+  href,
+  principale = false,
+}: {
+  titre: string;
+  aide: string;
+  href: string | null;
+  principale?: boolean;
+}) {
+  const classe = principale
+    ? `${ACTION_BASE} bg-terracotta border-terracotta text-white min-[900px]:col-span-2`
+    : `${ACTION_BASE} bg-bg border-border text-fg`;
+  const corps = (
+    <>
+      <span className="text-[20px] font-bold">{titre}</span>
+      <span className="mt-1">{aide}</span>
+    </>
+  );
+  return href ? (
+    <a href={href} className={classe}>
+      {corps}
+    </a>
+  ) : (
+    <div className={classe}>{corps}</div>
+  );
+}
+
+/** Le corps de l'accueil simplifié : à faire maintenant, que voulez-vous faire, premier jour, où en sont mes entreprises. */
+function AccueilSimple({
+  dossier,
+  contexte,
+  vigilance,
+  finLe,
+  avenantEnAttente,
+  rappel,
+  commissions,
+  prochainVirement,
+  declarations,
+  prochainRdv,
+}: {
+  dossier: DossierVue;
+  contexte: ContexteEspace;
+  vigilance: boolean;
+  finLe: string | null;
+  avenantEnAttente: boolean;
+  rappel: boolean;
+  commissions: boolean;
+  prochainVirement: {
+    echeanceLe: Date;
+    montants: { htCents: number } | null;
+  } | null;
+  declarations: Awaited<ReturnType<typeof lireDeclarationsDe>>;
+  prochainRdv: { denomination: string; le: Date } | null;
+}) {
+  const base = contexte.base;
+  const console_ = estConsole(contexte);
+  // « À faire maintenant » : trois lignes au plus, dans l'ordre du plan ; le préavis est une information.
+  const lignes: { texte: string; href: string | null; info?: boolean }[] = [];
+  if (avenantEnAttente)
+    lignes.push({ texte: ACCUEIL.avenant, href: lienDocument(contexte, "/avenant") });
+  if (vigilance) lignes.push({ texte: ACCUEIL.pieces, href: "#depot" });
+  if (!dossier.ibanSaisi) lignes.push({ texte: ACCUEIL.compteBancaire, href: "#compte" });
+  if (rappel) lignes.push({ texte: ACCUEIL.rappel, href: lienDocument(contexte, "/demandes") });
+  if (finLe) lignes.push({ texte: ACCUEIL.preavis(finLe), href: null, info: true });
+  const afaire = lignes.slice(0, 3);
+
+  const aDesFiches = fichesAffichables().length > 0;
+  const aCommander = carteVisiteActive() || aDesFiches;
+  const virementTexte = !commissions
+    ? null
+    : prochainVirement
+      ? prochainVirement.montants === null
+        ? ACCUEIL.virementEnVerification(jourParis(prochainVirement.echeanceLe))
+        : ACCUEIL.virement(
+            euros(prochainVirement.montants.htCents),
+            jourParis(prochainVirement.echeanceLe),
+          )
+      : ACCUEIL.aucunVirement;
+  const dernieres = declarations.slice(0, 3);
+
+  return (
+    <>
+      {afaire.length > 0 ? (
+        <section
+          aria-labelledby="a-faire"
+          className="bg-sand mt-5 rounded-2xl p-5 text-[18px]"
+          data-a-faire=""
+        >
+          <h2 id="a-faire" className="font-serif text-[24px] font-medium">
+            {ACCUEIL.afaireTitre}
+          </h2>
+          <ul className="mt-2 grid gap-1">
+            {afaire.map((l) => (
+              <li key={l.texte}>
+                {l.href ? (
+                  <a href={l.href} className={`${LIEN} text-[18px]`}>
+                    {l.texte} →
+                  </a>
+                ) : l.info ? (
+                  <p className="py-2">{l.texte}</p>
+                ) : (
+                  <p className="py-2 font-bold">
+                    <LienInerte texte={l.texte} />
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="que-faire" className="mt-6">
+        <h2 id="que-faire" className="font-serif text-[24px] font-medium">
+          {ACCUEIL.questionTitre}
+        </h2>
+        <div className="mt-3 grid gap-3 min-[900px]:grid-cols-5">
+          {console_ ? (
+            <div className="min-[900px]:col-span-2">
+              <ActionReservee libelle={TEXTES_VUES_CONSOLE.declarer} />
+            </div>
+          ) : (
+            <Action
+              principale
+              titre={`+ ${ACCUEIL.declarer}`}
+              aide={ACCUEIL.declarerAide}
+              href={`${base}/entreprises#declarer`}
+            />
+          )}
+          {aDesFiches ? (
+            <Action
+              titre={ACCUEIL.remettre}
+              aide={ACCUEIL.remettreAide}
+              href={lienOnglet(contexte, "/supports#remettre")}
+            />
+          ) : null}
+          {aCommander ? (
+            <Action
+              titre={ACCUEIL.commander}
+              aide={ACCUEIL.commanderAide}
+              href={lienOnglet(contexte, "/supports#imprimer")}
+            />
+          ) : null}
+          {virementTexte ? (
+            <Action
+              titre={ACCUEIL.commissions}
+              aide={virementTexte}
+              href={lienOnglet(contexte, "/mes-commissions")}
+            />
+          ) : null}
+        </div>
+      </section>
+
+      {declarations.length === 0 ? (
+        <section
+          aria-labelledby="premier-jour"
+          className="bg-paper border-terracotta mt-6 rounded-2xl border-2 p-5 text-[18px]"
+          data-premier-jour=""
+        >
+          <h2 id="premier-jour" className="font-serif text-[24px] font-medium">
+            {ACCUEIL.jourTitre}
+          </h2>
+          <ol className="mt-2 grid gap-1">
+            <li>
+              {lienDocument(contexte, "/guide") ? (
+                <a
+                  href={lienDocument(contexte, "/guide") ?? undefined}
+                  target="_blank"
+                  rel="noopener"
+                  className={`${LIEN} text-[18px]`}
+                >
+                  {ACCUEIL.jour1}
+                </a>
+              ) : (
+                <p className="py-2">
+                  <LienInerte texte={ACCUEIL.jour1} />
+                </p>
+              )}
+            </li>
+            {aDesFiches ? (
+              <li>
+                <a
+                  href={lienOnglet(contexte, "/supports#remettre")}
+                  className={`${LIEN} text-[18px]`}
+                >
+                  {ACCUEIL.jour2}
+                </a>
+              </li>
+            ) : null}
+            <li>
+              <a href={`${base}/entreprises#declarer`} className={`${LIEN} text-[18px]`}>
+                {ACCUEIL.jour3}
+              </a>
+            </li>
+          </ol>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="mes-entreprises" className="mt-6">
+        <h2 id="mes-entreprises" className="font-serif text-[24px] font-medium">
+          {ACCUEIL.entreprisesTitre}
+        </h2>
+        {dernieres.length === 0 ? (
+          <p className="mt-2 text-[18px] leading-relaxed">{ACCUEIL.entreprisesVide}</p>
+        ) : (
+          <ul className="mt-2 grid gap-2">
+            {dernieres.map((d) => (
+              <li
+                key={d.id}
+                className="bg-paper border-border flex min-w-0 items-start justify-between gap-3 rounded-2xl border p-4"
+              >
+                <p className="min-w-0 text-[18px] font-bold break-words">{d.denomination}</p>
+                <span className="text-fg-soft shrink-0 text-[16px] font-semibold">
+                  {LIBELLE_ETAT_DECLARATION[d.etat]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {prochainRdv ? (
+          <p className="mt-3 text-[18px]">
+            {ACCUEIL.prochainRdv(prochainRdv.denomination, jourParis(prochainRdv.le))}
+          </p>
+        ) : null}
+        <a href={lienOnglet(contexte, "/entreprises")} className={`${LIEN} mt-2 text-[18px]`}>
+          {ACCUEIL.toutesLesEntreprises} →
+        </a>
+      </section>
+    </>
   );
 }
 
@@ -318,6 +575,114 @@ export async function VueAccueil({
     // Les six derniers mois de la période lue (12 mois), du plus ancien au plus récent.
     const mois6 = stats ? stats.mois.slice(-6) : [];
     const maxVerse = Math.max(0, ...mois6.map((m) => m.verseCents));
+
+    // MENU SIMPLIFIÉ (interrupteur des fiches) : l'accueil « Que voulez-vous faire ? ». Éteint : l'accueil d'avant.
+    if (supportsFichesActifs()) {
+      const avenantEnAttente =
+        contexte.mode === "apporteur" ? await avenantAttend(dossier.id) : false;
+      return (
+        <EspaceCadre
+          actif="accueil"
+          base={base}
+          id={dossier.id}
+          {...(contexte.mode === "apporteur" ? { jeton: contexte.jeton } : { contexte })}
+          prenom={dossier.prenom}
+          titre={TEXTES_ESPACE.bonjour(dossier.prenom)}
+        >
+          <AccueilSimple
+            dossier={dossier}
+            contexte={contexte}
+            vigilance={!!vigilance}
+            finLe={fin ? fin.dernierJourLe : null}
+            avenantEnAttente={avenantEnAttente}
+            rappel={!!demandesAccueil?.fenetreOuverte && contexte.mode === "apporteur"}
+            commissions={commissions}
+            prochainVirement={prochainVirement}
+            declarations={declarations}
+            prochainRdv={prochainRdv}
+          />
+          {contexte.mode === "apporteur" ? (
+            <EncartChallenge vue={encartChallenge} id={dossier.id} jeton={contexte.jeton} />
+          ) : (
+            <EncartChallengeConsole vue={encartChallenge} />
+          )}
+          {contexte.mode === "apporteur" ? (
+            <AnnonceChallenge vue={annonceChallenge} id={dossier.id} jeton={contexte.jeton} />
+          ) : (
+            <AnnonceChallengeConsole vue={annonceChallenge} />
+          )}
+          {contexte.mode === "apporteur" ? (
+            <LienReglementsPasses id={dossier.id} jeton={contexte.jeton} />
+          ) : (
+            <LienReglementsPassesConsole />
+          )}
+          {/* Le dépôt des attestations : la cible du lien « À faire maintenant ». */}
+          {vigilance ? (
+            <section id="depot" className="mt-6 grid scroll-mt-20 gap-3">
+              <ul className="grid gap-3">
+                {PIECES_VIGILANCE.map((t) => {
+                  const p = dossier.pieces.find((x) => x.type === t) ?? null;
+                  return (
+                    <Depot
+                      key={t}
+                      contexte={contexte}
+                      type={t}
+                      libelle={LIBELLE_PIECE[t]}
+                      aide={AIDE_PIECE[t]}
+                      piece={
+                        p ? { statut: p.statut, motif: p.motif, nomFichier: p.nomFichier } : null
+                      }
+                      motifLibelle={p?.statut === "a_retransmettre" ? libelleMotif(p.motif) : null}
+                      avecDate={t === "vigilance"}
+                    />
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+          {pagePossible ? (
+            <section className="bg-paper border-border mt-6 rounded-2xl border p-4">
+              <h2 className="font-serif text-[22px] font-medium">{TEXTES_PAGE.titre}</h2>
+              <p className="text-fg-soft mt-1 text-[18px]">{TEXTES_PAGE.accueilLigne}</p>
+              {estConsole(contexte) ? (
+                <p className="mt-2 text-[18px] font-bold">
+                  <LienInerte texte={TEXTES_PAGE.accueilBouton} />
+                </p>
+              ) : (
+                <a href={`${base}/ma-page`} className={`${LIEN} mt-2`}>
+                  {TEXTES_PAGE.accueilBouton}
+                </a>
+              )}
+            </section>
+          ) : null}
+          <div id="compte" className="scroll-mt-20">
+            {sectionCompte ? (
+              contexte.mode === "apporteur" ? (
+                <MonCompteBancaire id={dossier.id} jeton={contexte.jeton} vue={sectionCompte} />
+              ) : (
+                <CompteEtat vue={sectionCompte} />
+              )
+            ) : null}
+          </div>
+          {dossier.aContratSigne ? (
+            estConsole(contexte) ? (
+              <p className="mt-5 text-[18px] font-bold">
+                <LienInerte texte={`↓ ${TEXTES.telechargerSigne}`} />
+              </p>
+            ) : (
+              <a
+                href={`${base}/contrat?dl=1`}
+                target="_blank"
+                rel="noopener"
+                className="text-terracotta-deep mt-5 inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4"
+              >
+                ↓ {TEXTES.telechargerSigne}
+              </a>
+            )
+          ) : null}
+        </EspaceCadre>
+      );
+    }
 
     return (
       <EspaceCadre
