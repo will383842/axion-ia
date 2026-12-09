@@ -25,6 +25,9 @@ import { CLES_RESEAUX, type Rect, type SpecVisuel } from "../types";
 import { PHOTOS_PROFIL, RAYON_UTILE_PROFIL, VISUELS_PAR_RESEAU, specVisuel } from "../zones";
 import { CAMILLE, JULIEN, PERSONNES } from "./__fixtures__/personnes";
 
+// Rendu satori + sharp : lent sous couverture en CI (faux rouges à 5 s) ; délai large pour tout le fichier.
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
+
 const TOUS: SpecVisuel[] = [...PHOTOS_PROFIL, ...Object.values(VISUELS_PAR_RESEAU).flat()];
 const dedans = (a: Rect, b: Rect) =>
   a.x >= b.x && a.y >= b.y && a.x + a.l <= b.x + b.l && a.y + a.h <= b.y + b.h;
