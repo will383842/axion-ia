@@ -1074,6 +1074,7 @@ jobs:
             --url=https://axion-ia.com/fr/implantations/ile-de-france/paris
             --url=https://axion-ia.com/fr/appel
             --url=https://axion-ia.com/fr/secteurs/btp_immobilier
+            --url=https://axion-ia.com/fr/equipe
           )
           LH_SETTINGS=(--settings.preset=desktop --settings.throttlingMethod=devtools)
 
