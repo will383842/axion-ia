@@ -31,7 +31,7 @@ export interface VueInventaire {
   readonly aClasser: number;
   /** Adresses dont on connaît la réponse de Google. */
   readonly controlees: number;
-  /** Écarts sur les adresses « à indexer » ; `null` si aucune n'a été inspectée. */
+  /** Écarts sur les adresses « à indexer » ; `null` si aucune adresse À INDEXER n'a été inspectée. */
   readonly ecartsIndexables: number | null;
   /** Dernier passage de l'inventaire (jour, `AAAA-MM-JJ`) ; `null` = inconnu. */
   readonly majLe: string | null;
@@ -55,6 +55,7 @@ export async function lireInventaire(prisma: LecteurInventaire): Promise<VueInve
     let total = 0;
     let aClasser = 0;
     let controlees = 0;
+    let indexablesControlees = 0;
     let ecartsIndexables = 0;
     const familles = new Map<
       string,
@@ -65,6 +66,7 @@ export async function lireInventaire(prisma: LecteurInventaire): Promise<VueInve
       total += n;
       if (gr.etatAttendu === "a_classer") aClasser += n;
       if (gr.dernierCode !== null) controlees += n;
+      if (gr.dernierCode !== null && gr.etatAttendu === "indexable") indexablesControlees += n;
       const ecart = estEcart(gr.etatAttendu, gr.dernierCode);
       if (ecart && gr.etatAttendu === "indexable") ecartsIndexables += n;
       const f = familles.get(gr.famille) ?? { total: 0, etats: {}, controlees: 0, ecarts: 0 };
@@ -94,7 +96,8 @@ export async function lireInventaire(prisma: LecteurInventaire): Promise<VueInve
       horsListeInspectees: horsListe > 0 ? horsListe : null,
       aClasser,
       controlees,
-      ecartsIndexables: controlees === 0 ? null : ecartsIndexables,
+      // Aucune adresse À INDEXER contrôlée ⇒ « indisponible », même si d'autres familles l'ont été.
+      ecartsIndexables: indexablesControlees === 0 ? null : ecartsIndexables,
       majLe: derniere === null ? null : derniere.toISOString().slice(0, 10),
     };
   } catch {

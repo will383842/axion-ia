@@ -217,6 +217,13 @@ describe("feux « Inventaire » et « Écarts » (K6)", () => {
     expect(f.constat).not.toMatch(/\b0\b/);
   });
 
+  it("adresses contrôlées mais aucune à indexer (écarts à indexer inconnus) ⇒ indisponible, jamais vert", () => {
+    const f = ecarts({ ...INVENTAIRE, controlees: 4, ecartsIndexables: null });
+    expect(f.etat).toBe("indisponible");
+    expect(f.etat).not.toBe("ok");
+    expect(f.constat).not.toMatch(/Aucun écart/);
+  });
+
   it("le feu Écarts pointe vers l'onglet Exploration", () => {
     expect(ecarts(INVENTAIRE).onglet).toBe("exploration");
   });

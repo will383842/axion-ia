@@ -109,6 +109,24 @@ describe("lireInventaire", () => {
     expect(v!.parFamille[0]!.ecarts).toBeNull();
   });
 
+  it("seules des adresses NON indexables contrôlées : écarts à indexer indisponibles (null), pas 0", async () => {
+    const v = await lireInventaire(
+      prismaFactice([
+        g("en", "redirection", "redirection", 3),
+        g("a_classer", "indexable", null, 5),
+      ]).prisma as never,
+    );
+    expect(v!.controlees).toBe(3);
+    expect(v!.ecartsIndexables).toBeNull();
+  });
+
+  it("au moins une adresse indexable contrôlée et conforme : 0 écart (vrai zéro)", async () => {
+    const v = await lireInventaire(
+      prismaFactice([g("fr", "indexable", "indexe", 2)]).prisma as never,
+    );
+    expect(v!.ecartsIndexables).toBe(0);
+  });
+
   it("inventaire vide : null (indisponible), pas un zéro", async () => {
     expect(await lireInventaire(prismaFactice([]).prisma as never)).toBeNull();
   });
