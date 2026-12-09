@@ -77,6 +77,7 @@ function ligne(id: string, over: Record<string, unknown> = {}) {
     origine: null,
     sansSuiteAt: null,
     pretASignerLe: null,
+    contratDemandeLe: null,
     lignesDeLaPersonne: 1,
     etape: null,
     ...over,
@@ -113,6 +114,7 @@ function resultat(over: Record<string, unknown> = {}) {
     dossiers: new Map(),
     motifs: new Map(),
     retenusSansFiche: [] as Array<Record<string, unknown>>,
+    interdits: new Map<string, string>(),
     etapeDe: new Map([["p1", etape]]),
     ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
     ...over,
@@ -240,6 +242,34 @@ describe("« Envoyer le contrat » sur la ligne", () => {
     await rendre({ peutEnvoyerContrat: true });
     expect(screen.queryByRole("button", { name: /Envoyer le contrat/ })).toBeNull();
     expect(screen.getByRole("link", { name: "Envoyer le lien" })).toBeTruthy();
+  });
+});
+
+describe("« Contrat demandé » sur la ligne (bouton de l'e-mail « après l'échange »)", () => {
+  const demande = (): Record<string, unknown> =>
+    resultat({
+      etapeDe: new Map([["p1", { type: "contrat-demande", le: new Date("2026-12-09T13:05:00Z") }]]),
+      ongletDe: new Map([["p1", "contrat-a-envoyer"]]),
+    });
+
+  it("le mot de l'étape est dit, dans « Contrat à envoyer »", async () => {
+    lecture.mockResolvedValue(demande());
+    await rendre({ peutEnvoyerContrat: true });
+    expect(screen.getByText("Contrat demandé")).toBeTruthy();
+  });
+
+  it("administrateur avec un échange retenu : le geste habituel « Envoyer le contrat »", async () => {
+    lecture.mockResolvedValue(demande());
+    await rendre({ peutEnvoyerContrat: true });
+    expect(screen.getByRole("button", { name: /Envoyer le contrat \(evt_42\)/ })).toBeTruthy();
+  });
+
+  it("sans le droit ou sans échange : un lien vers la fiche (la demande ne se perd pas)", async () => {
+    lecture.mockResolvedValue(demande());
+    await rendre({ peutEnvoyerContrat: false });
+    expect(screen.queryByRole("button", { name: /Envoyer le contrat/ })).toBeNull();
+    const l = screen.getByRole("link", { name: "Ouvrir la fiche" });
+    expect(l.getAttribute("href")).toBe("/fr/admin/contacts/commercial/p1#rendez-vous");
   });
 });
 

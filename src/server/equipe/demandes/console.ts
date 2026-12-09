@@ -200,6 +200,18 @@ export interface LigneDemandePage {
   issue: IssueDemande | null;
   issueModifiable: boolean;
   pastille: boolean;
+  /**
+   * [E10b] Visio réservée directement depuis une page : de quoi ouvrir le formulaire « Affecter à
+   * {Prénom} » (collaborateur de la page, personne jointe). `null` pour une demande écrite, ou si la
+   * page n'est reliée à aucun collaborateur.
+   */
+  affectation: {
+    evenementId: string;
+    apporteurId: string;
+    prenom: string;
+    personneNom: string;
+    personneEmail: string;
+  } | null;
 }
 
 export interface ResultatListe {
@@ -235,6 +247,12 @@ function entrepriseDeLaReservation(payload: unknown): string {
     }
   }
   return "entreprise non indiquée";
+}
+
+/** Nom de l'invité d'une réservation ; vide si la ligne a été effacée (RGPD). */
+function nomInvite(v: string | null): string {
+  const t = v?.trim() ?? "";
+  return t.startsWith("[erased") ? "" : t;
 }
 
 const SELECTION_DEMANDE = {
@@ -303,6 +321,8 @@ export async function lireDemandesPages(
             utmTerm: true,
             utmContent: true,
             rawPayload: true,
+            inviteeName: true,
+            inviteeEmail: true,
           },
           orderBy: { capturedAt: "desc" },
           take: LIMITE,
@@ -332,7 +352,14 @@ export async function lireDemandesPages(
           { slug: { in: [...new Set(slugsVisio.values())] }, status: "publie" },
         ],
       },
-      select: { id: true, slug: true, firstName: true, locationLabel: true, status: true },
+      select: {
+        id: true,
+        slug: true,
+        firstName: true,
+        locationLabel: true,
+        status: true,
+        apporteurReseauId: true,
+      },
     });
     const parId = new Map(membres.map((m) => [m.id, m]));
     const parSlug = new Map(membres.filter((m) => m.status === "publie").map((m) => [m.slug, m]));
@@ -413,6 +440,7 @@ export async function lireDemandesPages(
         issue,
         issueModifiable: true,
         pastille: pastilleDemandeNonRappelee(recueAt, d.rappelAxionAt, maintenant),
+        affectation: null,
       });
     }
 
@@ -441,6 +469,15 @@ export async function lireDemandesPages(
           issue: null,
           issueModifiable: false,
           pastille: false,
+          affectation: m.apporteurReseauId
+            ? {
+                evenementId: e.id,
+                apporteurId: m.apporteurReseauId,
+                prenom: m.firstName,
+                personneNom: nomInvite(e.inviteeName),
+                personneEmail: e.inviteeEmail?.trim() ?? "",
+              }
+            : null,
         });
       }
     }
@@ -456,6 +493,10 @@ export async function lireDemandesPages(
 export interface FicheDemande {
   ligne: LigneDemandePage;
   submissionId: string;
+  /** Collaborateur de la page (ou de la déclaration) : pré-choix du formulaire d'affectation. */
+  apporteurId: string | null;
+  /** SIRET déclaré avec la demande (14 chiffres) : pré-remplit le formulaire d'affectation. */
+  siret: string | null;
   message: string | null;
   journal: Array<{ quand: Date; texte: string }>;
   anterieures: Array<{ type: "demande" | "visio"; quand: Date; texte: string }>;
@@ -473,6 +514,7 @@ export async function lireDemande(
       select: {
         ...SELECTION_DEMANDE,
         siren: true,
+        siret: true,
         relance1At: true,
         relance2At: true,
         relancesArreteesAt: true,
@@ -556,7 +598,15 @@ export async function lireDemande(
       }
       anterieures.sort((a, b) => b.quand.getTime() - a.quand.getTime());
     }
-    return { ligne, submissionId: d.submissionId, message, journal, anterieures };
+    return {
+      ligne,
+      submissionId: d.submissionId,
+      siret: d.siret ?? null,
+      apporteurId: d.apporteurId ?? null,
+      message,
+      journal,
+      anterieures,
+    };
   } catch (e) {
     if (codeAbsent(e)) return null;
     throw e;

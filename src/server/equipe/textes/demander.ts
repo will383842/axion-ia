@@ -147,19 +147,35 @@ export async function demanderSimilarite(
   }
 }
 
-export async function lireEtatAmelioration(
-  memberId: string,
-): Promise<{ etat: EtatAmelioration; motif: string | null; demandeLe: Date | null }> {
+export async function lireEtatAmelioration(memberId: string): Promise<{
+  etat: EtatAmelioration;
+  motif: string | null;
+  demandeLe: Date | null;
+  /** Fin de la dernière mise en forme (absente tant qu'elle n'est pas terminée). */
+  termineLe?: Date | null;
+  /** Sections gardées telles qu'écrites (refusées par les contrôles). */
+  sectionsGardees?: number;
+}> {
   const aucune = { etat: "aucune" as const, motif: null, demandeLe: null };
   if (isStubDatabase()) return aucune;
   try {
     const l = await prisma.teamPageAmelioration.findFirst({
       where: { memberId, nature: "amelioration" },
       orderBy: { creeLe: "desc" },
-      select: { etat: true, motif: true, creeLe: true },
+      select: { etat: true, motif: true, creeLe: true, termineLe: true, constats: true },
     });
     if (!l) return aucune;
-    return { etat: l.etat as EtatAmelioration, motif: l.motif, demandeLe: l.creeLe };
+    const constats =
+      l.constats !== null && typeof l.constats === "object" && !Array.isArray(l.constats)
+        ? Object.keys(l.constats).length
+        : 0;
+    return {
+      etat: l.etat as EtatAmelioration,
+      motif: l.motif,
+      demandeLe: l.creeLe,
+      termineLe: l.termineLe,
+      sectionsGardees: constats,
+    };
   } catch (e) {
     if (estTableAbsente(e)) return aucune;
     throw e;

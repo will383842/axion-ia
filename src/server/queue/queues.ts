@@ -1675,6 +1675,25 @@ export async function enqueueEmail(
   return { enqueued: true };
 }
 
+/**
+ * Retire de la file e-mail un job ÉCHOUÉ portant `jobId`, pour qu'un ré-envoi sous la même clé
+ * soit réellement ajouté (BullMQ ignore sans rien dire un `add` sous un identifiant existant, et
+ * un job en échec reste 30 jours). Ne touche jamais un job en attente, actif, différé ou terminé.
+ * Ne lève pas : en cas de doute, rien n'est retiré.
+ */
+export async function retirerJobEmailEchoue(jobId: string): Promise<boolean> {
+  try {
+    if (!emailsQueue) return false;
+    const job = await emailsQueue.getJob(jobId);
+    if (!job) return false;
+    if ((await job.getState()) !== "failed") return false;
+    await job.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 // Le hub de notifications n'importe pas ce module (garde graphe-worker) : il y trouve l'enfileur
 // par ce registre. Le worker charge `queues.ts` statiquement, donc la pose a toujours lieu.
 poserChargeurEnfileurEmail(async () => enqueueEmail);

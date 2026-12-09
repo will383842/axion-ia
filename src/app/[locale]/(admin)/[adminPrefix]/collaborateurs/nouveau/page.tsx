@@ -9,6 +9,7 @@ import {
   type FicheInitiale,
 } from "@/components/admin/collaborateurs/CollaborateurForm";
 import { gardePageCollaborateurs } from "@/server/equipe-garde-page";
+import { categoriesEquipeValides } from "@/server/equipe/types/categories-ouvertes";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -58,7 +59,7 @@ export default async function NouveauCollaborateurPage({
   return (
     <AdminPageShell width="wide">
       <AdminPageHeader title="Nouvelle fiche collaborateur" />
-      <CollaborateurForm initial={VIDE} />
+      <CollaborateurForm initial={VIDE} categories={await categoriesEquipeValides()} />
     </AdminPageShell>
   );
 }
