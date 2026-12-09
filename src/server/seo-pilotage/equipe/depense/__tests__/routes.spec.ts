@@ -136,6 +136,49 @@ describe("réservation", () => {
   });
 });
 
+describe("durcissement A9", () => {
+  it("compte forfait hors mode routine ⇒ 400, aucune ligne", async () => {
+    for (const mode of ["secours", "essai"]) {
+      const { d, f } = deps();
+      const r = await traiterDepense(
+        req(reserver({ compte: "forfait", mode, demande_usd: 0, cle_idem: `f-${mode}` })),
+        d,
+      );
+      expect(r.status).toBe(400);
+      expect(f.lignes).toHaveLength(0);
+    }
+  });
+  it("run_id obligatoire hors forfait ⇒ 400", async () => {
+    const { d, f } = deps();
+    const c = reserver();
+    delete (c as Record<string, unknown>)["run_id"];
+    expect((await traiterDepense(req(c), d)).status).toBe(400);
+    expect(f.lignes).toHaveLength(0);
+  });
+  it("solde sans total_cost_usd, modelUsage minuscule ⇒ la réservation (27,50 $), pas 1 $", async () => {
+    const x = deps();
+    const id = (await (await traiterDepense(req(reserver({ demande_usd: 27.5 })), x.d)).json())
+      .id as string;
+    const r = await traiterDepense(
+      req({
+        action: "solder",
+        id,
+        modelUsage: { "claude-opus-5-5": { inputTokens: 10 } },
+      }),
+      x.d,
+    );
+    expect((await r.json()).cout_compte_usd).toBe(27.5);
+  });
+  it("total_cost_usd énorme ⇒ plafonné à 999999.9999, alerte, jamais d'exception", async () => {
+    const x = deps();
+    const id = (await (await traiterDepense(req(reserver({ demande_usd: 27.5 })), x.d)).json())
+      .id as string;
+    const r = await traiterDepense(req({ action: "solder", id, total_cost_usd: 5e9 }), x.d);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ cout_compte_usd: 999999.9999, alerte: "cout_plafonne" });
+  });
+});
+
 describe("solde", () => {
   const preparer = async () => {
     const x = deps();

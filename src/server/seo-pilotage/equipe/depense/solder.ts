@@ -12,7 +12,8 @@ export type ResultatSolde =
   | { ok: true; coutUsd: number; depassement: boolean; alerte: string | null; rejoue: boolean }
   | { ok: false; refus: "reservation_inconnue" | "deja_soldee_montant_different" };
 
-const arrondi4 = (n: number) => Math.round(n * 10_000) / 10_000;
+const MAX_DECIMAL = 999_999.9999; // DECIMAL(10,4)
+const arrondi4 = (n: number) => Math.min(MAX_DECIMAL, Math.round(n * 10_000) / 10_000);
 
 export async function solder(
   prisma: ClientSolde,
@@ -39,6 +40,8 @@ export async function solder(
       modeleSansPrix: r.sansPrix,
     });
   }
+  const plafonne = retenu.cout > MAX_DECIMAL || (sortie.declare ?? 0) > MAX_DECIMAL;
+  if (plafonne) retenu = { ...retenu, alerte: "cout_plafonne" };
   const cout = arrondi4(retenu.cout);
   const depassement = cout > reserve;
 

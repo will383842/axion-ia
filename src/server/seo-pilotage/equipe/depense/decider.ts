@@ -175,7 +175,8 @@ export function coutRetenu(e: {
   const r = valide(e.recalcule) ? e.recalcule : null;
   if (d === null && r === null)
     return { cout: e.reserve, depassement: false, alerte: "sortie_illisible" };
-  const cout = Math.max(d ?? 0, r ?? 0);
+  // Déclaré absent : le recalcul seul peut sous-compter (sous-agents hors modelUsage) ⇒ plancher = réservation.
+  const cout = d === null ? Math.max(e.reserve, r ?? 0) : Math.max(d, r ?? 0);
   let alerte: string | null = null;
   if (d === null) alerte = "sortie_illisible";
   else if (e.modeleSansPrix) alerte = "modele_sans_prix";

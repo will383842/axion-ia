@@ -136,6 +136,8 @@ export async function traiterDepense(req: Request, d: DepsRoute): Promise<NextRe
         !Number.isFinite(demande) ||
         demande < 0 ||
         (compte !== "forfait" && demande === 0) ||
+        (compte === "forfait" && mode !== "routine") ||
+        (compte !== "forfait" && texteBorne(b["run_id"], 40) === null) ||
         (b["run_id"] !== undefined && texteBorne(b["run_id"], 40) === null)
       )
         return json(

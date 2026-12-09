@@ -35,9 +35,17 @@ describe("coutRetenu — max(déclaré, recalculé), on compte large", () => {
       alerte: "sortie_illisible",
     });
   });
-  it("déclaré illisible mais recalcul possible ⇒ le recalcul, avec alerte", () => {
-    expect(coutRetenu({ declare: null, recalcule: 7, reserve: 27.5 })).toMatchObject({
-      cout: 7,
+  it("déclaré illisible, recalcul sous la réservation ⇒ on garde la RÉSERVATION (compte large)", () => {
+    expect(coutRetenu({ declare: null, recalcule: 1, reserve: 27.5 })).toMatchObject({
+      cout: 27.5,
+      depassement: false,
+      alerte: "sortie_illisible",
+    });
+  });
+  it("déclaré illisible, recalcul au-dessus de la réservation ⇒ le recalcul (dépassement)", () => {
+    expect(coutRetenu({ declare: null, recalcule: 30, reserve: 27.5 })).toMatchObject({
+      cout: 30,
+      depassement: true,
       alerte: "sortie_illisible",
     });
   });
