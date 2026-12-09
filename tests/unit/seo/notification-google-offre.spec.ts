@@ -26,6 +26,20 @@ describe("typeNotificationGoogle", () => {
   it("vivier marqué pourvu (page 200 en noindex) : URL_UPDATED", () => {
     expect(typeNotificationGoogle("un-vivier", "filled")).toBe("update");
   });
+  it("vivier publié mais non indexable (tier 2 ou expiré) : rien à la publication", () => {
+    expect(
+      typeNotificationGoogle("un-vivier", "publish", {
+        ...indexable,
+        indexationTier: "tier_2_noindex_follow" as const,
+      }),
+    ).toBeNull();
+    expect(
+      typeNotificationGoogle("un-vivier", "publish", {
+        ...indexable,
+        validThrough: new Date("2020-01-01T00:00:00.000Z"),
+      }),
+    ).toBeNull();
+  });
   it("vivier archivé ou supprimé (404) : URL_DELETED", () => {
     expect(typeNotificationGoogle("un-vivier", "delete")).toBe("delete");
   });

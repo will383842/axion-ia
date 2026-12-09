@@ -1,4 +1,4 @@
-// Prévient Google (URL_UPDATED) que les offres en vivier n'ont plus d'annonce.
+// Prévient Google (URL_UPDATED) de relire les offres en vivier publiées et indexables.
 // Passage unique, ESSAI À BLANC par défaut : liste les adresses, n'envoie rien.
 //
 //   npx tsx scripts/seo/notifier-viviers.ts              # essai à blanc
@@ -6,7 +6,7 @@
 //
 // L'envoi exige GOOGLE_INDEXING_API_ENABLED=true ; plafond de 200 adresses par jour.
 import { prisma } from "@/lib/prisma";
-import { SLUGS_OFFRES_REDIRIGEES } from "@/lib/careers/job-offers";
+import { isJobOfferIndexable, SLUGS_OFFRES_REDIRIGEES } from "@/lib/careers/job-offers";
 import { estOffreVivier } from "@/lib/careers/offre-ouverte";
 import { enqueueGoogleIndexingForUrls } from "@/server/content-gen/indexing/enqueue";
 import { notifierViviers } from "@/server/careers/notifier-viviers";
@@ -19,9 +19,10 @@ async function main(): Promise<void> {
     lister: async () => {
       const rows = await prisma.jobOffer.findMany({
         where: { status: "published", filledAt: null },
-        select: { slug: true },
+        select: { slug: true, status: true, filledAt: true, indexationTier: true, validThrough: true },
       });
       return rows
+        .filter((o) => isJobOfferIndexable(o))
         .map((o) => o.slug)
         .filter((s) => estOffreVivier(s) && !SLUGS_OFFRES_REDIRIGEES.includes(s));
     },

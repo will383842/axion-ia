@@ -1,5 +1,5 @@
-// Passage unique : prévient Google (URL_UPDATED) que les offres en vivier ont perdu
-// leur annonce. Essai à blanc par défaut : rien n'est envoyé sans `appliquer`.
+// Passage unique : prévient Google (URL_UPDATED) que les offres en vivier sont
+// publiées et indexables (page en 200, relue par Google). Essai à blanc par défaut : rien n'est envoyé sans `appliquer`.
 import { SITE_URL } from "@/lib/seo";
 
 export const QUOTA_JOUR = 200;
