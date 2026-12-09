@@ -217,6 +217,12 @@ export const CATALOGUE_TACHES: ReadonlyArray<TacheCatalogue> = [
     cadence: "chaque jour",
     quotidienne: true,
   },
+  {
+    cle: "motifs-jour",
+    libelle: "Raisons pour lesquelles des pages ne sont pas dans Google",
+    cadence: "chaque jour",
+    quotidienne: true,
+  },
 ];
 
 /** Dernier passage connu d'une tâche (tel que lu dans la file ou en base). */
@@ -256,6 +262,8 @@ export interface EntreeAujourdhui {
   readonly taches: ReadonlyArray<TacheLue> | null;
   readonly indexation: IndexationEcran | null;
   readonly depenses: ReadonlyArray<DepenseLue> | null;
+  /** K5 : changements de motifs du dernier relevé quotidien ; `null`/absent = pas de relevé. */
+  readonly motifs?: { readonly nouveaux: number; readonly entrees: number } | null;
 }
 
 /** Libellés de `nonVerifie` lus par les feux de l'onglet Santé : constantes PARTAGÉES (un test les relie). */
@@ -514,6 +522,26 @@ export function construireAujourdhui(e: EntreeAujourdhui): VueAujourdhui {
         lien: { onglet: "indexation", texte: "Voir les pages concernées" },
       });
     }
+  }
+
+  // Motifs d'exclusion (K5) : un nouveau motif ou une adresse indexable entrée en exclusion.
+  if (e.motifs && (e.motifs.nouveaux > 0 || e.motifs.entrees > 0)) {
+    const morceaux = [
+      e.motifs.nouveaux > 0
+        ? `${e.motifs.nouveaux} ${pluriel(e.motifs.nouveaux, "nouvelle raison", "nouvelles raisons")} de non-présence dans Google`
+        : null,
+      e.motifs.entrees > 0
+        ? `${e.motifs.entrees} ${pluriel(e.motifs.entrees, "page est sortie", "pages sont sorties")} de Google`
+        : null,
+    ].filter((x): x is string => x !== null);
+    problemes.push({
+      id: "motifs-changement",
+      gravite: "alerte",
+      titre: `${morceaux.join(" et ")} depuis le dernier relevé.`,
+      quoiFaire:
+        "Ouvrez « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+      lien: { onglet: "google", texte: "Voir les raisons" },
+    });
   }
 
   // Dépense proche du plafond.

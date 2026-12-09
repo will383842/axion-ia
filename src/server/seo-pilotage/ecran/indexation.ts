@@ -3,6 +3,7 @@
  * `null` / « indisponible » = non lu, jamais 0. Aucune URL n'est écrite dans un journal.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
+import { codeMotif } from "../motifs/codes";
 import { typePageDepuisChemin } from "../donnees/types-page";
 import { canoniqueDivergente, lireEnrichisBrut, type ResumeEnrichi } from "../inspection/enrichis";
 import type { GscSitemap, GscSitemapsEtat } from "@/server/content-gen/seo/gsc-client";
@@ -34,15 +35,35 @@ export interface IndexationEcran {
 }
 
 const EXEMPLES = 10;
-const LIMITE_LIGNES = 5000;
+/**
+ * Garde-fou, PAS un échantillon : une adresse par chemin, l'inventaire en compte ~12 000 et grossit (V2-4).
+ * L'ancienne limite de 5 000 tronquait les comptes en silence.
+ */
+const LIMITE_LIGNES = 200_000;
 const LIMITE_ENRICHIS = 100;
 
-/** Classe une couverture Google (texte anglais de l'API ou français). */
+/** Codes canoniques (`motifs/codes.ts`) regroupés en cases de l'écran. */
+const CASE_DU_CODE: Readonly<Record<string, CleCouverture>> = {
+  indexe: "indexe",
+  explore_non_indexe: "explore_non_indexe",
+  detecte_non_indexe: "detecte_non_indexe",
+  noindex: "exclu",
+  doublon_sans_canonique: "exclu",
+  doublon_canonique_google: "exclu",
+};
+
+/**
+ * Classe une couverture Google (texte anglais de l'API ou français). Dérivée de `motifs/codes.ts` : le même
+ * motif donne la même case que dans l'inventaire et les comptes quotidiens (K5). Un texte que le dictionnaire
+ * ne connaît pas garde la reconnaissance par mots d'avant, pour ne rien changer à l'ancien écran.
+ */
 export function classerCouverture(
   verdict: string | null,
   couverture: string | null,
 ): CleCouverture {
   const c = (couverture ?? "").toLowerCase();
+  const connue = couverture ? CASE_DU_CODE[codeMotif(couverture)] : undefined;
+  if (connue) return connue;
   if (c.includes("crawled") && c.includes("not indexed")) return "explore_non_indexe";
   if (c.includes("explor") && c.includes("non index")) return "explore_non_indexe";
   if (c.includes("discovered") && c.includes("not indexed")) return "detecte_non_indexe";

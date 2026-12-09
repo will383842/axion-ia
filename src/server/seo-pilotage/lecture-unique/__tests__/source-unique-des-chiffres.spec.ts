@@ -86,14 +86,19 @@ const MOTIFS: ReadonlyArray<{ nom: string; re: RegExp; canoniques: string[]; det
     // sont pas encore là : la liste est vide, donc AUCUN fichier ne peut compter l'inventaire.
     nom: "inventaire des adresses (seoUrlConnue.groupBy/aggregate/count)",
     re: /seoUrlConnue\.(groupBy|aggregate|count)\b/,
-    canoniques: [],
+    // K5 : le compte quotidien des motifs (groupBy par code et famille, adresses entrées en exclusion).
+    canoniques: ["src/server/seo-pilotage/motifs/compte-jour.ts"],
     dette: [],
   },
   {
-    // V2-3 (plan K) : motifs d'exclusion par jour. Canonique à venir (K5 : `lecture-unique/motifs.ts`).
+    // V2-3 (plan K) : motifs d'exclusion par jour. Canoniques : K5 (`lecture-unique/motifs.ts`, `motifs/compte-jour.ts`).
     nom: "motifs d'exclusion par jour (seoMotifJour.findMany/groupBy/aggregate)",
     re: /seoMotifJour\.(findMany|groupBy|aggregate)\b/,
-    canoniques: [],
+    // K5 : la lecture unique (90 jours, console) et le compte quotidien (historique de la veille, 28 jours).
+    canoniques: [
+      "src/server/seo-pilotage/lecture-unique/motifs.ts",
+      "src/server/seo-pilotage/motifs/compte-jour.ts",
+    ],
     dette: [],
   },
   {

@@ -147,4 +147,21 @@ describe("construireFeuxSante", () => {
     });
     expect(de(e, "ia-bing").etat).toBe("alerte");
   });
+
+  it("feu « Motifs » (K5) : vert sans changement, alerte si nouveau motif ou page sortie, indisponible sans relevé", () => {
+    expect(de(entree({ motifs: { nouveaux: 0, entrees: 0 } }), "motifs").etat).toBe("ok");
+    const n = de(entree({ motifs: { nouveaux: 1, entrees: 0 } }), "motifs");
+    expect(n.etat).toBe("alerte");
+    expect(n.constat).toContain("nouvelle raison");
+    const e = de(entree({ motifs: { nouveaux: 0, entrees: 3 } }), "motifs");
+    expect(e.etat).toBe("alerte");
+    expect(e.constat).toContain("3 pages sont sorties");
+    const sansTache = entree({
+      taches: CATALOGUE_TACHES.filter((t) => t.cle !== "motifs-jour").map((t) => ({
+        cle: t.cle,
+        dernier: { quand: RECENT, issue: "fait" as const, motif: null },
+      })),
+    });
+    expect(de(sansTache, "motifs").etat).toBe("indisponible");
+  });
 });
