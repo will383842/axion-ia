@@ -7,6 +7,10 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
 export type ProfilTexte = "public" | "prive";
 
 export const VOCABULAIRE_PUBLIC_INTERDIT: ReadonlyArray<{ motif: RegExp; libelle: string }> = [
+  // Décision n° 63 : « indépendant » n'est permis que sur la page de recrutement (jamais sous cette garde).
+  { motif: /\bind[ée]pendante?s?\b/i, libelle: "« indépendant »" },
+  // Décision n° 57 : la marque s'écrit « Axion-IA.com », jamais « Axion-IA » seul.
+  { motif: /\bAxion-IA(?!\.com)/i, libelle: "« Axion-IA » sans « .com »" },
   { motif: /\bapporteurs?\s+d'affaires\b/i, libelle: "« apporteur d'affaires »" },
   { motif: /\bcommerciale?s?\b|\bcommerciaux\b/i, libelle: "« commercial »" },
   { motif: /\bsalari[ée](?:e)?s?\b/i, libelle: "« salarié »" },

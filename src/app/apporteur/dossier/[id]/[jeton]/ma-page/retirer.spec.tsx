@@ -33,7 +33,7 @@ vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
   maPageV2Active: vi.fn(async () => h.actif),
 }));
 vi.mock("@/features/apporteurs-reseau/page-equipe-lecture", () => ({
-  lireVuePageEquipe: vi.fn(),
+  lireVuePageEquipe: vi.fn(async () => ({ eligible: true, etat: h.etat })),
   lireVuePageEquipeV2: vi.fn(async () => ({ eligible: true, etat: h.etat })),
   pageEquipeDemandable: h.demandable,
 }));
@@ -96,6 +96,21 @@ describe("la page de confirmation", () => {
     h.etat = "en_ligne";
     h.dossier = null;
     expect(renderToStaticMarkup(await RetirerMaPage({ params }))).not.toContain("<form");
+  });
+});
+
+describe("S1 : le retrait ne dépend pas de l'interrupteur ma_page_v2", () => {
+  it("interrupteur éteint : la page de confirmation garde son formulaire", async () => {
+    h.actif = false;
+    expect(renderToStaticMarkup(await RetirerMaPage({ params }))).toContain("Oui, retirer ma page");
+  });
+
+  it("interrupteur éteint : l'action retire quand même la page", async () => {
+    h.actif = false;
+    await expect(retirerMaPageAction(formulaire())).rejects.toMatchObject({
+      cible: `/apporteur/dossier/${ID}/jeton-valide/ma-page?ok=retiree`,
+    });
+    expect(h.retirer).toHaveBeenCalledWith(ID, "personne");
   });
 });
 

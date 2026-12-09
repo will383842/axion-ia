@@ -27,7 +27,24 @@ const fd = () => {
 
 beforeEach(() => vi.resetAllMocks());
 
+const grosFichier = () => {
+  const f = new File(["x"], "photo.jpg", { type: "image/jpeg" });
+  Object.defineProperty(f, "size", { value: 6 * 1024 * 1024 });
+  const lecture = vi.fn(async () => new ArrayBuffer(1));
+  Object.defineProperty(f, "arrayBuffer", { value: lecture });
+  return { f, lecture };
+};
+
 describe("demanderMaPageAction", () => {
+  it("S5 : photo de plus de 5 Mo, jamais copiée en mémoire avant le contrôle", async () => {
+    m.demander.mockResolvedValue({ ok: false, message: "La photo dépasse 5 Mo." });
+    const { f, lecture } = grosFichier();
+    const formulaire = fd();
+    formulaire.set("photo", f);
+    await demanderMaPageAction(formulaire);
+    expect(lecture).not.toHaveBeenCalled();
+    expect(m.demander.mock.calls[0]![0].photo.length).toBeGreaterThan(5 * 1024 * 1024);
+  });
   it("dépôt de photo en échec : ok false, réponses gardées", async () => {
     m.demander.mockResolvedValue({ ok: true, photo: "echec", appliquee: true });
     const r = await demanderMaPageAction(fd());

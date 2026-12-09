@@ -126,7 +126,7 @@ describe("JobPosting prudent des apporteurs d'affaires", () => {
     expect(j.directApply).toBe(true);
     expect(j.url).toBe(`${SITE_URL}/fr/devenir-commercial-ia`);
     expect(j.identifier).toMatchObject({
-      name: "Axion-IA",
+      name: "Axion-IA.com",
       value: "apporteur-affaires-independant",
     });
   });

@@ -152,3 +152,4 @@ exploration.jsonl
 
 # Essais E2E / revues : état temporaire et médias
 .reviews-media/
+/tests/e2e/pages-collaborateurs/captures/

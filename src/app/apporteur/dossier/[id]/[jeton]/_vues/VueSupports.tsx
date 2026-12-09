@@ -21,7 +21,7 @@ import { LienInerte } from "./LienInerte";
 import { SUPPORTS_TEXTES as T } from "./textes-supports";
 
 const LIEN =
-  "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4";
+  "text-terracotta-deep inline-flex min-h-[48px] items-center gap-2 text-[18px] font-bold underline underline-offset-4";
 
 /** Corps d'une ligne de la carte, en points, rapporté à la largeur de la carte (85 mm = 241 pt). */
 const cqw = (pt: number): string => `${((pt / 241) * 100).toFixed(2)}cqw`;
@@ -160,7 +160,7 @@ export async function VueSupports({
   const enConsole = estConsole(ctx);
   if (!code) {
     return (
-      <p className="mt-5 text-[17px] leading-relaxed" data-supports-sans-code="">
+      <p className="mt-5 text-[18px] leading-relaxed" data-supports-sans-code="">
         {T.consoleSansCode}
       </p>
     );
@@ -183,16 +183,16 @@ export async function VueSupports({
 
   return (
     <>
-      <p className="text-fg-soft mt-3 text-[16px] leading-relaxed">{T.intro}</p>
-      {enConsole ? <p className="text-fg-soft mt-2 text-[15px]">{T.consoleLecture}</p> : null}
+      <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">{T.intro}</p>
+      {enConsole ? <p className="text-fg-soft mt-2 text-[18px]">{T.consoleLecture}</p> : null}
 
       <section className="mt-6 grid gap-5 min-[700px]:grid-cols-2" aria-label={T.apercuAlt}>
         <figure>
-          <figcaption className="mb-2 text-[16px] font-bold">{T.recto}</figcaption>
+          <figcaption className="mb-2 text-[18px] font-bold">{T.recto}</figcaption>
           <Recto m={modele} />
         </figure>
         <figure>
-          <figcaption className="mb-2 text-[16px] font-bold">{T.verso}</figcaption>
+          <figcaption className="mb-2 text-[18px] font-bold">{T.verso}</figcaption>
           <Verso m={modele} qr={qr} />
         </figure>
       </section>
@@ -202,9 +202,9 @@ export async function VueSupports({
           <form method="get" className="border-border bg-paper mt-6 rounded-2xl border p-5">
             <fieldset>
               <legend className="font-serif text-[20px] font-medium">{T.accordTitre}</legend>
-              <p className="text-fg-soft mt-1 text-[16px]">{T.accordAide}</p>
+              <p className="text-fg-soft mt-1 text-[18px]">{T.accordAide}</p>
               {(["m", "f"] as const).map((v) => (
-                <label key={v} className="mt-2 flex min-h-[48px] items-center gap-3 text-[17px]">
+                <label key={v} className="mt-2 flex min-h-[48px] items-center gap-3 text-[18px]">
                   <input
                     type="radio"
                     name="accord"
@@ -218,14 +218,14 @@ export async function VueSupports({
             </fieldset>
             <button
               type="submit"
-              className="bg-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-xl px-5 text-[17px] font-bold text-white"
+              className="bg-terracotta mt-3 inline-flex min-h-[48px] items-center rounded-xl px-5 text-[18px] font-bold text-white"
             >
               {T.majApercu}
             </button>
           </form>
         )
       ) : (
-        <p className="text-fg-soft mt-4 text-[15px]">{T.accordVerrouille}</p>
+        <p className="text-fg-soft mt-4 text-[18px]">{T.accordVerrouille}</p>
       )}
 
       <section
@@ -235,7 +235,7 @@ export async function VueSupports({
         <h2 id="telecharger-carte" className="font-serif text-[22px] font-medium">
           {T.telechargerTitre}
         </h2>
-        <p className="text-fg-soft mt-2 text-[16px]">{T.telechargerAide}</p>
+        <p className="text-fg-soft mt-2 text-[18px]">{T.telechargerAide}</p>
         <ul className="mt-2">
           {boutons.map((b) => {
             const lien = lienPdf(b.format);
@@ -246,11 +246,11 @@ export async function VueSupports({
                     ↓ {b.texte}
                   </a>
                 ) : (
-                  <p className="text-fg-soft text-[16px]">
+                  <p className="text-fg-soft text-[18px]">
                     <LienInerte texte={b.texte} />
                   </p>
                 )}
-                {b.aide ? <p className="text-fg-soft text-[15px]">{b.aide}</p> : null}
+                {b.aide ? <p className="text-fg-soft text-[18px]">{b.aide}</p> : null}
               </li>
             );
           })}
@@ -261,8 +261,8 @@ export async function VueSupports({
         <h2 id="guide-commande" className="font-serif text-[22px] font-medium">
           {T.guideTitre}
         </h2>
-        <p className="text-fg-soft mt-1 text-[16px]">{T.guideIntro}</p>
-        <ol className="mt-2 list-decimal pl-6 text-[16px] leading-relaxed">
+        <p className="text-fg-soft mt-1 text-[18px]">{T.guideIntro}</p>
+        <ol className="mt-2 list-decimal pl-6 text-[18px] leading-relaxed">
           {T.guideEtapes.map((e) => (
             <li key={e}>{e}</li>
           ))}
@@ -273,7 +273,7 @@ export async function VueSupports({
         <h2 id="conseils-impression" className="font-serif text-[22px] font-medium">
           {T.conseilsTitre}
         </h2>
-        <ul className="mt-2 list-disc pl-6 text-[16px] leading-relaxed">
+        <ul className="mt-2 list-disc pl-6 text-[18px] leading-relaxed">
           {T.conseils.map((c) => (
             <li key={c}>{c}</li>
           ))}

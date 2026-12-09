@@ -102,6 +102,10 @@
       "mesure_ko": 132.7,
       "plafond_ko": 137.7
     },
+    "/[locale]/equipe": {
+      "mesure_ko": 132.7,
+      "plafond_ko": 137.7
+    },
     "/[locale]/equipe/[slug]": {
       "mesure_ko": 132.7,
       "plafond_ko": 137.7

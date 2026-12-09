@@ -91,8 +91,13 @@ function reponsesDuFormulaire(
 
 async function photoDuFormulaire(fd: FormData): Promise<Buffer | null> {
   const f = fd.get("photo");
-  return f instanceof File && f.size > 0 ? Buffer.from(await f.arrayBuffer()) : null;
+  if (!(f instanceof File) || f.size === 0) return null;
+  // La taille se teste avant la copie en mémoire (plafond Next 28 Mo > 5 Mo) : un trop gros fichier n'est jamais lu.
+  if (f.size > TAILLE_MAX_PHOTO) return Buffer.alloc(TAILLE_MAX_PHOTO + 1);
+  return Buffer.from(await f.arrayBuffer());
 }
+
+const TAILLE_MAX_PHOTO = 5 * 1024 * 1024;
 
 const segment = (v: string): string => encodeURIComponent(v.slice(0, 200));
 
@@ -102,7 +107,10 @@ interface Contexte {
 }
 
 /** Relit le lien, l'éligibilité et l'interrupteur. `null` : rien n'est écrit, la page neutre s'affiche. */
-async function contexte(fd: FormData): Promise<{ ctx: Contexte | null; retour: string }> {
+async function contexte(
+  fd: FormData,
+  { exigerInterrupteur = true }: { exigerInterrupteur?: boolean } = {},
+): Promise<{ ctx: Contexte | null; retour: string }> {
   const id = txt(fd, "id");
   const jeton = txt(fd, "jeton");
   const retour = `/apporteur/dossier/${segment(id)}/${segment(jeton)}/ma-page`;
@@ -111,7 +119,9 @@ async function contexte(fd: FormData): Promise<{ ctx: Contexte | null; retour: s
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return { ctx: null, retour };
   }
-  if (!(await pageEquipeDemandable(dossier)) || !(await maPageV2Active())) {
+  if (!(await pageEquipeDemandable(dossier))) return { ctx: null, retour };
+  // Le retrait ne dépend pas de l'interrupteur : un retour arrière ne prive jamais la personne de son retrait.
+  if (exigerInterrupteur && !(await maPageV2Active())) {
     return { ctx: null, retour };
   }
   return { ctx: { dossier, base: `/apporteur/dossier/${dossier.id}/${segment(jeton)}` }, retour };
@@ -322,7 +332,7 @@ export async function preparerMaPageAction(fd: FormData): Promise<void> {
 
 /** « Oui, retirer ma page » : la fonction unique de retrait, motif « personne » (immédiat). */
 export async function retirerMaPageAction(fd: FormData): Promise<void> {
-  const { ctx, retour } = await contexte(fd);
+  const { ctx, retour } = await contexte(fd, { exigerInterrupteur: false });
   if (!ctx) redirect(retour);
   try {
     const r = await retirerPageEquipeDeLApporteur(ctx.dossier.id, "personne");
