@@ -148,8 +148,8 @@ export default async function ImplementationByTechPage({ params }: Props) {
         titleEm={isFr ? "brique techno" : "building block"}
         description={
           isFr
-            ? `Si vous raisonnez en briques techniques (chatbot, agents autonomes, structuration de données, IA Custom...), 9 prestations packagées vous attendent, chacune sur devis, livraison 2 à 12 semaines.`
-            : `If you think in technical building blocks (chatbot, autonomous agents, data structuring, custom AI...), 9 packaged services are ready, each on quote, 2-12 week delivery.`
+            ? `Si vous raisonnez en briques techniques (chatbot, agents autonomes, structuration de données, IA Custom...), 9 prestations packagées vous attendent, chacune sur devis, délai précisé au devis.`
+            : `If you think in technical building blocks (chatbot, autonomous agents, data structuring, custom AI...), 9 packaged services are ready, each on quote, lead time stated in the quote.`
         }
       />
 
