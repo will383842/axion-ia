@@ -41,6 +41,7 @@ import { EFFECTIF_PLAGE_EN, EFFECTIF_PLAGE_FR } from "@/content/formations/effec
 import { FORMATION_CATEGORIES_META, formationDureeIso } from "@/content/formations/catalog-v2-meta";
 import { SERVICE_BY_ID, serviceOfficial } from "@/content/services";
 import { faqItems } from "@/content/questions-reference";
+import { ZONE_INTERVENTION_FR } from "@/content/faits-reference";
 import {
   FORMATION_DUREE_FACTS,
   getFormationCourseModes,
@@ -1194,8 +1195,8 @@ export default async function FormationsHub({ params }: Props) {
               [
                 {
                   number: isFr ? "Toute la France" : "All France",
-                  labelFr: "métropolitaine + francophone à l'international (1 sem. min.)",
-                  labelEn: "metropolitan + French-speaking abroad (1 week min.)",
+                  labelFr: "partout en France, outre-mer compris",
+                  labelEn: "anywhere in France, overseas territories included",
                 },
                 {
                   number: isFr ? "4 h à 2 jours" : "4 h to 2 days",
@@ -1436,17 +1437,9 @@ export default async function FormationsHub({ params }: Props) {
                         "Les formations s'appuient sur les trois assistants les plus utilisés en entreprise : ChatGPT, Claude et Gemini — vous apprenez à choisir le bon selon le besoin, et à créer vos propres assistants IA. Le reste du paysage (Microsoft Copilot, Mistral, Perplexity, Midjourney, Sora, HeyGen) est situé en panorama, pour que vous sachiez à quoi sert quoi, sans le pratiquer en séance.",
                     },
                     {
-                      id: "couverture-paris",
-                      question:
-                        "Vos formations IA sont-elles disponibles à Paris et en Île-de-France ?",
-                      answer:
-                        "Oui. Paris et l'Île-de-France sont notre premier terrain d'intervention. Toutes les formations du catalogue (générales, par métier, par secteur) sont accessibles dans les arrondissements parisiens et la première couronne (La Défense, Issy, Boulogne, Levallois, Neuilly). Mêmes conditions tarifaires qu'en région.",
-                    },
-                    {
                       id: "couverture-france",
-                      question: "Intervenez-vous dans toute la France métropolitaine ?",
-                      answer:
-                        "Oui. 12 régions métropolitaines couvertes, plus de 2 100 communes éligibles. Nos formateurs IA experts sont mobiles : Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes, Rouen, Dijon, Orléans, Ajaccio. Aucun surcoût géographique sur le tarif formation.",
+                      question: "Intervenez-vous partout en France ?",
+                      answer: `Oui. Axion-IA intervient ${ZONE_INTERVENTION_FR}. Toutes les formations du catalogue (générales, par métier, par secteur) sont accessibles dans plus de 2 100 communes éligibles.`,
                     },
                     {
                       id: "couverture-formation-vs-organisme",
@@ -1454,12 +1447,6 @@ export default async function FormationsHub({ params }: Props) {
                         "En quoi vos formations diffèrent d'un organisme de formation classique ?",
                       answer:
                         "Un programme standardisé et transversal, mais jamais théorique : la méthode AXION est démontrée en direct, puis chacun l'applique à ses propres tâches récurrentes pendant les exercices. Vos collaborateurs apprennent à maîtriser ChatGPT, Claude et Gemini et à créer leurs assistants. Méthode de prompting installée durablement.",
-                    },
-                    {
-                      id: "couverture-international",
-                      question: "Intervenez-vous à l'international ou seulement en France ?",
-                      answer:
-                        "France métropolitaine systématiquement. À l'international, nous intervenons dans les sociétés francophones (Belgique, Suisse, Luxembourg, Québec, Maghreb francophone, etc.) sur des missions d'une semaine minimum — pour garantir un transfert d'autonomie complet à votre équipe. Devis sur mesure.",
                     },
                     {
                       // ⚠️ Cette réponse promettait « on rembourse intégralement » si
@@ -1517,16 +1504,10 @@ export default async function FormationsHub({ params }: Props) {
                         "The ones your team already uses or that fit your roles: ChatGPT, Claude, Mistral, Microsoft Copilot, Perplexity for text and research; Midjourney for visual creation; Sora and HeyGen for video and avatars. We can also train on building AI agents (conversational assistants, autonomous agents) and business automations. No imposed tech.",
                     },
                     {
-                      id: "coverage-paris",
-                      question: "Are your AI trainings available in Paris and Greater Paris?",
-                      answer:
-                        "Yes. Paris and Greater Paris are our top engagement ground. Every training in the catalogue (general, role-specific, industry-specific) is accessible in Paris arrondissements and inner suburbs (La Défense, Issy, Boulogne, Levallois, Neuilly). Same pricing as in the regions.",
-                    },
-                    {
                       id: "coverage-france",
-                      question: "Do you cover all metropolitan France?",
+                      question: "Do you cover all of France?",
                       answer:
-                        "Yes. 12 metropolitan regions covered, 2,100+ eligible communes. Our expert AI trainers are mobile: Lyon, Marseille, Toulouse, Bordeaux, Lille, Nantes, Strasbourg, Rennes, Rouen, Dijon, Orléans, Ajaccio. No geographic surcharge on the training rate.",
+                        "Yes. Axion-IA works at your premises, anywhere in France, overseas territories included. Every training in the catalogue (general, role-specific, industry-specific) is available in 2,100+ eligible communes.",
                     },
                     {
                       id: "coverage-formation-vs-organisme",
@@ -1534,12 +1515,6 @@ export default async function FormationsHub({ params }: Props) {
                         "How do your trainings differ from a classic training organization?",
                       answer:
                         "Each format includes a pedagogical dimension on your real documents and real business cases (vs theoretical scenarios of classic organizations). Your staff learn to master ChatGPT, Claude, Mistral, AI agents and automations by working directly on their recurring tasks. Prompting methodology installed durably.",
-                    },
-                    {
-                      id: "coverage-international",
-                      question: "Do you intervene internationally or only in France?",
-                      answer:
-                        "Metropolitan France systematically. Internationally, we intervene in French-speaking organisations (Belgium, Switzerland, Luxembourg, Quebec, French-speaking Maghreb, etc.) on missions of one week minimum — to guarantee a complete autonomy transfer to your team.",
                     },
                     {
                       // Miroir EN de la correction du 2026-08-12 — voir le commentaire
