@@ -101,6 +101,7 @@ export function ongletDeLEtape(etape: EtapeSuivi, c: ContexteLigne): OngletEtape
     case "non-retenu":
     case "dossier-refuse":
     case "contrat-termine":
+    case "dossier-classe":
     case "sans-suite":
       return "clos";
   }
@@ -253,6 +254,8 @@ export function dateUtile(etape: EtapeSuivi, c: ContexteLigne): DateUtile {
       return avec("Refusé", null);
     case "contrat-termine":
       return avec("Terminé", null);
+    case "dossier-classe":
+      return avec("Classé", null);
     case "sans-suite":
       return avec("Sans suite", null);
   }
@@ -315,6 +318,7 @@ export function prochaineAction(
     case "non-retenu":
     case "dossier-refuse":
     case "contrat-termine":
+    case "dossier-classe":
     case "sans-suite":
       return null;
   }
