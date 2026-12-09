@@ -5,6 +5,8 @@ import { expect, type Page } from "@playwright/test";
 export interface OptionsVocabulaire {
   /** Page « Rejoindre » (/fr/devenir-commercial-ia) : « indépendant » y est permis (décision n° 63). */
   independantPermis?: boolean;
+  /** Page « Rejoindre » : « apporteur d'affaires » y est permis (la page de recrutement peut le dire). */
+  apporteurPermis?: boolean;
 }
 
 /** Motifs interdits côté public, avec la raison lisible dans le rapport. */
@@ -13,9 +15,13 @@ export function motifsInterdits(o: OptionsVocabulaire = {}): Array<[RegExp, stri
     [/!/, "point d'exclamation"],
     [/apporteur(?:\s| )+d['’]affaires/i, "« apporteur d'affaires »"],
     [/depuis(?:\s| )+2023/i, "« depuis 2023 »"],
-    [/\bgrenoble\b/i, "Grenoble en communication"],
+    // Décision du 05/12 : Grenoble est permis comme SIÈGE (« Siège · Grenoble », « Siège Grenoble »).
+    [/(?<!si[èe]ge[\s\u00a0·:,–-]*)\bgrenoble\b/i, "Grenoble en communication (hors siège)"],
     [/axion-ia(?!\.com)/i, "« Axion-IA » sans « .com »"],
   ];
+  if (!o.apporteurPermis) {
+    motifs.push([/apporteur(?:\s| )+d['’]affaires/i, "« apporteur d'affaires »"]);
+  }
   if (!o.independantPermis) motifs.push([/\bind[ée]pendante?s?\b/i, "« indépendant »"]);
   return motifs;
 }

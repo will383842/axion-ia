@@ -29,7 +29,8 @@ test("plans du site : images-equipe déclaré ; pages d'essai présentes, retir�
   for (const s of RETIRES) expect(pages, `pages.xml sans ${s}`).not.toContain(`/fr/equipe/${s}<`);
   const images = await (await request.get("/sitemaps/images-equipe.xml")).text();
   for (const s of RETIRES) expect(images).not.toContain(`/fr/equipe/${s}<`);
-  expect(pages).not.toContain("/contact<");
+  // /fr/contact (page de contact générale) est permise ; seules /equipe/<slug>/contact sont exclues.
+  expect(pages).not.toMatch(/\/equipe\/[^<]+\/contact</);
 });
 
 test("fiche publiée : canonique, JSON-LD sans nom de famille ni adresse", async ({ request }) => {

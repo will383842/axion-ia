@@ -35,7 +35,7 @@ test("page de Williams et page Rejoindre", async ({ page }) => {
   const j = await page.goto("/fr/devenir-commercial-ia");
   expect(j?.status()).toBe(200);
   // « indépendant » permis ici seulement (décision n° 63).
-  await verifierVocabulaire(page, { independantPermis: true });
+  await verifierVocabulaire(page, { independantPermis: true, apporteurPermis: true });
   await verifierSansDebordement(page);
 });
 
