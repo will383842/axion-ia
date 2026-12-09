@@ -14,6 +14,7 @@ import type { SuiviInvitation } from "./relance-invitation";
 
 export type OngletCandidat =
   | "a-faire"
+  | "a-appeler"
   | "nouveaux"
   | "lien-envoye"
   | "sans-nouvelles"
@@ -31,6 +32,7 @@ export const ONGLETS_CANDIDATS: ReadonlyArray<{
   readonly libelle: string;
 }> = [
   { onglet: "a-faire", libelle: "À faire" },
+  { onglet: "a-appeler", libelle: "À appeler" },
   { onglet: "nouveaux", libelle: "Nouveaux" },
   { onglet: "lien-envoye", libelle: "Lien envoyé" },
   { onglet: "sans-nouvelles", libelle: "Sans nouvelles" },
@@ -47,7 +49,7 @@ export const ONGLETS_CANDIDATS: ReadonlyArray<{
 export const ONGLET_PAR_DEFAUT: OngletCandidat = "a-faire";
 
 /** Les onglets qui ne sont PAS une étape (« À faire » est une réunion d'étapes). */
-export type OngletEtape = Exclude<OngletCandidat, "a-faire">;
+export type OngletEtape = Exclude<OngletCandidat, "a-faire" | "a-appeler">;
 
 /** Le contexte d'une ligne : ce que la liste sait de la personne. */
 export interface ContexteLigne {
@@ -330,11 +332,27 @@ export function prochaineAction(
  * Compare deux lignes de l'onglet « À faire » : par rang d'urgence, puis le plus
  * ancien d'abord (celui qui attend depuis le plus longtemps).
  */
+/** « À appeler » s'intercale entre « Contrat à envoyer » (1) et « À noter » (2), sans renuméroter. */
+const RANG_A_APPELER = 1.5;
+
 export function comparerAFaire(
-  a: { readonly onglet: OngletEtape; readonly depuis: Date },
-  b: { readonly onglet: OngletEtape; readonly depuis: Date },
+  a: { readonly onglet: OngletEtape; readonly depuis: Date; readonly aAppeler?: boolean },
+  b: { readonly onglet: OngletEtape; readonly depuis: Date; readonly aAppeler?: boolean },
 ): number {
-  const ra = rangUrgence(a.onglet) ?? Number.MAX_SAFE_INTEGER;
-  const rb = rangUrgence(b.onglet) ?? Number.MAX_SAFE_INTEGER;
+  const rang = (x: typeof a): number =>
+    x.aAppeler ? RANG_A_APPELER : (rangUrgence(x.onglet) ?? Number.MAX_SAFE_INTEGER);
+  const ra = rang(a);
+  const rb = rang(b);
   return ra - rb || a.depuis.getTime() - b.depuis.getTime();
+}
+
+/** Le texte de la colonne « Date utile » d'une ligne « À appeler ». */
+export function texteAppel(e: {
+  readonly jour: string;
+  readonly motif: "premier" | "rappel" | "verification" | "rouvert";
+}): string {
+  const jjmm = `${e.jour.slice(8, 10)}/${e.jour.slice(5, 7)}`;
+  if (e.motif === "rappel") return `Rappel prévu le ${jjmm}`;
+  if (e.motif === "verification") return `Vérification le ${jjmm}`;
+  return `À appeler depuis le ${jjmm}`;
 }

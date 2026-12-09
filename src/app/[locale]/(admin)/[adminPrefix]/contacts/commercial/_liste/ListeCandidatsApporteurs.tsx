@@ -24,6 +24,7 @@ import { listCandidatsParOngletAction } from "@/features/admin-submissions/actio
 import {
   ONGLET_PAR_DEFAUT,
   ONGLETS_CANDIDATS,
+  texteAppel,
 } from "@/lib/commercial-application/onglets-candidats-apporteurs";
 
 import { lireFiltres, lireOnglet, lireVue } from "./lire-adresse";
@@ -147,6 +148,15 @@ export async function ListeCandidatsApporteurs({
       corbeille: vue === "corbeille",
       peutInterdire,
       interditId: liste.interdits.get(item.id) ?? null,
+      ...(liste.appelDe.has(item.id)
+        ? {
+            aAppeler: {
+              texte: texteAppel(liste.appelDe.get(item.id)!),
+              apporteurId: liste.appelDe.get(item.id)!.apporteurId,
+              nombre: liste.appelDe.get(item.id)!.nombre,
+            },
+          }
+        : {}),
     }),
   );
   const colonnes: ReadonlyArray<AdminTableColumn<(typeof lignes)[number]>> = [
