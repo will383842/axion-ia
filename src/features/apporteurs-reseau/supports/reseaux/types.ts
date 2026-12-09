@@ -56,8 +56,15 @@ export interface SpecVisuel {
   /** Zone où TOUT texte et le repère Axion-IA.com doivent tenir (intersection de tous les recadrages). */
   zoneUtile: Rect;
   recadrages: readonly Recadrage[];
-  /** Le repère Axion-IA.com : logo officiel, texte, ou rien (Facebook : la photo de profil le porte déjà). */
-  repere: "logo" | "texte" | "aucun";
+  /**
+   * Le repère Axion-IA.com : le logo officiel sur TOUS les visuels (v4.1), avec le cachet « réseau national » pour
+   * `logo+cachet`. `aucun` : Google Business couverture et photo d'équipe (photo réelle, aucun mot).
+   */
+  repere: "logo" | "logo+cachet" | "texte" | "aucun";
+  /** Visuel de la console (pour Will), jamais montré à la personne (Google Business : logo et couverture de la fiche). */
+  reserveConsole?: boolean;
+  /** Zones où le texte, le logo et le cachet tiennent à coup sûr, sur téléphone ET sur ordinateur (SPEC § 4.0). */
+  zonesSures?: readonly Rect[];
   /** Texte en surimpression permis (Google Business : non). */
   texteSurImage: boolean;
   format: "png";
@@ -70,14 +77,16 @@ export interface SpecVisuel {
 }
 
 export type CleGabarit =
-  | "photo-profil-logo"
-  | "photo-profil-texte"
-  | "facebook-ordinateur"
-  | "facebook-telephone"
-  | "linkedin-ordinateur"
-  | "linkedin-telephone"
+  | "photo-profil"
+  | "photo-profil-cachet"
+  | "facebook-couverture"
+  | "linkedin-banniere"
   | "instagram-publication"
-  | "instagram-a-la-une"
+  | "instagram-a-la-une-moi"
+  | "instagram-a-la-une-secteurs"
+  | "instagram-a-la-une-journee"
+  | "instagram-a-la-une-avis"
+  | "instagram-a-la-une-contact"
   | "tiktok-publication"
   | "gbp-logo"
   | "gbp-couverture"
@@ -90,11 +99,11 @@ export interface ChampTexte {
   longueur: LongueurDescriptif;
   /** Limite de caractères du réseau pour ce champ. */
   max: number;
-  /** Le lien peut-il y figurer ? (Google Business : interdit dans la description.) */
+  /** Le lien peut-il y figurer ? */
   lienPermis: boolean;
 }
 
-export type LongueurDescriptif = "titre" | "court" | "moyen" | "long" | "long-sans-lien";
+export type LongueurDescriptif = "titre" | "court" | "moyen" | "long";
 
 export interface EtapeParcours {
   numero: number;
@@ -103,7 +112,11 @@ export interface EtapeParcours {
   /** Ce que l'étape fait télécharger ou copier. */
   action?:
     | { type: "telecharger"; visuels: readonly string[] }
-    | { type: "copier"; longueur: LongueurDescriptif | "lien" };
+    | {
+        type: "copier";
+        /** `lien-fiche-google` / `lien-avis-google` : les liens officiels de `src/content/marque/google.ts`. */
+        longueur: LongueurDescriptif | "lien" | "lien-fiche-google" | "lien-avis-google";
+      };
   /** Repère visuel de l'application, ex. « l'icône appareil photo sur la couverture ». */
   repereEcran?: string;
 }
@@ -146,6 +159,15 @@ export interface PersonneKit {
   urlCourte: string;
   /** Jeton de la photo publique validée, ou null (pas de photo de profil sans photo). */
   jetonPhoto: string | null;
+  /**
+   * « Ans de métier » de la page (écart entre l'année de mise à jour et la première année du parcours), ou
+   * `null` : la carte brique disparaît et le visuel prend sa variante « sans métier ». Jamais de chiffre inventé.
+   */
+  metier?: number | null;
+  /** Code du département (« 69 »), ou null : sert la silhouette et le libellé « Lyon · 69 ». */
+  codeDep?: string | null;
+  /** Position de la ville dans le repère du contour du département (point brique), ou null. */
+  pointVille?: { x: number; y: number } | null;
 }
 
 export type EtatKit =
@@ -159,7 +181,6 @@ export interface DescriptifPersonne {
   court: string; // ≤ 80  (TikTok, Intro Facebook)
   moyen: string; // ≤ 150 (bio Instagram)
   long: string; // ≤ 1 200, se termine par le lien (Infos LinkedIn)
-  longSansLien: string; // ≤ 750, aucun lien ni téléphone (Google Business)
 }
 
 export interface KitPersonne {
