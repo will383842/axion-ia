@@ -354,3 +354,76 @@ export function proposerDeduction(entree: EntreeDeduction): Proposition {
     activiteNonRenseignee: devis.activite === null,
   };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Forçage (motif d'admin) : UNE seule implémentation, partagée par le serveur (`application.ts`) et
+// l'écran (`vue.ts`), pour que ce que l'écran propose soit exactement ce que le serveur accepte.
+
+/** Raisons qu'un motif d'admin peut forcer : le seuil, le délai, la date relèvent de son jugement. */
+export const RAISONS_FORCABLES: ReadonlySet<RaisonRefus> = new Set([
+  "sous_le_seuil",
+  "delai_depasse",
+  "date_inconnue",
+]);
+
+const DELAI_LEVE_JOURS = 36_500;
+
+export type ResultatForcage =
+  | {
+      ok: true;
+      proposition: Extract<Proposition, { applicable: true }>;
+      /** Au moins une condition a été forcée. */
+      forcee: boolean;
+      /** Le DÉLAI a été forcé : plus de date limite. Forcer le seuil ou la date la garde. */
+      delaiLeve: boolean;
+    }
+  | {
+      ok: false;
+      raison: RaisonRefus;
+      detail: string;
+      /** Journée sans date : l'admin doit la saisir, elle n'est jamais remplacée par celle du jour. */
+      dateRequise: boolean;
+    };
+
+/**
+ * Évalue la règle en levant, une à une, les seules conditions forçables (seuil, délai, date) ; toute
+ * autre raison (journée remboursée, déjà déduite, non tenue, formation…) reste un refus. La date
+ * manquante n'est levée QUE par `dateSaisie` (`AAAA-MM-JJ`, origine « saisie »). Le seuil forcé garde
+ * le délai de 60 jours (art. 47.7) ; seul le délai forcé le lève.
+ */
+export function proposerAvecForcage(
+  entree: EntreeDeduction,
+  dateSaisie: string | null = null,
+): ResultatForcage {
+  let seuilCents = entree.seuilCents;
+  let delaiJours = entree.delaiJours;
+  let journees = entree.journees;
+  let forcee = false;
+  let delaiLeve = false;
+  for (let tour = 0; tour < 4; tour++) {
+    const r = proposerDeduction({ ...entree, seuilCents, delaiJours, journees });
+    if (r.applicable) return { ok: true, proposition: r, forcee, delaiLeve };
+    if (!RAISONS_FORCABLES.has(r.raison)) {
+      return { ok: false, raison: r.raison, detail: r.detail, dateRequise: false };
+    }
+    forcee = true;
+    if (r.raison === "sous_le_seuil") seuilCents = 0;
+    else if (r.raison === "delai_depasse") {
+      delaiJours = DELAI_LEVE_JOURS;
+      delaiLeve = true;
+    } else {
+      if (!dateSaisie || !ISO.test(dateSaisie)) {
+        return { ok: false, raison: r.raison, detail: r.detail, dateRequise: true };
+      }
+      journees = journees.map((j) =>
+        j.dateJournee ? j : { ...j, dateJournee: dateSaisie, origineDate: "saisie" },
+      );
+    }
+  }
+  return {
+    ok: false,
+    raison: "aucune_journee",
+    detail: "La déduction n'a pas pu être évaluée.",
+    dateRequise: false,
+  };
+}

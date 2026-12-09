@@ -436,6 +436,9 @@ export function DevisForm({
             ...(deduction.motifDeduction !== undefined
               ? { motifDeduction: deduction.motifDeduction }
               : {}),
+            ...(deduction.dateJourneeDeduction !== undefined
+              ? { dateJourneeDeduction: deduction.dateJourneeDeduction }
+              : {}),
             ...(activite !== "" ? { activite } : {}),
             // Non éditable ici : transmis à l'identique (sinon l'action le remettrait à null).
             ...(edition.refClient !== null ? { refClient: edition.refClient } : {}),
@@ -461,6 +464,9 @@ export function DevisForm({
         lignes: lignesEnvoyees,
         ...(deduction.motifDeduction !== undefined
           ? { motifDeduction: deduction.motifDeduction }
+          : {}),
+        ...(deduction.dateJourneeDeduction !== undefined
+          ? { dateJourneeDeduction: deduction.dateJourneeDeduction }
           : {}),
         // Lien au projet seulement si le client choisi est bien celui du projet
         // (même garde que VenteWizard ; l'action le revérifie côté serveur).

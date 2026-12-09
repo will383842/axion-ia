@@ -21,6 +21,8 @@ export interface DeductionExistante {
   montantCents: number;
   /** Devis classique : la ligne telle que stockée. */
   ligne?: LigneDeductionEntree;
+  /** Motif déjà enregistré (montant modifié, forçage) : prérempli, jamais redemandé. */
+  motif?: string | null;
 }
 
 export interface LigneDeductionEntree {
@@ -42,10 +44,12 @@ export interface EtatBloc {
   journeeDevisId?: string;
   /** « Ajouter quand même » : seuil, délai ou date forcés avec un motif. */
   force: boolean;
+  /** Journée sans date : date saisie (`AAAA-MM-JJ`), jamais remplacée par celle du jour. */
+  dateSaisie?: string;
 }
 
 export type DemandeFormules =
-  | { journeeDevisId: string; montantCents?: number; motif?: string }
+  | { journeeDevisId: string; montantCents?: number; motif?: string; dateJourneeSaisie?: string }
   | { retirer: true; motif: string };
 
 export interface ValeurDeduction {
@@ -55,6 +59,8 @@ export interface ValeurDeduction {
   demande: DemandeFormules | undefined;
   /** Devis classique : motif d'un montant modifié, d'un ajout forcé ou d'un retrait. */
   motifDeduction: string | undefined;
+  /** Devis classique : date de la journée saisie quand aucune source ne la donne. */
+  dateJourneeDeduction: string | undefined;
   /** Message qui bloque l'enregistrement, ou `null`. */
   erreur: string | null;
 }
@@ -63,6 +69,7 @@ export const VALEUR_VIDE: ValeurDeduction = {
   ligne: null,
   demande: undefined,
   motifDeduction: undefined,
+  dateJourneeDeduction: undefined,
   erreur: null,
 };
 
@@ -75,6 +82,8 @@ export function eurosVersCentimes(saisie: string): number | null {
 
 const motifOk = (m: string) => m.trim().length >= MOTIF_DEDUCTION_MIN;
 const MSG_MOTIF = `Indiquez un motif d'au moins ${MOTIF_DEDUCTION_MIN} caractères.`;
+const MSG_DATE = "Saisissez la date de la Journée IA (elle s'imprime sur le devis).";
+const DATE_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 export function valeurDepuis(
   vue: VueDeduction | null,
@@ -93,6 +102,13 @@ export function valeurDepuis(
 
   const p = vue.proposition;
   const cible = p.applicable ? p : etat.force ? p.forcage : null;
+
+  // Journée sans date, forçage demandé : la date est saisie, jamais inventée.
+  if (!p.applicable && etat.force && etat.coche && p.dateRequise) {
+    if (!etat.dateSaisie || !DATE_ISO.test(etat.dateSaisie)) {
+      return { ...VALEUR_VIDE, erreur: MSG_DATE };
+    }
+  }
 
   if (cible === null || !etat.coche) {
     // Pas de déduction. Si une déduction existait, la retirer demande un motif (tracé côté serveur).
@@ -126,6 +142,7 @@ export function valeurDepuis(
         journeeDevisId: cible.journeeDevisId,
         ...(saisi !== null && saisi !== cible.montantCents ? { montantCents: saisi } : {}),
         ...(motif !== undefined ? { motif } : {}),
+        ...(etat.dateSaisie && etat.force ? { dateJourneeSaisie: etat.dateSaisie } : {}),
       },
     };
   }
@@ -139,6 +156,7 @@ export function valeurDepuis(
     },
     demande: undefined,
     motifDeduction: motif,
+    dateJourneeDeduction: etat.dateSaisie && etat.force ? etat.dateSaisie : undefined,
     erreur: null,
   };
 }

@@ -25,7 +25,7 @@ import {
   libelleLigneDeductionJourneeIa,
 } from "@/content/journee-ia-commun";
 import { MOTIF_MIN } from "@/server/garanties-journee-ia/regles";
-import { baseMiseEnPlaceFormuleCents } from "./regle";
+import { baseMiseEnPlaceFormuleCents, proposerAvecForcage, RAISONS_FORCABLES } from "./regle";
 import { estLigneDeduction, problemesLignesDeduction, type LigneControlable } from "./lignes";
 import {
   proposerDeduction,
@@ -57,13 +57,6 @@ export class DeductionRefusee extends Error {
     return this.message;
   }
 }
-
-/** Raisons qu'un motif d'admin peut forcer : le prix de mise en place ou la date relèvent de son jugement. */
-const RAISONS_FORCABLES: ReadonlySet<RaisonRefus> = new Set([
-  "sous_le_seuil",
-  "delai_depasse",
-  "date_inconnue",
-]);
 
 type Tx = Prisma.TransactionClient;
 type DbTx = DbSources & Pick<Tx, "deductionJourneeIa">;
@@ -180,43 +173,29 @@ async function evaluer(
     seuilCents: SEUIL_DEDUCTION_CENTS,
     delaiJours: DELAI_DEDUCTION_JOURS,
   };
-  // Forçage : une CONDITION à la fois, avec un motif, et seulement celle-là. Le seuil forcé garde
-  // le délai de 60 jours et sa date limite (art. 47.7) ; le délai forcé lève la date limite ; une
+  // Forçage : seules les conditions forçables, avec un motif (`proposerAvecForcage`, partagé avec
+  // l'écran). Le seuil forcé garde le délai de 60 jours ; le délai forcé lève la date limite ; une
   // date manquante n'est jamais inventée : l'admin la saisit.
-  let seuilCents = entree.seuilCents;
-  let delaiJours = entree.delaiJours;
-  let delaiLeve = false;
-  let journeeCourante = visee;
-  let forcee = false;
-  for (let tour = 0; tour < 4; tour++) {
-    const r = proposerDeduction({ ...entree, seuilCents, delaiJours, journees: [journeeCourante] });
-    if (r.applicable) {
-      return { proposition: r, forcee, delaiLeve };
-    }
-    if (!RAISONS_FORCABLES.has(r.raison)) throw new DeductionRefusee(r.raison, r.detail);
-    if (!motifValide(demande.motif)) {
+  const r = proposerDeduction(entree);
+  if (r.applicable) return { proposition: r, forcee: false, delaiLeve: false };
+  if (!RAISONS_FORCABLES.has(r.raison)) throw new DeductionRefusee(r.raison, r.detail);
+  if (!motifValide(demande.motif)) {
+    throw new DeductionRefusee(
+      "motif_requis",
+      `${TEXTE_RAISON[r.raison]} Pour l'ajouter quand même, indiquez un motif d'au moins ${MOTIF_MIN} caractères.`,
+    );
+  }
+  const f = proposerAvecForcage(entree, demande.dateJourneeSaisie ?? null);
+  if (!f.ok) {
+    if (f.dateRequise) {
       throw new DeductionRefusee(
-        "motif_requis",
-        `${TEXTE_RAISON[r.raison]} Pour l'ajouter quand même, indiquez un motif d'au moins ${MOTIF_MIN} caractères.`,
+        "date_requise",
+        "La date de la Journée IA est inconnue : saisissez-la (elle s'imprime sur le devis).",
       );
     }
-    forcee = true;
-    if (r.raison === "sous_le_seuil") seuilCents = 0;
-    else if (r.raison === "delai_depasse") {
-      delaiJours = 36_500;
-      delaiLeve = true;
-    } else {
-      const saisie = demande.dateJourneeSaisie ?? null;
-      if (!saisie || !/^\d{4}-\d{2}-\d{2}$/.test(saisie)) {
-        throw new DeductionRefusee(
-          "date_requise",
-          "La date de la Journée IA est inconnue : saisissez-la (elle s'imprime sur le devis).",
-        );
-      }
-      journeeCourante = { ...visee, dateJournee: saisie, origineDate: "saisie" };
-    }
+    throw new DeductionRefusee(f.raison, f.detail);
   }
-  throw new DeductionRefusee("ligne_incoherente", "La déduction n'a pas pu être évaluée.");
+  return { proposition: f.proposition, forcee: f.forcee, delaiLeve: f.delaiLeve };
 }
 
 /**
@@ -228,6 +207,11 @@ export interface GesteDeduction {
   geste: "proposee" | "modifiee" | "retiree";
   montantRetenuCents: number;
   journeeDevisId: string | null;
+  /** Montant que proposait la règle (audit : retenu ≠ proposé se voit). */
+  montantProposeCents?: number;
+  /** Motif d'un montant modifié, d'un forçage ou d'un retrait. */
+  motif?: string | null;
+  forcee?: boolean;
 }
 
 /** Action d'audit d'un geste de déduction (même circuit que `qualiopi.devis.create`). */
@@ -282,6 +266,7 @@ export async function enregistrerDeductionDuDevis(
       geste: "retiree",
       montantRetenuCents: 0,
       journeeDevisId: anciennes[0]?.journeeDevisId ?? null,
+      motif: p.motifRetrait.trim(),
     };
   }
 
@@ -326,26 +311,6 @@ export async function enregistrerDeductionDuDevis(
     );
   }
 
-  // Le libellé imprimé est celui du SERVEUR (date et numéro de la ligne de `deductions_journee_ia`),
-  // jamais celui du client : un devis classique est réécrit si la ligne dit autre chose.
-  if (p.offre === null) {
-    const attendu = libelleLigneDeductionJourneeIa(
-      proposition.journee.dateJournee ?? "",
-      proposition.journee.numero,
-    );
-    const imprimee = p.lignes.find(estLigneDeduction);
-    if (imprimee && imprimee.designation !== attendu) {
-      await tx.devis.update({
-        where: { id: p.devisId },
-        data: {
-          lignes: p.lignes.map((l) =>
-            estLigneDeduction(l) ? { ...l, designation: attendu } : l,
-          ) as never,
-        },
-      });
-    }
-  }
-
   const maintenant = new Date();
   if (anciennes.length > 0) {
     await tx.deductionJourneeIa.updateMany({
@@ -377,6 +342,9 @@ export async function enregistrerDeductionDuDevis(
     geste: statut,
     montantRetenuCents: retenu,
     journeeDevisId: proposition.journee.journeeDevisId,
+    montantProposeCents: proposition.montantCents,
+    motif: modifie ? (p.demande.motif?.trim() ?? null) : null,
+    forcee: forcee,
   };
 }
 
@@ -391,7 +359,11 @@ export async function reporterDeductionALaRevision(
   p: Omit<ParamsEnregistrement, "demande" | "replacesDevisId" | "interrupteurActif"> & {
     ancienDevisId: string;
   },
-): Promise<{ reprise: boolean }> {
+): Promise<{
+  reprise: boolean;
+  /** Une déduction existait sur la version remplacée : elle est reprise ou retirée (audit). */
+  ancienne?: { journeeDevisId: string; montantRetenuCents: number };
+}> {
   const ancienne = await tx.deductionJourneeIa.findFirst({
     where: { devisId: p.ancienDevisId, archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
     select: { id: true, journeeDevisId: true, motif: true, montantRetenuCents: true },
@@ -425,7 +397,13 @@ export async function reporterDeductionALaRevision(
       interrupteurActif: true,
       demande,
     });
-    return { reprise: true };
+    return {
+      reprise: true,
+      ancienne: {
+        journeeDevisId: ancienne.journeeDevisId,
+        montantRetenuCents: ancienne.montantRetenuCents,
+      },
+    };
   } catch (err) {
     if (!(err instanceof DeductionRefusee)) throw err;
     if (p.offre === null) {
@@ -436,7 +414,13 @@ export async function reporterDeductionALaRevision(
         data: { lignes: sans as never, montantTotalHtCents: total },
       });
     }
-    return { reprise: false };
+    return {
+      reprise: false,
+      ancienne: {
+        journeeDevisId: ancienne.journeeDevisId,
+        montantRetenuCents: ancienne.montantRetenuCents,
+      },
+    };
   }
 }
 

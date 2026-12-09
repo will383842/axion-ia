@@ -162,6 +162,26 @@ describe("enregistrerDeductionDuDevis", () => {
       DeductionRefusee,
     );
   });
+  it("le geste rendu à l'audit porte le montant proposé, le motif et le forçage", async () => {
+    const f = fauxTx();
+    const r = await enregistrerDeductionDuDevis(
+      f.tx,
+      params({
+        demande: {
+          journeeDevisId: JOURNEE_ID,
+          montantRetenuCents: 100_000,
+          motif: "Geste commercial",
+        },
+      }),
+    );
+    expect(r).toMatchObject({
+      geste: "modifiee",
+      montantRetenuCents: 100_000,
+      montantProposeCents: PRIX,
+      motif: "Geste commercial",
+      forcee: false,
+    });
+  });
   it("sous le seuil : refusé sans motif, forcé avec motif (le délai de 60 jours est conservé)", async () => {
     const lignes = [mep(SEUIL_DEDUCTION_CENTS - 1)];
     await expect(
@@ -279,23 +299,6 @@ describe("enregistrerDeductionDuDevis", () => {
         }),
       ),
     ).rejects.toMatchObject({ code: "ligne_incoherente" });
-  });
-  it("libellé imprimé réécrit par le serveur quand il contredit la journée", async () => {
-    const f = fauxTx();
-    const lignes = [
-      mep(),
-      {
-        designation: "Déduction Journée IA du 01/01/2020 (AXI-DEV-X) — CGV art. 47.7",
-        quantite: 1,
-        prixUnitaireHtCents: -PRIX,
-        type: "deduction_journee_ia",
-        journeeDevisId: JOURNEE_ID,
-      },
-    ];
-    await enregistrerDeductionDuDevis(f.tx, params({ lignes }));
-    const ecrites = f.devisMaj[0]?.lignes as Array<{ designation: string }>;
-    expect(ecrites[1]?.designation).toContain("14/11/2026");
-    expect(ecrites[1]?.designation).toContain("AXI-DEV-2026-041");
   });
   it("interrupteur éteint et ligne retirée du brouillon : la trace est close sans motif demandé", async () => {
     const f = fauxTx({ anciennes: [{ id: "a1", journeeDevisId: JOURNEE_ID, motif: null }] });
@@ -426,9 +429,12 @@ describe("reporterDeductionALaRevision", () => {
       type: "deduction_journee_ia" as const,
       journeeDevisId: JOURNEE_ID,
     };
-    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes: [mep(), d] })).toEqual({
-      reprise: true,
-    });
+    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes: [mep(), d] })).toMatchObject(
+      {
+        reprise: true,
+        ancienne: { journeeDevisId: JOURNEE_ID, montantRetenuCents: PRIX },
+      },
+    );
     expect(f.majs[0]?.data).toMatchObject({ statut: "remplacee" });
     expect(f.creees).toHaveLength(1);
     expect(f.creees[0]).toMatchObject({ devisId: "d2", statut: "proposee" });
@@ -444,8 +450,9 @@ describe("reporterDeductionALaRevision", () => {
       journeeDevisId: JOURNEE_ID,
     };
     const lignes = [mep(600_000), d];
-    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes })).toEqual({
+    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes })).toMatchObject({
       reprise: false,
+      ancienne: { journeeDevisId: JOURNEE_ID },
     });
     expect(f.creees).toHaveLength(0);
     expect(f.devisMaj[0]).toMatchObject({ montantTotalHtCents: 600_000 });

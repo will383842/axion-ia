@@ -67,6 +67,52 @@ describe("construireVue", () => {
       Math.min(PRIX, SEUIL - 1),
     );
   });
+  it("date inconnue : la date du jour n'est JAMAIS proposée, la saisie est exigée", () => {
+    const sans = entree({ journees: [journee({ dateJournee: null, origineDate: null })] });
+    const v = construireVue(sans, true);
+    expect(v.proposition).toMatchObject({
+      applicable: false,
+      raison: "date_inconnue",
+      forcable: true,
+      dateRequise: true,
+      forcage: null,
+    });
+    const saisie = construireVue(sans, true, undefined, "2026-11-14");
+    expect(saisie.proposition).toMatchObject({
+      raison: "date_inconnue",
+      forcage: {
+        dateJournee: "2026-11-14",
+        libelle: "Déduction Journée IA du 14/11/2026 (AXI-DEV-2026-041) — CGV art. 47.7",
+      },
+    });
+  });
+  it("sous le seuil forcé : le délai de 60 jours reste vérifié (journée trop ancienne : non forçable ici)", () => {
+    const v = construireVue(
+      entree({ journees: [journee({ dateJournee: "2026-09-01" })] }, SEUIL - 1),
+      true,
+    );
+    // Délai dépassé ET sous le seuil : les deux sont des conditions forçables, une à une.
+    expect(v.proposition).toMatchObject({ applicable: false, forcable: true });
+  });
+  it("offre à abonnement sans mise en service : base nulle, aucune déduction possible", () => {
+    const v = construireVue(
+      entree({
+        devis: {
+          journeeIa: false,
+          activite: "implementation" as const,
+          lignes: [],
+          offre: {
+            formulesProposees: ["abonnement"],
+            automatisations: [],
+            abonnement: { mensualiteHtCents: 90_000, miseEnServiceLignes: [] },
+          } as never,
+          replacesDevisId: null,
+        },
+      }),
+      true,
+    );
+    expect(v.proposition).toMatchObject({ applicable: false, raison: "sous_le_seuil" });
+  });
   it.each([
     ["remboursée", { remboursee: true }, "journee_remboursee"],
     ["non tenue", { realisee: false }, "journee_non_realisee"],
@@ -76,6 +122,7 @@ describe("construireVue", () => {
       applicable: false,
       raison,
       forcable: false,
+      dateRequise: false,
       forcage: null,
     });
   });

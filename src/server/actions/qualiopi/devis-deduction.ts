@@ -31,7 +31,7 @@ const entreeSchema = z.object({
     .array(
       z.object({
         designation: z.string().max(500),
-        quantite: z.number(),
+        quantite: z.number().finite().positive(),
         prixUnitaireHtCents: z.number().int(),
         offreTierId: z.string().max(80).optional(),
         offreCode: z.string().max(40).optional(),
@@ -43,6 +43,11 @@ const entreeSchema = z.object({
   replacesDevisId: z.string().uuid().nullable().optional(),
   /** Journée choisie par l'admin parmi plusieurs. */
   journeeDevisId: z.string().uuid().optional(),
+  /** Date de la journée saisie par l'admin quand aucune source ne la donne (`AAAA-MM-JJ`). */
+  dateJourneeSaisie: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export async function lireDeductionJourneeIaAction(
@@ -82,6 +87,7 @@ export async function lireDeductionJourneeIaAction(
       },
       true,
       v.journeeDevisId,
+      v.dateJourneeSaisie ?? null,
     ),
   };
 }

@@ -86,6 +86,11 @@ const demandeDeductionSchema = z.object({
   journeeDevisId: z.string().uuid(),
   montantCents: z.number().int().positive().optional(),
   motif: z.string().max(500).optional(),
+  /** Journée sans date : date saisie par l'admin (`AAAA-MM-JJ`), jamais celle du jour. */
+  dateJourneeSaisie: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 /** Retirer la déduction : le motif est obligatoire (contrôlé par `enregistrerDeductionDuDevis`). */
 const retraitDeductionSchema = z.object({ retirer: z.literal(true), motif: z.string().max(500) });
@@ -125,6 +130,7 @@ async function enregistrerDeductionConditionnelle(
             // Montant absent : celui que propose la règle.
             montantRetenuCents: d.montantCents ?? null,
             motif: d.motif ?? null,
+            dateJourneeSaisie: d.dateJourneeSaisie ?? null,
           },
     motifRetrait: "retirer" in d ? d.motif : null,
     aujourdhuiParis: jourDeParis(),

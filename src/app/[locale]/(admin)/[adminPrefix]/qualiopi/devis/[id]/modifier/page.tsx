@@ -59,7 +59,7 @@ export default async function QualiopiDevisModifierPage({ params, searchParams }
       activite: true,
       deductionsDuProjet: {
         where: { archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
-        select: { journeeDevisId: true, montantRetenuCents: true },
+        select: { journeeDevisId: true, montantRetenuCents: true, motif: true },
         take: 1,
       },
       devisAssistantBrouillon: { select: { id: true } },
@@ -121,6 +121,7 @@ export default async function QualiopiDevisModifierPage({ params, searchParams }
             ? {
                 journeeDevisId: deductionOuverte.journeeDevisId,
                 montantCents: deductionOuverte.montantRetenuCents,
+                motif: deductionOuverte.motif,
               }
             : null
         }

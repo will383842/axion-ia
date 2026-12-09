@@ -117,6 +117,7 @@ describe("valeurDepuis", () => {
         texte: "t",
         detail: "d",
         forcable: true,
+        dateRequise: false,
         forcage: {
           journeeDevisId: "j1",
           numero: "N",
@@ -136,6 +137,48 @@ describe("valeurDepuis", () => {
     );
     expect(v.ligne?.prixUnitaireHtCents).toBe(-40_000);
     expect(v.motifDeduction).toBe("Projet recommandé dans le rapport");
+  });
+  it("date inconnue : la date est exigée, jamais remplacée par celle du jour", () => {
+    const sansDate: VueDeduction = {
+      actif: true,
+      journees: [],
+      proposition: {
+        applicable: false,
+        raison: "date_inconnue",
+        texte: "t",
+        detail: "d",
+        forcable: true,
+        dateRequise: true,
+        forcage: null,
+      },
+    };
+    const forcee = etat({ force: true, motif: "Journée tenue le 14/11, date absente" });
+    expect(valeurDepuis(sansDate, forcee, opts).erreur).toMatch(/date de la Journée IA/);
+    // Date saisie : la vue relue porte le forçage, la valeur transmet la date au serveur.
+    const avecDate: VueDeduction = {
+      actif: true,
+      journees: [],
+      proposition: {
+        ...(sansDate.proposition as object),
+        forcage: {
+          journeeDevisId: "j1",
+          numero: "N",
+          dateJournee: "2026-11-14",
+          libelle: "L",
+          montantCents: 100_000,
+          baseMiseEnPlaceCents: 600_000,
+        },
+      } as never,
+    };
+    const v = valeurDepuis(avecDate, { ...forcee, dateSaisie: "2026-11-14" }, opts);
+    expect(v.erreur).toBeNull();
+    expect(v.dateJourneeDeduction).toBe("2026-11-14");
+    const f = valeurDepuis(
+      avecDate,
+      { ...forcee, dateSaisie: "2026-11-14" },
+      { ...opts, formules: true },
+    );
+    expect(f.demande).toMatchObject({ dateJourneeSaisie: "2026-11-14" });
   });
   it("interrupteur éteint : une ligne existante est conservée telle quelle, rien n'est ajouté", () => {
     const ligne = {

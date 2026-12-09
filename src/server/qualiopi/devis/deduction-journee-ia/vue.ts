@@ -9,7 +9,9 @@ import {
   libelleLigneDeductionJourneeIa,
 } from "@/content/journee-ia-commun";
 import {
+  proposerAvecForcage,
   proposerDeduction,
+  RAISONS_FORCABLES,
   TEXTE_RAISON,
   type EntreeDeduction,
   type JourneeCandidate,
@@ -46,6 +48,8 @@ export type PropositionVue =
       detail: string;
       /** Le motif d'un admin peut forcer cette raison (seuil, délai, date). */
       forcable: boolean;
+      /** La journée n'a pas de date : l'admin la saisit (jamais la date du jour). */
+      dateRequise: boolean;
       /** Rempli seulement si `forcable` : la journée et le montant par défaut du forçage. */
       forcage: CommunVue | null;
     };
@@ -57,12 +61,6 @@ export interface VueDeduction {
 }
 
 export const VUE_INACTIVE: VueDeduction = { actif: false, journees: [], proposition: null };
-
-const FORCABLES: ReadonlySet<RaisonRefus> = new Set([
-  "sous_le_seuil",
-  "delai_depasse",
-  "date_inconnue",
-]);
 
 const vueJournee = (j: JourneeCandidate): JourneeVue => ({
   journeeDevisId: j.journeeDevisId,
@@ -77,6 +75,8 @@ export function construireVue(
   entree: Omit<EntreeDeduction, "seuilCents" | "delaiJours">,
   actif: boolean,
   choix?: string,
+  /** Date de la journée saisie par l'admin (`AAAA-MM-JJ`), seulement pour une journée sans date. */
+  dateSaisie?: string | null,
 ): VueDeduction {
   if (!actif) return VUE_INACTIVE;
   const complete: EntreeDeduction = {
@@ -120,30 +120,25 @@ export function construireVue(
   }
 
   let forcage: CommunVue | null = null;
-  if (FORCABLES.has(p.raison)) {
-    // Même journée, seule la condition forcée levée : le montant par défaut du forçage.
-    const candidates = visees.map((j) => ({
-      ...j,
-      dateJournee: j.dateJournee ?? complete.aujourdhuiParis,
-    }));
-    const levee = proposerDeduction({
-      ...complete,
-      seuilCents: 0,
-      delaiJours: 36_500,
-      journees: candidates,
-    });
-    if (levee.applicable) {
+  let dateRequise = false;
+  if (RAISONS_FORCABLES.has(p.raison)) {
+    // Même évaluation que le serveur (`proposerAvecForcage`) : l'écran ne propose que ce que le
+    // serveur accepte. Une date manquante n'est JAMAIS remplacée par celle du jour.
+    const f = proposerAvecForcage({ ...complete, journees: visees }, dateSaisie ?? null);
+    if (f.ok) {
       forcage = {
-        journeeDevisId: levee.journee.journeeDevisId,
-        numero: levee.journee.numero,
-        dateJournee: levee.journee.dateJournee,
+        journeeDevisId: f.proposition.journee.journeeDevisId,
+        numero: f.proposition.journee.numero,
+        dateJournee: f.proposition.journee.dateJournee,
         libelle: libelleLigneDeductionJourneeIa(
-          levee.journee.dateJournee ?? "",
-          levee.journee.numero,
+          f.proposition.journee.dateJournee ?? "",
+          f.proposition.journee.numero,
         ),
-        montantCents: levee.montantCents,
-        baseMiseEnPlaceCents: levee.baseMiseEnPlaceCents,
+        montantCents: f.proposition.montantCents,
+        baseMiseEnPlaceCents: f.proposition.baseMiseEnPlaceCents,
       };
+    } else {
+      dateRequise = f.dateRequise;
     }
   }
   return {
@@ -154,7 +149,8 @@ export function construireVue(
       raison: p.raison,
       texte: TEXTE_RAISON[p.raison],
       detail: p.detail,
-      forcable: forcage !== null,
+      forcable: forcage !== null || dateRequise,
+      dateRequise,
       forcage,
     },
   };

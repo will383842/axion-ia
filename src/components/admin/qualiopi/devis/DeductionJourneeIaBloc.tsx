@@ -53,10 +53,13 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
     props;
   const formules = offre !== undefined;
   const [vue, setVue] = useState<VueDeduction | null>(null);
+  // `null` = l'admin n'a pas touché à « Ajouter quand même » (le forçage d'un brouillon est repris).
+  const [forceManuel, setForceManuel] = useState<boolean | null>(null);
   const [etat, setEtat] = useState<EtatBloc>({
     coche: true,
     montantEur: existante ? String(existante.montantCents / 100).replace(".", ",") : "",
-    motif: "",
+    // Motif déjà enregistré : prérempli, jamais redemandé à chaque ouverture.
+    motif: existante?.motif ?? "",
     force: false,
     ...(existante ? { journeeDevisId: existante.journeeDevisId } : {}),
   });
@@ -64,8 +67,16 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
   // Les lignes servent de clé : on relit la proposition quand la mise en place change.
   const cle = useMemo(
     () =>
-      JSON.stringify([clientId, lignes, offre ?? null, activite, journeeIa, etat.journeeDevisId]),
-    [clientId, lignes, offre, activite, journeeIa, etat.journeeDevisId],
+      JSON.stringify([
+        clientId,
+        lignes,
+        offre ?? null,
+        activite,
+        journeeIa,
+        etat.journeeDevisId,
+        etat.dateSaisie ?? null,
+      ]),
+    [clientId, lignes, offre, activite, journeeIa, etat.journeeDevisId, etat.dateSaisie],
   );
   useEffect(() => {
     if (clientId === "") return;
@@ -81,6 +92,9 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
         ...(formules ? { offre } : {}),
         ...(replacesDevisId ? { replacesDevisId } : {}),
         ...(etat.journeeDevisId ? { journeeDevisId: etat.journeeDevisId } : {}),
+        ...(etat.dateSaisie && /^\d{4}-\d{2}-\d{2}$/.test(etat.dateSaisie)
+          ? { dateJourneeSaisie: etat.dateSaisie }
+          : {}),
       }).then(
         (r) => {
           if (actif) setVue("data" in r ? r.data : null);
@@ -98,9 +112,24 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cle]);
 
+  // Réouverture d'un brouillon qui porte une déduction FORCÉE : le forçage est repris tant que
+  // l'admin n'a pas touché à la case (sinon un simple changement de désignation lirait « pas de
+  // déduction » et demanderait un motif de retrait : elle serait retirée sans qu'il l'ait voulu).
+  const propositionVue = vue?.actif ? vue.proposition : null;
+  const forcageRepris =
+    existante !== null &&
+    forceManuel === null &&
+    propositionVue !== null &&
+    !propositionVue.applicable &&
+    propositionVue.forcable;
+  const force = forceManuel ?? forcageRepris;
+  const etatEffectif = useMemo(
+    () => (force === etat.force ? etat : { ...etat, force, coche: force ? true : etat.coche }),
+    [etat, force],
+  );
   const valeur = useMemo(
-    () => valeurDepuis(vue, etat, { formules, existante }),
-    [vue, etat, formules, existante],
+    () => valeurDepuis(vue, etatEffectif, { formules, existante }),
+    [vue, etatEffectif, formules, existante],
   );
   useEffect(() => {
     onChange(valeur);
@@ -109,9 +138,12 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
 
   if (vue === null || !vue.actif || vue.proposition === null) return null;
   const p = vue.proposition;
-  const cible = p.applicable ? p : etat.force ? p.forcage : null;
+  const cible = p.applicable ? p : etatEffectif.force ? p.forcage : null;
+  // Décocher sur un devis neuf n'écrit rien (aucune déduction à retirer) : pas de motif à demander.
   const motifRequis =
-    !etat.coche || (cible !== null && !p.applicable) || valeur.erreur?.startsWith("Indiquez");
+    (!etatEffectif.coche && existante !== null) ||
+    (cible !== null && !p.applicable) ||
+    valeur.erreur?.startsWith("Indiquez");
 
   const champ =
     "w-full rounded-[var(--radius-admin-sm)] border border-[color:var(--color-admin-border)] bg-[color:var(--color-admin-paper)] px-[var(--space-admin-3)] py-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]";
@@ -141,7 +173,10 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
             className={champ}
             disabled={props.disabled}
             value={etat.journeeDevisId ?? (cible ? cible.journeeDevisId : "")}
-            onChange={(e) => setEtat({ ...etat, journeeDevisId: e.target.value, force: false })}
+            onChange={(e) => {
+              setForceManuel(false);
+              setEtat({ ...etat, journeeDevisId: e.target.value, force: false });
+            }}
           >
             {vue.journees.map((j) => (
               <option key={j.journeeDevisId} value={j.journeeDevisId}>
@@ -194,9 +229,12 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
             <label className="mt-[var(--space-admin-3)] flex items-start gap-[var(--space-admin-2)] text-[length:var(--text-admin-sm)] text-[color:var(--color-admin-fg)]">
               <input
                 type="checkbox"
-                checked={etat.force}
+                checked={etatEffectif.force}
                 disabled={props.disabled}
-                onChange={(e) => setEtat({ ...etat, force: e.target.checked, coche: true })}
+                onChange={(e) => {
+                  setForceManuel(e.target.checked);
+                  setEtat({ ...etat, force: e.target.checked, coche: true });
+                }}
                 className="mt-[3px]"
               />
               <span>Ajouter quand même (motif obligatoire).</span>
@@ -205,7 +243,26 @@ export function DeductionJourneeIaBloc(props: PropsDeductionBloc): React.ReactEl
         </>
       )}
 
-      {cible !== null && etat.coche ? (
+      {!p.applicable && p.dateRequise && etatEffectif.force ? (
+        <div className="mt-[var(--space-admin-3)]">
+          <label
+            htmlFor="deduction-date-journee"
+            className="mb-[var(--space-admin-1)] block text-[length:var(--text-admin-xs)] font-semibold text-[color:var(--color-admin-fg-muted)]"
+          >
+            Date de la Journée IA (obligatoire : elle s&apos;imprime sur le devis)
+          </label>
+          <input
+            id="deduction-date-journee"
+            type="date"
+            className={champ}
+            disabled={props.disabled}
+            value={etat.dateSaisie ?? ""}
+            onChange={(e) => setEtat({ ...etat, dateSaisie: e.target.value })}
+          />
+        </div>
+      ) : null}
+
+      {cible !== null && etatEffectif.coche ? (
         <div className="mt-[var(--space-admin-3)]">
           <label
             htmlFor="deduction-montant"

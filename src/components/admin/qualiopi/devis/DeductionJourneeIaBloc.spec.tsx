@@ -66,6 +66,60 @@ describe("DeductionJourneeIaBloc", () => {
   });
 });
 
+describe("DeductionJourneeIaBloc : réouverture d'un brouillon forcé", () => {
+  const REFUSEE = {
+    data: {
+      actif: true,
+      journees: [{ journeeDevisId: "j1", numero: "AXI-DEV-2026-041", dateJournee: "2026-11-14" }],
+      proposition: {
+        applicable: false,
+        raison: "sous_le_seuil",
+        texte: "Le prix de mise en place est sous le seuil de déduction.",
+        detail: "d",
+        forcable: true,
+        dateRequise: false,
+        forcage: {
+          journeeDevisId: "j1",
+          numero: "AXI-DEV-2026-041",
+          dateJournee: "2026-11-14",
+          libelle: "Déduction Journée IA du 14/11/2026 (AXI-DEV-2026-041) — CGV art. 47.7",
+          montantCents: 100_000,
+          baseMiseEnPlaceCents: 450_000,
+        },
+      },
+    },
+  };
+  it("le forçage est repris et le motif prérempli : rien n'est retiré sans que l'admin l'ait voulu", async () => {
+    lire.mockResolvedValue(REFUSEE);
+    const onChange = vi.fn();
+    render(
+      <DeductionJourneeIaBloc
+        {...props}
+        existante={{
+          journeeDevisId: "j1",
+          montantCents: 100_000,
+          motif: "Projet recommandé dans le rapport",
+        }}
+        onChange={onChange}
+      />,
+    );
+    await waitFor(() => {
+      const v = onChange.mock.calls.at(-1)?.[0];
+      expect(v.erreur).toBeNull();
+      expect(v.ligne).toMatchObject({ prixUnitaireHtCents: -100_000 });
+      expect(v.motifDeduction).toBe("Projet recommandé dans le rapport");
+    });
+    expect((screen.getByLabelText(/Ajouter quand même/) as HTMLInputElement).checked).toBe(true);
+  });
+  it("devis neuf, case décochée : aucun champ motif (rien n'est écrit, rien à justifier)", async () => {
+    lire.mockResolvedValue(PROPOSITION);
+    render(<DeductionJourneeIaBloc {...props} onChange={vi.fn()} />);
+    const case_ = await screen.findByRole("checkbox", { name: /Déduire la Journée IA/ });
+    fireEvent.click(case_);
+    await waitFor(() => expect(screen.queryByLabelText(/Motif/)).toBeNull());
+  });
+});
+
 describe("EncartDeductionJourneeIa", () => {
   const ligne = {
     id: "l1",

@@ -74,6 +74,11 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
       conditionsParticulieres: true,
       journeeIa: true,
       updatedAt: true,
+      deductionsDuProjet: {
+        where: { archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
+        select: { motif: true },
+        take: 1,
+      },
       client: { select: { id: true, numero: true, raisonSociale: true } },
     },
   });
@@ -208,6 +213,7 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
             ? {
                 journeeDevisId: deductionExistante.journeeDevisId,
                 montantCents: -deductionExistante.prixUnitaireHtCents,
+                motif: devis.deductionsDuProjet?.[0]?.motif ?? null,
                 ligne: {
                   designation: deductionExistante.designation,
                   quantite: 1,
