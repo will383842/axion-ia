@@ -123,7 +123,7 @@ export async function Header() {
       <div className="nav:gap-6 navair:gap-8 relative mx-auto flex h-[var(--header-h)] w-full max-w-[1920px] items-center gap-3 px-4 sm:px-6 lg:px-10">
         <Link
           href={ROUTES.home}
-          aria-label={isFr ? `${BRAND.name}, accueil` : `${BRAND.name}, home`}
+          aria-label={isFr ? `${BRAND.name}.com, accueil` : `${BRAND.name}.com, home`}
           className={`bg-paper text-fg shadow-subtle hover:shadow-card ${focusBarre} inline-flex min-h-11 shrink-0 flex-col justify-center rounded-xl px-3 py-1.5 transition-shadow`}
         >
           <span
@@ -136,6 +136,12 @@ export async function Header() {
             </span>
             <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
               IA
+            </span>
+            <span
+              className="text-fg-soft text-[0.55em] font-semibold tracking-normal"
+              style={{ fontFamily: "var(--font-sans)" }}
+            >
+              .com
             </span>
           </span>
           {/* Dans le badge ivoire du logo (`fg-muted` sur `paper` : 7,96:1). Masquée
