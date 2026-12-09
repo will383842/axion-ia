@@ -1,0 +1,98 @@
+/** L8 — feu Santé « Dépenses de l'équipe » : jamais vert sur une table absente. */
+import { describe, expect, it } from "vitest";
+
+import { assemblerJournalEquipe, type LigneEquipeBrute } from "../depenses";
+import { construireFeuEquipe, texteAFaireEquipe } from "../feux-sante";
+import { periodesDepenses } from "../periodes-paris";
+
+const MAINT = new Date("2026-12-09T12:00:00Z");
+const P = periodesDepenses(MAINT);
+const ligne = (o: Partial<LigneEquipeBrute> = {}): LigneEquipeBrute => ({
+  id: "x",
+  compte: "A",
+  mode: "secours",
+  etat: "soldee",
+  reserve: "250000",
+  cout: "100000",
+  coutDeclare: "100000",
+  coutRecalcule: "100000",
+  depassement: false,
+  alerte: null,
+  runId: "9001",
+  reserveLe: "2026-12-02T08:00:00Z",
+  soldeLe: "2026-12-02T09:00:00Z",
+  ...o,
+});
+const feu = (l: LigneEquipeBrute[]) => construireFeuEquipe(assemblerJournalEquipe(l, P, MAINT));
+
+describe("construireFeuEquipe", () => {
+  it("table absente (null) : indisponible, jamais vert", () => {
+    expect(construireFeuEquipe(null).etat).toBe("indisponible");
+  });
+  it("aucune ligne : vert, dit « aucun passage payé »", () => {
+    const f = feu([]);
+    expect(f.etat).toBe("ok");
+    expect(f.constat).toContain("Aucun passage payé");
+  });
+  it("sous 70 % du mois : vert", () => {
+    expect(feu([ligne({ cout: "500000" })]).etat).toBe("ok"); // 50 $ = 62,5 %
+  });
+  it("70 % du mois : attention (limite exacte)", () => {
+    expect(feu([ligne({ cout: "560000" })]).etat).toBe("attention"); // 56 $ = 70 %
+    expect(feu([ligne({ cout: "559900" })]).etat).toBe("ok");
+  });
+  it("non soldée depuis plus de 3 h : attention ; moins de 3 h : pas de signal", () => {
+    const vieille = ligne({
+      etat: "reservee",
+      cout: null,
+      coutDeclare: null,
+      coutRecalcule: null,
+      soldeLe: null,
+      reserve: "100000",
+      reserveLe: "2026-12-09T08:00:00Z",
+    });
+    const f = feu([vieille]);
+    expect(f.etat).toBe("attention");
+    const recente = { ...vieille, reserveLe: "2026-12-09T10:30:00Z" };
+    expect(feu([recente]).etat).toBe("ok");
+  });
+  it("dépassement : alerte", () => {
+    expect(feu([ligne({ reserve: "100000", cout: "150000", depassement: true })]).etat).toBe(
+      "alerte",
+    );
+  });
+  it("plafond du mois atteint : alerte", () => {
+    expect(feu([ligne({ cout: "800000" })]).etat).toBe("alerte");
+  });
+});
+
+describe("texteAFaireEquipe", () => {
+  it("un seul « À faire » : le run de la dépense non soldée (> 3 h)", () => {
+    const j = assemblerJournalEquipe(
+      [
+        ligne({
+          etat: "reservee",
+          cout: null,
+          soldeLe: null,
+          reserveLe: "2026-12-09T07:00:00Z",
+          runId: "777",
+        }),
+        ligne({
+          id: "y",
+          etat: "reservee",
+          cout: null,
+          soldeLe: null,
+          reserveLe: "2026-12-09T06:00:00Z",
+          runId: "778",
+        }),
+      ],
+      P,
+      MAINT,
+    );
+    expect(texteAFaireEquipe(j)).toBe("Une dépense n'a pas été soldée : vérifier le passage 778.");
+  });
+  it("rien à faire : null", () => {
+    expect(texteAFaireEquipe(assemblerJournalEquipe([], P, MAINT))).toBeNull();
+    expect(texteAFaireEquipe(null)).toBeNull();
+  });
+});

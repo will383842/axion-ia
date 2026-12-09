@@ -1,0 +1,169 @@
+/** L8 — l'équipe d'agents est lue dans la table `seo_equipe_depenses`, jamais dans les rapports. */
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  assemblerJournalEquipe,
+  lireDepenses,
+  lireJournalEquipe,
+  type LigneEquipeBrute,
+} from "../depenses";
+import { periodesDepenses } from "../periodes-paris";
+
+const MAINTENANT = new Date("2026-12-09T12:00:00Z"); // mercredi 9 déc., 13 h Paris
+const P = periodesDepenses(MAINTENANT);
+
+const ligne = (o: Partial<LigneEquipeBrute> = {}): LigneEquipeBrute => ({
+  id: "x1",
+  compte: "A",
+  mode: "secours",
+  etat: "soldee",
+  reserve: "250000", // 25,00 $
+  cout: "112000", // 11,20 $
+  coutDeclare: "112000",
+  coutRecalcule: "112000",
+  depassement: false,
+  alerte: null,
+  runId: "9001",
+  reserveLe: "2026-12-09T08:00:00Z",
+  soldeLe: "2026-12-09T09:00:00Z",
+  ...o,
+});
+
+describe("assemblerJournalEquipe", () => {
+  it("aucune ligne : aucun passage payé, restants = plafonds", () => {
+    const j = assemblerJournalEquipe([], P, MAINTENANT);
+    expect(j.aucunPassagePaye).toBe(true);
+    expect(j.moisUnites).toBe(0);
+    expect(j.restantMoisUnites).toBe(800000);
+    expect(j.restantSemaineUnites).toBe(350000);
+    expect(j.restantJourUnites).toBe(300000);
+    expect(j.dernierPassage).toBeNull();
+  });
+
+  it("compte le coût réel des lignes soldées et le MAXIMUM des non soldées", () => {
+    const j = assemblerJournalEquipe(
+      [
+        ligne(),
+        ligne({
+          id: "x2",
+          compte: "B",
+          etat: "reservee",
+          cout: null,
+          coutDeclare: null,
+          coutRecalcule: null,
+          soldeLe: null,
+          reserve: "275000",
+          reserveLe: "2026-12-09T05:00:00Z",
+        }),
+      ],
+      P,
+      MAINTENANT,
+    );
+    expect(j.moisUnites).toBe(112000 + 275000);
+    expect(j.jourUnites).toBe(112000 + 275000);
+    expect(j.nonSoldees).toHaveLength(1);
+    expect(j.nonSoldees[0]).toMatchObject({ compte: "B", reserveUnites: 275000 });
+    expect(j.nonSoldees[0]!.ageHeures).toBeGreaterThanOrEqual(7);
+    expect(j.dernierPassage).toMatchObject({ unites: 112000, compte: "A" });
+  });
+
+  it("les périodes suivent l'heure de Paris : ligne d'hier hors jour, dans la semaine et le mois", () => {
+    const j = assemblerJournalEquipe(
+      [ligne({ reserveLe: "2026-12-08T10:00:00Z", soldeLe: "2026-12-08T11:00:00Z" })],
+      P,
+      MAINTENANT,
+    );
+    expect(j.jourUnites).toBe(0);
+    expect(j.semaineUnites).toBe(112000);
+    expect(j.moisUnites).toBe(112000);
+  });
+
+  it("le forfait ne compte dans aucun plafond", () => {
+    const j = assemblerJournalEquipe(
+      [ligne({ compte: "forfait", cout: "0", reserve: "0", coutDeclare: "0" })],
+      P,
+      MAINTENANT,
+    );
+    expect(j.moisUnites).toBe(0);
+    expect(j.aucunPassagePaye).toBe(true);
+  });
+
+  it("dépassement : montant et dépassement signalés ; restant jamais négatif", () => {
+    const j = assemblerJournalEquipe(
+      [
+        ligne({
+          reserve: "100000",
+          cout: "311000",
+          coutDeclare: "311000",
+          coutRecalcule: "311000",
+          depassement: true,
+        }),
+      ],
+      P,
+      MAINTENANT,
+    );
+    expect(j.depassements).toEqual([
+      expect.objectContaining({ compte: "A", depassUnites: 211000, unites: 311000 }),
+    ]);
+    expect(j.restantJourUnites).toBe(0);
+  });
+
+  it("écart déclaré/recalculé > 5 % : « à vérifier »", () => {
+    const j = assemblerJournalEquipe(
+      [ligne({ coutDeclare: "100000", coutRecalcule: "110000", cout: "110000" })],
+      P,
+      MAINTENANT,
+    );
+    expect(j.aVerifier).toBe(1);
+    const k = assemblerJournalEquipe(
+      [ligne({ coutDeclare: "100000", coutRecalcule: "104000", cout: "104000" })],
+      P,
+      MAINTENANT,
+    );
+    expect(k.aVerifier).toBe(0);
+  });
+
+  it("par compte", () => {
+    const j = assemblerJournalEquipe(
+      [ligne(), ligne({ id: "x3", compte: "B", cout: "50000" })],
+      P,
+      MAINTENANT,
+    );
+    expect(j.parCompte.map((c) => [c.compte, c.moisUnites])).toEqual([
+      ["A", 112000],
+      ["B", 50000],
+    ]);
+  });
+});
+
+describe("lireJournalEquipe", () => {
+  it("table absente ou panne : null (indisponible), jamais 0", async () => {
+    const db = {
+      $queryRaw: vi.fn().mockRejectedValue(Object.assign(new Error("x"), { code: "P2010" })),
+    };
+    expect(await lireJournalEquipe(db as never, MAINTENANT)).toBeNull();
+  });
+  it("lit les lignes brutes et assemble", async () => {
+    const db = { $queryRaw: vi.fn().mockResolvedValue([ligne()]) };
+    const j = await lireJournalEquipe(db as never, MAINTENANT);
+    expect(j?.moisUnites).toBe(112000);
+  });
+});
+
+describe("lireDepenses : chaque bloc échoue seul", () => {
+  it("journal équipe illisible : equipe.journal null, les autres blocs vivants", async () => {
+    const db = {
+      $queryRaw: vi
+        .fn()
+        .mockResolvedValueOnce([]) // journal des appels
+        .mockRejectedValue(new Error("table absente")),
+      contentGenConfig: {
+        findMany: vi.fn().mockResolvedValue([]),
+        findUnique: vi.fn().mockResolvedValue(null),
+      },
+    };
+    const r = await lireDepenses(db as never, MAINTENANT);
+    expect(r.journal).not.toBeNull();
+    expect(r.equipe?.journal ?? null).toBeNull();
+  });
+});

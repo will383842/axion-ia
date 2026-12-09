@@ -14,6 +14,8 @@ import {
   type DepensesEquipe,
   type DepensesJournal,
   type DepensesLues,
+  type JournalEquipe,
+  type RapportsEquipe,
   type LigneFournisseur,
   type LignePoste,
   type SemaineEquipe,
@@ -130,47 +132,180 @@ function Journal({ j }: { readonly j: DepensesJournal }) {
   );
 }
 
-function Equipe({ e }: { readonly e: DepensesEquipe }) {
+/** Jauge SVG rendue côté serveur : la valeur est AUSSI écrite en toutes lettres à côté (jamais la couleur seule). */
+function Jauge({
+  libelle,
+  consomme,
+  plafondUsd,
+}: {
+  readonly libelle: string;
+  readonly consomme: number;
+  readonly plafondUsd: number;
+}) {
+  const plafond = plafondUsd * 10000;
+  const part = plafond > 0 ? Math.min(1, consomme / plafond) : 0;
+  const pct = Math.round(part * 100);
+  const atteint = consomme >= plafond;
+  return (
+    <div>
+      <p className="text-sm">
+        <strong>{libelle}</strong> : {formaterDollars(consomme)} sur {formaterDollars(plafond)}
+        {atteint ? " — plafond atteint" : ` (${pct} %)`}
+      </p>
+      <svg
+        role="img"
+        aria-label={`${libelle} : ${pct} % du plafond${atteint ? ", plafond atteint" : ""}`}
+        viewBox="0 0 100 6"
+        preserveAspectRatio="none"
+        className="mt-1 h-2 w-full"
+      >
+        <rect x="0" y="0" width="100" height="6" fill="var(--color-admin-neutral-soft)" />
+        <rect
+          x="0"
+          y="0"
+          width={part * 100}
+          height="6"
+          fill={atteint ? "var(--color-admin-destructive)" : "var(--color-admin-accent)"}
+        />
+      </svg>
+    </div>
+  );
+}
+
+function JournalEquipeBloc({ e, j }: { readonly e: DepensesEquipe; readonly j: JournalEquipe }) {
+  const colonnesComptes: AdminTableColumn<JournalEquipe["parCompte"][number]>[] = [
+    { key: "c", header: "Compte", cell: (l) => <strong>{l.compte}</strong> },
+    { key: "n", header: "Passages", align: "right", cell: (l) => l.passages },
+    { key: "m", header: "Ce mois-ci", align: "right", cell: (l) => formaterDollars(l.moisUnites) },
+  ];
+  return (
+    <div className="space-y-4">
+      {j.aucunPassagePaye ? (
+        <AdminEmptyState
+          title="Aucun passage payé ce mois"
+          description="Aucune dépense de l'équipe n'a été enregistrée depuis le 1er du mois. La routine du lundi (forfait) ne coûte rien."
+        />
+      ) : (
+        <div className="space-y-3">
+          <Jauge libelle="Ce mois" consomme={j.moisUnites} plafondUsd={e.plafondMensuelUsd} />
+          <Jauge
+            libelle="Cette semaine"
+            consomme={j.semaineUnites}
+            plafondUsd={e.plafondSemaineUsd}
+          />
+          <Jauge libelle="Aujourd'hui" consomme={j.jourUnites} plafondUsd={e.plafondJourUsd} />
+          <p className="text-sm">
+            Plafond par passage : <strong>{formaterDollars(e.plafondPassageUsd * 10000)}</strong>
+            {j.dernierPassage ? (
+              <>
+                {" "}
+                · Dernier passage : <strong>{formaterDollars(j.dernierPassage.unites)}</strong>{" "}
+                (compte {j.dernierPassage.compte})
+              </>
+            ) : null}
+          </p>
+        </div>
+      )}
+      {j.nonSoldees.map((n) => (
+        <p key={n.id} role="status" className="text-sm">
+          <AdminBadge tone="warning" forme="triangle">
+            Non soldée
+          </AdminBadge>{" "}
+          compte {n.compte}
+          {n.runId ? `, passage ${n.runId}` : ""} : comptée au maximum (
+          {formaterDollars(n.reserveUnites)}), réservée il y a {n.ageHeures} h.
+        </p>
+      ))}
+      {j.depassements.map((d, k) => (
+        <p key={`${d.runId ?? "x"}-${k}`} role="status" className="text-sm">
+          <AdminBadge tone="destructive" forme="carre">
+            Dépassement
+          </AdminBadge>{" "}
+          compte {d.compte}
+          {d.runId ? `, passage ${d.runId}` : ""} : {formaterDollars(d.depassUnites)} au-dessus de
+          la réservation (coût compté : {formaterDollars(d.unites)}).
+        </p>
+      ))}
+      {j.aVerifier > 0 ? (
+        <p role="status" className="text-sm">
+          <AdminBadge tone="warning" forme="triangle">
+            À vérifier
+          </AdminBadge>{" "}
+          {j.aVerifier} passage{j.aVerifier > 1 ? "s" : ""} ce mois-ci : le coût annoncé par
+          l&apos;outil et le coût recalculé diffèrent de plus de 5 %.
+        </p>
+      ) : null}
+      {j.parCompte.length > 0 ? (
+        <AdminTable
+          caption="Dépenses de l'équipe par compte (ce mois-ci)"
+          columns={colonnesComptes}
+          rows={[...j.parCompte]}
+          getRowId={(l) => l.compte}
+        />
+      ) : null}
+      <p className="admin-meta-block text-sm">
+        Forfait Max (routine du lundi) : 0 $, hors plafonds. Une réservation jamais soldée reste
+        comptée au maximum.
+      </p>
+    </div>
+  );
+}
+
+function RapportsBloc({ r, differe }: { readonly r: RapportsEquipe; readonly differe: boolean }) {
   const colonnes: AdminTableColumn<SemaineEquipe>[] = [
     { key: "s", header: "Semaine", cell: (l) => <strong>{l.semaine}</strong> },
     { key: "n", header: "Rapports", align: "right", cell: (l) => l.nbRapports },
     {
       key: "c",
-      header: "Coût",
+      header: "Coût annoncé",
       align: "right",
       cell: (l) => (l.unites === null ? "non indiqué" : formaterDollars(l.unites)),
     },
   ];
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <AdminStatCard
-          label="Équipe SEO, ce mois-ci"
-          value={e.moisUnites === null ? "incomplet" : formaterDollars(e.moisUnites)}
-          {...(e.moisUnites === null ? { meta: "un rapport ne donne pas son coût" } : {})}
-        />
-        <AdminStatCard
-          label="Plafond par passage"
-          value={formaterDollars(e.plafondPassageUsd * 10000)}
-        />
-        <AdminStatCard
-          label="Plafond du mois"
-          value={formaterDollars(e.plafondMensuelUsd * 10000)}
-          meta="reste du mois : indisponible"
-        />
-      </div>
-      {e.semaines.length === 0 ? (
+    <div className="space-y-3">
+      <p className="text-sm">
+        Coût annoncé par les rapports ce mois-ci, à titre d&apos;information :{" "}
+        <strong>{r.moisUnites === null ? "incomplet" : formaterDollars(r.moisUnites)}</strong>
+        {r.moisUnites === null ? " (un rapport ne donne pas son coût)" : ""}.
+      </p>
+      {differe ? (
+        <p role="status" className="text-sm">
+          <AdminBadge tone="warning" forme="triangle">
+            À vérifier
+          </AdminBadge>{" "}
+          Les rapports et le journal des dépenses diffèrent : le chiffre du journal fait foi.
+        </p>
+      ) : null}
+      {r.semaines.length === 0 ? (
         <AdminEmptyState
           title="Aucun rapport de l'équipe"
           description="Aucun passage de l'équipe n'a encore été reçu."
         />
       ) : (
         <AdminTable
-          caption="Coût de l'équipe par semaine (lu dans les rapports)"
+          caption="Coût annoncé par les rapports, par semaine"
           columns={colonnes}
-          rows={[...e.semaines]}
+          rows={[...r.semaines]}
           getRowId={(l) => l.semaine}
         />
+      )}
+    </div>
+  );
+}
+
+function Equipe({ e }: { readonly e: DepensesEquipe }) {
+  return (
+    <div className="space-y-6">
+      {e.journal ? (
+        <JournalEquipeBloc e={e} j={e.journal} />
+      ) : (
+        <Indisponible quoi="Le journal des dépenses de l'équipe" />
+      )}
+      {e.rapports ? (
+        <RapportsBloc r={e.rapports} differe={e.rapportDiffere} />
+      ) : (
+        <Indisponible quoi="Les rapports de l'équipe" />
       )}
     </div>
   );
@@ -194,8 +329,9 @@ export function Depenses({
   return (
     <div className="space-y-8">
       <p className="admin-meta-block text-sm">
-        Montants en dollars, heure de Paris. Mis à jour le {jourFr(lueLe)}. Le coût de l&apos;équipe
-        SEO est lu dans ses rapports et n&apos;est pas inclus dans les totaux ci-dessus.
+        Montants en dollars, heure de Paris. Mis à jour le {jourFr(lueLe)}. Les dépenses de
+        l&apos;équipe d&apos;agents sont lues dans son propre journal et ne sont pas incluses dans
+        les totaux ci-dessus.
       </p>
       <section aria-labelledby="sec-dep-journal" className="space-y-3">
         <h2 id="sec-dep-journal" className="text-lg font-semibold">
@@ -205,13 +341,9 @@ export function Depenses({
       </section>
       <section aria-labelledby="sec-dep-equipe" className="space-y-3">
         <h2 id="sec-dep-equipe" className="text-lg font-semibold">
-          Équipe SEO
+          Équipe d&apos;agents
         </h2>
-        {donnees.equipe ? (
-          <Equipe e={donnees.equipe} />
-        ) : (
-          <Indisponible quoi="Le coût de l'équipe" />
-        )}
+        <Equipe e={donnees.equipe} />
       </section>
     </div>
   );

@@ -11,7 +11,12 @@ import { Prisma } from "../../../../prisma/generated/client";
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { lireEquipe } from "../ecran/equipe";
 import { periodesDepenses, type PeriodesDepenses } from "./periodes-paris";
-import { PLAFOND_MENSUEL_EQUIPE_USD, PLAFOND_PASSAGE_EQUIPE_USD } from "./plafonds-equipe";
+import {
+  PLAFOND_JOUR_EQUIPE_USD,
+  PLAFOND_MENSUEL_EQUIPE_USD,
+  PLAFOND_PASSAGE_EQUIPE_USD,
+  PLAFOND_SEMAINE_EQUIPE_USD,
+} from "./plafonds-equipe";
 
 export type LecteurDepenses = Pick<PrismaClient, "costLedger">;
 
@@ -223,7 +228,7 @@ export async function lireDepensesJournal(
   return assemblerDepensesJournal(lignes, p);
 }
 
-// ───────────────────────── Équipe SEO : lue dans les rapports, jamais dans le journal ─────────
+// ───────────────────────── Équipe d'agents : lue dans la table, rapports en information ──────
 
 export interface SemaineEquipe {
   readonly semaine: string;
@@ -232,20 +237,17 @@ export interface SemaineEquipe {
   readonly nbRapports: number;
 }
 
-export interface DepensesEquipe {
+/** Ce que disent les RAPPORTS de l'équipe : information seulement, jamais la source des plafonds. */
+export interface RapportsEquipe {
   readonly semaines: ReadonlyArray<SemaineEquipe>;
   /** Σ des rapports reçus depuis le 1er du mois (Paris) ; `null` si l'un d'eux n'a pas de coût. */
   readonly moisUnites: Unites | null;
-  readonly plafondPassageUsd: number;
-  readonly plafondMensuelUsd: number;
-  /** Cumul consommé du verrou serveur : pas encore lisible (lot L2) → `null` = indisponible. */
-  readonly restantMensuelUnites: null;
 }
 
-export function assemblerDepensesEquipe(
+export function assemblerRapportsEquipe(
   rapports: ReadonlyArray<{ semaine: string; recuLe: string; coutUsd: number | null }>,
   debutMois: Date,
-): DepensesEquipe {
+): RapportsEquipe {
   const parSemaine = new Map<string, { somme: number; connu: boolean; n: number }>();
   let mois = 0;
   let moisConnu = true;
@@ -272,16 +274,229 @@ export function assemblerDepensesEquipe(
       }))
       .sort((x, y) => y.semaine.localeCompare(x.semaine)),
     moisUnites: moisConnu ? mois : null,
+  };
+}
+
+/** Ligne de `seo_equipe_depenses` telle que la requête la rend (montants en dix-millièmes). */
+export interface LigneEquipeBrute {
+  readonly id: string;
+  readonly compte: string;
+  readonly mode: string;
+  readonly etat: string;
+  readonly reserve: string | number | bigint | null;
+  readonly cout: string | number | bigint | null;
+  readonly coutDeclare: string | number | bigint | null;
+  readonly coutRecalcule: string | number | bigint | null;
+  readonly depassement: boolean | null;
+  readonly alerte: string | null;
+  readonly runId: string | null;
+  readonly reserveLe: Date | string;
+  readonly soldeLe: Date | string | null;
+}
+
+export interface LigneNonSoldee {
+  readonly id: string;
+  readonly compte: string;
+  readonly runId: string | null;
+  /** Comptée AU MAXIMUM (la réservation) tant qu'elle n'est pas soldée. */
+  readonly reserveUnites: Unites;
+  readonly ageHeures: number;
+}
+
+export interface LigneDepassement {
+  readonly compte: string;
+  readonly runId: string | null;
+  readonly unites: Unites;
+  readonly depassUnites: Unites;
+}
+
+export interface CompteEquipe {
+  readonly compte: string;
+  readonly moisUnites: Unites;
+  readonly passages: number;
+}
+
+export interface JournalEquipe {
+  readonly jourUnites: Unites;
+  readonly semaineUnites: Unites;
+  readonly moisUnites: Unites;
+  /** Plafond − consommé, jamais négatif. */
+  readonly restantJourUnites: Unites;
+  readonly restantSemaineUnites: Unites;
+  readonly restantMoisUnites: Unites;
+  readonly dernierPassage: { readonly unites: Unites; readonly compte: string } | null;
+  readonly nonSoldees: ReadonlyArray<LigneNonSoldee>;
+  readonly depassements: ReadonlyArray<LigneDepassement>;
+  /** Lignes du mois dont le coût déclaré et le coût recalculé diffèrent de plus de 5 %. */
+  readonly aVerifier: number;
+  readonly parCompte: ReadonlyArray<CompteEquipe>;
+  /** Aucune ligne payante ce mois-ci (lecture réussie) : « aucun passage payé », pas « 0 $ ». */
+  readonly aucunPassagePaye: boolean;
+}
+
+export interface DepensesEquipe {
+  readonly plafondPassageUsd: number;
+  readonly plafondJourUsd: number;
+  readonly plafondSemaineUsd: number;
+  readonly plafondMensuelUsd: number;
+  /** `null` = table absente ou illisible : « indisponible », jamais 0 $. */
+  readonly journal: JournalEquipe | null;
+  /** `null` = rapports illisibles. */
+  readonly rapports: RapportsEquipe | null;
+  /** « rapport et journal diffèrent » : écart > 0,01 $ entre les deux totaux du mois. */
+  readonly rapportDiffere: boolean;
+}
+
+const SEUIL_ECART_RELATIF = 0.05;
+const ECART_RAPPORT_UNITES = 100; // 0,01 $
+
+const horodatage = (v: Date | string): number => (v instanceof Date ? v.getTime() : Date.parse(v));
+
+/** Pure : assemble les lignes de la table. Montant compté = coût réel s'il est connu, sinon réservation. */
+export function assemblerJournalEquipe(
+  lignes: ReadonlyArray<LigneEquipeBrute>,
+  p: PeriodesDepenses,
+  maintenant: Date,
+): JournalEquipe {
+  let jour = 0;
+  let semaine = 0;
+  let mois = 0;
+  let lignesMois = 0;
+  let aVerifier = 0;
+  const nonSoldees: LigneNonSoldee[] = [];
+  const depassements: LigneDepassement[] = [];
+  const comptes = new Map<string, { moisUnites: number; passages: number }>();
+  let dernier: { t: number; unites: number; compte: string } | null = null;
+
+  for (const l of lignes) {
+    if (l.compte === "forfait") continue; // le forfait ne compte dans aucun plafond
+    const reserve = entier(l.reserve);
+    const connu = l.cout !== null && l.cout !== undefined;
+    const compte_ = connu ? entier(l.cout) : reserve;
+    const quand = horodatage(l.reserveLe);
+    if (!Number.isFinite(quand)) continue;
+    if (quand >= p.debutJour.getTime()) jour += compte_;
+    if (quand >= p.debutSemaine.getTime()) semaine += compte_;
+    if (quand >= p.debutMois.getTime()) {
+      mois += compte_;
+      lignesMois += 1;
+      const c = comptes.get(l.compte) ?? { moisUnites: 0, passages: 0 };
+      c.moisUnites += compte_;
+      c.passages += 1;
+      comptes.set(l.compte, c);
+      const d = l.coutDeclare === null ? null : entier(l.coutDeclare);
+      const r = l.coutRecalcule === null ? null : entier(l.coutRecalcule);
+      if (d !== null && r !== null && Math.max(d, r) > 0) {
+        if (Math.abs(d - r) / Math.max(d, r) > SEUIL_ECART_RELATIF) aVerifier += 1;
+      }
+    }
+    if (l.etat === "reservee") {
+      nonSoldees.push({
+        id: l.id,
+        compte: l.compte,
+        runId: l.runId,
+        reserveUnites: reserve,
+        ageHeures: Math.max(0, Math.floor((maintenant.getTime() - quand) / 3_600_000)),
+      });
+    } else if (l.soldeLe !== null && connu) {
+      const t = horodatage(l.soldeLe);
+      if (Number.isFinite(t) && (dernier === null || t > dernier.t)) {
+        dernier = { t, unites: compte_, compte: l.compte };
+      }
+    }
+    if (l.depassement === true && connu && compte_ > reserve) {
+      depassements.push({
+        compte: l.compte,
+        runId: l.runId,
+        unites: compte_,
+        depassUnites: compte_ - reserve,
+      });
+    }
+  }
+  const restant = (plafondUsd: number, consomme: number) =>
+    Math.max(0, Math.round(plafondUsd * 10000) - consomme);
+  return {
+    jourUnites: jour,
+    semaineUnites: semaine,
+    moisUnites: mois,
+    restantJourUnites: restant(PLAFOND_JOUR_EQUIPE_USD, jour),
+    restantSemaineUnites: restant(PLAFOND_SEMAINE_EQUIPE_USD, semaine),
+    restantMoisUnites: restant(PLAFOND_MENSUEL_EQUIPE_USD, mois),
+    dernierPassage: dernier === null ? null : { unites: dernier.unites, compte: dernier.compte },
+    nonSoldees,
+    depassements,
+    aVerifier,
+    parCompte: [...comptes]
+      .map(([compte, c]) => ({ compte, ...c }))
+      .sort((a, b) => a.compte.localeCompare(b.compte)),
+    aucunPassagePaye: lignesMois === 0,
+  };
+}
+
+/**
+ * Lecture de la table `seo_equipe_depenses` (posée par la migration de L6). Table absente
+ * (déploiement en cours, migration pas passée) ou toute autre panne : `null` = « indisponible »,
+ * jamais 0 $. Les lignes sont lues sur la plus ancienne des trois bornes (jour, semaine, mois).
+ */
+export async function lireJournalEquipe(
+  db: LecteurDepensesBrut,
+  maintenant: Date = new Date(),
+): Promise<JournalEquipe | null> {
+  try {
+    const p = periodesDepenses(maintenant);
+    const bas = new Date(
+      Math.min(p.debutJour.getTime(), p.debutSemaine.getTime(), p.debutMois.getTime()),
+    );
+    const lignes = await db.$queryRaw<LigneEquipeBrute[]>(Prisma.sql`
+      SELECT
+        id,
+        compte,
+        mode,
+        etat,
+        ROUND(reserve_usd * 10000)::bigint::text AS reserve,
+        ROUND(cout_usd * 10000)::bigint::text AS cout,
+        ROUND(cout_declare_usd * 10000)::bigint::text AS "coutDeclare",
+        ROUND(cout_recalcule_usd * 10000)::bigint::text AS "coutRecalcule",
+        depassement,
+        alerte,
+        run_id AS "runId",
+        reserve_le AS "reserveLe",
+        solde_le AS "soldeLe"
+      FROM seo_equipe_depenses
+      WHERE reserve_le >= ${bas}
+      ORDER BY reserve_le DESC
+      LIMIT 2000`);
+    return assemblerJournalEquipe(lignes, p, maintenant);
+  } catch {
+    return null;
+  }
+}
+
+export function assemblerDepensesEquipe(
+  journal: JournalEquipe | null,
+  rapports: RapportsEquipe | null,
+): DepensesEquipe {
+  const rapportDiffere =
+    journal !== null &&
+    rapports !== null &&
+    rapports.moisUnites !== null &&
+    journal.nonSoldees.length === 0 &&
+    Math.abs(rapports.moisUnites - journal.moisUnites) > ECART_RAPPORT_UNITES;
+  return {
     plafondPassageUsd: PLAFOND_PASSAGE_EQUIPE_USD,
+    plafondJourUsd: PLAFOND_JOUR_EQUIPE_USD,
+    plafondSemaineUsd: PLAFOND_SEMAINE_EQUIPE_USD,
     plafondMensuelUsd: PLAFOND_MENSUEL_EQUIPE_USD,
-    restantMensuelUnites: null,
+    journal,
+    rapports,
+    rapportDiffere,
   };
 }
 
 export interface DepensesLues {
   /** `null` = journal illisible : « indisponible », jamais 0 $. */
   readonly journal: DepensesJournal | null;
-  readonly equipe: DepensesEquipe | null;
+  readonly equipe: DepensesEquipe;
 }
 
 /** Lecture d'affichage complète. Chaque bloc échoue seul : une panne n'est jamais « 0 $ ». */
@@ -290,13 +505,14 @@ export async function lireDepenses(
   maintenant: Date = new Date(),
 ): Promise<DepensesLues> {
   const periodes = periodesDepenses(maintenant);
-  const [journal, equipe] = await Promise.all([
+  const [journal, journalEquipe, rapports] = await Promise.all([
     lireDepensesJournal(db, maintenant).catch(() => null),
-    lireEquipe(db).then((e) =>
-      e ? assemblerDepensesEquipe(e.rapports, periodes.debutMois) : null,
-    ),
+    lireJournalEquipe(db, maintenant),
+    lireEquipe(db)
+      .then((e) => (e ? assemblerRapportsEquipe(e.rapports, periodes.debutMois) : null))
+      .catch(() => null),
   ]);
-  return { journal, equipe };
+  return { journal, equipe: assemblerDepensesEquipe(journalEquipe, rapports) };
 }
 
 /** « 12,35 $ » : arrondi AU CENT, moitié vers le haut, depuis des dix-millièmes entiers. */
