@@ -171,3 +171,19 @@ describe("rappel du dossier : pièces jointes du lien du contrat", () => {
     expect(h.noter).not.toHaveBeenCalled();
   });
 });
+
+describe("rappel du dossier : date de fin de validité du lien (30 jours)", () => {
+  it("rappel 2 (J+8) : porte « JJ/MM » = la VEILLE de origine + 30 jours (dernier jour où le lien marche), heure de Paris", async () => {
+    // Lien envoyé le 2 octobre 07:00 UTC ; maintenant J+8 ; fin = 1er novembre, dernier jour = 31 octobre → « 31/10 ».
+    const envoye = new Date("2026-10-02T07:00:00Z");
+    h.logsLien.mockImplementation(async (a: { where?: { template?: string } }) =>
+      a?.where?.template === "apporteur-dossier-lien"
+        ? [{ id: "L1", sentAt: envoye, jobId: "apporteur-dossier-lien-A1-1", bounceType: null }]
+        : [],
+    );
+    await passerReseauApporteurs(MAINTENANT);
+    const e = rappelEnvoye();
+    expect((e?.["payload"] as Record<string, unknown>)["rappel"]).toBe(2);
+    expect((e?.["payload"] as Record<string, unknown>)["lienValableJusquAu"]).toBe("31/10");
+  });
+});

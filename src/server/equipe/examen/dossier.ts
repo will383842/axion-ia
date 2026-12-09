@@ -9,7 +9,7 @@ import { createHash } from "node:crypto";
 import { fichePublique } from "@/lib/equipe/regles";
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { titreFiche } from "@/lib/equipe/reponse-courte";
-import { SECTIONS_PAGE } from "@/lib/equipe/sections-page";
+import { SECTIONS_PAGE, SECTIONS_SANS_TITRE_SUR_LA_PAGE } from "@/lib/equipe/sections-page";
 import { visibiliteGoogle } from "@/lib/equipe/donnees/visibilite-google";
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
@@ -171,7 +171,7 @@ export async function construireDossierPage(
   const h1 = titreFiche(publique);
   const titres: TitreHn[] = [{ niveau: 1, texte: h1 }];
   for (const s of SECTIONS_PAGE) {
-    if (s.id === "intitule") continue;
+    if (s.id === "intitule" || SECTIONS_SANS_TITRE_SUR_LA_PAGE.includes(s.id)) continue;
     if (!s.questions.some((q) => sections[q] !== undefined)) continue;
     titres.push({ niveau: 2, texte: remplirTitre(s.titre, publique.nom, genre, lieu) });
   }

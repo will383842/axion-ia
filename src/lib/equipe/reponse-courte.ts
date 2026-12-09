@@ -1,5 +1,5 @@
 /**
- * Haut de la page d'un collaborateur du réseau (module PUR) : titre, réponse courte, repère d'origine
+ * Haut de la page d'un collaborateur (module PUR) : titre, réponse courte, repère d'origine
  * pour Axion-IA.com. Une seule source pour le `<h1>`, l'`alt` et la légende de la photo, le titre de
  * lien de `llms.txt` et `ogImageAlt`.
  */
@@ -20,7 +20,7 @@ export function lieuApres(f: Pick<Lieu, "ville" | "departement">): string | null
 
 /**
  * H1 de la fiche : « Camille, collaboratrice Axion-IA.com à Lyon » ; ville masquée : « … dans le Rhône » ;
- * accord neutre : « Camille, du réseau Axion-IA.com à Lyon ».
+ * accord neutre : « Camille, de l'équipe Axion-IA.com à Lyon ».
  */
 export function titreFiche(f: Lieu): string {
   const lieu = lieuApres(f);
@@ -29,17 +29,17 @@ export function titreFiche(f: Lieu): string {
       ? `${f.nom}, collaboratrice Axion-IA.com`
       : f.accord === "m"
         ? `${f.nom}, collaborateur Axion-IA.com`
-        : `${f.nom}, du réseau Axion-IA.com`;
+        : `${f.nom}, de l'équipe Axion-IA.com`;
   return lieu ? `${base} ${lieu}` : base;
 }
 
 /** Libellé de la pastille au-dessus du H1. */
 export function libellePastille(accord: Lieu["accord"]): string {
   return accord === "f"
-    ? "Collaboratrice · réseau Axion-IA.com"
+    ? "Collaboratrice · Axion-IA.com"
     : accord === "m"
-      ? "Collaborateur · réseau Axion-IA.com"
-      : "Collaborateur(trice) · réseau Axion-IA.com";
+      ? "Collaborateur · Axion-IA.com"
+      : "Collaborateur(trice) · Axion-IA.com";
 }
 
 /** `?depuis=` de l'emplacement : « equipe-{slug} », 60 caractères au plus, sans tiret final. */
@@ -76,8 +76,8 @@ function assembler(f: Lieu, secteurs: ReadonlyArray<string>): string {
   const pronom = f.accord === "f" ? "Elle" : f.accord === "m" ? "Il" : f.nom;
   const premiere =
     f.accord === "n"
-      ? `${f.nom}, du réseau Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
-      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} du réseau Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
+      ? `${f.nom}, de l'équipe Axion-IA.com${lieu ? ` ${lieu}` : ""}.`
+      : `${f.nom} est ${f.accord === "f" ? "une collaboratrice" : "un collaborateur"} d'Axion-IA.com${lieu ? ` ${lieu}` : ""}.`;
   const zones: string[] = [];
   if (f.ville) zones.push(deVille(f.ville));
   if (dep && dep !== (f.ville ? deVille(f.ville) : "")) zones.push(dep);

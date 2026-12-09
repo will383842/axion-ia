@@ -12,7 +12,7 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import {
   DATE_PUBLICATION_GRILLE,
   depuisLeDeLaLigne,
@@ -48,7 +48,7 @@ export default async function GrilleDesCommissionsPage({ params }: PageProps) {
   // d'exemple de l'aperçu, lien invalide ou périmé, fiche retirée) : le message sobre, sans aucun
   // chiffre et sans 404 brutal (décision de Will, 09/10).
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint) {
     return (
       <Coquille>

@@ -96,6 +96,9 @@ const SEGMENTS_SECRETS: ReadonlyArray<RegExp> = [
   // `/apporteur/dossier/compte/<idDemande>/<signature>`. La signature autorise à confirmer ou à bloquer ;
   // elle n'est pas couverte par le motif ci-dessus (le segment `compte` n'est pas un identifiant).
   /(\/apporteur\/dossier\/compte\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
+  // Lien de la DEMANDE DE CONTRAT (e-mail « après notre échange ») :
+  // `/apporteur/dossier/demande-contrat/<idFiche>/<signature>`. La signature autorise à enregistrer la demande.
+  /(\/apporteur\/dossier\/demande-contrat\/[0-9a-fA-F-]{36}\/)[^/?#]+/gi,
   // Page publique de signature (S6b) : `/portail/signer/<jeton>`.
   /(\/portail\/signer\/)[^/?#]+/gi,
   // Dossier en ligne d'un formateur indépendant (lot L5) : `/formateur/dossier/<uuid>/<jeton>`.

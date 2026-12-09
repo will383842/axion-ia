@@ -40,7 +40,19 @@ for (const root of ROOTS) {
     // noindex, hors budget Web Vitals). Ces rayons admin (pills 999px, cmdk
     // 12px, cartes 12px…) vivaient dans globals.css (déjà sauté) avant l'Étape 1
     // d'unification (juin 2026) ; on préserve l'exemption après relocalisation.
-    if (file.endsWith("globals.css") || file.endsWith("admin.css")) continue;
+    // fiche-v4-css.ts : feuille de la fiche collaborateur, copie fidèle des maquettes v4 validées
+    // (arches, pilules, ronds, cartes à grands rayons) ; la charte Axion-IA.com (§ formes) et la
+    // décision de Will du 08/12/2026 priment sur le cap de Design.md §5, qui ne vise que le site historique.
+    // fiche-v4-ajouts-css.ts : ajouts à la même feuille (tampon, tuiles, carte du département, barre mobile).
+    // fiche-williams-css.ts : compléments de la même feuille pour la page de Williams (maquette v10b).
+    if (
+      file.endsWith("globals.css") ||
+      file.endsWith("admin.css") ||
+      file.endsWith("fiche-v4-css.ts") ||
+      file.endsWith("fiche-v4-ajouts-css.ts") ||
+      file.endsWith("fiche-williams-css.ts")
+    )
+      continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {

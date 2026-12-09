@@ -55,9 +55,9 @@ describe("titreFiche dans ficheDepuisMembre (v2)", () => {
     expect(titreFiche(pub)).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.photo?.alt).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(pub.reponseQui).toBe(fiche.reponseQui);
-    expect(
-      pub.reponseQui.startsWith("Camille est une collaboratrice du réseau Axion-IA.com à Lyon."),
-    ).toBe(true);
+    expect(pub.reponseQui.startsWith("Camille est une collaboratrice d'Axion-IA.com à Lyon.")).toBe(
+      true,
+    );
     // GAB-10a : la méta est propre à la page (≤ 155), plus la réponse courte.
     expect(contenu.metaDescription).toBe(metaFicheV2(pub));
   });
@@ -78,14 +78,14 @@ describe("titreFiche", () => {
   it("f, m, n avec ville", () => {
     expect(titreFiche(f("f", "Lyon", "69"))).toBe("Camille, collaboratrice Axion-IA.com à Lyon");
     expect(titreFiche(f("m", "Lyon", "69"))).toBe("Camille, collaborateur Axion-IA.com à Lyon");
-    expect(titreFiche(f("n", "Lyon", "69"))).toBe("Camille, du réseau Axion-IA.com à Lyon");
+    expect(titreFiche(f("n", "Lyon", "69"))).toBe("Camille, de l'équipe Axion-IA.com à Lyon");
   });
   it("ville masquée : département ; rien si inconnu", () => {
     expect(titreFiche(f("f", undefined, "69"))).toBe(
       "Camille, collaboratrice Axion-IA.com dans le Rhône",
     );
     expect(titreFiche(f("n", undefined, "69"))).toBe(
-      "Camille, du réseau Axion-IA.com dans le Rhône",
+      "Camille, de l'équipe Axion-IA.com dans le Rhône",
     );
     expect(titreFiche(f("m"))).toBe("Camille, collaborateur Axion-IA.com");
   });

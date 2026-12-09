@@ -10,7 +10,7 @@ import { redirect } from "next/navigation";
 import { FicheAvecPalette } from "@/components/equipe/FicheAvecPalette";
 import { ProfilCollaborateur } from "@/components/equipe/ProfilCollaborateur";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { lireApercu } from "@/features/apporteurs-reseau/page-equipe-apercu";
 import { pageEquipeDemandable } from "@/features/apporteurs-reseau/page-equipe-lecture";
@@ -44,7 +44,7 @@ export default async function ApercuMaPage({
 }) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (
     !dossier ||
     etatDeLaPage(dossier.statut) !== "signe" ||

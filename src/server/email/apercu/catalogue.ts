@@ -848,6 +848,13 @@ export const CATALOGUE: Readonly<Record<EmailJobName, FicheEmail>> = {
     // apporteur, l'appelant réel de `enqueueEmail` est `envois.ts`.
     source: "features/apporteurs-reseau/envois.ts",
   },
+  "apporteur-apres-echange": {
+    categorie: "recrutement",
+    quand:
+      "Après la visio, à la main : bouton « Envoyer l'e-mail après l'échange » de la fiche du candidat apporteur (quel que soit son statut), aperçu puis confirmation, avec les fiches en pièces jointes. Ensuite deux rappels sans pièce jointe, à J+3 et J+5, par le passage quotidien, tant que le contrat n'est ni demandé ni envoyé",
+    destinataire: "le candidat apporteur, après l'échange en visio",
+    source: "features/commercial-application/apres-echange.ts",
+  },
   "apporteur-issue-non-retenu": {
     categorie: "recrutement",
     quand:

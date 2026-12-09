@@ -89,6 +89,7 @@ export function ongletDeLEtape(etape: EtapeSuivi, c: ContexteLigne): OngletEtape
       return "a-noter";
     case "retenu":
     case "retenu-sans-contrat":
+    case "contrat-demande":
       return "contrat-a-envoyer";
     case "contrat-envoye":
     case "dossier-a-completer":
@@ -233,6 +234,8 @@ export function dateUtile(etape: EtapeSuivi, c: ContexteLigne): DateUtile {
       const d = c.suivi?.decision;
       return avec("Retenu", d?.type === "retenu" ? d.le : c.submittedAt);
     }
+    case "contrat-demande":
+      return avec("Contrat demandé", etape.le);
     case "contrat-envoye":
       return avec("Contrat envoyé", etape.le);
     case "dossier-a-completer":
@@ -256,6 +259,9 @@ export function dateUtile(etape: EtapeSuivi, c: ContexteLigne): DateUtile {
 }
 
 // ── La prochaine action : UN bouton ────────────────────────────────────────
+
+/** L'ancre de la fiche où se note l'issue de l'échange et où part le contrat (`#rendez-vous`). */
+const ANCRE_ECHANGE_FICHE = "#rendez-vous";
 
 export type ProchaineAction =
   /** Un lien vers un bloc de la fiche. */
@@ -291,6 +297,12 @@ export function prochaineAction(
       return droits.peutEngager && droits.aUnEchange
         ? { type: "ouvrir-contrat", libelle: "Envoyer le contrat" }
         : null;
+    case "contrat-demande":
+      // Même geste que « retenu sans contrat » : l'envoi part d'un échange rattaché. Sans échange (ou sans
+      // droit), un lien vers la fiche : la demande d'un candidat ne se perd jamais dans une ligne muette.
+      return droits.peutEngager && droits.aUnEchange
+        ? { type: "ouvrir-contrat", libelle: "Envoyer le contrat" }
+        : { type: "fiche", libelle: "Ouvrir la fiche", ancre: ANCRE_ECHANGE_FICHE };
     case "retenu":
       return { type: "dossier", libelle: "Envoyer le lien" };
     case "contrat-envoye":
