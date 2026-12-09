@@ -31,6 +31,7 @@ const journee = (extra: Partial<JourneeCandidate> = {}): JourneeCandidate => ({
   dejaDeduite: null,
   ...extra,
 });
+const LIBELLE = "Déduction Journée IA du 14/11/2026 (AXI-DEV-2026-041) — CGV art. 47.7";
 const mep = (prix = SEUIL_DEDUCTION_CENTS + 100_000) => ({
   designation: "Automatisation",
   quantite: 1,
@@ -99,7 +100,7 @@ describe("enregistrerDeductionDuDevis", () => {
   it("montant proposé : ligne `proposee`, date limite J + délai, sans motif", async () => {
     const f = fauxTx();
     const r = await enregistrerDeductionDuDevis(f.tx, params());
-    expect(r).toMatchObject({ statut: "proposee", montantRetenuCents: PRIX });
+    expect(r).toMatchObject({ geste: "proposee", montantRetenuCents: PRIX });
     expect(f.creees[0]).toMatchObject({
       devisId: "d1",
       journeeDevisId: JOURNEE_ID,
@@ -144,7 +145,7 @@ describe("enregistrerDeductionDuDevis", () => {
       g.tx,
       params({ demande: { ...demande, motif: "Geste commercial validé" } }),
     );
-    expect(r?.statut).toBe("modifiee");
+    expect(r?.geste).toBe("modifiee");
     expect(g.creees[0]).toMatchObject({
       montantProposeCents: PRIX,
       montantRetenuCents: PRIX - 10_000,
@@ -161,6 +162,26 @@ describe("enregistrerDeductionDuDevis", () => {
       DeductionRefusee,
     );
   });
+  it("le geste rendu à l'audit porte le montant proposé, le motif et le forçage", async () => {
+    const f = fauxTx();
+    const r = await enregistrerDeductionDuDevis(
+      f.tx,
+      params({
+        demande: {
+          journeeDevisId: JOURNEE_ID,
+          montantRetenuCents: 100_000,
+          motif: "Geste commercial",
+        },
+      }),
+    );
+    expect(r).toMatchObject({
+      geste: "modifiee",
+      montantRetenuCents: 100_000,
+      montantProposeCents: PRIX,
+      motif: "Geste commercial",
+      forcee: false,
+    });
+  });
   it("sous le seuil : refusé sans motif, forcé avec motif (le délai de 60 jours est conservé)", async () => {
     const lignes = [mep(SEUIL_DEDUCTION_CENTS - 1)];
     await expect(
@@ -173,7 +194,7 @@ describe("enregistrerDeductionDuDevis", () => {
       motif: "Projet recommandé dans le rapport",
     };
     const r = await enregistrerDeductionDuDevis(f.tx, params({ lignes, demande }));
-    expect(r?.statut).toBe("modifiee");
+    expect(r?.geste).toBe("modifiee");
     // Forcer le SEUIL ne lève pas le délai de l'art. 47.7 : J + 60 reste la date limite.
     expect(f.creees[0]?.dateLimite).toEqual(new Date("2027-01-13T00:00:00.000Z"));
   });
@@ -278,23 +299,6 @@ describe("enregistrerDeductionDuDevis", () => {
         }),
       ),
     ).rejects.toMatchObject({ code: "ligne_incoherente" });
-  });
-  it("libellé imprimé réécrit par le serveur quand il contredit la journée", async () => {
-    const f = fauxTx();
-    const lignes = [
-      mep(),
-      {
-        designation: "Déduction Journée IA du 01/01/2020 (AXI-DEV-X) — CGV art. 47.7",
-        quantite: 1,
-        prixUnitaireHtCents: -PRIX,
-        type: "deduction_journee_ia",
-        journeeDevisId: JOURNEE_ID,
-      },
-    ];
-    await enregistrerDeductionDuDevis(f.tx, params({ lignes }));
-    const ecrites = f.devisMaj[0]?.lignes as Array<{ designation: string }>;
-    expect(ecrites[1]?.designation).toContain("14/11/2026");
-    expect(ecrites[1]?.designation).toContain("AXI-DEV-2026-041");
   });
   it("interrupteur éteint et ligne retirée du brouillon : la trace est close sans motif demandé", async () => {
     const f = fauxTx({ anciennes: [{ id: "a1", journeeDevisId: JOURNEE_ID, motif: null }] });
@@ -419,15 +423,18 @@ describe("reporterDeductionALaRevision", () => {
   it("reprend la déduction : l'ancienne `remplacee`, la nouvelle créée sur la révision, un seul usage", async () => {
     const f = fauxTx({ findFirst: ancienne });
     const d = {
-      designation: "D",
+      designation: LIBELLE,
       quantite: 1,
       prixUnitaireHtCents: -PRIX,
       type: "deduction_journee_ia" as const,
       journeeDevisId: JOURNEE_ID,
     };
-    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes: [mep(), d] })).toEqual({
-      reprise: true,
-    });
+    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes: [mep(), d] })).toMatchObject(
+      {
+        reprise: true,
+        ancienne: { journeeDevisId: JOURNEE_ID, montantRetenuCents: PRIX },
+      },
+    );
     expect(f.majs[0]?.data).toMatchObject({ statut: "remplacee" });
     expect(f.creees).toHaveLength(1);
     expect(f.creees[0]).toMatchObject({ devisId: "d2", statut: "proposee" });
@@ -436,15 +443,16 @@ describe("reporterDeductionALaRevision", () => {
     h.journees = [journee({ dateJournee: "2026-09-01" })];
     const f = fauxTx({ findFirst: ancienne });
     const d = {
-      designation: "D",
+      designation: LIBELLE,
       quantite: 1,
       prixUnitaireHtCents: -PRIX,
       type: "deduction_journee_ia" as const,
       journeeDevisId: JOURNEE_ID,
     };
     const lignes = [mep(600_000), d];
-    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes })).toEqual({
+    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes })).toMatchObject({
       reprise: false,
+      ancienne: { journeeDevisId: JOURNEE_ID },
     });
     expect(f.creees).toHaveLength(0);
     expect(f.devisMaj[0]).toMatchObject({ montantTotalHtCents: 600_000 });
@@ -571,6 +579,21 @@ describe("signature", () => {
         { id: "r1", journeeDevisId: JOURNEE_ID, montantRetenuCents: PRIX, conditionnelle: false },
         true,
       ),
+    ).rejects.toMatchObject({ code: "ligne_incoherente" });
+  });
+});
+
+describe("libellé de la ligne de déduction", () => {
+  it("un libellé qui ne désigne pas la journée lue en base est refusé", async () => {
+    const d = {
+      designation: "Déduction Journée IA du 01/01/2026 (AXI-DEV-2026-999) — CGV art. 47.7",
+      quantite: 1,
+      prixUnitaireHtCents: -PRIX,
+      type: "deduction_journee_ia" as const,
+      journeeDevisId: JOURNEE_ID,
+    };
+    await expect(
+      enregistrerDeductionDuDevis(fauxTx().tx, params({ lignes: [mep(), d] })),
     ).rejects.toMatchObject({ code: "ligne_incoherente" });
   });
 });

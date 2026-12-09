@@ -11,6 +11,12 @@ const m = vi.hoisted(() => ({
   push: vi.fn(),
 }));
 
+// Déduction de la Journée IA : interrupteur éteint dans ces scénarios (le bloc ne s'affiche pas).
+vi.mock("@/server/actions/qualiopi/devis-deduction", () => ({
+  lireDeductionJourneeIaAction: vi.fn(async () => ({
+    data: { actif: false, journees: [], proposition: null },
+  })),
+}));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: m.push, refresh: vi.fn() }) }));
 vi.mock("@/server/actions/qualiopi/devis", () => ({
   createDevisAction: (...a: unknown[]) => m.creer(...a),

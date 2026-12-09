@@ -24,8 +24,10 @@ import { prisma } from "@/lib/prisma";
 import {
   DeductionRefusee,
   demandeDepuisLignes,
+  actionAuditDeduction,
   enregistrerDeductionDuDevis,
   ligneEstDeduction,
+  type GesteDeduction,
 } from "@/server/qualiopi/devis/deduction-journee-ia/application";
 import {
   deductionActivePourClient,
@@ -194,6 +196,7 @@ export async function modifierDevisClassiqueBrouillonAction(
           })) > 0
         : portaitUneLigne;
   let count: number;
+  let gesteDeduction: GesteDeduction | null = null;
   if (demandeDeduction === null && !deductionExistante) {
     count = (await ecrire(prisma)).count;
   } else {
@@ -201,7 +204,7 @@ export async function modifierDevisClassiqueBrouillonAction(
       count = await prisma.$transaction(async (tx) => {
         const r = await ecrire(tx);
         if (r.count === 0) return 0;
-        await enregistrerDeductionDuDevis(tx, {
+        gesteDeduction = await enregistrerDeductionDuDevis(tx, {
           devisId: id,
           clientId: v.clientId,
           activite: v.activite ?? null,
@@ -233,6 +236,16 @@ export async function modifierDevisClassiqueBrouillonAction(
     changes: { montantTotalHtCents, financementSuggere: v.financementSuggere },
     session,
   });
+  const geste_gesteDeduction = gesteDeduction as GesteDeduction | null;
+  if (geste_gesteDeduction) {
+    await logQualiopiActivity({
+      action: actionAuditDeduction(geste_gesteDeduction),
+      targetType: "Devis",
+      targetId: id,
+      changes: { ...geste_gesteDeduction },
+      session,
+    });
+  }
 
   return { data: { id, majLe: (apres?.updatedAt ?? new Date()).toISOString() } };
 }

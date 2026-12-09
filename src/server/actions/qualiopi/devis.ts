@@ -69,7 +69,9 @@ import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import {
   DeductionRefusee,
   demandeDepuisLignes,
+  actionAuditDeduction,
   enregistrerDeductionDuDevis,
+  type GesteDeduction,
   reporterDeductionALaRevision,
   ligneEstDeduction,
   verifierDeductionALaSignature,
@@ -210,6 +212,7 @@ export async function createDevisAction(
   const deductionActive = demandeDeduction ? await deductionActivePourClient(v.clientId) : false;
 
   let created: { id: string; numero: string };
+  let gesteDeduction: GesteDeduction | null = null;
   try {
     created = await withNumberRetry(() =>
       prisma.$transaction(async (tx) => {
@@ -257,7 +260,7 @@ export async function createDevisAction(
           });
         }
         if (demandeDeduction) {
-          await enregistrerDeductionDuDevis(tx, {
+          gesteDeduction = await enregistrerDeductionDuDevis(tx, {
             devisId: devis.id,
             clientId: v.clientId,
             activite: v.activite ?? null,
@@ -292,6 +295,16 @@ export async function createDevisAction(
     },
     session,
   });
+  const geste_gesteDeduction = gesteDeduction as GesteDeduction | null;
+  if (geste_gesteDeduction) {
+    await logQualiopiActivity({
+      action: actionAuditDeduction(geste_gesteDeduction),
+      targetType: "Devis",
+      targetId: created.id,
+      changes: { ...geste_gesteDeduction },
+      session,
+    });
+  }
 
   return { data: { id: created.id, numero: created.numero } };
 }
@@ -1003,6 +1016,11 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
 
   // INT-T04 (REQ-INT-007) : l'acceptation et l'événement `devis.signe` dans UNE transaction.
   const devisId = idParsed.data;
+  let deductionAcquise: {
+    appliquee: boolean;
+    journeeDevisId: string;
+    montantCents: number;
+  } | null = null;
   try {
     await transactionDevisSigne(
       prisma,
@@ -1095,6 +1113,11 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
               verif.appliquee,
               verif.appliquee ? verif.montantCents : undefined,
             );
+            deductionAcquise = {
+              appliquee: verif.appliquee,
+              journeeDevisId: verif.ligne.journeeDevisId,
+              montantCents: verif.appliquee ? verif.montantCents : 0,
+            };
           }
         }
         await emettreDevisSigne(tx, devisId);
@@ -1153,6 +1176,22 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
     changes: { statut: "accepte" },
     session,
   });
+  // Déduction de la Journée IA : acquisition (ou retrait, devis à formules sous le seuil) tracée.
+  // Affectée dans la transaction (fermeture) : TypeScript la croit `null`, on rétablit son type.
+  const acquise = deductionAcquise as {
+    appliquee: boolean;
+    journeeDevisId: string;
+    montantCents: number;
+  } | null;
+  if (acquise) {
+    await logQualiopiActivity({
+      action: `qualiopi.devis.deduction_journee_ia.${acquise.appliquee ? "acquise" : "retiree"}`,
+      targetType: "Devis",
+      targetId: idParsed.data,
+      changes: { journeeDevisId: acquise.journeeDevisId, montantRetenuCents: acquise.montantCents },
+      session,
+    });
+  }
 
   return { data: { id: idParsed.data } };
 }
@@ -1506,7 +1545,7 @@ export async function reviseDevisAction(
         origine.offre === null || origine.offre === undefined
           ? null
           : (offreDevisV1.safeParse(origine.offre).data ?? null);
-      await reporterDeductionALaRevision(tx, {
+      const reportee = await reporterDeductionALaRevision(tx, {
         devisId: devis.id,
         ancienDevisId: origine.id,
         clientId: origine.clientId,
@@ -1517,7 +1556,7 @@ export async function reviseDevisAction(
         aujourdhuiParis: jourDeParis(),
         creePar: session.userId,
       });
-      return { ...devis, dejaExistante: false as const };
+      return { ...devis, dejaExistante: false as const, reportee };
     }),
   );
   if ("refus" in created) return { error: created.refus };
@@ -1535,6 +1574,20 @@ export async function reviseDevisAction(
     },
     session,
   });
+  // Déduction de la Journée IA : reprise ou retrait à la révision, tracé (jamais muet).
+  if (created.reportee?.ancienne) {
+    await logQualiopiActivity({
+      action: `qualiopi.devis.deduction_journee_ia.${created.reportee.reprise ? "reprise" : "retiree_revision"}`,
+      targetType: "Devis",
+      targetId: created.id,
+      changes: {
+        replacesDevisId: origine.id,
+        journeeDevisId: created.reportee.ancienne.journeeDevisId,
+        montantRetenuCents: created.reportee.ancienne.montantRetenuCents,
+      },
+      session,
+    });
+  }
 
   return { data: { id: created.id, numero: created.numero } };
 }

@@ -22,7 +22,7 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { DevisForm } from "@/components/admin/qualiopi/DevisForm";
-import { lignesVersFormulaire } from "@/components/admin/qualiopi/devis-edition-lignes";
+import { separerDeduction } from "@/components/admin/qualiopi/devis-edition-lignes";
 import {
   MSG_BROUILLON_REGLEMENT_TIERS,
   porteUnReglementParUnTiers,
@@ -74,6 +74,11 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
       conditionsParticulieres: true,
       journeeIa: true,
       updatedAt: true,
+      deductionsDuProjet: {
+        where: { archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
+        select: { motif: true },
+        take: 1,
+      },
       client: { select: { id: true, numero: true, raisonSociale: true } },
     },
   });
@@ -88,7 +93,11 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
 
   const basePath = `/${locale}/${adminPrefix}/qualiopi/devis`;
   const retourHref = `${basePath}/${devis.id}`;
-  const lignes = lignesVersFormulaire(devis.lignes);
+  // La ligne de déduction de la Journée IA n'est jamais éditée comme une ligne libre : elle est
+  // séparée ici et gérée par son bloc dédié.
+  const separees = separerDeduction(devis.lignes);
+  const lignes = separees === null ? null : separees.lignes;
+  const deductionExistante = separees?.deduction ?? null;
   // Règlement par un tiers + estimation : le formulaire ne les porte pas, l'enregistrement les
   // effacerait. Le formulaire n'est pas ouvert.
   const reglementTiers = porteUnReglementParUnTiers(devis);
@@ -200,6 +209,23 @@ export default async function QualiopiDevisCorrigerPage({ params }: PageProps) {
           refClient: devis.refClient,
           conditionsParticulieres: devis.conditionsParticulieres,
           journeeIa: devis.journeeIa,
+          deduction: deductionExistante
+            ? {
+                journeeDevisId: deductionExistante.journeeDevisId,
+                montantCents: -deductionExistante.prixUnitaireHtCents,
+                motif: devis.deductionsDuProjet?.[0]?.motif ?? null,
+                ligne: {
+                  designation: deductionExistante.designation,
+                  quantite: 1,
+                  prixUnitaireHtCents: deductionExistante.prixUnitaireHtCents,
+                  type: "deduction_journee_ia",
+                  journeeDevisId: deductionExistante.journeeDevisId,
+                  ...(deductionExistante.tauxTvaPercent !== undefined
+                    ? { tauxTvaPercent: deductionExistante.tauxTvaPercent }
+                    : {}),
+                },
+              }
+            : null,
         }}
       />
     </AdminPageShell>

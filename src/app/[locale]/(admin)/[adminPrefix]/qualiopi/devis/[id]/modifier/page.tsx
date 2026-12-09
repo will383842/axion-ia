@@ -56,6 +56,12 @@ export default async function QualiopiDevisModifierPage({ params, searchParams }
       offre: true,
       offreSha256: true,
       updatedAt: true,
+      activite: true,
+      deductionsDuProjet: {
+        where: { archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
+        select: { journeeDevisId: true, montantRetenuCents: true, motif: true },
+        take: 1,
+      },
       devisAssistantBrouillon: { select: { id: true } },
     },
   });
@@ -87,6 +93,7 @@ export default async function QualiopiDevisModifierPage({ params, searchParams }
   if (!offre.success) notFound();
 
   const retourHref = `/${locale}/${adminPrefix}/qualiopi/devis/${devis.id}`;
+  const deductionOuverte = devis.deductionsDuProjet?.[0] ?? null;
   return (
     <AdminPageShell width="narrow">
       <div className="mb-[var(--space-admin-4)]">
@@ -107,6 +114,17 @@ export default async function QualiopiDevisModifierPage({ params, searchParams }
         saisieInitiale={offreVersSaisie(offre.data)}
         textes={offre.data.textes}
         retourHref={retourHref}
+        clientId={devis.clientId}
+        activite={devis.activite ?? ""}
+        deduction={
+          deductionOuverte
+            ? {
+                journeeDevisId: deductionOuverte.journeeDevisId,
+                montantCents: deductionOuverte.montantRetenuCents,
+                motif: deductionOuverte.motif,
+              }
+            : null
+        }
       />
     </AdminPageShell>
   );

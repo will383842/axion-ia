@@ -165,3 +165,13 @@ describe("modifierDevisClassiqueBrouillonAction : déduction de la Journée IA",
     expect(r).toMatchObject({ error: expect.stringContaining("motif") });
   });
 });
+
+describe("audit des gestes de déduction", () => {
+  it("modification : un événement qualiopi.devis.deduction_journee_ia.proposee est journalisé", async () => {
+    const { logQualiopiActivity } = await import("@/server/actions/qualiopi/_guards");
+    await appeler([ligneMep, ligneDeduction]);
+    expect(vi.mocked(logQualiopiActivity).mock.calls.map((c) => c[0].action)).toContain(
+      "qualiopi.devis.deduction_journee_ia.proposee",
+    );
+  });
+});
