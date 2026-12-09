@@ -12,6 +12,7 @@ import type { LigneFacture } from "../documents/templates/facture";
 import { selectionComplete } from "./dependances";
 import { choixCanonique, totauxFormule, type ChoixCanonique } from "./offre-calculs";
 import { CENTS_MAX, type Formule, type OffreDevisV1 } from "./offre-devis";
+import { baseMiseEnPlaceFormuleCents, TYPE_LIGNE_DEDUCTION } from "./deduction-journee-ia/regle";
 
 export interface ChoixDevis {
   readonly formule: Formule;
@@ -23,11 +24,27 @@ export interface DevisPourMontants {
   readonly lignes: readonly LigneFacture[];
   readonly montantTotalHtCents: number;
   readonly choix?: ChoixDevis;
+  /**
+   * Déduction CONDITIONNELLE de la Journée IA (devis à formules, CGV art. 47.7) : le seuil
+   * s'apprécie sur la formule et les automatisations CHOISIES. `OffreDevisV1` et son empreinte ne
+   * changent pas : la déduction vit à côté de l'offre. Sans ce champ, rien ne change.
+   */
+  readonly deduction?: DeductionConditionnelle;
+}
+
+export interface DeductionConditionnelle {
+  readonly journeeDevisId: string;
+  readonly montantCents: number;
+  readonly seuilCents: number;
+  /** Libellé imprimé (`libelleLigneDeductionJourneeIa`). */
+  readonly designation: string;
 }
 
 export interface MontantsDevis {
   readonly lignes: readonly LigneFacture[];
   readonly montantTotalHtCents: number;
+  /** Devis à formules avec déduction demandée : `true` si elle s'applique à ce choix, `false` sinon. */
+  readonly deductionAppliquee?: boolean;
 }
 
 /** Sélection d'automatisations incomplète ou inconnue : on ne devine pas à la place du client. */
@@ -105,13 +122,37 @@ export function montantsDevis(devis: DevisPourMontants): MontantsDevis {
         tauxTvaPercent: a.tauxTvaBps / 100,
       })),
   ];
-  const totalHtCents = totauxFormule(offre, formule, retenues).totalHtCents;
+  let totalHtCents = totauxFormule(offre, formule, retenues).totalHtCents;
+  let deductionAppliquee: boolean | undefined;
+  if (devis.deduction) {
+    // Taux de TVA : celui de la mise en place, s'il est unique (sinon la déduction ne s'applique pas).
+    const taux = new Set(lignes.map((l) => l.tauxTvaPercent));
+    const base = baseMiseEnPlaceFormuleCents(offre, formule, retenues);
+    const montant = Math.min(devis.deduction.montantCents, base);
+    deductionAppliquee = base >= devis.deduction.seuilCents && montant > 0 && taux.size === 1;
+    if (deductionAppliquee) {
+      const [tauxUnique] = [...taux];
+      lignes.push({
+        designation: devis.deduction.designation,
+        quantite: 1,
+        prixUnitaireHtCents: -montant,
+        ...(tauxUnique !== undefined ? { tauxTvaPercent: tauxUnique } : {}),
+        type: TYPE_LIGNE_DEDUCTION,
+        journeeDevisId: devis.deduction.journeeDevisId,
+      });
+      totalHtCents -= montant;
+    }
+  }
   // `Devis.montantTotalHtCents` est un Int 32 bits : le prix unitaire et la quantité sont
   // bornés chacun, pas leur produit ni leur somme.
   if (totalHtCents > CENTS_MAX) {
     throw new RangeError(`Total HT hors borne (${totalHtCents} > ${CENTS_MAX} centimes).`);
   }
-  return { lignes, montantTotalHtCents: totalHtCents };
+  return {
+    lignes,
+    montantTotalHtCents: totalHtCents,
+    ...(deductionAppliquee !== undefined ? { deductionAppliquee } : {}),
+  };
 }
 
 /**

@@ -101,6 +101,9 @@ export interface LigneFacture {
    * dérivé du régime de TVA de la facture.
    */
   tauxTvaPercent?: number;
+  /** Ligne négative de déduction de la Journée IA (CGV art. 47.7) : seul type de ligne à prix négatif. */
+  type?: "deduction_journee_ia";
+  journeeDevisId?: string;
 }
 
 export interface ClientFacture {

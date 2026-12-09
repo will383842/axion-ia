@@ -55,6 +55,13 @@ import {
   transactionDevisSigne,
 } from "@/server/partners-sync/producteurs/devis";
 import { accepterDevisAFormules } from "@/server/qualiopi/devis/acceptation-formules";
+import {
+  DeductionRefusee,
+  ligneEstDeduction,
+  marquerDeductionAcquise,
+  verifierDeductionALaSignature,
+} from "@/server/qualiopi/devis/deduction-journee-ia/application";
+import { jourDeParis } from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { envoyerConfirmationCommande } from "@/server/qualiopi/devis/confirmation-commande";
 import { faireMonterLesFichesDesDevisSignes } from "@/features/dossier-client/devis-signe-fait-client";
 import type { PartieSignataire } from "./document-signature-hash";
@@ -432,8 +439,40 @@ async function accepterDevis(
     // Lecture propre à la montée du prospect : `devisConcernesPourEmission` rend [] canal Partners fermé.
     const lus = await tx.devis.findMany({
       where: garde,
-      select: { id: true, offre: true, offreSha256: true },
+      select: { id: true, offre: true, offreSha256: true, clientId: true, lignes: true },
     });
+    // Déduction de la Journée IA des devis CLASSIQUES : acquise ici (règle rejouée au jour de Paris,
+    // « une seule fois » tenu par la base). La signature est DÉJÀ donnée par le client : un refus ne
+    // peut pas l'annuler. Il est donc journalisé en alerte (Sentry) et la déduction n'est pas
+    // acquise ; l'équipe tranche (avenant ou geste commercial), jamais en silence.
+    for (const d of lus) {
+      if (d.offre != null || d.offreSha256 != null) continue;
+      if (!Array.isArray(d.lignes) || !d.lignes.some(ligneEstDeduction)) continue;
+      try {
+        const verif = await verifierDeductionALaSignature(tx, {
+          devisId: d.id,
+          clientId: d.clientId,
+          lignes: d.lignes as never,
+          offre: null,
+          aujourdhuiParis: jourDeParis(),
+        });
+        if (verif) {
+          await marquerDeductionAcquise(
+            tx,
+            verif.ligne,
+            verif.appliquee,
+            verif.appliquee ? verif.montantCents : undefined,
+          );
+        }
+      } catch (err) {
+        if (!(err instanceof DeductionRefusee)) throw err;
+        Sentry.captureMessage("devis: déduction Journée IA non acquise à la signature", {
+          level: "error",
+          tags: { action: "deduction_journee_ia_signature", code: err.code },
+          extra: { devisId: d.id, message: err.message },
+        });
+      }
+    }
     await tx.devis.updateMany({
       where: garde,
       data: { statut: "accepte", acceptedAt: new Date() },

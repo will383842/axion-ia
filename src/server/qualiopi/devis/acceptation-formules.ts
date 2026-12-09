@@ -21,6 +21,15 @@ import type { LigneFacture } from "../documents/templates/facture";
 import { construireCommandeSignee } from "./commande-signee";
 import { validerChoixSignature } from "./choix-signature";
 import { montantsDevis } from "./montants-devis";
+import { libelleLigneDeductionJourneeIa } from "@/content/journee-ia-commun";
+import {
+  DeductionRefusee,
+  marquerDeductionAcquise,
+  SEUIL_DEDUCTION_CENTS,
+  verifierDeductionALaSignature,
+  type DeductionASigner,
+} from "./deduction-journee-ia/application";
+import { jourDeParis } from "./deduction-journee-ia/branchement";
 import { sha256Choix, sha256Offre, type ChoixCanonique } from "./offre-calculs";
 import { offreDevisV1 } from "./offre-devis";
 
@@ -86,6 +95,16 @@ export async function accepterDevisAFormules(
         });
         // Un autre accepteur a recopié avant nous : c'est lui qui accepte et range le fait.
         if (recopie.count === 0) continue;
+        // Déduction de la Journée IA : acquise (ou écartée si la mise en place du choix passe sous
+        // le seuil) dans la MÊME transaction ; l'index unique partiel refuse un second usage.
+        if (p.deduction) {
+          await marquerDeductionAcquise(
+            tx,
+            p.deduction.ligne,
+            p.deduction.appliquee,
+            p.deduction.montantCents,
+          );
+        }
 
         // Acceptation AVANT l'émission : le producteur n'émet que pour un devis `accepte`.
         const acceptation = await tx.devis.updateMany({
@@ -124,6 +143,8 @@ interface Preparation {
   readonly choix: ChoixCanonique;
   readonly signatureId: string;
   readonly montants: { lignes: readonly LigneFacture[]; montantTotalHtCents: number };
+  /** Déduction de la Journée IA à acquérir dans l'écriture (`null` : aucune). */
+  readonly deduction: { ligne: DeductionASigner; appliquee: boolean; montantCents: number } | null;
   readonly numeroDevis: string;
   readonly eventId: string;
   readonly choixOffreSha256: string;
@@ -234,12 +255,57 @@ async function preparer(
   if (rederive.sha256Choix !== empreinteChoix) return refuser("choix_non_canonique");
 
   // ── 3. Montants de la formule retenue (lève si formule/sélection invalide) ──
-  const montants = montantsDevis({
+  const entreeMontants = {
     offre: offre.data,
     lignes: d.lignes as unknown as readonly LigneFacture[],
     montantTotalHtCents: d.montantTotalHtCents,
     choix: { formule: choix.formule, automatisationsRetenues: choix.automatisationsRetenues },
-  });
+  };
+  // Déduction de la Journée IA (conditionnelle) : la règle est rejouée au jour de Paris de la
+  // signature, sur la formule et les automatisations CHOISIES. Un refus lève : la transaction est
+  // annulée, le devis reste « envoyé », l'admin révise.
+  let deduction: Preparation["deduction"] = null;
+  let montants = montantsDevis(entreeMontants);
+  try {
+    const verif = await verifierDeductionALaSignature(tx, {
+      devisId,
+      clientId: d.clientId,
+      lignes: [],
+      offre: offre.data,
+      choix: { formule: choix.formule, automatisationsRetenues: choix.automatisationsRetenues },
+      aujourdhuiParis: jourDeParis(),
+    });
+    if (verif) {
+      deduction = {
+        ligne: verif.ligne,
+        appliquee: verif.appliquee,
+        montantCents: verif.appliquee ? verif.montantCents : 0,
+      };
+      if (verif.appliquee) {
+        montants = montantsDevis({
+          ...entreeMontants,
+          deduction: {
+            journeeDevisId: verif.journee.journeeDevisId,
+            montantCents: verif.montantCents,
+            seuilCents: SEUIL_DEDUCTION_CENTS,
+            designation: libelleLigneDeductionJourneeIa(
+              verif.journee.dateJournee ?? "",
+              verif.journee.numero,
+            ),
+          },
+        });
+        // La TVA de la mise en place est mixte : la déduction ne s'applique pas (jamais devinée).
+        if (montants.deductionAppliquee === false) {
+          deduction = { ligne: verif.ligne, appliquee: false, montantCents: 0 };
+        } else if (montants.deductionAppliquee === true) {
+          deduction = { ...deduction, montantCents: verif.montantCents };
+        }
+      }
+    }
+  } catch (err) {
+    if (err instanceof DeductionRefusee) return refuser(`deduction_${err.code}`);
+    throw err;
+  }
 
   // ── 5. Le fait `commande.signee` (inerte tant que l'envoi vers la console est fermé) ──
   const [clientFiche, sigAxionia] = await Promise.all([
@@ -277,6 +343,7 @@ async function preparer(
     choix,
     signatureId: sigClient.id,
     montants,
+    deduction,
     numeroDevis: d.numero,
     eventId,
     choixOffreSha256: empreinteChoix,
