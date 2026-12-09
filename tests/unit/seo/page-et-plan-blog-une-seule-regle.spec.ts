@@ -43,7 +43,7 @@ function correspondAuWhere(row: {
     row.isNews === w.isNews &&
     w.OR.some((c) => {
       if ("qualityScore" in c)
-        return row.qualityScore !== null && row.qualityScore >= c.qualityScore.gte;
+        return row.qualityScore !== null && row.qualityScore >= c.qualityScore.gte; // plagiarismScore non mesuré ici (null)
       if (c.publishedAt === null) return row.publishedAt === null;
       return row.publishedAt !== null && row.publishedAt < c.publishedAt.lt;
     })

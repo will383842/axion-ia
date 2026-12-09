@@ -49,9 +49,12 @@ describe("sitemap blog · filtre de qualité réel", () => {
     expect(where.status).toBe("published");
     expect(where.indexationTier).toBe("tier_1_indexable");
     expect(where.isNews).toBe(false);
-    // Barrière non rétroactive : note ≥ 70, OU article existant (publié avant la date de décision / sans date).
+    // Barrière non rétroactive : note ≥ 70 ET ressemblance < 0,30 (V5-4), OU article existant (publié avant la date de décision / sans date).
     expect(where.OR).toEqual([
-      { qualityScore: { gte: 70 } },
+      {
+        qualityScore: { gte: 70 },
+        OR: [{ plagiarismScore: null }, { plagiarismScore: { lt: 0.3 } }],
+      },
       { publishedAt: null },
       { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
     ]);

@@ -6,8 +6,9 @@
  * DÉCISION (plan-maître point 6, « barrière non rétroactive ») : la barrière de note ne met JAMAIS en noindex un
  * article déjà publié et indexable. Un article publié AVANT `BARRIERE_NOTE_DEPUIS` reste indexable ET est au plan,
  * quelle que soit sa note (nulle ou < 70 comprises) : la règle « page ↔ plan » tient dans ce sens. Seuls les
- * articles publiés À PARTIR de cette date doivent atteindre `BLOG_SITEMAP_MIN_QUALITY_SCORE` ; en dessous, ils sont
- * `noindex, follow` et hors plan jusqu'à ce que leur note les rattrape. Sans date de publication : traité comme
+ * articles publiés À PARTIR de cette date doivent atteindre `BLOG_SITEMAP_MIN_QUALITY_SCORE` ET rester sous
+ * `BARRIERE_RESSEMBLANCE_MAX` (V5-4) ; sinon ils sont `noindex, follow` et hors plan (la note peut les rattraper ;
+ * la ressemblance, mesurée une fois à la génération, ne se rattrape que par une réécriture). Sans date de publication : traité comme
  * existant (jamais de sortie d'index par défaut de donnée).
  *
  * Périmètre : articles de base (`Article`), non « actualité ». Les articles du système de fichiers n'ont pas de
@@ -21,6 +22,13 @@ export const BARRIERE_NOTE_DEPUIS = new Date("2026-12-09T00:00:00.000Z");
 /** Plancher de qualité du plan blog (lot 9, audit 24/10/2026). */
 export const BLOG_SITEMAP_MIN_QUALITY_SCORE = 70;
 
+/**
+ * V5-4 — ressemblance maximale (Jaccard interne mesuré à la génération, `Article.plagiarismScore`, de 0 à 1) :
+ * un NOUVEAU article à 0,30 ou plus d'un contenu existant est `noindex,follow`. Même seuil que la porte de
+ * génération (`PLAGIARISM_THRESHOLD_DEFAULT`). Non mesurée (null / illisible) = jamais de noindex inventé.
+ */
+export const BARRIERE_RESSEMBLANCE_MAX = 0.3;
+
 export type IndexationTierDb =
   "tier_1_indexable" | "tier_2_noindex_follow" | "tier_3_noindex_nofollow";
 
@@ -28,6 +36,8 @@ export interface ArticleIndexabilite {
   readonly indexationTier: IndexationTierDb | null | undefined;
   readonly isNews?: boolean | null | undefined;
   readonly qualityScore: number | null | undefined;
+  /** Ressemblance interne (0-1) ; nombre ou Decimal Prisma. Absente / null / illisible = non mesurée. */
+  readonly plagiarismScore?: number | { toString(): string } | null | undefined;
   /** Date de publication ; absente = article existant (barrière non appliquée). */
   readonly publishedAt?: Date | string | null | undefined;
 }
@@ -37,7 +47,10 @@ export const WHERE_ARTICLE_DANS_LE_PLAN_BLOG = {
   indexationTier: "tier_1_indexable" as const,
   isNews: false as const,
   OR: [
-    { qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE } },
+    {
+      qualityScore: { gte: BLOG_SITEMAP_MIN_QUALITY_SCORE },
+      OR: [{ plagiarismScore: null }, { plagiarismScore: { lt: BARRIERE_RESSEMBLANCE_MAX } }],
+    },
     { publishedAt: null },
     { publishedAt: { lt: BARRIERE_NOTE_DEPUIS } },
   ],
@@ -50,10 +63,18 @@ export function barriereApplicable(publishedAt: Date | string | null | undefined
   return Number.isFinite(t) && t >= BARRIERE_NOTE_DEPUIS.getTime();
 }
 
+/** Ressemblance trop forte ? Non mesurée ou illisible = faux. */
+export function ressemblanceTropForte(score: ArticleIndexabilite["plagiarismScore"]): boolean {
+  if (score === null || score === undefined) return false;
+  const n = typeof score === "number" ? score : Number(score.toString());
+  return Number.isFinite(n) && n >= BARRIERE_RESSEMBLANCE_MAX;
+}
+
 /** Un article de base est-il dans `sitemap-blog.xml` (hors filtre « étude de cas ») ? */
 export function articleDansLePlanBlog(a: ArticleIndexabilite): boolean {
   if (a.indexationTier !== "tier_1_indexable" || a.isNews === true) return false;
   if (!barriereApplicable(a.publishedAt)) return true;
+  if (ressemblanceTropForte(a.plagiarismScore)) return false;
   return typeof a.qualityScore === "number" && a.qualityScore >= BLOG_SITEMAP_MIN_QUALITY_SCORE;
 }
 
