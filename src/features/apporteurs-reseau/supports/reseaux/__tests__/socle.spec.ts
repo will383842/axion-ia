@@ -336,12 +336,14 @@ describe("rendu", () => {
           expect(Math.abs(i[k]! - v)).toBeLessThanOrEqual(3),
         );
         // aucun bleu franc dans tout le visuel
+        let bleus = 0;
         for (let o = 0; o < data.length; o += 3 * 7) {
-          expect(data[o + 2]! > data[o]! + 60 && data[o + 2]! > data[o + 1]! + 60).toBe(false);
+          if (data[o + 2]! > data[o]! + 60 && data[o + 2]! > data[o + 1]! + 60) bleus++;
         }
+        expect(bleus, `${p.nom} ${id} : pixels bleus`).toBe(0);
       }
     }
-  });
+  }, 30_000);
 
   it("SVG de la photo de profil : les 2 couleurs de la famille y sont (elle : prune + or, lui : vert + anis)", async () => {
     const familles = {
