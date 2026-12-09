@@ -6,6 +6,7 @@ import { AdminPageShell } from "@/components/admin/ui/AdminPageShell";
 import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { AccesRefuse } from "@/components/admin/ui/AccesRefuse";
 import { CollaborateurForm } from "@/components/admin/collaborateurs/CollaborateurForm";
+import { categoriesEquipeValides } from "@/server/equipe/types/categories-ouvertes";
 import { chargerTextesConsole } from "@/components/admin/collaborateurs/textes-de-la-page-donnees";
 import { lireSimilarites } from "@/server/equipe/textes/similarites";
 import { ficheInitiale } from "@/components/admin/collaborateurs/fiche-initiale";
@@ -85,7 +86,12 @@ export default async function CollaborateurPage({
           {controle}
         </p>
       ) : null}
-      <CollaborateurForm key={initial.version} initial={initial} textes={textes} />
+      <CollaborateurForm
+        key={initial.version}
+        initial={initial}
+        textes={textes}
+        categories={await categoriesEquipeValides()}
+      />
       <InformationDemandes
         memberId={m.id}
         locale={locale}

@@ -79,14 +79,14 @@ function rendre(m: MembrePublic, anneeArrivee?: number) {
 }
 
 const TITRES_RELATION = [
-  "Comment se passe le premier échange",
-  "1. Vous écrivez à Axion-IA.com",
-  "2. Axion-IA.com vous répond",
-  "3. Axion-IA.com réalise l'accompagnement",
+  "Comment se passe la mise en relation",
+  "1. Vous écrivez à Camille depuis cette page",
+  "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio",
+  "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail",
 ];
 
 describe("GAB-4b : sections de la personne (2)", () => {
-  it("camille-v2 : titres exacts, ordre de SECTIONS_PAGE (pourquoi, zone, région, terrain, mise en relation)", () => {
+  it("camille-v2 : titres exacts, ordre de la maquette v4 (mise en relation, qui est, zone, terrain, pourquoi)", () => {
     const r = rendre(
       membre(CAMILLE_V2, {
         region_aime: "Les Monts du Lyonnais, le dimanche.\n\nEt le marché de la Croix-Rousse.",
@@ -97,17 +97,51 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(r.h2).toEqual(
       expect.arrayContaining([
         "Pourquoi Camille a choisi de travailler avec Axion-IA.com",
-        "Ce que Camille aime dans sa région",
         "Ce que Camille entend sur le terrain",
-        "Comment se passe le premier échange",
+        TITRES_RELATION[0],
       ]),
     );
+    // « Ce que Camille aime dans sa région » n'a plus de section : le texte est dans « Qui est Camille ? ».
+    expect(r.h2).not.toContain("Ce que Camille aime dans sa région");
+    expect(r.c.querySelector("#presentation")?.textContent).toContain("Monts du Lyonnais");
     const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
     const suite = ordre.filter((i) =>
-      ["pourquoi-axion", "zone", "region-aime", "terrain", "mise-en-relation"].includes(i),
+      [
+        "mise-en-relation",
+        "presentation",
+        "parcours",
+        "secteurs",
+        "zone",
+        "terrain",
+        "pourquoi-axion",
+      ].includes(i),
     );
-    expect(suite).toEqual(["pourquoi-axion", "zone", "region-aime", "terrain", "mise-en-relation"]);
+    expect(suite).toEqual([
+      "mise-en-relation",
+      "presentation",
+      "parcours",
+      "secteurs",
+      "zone",
+      "terrain",
+      "pourquoi-axion",
+    ]);
     expect(r.h3).toEqual(expect.arrayContaining(TITRES_RELATION.slice(1)));
+  });
+
+  it("pourquoi_axion : un texte d'une ligne devient jusqu'à trois cartes de couleurs différentes", () => {
+    const r = rendre(
+      membre(CAMILLE_V2, {
+        pourquoi_axion:
+          "On commence par mesurer. Le travail est fait, pas seulement expliqué. Une start-up française qui parle simplement.",
+      }),
+    );
+    const cartes = Array.from(r.c.querySelectorAll("#pourquoi-axion li.rs"));
+    expect(cartes.map((c) => c.className.match(/\br[123]\b/)?.[0])).toEqual(["r1", "r2", "r3"]);
+    expect(cartes.map((c) => c.textContent)).toEqual([
+      "On commence par mesurer.",
+      "Le travail est fait, pas seulement expliqué.",
+      "Une start-up française qui parle simplement.",
+    ]);
   });
 
   it("pourquoi_axion : un seul texte en paragraphes, sans H3", () => {
@@ -119,10 +153,12 @@ describe("GAB-4b : sections de la personne (2)", () => {
     expect(s.querySelectorAll("p[data-origine='personne']")).toHaveLength(2);
   });
 
-  it("region_aime vide : H2 absent", () => {
-    const r = rendre(membre(CAMILLE_V2, { region_aime: "" }));
-    expect(r.h2.some((t) => t.startsWith("Ce que Camille aime"))).toBe(false);
-    expect(r.c.querySelector("#region-aime")).toBeNull();
+  it("region_aime vide : aucun texte de région dans « Qui est Camille ? »", () => {
+    const r = rendre(membre(CAMILLE_V2, { region_aime: "Les Monts du Lyonnais." }));
+    expect(r.c.querySelector("#presentation")?.textContent).toContain("Monts du Lyonnais");
+    const sans = rendre(membre(CAMILLE_V2, { region_aime: "" }));
+    expect(sans.c.querySelector("#presentation")?.textContent).not.toContain("Monts du Lyonnais");
+    expect(sans.c.querySelector("#region-aime")).toBeNull();
   });
 
   it("trois terrain_* vides : H2 absent", () => {
@@ -148,11 +184,15 @@ describe("GAB-4b : sections de la personne (2)", () => {
   it("mise en relation : trois étapes fixes, aucun délai, aucun mot interdit", () => {
     const r = rendre(membre(THOMAS_V2));
     const t = r.c.textContent ?? "";
+    expect(t).toContain("Votre message arrive à Thomas et à Axion-IA.com.");
+    expect(t).toContain("Ou réservez-la directement, si vous préférez.");
+    expect(t).toContain("Thomas reste un visage connu, près de chez vous.");
     expect(t).toContain(
-      "Depuis cette page, avec le bouton « Écrire à Axion-IA.com », ou en réservant un appel.",
+      "Thomas vous met en relation ; Axion-IA.com fait la proposition et réalise l'accompagnement.",
     );
-    expect(t).toContain("Axion-IA.com prend contact avec vous et organise un premier échange.");
-    expect(t).toContain("L'offre et le travail sont ceux d'Axion-IA.com.");
+    // La section vient juste après les chiffres, avant « Qui est Thomas ? ».
+    const ordre = Array.from(r.c.querySelectorAll("section[id]")).map((s) => s.id);
+    expect(ordre.indexOf("mise-en-relation")).toBeLessThan(ordre.indexOf("presentation"));
     for (const mot of ["recommande", "informé", "transmis", "sous 24"]) {
       expect(t).not.toContain(mot);
     }

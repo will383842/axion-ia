@@ -110,9 +110,15 @@ describe("demanderPrecisionsAction", () => {
     expect(m.precisions).not.toHaveBeenCalled();
   });
 
+  it("le retour nomme la fiche concernée (le message ne s'affiche que sur sa carte)", async () => {
+    expect(await cible({ motifs: [] })).toContain(`&fiche=${ID}`);
+  });
+
   it("(b) motif inconnu, ou aucun motif → refus, rien n'est écrit", async () => {
-    expect(await cible({ motifs: ["presentation", "invente"] })).toBe(`${ECRAN}?precisions=erreur`);
-    expect(await cible({ motifs: [] })).toBe(`${ECRAN}?precisions=erreur`);
+    expect(await cible({ motifs: ["presentation", "invente"] })).toBe(
+      `${ECRAN}?precisions=erreur&fiche=${ID}`,
+    );
+    expect(await cible({ motifs: [] })).toBe(`${ECRAN}?precisions=erreur&fiche=${ID}`);
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.precisions).not.toHaveBeenCalled();
   });
@@ -133,14 +139,14 @@ describe("demanderPrecisionsAction", () => {
 
   it("(b ter) une note de plus de 1 000 caractères est refusée", async () => {
     expect(await cible({ motifs: ["autre"], note: "x".repeat(1001) })).toBe(
-      `${ECRAN}?precisions=erreur`,
+      `${ECRAN}?precisions=erreur&fiche=${ID}`,
     );
     expect(m.precisions).not.toHaveBeenCalled();
   });
 
   it("(c) précisions + photo à refaire → UN seul e-mail (#4 avec photoMotif), aucun #3", async () => {
     const r = await cible({ motifs: ["presentation", "lieu"], note: "Merci !", photo: "nette" });
-    expect(r).toBe(`${ECRAN}?precisions=ok`);
+    expect(r).toBe(`${ECRAN}?precisions=ok&fiche=${ID}`);
     expect(m.photo).not.toHaveBeenCalled();
     expect(m.precisions).toHaveBeenCalledTimes(1);
     const e = m.precisions.mock.calls[0]![0];
@@ -163,7 +169,7 @@ describe("demanderPrecisionsAction", () => {
   it("(d) #3 déjà parti aujourd'hui → #4 retardé (délai > 0), l'écran le dit", async () => {
     m.log.findFirst.mockResolvedValue({ id: "log-1" });
     const r = await cible({ motifs: ["secteurs"] });
-    expect(r).toBe(`${ECRAN}?precisions=demain`);
+    expect(r).toBe(`${ECRAN}?precisions=demain&fiche=${ID}`);
     expect(m.log.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({

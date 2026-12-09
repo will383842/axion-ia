@@ -69,7 +69,7 @@ describe("EnteteQuestion", () => {
       </SectionFiche>,
     ).container.querySelector("section");
     expect(t?.getAttribute("data-fond")).toBe("terracotta");
-    expect(t?.className).toContain("bg-terracotta-deep");
+    expect(t?.className).toContain("grad");
   });
 });
 
@@ -161,16 +161,7 @@ describe("GrilleEnBref", () => {
 describe("héros", () => {
   it("un seul h1, phrase data-answer + speakable, portrait prioritaire, aucun bleu", () => {
     const { fiche, contenu } = williams();
-    const { container } = render(
-      <HeroCollaborateur
-        fiche={fiche}
-        contenu={contenu}
-        chiffres={[
-          { valeur: "30+", libelle: "ans" },
-          { valeur: "2023", libelle: "depuis" },
-        ]}
-      />,
-    );
+    const { container } = render(<HeroCollaborateur fiche={fiche} contenu={contenu} />);
     expect(container.querySelectorAll("h1")).toHaveLength(1);
     const p = container.querySelector("p[data-answer]");
     expect(p?.classList.contains("speakable")).toBe(true);
@@ -179,7 +170,7 @@ describe("héros", () => {
     if (img) expect(img.getAttribute("data-priority")).toBe("true");
     expect(container.querySelector("figure img, figure svg")).not.toBeNull();
     expect(container.querySelector("header")?.getAttribute("data-fond")).toBe("fonce");
-    expect(container.querySelector("ul[aria-label='Chiffres clés']")).not.toBeNull();
+    // Les chiffres clés suivent le bandeau défilant (PreuvesFiche), plus le héros.
     expect(container.innerHTML).not.toMatch(INTERDITS);
     expect(container.querySelector("time")?.getAttribute("datetime")).toBe(contenu.dateMiseAJour);
   });

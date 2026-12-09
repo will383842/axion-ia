@@ -126,11 +126,20 @@ describe("lireEtatAmelioration", () => {
 
   it("la dernière ligne de nature amélioration", async () => {
     const le = new Date("2026-12-06T10:00:00Z");
-    m.findFirst.mockResolvedValue({ etat: "repli", motif: "file_absente", creeLe: le });
+    const fin = new Date("2026-12-06T10:01:00Z");
+    m.findFirst.mockResolvedValue({
+      etat: "repli",
+      motif: "file_absente",
+      creeLe: le,
+      termineLe: fin,
+      constats: { presentation: ["vide"], zone: ["sens_change"] },
+    });
     expect(await lireEtatAmelioration("m1")).toEqual({
       etat: "repli",
       motif: "file_absente",
       demandeLe: le,
+      termineLe: fin,
+      sectionsGardees: 2,
     });
     const arg = m.findFirst.mock.calls[0]![0];
     expect(arg.where).toEqual({ memberId: "m1", nature: "amelioration" });

@@ -94,8 +94,8 @@ export function AcceptationAvenant({
           Votre acceptation est bien reçue
         </h2>
         <p className="text-fg-soft mt-3 text-[18px] leading-relaxed">
-          Merci. La version 2.8 s&apos;appliquera à partir de la date d&apos;effet qu&apos;Axion-IA
-          vous indiquera par e-mail.
+          Merci. La version 2.8 s&apos;appliquera à partir de la date d&apos;effet
+          qu&apos;Axion-IA.com vous indiquera par e-mail.
         </p>
       </section>
     );

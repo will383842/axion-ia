@@ -26,6 +26,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
 vi.mock("@/features/apporteurs-reseau/interrupteur-ma-page-v2", () => ({
