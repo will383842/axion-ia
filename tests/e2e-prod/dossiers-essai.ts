@@ -1,4 +1,4 @@
-// DOSSIERS D'ESSAI fournis par le pilote (créés par scripts/e2e-prod/creer-dossiers-essai.ts, marqués ESSAI).
+// DOSSIERS D'ESSAI fournis par le pilote (créés par scripts/e2e-prod/marquer-dossiers-essai.ts, marqués ESSAI).
 // Variables, pour N = 1 à 9 :
 //   ESSAI_<N>_LIEN   lien de l'espace (https://axion-ia.com/apporteur/dossier/<id>/<jeton>), SANS « /ma-page »
 //   ESSAI_<N>_SLUG   adresse publique de la page une fois publiée (ex. camille-essai), facultatif
