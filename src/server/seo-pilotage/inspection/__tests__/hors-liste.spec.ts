@@ -275,6 +275,14 @@ describe("choix des adresses", () => {
       ),
     ).toHaveLength(400);
   });
+
+  it("deux adresses de même chemin (http:// et https://) : une seule par lot, pour ne pas alterner dans le même historique", () => {
+    const a = cand(1, { adresse: "http://axion-ia.com/en/x", chemin: "/en/x" });
+    const b = cand(2, { adresse: "https://axion-ia.com/en/x", chemin: "/en/x" });
+    const choisies = choisirHorsListe([a, b, cand(3)], MAINTENANT, 400);
+    expect(choisies.filter((c) => c.chemin === "/en/x")).toHaveLength(1);
+    expect(choisies).toHaveLength(2);
+  });
 });
 
 describe("passage", () => {
@@ -392,6 +400,21 @@ describe("passage", () => {
     await tacheInspectionHorsListe(d);
     expect(d.attendre).toHaveBeenCalledTimes(2);
     expect(d.attendre).toHaveBeenCalledWith(200);
+  });
+
+  it("recopie dans l'inventaire en erreur ⇒ comptée dans « inventaireEchecs » (le journal le dit)", async () => {
+    const p = prismaFactice([]);
+    p.definir([cand(1), cand(2)]);
+    p.update.mockRejectedValue(new Error("connexion perdue"));
+    const bilan = await tacheInspectionHorsListe(deps(p));
+    expect(bilan).toMatchObject({ issue: "fait", inspectees: 2, inventaireEchecs: 2 });
+  });
+
+  it("recopie réussie ⇒ inventaireEchecs vaut 0", async () => {
+    const p = prismaFactice([]);
+    p.definir([cand(1)]);
+    const bilan = await tacheInspectionHorsListe(deps(p));
+    expect(bilan).toMatchObject({ issue: "fait", inventaireEchecs: 0 });
   });
 
   it("table de l'inventaire disparue en cours de route ⇒ saute proprement", async () => {

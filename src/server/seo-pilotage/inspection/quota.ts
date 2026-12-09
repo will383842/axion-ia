@@ -72,6 +72,9 @@ export async function reserverInspections(
 ): Promise<number> {
   const demande = Math.floor(n);
   if (!(demande > 0)) return 0;
+  // Exploitation : allumer `SEO_INSPECTION_HORS_LISTE_ENABLED` de préférence AVANT 07 h 00 (Paris). Allumé en
+  // cours de journée après que la rotation a pris 1 400, le hors liste prend 400 et la console manuelle tombe à 0
+  // (le total reste ≤ 2 000).
   return magasin.reserver(
     cleQuota(jourPacifique(maintenant)),
     usage,

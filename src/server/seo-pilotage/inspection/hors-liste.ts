@@ -96,12 +96,12 @@ export function choisirHorsListe(
 ): CandidatHorsListe[] {
   const limite = Math.floor(taille);
   if (!(limite > 0)) return [];
-  const suivies = candidats.filter((c) => !c.siteRouteId);
+  const nonSuivies = candidats.filter((c) => !c.siteRouteId);
   const depuisVu = maintenant.getTime() - VU_RECENT_JOURS * JOUR_MS;
   const palier1: CandidatHorsListe[] = [];
   const palier2: CandidatHorsListe[] = [];
   const palier3: CandidatHorsListe[] = [];
-  for (const c of suivies) {
+  for (const c of nonSuivies) {
     if (c.etatAttendu === "a_classer" && c.inspecteLe === null) palier1.push(c);
     else if (c.vuGscPerfLe !== null && c.vuGscPerfLe.getTime() >= depuisVu) palier2.push(c);
     else palier3.push(c);
@@ -113,8 +113,11 @@ export function choisirHorsListe(
   const depuisConforme = maintenant.getTime() - CONFORME_RECENT_JOURS * JOUR_MS;
   const conformesParFamille = new Map<string, number>();
   const sortie: CandidatHorsListe[] = [];
+  // GscInspection est indexée par chemin : une seule adresse par chemin et par lot.
+  const cheminsPris = new Set<string>();
   for (const c of ordre) {
     if (sortie.length >= limite) break;
+    if (cheminsPris.has(c.chemin)) continue;
     const dejaBonne =
       c.inspecteLe !== null &&
       c.inspecteLe.getTime() >= depuisConforme &&
@@ -124,6 +127,7 @@ export function choisirHorsListe(
       if (n >= plafondConforme) continue;
       conformesParFamille.set(c.famille, n + 1);
     }
+    cheminsPris.add(c.chemin);
     sortie.push(c);
   }
   return sortie;
@@ -146,6 +150,8 @@ export type IssueHorsListe =
       readonly ecrites: number;
       readonly inchangees: number;
       readonly echecs: number;
+      /** Recopies dans l'inventaire en erreur (l'inspection, elle, a réussi). */
+      readonly inventaireEchecs: number;
       readonly arret: ArretRotation;
     };
 
@@ -154,7 +160,7 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
   if (!inspectionHorsListeActive(env)) return { issue: "saute", motif: "eteint" };
   if (buildStub(env)) return { issue: "saute", motif: "build_stub" };
   const maintenant = deps.maintenant ?? (() => new Date());
-  const bilan = { inspectees: 0, ecrites: 0, inchangees: 0, echecs: 0 };
+  const bilan = { inspectees: 0, ecrites: 0, inchangees: 0, echecs: 0, inventaireEchecs: 0 };
   const fin = (arret: ArretRotation): IssueHorsListe => ({ issue: "fait", ...bilan, arret });
 
   try {
@@ -173,6 +179,10 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
       }),
       // Les variantes http:// et www. d'une page suivie ont le MÊME chemin : les inspecter écrirait leur
       // verdict (« redirection ») dans l'historique de la vraie page. On les laisse à la rotation.
+      // ÉCART ASSUMÉ AU PLAN K4 : la famille « http_www » (redirection) n'est donc presque jamais
+      // inspectée ici ; la console K6 ne doit pas laisser croire le contraire. Pour la même cause
+      // (GscInspection est indexée par chemin, pas par adresse), deux adresses hors liste de même
+      // chemin partageraient un historique : on ne les écrit qu'une fois la table portera l'adresse.
       deps.prisma.seoUrlConnue.findMany({
         where: { siteRouteId: { not: null } },
         select: { chemin: true },
@@ -232,6 +242,7 @@ export async function tacheInspectionHorsListe(deps: DepsHorsListe): Promise<Iss
         quand,
       );
       if (statut === "table_absente") return { issue: "saute", motif: "table_absente" };
+      if (statut === "erreur") bilan.inventaireEchecs++;
       bilan.inspectees++;
     }
     return fin("fini");

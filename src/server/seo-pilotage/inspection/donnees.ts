@@ -221,6 +221,9 @@ export function accesLignes(
     ecrireLigne: async (l: LigneInspection) => {
       await prisma.gscInspection.create({ data: donneesLigneInspection(l) });
       // K4 : le motif est aussi recopié dans l'inventaire (best-effort : table absente ⇒ ignoré).
+      // ⚠️ Pour une page suivie, la recopie n'a lieu que quand une ligne est ÉCRITE (un champ a changé) :
+      // `SeoUrlConnue.inspecteLe` n'avance pas quand rien ne change. K6 ne doit PAS le lire comme « dernière
+      // inspection » des pages suivies (c'est `GscInspection` qui le dit).
       const norm = normaliserAdresse(`${URL_SITE}${l.chemin}`);
       if (norm) {
         await recopierDansInventaire(
