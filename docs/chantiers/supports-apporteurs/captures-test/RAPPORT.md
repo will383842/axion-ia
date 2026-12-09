@@ -21,3 +21,7 @@ Rendu statique de la vraie page (`supports/page.tsx`, interrupteur `APPORTEUR_SU
 - `_vues/VueSupports.tsx:186,191,195,205,238,249,264,265,276` : 16 px ; `:187,228,253` : 15 px.
 - Aperçu de la carte de visite : textes de 7 à 13 px à 320 px (aperçu réduit d'une carte imprimée, probablement voulu).
 - Seules 2 fiches du catalogue sont `valideeParWill: true` (`catalogue.ts:46,60`) : S02 à S17 restent masquées tant que Will ne les valide pas.
+
+## Note de CI (PR de preuve)
+
+Ouvrir la PR en brouillon puis la passer en « prête » dans la même minute lance deux runs sur le même commit : celui de l'ouverture rejoue `draft: true` et fait échouer les deux verdicts à l'étape « Refus en brouillon ». Un commit ultérieur relance un run propre.
