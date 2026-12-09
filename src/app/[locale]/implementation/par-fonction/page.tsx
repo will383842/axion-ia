@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description:
       locale === "fr"
         ? "Service client, ventes, marketing, administratif, RH, pilotage. Voici ce que l’IA peut faire à votre place, fonction par fonction. Sur devis écrit."
-        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, fixed price, no subscription.",
+        : "AI automation by business function: customer service, sales & prospecting, marketing, operations, finance, HR… What we install for you, on a written quote: a set-up, then a monthly price.",
     alternates: {
       fr: "/implementation/par-fonction",
       en: "/implementation/by-function",
@@ -101,7 +101,7 @@ export default async function ImplementationByFunctionPage({ params }: Props) {
         description={
           isFr
             ? "Chaque fonction de l’entreprise a ses tâches qui se répètent. Cette page présente, fonction par fonction, ce que nous installons avec l’IA : service client, ventes et prospection, marketing, administratif, ressources humaines, pilotage des données, métiers de production, communication interne. Choisissez la vôtre, ou décrivez-nous votre besoin : nous vous orientons."
-            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you — fixed price, no subscription."
+            : "You think in terms of business functions (customer service, sales, marketing, operations…)? Here is, function by function, what we install for you, on a written quote: a set-up, then a monthly price."
         }
       />
 

@@ -122,7 +122,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-delai`,
           question: "Combien de temps pour implémenter l'IA dans cette fonction ?",
           answer:
-            "De 2 semaines (automatisation simple via no-code) à 8 semaines (agent sur mesure intégré dans votre SI). Devis ferme à partir de 24-48 h selon la complexité du projet.",
+            "Des délais rapides : de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Délai précisé au devis.",
         },
         {
           id: `q-${slug}-prerequis`,
@@ -142,7 +142,7 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
           id: `q-${slug}-delay`,
           question: "How long to implement AI in this function?",
           answer:
-            "From 2 weeks (simple no-code automation) to 8 weeks (custom agent integrated into your IT systems). The first measurable result is visible from week 1 for quick-wins. Firm quote from 24-48 h depending on project complexity.",
+            "Fast lead times: from a few days for a simple project to several months for a complex integration. The lead time is stated in the quote.",
         },
         {
           id: `q-${slug}-prerequisites`,
@@ -230,14 +230,14 @@ export default async function AutomatisationCategoryPage({ params }: Props) {
       <JsonLd data={faqJsonLd} scriptId={`jsonld-par-fonction-${slug}-faq`} />
 
       <CtaBlock
-        eyebrow={isFr ? "Forfait fixe · sans abonnement" : "Fixed fee · no subscription"}
-        title={isFr ? "Vous payez une fois." : "You pay"}
-        titleEm={isFr ? "C'est à vous." : "once."}
-        titleTail={isFr ? "" : " It's yours."}
+        eyebrow={isFr ? "Sur devis écrit" : "Written quote"}
+        title={isFr ? "Une mise en service," : "A set-up,"}
+        titleEm={isFr ? "puis un prix par mois." : "then a monthly price."}
+        titleTail=""
         description={
           isFr
-            ? "Devis ferme avant de démarrer. Livraison entre 2 et 6 semaines selon la complexité. Formation incluse. Pas de maintenance mensuelle imposée."
-            : "Firm quote before kick-off. Delivery in 2 to 6 weeks depending on complexity. Training included. No imposed monthly maintenance."
+            ? "Devis écrit avant de démarrer, délai précisé au devis. Une mise en service pour installer l'outil chez vous, puis un prix par mois pour qu'il tourne et reste à jour."
+            : "Written quote before kick-off, lead time stated in the quote. A set-up to install the tool at your place, then a monthly price to keep it running and up to date."
         }
         cta={
           <Cta href="/contact" size="lg">

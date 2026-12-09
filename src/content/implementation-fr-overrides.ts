@@ -100,7 +100,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "ia-custom-propriete",
         question: "Sommes-nous propriétaires du code et des modèles produits ?",
         answer:
-          "Oui. Le code custom, les pipelines et les modèles fine-tunés vous sont livrés, sans abonnement imposé ni dépendance à une plateforme propriétaire. Vous pouvez exploiter et faire évoluer la solution en interne, ou nous confier le run.",
+          "Les droits sur le code custom, les pipelines et les modèles fine-tunés sont écrits dans votre devis, en clair, avant que vous signiez. Nous évitons toute dépendance à une plateforme propriétaire ; vos données restent à vous.",
       },
       {
         id: "ia-custom-mlops",
@@ -112,7 +112,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "ia-custom-delai",
         question: "Combien de temps pour mettre en production une IA sur-mesure ?",
         answer:
-          "Comptez généralement 8 à 16 semaines indicatives entre le cadrage et la mise en production, selon la complexité du SI et la qualité des données disponibles. Un premier périmètre restreint peut être livré plus tôt, puis étendu par itérations.",
+          "Des délais rapides : de quelques jours pour un projet simple à plusieurs mois pour une intégration complexe. Délai précisé au devis. Un premier périmètre restreint peut être livré plus tôt, puis étendu par itérations.",
       },
     ],
     maturityIntro:
@@ -347,7 +347,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "livraison",
         question: "À qui appartient la logique d'orchestration à la fin ?",
         answer:
-          "À vous. Le workflow — enchaînements, règles conditionnelles, seuils et connecteurs — est livré sous forme de code que vous possédez, avec sa documentation, sans abonnement imposé pour le faire tourner. Une fenêtre de support accompagne la prise en main, puis vous restez libre de faire évoluer les flux en interne.",
+          "Cela est écrit dans votre devis, avant que vous signiez. Le workflow — enchaînements, règles conditionnelles, seuils et connecteurs — est livré avec sa documentation. Une fenêtre de support accompagne la prise en main.",
       },
     ],
     maturityIntro:
@@ -584,7 +584,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "crm-erp-delai",
         question: "Combien de temps avant de voir le premier cas en production ?",
         answer:
-          "Pour un premier cas ciblé (par exemple le scoring de leads ou l'enrichissement de fiches), comptez une fourchette indicative de 4 à 8 semaines selon l'état de votre instance et l'accès aux API. Les cas suivants s'ajoutent ensuite plus rapidement sur la même connexion.",
+          "Pour un premier cas ciblé (par exemple le scoring de leads ou l'enrichissement de fiches), le délai est précisé au devis, selon l'état de votre instance et l'accès aux API. Les cas suivants s'ajoutent ensuite plus rapidement sur la même connexion.",
       },
     ],
     maturityIntro:
@@ -935,7 +935,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "faq-6",
         question: "Combien de connecteurs peut-on raccorder, et dans quel ordre ?",
         answer:
-          "On commence par un ou deux connecteurs à fort usage pour valider la mécanique, puis on étend au reste de votre stack. Un premier connecteur en production prend souvent 3 à 6 semaines selon la complexité de l'API ciblée ; ces fourchettes sont indicatives.",
+          "On commence par un ou deux connecteurs à fort usage pour valider la mécanique, puis on étend au reste de votre stack. Le délai d'un premier connecteur en production est précisé au devis, selon la complexité de l'API ciblée.",
       },
     ],
     maturityIntro:
@@ -967,7 +967,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
     benefits: [
       {
         title: "Démarrage rapide",
-        description: "On part de l'existant. Pas de refonte, résultats en semaines.",
+        description: "On part de l'existant. Pas de refonte, des délais rapides.",
       },
       {
         title: "Greffe propre",
@@ -1046,7 +1046,7 @@ export const IMPL_FR_OVERRIDES: Record<ImplementationSlug, ImplementationFrOverr
         id: "no-code-cost",
         question: "Combien coûte ce type de greffe IA ?",
         answer:
-          "À titre indicatif, brancher l'IA sur des scénarios no-code existants se chiffre sur quelques semaines, selon le nombre de flows et leur complexité. Nous donnons une fourchette précise après l'audit de votre stack.",
+          "À titre indicatif, brancher l'IA sur des scénarios no-code existants se chiffre au devis, selon le nombre de flows et leur complexité : le délai est précisé après l'audit de votre stack.",
       },
       {
         id: "no-code-data",
