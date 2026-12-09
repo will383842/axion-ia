@@ -19,7 +19,13 @@ async function main(): Promise<void> {
     lister: async () => {
       const rows = await prisma.jobOffer.findMany({
         where: { status: "published", filledAt: null },
-        select: { slug: true, status: true, filledAt: true, indexationTier: true, validThrough: true },
+        select: {
+          slug: true,
+          status: true,
+          filledAt: true,
+          indexationTier: true,
+          validThrough: true,
+        },
       });
       return rows
         .filter((o) => isJobOfferIndexable(o))
