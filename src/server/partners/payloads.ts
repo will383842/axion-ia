@@ -408,6 +408,33 @@ export function codesDesOffresDuDevis(lignes: unknown): string[] {
   return codes;
 }
 
+/**
+ * Type de la ligne négative de déduction de la Journée IA (CGV art. 47.7). Même valeur que
+ * `TYPE_LIGNE_DEDUCTION` (`src/server/qualiopi/devis/deduction-journee-ia/regle.ts`), recopiée ici
+ * parce que ce module ne doit pas importer le domaine Qualiopi (`qualiopi:isolation-check`) : un test
+ * verrouille l'égalité des deux.
+ */
+export const TYPE_LIGNE_DEDUCTION_JOURNEE_IA = "deduction_journee_ia";
+
+/**
+ * La ligne de déduction ne part JAMAIS dans `devis.signe.lignes` : le contrat v3 fixe
+ * `lignes[].montantHtCents` à un entier >= 0, une ligne négative ferait refuser tout l'événement à
+ * la frontière. Les lignes portées sont donc celles de la mise en place, AVANT déduction ;
+ * `montantTotalHtCents` reste le total du devis, APRÈS déduction. La commission des offres à
+ * pourcentage de ces lignes n'est pas réduite par la déduction : question ouverte, à trancher avec
+ * Axion Partners (contrat v4) avant l'allumage.
+ */
+function sansLigneDeDeduction(lignes: readonly unknown[]): unknown[] {
+  return lignes.filter(
+    (l) =>
+      !(
+        typeof l === "object" &&
+        l !== null &&
+        (l as Record<string, unknown>)["type"] === TYPE_LIGNE_DEDUCTION_JOURNEE_IA
+      ),
+  );
+}
+
 function ligneDevis(
   brute: unknown,
   index: number,
@@ -533,7 +560,7 @@ export function payloadDevisSigne({
     activite,
     montantTotalHtCents: devis.montantTotalHtCents,
     signeLe,
-    lignes: devis.lignes.map((brute, i) =>
+    lignes: sansLigneDeDeduction(devis.lignes).map((brute, i) =>
       ligneDevis(brute, i, activite, prixPublics, dureesOffres),
     ),
   });
