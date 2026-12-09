@@ -16,7 +16,6 @@ import { FACEBOOK } from "../facebook";
 import { kitDe } from "../catalogue-reseaux";
 import { rendreVisuel, viderCacheRendu } from "../rendu/rendu";
 import { garderVocabulaire } from "../textes/vocabulaire";
-import { jetonsFiche } from "@/lib/equipe/palette";
 import { specVisuel } from "../zones";
 import { CAMILLE, JULIEN, PERSONNES } from "./__fixtures__/personnes";
 
@@ -130,22 +129,51 @@ describe("Facebook : rendu", () => {
     },
   );
 
-  it("palette : prune pour Camille, vert pour Julien (fond mocha), aucun logo recoloré, aucun bleu", async () => {
+  it("palette : les 2 couleurs de la famille (prune + or / vert + anis), fond teinté, aucun bleu", async () => {
+    const familles = {
+      [CAMILLE.slug]: { famille: ["#8c1d5e", "#e5a419"], fond: "#fff3e6", autre: "#1c5b38" },
+      [JULIEN.slug]: { famille: ["#1c5b38", "#bcc93c"], fond: "#f7f9ee", autre: "#8c1d5e" },
+    } as const;
     for (const p of [CAMILLE, JULIEN]) {
-      const j = jetonsFiche(p.palette);
+      for (const id of ["banniere-ordinateur", "banniere-telephone"]) {
+        const f = await rendreVisuel(p, "facebook", id);
+        const { data, info } = await sharp(f!.octets)
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const px = (x: number, y: number) =>
+          [0, 1, 2].map((k) => data[(y * info.width + x) * 3 + k]!);
+        const compte = (hex: string) => {
+          const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+          let n = 0;
+          for (let i = 0; i < data.length; i += 3)
+            if (
+              Math.abs(data[i]! - r!) <= 4 &&
+              Math.abs(data[i + 1]! - g!) <= 4 &&
+              Math.abs(data[i + 2]! - b!) <= 4
+            )
+              n++;
+          return n;
+        };
+        const e = familles[p.slug]!;
+        for (const c of e.famille) expect(compte(c), `${p.nom} ${id} ${c}`).toBeGreaterThan(500);
+        expect(compte(e.autre)).toBe(0);
+        // fond teinté de la famille (crème abricot pour elle, crème de lin pour lui) dans le coin haut gauche
+        const fond = [1, 3, 5].map((i) => parseInt(e.fond.slice(i, i + 2), 16));
+        const [r, g, b] = px(8, 8);
+        expect(Math.max(...[r!, g!, b!].map((v, k) => Math.abs(v - fond[k]!)))).toBeLessThanOrEqual(
+          3,
+        );
+      }
+    }
+    for (const p of [CAMILLE, JULIEN]) {
       const f = await rendreVisuel(p, "facebook", "banniere-ordinateur");
       const { data, info } = await sharp(f!.octets)
         .removeAlpha()
         .raw()
         .toBuffer({ resolveWithObject: true });
-      // pixel de fond, hors halo et hors texte : fond-fort
       const px = (x: number, y: number) =>
         [0, 1, 2].map((k) => data[(y * info.width + x) * 3 + k]!);
-      const fond = j["fond-fort"].replace("#", "");
-      const attendu = [0, 2, 4].map((i) => parseInt(fond.slice(i, i + 2), 16));
-      const [r, g, b] = px(700, 610);
-      const ecart = [r, g, b].map((v, k) => Math.abs(v! - attendu[k]!));
-      expect(Math.max(...ecart)).toBeLessThanOrEqual(3);
       // aucun pixel bleu (teinte 170° à 260°) sur un échantillon
       for (let y = 0; y < info.height; y += 7)
         for (let x = 0; x < info.width; x += 7) {
