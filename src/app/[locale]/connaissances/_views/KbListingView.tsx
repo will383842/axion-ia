@@ -38,15 +38,13 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { Link } from "@/i18n/navigation";
 import { SITE_URL, buildProductMetadata, buildCollectionPageJsonLd } from "@/lib/seo";
+import { kbFilItems, kbPagePath } from "./fil-kb";
 import { countPublicKbEntries, fetchPublicKbList } from "@/lib/knowledge/public-fetch";
 
 /** Fiches par page. Inchangé : c'est ce que la page 1 montrait déjà. */
 export const KB_PAR_PAGE = 48;
 
-/** Chemin canonique d'une page du hub (page 1 = `/connaissances`). */
-export function kbPagePath(page: number): string {
-  return page > 1 ? `/connaissances/page/${page}` : "/connaissances";
-}
+export { kbPagePath };
 
 export async function buildKbListingMetadata(locale: string, page: number): Promise<Metadata> {
   if (!hasLocale(routing.locales, locale)) return {};
@@ -163,7 +161,7 @@ export async function KbListingView({ locale, page }: KbListingViewProps) {
     <>
       <Section tone="paper" className="pt-8 lg:pt-12">
         <Container>
-          <Breadcrumbs items={[{ href: "/connaissances", label: "Connaissances" }]} />
+          <Breadcrumbs items={kbFilItems(page)} />
         </Container>
       </Section>
 
