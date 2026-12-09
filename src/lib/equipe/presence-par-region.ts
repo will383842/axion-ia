@@ -1,20 +1,22 @@
 /**
  * Présence des apporteurs par région (module PUR), pour la page « Rejoindre l'équipe » (F3).
  *
- * Aucune donnée inventée : les comptes viennent des fiches réellement publiées ET indexables de
- * catégorie `apporteur`. Une région sans fiche est « place libre ». Une fiche non indexable ne
- * colore pas sa région. Le département se lit dans `departmentCode` (jamais deviné).
+ * Aucune donnée inventée : les comptes viennent des fiches réellement publiées dont le point est
+ * sur la carte du hub (`showOnMap`, département connu, ni le dirigeant ni une identité réservée) :
+ * MÊME source et MÊME règle que la carte du hub (`listMapPoints` + `estPlacable`), toutes catégories.
+ * Une région sans fiche est « place libre ». Le département se lit dans `departmentCode` (jamais deviné).
  */
 import { REGIONS } from "@/content/regions";
 import { projeter } from "./geo";
 import { codeDepartementConnu } from "./presence";
 import { villePublique } from "./depuis-membre";
+import { SLUGS_RESERVES } from "./regles";
 import type { MembrePublic } from "./depuis-membre";
 
 export type MembreRegion = Pick<
   MembrePublic,
   | "slug"
-  | "category"
+  | "showOnMap"
   | "firstName"
   | "departmentCode"
   | "afficherVille"
@@ -40,14 +42,11 @@ export interface PresenceRegion {
 }
 
 /** Régions de métropole, dans l'ordre de la source. */
-export function composerPresenceRegions(
-  membres: ReadonlyArray<MembreRegion>,
-  estIndexable: (m: MembreRegion) => boolean,
-): PresenceRegion[] {
+export function composerPresenceRegions(membres: ReadonlyArray<MembreRegion>): PresenceRegion[] {
   const metropole = REGIONS.filter((r) => r.type === "metropole");
   const parRegion = new Map<string, PersonneRegion[]>();
   for (const m of membres) {
-    if (m.category !== "apporteur" || !estIndexable(m)) continue;
+    if (!m.showOnMap || SLUGS_RESERVES.includes(m.slug)) continue;
     const code = codeDepartementConnu(m.departmentCode);
     if (!code) continue;
     const region = metropole.find((r) => r.departements.includes(code));

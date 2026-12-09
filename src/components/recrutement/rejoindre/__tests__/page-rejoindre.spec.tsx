@@ -15,30 +15,27 @@ import { jsonLdRejoindre } from "../jsonld";
 import { composerPresenceRegions } from "@/lib/equipe/presence-par-region";
 import { FAQ_REJOINDRE, PHRASE_REGIONS } from "../contenu";
 
-const vide = composerPresenceRegions([], () => true);
-const deux = composerPresenceRegions(
-  [
-    {
-      slug: "ana",
-      category: "apporteur",
-      firstName: "Ana",
-      departmentCode: "38",
-      afficherVille: false,
-      citySlug: null,
-      locationLabel: null,
-    },
-    {
-      slug: "luc",
-      category: "apporteur",
-      firstName: "Luc",
-      departmentCode: "69",
-      afficherVille: true,
-      citySlug: "lyon",
-      locationLabel: null,
-    },
-  ],
-  () => true,
-);
+const vide = composerPresenceRegions([]);
+const deux = composerPresenceRegions([
+  {
+    slug: "ana",
+    showOnMap: true,
+    firstName: "Ana",
+    departmentCode: "38",
+    afficherVille: false,
+    citySlug: null,
+    locationLabel: null,
+  },
+  {
+    slug: "luc",
+    showOnMap: true,
+    firstName: "Luc",
+    departmentCode: "69",
+    afficherVille: true,
+    citySlug: "lyon",
+    locationLabel: null,
+  },
+]);
 const rendu = (p = vide) => renderToStaticMarkup(<PageRejoindre presence={p} />);
 
 describe("PageRejoindre", () => {
