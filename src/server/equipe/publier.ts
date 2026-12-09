@@ -13,6 +13,7 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { pingIndexNow, signalerAuxMoteurs } from "@/lib/indexnow";
@@ -46,18 +47,30 @@ const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
 const MESSAGE_APERCU = "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.";
 
-const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
+export const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
   "Mise en ligne impossible (slug_ville_non_consentie) : l'adresse de la page contient la ville, alors que la personne n'a pas coché « Afficher ma ville ». Corrigez l'adresse avant de publier.";
 
-/** Fiche d'apporteur, ville masquée, et le slug de sa ville figure dans son adresse. */
+/**
+ * Fiche d'apporteur, ville masquée, dont l'adresse n'est pas celle attendue sans ville : `racine` ou
+ * `racine-<n>` (suffixe d'unicité). Comparée à l'adresse attendue, pas à une sous-chaîne : un slug figé
+ * `marie-grenoble` reste refusé après suppression de la ville (`citySlug` nul), et un prénom égal au nom de la
+ * ville (`nancy-…` à Nancy) n'est plus refusé à tort.
+ */
 export function adresseContientLaVilleNonConsentie(m: {
   category?: string | null;
   afficherVille: boolean;
-  citySlug: string | null;
+  firstName: string;
+  departmentCode: string | null;
   slug: string;
 }): boolean {
-  if (m.category !== "apporteur" || m.afficherVille || !m.citySlug) return false;
-  return `-${m.slug}-`.includes(`-${m.citySlug}-`);
+  if (m.category !== "apporteur" || m.afficherVille) return false;
+  const racine = racineSlugPage(m.firstName, {
+    ville: null,
+    codeDepartement: m.departmentCode,
+    afficherVille: false,
+  });
+  if (!racine) return false;
+  return !(m.slug === racine || new RegExp(`^${racine}-\\d+$`).test(m.slug));
 }
 
 /**

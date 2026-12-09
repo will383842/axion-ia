@@ -152,6 +152,24 @@ describe("mise en ligne : refus avant toute écriture (PUB-1a)", () => {
     expect(m.ev.create).not.toHaveBeenCalled();
   });
 
+  it("B1 : ville non consentie dans l'adresse figée : refus AVANT toute écriture", async () => {
+    m.tm.findUnique.mockResolvedValue(
+      membre({
+        category: "apporteur",
+        firstName: "Marie",
+        slug: "marie-grenoble",
+        afficherVille: false,
+        citySlug: null,
+        departmentCode: "38",
+      }),
+    );
+    const r = await validerEtPublier(ID, fiche(), VERSION);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+    expect(m.tm.updateMany).not.toHaveBeenCalled();
+    expect(m.ev.create).not.toHaveBeenCalled();
+  });
+
   it("fiche en_apercu : rien n'est écrit", async () => {
     m.tm.findUnique.mockResolvedValue(membre({ status: "en_apercu" }));
     expect((await validerEtPublier(ID, fiche(), VERSION)).ok).toBe(false);

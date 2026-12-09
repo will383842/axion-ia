@@ -19,7 +19,11 @@ import {
   photoBloquePublication,
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
-import { refusMiseEnLigne } from "@/server/equipe/publier";
+import {
+  adresseContientLaVilleNonConsentie,
+  MESSAGE_SLUG_VILLE_NON_CONSENTIE,
+  refusMiseEnLigne,
+} from "@/server/equipe/publier";
 import { lireEtatExamen, refusExamen } from "@/server/equipe/examen/refus";
 
 import {
@@ -160,6 +164,10 @@ export async function validerEtPublier(
   }
   const refusEnLigne = refusMiseEnLigne(p.m);
   if (refusEnLigne) return { ok: false, erreur: refusEnLigne };
+  // B1 : même garde que `publierFicheEquipe`, AVANT toute écriture (pas de `modifierCollaborateur` puis refus).
+  if (adresseContientLaVilleNonConsentie(p.m)) {
+    return { ok: false, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
+  }
   // RED-4i : même refus que `publierFicheEquipe` (une seule source), AVANT toute écriture.
   const refusDeLExamen = refusExamen(await lireEtatExamen(p.id));
   if (refusDeLExamen) return { ok: false, erreur: refusDeLExamen };
