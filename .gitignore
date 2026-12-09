@@ -149,3 +149,4 @@ docs/audit-outil-apporteurs-*.md
 docs/*-apporteurs-bout-en-bout-*.md
 private/apporteurs/*.pdf
 exploration.jsonl
+/tests/e2e/pages-collaborateurs/captures/
