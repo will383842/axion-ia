@@ -196,11 +196,7 @@ export function ProductPageTemplate({
           Placé immédiatement après le déroulement (intent maximal) +
           rappelé en CTA final mocha. Module 1 uniquement (a daySchedule). */}
       {copy.daySchedule && !hideReserveCta ? (
-        <ReserveBigCta
-          isFr={isFr}
-          ctaPrimaryHref={ctaPrimaryHref}
-          ctaPrimary={copy.ctaPrimary}
-        />
+        <ReserveBigCta isFr={isFr} ctaPrimaryHref={ctaPrimaryHref} ctaPrimary={copy.ctaPrimary} />
       ) : null}
 
       {/* « Ce que vos équipes apprendront » — paper white pour respiration.
