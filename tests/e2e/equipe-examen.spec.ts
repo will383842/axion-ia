@@ -10,6 +10,7 @@
 // complet (worker + faux modèle) se joue dans le bac à sable : `pages-collaborateurs/mesurer-cout-examen.ts`.
 //
 // Pré-requis : serveur sur une base SEMÉE, `E2E_BASE_URL` posé (comme `equipe-publication.spec.ts`).
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -18,7 +19,6 @@ import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
-import { construireDossierPage } from "../../src/server/equipe/examen/dossier";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
 
 const prisma = new PrismaClient();
@@ -222,7 +222,11 @@ async function ecrireVerdict(
   v: { verdict: "a_refaire" | "bloquee"; raisons?: object[]; codesGardes?: string[] },
 ): Promise<void> {
   const memberId = ids[slug]!;
-  const dossier = await construireDossierPage(memberId);
+  const empreinte = execFileSync(
+    "pnpm",
+    ["exec", "tsx", "tests/e2e/pages-collaborateurs/empreinte-dossier.ts", memberId],
+    { encoding: "utf8", cwd: process.cwd() },
+  ).trim();
   await prisma.teamPageExamen.updateMany({
     where: { memberId },
     data: {
@@ -232,7 +236,7 @@ async function ecrireVerdict(
       reprises: 0,
       raisons: v.raisons ?? [],
       codesGardes: v.codesGardes ?? [],
-      empreinteDossier: dossier?.empreinte ?? null,
+      empreinteDossier: empreinte || null,
       coutUsd: "0.1700",
       termineLe: new Date(),
     },
