@@ -392,7 +392,11 @@ export function BlogListingContent({
                 >
                   {isFr ? "Derniers articles" : "Latest articles"}
                 </h2>
-                <ul className="grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
+                <ul
+                  // Bloc tournant (les derniers publiés) : exclu de l'empreinte du texte principal (V2-6).
+                  data-seo-volatil="true"
+                  className="grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8"
+                >
                   {latest.map((post, index) => (
                     <li key={post.slug}>
                       <BlogArticleCard
