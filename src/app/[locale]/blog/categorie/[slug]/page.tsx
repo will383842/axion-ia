@@ -150,7 +150,7 @@ export default async function BlogCategoryPage({ params }: Props) {
   // `#axion-direct-answer` (speakable) — jamais deux formulations divergentes.
   const editorial = categoryDescription(slug, loc);
   const intro = isFr
-    ? `${editorial ?? `Les articles de la catégorie ${label} réunissent des méthodes et des cas d'usage IA concrets.`} Cette catégorie s'adresse aux dirigeants de TPE et PME, partout en France, et ses articles sont classés du plus récent au plus ancien.`
+    ? `${editorial ?? `Les articles de la catégorie ${label} réunissent des méthodes et des cas d'usage IA concrets.`} Cette catégorie s'adresse aux dirigeants et aux équipes des entreprises et des organisations, partout en France, et ses articles sont classés du plus récent au plus ancien.`
     : `${editorial ?? `Articles in the ${label} category gather concrete AI methods and use cases.`} This category is for small and mid-sized business leaders across France, with articles ordered from newest to oldest.`;
 
   // Maillage croisé (C, 2026-06-24) — les AUTRES catégories content-gen, pour

@@ -81,7 +81,7 @@ export default async function BlogCategoriesHub({ params }: Props) {
   // JSON-LD et sous `#axion-direct-answer` (speakable).
   const title = isFr ? "Toutes les thématiques" : "All topics";
   const intro = isFr
-    ? `Le blog Axion-IA réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants de TPE et PME, partout en France.`
+    ? `Le blog Axion-IA réunit ${totalArticles} article${totalArticles > 1 ? "s" : ""} répartis en ${categories.length} catégories : formations, audit, implémentation, coaching et sites web augmentés par l'IA. Chaque catégorie rassemble une méthode et des cas d'usage concrets pour les dirigeants et les équipes des entreprises et des organisations, partout en France.`
     : `The Axion-IA blog gathers ${totalArticles} article${totalArticles > 1 ? "s" : ""} across ${categories.length} categories: training, audit, implementation, coaching and AI-enhanced websites. Each category bundles a method and concrete use cases for small and mid-sized business leaders across France.`;
 
   const { collection: collectionJsonLd, itemList: itemListJsonLd } = buildCategoryHubJsonLd({

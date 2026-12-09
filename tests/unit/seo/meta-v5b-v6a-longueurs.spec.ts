@@ -121,7 +121,7 @@ describe("V6a — entité, médias", () => {
     const b = lire("src/app/[locale]/blog/_views/BlogListingView.tsx");
     controler(
       "blog",
-      /"(Blog IA pour dirigeants[^"]*)"/.exec(b)?.[1],
+      /"(Blog IA pour les dirigeants[^"]*)"/.exec(b)?.[1],
       /"(Des guides, analyses et définitions[^"]*)"/.exec(b)?.[1],
     );
   });
