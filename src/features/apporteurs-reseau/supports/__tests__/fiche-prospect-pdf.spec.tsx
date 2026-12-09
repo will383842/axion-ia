@@ -10,6 +10,8 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 
 import { PALETTES_CARTE } from "../../carte-visite-palettes";
+import { ficheAudit } from "../fiches/audit";
+import { ficheFormation } from "../fiches/formation";
 import { ficheJourneeIa } from "../fiches/journee-ia";
 import { ficheServices } from "../fiches/services";
 import {
@@ -53,7 +55,12 @@ const PALETTES = [
   ["collaboratrice", "f"],
   ["collaborateur", "m"],
 ] as const;
-const textes = () => [ficheJourneeIa("09/12/2026"), ficheServices()];
+const textes = () => [
+  ficheJourneeIa("09/12/2026"),
+  ficheServices(),
+  ficheFormation(),
+  ficheAudit(),
+];
 const nbPages = (b: Buffer) => b.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 const PT = 72 / 25.4;
 const SORTIES = ["imprimeur", "bureau"] as const;

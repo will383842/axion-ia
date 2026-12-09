@@ -9,6 +9,8 @@ import {
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
+import { ficheAudit } from "../fiches/audit";
+import { ficheFormation } from "../fiches/formation";
 import { ficheJourneeIa } from "../fiches/journee-ia";
 import { dateDeLaFiche, textesDeLaFiche } from "../fiches";
 import { ficheServices } from "../fiches/services";
@@ -39,6 +41,8 @@ function tout(f: FicheTextes): string {
 const FICHES = [
   ["journee-ia", ficheJourneeIa("09/12/2026")],
   ["services", ficheServices()],
+  ["formation", ficheFormation()],
+  ["audit", ficheAudit()],
 ] as const;
 
 describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
@@ -71,7 +75,8 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     expect(texte).toContain("45 minutes");
     expect(texte).toContain("sans engagement");
   });
-  it("la garantie est citée mot pour mot (apostrophes ’ comprises)", () => {
+  it("la garantie, quand la fiche la porte, est citée mot pour mot (apostrophes ’ comprises)", () => {
+    if (_cle === "formation" || _cle === "audit") return;
     expect(texte).toContain(GARANTIE_PHRASE);
     expect(texte).toContain(CONDITION_GARANTIE);
   });
@@ -140,6 +145,30 @@ describe("les services", () => {
   });
 });
 
+describe("S05 formation et S06 audit", () => {
+  const form = ficheFormation();
+  const audit = ficheAudit();
+  it("S05 : titre bénéfice d'abord, trois types, groupe de 2 à 15, aucun montant, ni déduction ni financement", () => {
+    expect(form.hero.avant + form.hero.accent).toBe(
+      "Vos équipes apprennent l’IA sur leurs propres dossiers",
+    );
+    expect(form.cartes.map((c) => c.etiquette)).toEqual(["Pour tous", "Par métier", "Par secteur"]);
+    expect(form.hero.pastilles).toContain("2 à 15 personnes par groupe");
+    expect(tout(form)).not.toMatch(/€|déduit|Trois niveaux|niveau/i);
+    expect(form.bonus).toBeUndefined();
+  });
+  it("S06 : « Sur devis », 2 à 6 semaines, jamais les formules Solo/Standard/Avancé ; seul prix : la Journée IA", () => {
+    const t = tout(audit);
+    expect(audit.hero.avant + audit.hero.accent).toBe(
+      "Savoir où l’IA vous rapporte, avant d’acheter quoi que ce soit",
+    );
+    expect(t).toContain("De 2 à 6 semaines selon le périmètre");
+    expect(t).not.toMatch(/Solo|Standard|Avancé|multi-acteurs|calibr|pilotage|quatre formules/i);
+    expect(t).toContain(formatTierPrice(JOURNEE_IA_TIER));
+    expect(audit.bonus).toBeUndefined();
+  });
+});
+
 describe("la mention contractuelle", () => {
   it("« Collaborateur / Collaboratrice Axion-IA.com », accordée par accordDe", () => {
     expect(mentionApporteur("m")).toBe("Collaborateur Axion-IA.com");
@@ -156,11 +185,15 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : S02 et S03 validées par Will, toute autre clé refusée", () => {
+  it("liste blanche : S02 et S03 validées par Will, S05 et S06 en attente de sa validation, toute autre clé refusée", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", true],
       ["S02", "services", true],
+      ["S05", "formation", false],
+      ["S06", "audit", false],
     ]);
+    expect(ficheServie("formation")).toBeNull();
+    expect(ficheServie("audit")).toBeNull();
     expect(ficheServie("journee-ia")?.id).toBe("S03");
     for (const cle of ["", "autre", "../carte", "S03", "loi-ia", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
