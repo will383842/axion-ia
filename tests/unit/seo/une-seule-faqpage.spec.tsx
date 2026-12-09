@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/i18n/navigation", () => ({
   Link: (p: { href: unknown; className?: string; children?: React.ReactNode }) => (
-    <a href={typeof p.href === "string" ? p.href : "#"} className={p.className}>
+    <a href={String(p.href)} className={p.className}>
       {p.children}
     </a>
   ),
