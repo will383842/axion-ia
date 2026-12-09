@@ -34,8 +34,8 @@ export interface BrouillonLu {
 
 /** Total des réponses d'un brouillon, en caractères. */
 export const BROUILLON_TOTAL_MAX = 20_000;
-/** `presenteeComme` n'a pas de longueur dans le tableau des questions : deux valeurs fermées de 12 signes. */
-const MAX_PRESENTEE_COMME = 12;
+/** `presenteeComme` n'a pas de longueur dans le tableau des questions : deux valeurs fermées (« collaboratrice » : 14 signes, « collaborateur » : 13). */
+const MAX_PRESENTEE_COMME = 14;
 
 /** Longueur maximale de chaque réponse connue de la v2 (communes + catégorie). */
 function plafonds(): Map<string, number> {

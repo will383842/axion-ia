@@ -71,7 +71,15 @@ describe("nettoyerReponses", () => {
       presenteeComme: "collaboratrice-trop-long",
     });
     expect(r["intitule"]).toHaveLength(120);
-    expect(r["presenteeComme"]).toHaveLength(12);
+    expect(r["presenteeComme"]).toHaveLength(14);
+  });
+  it("garde entiers « collaboratrice » et « collaborateur » (ZE-C B1)", () => {
+    expect(nettoyerReponses({ presenteeComme: "collaboratrice" })["presenteeComme"]).toBe(
+      "collaboratrice",
+    );
+    expect(nettoyerReponses({ presenteeComme: "collaborateur" })["presenteeComme"]).toBe(
+      "collaborateur",
+    );
   });
   it("borne le total à 20 000 caractères", () => {
     const gros = Object.fromEntries(

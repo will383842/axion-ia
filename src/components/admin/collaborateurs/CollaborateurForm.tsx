@@ -107,6 +107,22 @@ export function messagePhotosNonSupprimees(n: number): string {
   return `Données effacées, mais ${n} fichiers photo n'ont pas pu être supprimés du disque : à supprimer à la main.`;
 }
 
+/**
+ * Le rechargement qui suit un refus change la version de la fiche, donc la clé du formulaire, donc
+ * l'état local est perdu : le message du refus disparaissait avec lui (premier clic « sans effet »).
+ * On le garde ici, le temps du remontage, et le formulaire neuf le reprend une seule fois.
+ */
+const refusEnAttente = new Map<string, string>();
+function garderRefus(id: string | undefined, message: string): void {
+  if (id) refusEnAttente.set(id, message);
+}
+function reprendreRefus(id: string | undefined): string | null {
+  if (!id) return null;
+  const m = refusEnAttente.get(id) ?? null;
+  refusEnAttente.delete(id);
+  return m;
+}
+
 export function CollaborateurForm({
   initial,
   modeValidation = false,
@@ -125,7 +141,7 @@ export function CollaborateurForm({
   const [f, setF] = useState(initial);
   const [lieux, setLieux] = useState<LieuTrouve[]>([]);
   const [recherche, setRecherche] = useState("");
-  const [erreur, setErreur] = useState<string | null>(null);
+  const [erreur, setErreur] = useState<string | null>(() => reprendreRefus(initial.id));
   const [champs, setChamps] = useState<Record<string, string>>({});
   const [info, setInfo] = useState<string | null>(null);
   const [avertissement, setAvertissement] = useState<string | null>(null);
@@ -193,7 +209,10 @@ export function CollaborateurForm({
         setErreur(r.erreur ?? "Échec.");
         setChamps(r.champs ?? {});
         // Une décision peut avoir enregistré les modifications avant de refuser : version à jour.
-        if (modeValidation) router.refresh();
+        if (modeValidation) {
+          garderRefus(f.id, r.erreur ?? "Échec.");
+          router.refresh();
+        }
         return;
       }
       setInfo(message);
@@ -259,6 +278,7 @@ export function CollaborateurForm({
       if (!r.ok) {
         setErreur(r.erreur ?? "Échec.");
         setChamps(r.champs ?? {});
+        garderRefus(f.id, r.erreur ?? "Échec.");
         router.refresh();
         return;
       }
