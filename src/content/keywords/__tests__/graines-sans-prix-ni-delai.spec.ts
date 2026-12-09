@@ -43,7 +43,7 @@ const CHAINE = String.raw`"(?:[^"\\]|\\.)*"`;
 /** Toutes les valeurs de texte portées par une clé, dans le fichier. */
 function valeurs(source: string, cle: string): string[] {
   const re = new RegExp(`\\b${cle}:\\s*(${CHAINE})`, "g");
-  return [...source.matchAll(re)].map((m) => JSON.parse(m[1]) as string);
+  return [...source.matchAll(re)].map((m) => JSON.parse(m[1] ?? '""') as string);
 }
 
 describe("graines de mots-clés : aucun prix, aucun délai chiffré", () => {
@@ -68,7 +68,9 @@ describe("graines de mots-clés : aucun prix, aucun délai chiffré", () => {
 
     it("titres H2 : ni prix ni délai", () => {
       const blocs = [...source.matchAll(/h2Variants:\s*\[([\s\S]*?)\]/g)].map((m) => m[1] ?? "");
-      const lignes = blocs.flatMap((b) => [...b.matchAll(new RegExp(CHAINE, "g"))].map((m) => JSON.parse(m[0]) as string));
+      const lignes = blocs.flatMap((b) =>
+        [...b.matchAll(new RegExp(CHAINE, "g"))].map((m) => JSON.parse(m[0] ?? '""') as string),
+      );
       expect(lignes.filter((v) => PRIX.test(v) || DELAI.test(v))).toEqual([]);
     });
 
