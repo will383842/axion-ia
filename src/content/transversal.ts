@@ -86,12 +86,12 @@ export const ABOUT_TEAM = [
     fr: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineFr,
-      bio: "Plus de trente ans de direction d'entreprises, l'IA appliquée à l'entreprise depuis 2023.",
+      bio: "Plus de trente ans de direction d'entreprises, l'IA appliquée à l'entreprise.",
     },
     en: {
       name: FOUNDER.displayName,
       role: FOUNDER.roleLineEn,
-      bio: "More than thirty years running companies, AI applied to business since 2023.",
+      bio: "More than thirty years running companies, AI applied to business.",
     },
   },
 ] as const;
