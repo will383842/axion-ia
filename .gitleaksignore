@@ -57,3 +57,5 @@ acbe2fa9a29d0afae328665291d0a52d6fc27594:src/features/apporteurs-reseau/__tests_
 1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:85
 1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/vue-console-io.ts:generic-api-key:93
 1dfed72eabff95ec2aa8b9179c190520250efe15:src/server/content-gen/plan-365/plan-365-io.ts:generic-api-key:211
+# 09/12 — faux positif : nom d'export « GABARITS_LINKEDIN » (aucun secret, registre vide), PR « [H0] socle du kit réseaux » ; renommé au commit suivant, le commit d'origine reste dans l'historique de la branche (pas de push forcé).
+0f5cd1bd6316a9fb93c8fea753956005fd92b6a4:src/features/apporteurs-reseau/supports/reseaux/gabarits/linkedin.tsx:linkedin-client-secret:4

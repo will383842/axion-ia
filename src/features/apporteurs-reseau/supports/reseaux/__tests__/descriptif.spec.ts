@@ -83,3 +83,13 @@ describe("descriptifDe", () => {
     },
   );
 });
+
+describe("court : plafond tenu même avec un lieu très long", () => {
+  it("la première phrase seule dépassant 80 retombe sur la version sans lieu", () => {
+    const d = descriptifDe(
+      variante({ lieu: `dans ${"Saint-Rémy-lès-Chevreuse-".repeat(4)}Village` }),
+    );
+    expect(d.court.length).toBeLessThanOrEqual(PLAFONDS.court);
+    expect(d.moyen.startsWith(premierePhrase(d.court))).toBe(true);
+  });
+});

@@ -44,8 +44,9 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
   const candidates = [`${mention}${lieu}.`, `${mention}.`];
   const fin = ` ${ACCROCHE}.`;
   const premiere =
-    candidates.find((c) => `${c}${fin} ${PHRASE_SERVICES}`.length <= PLAFONDS.moyen) ??
-    candidates[1]!;
+    candidates.find(
+      (c) => c.length <= PLAFONDS.court && `${c}${fin} ${PHRASE_SERVICES}`.length <= PLAFONDS.moyen,
+    ) ?? candidates[1]!;
   const court = propre(
     `${premiere}${fin}`.length <= PLAFONDS.court ? `${premiere}${fin}` : premiere,
   );
