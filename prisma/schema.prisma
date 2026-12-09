@@ -5630,10 +5630,13 @@ model Devis {
 
   /// Lot 4 — signature qui porte le choix retenu (`formuleRetenue` / `choixRetenu` ci-dessus sont
   /// posés avec elle, UNE fois, à l'acceptation).
-  choixSignatureId   String?             @map("choix_signature_id") @db.Uuid
-  choixSignature     DocumentSignature?  @relation("DevisChoixSignature", fields: [choixSignatureId], references: [id], onDelete: Restrict)
-  commandeConsole    ConsoleCommande?
-  garantiesJourneeIa GarantieJourneeIa[]
+  choixSignatureId      String?              @map("choix_signature_id") @db.Uuid
+  choixSignature        DocumentSignature?   @relation("DevisChoixSignature", fields: [choixSignatureId], references: [id], onDelete: Restrict)
+  commandeConsole       ConsoleCommande?
+  garantiesJourneeIa    GarantieJourneeIa[]
+  /// Déduction du prix de la Journée IA (CGV art. 47.7) : portée par ce devis de projet, ou prise sur ce devis de journée.
+  deductionsDuProjet    DeductionJourneeIa[] @relation("DeductionDuProjet")
+  deductionsDeLaJournee DeductionJourneeIa[] @relation("DeductionDeLaJournee")
 
   @@index([clientId])
   @@index([statut])
@@ -19526,6 +19529,49 @@ model GarantieJourneeIa {
   @@index([clientId], map: "garanties_journee_ia_client_id_idx")
   @@index([sirenSnapshot], map: "garanties_journee_ia_siren_snapshot_idx")
   @@map("garanties_journee_ia")
+}
+
+/// Déduction du prix de la Journée IA sur un devis de projet (CGV art. 47.7). Une ligne par proposition.
+/// On archive, on ne supprime jamais. Montants en centimes HT. Texte, pas d'énumération Postgres
+/// (règle app↔worker d'AGENTS.md) ; aucun code worker ne lit cette table.
+/// L'unicité « une seule fois par journée » est tenue par un index unique PARTIEL écrit à la main dans la
+/// migration (Prisma ne sait pas l'exprimer) : `WHERE statut = 'acquise' AND archive_le IS NULL`.
+/// rgpd: technique — identifiants de devis, dates, montants, motif interne sans coordonnées
+model DeductionJourneeIa {
+  id                   String    @id @default(uuid()) @db.Uuid
+  /// Devis du projet qui porte la déduction.
+  devisId              String    @map("devis_id") @db.Uuid
+  /// Devis de la Journée IA déduite.
+  journeeDevisId       String    @map("journee_devis_id") @db.Uuid
+  dateJournee          DateTime? @map("date_journee") @db.Date
+  /// garantie | mission | session | saisie
+  origineDate          String    @map("origine_date") @db.VarChar(20)
+  dateLimite           DateTime? @map("date_limite") @db.Date
+  montantProposeCents  Int       @map("montant_propose_cents")
+  /// 0 si retirée.
+  montantRetenuCents   Int       @map("montant_retenu_cents")
+  baseMiseEnPlaceCents Int       @map("base_mise_en_place_cents")
+  /// proposee | modifiee | retiree | acquise | remplacee | reprise (CHECK en base)
+  statut               String    @db.VarChar(20)
+  /// Devis à formules : la déduction se confirme à la signature.
+  conditionnelle       Boolean   @default(false)
+  /// Obligatoire si modifiee / retiree / forcée.
+  motif                String?
+  acquiseLe            DateTime? @map("acquise_le") @db.Timestamptz(3)
+  repriseLe            DateTime? @map("reprise_le") @db.Timestamptz(3)
+  /// avenant | renoncement | remboursement
+  repriseMotif         String?   @map("reprise_motif") @db.VarChar(40)
+  creePar              String?   @map("cree_par") @db.VarChar(80)
+  archiveLe            DateTime? @map("archive_le") @db.Timestamptz(3)
+  createdAt            DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  devis        Devis @relation("DeductionDuProjet", fields: [devisId], references: [id], onDelete: Restrict)
+  journeeDevis Devis @relation("DeductionDeLaJournee", fields: [journeeDevisId], references: [id], onDelete: Restrict)
+
+  @@index([devisId])
+  @@index([journeeDevisId])
+  @@map("deductions_journee_ia")
 }
 
 /// Un challenge d'apporteurs (« Prime exceptionnelle de … » côté apporteur) : la règle, la
