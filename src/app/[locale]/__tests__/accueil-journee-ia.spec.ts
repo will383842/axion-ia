@@ -23,6 +23,12 @@ import {
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
 import { formatAmount } from "@/content/pricing";
+import {
+  AU_DELA_EFFECTIF_FR,
+  DEROULE_PUBLIC_JOURNEE_IA_FR,
+  PUBLICS_LISTE,
+} from "@/content/faits-reference";
+import { garantieSitePhrase } from "@/content/garantie-site";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import { META_DESCRIPTION_MAX, SITE_URL } from "@/lib/seo";
 import { PAGE_IMAGES_MANIFEST } from "@/lib/seo/page-images";
@@ -206,9 +212,9 @@ describe("accueil : la garantie et le titre", () => {
   const journee = CONTENU.deuxFacons.blocJournee;
 
   it("affiche « Garantie écrite « 3 fois le prix ». », la phrase du socle puis la condition", () => {
-    expect(journee.garantieTitre).toBe(
-      `Garantie écrite « 3 fois le prix », soit ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés.`,
-    );
+    expect(journee.garantieTitre).toBe(garantieSitePhrase());
+    expect(journee.garantieTitre).toContain(formatAmount(seuilGarantieEur(), "fr"));
+    expect(journee.garantieTitre).toContain("soit 3 fois le prix HT de la journée");
     expect(`${journee.garantieDebut}${journee.garantieEngagement}`).toBe(GARANTIE_PHRASE);
     expect(journee.condition).toBe(CONDITION_GARANTIE);
     // La phrase du socle est bien la fin de la garantie complète de la landing.
@@ -219,9 +225,18 @@ describe("accueil : la garantie et le titre", () => {
     expect(TEXTE_RESOLU).not.toMatch(/Gains identifiés/);
   });
 
+  it("la garantie est suivie de « Sous conditions » et d'un lien vers les CGV (art. 47.10)", () => {
+    expect(journee.sousConditions).toBe("Sous conditions");
+    expect(journee.lienCgv.href).toBe("/conditions-generales");
+    expect(journee.lienCgv.libelle).toContain("47.10");
+    expect(lire("src/app/[locale]/page.tsx")).toContain("journee.lienCgv.href");
+  });
+
   it("la FAQ de la garantie reprend la phrase et la condition du socle", () => {
     const reponse = CONTENU.faq.questions.find((q) => q.id === "faq-garantie")?.reponse;
-    expect(reponse).toBe(`${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`);
+    expect(reponse).toContain(`${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`);
+    expect(reponse).toContain("Sous conditions");
+    expect(reponse).toContain("47.10");
   });
 
   it("le h1 est celui de src/messages/fr.json", () => {
@@ -248,7 +263,6 @@ describe("accueil : le vocabulaire proscrit", () => {
     ["offert", /\boffert/i],
     ["valeur de", /\bvaleur de\b/i],
     ["satisfait ou remboursé", /satisfait ou rembours/i],
-    ["ETI", /(^|[^A-Za-zÀ-ÿ])ETI([^A-Za-zÀ-ÿ]|$)/],
     ["TPE/PME", /TPE\s?\/\s?PME/],
     ["intégrateur", /intégrateur/i],
     ["SaaS", /\bSaaS\b/i],
@@ -282,13 +296,23 @@ describe("accueil : le vocabulaire proscrit", () => {
 
   it("la tuile de l'après-midi dit l'attestation nominative par personne", () => {
     const tuile = CONTENU.deuxFacons.blocJournee.tuiles[1];
-    expect(tuile?.repere).toMatch(/^L’après-midi · 4\s+h de formation$/);
+    expect(tuile?.repere).toBe("L’après-midi · la formation");
     expect(tuile?.texte).toBe(
       "Vos équipes, sur leurs vrais dossiers. Une attestation de formation nominative par personne.",
     );
   });
 
-  it("annonce « 2 à 4 h » d'audit le matin", () => {
-    expect(TEXTE_RESOLU).toMatch(/2 à 4\s?h selon la structuration de l’entreprise/);
+  it("dit le déroulé public (matin, après-midi) sans aucune heure d'audit", () => {
+    expect(TEXTE_RESOLU).toContain(DEROULE_PUBLIC_JOURNEE_IA_FR);
+    const surfaceDeroule = JSON.stringify([CONTENU.heros, CONTENU.deuxFacons.blocJournee.tuiles]);
+    expect(surfaceDeroule).not.toMatch(/\b\d+\s?h\b/);
+  });
+
+  it("présente les cinq publics, PME en premier, et le au-delà de l'effectif", () => {
+    const cartes = CONTENU.publics.cartes;
+    expect(cartes).toHaveLength(PUBLICS_LISTE.length);
+    expect(cartes[0]?.titre).toBe("PME");
+    expect(CONTENU.publics.journeeIa).toContain(AU_DELA_EFFECTIF_FR);
+    expect(CONTENU.heros.surtitre).not.toMatch(/réservé aux PME/i);
   });
 });

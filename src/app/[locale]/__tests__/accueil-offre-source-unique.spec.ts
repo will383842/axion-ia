@@ -5,6 +5,8 @@ import { describe, it, expect } from "vitest";
 
 import { CONTENU } from "@/app/[locale]/_accueil/contenu";
 
+const EFFECTIF_CIBLE_ATTENDU = "de 2 à 250 salariés";
+
 describe("accueil — textes branchés sur la source unique de l'offre", () => {
   it("les deux réassurances du rendez-vous gratuit", () => {
     const attendu =
@@ -14,8 +16,6 @@ describe("accueil — textes branchés sur la source unique de l'offre", () => {
   });
 
   it("la cible « de 2 à 250 salariés »", () => {
-    expect(CONTENU.pmeTpe.chapeau).toBe(
-      "Axion-IA aide les PME et les TPE françaises, de 2 à 250 salariés, à commencer avec l’IA\u202f: une journée sur place pour cartographier l’entreprise, repérer ses plus gros gains (chiffrés dans le rapport) et former les équipes, puis la mise en place.",
-    );
+    expect(CONTENU.publics.journeeIa).toContain(EFFECTIF_CIBLE_ATTENDU);
   });
 });
