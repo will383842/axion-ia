@@ -10,9 +10,6 @@
  * - la clé `seo:suivi-corrections` de `ContentGenConfig` : horodatage « mis à jour le » et état des
  *   chantiers déclarés par l'équipe dans ses rapports (qui n'ont pas de ligne `SeoOpportunite`).
  * Journal : des nombres, jamais une adresse.
- *
- * ÉCARTÉ DANS CETTE PR (plan L §4.4) : « À faire maintenant » (`lecture-unique/a-faire-maintenant.ts`) ne cite
- * pas encore la plus ancienne correction sans effet. À faire dans une PR suivante, une fois cette tâche allumée.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { buildStub, estTableAbsente } from "../interrupteur";
@@ -190,17 +187,17 @@ export async function tacheSuiviCorrections(deps: {
       stocke,
       chemins,
       ecrire: async (etat, nouveau) => {
-        // `details` est RELU juste avant l'écriture : une autre tâche (ex. K10) a pu l'enrichir depuis la
-        // lecture du début de passage, et le réécrire tel quel l'effacerait. Ligne plus « traitee » ⇒ rien.
-        const frais = await prisma.seoOpportunite.findUnique({
+        // Relit `details` JUSTE avant d'écrire : une autre écriture survenue depuis le début
+        // du passage (ex. K10) ne doit pas être écrasée par une copie périmée.
+        const frais = await prisma.seoOpportunite.findMany({
           where: { id: l.id },
-          select: { etat: true, details: true },
+          select: { id: true, details: true },
         });
-        if (!frais || frais.etat !== "traitee") return;
-        const detailsFrais = estObjet(frais.details) ? frais.details : details;
+        const ligne = frais.find((r) => r.id === l.id);
+        const courant = ligne && estObjet(ligne.details) ? ligne.details : details;
         await prisma.seoOpportunite.updateMany({
           where: { id: l.id, etat: "traitee" },
-          data: { etat, details: { ...detailsFrais, suivi: nouveau } as never },
+          data: { etat, details: { ...courant, suivi: nouveau } as never },
         });
       },
     });
@@ -211,7 +208,12 @@ export async function tacheSuiviCorrections(deps: {
   const anciens = estObjet(ancien["chantiers"])
     ? (ancien["chantiers"] as unknown as Record<string, EtatChantier>)
     : {};
+  // Un chantier au verdict rendu (ou décidé par un humain) reste dans la clé même quand son
+  // rapport sort des RAPPORTS_MAX derniers : sinon il quitterait « À valider » et le compteur.
   const chantiers: Record<string, EtatChantier> = {};
+  for (const [id, deja] of Object.entries(anciens)) {
+    if (deja && deja.etat !== "traitee") chantiers[id] = deja;
+  }
   for (const r of rapports) {
     const chantiersRapport =
       estObjet(r.value) && estObjet(r.value["rapport"]) ? r.value["rapport"]["chantiers"] : null;
@@ -245,14 +247,6 @@ export async function tacheSuiviCorrections(deps: {
     });
   }
 
-  // Un chantier dont le verdict est rendu (« corrigee », « a_revoir ») ou dont l'état est une décision humaine
-  // (« validee_gsc ») reste dans la clé même si son rapport sort des `RAPPORTS_MAX` derniers : sinon il
-  // quitterait la liste « À valider » et le compteur « validées ». Un chantier encore « traitee » dont le
-  // rapport n'est plus lu n'a plus rien à comparer : il n'est pas repris.
-  for (const [id, deja] of Object.entries(anciens)) {
-    if (!(id in chantiers) && deja && deja.etat !== "traitee") chantiers[id] = deja;
-  }
-
   let compte;
   try {
     compte = await evaluer(prisma, candidates, maintenant);
@@ -279,4 +273,6 @@ export async function tacheSuiviCorrections(deps: {
   return { issue: "fait", suivies: candidates.length, ...compte };
 }
 
+// Écarté volontairement dans cette PR : `lecture-unique/a-faire-maintenant.ts` (plan L § 4.4,
+// « citer la plus ancienne correction sans effet ») n'est pas touché ; à faire dans une PR suivante.
 export { ACTIONS_INDEXATION };
