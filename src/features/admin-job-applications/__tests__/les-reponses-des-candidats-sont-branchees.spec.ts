@@ -66,7 +66,7 @@ describe("le programme du worker", () => {
 describe("l'alerte `CANDIDAT_REPLIED`", () => {
   it("est rattachée au salon des candidatures (jamais à celui des apporteurs) et muette depuis le 14/11", () => {
     expect(telegramGroupFor("CANDIDAT_REPLIED")).toBe("candidatures");
-    expect(telegramGroupFor("APPORTEUR_REPLIED")).toBe("commercial-memo");
+    expect(telegramGroupFor("APPORTEUR_REPLIED")).toBe("messages-apporteurs");
     // Coupée le 14/11/2026 (`CATEGORIES_SANS_ALERTE`) ; la table garde sa route.
     expect(getRouting("CANDIDAT_REPLIED").channels).toEqual([]);
   });
