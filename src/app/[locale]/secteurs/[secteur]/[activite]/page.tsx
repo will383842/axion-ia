@@ -20,12 +20,7 @@ import {
   type Secteur,
   type Verticale,
 } from "@/server/content-gen/kb/sector-pain-matrix";
-import {
-  buildProductMetadata,
-  buildServiceJsonLd,
-  buildBreadcrumbJsonLd,
-  buildFaqJsonLd,
-} from "@/lib/seo";
+import { buildProductMetadata, buildServiceJsonLd, buildFaqJsonLd } from "@/lib/seo";
 
 // ============================================================================
 // Croisé /secteurs/[secteur]/[activite] — Phase 3 (2026-06-21). 50 pages =
@@ -109,16 +104,6 @@ export default async function SecteurActivite({ params }: Props) {
     { href: `/secteurs/${sector.slug}`, label: sector.labelFr },
     { href: `/secteurs/${sector.slug}/${service.slug}`, label: service.labelFr },
   ];
-
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-      { name: sector.labelFr, href: `/secteurs/${sector.slug}` },
-      { name: service.labelFr, href: `/secteurs/${sector.slug}/${service.slug}` },
-    ],
-  });
 
   const serviceJsonLd = buildServiceJsonLd({
     locale: loc,
@@ -299,7 +284,6 @@ export default async function SecteurActivite({ params }: Props) {
         threshold={500}
       />
 
-      <JsonLd data={breadcrumbJsonLd} />
       <JsonLd data={serviceJsonLd} />
       {faqJsonLd ? <JsonLd data={faqJsonLd} scriptId="jsonld-secteur-activite-faq" /> : null}
     </>

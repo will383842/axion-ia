@@ -21,6 +21,7 @@ import { demanderMaPage } from "@/features/apporteurs-reseau/page-equipe";
 import {
   codePhoto,
   enregistrerBrouillon,
+  lireBrouillon,
   lirePhotoBrouillon,
   viderBrouillon,
 } from "@/features/apporteurs-reseau/page-equipe-brouillon";
@@ -35,6 +36,8 @@ import {
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   controlerGroupesV2,
+  deriverSecteurs,
+  joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
@@ -51,6 +54,7 @@ const CODES_CONNUS = new Set([
   "presentation",
   "etape",
   "secteur",
+  "secteur_autre",
   "chemin_ia",
   "pourquoi_axion",
 ]);
@@ -61,13 +65,28 @@ const txt = (fd: FormData, nom: string): string => {
 };
 
 /** Les réponses du formulaire, à plat par identifiant de question (champs `q_<id>`). */
-function reponsesDuFormulaire(fd: FormData): Record<string, string> {
+function reponsesDuFormulaire(
+  fd: FormData,
+  ancien: Record<string, string> = {},
+): Record<string, string> {
   const r: Record<string, string> = {};
   for (const q of [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]) {
+    if (q.id === "secteurs_choix") {
+      const coches = joindreSecteurs(fd.getAll(`q_${q.id}`).map((v) => String(v)));
+      if (coches) r[q.id] = coches;
+      continue;
+    }
     const v = txt(fd, `q_${q.id}`);
     if (v) r[q.id] = v;
   }
-  return r;
+  // Ancien brouillon (noms de secteur libres, sans case cochée) : le formulaire ne les rend plus, on les garde.
+  if (!r["secteurs_choix"] && !ancien["secteurs_choix"]) {
+    for (let n = 1; n <= 5; n += 1) {
+      const v = ancien[`secteur_${n}_nom`];
+      if (v) r[`secteur_${n}_nom`] = v;
+    }
+  }
+  return deriverSecteurs(r);
 }
 
 async function photoDuFormulaire(fd: FormData): Promise<Buffer | null> {
@@ -120,7 +139,7 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
   try {
     if (await limiteBrouillonAtteinte(ctx.dossier.id)) return `${ctx.base}/ma-page?e=limite`;
     const r = await enregistrerBrouillon(ctx.dossier.id, {
-      reponses: reponsesDuFormulaire(fd),
+      reponses: reponsesDuFormulaire(fd, (await lireBrouillon(ctx.dossier.id))?.reponses ?? {}),
       afficherVille: fd.get("afficherVille") === "oui",
       photo: await photoDuFormulaire(fd),
     });
@@ -208,7 +227,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
   const jeton = txt(fd, "jeton");
   try {
     if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
-    const reponses = reponsesDuFormulaire(fd);
+    const reponses = reponsesDuFormulaire(fd, (await lireBrouillon(dossier.id))?.reponses ?? {});
     const afficherVille = fd.get("afficherVille") === "oui";
     // 1. D'ABORD le brouillon : rien n'est jamais perdu.
     const sauve = await enregistrerBrouillon(dossier.id, {
