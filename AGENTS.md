@@ -150,6 +150,11 @@ Source de vérité : `_AUDIT/AUDIT-WEB-VITALS-2026-BUDGETS.md`.
 - Gate A met en cache ESLint, Prettier et `tsconfig.tsbuildinfo` (clé = lockfile + configs, `--cache-strategy content`) ; le passage quotidien tourne **sans cache**. Une règle ESLint typée ferait sortir le cache ESLint.
 - Gate B : l'attente du nettoyage disque est après l'installation de Playwright, toujours avant `.next` et le build. Verrouillé par `tests/unit/ci/coupe-circuit-ne-rend-jamais-vert.spec.ts` et `gate-a-caches-surs.spec.ts`.
 
+- **🔵 2026-12-09 (discipline de PR, file des runners saturée : 352 runs de `ci.yml` en 24 h, 41 % annulés par un push).** Ouvrir la PR en **brouillon**, pousser tous les commits, passer en « prête » **une seule fois**.
+- Pas d'update-branch ni de rebase inutile (`strict: false`) ; ne pas pousser pendant que la CI tourne (un push annule le run).
+- `merge_group` est **inactif** sur un dépôt de compte personnel (pas de file de fusion possible).
+- Gate B : « Poids du bundle » et « Poids par page de l'espace apporteur » tournent **juste après « Build »**, avant Playwright : un cliquet dépassé rougit en minutes, pas après ~20 min d'E2E. Toujours bloquantes.
+
 ## Build externalisé GitHub Actions + stubs Prisma/Redis (ADR 0026)
 
 Depuis 2026-05-16 (recovery deploy), le build Docker est **externalisé sur GitHub Actions** (le VPS CPX42 ne suffisait plus, build SSG 17 629 routes saturait les 150 GB à ~117 GB peak). L'image est pushée sur GHCR public, et Coolify ne fait plus que `pull` via `Dockerfile.coolify-pull` (un-liner `FROM ghcr.io/will383842/axion-ia:latest`). Voir ADR 0026.

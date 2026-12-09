@@ -55,6 +55,16 @@ on:
     branches: [main]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  # ⚠️ 2026-12-09 — `merge_group` est INACTIF ici : le dépôt appartient à un compte
+  # PERSONNEL, qui ne propose pas de file de fusion. Le déclencheur est gardé, sans
+  # effet, pour le jour où le dépôt passerait sous une organisation.
+  #
+  # 🔵 DISCIPLINE DE PR (la file des runners est saturée : 352 runs en 24 h, 41 %
+  # annulés par un push, ~115 min-machine par run complet) :
+  #   - ouvrir la PR en BROUILLON, pousser TOUS les commits, passer en « prête » UNE
+  #     seule fois ;
+  #   - pas d'update-branch ni de rebase inutile (protection `strict: false`) ;
+  #   - ne pas pousser pendant que la CI tourne (un push annule le run en cours).
   # File de fusion (2026-08-18). SANS ce déclencheur, une file activée attend
   # indéfiniment des checks qui ne se lancent jamais : elle se bloque au premier
   # usage. Il s'ajoute AVANT d'activer la file, jamais après.
@@ -964,6 +974,38 @@ jobs:
       #
       # ⛔ NE PAS remettre `continue-on-error` ici. Verrouillé par
       # `tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts`.
+      # ═══════════════════════════════════════════════════════════════════
+      # POIDS DU BUNDLE — REMONTÉ JUSTE APRÈS « Build » LE 2026-12-09 (échec rapide).
+      #
+      # Historique : placé avant Playwright jusqu'au 2026-09-06, puis déplacé APRÈS la
+      # suite E2E (run 33989952957 : un dépassement de 2,9 kB avait `skipped` toute la
+      # suite fonctionnelle). Ce raisonnement valait quand la CI avait des runners à
+      # revendre. La file des runners est aujourd'hui saturée (352 runs de ci.yml en 24 h,
+      # 41 % annulés par un push, ~115 min-machine par run complet) : un dépassement de
+      # cliquet découvert APRÈS ~20 min de Playwright coûte ~35 min-machine et ~25 min
+      # de délai par PR rougie. Le contrôle lit le `.next` qui vient d'être bâti (~1 s) :
+      # il rougit donc ici, à la minute où le build existe.
+      #
+      # Rien n'est retiré ni affaibli : mêmes commandes, mêmes conditions, même caractère
+      # bloquant (pas de `continue-on-error`, verrouillé par
+      # `tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts`). Seul l'ORDRE change : ces
+      # étapes précèdent « Prouver que le build de production a survécu » et Playwright.
+      # Contrepartie assumée : un cliquet dépassé masque désormais le signal fonctionnel du
+      # même run (le défaut du run 33989952957) ; on le corrige en un push, sans payer la
+      # suite E2E pour rien.
+      #
+      # `!cancelled()` est conservé tel quel (conditions inchangées).
+      # ═══════════════════════════════════════════════════════════════════
+      - name: Poids du bundle (gate bloquante — cliquet anti-croissance, PAS un budget per-route)
+        if: ${{ !cancelled() }}
+        run: pnpm bundle:check
+
+      # Plafond PAR PAGE de l'espace apporteur (mesuré + 5 Ko, ADR 0079) : relit le
+      # `.next` déjà bâti, ~1 s, aucun build en plus. Bloquant, même condition que ci-dessus.
+      - name: Poids par page de l'espace apporteur (plafond = mesuré + 5 Ko)
+        if: ${{ !cancelled() }}
+        run: pnpm bundle:apporteur
+
       # ⚠️ `DATABASE_URL` reste `stub.invalid` AU NIVEAU DU JOB, et ce n'est pas un
       # oubli : le contrat d'ADR 0026 veut que le BUILD tourne sur les stubs Prisma
       # (cf. AGENTS.md, « magic string stub.invalid »). Seules les étapes d'exécution
@@ -1312,48 +1354,6 @@ jobs:
       # documenté dans `AGENTS.md`, et il se comble à la main
       # (`next build --experimental-build-mode compile`, ~2 min).
       # ═══════════════════════════════════════════════════════════════════
-      # ═══════════════════════════════════════════════════════════════════
-      # POIDS DU BUNDLE — DÉPLACÉE ICI LE 2026-09-06, APRÈS la suite E2E.
-      #
-      # 🔴 CE QUE SA POSITION PRÉCÉDENTE COÛTAIT, MESURÉ SUR LE RUN 33989952957 :
-      #
-      #     failure  Poids du bundle
-      #     skipped  Migrer et semer la base E2E
-      #     skipped  Prouver que le build de production a survécu
-      #     skipped  Playwright suite
-      #
-      # L'étape était placée AVANT les trois étapes qui prouvent que le produit
-      # FONCTIONNE. Un dépassement de 2,9 kB sur un cliquet a donc supprimé
-      # l'intégralité du signal fonctionnel : 37 min de CI payées pour apprendre
-      # un décompte d'octets, et RIEN sur les 30 commits de la PR — dont des
-      # migrations et sept règles d'alertes.
-      #
-      # 🔑 Le classement est le sujet, pas le seuil. Entre « le paquet a grossi
-      # de 2,9 kB » et « la console d'administration ne s'ouvre plus », le second
-      # doit toujours être connu ; le premier ne doit jamais empêcher de
-      # l'apprendre. Une gate de CONFORT ne se place pas devant une gate de
-      # CORRECTION.
-      #
-      # ⚠️ `!cancelled()` est OBLIGATOIRE ici, et c'est exactement ce qu'exige
-      # `tests/unit/ci/gate-b-a-ses-services.spec.ts` de toute étape postérieure
-      # à la suite E2E : sans lui, un rouge Playwright sauterait cette étape et
-      # on retomberait dans le défaut symétrique — on saurait que le produit est
-      # cassé, plus jamais ce que pèse le paquet.
-      #
-      # Elle BLOQUE toujours : pas de `continue-on-error` (verrouillé par
-      # `tests/unit/ci/poids-du-bundle-garde-vraiment.spec.ts`). Ce qui change
-      # est QUAND on l'apprend, jamais SI elle compte.
-      # ═══════════════════════════════════════════════════════════════════
-      - name: Poids du bundle (gate bloquante — cliquet anti-croissance, PAS un budget per-route)
-        if: ${{ !cancelled() }}
-        run: pnpm bundle:check
-
-      # Plafond PAR PAGE de l'espace apporteur (mesuré + 5 Ko, ADR 0079) : relit le
-      # `.next` déjà bâti, ~1 s, aucun build en plus. Bloquant, même condition que ci-dessus.
-      - name: Poids par page de l'espace apporteur (plafond = mesuré + 5 Ko)
-        if: ${{ !cancelled() }}
-        run: pnpm bundle:apporteur
-
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
