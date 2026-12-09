@@ -196,6 +196,47 @@ describe("proposerDeduction : la journée", () => {
   });
 });
 
+describe("proposerDeduction : journée à venir", () => {
+  it("date postérieure au jour de Paris : journee_non_realisee, même si la source la dit réalisée", () => {
+    expect(
+      refuse(entree({ journees: [journee({ dateJournee: "2026-12-20", realisee: true })] })),
+    ).toBe("journee_non_realisee");
+  });
+  it("le jour même : acceptée", () => {
+    expect(
+      proposerDeduction(entree({ journees: [journee({ dateJournee: "2026-12-09" })] })).applicable,
+    ).toBe(true);
+  });
+});
+
+describe("proposerDeduction : jamais sur l'abonnement", () => {
+  it("2 000 € de mise en service + 12 × 300 € « Utilisation mensuelle » : base 2 000 €, refusé", () => {
+    const e = entree(
+      {},
+      {
+        lignes: [
+          ligne("Mise en service", 200_000),
+          { ...ligne("Utilisation mensuelle de l'outil", 30_000), quantite: 12 },
+        ],
+      },
+    );
+    expect(refuse(e)).toBe("sous_le_seuil");
+  });
+  it("1 000 € de mise en service + 5 000 € d'abonnement mal libellé : la déduction ne dépasse pas 1 000 €", () => {
+    const p = proposerDeduction(
+      entree(
+        { seuilCents: 0 },
+        { lignes: [ligne("Mise en service", 100_000), ligne("Accès plateforme", 500_000)] },
+      ),
+    );
+    expect(p).toMatchObject({
+      applicable: true,
+      montantCents: 100_000,
+      baseMiseEnPlaceCents: 100_000,
+    });
+  });
+});
+
 describe("proposerDeduction : délai à jour 60 / 61, heure de Paris", () => {
   // Journée le 30/10/2026, veille du passage à l'heure d'hiver : J + 60 = 29/12/2026.
   const j = [journee({ dateJournee: "2026-10-30" })];
@@ -235,6 +276,33 @@ describe("proposerDeduction : seuil exact", () => {
     ];
     expect(baseMiseEnPlaceCents(lignes)).toBe(SEUIL);
     expect(proposerDeduction(entree({}, { lignes })).applicable).toBe(true);
+  });
+});
+
+describe("baseMiseEnPlaceCents : libellés d'abonnement ou de forfait IA", () => {
+  it.each([
+    "Utilisation mensuelle de l'outil",
+    "Forfait IA moyen (jetons) — 12 mois",
+    "Accès plateforme 300 €/mois",
+    "Redevance mensuelle",
+    "Location du logiciel (12 mois)",
+    "Mensualité outil",
+    "Abonnement SaaS",
+    "Consommation d'API",
+    "Forfait jetons",
+    "Licence annuelle",
+    "Outil — 49 € par mois",
+  ])("« %s » n'entre jamais dans la base", (libelle) => {
+    expect(baseMiseEnPlaceCents([ligne("Mise en service", 100_000), ligne(libelle, 300_000)])).toBe(
+      100_000,
+    );
+  });
+  it.each([
+    "Mise en service de l'automatisation",
+    "Paramétrage et recette",
+    "Formation de l'équipe à l'outil",
+  ])("« %s » reste de la mise en place", (libelle) => {
+    expect(baseMiseEnPlaceCents([ligne(libelle, 100_000)])).toBe(100_000);
   });
 });
 

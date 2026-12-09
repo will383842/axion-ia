@@ -130,13 +130,49 @@ function ligneDeplacement(l: LigneRegle): boolean {
   return LIGNE_DEPLACEMENT.test(sansAccents(l.designation));
 }
 
+/**
+ * Lignes qui se facturent dans la durée (abonnement d'utilisation, forfaits IA, jetons, accès à
+ * l'outil) : jamais dans la base de la déduction (CGV art. 47.7 : ni l'abonnement, ni
+ * « l'utilisation de l'IA »). Détection PROPRE à la déduction : `MOTS_RECURRENTS` des commissions
+ * ne bouge pas. Volontairement large : se tromper vers « récurrent » déduit MOINS, jamais plus.
+ * Une nature explicite par ligne (plan § 12) la remplacera plus tard.
+ */
+const LIGNE_RECURRENTE_DEDUCTION = new RegExp(
+  "(?<![a-z0-9])(?:" +
+    [
+      "mois",
+      "mensuel\\w*",
+      "mensualite\\w*",
+      "annuel\\w*",
+      "par\\s+an",
+      "redevance\\w*",
+      "location",
+      "forfaits?\\s+ia",
+      "credits?\\s+ia",
+      "jetons?",
+      "tokens?",
+      "consommation",
+      "utilisation",
+      "acces",
+      "saas",
+    ].join("|") +
+    ")",
+);
+
+export function ligneRecurrenteDeduction(l: LigneRegle): boolean {
+  return (
+    htLignesRecurrentesCents([l]) > 0 || LIGNE_RECURRENTE_DEDUCTION.test(sansAccents(l.designation))
+  );
+}
+
 function montantLigne(l: LigneRegle): number {
   return Math.round(l.quantite * l.prixUnitaireHtCents);
 }
 
 /**
  * Prix de mise en place HT AVANT déduction : les lignes positives, moins les lignes récurrentes
- * (abonnement, maintenance, hébergement…, via `htLignesRecurrentesCents`, jamais recopié), les
+ * (abonnement, maintenance, hébergement… via `htLignesRecurrentesCents`, plus mensuel, forfait IA,
+ * jetons, accès… via `ligneRecurrenteDeduction`), les
  * déplacements et débours, et la ligne de déduction elle-même.
  */
 export function baseMiseEnPlaceCents(lignes: readonly LigneRegle[]): number {
@@ -145,7 +181,7 @@ export function baseMiseEnPlaceCents(lignes: readonly LigneRegle[]): number {
     if (l.type === TYPE_LIGNE_DEDUCTION) continue;
     const m = montantLigne(l);
     if (m <= 0) continue;
-    if (htLignesRecurrentesCents([l]) > 0) continue;
+    if (ligneRecurrenteDeduction(l)) continue;
     if (ligneDeplacement(l)) continue;
     total += m;
   }
@@ -219,6 +255,13 @@ function refusCandidate(
 ): { raison: RaisonRefus; detail: string } | { dateLimite: string } {
   if (!j.realisee)
     return { raison: "journee_non_realisee", detail: `${j.numero} : journée non tenue.` };
+  // Une date postérieure au jour de Paris n'est pas une journée tenue (garantie préremplie
+  // depuis une mission encore planifiée).
+  if (j.dateJournee && ISO.test(j.dateJournee) && j.dateJournee > e.aujourdhuiParis)
+    return {
+      raison: "journee_non_realisee",
+      detail: `${j.numero} : journée prévue le ${j.dateJournee}, pas encore tenue.`,
+    };
   if (j.remboursee)
     return { raison: "journee_remboursee", detail: `${j.numero} : journée remboursée (garantie).` };
   if (j.dejaDeduite && j.dejaDeduite.devisId !== e.devis.replacesDevisId)
