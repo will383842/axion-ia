@@ -42,8 +42,8 @@ export const SAINT_SYMPHORIEN_D_OZON_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Symphorien-d'Ozon : agents conversationnels B2B, optimisation supply chain, automatisation workflow, classification documents. SE lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Symphorien-d'Ozon : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants TPE/PME symphorinois.",
-      en: "Coaching 1-to-1 à Saint-Symphorien-d'Ozon : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants TPE/PME symphorinois.",
+      fr: "Coaching 1-to-1 à Saint-Symphorien-d'Ozon : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants PME/TPE symphorinois.",
+      en: "Coaching 1-to-1 à Saint-Symphorien-d'Ozon : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants PME/TPE symphorinois.",
     },
   },
   faqGeolocalisee: [

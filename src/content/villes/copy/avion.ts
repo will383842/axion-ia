@@ -42,8 +42,8 @@ export const AVION_COPY: VilleCopy = {
       en: "Implémentation IA à Avion : automatisation devis BTP, agents conversationnels accueil, classification documents santé/social, optimisation planning, outils IA métier. Agglo Lens-Liévin.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Avion : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants TPE/PME, artisans, gérants, responsables associatifs de l'agglo Lens-Liévin souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Avion : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants TPE/PME, artisans, gérants, responsables associatifs de l'agglo Lens-Liévin souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Avion : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants PME/TPE, artisans, gérants, responsables associatifs de l'agglo Lens-Liévin souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Avion : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants PME/TPE, artisans, gérants, responsables associatifs de l'agglo Lens-Liévin souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

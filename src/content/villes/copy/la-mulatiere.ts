@@ -42,8 +42,8 @@ export const LA_MULATIERE_COPY: VilleCopy = {
       en: "Implémentation IA à La Mulatière : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Mulatière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME mulatins.",
-      en: "Coaching 1-to-1 à La Mulatière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME mulatins.",
+      fr: "Coaching 1-to-1 à La Mulatière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE mulatins.",
+      en: "Coaching 1-to-1 à La Mulatière : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE mulatins.",
     },
   },
   faqGeolocalisee: [

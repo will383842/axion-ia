@@ -9,14 +9,14 @@ export const CORMONTREUIL_COPY: VilleCopy = {
   pitchEn:
     "Cormontreuil (51), commune de l'agglomération sud de Reims, accueille plusieurs zones d'activités dynamiques le long de la RN51. TPE commerces et services, PME logistique et transport, artisans BTP, entreprises agroalimentaires liées au vignoble champenois, prestataires tertiaires. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons PME et TPE : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons TPE et PME : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cormontreuil (51). Nous accompagnons PME et TPE : commerces de zone d'activités, prestataires logistiques, artisans BTP, entreprises agroalimentaires, sociétés tertiaires de l'agglomération rémoise. Audit sur place sur mesure.",
   seoHook: "commerce détail & logistique transport",
   ecosystemFr:
-    "Cormontreuil est une commune résidentielle et commerciale au sud de Reims, adossée à des zones d'activités le long de la RN51. Tissu TPE/PME : commerce, logistique, BTP, agroalimentaire, services tertiaires. Proximité immédiate du vignoble champenois.",
+    "Cormontreuil est une commune résidentielle et commerciale au sud de Reims, adossée à des zones d'activités le long de la RN51. Tissu PME/TPE : commerce, logistique, BTP, agroalimentaire, services tertiaires. Proximité immédiate du vignoble champenois.",
   ecosystemEn:
-    "Cormontreuil est une commune résidentielle et commerciale au sud de Reims, adossée à des zones d'activités le long de la RN51. Tissu TPE/PME : commerce, logistique, BTP, agroalimentaire, services tertiaires. Proximité immédiate du vignoble champenois.",
+    "Cormontreuil est une commune résidentielle et commerciale au sud de Reims, adossée à des zones d'activités le long de la RN51. Tissu PME/TPE : commerce, logistique, BTP, agroalimentaire, services tertiaires. Proximité immédiate du vignoble champenois.",
   distancesFr:
     "Gare de Reims à 5 min en voiture. Gare TGV Champagne-Ardenne (Bezannes) à 10 min. Paris-Est à 45 min via TGV. Autoroute A4 accessible en 10 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const CORMONTREUIL_COPY: VilleCopy = {
       en: "Implémentation IA à Cormontreuil : automatisation gestion stocks logistique, CRM augmenté commerces, planification chantiers BTP, traçabilité agroalimentaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cormontreuil : sessions dans vos locaux ou en visio. Dirigeants TPE/PME de l'agglomération rémoise sud, commerçants, logisticiens, artisans.",
-      en: "Coaching 1-to-1 à Cormontreuil : sessions dans vos locaux ou en visio. Dirigeants TPE/PME de l'agglomération rémoise sud, commerçants, logisticiens, artisans.",
+      fr: "Coaching 1-to-1 à Cormontreuil : sessions dans vos locaux ou en visio. Dirigeants PME/TPE de l'agglomération rémoise sud, commerçants, logisticiens, artisans.",
+      en: "Coaching 1-to-1 à Cormontreuil : sessions dans vos locaux ou en visio. Dirigeants PME/TPE de l'agglomération rémoise sud, commerçants, logisticiens, artisans.",
     },
   },
   faqGeolocalisee: [
@@ -53,10 +53,10 @@ export const CORMONTREUIL_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Cormontreuil  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables en ligne, adaptés aux TPE et PME des zones d'activités de Cormontreuil.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}. Tarifs publics consultables en ligne, adaptés aux PME et TPE des zones d'activités de Cormontreuil.",
     },
     {
-      q: "Travaillez-vous avec les TPE et PME logistique de Cormontreuil ?",
+      q: "Travaillez-vous avec les PME et TPE logistique de Cormontreuil ?",
       a: "Oui, automatisation gestion stocks, optimisation tournées livraison, traçabilité colis, planification entrepôt, reporting intelligent pour PME logistique.",
     },
     {

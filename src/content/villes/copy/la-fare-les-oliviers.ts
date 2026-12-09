@@ -42,8 +42,8 @@ export const LA_FARE_LES_OLIVIERS_COPY: VilleCopy = {
       en: "Implémentation IA à La Fare-les-Oliviers : traçabilité huile et vin, marketing vente directe, agents conversationnels caveau et moulin, automatisation gestion cabinet, CRM augmentés, marketing digital local. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Fare-les-Oliviers : sessions pour oléiculteurs, vignerons, professions libérales et gérants TPE/PME du bassin de Berre souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Fare-les-Oliviers : sessions pour oléiculteurs, vignerons, professions libérales et gérants TPE/PME du bassin de Berre souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Fare-les-Oliviers : sessions pour oléiculteurs, vignerons, professions libérales et gérants PME/TPE du bassin de Berre souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Fare-les-Oliviers : sessions pour oléiculteurs, vignerons, professions libérales et gérants PME/TPE du bassin de Berre souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

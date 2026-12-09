@@ -38,12 +38,12 @@ export const VIRE_NORMANDIE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Vire Normandie : formats adaptés à l'usine agroalimentaire, atelier industriel, commerce ou cabinet. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Vire Normandie : traçabilité agroalimentaire, contrôle qualité par vision, automatisation supply chain laitière, agents conversationnels. Adapté TPE/PME du bocage.",
-      en: "Implémentation IA à Vire Normandie : traçabilité agroalimentaire, contrôle qualité par vision, automatisation supply chain laitière, agents conversationnels. Adapté TPE/PME du bocage.",
+      fr: "Implémentation IA à Vire Normandie : traçabilité agroalimentaire, contrôle qualité par vision, automatisation supply chain laitière, agents conversationnels. Adapté PME/TPE du bocage.",
+      en: "Implémentation IA à Vire Normandie : traçabilité agroalimentaire, contrôle qualité par vision, automatisation supply chain laitière, agents conversationnels. Adapté PME/TPE du bocage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vire Normandie : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels bocage, artisans, gérants TPE/PME virois.",
-      en: "Coaching 1-to-1 à Vire Normandie : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels bocage, artisans, gérants TPE/PME virois.",
+      fr: "Coaching 1-to-1 à Vire Normandie : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels bocage, artisans, gérants PME/TPE virois.",
+      en: "Coaching 1-to-1 à Vire Normandie : sessions dans votre usine, atelier, commerce ou en visio. Dirigeants agroalimentaires, industriels bocage, artisans, gérants PME/TPE virois.",
     },
   },
   faqGeolocalisee: [

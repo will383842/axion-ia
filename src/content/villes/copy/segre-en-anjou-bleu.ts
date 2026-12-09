@@ -42,8 +42,8 @@ export const SEGRE_EN_ANJOU_BLEU_COPY: VilleCopy = {
       en: "Implémentation IA à Segré-en-Anjou Bleu : prédiction maintenance industrielle, automatisation qualité agroalimentaire, gestion troupeau éleveurs, agents IA commerciaux et digitalisation PME Anjou bleu.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Segré-en-Anjou Bleu : sessions dans votre usine, exploitation ou commerce. Dirigeants industriels, éleveurs, artisans et gérants TPE/PME du Haut-Anjou souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Segré-en-Anjou Bleu : sessions dans votre usine, exploitation ou commerce. Dirigeants industriels, éleveurs, artisans et gérants TPE/PME du Haut-Anjou souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Segré-en-Anjou Bleu : sessions dans votre usine, exploitation ou commerce. Dirigeants industriels, éleveurs, artisans et gérants PME/TPE du Haut-Anjou souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Segré-en-Anjou Bleu : sessions dans votre usine, exploitation ou commerce. Dirigeants industriels, éleveurs, artisans et gérants PME/TPE du Haut-Anjou souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

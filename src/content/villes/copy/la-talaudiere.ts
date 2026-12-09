@@ -42,8 +42,8 @@ export const LA_TALAUDIERE_COPY: VilleCopy = {
       en: "Implémentation IA à La Talaudière : agents conversationnels B2B, automatisation workflow tertiaire, prédiction maintenance industrielle, classification documents. Saint-Étienne Métropole nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Talaudière : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants TPE/PME talaudiérois.",
-      en: "Coaching 1-to-1 à La Talaudière : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants TPE/PME talaudiérois.",
+      fr: "Coaching 1-to-1 à La Talaudière : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants PME/TPE talaudiérois.",
+      en: "Coaching 1-to-1 à La Talaudière : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, artisans, gérants PME/TPE talaudiérois.",
     },
   },
   faqGeolocalisee: [

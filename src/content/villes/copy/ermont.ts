@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const ERMONT_COPY: VilleCopy = {
   pitchFr:
-    "À Ermont, dans le Val-d'Oise, Axion-IA accompagne les TPE et PME du commerce, des services de proximité, de l'artisanat et du BTP. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Ermont, dans le Val-d'Oise, Axion-IA accompagne les PME et TPE du commerce, des services de proximité, de l'artisanat et du BTP. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Ermont, dans le Val-d'Oise, Axion-IA accompagne les TPE et PME du commerce, des services de proximité, de l'artisanat et du BTP. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Ermont, dans le Val-d'Oise, Axion-IA accompagne les PME et TPE du commerce, des services de proximité, de l'artisanat et du BTP. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les PME et TPE locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les TPE et PME locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Ermont pour accompagner les PME et TPE locales. Dans cette commune résidentielle bien connectée du nord-ouest francilien, nous travaillons surtout avec les commerces, les artisans, les professions libérales et les sociétés de services qui irriguent le quotidien des habitants. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   seoHook: "commerce, services & artisanat",
   ecosystemFr:
     "Ermont est une commune résidentielle du Val-d'Oise, bien reliée à Paris par un nœud ferroviaire important qui en fait un pôle de vie quotidienne pour le nord-ouest francilien. Son économie repose surtout sur le commerce de proximité, les services aux particuliers et aux entreprises, l'artisanat et le BTP, ainsi que sur les professions libérales et de santé. Ce tissu dense de TPE et de petites PME, ancré dans le quotidien des habitants, dispose rarement de ressources internes dédiées au numérique : Axion-IA leur apporte une expertise IA pragmatique pour gagner du temps et fidéliser leur clientèle.",
@@ -38,12 +38,12 @@ export const ERMONT_COPY: VilleCopy = {
       en: "Nos interventions à Ermont automatisent les tâches répétitives des commerces et services locaux : prise de rendez-vous, relances clients, devis et traitement administratif, sans bouleverser vos outils existants.",
     },
     implementation: {
-      fr: "L'implémentation à Ermont déploie des solutions IA durables pour les TPE et PME de proximité, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
-      en: "L'implémentation à Ermont déploie des solutions IA durables pour les TPE et PME de proximité, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      fr: "L'implémentation à Ermont déploie des solutions IA durables pour les PME et TPE de proximité, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      en: "L'implémentation à Ermont déploie des solutions IA durables pour les PME et TPE de proximité, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Ermont forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de l'artisanat ou des professions libérales locales.",
-      en: "Nos sessions un-à-un à Ermont forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de l'artisanat ou des professions libérales locales.",
+      fr: "Nos sessions un-à-un à Ermont forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de l'artisanat ou des professions libérales locales.",
+      en: "Nos sessions un-à-un à Ermont forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de l'artisanat ou des professions libérales locales.",
     },
     sitesWeb: {
       fr: "Pour les entreprises d'Ermont, nous concevons des sites web et plateformes augmentés par l'IA : prise de rendez-vous en ligne, devis automatisés et assistants qui qualifient et orientent les demandes des clients locaux.",
@@ -53,7 +53,7 @@ export const ERMONT_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Ermont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille pour le commerce de proximité et la galerie marchande du Cora (avenue Georges Pompidou), les professions de santé gravitant autour de l'Hôpital Simone Veil, l'artisanat du bâtiment et la restauration de flux du quartier de la gare d'Ermont-Eaubonne. Devis à partir de 24-48 h selon la complexité, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Ermont, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Ermont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. On travaille pour le commerce de proximité et la galerie marchande du Cora (avenue Georges Pompidou), les professions de santé gravitant autour de l'Hôpital Simone Veil, l'artisanat du bâtiment et la restauration de flux du quartier de la gare d'Ermont-Eaubonne. Devis selon la complexité, hébergement UE/RGPD. Kick-off en présentiel à Ermont, itérations à distance.",
         whyHere: [
           "Commerce & galerie marchande : sites e-commerce et click-and-collect pour les boutiques de proximité et celles de la galerie du Cora Ermont (avenue Georges Pompidou), avec prise de commande en ligne et drive.",
           "Santé & professions libérales : prise de rendez-vous en ligne, rappels et pré-qualification pour les praticiens du bassin de l'Hôpital Simone Veil (Groupement Hospitalier Eaubonne-Montmorency) accessible depuis la gare.",
@@ -64,7 +64,7 @@ export const ERMONT_COPY: VilleCopy = {
           {
             step: "Cadrage à Ermont",
             detail:
-              "Rencontre sur site — votre boutique de la galerie Cora, votre cabinet ou votre local du quartier de la gare. Objectifs, parcours clients, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Rencontre sur site — votre boutique de la galerie Cora, votre cabinet ou votre local du quartier de la gare. Objectifs, parcours clients, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const ERMONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE/RGPD. Aucun abonnement imposé : tout est à vous, transférable à tout prestataire du Val-d'Oise ou repris en interne.",
+              "Code, bases et modèles livrés chez vous, hébergement UE/RGPD. Tout est à vous.",
           },
         ],
         pricing: [
@@ -128,18 +128,18 @@ export const ERMONT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Ermont, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site à Ermont, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données, de votre code et de vos modèles, transférables à tout prestataire de la région.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE (Hetzner Frankfurt), conforme RGPD, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données, de votre code et de vos modèles.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD), propriété totale, aucun abonnement imposé, transférable à tout prestataire d'Ermont, de Val Parisis ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD).",
       },
       en: {
-        hero: "In Ermont, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work for local retail and the Cora Ermont shopping gallery (Avenue Georges Pompidou), the healthcare practitioners around Hôpital Simone Veil, building trades and the commuter-flow catering around the Ermont-Eaubonne station district. Quote from 24-48 h depending on complexity, EU/GDPR hosting, code and data yours. On-site Ermont kick-off, remote iterations.",
+        hero: "In Ermont, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work for local retail and the Cora Ermont shopping gallery (Avenue Georges Pompidou), the healthcare practitioners around Hôpital Simone Veil, building trades and the commuter-flow catering around the Ermont-Eaubonne station district. Quote depending on complexity, EU/GDPR hosting. On-site Ermont kick-off, remote iterations.",
         whyHere: [
           "Retail & shopping gallery: e-commerce and click-and-collect sites for local shops and those of the Cora Ermont gallery (Avenue Georges Pompidou), with online ordering and drive.",
           "Health & liberal professions: online booking, reminders and pre-qualification for practitioners in the catchment area of Hôpital Simone Veil (Eaubonne-Montmorency Hospital Group), reachable from the station.",
@@ -150,7 +150,7 @@ export const ERMONT_COPY: VilleCopy = {
           {
             step: "Scoping in Ermont",
             detail:
-              "On-site meeting — your Cora gallery shop, your practice or your unit in the station district. Goals, customer journeys, audit of the stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site meeting — your Cora gallery shop, your practice or your unit in the station district. Goals, customer journeys, audit of the stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -214,7 +214,7 @@ export const ERMONT_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After the on-site scoping in Ermont, we issue a firm fixed-price quote. The turnaround depends on complexity — from 24-48 h for a simple project. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After the on-site scoping in Ermont, we issue a firm fixed-price quote. The turnaround depends on complexity. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Does my data stay in Europe?",
@@ -222,7 +222,7 @@ export const ERMONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting), full ownership, no imposed subscription, transferable to any Ermont or Val Parisis provider or taken in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live without service interruption when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting), full ownership, no imposed subscription, transferable to any Ermont or Val Parisis provider or taken in-house.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const ERMONT_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Ermont ?",
-      a: "Nous accompagnons en priorité les TPE et PME : commerces de proximité, artisans, professions libérales, sociétés de services et BTP. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
+      a: "Nous accompagnons en priorité les PME et TPE : commerces de proximité, artisans, professions libérales, sociétés de services et BTP. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
     },
     {
       q: "Par quoi commence une mission IA à Ermont ?",

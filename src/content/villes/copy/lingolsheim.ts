@@ -1,5 +1,5 @@
 // MANUAL-REWRITE 2026-05-28 — Audit Will batch 100 (qs moyen → premium).
-// Lingolsheim (67, Bas-Rhin) — banlieue sud de Strasbourg, Eurométropole, tissu TPE/PME résidentiel et tertiaire.
+// Lingolsheim (67, Bas-Rhin) — banlieue sud de Strasbourg, Eurométropole, tissu PME/TPE résidentiel et tertiaire.
 
 import type { VilleCopy } from "./types";
 
@@ -14,9 +14,9 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lingolsheim (67). Nous accompagnons en priorité les TPE — commerces, artisans, professions libérales, indépendants, prestataires de services — puis les PME tertiaires et de santé de l'Eurométropole, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "tertiaire & services Eurométropole",
   ecosystemFr:
-    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
+    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
   ecosystemEn:
-    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les TPE et PME, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
+    "Lingolsheim profite de son intégration à l'Eurométropole de Strasbourg, l'un des plus grands bassins d'emploi du Grand Est, et de sa desserte directe par le tram. Son économie locale repose sur les TPE — commerces, artisans, professions libérales, services de proximité — et sur des PME tertiaires, de santé et prestataires gravitant autour des grands employeurs strasbourgeois. Ce profil résidentiel et tertiaire produit un volume élevé de tâches répétitives : devis, prise de rendez-vous, relances, support, gestion documentaire. Axion-IA y privilégie les PME et TPE, pour qui l'automatisation de ces flux dégage un temps directement réinvesti dans le métier.",
   distancesFr:
     "Tram B relie Lingolsheim au centre de Strasbourg en ~20 min. Gare de Strasbourg (TGV) à 7 km, aéroport de Strasbourg-Entzheim à 5 km. Illkirch-Graffenstaden à 6 km, frontière allemande à ~10 km. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
       en: "Implémentation IA à Lingolsheim : automatisation des devis et des relances, agents de prise de rendez-vous et de support, traitement documentaire pour cabinets de santé et professions libérales. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lingolsheim : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, artisans, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
-      en: "Coaching 1-to-1 à Lingolsheim : sessions dans vos locaux ou en visio pour dirigeants de TPE/PME, artisans, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
+      fr: "Coaching 1-to-1 à Lingolsheim : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, artisans, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
+      en: "Coaching 1-to-1 à Lingolsheim : sessions dans vos locaux ou en visio pour dirigeants de PME/TPE, artisans, professions libérales et indépendants souhaitant piloter l'IA sans dépendre d'un tiers.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Lingolsheim : sites vitrines pour commerces et artisans, portails de prise de rendez-vous pour cabinets de santé, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
@@ -53,7 +53,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis selon la complexité, hébergement UE. Kick-off sur place à Lingolsheim, itérations à distance.",
         whyHere: [
           "Deuxième commune de l'Eurométropole, ville résidentielle desservie par le tram B et raccordée à l'A35 par le Grand Contournement Ouest ouvert en 2021 : le commerce de proximité et l'artisanat du bâtiment lingolsheimois gagnent une vitrine e-commerce mobile-first et un moteur de devis automatisé, calibrés pour une clientèle locale qui réserve depuis son smartphone.",
           "Densité de cabinets de santé et de professions libérales, juridiques et comptables : nous construisons des portails de prise de rendez-vous, des assistants de tri des demandes entrantes et du traitement documentaire respectant le secret professionnel et le RGPD, conçus mobile-first pour les patients et clients de l'Eurométropole.",
@@ -64,7 +64,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Cadrage à Lingolsheim",
             detail:
-              "Atelier sur site (centre-ville, commerces de la rue du Maréchal Foch, Parc Eiffel des Tanneries, écoquartier Les Tanneries) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, commerces de la rue du Maréchal Foch, Parc Eiffel des Tanneries, écoquartier Les Tanneries) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, avec une passation et une documentation claires pour reprendre la main.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
           },
           {
             q: "Quel site IA pour un cabinet de santé ou une profession libérale ici ?",
@@ -136,10 +136,10 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce ou un cabinet en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire local de l'Eurométropole de Strasbourg ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce ou un cabinet en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur place à Lingolsheim, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Lingolsheim des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, prise de rendez-vous en ligne, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la deuxième commune de l'Eurométropole de Strasbourg, ville résidentielle et tertiaire faite de TPE du commerce de proximité, d'artisans du bâtiment, de cabinets de santé et de professions libérales, mais aussi des entreprises du Parc Eiffel des Tanneries, reliées au centre strasbourgeois par le tram B et à l'A35 par le Grand Contournement Ouest. Devis selon la complexité, hébergement UE. Kick-off sur place à Lingolsheim, itérations à distance.",
         whyHere: [
           "Deuxième commune de l'Eurométropole, ville résidentielle desservie par le tram B et raccordée à l'A35 par le Grand Contournement Ouest ouvert en 2021 : le commerce de proximité et l'artisanat du bâtiment lingolsheimois gagnent une vitrine e-commerce mobile-first et un moteur de devis automatisé, calibrés pour une clientèle locale qui réserve depuis son smartphone.",
           "Densité de cabinets de santé et de professions libérales, juridiques et comptables : nous construisons des portails de prise de rendez-vous, des assistants de tri des demandes entrantes et du traitement documentaire respectant le secret professionnel et le RGPD, conçus mobile-first pour les patients et clients de l'Eurométropole.",
@@ -150,7 +150,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Cadrage à Lingolsheim",
             detail:
-              "Atelier sur site (centre-ville, commerces de la rue du Maréchal Foch, Parc Eiffel des Tanneries, écoquartier Les Tanneries) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, commerces de la rue du Maréchal Foch, Parc Eiffel des Tanneries, écoquartier Les Tanneries) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, sans verrou ni abonnement imposé, avec une passation et une documentation claires pour reprendre la main.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Lingolsheim, avec une passation et une documentation claires pour reprendre la main.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
           },
           {
             q: "Quel site IA pour un cabinet de santé ou une profession libérale ici ?",
@@ -222,7 +222,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce ou un cabinet en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, transférable à tout prestataire local de l'Eurométropole de Strasbourg ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un commerce ou un cabinet en pleine activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, santé, paiements) et nous privilégions un hébergement européen, point sensible à proximité immédiate de la frontière allemande. Vous restez propriétaire de vos données.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, santé, paiements) et nous privilégions un hébergement européen, point sensible à proximité immédiate de la frontière allemande.",
     },
     {
       q: "Quel délai pour démarrer une mission à Lingolsheim ?",

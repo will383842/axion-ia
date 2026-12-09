@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
   pitchFr:
-    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
+    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les PME et TPE locales dans l'intégration concrète de l'IA opérationnelle.",
   pitchEn:
-    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les TPE et PME locales dans l'intégration concrète de l'IA opérationnelle.",
+    "Villeneuve-d'Ascq, commune du Nord de 62 868 habitants et deuxième plus grande de la métropole lilloise par sa superficie (27,46 km²), accueille plus de 2 500 entreprises dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville compte 23 zones d'activité, dont le Parc scientifique de la Haute-Borne (200 hectares), ainsi qu'une Cité scientifique de 150 hectares hébergeant environ 50 000 étudiants. Axion-IA accompagne en priorité les PME et TPE locales dans l'intégration concrète de l'IA opérationnelle.",
   directAnswerFr:
-    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
+    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des PME et TPE des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
   directAnswerEn:
-    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des TPE et PME des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
+    "À Villeneuve-d'Ascq, Axion-IA intervient sur site auprès des PME et TPE des 23 zones d'activité de la commune, en particulier le Parc scientifique de la Haute-Borne (200 hectares) et la Cité scientifique. La ville rassemble plus de 2 500 entreprises, dont les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code.",
   seoHook: "programmation informatique & commerce détail",
   ecosystemFr:
     "Villeneuve-d'Ascq concentre l'un des écosystèmes économiques les plus denses des Hauts-de-France : 23 zones d'activité, le Parc scientifique de la Haute-Borne (200 hectares), une Cité scientifique de 150 hectares, et les sièges de Bonduelle, Decathlon, Cofidis et 3 Suisses. La ville accueille environ 50 000 étudiants et héberge l'École centrale de Lille ainsi que l'IMT Nord Europe. Elle est reliée à Lille en 10 minutes par le métro VAL.",
@@ -33,20 +33,20 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit sur place à Villeneuve-d'Ascq permet aux TPE et PME du Parc scientifique de la Haute-Borne et des 23 zones d'activité d'identifier rapidement les opportunités d'automatisation. À partir de {{price:audit-flash|flat}}.",
-      en: "Réaliser un audit sur place à Villeneuve-d'Ascq permet aux TPE et PME du Parc scientifique de la Haute-Borne et des 23 zones d'activité d'identifier rapidement les opportunités d'automatisation. À partir de {{price:audit-flash|flat}}.",
+      fr: "Réaliser un audit sur place à Villeneuve-d'Ascq permet aux PME et TPE du Parc scientifique de la Haute-Borne et des 23 zones d'activité d'identifier rapidement les opportunités d'automatisation. À partir de {{price:audit-flash|flat}}.",
+      en: "Réaliser un audit sur place à Villeneuve-d'Ascq permet aux PME et TPE du Parc scientifique de la Haute-Borne et des 23 zones d'activité d'identifier rapidement les opportunités d'automatisation. À partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervenir à Villeneuve-d'Ascq pour automatiser les flux administratifs et commerciaux des PME du tissu local — éditeurs, e-commerçants, sous-traitants de Bonduelle, Decathlon, Cofidis.",
       en: "Intervenir à Villeneuve-d'Ascq pour automatiser les flux administratifs et commerciaux des PME du tissu local — éditeurs, e-commerçants, sous-traitants de Bonduelle, Decathlon, Cofidis.",
     },
     implementation: {
-      fr: "Implémenter des solutions IA clés en main à Villeneuve-d'Ascq, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME — sans no-code.",
-      en: "Implémenter des solutions IA clés en main à Villeneuve-d'Ascq, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME — sans no-code.",
+      fr: "Implémenter des solutions IA clés en main à Villeneuve-d'Ascq, en code custom Python/TypeScript, intégrées aux SI existants des PME et TPE — sans no-code.",
+      en: "Implémenter des solutions IA clés en main à Villeneuve-d'Ascq, en code custom Python/TypeScript, intégrées aux SI existants des PME et TPE — sans no-code.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME villeneuvoises — sessions personnalisées dans vos locaux du Parc de la Haute-Borne ou de la Cité scientifique.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME villeneuvoises — sessions personnalisées dans vos locaux du Parc de la Haute-Borne ou de la Cité scientifique.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE villeneuvoises — sessions personnalisées dans vos locaux du Parc de la Haute-Borne ou de la Cité scientifique.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE villeneuvoises — sessions personnalisées dans vos locaux du Parc de la Haute-Borne ou de la Cité scientifique.",
     },
   },
   services: {
@@ -131,11 +131,11 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet, après un échange de cadrage. Le devis détaille le périmètre (UX/UI, développement, briques IA, intégrations), les livrables et l'hébergement UE retenu.",
+            a: "Nous remettons un devis selon la complexité du projet, après un échange de cadrage. Le devis détaille le périmètre (UX/UI, développement, briques IA, intégrations), les livrables et l'hébergement UE retenu.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis à partir de 24 à 48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un standard non négociable pour les acteurs crédit/fintech (Cofidis) et e-commerce (Decathlon Digital, Auchan, Norauto) de Villeneuve-d'Ascq. Code custom intégralement transmis : vous gardez la propriété et la maîtrise de votre site ou SaaS — modèles, prompts, intégrations CMS/ERP — sans verrou éditeur ni dépendance contractuelle à Axion-IA. La plateforme est reprenable par vos équipes ou tout intégrateur de la métropole lilloise. Devis remis selon la complexité.",
       },
       en: {
         hero: "Villeneuve-d'Ascq is a rare case in France: across 27.46 km² and 23 business zones it combines headquarters with heavy digital stakes — Decathlon and its Decathlon Digital division (over 2,000 developers in e-commerce, mobile and cybersecurity), the Auchan group central buying office, Cofidis (consumer credit in nine European countries), Norauto International (Digital Commerce, Data) and Bonduelle — with a deep-tech hub: the Haute-Borne science park (over 200 companies, 8,500 jobs, CNRS labs IRCICA and IRI) adjoining the Cité scientifique campus. Axion-IA builds AI-augmented websites and SaaS platforms there — RAG chatbots, semantic search, conversational agents — in custom code, hosted in Europe (GDPR), with no vendor lock-in.",
@@ -217,11 +217,11 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote?",
-            a: "We deliver a quote from 24 to 48 hours depending on project complexity, after a framing exchange. The quote details scope (UX/UI, development, AI blocks, integrations), deliverables and the chosen EU hosting.",
+            a: "We deliver a quote based on project complexity, after a framing exchange. The quote details scope (UX/UI, development, AI blocks, integrations), deliverables and the chosen EU hosting.",
           },
         ],
         guarantees:
-          "Hosting in the European Union by default, GDPR and AI Act compliance, DPO on request — a non-negotiable standard for the credit/fintech (Cofidis) and e-commerce (Decathlon Digital, Auchan, Norauto) players of Villeneuve-d'Ascq. Custom code fully handed over: you keep ownership and control of your site or SaaS — models, prompts, CMS/ERP integrations — with no vendor lock-in or contractual dependency on Axion-IA. The platform can be taken over by your teams or any integrator in the Lille metropolitan area. Quote delivered from 24 to 48 hours depending on complexity.",
+          "Hosting in the European Union by default, GDPR and AI Act compliance, DPO on request — a non-negotiable standard for the credit/fintech (Cofidis) and e-commerce (Decathlon Digital, Auchan, Norauto) players of Villeneuve-d'Ascq. Custom code fully handed over: you keep ownership and control of your site or SaaS — models, prompts, CMS/ERP integrations — with no vendor lock-in or contractual dependency on Axion-IA. The platform can be taken over by your teams or any integrator in the Lille metropolitan area. Quote delivered based on complexity.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Villeneuve-d'Ascq ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement dans un délai précisé au devis du brief. Rapport d'audit sur place remis dans un délai précisé au devis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Villeneuve-d'Ascq couvrez-vous ?",
@@ -249,7 +249,7 @@ export const VILLENEUVE_D_ASCQ_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Villeneuve-d'Ascq ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la programmation informatique, du commerce de détail, de la recherche-développement, des sièges sociaux et de l'enseignement supérieur — secteurs très représentés sur le Parc de la Haute-Borne et la Cité scientifique. Les ETI sont également bienvenues.",
+      a: "Nous accompagnons en priorité les PME et TPE de la programmation informatique, du commerce de détail, de la recherche-développement, des sièges sociaux et de l'enseignement supérieur — secteurs très représentés sur le Parc de la Haute-Borne et la Cité scientifique. Les ETI sont également bienvenues.",
     },
   ],
 };

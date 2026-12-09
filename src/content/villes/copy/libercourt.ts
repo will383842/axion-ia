@@ -42,8 +42,8 @@ export const LIBERCOURT_COPY: VilleCopy = {
       en: "Implémentation IA à Libercourt : optimisation flux logistiques, automatisation documents transport, agents conversationnels, CRM. Nœud A1 bassin minier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Libercourt : sessions adaptées dirigeants TPE/PME logistiques, artisans et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Libercourt : sessions adaptées dirigeants TPE/PME logistiques, artisans et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Libercourt : sessions adaptées dirigeants PME/TPE logistiques, artisans et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Libercourt : sessions adaptées dirigeants PME/TPE logistiques, artisans et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LIBERCOURT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Libercourt  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les entreprises logistiques à Libercourt ?",
@@ -61,11 +61,11 @@ export const LIBERCOURT_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA à Libercourt ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Libercourt ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

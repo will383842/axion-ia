@@ -14,9 +14,9 @@ export const CALAIS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Calais (62) et sur le littoral du Pas-de-Calais. Nous accompagnons en priorité les TPE puis les PME liées au port transmanche et au tunnel sous la Manche : transitaires, transporteurs routiers, entrepôts logistiques, négoce, services portuaires et ateliers de dentelle. Audit, interventions et implémentation pour automatiser documents douaniers, planning fret, devis et suivi clients, avec des livrables documentés.",
   seoHook: "logistique, transmanche & fret",
   ecosystemFr:
-    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
+    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour PME et TPE de la chaîne logistique transmanche.",
   ecosystemEn:
-    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour TPE et PME de la chaîne logistique transmanche.",
+    "Calais est le grand point de passage transmanche : son port assure un trafic majeur de passagers et de fret routier, tandis que le tunnel sous la Manche, accessible à Coquelles, draine le fret ferroviaire et la navette. Cette position fait de la logistique, du transit douanier et du transport routier l'épine dorsale de l'économie locale, autour des zones d'activités proches du port et du terminal. S'y ajoute l'héritage textile de la dentelle de Calais, illustré par la Cité de la Dentelle et de la Mode. Axion-IA y déploie des chantiers IA pour PME et TPE de la chaîne logistique transmanche.",
   distancesFr:
     "Gare de Calais-Fréthun (TGV et Eurostar) à 10 min, Londres en environ 1h par le tunnel sous la Manche. Port de Calais et terminal transmanche au cœur de la ville. Lille à 1h10 par l'A26, Dunkerque à 40 min, Boulogne-sur-Mer à 30 min.",
   distancesEn:
@@ -30,20 +30,20 @@ export const CALAIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Calais : diagnostic pour TPE et PME de la chaîne logistique transmanche. On cible les automatisations à fort retour — documents douaniers, planning fret, suivi des expéditions — sans recruter.",
-      en: "Audit IA à Calais : diagnostic pour TPE et PME de la chaîne logistique transmanche. On cible les automatisations à fort retour — documents douaniers, planning fret, suivi des expéditions — sans recruter.",
+      fr: "Audit IA à Calais : diagnostic pour PME et TPE de la chaîne logistique transmanche. On cible les automatisations à fort retour — documents douaniers, planning fret, suivi des expéditions — sans recruter.",
+      en: "Audit IA à Calais : diagnostic pour PME et TPE de la chaîne logistique transmanche. On cible les automatisations à fort retour — documents douaniers, planning fret, suivi des expéditions — sans recruter.",
     },
     interventions: {
       fr: "Interventions IA sur site à Calais : ateliers pour transitaires, transporteurs et entrepôts logistiques. Vos équipes deviennent autonomes sur des outils IA configurés pour le fret transmanche.",
       en: "Interventions IA sur site à Calais : ateliers pour transitaires, transporteurs et entrepôts logistiques. Vos équipes deviennent autonomes sur des outils IA configurés pour le fret transmanche.",
     },
     implementation: {
-      fr: "Implémentation IA à Calais : automatisation des documents douaniers, du planning de fret, des devis transport et du suivi clients pour TPE et PME logistiques et de négoce.",
-      en: "Implémentation IA à Calais : automatisation des documents douaniers, du planning de fret, des devis transport et du suivi clients pour TPE et PME logistiques et de négoce.",
+      fr: "Implémentation IA à Calais : automatisation des documents douaniers, du planning de fret, des devis transport et du suivi clients pour PME et TPE logistiques et de négoce.",
+      en: "Implémentation IA à Calais : automatisation des documents douaniers, du planning de fret, des devis transport et du suivi clients pour PME et TPE logistiques et de négoce.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Calais : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du transmanche souhaitant adopter l'IA de façon maîtrisée.",
-      en: "Accompagnement un-à-un à Calais : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du transmanche souhaitant adopter l'IA de façon maîtrisée.",
+      fr: "Accompagnement un-à-un à Calais : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du transmanche souhaitant adopter l'IA de façon maîtrisée.",
+      en: "Accompagnement un-à-un à Calais : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du transmanche souhaitant adopter l'IA de façon maîtrisée.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Calais : plateforme dotée d'IA pour transitaires et négoces — demande de cotation transport en ligne, suivi d'expédition, réponses automatisées aux clients transmanche.",
@@ -84,7 +84,7 @@ export const CALAIS_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez le code, les accès et les données : reprise possible en interne ou par tout prestataire de la Côte d'Opale, sans dépendance à Axion-IA.",
+              "Formation de vos équipes à l'administration du site et des outils IA, remise de la documentation. Vous gardez le code, les accès et les données : sans dépendance à Axion-IA.",
           },
         ],
         pricing: [
@@ -128,7 +128,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour démarrer un projet de site à Calais ?",
-            a: "Après un premier échange, nous fournissons un devis à partir de 24 à 48 h selon la complexité. Le cadrage se fait dans vos locaux à Calais ou à Coquelles, puis nous calons ensemble le calendrier de conception, développement et mise en ligne en fonction de l'ampleur du projet.",
+            a: "Après un premier échange, nous fournissons un devis selon la complexité. Le cadrage se fait dans vos locaux à Calais ou à Coquelles, puis nous calons ensemble le calendrier de conception, développement et mise en ligne en fonction de l'ampleur du projet.",
           },
           {
             q: "Travaillez-vous avec les acteurs de la dentelle de Calais ?",
@@ -136,7 +136,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis fourni à partir de 24 à 48 h selon la complexité, sans montant caché. Sites et plateformes mobile-first, optimisés performance et accessibilité, hébergés dans l'Union européenne avec conformité RGPD et AI Act — un point sensible pour les flux de données transfrontaliers du transmanche. Code, accès et données restent à vous : aucun verrou éditeur, reprise possible en interne ou par tout prestataire de la Côte d'Opale. UX/UI, mobile, e-commerce multi-CMS et briques IA sont couverts par nos équipes.",
+          "Devis fourni selon la complexité, sans montant caché. Sites et plateformes mobile-first, optimisés performance et accessibilité, hébergés dans l'Union européenne avec conformité RGPD et AI Act — un point sensible pour les flux de données transfrontaliers du transmanche. Code, accès et données restent à vous : aucun verrou éditeur. UX/UI, mobile, e-commerce multi-CMS et briques IA sont couverts par nos équipes.",
       },
       en: {
         hero: "In Calais, Axion-IA designs AI-augmented websites and SaaS platforms for an economy built around cross-Channel trade: freight forwarders and hauliers plugged into the Port of Calais (France's leading passenger port, a third of roll-on freight to the United Kingdom) and the Eurotunnel terminal at Coquelles, cable manufacturers (Alcatel Submarine Networks, Nexans), logistics operators on the Transmarck-Turquerie estate along the A16, Leavers lace makers and Côte d'Opale tourism businesses. Transport quotation portals, shipment tracking, bilingual FR-EN e-commerce, semantic search over technical catalogues — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -214,7 +214,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
           {
             q: "How quickly can a website project start in Calais?",
-            a: "After a first exchange, we provide a quote from 24 to 48 hours depending on complexity. Framing takes place at your premises in Calais or Coquelles, then we set the design, development and go-live schedule together according to the scope of the project.",
+            a: "After a first exchange, we provide a quote based on complexity. Framing takes place at your premises in Calais or Coquelles, then we set the design, development and go-live schedule together according to the scope of the project.",
           },
           {
             q: "Do you work with the Calais lace makers?",
@@ -222,7 +222,7 @@ export const CALAIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity, with no hidden amount. Mobile-first sites and platforms, optimised for performance and accessibility, hosted within the European Union with GDPR and AI Act compliance — a sensitive point for the cross-border data flows of the cross-Channel trade. Code, access and data stay yours: no vendor lock-in, you can take over in-house or with any Côte d'Opale provider. UX/UI, mobile, multi-CMS e-commerce and AI building blocks are all covered by our teams.",
+          "Quote provided based on complexity, with no hidden amount. Mobile-first sites and platforms, optimised for performance and accessibility, hosted within the European Union with GDPR and AI Act compliance — a sensitive point for the cross-border data flows of the cross-Channel trade. Code, access and data stay yours: no vendor lock-in, you can take over in-house or with any Côte d'Opale provider. UX/UI, mobile, multi-CMS e-commerce and AI building blocks are all covered by our teams.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const CALAIS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Calais ?",
-      a: "Un Audit sur place peut démarrer rapidement après la prise de contact et aboutit à un plan d'action priorisé, adapté aux contraintes des TPE et PME de la chaîne logistique transmanche.",
+      a: "Un Audit sur place peut démarrer rapidement après la prise de contact et aboutit à un plan d'action priorisé, adapté aux contraintes des PME et TPE de la chaîne logistique transmanche.",
     },
     {
       q: "Comment garantissez-vous la conformité RGPD à Calais ?",

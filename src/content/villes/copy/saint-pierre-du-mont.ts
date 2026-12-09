@@ -9,9 +9,9 @@ export const SAINT_PIERRE_DU_MONT_COPY: VilleCopy = {
   pitchEn:
     "Saint-Pierre-du-Mont (40), commune de l'agglomération de Mont-de-Marsan (préfecture des Landes), est un pôle commercial et résidentiel majeur du département. Zones d'activités, commerces grande distribution, TPE services, PME tertiaires, artisans BTP, professions libérales. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-du-Mont (40). Nous accompagnons TPE et PME des zones d'activités commerciales, commerces grande distribution, professions libérales, artisans BTP, prestataires de services et entreprises tertiaires de l'agglomération montoise.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-du-Mont (40). Nous accompagnons PME et TPE des zones d'activités commerciales, commerces grande distribution, professions libérales, artisans BTP, prestataires de services et entreprises tertiaires de l'agglomération montoise.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-du-Mont (40). Nous accompagnons TPE et PME des zones d'activités commerciales, commerces grande distribution, professions libérales, artisans BTP, prestataires de services et entreprises tertiaires de l'agglomération montoise.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pierre-du-Mont (40). Nous accompagnons PME et TPE des zones d'activités commerciales, commerces grande distribution, professions libérales, artisans BTP, prestataires de services et entreprises tertiaires de l'agglomération montoise.",
   seoHook: "commerce, tertiaire & agglo Mont-de-Marsan",
   ecosystemFr:
     "Saint-Pierre-du-Mont est la deuxième commune de l'agglomération montoise, adossée à Mont-de-Marsan (préfecture des Landes). Pôle commercial majeur avec plusieurs zones d'activités et centres commerciaux. Tissu TPE services aux entreprises, PME tertiaires, professions libérales, artisans BTP, restauration. Proximité des administrations préfectorales et des services publics.",
@@ -42,8 +42,8 @@ export const SAINT_PIERRE_DU_MONT_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Pierre-du-Mont : chatbots service client, gestion stocks prédictive grande distribution, automatisation documents administratifs, classification courrier, optimisation planning personnel commercial.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Pierre-du-Mont : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants commerces, gérants TPE/PME services, professions libérales, artisans de l'agglomération montoise.",
-      en: "Coaching 1-to-1 à Saint-Pierre-du-Mont : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants commerces, gérants TPE/PME services, professions libérales, artisans de l'agglomération montoise.",
+      fr: "Coaching 1-to-1 à Saint-Pierre-du-Mont : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants commerces, gérants PME/TPE services, professions libérales, artisans de l'agglomération montoise.",
+      en: "Coaching 1-to-1 à Saint-Pierre-du-Mont : sessions dans votre commerce, cabinet, bureau ou en visio. Dirigeants commerces, gérants PME/TPE services, professions libérales, artisans de l'agglomération montoise.",
     },
   },
   faqGeolocalisee: [

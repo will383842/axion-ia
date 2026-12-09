@@ -42,8 +42,8 @@ export const TIGNIEU_JAMEYZIEU_COPY: VilleCopy = {
       en: "Implémentation IA à Tignieu-Jameyzieu : optimisation supply chain (axe rhodanien), prédiction maintenance, automatisation devis BTP, agents conversationnels. Tous secteurs Nord-Isère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tignieu-Jameyzieu : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME tignieusiennes souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Tignieu-Jameyzieu : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME tignieusiennes souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Tignieu-Jameyzieu : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE tignieusiennes souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Tignieu-Jameyzieu : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE tignieusiennes souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const PONT_AUDEMER_COPY: VilleCopy = {
       en: "Implémentation IA à Pont-Audemer : chatbot tourisme multilingue, automatisation commerce centre-ville, contrôle qualité industriel, classification patrimoine. Sous-préfecture Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pont-Audemer : sessions dans votre atelier, boutique, bureau ou en visio. Dirigeants TPE/PME industrie, artisans, commerçants, acteurs tourisme Pays Risle-Charentonne.",
-      en: "Coaching 1-to-1 à Pont-Audemer : sessions dans votre atelier, boutique, bureau ou en visio. Dirigeants TPE/PME industrie, artisans, commerçants, acteurs tourisme Pays Risle-Charentonne.",
+      fr: "Coaching 1-to-1 à Pont-Audemer : sessions dans votre atelier, boutique, bureau ou en visio. Dirigeants PME/TPE industrie, artisans, commerçants, acteurs tourisme Pays Risle-Charentonne.",
+      en: "Coaching 1-to-1 à Pont-Audemer : sessions dans votre atelier, boutique, bureau ou en visio. Dirigeants PME/TPE industrie, artisans, commerçants, acteurs tourisme Pays Risle-Charentonne.",
     },
   },
   faqGeolocalisee: [

@@ -34,8 +34,8 @@ export const GUENANGE_COPY: VilleCopy = {
       en: "Audit IA à Guénange : diagnostic adapté aux TPE artisans, PME industrielles et de services, commerçants et professions libérales de la vallée de la Fensch. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Guénange : formations adaptées TPE/PME industrie et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Guénange : formations adaptées TPE/PME industrie et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Guénange : formations adaptées PME/TPE industrie et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Guénange : formations adaptées PME/TPE industrie et services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Guénange : automatisation devis artisans BTP, classification documents PME industrie, agents conversationnels commerce, optimisation planning et sous-traitance sidérurgique reconvertie.",
@@ -53,7 +53,7 @@ export const GUENANGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d''un audit IA à Guénange ?",
-      a: "L''Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Guénange souhaitant identifier rapidement leurs cas d''usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L''Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Guénange souhaitant identifier rapidement leurs cas d''usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles à Guénange ?",

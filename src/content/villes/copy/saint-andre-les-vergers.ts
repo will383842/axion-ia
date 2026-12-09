@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_ANDRE_LES_VERGERS_COPY: VilleCopy = {
   pitchFr:
-    "Saint-André-les-Vergers (10), commune de 13 000 habitants intégrée à l'agglomération de Troyes, célèbre pour ses zones commerciales et magasins d'usine attirant une clientèle régionale. TPE et PME commerce et retail, restauration, services, artisans, sous-traitants industriels et acteurs du tertiaire. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-André-les-Vergers (10), commune de 13 000 habitants intégrée à l'agglomération de Troyes, célèbre pour ses zones commerciales et magasins d'usine attirant une clientèle régionale. PME et TPE commerce et retail, restauration, services, artisans, sous-traitants industriels et acteurs du tertiaire. Axion-IA répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Saint-André-les-Vergers (10), commune de 13 000 habitants intégrée à l'agglomération de Troyes, célèbre pour ses zones commerciales et magasins d'usine attirant une clientèle régionale. TPE et PME commerce et retail, restauration, services, artisans, sous-traitants industriels et acteurs du tertiaire. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-André-les-Vergers (10), commune de 13 000 habitants intégrée à l'agglomération de Troyes, célèbre pour ses zones commerciales et magasins d'usine attirant une clientèle régionale. PME et TPE commerce et retail, restauration, services, artisans, sous-traitants industriels et acteurs du tertiaire. Axion-IA répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-les-Vergers (10). Nous accompagnons TPE et PME : commerces et magasins d'usine, restauration, services, artisans, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-les-Vergers (10). Nous accompagnons PME et TPE : commerces et magasins d'usine, restauration, services, artisans, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-les-Vergers (10). Nous accompagnons TPE et PME : commerces et magasins d'usine, restauration, services, artisans, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-André-les-Vergers (10). Nous accompagnons PME et TPE : commerces et magasins d'usine, restauration, services, artisans, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
   seoHook: "commerce détail & restauration hôtellerie",
   ecosystemFr:
-    "Saint-André-les-Vergers est une commune dynamique de l'agglo Troyes, spécialisée dans les zones commerciales et magasins d'usine textile. Tissu TPE/PME diversifié : commerce et retail, restauration, services, artisanat, sous-traitance industrielle et activités tertiaires.",
+    "Saint-André-les-Vergers est une commune dynamique de l'agglo Troyes, spécialisée dans les zones commerciales et magasins d'usine textile. Tissu PME/TPE diversifié : commerce et retail, restauration, services, artisanat, sous-traitance industrielle et activités tertiaires.",
   ecosystemEn:
-    "Saint-André-les-Vergers est une commune dynamique de l'agglo Troyes, spécialisée dans les zones commerciales et magasins d'usine textile. Tissu TPE/PME diversifié : commerce et retail, restauration, services, artisanat, sous-traitance industrielle et activités tertiaires.",
+    "Saint-André-les-Vergers est une commune dynamique de l'agglo Troyes, spécialisée dans les zones commerciales et magasins d'usine textile. Tissu PME/TPE diversifié : commerce et retail, restauration, services, artisanat, sous-traitance industrielle et activités tertiaires.",
   distancesFr:
     "Troyes centre à 10 min. Autoroute A5 accessible en 5 min. Paris-Est à 1 h 30 en TGV depuis Troyes. Reims à 1 h 15. Aéroport CDG à 1 h 45.",
   distancesEn:
@@ -42,8 +42,8 @@ export const SAINT_ANDRE_LES_VERGERS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-André-les-Vergers : automatisation caisse et stocks magasins d'usine, CRM client retail, gestion réservations restauration, devis artisans, planning sous-traitance.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-André-les-Vergers : sessions dans vos locaux zone commerciale ou en visio. Dirigeants TPE/PME commerce et retail, restaurateurs, artisans, responsables sous-traitance.",
-      en: "Coaching 1-to-1 à Saint-André-les-Vergers : sessions dans vos locaux zone commerciale ou en visio. Dirigeants TPE/PME commerce et retail, restaurateurs, artisans, responsables sous-traitance.",
+      fr: "Coaching 1-to-1 à Saint-André-les-Vergers : sessions dans vos locaux zone commerciale ou en visio. Dirigeants PME/TPE commerce et retail, restaurateurs, artisans, responsables sous-traitance.",
+      en: "Coaching 1-to-1 à Saint-André-les-Vergers : sessions dans vos locaux zone commerciale ou en visio. Dirigeants PME/TPE commerce et retail, restaurateurs, artisans, responsables sous-traitance.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SAINT_ANDRE_LES_VERGERS_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les magasins d'usine et commerces de zone ?",
-      a: "Oui, automatisation caisse, gestion stocks, CRM client, pilotage promotions, reporting ventes, prévision affluence pour magasins d'usine et commerces de zone TPE/PME.",
+      a: "Oui, automatisation caisse, gestion stocks, CRM client, pilotage promotions, reporting ventes, prévision affluence pour magasins d'usine et commerces de zone PME/TPE.",
     },
     {
       q: "Accompagnez-vous la restauration et l'hôtellerie locale ?",

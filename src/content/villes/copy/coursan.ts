@@ -53,7 +53,7 @@ export const COURSAN_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les domaines viticoles autour de Coursan ?",
-      a: "Oui, nous accompagnons les TPE et PME viticoles du Narbonnais sur leurs cas IA : traçabilité parcellaire, automatisation gestion cave, prédiction vendanges, classification qualité, gestion relation clients B2B négoce.",
+      a: "Oui, nous accompagnons les PME et TPE viticoles du Narbonnais sur leurs cas IA : traçabilité parcellaire, automatisation gestion cave, prédiction vendanges, classification qualité, gestion relation clients B2B négoce.",
     },
     {
       q: "Tarifs audit IA à Coursan  : quel budget prévoir ?",
@@ -65,7 +65,7 @@ export const COURSAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Coursan ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Coursan. Format flexible : dans vos locaux, au domaine, en visio ou à Narbonne. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Coursan. Format flexible : dans vos locaux, au domaine, en visio ou à Narbonne. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

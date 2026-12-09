@@ -42,8 +42,8 @@ export const MIRIBEL_COPY: VilleCopy = {
       en: "Implémentation IA à Miribel : agents conversationnels B2B/visiteurs, prédiction maintenance industrielle, automatisation workflow, classification documents. Côtière Ain.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Miribel : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, acteurs loisirs, artisans, gérants TPE/PME miribellans.",
-      en: "Coaching 1-to-1 à Miribel : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, acteurs loisirs, artisans, gérants TPE/PME miribellans.",
+      fr: "Coaching 1-to-1 à Miribel : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, acteurs loisirs, artisans, gérants PME/TPE miribellans.",
+      en: "Coaching 1-to-1 à Miribel : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, acteurs loisirs, artisans, gérants PME/TPE miribellans.",
     },
   },
   faqGeolocalisee: [

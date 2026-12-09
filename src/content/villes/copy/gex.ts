@@ -42,8 +42,8 @@ export const GEX_COPY: VilleCopy = {
       en: "Implémentation IA à Gex : agents conversationnels multilingue FR/EN/DE (frontaliers Genève), automatisation flux administratifs, agents touristes Jura, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gex : sessions dans votre bureau, administration, station ou en visio. Dirigeants frontaliers, acteurs tourisme, professions libérales, artisans, gérants TPE/PME gessiens.",
-      en: "Coaching 1-to-1 à Gex : sessions dans votre bureau, administration, station ou en visio. Dirigeants frontaliers, acteurs tourisme, professions libérales, artisans, gérants TPE/PME gessiens.",
+      fr: "Coaching 1-to-1 à Gex : sessions dans votre bureau, administration, station ou en visio. Dirigeants frontaliers, acteurs tourisme, professions libérales, artisans, gérants PME/TPE gessiens.",
+      en: "Coaching 1-to-1 à Gex : sessions dans votre bureau, administration, station ou en visio. Dirigeants frontaliers, acteurs tourisme, professions libérales, artisans, gérants PME/TPE gessiens.",
     },
   },
   faqGeolocalisee: [

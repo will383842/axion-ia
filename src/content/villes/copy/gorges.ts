@@ -42,8 +42,8 @@ export const GORGES_COPY: VilleCopy = {
       en: "Implémentation IA à Gorges : traçabilité parcellaire viticole, automatisation négoce et facturation, prédiction maintenance industrielle, agents IA commerciaux et gestion stocks agroalimentaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gorges : sessions sur votre domaine viticole, PME ou commerce. Vignerons, industriels, artisans et gérants TPE/PME du vignoble nantais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Gorges : sessions sur votre domaine viticole, PME ou commerce. Vignerons, industriels, artisans et gérants TPE/PME du vignoble nantais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Gorges : sessions sur votre domaine viticole, PME ou commerce. Vignerons, industriels, artisans et gérants PME/TPE du vignoble nantais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Gorges : sessions sur votre domaine viticole, PME ou commerce. Vignerons, industriels, artisans et gérants PME/TPE du vignoble nantais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

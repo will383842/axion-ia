@@ -7,14 +7,14 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CLOUD_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA, cabinet IA pour PME et TPE francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
   pitchEn:
-    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA, cabinet IA pour TPE et PME francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
+    "Saint-Cloud (29 855 habitants, 92210), commune des Hauts-de-Seine intégrée à l'Établissement public territorial Paris Ouest La Défense (POLD) et à la Métropole du Grand Paris, est située à environ 10 km à l'ouest de Paris. Axion-IA, cabinet IA pour PME et TPE francophones, se déplace sur place pour accompagner les cabinets de conseil, professions libérales, agences et PME tertiaires installées notamment dans le complexe de bureaux Les Collines et la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces significatives). Notre code est custom (pas de no-code), avec automatisation devis, relances, reporting et outils internes. Tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerFr:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA accompagne les PME et TPE tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA accompagne les TPE et PME tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
-  seoHook: "TPE/PME tertiaires Hauts-de-Seine ouest",
+    "À Saint-Cloud (92210, Hauts-de-Seine, EPT Paris Ouest La Défense), Axion-IA accompagne les PME et TPE tertiaires : cabinets de conseil, professions libérales, agences de communication, PME de services, professionnels de santé installés autour des gares de Saint-Cloud et du Val d'Or. Nous déployons des automatisations sur mesure (code custom Node/Python/Postgres, pas de no-code SaaS) pour automatiser devis, relances, reporting et outils métier internes. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention sur site dès {{price:intervention-4h|flat}}, implémentation dès {{price:intervention-dirigeants|flat}}.",
+  seoHook: "PME/TPE tertiaires Hauts-de-Seine ouest",
   ecosystemFr:
     "Saint-Cloud appartient à l'EPT Paris Ouest La Défense et à la Métropole du Grand Paris, dans un environnement résidentiel et tertiaire haut de gamme aux portes de La Défense. Le tissu économique mêle un complexe de bureaux significatif (Les Collines), la ZAC Bords de Seine (Dassault Aviation y occupe des surfaces commerciales importantes), des professions libérales, des agences de communication, des cabinets de conseil et des commerces de centre-ville. Communes limitrophes : Suresnes, Rueil-Malmaison, Garches, Marnes-la-Coquette, Sèvres, Ville-d'Avray et Boulogne-Billancourt.",
   ecosystemEn:
@@ -37,16 +37,16 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
       en: "Audit sur place sur site à Saint-Cloud pour identifier les automatisations prioritaires d'un cabinet, d'une agence ou d'une PME tertiaire — dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervention sur site à Saint-Cloud pour automatiser devis, relances, reporting et outils internes des TPE/PME — dès {{price:intervention-4h|flat}}.",
-      en: "Intervention sur site à Saint-Cloud pour automatiser devis, relances, reporting et outils internes des TPE/PME — dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention sur site à Saint-Cloud pour automatiser devis, relances, reporting et outils internes des PME/TPE — dès {{price:intervention-4h|flat}}.",
+      en: "Intervention sur site à Saint-Cloud pour automatiser devis, relances, reporting et outils internes des PME/TPE — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils SaaS à Saint-Cloud — dès {{price:impl-poc|entry}}.",
       en: "Implémentation d'agents IA custom (Node, Python, Postgres) connectés à votre CRM, ERP ou outils SaaS à Saint-Cloud — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Saint-Cloud pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement 1-to-1 d'un dirigeant TPE/PME à Saint-Cloud pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Saint-Cloud pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement 1-to-1 d'un dirigeant PME/TPE à Saint-Cloud pour cadrer un cas d'usage IA prioritaire — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -119,7 +119,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Pouvez-vous créer un e-commerce ou une boutique en ligne pour un commerce de Saint-Cloud ?",
-            a: "Oui. Nous développons l'e-commerce en multi-CMS (Shopify, WooCommerce, solutions headless) pour les commerces du centre-ville, du quartier Val d'Or et de la ZAC Bords de Seine : catalogue, paiement, mobile-first, et briques IA (recherche, recommandation, chatbot). Devis à partir de 24 à 48 h selon la complexité.",
+            a: "Oui. Nous développons l'e-commerce en multi-CMS (Shopify, WooCommerce, solutions headless) pour les commerces du centre-ville, du quartier Val d'Or et de la ZAC Bords de Seine : catalogue, paiement, mobile-first, et briques IA (recherche, recommandation, chatbot). Devis selon la complexité.",
           },
           {
             q: "Concevez-vous des sites événementiels ou de billetterie pour le Domaine national ou l'Hippodrome de Saint-Cloud ?",
@@ -135,7 +135,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, tarifs publics et périmètre défini avant signature. Sites et plateformes livrés en code custom, hébergement Union européenne conforme RGPD avec DPA contractuel. Vous gardez la maîtrise pleine du code source, des modèles IA et de l'hébergement : votre plateforme reste portable, reprenable par tout intégrateur de l'Ouest francilien (EPT Paris Ouest La Défense) ou par vos équipes en interne, sans dépendance contractuelle ni verrou éditeur. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre.",
+          "Devis selon la complexité, tarifs publics et périmètre défini avant signature. Sites et plateformes livrés en code custom, hébergement Union européenne conforme RGPD avec DPA contractuel. Vous gardez la maîtrise pleine du code source, des modèles IA et de l'hébergement : votre plateforme reste portable, reprenable par tout intégrateur de l'Ouest francilien (EPT Paris Ouest La Défense) ou par vos équipes en interne, sans dépendance contractuelle ni verrou éditeur. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre.",
       },
       en: {
         hero: "Saint-Cloud (92210, Hauts-de-Seine, Paris Ouest La Défense territory) is the only French town that hosts both the registered headquarters of Dassault Aviation, on Quai Marcel-Dassault along the Seine, and offices of Dassault Systèmes (3DS) in the « Les Bureaux de la Colline » business complex. Around these two poles revolves a dense fabric of head offices and services — Quotatis and the Compagnie Française des Loueurs de Skis at Les Bureaux de la Colline, Universal Medica (pharma/biotech/medtech), consulting firms and independent professionals — alongside the heritage and events economy of the Domaine national (Le Nôtre gardens) and the Saint-Cloud Racecourse. Axion-IA designs AI-augmented websites and SaaS platforms for these players, on site in Saint-Cloud then hybrid: custom code, EU/GDPR hosting, UX/UI, mobile and multi-CMS e-commerce, no vendor lock-in.",
@@ -205,7 +205,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
           {
             q: "Can you build an e-commerce store for a Saint-Cloud retailer?",
-            a: "Yes. We build e-commerce in multi-CMS (Shopify, WooCommerce, headless solutions) for retailers in the town centre, near Val d'Or station and in the ZAC Bords de Seine: catalogue, payment, mobile-first, plus AI building blocks (search, recommendation, chatbot). Quote from 24 to 48 h depending on complexity.",
+            a: "Yes. We build e-commerce in multi-CMS (Shopify, WooCommerce, headless solutions) for retailers in the town centre, near Val d'Or station and in the ZAC Bords de Seine: catalogue, payment, mobile-first, plus AI building blocks (search, recommendation, chatbot). Quote depending on complexity.",
           },
           {
             q: "Do you design event or ticketing sites for the Domaine national or the Saint-Cloud Racecourse?",
@@ -221,7 +221,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 h depending on complexity, public pricing and scope defined before signature. Sites and platforms delivered in custom code, European Union hosting compliant with GDPR with a contractual DPA. You keep full control of the source code, AI models and hosting: your platform stays portable, transferable to any integrator in western Île-de-France (Paris Ouest La Défense territory) or to your in-house teams, with no contractual dependency or vendor lock-in. UX/UI, mobile and multi-CMS e-commerce included in scope.",
+          "Quote depending on complexity, public pricing and scope defined before signature. Sites and platforms delivered in custom code, European Union hosting compliant with GDPR with a contractual DPA. You keep full control of the source code, AI models and hosting: your platform stays portable, transferable to any integrator in western Île-de-France (Paris Ouest La Défense territory) or to your in-house teams, with no contractual dependency or vendor lock-in. UX/UI, mobile and multi-CMS e-commerce included in scope.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA à Saint-Cloud ?",
-      a: "Nous intervenons à Saint-Cloud sous 5 jours ouvrés après validation.",
+      a: "Nous intervenons à Saint-Cloud dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA couvre-t-il Suresnes, Boulogne-Billancourt, Garches ou Sèvres ?",
@@ -245,7 +245,7 @@ export const SAINT_CLOUD_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous à Saint-Cloud ?",
-      a: "TPE et PME tertiaires prioritairement : cabinets de conseil, professions libérales (juridiques, comptables, santé), agences de communication, PME de services, commerces de centre-ville et restauration. Les ETI restent un complément, notre cœur de cible étant la TPE et la PME.",
+      a: "PME et TPE tertiaires prioritairement : cabinets de conseil, professions libérales (juridiques, comptables, santé), agences de communication, PME de services, commerces de centre-ville et restauration. Les ETI restent un complément, notre cœur de cible étant la TPE et la PME.",
     },
     {
       q: "Intervenez-vous à Saint-Cloud, y compris au siège d'un client ?",

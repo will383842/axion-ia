@@ -34,8 +34,8 @@ export const SORGUES_COPY: VilleCopy = {
       en: "Audit IA à Sorgues : diagnostic adapté aux TPE artisans, PME industrielles, logistique, services aux entreprises et commerces du Grand Avignon. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Sorgues : ateliers pour équipes TPE/PME industrielles, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Sorgues : ateliers pour équipes TPE/PME industrielles, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Sorgues : ateliers pour équipes PME/TPE industrielles, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Sorgues : ateliers pour équipes PME/TPE industrielles, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Sorgues : automatisation supply chain industrielle, optimisation tournées logistique fluviale-routière, devis BTP artisans, content marketing, agents conversationnels SAV, prédiction qualité production. RGPD strict.",

@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const BOIS_D_ARCY_COPY: VilleCopy = {
   pitchFr:
-    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de PME/TPE tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   pitchEn:
-    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de TPE/PME tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
+    "Bois-d'Arcy (78), commune résidentielle des Yvelines à l'ouest immédiat de Versailles, accueille un tissu de PME/TPE tertiaires, artisans, commerces de proximité, professions libérales et services aux particuliers. Zone d'activités proche de Saint-Quentin-en-Yvelines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bois-d'Arcy (78). Nous accompagnons tous types d'activités : TPE artisans, PME tertiaires, commerçants de proximité, professions libérales, indépendants et entreprises de la zone Saint-Quentin-en-Yvelines ouest.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const BOIS_D_ARCY_COPY: VilleCopy = {
       en: "Implémentation IA à Bois-d'Arcy : agents conversationnels clients, automatisation devis BTP, gestion RDV santé/juridique, CRM augmentés, classification documents. Adapté tissu résidentiel Versailles ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bois-d'Arcy : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME arcysiens souhaitant maîtriser l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Bois-d'Arcy : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, commerçants, professions libérales, gérants TPE/PME arcysiens souhaitant maîtriser l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Bois-d'Arcy : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE arcysiens souhaitant maîtriser l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Bois-d'Arcy : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, commerçants, professions libérales, gérants PME/TPE arcysiens souhaitant maîtriser l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const BOIS_D_ARCY_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à Bois-d'Arcy ?",
-      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE/PME à Bois-d'Arcy. Diagnostic complet en 1 journée : cartographie processus, opportunités IA priorisées, ROI estimé, plan d'action.",
+      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME/TPE à Bois-d'Arcy. Diagnostic complet en 1 journée : cartographie processus, opportunités IA priorisées, ROI estimé, plan d'action.",
     },
     {
       q: "Intervenez-vous aussi à Saint-Quentin-en-Yvelines ?",

@@ -65,7 +65,7 @@ export const ARQUES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Arques ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

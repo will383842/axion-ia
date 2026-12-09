@@ -9,9 +9,9 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
   pitchEn:
     "Noisy-le-Roi (78), commune résidentielle des Yvelines en lisière de la forêt de Marly, accueille un tissu de TPE de services, professions libérales, PME tertiaires et artisans dans un cadre verdoyant entre Versailles et Saint-Germain-en-Laye. Axion-IA accompagne tout le tissu professionnel local de l'ouest yvelinois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons PME et TPE : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons TPE et PME : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Noisy-le-Roi (78). Nous accompagnons PME et TPE : professions libérales, cabinets conseil, PME tertiaires de l'ouest yvelinois, artisans et commerçants de cette commune résidentielle entre forêt de Marly et plaine de Versailles.",
   seoHook: "professions libérales & services conseil",
   ecosystemFr:
     "Noisy-le-Roi est une commune résidentielle prisée de l'ouest des Yvelines, en lisière de la forêt de Marly, entre Versailles et Saint-Germain-en-Laye. Tissu économique : TPE de services et conseil, professions libérales (médecins, paramédicaux, avocats), PME tertiaires, artisans bâtiment et rénovation, commerces de centre-bourg. Cadre résidentiel attractif pour indépendants et cadres.",
@@ -38,8 +38,8 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
       en: "Interventions IA sur site à Noisy-le-Roi : formats adaptés aux cabinets professionnels, PME tertiaires et artisans de la zone Marly-Versailles. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Noisy-le-Roi : agents conversationnels, automatisation gestion cabinet, CRM augmenté, suivi chantiers artisans, outils IA sur mesure pour TPE et PME de l'ouest Yvelines.",
-      en: "Implémentation IA à Noisy-le-Roi : agents conversationnels, automatisation gestion cabinet, CRM augmenté, suivi chantiers artisans, outils IA sur mesure pour TPE et PME de l'ouest Yvelines.",
+      fr: "Implémentation IA à Noisy-le-Roi : agents conversationnels, automatisation gestion cabinet, CRM augmenté, suivi chantiers artisans, outils IA sur mesure pour PME et TPE de l'ouest Yvelines.",
+      en: "Implémentation IA à Noisy-le-Roi : agents conversationnels, automatisation gestion cabinet, CRM augmenté, suivi chantiers artisans, outils IA sur mesure pour PME et TPE de l'ouest Yvelines.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Noisy-le-Roi : sessions dans votre cabinet, bureau ou en visio. Professions libérales, dirigeants PME, artisans et indépendants de l'ouest yvelinois souhaitant intégrer l'IA dans leur pratique.",
@@ -57,7 +57,7 @@ export const NOISY_LE_ROI_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Noisy-le-Roi  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (services, santé, artisanat, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de l'ouest Yvelines, il identifie les cas d'usage IA à fort ROI pour votre activité (services, santé, artisanat, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les artisans du secteur Marly-Versailles ?",

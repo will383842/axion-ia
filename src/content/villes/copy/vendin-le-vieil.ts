@@ -42,8 +42,8 @@ export const VENDIN_LE_VIEIL_COPY: VilleCopy = {
       en: "Implémentation IA à Vendin-le-Vieil : automatisation gestion stocks zone commerciale, agents conversationnels, classification documents, CRM. Axe Lens-Béthune.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vendin-le-Vieil : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Vendin-le-Vieil : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Vendin-le-Vieil : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Vendin-le-Vieil : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const VENDIN_LE_VIEIL_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Vendin-le-Vieil  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Vendin-le-Vieil ?",
@@ -61,11 +61,11 @@ export const VENDIN_LE_VIEIL_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA à Vendin-le-Vieil ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Vendin-le-Vieil ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

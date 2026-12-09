@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const MONTLUEL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Montluel, commune de la Côtière dans l'Ain, aux portes de l'est lyonnais et de l'aéroport Lyon-Saint-Exupéry. Ce territoire mêle PME tertiaires et logistiques, exploitations agricoles de la plaine de l'Ain, artisans du bâtiment et commerces. Nous y ancrons l'IA dans le concret : suivi des flux, devis, relances, traçabilité et gestion administrative.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Montluel, commune de la Côtière dans l'Ain, aux portes de l'est lyonnais et de l'aéroport Lyon-Saint-Exupéry. Ce territoire mêle PME tertiaires et logistiques, exploitations agricoles de la plaine de l'Ain, artisans du bâtiment et commerces. Nous y ancrons l'IA dans le concret : suivi des flux, devis, relances, traçabilité et gestion administrative.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Montluel, commune de la Côtière dans l'Ain, aux portes de l'est lyonnais et de l'aéroport Lyon-Saint-Exupéry. Ce territoire mêle PME tertiaires et logistiques, exploitations agricoles de la plaine de l'Ain, artisans du bâtiment et commerces. Nous y ancrons l'IA dans le concret : suivi des flux, devis, relances, traçabilité et gestion administrative.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Montluel, commune de la Côtière dans l'Ain, aux portes de l'est lyonnais et de l'aéroport Lyon-Saint-Exupéry. Ce territoire mêle PME tertiaires et logistiques, exploitations agricoles de la plaine de l'Ain, artisans du bâtiment et commerces. Nous y ancrons l'IA dans le concret : suivi des flux, devis, relances, traçabilité et gestion administrative.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluel (Ain), sur la Côtière. Nous accompagnons en priorité les TPE et PME : PME tertiaires et logistiques de la Côtière, agriculteurs de la plaine de l'Ain, artisans du bâtiment, commerçants et services aux entreprises. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluel (Ain), sur la Côtière. Nous accompagnons en priorité les PME et TPE : PME tertiaires et logistiques de la Côtière, agriculteurs de la plaine de l'Ain, artisans du bâtiment, commerçants et services aux entreprises. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluel (Ain), sur la Côtière. Nous accompagnons en priorité les TPE et PME : PME tertiaires et logistiques de la Côtière, agriculteurs de la plaine de l'Ain, artisans du bâtiment, commerçants et services aux entreprises. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montluel (Ain), sur la Côtière. Nous accompagnons en priorité les PME et TPE : PME tertiaires et logistiques de la Côtière, agriculteurs de la plaine de l'Ain, artisans du bâtiment, commerçants et services aux entreprises. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "logistique Côtière & agriculture",
   ecosystemFr:
-    "Montluel, sur la Côtière de l'Ain, profite de sa position stratégique entre Lyon et l'aéroport Lyon-Saint-Exupéry pour attirer activités logistiques et PME tertiaires, tandis que la plaine de l'Ain conserve une forte vocation agricole. Le tissu local associe entrepôts et transport, PME de services, exploitations agricoles, artisanat du bâtiment et commerce de proximité. Ces TPE et PME, dépendantes de flux tendus et de marges serrées, trouvent dans l'IA opérationnelle un levier direct de productivité et de traçabilité.",
+    "Montluel, sur la Côtière de l'Ain, profite de sa position stratégique entre Lyon et l'aéroport Lyon-Saint-Exupéry pour attirer activités logistiques et PME tertiaires, tandis que la plaine de l'Ain conserve une forte vocation agricole. Le tissu local associe entrepôts et transport, PME de services, exploitations agricoles, artisanat du bâtiment et commerce de proximité. Ces PME et TPE, dépendantes de flux tendus et de marges serrées, trouvent dans l'IA opérationnelle un levier direct de productivité et de traçabilité.",
   ecosystemEn:
-    "Montluel, sur la Côtière de l'Ain, profite de sa position stratégique entre Lyon et l'aéroport Lyon-Saint-Exupéry pour attirer activités logistiques et PME tertiaires, tandis que la plaine de l'Ain conserve une forte vocation agricole. Le tissu local associe entrepôts et transport, PME de services, exploitations agricoles, artisanat du bâtiment et commerce de proximité. Ces TPE et PME, dépendantes de flux tendus et de marges serrées, trouvent dans l'IA opérationnelle un levier direct de productivité et de traçabilité.",
+    "Montluel, sur la Côtière de l'Ain, profite de sa position stratégique entre Lyon et l'aéroport Lyon-Saint-Exupéry pour attirer activités logistiques et PME tertiaires, tandis que la plaine de l'Ain conserve une forte vocation agricole. Le tissu local associe entrepôts et transport, PME de services, exploitations agricoles, artisanat du bâtiment et commerce de proximité. Ces PME et TPE, dépendantes de flux tendus et de marges serrées, trouvent dans l'IA opérationnelle un levier direct de productivité et de traçabilité.",
   distancesFr:
     "Montluel est à 30 min du centre de Lyon et à 15 min de l'aéroport Lyon-Saint-Exupéry, sur l'axe A42. Miribel est à 15 min, Meximieux à 10 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -30,20 +30,20 @@ export const MONTLUEL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Montluel : diagnostic des flux logistiques, de la traçabilité agricole et des process administratifs des PME et exploitations de la Côtière. ROI chiffré, priorité TPE/PME.",
-      en: "Audit IA à Montluel : diagnostic des flux logistiques, de la traçabilité agricole et des process administratifs des PME et exploitations de la Côtière. ROI chiffré, priorité TPE/PME.",
+      fr: "Audit IA à Montluel : diagnostic des flux logistiques, de la traçabilité agricole et des process administratifs des PME et exploitations de la Côtière. ROI chiffré, priorité PME/TPE.",
+      en: "Audit IA à Montluel : diagnostic des flux logistiques, de la traçabilité agricole et des process administratifs des PME et exploitations de la Côtière. ROI chiffré, priorité PME/TPE.",
     },
     interventions: {
       fr: "Interventions IA sur site à Montluel : formats courts adaptés au bureau, à l'entrepôt, à l'exploitation ou au commerce. Vos équipes repartent autonomes sur leurs outils IA.",
       en: "Interventions IA sur site à Montluel : formats courts adaptés au bureau, à l'entrepôt, à l'exploitation ou au commerce. Vos équipes repartent autonomes sur leurs outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Montluel : optimisation supply chain Saint-Exupéry, classification de photos de cultures, agents conversationnels B2B, automatisation de workflow pour TPE et PME.",
-      en: "Implémentation IA à Montluel : optimisation supply chain Saint-Exupéry, classification de photos de cultures, agents conversationnels B2B, automatisation de workflow pour TPE et PME.",
+      fr: "Implémentation IA à Montluel : optimisation supply chain Saint-Exupéry, classification de photos de cultures, agents conversationnels B2B, automatisation de workflow pour PME et TPE.",
+      en: "Implémentation IA à Montluel : optimisation supply chain Saint-Exupéry, classification de photos de cultures, agents conversationnels B2B, automatisation de workflow pour PME et TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montluel : sessions au bureau, à l'entrepôt, à l'exploitation ou en visio. Pour dirigeants logistiques, agriculteurs, artisans et gérants de TPE/PME montluistes.",
-      en: "Coaching 1-to-1 à Montluel : sessions au bureau, à l'entrepôt, à l'exploitation ou en visio. Pour dirigeants logistiques, agriculteurs, artisans et gérants de TPE/PME montluistes.",
+      fr: "Coaching 1-to-1 à Montluel : sessions au bureau, à l'entrepôt, à l'exploitation ou en visio. Pour dirigeants logistiques, agriculteurs, artisans et gérants de PME/TPE montluistes.",
+      en: "Coaching 1-to-1 à Montluel : sessions au bureau, à l'entrepôt, à l'exploitation ou en visio. Pour dirigeants logistiques, agriculteurs, artisans et gérants de PME/TPE montluistes.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Montluel : plateformes et outils IA sur mesure pour logisticiens, exploitations agricoles et PME de services — suivi des commandes, vente directe, portails clients.",
@@ -53,7 +53,7 @@ export const MONTLUEL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Montluel et sur la Côtière de l'Ain ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Montluel et de toute la Côtière. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Montluel et de toute la Côtière. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME logistiques près de Saint-Exupéry ?",

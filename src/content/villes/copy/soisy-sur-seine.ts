@@ -42,8 +42,8 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation IA à Soisy-sur-Seine : agents conversationnels cabinet médical, automatisation facturation, classification documents, gestion planning. Tous secteurs sud francilien.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Soisy-sur-Seine : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants du bassin Évry-Corbeil souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Soisy-sur-Seine : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants du bassin Évry-Corbeil souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Soisy-sur-Seine : sessions dans vos locaux ou en visio. Professions libérales, gérants PME/TPE, artisans et dirigeants du bassin Évry-Corbeil souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Soisy-sur-Seine : sessions dans vos locaux ou en visio. Professions libérales, gérants PME/TPE, artisans et dirigeants du bassin Évry-Corbeil souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SOISY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Soisy-sur-Seine  : quel budget prévoir ?",
-      a: "L'audit sur place IA à Soisy-sur-Seine débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Soisy-sur-Seine débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux PME et TPE locales. ROI chiffré et plan d'action livré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Soisy-sur-Seine ?",

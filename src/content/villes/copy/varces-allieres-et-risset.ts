@@ -40,8 +40,8 @@ export const VARCES_ALLIERES_ET_RISSET_COPY: VilleCopy = {
       en: "Implémentation IA à Varces : agents conversationnels client, automatisation devis BTP, classification documents, gestion RDV professions libérales, CRM augmentés. Tissu péri-urbain grenoblois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Varces : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, médecins, agriculteurs, gérants TPE/PME varcéens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Varces : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, médecins, agriculteurs, gérants TPE/PME varcéens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Varces : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, médecins, agriculteurs, gérants PME/TPE varcéens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Varces : sessions dans votre commerce, atelier, cabinet ou en visio. Artisans, commerçants, médecins, agriculteurs, gérants PME/TPE varcéens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

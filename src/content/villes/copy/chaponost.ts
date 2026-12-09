@@ -42,8 +42,8 @@ export const CHAPONOST_COPY: VilleCopy = {
       en: "Implémentation IA à Chaponost : agents conversationnels patient/client, automatisation workflow tertiaire, classification dossiers, CRM augmentés. Métropole Lyon SO.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chaponost : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME chaponostois.",
-      en: "Coaching 1-to-1 à Chaponost : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME chaponostois.",
+      fr: "Coaching 1-to-1 à Chaponost : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE chaponostois.",
+      en: "Coaching 1-to-1 à Chaponost : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE chaponostois.",
     },
   },
   faqGeolocalisee: [

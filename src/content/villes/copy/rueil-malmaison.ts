@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const RUEIL_MALMAISON_COPY: VilleCopy = {
   pitchFr:
-    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de PME et TPE de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de TPE et PME de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Rueil-Malmaison (92), ville d'histoire chère à Napoléon et Joséphine avec son château de Malmaison, est aussi un grand pôle tertiaire des Hauts-de-Seine qui accueille des sièges comme Schneider Electric, Vinci ou Unibail-Rodamco-Westfield. Autour de ces grands groupes gravite un dense écosystème de PME et TPE de services, conseil, tech et commerce. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME rueilloises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des PME et TPE : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des TPE et PME : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rueil-Malmaison (92) auprès des PME et TPE : services aux entreprises, conseil, ingénierie, tech et commerce gravitant autour des grands sièges (Schneider Electric, Vinci, Unibail). Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "tertiaire, conseil & ingénierie",
   ecosystemFr:
-    "Rueil-Malmaison, en bord de Seine à l'ouest de Paris, est l'un des grands pôles tertiaires des Hauts-de-Seine, accueillant les sièges de Schneider Electric, Vinci et Unibail-Rodamco-Westfield à proximité de La Défense. Autour de ces grands groupes prospère un riche écosystème de TPE et PME de services, conseil, ingénierie, tech, immobilier et commerce, dans un cadre patrimonial marqué par le château de Malmaison. Cette densité de prestataires fait de Rueil un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
+    "Rueil-Malmaison, en bord de Seine à l'ouest de Paris, est l'un des grands pôles tertiaires des Hauts-de-Seine, accueillant les sièges de Schneider Electric, Vinci et Unibail-Rodamco-Westfield à proximité de La Défense. Autour de ces grands groupes prospère un riche écosystème de PME et TPE de services, conseil, ingénierie, tech, immobilier et commerce, dans un cadre patrimonial marqué par le château de Malmaison. Cette densité de prestataires fait de Rueil un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
   ecosystemEn:
-    "Rueil-Malmaison, en bord de Seine à l'ouest de Paris, est l'un des grands pôles tertiaires des Hauts-de-Seine, accueillant les sièges de Schneider Electric, Vinci et Unibail-Rodamco-Westfield à proximité de La Défense. Autour de ces grands groupes prospère un riche écosystème de TPE et PME de services, conseil, ingénierie, tech, immobilier et commerce, dans un cadre patrimonial marqué par le château de Malmaison. Cette densité de prestataires fait de Rueil un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
+    "Rueil-Malmaison, en bord de Seine à l'ouest de Paris, est l'un des grands pôles tertiaires des Hauts-de-Seine, accueillant les sièges de Schneider Electric, Vinci et Unibail-Rodamco-Westfield à proximité de La Défense. Autour de ces grands groupes prospère un riche écosystème de PME et TPE de services, conseil, ingénierie, tech, immobilier et commerce, dans un cadre patrimonial marqué par le château de Malmaison. Cette densité de prestataires fait de Rueil un terrain idéal pour une IA appliquée à la productivité et à la relation client.",
   distancesFr:
     "Rueil-Malmaison est à 8 km de La Défense, desservie par le RER A vers Paris en 20 min et par l'A86. L'aéroport de Paris-Charles-de-Gaulle est à 35 min et Paris-Orly à environ 40 min.",
   distancesEn:
@@ -38,12 +38,12 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
       en: "Interventions IA sur site à Rueil-Malmaison : ateliers pratiques pour cabinets, bureaux d'études et agences, afin de rendre vos équipes autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Rueil-Malmaison : automatisation administrative, rédaction et analyse documentaire assistées, agents conversationnels et CRM augmenté pour TPE et PME de services.",
-      en: "Implémentation IA à Rueil-Malmaison : automatisation administrative, rédaction et analyse documentaire assistées, agents conversationnels et CRM augmenté pour TPE et PME de services.",
+      fr: "Implémentation IA à Rueil-Malmaison : automatisation administrative, rédaction et analyse documentaire assistées, agents conversationnels et CRM augmenté pour PME et TPE de services.",
+      en: "Implémentation IA à Rueil-Malmaison : automatisation administrative, rédaction et analyse documentaire assistées, agents conversationnels et CRM augmenté pour PME et TPE de services.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Rueil-Malmaison : sessions sur site ou en visio pour dirigeants de TPE et PME de conseil, d'ingénierie et de tech, ciblées sur vos priorités de productivité.",
-      en: "Accompagnement un-à-un à Rueil-Malmaison : sessions sur site ou en visio pour dirigeants de TPE et PME de conseil, d'ingénierie et de tech, ciblées sur vos priorités de productivité.",
+      fr: "Accompagnement un-à-un à Rueil-Malmaison : sessions sur site ou en visio pour dirigeants de PME et TPE de conseil, d'ingénierie et de tech, ciblées sur vos priorités de productivité.",
+      en: "Accompagnement un-à-un à Rueil-Malmaison : sessions sur site ou en visio pour dirigeants de PME et TPE de conseil, d'ingénierie et de tech, ciblées sur vos priorités de productivité.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Rueil-Malmaison : vitrine ou portail client avec IA intégrée (FAQ, prise de rendez-vous, devis, recherche documentaire) pour cabinets, agences et bureaux d'études.",
@@ -127,16 +127,12 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
             a: "Chatbot RAG branché sur vos documents, search sémantique, qualification automatique de leads, prise de rendez-vous intelligente, génération et résumé de contenu. Utile pour les sociétés d'ingénierie, bureaux d'études et cabinets de conseil de l'écosystème énergie / agroalimentaire / mobilité de Rueil-Malmaison.",
           },
           {
-            q: "Où sont hébergées les données et le code m'appartient-il ?",
-            a: "Hébergement en Union européenne, conforme RGPD. Le code est développé sur mesure et vous est intégralement transféré à la fin du projet : pas de verrou éditeur, pas de dépendance technique imposée. Vos équipes peuvent reprendre la maintenance en interne ou avec tout autre prestataire.",
-          },
-          {
             q: "Sous quel délai puis-je avoir un devis ?",
             a: "À partir de 24 à 48 h selon la complexité de votre projet. Nous démarrons par un atelier de cadrage sur site à Rueil-Malmaison, puis vous remettons un périmètre et un devis détaillés.",
           },
         ],
         guarantees:
-          "Nous nous engageons sur un code sur mesure intégralement transféré, sans verrou éditeur ni dépendance technique. Hébergement en Union européenne et conformité RGPD par défaut. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA sont assurés par un seul interlocuteur, du cadrage à Rueil-Malmaison jusqu'à la mise en ligne. Devis à partir de 24 à 48 h selon la complexité. Vos équipes repartent autonomes, documentation et runbook remis.",
+          "Nous nous engageons sur un code sur mesure intégralement transféré, sans verrou éditeur ni dépendance technique. Hébergement en Union européenne et conformité RGPD par défaut. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA sont assurés par un seul interlocuteur, du cadrage à Rueil-Malmaison jusqu'à la mise en ligne. Devis selon la complexité. Vos équipes repartent autonomes, documentation et runbook remis.",
       },
       en: {
         hero: "In Rueil-Malmaison, Axion-IA designs AI-augmented websites and SaaS platforms for the ecosystem orbiting the Rueil-sur-Seine business district — home to more than 70% of the city's jobs and nearly 187 companies, steps from the Mobipôle RER A hub. Between Schneider Electric's headquarters (rue Joseph Monier), Danone's largest global headquarters (the Convergence building, rue des Deux Gares) and the PSA/Stellantis group head office, a dense fabric of consulting firms, engineering offices, design bureaus, commercial real-estate players and service providers thrives. We build them showcase sites, client portals and AI-native business applications — RAG chatbot, semantic search, booking and lead qualification — with custom code, EU GDPR-compliant hosting and no vendor lock-in.",
@@ -222,7 +218,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We commit to custom code fully transferred to you, with no vendor lock-in or imposed technical dependency. Hosting in the European Union and GDPR compliance by default. UX/UI, mobile responsive, multi-CMS e-commerce and AI components are handled by a single contact, from framing in Rueil-Malmaison to go-live. Quote from 24 to 48 hours depending on complexity. Your teams leave autonomous, documentation and runbook delivered.",
+          "We commit to custom code fully transferred to you, with no vendor lock-in or imposed technical dependency. Hosting in the European Union and GDPR compliance by default. UX/UI, mobile responsive, multi-CMS e-commerce and AI components are handled by a single contact, from framing in Rueil-Malmaison to go-live. Quote based on complexity. Your teams leave autonomous, documentation and runbook delivered.",
       },
     },
   },
@@ -234,7 +230,7 @@ export const RUEIL_MALMAISON_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Rueil-Malmaison ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux TPE et PME rueilloises : conseil, ingénierie, tech, immobilier et services aux entreprises.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux PME et TPE rueilloises : conseil, ingénierie, tech, immobilier et services aux entreprises.",
     },
     {
       q: "Comment l'IA aide-t-elle les sociétés de conseil et d'ingénierie ?",

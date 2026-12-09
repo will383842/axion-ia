@@ -42,8 +42,8 @@ export const BERRE_L_ETANG_COPY: VilleCopy = {
       en: "Implémentation IA à Berre-l'Étang : automatisation reporting maintenance, conformité ICPE, agents IA traçabilité chimique, extraction données industrielles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Berre-l'Étang : sessions pour dirigeants TPE/PME industriels et responsables maintenance souhaitant maîtriser l'IA appliquée à leur site.",
-      en: "Coaching 1-to-1 à Berre-l'Étang : sessions pour dirigeants TPE/PME industriels et responsables maintenance souhaitant maîtriser l'IA appliquée à leur site.",
+      fr: "Coaching 1-to-1 à Berre-l'Étang : sessions pour dirigeants PME/TPE industriels et responsables maintenance souhaitant maîtriser l'IA appliquée à leur site.",
+      en: "Coaching 1-to-1 à Berre-l'Étang : sessions pour dirigeants PME/TPE industriels et responsables maintenance souhaitant maîtriser l'IA appliquée à leur site.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const BERRE_L_ETANG_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants industriels de Berre-l'Étang ?",
-      a: "Oui, nous accompagnons les TPE et PME sous-traitants industriels du bassin de Berre : automatisation reporting maintenance, planification interventions, conformité documentaire ICPE, extraction données techniques.",
+      a: "Oui, nous accompagnons les PME et TPE sous-traitants industriels du bassin de Berre : automatisation reporting maintenance, planification interventions, conformité documentaire ICPE, extraction données techniques.",
     },
     {
       q: "L'IA est-elle adaptée à l'industrie chimique de Berre-l'Étang ?",
@@ -65,7 +65,7 @@ export const BERRE_L_ETANG_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Berre-l'Étang ?",
-      a: "Nos consultants interviennent sur site à Berre-l'Étang sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site à Berre-l'Étang dans un délai précisé au devis.",
     },
   ],
 };

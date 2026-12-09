@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const ARRAS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
+    "Axion-IA accompagne les PME et TPE d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
+    "Axion-IA accompagne les PME et TPE d'Arras, préfecture du Pas-de-Calais et cœur d'un bassin agroalimentaire au nord de Paris. La Communauté urbaine d'Arras rassemble 46 communes, dont Saint-Laurent-Blangy et Dainville, autour de la zone Actiparc dédiée à la logistique et à l'industrie.",
   directAnswerFr:
     "À Arras, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
   directAnswerEn:
     "À Arras, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La filière agroalimentaire, la logistique de la zone Actiparc et les services aux entreprises liés à la Communauté urbaine constituent nos terrains d'intervention prioritaires. L'Université d'Artois alimente le vivier local de compétences techniques que nous mobilisons sur chaque mission.",
   seoHook: "agroalimentaire & logistique Actiparc",
   ecosystemFr:
-    "Arras concentre une économie tertiaire de préfecture, un pôle agroalimentaire reconnu et la zone Actiparc à Saint-Laurent-Blangy orientée logistique et industrie de pointe. L'Université d'Artois et la position à 50 minutes TGV de Paris-Nord, 45 km de Lille, structurent un bassin d'emploi attractif pour les TPE et PME.",
+    "Arras concentre une économie tertiaire de préfecture, un pôle agroalimentaire reconnu et la zone Actiparc à Saint-Laurent-Blangy orientée logistique et industrie de pointe. L'Université d'Artois et la position à 50 minutes TGV de Paris-Nord, 45 km de Lille, structurent un bassin d'emploi attractif pour les PME et TPE.",
   ecosystemEn:
-    "Arras concentre une économie tertiaire de préfecture, un pôle agroalimentaire reconnu et la zone Actiparc à Saint-Laurent-Blangy orientée logistique et industrie de pointe. L'Université d'Artois et la position à 50 minutes TGV de Paris-Nord, 45 km de Lille, structurent un bassin d'emploi attractif pour les TPE et PME.",
+    "Arras concentre une économie tertiaire de préfecture, un pôle agroalimentaire reconnu et la zone Actiparc à Saint-Laurent-Blangy orientée logistique et industrie de pointe. L'Université d'Artois et la position à 50 minutes TGV de Paris-Nord, 45 km de Lille, structurent un bassin d'emploi attractif pour les PME et TPE.",
   distancesFr:
     "Gare TGV d'Arras directe (Paris-Nord ~50 min, Lille ~20 min). Aéroport de Lille-Lesquin à 50 km. Intersection des autoroutes A1 et A26 avec trois échangeurs.",
   distancesEn:
@@ -32,8 +32,8 @@ export const ARRAS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit IA à Arras pour une TPE ou PME du bassin agroalimentaire ou de la zone Actiparc — identifier les processus administratifs et logistiques à automatiser en priorité.",
-      en: "Réaliser un audit IA à Arras pour une TPE ou PME du bassin agroalimentaire ou de la zone Actiparc — identifier les processus administratifs et logistiques à automatiser en priorité.",
+      fr: "Réaliser un audit IA à Arras pour une PME ou TPE du bassin agroalimentaire ou de la zone Actiparc — identifier les processus administratifs et logistiques à automatiser en priorité.",
+      en: "Réaliser un audit IA à Arras pour une PME ou TPE du bassin agroalimentaire ou de la zone Actiparc — identifier les processus administratifs et logistiques à automatiser en priorité.",
     },
     interventions: {
       fr: "Intervenir à Arras et dans la Communauté urbaine (Saint-Laurent-Blangy, Dainville, Achicourt) pour automatiser saisies, devis et reportings des TPE-PME tertiaires.",
@@ -44,8 +44,8 @@ export const ARRAS_COPY: VilleCopy = {
       en: "Implémenter des solutions IA sur mesure à Arras, code custom intégré aux outils existants, en s'appuyant sur les compétences techniques formées à l'Université d'Artois.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME d'Arras pour cadrer une stratégie IA pragmatique alignée sur les enjeux agroalimentaires et logistiques locaux.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME d'Arras pour cadrer une stratégie IA pragmatique alignée sur les enjeux agroalimentaires et logistiques locaux.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE d'Arras pour cadrer une stratégie IA pragmatique alignée sur les enjeux agroalimentaires et logistiques locaux.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE d'Arras pour cadrer une stratégie IA pragmatique alignée sur les enjeux agroalimentaires et logistiques locaux.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const ARRAS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & transfert",
             detail:
-              "Déploiement, formation de vos équipes, remise du runbook et des accès. Vous gardez la pleine maîtrise du code et des modèles — reprise possible en interne ou par tout prestataire des Hauts-de-France, sans dépendance Axion-IA.",
+              "Déploiement, formation de vos équipes, remise du runbook et des accès. Vous gardez la pleine maîtrise du code et des modèles — sans dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Aucune dépendance Axion-IA : reprise possible en interne ou par tout prestataire des Hauts-de-France. Devis à partir de 24-48 h selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
+          "Code custom dont vous gardez la pleine propriété, hébergement en Union européenne conforme RGPD avec registre de traitement fourni. UX/UI responsive et mobile-first, e-commerce multi-CMS au choix (jamais imposé), briques IA intégrées sans verrou éditeur. Devis selon la complexité, tarifs publics, scope contractuel défini avant tout développement.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Arras and its Urban Community (46 communes). The local fabric is clear-cut: food processing (Häagen-Dazs for thirty years, Cérélia and its France/Southern Europe head office at Actiparc, Ingredia, Vandemoortele), advanced biopharma with the LFB plasma-derived medicines gigafactory commissioned in late 2024 on Actiparc, and a major logistics hub at the A1/A26 motorway crossing (Actiparc, Artoipole). We build AI-native platforms for these sectors — traceability portals, supplier areas, B2B configurators, regulatory document search — in custom code, hosted in the EU, with no vendor lock-in.",
@@ -220,7 +220,7 @@ export const ARRAS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA dependency: re-takeable in-house or by any Hauts-de-France provider. Quote from 24-48 h depending on complexity, public pricing, contractual scope defined before any development.",
+          "Custom code that you fully own, EU hosting compliant with GDPR with a processing register provided. Responsive, mobile-first UX/UI, multi-CMS e-commerce of your choice (never imposed), integrated AI blocks with no vendor lock-in. No Axion-IA dependency: re-takeable in-house or by any Hauts-de-France provider. Quote depending on complexity, public pricing, contractual scope defined before any development.",
       },
     },
   },
@@ -244,11 +244,11 @@ export const ARRAS_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA travaille-t-elle avec les TPE du secteur agroalimentaire d'Arras ?",
-      a: "Oui, le bassin agroalimentaire au nord de Paris est l'un de nos terrains prioritaires. Nous automatisons traçabilité, devis fournisseurs et reportings qualité pour les TPE et PME du secteur.",
+      a: "Oui, le bassin agroalimentaire au nord de Paris est l'un de nos terrains prioritaires. Nous automatisons traçabilité, devis fournisseurs et reportings qualité pour les PME et TPE du secteur.",
     },
     {
       q: "Proposez-vous des formations IA pour les dirigeants à Arras ?",
-      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de TPE et PME d'Arras, à partir de {{price:intervention-dirigeants|flat}}, pour cadrer une feuille de route IA opérationnelle.",
+      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de PME et TPE d'Arras, à partir de {{price:intervention-dirigeants|flat}}, pour cadrer une feuille de route IA opérationnelle.",
     },
   ],
 };

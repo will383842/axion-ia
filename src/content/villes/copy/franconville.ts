@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const FRANCONVILLE_COPY: VilleCopy = {
   pitchFr:
-    "À Franconville, dans le Val-d'Oise, Axion-IA accompagne les TPE et PME du commerce, de la distribution, des services et de l'artisanat. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Franconville, dans le Val-d'Oise, Axion-IA accompagne les PME et TPE du commerce, de la distribution, des services et de l'artisanat. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Franconville, dans le Val-d'Oise, Axion-IA accompagne les TPE et PME du commerce, de la distribution, des services et de l'artisanat. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Franconville, dans le Val-d'Oise, Axion-IA accompagne les PME et TPE du commerce, de la distribution, des services et de l'artisanat. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Franconville pour accompagner les TPE et PME locales. Dans cette commune résidentielle et commerçante du nord-ouest francilien, dotée d'un pôle commercial actif, nous travaillons avec les commerces, les enseignes de distribution, les artisans et les sociétés de services. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Franconville pour accompagner les PME et TPE locales. Dans cette commune résidentielle et commerçante du nord-ouest francilien, dotée d'un pôle commercial actif, nous travaillons avec les commerces, les enseignes de distribution, les artisans et les sociétés de services. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Franconville pour accompagner les TPE et PME locales. Dans cette commune résidentielle et commerçante du nord-ouest francilien, dotée d'un pôle commercial actif, nous travaillons avec les commerces, les enseignes de distribution, les artisans et les sociétés de services. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Franconville pour accompagner les PME et TPE locales. Dans cette commune résidentielle et commerçante du nord-ouest francilien, dotée d'un pôle commercial actif, nous travaillons avec les commerces, les enseignes de distribution, les artisans et les sociétés de services. Nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   seoHook: "commerce, distribution & services",
   ecosystemFr:
     "Franconville est une commune résidentielle dynamique du Val-d'Oise, marquée par un pôle commercial important qui draine la clientèle du nord-ouest francilien. Son économie repose largement sur le commerce et la distribution, les services aux particuliers et aux entreprises, l'artisanat du bâtiment et la restauration. À cela s'ajoutent les professions libérales et de santé qui accompagnent une population nombreuse. Ce tissu dense de TPE et de petites PME, fortement exposé à la concurrence commerciale, dispose rarement de ressources numériques internes : Axion-IA leur apporte une expertise IA concrète pour gagner du temps et fidéliser leur clientèle.",
@@ -38,12 +38,12 @@ export const FRANCONVILLE_COPY: VilleCopy = {
       en: "Nos interventions à Franconville automatisent les tâches répétitives des commerces et services locaux : gestion des commandes, relances clients, devis et traitement administratif, sans bouleverser vos outils existants.",
     },
     implementation: {
-      fr: "L'implémentation à Franconville déploie des solutions IA durables pour les TPE et PME du commerce et des services, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
-      en: "L'implémentation à Franconville déploie des solutions IA durables pour les TPE et PME du commerce et des services, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      fr: "L'implémentation à Franconville déploie des solutions IA durables pour les PME et TPE du commerce et des services, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      en: "L'implémentation à Franconville déploie des solutions IA durables pour les PME et TPE du commerce et des services, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Franconville forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de la distribution ou de l'artisanat local.",
-      en: "Nos sessions un-à-un à Franconville forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de la distribution ou de l'artisanat local.",
+      fr: "Nos sessions un-à-un à Franconville forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de la distribution ou de l'artisanat local.",
+      en: "Nos sessions un-à-un à Franconville forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus du commerce, de la distribution ou de l'artisanat local.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Franconville, nous concevons des sites web et plateformes augmentés par l'IA : prise de rendez-vous en ligne, click and collect, devis automatisés et assistants qui qualifient les demandes des clients locaux.",
@@ -56,7 +56,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
         hero: "À Franconville, l'économie est d'abord commerciale : la ville concentre un pôle régional structuré autour d'IKEA, d'E.Leclerc et du centre de déstockage Quai des Marques (outlet exploité par Marques Avenue Groupe, près de 95 boutiques pour environ 1,4 million de visiteurs par an), trois zones d'activité gérées par Val Parisis — Porte du Parisis (environ 2 000 emplois), Ermitage et Montfrais — et quatre pôles de proximité du centre-ville à la gare. Axion-IA conçoit pour ces commerçants, enseignes, artisans et sociétés de services des sites web et plateformes SaaS augmentés par l'IA, déployés sur place, dans le Val-d'Oise.",
         whyHere: [
           "Le retail domine le tissu local : pôle régional IKEA / E.Leclerc / Quai des Marques et quatre pôles de proximité (centre-ville autour de la place Charles de Gaulle, pôle Gare le long de la Chaussée Jules César, Cadet de Vaux côté Bel Air, Épine-Guyon–Montédour). Nous concevons des sites e-commerce, du click & collect et des programmes de fidélité pensés pour cette concurrence commerciale dense.",
-          "Les artisans et PME des ZAE de l'Ermitage (Bealas Energie Services, Gourmalliance, Imprimerie du Centaure et la vingtaine d'autres entreprises) et de la Porte du Parisis ont besoin de sites vitrines et de portails de devis automatisés, pas de plateformes surdimensionnées : nous calibrons le scope à une TPE/PME francilienne.",
+          "Les artisans et PME des ZAE de l'Ermitage (Bealas Energie Services, Gourmalliance, Imprimerie du Centaure et la vingtaine d'autres entreprises) et de la Porte du Parisis ont besoin de sites vitrines et de portails de devis automatisés, pas de plateformes surdimensionnées : nous calibrons le scope à une PME/TPE francilienne.",
           "Nos développeurs se déplacent dans tout Franconville et Val Parisis — du centre-ville au pôle Gare, des ZAE de l'Ermitage et des Montfrais au pôle commercial de la Porte du Parisis (accès A15 et RD14).",
           "UX/UI, mobile, e-commerce multi-CMS (WooCommerce, Shopify, PrestaShop, Magento) et IA sont assemblés sous un même toit : un commerce du marché du centre ou de l'Épine-Guyon comme une enseigne du Quai des Marques repart avec une plateforme complète, pas un assemblage de prestataires.",
         ],
@@ -131,11 +131,11 @@ export const FRANCONVILLE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis et faut-il changer mes outils existants ?",
-            a: "Un devis est remis à partir de 24 à 48 h selon la complexité du projet. Nous nous greffons sur vos outils existants (caisse, CRM, gestion de stock) chaque fois que possible et évitons toute dépendance imposée : vous gardez la propriété du code et des données, hébergées dans l'Union européenne en conformité RGPD.",
+            a: "Un devis est remis selon la complexité du projet. Nous nous greffons sur vos outils existants (caisse, CRM, gestion de stock) chaque fois que possible et évitons toute dépendance imposée : vous gardez la propriété du code et des données, hébergées dans l'Union européenne en conformité RGPD.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Sites et plateformes hébergés dans l'Union européenne, en conformité RGPD, avec documentation des traitements et minimisation des données clients. Vous gardez la propriété du code et des accès, transférables à tout prestataire francilien ou repris en interne — aucune dépendance Axion-IA imposée.",
+          "Devis remis selon la complexité. Sites et plateformes hébergés dans l'Union européenne, en conformité RGPD, avec documentation des traitements et minimisation des données clients. Vous gardez la propriété du code et des accès, aucune dépendance Axion-IA imposée.",
       },
       en: {
         hero: "In Franconville, the economy is retail-first: the town concentrates a regional commercial hub built around IKEA, E.Leclerc and the Quai des Marques outlet centre (operated by Marques Avenue Groupe, around 95 stores drawing roughly 1.4 million visitors a year), three business zones managed by Val Parisis — Porte du Parisis (about 2,000 jobs), Ermitage and Montfrais — and four neighbourhood retail clusters from the town centre to the station. Axion-IA designs AI-augmented websites and SaaS platforms for these merchants, brands, tradespeople and service firms, delivered on site, in the Val-d'Oise.",
@@ -216,11 +216,11 @@ export const FRANCONVILLE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and must I change my existing tools?",
-            a: "A quote is provided from 24 to 48 hours depending on project complexity. We integrate with your existing tools (POS, CRM, stock management) wherever possible and avoid any imposed dependency: you keep ownership of code and data, hosted in the European Union in GDPR compliance.",
+            a: "A quote is provided based on project complexity. We integrate with your existing tools (POS, CRM, stock management) wherever possible and avoid any imposed dependency: you keep ownership of code and data, hosted in the European Union in GDPR compliance.",
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity. Sites and platforms hosted in the European Union, GDPR-compliant, with documented processing and customer-data minimisation. You keep ownership of code and access, transferable to any Île-de-France vendor or brought in-house — no imposed Axion-IA dependency.",
+          "Quote provided based on complexity. Sites and platforms hosted in the European Union, GDPR-compliant, with documented processing and customer-data minimisation. You keep ownership of code and access, transferable to any Île-de-France vendor or brought in-house — no imposed Axion-IA dependency.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const FRANCONVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Franconville ?",
-      a: "Nous accompagnons en priorité les TPE et PME : commerces, enseignes de distribution, artisans, restauration, professions libérales et sociétés de services. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
+      a: "Nous accompagnons en priorité les PME et TPE : commerces, enseignes de distribution, artisans, restauration, professions libérales et sociétés de services. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
     },
     {
       q: "Comment l'IA aide-t-elle un commerce de Franconville face à la concurrence ?",

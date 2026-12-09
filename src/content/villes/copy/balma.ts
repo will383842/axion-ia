@@ -65,7 +65,7 @@ export const BALMA_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Balma ?",
-      a: "Oui, nous proposons des sessions 1-to-1 pour dirigeants de TPE et PME à Balma. Format flexible : dans vos locaux, en visio ou en espace de coworking. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, nous proposons des sessions 1-to-1 pour dirigeants de PME et TPE à Balma. Format flexible : dans vos locaux, en visio ou en espace de coworking. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

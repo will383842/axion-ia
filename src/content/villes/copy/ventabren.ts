@@ -42,8 +42,8 @@ export const VENTABREN_COPY: VilleCopy = {
       en: "Implémentation IA à Ventabren : automatisation gestion cabinet libéral, CRM intelligent, agents conversationnels, gestion parcellaire viticole, marketing premium. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ventabren : sessions pour professions libérales, dirigeants TPE/PME, vignerons et cadres résidant à l'ouest d'Aix souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Ventabren : sessions pour professions libérales, dirigeants TPE/PME, vignerons et cadres résidant à l'ouest d'Aix souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Ventabren : sessions pour professions libérales, dirigeants PME/TPE, vignerons et cadres résidant à l'ouest d'Aix souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Ventabren : sessions pour professions libérales, dirigeants PME/TPE, vignerons et cadres résidant à l'ouest d'Aix souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const VENTABREN_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Ventabren ?",
-      a: "Nos consultants interviennent sur site à Ventabren sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Ventabren dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

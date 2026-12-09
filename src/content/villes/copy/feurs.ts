@@ -42,8 +42,8 @@ export const FEURS_COPY: VilleCopy = {
       en: "Implémentation IA à Feurs : agents conversationnels visiteurs hippodrome, classification photos cultures, automatisation workflow tertiaire, prédiction performances/courses.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Feurs : sessions dans votre bureau, exploitation, hippodrome ou en visio. Dirigeants tertiaires, agriculteurs forez, acteurs hippisme, artisans, gérants TPE/PME foréziens.",
-      en: "Coaching 1-to-1 à Feurs : sessions dans votre bureau, exploitation, hippodrome ou en visio. Dirigeants tertiaires, agriculteurs forez, acteurs hippisme, artisans, gérants TPE/PME foréziens.",
+      fr: "Coaching 1-to-1 à Feurs : sessions dans votre bureau, exploitation, hippodrome ou en visio. Dirigeants tertiaires, agriculteurs forez, acteurs hippisme, artisans, gérants PME/TPE foréziens.",
+      en: "Coaching 1-to-1 à Feurs : sessions dans votre bureau, exploitation, hippodrome ou en visio. Dirigeants tertiaires, agriculteurs forez, acteurs hippisme, artisans, gérants PME/TPE foréziens.",
     },
   },
   faqGeolocalisee: [

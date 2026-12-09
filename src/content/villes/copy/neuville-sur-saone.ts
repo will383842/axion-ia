@@ -42,8 +42,8 @@ export const NEUVILLE_SUR_SAONE_COPY: VilleCopy = {
       en: "Implémentation IA à Neuville-sur-Saône : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Neuville-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME neuvillois.",
-      en: "Coaching 1-to-1 à Neuville-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME neuvillois.",
+      fr: "Coaching 1-to-1 à Neuville-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE neuvillois.",
+      en: "Coaching 1-to-1 à Neuville-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE neuvillois.",
     },
   },
   faqGeolocalisee: [

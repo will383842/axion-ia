@@ -42,8 +42,8 @@ export const VENELLES_COPY: VilleCopy = {
       en: "Implémentation IA à Venelles : automatisation gestion administrative, agents conversationnels clients, CRM augmentés, classification documents. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Venelles : sessions confidentielles pour dirigeants TPE/PME, professions libérales et cadres du bassin aixois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Venelles : sessions confidentielles pour dirigeants TPE/PME, professions libérales et cadres du bassin aixois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Venelles : sessions confidentielles pour dirigeants PME/TPE, professions libérales et cadres du bassin aixois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Venelles : sessions confidentielles pour dirigeants PME/TPE, professions libérales et cadres du bassin aixois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -34,8 +34,8 @@ export const APT_COPY: VilleCopy = {
       en: "Audit IA à Apt : diagnostic adapté aux TPE artisans, PME agroalimentaires (confiseries), viticulteurs Luberon, hôteliers et commerces de la sous-préfecture. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Apt : ateliers pour équipes TPE/PME agroalimentaires, viticulteurs, artisans métiers d'art et hôteliers. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
-      en: "Interventions IA sur site à Apt : ateliers pour équipes TPE/PME agroalimentaires, viticulteurs, artisans métiers d'art et hôteliers. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      fr: "Interventions IA sur site à Apt : ateliers pour équipes PME/TPE agroalimentaires, viticulteurs, artisans métiers d'art et hôteliers. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      en: "Interventions IA sur site à Apt : ateliers pour équipes PME/TPE agroalimentaires, viticulteurs, artisans métiers d'art et hôteliers. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
     },
     implementation: {
       fr: "Implémentation IA à Apt : automatisation traçabilité agroalimentaire, e-commerce direct producteur, gestion réservations hôtels et gîtes Luberon, content marketing touristique multilingue, prévision de récolte viticole. RGPD strict.",

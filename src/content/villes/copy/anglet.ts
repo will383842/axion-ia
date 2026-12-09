@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const ANGLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Anglet, station balnéaire de la Côte basque entre Bayonne et Biarritz. Tourisme, surf et glisse, hôtellerie, commerce, BTP et services : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Anglet auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tourisme et la glisse de la Côte basque (hôtellerie, surf, loisirs), le commerce, le BTP et les services aux entreprises du BAB. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "surf & tourisme Côte basque",
   ecosystemFr:
-    "Anglet, au coeur de l'agglomération Bayonne-Anglet-Biarritz (BAB) sur la Côte basque, conjugue tourisme balnéaire, culture surf et glisse, plages atlantiques et économie résidentielle. Son tissu de TPE et PME couvre l'hôtellerie, la restauration, le commerce, le BTP, les loisirs nautiques et les services, dynamisé par la proximité de la technopole Izarbel et de l'Université de Pau et des Pays de l'Adour.",
+    "Anglet, au coeur de l'agglomération Bayonne-Anglet-Biarritz (BAB) sur la Côte basque, conjugue tourisme balnéaire, culture surf et glisse, plages atlantiques et économie résidentielle. Son tissu de PME et TPE couvre l'hôtellerie, la restauration, le commerce, le BTP, les loisirs nautiques et les services, dynamisé par la proximité de la technopole Izarbel et de l'Université de Pau et des Pays de l'Adour.",
   ecosystemEn:
-    "Anglet, au coeur de l'agglomération Bayonne-Anglet-Biarritz (BAB) sur la Côte basque, conjugue tourisme balnéaire, culture surf et glisse, plages atlantiques et économie résidentielle. Son tissu de TPE et PME couvre l'hôtellerie, la restauration, le commerce, le BTP, les loisirs nautiques et les services, dynamisé par la proximité de la technopole Izarbel et de l'Université de Pau et des Pays de l'Adour.",
+    "Anglet, au coeur de l'agglomération Bayonne-Anglet-Biarritz (BAB) sur la Côte basque, conjugue tourisme balnéaire, culture surf et glisse, plages atlantiques et économie résidentielle. Son tissu de PME et TPE couvre l'hôtellerie, la restauration, le commerce, le BTP, les loisirs nautiques et les services, dynamisé par la proximité de la technopole Izarbel et de l'Université de Pau et des Pays de l'Adour.",
   distancesFr:
     "Anglet est encadrée par Bayonne et Biarritz : gare TGV de Bayonne à environ 5 km, aéroport de Biarritz-Pays Basque à environ 3 km, accès direct A63 vers Bordeaux et l'Espagne.",
   distancesEn:
@@ -38,12 +38,12 @@ export const ANGLET_COPY: VilleCopy = {
       en: "Interventions IA sur site à Anglet : formats adaptés à l'hôtel, à l'école de glisse, au commerce ou à l'artisan du BTP. Vos collaborateurs gèrent ensuite les outils en autonomie.",
     },
     implementation: {
-      fr: "Implémentation IA à Anglet : gestion des réservations et de la saisonnalité touristique, agents conversationnels multilingues, analyse des avis clients et automatisation administrative des TPE et PME de la Côte basque.",
-      en: "Implémentation IA à Anglet : gestion des réservations et de la saisonnalité touristique, agents conversationnels multilingues, analyse des avis clients et automatisation administrative des TPE et PME de la Côte basque.",
+      fr: "Implémentation IA à Anglet : gestion des réservations et de la saisonnalité touristique, agents conversationnels multilingues, analyse des avis clients et automatisation administrative des PME et TPE de la Côte basque.",
+      en: "Implémentation IA à Anglet : gestion des réservations et de la saisonnalité touristique, agents conversationnels multilingues, analyse des avis clients et automatisation administrative des PME et TPE de la Côte basque.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Anglet pour dirigeants de TPE et PME touristiques, commerce ou BTP : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
-      en: "Coaching 1-to-1 à Anglet pour dirigeants de TPE et PME touristiques, commerce ou BTP : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
+      fr: "Coaching 1-to-1 à Anglet pour dirigeants de PME et TPE touristiques, commerce ou BTP : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
+      en: "Coaching 1-to-1 à Anglet pour dirigeants de PME et TPE touristiques, commerce ou BTP : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Anglet : plateformes de réservation directe, e-shops glisse et outils IA multilingues pour le tourisme, le commerce et les loisirs nautiques de la Côte basque.",
@@ -84,7 +84,7 @@ export const ANGLET_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests d'acceptation dans vos locaux angloys, mise en production sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main : code et accès vous appartiennent, aucun verrou Axion-IA.",
+              "Tests d'acceptation dans vos locaux angloys, mise en production sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation. Vous gardez la main : aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis de site web ou de plateforme à Anglet ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Pour un e-shop standard la chiffrage est rapide ; pour une plateforme SaaS IA-native intégrée à un ERP aéro ou à un PIM surfwear, nous prenons le temps d'un cadrage technique avant chiffrage.",
+            a: "Le devis est remis selon la complexité du projet. Pour un e-shop standard la chiffrage est rapide ; pour une plateforme SaaS IA-native intégrée à un ERP aéro ou à un PIM surfwear, nous prenons le temps d'un cadrage technique avant chiffrage.",
           },
           {
             q: "Travaillez-vous aussi avec les entreprises de la P.A. Maignon et le secteur touristique ?",
@@ -132,11 +132,11 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "Sur quel CMS ou quelle techno développez-vous, et où sont hébergées les données ?",
-            a: "Nous travaillons en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) comme en développement sur mesure, selon votre besoin réel — pas de techno imposée. L'IA est intégrée par-dessus (recherche sémantique, chatbot RAG, recommandation). L'hébergement est en Union européenne, conforme RGPD, et le code comme les accès vous appartiennent : aucune dépendance Axion-IA.",
+            a: "Nous travaillons en e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop) comme en développement sur mesure, selon votre besoin réel — pas de techno imposée. L'IA est intégrée par-dessus (recherche sémantique, chatbot RAG, recommandation). L'hébergement est en Union européenne, conforme RGPD, aucune dépendance Axion-IA.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, avec un périmètre fonctionnel écrit avant signature — aucune dérive cachée. Conception UX/UI et développement mobile-first, e-commerce multi-CMS ou plateforme sur mesure, briques IA intégrées (recherche sémantique, chatbot RAG multilingue, recommandation). Hébergement en Union européenne par défaut, conformité RGPD et AI Act, confidentialité industrielle cadrée pour les acteurs de la supply chain aéronautique d'Anglet. Vous restez propriétaire du code, des données et des accès : aucun verrou éditeur, aucune dépendance technique à Axion-IA, reprise possible par vos équipes ou tout intégrateur du Pays basque.",
+          "Devis remis selon la complexité, avec un périmètre fonctionnel écrit avant signature — aucune dérive cachée. Conception UX/UI et développement mobile-first, e-commerce multi-CMS ou plateforme sur mesure, briques IA intégrées (recherche sémantique, chatbot RAG multilingue, recommandation). Hébergement en Union européenne par défaut, conformité RGPD et AI Act, confidentialité industrielle cadrée pour les acteurs de la supply chain aéronautique d'Anglet. Des données et des accès : aucun verrou éditeur, aucune dépendance technique à Axion-IA, reprise possible par vos équipes ou tout intégrateur du Pays basque.",
       },
       en: {
         hero: "Anglet has an economic signature found nowhere else: within the same town coexist the Dassault Aviation aerospace site (8 avenue Marcel Dassault, ~900 staff, fuselages for Falcon and Rafale aircraft, composite parts) and the European capital of the boardsports industry, federated since 1999 by the EuroSIMA cluster born in Anglet — Quiksilver, Rip Curl, Billabong and ~200 surfwear and boardsports companies. In Anglet, Axion-IA builds AI-augmented websites and SaaS platforms for this dual fabric — aerospace and composites subcontracting on one side, boardsports e-commerce and outdoor brands on the other — alongside the 872 companies of the P.A. Maignon estate, the Groupe hospitalier de la Côte Basque and the software publishers of the neighbouring Izarbel technopole.",
@@ -210,7 +210,7 @@ export const ANGLET_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote for a website or platform in Anglet?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity. For a standard e-shop the estimate is quick; for an AI-native SaaS platform integrated with an aerospace ERP or a surfwear PIM, we take the time for a technical framing before quoting.",
+            a: "The quote is delivered based on project complexity. For a standard e-shop the estimate is quick; for an AI-native SaaS platform integrated with an aerospace ERP or a surfwear PIM, we take the time for a technical framing before quoting.",
           },
           {
             q: "Do you also work with P.A. Maignon companies and the tourism sector?",
@@ -222,7 +222,7 @@ export const ANGLET_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, with a written functional scope before signature — no hidden drift. UX/UI design and mobile-first development, multi-CMS e-commerce or tailor-made platform, integrated AI components (semantic search, multilingual RAG chatbot, recommendation). EU hosting by default, GDPR and AI Act compliance, industrial confidentiality framed for the players of Anglet's aerospace supply chain. You remain the owner of the code, data and accesses: no vendor lock-in, no technical dependency on Axion-IA, with handover possible to your teams or any Basque Country integrator.",
+          "Quote delivered based on complexity, with a written functional scope before signature — no hidden drift. UX/UI design and mobile-first development, multi-CMS e-commerce or tailor-made platform, integrated AI components (semantic search, multilingual RAG chatbot, recommendation). EU hosting by default, GDPR and AI Act compliance, industrial confidentiality framed for the players of Anglet's aerospace supply chain. You remain the owner of the code, data and accesses: no vendor lock-in, no technical dependency on Axion-IA, with handover possible to your teams or any Basque Country integrator.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ANGLET_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Anglet et sur la Côte basque ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Anglet et de l'agglomération Bayonne-Anglet-Biarritz. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
+      a: "Oui, Axion-IA accompagne les PME et TPE d'Anglet et de l'agglomération Bayonne-Anglet-Biarritz. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un hôtel ou une école de surf angloye ?",

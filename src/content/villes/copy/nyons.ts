@@ -42,8 +42,8 @@ export const NYONS_COPY: VilleCopy = {
       en: "Implémentation IA à Nyons : classification photos olives (calibrage AOP), prédiction récoltes oléicoles, traçabilité AOP, agents conversationnels oenotourisme/oléotourisme multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Nyons : sessions dans votre moulin, exploitation oléicole, gîte ou en visio. Oléiculteurs AOP, viticulteurs, acteurs tourisme, artisans, gérants TPE/PME nyonsais.",
-      en: "Coaching 1-to-1 à Nyons : sessions dans votre moulin, exploitation oléicole, gîte ou en visio. Oléiculteurs AOP, viticulteurs, acteurs tourisme, artisans, gérants TPE/PME nyonsais.",
+      fr: "Coaching 1-to-1 à Nyons : sessions dans votre moulin, exploitation oléicole, gîte ou en visio. Oléiculteurs AOP, viticulteurs, acteurs tourisme, artisans, gérants PME/TPE nyonsais.",
+      en: "Coaching 1-to-1 à Nyons : sessions dans votre moulin, exploitation oléicole, gîte ou en visio. Oléiculteurs AOP, viticulteurs, acteurs tourisme, artisans, gérants PME/TPE nyonsais.",
     },
   },
   faqGeolocalisee: [

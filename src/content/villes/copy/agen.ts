@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const AGEN_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Agen, capitale du pruneau et pôle agroalimentaire du Lot-et-Garonne. Coopératives fruitières, conserveries, transformation agroalimentaire, négoce et commerces : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Agen auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons l'agroalimentaire local (pruneau, fruits, conserve), le négoce agricole, le commerce et les services. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site : vos équipes restent autonomes, aucun verrou technologique.",
   seoHook: "pruneau & agroalimentaire",
   ecosystemFr:
-    "Agen est le coeur de la filière pruneau d'Agen (IGP) et un bassin agroalimentaire majeur du Sud-Ouest, structuré autour de l'Agropole, technopole dédié aux industries alimentaires. Coopératives fruitières, conserveries, négoce agricole, logistique fraîche et commerce dynamisent un tissu de TPE et PME que la gare LGV reliera bientôt mieux à Bordeaux et Toulouse.",
+    "Agen est le coeur de la filière pruneau d'Agen (IGP) et un bassin agroalimentaire majeur du Sud-Ouest, structuré autour de l'Agropole, technopole dédié aux industries alimentaires. Coopératives fruitières, conserveries, négoce agricole, logistique fraîche et commerce dynamisent un tissu de PME et TPE que la gare LGV reliera bientôt mieux à Bordeaux et Toulouse.",
   ecosystemEn:
-    "Agen est le coeur de la filière pruneau d'Agen (IGP) et un bassin agroalimentaire majeur du Sud-Ouest, structuré autour de l'Agropole, technopole dédié aux industries alimentaires. Coopératives fruitières, conserveries, négoce agricole, logistique fraîche et commerce dynamisent un tissu de TPE et PME que la gare LGV reliera bientôt mieux à Bordeaux et Toulouse.",
+    "Agen est le coeur de la filière pruneau d'Agen (IGP) et un bassin agroalimentaire majeur du Sud-Ouest, structuré autour de l'Agropole, technopole dédié aux industries alimentaires. Coopératives fruitières, conserveries, négoce agricole, logistique fraîche et commerce dynamisent un tissu de PME et TPE que la gare LGV reliera bientôt mieux à Bordeaux et Toulouse.",
   distancesFr:
     "La gare d'Agen est en centre-ville sur l'axe Bordeaux-Toulouse (environ 1h de chaque). L'A62 traverse l'agglomération et l'aéroport d'Agen-La Garenne dessert le bassin.",
   distancesEn:
@@ -42,8 +42,8 @@ export const AGEN_COPY: VilleCopy = {
       en: "Implémentation IA à Agen : contrôle qualité visuel des fruits, prévision de la demande, optimisation de la logistique fraîche, agents conversationnels pour le négoce et automatisation administrative des PME agroalimentaires.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Agen pour dirigeants de TPE et PME agroalimentaires : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
-      en: "Coaching 1-to-1 à Agen pour dirigeants de TPE et PME agroalimentaires : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      fr: "Coaching 1-to-1 à Agen pour dirigeants de PME et TPE agroalimentaires : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
+      en: "Coaching 1-to-1 à Agen pour dirigeants de PME et TPE agroalimentaires : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA sans dépendre d'un prestataire.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Agen : plateformes et outils IA sur mesure pour le négoce agricole, la vente directe de produits du terroir et les services aux entreprises locales.",
@@ -127,16 +127,12 @@ export const AGEN_COPY: VilleCopy = {
             a: "Oui, ce sont nos cibles prioritaires. Pour les 91 entreprises de l'Agropole comme pour les acteurs installés au Technopole Agen-Garonne de Sainte-Colombe-en-Bruilhois, nous concevons sites corporate IA-ready, SaaS métier, dashboards de données agronomiques et plateformes e-commerce connectées à vos ERP et outils existants.",
           },
           {
-            q: "Le site ou le SaaS reste-t-il ma propriété, sans dépendance à Axion-IA ?",
-            a: "Oui. Vous récupérez l'intégralité du code, des contenus, des accès et des modèles IA configurés. Nous travaillons en multi-CMS (headless, WooCommerce, Shopify ou full custom) selon votre besoin, sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou la confier à tout prestataire.",
-          },
-          {
             q: "Sous quel délai obtient-on un devis et comment se passe l'intervention à Agen ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité, avec un périmètre et un budget clairs. Le cadrage et la recette se font sur site à Agen ou dans l'agglo (Boé, Le Passage-d'Agen, Bon-Encontre, Foulayronnes), les itérations à distance. Vos équipes sont formées et autonomes à la livraison.",
+            a: "Le devis est remis selon la complexité, avec un périmètre et un budget clairs. Le cadrage et la recette se font sur site à Agen ou dans l'agglo (Boé, Le Passage-d'Agen, Bon-Encontre, Foulayronnes), les itérations à distance. Vos équipes sont formées et autonomes à la livraison.",
           },
         ],
         guarantees:
-          "Code sur mesure, propriété pleine de la solution et zéro verrou éditeur : vous reprenez la main quand vous voulez. Hébergement en Union européenne conforme au RGPD par défaut, traçabilité IGP et conformité qualité intégrées dès la conception pour les acteurs agroalimentaires et pharma agenais. UX/UI, accessibilité et performance mobile soignées sur chaque livrable. Devis transparent à partir de 24-48 h selon la complexité, périmètre contractuel défini avant développement, équipes formées et autonomes à la mise en ligne.",
+          "Code sur mesure, propriété pleine de la solution et zéro verrou éditeur : vous reprenez la main quand vous voulez. Hébergement en Union européenne conforme au RGPD par défaut, traçabilité IGP et conformité qualité intégrées dès la conception pour les acteurs agroalimentaires et pharma agenais. UX/UI, accessibilité et performance mobile soignées sur chaque livrable. Devis transparent selon la complexité, périmètre contractuel défini avant développement, équipes formées et autonomes à la mise en ligne.",
       },
       en: {
         hero: "Agen runs on three very concrete engines: pharma-chemistry (UPSA manufactures paracetamol — Efferalgan/Dafalgan — with ~1,500 staff, the top private employer in Lot-et-Garonne; CURIA produces the active ingredients), agri-food structured around the Agropole — Europe's only technopole dedicated to the sector, 91 companies and 3,100 jobs — and the Agen prune PGI value chain led by the France Prune / Maître Prunille cooperative (~12,000 t/year). Axion-IA builds AI-augmented websites and SaaS platforms for this fabric: terroir e-commerce with PGI traceability, cooperative trade portals, document tooling for the pharma industry. Custom code, polished UX/UI and mobile, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -218,19 +214,19 @@ export const AGEN_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and how does the engagement in Agen work?",
-            a: "The quote is delivered from 24-48 h depending on complexity, with a clear scope and budget. Framing and acceptance happen on site in Agen or the agglo (Boé, Le Passage-d'Agen, Bon-Encontre, Foulayronnes), iterations remotely. Your teams are trained and autonomous at delivery.",
+            a: "The quote is delivered depending on complexity, with a clear scope and budget. Framing and acceptance happen on site in Agen or the agglo (Boé, Le Passage-d'Agen, Bon-Encontre, Foulayronnes), iterations remotely. Your teams are trained and autonomous at delivery.",
           },
         ],
         guarantees:
-          "Custom code, full ownership of the solution and zero vendor lock-in: you take back control whenever you want. EU hosting GDPR-compliant by default, PGI traceability and quality compliance built in from the start for Agen agri-food and pharma players. Polished UX/UI, accessibility and mobile performance on every deliverable. Transparent quote from 24-48 h depending on complexity, contractual scope defined before development, teams trained and autonomous at go-live.",
+          "Custom code, full ownership of the solution and zero vendor lock-in: you take back control whenever you want. EU hosting GDPR-compliant by default, PGI traceability and quality compliance built in from the start for Agen agri-food and pharma players. Polished UX/UI, accessibility and mobile performance on every deliverable. Transparent quote depending on complexity, contractual scope defined before development, teams trained and autonomous at go-live.",
       },
     },
   },
 
   faqGeolocalisee: [
     {
-      q: "Axion-IA accompagne-t-il les TPE et PME agroalimentaires d'Agen ?",
-      a: "Oui, l'agroalimentaire est notre cible prioritaire à Agen : conserveries, coopératives fruitières, transformation du pruneau, négoce et logistique fraîche. Nous travaillons d'abord avec les TPE et PME, l'accompagnement des ETI restant marginal.",
+      q: "Axion-IA accompagne-t-il les PME et TPE agroalimentaires d'Agen ?",
+      a: "Oui, l'agroalimentaire est notre cible prioritaire à Agen : conserveries, coopératives fruitières, transformation du pruneau, négoce et logistique fraîche. Nous travaillons d'abord avec les PME et TPE, l'accompagnement des ETI restant marginal.",
     },
     {
       q: "Quels gains IA pour une conserverie ou coopérative agenaise ?",

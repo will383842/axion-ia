@@ -14,9 +14,9 @@ export const MONTAUROUX_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montauroux (83). Nous accompagnons TPE artisans, restaurateurs, professionnels du golf et PME du tourisme rural et résidentiel du Pays de Fayence et de l'arrière-pays varois. Audit sur place sur mesure.",
   seoHook: "tourisme rural & golf loisirs",
   ecosystemFr:
-    "Montauroux est un village perché du Pays de Fayence, à mi-chemin entre la Côte d'Azur et les gorges du Verdon. Économie tirée par le tourisme rural (lac de Saint-Cassien, golf, randonnée), l'artisanat, la restauration provençale, le BTP résidentiel et le commerce de proximité. Tissu de TPE/PME tourisme et artisanat.",
+    "Montauroux est un village perché du Pays de Fayence, à mi-chemin entre la Côte d'Azur et les gorges du Verdon. Économie tirée par le tourisme rural (lac de Saint-Cassien, golf, randonnée), l'artisanat, la restauration provençale, le BTP résidentiel et le commerce de proximité. Tissu de PME/TPE tourisme et artisanat.",
   ecosystemEn:
-    "Montauroux est un village perché du Pays de Fayence, à mi-chemin entre la Côte d'Azur et les gorges du Verdon. Économie tirée par le tourisme rural (lac de Saint-Cassien, golf, randonnée), l'artisanat, la restauration provençale, le BTP résidentiel et le commerce de proximité. Tissu de TPE/PME tourisme et artisanat.",
+    "Montauroux est un village perché du Pays de Fayence, à mi-chemin entre la Côte d'Azur et les gorges du Verdon. Économie tirée par le tourisme rural (lac de Saint-Cassien, golf, randonnée), l'artisanat, la restauration provençale, le BTP résidentiel et le commerce de proximité. Tissu de PME/TPE tourisme et artisanat.",
   distancesFr:
     "Fayence à 10 min. Grasse à 25 min. Cannes à 35 min par A8. Draguignan à 30 min. Saint-Raphaël à 40 min. Gare TGV Les Arcs-Draguignan à 35 min. Aéroport Nice Côte d'Azur à 50 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const MONTAUROUX_COPY: VilleCopy = {
       en: "Implémentation IA à Montauroux : agents IA réservation gîtes et golf multilingues, yield management saisonnier, automatisation devis BTP, marketing IA tourisme nature, gestion expérience client. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montauroux : sessions pour artisans, restaurateurs, gérants de golf et dirigeants TPE/PME du Pays de Fayence souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Montauroux : sessions pour artisans, restaurateurs, gérants de golf et dirigeants TPE/PME du Pays de Fayence souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Montauroux : sessions pour artisans, restaurateurs, gérants de golf et dirigeants PME/TPE du Pays de Fayence souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Montauroux : sessions pour artisans, restaurateurs, gérants de golf et dirigeants PME/TPE du Pays de Fayence souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const ROSPORDEN_COPY: VilleCopy = {
       en: "Implémentation IA à Rosporden : automatisation traçabilité agroalimentaire, contrôle qualité biscuiterie, agents conversationnels tourisme, prédiction saisonnalité. Adapté PME sud Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rosporden : sessions dans votre biscuiterie, commerce, hébergement ou en visio. Dirigeants TPE/PME, artisans, commerçants et acteurs tourisme du sud Finistère.",
-      en: "Coaching 1-to-1 à Rosporden : sessions dans votre biscuiterie, commerce, hébergement ou en visio. Dirigeants TPE/PME, artisans, commerçants et acteurs tourisme du sud Finistère.",
+      fr: "Coaching 1-to-1 à Rosporden : sessions dans votre biscuiterie, commerce, hébergement ou en visio. Dirigeants PME/TPE, artisans, commerçants et acteurs tourisme du sud Finistère.",
+      en: "Coaching 1-to-1 à Rosporden : sessions dans votre biscuiterie, commerce, hébergement ou en visio. Dirigeants PME/TPE, artisans, commerçants et acteurs tourisme du sud Finistère.",
     },
   },
   faqGeolocalisee: [

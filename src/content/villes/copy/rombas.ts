@@ -42,8 +42,8 @@ export const ROMBAS_COPY: VilleCopy = {
       en: "Implémentation IA à Rombas : prédiction maintenance industrielle, contrôle qualité visuel, automatisation devis BTP, classification documents logistique, optimisation supply chain vallée Orne-Moselle.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rombas : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels reconvertis, artisans, commerçants, gérants TPE/PME rombasiens.",
-      en: "Coaching 1-to-1 à Rombas : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels reconvertis, artisans, commerçants, gérants TPE/PME rombasiens.",
+      fr: "Coaching 1-to-1 à Rombas : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels reconvertis, artisans, commerçants, gérants PME/TPE rombasiens.",
+      en: "Coaching 1-to-1 à Rombas : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels reconvertis, artisans, commerçants, gérants PME/TPE rombasiens.",
     },
   },
   faqGeolocalisee: [

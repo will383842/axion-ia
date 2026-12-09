@@ -42,8 +42,8 @@ export const THOIRY_COPY: VilleCopy = {
       en: "Implémentation IA à Thoiry : agents conversationnels multilingues FR/EN/DE, automatisation des workflows transfrontaliers, classification documentaire multi-juridiction.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Thoiry : sessions dans votre bureau, commerce ou en visio pour dirigeants frontaliers, professions libérales, artisans et gérants de TPE/PME.",
-      en: "Coaching 1-to-1 à Thoiry : sessions dans votre bureau, commerce ou en visio pour dirigeants frontaliers, professions libérales, artisans et gérants de TPE/PME.",
+      fr: "Coaching 1-to-1 à Thoiry : sessions dans votre bureau, commerce ou en visio pour dirigeants frontaliers, professions libérales, artisans et gérants de PME/TPE.",
+      en: "Coaching 1-to-1 à Thoiry : sessions dans votre bureau, commerce ou en visio pour dirigeants frontaliers, professions libérales, artisans et gérants de PME/TPE.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Thoiry : plateformes multilingues FR/EN pour PME tertiaires et commerces frontaliers, avec recherche IA, prise de rendez-vous et devis automatisés.",
@@ -53,7 +53,7 @@ export const THOIRY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Thoiry et dans tout le pays de Gex ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Thoiry, Saint-Genis-Pouilly, Gex, Ferney-Voltaire et Divonne. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Thoiry, Saint-Genis-Pouilly, Gex, Ferney-Voltaire et Divonne. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec l'économie frontalière genevoise ?",

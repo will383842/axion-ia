@@ -42,8 +42,8 @@ export const HERBIGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Herbignac : automatisation gestion exploitation, agents conversationnels tourisme Brière, optimisation stocks, extraction données commerciales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Herbignac : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants TPE/PME du nord Brière souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Herbignac : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants TPE/PME du nord Brière souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Herbignac : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants PME/TPE du nord Brière souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Herbignac : sessions dans votre exploitation, commerce, bureau ou en visio. Dirigeants PME/TPE du nord Brière souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const HERBIGNAC_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Herbignac  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du nord Brière.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du nord Brière.",
     },
     {
       q: "Intervenez-vous dans les zones rurales du nord Brière ?",

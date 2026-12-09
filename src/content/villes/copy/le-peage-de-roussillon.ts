@@ -42,8 +42,8 @@ export const LE_PEAGE_DE_ROUSSILLON_COPY: VilleCopy = {
       en: "Implémentation IA au Péage-de-Roussillon : prédiction maintenance industrielle, optimisation supply chain rhodanien, classification photos cultures, automatisation devis BTP. Pays Roussillonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Péage-de-Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME du Pays Roussillonnais.",
-      en: "Coaching 1-to-1 au Péage-de-Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME du Pays Roussillonnais.",
+      fr: "Coaching 1-to-1 au Péage-de-Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE du Pays Roussillonnais.",
+      en: "Coaching 1-to-1 au Péage-de-Roussillon : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE du Pays Roussillonnais.",
     },
   },
   faqGeolocalisee: [

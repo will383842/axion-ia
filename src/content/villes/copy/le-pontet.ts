@@ -34,8 +34,8 @@ export const LE_PONTET_COPY: VilleCopy = {
       en: "Audit IA au Pontet : diagnostic adapté aux TPE artisans, PME commerce de gros, retail, logistique, services aux entreprises et commerces de l'agglomération d'Avignon. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site au Pontet : ateliers pour équipes TPE/PME, retail, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
-      en: "Interventions IA sur site au Pontet : ateliers pour équipes TPE/PME, retail, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      fr: "Interventions IA sur site au Pontet : ateliers pour équipes PME/TPE, retail, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
+      en: "Interventions IA sur site au Pontet : ateliers pour équipes PME/TPE, retail, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux ou à Avignon.",
     },
     implementation: {
       fr: "Implémentation IA au Pontet : automatisation pricing et inventaire retail, optimisation tournées logistique, devis BTP artisans, content marketing commerces, agents conversationnels SAV multilingues, gestion administrative TPE. RGPD strict.",

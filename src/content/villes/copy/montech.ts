@@ -38,8 +38,8 @@ export const MONTECH_COPY: VilleCopy = {
       en: "Interventions IA sur site à Montech : formats adaptés à l'exploitation agricole, PME logistique, commerce ou cabinet libéral. Vos équipes repartent autonomes sur les outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Montech : automatisation gestion logistique, traçabilité récoltes, CRM clients, gestion documentaire, agents conversationnels pour les TPE/PME du sud Tarn-et-Garonne.",
-      en: "Implémentation IA à Montech : automatisation gestion logistique, traçabilité récoltes, CRM clients, gestion documentaire, agents conversationnels pour les TPE/PME du sud Tarn-et-Garonne.",
+      fr: "Implémentation IA à Montech : automatisation gestion logistique, traçabilité récoltes, CRM clients, gestion documentaire, agents conversationnels pour les PME/TPE du sud Tarn-et-Garonne.",
+      en: "Implémentation IA à Montech : automatisation gestion logistique, traçabilité récoltes, CRM clients, gestion documentaire, agents conversationnels pour les PME/TPE du sud Tarn-et-Garonne.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Montech : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME, exploitants agricoles et professions libérales du bassin montéchois.",
@@ -65,7 +65,7 @@ export const MONTECH_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Montech ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Montech. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Montech. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

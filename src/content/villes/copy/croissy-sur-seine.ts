@@ -9,9 +9,9 @@ export const CROISSY_SUR_SEINE_COPY: VilleCopy = {
   pitchEn:
     "Croissy-sur-Seine (78), commune résidentielle de prestige en bord de Seine à proximité immédiate du Vésinet et de Chatou, compte plus de 10 500 habitants. PME conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerces de centre-ville, restauration. Axion-IA y mène ses missions auprès des organisations locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Croissy-sur-Seine (78). Nous accompagnons TPE et PME : cabinets conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerçants de centre-ville, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Croissy-sur-Seine (78). Nous accompagnons PME et TPE : cabinets conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerçants de centre-ville, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Croissy-sur-Seine (78). Nous accompagnons TPE et PME : cabinets conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerçants de centre-ville, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Croissy-sur-Seine (78). Nous accompagnons PME et TPE : cabinets conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerçants de centre-ville, restaurateurs. Audit sur place sur mesure.",
   seoHook: "conseil gestion & services haut",
   ecosystemFr:
     "Croissy-sur-Seine est une commune résidentielle prisée des bords de Seine, entre Le Vésinet et Chatou, à 15 km à l'ouest de Paris. Tissu PME conseil et gestion de patrimoine, professions libérales, TPE services haut de gamme, commerces de centre-ville.",
@@ -42,8 +42,8 @@ export const CROISSY_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation IA à Croissy-sur-Seine : automatisation gestion clients cabinets conseil, CRM augmenté professions libérales, outils patrimoine, prise de rendez-vous, facturation.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Croissy-sur-Seine : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME croissillons, consultants, professions libérales, commerçants.",
-      en: "Coaching 1-to-1 à Croissy-sur-Seine : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME croissillons, consultants, professions libérales, commerçants.",
+      fr: "Coaching 1-to-1 à Croissy-sur-Seine : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE croissillons, consultants, professions libérales, commerçants.",
+      en: "Coaching 1-to-1 à Croissy-sur-Seine : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE croissillons, consultants, professions libérales, commerçants.",
     },
   },
   faqGeolocalisee: [

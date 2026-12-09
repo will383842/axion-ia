@@ -42,8 +42,8 @@ export const LONGUEAU_COPY: VilleCopy = {
       en: "Implémentation IA à Longueau : maintenance prédictive matériel ferroviaire, optimisation flux logistiques, automatisation planification transport, agents conversationnels gestion clientèle.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Longueau : sessions dans vos locaux ou en visio. Dirigeants TPE/PME ferroviaires, transporteurs, artisans et commerçants de l'agglomération amiénoise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Longueau : sessions dans vos locaux ou en visio. Dirigeants TPE/PME ferroviaires, transporteurs, artisans et commerçants de l'agglomération amiénoise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Longueau : sessions dans vos locaux ou en visio. Dirigeants PME/TPE ferroviaires, transporteurs, artisans et commerçants de l'agglomération amiénoise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Longueau : sessions dans vos locaux ou en visio. Dirigeants PME/TPE ferroviaires, transporteurs, artisans et commerçants de l'agglomération amiénoise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -56,8 +56,8 @@ export const LONGUEAU_COPY: VilleCopy = {
       a: "Nous accompagnons les sous-traitants ferroviaires et PME transport de Longueau : maintenance prédictive matériel roulant, classification photos défauts, automatisation planification tournées, optimisation gestion pièces détachées et traçabilité interventions.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME logistique à Longueau ?",
-      a: "Oui, nous accompagnons les TPE et PME logistique de Longueau et l'agglomération amiénoise : optimisation tournées transport, prédiction flux entrepôts, automatisation gestion commandes, agents IA planification livraisons et suivi temps réel.",
+      q: "Accompagnez-vous les PME et TPE logistique à Longueau ?",
+      a: "Oui, nous accompagnons les PME et TPE logistique de Longueau et l'agglomération amiénoise : optimisation tournées transport, prédiction flux entrepôts, automatisation gestion commandes, agents IA planification livraisons et suivi temps réel.",
     },
     {
       q: "Quel est le tarif pour un audit IA à Longueau ?",

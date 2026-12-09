@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const EVRY_COURCOURONNES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
+    "Axion-IA accompagne les PME et TPE d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
+    "Axion-IA accompagne les PME et TPE d'Évry-Courcouronnes, préfecture de l'Essonne née de la fusion de 2019. La ville abrite Arianespace, le cluster biotech Genopole et l'Université d'Évry-Val-d'Essonne, dans un bassin de 30 km au sud-est de Paris desservi par le RER D et le tramway T12.",
   directAnswerFr:
     "À Évry-Courcouronnes, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'écosystème local mêle services tertiaires de préfecture, biotech (Genopole), aérospatial (Arianespace) et industrie partagée avec Corbeil-Essonnes. Nos services incluent audits dès {{price:intervention-4h|flat}}, interventions, implémentations sur mesure et sessions un-à-un, avec tarifs publics consultables.",
   directAnswerEn:
@@ -32,20 +32,20 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit IA à Évry-Courcouronnes pour une TPE ou PME du tertiaire, du Genopole ou des zones d'activités partagées avec Corbeil-Essonnes — repérer les automatisations à fort impact.",
-      en: "Réaliser un audit IA à Évry-Courcouronnes pour une TPE ou PME du tertiaire, du Genopole ou des zones d'activités partagées avec Corbeil-Essonnes — repérer les automatisations à fort impact.",
+      fr: "Réaliser un audit IA à Évry-Courcouronnes pour une PME ou TPE du tertiaire, du Genopole ou des zones d'activités partagées avec Corbeil-Essonnes — repérer les automatisations à fort impact.",
+      en: "Réaliser un audit IA à Évry-Courcouronnes pour une PME ou TPE du tertiaire, du Genopole ou des zones d'activités partagées avec Corbeil-Essonnes — repérer les automatisations à fort impact.",
     },
     interventions: {
-      fr: "Intervenir à Évry-Courcouronnes et dans les communes voisines (Ris-Orangis, Bondoufle, Lisses, Corbeil-Essonnes) pour automatiser saisies, devis et reportings des TPE et PME locales.",
-      en: "Intervenir à Évry-Courcouronnes et dans les communes voisines (Ris-Orangis, Bondoufle, Lisses, Corbeil-Essonnes) pour automatiser saisies, devis et reportings des TPE et PME locales.",
+      fr: "Intervenir à Évry-Courcouronnes et dans les communes voisines (Ris-Orangis, Bondoufle, Lisses, Corbeil-Essonnes) pour automatiser saisies, devis et reportings des PME et TPE locales.",
+      en: "Intervenir à Évry-Courcouronnes et dans les communes voisines (Ris-Orangis, Bondoufle, Lisses, Corbeil-Essonnes) pour automatiser saisies, devis et reportings des PME et TPE locales.",
     },
     implementation: {
       fr: "Implémenter des solutions IA sur mesure à Évry-Courcouronnes, code custom intégré aux outils métiers, en mobilisant les compétences formées à Télécom SudParis et à l'ENSIIE.",
       en: "Implémenter des solutions IA sur mesure à Évry-Courcouronnes, code custom intégré aux outils métiers, en mobilisant les compétences formées à Télécom SudParis et à l'ENSIIE.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME d'Évry-Courcouronnes pour cadrer une trajectoire IA pragmatique au sein de l'écosystème Genopole et préfecture.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME d'Évry-Courcouronnes pour cadrer une trajectoire IA pragmatique au sein de l'écosystème Genopole et préfecture.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE d'Évry-Courcouronnes pour cadrer une trajectoire IA pragmatique au sein de l'écosystème Genopole et préfecture.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE d'Évry-Courcouronnes pour cadrer une trajectoire IA pragmatique au sein de l'écosystème Genopole et préfecture.",
     },
   },
   services: {
@@ -126,15 +126,15 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données de ma plateforme ?",
-            a: "En Union européenne par défaut, en conformité RGPD. Pour les acteurs sensibles d'Évry-Courcouronnes — laboratoires reliés au CNRGH, biotech Genopole, filière aérospatiale — nous appliquons les contraintes de souveraineté et de confidentialité dès la sélection des modèles IA et de l'infrastructure. Vous restez propriétaire de vos données et de votre code.",
+            a: "En Union européenne par défaut, en conformité RGPD. Pour les acteurs sensibles d'Évry-Courcouronnes — laboratoires reliés au CNRGH, biotech Genopole, filière aérospatiale — nous appliquons les contraintes de souveraineté et de confidentialité dès la sélection des modèles IA et de l'infrastructure.",
           },
           {
             q: "Quels délais pour démarrer un projet à Évry-Courcouronnes ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet. Le kick-off se tient ensuite sur site dans vos locaux d'Évry-Courcouronnes ou de l'agglomération Grand Paris Sud, avant les phases de maquettage, développement et mise en ligne dont le calendrier est fixé ensemble au cadrage.",
+            a: "Nous fournissons un devis selon la complexité du projet. Le kick-off se tient ensuite sur site dans vos locaux d'Évry-Courcouronnes ou de l'agglomération Grand Paris Sud, avant les phases de maquettage, développement et mise en ligne dont le calendrier est fixé ensemble au cadrage.",
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au devis, fourni à partir de 24 à 48 h selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement chez vous et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
+          "Engagement contractuel sur le périmètre défini au devis, fourni selon la complexité. Conformité RGPD et hébergement des données en Union européenne par défaut, DPO sur demande. Nous revendiquons l'ensemble de la chaîne : UX/UI, mobile, e-commerce multi-CMS et intégration IA. Aucun verrou éditeur — votre site ou plateforme, votre code, votre documentation restent intégralement chez vous et reprenables en interne ou par tout intégrateur de l'écosystème Paris-Saclay après la mission.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Évry-Courcouronnes, capital of the Essonne and home to Genopole, France's leading biocluster — over 100,000 m² gathering around a hundred biotechnology companies across three axes: innovative therapies, industrial biotech and digital genomics. We build AI-native platforms for campus startups (Emerit Science, bYoRNA, Echoliv, Fungu'it), laboratories linked to the CNRGH, aerospace players around Arianespace and retailers of the Le Spot hyper-mall (formerly Évry 2). RAG chatbots, semantic search, conversational agents and business portals: custom code, EU hosting with GDPR compliance, zero vendor lock-in.",
@@ -216,11 +216,11 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
           },
           {
             q: "What lead time to start a project in Évry-Courcouronnes?",
-            a: "We provide a quote starting from 24 to 48 hours depending on project complexity. The kick-off then takes place on site at your Évry-Courcouronnes offices or in the Grand Paris Sud agglomeration, before the mockup, development and go-live phases whose schedule is set together at framing.",
+            a: "We provide a quote starting based on project complexity. The kick-off then takes place on site at your Évry-Courcouronnes offices or in the Grand Paris Sud agglomeration, before the mockup, development and go-live phases whose schedule is set together at framing.",
           },
         ],
         guarantees:
-          "Contractual commitment on the scope defined in the quote, provided starting from 24 to 48 hours depending on complexity. GDPR compliance and EU data hosting by default, DPO on request. We claim the full chain: UX/UI, mobile, multi-CMS e-commerce and AI integration. No vendor lock-in — your site or platform, your code, your documentation stay entirely with you and can be taken over in-house or by any Paris-Saclay ecosystem integrator after the mission.",
+          "Contractual commitment on the scope defined in the quote, provided starting based on complexity. GDPR compliance and EU data hosting by default, DPO on request. We claim the full chain: UX/UI, mobile, multi-CMS e-commerce and AI integration. No vendor lock-in — your site or platform, your code, your documentation stay entirely with you and can be taken over in-house or by any Paris-Saclay ecosystem integrator after the mission.",
       },
     },
   },
@@ -244,11 +244,11 @@ export const EVRY_COURCOURONNES_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA travaille-t-elle avec les TPE du Genopole et de la santé à Évry-Courcouronnes ?",
-      a: "Oui, le cluster biotech Genopole et la filière santé sont des terrains prioritaires. Nous automatisons gestion documentaire, suivi qualité et reportings réglementaires pour les TPE et PME du secteur.",
+      a: "Oui, le cluster biotech Genopole et la filière santé sont des terrains prioritaires. Nous automatisons gestion documentaire, suivi qualité et reportings réglementaires pour les PME et TPE du secteur.",
     },
     {
       q: "Proposez-vous des formations IA pour les dirigeants à Évry-Courcouronnes ?",
-      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de TPE et PME d'Évry-Courcouronnes, à partir de {{price:intervention-dirigeants|flat}}, pour bâtir une feuille de route IA opérationnelle.",
+      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de PME et TPE d'Évry-Courcouronnes, à partir de {{price:intervention-dirigeants|flat}}, pour bâtir une feuille de route IA opérationnelle.",
     },
   ],
 };

@@ -30,8 +30,8 @@ export const VAUCRESSON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Vaucresson : diagnostic adapté aux TPE indépendantes, professions libérales, cabinets d'expertise et PME tertiaires ouest-parisien. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Vaucresson : formations pratiques dans votre cabinet, bureau ou local professionnel. Équipes formées sur outils IA configurés métier, autonomes dès la fin de journée.",
@@ -42,8 +42,8 @@ export const VAUCRESSON_COPY: VilleCopy = {
       en: "Implémentation IA à Vaucresson : agents conversationnels, automatisation administrative, classification documents, CRM augmentés. Adapté aux cabinets spécialisés, professions libérales et PME du secteur Rueil-Versailles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vaucresson : sessions dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, consultants indépendants et professions libérales souhaitant intégrer l'IA dans leur pratique quotidienne.",
-      en: "Coaching 1-to-1 à Vaucresson : sessions dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, consultants indépendants et professions libérales souhaitant intégrer l'IA dans leur pratique quotidienne.",
+      fr: "Coaching 1-to-1 à Vaucresson : sessions dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, consultants indépendants et professions libérales souhaitant intégrer l'IA dans leur pratique quotidienne.",
+      en: "Coaching 1-to-1 à Vaucresson : sessions dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, consultants indépendants et professions libérales souhaitant intégrer l'IA dans leur pratique quotidienne.",
     },
   },
   faqGeolocalisee: [

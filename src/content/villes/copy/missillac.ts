@@ -42,8 +42,8 @@ export const MISSILLAC_COPY: VilleCopy = {
       en: "Implémentation IA à Missillac : chatbot réservation hôtellerie, automatisation gestion exploitation, agents conversationnels tourisme, extraction données commerciales. Secteur Brière-Redon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Missillac : sessions dans votre hôtel, exploitation, commerce ou en visio. Dirigeants TPE/PME du secteur Brière-Redon souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Missillac : sessions dans votre hôtel, exploitation, commerce ou en visio. Dirigeants TPE/PME du secteur Brière-Redon souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Missillac : sessions dans votre hôtel, exploitation, commerce ou en visio. Dirigeants PME/TPE du secteur Brière-Redon souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Missillac : sessions dans votre hôtel, exploitation, commerce ou en visio. Dirigeants PME/TPE du secteur Brière-Redon souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const MISSILLAC_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Missillac  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du secteur Brière-Redon.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du secteur Brière-Redon.",
     },
     {
       q: "Comment se déroule une mission en zone rurale ?",

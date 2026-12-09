@@ -42,8 +42,8 @@ export const VERNAISON_COPY: VilleCopy = {
       en: "Implémentation IA à Vernaison : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vernaison : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME vernaisonnais.",
-      en: "Coaching 1-to-1 à Vernaison : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME vernaisonnais.",
+      fr: "Coaching 1-to-1 à Vernaison : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE vernaisonnais.",
+      en: "Coaching 1-to-1 à Vernaison : sessions dans votre bureau, cabinet, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE vernaisonnais.",
     },
   },
   faqGeolocalisee: [

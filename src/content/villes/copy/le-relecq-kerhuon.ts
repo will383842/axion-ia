@@ -42,8 +42,8 @@ export const LE_RELECQ_KERHUON_COPY: VilleCopy = {
       en: "Implémentation IA au Relecq-Kerhuon : automatisation workflows tertiaires, maintenance prédictive navale, agents conversationnels, classification documents, optimisation planning. Brest Métropole rive droite.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Relecq-Kerhuon : sessions dans vos bureaux, atelier ou en visio. Dirigeants TPE/PME tertiaires, sous-traitants navals, artisans et commerçants de Brest Métropole souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 au Relecq-Kerhuon : sessions dans vos bureaux, atelier ou en visio. Dirigeants TPE/PME tertiaires, sous-traitants navals, artisans et commerçants de Brest Métropole souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 au Relecq-Kerhuon : sessions dans vos bureaux, atelier ou en visio. Dirigeants PME/TPE tertiaires, sous-traitants navals, artisans et commerçants de Brest Métropole souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 au Relecq-Kerhuon : sessions dans vos bureaux, atelier ou en visio. Dirigeants PME/TPE tertiaires, sous-traitants navals, artisans et commerçants de Brest Métropole souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

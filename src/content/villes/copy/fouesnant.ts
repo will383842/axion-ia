@@ -42,8 +42,8 @@ export const FOUESNANT_COPY: VilleCopy = {
       en: "Implémentation IA à Fouesnant : chatbot réservation multilingue, pricing dynamique saisonnier, traçabilité cidricole, automatisation gestion campings, agents conversationnels. Cornouaille et littoral sud Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fouesnant : sessions dans votre établissement, cidrerie ou en visio. Dirigeants TPE/PME touristiques, cidriculteurs, restaurateurs et commerçants du Pays fouesnantais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Fouesnant : sessions dans votre établissement, cidrerie ou en visio. Dirigeants TPE/PME touristiques, cidriculteurs, restaurateurs et commerçants du Pays fouesnantais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Fouesnant : sessions dans votre établissement, cidrerie ou en visio. Dirigeants PME/TPE touristiques, cidriculteurs, restaurateurs et commerçants du Pays fouesnantais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Fouesnant : sessions dans votre établissement, cidrerie ou en visio. Dirigeants PME/TPE touristiques, cidriculteurs, restaurateurs et commerçants du Pays fouesnantais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const PRIVAS_COPY: VilleCopy = {
       en: "Implémentation IA à Privas : automatisation flux administratifs, traçabilité marrons glacés/AOC, classification photos châtaigneraie, agents conversationnels gastronomie.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Privas : sessions dans votre administration, atelier confiserie, exploitation ou en visio. Administration, confiseurs, agriculteurs, artisans, gérants TPE/PME privadois.",
-      en: "Coaching 1-to-1 à Privas : sessions dans votre administration, atelier confiserie, exploitation ou en visio. Administration, confiseurs, agriculteurs, artisans, gérants TPE/PME privadois.",
+      fr: "Coaching 1-to-1 à Privas : sessions dans votre administration, atelier confiserie, exploitation ou en visio. Administration, confiseurs, agriculteurs, artisans, gérants PME/TPE privadois.",
+      en: "Coaching 1-to-1 à Privas : sessions dans votre administration, atelier confiserie, exploitation ou en visio. Administration, confiseurs, agriculteurs, artisans, gérants PME/TPE privadois.",
     },
   },
   faqGeolocalisee: [

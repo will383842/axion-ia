@@ -42,8 +42,8 @@ export const ROQUEFORT_LA_BEDOULE_COPY: VilleCopy = {
       en: "Implémentation IA à Roquefort-la-Bédoule : automatisation devis bâtiment, gestion planning chantiers, CRM intelligent, agents conversationnels, marketing local. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roquefort-la-Bédoule : sessions pour dirigeants TPE/PME, artisans et professions libérales du sud-est marseillais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Roquefort-la-Bédoule : sessions pour dirigeants TPE/PME, artisans et professions libérales du sud-est marseillais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Roquefort-la-Bédoule : sessions pour dirigeants PME/TPE, artisans et professions libérales du sud-est marseillais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Roquefort-la-Bédoule : sessions pour dirigeants PME/TPE, artisans et professions libérales du sud-est marseillais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const ROQUEFORT_LA_BEDOULE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquefort-la-Bédoule ?",
-      a: "Nos consultants interviennent sur site à Roquefort-la-Bédoule sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Roquefort-la-Bédoule dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

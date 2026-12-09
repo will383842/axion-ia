@@ -34,16 +34,16 @@ export const LARDY_COPY: VilleCopy = {
       en: "Audit IA à Lardy : diagnostic adapté aux TPE artisanales, agriculteurs, PME tertiaires et professions libérales de la vallée de la Juine. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Lardy : formats adaptés aux TPE/PME et exploitations agricoles. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
-      en: "Interventions IA sur site à Lardy : formats adaptés aux TPE/PME et exploitations agricoles. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      fr: "Interventions IA sur site à Lardy : formats adaptés aux PME/TPE et exploitations agricoles. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      en: "Interventions IA sur site à Lardy : formats adaptés aux PME/TPE et exploitations agricoles. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
       fr: "Implémentation IA à Lardy : prédiction récoltes, automatisation traçabilité agricole, agents conversationnels, CRM augmentés, automatisation devis BTP. Vallée de la Juine.",
       en: "Implémentation IA à Lardy : prédiction récoltes, automatisation traçabilité agricole, agents conversationnels, CRM augmentés, automatisation devis BTP. Vallée de la Juine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lardy : sessions dans votre exploitation, atelier, bureau ou en visio. Agriculteurs, artisans, gérants TPE/PME, indépendants lardycois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Lardy : sessions dans votre exploitation, atelier, bureau ou en visio. Agriculteurs, artisans, gérants TPE/PME, indépendants lardycois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Lardy : sessions dans votre exploitation, atelier, bureau ou en visio. Agriculteurs, artisans, gérants PME/TPE, indépendants lardycois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Lardy : sessions dans votre exploitation, atelier, bureau ou en visio. Agriculteurs, artisans, gérants PME/TPE, indépendants lardycois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

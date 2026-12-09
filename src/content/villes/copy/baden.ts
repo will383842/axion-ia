@@ -42,8 +42,8 @@ export const BADEN_COPY: VilleCopy = {
       en: "Implémentation IA à Baden : automatisation réservations nautiques, gestion saisonnalité ostréicole, agents conversationnels multilingue touristes, billetterie Gavrinis optimisée.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Baden : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, ostréiculteurs, professionnels du tourisme nautique et patrimonial du golfe du Morbihan.",
-      en: "Coaching 1-to-1 à Baden : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, ostréiculteurs, professionnels du tourisme nautique et patrimonial du golfe du Morbihan.",
+      fr: "Coaching 1-to-1 à Baden : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, ostréiculteurs, professionnels du tourisme nautique et patrimonial du golfe du Morbihan.",
+      en: "Coaching 1-to-1 à Baden : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, ostréiculteurs, professionnels du tourisme nautique et patrimonial du golfe du Morbihan.",
     },
   },
   faqGeolocalisee: [
@@ -60,7 +60,7 @@ export const BADEN_COPY: VilleCopy = {
       a: "Pour les ostréiculteurs du golfe du Morbihan à Baden : audit sur place {{price:audit-flash|flat}}, intervention formation, coaching 1-to-1. Cas IA : traçabilité produits, gestion stocks, automatisation commandes, vente directe en ligne.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME locales ?",
+      q: "Accompagnez-vous les PME et TPE locales ?",
       a: "Oui, nous accompagnons toutes les TPE artisans et PME tertiaires de Baden et environs. Audit IA, interventions sur site, implémentation d'outils IA, coaching dirigeant. Tous secteurs d'activité.",
     },
     {

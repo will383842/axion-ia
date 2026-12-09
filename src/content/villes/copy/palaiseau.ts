@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const PALAISEAU_COPY: VilleCopy = {
   pitchFr:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les PME et TPE locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
   pitchEn:
-    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les TPE et PME locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
+    "Palaiseau, sous-préfecture de l'Essonne de 37 471 habitants située à environ 18 km au sud-ouest de Paris, est un pôle scientifique et technologique majeur du cluster Paris-Saclay. La commune accueille l'École polytechnique, Télécom Paris, l'ENSTA Paris ainsi que des centres de recherche d'Onera, du CEA et de Danone. Axion-IA y accompagne en priorité les PME et TPE locales — startups deeptech, cabinets, sous-traitants industriels — dans l'intégration concrète de l'IA opérationnelle, en code custom et sans no-code.",
   directAnswerFr:
-    "À Palaiseau, Axion-IA intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Palaiseau, Axion-IA intervient sur site auprès des PME et TPE de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
   directAnswerEn:
-    "À Palaiseau, Axion-IA intervient sur site auprès des TPE et PME de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
+    "À Palaiseau, Axion-IA intervient sur site auprès des PME et TPE de l'écosystème Paris-Saclay, autour des grandes écoles (École polytechnique, Télécom Paris, ENSTA Paris) et des centres de recherche (Onera, CEA, Danone). Nos missions couvrent l'audit sur place 4 heures (à partir de {{price:audit-flash|flat}}), les interventions ponctuelles à partir de {{price:intervention-4h|flat}}, l'implémentation clé en main et le coaching dirigeant — toujours en code custom Python/TypeScript, jamais en no-code. Nous nous déplaçons chez vous, partout en France.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Palaiseau est au cœur du cluster Paris-Saclay, l'un des principaux pôles scientifiques européens. La commune héberge l'École polytechnique, Télécom Paris, l'ENSTA Paris, ainsi que des centres de recherche d'Onera, du CEA et de Danone. Elle appartient à la communauté d'agglomération Paris-Saclay (créée en 2016 par fusion de deux intercommunalités) et est desservie par le RER B, le RER C et de nombreuses lignes de bus, avec des extensions prévues via le Grand Paris Express.",
@@ -32,20 +32,20 @@ export const PALAISEAU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit sur place à Palaiseau permet aux TPE et PME de l'écosystème Paris-Saclay d'identifier rapidement les opportunités d'automatisation. Audit 4 heures sur site à partir de {{price:audit-flash|flat}}.",
-      en: "Réaliser un audit sur place à Palaiseau permet aux TPE et PME de l'écosystème Paris-Saclay d'identifier rapidement les opportunités d'automatisation. Audit 4 heures sur site à partir de {{price:audit-flash|flat}}.",
+      fr: "Réaliser un audit sur place à Palaiseau permet aux PME et TPE de l'écosystème Paris-Saclay d'identifier rapidement les opportunités d'automatisation. Audit 4 heures sur site à partir de {{price:audit-flash|flat}}.",
+      en: "Réaliser un audit sur place à Palaiseau permet aux PME et TPE de l'écosystème Paris-Saclay d'identifier rapidement les opportunités d'automatisation. Audit 4 heures sur site à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervenir à Palaiseau pour automatiser les flux administratifs, le reporting et les intégrations API des startups deeptech et PME du plateau de Saclay.",
       en: "Intervenir à Palaiseau pour automatiser les flux administratifs, le reporting et les intégrations API des startups deeptech et PME du plateau de Saclay.",
     },
     implementation: {
-      fr: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans no-code.",
-      en: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des TPE et PME locales — sans no-code.",
+      fr: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des PME et TPE locales — sans no-code.",
+      en: "Implémenter des solutions IA clés en main à Palaiseau, en code custom Python/TypeScript, intégrées aux SI existants des PME et TPE locales — sans no-code.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME palaisiennes — sessions personnalisées dans vos locaux, à proximité des grandes écoles et centres de recherche.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME palaisiennes — sessions personnalisées dans vos locaux, à proximité des grandes écoles et centres de recherche.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE palaisiennes — sessions personnalisées dans vos locaux, à proximité des grandes écoles et centres de recherche.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE palaisiennes — sessions personnalisées dans vos locaux, à proximité des grandes écoles et centres de recherche.",
     },
   },
   services: {
@@ -122,7 +122,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour démarrer un projet de site ou de SaaS à Palaiseau ?",
-            a: "Un devis est établi à partir de 24 à 48 h selon la complexité, après un premier échange. Le kick-off a ensuite lieu sur site à Palaiseau pour cadrer données, parcours utilisateurs et architecture avant tout développement.",
+            a: "Un devis est établi selon la complexité, après un premier échange. Le kick-off a ensuite lieu sur site à Palaiseau pour cadrer données, parcours utilisateurs et architecture avant tout développement.",
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
@@ -134,7 +134,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis établi à partir de 24 à 48 h selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
+          "Devis établi selon la complexité, kick-off sur site à Palaiseau. Code custom intégralement transféré, hébergement Union européenne conforme RGPD et AI Act (minimisation, journalisation, droit à l'effacement), aucun verrou éditeur ni dépendance contractuelle. Vos équipes — qu'il s'agisse d'une startup X-Tech, d'une spin-off de l'École polytechnique ou d'un centre R&D du plateau — gardent la maîtrise pleine du code, des modèles et des contenus, et le projet reste portable vers tout intégrateur du cluster Paris-Saclay.",
       },
       en: {
         hero: "In Palaiseau, Axion-IA builds AI-augmented websites and SaaS platforms for a fabric found nowhere else in France: the deeptech spin-offs from the X-Tech incubator at the Drahi – X Novation Center, the startups out of École polytechnique, Télécom Paris and ENSTA, and the R&D teams of the centres on the plateau (EDF Lab Paris-Saclay, Thales Research & Technology, Danone Research). We ship AI-native products — RAG chatbots on scientific corpora, semantic search engines, patent valorisation portals, experimental-data dashboards — in custom code, hosted in the European Union, with no vendor lock-in and no no-code.",
@@ -208,7 +208,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
           {
             q: "How long before a website or SaaS project starts in Palaiseau?",
-            a: "A quote is issued from 24 to 48 h depending on complexity, after a first exchange. The kick-off then takes place on site in Palaiseau to frame data, user journeys and architecture before any development.",
+            a: "A quote is issued depending on complexity, after a first exchange. The kick-off then takes place on site in Palaiseau to frame data, user journeys and architecture before any development.",
           },
           {
             q: "Do you handle UX/UI, mobile and e-commerce, or only the AI?",
@@ -220,7 +220,7 @@ export const PALAISEAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24 to 48 h depending on complexity, kick-off on site in Palaiseau. Custom code fully transferred, European Union GDPR- and AI Act-compliant hosting (minimisation, logging, right to erasure), no vendor lock-in or contractual dependency. Your teams — whether an X-Tech startup, an École polytechnique spin-off or a plateau R&D centre — keep full control of the code, models and content, and the project stays portable to any integrator in the Paris-Saclay cluster.",
+          "Quote issued depending on complexity, kick-off on site in Palaiseau. Custom code fully transferred, European Union GDPR- and AI Act-compliant hosting (minimisation, logging, right to erasure), no vendor lock-in or contractual dependency. Your teams — whether an X-Tech startup, an École polytechnique spin-off or a plateau R&D centre — keep full control of the code, models and content, and the project stays portable to any integrator in the Paris-Saclay cluster.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit à Palaiseau ?",
-      a: "Williams intervient généralement sous 5 jours ouvrés après validation du brief. Rapport d'audit sur place remis sous 7 jours après la visite sur site.",
+      a: "Williams intervient généralement dans un délai précisé au devis du brief. Rapport d'audit sur place remis dans un délai précisé au devis après la visite sur site.",
     },
     {
       q: "Quelles communes voisines de Palaiseau couvrez-vous également ?",
@@ -248,7 +248,7 @@ export const PALAISEAU_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Palaiseau ?",
-      a: "Nous accompagnons en priorité les TPE et PME de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay. Les ETI sont aussi bienvenues.",
+      a: "Nous accompagnons en priorité les PME et TPE de la recherche-développement, des sciences appliquées, de la programmation informatique, de l'ingénierie et des sièges sociaux — secteurs très présents sur le cluster Paris-Saclay. Les ETI sont aussi bienvenues.",
     },
   ],
 };

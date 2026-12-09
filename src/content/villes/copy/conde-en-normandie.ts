@@ -38,12 +38,12 @@ export const CONDE_EN_NORMANDIE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Condé-en-Normandie : formats adaptés à l'usine, atelier industriel, exploitation agricole ou commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Condé-en-Normandie : prédiction maintenance industrielle, contrôle qualité par vision, gestion troupeaux, automatisation processus. Adapté TPE/PME bocage sud-Calvados.",
-      en: "Implémentation IA à Condé-en-Normandie : prédiction maintenance industrielle, contrôle qualité par vision, gestion troupeaux, automatisation processus. Adapté TPE/PME bocage sud-Calvados.",
+      fr: "Implémentation IA à Condé-en-Normandie : prédiction maintenance industrielle, contrôle qualité par vision, gestion troupeaux, automatisation processus. Adapté PME/TPE bocage sud-Calvados.",
+      en: "Implémentation IA à Condé-en-Normandie : prédiction maintenance industrielle, contrôle qualité par vision, gestion troupeaux, automatisation processus. Adapté PME/TPE bocage sud-Calvados.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Condé-en-Normandie : sessions dans votre usine, atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans BTP, gérants TPE/PME bocage.",
-      en: "Coaching 1-to-1 à Condé-en-Normandie : sessions dans votre usine, atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans BTP, gérants TPE/PME bocage.",
+      fr: "Coaching 1-to-1 à Condé-en-Normandie : sessions dans votre usine, atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans BTP, gérants PME/TPE bocage.",
+      en: "Coaching 1-to-1 à Condé-en-Normandie : sessions dans votre usine, atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans BTP, gérants PME/TPE bocage.",
     },
   },
   faqGeolocalisee: [

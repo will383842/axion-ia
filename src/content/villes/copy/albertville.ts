@@ -9,9 +9,9 @@ export const ALBERTVILLE_COPY: VilleCopy = {
   pitchEn:
     "Albertville (73), sous-préfecture de Savoie et ville olympique (JO d'hiver 1992), est le carrefour des quatre vallées à la confluence Isère-Arly. Tissu tourisme montagne/sports d'hiver, héritage olympique, industrie sous-traitance, administration sous-préfecture, TPE commerces. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Albertville (73). Nous accompagnons TPE et PME : acteurs tourisme montagne et sports d'hiver, sous-traitants industriels, administration sous-préfecture, commerçants et artisans, opérateurs héritage olympique. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Albertville (73). Nous accompagnons PME et TPE : acteurs tourisme montagne et sports d'hiver, sous-traitants industriels, administration sous-préfecture, commerçants et artisans, opérateurs héritage olympique. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Albertville (73). Nous accompagnons TPE et PME : acteurs tourisme montagne et sports d'hiver, sous-traitants industriels, administration sous-préfecture, commerçants et artisans, opérateurs héritage olympique. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Albertville (73). Nous accompagnons PME et TPE : acteurs tourisme montagne et sports d'hiver, sous-traitants industriels, administration sous-préfecture, commerçants et artisans, opérateurs héritage olympique. Audit sur place sur mesure.",
   seoHook: "tourisme montagne & héritage olympique",
   ecosystemFr:
     "Albertville est la sous-préfecture de Savoie et la ville olympique 1992, carrefour des quatre vallées (confluence Isère-Arly). Tissu tourisme montagne, industrie sous-traitance, administration, TPE commerces, héritage olympique. Gare TGV directe.",
@@ -42,8 +42,8 @@ export const ALBERTVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Albertville : revenue management stations ski, maintenance prédictive remontées mécaniques, CRM tourisme montagne, automatisation logistique industrielle.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Albertville : sessions dans votre station, usine, hôtel, bureau ou en visio. Dirigeants TPE/PME albertvillois, gérants tourisme montagne, industriels.",
-      en: "Coaching 1-to-1 à Albertville : sessions dans votre station, usine, hôtel, bureau ou en visio. Dirigeants TPE/PME albertvillois, gérants tourisme montagne, industriels.",
+      fr: "Coaching 1-to-1 à Albertville : sessions dans votre station, usine, hôtel, bureau ou en visio. Dirigeants PME/TPE albertvillois, gérants tourisme montagne, industriels.",
+      en: "Coaching 1-to-1 à Albertville : sessions dans votre station, usine, hôtel, bureau ou en visio. Dirigeants PME/TPE albertvillois, gérants tourisme montagne, industriels.",
     },
   },
   faqGeolocalisee: [

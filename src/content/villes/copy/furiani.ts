@@ -9,9 +9,9 @@ export const FURIANI_COPY: VilleCopy = {
   pitchEn:
     "Furiani (2B), commune de la banlieue sud de Bastia, accueille le stade Armand-Cesari (Sporting Club de Bastia) et bénéficie du dynamisme de l'agglomération bastiaise. Tissu commercial et services agglo Bastia, TPE artisanat, équipements sportifs et associatifs, tourisme balnéaire et résidentiel, agriculture plaine orientale. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Furiani (2B). Nous accompagnons TPE et PME : commerces et services agglomération bastiaise, artisans, structures sportives et associatives (stade Armand-Cesari), exploitants agricoles plaine orientale, acteurs tourisme balnéaire et résidentiel. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Furiani (2B). Nous accompagnons PME et TPE : commerces et services agglomération bastiaise, artisans, structures sportives et associatives (stade Armand-Cesari), exploitants agricoles plaine orientale, acteurs tourisme balnéaire et résidentiel. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Furiani (2B). Nous accompagnons TPE et PME : commerces et services agglomération bastiaise, artisans, structures sportives et associatives (stade Armand-Cesari), exploitants agricoles plaine orientale, acteurs tourisme balnéaire et résidentiel. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Furiani (2B). Nous accompagnons PME et TPE : commerces et services agglomération bastiaise, artisans, structures sportives et associatives (stade Armand-Cesari), exploitants agricoles plaine orientale, acteurs tourisme balnéaire et résidentiel. Audit sur place sur mesure.",
   seoHook: "commerces services & équipements sportifs",
   ecosystemFr:
     "Furiani est une commune de la banlieue sud de Bastia, hôte du stade Armand-Cesari. Tissu commercial et services agglo bastiaise, TPE artisanat, équipements sportifs et associatifs, tourisme balnéaire et résidentiel, agriculture plaine orientale.",
@@ -42,8 +42,8 @@ export const FURIANI_COPY: VilleCopy = {
       en: "Implémentation IA à Furiani : CRM commerces et services agglo Bastia, billetterie et CRM supporters stade Armand-Cesari, automatisation gestion exploitation agricole, CRM hébergeurs tourisme balnéaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Furiani : sessions dans votre commerce, structure, exploitation ou en visio. Dirigeants TPE/PME furianais, gérants structures sportives et touristiques.",
-      en: "Coaching 1-to-1 à Furiani : sessions dans votre commerce, structure, exploitation ou en visio. Dirigeants TPE/PME furianais, gérants structures sportives et touristiques.",
+      fr: "Coaching 1-to-1 à Furiani : sessions dans votre commerce, structure, exploitation ou en visio. Dirigeants PME/TPE furianais, gérants structures sportives et touristiques.",
+      en: "Coaching 1-to-1 à Furiani : sessions dans votre commerce, structure, exploitation ou en visio. Dirigeants PME/TPE furianais, gérants structures sportives et touristiques.",
     },
   },
   faqGeolocalisee: [

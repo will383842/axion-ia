@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const VANVES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA accompagne les PME et TPE de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA accompagne les PME et TPE de Vanves, commune des Hauts-de-Seine de 28 622 habitants intégrée à la Métropole du Grand Paris et à l'EPT Grand Paris Seine Ouest. Frontalière du 15e arrondissement de Paris, avec une densité de 18 347 hab/km², la ville accueille notamment le siège du groupe Hachette Livre et la mutuelle Audiens, rue Jean-Bleuzen. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, OCR, knowledge base, relances), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   directAnswerFr:
     "Axion-IA intervient à Vanves (Hauts-de-Seine, EPT Grand Paris Seine Ouest) auprès des TPE, PME et professions libérales du sud-ouest parisien. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   directAnswerEn:
@@ -44,8 +44,8 @@ export const VANVES_COPY: VilleCopy = {
       en: "Implémentation complète à Vanves à partir de {{price:impl-poc|entry}} : code custom Python/Node intégré à votre SI (CRM, ERP, outils éditoriaux), tests recette et transfert de compétences équipe.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 dirigeant à Vanves dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
-      en: "Coaching 1-to-1 dirigeant à Vanves dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
+      fr: "Coaching 1-to-1 dirigeant à Vanves dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
+      en: "Coaching 1-to-1 dirigeant à Vanves dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
     },
   },
   services: {
@@ -126,15 +126,11 @@ export const VANVES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis à Vanves ?",
-            a: "Le devis est établi à partir de 24 à 48 h selon la complexité de votre projet, après un premier échange. Pour les plateformes éditoriales ou audiovisuelles complexes, un cadrage court sur site rue Jean-Bleuzen précise le périmètre avant chiffrage.",
-          },
-          {
-            q: "Comment garantissez-vous la conformité RGPD et la propriété du code à Vanves ?",
-            a: "Toutes nos réalisations sont hébergées en Europe, conformes RGPD (minimisation, registre des traitements, clauses sous-traitance), et livrées en code custom qui vous appartient. Aucun verrou éditeur : vos équipes vanvéennes ou tout intégrateur peuvent reprendre la plateforme.",
+            a: "Le devis est établi selon la complexité de votre projet, après un premier échange. Pour les plateformes éditoriales ou audiovisuelles complexes, un cadrage court sur site rue Jean-Bleuzen précise le périmètre avant chiffrage.",
           },
         ],
         guarantees:
-          "Sites et plateformes livrés en code custom dont vous êtes propriétaire, hébergés en Europe et conformes RGPD par défaut (minimisation des données, registre des traitements, clauses sous-traitance signées). Devis établi à partir de 24 à 48 h selon la complexité, périmètre et prix fixés avant démarrage, sans abonnement plateforme imposé. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre lorsque le projet le requiert. Transfert de compétences à vos équipes en fin de mission : aucune dépendance Axion-IA, la plateforme reste reprenable par tout intégrateur.",
+          "Sites et plateformes livrés en code custom dont vous êtes propriétaire, hébergés en Europe et conformes RGPD par défaut (minimisation des données, registre des traitements, clauses sous-traitance signées). Devis établi selon la complexité, périmètre et prix fixés avant démarrage. UX/UI, mobile et e-commerce multi-CMS inclus dans le périmètre lorsque le projet le requiert. Transfert de compétences à vos équipes en fin de mission : aucune dépendance Axion-IA, la plateforme reste reprenable par tout intégrateur.",
       },
       en: {
         hero: "Axion-IA designs and ships AI-augmented websites and SaaS platforms for businesses in Vanves, Hauts-de-Seine, part of the Grand Paris Seine Ouest territory. The town concentrates a rare publishing, audiovisual and media cluster along rue Jean-Bleuzen and in the « Le Plateau » district: the HQ of Hachette Livre, Éditions Hazan, Audiens, France 3 Paris Île-de-France and French Virtual Studio. There we build AI-native platforms — catalogue and rights management portals, RAG editorial knowledge bases, audiovisual production tools, content e-commerce — in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
@@ -212,7 +208,7 @@ export const VANVES_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we get a quote in Vanves?",
-            a: "A quote is issued from 24 to 48 hours depending on the complexity of your project, after a first exchange. For complex editorial or audiovisual platforms, a short on-site framing session on rue Jean-Bleuzen clarifies the scope before pricing.",
+            a: "A quote is issued based on the complexity of your project, after a first exchange. For complex editorial or audiovisual platforms, a short on-site framing session on rue Jean-Bleuzen clarifies the scope before pricing.",
           },
           {
             q: "How do you guarantee GDPR compliance and code ownership in Vanves?",
@@ -220,7 +216,7 @@ export const VANVES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and platforms delivered as custom code that you own, hosted in Europe and GDPR-compliant by default (data minimisation, processing register, signed processor clauses). Quote issued from 24 to 48 hours depending on complexity, scope and price set before kick-off, with no imposed platform subscription. UX/UI, mobile and multi-CMS e-commerce included in scope when the project requires it. Skills transfer to your teams at mission end: no Axion-IA dependency, the platform remains transferable to any integrator.",
+          "Sites and platforms delivered as custom code that you own, hosted in Europe and GDPR-compliant by default (data minimisation, processing register, signed processor clauses). Quote issued based on complexity, scope and price set before kick-off, with no imposed platform subscription. UX/UI, mobile and multi-CMS e-commerce included in scope when the project requires it. Skills transfer to your teams at mission end: no Axion-IA dependency, the platform remains transferable to any integrator.",
       },
     },
   },
@@ -228,7 +224,7 @@ export const VANVES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour un audit IA à Vanves ?",
-      a: "L'Audit sur place 4h sur site à Vanves démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage, aucun abonnement.",
+      a: "L'Audit sur place 4h sur site à Vanves démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage.",
     },
     {
       q: "Intervenez-vous à Vanves ?",
@@ -248,7 +244,7 @@ export const VANVES_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code aux entreprises de Vanves ?",
-      a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host) — vos automatisations vous appartiennent, sans abonnement plateforme imposé ni risque de migration forcée si l'éditeur change ses conditions.",
+      a: "Non. Notre cabinet livre exclusivement du code custom (Python, Node.js, n8n self-host).",
     },
   ],
 };

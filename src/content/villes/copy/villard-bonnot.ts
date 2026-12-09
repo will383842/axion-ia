@@ -42,8 +42,8 @@ export const VILLARD_BONNOT_COPY: VilleCopy = {
       en: "Implémentation IA à Villard-Bonnot : prédiction maintenance industrielle, classification photos qualité, automatisation devis BTP, agents conversationnels client. Tissu Grésivaudan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villard-Bonnot : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants industriels, professions libérales, artisans, gérants TPE/PME villardo-bonnotains.",
-      en: "Coaching 1-to-1 à Villard-Bonnot : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants industriels, professions libérales, artisans, gérants TPE/PME villardo-bonnotains.",
+      fr: "Coaching 1-to-1 à Villard-Bonnot : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants industriels, professions libérales, artisans, gérants PME/TPE villardo-bonnotains.",
+      en: "Coaching 1-to-1 à Villard-Bonnot : sessions dans votre atelier, cabinet, commerce ou en visio. Dirigeants industriels, professions libérales, artisans, gérants PME/TPE villardo-bonnotains.",
     },
   },
   faqGeolocalisee: [

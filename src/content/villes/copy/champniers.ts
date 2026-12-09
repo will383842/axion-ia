@@ -42,8 +42,8 @@ export const CHAMPNIERS_COPY: VilleCopy = {
       en: "Implémentation IA à Champniers : optimisation flux logistiques, automatisation gestion stocks entrepôts, maintenance prédictive équipements industriels, agents conversationnels gestion commandes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Champniers : sessions dans vos locaux industriels, entrepôt ou en visio. Dirigeants TPE/PME logistiques, industriels et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Champniers : sessions dans vos locaux industriels, entrepôt ou en visio. Dirigeants TPE/PME logistiques, industriels et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Champniers : sessions dans vos locaux industriels, entrepôt ou en visio. Dirigeants PME/TPE logistiques, industriels et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Champniers : sessions dans vos locaux industriels, entrepôt ou en visio. Dirigeants PME/TPE logistiques, industriels et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

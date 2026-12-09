@@ -42,8 +42,8 @@ export const PLESSE_COPY: VilleCopy = {
       en: "Implémentation IA à Plessé : automatisation gestion troupeau et traçabilité, agents IA devis chantier BTP, outils prédiction stocks commerçants, digitalisation PME agroalimentaires pays de Redon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Plessé : sessions sur votre exploitation, atelier ou commerce. Dirigeants agricoles, artisans, gérants TPE/PME du pays de Redon souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Plessé : sessions sur votre exploitation, atelier ou commerce. Dirigeants agricoles, artisans, gérants TPE/PME du pays de Redon souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Plessé : sessions sur votre exploitation, atelier ou commerce. Dirigeants agricoles, artisans, gérants PME/TPE du pays de Redon souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Plessé : sessions sur votre exploitation, atelier ou commerce. Dirigeants agricoles, artisans, gérants PME/TPE du pays de Redon souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

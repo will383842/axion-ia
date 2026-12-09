@@ -34,8 +34,8 @@ export const POURRIERES_COPY: VilleCopy = {
       en: "Audit IA à Pourrières : diagnostic adapté aux TPE artisans, PME viticoles AOP Sainte-Victoire, exploitations agricoles et commerces de la vallée de l'Arc. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Pourrières : ateliers pour équipes TPE/PME, vignerons Sainte-Victoire, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Pourrières : ateliers pour équipes TPE/PME, vignerons Sainte-Victoire, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Pourrières : ateliers pour équipes PME/TPE, vignerons Sainte-Victoire, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Pourrières : ateliers pour équipes PME/TPE, vignerons Sainte-Victoire, agriculteurs et artisans. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Pourrières : automatisation gestion vignobles et traçabilité AOP, e-commerce caveaux, devis BTP artisans, content marketing oenotourisme, agents conversationnels réservation visites. RGPD strict.",

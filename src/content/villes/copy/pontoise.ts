@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const PONTOISE_COPY: VilleCopy = {
   pitchFr:
-    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
+    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de PME/TPE locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
   pitchEn:
-    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de TPE/PME locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
+    "Pontoise, préfecture du Val-d'Oise (95), concentre administrations préfectorales, hôpital René-Dubos, université CY Cergy Paris et tissu dense de PME/TPE locales. Axion-IA y intervient pour les artisans, indépendants, PME tertiaires et services publics du bassin Cergy-Pontoise.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pontoise (95). Nous accompagnons les TPE et indépendants (cabinets juridiques, expert-comptables, artisans), les PME tertiaires pontoisiennes, les services publics et structures hospitalières/universitaires sur leurs cas IA opérationnels. Vos équipes restent autonomes après notre mission.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const PONTOISE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Pontoise : diagnostic adapté aux TPE/PME pontoisiennes, cabinets professionnels et services publics. ROI chiffré pratique, plan d'action exécutable par vos équipes ou tout prestataire.",
-      en: "Audit IA à Pontoise : diagnostic adapté aux TPE/PME pontoisiennes, cabinets professionnels et services publics. ROI chiffré pratique, plan d'action exécutable par vos équipes ou tout prestataire.",
+      fr: "Audit IA à Pontoise : diagnostic adapté aux PME/TPE pontoisiennes, cabinets professionnels et services publics.",
+      en: "Audit IA à Pontoise : diagnostic adapté aux PME/TPE pontoisiennes, cabinets professionnels et services publics.",
     },
     interventions: {
       fr: "Interventions IA sur site à Pontoise : sessions adaptées aux TPE indépendantes et PME tertiaires. Formats demi-journée à 2 jours, vos collaborateurs (assistants juridiques, comptables, commerciaux) repartent autonomes.",
@@ -42,8 +42,8 @@ export const PONTOISE_COPY: VilleCopy = {
       en: "Implémentation IA à Pontoise : agents conversationnels, automatisation traitement documents, classification dossiers. Spécialement adapté aux cabinets professionnels et PME tertiaires Cergy-Pontoise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pontoise : sessions confidentielles dans vos bureaux ou en visio. Avocats, expert-comptables, gérants TPE/PME et directeurs administratifs souhaitant monter en compétence IA à leur rythme.",
-      en: "Coaching 1-to-1 à Pontoise : sessions confidentielles dans vos bureaux ou en visio. Avocats, expert-comptables, gérants TPE/PME et directeurs administratifs souhaitant monter en compétence IA à leur rythme.",
+      fr: "Coaching 1-to-1 à Pontoise : sessions confidentielles dans vos bureaux ou en visio. Avocats, expert-comptables, gérants PME/TPE et directeurs administratifs souhaitant monter en compétence IA à leur rythme.",
+      en: "Coaching 1-to-1 à Pontoise : sessions confidentielles dans vos bureaux ou en visio. Avocats, expert-comptables, gérants PME/TPE et directeurs administratifs souhaitant monter en compétence IA à leur rythme.",
     },
   },
   services: {
@@ -120,19 +120,15 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour recevoir un devis ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme SaaS ETI ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
+            a: "Le devis est remis selon la complexité du projet, après un premier échange de cadrage. Pour un site vitrine TPE, le périmètre se chiffre vite ; pour une plateforme SaaS ETI ou un portail hospitalier, nous prenons le temps d'un atelier préalable à Pontoise.",
           },
           {
             q: "Faites-vous de l'e-commerce et du mobile, ou seulement de l'IA ?",
             a: "Nous couvrons toute la chaîne : UX/UI, design responsive mobile-first, e-commerce multi-CMS, et briques IA. Pour une PME des parcs du Vert-Galant ou des Béthunes, cela peut être un catalogue B2B avec suivi de commandes et un assistant IA de recherche produit — site et IA conçus ensemble, pas l'un sans l'autre.",
           },
-          {
-            q: "À qui appartient le code une fois le site livré ?",
-            a: "À vous, intégralement. Vous récupérez le code, les accès et la documentation. Le projet est repris en interne ou par tout prestataire de l'agglomération Cergy-Pontoise sans verrou éditeur. L'hébergement reste en UE et conforme RGPD, et vous restez libre de le faire évoluer.",
-          },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après cadrage. Conception UX/UI, mobile et e-commerce multi-CMS intégrées au même projet que les briques IA. Hébergement en Union européenne et conformité RGPD par défaut, DPO sur demande. Vous conservez la pleine propriété du code, des accès et de la documentation : la plateforme est maintenable en interne ou par tout prestataire du bassin Cergy-Pontoise, sans dépendance ni lock-in Axion-IA. Pour les cabinets juridiques, structures de santé liées au CH René-Dubos et services publics du Val-d'Oise, confidentialité stricte et cloisonnement des données appliqués dès la conception.",
+          "Devis remis selon la complexité, après cadrage. Conception UX/UI, mobile et e-commerce multi-CMS intégrées au même projet que les briques IA. Hébergement en Union européenne et conformité RGPD par défaut, DPO sur demande. Vous conservez la pleine propriété du code, des accès et de la documentation : sans dépendance ni lock-in Axion-IA. Pour les cabinets juridiques, structures de santé liées au CH René-Dubos et services publics du Val-d'Oise, confidentialité stricte et cloisonnement des données appliqués dès la conception.",
       },
       en: {
         hero: "Pontoise combines an administrative and judicial role that is rare for a city of its size — préfecture of Val-d'Oise, Cergy-Pontoise administrative court, commercial court on rue Victor Hugo — a reference hospital (René-Dubos), a genuine academic AI hub (CY Cergy Paris Université, ENSEA, the ETIS laboratory UMR CNRS 8051) and, on the left bank of the Oise, the Vert-Galant and Béthunes business parks. Axion-IA designs AI-augmented websites and SaaS platforms there for law and accounting firms, healthcare structures, public services and industrial SMEs across the Cergy-Pontoise area. Custom code, EU hosting, GDPR-compliant, no vendor lock-in.",
@@ -206,7 +202,7 @@ export const PONTOISE_COPY: VilleCopy = {
           },
           {
             q: "How fast do I get a quote?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity, after an initial framing call. For a micro-business showcase site the scope is priced quickly; for a mid-cap SaaS platform or a hospital portal we take the time for a prior workshop in Pontoise.",
+            a: "The quote is delivered based on project complexity, after an initial framing call. For a micro-business showcase site the scope is priced quickly; for a mid-cap SaaS platform or a hospital portal we take the time for a prior workshop in Pontoise.",
           },
           {
             q: "Do you do e-commerce and mobile, or only AI?",
@@ -218,7 +214,7 @@ export const PONTOISE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, after framing. UX/UI, mobile and multi-CMS e-commerce design built into the same project as the AI blocks. EU hosting and GDPR compliance by default, DPO on request. You keep full ownership of the code, access and documentation: the platform is maintainable in-house or by any provider in the Cergy-Pontoise area, with no dependency or Axion-IA lock-in. For law firms, healthcare structures linked to René-Dubos Hospital and Val-d'Oise public services, strict confidentiality and data partitioning are applied from the design stage.",
+          "Quote delivered based on complexity, after framing. UX/UI, mobile and multi-CMS e-commerce design built into the same project as the AI blocks. EU hosting and GDPR compliance by default, DPO on request. You keep full ownership of the code, access and documentation: the platform is maintainable in-house or by any provider in the Cergy-Pontoise area, with no dependency or Axion-IA lock-in. For law firms, healthcare structures linked to René-Dubos Hospital and Val-d'Oise public services, strict confidentiality and data partitioning are applied from the design stage.",
       },
     },
   },

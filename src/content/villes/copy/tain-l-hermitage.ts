@@ -42,8 +42,8 @@ export const TAIN_L_HERMITAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Tain-l'Hermitage : prédiction vendanges grands crus, classification photos cépages, traçabilité AOC export, agents conversationnels oenotourisme multilingue, scoring sommellerie.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tain-l'Hermitage : sessions dans votre domaine viticole, négoce, atelier ou en visio. Viticulteurs AOC, négociants, sommeliers, acteurs oenotourisme, artisans, gérants TPE/PME tainois.",
-      en: "Coaching 1-to-1 à Tain-l'Hermitage : sessions dans votre domaine viticole, négoce, atelier ou en visio. Viticulteurs AOC, négociants, sommeliers, acteurs oenotourisme, artisans, gérants TPE/PME tainois.",
+      fr: "Coaching 1-to-1 à Tain-l'Hermitage : sessions dans votre domaine viticole, négoce, atelier ou en visio. Viticulteurs AOC, négociants, sommeliers, acteurs oenotourisme, artisans, gérants PME/TPE tainois.",
+      en: "Coaching 1-to-1 à Tain-l'Hermitage : sessions dans votre domaine viticole, négoce, atelier ou en visio. Viticulteurs AOC, négociants, sommeliers, acteurs oenotourisme, artisans, gérants PME/TPE tainois.",
     },
   },
   faqGeolocalisee: [

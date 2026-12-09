@@ -42,8 +42,8 @@ export const SAUVIAN_COPY: VilleCopy = {
       en: "Implémentation IA à Sauvian : automatisation gestion vignoble, devis artisans BTP, chatbot client, classification documents agglomération Béziers.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sauvian : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME de l'agglomération biterroise.",
-      en: "Coaching 1-to-1 à Sauvian : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants TPE/PME de l'agglomération biterroise.",
+      fr: "Coaching 1-to-1 à Sauvian : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE de l'agglomération biterroise.",
+      en: "Coaching 1-to-1 à Sauvian : sessions sur site ou en visio pour viticulteurs, artisans, commerçants et gérants PME/TPE de l'agglomération biterroise.",
     },
   },
   faqGeolocalisee: [

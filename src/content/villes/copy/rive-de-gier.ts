@@ -42,8 +42,8 @@ export const RIVE_DE_GIER_COPY: VilleCopy = {
       en: "Implémentation IA à Rive-de-Gier : prédiction maintenance industrielle, contrôle qualité par vision (héritage verre/mécanique de précision), agents conversationnels B2B. Saint-Étienne Métropole vallée Gier.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rive-de-Gier : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Gier, artisans, gérants TPE/PME ripagériens.",
-      en: "Coaching 1-to-1 à Rive-de-Gier : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Gier, artisans, gérants TPE/PME ripagériens.",
+      fr: "Coaching 1-to-1 à Rive-de-Gier : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Gier, artisans, gérants PME/TPE ripagériens.",
+      en: "Coaching 1-to-1 à Rive-de-Gier : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Gier, artisans, gérants PME/TPE ripagériens.",
     },
   },
   faqGeolocalisee: [

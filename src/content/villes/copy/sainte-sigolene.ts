@@ -42,8 +42,8 @@ export const SAINTE_SIGOLENE_COPY: VilleCopy = {
       en: "Implémentation IA à Sainte-Sigolène : contrôle qualité par vision (pièces plastique), prédiction maintenance, optimisation production plasturgie, agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sainte-Sigolène : sessions dans votre atelier plasturgie, exploitation, commerce ou en visio. Industriels plasturgie, agriculteurs, artisans, gérants TPE/PME sigolénois.",
-      en: "Coaching 1-to-1 à Sainte-Sigolène : sessions dans votre atelier plasturgie, exploitation, commerce ou en visio. Industriels plasturgie, agriculteurs, artisans, gérants TPE/PME sigolénois.",
+      fr: "Coaching 1-to-1 à Sainte-Sigolène : sessions dans votre atelier plasturgie, exploitation, commerce ou en visio. Industriels plasturgie, agriculteurs, artisans, gérants PME/TPE sigolénois.",
+      en: "Coaching 1-to-1 à Sainte-Sigolène : sessions dans votre atelier plasturgie, exploitation, commerce ou en visio. Industriels plasturgie, agriculteurs, artisans, gérants PME/TPE sigolénois.",
     },
   },
   faqGeolocalisee: [

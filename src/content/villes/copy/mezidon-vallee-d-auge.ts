@@ -38,12 +38,12 @@ export const MEZIDON_VALLEE_D_AUGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mézidon Vallée d'Auge : formats adaptés à la fromagerie, cidrerie, exploitation agricole ou commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Mézidon Vallée d'Auge : traçabilité AOP fromages/cidre, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
-      en: "Implémentation IA à Mézidon Vallée d'Auge : traçabilité AOP fromages/cidre, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté TPE/PME Pays d'Auge.",
+      fr: "Implémentation IA à Mézidon Vallée d'Auge : traçabilité AOP fromages/cidre, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
+      en: "Implémentation IA à Mézidon Vallée d'Auge : traçabilité AOP fromages/cidre, prédiction qualité affinage, automatisation gestion troupeaux, agents conversationnels vente directe. Adapté PME/TPE Pays d'Auge.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mézidon Vallée d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants agroalimentaires, agriculteurs, artisans, gérants TPE/PME du Pays d'Auge.",
-      en: "Coaching 1-to-1 à Mézidon Vallée d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants agroalimentaires, agriculteurs, artisans, gérants TPE/PME du Pays d'Auge.",
+      fr: "Coaching 1-to-1 à Mézidon Vallée d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants agroalimentaires, agriculteurs, artisans, gérants PME/TPE du Pays d'Auge.",
+      en: "Coaching 1-to-1 à Mézidon Vallée d'Auge : sessions dans votre fromagerie, cidrerie, exploitation ou en visio. Dirigeants agroalimentaires, agriculteurs, artisans, gérants PME/TPE du Pays d'Auge.",
     },
   },
   faqGeolocalisee: [

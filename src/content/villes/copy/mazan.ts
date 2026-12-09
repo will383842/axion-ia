@@ -38,12 +38,12 @@ export const MAZAN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mazan : formats adaptés aux domaines viticoles, exploitations agricoles, PME agroalimentaires, hébergements touristiques et artisans. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Mazan : traçabilité parcellaire AOC Ventoux, gestion vendanges et cave, automatisation devis artisans, fiches Google Business hébergements, gestion réservations oenotourisme. Adapté TPE/PME Comtat.",
-      en: "Implémentation IA à Mazan : traçabilité parcellaire AOC Ventoux, gestion vendanges et cave, automatisation devis artisans, fiches Google Business hébergements, gestion réservations oenotourisme. Adapté TPE/PME Comtat.",
+      fr: "Implémentation IA à Mazan : traçabilité parcellaire AOC Ventoux, gestion vendanges et cave, automatisation devis artisans, fiches Google Business hébergements, gestion réservations oenotourisme. Adapté PME/TPE Comtat.",
+      en: "Implémentation IA à Mazan : traçabilité parcellaire AOC Ventoux, gestion vendanges et cave, automatisation devis artisans, fiches Google Business hébergements, gestion réservations oenotourisme. Adapté PME/TPE Comtat.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mazan : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, hébergement et commerce du Comtat Venaissin.",
-      en: "Coaching 1-to-1 à Mazan : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, hébergement et commerce du Comtat Venaissin.",
+      fr: "Coaching 1-to-1 à Mazan : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, hébergement et commerce du Comtat Venaissin.",
+      en: "Coaching 1-to-1 à Mazan : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, hébergement et commerce du Comtat Venaissin.",
     },
   },
   faqGeolocalisee: [

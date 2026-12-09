@@ -40,8 +40,8 @@ export const EYBENS_COPY: VilleCopy = {
       en: "Implémentation IA à Eybens : agents conversationnels client/patient, automatisation gestion RDV (santé/juridique), classification dossiers, transcription consultations, CRM augmentés. Adapté professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Eybens : sessions confidentielles dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, expert-comptables, artisans, gérants TPE/PME eybinois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Eybens : sessions confidentielles dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, expert-comptables, artisans, gérants TPE/PME eybinois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Eybens : sessions confidentielles dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, expert-comptables, artisans, gérants PME/TPE eybinois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Eybens : sessions confidentielles dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, expert-comptables, artisans, gérants PME/TPE eybinois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

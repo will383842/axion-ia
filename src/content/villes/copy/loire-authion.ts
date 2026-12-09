@@ -42,8 +42,8 @@ export const LOIRE_AUTHION_COPY: VilleCopy = {
       en: "Implémentation IA à Loire-Authion : automatisation gestion de serre, prédiction croissance végétale, traçabilité lots horticoles, agents IA commerciaux B2B et digitalisation pépinières Végépolys.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Loire-Authion : sessions dans votre pépinière, exploitation ou commerce. Dirigeants horticoles, maraîchers, artisans et gérants TPE/PME du val d'Authion souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Loire-Authion : sessions dans votre pépinière, exploitation ou commerce. Dirigeants horticoles, maraîchers, artisans et gérants TPE/PME du val d'Authion souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Loire-Authion : sessions dans votre pépinière, exploitation ou commerce. Dirigeants horticoles, maraîchers, artisans et gérants PME/TPE du val d'Authion souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Loire-Authion : sessions dans votre pépinière, exploitation ou commerce. Dirigeants horticoles, maraîchers, artisans et gérants PME/TPE du val d'Authion souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

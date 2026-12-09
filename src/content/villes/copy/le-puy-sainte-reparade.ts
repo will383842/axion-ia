@@ -42,8 +42,8 @@ export const LE_PUY_SAINTE_REPARADE_COPY: VilleCopy = {
       en: "Implémentation IA au Puy-Sainte-Réparade : gestion parcellaire viticole prédictive, traçabilité vendanges, agents IA caveau et œnotourisme, CRM domaine, marketing premium. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Puy-Sainte-Réparade : sessions pour vignerons, exploitants agricoles, dirigeants TPE/PME et professions libérales de la vallée de la Durance souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 au Puy-Sainte-Réparade : sessions pour vignerons, exploitants agricoles, dirigeants TPE/PME et professions libérales de la vallée de la Durance souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 au Puy-Sainte-Réparade : sessions pour vignerons, exploitants agricoles, dirigeants PME/TPE et professions libérales de la vallée de la Durance souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 au Puy-Sainte-Réparade : sessions pour vignerons, exploitants agricoles, dirigeants PME/TPE et professions libérales de la vallée de la Durance souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const LE_PUY_SAINTE_REPARADE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA au Puy-Sainte-Réparade ?",
-      a: "Nos consultants interviennent sur site au Puy-Sainte-Réparade sous 5 jours ouvrés.",
+      a: "Nos consultants interviennent sur site au Puy-Sainte-Réparade dans un délai précisé au devis.",
     },
   ],
 };

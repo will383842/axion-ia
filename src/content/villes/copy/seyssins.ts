@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const SEYSSINS_COPY: VilleCopy = {
   pitchFr:
-    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
+    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de PME/TPE : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
   pitchEn:
-    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de TPE/PME : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
+    "Seyssins (38), commune de l'aire urbaine grenobloise adhérente à la métropole grenobloise, jouxte Seyssinet-Pariset à l'ouest immédiat de l'agglomération. Tissu mixte résidentiel et tissu local de PME/TPE : artisans BTP, commerces, professions libérales et services. Axion-IA y travaille avec les organisations du territoire seyssinoises.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Seyssins (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants centre-ville, professions libérales (médecins, avocats, expert-comptables), PME tertiaires seyssinoises, indépendants et entreprises de la métropole grenobloise en zone ouest.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const SEYSSINS_COPY: VilleCopy = {
       en: "Implémentation IA à Seyssins : agents conversationnels client/patient, automatisation devis BTP/honoraires libéraux, classification dossiers, CRM augmentés. Adapté professions libérales et artisans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Seyssins : sessions dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants TPE/PME seyssinois souhaitant intégrer l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Seyssins : sessions dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants TPE/PME seyssinois souhaitant intégrer l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Seyssins : sessions dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants PME/TPE seyssinois souhaitant intégrer l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Seyssins : sessions dans votre cabinet, commerce, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants PME/TPE seyssinois souhaitant intégrer l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ALBI_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
+    "Axion-IA accompagne les PME et TPE d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
+    "Axion-IA accompagne les PME et TPE d'Albi, préfecture du Tarn, dans l'adoption concrète de l'intelligence artificielle. Notre cabinet national se déplace sur site pour auditer, former et déployer des outils sur mesure auprès des artisans, commerçants, cabinets de santé et acteurs touristiques de la cité épiscopale. L'École des Mines d'Albi-Carmaux, axée sur les énergies renouvelables et les véhicules propres, illustre la dynamique d'innovation locale. Nous travaillons aussi avec quelques ETI tarnaises selon les besoins, mais notre cœur de cible reste la PME albigeoise.",
   directAnswerFr:
-    "Axion-IA intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA intervient à Albi auprès des PME et TPE tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
   directAnswerEn:
-    "Axion-IA intervient à Albi auprès des TPE et PME tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
+    "Axion-IA intervient à Albi auprès des PME et TPE tarnaises : commerce de détail du centre historique, artisanat de la verrerie et de la chapellerie, métallurgie locale, cabinets médicaux et hébergeurs touristiques liés au patrimoine UNESCO. Nous proposons audits IA, formations dirigeants, implémentations sur mesure et sites web augmentés, avec un code source propriétaire livré au client. Quelques ETI peuvent également solliciter nos services en complément. Nos prestations démarrent à {{price:intervention-4h|flat}} pour une intervention essentielle.",
   seoHook: "commerce détail & artisanat tarnais",
   ecosystemFr:
     "Le tissu économique albigeois repose sur le commerce du centre patrimonial, la verrerie historique, la chapellerie, la métallurgie et le tourisme lié à la cathédrale Sainte-Cécile classée UNESCO. L'École des Mines d'Albi-Carmaux structure la recherche locale autour des énergies propres et des carburants durables, alimentant un vivier de PME innovantes côté agglomération.",
@@ -37,16 +37,16 @@ export const ALBI_COPY: VilleCopy = {
       en: "Auditer un commerce, cabinet ou atelier d'Albi pour identifier les automatisations IA prioritaires — dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervenir sur site à Albi auprès des TPE et PME (verrerie, chapellerie, commerce, métallurgie) pour automatiser les tâches répétitives.",
-      en: "Intervenir sur site à Albi auprès des TPE et PME (verrerie, chapellerie, commerce, métallurgie) pour automatiser les tâches répétitives.",
+      fr: "Intervenir sur site à Albi auprès des PME et TPE (verrerie, chapellerie, commerce, métallurgie) pour automatiser les tâches répétitives.",
+      en: "Intervenir sur site à Albi auprès des PME et TPE (verrerie, chapellerie, commerce, métallurgie) pour automatiser les tâches répétitives.",
     },
     implementation: {
       fr: "Implémenter des outils IA en code source propriétaire à Albi, livrés au client final, sans dépendance plateforme tierce.",
       en: "Implémenter des outils IA en code source propriétaire à Albi, livrés au client final, sans dépendance plateforme tierce.",
     },
     unAUn: {
-      fr: "Accompagner en sessions individuelles les dirigeants de TPE/PME albigeoises pour une adoption IA progressive — dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner en sessions individuelles les dirigeants de TPE/PME albigeoises pour une adoption IA progressive — dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner en sessions individuelles les dirigeants de PME/TPE albigeoises pour une adoption IA progressive — dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner en sessions individuelles les dirigeants de PME/TPE albigeoises pour une adoption IA progressive — dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -127,15 +127,15 @@ export const ALBI_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "Nous vous remettons un devis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Pour les plateformes SaaS sur mesure du technopôle Albi-InnoProd, le chiffrage détaillé suit un atelier de cadrage technique.",
+            a: "Nous vous remettons un devis selon la complexité du projet, après un premier échange de cadrage. Pour les plateformes SaaS sur mesure du technopôle Albi-InnoProd, le chiffrage détaillé suit un atelier de cadrage technique.",
           },
           {
             q: "Qui possède le code et les données après le projet ?",
-            a: "Vous. Nous livrons du code source propriétaire et formons vos équipes albigeoises à l'administration du site et des fonctions IA. Hébergement en UE, conformité RGPD, aucune dépendance ni verrou éditeur — vous pouvez reprendre la maintenance en interne ou avec tout prestataire.",
+            a: "Vous. Nous livrons du code source propriétaire et formons vos équipes albigeoises à l'administration du site et des fonctions IA. Hébergement en UE, conformité RGPD, aucune dépendance ni verrou éditeur.",
           },
         ],
         guarantees:
-          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
+          "Nous livrons du code source propriétaire, hébergé en Union européenne et conforme RGPD, sans verrou éditeur : vos équipes albigeoises gardent la maîtrise pleine du site, du SaaS et des modèles IA après la mission. Devis remis selon la complexité, périmètre et livrables définis par écrit avant tout engagement. Optimisation Web Vitals mobile et desktop incluse. Pour les cas santé/galénique liés à l'écosystème RAPSODEE et Pierre Fabre, contraintes de traçabilité et de souveraineté des données appliquées dès la conception.",
       },
       en: {
         hero: "In Albi, Axion-IA builds AI-augmented websites and SaaS platforms for a highly distinctive local economy: the galenics and health sector structured around the RAPSODEE centre and the GALA platform of IMT Mines Albi-Carmaux and the Pierre Fabre ecosystem in the Tarn, the small-batch precision industry of the Nouvelle Fonderie Gillet, the deep-tech start-ups of the Albi-InnoProd technopole, pastel craftsmanship and the high-footfall heritage tourism of the UNESCO Episcopal City. We deliver proprietary code, hosted in the EU and GDPR-compliant, with RAG chatbots, semantic search and business automations integrated into your existing tools.",
@@ -213,7 +213,7 @@ export const ALBI_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote?",
-            a: "We provide a quote from 24-48 h depending on project complexity, after an initial framing exchange. For bespoke SaaS platforms at the Albi-InnoProd technopole, detailed costing follows a technical framing workshop.",
+            a: "We provide a quote depending on project complexity, after an initial framing exchange. For bespoke SaaS platforms at the Albi-InnoProd technopole, detailed costing follows a technical framing workshop.",
           },
           {
             q: "Who owns the code and data after the project?",
@@ -221,7 +221,7 @@ export const ALBI_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided from 24-48 h depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
+          "We deliver proprietary source code, hosted in the European Union and GDPR-compliant, with no vendor lock-in: your Albi teams keep full control of the site, the SaaS and the AI models after the engagement. Quote provided depending on complexity, with scope and deliverables defined in writing before any commitment. Web Vitals optimisation for mobile and desktop included. For health/galenics cases tied to the RAPSODEE and Pierre Fabre ecosystem, data traceability and sovereignty constraints are applied from the design stage.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const ALBI_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Albi ?",
-      a: "Williams intervient sur site à Albi sous 5 jours ouvrés en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
+      a: "Williams intervient sur site à Albi dans un délai précisé au devis en moyenne après validation du devis. Les missions courtes (audit, formation) peuvent démarrer encore plus rapidement.",
     },
     {
       q: "Quelles communes autour d'Albi sont couvertes par Axion-IA ?",
@@ -245,11 +245,11 @@ export const ALBI_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux Axion-IA accompagne-t-il à Albi ?",
-      a: "Nous accompagnons en priorité les TPE et PME du commerce, de l'artisanat (verrerie, chapellerie), de la métallurgie, du tourisme patrimonial et de la santé. Quelques ETI tarnaises font également appel à nos services.",
+      a: "Nous accompagnons en priorité les PME et TPE du commerce, de l'artisanat (verrerie, chapellerie), de la métallurgie, du tourisme patrimonial et de la santé. Quelques ETI tarnaises font également appel à nos services.",
     },
     {
       q: "Proposez-vous des formations IA pour les équipes albigeoises ?",
-      a: "Oui, nous animons à Albi des formations individuelles ou collectives en présentiel comme en visio, adaptées aux dirigeants et collaborateurs de TPE/PME.",
+      a: "Oui, nous animons à Albi des formations individuelles ou collectives en présentiel comme en visio, adaptées aux dirigeants et collaborateurs de PME/TPE.",
     },
   ],
 };

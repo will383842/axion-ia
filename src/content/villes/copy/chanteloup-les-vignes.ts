@@ -9,9 +9,9 @@ export const CHANTELOUP_LES_VIGNES_COPY: VilleCopy = {
   pitchEn:
     "Chanteloup-les-Vignes (78), commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, compte plus de 10 800 habitants. TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales, restauration rapide. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons PME et TPE : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons TPE et PME : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chanteloup-les-Vignes (78). Nous accompagnons PME et TPE : artisans BTP, PME services et maintenance, commerçants de quartier, professions libérales, restaurateurs. Audit sur place sur mesure.",
   seoHook: "services maintenance & commerce quartier",
   ecosystemFr:
     "Chanteloup-les-Vignes est une commune des bords de Seine entre Poissy et Conflans-Sainte-Honorine, bénéficiant du programme de renouvellement urbain ANRU. Tissu TPE artisanat BTP, PME services et maintenance, commerces de quartier, professions libérales.",
@@ -42,8 +42,8 @@ export const CHANTELOUP_LES_VIGNES_COPY: VilleCopy = {
       en: "Implémentation IA à Chanteloup-les-Vignes : automatisation devis et facturation BTP, gestion planning maintenance, CRM augmenté commerces, prise de rendez-vous professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chanteloup-les-Vignes : sessions dans votre bureau, chantier, commerce, cabinet ou en visio. Dirigeants TPE/PME chantelouvais, artisans BTP, commerçants, professions libérales.",
-      en: "Coaching 1-to-1 à Chanteloup-les-Vignes : sessions dans votre bureau, chantier, commerce, cabinet ou en visio. Dirigeants TPE/PME chantelouvais, artisans BTP, commerçants, professions libérales.",
+      fr: "Coaching 1-to-1 à Chanteloup-les-Vignes : sessions dans votre bureau, chantier, commerce, cabinet ou en visio. Dirigeants PME/TPE chantelouvais, artisans BTP, commerçants, professions libérales.",
+      en: "Coaching 1-to-1 à Chanteloup-les-Vignes : sessions dans votre bureau, chantier, commerce, cabinet ou en visio. Dirigeants PME/TPE chantelouvais, artisans BTP, commerçants, professions libérales.",
     },
   },
   faqGeolocalisee: [

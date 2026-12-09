@@ -42,8 +42,8 @@ export const VENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Vence : classification œuvres d'art, agents conversationnels galerie/hôtel multilingue, automatisation gestion réservations, catalogue numérique artisanat d'art.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vence : sessions dans votre galerie, hébergement, cabinet ou en visio. Dirigeants TPE/PME vençoises souhaitant intégrer l'IA dans leur activité artistique ou touristique.",
-      en: "Coaching 1-to-1 à Vence : sessions dans votre galerie, hébergement, cabinet ou en visio. Dirigeants TPE/PME vençoises souhaitant intégrer l'IA dans leur activité artistique ou touristique.",
+      fr: "Coaching 1-to-1 à Vence : sessions dans votre galerie, hébergement, cabinet ou en visio. Dirigeants PME/TPE vençoises souhaitant intégrer l'IA dans leur activité artistique ou touristique.",
+      en: "Coaching 1-to-1 à Vence : sessions dans votre galerie, hébergement, cabinet ou en visio. Dirigeants PME/TPE vençoises souhaitant intégrer l'IA dans leur activité artistique ou touristique.",
     },
   },
   faqGeolocalisee: [

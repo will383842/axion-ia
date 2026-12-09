@@ -42,8 +42,8 @@ export const CHANGE_COPY: VilleCopy = {
       en: "Implémentation IA à Changé : agents conversationnels commerces, automatisation administrative cabinets libéraux, outils IA artisanat, optimisation devis et planification services à la personne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Changé : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et prestataires de services du nord-est manceau.",
-      en: "Coaching 1-to-1 à Changé : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et prestataires de services du nord-est manceau.",
+      fr: "Coaching 1-to-1 à Changé : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et prestataires de services du nord-est manceau.",
+      en: "Coaching 1-to-1 à Changé : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et prestataires de services du nord-est manceau.",
     },
   },
   faqGeolocalisee: [

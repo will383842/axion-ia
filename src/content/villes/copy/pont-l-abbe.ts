@@ -61,7 +61,7 @@ export const PONT_L_ABBE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Pont-l'Abbé  : quel budget prévoir ?",
-      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE et PME de Pont-l'Abbé et du Pays Bigouden. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
+      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME et TPE de Pont-l'Abbé et du Pays Bigouden. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Pont-l'Abbé ?",

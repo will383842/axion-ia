@@ -42,8 +42,8 @@ export const GIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Gières : agents conversationnels documents scientifiques, automatisation processus administratifs universitaires, classification publications/dossiers, CRM augmentés. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gières : sessions dans votre laboratoire, cabinet, atelier ou en visio. Chercheurs, médecins, avocats, artisans, gérants TPE/PME giéroises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Gières : sessions dans votre laboratoire, cabinet, atelier ou en visio. Chercheurs, médecins, avocats, artisans, gérants TPE/PME giéroises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Gières : sessions dans votre laboratoire, cabinet, atelier ou en visio. Chercheurs, médecins, avocats, artisans, gérants PME/TPE giéroises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Gières : sessions dans votre laboratoire, cabinet, atelier ou en visio. Chercheurs, médecins, avocats, artisans, gérants PME/TPE giéroises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

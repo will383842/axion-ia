@@ -65,7 +65,7 @@ export const GRUISSAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Gruissan ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Gruissan. Format flexible : dans vos locaux, au domaine, en visio ou à Narbonne. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Gruissan. Format flexible : dans vos locaux, au domaine, en visio ou à Narbonne. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

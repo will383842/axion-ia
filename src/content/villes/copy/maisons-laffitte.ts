@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const MAISONS_LAFFITTE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Maisons-Laffitte, ville de 23 093 habitants surnommée « Cité du Cheval », située à environ 18 km au nord-ouest de Paris dans les Yvelines. Nous intervenons sur site auprès des professionnels de la filière équestre (hippodrome, entraîneurs de pur-sang, écuries), des commerces du centre-ville, des activités immobilières, des sièges sociaux et des indépendants installés dans le Parc privé de Maisons-Laffitte.",
+    "Axion-IA accompagne les PME et TPE de Maisons-Laffitte, ville de 23 093 habitants surnommée « Cité du Cheval », située à environ 18 km au nord-ouest de Paris dans les Yvelines. Nous intervenons sur site auprès des professionnels de la filière équestre (hippodrome, entraîneurs de pur-sang, écuries), des commerces du centre-ville, des activités immobilières, des sièges sociaux et des indépendants installés dans le Parc privé de Maisons-Laffitte.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Maisons-Laffitte, ville de 23 093 habitants surnommée « Cité du Cheval », située à environ 18 km au nord-ouest de Paris dans les Yvelines. Nous intervenons sur site auprès des professionnels de la filière équestre (hippodrome, entraîneurs de pur-sang, écuries), des commerces du centre-ville, des activités immobilières, des sièges sociaux et des indépendants installés dans le Parc privé de Maisons-Laffitte.",
+    "Axion-IA accompagne les PME et TPE de Maisons-Laffitte, ville de 23 093 habitants surnommée « Cité du Cheval », située à environ 18 km au nord-ouest de Paris dans les Yvelines. Nous intervenons sur site auprès des professionnels de la filière équestre (hippodrome, entraîneurs de pur-sang, écuries), des commerces du centre-ville, des activités immobilières, des sièges sociaux et des indépendants installés dans le Parc privé de Maisons-Laffitte.",
   directAnswerFr:
-    "Maisons-Laffitte se distingue par son hippodrome doté de la plus longue ligne droite d'Europe (2 200 m) et son centre d'entraînement de pur-sang, ainsi que par son Parc privé classé qui couvre 60 % du territoire. Axion-IA y intervient pour les TPE/PME locales : écuries, agences immobilières, commerces de proximité et sièges de petites structures. Nous proposons des audits dès {{price:audit-flash|flat}}, des automatisations à {{price:intervention-4h|flat}} et des implémentations complètes à {{price:impl-poc|entry}}, livrées en code source et conformes RGPD.",
+    "Maisons-Laffitte se distingue par son hippodrome doté de la plus longue ligne droite d'Europe (2 200 m) et son centre d'entraînement de pur-sang, ainsi que par son Parc privé classé qui couvre 60 % du territoire. Axion-IA y intervient pour les PME/TPE locales : écuries, agences immobilières, commerces de proximité et sièges de petites structures. Nous proposons des audits dès {{price:audit-flash|flat}}, des automatisations à {{price:intervention-4h|flat}} et des implémentations complètes à {{price:impl-poc|entry}}, livrées en code source et conformes RGPD.",
   directAnswerEn:
-    "Maisons-Laffitte se distingue par son hippodrome doté de la plus longue ligne droite d'Europe (2 200 m) et son centre d'entraînement de pur-sang, ainsi que par son Parc privé classé qui couvre 60 % du territoire. Axion-IA y intervient pour les TPE/PME locales : écuries, agences immobilières, commerces de proximité et sièges de petites structures. Nous proposons des audits dès {{price:audit-flash|flat}}, des automatisations à {{price:intervention-4h|flat}} et des implémentations complètes à {{price:impl-poc|entry}}, livrées en code source et conformes RGPD.",
+    "Maisons-Laffitte se distingue par son hippodrome doté de la plus longue ligne droite d'Europe (2 200 m) et son centre d'entraînement de pur-sang, ainsi que par son Parc privé classé qui couvre 60 % du territoire. Axion-IA y intervient pour les PME/TPE locales : écuries, agences immobilières, commerces de proximité et sièges de petites structures. Nous proposons des audits dès {{price:audit-flash|flat}}, des automatisations à {{price:intervention-4h|flat}} et des implémentations complètes à {{price:impl-poc|entry}}, livrées en code source et conformes RGPD.",
   seoHook: "filière équestre & activités immobilières",
   ecosystemFr:
     "Le tissu économique de Maisons-Laffitte est dominé par la filière équestre (hippodrome, entraîneurs, écuries de pur-sang) et l'immobilier résidentiel haut de gamme, le Parc privé représentant 60 % de la commune et abritant environ 40 % des habitants. Le revenu médian par foyer est élevé (48 001 € en 2010, 450e rang national) et le taux de chômage local (7,7 % en 2013) reste sous la moyenne française. Le centre-ville concentre commerces de proximité, agences immobilières et activités de services.",
@@ -45,14 +45,14 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
       en: "Implémenter des solutions IA en code source à Maisons-Laffitte — CRM agences immobilières, gestion des pensions équestres, sites web augmentés — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagner les dirigeants TPE/PME de Maisons-Laffitte en 1-to-1 — IA pour cabinet libéral, écurie ou agence — à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner les dirigeants TPE/PME de Maisons-Laffitte en 1-to-1 — IA pour cabinet libéral, écurie ou agence — à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner les dirigeants PME/TPE de Maisons-Laffitte en 1-to-1 — IA pour cabinet libéral, écurie ou agence — à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner les dirigeants PME/TPE de Maisons-Laffitte en 1-to-1 — IA pour cabinet libéral, écurie ou agence — à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Maisons-Laffitte des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la « Cité du Cheval » et son économie singulière, où la filière équestre — hippodrome à la plus longue ligne droite d'Europe (2 200 m) et centre d'entraînement de pur-sang parmi les premiers de France — côtoie un immobilier résidentiel haut de gamme et le Parc privé classé qui couvre 60 % de la commune et abrite près de 40 % des 23 093 habitants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Maisons-Laffitte, comme partout en France, avec des itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Maisons-Laffitte des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la « Cité du Cheval » et son économie singulière, où la filière équestre — hippodrome à la plus longue ligne droite d'Europe (2 200 m) et centre d'entraînement de pur-sang parmi les premiers de France — côtoie un immobilier résidentiel haut de gamme et le Parc privé classé qui couvre 60 % de la commune et abrite près de 40 % des 23 093 habitants. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Maisons-Laffitte, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Filière équestre unique en France : autour de l'hippodrome de Maisons-Laffitte et de son centre d'entraînement de pur-sang, écuries, entraîneurs et acteurs des courses jonglent avec plannings de pension, suivi vétérinaire, engagements et reporting aux propriétaires. C'est un terrain idéal pour des portails clients sur mesure, des plateformes de gestion d'écurie et des agents qui automatisent la facturation des pensions et les relances multilingues aux propriétaires étrangers.",
           "Immobilier résidentiel haut de gamme et Parc privé classé (60 % du territoire, environ 40 % des habitants) : les agences mansonniennes gèrent des biens d'exception, des hôtels particuliers et une clientèle exigeante au revenu médian élevé. Nous bâtissons des vitrines immobilières augmentées, des moteurs de recherche sémantique de biens, des configurateurs e-commerce et des CRM enrichis à l'IA pour qualifier mandats et leads sans perdre le haut de gamme du parcours.",
@@ -63,7 +63,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Cadrage à Maisons-Laffitte",
             detail:
-              "Atelier sur site — centre-ville, quartier de l'hippodrome ou écuries du Parc privé : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des courses et des transactions immobilières. On remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, quartier de l'hippodrome ou écuries du Parc privé : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des courses et des transactions immobilières. On remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -83,7 +83,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte.",
           },
         ],
         pricing: [
@@ -135,10 +135,10 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de courses ou de transactions. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé, transférable à tout prestataire des Yvelines ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de courses ou de transactions. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Maisons-Laffitte des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la « Cité du Cheval » et son économie singulière, où la filière équestre — hippodrome à la plus longue ligne droite d'Europe (2 200 m) et centre d'entraînement de pur-sang parmi les premiers de France — côtoie un immobilier résidentiel haut de gamme et le Parc privé classé qui couvre 60 % de la commune et abrite près de 40 % des 23 093 habitants. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Maisons-Laffitte, comme partout en France, avec des itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Maisons-Laffitte des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la « Cité du Cheval » et son économie singulière, où la filière équestre — hippodrome à la plus longue ligne droite d'Europe (2 200 m) et centre d'entraînement de pur-sang parmi les premiers de France — côtoie un immobilier résidentiel haut de gamme et le Parc privé classé qui couvre 60 % de la commune et abrite près de 40 % des 23 093 habitants. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Maisons-Laffitte, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Filière équestre unique en France : autour de l'hippodrome de Maisons-Laffitte et de son centre d'entraînement de pur-sang, écuries, entraîneurs et acteurs des courses jonglent avec plannings de pension, suivi vétérinaire, engagements et reporting aux propriétaires. C'est un terrain idéal pour des portails clients sur mesure, des plateformes de gestion d'écurie et des agents qui automatisent la facturation des pensions et les relances multilingues aux propriétaires étrangers.",
           "Immobilier résidentiel haut de gamme et Parc privé classé (60 % du territoire, environ 40 % des habitants) : les agences mansonniennes gèrent des biens d'exception, des hôtels particuliers et une clientèle exigeante au revenu médian élevé. Nous bâtissons des vitrines immobilières augmentées, des moteurs de recherche sémantique de biens, des configurateurs e-commerce et des CRM enrichis à l'IA pour qualifier mandats et leads sans perdre le haut de gamme du parcours.",
@@ -149,7 +149,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Cadrage à Maisons-Laffitte",
             detail:
-              "Atelier sur site — centre-ville, quartier de l'hippodrome ou écuries du Parc privé : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des courses et des transactions immobilières. On remet un devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, quartier de l'hippodrome ou écuries du Parc privé : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité des courses et des transactions immobilières. On remet un devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI mobile-first",
@@ -169,7 +169,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte, sans verrou technique ni abonnement imposé, transférable à tout prestataire.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible), documentation et transfert de compétences inclus. Vos équipes pilotent l'outil en autonomie depuis Maisons-Laffitte.",
           },
         ],
         pricing: [
@@ -221,7 +221,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de courses ou de transactions. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé, transférable à tout prestataire des Yvelines ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée, pas de surprise en fin de projet. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de courses ou de transactions. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
     },
   },
@@ -249,7 +249,7 @@ export const MAISONS_LAFFITTE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des formations IA pour dirigeants à Maisons-Laffitte ?",
-      a: "Oui, nous proposons des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}, en présentiel sur Maisons-Laffitte, particulièrement adaptées aux professions libérales et aux gérants de TPE/PME locales.",
+      a: "Oui, nous proposons des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}, en présentiel sur Maisons-Laffitte, particulièrement adaptées aux professions libérales et aux gérants de PME/TPE locales.",
     },
   ],
 };

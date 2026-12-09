@@ -60,7 +60,7 @@ export const VILLERS_LE_LAC_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans et commerçants de Villers-le-Lac, notamment ceux du secteur touristique du Saut du Doubs : automatisation réservations, agents IA accueil client, gestion avis en ligne, optimisation planning saisonnier. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME de Villers-le-Lac ?",
+      q: "Quels tarifs pour une PME ou TPE de Villers-le-Lac ?",
       a: "L'audit sur place est tarifé selon vos enjeux, accessible aux TPE. Pour les PME horlogères ou de micro-mécanique, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

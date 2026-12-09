@@ -42,8 +42,8 @@ export const CLERMONT_L_HERAULT_COPY: VilleCopy = {
       en: "Implémentation IA à Clermont-l'Hérault : automatisation gestion vignoble, chatbot touristique Salagou multilingue, classification dossiers services publics, optimisation commerces centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Clermont-l'Hérault : sessions sur site ou en visio pour viticulteurs, commerçants, artisans, gérants TPE/PME du Clermontais et Lodévois.",
-      en: "Coaching 1-to-1 à Clermont-l'Hérault : sessions sur site ou en visio pour viticulteurs, commerçants, artisans, gérants TPE/PME du Clermontais et Lodévois.",
+      fr: "Coaching 1-to-1 à Clermont-l'Hérault : sessions sur site ou en visio pour viticulteurs, commerçants, artisans, gérants PME/TPE du Clermontais et Lodévois.",
+      en: "Coaching 1-to-1 à Clermont-l'Hérault : sessions sur site ou en visio pour viticulteurs, commerçants, artisans, gérants PME/TPE du Clermontais et Lodévois.",
     },
   },
   faqGeolocalisee: [

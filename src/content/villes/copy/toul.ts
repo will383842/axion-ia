@@ -42,8 +42,8 @@ export const TOUL_COPY: VilleCopy = {
       en: "Implémentation IA à Toul : classification photos parcelles viticoles, automatisation traçabilité AOC, agents conversationnels vente directe, prédiction récoltes. Tous secteurs Toulois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Toul : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Viticulteurs, dirigeants PME, artisans, commerçants et gérants TPE/PME toulois.",
-      en: "Coaching 1-to-1 à Toul : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Viticulteurs, dirigeants PME, artisans, commerçants et gérants TPE/PME toulois.",
+      fr: "Coaching 1-to-1 à Toul : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Viticulteurs, dirigeants PME, artisans, commerçants et gérants PME/TPE toulois.",
+      en: "Coaching 1-to-1 à Toul : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Viticulteurs, dirigeants PME, artisans, commerçants et gérants PME/TPE toulois.",
     },
   },
   faqGeolocalisee: [

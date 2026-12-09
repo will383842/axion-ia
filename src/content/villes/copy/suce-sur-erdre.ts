@@ -34,16 +34,16 @@ export const SUCE_SUR_ERDRE_COPY: VilleCopy = {
       en: "Audit IA à Sucé-sur-Erdre : diagnostic adapté aux TPE, professions libérales et PME tertiaires du nord nantais en bords d'Erdre. ROI chiffré pragmatique, audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Sucé-sur-Erdre : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
-      en: "Interventions IA sur site à Sucé-sur-Erdre : formats courts adaptés TPE/PME. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      fr: "Interventions IA sur site à Sucé-sur-Erdre : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
+      en: "Interventions IA sur site à Sucé-sur-Erdre : formats courts adaptés PME/TPE. Demi-journée à 2 jours, vos équipes repartent avec outils IA configurés métier.",
     },
     implementation: {
       fr: "Implémentation IA à Sucé-sur-Erdre : agents conversationnels, automatisation devis/facturation, classification documents, CRM augmentés. Adapté aux PME tertiaires et cabinets du nord nantais.",
       en: "Implémentation IA à Sucé-sur-Erdre : agents conversationnels, automatisation devis/facturation, classification documents, CRM augmentés. Adapté aux PME tertiaires et cabinets du nord nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sucé-sur-Erdre : sessions confidentielles dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants du nord nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Sucé-sur-Erdre : sessions confidentielles dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et indépendants du nord nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Sucé-sur-Erdre : sessions confidentielles dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants du nord nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Sucé-sur-Erdre : sessions confidentielles dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et indépendants du nord nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

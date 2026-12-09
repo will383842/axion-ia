@@ -34,8 +34,8 @@ export const COURTHEZON_COPY: VilleCopy = {
       en: "Audit IA à Courthézon : diagnostic adapté aux TPE artisans, vignerons AOC, PME oenotouristiques, hôteliers et commerces du Vaucluse rhodanien. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Courthézon : ateliers pour équipes TPE/PME viticoles, oenotouristiques, artisans et commerces. Outils IA configurés métier réel, dans vos locaux ou à Orange.",
-      en: "Interventions IA sur site à Courthézon : ateliers pour équipes TPE/PME viticoles, oenotouristiques, artisans et commerces. Outils IA configurés métier réel, dans vos locaux ou à Orange.",
+      fr: "Interventions IA sur site à Courthézon : ateliers pour équipes PME/TPE viticoles, oenotouristiques, artisans et commerces. Outils IA configurés métier réel, dans vos locaux ou à Orange.",
+      en: "Interventions IA sur site à Courthézon : ateliers pour équipes PME/TPE viticoles, oenotouristiques, artisans et commerces. Outils IA configurés métier réel, dans vos locaux ou à Orange.",
     },
     implementation: {
       fr: "Implémentation IA à Courthézon : traçabilité parcellaire viticole AOC, prévision de récoltes, gestion cave et caveau, e-commerce direct producteur, marketing oenotouristique multilingue, gestion réservations hôtels et gîtes. RGPD strict.",

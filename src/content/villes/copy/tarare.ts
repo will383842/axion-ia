@@ -42,8 +42,8 @@ export const TARARE_COPY: VilleCopy = {
       en: "Implémentation IA à Tarare : classification photos textile (contrôle qualité mousseline), prédiction maintenance industrielle, agents conversationnels B2B savoir-faire artisanal export.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tarare : sessions dans votre atelier textile, exploitation, commerce ou en visio. Dirigeants industriels mousseline, agriculteurs montagne, artisans, gérants TPE/PME tarariens.",
-      en: "Coaching 1-to-1 à Tarare : sessions dans votre atelier textile, exploitation, commerce ou en visio. Dirigeants industriels mousseline, agriculteurs montagne, artisans, gérants TPE/PME tarariens.",
+      fr: "Coaching 1-to-1 à Tarare : sessions dans votre atelier textile, exploitation, commerce ou en visio. Dirigeants industriels mousseline, agriculteurs montagne, artisans, gérants PME/TPE tarariens.",
+      en: "Coaching 1-to-1 à Tarare : sessions dans votre atelier textile, exploitation, commerce ou en visio. Dirigeants industriels mousseline, agriculteurs montagne, artisans, gérants PME/TPE tarariens.",
     },
   },
   faqGeolocalisee: [

@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const LE_BLANC_MESNIL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME du Blanc-Mesnil (Seine-Saint-Denis, 62 376 habitants en 2023), commune membre de la métropole du Grand Paris et de l'établissement public territorial Paris Terres d'Envol depuis 2016. Située à 7 km de Paris, entre l'aéroport de Roissy-Charles-de-Gaulle et le Stade de France, la ville héberge un tissu varié de PME commerçantes, artisanales et de services. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une commune dense d'Île-de-France.",
+    "Axion-IA accompagne les PME et TPE du Blanc-Mesnil (Seine-Saint-Denis, 62 376 habitants en 2023), commune membre de la métropole du Grand Paris et de l'établissement public territorial Paris Terres d'Envol depuis 2016. Située à 7 km de Paris, entre l'aéroport de Roissy-Charles-de-Gaulle et le Stade de France, la ville héberge un tissu varié de PME commerçantes, artisanales et de services. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une commune dense d'Île-de-France.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME du Blanc-Mesnil (Seine-Saint-Denis, 62 376 habitants en 2023), commune membre de la métropole du Grand Paris et de l'établissement public territorial Paris Terres d'Envol depuis 2016. Située à 7 km de Paris, entre l'aéroport de Roissy-Charles-de-Gaulle et le Stade de France, la ville héberge un tissu varié de PME commerçantes, artisanales et de services. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une commune dense d'Île-de-France.",
+    "Axion-IA accompagne les PME et TPE du Blanc-Mesnil (Seine-Saint-Denis, 62 376 habitants en 2023), commune membre de la métropole du Grand Paris et de l'établissement public territorial Paris Terres d'Envol depuis 2016. Située à 7 km de Paris, entre l'aéroport de Roissy-Charles-de-Gaulle et le Stade de France, la ville héberge un tissu varié de PME commerçantes, artisanales et de services. Notre cabinet conçoit du code IA sur mesure, sans no-code, adapté aux contraintes d'une commune dense d'Île-de-France.",
   directAnswerFr:
-    "Axion-IA se déplace au Blanc-Mesnil pour accompagner en priorité les TPE et PME locales, puis les ETI, dans la conception de solutions IA codées sur mesure. Située en Seine-Saint-Denis, dans l'établissement public territorial Paris Terres d'Envol, la commune compte 62 376 habitants en 2023 et bénéficie d'un positionnement stratégique entre Paris, Roissy-CDG et Le Bourget. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions ciblées, implémentation, sessions un-à-un) sont calibrées pour le tissu local : commerce, artisanat, logistique légère et services aux entreprises.",
+    "Axion-IA se déplace au Blanc-Mesnil pour accompagner en priorité les PME et TPE locales, puis les ETI, dans la conception de solutions IA codées sur mesure. Située en Seine-Saint-Denis, dans l'établissement public territorial Paris Terres d'Envol, la commune compte 62 376 habitants en 2023 et bénéficie d'un positionnement stratégique entre Paris, Roissy-CDG et Le Bourget. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions ciblées, implémentation, sessions un-à-un) sont calibrées pour le tissu local : commerce, artisanat, logistique légère et services aux entreprises.",
   directAnswerEn:
-    "Axion-IA se déplace au Blanc-Mesnil pour accompagner en priorité les TPE et PME locales, puis les ETI, dans la conception de solutions IA codées sur mesure. Située en Seine-Saint-Denis, dans l'établissement public territorial Paris Terres d'Envol, la commune compte 62 376 habitants en 2023 et bénéficie d'un positionnement stratégique entre Paris, Roissy-CDG et Le Bourget. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions ciblées, implémentation, sessions un-à-un) sont calibrées pour le tissu local : commerce, artisanat, logistique légère et services aux entreprises.",
+    "Axion-IA se déplace au Blanc-Mesnil pour accompagner en priorité les PME et TPE locales, puis les ETI, dans la conception de solutions IA codées sur mesure. Située en Seine-Saint-Denis, dans l'établissement public territorial Paris Terres d'Envol, la commune compte 62 376 habitants en 2023 et bénéficie d'un positionnement stratégique entre Paris, Roissy-CDG et Le Bourget. Nos prestations (Audit sur place {{price:audit-flash|flat}}, interventions ciblées, implémentation, sessions un-à-un) sont calibrées pour le tissu local : commerce, artisanat, logistique légère et services aux entreprises.",
   seoHook: "commerce, artisanat & services Grand Paris",
   ecosystemFr:
-    "Le Blanc-Mesnil appartient à la métropole du Grand Paris et à l'établissement public territorial Paris Terres d'Envol. La commune a connu une historique d'industrialisation autour de la zone de la Molette (créée en 1858), puis une transition vers les services et le commerce après 1973. Le tissu économique actuel s'appuie sur les TPE/PME commerçantes, artisanales, logistiques et de services aux entreprises, avec une connexion forte aux pôles voisins (Le Bourget, Aulnay-sous-Bois, Drancy, Bondy, Dugny, Gonesse, Bonneuil-en-France).",
+    "Le Blanc-Mesnil appartient à la métropole du Grand Paris et à l'établissement public territorial Paris Terres d'Envol. La commune a connu une historique d'industrialisation autour de la zone de la Molette (créée en 1858), puis une transition vers les services et le commerce après 1973. Le tissu économique actuel s'appuie sur les PME/TPE commerçantes, artisanales, logistiques et de services aux entreprises, avec une connexion forte aux pôles voisins (Le Bourget, Aulnay-sous-Bois, Drancy, Bondy, Dugny, Gonesse, Bonneuil-en-France).",
   ecosystemEn:
-    "Le Blanc-Mesnil appartient à la métropole du Grand Paris et à l'établissement public territorial Paris Terres d'Envol. La commune a connu une historique d'industrialisation autour de la zone de la Molette (créée en 1858), puis une transition vers les services et le commerce après 1973. Le tissu économique actuel s'appuie sur les TPE/PME commerçantes, artisanales, logistiques et de services aux entreprises, avec une connexion forte aux pôles voisins (Le Bourget, Aulnay-sous-Bois, Drancy, Bondy, Dugny, Gonesse, Bonneuil-en-France).",
+    "Le Blanc-Mesnil appartient à la métropole du Grand Paris et à l'établissement public territorial Paris Terres d'Envol. La commune a connu une historique d'industrialisation autour de la zone de la Molette (créée en 1858), puis une transition vers les services et le commerce après 1973. Le tissu économique actuel s'appuie sur les PME/TPE commerçantes, artisanales, logistiques et de services aux entreprises, avec une connexion forte aux pôles voisins (Le Bourget, Aulnay-sous-Bois, Drancy, Bondy, Dugny, Gonesse, Bonneuil-en-France).",
   distancesFr:
     "Le Blanc-Mesnil est à environ 7 km de Paris, desservi par la gare du Blanc-Mesnil (RER B) et les autoroutes A1 et A3 ; la future station de la ligne 16 du Grand Paris Express est attendue en 2026. La commune se situe à mi-chemin entre l'aéroport de Paris-Charles-de-Gaulle et le Stade de France, à proximité immédiate de Le Bourget.",
   distancesEn:
@@ -32,20 +32,20 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA au Blanc-Mesnil ({{price:audit-flash|flat}}) pour TPE/PME — diagnostic ciblé pour un commerce de proximité, un artisan du BTP ou un prestataire de services aux entreprises situé en Seine-Saint-Denis.",
-      en: "Audit sur place IA au Blanc-Mesnil ({{price:audit-flash|flat}}) pour TPE/PME — diagnostic ciblé pour un commerce de proximité, un artisan du BTP ou un prestataire de services aux entreprises situé en Seine-Saint-Denis.",
+      fr: "Audit sur place IA au Blanc-Mesnil ({{price:audit-flash|flat}}) pour PME/TPE — diagnostic ciblé pour un commerce de proximité, un artisan du BTP ou un prestataire de services aux entreprises situé en Seine-Saint-Denis.",
+      en: "Audit sur place IA au Blanc-Mesnil ({{price:audit-flash|flat}}) pour PME/TPE — diagnostic ciblé pour un commerce de proximité, un artisan du BTP ou un prestataire de services aux entreprises situé en Seine-Saint-Denis.",
     },
     interventions: {
-      fr: "Interventions ciblées au Blanc-Mesnil pour TPE/PME — automatisation des devis, relances clients, suivi logistique pour les acteurs du commerce, de l'artisanat ou de la logistique légère.",
-      en: "Interventions ciblées au Blanc-Mesnil pour TPE/PME — automatisation des devis, relances clients, suivi logistique pour les acteurs du commerce, de l'artisanat ou de la logistique légère.",
+      fr: "Interventions ciblées au Blanc-Mesnil pour PME/TPE — automatisation des devis, relances clients, suivi logistique pour les acteurs du commerce, de l'artisanat ou de la logistique légère.",
+      en: "Interventions ciblées au Blanc-Mesnil pour PME/TPE — automatisation des devis, relances clients, suivi logistique pour les acteurs du commerce, de l'artisanat ou de la logistique légère.",
     },
     implementation: {
       fr: "Implémentation IA sur mesure au Blanc-Mesnil — déploiement d'agents internes codés en propre pour les PME du territoire Paris Terres d'Envol, sans dépendance à une plateforme no-code.",
       en: "Implémentation IA sur mesure au Blanc-Mesnil — déploiement d'agents internes codés en propre pour les PME du territoire Paris Terres d'Envol, sans dépendance à une plateforme no-code.",
     },
     unAUn: {
-      fr: "Sessions un-à-un au Blanc-Mesnil pour dirigeants TPE/PME — déplacement sur site pour structurer la trajectoire IA d'une entreprise francilienne dense.",
-      en: "Sessions un-à-un au Blanc-Mesnil pour dirigeants TPE/PME — déplacement sur site pour structurer la trajectoire IA d'une entreprise francilienne dense.",
+      fr: "Sessions un-à-un au Blanc-Mesnil pour dirigeants PME/TPE — déplacement sur site pour structurer la trajectoire IA d'une entreprise francilienne dense.",
+      en: "Sessions un-à-un au Blanc-Mesnil pour dirigeants PME/TPE — déplacement sur site pour structurer la trajectoire IA d'une entreprise francilienne dense.",
     },
   },
   services: {
@@ -108,7 +108,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
             sizeLabel: "Grande entreprise",
             price: "Programme produit + filiales DACH",
             detail:
-              "Pour filiales de groupes (Miele, Hella, MAN, Bott, Rhenus) de la ZI du Coudray : plateformes bilingues FR/EN/DE, catalogues techniques et SAV, intégration aux systèmes maison-mère, déploiement cadré et reprise en interne possible.",
+              "Pour filiales de groupes (Miele, Hella, MAN, Bott, Rhenus) de la ZI du Coudray : plateformes bilingues FR/EN/DE, catalogues techniques et SAV, intégration aux systèmes maison-mère.",
           },
         ],
         faq: [
@@ -122,7 +122,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis sur un projet de site ou de SaaS au Blanc-Mesnil ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour un commerce du centre n'a pas le même cadrage qu'une plateforme de traçabilité pour Paprec IDF Nord ou un portail SAV pour une filiale de la ZI du Coudray ; le périmètre est précisé lors du kick-off sur site.",
+            a: "Nous remettons un devis selon la complexité du projet. Un site vitrine pour un commerce du centre n'a pas le même cadrage qu'une plateforme de traçabilité pour Paprec IDF Nord ou un portail SAV pour une filiale de la ZI du Coudray ; le périmètre est précisé lors du kick-off sur site.",
           },
           {
             q: "Travaillez-vous pour la filière recyclage et environnement du Blanc-Mesnil ?",
@@ -134,7 +134,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Nous remettons un devis à partir de 24 à 48 h selon la complexité, sur périmètre précis et tarif clair, sans jeu de devis opaque. Tous nos sites web et plateformes SaaS sont codés sur mesure, hébergés en Union européenne et conformes RGPD par défaut. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce sur CMS multiples comme sur stack propriétaire, et l'intégration IA (chatbot RAG, recherche sémantique, agents). Vous restez propriétaire du code et des modèles, sans verrou éditeur ni dépendance Axion-IA : votre plateforme est maintenable par vos équipes ou par tout intégrateur d'Île-de-France après la mission.",
+          "Nous remettons un devis selon la complexité, sur périmètre précis et tarif clair, sans jeu de devis opaque. Tous nos sites web et plateformes SaaS sont codés sur mesure, hébergés en Union européenne et conformes RGPD par défaut. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce sur CMS multiples comme sur stack propriétaire, et l'intégration IA (chatbot RAG, recherche sémantique, agents). Sans verrou éditeur ni dépendance Axion-IA : votre plateforme est maintenable par vos équipes ou par tout intégrateur d'Île-de-France après la mission.",
       },
       en: {
         hero: "Le Blanc-Mesnil has a distinctive economic profile in Paris's inner northern ring: a cluster of German companies based in the ZI du Coudray and Pont-Yblon zones — Miele (French HQ since 1960, avenue Albert-Einstein), Hella, MAN, Bott, Rhenus Freight International — alongside a strong logistics and e-commerce sector (Vente-Privée Logistique / Veepee, Amazon) and a major recycling hub (Paprec IDF Nord, around 250,000 tonnes of industrial waste processed per year). Axion-IA designs AI-augmented websites and SaaS platforms here, custom-coded in-house, for the micro-businesses, SMEs and group subsidiaries based in the Paris Terres d'Envol territory, 7 km from Paris between Roissy-CDG and Le Bourget.",
@@ -208,7 +208,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
           },
           {
             q: "How quickly do you provide a quote for a site or SaaS project in Le Blanc-Mesnil?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase site for a town-centre retailer doesn't have the same scope as a traceability platform for Paprec IDF Nord or an after-sales portal for a ZI du Coudray subsidiary; the scope is confirmed at the on-site kick-off.",
+            a: "We provide a quote based on project complexity. A showcase site for a town-centre retailer doesn't have the same scope as a traceability platform for Paprec IDF Nord or an after-sales portal for a ZI du Coudray subsidiary; the scope is confirmed at the on-site kick-off.",
           },
           {
             q: "Do you work for the recycling and environment sector in Le Blanc-Mesnil?",
@@ -220,7 +220,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We provide a quote from 24 to 48 hours depending on complexity, with a precise scope and clear pricing, no opaque quote game. All our websites and SaaS platforms are custom-coded, hosted in the European Union and GDPR-compliant by default. We claim UX/UI, mobile-first, e-commerce on multiple CMS as well as on a custom stack, and AI integration (RAG chatbot, semantic search, agents). You remain the owner of the code and models, with no vendor lock-in or Axion-IA dependency: your platform is maintainable by your teams or by any Île-de-France integrator after the engagement.",
+          "We provide a quote based on complexity, with a precise scope and clear pricing, no opaque quote game. All our websites and SaaS platforms are custom-coded, hosted in the European Union and GDPR-compliant by default. We claim UX/UI, mobile-first, e-commerce on multiple CMS as well as on a custom stack, and AI integration (RAG chatbot, semantic search, agents). You remain the owner of the code and models, with no vendor lock-in or Axion-IA dependency: your platform is maintainable by your teams or by any Île-de-France integrator after the engagement.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention IA au Blanc-Mesnil ?",
-      a: "Une fois la mission validée, nous intervenons sur site au Blanc-Mesnil sous 5 jours ouvrés en moyenne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
+      a: "Une fois la mission validée, nous intervenons sur site au Blanc-Mesnil dans un délai précisé au devis en moyenne, en fonction de la disponibilité de notre équipe et de la complexité du besoin.",
     },
     {
       q: "Axion-IA intervient-il dans les communes voisines du Blanc-Mesnil ?",
@@ -244,11 +244,11 @@ export const LE_BLANC_MESNIL_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs Axion-IA accompagne-t-elle en priorité au Blanc-Mesnil ?",
-      a: "Nous accompagnons en priorité les TPE et PME du commerce, de l'artisanat, du BTP, de la logistique légère, des services aux entreprises, de la restauration et du transport terrestre. Les ETI sont accompagnées en complément.",
+      a: "Nous accompagnons en priorité les PME et TPE du commerce, de l'artisanat, du BTP, de la logistique légère, des services aux entreprises, de la restauration et du transport terrestre. Les ETI sont accompagnées en complément.",
     },
     {
       q: "Axion-IA propose-t-elle du no-code au Blanc-Mesnil ?",
-      a: "Non. Nous concevons du code IA sur mesure pour les TPE/PME du Blanc-Mesnil. Cette approche garantit la propriété des solutions, leur maintenabilité et l'absence d'enfermement dans une plateforme tierce.",
+      a: "Non. Nous concevons du code IA sur mesure pour les PME/TPE du Blanc-Mesnil. Cette approche garantit la propriété des solutions, leur maintenabilité et l'absence d'enfermement dans une plateforme tierce.",
     },
   ],
 };

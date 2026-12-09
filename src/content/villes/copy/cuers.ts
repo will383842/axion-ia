@@ -38,12 +38,12 @@ export const CUERS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cuers : formats adaptés aux domaines viticoles, PME agroalimentaires, artisans et commerces. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Cuers : traçabilité viticole Côtes de Provence, gestion vendanges, optimisation cave, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté TPE/PME centre-Var.",
-      en: "Implémentation IA à Cuers : traçabilité viticole Côtes de Provence, gestion vendanges, optimisation cave, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté TPE/PME centre-Var.",
+      fr: "Implémentation IA à Cuers : traçabilité viticole Côtes de Provence, gestion vendanges, optimisation cave, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté PME/TPE centre-Var.",
+      en: "Implémentation IA à Cuers : traçabilité viticole Côtes de Provence, gestion vendanges, optimisation cave, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté PME/TPE centre-Var.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cuers : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agroalimentaire, artisanat et commerce centre-Var.",
-      en: "Coaching 1-to-1 à Cuers : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agroalimentaire, artisanat et commerce centre-Var.",
+      fr: "Coaching 1-to-1 à Cuers : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agroalimentaire, artisanat et commerce centre-Var.",
+      en: "Coaching 1-to-1 à Cuers : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agroalimentaire, artisanat et commerce centre-Var.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const ARNOUVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Arnouville : agents conversationnels B2B, automatisation workflow, classification documents, gestion planning. Tous secteurs bassin Gonesse-Sarcelles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Arnouville : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants arnouvillois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Arnouville : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants arnouvillois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Arnouville : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants arnouvillois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Arnouville : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants arnouvillois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

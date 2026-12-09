@@ -13,9 +13,9 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Quesnoy-sur-Deûle (59). Nous accompagnons tous types d'activités : TPE artisans et services de proximité, PME transport et logistique, commerçants, professions libérales et entreprises du bassin d'emploi de la métropole lilloise nord.",
   ecosystemFr:
-    "Quesnoy-sur-Deûle est une commune résidentielle et commerçante du nord de la métropole lilloise, traversée par la Deûle. Tissu TPE/PME artisanat, services, transport fluvial et logistique, commerces de centre-bourg, professions libérales. Proximité immédiate de Lille, Wambrechies et Marquette-lez-Lille. Accès A25 et A22, bassin d'emploi métropolitain lillois.",
+    "Quesnoy-sur-Deûle est une commune résidentielle et commerçante du nord de la métropole lilloise, traversée par la Deûle. Tissu PME/TPE artisanat, services, transport fluvial et logistique, commerces de centre-bourg, professions libérales. Proximité immédiate de Lille, Wambrechies et Marquette-lez-Lille. Accès A25 et A22, bassin d'emploi métropolitain lillois.",
   ecosystemEn:
-    "Quesnoy-sur-Deûle est une commune résidentielle et commerçante du nord de la métropole lilloise, traversée par la Deûle. Tissu TPE/PME artisanat, services, transport fluvial et logistique, commerces de centre-bourg, professions libérales. Proximité immédiate de Lille, Wambrechies et Marquette-lez-Lille. Accès A25 et A22, bassin d'emploi métropolitain lillois.",
+    "Quesnoy-sur-Deûle est une commune résidentielle et commerçante du nord de la métropole lilloise, traversée par la Deûle. Tissu PME/TPE artisanat, services, transport fluvial et logistique, commerces de centre-bourg, professions libérales. Proximité immédiate de Lille, Wambrechies et Marquette-lez-Lille. Accès A25 et A22, bassin d'emploi métropolitain lillois.",
   distancesFr:
     "Lille centre à 15 min, Wambrechies à 5 min, Marquette-lez-Lille à 8 min, Tourcoing à 20 min, gare Lille Flandres à 15 min, gare Lille Europe TGV à 18 min, aéroport Lille-Lesquin à 30 min. Axes A25 et A22.",
   distancesEn:
@@ -42,8 +42,8 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
       en: "Implémentation IA à Quesnoy-sur-Deûle : automatisation gestion transport fluvial, agents IA service client, optimisation stocks commerce, outils planification BTP, digitalisation professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Quesnoy-sur-Deûle : sessions dans votre bureau, commerce, entrepôt ou en visio. Dirigeants TPE/PME, commerçants, professions libérales et entrepreneurs du bassin lillois nord.",
-      en: "Coaching 1-to-1 à Quesnoy-sur-Deûle : sessions dans votre bureau, commerce, entrepôt ou en visio. Dirigeants TPE/PME, commerçants, professions libérales et entrepreneurs du bassin lillois nord.",
+      fr: "Coaching 1-to-1 à Quesnoy-sur-Deûle : sessions dans votre bureau, commerce, entrepôt ou en visio. Dirigeants PME/TPE, commerçants, professions libérales et entrepreneurs du bassin lillois nord.",
+      en: "Coaching 1-to-1 à Quesnoy-sur-Deûle : sessions dans votre bureau, commerce, entrepôt ou en visio. Dirigeants PME/TPE, commerçants, professions libérales et entrepreneurs du bassin lillois nord.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const QUESNOY_SUR_DEULE_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à Quesnoy-sur-Deûle ?",
-      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour TPE/PME. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
+      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour PME/TPE. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
     },
     {
       q: "Accompagnez-vous les TPE artisans et commerçants de Quesnoy-sur-Deûle ?",

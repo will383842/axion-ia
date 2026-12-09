@@ -42,8 +42,8 @@ export const MELLE_COPY: VilleCopy = {
       en: "Implémentation IA à Melle : agents conversationnels tourisme patrimonial, prédiction rendements agricoles, automatisation gestion stocks agroalimentaire, classification documents professionnels. Mellois en Poitou.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Melle : sessions dans votre exploitation, commerce, cabinet ou en visio. Agriculteurs, artisans, commerçants, professions libérales et gérants TPE/PME du Mellois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Melle : sessions dans votre exploitation, commerce, cabinet ou en visio. Agriculteurs, artisans, commerçants, professions libérales et gérants TPE/PME du Mellois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Melle : sessions dans votre exploitation, commerce, cabinet ou en visio. Agriculteurs, artisans, commerçants, professions libérales et gérants PME/TPE du Mellois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Melle : sessions dans votre exploitation, commerce, cabinet ou en visio. Agriculteurs, artisans, commerçants, professions libérales et gérants PME/TPE du Mellois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

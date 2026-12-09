@@ -42,8 +42,8 @@ export const PREVESSIN_MOENS_COPY: VilleCopy = {
       en: "Implémentation IA à Prévessin-Moëns : agents conversationnels multilingue FR/EN/DE (économie frontalière CERN/Genève), automatisation workflow R&D, classification documents scientifiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Prévessin-Moëns : sessions dans votre bureau tech, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants TPE/PME prévessinois.",
-      en: "Coaching 1-to-1 à Prévessin-Moëns : sessions dans votre bureau tech, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants TPE/PME prévessinois.",
+      fr: "Coaching 1-to-1 à Prévessin-Moëns : sessions dans votre bureau tech, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants PME/TPE prévessinois.",
+      en: "Coaching 1-to-1 à Prévessin-Moëns : sessions dans votre bureau tech, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants PME/TPE prévessinois.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const LIMOUX_COPY: VilleCopy = {
       en: "Implémentation IA à Limoux : traçabilité vinification Blanquette/Crémant, agents conversationnels oenotourisme multilingues, gestion cave coopérative, automatisation commercialisation export.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Limoux : sessions dans vos locaux (cave, domaine, commerce, cabinet) ou en visio. Dirigeants TPE/PME viticoles et acteurs économiques du Limouxin.",
-      en: "Coaching 1-to-1 à Limoux : sessions dans vos locaux (cave, domaine, commerce, cabinet) ou en visio. Dirigeants TPE/PME viticoles et acteurs économiques du Limouxin.",
+      fr: "Coaching 1-to-1 à Limoux : sessions dans vos locaux (cave, domaine, commerce, cabinet) ou en visio. Dirigeants PME/TPE viticoles et acteurs économiques du Limouxin.",
+      en: "Coaching 1-to-1 à Limoux : sessions dans vos locaux (cave, domaine, commerce, cabinet) ou en visio. Dirigeants PME/TPE viticoles et acteurs économiques du Limouxin.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const FERNEY_VOLTAIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Ferney-Voltaire : agents conversationnels multilingue FR/EN/DE (économie frontalière Genève/ONU), automatisation workflow international, classification documents multi-juridiction.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ferney-Voltaire : sessions dans votre bureau, commerce ou en visio. Dirigeants internationaux, frontaliers, artisans, gérants TPE/PME ferneysiennes.",
-      en: "Coaching 1-to-1 à Ferney-Voltaire : sessions dans votre bureau, commerce ou en visio. Dirigeants internationaux, frontaliers, artisans, gérants TPE/PME ferneysiennes.",
+      fr: "Coaching 1-to-1 à Ferney-Voltaire : sessions dans votre bureau, commerce ou en visio. Dirigeants internationaux, frontaliers, artisans, gérants PME/TPE ferneysiennes.",
+      en: "Coaching 1-to-1 à Ferney-Voltaire : sessions dans votre bureau, commerce ou en visio. Dirigeants internationaux, frontaliers, artisans, gérants PME/TPE ferneysiennes.",
     },
   },
   faqGeolocalisee: [

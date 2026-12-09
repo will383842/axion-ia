@@ -38,12 +38,12 @@ export const LESNEVEN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Lesneven : formats adaptés à l'atelier artisan, l'exploitation agricole, le commerce ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Lesneven : automatisation traçabilité agroalimentaire, classification photos cultures, agents conversationnels, prédiction stocks. Adapté filière légumière Pays de Léon + TPE/PME nord Finistère.",
-      en: "Implémentation IA à Lesneven : automatisation traçabilité agroalimentaire, classification photos cultures, agents conversationnels, prédiction stocks. Adapté filière légumière Pays de Léon + TPE/PME nord Finistère.",
+      fr: "Implémentation IA à Lesneven : automatisation traçabilité agroalimentaire, classification photos cultures, agents conversationnels, prédiction stocks. Adapté filière légumière Pays de Léon + PME/TPE nord Finistère.",
+      en: "Implémentation IA à Lesneven : automatisation traçabilité agroalimentaire, classification photos cultures, agents conversationnels, prédiction stocks. Adapté filière légumière Pays de Léon + PME/TPE nord Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lesneven : sessions dans votre commerce, atelier, exploitation ou en visio. Dirigeants TPE/PME, artisans, commerçants et professions libérales du Pays de Léon.",
-      en: "Coaching 1-to-1 à Lesneven : sessions dans votre commerce, atelier, exploitation ou en visio. Dirigeants TPE/PME, artisans, commerçants et professions libérales du Pays de Léon.",
+      fr: "Coaching 1-to-1 à Lesneven : sessions dans votre commerce, atelier, exploitation ou en visio. Dirigeants PME/TPE, artisans, commerçants et professions libérales du Pays de Léon.",
+      en: "Coaching 1-to-1 à Lesneven : sessions dans votre commerce, atelier, exploitation ou en visio. Dirigeants PME/TPE, artisans, commerçants et professions libérales du Pays de Léon.",
     },
   },
   faqGeolocalisee: [

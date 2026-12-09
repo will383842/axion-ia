@@ -42,8 +42,8 @@ export const SENAS_COPY: VilleCopy = {
       en: "Implémentation IA à Sénas : optimisation tournées livraison, traçabilité parcellaire, automatisation devis BTP, gestion stocks et commandes fournisseurs. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sénas : sessions pour dirigeants TPE/PME agricoles, transporteurs et artisans de la Durance souhaitant intégrer l'IA dans leur gestion quotidienne.",
-      en: "Coaching 1-to-1 à Sénas : sessions pour dirigeants TPE/PME agricoles, transporteurs et artisans de la Durance souhaitant intégrer l'IA dans leur gestion quotidienne.",
+      fr: "Coaching 1-to-1 à Sénas : sessions pour dirigeants PME/TPE agricoles, transporteurs et artisans de la Durance souhaitant intégrer l'IA dans leur gestion quotidienne.",
+      en: "Coaching 1-to-1 à Sénas : sessions pour dirigeants PME/TPE agricoles, transporteurs et artisans de la Durance souhaitant intégrer l'IA dans leur gestion quotidienne.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const SENAS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME logistique à Sénas ?",
-      a: "L'audit sur place (4 heures, diagnostic + ROI chiffré) démarre à {{price:audit-flash|flat}}. Adapté aux TPE/PME de transport, logistique et agriculture sénassaises. Tarifs publics, sans engagement.",
+      a: "L'audit sur place (4 heures, diagnostic + ROI chiffré) démarre à {{price:audit-flash|flat}}. Adapté aux PME/TPE de transport, logistique et agriculture sénassaises. Tarifs publics, sans engagement.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles de la Durance ?",

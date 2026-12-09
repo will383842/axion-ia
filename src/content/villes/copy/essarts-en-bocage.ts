@@ -38,12 +38,12 @@ export const ESSARTS_EN_BOCAGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Essarts-en-Bocage : formats adaptés aux exploitations agricoles, PME industrielles, artisans BTP et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Essarts-en-Bocage : optimisation exploitation agricole, automatisation PME industrielles, gestion chantiers artisans, outils prédictifs. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA à Essarts-en-Bocage : optimisation exploitation agricole, automatisation PME industrielles, gestion chantiers artisans, outils prédictifs. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA à Essarts-en-Bocage : optimisation exploitation agricole, automatisation PME industrielles, gestion chantiers artisans, outils prédictifs. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA à Essarts-en-Bocage : optimisation exploitation agricole, automatisation PME industrielles, gestion chantiers artisans, outils prédictifs. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Essarts-en-Bocage : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, industrie, artisanat et commerce bocage vendéen.",
-      en: "Coaching 1-to-1 à Essarts-en-Bocage : sessions dans vos locaux ou en visio. Dirigeants TPE/PME agriculture, industrie, artisanat et commerce bocage vendéen.",
+      fr: "Coaching 1-to-1 à Essarts-en-Bocage : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, industrie, artisanat et commerce bocage vendéen.",
+      en: "Coaching 1-to-1 à Essarts-en-Bocage : sessions dans vos locaux ou en visio. Dirigeants PME/TPE agriculture, industrie, artisanat et commerce bocage vendéen.",
     },
   },
   faqGeolocalisee: [

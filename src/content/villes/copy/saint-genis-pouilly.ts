@@ -42,8 +42,8 @@ export const SAINT_GENIS_POUILLY_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Genis-Pouilly : agents conversationnels multilingue FR/EN/DE (économie frontalière CERN/Genève), automatisation workflow tech, classification documents scientifiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Genis-Pouilly : sessions dans votre bureau, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants TPE/PME gessiens.",
-      en: "Coaching 1-to-1 à Saint-Genis-Pouilly : sessions dans votre bureau, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants TPE/PME gessiens.",
+      fr: "Coaching 1-to-1 à Saint-Genis-Pouilly : sessions dans votre bureau, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants PME/TPE gessiens.",
+      en: "Coaching 1-to-1 à Saint-Genis-Pouilly : sessions dans votre bureau, commerce ou en visio. Dirigeants tech/frontaliers, artisans, gérants PME/TPE gessiens.",
     },
   },
   faqGeolocalisee: [

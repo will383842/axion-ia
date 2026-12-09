@@ -42,8 +42,8 @@ export const SAINT_FLORENT_SUR_CHER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Florent-sur-Cher : automatisation production industrielle, maintenance prédictive, gestion qualité, agents conversationnels commerce, optimisation logistique agricole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Florent-sur-Cher : sessions dans vos locaux industriels, commerciaux ou en visio. Dirigeants TPE/PME, gérants industrie, commerçants, exploitants agricoles vallée du Cher.",
-      en: "Coaching 1-to-1 à Saint-Florent-sur-Cher : sessions dans vos locaux industriels, commerciaux ou en visio. Dirigeants TPE/PME, gérants industrie, commerçants, exploitants agricoles vallée du Cher.",
+      fr: "Coaching 1-to-1 à Saint-Florent-sur-Cher : sessions dans vos locaux industriels, commerciaux ou en visio. Dirigeants PME/TPE, gérants industrie, commerçants, exploitants agricoles vallée du Cher.",
+      en: "Coaching 1-to-1 à Saint-Florent-sur-Cher : sessions dans vos locaux industriels, commerciaux ou en visio. Dirigeants PME/TPE, gérants industrie, commerçants, exploitants agricoles vallée du Cher.",
     },
   },
   faqGeolocalisee: [

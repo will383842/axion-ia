@@ -42,8 +42,8 @@ export const CHARVIEU_CHAVAGNEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Charvieu-Chavagneux : optimisation supply chain (axe rhodanien), prédiction maintenance industrielle, automatisation devis BTP, agents conversationnels. Tous secteurs Nord-Isère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Charvieu-Chavagneux : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME charvelloises souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Charvieu-Chavagneux : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME charvelloises souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Charvieu-Chavagneux : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE charvelloises souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Charvieu-Chavagneux : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE charvelloises souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

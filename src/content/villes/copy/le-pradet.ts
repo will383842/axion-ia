@@ -40,8 +40,8 @@ export const LE_PRADET_COPY: VilleCopy = {
       en: "Implémentation IA au Pradet : automatisation réservations, agents IA accueil, CRM cabinet, gestion stocks commerces, classification documents. Métropole TPM est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Pradet : sessions adaptées dirigeants TPE/PME, professions libérales, hôteliers et commerçants de l'agglo toulonnaise est.",
-      en: "Coaching 1-to-1 au Pradet : sessions adaptées dirigeants TPE/PME, professions libérales, hôteliers et commerçants de l'agglo toulonnaise est.",
+      fr: "Coaching 1-to-1 au Pradet : sessions adaptées dirigeants PME/TPE, professions libérales, hôteliers et commerçants de l'agglo toulonnaise est.",
+      en: "Coaching 1-to-1 au Pradet : sessions adaptées dirigeants PME/TPE, professions libérales, hôteliers et commerçants de l'agglo toulonnaise est.",
     },
   },
   faqGeolocalisee: [
@@ -51,7 +51,7 @@ export const LE_PRADET_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA au Pradet ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces et l'hôtellerie au Pradet ?",
@@ -59,11 +59,11 @@ export const LE_PRADET_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants au Pradet ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, professions libérales et hôteliers de l'agglo toulonnaise. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, professions libérales et hôteliers de l'agglo toulonnaise. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
     },
     {
       q: "Quels délais pour une mission au Pradet ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

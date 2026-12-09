@@ -10,9 +10,9 @@ export const BETHENY_COPY: VilleCopy = {
     "Bétheny (51), commune au nord de Reims dans la Marne, est marquée par son ancien aérodrome historique (pionniers de l'aviation) et la proximité du vignoble champenois. Tissu de TPE artisanales, PME viticoles et négoce Champagne, commerces, services et professions libérales. Axion-IA accompagne entreprises et indépendants.",
   seoHook: "Champagne, vignoble & services nord Reims",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bétheny (51). Nous accompagnons TPE et PME du nord rémois : maisons de Champagne, viticulteurs, TPE artisanales, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bétheny (51). Nous accompagnons PME et TPE du nord rémois : maisons de Champagne, viticulteurs, TPE artisanales, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bétheny (51). Nous accompagnons TPE et PME du nord rémois : maisons de Champagne, viticulteurs, TPE artisanales, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bétheny (51). Nous accompagnons PME et TPE du nord rémois : maisons de Champagne, viticulteurs, TPE artisanales, commerçants, professions libérales et prestataires de services. Audit sur place sur mesure.",
   ecosystemFr:
     "Bétheny est une commune résidentielle au nord de Reims dans la Marne, site de l'ancien aérodrome historique (meetings aériens pionniers de l'aviation début XXe). Proche du vignoble champenois (Montagne de Reims), l'économie locale intègre le négoce et la viticulture Champagne, les TPE artisanales, les commerces de proximité, les services aux entreprises et les professions libérales. Zones d'activités en développement.",
   ecosystemEn:
@@ -38,12 +38,12 @@ export const BETHENY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Bétheny : formats adaptés à l'exploitation viticole, au négoce Champagne, à la TPE artisanale ou au cabinet libéral. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Bétheny : prédiction vendanges et maturité raisin, automatisation traçabilité Champagne, agents conversationnels oenotourisme, classification documents comptables TPE/PME.",
-      en: "Implémentation IA à Bétheny : prédiction vendanges et maturité raisin, automatisation traçabilité Champagne, agents conversationnels oenotourisme, classification documents comptables TPE/PME.",
+      fr: "Implémentation IA à Bétheny : prédiction vendanges et maturité raisin, automatisation traçabilité Champagne, agents conversationnels oenotourisme, classification documents comptables PME/TPE.",
+      en: "Implémentation IA à Bétheny : prédiction vendanges et maturité raisin, automatisation traçabilité Champagne, agents conversationnels oenotourisme, classification documents comptables PME/TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bétheny : sessions dans vos locaux, exploitation viticole ou en visio. Viticulteurs, dirigeants négoce Champagne, gérants TPE/PME, professions libérales du nord rémois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Bétheny : sessions dans vos locaux, exploitation viticole ou en visio. Viticulteurs, dirigeants négoce Champagne, gérants TPE/PME, professions libérales du nord rémois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Bétheny : sessions dans vos locaux, exploitation viticole ou en visio. Viticulteurs, dirigeants négoce Champagne, gérants PME/TPE, professions libérales du nord rémois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Bétheny : sessions dans vos locaux, exploitation viticole ou en visio. Viticulteurs, dirigeants négoce Champagne, gérants PME/TPE, professions libérales du nord rémois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const BETHENY_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Bétheny  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Bétheny et du nord rémois, il identifie les cas d'usage IA à fort ROI pour votre activité.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de Bétheny et du nord rémois, il identifie les cas d'usage IA à fort ROI pour votre activité.",
     },
     {
       q: "Accompagnez-vous les viticulteurs et maisons de Champagne ?",

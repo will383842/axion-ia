@@ -42,14 +42,14 @@ export const OMBREE_D_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Ombrée d'Anjou : automatisation traçabilité laitière, gestion troupeaux, devis artisans BTP, CRM commerces ruraux. Solutions adaptées Anjou bleu.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Ombrée d'Anjou : sessions pour dirigeants TPE/PME, exploitants laitiers et commerçants de l'Anjou bleu souhaitant intégrer l'IA.",
-      en: "Coaching IA 1-to-1 à Ombrée d'Anjou : sessions pour dirigeants TPE/PME, exploitants laitiers et commerçants de l'Anjou bleu souhaitant intégrer l'IA.",
+      fr: "Coaching IA 1-to-1 à Ombrée d'Anjou : sessions pour dirigeants PME/TPE, exploitants laitiers et commerçants de l'Anjou bleu souhaitant intégrer l'IA.",
+      en: "Coaching IA 1-to-1 à Ombrée d'Anjou : sessions pour dirigeants PME/TPE, exploitants laitiers et commerçants de l'Anjou bleu souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Ombrée d'Anjou et dans l'Anjou bleu ?",
-      a: "Oui, Axion-IA intervient à Ombrée d'Anjou et sur tout l'Anjou bleu (Les Hauts-d'Anjou, Segré-en-Anjou Bleu, Châteaubriant). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Ombrée d'Anjou et sur tout l'Anjou bleu (Les Hauts-d'Anjou, Segré-en-Anjou Bleu, Châteaubriant). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Ombrée d'Anjou  ?",

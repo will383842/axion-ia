@@ -14,9 +14,9 @@ export const CANET_EN_ROUSSILLON_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Canet-en-Roussillon (66). Nous accompagnons tous types d'activités : TPE tourisme balnéaire, PME hôtellerie-restauration, commerces saisonniers, activités nautiques et portuaires, indépendants et professions libérales du littoral catalan.",
   seoHook: "station balnéaire",
   ecosystemFr:
-    "Canet-en-Roussillon est une station balnéaire méditerranéenne de Perpignan Méditerranée Métropole, dotée d'un port de plaisance et d'une longue plage. Économie touristique dominante : hôtellerie, campings, restauration, nautisme, commerces saisonniers. TPE et PME tertiaires, services aux entreprises côté village.",
+    "Canet-en-Roussillon est une station balnéaire méditerranéenne de Perpignan Méditerranée Métropole, dotée d'un port de plaisance et d'une longue plage. Économie touristique dominante : hôtellerie, campings, restauration, nautisme, commerces saisonniers. PME et TPE tertiaires, services aux entreprises côté village.",
   ecosystemEn:
-    "Canet-en-Roussillon est une station balnéaire méditerranéenne de Perpignan Méditerranée Métropole, dotée d'un port de plaisance et d'une longue plage. Économie touristique dominante : hôtellerie, campings, restauration, nautisme, commerces saisonniers. TPE et PME tertiaires, services aux entreprises côté village.",
+    "Canet-en-Roussillon est une station balnéaire méditerranéenne de Perpignan Méditerranée Métropole, dotée d'un port de plaisance et d'une longue plage. Économie touristique dominante : hôtellerie, campings, restauration, nautisme, commerces saisonniers. PME et TPE tertiaires, services aux entreprises côté village.",
   distancesFr:
     "Perpignan centre à 12 min. Aéroport Perpignan-Rivesaltes à 20 min. Gare TGV Perpignan à 15 min. Narbonne à 50 min A9. Barcelone à 2h via AP-7.",
   distancesEn:
@@ -42,8 +42,8 @@ export const CANET_EN_ROUSSILLON_COPY: VilleCopy = {
       en: "Implémentation IA à Canet-en-Roussillon : chatbots réservation tourisme, yield management hôtelier, gestion stocks saisonniers, agents conversationnels multilingues. Perpignan Méditerranée Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Canet-en-Roussillon : sessions dans votre établissement, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME canétois.",
-      en: "Coaching 1-to-1 à Canet-en-Roussillon : sessions dans votre établissement, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants TPE/PME canétois.",
+      fr: "Coaching 1-to-1 à Canet-en-Roussillon : sessions dans votre établissement, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE canétois.",
+      en: "Coaching 1-to-1 à Canet-en-Roussillon : sessions dans votre établissement, commerce ou en visio. Dirigeants tourisme, hôteliers, restaurateurs, commerçants, gérants PME/TPE canétois.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const CANET_EN_ROUSSILLON_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les professionnels du tourisme balnéaire ?",
-      a: "Oui, nous accompagnons les TPE et PME du tourisme balnéaire : hôtels, campings, restaurants, commerces saisonniers. Cas typiques : chatbots réservation multilingues, yield management, gestion avis clients par IA.",
+      a: "Oui, nous accompagnons les PME et TPE du tourisme balnéaire : hôtels, campings, restaurants, commerces saisonniers. Cas typiques : chatbots réservation multilingues, yield management, gestion avis clients par IA.",
     },
     {
       q: "Accompagnez-vous les activités nautiques et portuaires ?",

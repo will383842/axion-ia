@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CORBEIL_ESSONNES_COPY: VilleCopy = {
   pitchFr:
-    "Corbeil-Essonnes (91), ville du sud francilien sur la Seine, conjugue un patrimoine industriel fort : semi-conducteurs (héritage Altis / STMicroelectronics), moteurs aéronautiques avec Snecma-Safran, et les emblématiques Grands Moulins de la minoterie. Son tissu mêle sous-traitance industrielle, deeptech, agroalimentaire et un dense réseau de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME corbeil-essonnoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Corbeil-Essonnes (91), ville du sud francilien sur la Seine, conjugue un patrimoine industriel fort : semi-conducteurs (héritage Altis / STMicroelectronics), moteurs aéronautiques avec Snecma-Safran, et les emblématiques Grands Moulins de la minoterie. Son tissu mêle sous-traitance industrielle, deeptech, agroalimentaire et un dense réseau de PME et TPE. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME corbeil-essonnoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   pitchEn:
-    "Corbeil-Essonnes (91), ville du sud francilien sur la Seine, conjugue un patrimoine industriel fort : semi-conducteurs (héritage Altis / STMicroelectronics), moteurs aéronautiques avec Snecma-Safran, et les emblématiques Grands Moulins de la minoterie. Son tissu mêle sous-traitance industrielle, deeptech, agroalimentaire et un dense réseau de TPE et PME. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME corbeil-essonnoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
+    "Corbeil-Essonnes (91), ville du sud francilien sur la Seine, conjugue un patrimoine industriel fort : semi-conducteurs (héritage Altis / STMicroelectronics), moteurs aéronautiques avec Snecma-Safran, et les emblématiques Grands Moulins de la minoterie. Son tissu mêle sous-traitance industrielle, deeptech, agroalimentaire et un dense réseau de PME et TPE. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME corbeil-essonnoises pour automatiser leurs processus et déployer une IA sobre et souveraine.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbeil-Essonnes (91, Essonne). Nous accompagnons en priorité les TPE, puis les PME du sud francilien : sous-traitants des semi-conducteurs et de l'aéronautique (écosystèmes Altis/STMicroelectronics et Safran), agroalimentaire de la minoterie, construction, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Corbeil-Essonnes (91, Essonne). Nous accompagnons en priorité les TPE, puis les PME du sud francilien : sous-traitants des semi-conducteurs et de l'aéronautique (écosystèmes Altis/STMicroelectronics et Safran), agroalimentaire de la minoterie, construction, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "semi-conducteurs & aéronautique",
   ecosystemFr:
-    "Corbeil-Essonnes possède un ADN industriel et deeptech rare en grande couronne : le pôle de semi-conducteurs hérité d'Altis et de STMicroelectronics, la production de moteurs aéronautiques de Snecma-Safran, et les Grands Moulins de Corbeil, fleuron historique de la minoterie française. Autour de ces piliers gravitent sous-traitants industriels, bureaux d'études, agroalimentaire et un secteur construction soutenu, complétés par les commerces et les services de proximité. Ce tissu de TPE et PME conjugue technicité et besoin de modernisation des processus.",
+    "Corbeil-Essonnes possède un ADN industriel et deeptech rare en grande couronne : le pôle de semi-conducteurs hérité d'Altis et de STMicroelectronics, la production de moteurs aéronautiques de Snecma-Safran, et les Grands Moulins de Corbeil, fleuron historique de la minoterie française. Autour de ces piliers gravitent sous-traitants industriels, bureaux d'études, agroalimentaire et un secteur construction soutenu, complétés par les commerces et les services de proximité. Ce tissu de PME et TPE conjugue technicité et besoin de modernisation des processus.",
   ecosystemEn:
-    "Corbeil-Essonnes possède un ADN industriel et deeptech rare en grande couronne : le pôle de semi-conducteurs hérité d'Altis et de STMicroelectronics, la production de moteurs aéronautiques de Snecma-Safran, et les Grands Moulins de Corbeil, fleuron historique de la minoterie française. Autour de ces piliers gravitent sous-traitants industriels, bureaux d'études, agroalimentaire et un secteur construction soutenu, complétés par les commerces et les services de proximité. Ce tissu de TPE et PME conjugue technicité et besoin de modernisation des processus.",
+    "Corbeil-Essonnes possède un ADN industriel et deeptech rare en grande couronne : le pôle de semi-conducteurs hérité d'Altis et de STMicroelectronics, la production de moteurs aéronautiques de Snecma-Safran, et les Grands Moulins de Corbeil, fleuron historique de la minoterie française. Autour de ces piliers gravitent sous-traitants industriels, bureaux d'études, agroalimentaire et un secteur construction soutenu, complétés par les commerces et les services de proximité. Ce tissu de PME et TPE conjugue technicité et besoin de modernisation des processus.",
   distancesFr:
     "Paris-Gare de Lyon à environ 30 min par le RER D. Aéroport de Paris-Orly à 20 min, gare TGV de Massy à 30 min. Évry-Courcouronnes à 10 min, Melun à 25 min, francilienne et A6 à proximité.",
   distancesEn:
@@ -30,8 +30,8 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Corbeil-Essonnes : diagnostic adapté aux TPE et PME — sous-traitants semi-conducteurs et aéronautique, agroalimentaire, BTP, commerces et services. Nous ciblons les automatisations à fort ROI.",
-      en: "Audit IA à Corbeil-Essonnes : diagnostic adapté aux TPE et PME — sous-traitants semi-conducteurs et aéronautique, agroalimentaire, BTP, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      fr: "Audit IA à Corbeil-Essonnes : diagnostic adapté aux PME et TPE — sous-traitants semi-conducteurs et aéronautique, agroalimentaire, BTP, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      en: "Audit IA à Corbeil-Essonnes : diagnostic adapté aux PME et TPE — sous-traitants semi-conducteurs et aéronautique, agroalimentaire, BTP, commerces et services. Nous ciblons les automatisations à fort ROI.",
     },
     interventions: {
       fr: "Interventions IA sur site à Corbeil-Essonnes : formats courts pour automatiser devis, planning d'atelier et tâches administratives. Vos collaborateurs reprennent la main en autonomie.",
@@ -42,8 +42,8 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
       en: "Implémentation IA à Corbeil-Essonnes : agents conversationnels, automatisation des flux de production et classification documentaire pour l'industrie et l'agroalimentaire. Déploiement souverain et conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Corbeil-Essonnes : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME industrielles, deeptech, BTP et commerçantes corbeil-essonnoises.",
-      en: "Coaching un-à-un à Corbeil-Essonnes : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME industrielles, deeptech, BTP et commerçantes corbeil-essonnoises.",
+      fr: "Coaching un-à-un à Corbeil-Essonnes : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE industrielles, deeptech, BTP et commerçantes corbeil-essonnoises.",
+      en: "Coaching un-à-un à Corbeil-Essonnes : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE industrielles, deeptech, BTP et commerçantes corbeil-essonnoises.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Corbeil-Essonnes : plateformes et outils sur mesure pour sous-traitants industriels, acteurs deeptech et commerces du sud francilien, avec automatisations et SEO local.",
@@ -130,13 +130,9 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
             q: "Sous quel délai livrez-vous un devis ?",
             a: "À partir de 24-48 h selon la complexité. Un site vitrine TPE pour un commerce des Coquibus est cadré rapidement ; une plateforme SaaS pour un sous-traitant Safran ou un acteur de l'écosystème Altis/X-FAB demande un cadrage technique plus poussé avant chiffrage.",
           },
-          {
-            q: "Mes données et mon site restent-ils ma propriété ?",
-            a: "Oui, intégralement. Code, contenus et accès vous appartiennent, hébergement en UE conforme RGPD. Pas de lock-in éditeur : votre plateforme est reprenable en interne ou par tout intégrateur de l'Essonne ou du Grand Paris Sud après notre mission.",
-          },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent : aucun lock-in éditeur, votre site ou plateforme est repris en interne ou par tout intégrateur du Grand Paris Sud. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
+          "Devis selon la complexité, hébergement en Union européenne conforme RGPD par défaut. Code, aucun lock-in éditeur. Nous couvrons UX/UI, mobile, e-commerce multi-CMS et IA embarquée sur un même projet, avec optimisation Web Vitals et SEO local Corbeil-Essonnes / Essonne. Pour les secteurs sensibles du bassin — aéronautique (Safran), microélectronique (Altis/X-FAB), santé (CHSF) — nous appliquons souveraineté et confidentialité des données dès la conception.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for the highly technical fabric of Corbeil-Essonnes (91, Essonne): subcontractors and engineering offices orbiting Safran Aircraft Engines (Évry-Corbeil site, engine machining and assembly, additive manufacturing, electron beam welding) and the microelectronics ecosystem inherited from Altis Semiconductor, taken over by X-FAB; healthcare players around the Centre Hospitalier Sud Francilien; food processing at Moulins Soufflet on the quai de l'Apport-Paris; trade, construction and logistics in the Apport-Paris, Coquibus and Montconseil business parks. UX/UI, mobile, multi-CMS e-commerce and embedded AI (RAG chatbot, semantic search, agents) — custom code, EU hosting, GDPR-compliant, zero vendor lock-in.",
@@ -222,7 +218,7 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
+          "Quote depending on complexity, EU hosting GDPR-compliant by default. Code, content and access belong to you: no vendor lock-in, your site or platform can be taken back in-house or by any Grand Paris Sud integrator. We cover UX/UI, mobile, multi-CMS e-commerce and embedded AI in a single project, with Web Vitals optimization and local SEO Corbeil-Essonnes / Essonne. For the basin's sensitive sectors — aerospace (Safran), microelectronics (Altis/X-FAB), healthcare (CHSF) — we apply data sovereignty and confidentiality by design.",
       },
     },
   },
@@ -230,15 +226,15 @@ export const CORBEIL_ESSONNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Corbeil-Essonnes et dans l'Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Corbeil-Essonnes et des communes voisines : Évry-Courcouronnes, Saint-Germain-lès-Corbeil, Le Coudray-Montceaux, Étampes. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Corbeil-Essonnes et des communes voisines : Évry-Courcouronnes, Saint-Germain-lès-Corbeil, Le Coudray-Montceaux, Étampes. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants industriels et deeptech ?",
-      a: "Oui. Beaucoup de TPE et PME corbeil-essonnoises sont sous-traitantes des semi-conducteurs ou de l'aéronautique (Safran). Nous automatisons leurs devis, leurs flux de production, leur planning d'atelier et leur classification documentaire.",
+      a: "Oui. Beaucoup de PME et TPE corbeil-essonnoises sont sous-traitantes des semi-conducteurs ou de l'aéronautique (Safran). Nous automatisons leurs devis, leurs flux de production, leur planning d'atelier et leur classification documentaire.",
     },
     {
       q: "Accompagnez-vous l'agroalimentaire, le BTP et les commerces ?",
-      a: "Absolument — c'est notre priorité. Traçabilité, devis, plannings et relances : nous adaptons les automatisations aux TPE et PME de l'agroalimentaire, de la construction et du commerce de proximité.",
+      a: "Absolument — c'est notre priorité. Traçabilité, devis, plannings et relances : nous adaptons les automatisations aux PME et TPE de l'agroalimentaire, de la construction et du commerce de proximité.",
     },
     {
       q: "Vos solutions IA sont-elles conformes au RGPD ?",

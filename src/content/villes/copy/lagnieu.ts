@@ -14,9 +14,9 @@ export const LAGNIEU_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lagnieu (01). Nous accompagnons en priorité les TPE — artisans du BTP, commerçants, exploitations agricoles, indépendants — puis les PME industrielles du Bugey et de la plaine de l'Ain, et plus marginalement les ETI. Nous intervenons partout en France, sur place ou à distance. Tarifs publics.",
   seoHook: "verrerie & industrie plaine de l'Ain",
   ecosystemFr:
-    "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA y privilégie les TPE et PME, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
+    "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA y privilégie les PME et TPE, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
   ecosystemEn:
-    "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA y privilégie les TPE et PME, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
+    "Lagnieu s'inscrit dans le Bugey, vallée du Rhône, à portée de la plaine de l'Ain, l'un des grands bassins industriels de la région. La verrerie y a une histoire ancienne, complétée par des PME de production, des exploitations agricoles de vallée, des TPE artisans du BTP et des commerces de proximité. Ce tissu industriel et artisanal génère des tâches répétitives — maintenance, contrôle qualité, devis, traçabilité, gestion documentaire — que l'IA fiabilise. Axion-IA y privilégie les PME et TPE, là où l'automatisation d'un atelier ou d'un bureau d'études dégage un vrai gain opérationnel.",
   distancesFr:
     "Ambérieu-en-Bugey à 15 min, accès TGV via la gare d'Ambérieu. Lyon centre à 1h, aéroport Lyon-Saint-Exupéry à 40 min. Belley à 30 min, Bourg-en-Bresse à 45 min. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LAGNIEU_COPY: VilleCopy = {
       en: "Implémentation IA à Lagnieu : prédiction de maintenance industrielle, contrôle qualité par vision (verrerie, production), classification de photos de cultures, agents B2B et automatisation des devis BTP. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lagnieu : sessions dans votre atelier, exploitation, commerce ou en visio. Pour dirigeants industriels, agriculteurs, artisans et gérants de TPE/PME du Bugey souhaitant piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à Lagnieu : sessions dans votre atelier, exploitation, commerce ou en visio. Pour dirigeants industriels, agriculteurs, artisans et gérants de TPE/PME du Bugey souhaitant piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à Lagnieu : sessions dans votre atelier, exploitation, commerce ou en visio. Pour dirigeants industriels, agriculteurs, artisans et gérants de PME/TPE du Bugey souhaitant piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à Lagnieu : sessions dans votre atelier, exploitation, commerce ou en visio. Pour dirigeants industriels, agriculteurs, artisans et gérants de PME/TPE du Bugey souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Lagnieu : sites vitrines pour artisans et commerces, portails B2B industriels avec devis automatisés, catalogues produits et assistants intelligents optimisés pour le référencement local du Bugey.",
@@ -69,7 +69,7 @@ export const LAGNIEU_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données techniques, clients, agricoles) et nous privilégions un hébergement européen. Vous restez propriétaire de vos données, sans dépendance technique.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données techniques, clients, agricoles) et nous privilégions un hébergement européen.",
     },
     {
       q: "Comment se déroule une mission Axion-IA à Lagnieu ?",

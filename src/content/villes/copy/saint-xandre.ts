@@ -42,8 +42,8 @@ export const SAINT_XANDRE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Xandre : automatisation gestion administrative PME, agents conversationnels prise de rendez-vous, classification documents, optimisation planification services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Xandre : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Xandre : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Xandre : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Xandre : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, professions libérales, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

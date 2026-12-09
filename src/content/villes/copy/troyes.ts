@@ -14,9 +14,9 @@ export const TROYES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Troyes et dans l'Aube. Nous accompagnons en priorité les TPE puis les PME : héritières de la bonneterie et acteurs du textile et des magasins d'usine, producteurs et négociants de champagne de l'Aube, transformateurs agroalimentaires, commerces du centre médiéval, artisans et services. Nos missions couvrent l'audit du potentiel IA, l'automatisation des tâches administratives et commerciales, et l'accompagnement individuel des dirigeants, avec des livrables concrets et des tarifs publics.",
   seoHook: "textile, magasins d'usine & champagne",
   ecosystemFr:
-    "Troyes doit sa renommée à la bonneterie et à la maille, dont l'héritage perdure à travers les marques de prêt-à-porter et le concept des magasins d'usine qui attirent une clientèle nationale. La proximité du vignoble champenois de l'Aube soutient une filière de producteurs et de négociants, tandis que l'agroalimentaire et la logistique structurent une part de l'emploi. Le centre médiéval à pans de bois nourrit un tourisme et un commerce de proximité dynamiques. Sur ce tissu de TPE et PME, l'IA peut automatiser la gestion des stocks, le e-commerce et la relation client.",
+    "Troyes doit sa renommée à la bonneterie et à la maille, dont l'héritage perdure à travers les marques de prêt-à-porter et le concept des magasins d'usine qui attirent une clientèle nationale. La proximité du vignoble champenois de l'Aube soutient une filière de producteurs et de négociants, tandis que l'agroalimentaire et la logistique structurent une part de l'emploi. Le centre médiéval à pans de bois nourrit un tourisme et un commerce de proximité dynamiques. Sur ce tissu de PME et TPE, l'IA peut automatiser la gestion des stocks, le e-commerce et la relation client.",
   ecosystemEn:
-    "Troyes doit sa renommée à la bonneterie et à la maille, dont l'héritage perdure à travers les marques de prêt-à-porter et le concept des magasins d'usine qui attirent une clientèle nationale. La proximité du vignoble champenois de l'Aube soutient une filière de producteurs et de négociants, tandis que l'agroalimentaire et la logistique structurent une part de l'emploi. Le centre médiéval à pans de bois nourrit un tourisme et un commerce de proximité dynamiques. Sur ce tissu de TPE et PME, l'IA peut automatiser la gestion des stocks, le e-commerce et la relation client.",
+    "Troyes doit sa renommée à la bonneterie et à la maille, dont l'héritage perdure à travers les marques de prêt-à-porter et le concept des magasins d'usine qui attirent une clientèle nationale. La proximité du vignoble champenois de l'Aube soutient une filière de producteurs et de négociants, tandis que l'agroalimentaire et la logistique structurent une part de l'emploi. Le centre médiéval à pans de bois nourrit un tourisme et un commerce de proximité dynamiques. Sur ce tissu de PME et TPE, l'IA peut automatiser la gestion des stocks, le e-commerce et la relation client.",
   distancesFr:
     "Paris-Gare de l'Est à 1h30 en train, aéroport de Paris-Vatry à 1h, Reims à 1h15 et Dijon à 1h45. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -42,8 +42,8 @@ export const TROYES_COPY: VilleCopy = {
       en: "Implémentation IA à Troyes : automatisation du suivi des stocks et du e-commerce, agents conversationnels pour la relation client, classification documentaire et fiches produits assistées.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Troyes : sessions sur site ou en visio pour dirigeants de TPE/PME du textile, producteurs, commerçants et artisans souhaitant piloter l'IA.",
-      en: "Coaching 1-to-1 à Troyes : sessions sur site ou en visio pour dirigeants de TPE/PME du textile, producteurs, commerçants et artisans souhaitant piloter l'IA.",
+      fr: "Coaching 1-to-1 à Troyes : sessions sur site ou en visio pour dirigeants de PME/TPE du textile, producteurs, commerçants et artisans souhaitant piloter l'IA.",
+      en: "Coaching 1-to-1 à Troyes : sessions sur site ou en visio pour dirigeants de PME/TPE du textile, producteurs, commerçants et artisans souhaitant piloter l'IA.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Troyes : boutiques en ligne et plateformes pour le textile, les magasins d'usine et les producteurs, avec recherche IA, fiches produits et devis automatisés.",
@@ -128,15 +128,15 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour obtenir un devis ?",
-            a: "Un devis est remis à partir de 24-48 h selon la complexité, après un premier échange de cadrage. Nous précisons le périmètre (vitrine, boutique, plateforme SaaS), les intégrations nécessaires (stocks, ERP, transporteurs) et les fonctionnalités IA retenues avant tout chiffrage.",
+            a: "Un devis est remis selon la complexité, après un premier échange de cadrage. Nous précisons le périmètre (vitrine, boutique, plateforme SaaS), les intégrations nécessaires (stocks, ERP, transporteurs) et les fonctionnalités IA retenues avant tout chiffrage.",
           },
           {
             q: "Où sont hébergées les données et qui garde la main sur le code ?",
-            a: "Hébergement en Europe par défaut, conforme au RGPD et à l'AI Act. Vous gardez la pleine propriété du code, des modèles et des contenus : aucun verrou éditeur, aucune dépendance contractuelle imposée. Le site est repris en interne ou par tout prestataire de votre choix après la mission.",
+            a: "Hébergement en Europe par défaut, conforme au RGPD et à l'AI Act. Vous gardez la pleine propriété du code, des modèles et des contenus : aucun verrou éditeur, aucune dépendance contractuelle imposée.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et tarifs définis avant signature. Conception UX/UI et mobile, développement e-commerce multi-CMS et fonctionnalités IA (recherche sémantique, chatbot RAG, génération de fiches) inclus selon le palier retenu. Hébergement en Europe par défaut, conformité RGPD et AI Act, DPO sur demande. Aucun verrou éditeur : code, modèles et contenus restent votre propriété, repris en interne ou par tout intégrateur après la mission. Optimisation des Web Vitals et formation de vos équipes troyennes incluses.",
+          "Devis selon la complexité, périmètre et tarifs définis avant signature. Conception UX/UI et mobile, développement e-commerce multi-CMS et fonctionnalités IA (recherche sémantique, chatbot RAG, génération de fiches) inclus selon le palier retenu. Hébergement en Europe par défaut, conformité RGPD et AI Act, DPO sur demande. Aucun verrou éditeur : code, modèles et contenus restent votre propriété. Optimisation des Web Vitals et formation de vos équipes troyennes incluses.",
       },
       en: {
         hero: "Troyes (10), the historic capital of knitwear and hosiery, is the birthplace of textile brands born locally — Petit Bateau (founded in Troyes in 1893), Lacoste through the manufacturer Devanlay, Absorba — and grew into Europe's leading factory-outlet capital, home to the McArthurGlen Designer Outlet in Pont-Sainte-Marie that draws millions of visitors each year. Around it, the Parc logistique de l'Aube lines its e-commerce warehouses along the A5, the Technopole de l'Aube en Champagne incubates its start-ups, and the Université de Technologie de Troyes (UTT) works on cybersecurity, big data and supply chain. Axion-IA designs AI-augmented websites and SaaS platforms for this fabric — catalogues, outlet stores, order-fulfilment portals — hosted in Europe, with no vendor lock-in.",
@@ -214,7 +214,7 @@ export const TROYES_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote?",
-            a: "A quote is delivered from 24-48 h depending on complexity, after an initial framing exchange. We specify the scope (showcase, store, SaaS platform), the required integrations (stock, ERP, carriers) and the chosen AI features before any pricing.",
+            a: "A quote is delivered depending on complexity, after an initial framing exchange. We specify the scope (showcase, store, SaaS platform), the required integrations (stock, ERP, carriers) and the chosen AI features before any pricing.",
           },
           {
             q: "Where is the data hosted and who keeps control of the code?",
@@ -222,7 +222,7 @@ export const TROYES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, scope and pricing defined before signature. UX/UI and mobile design, multi-CMS e-commerce development and AI features (semantic search, RAG chatbot, sheet generation) included per the chosen tier. Hosting in Europe by default, GDPR and AI Act compliance, DPO on request. No vendor lock-in: code, models and content remain your property, taken over in-house or by any integrator after the mission. Web Vitals optimization and training of your Troyes teams included.",
+          "Quote depending on complexity, scope and pricing defined before signature. UX/UI and mobile design, multi-CMS e-commerce development and AI features (semantic search, RAG chatbot, sheet generation) included per the chosen tier. Hosting in Europe by default, GDPR and AI Act compliance, DPO on request. No vendor lock-in: code, models and content remain your property, taken over in-house or by any integrator after the mission. Web Vitals optimization and training of your Troyes teams included.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const TROYES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Troyes et dans l'Aube ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Troyes, Saint-André-les-Vergers, Romilly-sur-Seine et tout le département. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Troyes, Saint-André-les-Vergers, Romilly-sur-Seine et tout le département. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les acteurs du textile et des magasins d'usine ?",

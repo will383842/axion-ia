@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LAMBERSART_COPY: VilleCopy = {
   pitchFr:
-    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
+    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, PME/TPE tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
   pitchEn:
-    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, TPE/PME tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
+    "Lambersart, ville du Nord (59) en banlieue ouest immédiate de Lille (MEL), mêle résidentiel haut de gamme, professions libérales, PME/TPE tertiaires et tissu commercial dense. Axion-IA y intervient pour les TPE, indépendants, PME et cabinets professionnels du bassin lillois.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lambersart (59) en métropole lilloise. Nous accompagnons les TPE indépendantes (commerces, artisans, professions libérales), les PME tertiaires lambersartoises (cabinets juridiques, expert-comptables, agences conseil) et structures du bassin Lille-Roubaix-Tourcoing sur leurs cas IA opérationnels.",
   directAnswerEn:
@@ -80,7 +80,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Recette sur site à Lambersart, formation de votre équipe à l'administration de la plateforme, remise de la documentation. Vous gardez la main complète : code, modèles et hébergement vous appartiennent, transférables à tout intégrateur de la MEL ou repris en interne.",
+              "Recette sur site à Lambersart, formation de votre équipe à l'administration de la plateforme, remise de la documentation. Vous gardez la main complète : code.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis ?",
-            a: "Nous revenons vers vous avec un devis à partir de 24-48 h selon la complexité (simple vitrine pour un cabinet du centre vs plateforme SaaS IA pour une structure du Pont Royal). Le périmètre, les intégrations et l'hébergement sont chiffrés clairement avant tout démarrage.",
+            a: "Nous revenons vers vous avec un devis selon la complexité (simple vitrine pour un cabinet du centre vs plateforme SaaS IA pour une structure du Pont Royal). Le périmètre, les intégrations et l'hébergement sont chiffrés clairement avant tout démarrage.",
           },
           {
             q: "Faites-vous vraiment l'UX/UI, le mobile et l'e-commerce, ou juste l'IA ?",
@@ -132,7 +132,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code, modèles IA et hébergement vous appartiennent intégralement : zéro verrou éditeur, stack transférable à tout intégrateur de la Métropole Européenne de Lille ou reprise en interne. Hébergement en Union européenne par défaut et conformité RGPD — un prérequis pour les données sensibles des acteurs défense/aéro du Pont Royal, des cabinets médicaux et juridiques de Lambersart et des e-commerces de proximité. Devis à partir de 24-48 h selon la complexité, périmètre et tarifs publics annoncés avant signature, sans dépendance contractuelle imposée après la mise en ligne.",
+          "Code, zéro verrou éditeur. Hébergement en Union européenne par défaut et conformité RGPD — un prérequis pour les données sensibles des acteurs défense/aéro du Pont Royal, des cabinets médicaux et juridiques de Lambersart et des e-commerces de proximité. Devis selon la complexité, périmètre et tarifs publics annoncés avant signature, sans dépendance contractuelle imposée après la mise en ligne.",
       },
       en: {
         hero: "In Lambersart, Axion-IA's AI-augmented websites and SaaS platforms address three distinct local realities: the tech players of the Pont Royal business park (Thales SIX GTS France and its communications-equipment / air-traffic ecosystem, the OPEN-Sopra Steria IT services firm, Engie), the construction and industrial-services SMEs of the La Cessoie zone (Nord France Constructions, Soc Nord Inox, Cofrino industrial refrigeration, Sixense, Pro Impec), and the independent professionals and local shops of the Canon d'Or district and the banks of the Deûle. We design AI-native platforms — RAG chatbots, semantic search, conversational agents, client portals — in custom code, with polished UX/UI and mobile, multi-CMS e-commerce, hosted in the EU and GDPR-compliant, with no vendor lock-in.",
@@ -210,7 +210,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
           {
             q: "What is the turnaround for a quote?",
-            a: "We come back with a quote from 24-48 h depending on complexity (a simple showcase for a town-centre practice vs an AI SaaS platform for a Pont Royal structure). Scope, integrations and hosting are clearly costed before any start.",
+            a: "We come back with a quote depending on complexity (a simple showcase for a town-centre practice vs an AI SaaS platform for a Pont Royal structure). Scope, integrations and hosting are clearly costed before any start.",
           },
           {
             q: "Do you really do UX/UI, mobile and e-commerce, or just the AI?",
@@ -218,7 +218,7 @@ export const LAMBERSART_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code, AI models and hosting belong entirely to you: zero vendor lock-in, stack transferable to any integrator in the Métropole Européenne de Lille or taken in-house. EU hosting by default and GDPR compliance — a prerequisite for the sensitive data of Pont Royal's defence/aero players, Lambersart's medical and legal practices and local e-commerce. Quote from 24-48 h depending on complexity, public scope and pricing announced before signature, with no imposed contractual dependency after go-live.",
+          "Code, AI models and hosting belong entirely to you: zero vendor lock-in, stack transferable to any integrator in the Métropole Européenne de Lille or taken in-house. EU hosting by default and GDPR compliance — a prerequisite for the sensitive data of Pont Royal's defence/aero players, Lambersart's medical and legal practices and local e-commerce. Quote depending on complexity, public scope and pricing announced before signature, with no imposed contractual dependency after go-live.",
       },
     },
   },

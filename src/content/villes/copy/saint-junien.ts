@@ -53,7 +53,7 @@ export const SAINT_JUNIEN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une PME industrielle à Saint-Junien ?",
-      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE/PME de Saint-Junien. Pour les PME industrielles (cuir, textile, mécanique), l'audit approfondi inclut diagnostic process, cartographie IA et plan d'action ROI. Tarifs publics.",
+      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME/TPE de Saint-Junien. Pour les PME industrielles (cuir, textile, mécanique), l'audit approfondi inclut diagnostic process, cartographie IA et plan d'action ROI. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les entreprises de ganterie et mégisserie ?",

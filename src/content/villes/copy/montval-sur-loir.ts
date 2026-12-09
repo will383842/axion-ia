@@ -38,12 +38,12 @@ export const MONTVAL_SUR_LOIR_COPY: VilleCopy = {
       en: "Interventions IA sur site à Montval-sur-Loir : formats adaptés aux domaines viticoles, exploitations agricoles, TPE artisanales et commerces. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Montval-sur-Loir : prédiction vendanges, gestion parcellaire viticole, automatisation stocks caves, agents conversationnels œnotourisme. Adapté TPE/PME vallée du Loir.",
-      en: "Implémentation IA à Montval-sur-Loir : prédiction vendanges, gestion parcellaire viticole, automatisation stocks caves, agents conversationnels œnotourisme. Adapté TPE/PME vallée du Loir.",
+      fr: "Implémentation IA à Montval-sur-Loir : prédiction vendanges, gestion parcellaire viticole, automatisation stocks caves, agents conversationnels œnotourisme. Adapté PME/TPE vallée du Loir.",
+      en: "Implémentation IA à Montval-sur-Loir : prédiction vendanges, gestion parcellaire viticole, automatisation stocks caves, agents conversationnels œnotourisme. Adapté PME/TPE vallée du Loir.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montval-sur-Loir : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Dirigeants TPE/PME vallée du Loir, viticulteurs Jasnières, commerçants.",
-      en: "Coaching 1-to-1 à Montval-sur-Loir : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Dirigeants TPE/PME vallée du Loir, viticulteurs Jasnières, commerçants.",
+      fr: "Coaching 1-to-1 à Montval-sur-Loir : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Dirigeants PME/TPE vallée du Loir, viticulteurs Jasnières, commerçants.",
+      en: "Coaching 1-to-1 à Montval-sur-Loir : sessions dans votre domaine viticole, exploitation, commerce ou en visio. Dirigeants PME/TPE vallée du Loir, viticulteurs Jasnières, commerçants.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const MONTVAL_SUR_LOIR_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les domaines viticoles Jasnières AOC et Coteaux-du-Loir : prédiction vendanges, gestion parcellaire, optimisation stocks caves, marketing œnotourisme, automatisation relation client.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de Montval-sur-Loir ?",
+      q: "Quels services IA pour les PME et TPE de Montval-sur-Loir ?",
       a: "Audit sur place {{price:audit-flash|flat}}, interventions sur site, coaching 1-to-1, implémentation IA. Nous adaptons chaque mission aux TPE artisans, PME agricoles et commerces de la commune nouvelle.",
     },
     {

@@ -34,16 +34,16 @@ export const VILLABE_COPY: VilleCopy = {
       en: "Audit IA à Villabé : diagnostic adapté aux TPE artisanales, PME distribution et logistique, commerces de la zone d'activités. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Villabé : formats adaptés aux TPE/PME et enseignes distribution. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA métier.",
-      en: "Interventions IA sur site à Villabé : formats adaptés aux TPE/PME et enseignes distribution. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA métier.",
+      fr: "Interventions IA sur site à Villabé : formats adaptés aux PME/TPE et enseignes distribution. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA métier.",
+      en: "Interventions IA sur site à Villabé : formats adaptés aux PME/TPE et enseignes distribution. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
       fr: "Implémentation IA à Villabé : optimisation stocks, prédiction demande, automatisation logistique, agents conversationnels commerce, CRM augmentés. Adapté aux PME zone Villabé–Corbeil.",
       en: "Implémentation IA à Villabé : optimisation stocks, prédiction demande, automatisation logistique, agents conversationnels commerce, CRM augmentés. Adapté aux PME zone Villabé–Corbeil.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villabé : sessions dans vos locaux commerciaux, entrepôts ou en visio. Gérants TPE/PME, responsables logistique, indépendants villabéens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Villabé : sessions dans vos locaux commerciaux, entrepôts ou en visio. Gérants TPE/PME, responsables logistique, indépendants villabéens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Villabé : sessions dans vos locaux commerciaux, entrepôts ou en visio. Gérants PME/TPE, responsables logistique, indépendants villabéens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Villabé : sessions dans vos locaux commerciaux, entrepôts ou en visio. Gérants PME/TPE, responsables logistique, indépendants villabéens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -9,9 +9,9 @@ export const REIGNIER_ESERY_COPY: VilleCopy = {
   pitchEn:
     "Reignier-Ésery (74), commune du Grand Genève en Haute-Savoie, est située entre Annemasse et La Roche-sur-Foron sur un axe transfrontalier dynamique. Tissu varié de PME tertiaires, services transfrontaliers, TPE artisans BTP, agriculture et commerces. Axion-IA accompagne tout le tissu professionnel local de l'agglomération Grand Genève.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reignier-Ésery (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers, PME tertiaires, artisans BTP, agriculteurs et commerçants de l'agglomération Grand Genève.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reignier-Ésery (74). Nous accompagnons PME et TPE : entreprises de services transfrontaliers, PME tertiaires, artisans BTP, agriculteurs et commerçants de l'agglomération Grand Genève.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reignier-Ésery (74). Nous accompagnons TPE et PME : entreprises de services transfrontaliers, PME tertiaires, artisans BTP, agriculteurs et commerçants de l'agglomération Grand Genève.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reignier-Ésery (74). Nous accompagnons PME et TPE : entreprises de services transfrontaliers, PME tertiaires, artisans BTP, agriculteurs et commerçants de l'agglomération Grand Genève.",
   seoHook: "agglomération genève",
   ecosystemFr:
     "Reignier-Ésery est positionnée dans le Grand Genève, entre Annemasse (15 min) et La Roche-sur-Foron, sur l'axe transfrontalier France-Suisse. Le tissu économique local mêle services aux entreprises transfrontalières, PME tertiaires, TPE artisanat BTP portées par la croissance démographique, agriculture périurbaine et commerces de proximité desservant une population résidentielle en forte expansion.",
@@ -57,7 +57,7 @@ export const REIGNIER_ESERY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Reignier-Ésery ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Reignier-Ésery. Diagnostic complet des opportunités IA dans votre activité (services, BTP, agriculture, commerce), ROI chiffré sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux PME et TPE de Reignier-Ésery. Diagnostic complet des opportunités IA dans votre activité (services, BTP, agriculture, commerce), ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les artisans BTP à Reignier-Ésery ?",

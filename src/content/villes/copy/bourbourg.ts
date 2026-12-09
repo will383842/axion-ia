@@ -42,8 +42,8 @@ export const BOURBOURG_COPY: VilleCopy = {
       en: "Implementation IA a Bourbourg : automatisation processus industriels, IA predictive agriculture, agents conversationnels client, CRM augmentes pour PME de la Flandre maritime.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Bourbourg : sessions dans votre atelier, exploitation, bureau ou commerce. Dirigeants industriels, agriculteurs, artisans, gerants TPE/PME de Flandre maritime.",
-      en: "Coaching 1-to-1 a Bourbourg : sessions dans votre atelier, exploitation, bureau ou commerce. Dirigeants industriels, agriculteurs, artisans, gerants TPE/PME de Flandre maritime.",
+      fr: "Coaching 1-to-1 a Bourbourg : sessions dans votre atelier, exploitation, bureau ou commerce. Dirigeants industriels, agriculteurs, artisans, gerants PME/TPE de Flandre maritime.",
+      en: "Coaching 1-to-1 a Bourbourg : sessions dans votre atelier, exploitation, bureau ou commerce. Dirigeants industriels, agriculteurs, artisans, gerants PME/TPE de Flandre maritime.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const BOURBOURG_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Bourbourg ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Vos interventions respectent-elles le RGPD a Bourbourg ?",

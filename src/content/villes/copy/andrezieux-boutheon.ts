@@ -42,8 +42,8 @@ export const ANDREZIEUX_BOUTHEON_COPY: VilleCopy = {
       en: "Implémentation IA à Andrézieux-Bouthéon : agents conversationnels passagers multilingue (aéroport), optimisation supply chain, automatisation workflow tertiaire, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Andrézieux-Bouthéon : sessions dans votre bureau aéroportuaire, entrepôt, commerce ou en visio. Acteurs aéroport, logistique, tertiaires, artisans, gérants TPE/PME andréziens.",
-      en: "Coaching 1-to-1 à Andrézieux-Bouthéon : sessions dans votre bureau aéroportuaire, entrepôt, commerce ou en visio. Acteurs aéroport, logistique, tertiaires, artisans, gérants TPE/PME andréziens.",
+      fr: "Coaching 1-to-1 à Andrézieux-Bouthéon : sessions dans votre bureau aéroportuaire, entrepôt, commerce ou en visio. Acteurs aéroport, logistique, tertiaires, artisans, gérants PME/TPE andréziens.",
+      en: "Coaching 1-to-1 à Andrézieux-Bouthéon : sessions dans votre bureau aéroportuaire, entrepôt, commerce ou en visio. Acteurs aéroport, logistique, tertiaires, artisans, gérants PME/TPE andréziens.",
     },
   },
   faqGeolocalisee: [

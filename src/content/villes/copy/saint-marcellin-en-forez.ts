@@ -42,8 +42,8 @@ export const SAINT_MARCELLIN_EN_FOREZ_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Marcellin-en-Forez : agents conversationnels B2B, classification photos cultures, automatisation devis BTP, CRM augmentés. Loire Forez Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Marcellin-en-Forez : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, agriculteurs forez, artisans, gérants TPE/PME san-marcellinois.",
-      en: "Coaching 1-to-1 à Saint-Marcellin-en-Forez : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, agriculteurs forez, artisans, gérants TPE/PME san-marcellinois.",
+      fr: "Coaching 1-to-1 à Saint-Marcellin-en-Forez : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, agriculteurs forez, artisans, gérants PME/TPE san-marcellinois.",
+      en: "Coaching 1-to-1 à Saint-Marcellin-en-Forez : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, agriculteurs forez, artisans, gérants PME/TPE san-marcellinois.",
     },
   },
   faqGeolocalisee: [

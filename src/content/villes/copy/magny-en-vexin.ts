@@ -9,9 +9,9 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
   pitchEn:
     "Magny-en-Vexin (95), bourg-centre du Vexin français dans le Val-d'Oise, joue un rôle de pôle de services et de commerces pour les communes rurales environnantes. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne. Axion-IA répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons PME et TPE : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons TPE et PME : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magny-en-Vexin (95). Nous accompagnons PME et TPE : commerçants et artisans du bourg, PME agricoles et agroalimentaires du Vexin, professions libérales, restaurateurs, prestataires services à la personne Val-d'Oise nord-ouest. Audit sur place sur mesure.",
   seoHook: "commerce détail & agricoles agroalimentaires",
   ecosystemFr:
     "Magny-en-Vexin est un bourg-centre du Vexin français, pôle de services et de commerces pour les communes rurales du nord-ouest du Val-d'Oise. Tissu TPE commerces et artisanat, PME agricoles et agroalimentaires, professions libérales, restauration, services à la personne.",
@@ -42,8 +42,8 @@ export const MAGNY_EN_VEXIN_COPY: VilleCopy = {
       en: "Implémentation IA à Magny-en-Vexin : CRM augmenté commerçants, outils gestion exploitation agricole, automatisation cabinet, facturation intelligente PME agroalimentaires Vexin.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Magny-en-Vexin : sessions dans votre commerce, exploitation, cabinet ou en visio. Dirigeants TPE/PME magnois, professions libérales, artisans du Vexin français.",
-      en: "Coaching 1-to-1 à Magny-en-Vexin : sessions dans votre commerce, exploitation, cabinet ou en visio. Dirigeants TPE/PME magnois, professions libérales, artisans du Vexin français.",
+      fr: "Coaching 1-to-1 à Magny-en-Vexin : sessions dans votre commerce, exploitation, cabinet ou en visio. Dirigeants PME/TPE magnois, professions libérales, artisans du Vexin français.",
+      en: "Coaching 1-to-1 à Magny-en-Vexin : sessions dans votre commerce, exploitation, cabinet ou en visio. Dirigeants PME/TPE magnois, professions libérales, artisans du Vexin français.",
     },
   },
   faqGeolocalisee: [

@@ -69,7 +69,7 @@ export interface VilleServiceCopyLocale {
    */
   methodology: ReadonlyArray<{ step: string; detail: string }>;
   /**
-   * Grille tarifaire locale par taille entreprise INSEE (TPE/PME/ETI/GE).
+   * Grille tarifaire locale par taille entreprise INSEE (PME/TPE/ETI/GE).
    * Tarifs publics, pas de devis opaque (différenciateur Axion-IA).
    */
   pricing: ReadonlyArray<{

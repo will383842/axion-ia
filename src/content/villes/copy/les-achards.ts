@@ -42,8 +42,8 @@ export const LES_ACHARDS_COPY: VilleCopy = {
       en: "Implémentation IA aux Achards : maintenance prédictive mécanique, vision industrielle agroalimentaire, optimisation logistique, agents conversationnels commerces et outils IA artisanat BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Achards : sessions dans vos locaux dans le bocage ou en visio. Dirigeants TPE/PME industrielles, agroalimentaires, artisans, commerçants et prestataires.",
-      en: "Coaching 1-to-1 aux Achards : sessions dans vos locaux dans le bocage ou en visio. Dirigeants TPE/PME industrielles, agroalimentaires, artisans, commerçants et prestataires.",
+      fr: "Coaching 1-to-1 aux Achards : sessions dans vos locaux dans le bocage ou en visio. Dirigeants PME/TPE industrielles, agroalimentaires, artisans, commerçants et prestataires.",
+      en: "Coaching 1-to-1 aux Achards : sessions dans vos locaux dans le bocage ou en visio. Dirigeants PME/TPE industrielles, agroalimentaires, artisans, commerçants et prestataires.",
     },
   },
   faqGeolocalisee: [

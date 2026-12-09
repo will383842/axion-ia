@@ -42,8 +42,8 @@ export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
       en: "Implémentation IA à Pont-Saint-Martin : agents conversationnels B2B, automatisation secrétariat, gestion RDV professions libérales, extraction données commerciales. Sud Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pont-Saint-Martin : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Pont-Saint-Martin : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du sud nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Pont-Saint-Martin : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Pont-Saint-Martin : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du sud nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const PONT_SAINT_MARTIN_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Pont-Saint-Martin  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du sud nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du sud nantais.",
     },
     {
       q: "Comment se passe une intervention à Pont-Saint-Martin ?",

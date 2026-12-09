@@ -38,8 +38,8 @@ export const SAINTE_LUCE_SUR_LOIRE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sainte-Luce-sur-Loire : formats adaptés aux PME de services, artisans, sociétés de conseil et cabinets libéraux de Nantes Métropole est. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Sainte-Luce-sur-Loire : automatisation processus métier, CRM clients, gestion de projet augmentée, facturation automatisée et agents conversationnels pour les TPE/PME lucéennes.",
-      en: "Implémentation IA à Sainte-Luce-sur-Loire : automatisation processus métier, CRM clients, gestion de projet augmentée, facturation automatisée et agents conversationnels pour les TPE/PME lucéennes.",
+      fr: "Implémentation IA à Sainte-Luce-sur-Loire : automatisation processus métier, CRM clients, gestion de projet augmentée, facturation automatisée et agents conversationnels pour les PME/TPE lucéennes.",
+      en: "Implémentation IA à Sainte-Luce-sur-Loire : automatisation processus métier, CRM clients, gestion de projet augmentée, facturation automatisée et agents conversationnels pour les PME/TPE lucéennes.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Sainte-Luce-sur-Loire : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME de services, commerçants et professions libérales de l'est nantais.",
@@ -65,7 +65,7 @@ export const SAINTE_LUCE_SUR_LOIRE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Sainte-Luce-sur-Loire ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Sainte-Luce-sur-Loire. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Sainte-Luce-sur-Loire. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

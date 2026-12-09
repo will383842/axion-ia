@@ -42,8 +42,8 @@ export const AIXE_SUR_VIENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Aixe-sur-Vienne : prédiction maintenance industrielle, traçabilité élevage, automatisation devis BTP, agents conversationnels, CRM augmenté. Tous secteurs agglo Limoges sud-ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aixe-sur-Vienne : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans BTP, éleveurs, gérants aixois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Aixe-sur-Vienne : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans BTP, éleveurs, gérants aixois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Aixe-sur-Vienne : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans BTP, éleveurs, gérants aixois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Aixe-sur-Vienne : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans BTP, éleveurs, gérants aixois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const IRIGNY_COPY: VilleCopy = {
       en: "Implémentation IA à Irigny : agents conversationnels patient/client, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Irigny : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME irignois.",
-      en: "Coaching 1-to-1 à Irigny : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME irignois.",
+      fr: "Coaching 1-to-1 à Irigny : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE irignois.",
+      en: "Coaching 1-to-1 à Irigny : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE irignois.",
     },
   },
   faqGeolocalisee: [

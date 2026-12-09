@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SERVIAN_COPY: VilleCopy = {
   pitchFr:
-    "Servian (34), commune de 5 517 habitants (2023, +11,75 % depuis 2017) sur 40,61 km² dans l'Hérault, à 15 km de Béziers et 63 km de Montpellier. Accès par l'A75 (sortie 62), la RN9 et la RD18. Membre de la Communauté d'agglomération Béziers Méditerranée (17 communes). Tissu local : 126 exploitations agricoles (2020) majoritairement viticoles, cave coopérative « Les Vignerons de l'Occitane », ZAC industrielle de la Baume (TMF Transports, Ame'ric, Savim), commerces et services (26,5 % des établissements). Patrimoine : église Saint-Julien-et-Sainte-Basilisse (XIIᵉ-XIXᵉ), chapelle des Capucins, Jardin de Saint-Adrien (Jardin remarquable sur ancien site minier). Cerf comme animal totémique. Axion-IA y intervient pour TPE et PME servianaises.",
+    "Servian (34), commune de 5 517 habitants (2023, +11,75 % depuis 2017) sur 40,61 km² dans l'Hérault, à 15 km de Béziers et 63 km de Montpellier. Accès par l'A75 (sortie 62), la RN9 et la RD18. Membre de la Communauté d'agglomération Béziers Méditerranée (17 communes). Tissu local : 126 exploitations agricoles (2020) majoritairement viticoles, cave coopérative « Les Vignerons de l'Occitane », ZAC industrielle de la Baume (TMF Transports, Ame'ric, Savim), commerces et services (26,5 % des établissements). Patrimoine : église Saint-Julien-et-Sainte-Basilisse (XIIᵉ-XIXᵉ), chapelle des Capucins, Jardin de Saint-Adrien (Jardin remarquable sur ancien site minier). Cerf comme animal totémique. Axion-IA y intervient pour PME et TPE servianaises.",
   pitchEn:
-    "Servian (34), commune de 5 517 habitants (2023, +11,75 % depuis 2017) sur 40,61 km² dans l'Hérault, à 15 km de Béziers et 63 km de Montpellier. Accès par l'A75 (sortie 62), la RN9 et la RD18. Membre de la Communauté d'agglomération Béziers Méditerranée (17 communes). Tissu local : 126 exploitations agricoles (2020) majoritairement viticoles, cave coopérative « Les Vignerons de l'Occitane », ZAC industrielle de la Baume (TMF Transports, Ame'ric, Savim), commerces et services (26,5 % des établissements). Patrimoine : église Saint-Julien-et-Sainte-Basilisse (XIIᵉ-XIXᵉ), chapelle des Capucins, Jardin de Saint-Adrien (Jardin remarquable sur ancien site minier). Cerf comme animal totémique. Axion-IA y intervient pour TPE et PME servianaises.",
+    "Servian (34), commune de 5 517 habitants (2023, +11,75 % depuis 2017) sur 40,61 km² dans l'Hérault, à 15 km de Béziers et 63 km de Montpellier. Accès par l'A75 (sortie 62), la RN9 et la RD18. Membre de la Communauté d'agglomération Béziers Méditerranée (17 communes). Tissu local : 126 exploitations agricoles (2020) majoritairement viticoles, cave coopérative « Les Vignerons de l'Occitane », ZAC industrielle de la Baume (TMF Transports, Ame'ric, Savim), commerces et services (26,5 % des établissements). Patrimoine : église Saint-Julien-et-Sainte-Basilisse (XIIᵉ-XIXᵉ), chapelle des Capucins, Jardin de Saint-Adrien (Jardin remarquable sur ancien site minier). Cerf comme animal totémique. Axion-IA y intervient pour PME et TPE servianaises.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Servian (34) et dans la CA Béziers Méditerranée (17 communes). Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE locales (commerces, artisans BTP, professions libérales) puis les PME (126 exploitations viticoles AOC Languedoc, cave coopérative « Les Vignerons de l'Occitane », entreprises ZAC La Baume — TMF Transports, Ame'ric, Savim). Code custom, pas no-code, tarifs publics.",
   directAnswerEn:
@@ -35,8 +35,8 @@ export const SERVIAN_COPY: VilleCopy = {
       en: "Audit IA à Servian : diagnostic priorisé TPE (commerces, artisans BTP, professions libérales) puis PME (viticulteurs AOC Languedoc, cave coopérative « Les Vignerons de l'Occitane », entreprises ZAC La Baume). Audit sur place {{price:audit-flash|flat}}, ROI chiffré, 4 h sur site ou visio.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Servian : ateliers adaptés au format de votre TPE/PME — domaine viticole, cave coopérative « Les Vignerons de l'Occitane », entreprise ZAC La Baume, commerce, atelier artisan. Équipes formées et autonomes après une journée.",
-      en: "Interventions IA sur site à Servian : ateliers adaptés au format de votre TPE/PME — domaine viticole, cave coopérative « Les Vignerons de l'Occitane », entreprise ZAC La Baume, commerce, atelier artisan. Équipes formées et autonomes après une journée.",
+      fr: "Interventions IA sur site à Servian : ateliers adaptés au format de votre PME/TPE — domaine viticole, cave coopérative « Les Vignerons de l'Occitane », entreprise ZAC La Baume, commerce, atelier artisan. Équipes formées et autonomes après une journée.",
+      en: "Interventions IA sur site à Servian : ateliers adaptés au format de votre PME/TPE — domaine viticole, cave coopérative « Les Vignerons de l'Occitane », entreprise ZAC La Baume, commerce, atelier artisan. Équipes formées et autonomes après une journée.",
     },
     implementation: {
       fr: "Implémentation IA à Servian : code custom pour gestion vignoble (parcelles, traçabilité AOC), workflow cave coopérative, optimisation logistique ZAC La Baume, chatbot client commerces, devis artisans. Pas no-code, propriété du code livré.",
@@ -58,7 +58,7 @@ export const SERVIAN_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Servian ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage dans un délai précisé au devis selon périmètre.",
     },
     {
       q: "Travaillez-vous avec la cave coopérative « Les Vignerons de l'Occitane » ou les 126 exploitations AOC Languedoc ?",

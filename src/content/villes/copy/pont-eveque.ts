@@ -42,8 +42,8 @@ export const PONT_EVEQUE_COPY: VilleCopy = {
       en: "Implémentation IA à Pont-Évêque : prédiction maintenance industrielle, classification photos cépages, traçabilité bouteilles, agents conversationnels oenotourisme. Bassin Vienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pont-Évêque : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, artisans, gérants TPE/PME pontévêquois.",
-      en: "Coaching 1-to-1 à Pont-Évêque : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, artisans, gérants TPE/PME pontévêquois.",
+      fr: "Coaching 1-to-1 à Pont-Évêque : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, artisans, gérants PME/TPE pontévêquois.",
+      en: "Coaching 1-to-1 à Pont-Évêque : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, viticulteurs, artisans, gérants PME/TPE pontévêquois.",
     },
   },
   faqGeolocalisee: [

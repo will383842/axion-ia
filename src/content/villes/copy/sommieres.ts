@@ -42,8 +42,8 @@ export const SOMMIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Sommières : traçabilité cave automatisée, chatbot tourisme patrimoine multilingue, automatisation réservations événementiel, classification avis visiteurs. Adapté viticulture + tourisme + artisanat.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sommières : sessions dans votre domaine viticole, atelier, commerce ou en visio. Viticulteurs, artisans d'art, commerçants, restaurateurs, gérants TPE/PME sommiérois.",
-      en: "Coaching 1-to-1 à Sommières : sessions dans votre domaine viticole, atelier, commerce ou en visio. Viticulteurs, artisans d'art, commerçants, restaurateurs, gérants TPE/PME sommiérois.",
+      fr: "Coaching 1-to-1 à Sommières : sessions dans votre domaine viticole, atelier, commerce ou en visio. Viticulteurs, artisans d'art, commerçants, restaurateurs, gérants PME/TPE sommiérois.",
+      en: "Coaching 1-to-1 à Sommières : sessions dans votre domaine viticole, atelier, commerce ou en visio. Viticulteurs, artisans d'art, commerçants, restaurateurs, gérants PME/TPE sommiérois.",
     },
   },
   faqGeolocalisee: [

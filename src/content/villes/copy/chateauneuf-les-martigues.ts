@@ -42,8 +42,8 @@ export const CHATEAUNEUF_LES_MARTIGUES_COPY: VilleCopy = {
       en: "Implémentation IA à Châteauneuf-les-Martigues : maintenance prédictive industrielle, optimisation supply chain, contrôle qualité aéronautique, automatisation devis BTP, agents conversationnels SAV. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châteauneuf-les-Martigues : sessions pour dirigeants TPE/PME industrielles, sous-traitants aéronautiques et artisans souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 à Châteauneuf-les-Martigues : sessions pour dirigeants TPE/PME industrielles, sous-traitants aéronautiques et artisans souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 à Châteauneuf-les-Martigues : sessions pour dirigeants PME/TPE industrielles, sous-traitants aéronautiques et artisans souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 à Châteauneuf-les-Martigues : sessions pour dirigeants PME/TPE industrielles, sous-traitants aéronautiques et artisans souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

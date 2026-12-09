@@ -60,7 +60,7 @@ export const SAINT_POL_DE_LEON_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE maraîchères et commerçants de Saint-Pol-de-Léon sur des cas IA pratiques : automatisation devis, agents IA prise de commandes, gestion stocks saisonniers, optimisation planning récoltes. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME de la Ceinture dorée ?",
+      q: "Quels tarifs pour une PME ou TPE de la Ceinture dorée ?",
       a: "L'audit sur place est tarifé selon vos enjeux, accessible aux TPE. Pour les PME agroalimentaires et coopératives, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

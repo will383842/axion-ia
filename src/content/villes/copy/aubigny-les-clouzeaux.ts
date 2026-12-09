@@ -38,12 +38,12 @@ export const AUBIGNY_LES_CLOUZEAUX_COPY: VilleCopy = {
       en: "Interventions IA sur site à Aubigny-Les Clouzeaux : formats adaptés aux PME industrielles, artisans BTP, exploitations agricoles et commerces. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Aubigny-Les Clouzeaux : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs. Adapté TPE/PME agglo yonnaise.",
-      en: "Implémentation IA à Aubigny-Les Clouzeaux : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs. Adapté TPE/PME agglo yonnaise.",
+      fr: "Implémentation IA à Aubigny-Les Clouzeaux : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs. Adapté PME/TPE agglo yonnaise.",
+      en: "Implémentation IA à Aubigny-Les Clouzeaux : automatisation PME industrielles, gestion chantiers BTP, optimisation exploitation agricole, outils prédictifs. Adapté PME/TPE agglo yonnaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aubigny-Les Clouzeaux : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
-      en: "Coaching 1-to-1 à Aubigny-Les Clouzeaux : sessions dans vos locaux ou en visio. Dirigeants TPE/PME industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
+      fr: "Coaching 1-to-1 à Aubigny-Les Clouzeaux : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
+      en: "Coaching 1-to-1 à Aubigny-Les Clouzeaux : sessions dans vos locaux ou en visio. Dirigeants PME/TPE industrie, artisanat, agriculture et commerce agglo La Roche-sur-Yon.",
     },
   },
   faqGeolocalisee: [

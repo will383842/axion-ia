@@ -34,8 +34,8 @@ export const LE_CANNET_DES_MAURES_COPY: VilleCopy = {
       en: "Audit IA au Cannet-des-Maures : diagnostic adapté aux TPE artisans, PME viticoles, services logistiques, professions libérales et commerces du Centre-Var. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site au Cannet-des-Maures : ateliers pour équipes TPE/PME, vignerons, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site au Cannet-des-Maures : ateliers pour équipes TPE/PME, vignerons, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site au Cannet-des-Maures : ateliers pour équipes PME/TPE, vignerons, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site au Cannet-des-Maures : ateliers pour équipes PME/TPE, vignerons, logisticiens, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA au Cannet-des-Maures : automatisation gestion vignobles AOP, optimisation logistique et tournées, devis BTP artisans, content marketing local, agents conversationnels SAV. RGPD strict.",

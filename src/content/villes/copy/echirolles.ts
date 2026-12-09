@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ECHIROLLES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Échirolles, deuxième commune de la métropole grenobloise avec 37 491 habitants, située en Isère. Notre cabinet intervient sur site dans les zones d'activités ZA des Essarts, Sud Galaxie et autour des centres Grand'Place et Espace Comboire pour automatiser les processus des commerces, PME industrielles et acteurs de la santé locaux.",
+    "Axion-IA accompagne les PME et TPE d'Échirolles, deuxième commune de la métropole grenobloise avec 37 491 habitants, située en Isère. Notre cabinet intervient sur site dans les zones d'activités ZA des Essarts, Sud Galaxie et autour des centres Grand'Place et Espace Comboire pour automatiser les processus des commerces, PME industrielles et acteurs de la santé locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Échirolles, deuxième commune de la métropole grenobloise avec 37 491 habitants, située en Isère. Notre cabinet intervient sur site dans les zones d'activités ZA des Essarts, Sud Galaxie et autour des centres Grand'Place et Espace Comboire pour automatiser les processus des commerces, PME industrielles et acteurs de la santé locaux.",
+    "Axion-IA accompagne les PME et TPE d'Échirolles, deuxième commune de la métropole grenobloise avec 37 491 habitants, située en Isère. Notre cabinet intervient sur site dans les zones d'activités ZA des Essarts, Sud Galaxie et autour des centres Grand'Place et Espace Comboire pour automatiser les processus des commerces, PME industrielles et acteurs de la santé locaux.",
   directAnswerFr:
-    "Axion-IA se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
+    "Axion-IA se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des PME et TPE locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
   directAnswerEn:
-    "Axion-IA se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des TPE et PME locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
+    "Axion-IA se déplace à Échirolles (Isère, 37 491 habitants) pour auditer et automatiser les processus des PME et TPE locales. La commune accueille un héritage industriel actif avec des employeurs comme Caterpillar et Bull (Atos), ainsi qu'un pôle santé structuré autour de l'Hôpital Sud (340 lits) et de la Clinique des Cèdres (200 lits). Nos interventions intègrent la conformité RGPD et reposent sur du code source sur-mesure, jamais sur des outils no-code.",
   seoHook: "TPE & PME · IA opérationnelle",
   ecosystemFr:
     "Le tissu économique d'Échirolles combine industrie historique (héritage viscose depuis les années 1920), commerce de détail concentré sur Grand'Place et Espace Comboire, services de santé (Hôpital Sud, Clinique des Cèdres) et PME tertiaires installées dans la ZA des Essarts et Sud Galaxie. La commune profite de la dynamique de la métropole grenobloise et de la proximité immédiate des activités technologiques grenobloises.",
@@ -31,20 +31,20 @@ export const ECHIROLLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h sur site à Échirolles pour les TPE et PME industrielles, commerces et structures de santé : cartographie des processus et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
-      en: "Audit sur place 4h sur site à Échirolles pour les TPE et PME industrielles, commerces et structures de santé : cartographie des processus et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
+      fr: "Audit sur place 4h sur site à Échirolles pour les PME et TPE industrielles, commerces et structures de santé : cartographie des processus et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h sur site à Échirolles pour les PME et TPE industrielles, commerces et structures de santé : cartographie des processus et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Échirolles pour automatiser commandes, planning, reporting et qualité dans les ZA des Essarts et Sud Galaxie, dès {{price:intervention-4h|flat}}.",
       en: "Interventions ponctuelles à Échirolles pour automatiser commandes, planning, reporting et qualité dans les ZA des Essarts et Sud Galaxie, dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA en code source à Échirolles (ERP industriel, GMAO, gestion patient, intégration SI) pour TPE et PME, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
-      en: "Implémentation IA en code source à Échirolles (ERP industriel, GMAO, gestion patient, intégration SI) pour TPE et PME, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
+      fr: "Implémentation IA en code source à Échirolles (ERP industriel, GMAO, gestion patient, intégration SI) pour PME et TPE, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
+      en: "Implémentation IA en code source à Échirolles (ERP industriel, GMAO, gestion patient, intégration SI) pour PME et TPE, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Échirolles pour dirigeants de TPE et PME industrielles ou de service : cadrage stratégie IA et choix des cas d'usage prioritaires, à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Échirolles pour dirigeants de TPE et PME industrielles ou de service : cadrage stratégie IA et choix des cas d'usage prioritaires, à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Échirolles pour dirigeants de PME et TPE industrielles ou de service : cadrage stratégie IA et choix des cas d'usage prioritaires, à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Échirolles pour dirigeants de PME et TPE industrielles ou de service : cadrage stratégie IA et choix des cas d'usage prioritaires, à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -81,7 +81,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Tests d'acceptation sur site à Échirolles, mise en production, mesure des performances (Web Vitals), puis remise du code et de la documentation. Vos équipes restent autonomes : aucun verrou Axion-IA, le projet est repris en interne ou par tout intégrateur grenoblois.",
+              "Tests d'acceptation sur site à Échirolles, mise en production, mesure des performances (Web Vitals), puis remise du code et de la documentation. Vos équipes restent autonomes : aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -121,7 +121,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevez-vous un devis pour un projet à Échirolles ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Le kick-off se tient ensuite sur site à Échirolles, dans vos locaux de la ZA des Essarts, de Sud Galaxie ou ailleurs sur la commune.",
+            a: "Le devis est remis selon la complexité du projet, après un premier échange de cadrage. Le kick-off se tient ensuite sur site à Échirolles, dans vos locaux de la ZA des Essarts, de Sud Galaxie ou ailleurs sur la commune.",
           },
           {
             q: "Pouvez-vous gérer les contraintes RGPD d'un projet santé comme à la Clinique des Cèdres ?",
@@ -133,7 +133,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel : périmètre et livrables fixés au devis, remis à partir de 24 à 48 h selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout intégrateur de la métropole grenobloise. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
+          "Engagement contractuel : périmètre et livrables fixés au devis, remis selon la complexité. Sites et plateformes développés en code source, hébergés dans l'UE et conformes RGPD par défaut. Aucun verrou éditeur : le code. Performances Web Vitals suivies à la livraison. Kick-off et recette toujours en présentiel sur site à Échirolles.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Échirolles, the 2nd employment basin of Isère and 2nd city of its metropolitan area. The town is distinctive: it hosts one of Bull/Atos's main R&D sites dedicated to high-performance computing (HPC), a rare retail density (Espace Comboire with ~150 stores, Grand'Place with ~80 shops), heavy industry (Caterpillar) and a private health hub (Clinique des Cèdres). We build IA-native platforms in source code — RAG chatbots, semantic search, conversational agents, multi-CMS e-commerce, UX/UI and mobile — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -207,7 +207,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
           {
             q: "How fast do you provide a quote for a project in Échirolles?",
-            a: "The quote is provided from 24 to 48 hours depending on project complexity, after an initial framing exchange. The kick-off then takes place on site in Échirolles, at your offices in the ZA des Essarts, Sud Galaxie or elsewhere in the town.",
+            a: "The quote is provided based on project complexity, after an initial framing exchange. The kick-off then takes place on site in Échirolles, at your offices in the ZA des Essarts, Sud Galaxie or elsewhere in the town.",
           },
           {
             q: "Can you handle the GDPR constraints of a health project like the Clinique des Cèdres?",
@@ -219,7 +219,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Contractual commitment: scope and deliverables fixed in the quote, provided from 24 to 48 hours depending on complexity. Sites and platforms built in source code, hosted in the EU and GDPR-compliant by default. No vendor lock-in: the code, data and documentation belong to you and are taken over in-house or by any metro-area integrator. Web Vitals performance tracked at delivery. Kick-off and acceptance always in person on site in Échirolles.",
+          "Contractual commitment: scope and deliverables fixed in the quote, provided based on complexity. Sites and platforms built in source code, hosted in the EU and GDPR-compliant by default. No vendor lock-in: the code, data and documentation belong to you and are taken over in-house or by any metro-area integrator. Web Vitals performance tracked at delivery. Kick-off and acceptance always in person on site in Échirolles.",
       },
     },
   },
@@ -231,7 +231,7 @@ export const ECHIROLLES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA intervient-il à Échirolles ?",
-      a: "Nous intervenons sur site à Échirolles sous 5 jours ouvrés après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé sous 48 h.",
+      a: "Nous intervenons sur site à Échirolles dans un délai précisé au devis après signature du devis. Pour les demandes urgentes, un cadrage en visioconférence est proposé dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA intervient-il dans les communes proches d'Échirolles ?",
@@ -243,11 +243,11 @@ export const ECHIROLLES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs Axion-IA accompagne-t-il à Échirolles ?",
-      a: "Nous accompagnons les TPE et PME de l'industrie mécanique, du commerce de détail (Grand'Place, Espace Comboire), des services de santé (Hôpital Sud, Clinique des Cèdres), du BTP et des services aux entreprises.",
+      a: "Nous accompagnons les PME et TPE de l'industrie mécanique, du commerce de détail (Grand'Place, Espace Comboire), des services de santé (Hôpital Sud, Clinique des Cèdres), du BTP et des services aux entreprises.",
     },
     {
       q: "Proposez-vous des formations IA sur site à Échirolles ?",
-      a: "Oui, nous animons des ateliers en présentiel à Échirolles (demi-journée ou journée complète) pour les équipes des TPE et PME, ainsi que des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, nous animons des ateliers en présentiel à Échirolles (demi-journée ou journée complète) pour les équipes des PME et TPE, ainsi que des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

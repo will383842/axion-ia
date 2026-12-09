@@ -42,8 +42,8 @@ export const FONTAINES_SUR_SAONE_COPY: VilleCopy = {
       en: "Implémentation IA à Fontaines-sur-Saône : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fontaines-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME fontainois.",
-      en: "Coaching 1-to-1 à Fontaines-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME fontainois.",
+      fr: "Coaching 1-to-1 à Fontaines-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE fontainois.",
+      en: "Coaching 1-to-1 à Fontaines-sur-Saône : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE fontainois.",
     },
   },
   faqGeolocalisee: [

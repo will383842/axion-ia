@@ -42,8 +42,8 @@ export const SAINT_JAMES_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-James : automatisation traçabilité élevage, prédiction rendements agricoles, agents IA accueil tourisme mémoriel, gestion stocks commerce, CRM artisans bocage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-James : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, éleveurs, agriculteurs, artisans, commerçants et indépendants du bocage sud-manchois.",
-      en: "Coaching 1-to-1 à Saint-James : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, éleveurs, agriculteurs, artisans, commerçants et indépendants du bocage sud-manchois.",
+      fr: "Coaching 1-to-1 à Saint-James : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, éleveurs, agriculteurs, artisans, commerçants et indépendants du bocage sud-manchois.",
+      en: "Coaching 1-to-1 à Saint-James : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, éleveurs, agriculteurs, artisans, commerçants et indépendants du bocage sud-manchois.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Roquevaire : automatisation devis bâtiment, gestion planning chantiers, CRM intelligent, agents conversationnels commerce, marketing local. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roquevaire : sessions pour dirigeants TPE/PME, artisans et professions libérales de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Roquevaire : sessions pour dirigeants TPE/PME, artisans et professions libérales de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Roquevaire : sessions pour dirigeants PME/TPE, artisans et professions libérales de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Roquevaire : sessions pour dirigeants PME/TPE, artisans et professions libérales de la vallée de l'Huveaune souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const ROQUEVAIRE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Roquevaire ?",
-      a: "Nos consultants interviennent sur site à Roquevaire sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Roquevaire dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

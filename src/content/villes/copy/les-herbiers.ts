@@ -38,12 +38,12 @@ export const LES_HERBIERS_COPY: VilleCopy = {
       en: "Interventions IA sur site aux Herbiers : formats adaptés aux usines mécaniques, ateliers agroalimentaires, TPE artisanales et acteurs tourisme Puy du Fou. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA aux Herbiers : maintenance prédictive industrie, contrôle qualité vision, automatisation production agroalimentaire, gestion flux touristiques. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA aux Herbiers : maintenance prédictive industrie, contrôle qualité vision, automatisation production agroalimentaire, gestion flux touristiques. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA aux Herbiers : maintenance prédictive industrie, contrôle qualité vision, automatisation production agroalimentaire, gestion flux touristiques. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA aux Herbiers : maintenance prédictive industrie, contrôle qualité vision, automatisation production agroalimentaire, gestion flux touristiques. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Herbiers : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants TPE/PME mécanique, agroalimentaire, plasturgie, tourisme bocage vendéen.",
-      en: "Coaching 1-to-1 aux Herbiers : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants TPE/PME mécanique, agroalimentaire, plasturgie, tourisme bocage vendéen.",
+      fr: "Coaching 1-to-1 aux Herbiers : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants PME/TPE mécanique, agroalimentaire, plasturgie, tourisme bocage vendéen.",
+      en: "Coaching 1-to-1 aux Herbiers : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants PME/TPE mécanique, agroalimentaire, plasturgie, tourisme bocage vendéen.",
     },
   },
   faqGeolocalisee: [

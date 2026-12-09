@@ -42,8 +42,8 @@ export const BOURG_LES_VALENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Bourg-lès-Valence : prédiction maintenance industrielle, classification photos cultures/produits, automatisation devis BTP, agents conversationnels. Valence Romans Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bourg-lès-Valence : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME bourcains.",
-      en: "Coaching 1-to-1 à Bourg-lès-Valence : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME bourcains.",
+      fr: "Coaching 1-to-1 à Bourg-lès-Valence : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE bourcains.",
+      en: "Coaching 1-to-1 à Bourg-lès-Valence : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE bourcains.",
     },
   },
   faqGeolocalisee: [

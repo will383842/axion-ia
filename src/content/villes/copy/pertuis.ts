@@ -34,8 +34,8 @@ export const PERTUIS_COPY: VilleCopy = {
       en: "Audit IA à Pertuis : diagnostic adapté aux TPE artisans, PME maraîchères et arboricoles, services aux entreprises et commerces du Sud Luberon. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Pertuis : ateliers pour équipes TPE/PME, maraîchers, arboriculteurs, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Pertuis : ateliers pour équipes TPE/PME, maraîchers, arboriculteurs, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Pertuis : ateliers pour équipes PME/TPE, maraîchers, arboriculteurs, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Pertuis : ateliers pour équipes PME/TPE, maraîchers, arboriculteurs, artisans et professions libérales. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Pertuis : automatisation gestion exploitations agricoles, prévisions récoltes, traçabilité circuits courts, devis BTP artisans, content marketing producteurs, agents conversationnels SAV, optimisation comptabilité TPE. RGPD strict.",

@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LA_ROQUETTE_SUR_SIAGNE_COPY: VilleCopy = {
   pitchFr:
-    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
+    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu PME/TPE artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
   pitchEn:
-    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu TPE/PME artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
+    "La Roquette-sur-Siagne (06), dans la vallée de la Siagne entre Cannes et Grasse, est une commune résidentielle et artisanale de l'arrière-pays cannois. Tissu PME/TPE artisanat BTP, commerces de proximité, services aux entreprises, professions libérales et petite industrie. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Roquette-sur-Siagne (06). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants, professions libérales, PME services et petites industries de l'arrière-pays cannois.",
   directAnswerEn:
@@ -38,8 +38,8 @@ export const LA_ROQUETTE_SUR_SIAGNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Roquette-sur-Siagne : formats adaptés à l'atelier artisan, PME zone artisanale ou cabinet libéral. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à La Roquette-sur-Siagne : automatisation devis BTP, gestion production artisanale, agents conversationnels client, CRM augmenté, classification documents. Adapté aux TPE/PME arrière-pays cannois.",
-      en: "Implémentation IA à La Roquette-sur-Siagne : automatisation devis BTP, gestion production artisanale, agents conversationnels client, CRM augmenté, classification documents. Adapté aux TPE/PME arrière-pays cannois.",
+      fr: "Implémentation IA à La Roquette-sur-Siagne : automatisation devis BTP, gestion production artisanale, agents conversationnels client, CRM augmenté, classification documents. Adapté aux PME/TPE arrière-pays cannois.",
+      en: "Implémentation IA à La Roquette-sur-Siagne : automatisation devis BTP, gestion production artisanale, agents conversationnels client, CRM augmenté, classification documents. Adapté aux PME/TPE arrière-pays cannois.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Roquette-sur-Siagne : sessions dans votre atelier, zone artisanale, commerce ou en visio. Artisans BTP, gérants PME et professions libérales souhaitant maîtriser l'IA.",

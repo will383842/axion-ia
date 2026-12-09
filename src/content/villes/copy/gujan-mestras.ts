@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GUJAN_MESTRAS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Gujan-Mestras, capitale ostréicole du bassin d'Arcachon avec ses sept ports, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances, réservations et gestion de stock, au service des ostréiculteurs, hébergeurs touristiques et commerçants locaux.",
+    "Axion-IA accompagne les PME et TPE de Gujan-Mestras, capitale ostréicole du bassin d'Arcachon avec ses sept ports, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances, réservations et gestion de stock, au service des ostréiculteurs, hébergeurs touristiques et commerçants locaux.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Gujan-Mestras, capitale ostréicole du bassin d'Arcachon avec ses sept ports, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances, réservations et gestion de stock, au service des ostréiculteurs, hébergeurs touristiques et commerçants locaux.",
+    "Axion-IA accompagne les PME et TPE de Gujan-Mestras, capitale ostréicole du bassin d'Arcachon avec ses sept ports, dans l'adoption concrète de l'intelligence artificielle. Cabinet d'experts IA seniors, nous nous déplaçons sur site pour automatiser devis, relances, réservations et gestion de stock, au service des ostréiculteurs, hébergeurs touristiques et commerçants locaux.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Gujan-Mestras à intégrer l'intelligence artificielle dans leurs opérations quotidiennes. Sur ce territoire marqué par l'ostréiculture du bassin d'Arcachon, le tourisme balnéaire et le commerce de proximité, nous intervenons directement sur site pour auditer vos processus, automatiser vos tâches répétitives et déployer des outils mesurables. Tarifs publics, sans jargon, avec un démarrage rapide. Les PME complètent ce socle, les ETI restent marginales sur ce bassin de petites structures.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de Gujan-Mestras à intégrer l'intelligence artificielle dans leurs opérations quotidiennes. Sur ce territoire marqué par l'ostréiculture du bassin d'Arcachon, le tourisme balnéaire et le commerce de proximité, nous intervenons directement sur site pour auditer vos processus, automatiser vos tâches répétitives et déployer des outils mesurables. Tarifs publics, sans jargon, avec un démarrage rapide. Les PME complètent ce socle, les ETI restent marginales sur ce bassin de petites structures.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les TPE et PME de Gujan-Mestras à intégrer l'intelligence artificielle dans leurs opérations quotidiennes. Sur ce territoire marqué par l'ostréiculture du bassin d'Arcachon, le tourisme balnéaire et le commerce de proximité, nous intervenons directement sur site pour auditer vos processus, automatiser vos tâches répétitives et déployer des outils mesurables. Tarifs publics, sans jargon, avec un démarrage rapide. Les PME complètent ce socle, les ETI restent marginales sur ce bassin de petites structures.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui aide les PME et TPE de Gujan-Mestras à intégrer l'intelligence artificielle dans leurs opérations quotidiennes. Sur ce territoire marqué par l'ostréiculture du bassin d'Arcachon, le tourisme balnéaire et le commerce de proximité, nous intervenons directement sur site pour auditer vos processus, automatiser vos tâches répétitives et déployer des outils mesurables. Tarifs publics, sans jargon, avec un démarrage rapide. Les PME complètent ce socle, les ETI restent marginales sur ce bassin de petites structures.",
   seoHook: "ostréiculture & tourisme balnéaire",
   ecosystemFr:
     "Gujan-Mestras vit au rythme de l'ostréiculture du bassin d'Arcachon : ses sept ports ostréicoles, parmi les plus importants de France, structurent une filière conchylicole de TPE familiales doublée d'une forte activité touristique et de loisirs. Le commerce de détail, la restauration de produits de la mer, l'hébergement saisonnier et les activités nautiques composent un tissu de petites entreprises où l'IA fait gagner du temps sur la prise de commande, la traçabilité, la relation client et la gestion saisonnière. Axion-IA cible en priorité ces TPE, puis les PME du tourisme et de l'agroalimentaire local.",
@@ -42,8 +42,8 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
       en: "Implémenter des solutions IA durables pour les PME touristiques et agroalimentaires de Gujan-Mestras : gestion des stocks, suivi client, reporting saisonnier.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de Gujan-Mestras pour piloter sereinement leur transition vers l'IA, à leur rythme.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de Gujan-Mestras pour piloter sereinement leur transition vers l'IA, à leur rythme.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de Gujan-Mestras pour piloter sereinement leur transition vers l'IA, à leur rythme.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de Gujan-Mestras pour piloter sereinement leur transition vers l'IA, à leur rythme.",
     },
     sitesWeb: {
       fr: "Concevoir des sites web augmentés par l'IA pour les ostréiculteurs et hébergeurs de Gujan-Mestras : vente en ligne, réservation directe, assistant client multilingue.",
@@ -53,7 +53,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis à partir de 24-48 h selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native. Devis selon la complexité, hébergement UE conforme RGPD et AI Act. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Filière ostréicole structurée autour des sept ports (Larros, La Hume, Le Canal, Meyran, Gujan, La Mole, Le Rocher) et de la Maison de l'Huître au port de Larros : on construit des boutiques de vente directe en WooCommerce ou Shopify avec calendrier de retrait au port, expédition de bourriches, traçabilité des lots affichée au client et recherche sémantique sur les calibres et les crus du bassin.",
           "Économie touristique saisonnière et balnéaire au bord du bassin d'Arcachon, avec des sites d'attraction comme Aqualand et le parc des expositions de la Côte d'Argent : nos chatbots RAG et agents conversationnels sont multilingues par défaut, calibrés pour les hébergeurs, les loueurs de cabanes tchanquées et la restauration de produits de la mer qui doivent absorber le pic estival sans étoffer leur back-office.",
@@ -64,7 +64,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Cadrage à Gujan-Mestras",
             detail:
-              "Atelier sur site — un port ostréicole comme Larros, le centre-ville, un établissement du front de mer ou un local du parc Actipole : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — un port ostréicole comme Larros, le centre-ville, un établissement du front de mer ou un local du parc Actipole : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique au bord du bassin d'Arcachon ou en pic de ventes d'huîtres de fin d'année. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le projet reste transférable à tout moment à un prestataire local en Gironde ou en Nouvelle-Aquitaine, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique au bord du bassin d'Arcachon ou en pic de ventes d'huîtres de fin d'année. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Le projet reste transférable à tout moment à un prestataire local en Gironde ou en Nouvelle-Aquitaine.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native, sans verrou propriétaire ni abonnement imposé. Devis à partir de 24-48 h selon la complexité, hébergement UE conforme RGPD et AI Act, code et données à vous. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
+        hero: "Axion-IA conçoit et augmente à Gujan-Mestras des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, vente directe d'huîtres et de produits de la mer, réservation en ligne, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale ostréicole du bassin d'Arcachon et ses sept ports, où le tissu mêle TPE familiales conchylicoles, hébergeurs touristiques, commerçants du front de mer et entreprises du parc d'activités Actipole et de la ZAE de Nay. On greffe l'IA sur l'existant ou on construit en IA-native. Devis selon la complexité, hébergement UE conforme RGPD et AI Act. Kick-off en présentiel à Gujan-Mestras, près du port de Larros ou de la Maison de l'Huître, puis itérations à distance avec démos hebdomadaires.",
         whyHere: [
           "Filière ostréicole structurée autour des sept ports (Larros, La Hume, Le Canal, Meyran, Gujan, La Mole, Le Rocher) et de la Maison de l'Huître au port de Larros : on construit des boutiques de vente directe en WooCommerce ou Shopify avec calendrier de retrait au port, expédition de bourriches, traçabilité des lots affichée au client et recherche sémantique sur les calibres et les crus du bassin.",
           "Économie touristique saisonnière et balnéaire au bord du bassin d'Arcachon, avec des sites d'attraction comme Aqualand et le parc des expositions de la Côte d'Argent : nos chatbots RAG et agents conversationnels sont multilingues par défaut, calibrés pour les hébergeurs, les loueurs de cabanes tchanquées et la restauration de produits de la mer qui doivent absorber le pic estival sans étoffer leur back-office.",
@@ -150,7 +150,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Cadrage à Gujan-Mestras",
             detail:
-              "Atelier sur site — un port ostréicole comme Larros, le centre-ville, un établissement du front de mer ou un local du parc Actipole : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — un port ostréicole comme Larros, le centre-ville, un établissement du front de mer ou un local du parc Actipole : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation comprises. Vos équipes pilotent l'outil en autonomie depuis Gujan-Mestras, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique au bord du bassin d'Arcachon ou en pic de ventes d'huîtres de fin d'année. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Le projet reste transférable à tout moment à un prestataire local en Gironde ou en Nouvelle-Aquitaine, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique au bord du bassin d'Arcachon ou en pic de ventes d'huîtres de fin d'année. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Le projet reste transférable à tout moment à un prestataire local en Gironde ou en Nouvelle-Aquitaine.",
       },
     },
   },

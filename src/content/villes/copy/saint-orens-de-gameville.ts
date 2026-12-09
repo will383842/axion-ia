@@ -42,8 +42,8 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Orens : automatisation gestion clients, classification documentaire, agents conversationnels, optimisation planning pour PME de l'est Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Orens-de-Gameville : sessions dirigeants TPE et PME de l'est toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Saint-Orens-de-Gameville : sessions dirigeants TPE et PME de l'est toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Saint-Orens-de-Gameville : sessions dirigeants PME et TPE de l'est toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Saint-Orens-de-Gameville : sessions dirigeants PME et TPE de l'est toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const SAINT_ORENS_DE_GAMEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA individuel à Saint-Orens ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Saint-Orens. Format flexible : dans vos locaux, en visio. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Saint-Orens. Format flexible : dans vos locaux, en visio. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

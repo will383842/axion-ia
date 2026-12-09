@@ -42,8 +42,8 @@ export const VERNEUIL_D_AVRE_ET_D_ITON_COPY: VilleCopy = {
       en: "Implémentation IA à Verneuil d'Avre et d'Iton : agriculture de précision Perche, traçabilité élevage, catalogage patrimoine, automatisation comptabilité. Commune nouvelle sud Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Verneuil d'Avre et d'Iton : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants TPE/PME agriculture, élevage, artisans, commerçants Perche-Ouche.",
-      en: "Coaching 1-to-1 à Verneuil d'Avre et d'Iton : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants TPE/PME agriculture, élevage, artisans, commerçants Perche-Ouche.",
+      fr: "Coaching 1-to-1 à Verneuil d'Avre et d'Iton : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants PME/TPE agriculture, élevage, artisans, commerçants Perche-Ouche.",
+      en: "Coaching 1-to-1 à Verneuil d'Avre et d'Iton : sessions dans votre exploitation, atelier, boutique ou en visio. Dirigeants PME/TPE agriculture, élevage, artisans, commerçants Perche-Ouche.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
       en: "Implémentation IA à Septèmes-les-Vallons : agents conversationnels B2B, automatisation workflow, CRM intelligent, extraction données. Nord métropole marseillaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Septèmes-les-Vallons : sessions pour dirigeants TPE/PME, artisans et professions libérales du nord de Marseille souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Septèmes-les-Vallons : sessions pour dirigeants TPE/PME, artisans et professions libérales du nord de Marseille souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Septèmes-les-Vallons : sessions pour dirigeants PME/TPE, artisans et professions libérales du nord de Marseille souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Septèmes-les-Vallons : sessions pour dirigeants PME/TPE, artisans et professions libérales du nord de Marseille souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const SEPTEMES_LES_VALLONS_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission IA à Septèmes-les-Vallons ?",
-      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons sous 5 jours ouvrés. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Nos consultants interviennent sur site à Septèmes-les-Vallons dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

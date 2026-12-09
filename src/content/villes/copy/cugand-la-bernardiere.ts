@@ -38,12 +38,12 @@ export const CUGAND_LA_BERNARDIERE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Cugand-la-Bernardière : formats adaptés aux domaines viticoles, artisans, PME et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Cugand-la-Bernardière : gestion parcellaire viticole, automatisation cave et vente, outils prédictifs PME, marketing œnotourisme. Adapté TPE/PME vignoble nantais.",
-      en: "Implémentation IA à Cugand-la-Bernardière : gestion parcellaire viticole, automatisation cave et vente, outils prédictifs PME, marketing œnotourisme. Adapté TPE/PME vignoble nantais.",
+      fr: "Implémentation IA à Cugand-la-Bernardière : gestion parcellaire viticole, automatisation cave et vente, outils prédictifs PME, marketing œnotourisme. Adapté PME/TPE vignoble nantais.",
+      en: "Implémentation IA à Cugand-la-Bernardière : gestion parcellaire viticole, automatisation cave et vente, outils prédictifs PME, marketing œnotourisme. Adapté PME/TPE vignoble nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Cugand-la-Bernardière : sessions dans votre domaine viticole, atelier ou en visio. Dirigeants TPE/PME viticulture, artisanat, commerce bocage vendéen.",
-      en: "Coaching 1-to-1 à Cugand-la-Bernardière : sessions dans votre domaine viticole, atelier ou en visio. Dirigeants TPE/PME viticulture, artisanat, commerce bocage vendéen.",
+      fr: "Coaching 1-to-1 à Cugand-la-Bernardière : sessions dans votre domaine viticole, atelier ou en visio. Dirigeants PME/TPE viticulture, artisanat, commerce bocage vendéen.",
+      en: "Coaching 1-to-1 à Cugand-la-Bernardière : sessions dans votre domaine viticole, atelier ou en visio. Dirigeants PME/TPE viticulture, artisanat, commerce bocage vendéen.",
     },
   },
   faqGeolocalisee: [
@@ -56,7 +56,7 @@ export const CUGAND_LA_BERNARDIERE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les viticulteurs muscadet : gestion parcellaire prédictive, optimisation vendanges, automatisation cave et stocks, marketing œnotourisme, vente directe digitalisée.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de Cugand-la-Bernardière ?",
+      q: "Quels services IA pour les PME et TPE de Cugand-la-Bernardière ?",
       a: "Audit sur place {{price:audit-flash|flat}}, interventions sur site, coaching 1-to-1, implémentation IA. Nous adaptons chaque mission aux artisans, viticulteurs, PME et commerçants de la commune nouvelle.",
     },
     {

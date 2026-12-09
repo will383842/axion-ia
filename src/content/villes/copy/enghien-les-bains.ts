@@ -9,9 +9,9 @@ export const ENGHIEN_LES_BAINS_COPY: VilleCopy = {
   pitchEn:
     "Enghien-les-Bains (95), unique station thermale d'Île-de-France, est connue pour son casino, son lac et ses établissements de bien-être. Tissu de TPE commerçantes, PME hôtellerie-restauration, professions libérales, prestataires événementiels et services de santé. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons PME et TPE : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons TPE et PME : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Enghien-les-Bains (95). Nous accompagnons PME et TPE : hôteliers et restaurateurs, commerçants du centre-ville, professions libérales, prestataires événementiels et établissements de bien-être de la station thermale. Audit sur place sur mesure.",
   seoHook: "station thermale",
   ecosystemFr:
     "Enghien-les-Bains est la seule station thermale d'Île-de-France, structurée autour du lac, du casino Barrière et des thermes. Économie tertiaire orientée tourisme, hôtellerie-restauration, bien-être, événementiel et commerce de centre-ville. TPE artisanales, PME de services et professions libérales. Proximité Paris Nord (15 min Gare du Nord).",
@@ -42,8 +42,8 @@ export const ENGHIEN_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Enghien-les-Bains : automatisation réservations hôtelières, gestion flux clients thermes, CRM restauration, agents conversationnels, outils IA événementiel et bien-être.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Enghien-les-Bains : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie, restauration, bien-être, professions libérales et prestataires événementiels du Val-d'Oise sud.",
-      en: "Coaching 1-to-1 à Enghien-les-Bains : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie, restauration, bien-être, professions libérales et prestataires événementiels du Val-d'Oise sud.",
+      fr: "Coaching 1-to-1 à Enghien-les-Bains : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie, restauration, bien-être, professions libérales et prestataires événementiels du Val-d'Oise sud.",
+      en: "Coaching 1-to-1 à Enghien-les-Bains : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie, restauration, bien-être, professions libérales et prestataires événementiels du Val-d'Oise sud.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const ENGHIEN_LES_BAINS_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les hôteliers et restaurateurs d'Enghien-les-Bains ?",
-      a: "Oui, nous accompagnons les TPE et PME de l'hôtellerie-restauration d'Enghien-les-Bains : automatisation réservations, gestion avis clients par IA, yield management, chatbots accueil, optimisation plannings et stocks cuisine.",
+      a: "Oui, nous accompagnons les PME et TPE de l'hôtellerie-restauration d'Enghien-les-Bains : automatisation réservations, gestion avis clients par IA, yield management, chatbots accueil, optimisation plannings et stocks cuisine.",
     },
     {
       q: "Quel est le prix d'un audit IA à Enghien-les-Bains ?",

@@ -14,9 +14,9 @@ export const GIBERVILLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Giberville (14). Nous accompagnons tous types d'activités : TPE artisans BTP, PME industrie et logistique zone Colombelles-Mondeville, commerces, professionnels de santé, indépendants et services aux entreprises de Caen la Mer.",
   seoHook: "industrie logistique & artisanat second",
   ecosystemFr:
-    "Giberville est une commune de l'agglomération Caen la Mer, positionnée à l'est de la métropole caennaise. Proximité immédiate des zones d'activité Colombelles et Mondeville (logistique, industrie, tertiaire). Tissu TPE/PME diversifié, commerces de proximité, professionnels libéraux et de santé.",
+    "Giberville est une commune de l'agglomération Caen la Mer, positionnée à l'est de la métropole caennaise. Proximité immédiate des zones d'activité Colombelles et Mondeville (logistique, industrie, tertiaire). Tissu PME/TPE diversifié, commerces de proximité, professionnels libéraux et de santé.",
   ecosystemEn:
-    "Giberville est une commune de l'agglomération Caen la Mer, positionnée à l'est de la métropole caennaise. Proximité immédiate des zones d'activité Colombelles et Mondeville (logistique, industrie, tertiaire). Tissu TPE/PME diversifié, commerces de proximité, professionnels libéraux et de santé.",
+    "Giberville est une commune de l'agglomération Caen la Mer, positionnée à l'est de la métropole caennaise. Proximité immédiate des zones d'activité Colombelles et Mondeville (logistique, industrie, tertiaire). Tissu PME/TPE diversifié, commerces de proximité, professionnels libéraux et de santé.",
   distancesFr:
     "Caen centre à 10 min. Gare Caen TGV à 15 min. Aéroport Caen-Carpiquet à 25 min. Paris à 2h15 TGV. Zones d'activité Colombelles-Mondeville à 5 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const GIBERVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Giberville : optimisation supply chain zone Colombelles, prédiction maintenance industrielle, automatisation comptabilité cabinet, chatbot commerce. Agglo Caen est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Giberville : sessions dans votre entrepôt, atelier, cabinet ou en visio. Dirigeants TPE/PME industrie, logistique, artisans, commerces agglo Caen est.",
-      en: "Coaching 1-to-1 à Giberville : sessions dans votre entrepôt, atelier, cabinet ou en visio. Dirigeants TPE/PME industrie, logistique, artisans, commerces agglo Caen est.",
+      fr: "Coaching 1-to-1 à Giberville : sessions dans votre entrepôt, atelier, cabinet ou en visio. Dirigeants PME/TPE industrie, logistique, artisans, commerces agglo Caen est.",
+      en: "Coaching 1-to-1 à Giberville : sessions dans votre entrepôt, atelier, cabinet ou en visio. Dirigeants PME/TPE industrie, logistique, artisans, commerces agglo Caen est.",
     },
   },
   faqGeolocalisee: [

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const FORBACH_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Forbach, sous-préfecture de Moselle en Grand Est, dans l'automatisation de leurs processus grâce à du code IA sur mesure. La ville compte 20 493 habitants (2023) et concentre 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — réparties notamment sur le Carrefour de l'Europe et le Technopôle Forbach Sud. Frontalière de Sarrebruck (Allemagne), Forbach s'inscrit dans une agglomération transfrontalière d'environ 1 million d'habitants. Nous intervenons sur site pour auditer et déployer des solutions IA.",
+    "Axion-IA accompagne les PME et TPE de Forbach, sous-préfecture de Moselle en Grand Est, dans l'automatisation de leurs processus grâce à du code IA sur mesure. La ville compte 20 493 habitants (2023) et concentre 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — réparties notamment sur le Carrefour de l'Europe et le Technopôle Forbach Sud. Frontalière de Sarrebruck (Allemagne), Forbach s'inscrit dans une agglomération transfrontalière d'environ 1 million d'habitants. Nous intervenons sur site pour auditer et déployer des solutions IA.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Forbach, sous-préfecture de Moselle en Grand Est, dans l'automatisation de leurs processus grâce à du code IA sur mesure. La ville compte 20 493 habitants (2023) et concentre 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — réparties notamment sur le Carrefour de l'Europe et le Technopôle Forbach Sud. Frontalière de Sarrebruck (Allemagne), Forbach s'inscrit dans une agglomération transfrontalière d'environ 1 million d'habitants. Nous intervenons sur site pour auditer et déployer des solutions IA.",
+    "Axion-IA accompagne les PME et TPE de Forbach, sous-préfecture de Moselle en Grand Est, dans l'automatisation de leurs processus grâce à du code IA sur mesure. La ville compte 20 493 habitants (2023) et concentre 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — réparties notamment sur le Carrefour de l'Europe et le Technopôle Forbach Sud. Frontalière de Sarrebruck (Allemagne), Forbach s'inscrit dans une agglomération transfrontalière d'environ 1 million d'habitants. Nous intervenons sur site pour auditer et déployer des solutions IA.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Forbach (Moselle, Grand Est) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu commercial (434 commerces de détail), industriel (115 unités, dont activité historique liée au charbon et à la sidérurgie) et tertiaire local. Le contexte transfrontalier avec Sarrebruck implique souvent des besoins multilingues FR/DE que nos solutions peuvent prendre en charge. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Forbach (Moselle, Grand Est) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu commercial (434 commerces de détail), industriel (115 unités, dont activité historique liée au charbon et à la sidérurgie) et tertiaire local. Le contexte transfrontalier avec Sarrebruck implique souvent des besoins multilingues FR/DE que nos solutions peuvent prendre en charge. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Forbach (Moselle, Grand Est) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu commercial (434 commerces de détail), industriel (115 unités, dont activité historique liée au charbon et à la sidérurgie) et tertiaire local. Le contexte transfrontalier avec Sarrebruck implique souvent des besoins multilingues FR/DE que nos solutions peuvent prendre en charge. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Forbach (Moselle, Grand Est) pour réaliser audits, interventions et accompagnements sur site. Nous développons du code IA sur mesure — pas de no-code — adapté au tissu commercial (434 commerces de détail), industriel (115 unités, dont activité historique liée au charbon et à la sidérurgie) et tertiaire local. Le contexte transfrontalier avec Sarrebruck implique souvent des besoins multilingues FR/DE que nos solutions peuvent prendre en charge. Tarifs publics : Audit sur place {{price:audit-flash|flat}}, Intervention {{price:intervention-4h|flat}}.",
   seoHook: "commerce frontalier & industrie",
   ecosystemFr:
     "Forbach concentre 818 entreprises actives : 434 commerces de détail, 269 sociétés de services et 115 unités industrielles. Les zones d'activité Carrefour de l'Europe et Technopôle Forbach Sud structurent l'offre foncière. La proximité immédiate de Sarrebruck (Allemagne) place les entreprises forbachoises dans un bassin d'environ 1 million d'habitants, avec des flux commerciaux transfrontaliers quotidiens. Les communes limitrophes incluent Behren-lès-Forbach, Petite-Rosselle, Schœneck, Spicheren, Stiring-Wendel et Etzling.",
@@ -32,8 +32,8 @@ export const FORBACH_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h à Forbach pour TPE et PME de Moselle — diagnostic des processus (gestion commerciale, logistique transfrontalière FR/DE, suivi production industrielle). À partir de {{price:audit-flash|flat}}.",
-      en: "Audit sur place 4h à Forbach pour TPE et PME de Moselle — diagnostic des processus (gestion commerciale, logistique transfrontalière FR/DE, suivi production industrielle). À partir de {{price:audit-flash|flat}}.",
+      fr: "Audit sur place 4h à Forbach pour PME et TPE de Moselle — diagnostic des processus (gestion commerciale, logistique transfrontalière FR/DE, suivi production industrielle). À partir de {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h à Forbach pour PME et TPE de Moselle — diagnostic des processus (gestion commerciale, logistique transfrontalière FR/DE, suivi production industrielle). À partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention en groupe sur site à Forbach pour automatiser un goulot précis (saisie devis, traduction FR/DE devis-factures, relances clients transfrontaliers). Tarif public {{price:intervention-4h|flat}}.",
@@ -51,7 +51,7 @@ export const FORBACH_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Forbach des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane du bassin houiller, frontalière de Sarrebruck, où 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — vivent au rythme d'un bassin transfrontalier d'environ un million d'habitants. La zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) concentre une part des flux commerciaux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Forbach, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Forbach des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane du bassin houiller, frontalière de Sarrebruck, où 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — vivent au rythme d'un bassin transfrontalier d'environ un million d'habitants. La zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) concentre une part des flux commerciaux. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Forbach, itérations à distance.",
         whyHere: [
           "Économie commerciale frontalière : avec 434 commerces de détail et la zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) qui draine des flux quotidiens depuis la Sarre, un site vitrine ou une boutique e-commerce bilingue FR/DE capte la clientèle allemande aussi bien que mosellane — devis, panier, fiches produits et recherche sémantique dans les deux langues nativement.",
           "Tissu industriel hérité du charbon et de la sidérurgie (115 unités, Technopôle Forbach Sud) : sur ce passé du bassin houiller mosellan, on greffe l'IA sur l'existant — portail de suivi de production mobile-first, recherche sémantique sur la documentation technique, agents de saisie — sans refonte coûteuse de votre SI, avec un code livré et transférable.",
@@ -62,7 +62,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Cadrage à Forbach",
             detail:
-              "Atelier sur site, au centre-ville, dans la zone du Carrefour de l'Europe à Marienau ou au Technopôle Forbach Sud : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux transfrontaliers. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au centre-ville, dans la zone du Carrefour de l'Europe à Marienau ou au Technopôle Forbach Sud : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux transfrontaliers. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const FORBACH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre votre activité commerciale au Carrefour de l'Europe ni vos échanges transfrontaliers avec Sarrebruck. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison, en FR et DE. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in propriétaire, transférable à tout prestataire numérique du Grand Est ou repris en interne par vos équipes mosellanes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre votre activité commerciale au Carrefour de l'Europe ni vos échanges transfrontaliers avec Sarrebruck. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison, en FR et DE. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Forbach des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane du bassin houiller, frontalière de Sarrebruck, où 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — vivent au rythme d'un bassin transfrontalier d'environ un million d'habitants. La zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) concentre une part des flux commerciaux. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Forbach, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Forbach des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG bilingue FR/DE ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture mosellane du bassin houiller, frontalière de Sarrebruck, où 818 entreprises actives — 434 commerces de détail, 269 services et 115 unités industrielles — vivent au rythme d'un bassin transfrontalier d'environ un million d'habitants. La zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) concentre une part des flux commerciaux. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Forbach, itérations à distance.",
         whyHere: [
           "Économie commerciale frontalière : avec 434 commerces de détail et la zone du Carrefour de l'Europe à Marienau (hypermarché Carrefour ex-Cora, Leroy Merlin, Brico Dépôt) qui draine des flux quotidiens depuis la Sarre, un site vitrine ou une boutique e-commerce bilingue FR/DE capte la clientèle allemande aussi bien que mosellane — devis, panier, fiches produits et recherche sémantique dans les deux langues nativement.",
           "Tissu industriel hérité du charbon et de la sidérurgie (115 unités, Technopôle Forbach Sud) : sur ce passé du bassin houiller mosellan, on greffe l'IA sur l'existant — portail de suivi de production mobile-first, recherche sémantique sur la documentation technique, agents de saisie — sans refonte coûteuse de votre SI, avec un code livré et transférable.",
@@ -148,7 +148,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Cadrage à Forbach",
             detail:
-              "Atelier sur site, au centre-ville, dans la zone du Carrefour de l'Europe à Marienau ou au Technopôle Forbach Sud : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux transfrontaliers. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au centre-ville, dans la zone du Carrefour de l'Europe à Marienau ou au Technopôle Forbach Sud : objectifs, parcours utilisateurs FR/DE, audit de la stack, des contenus et des flux transfrontaliers. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const FORBACH_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire numérique du Grand Est ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible) à Forbach. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const FORBACH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre votre activité commerciale au Carrefour de l'Europe ni vos échanges transfrontaliers avec Sarrebruck. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison, en FR et DE. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in propriétaire, transférable à tout prestataire numérique du Grand Est ou repris en interne par vos équipes mosellanes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, périmètre verrouillé avant développement. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre votre activité commerciale au Carrefour de l'Europe ni vos échanges transfrontaliers avec Sarrebruck. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison, en FR et DE. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in propriétaire.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const FORBACH_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention sur site à Forbach ?",
-      a: "Williams intervient sur site à Forbach sous 5 jours ouvrés après validation du devis. Audit livrable sous 5 jours après visite. Implémentation : 2 à 6 semaines selon périmètre.",
+      a: "Williams intervient sur site à Forbach dans un délai précisé au devis du devis. Audit livrable dans un délai précisé au devis après visite. Implémentation : 2 à 6 semaines selon périmètre.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Forbach ?",
@@ -248,7 +248,7 @@ export const FORBACH_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux de Forbach accompagnez-vous ?",
-      a: "Les TPE et PME du commerce de détail (434 établissements locaux), des services aux entreprises, de l'industrie, de la logistique transfrontalière, de la construction et de la restauration du bassin houiller mosellan.",
+      a: "Les PME et TPE du commerce de détail (434 établissements locaux), des services aux entreprises, de l'industrie, de la logistique transfrontalière, de la construction et de la restauration du bassin houiller mosellan.",
     },
   ],
 };

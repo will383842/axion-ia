@@ -30,8 +30,8 @@ export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saint-Georges-de-Didonne : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, campings et TPE/PME de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Saint-Georges-de-Didonne : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, campings et TPE/PME de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Saint-Georges-de-Didonne : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, campings et PME/TPE de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Saint-Georges-de-Didonne : diagnostic adapté aux hôteliers-restaurateurs, commerçants saisonniers, campings et PME/TPE de la Côte de Beauté. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Saint-Georges-de-Didonne : formats adaptés à l'hôtel, au camping, au restaurant, au commerce ou au bureau. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
@@ -42,8 +42,8 @@ export const SAINT_GEORGES_DE_DIDONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Georges-de-Didonne : automatisation yield management hôtelier, agents conversationnels accueil touristique multilingue, prédiction fréquentation saisonnière, gestion stocks restauration.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Georges-de-Didonne : sessions dans votre hôtel, camping, commerce ou en visio. Dirigeants TPE/PME tourisme et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Georges-de-Didonne : sessions dans votre hôtel, camping, commerce ou en visio. Dirigeants TPE/PME tourisme et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Georges-de-Didonne : sessions dans votre hôtel, camping, commerce ou en visio. Dirigeants PME/TPE tourisme et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Georges-de-Didonne : sessions dans votre hôtel, camping, commerce ou en visio. Dirigeants PME/TPE tourisme et commerçants de la Côte de Beauté souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

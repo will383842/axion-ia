@@ -42,8 +42,8 @@ export const BRICQUEBEC_EN_COTENTIN_COPY: VilleCopy = {
       en: "Implémentation IA à Bricquebec-en-Cotentin : automatisation traçabilité laitière, prédiction rendements élevage, agents IA accueil tourisme château, gestion stocks commerce, CRM artisans bocage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bricquebec-en-Cotentin : sessions dans votre exploitation, fromagerie, commerce ou en visio. Dirigeants TPE/PME, éleveurs, producteurs, commerçants et indépendants du bocage cotentinois.",
-      en: "Coaching 1-to-1 à Bricquebec-en-Cotentin : sessions dans votre exploitation, fromagerie, commerce ou en visio. Dirigeants TPE/PME, éleveurs, producteurs, commerçants et indépendants du bocage cotentinois.",
+      fr: "Coaching 1-to-1 à Bricquebec-en-Cotentin : sessions dans votre exploitation, fromagerie, commerce ou en visio. Dirigeants PME/TPE, éleveurs, producteurs, commerçants et indépendants du bocage cotentinois.",
+      en: "Coaching 1-to-1 à Bricquebec-en-Cotentin : sessions dans votre exploitation, fromagerie, commerce ou en visio. Dirigeants PME/TPE, éleveurs, producteurs, commerçants et indépendants du bocage cotentinois.",
     },
   },
   faqGeolocalisee: [

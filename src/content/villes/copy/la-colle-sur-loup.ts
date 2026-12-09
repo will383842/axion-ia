@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LA_COLLE_SUR_LOUP_COPY: VilleCopy = {
   pitchFr:
-    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
+    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu PME/TPE tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
   pitchEn:
-    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu TPE/PME tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
+    "La Colle-sur-Loup (06), dans l'arrière-pays de Saint-Paul-de-Vence entre Nice et Cannes, est une commune résidentielle et touristique traversée par le Loup. Tissu PME/TPE tourisme, artisanat, commerces, professions libérales et services aux entreprises du moyen-pays azuréen. Axion-IA collabore avec toutes les structures locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Colle-sur-Loup (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration, artisans, commerçants, professions libérales, PME services et acteurs tourisme de l'arrière-pays Saint-Paul-de-Vence.",
   directAnswerEn:
@@ -38,8 +38,8 @@ export const LA_COLLE_SUR_LOUP_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Colle-sur-Loup : formats adaptés à l'hôtel, restaurant, atelier ou cabinet. Vos équipes repartent autonomes sur outils IA configurés métier tourisme et services.",
     },
     implementation: {
-      fr: "Implémentation IA à La Colle-sur-Loup : agents conversationnels multilingues (tourisme international), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux TPE/PME tourisme et services.",
-      en: "Implémentation IA à La Colle-sur-Loup : agents conversationnels multilingues (tourisme international), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux TPE/PME tourisme et services.",
+      fr: "Implémentation IA à La Colle-sur-Loup : agents conversationnels multilingues (tourisme international), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux PME/TPE tourisme et services.",
+      en: "Implémentation IA à La Colle-sur-Loup : agents conversationnels multilingues (tourisme international), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux PME/TPE tourisme et services.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à La Colle-sur-Loup : sessions dans votre hôtel, restaurant, atelier ou en visio. Gérants tourisme, artisans, commerçants et professions libérales souhaitant maîtriser l'IA au quotidien.",

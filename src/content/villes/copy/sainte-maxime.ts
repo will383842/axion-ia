@@ -38,12 +38,12 @@ export const SAINTE_MAXIME_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sainte-Maxime : formats adaptés aux hôtels, restaurants, commerces, plaisance et artisans. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Sainte-Maxime : gestion réservations hôtelières et yacht, optimisation occupation saisonnière, automatisation devis artisans, outils relation client haut de gamme. Adapté TPE/PME golfe Saint-Tropez.",
-      en: "Implémentation IA à Sainte-Maxime : gestion réservations hôtelières et yacht, optimisation occupation saisonnière, automatisation devis artisans, outils relation client haut de gamme. Adapté TPE/PME golfe Saint-Tropez.",
+      fr: "Implémentation IA à Sainte-Maxime : gestion réservations hôtelières et yacht, optimisation occupation saisonnière, automatisation devis artisans, outils relation client haut de gamme. Adapté PME/TPE golfe Saint-Tropez.",
+      en: "Implémentation IA à Sainte-Maxime : gestion réservations hôtelières et yacht, optimisation occupation saisonnière, automatisation devis artisans, outils relation client haut de gamme. Adapté PME/TPE golfe Saint-Tropez.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sainte-Maxime : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-restauration, plaisance, commerce et artisanat golfe de Saint-Tropez.",
-      en: "Coaching 1-to-1 à Sainte-Maxime : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-restauration, plaisance, commerce et artisanat golfe de Saint-Tropez.",
+      fr: "Coaching 1-to-1 à Sainte-Maxime : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-restauration, plaisance, commerce et artisanat golfe de Saint-Tropez.",
+      en: "Coaching 1-to-1 à Sainte-Maxime : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-restauration, plaisance, commerce et artisanat golfe de Saint-Tropez.",
     },
   },
   faqGeolocalisee: [

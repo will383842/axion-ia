@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const VILLEPARISIS_COPY: VilleCopy = {
   pitchFr:
-    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne TPE/PME et ETI locales.",
+    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne PME/TPE et ETI locales.",
   pitchEn:
-    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne TPE/PME et ETI locales.",
+    "Villeparisis (77270), commune de 26 946 habitants (2023) située au nord-ouest de la Seine-et-Marne, à la frontière du Val-d'Oise et de la Seine-Saint-Denis. Intégrée à la Communauté d'agglomération Roissy Pays de France, elle bénéficie d'une desserte RER B (gare Villeparisis - Mitry-le-Neuf) et d'une proximité directe avec l'aéroport Paris-Charles-de-Gaulle. Le tissu économique repose sur plusieurs parcs d'activité (ZAC de l'Ambrésis, zone Salengro) regroupant commerces, restauration, transports terrestres, construction et grandes enseignes. Communes limitrophes : Mitry-Mory, Claye-Souilly, Courtry, Le Pin, Vaujours et Tremblay-en-France. Axion-IA accompagne PME/TPE et ETI locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Villeparisis (77270) et dans le bassin Roissy Pays de France. Nous accompagnons en priorité les TPE (artisans BTP, commerces, restauration, cabinets libéraux), PME logistique et transport (proximité CDG), ainsi que les ETI quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD documentée.",
   directAnswerEn:
@@ -32,8 +32,8 @@ export const VILLEPARISIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
-      en: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Villeparisis : diagnostic pour TPE (artisans BTP, commerces, restauration) et PME logistique/transport proches CDG. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Villeparisis : ateliers adaptés TPE (commerce ZAC, artisan, restaurant) ou PME logistique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
@@ -44,8 +44,8 @@ export const VILLEPARISIS_COPY: VilleCopy = {
       en: "Implémentation IA à Villeparisis en code custom : automatisation devis artisan BTP, chatbot client commerce, suivi commande restaurant/hôtel proche CDG, optimisation tournées logistique, classification documents transport.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants TPE/PME, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants PME/TPE, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Villeparisis : sessions sur site ou en visio pour dirigeants PME/TPE, artisans et responsables logistique. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           {
             step: "Recette sur site + passation",
             detail:
-              "Tests d'acceptation et formation de vos équipes dans vos locaux villeparisiens, livraison de la documentation runbook et du code. Vous repartez autonomes — aucune dépendance Axion-IA, hébergement UE/RGPD à votre nom.",
+              "Tests d'acceptation et formation de vos équipes dans vos locaux villeparisiens, livraison de la documentation runbook et du code. Vous repartez autonomes — aucune dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -122,7 +122,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un premier rendez-vous à Villeparisis ?",
-            a: "Devis à partir de 24-48 h selon la complexité.",
+            a: "Devis selon la complexité.",
           },
           {
             q: "Travaillez-vous avec les artisans BTP et la filière matériaux locale ?",
@@ -130,11 +130,11 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui garde la main après la livraison ?",
-            a: "Hébergement en Union européenne, conforme RGPD, à votre nom. Code custom livré, documentation runbook remise, aucun verrou éditeur : vos équipes — ou tout intégrateur — peuvent reprendre la plateforme. Nous ne créons pas de dépendance contractuelle cachée.",
+            a: "Hébergement en Union européenne, conforme RGPD. Code custom livré, documentation runbook remise, aucun verrou éditeur : vos équipes — ou tout intégrateur — peuvent reprendre la plateforme. Nous ne créons pas de dépendance contractuelle cachée.",
           },
         ],
         guarantees:
-          "Périmètre et livrables fixés au démarrage, sans dérive horaire cachée. Devis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD documentée, DPO sur demande. Le code, les données et la documentation restent intégralement chez vous, transférables à tout intégrateur d'Île-de-France ou repris en interne — aucun verrou éditeur. UX/UI, version mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents) sont inclus dans notre périmètre, calibrés sur le métier réel de votre entreprise à Villeparisis.",
+          "Périmètre et livrables fixés au démarrage, sans dérive horaire cachée. Devis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD documentée, DPO sur demande. Le code, les données et la documentation restent intégralement chez vous, aucun verrou éditeur. UX/UI, version mobile, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents) sont inclus dans notre périmètre, calibrés sur le métier réel de votre entreprise à Villeparisis.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the real economic fabric of Villeparisis (77270): retailers and e-merchants of the ZAC de l'Ambrésis and the Salengro retail park (Bricoman, Electro Dépôt, Maxi Zoo, Basic-Fit and their neighbours on avenue Jean Monnet), road-transport and warehousing SMEs geared to Paris-CDG (Ekol Logistiques, Distribution Wissem, Foselev Île-de-France), BTP craftsmen fed by the local construction sector and players of the plaster industry inherited from the Le Pin–Villeparisis gypsum quarries. Custom code (TypeScript, Python, FastAPI), RAG chatbot, product search, conversational agents, EU hosting GDPR-compliant, no vendor lock-in — your teams stay in control after delivery.",
@@ -208,7 +208,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
           {
             q: "How fast can you provide a quote and a first meeting in Villeparisis?",
-            a: "Quote from 24-48 h depending on complexity. The kick-off is held on site in Villeparisis, or by video call if you prefer to start sooner.",
+            a: "Quote depending on complexity. The kick-off is held on site in Villeparisis, or by video call if you prefer to start sooner.",
           },
           {
             q: "Do you work with BTP craftsmen and the local materials sector?",
@@ -220,7 +220,7 @@ export const VILLEPARISIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Scope and deliverables fixed at kick-off, with no hidden hourly drift. Quote from 24-48 h depending on complexity. EU hosting by default, documented GDPR compliance, DPO on request. Code, data and documentation stay entirely with you, transferable to any Île-de-France integrator or taken in-house — no vendor lock-in. UX/UI, mobile version, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents) are included in our scope, calibrated to your real business in Villeparisis.",
+          "Scope and deliverables fixed at kick-off, with no hidden hourly drift. Quote depending on complexity. EU hosting by default, documented GDPR compliance, DPO on request. Code, data and documentation stay entirely with you, transferable to any Île-de-France integrator or taken in-house — no vendor lock-in. UX/UI, mobile version, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents) are included in our scope, calibrated to your real business in Villeparisis.",
       },
     },
   },
@@ -232,11 +232,11 @@ export const VILLEPARISIS_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Villeparisis ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action dans un délai précisé au devis), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais pour une intervention sur site à Villeparisis ?",
-      a: "Déplacement de nos consultants sous 5 jours ouvrés. Pour les TPE/PME pressées (commerce, restaurant, logistique CDG), audit visio sous 48 h.",
+      a: "Déplacement de nos consultants dans un délai précisé au devis. Pour les PME/TPE pressées (commerce, restaurant, logistique CDG), audit visio dans un délai précisé au devis.",
     },
     {
       q: "Quelles garanties RGPD pour les données traitées à Villeparisis ?",

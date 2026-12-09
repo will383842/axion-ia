@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const GONESSE_COPY: VilleCopy = {
   pitchFr:
-    "Gonesse (95, Val-d'Oise) compte 27 707 habitants (recensement 2023) à 16 km au nord-nord-est de Paris, dans la Communauté d'agglomération Roissy Pays de France. Son économie repose sur le Triangle de Gonesse (zone d'activités stratégique entre A1 et D170), la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, la logistique, le commerce de gros et de détail, ainsi qu'un tissu dense de TPE/PME de services. Patrimoine : église Saint-Pierre-Saint-Paul (XIIe-XIIIe). Axion-IA accompagne dirigeants TPE et PME locales avec du code custom.",
+    "Gonesse (95, Val-d'Oise) compte 27 707 habitants (recensement 2023) à 16 km au nord-nord-est de Paris, dans la Communauté d'agglomération Roissy Pays de France. Son économie repose sur le Triangle de Gonesse (zone d'activités stratégique entre A1 et D170), la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, la logistique, le commerce de gros et de détail, ainsi qu'un tissu dense de PME/TPE de services. Patrimoine : église Saint-Pierre-Saint-Paul (XIIe-XIIIe). Axion-IA accompagne dirigeants PME et TPE locales avec du code custom.",
   pitchEn:
-    "Gonesse (95, Val-d'Oise) compte 27 707 habitants (recensement 2023) à 16 km au nord-nord-est de Paris, dans la Communauté d'agglomération Roissy Pays de France. Son économie repose sur le Triangle de Gonesse (zone d'activités stratégique entre A1 et D170), la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, la logistique, le commerce de gros et de détail, ainsi qu'un tissu dense de TPE/PME de services. Patrimoine : église Saint-Pierre-Saint-Paul (XIIe-XIIIe). Axion-IA accompagne dirigeants TPE et PME locales avec du code custom.",
+    "Gonesse (95, Val-d'Oise) compte 27 707 habitants (recensement 2023) à 16 km au nord-nord-est de Paris, dans la Communauté d'agglomération Roissy Pays de France. Son économie repose sur le Triangle de Gonesse (zone d'activités stratégique entre A1 et D170), la proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, la logistique, le commerce de gros et de détail, ainsi qu'un tissu dense de PME/TPE de services. Patrimoine : église Saint-Pierre-Saint-Paul (XIIe-XIIIe). Axion-IA accompagne dirigeants PME et TPE locales avec du code custom.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gonesse (95) et dans tout l'est du Val-d'Oise. Nous accompagnons en priorité les TPE et PME (logistique aéroportuaire CDG, commerce de gros et détail, transports terrestres, services aux entreprises, artisanat BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique, déplacement sur site partout en France.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gonesse (95) et dans tout l'est du Val-d'Oise. Nous accompagnons en priorité les PME et TPE (logistique aéroportuaire CDG, commerce de gros et détail, transports terrestres, services aux entreprises, artisanat BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique, déplacement sur site partout en France.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gonesse (95) et dans tout l'est du Val-d'Oise. Nous accompagnons en priorité les TPE et PME (logistique aéroportuaire CDG, commerce de gros et détail, transports terrestres, services aux entreprises, artisanat BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique, déplacement sur site partout en France.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gonesse (95) et dans tout l'est du Val-d'Oise. Nous accompagnons en priorité les PME et TPE (logistique aéroportuaire CDG, commerce de gros et détail, transports terrestres, services aux entreprises, artisanat BTP) avec du code custom — sans no-code — adapté à votre métier. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD systématique, déplacement sur site partout en France.",
   seoHook: "logistique CDG, commerce & services val-d'oise",
   ecosystemFr:
-    "Gonesse bénéficie d'une position stratégique à 16 km de Paris et à proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, desservie par les autoroutes A1, A3 et A170 et le RER D (gare de Villiers-le-Bel - Gonesse - Arnouville). Le Triangle de Gonesse concentre logistique, commerce de gros et activités tertiaires. Les communes limitrophes Arnouville, Villiers-le-Bel, Bonneuil-en-France, Le Thillay, Goussainville et Roissy-en-France forment un bassin de plus de 100 000 habitants à fort potentiel TPE/PME.",
+    "Gonesse bénéficie d'une position stratégique à 16 km de Paris et à proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, desservie par les autoroutes A1, A3 et A170 et le RER D (gare de Villiers-le-Bel - Gonesse - Arnouville). Le Triangle de Gonesse concentre logistique, commerce de gros et activités tertiaires. Les communes limitrophes Arnouville, Villiers-le-Bel, Bonneuil-en-France, Le Thillay, Goussainville et Roissy-en-France forment un bassin de plus de 100 000 habitants à fort potentiel PME/TPE.",
   ecosystemEn:
-    "Gonesse bénéficie d'une position stratégique à 16 km de Paris et à proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, desservie par les autoroutes A1, A3 et A170 et le RER D (gare de Villiers-le-Bel - Gonesse - Arnouville). Le Triangle de Gonesse concentre logistique, commerce de gros et activités tertiaires. Les communes limitrophes Arnouville, Villiers-le-Bel, Bonneuil-en-France, Le Thillay, Goussainville et Roissy-en-France forment un bassin de plus de 100 000 habitants à fort potentiel TPE/PME.",
+    "Gonesse bénéficie d'une position stratégique à 16 km de Paris et à proximité immédiate de l'aéroport Paris-Charles-de-Gaulle, desservie par les autoroutes A1, A3 et A170 et le RER D (gare de Villiers-le-Bel - Gonesse - Arnouville). Le Triangle de Gonesse concentre logistique, commerce de gros et activités tertiaires. Les communes limitrophes Arnouville, Villiers-le-Bel, Bonneuil-en-France, Le Thillay, Goussainville et Roissy-en-France forment un bassin de plus de 100 000 habitants à fort potentiel PME/TPE.",
   distancesFr:
     "Aéroport Paris-CDG 10 min, Paris Gare du Nord 25 min en RER D, Roissy-en-France 10 min, La Défense 40 min, Cergy 45 min.",
   distancesEn:
@@ -33,8 +33,8 @@ export const GONESSE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Gonesse : diagnostic terrain pour TPE et PME logistique CDG, commerce, transports et services Val-d'Oise. Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
-      en: "Audit IA à Gonesse : diagnostic terrain pour TPE et PME logistique CDG, commerce, transports et services Val-d'Oise. Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
+      fr: "Audit IA à Gonesse : diagnostic terrain pour PME et TPE logistique CDG, commerce, transports et services Val-d'Oise. Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
+      en: "Audit IA à Gonesse : diagnostic terrain pour PME et TPE logistique CDG, commerce, transports et services Val-d'Oise. Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Gonesse : formats adaptés à votre entrepôt Triangle de Gonesse, votre commerce, votre flotte de transport ou vos bureaux. Atelier 1 journée pour vos équipes opérationnelles.",
@@ -57,7 +57,7 @@ export const GONESSE_COPY: VilleCopy = {
           "Capitale gonessienne du commerce B2B : le siège de Manutan International (ZAC du Parc des Tulipes) et les distributeurs du parc d'activités appellent des plateformes e-commerce B2B sur mesure — gros volumes de références, tarifs négociés par compte client, intégration ERP/WMS — bien au-delà d'un Shopify standard.",
           "Logistique et transport CDG dominants : le Parc des Tulipes (Sud 37 ha, Nord 42 ha) héberge prestataires logistiques, messagerie et transporteurs pour qui nous bâtissons des portails de suivi d'expédition, des espaces clients de tracking et des chatbots de support transit, ancrés dans la proximité immédiate de Paris-Charles-de-Gaulle.",
           "Acteurs publics et de santé structurants : le Centre Hospitalier Joséphine Baker (premier employeur, 2 000-4 999 agents), La Poste et la Ville de Gonesse génèrent des besoins en portails de service, prise de rendez-vous et interfaces internes que nous traitons avec une exigence d'accessibilité et de souveraineté des données.",
-          "Territoire en mutation autour du Triangle de Gonesse : la ZAC pilotée par Grand Paris Aménagement et la future gare de la Ligne 17 redessinent le bassin ; les TPE/PME gonessiennes qui veulent capter cette dynamique ont besoin d'une présence web moderne et de SaaS métier prêts à monter en charge.",
+          "Territoire en mutation autour du Triangle de Gonesse : la ZAC pilotée par Grand Paris Aménagement et la future gare de la Ligne 17 redessinent le bassin ; les PME/TPE gonessiennes qui veulent capter cette dynamique ont besoin d'une présence web moderne et de SaaS métier prêts à monter en charge.",
         ],
         methodology: [
           {
@@ -135,7 +135,7 @@ export const GONESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites et plateformes SaaS développés en code custom, propriété du code et des contenus côté client, sans verrou éditeur ni dépendance contractuelle imposée. Hébergement UE conforme RGPD par défaut, registre de traitement fourni. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA. Devis transparent à partir de 24-48 h selon la complexité. Vos équipes gonessiennes restent autonomes après la mise en ligne.",
+          "Sites et plateformes SaaS développés en code custom, propriété du code et des contenus côté client, sans verrou éditeur ni dépendance contractuelle imposée. Hébergement UE conforme RGPD par défaut, registre de traitement fourni. Nous revendiquons l'UX/UI, le mobile-first, l'e-commerce multi-CMS et l'intégration IA. Devis transparent selon la complexité. Vos équipes gonessiennes restent autonomes après la mise en ligne.",
       },
       en: {
         hero: "Gonesse (95, Val-d'Oise) runs on B2B wholesale, CDG airport logistics and transport: Manutan International's head office sits in the ZAC du Parc des Tulipes, which together with Computacenter France, La Poste and a fabric of carriers concentrates nearly 80 hectares of activity (Tulipes South and North). Here Axion-IA builds AI-augmented websites and SaaS platforms for these B2B distributors, logistics providers, carriers and retailers: order portals, quote configurators, shipment tracking, RAG chatbots on catalogues and customs procedures — custom code, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -221,7 +221,7 @@ export const GONESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Sites and SaaS platforms built in custom code, with code and content owned by the client, no vendor lock-in or imposed contractual dependency. EU GDPR-compliant hosting by default, processing register provided. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI integration. Transparent quote from 24-48 h depending on complexity. Your Gonesse teams stay autonomous after go-live.",
+          "Sites and SaaS platforms built in custom code, with code and content owned by the client, no vendor lock-in or imposed contractual dependency. EU GDPR-compliant hosting by default, processing register provided. We claim UX/UI, mobile-first, multi-CMS e-commerce and AI integration. Transparent quote depending on complexity. Your Gonesse teams stay autonomous after go-live.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const GONESSE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Gonesse ?",
-      a: "Nous intervenons généralement sous 5 jours ouvrés après signature du devis. Visio de cadrage possible sous 48h.",
+      a: "Nous intervenons généralement dans un délai précisé au devis après signature du devis. Visio de cadrage possible dans un délai précisé au devis.",
     },
     {
       q: "Couvrez-vous les communes proches comme Roissy-en-France, Goussainville ou Villiers-le-Bel ?",
@@ -245,7 +245,7 @@ export const GONESSE_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les acteurs logistique et transports du Triangle de Gonesse ?",
-      a: "Oui. Pour les TPE/PME logistique CDG, transporteurs et grossistes, nous déployons OCR documents douaniers, optimisation tournées, prédiction stocks et automatisation EDI. Aucun no-code, code custom adapté à votre WMS/TMS.",
+      a: "Oui. Pour les PME/TPE logistique CDG, transporteurs et grossistes, nous déployons OCR documents douaniers, optimisation tournées, prédiction stocks et automatisation EDI. Aucun no-code, code custom adapté à votre WMS/TMS.",
     },
     {
       q: "Accompagnez-vous les commerçants et artisans gonessiens ?",

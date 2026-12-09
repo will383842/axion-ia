@@ -42,8 +42,8 @@ export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
       en: "Implémentation IA à Erdre-en-Anjou : traçabilité élevage, optimisation logistique agricole, automatisation devis artisans, agents conversationnels commerces de bourg.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Erdre-en-Anjou : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME agricoles, artisans, commerçants, professions libérales.",
-      en: "Coaching 1-to-1 à Erdre-en-Anjou : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME agricoles, artisans, commerçants, professions libérales.",
+      fr: "Coaching 1-to-1 à Erdre-en-Anjou : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE agricoles, artisans, commerçants, professions libérales.",
+      en: "Coaching 1-to-1 à Erdre-en-Anjou : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE agricoles, artisans, commerçants, professions libérales.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const ERDRE_EN_ANJOU_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA individuel pour les dirigeants ?",
-      a: "Oui, notre format 1-to-1 permet un accompagnement personnalisé pour les dirigeants TPE/PME d'Erdre-en-Anjou. Sessions sur site, dans votre exploitation ou en visio, à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, notre format 1-to-1 permet un accompagnement personnalisé pour les dirigeants PME/TPE d'Erdre-en-Anjou. Sessions sur site, dans votre exploitation ou en visio, à partir de {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Comment se déroule une mission IA à Erdre-en-Anjou ?",

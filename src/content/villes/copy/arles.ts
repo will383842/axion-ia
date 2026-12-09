@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const ARLES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Arles, cité romaine classée UNESCO, capitale de la photographie et porte de la Camargue. Tourisme culturel, hôtellerie, événementiel photo, riziculture et agriculture camarguaise, commerce et artisanat : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Arles, cité romaine classée UNESCO, capitale de la photographie et porte de la Camargue. Tourisme culturel, hôtellerie, événementiel photo, riziculture et agriculture camarguaise, commerce et artisanat : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME d'Arles, cité romaine classée UNESCO, capitale de la photographie et porte de la Camargue. Tourisme culturel, hôtellerie, événementiel photo, riziculture et agriculture camarguaise, commerce et artisanat : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE d'Arles, cité romaine classée UNESCO, capitale de la photographie et porte de la Camargue. Tourisme culturel, hôtellerie, événementiel photo, riziculture et agriculture camarguaise, commerce et artisanat : nous transformons l'IA en gains concrets, sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arles auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel et patrimonial (arènes romaines, Rencontres de la photographie), l'hôtellerie, l'agriculture camarguaise, le commerce et l'artisanat d'art. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arles auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tourisme culturel et patrimonial (arènes romaines, Rencontres de la photographie), l'hôtellerie, l'agriculture camarguaise, le commerce et l'artisanat d'art. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arles auprès des TPE et PME en priorité, des PME ensuite. Nous ciblons le tourisme culturel et patrimonial (arènes romaines, Rencontres de la photographie), l'hôtellerie, l'agriculture camarguaise, le commerce et l'artisanat d'art. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Arles auprès des PME et TPE en priorité, des PME ensuite. Nous ciblons le tourisme culturel et patrimonial (arènes romaines, Rencontres de la photographie), l'hôtellerie, l'agriculture camarguaise, le commerce et l'artisanat d'art. Audit sur place sur mesure avec ROI chiffré, puis interventions sur site, vos équipes restant autonomes.",
   seoHook: "patrimoine romain & photographie",
   ecosystemFr:
-    "Arles, plus vaste commune de France métropolitaine, conjugue un patrimoine romain classé UNESCO (arènes, théâtre antique), un rayonnement culturel mondial via les Rencontres de la photographie et la fondation LUMA, et une économie agricole camarguaise (riziculture, élevage taurin, sel). Le tissu de TPE et PME couvre le tourisme, l'hôtellerie, l'artisanat d'art, l'agroalimentaire et le commerce.",
+    "Arles, plus vaste commune de France métropolitaine, conjugue un patrimoine romain classé UNESCO (arènes, théâtre antique), un rayonnement culturel mondial via les Rencontres de la photographie et la fondation LUMA, et une économie agricole camarguaise (riziculture, élevage taurin, sel). Le tissu de PME et TPE couvre le tourisme, l'hôtellerie, l'artisanat d'art, l'agroalimentaire et le commerce.",
   ecosystemEn:
-    "Arles, plus vaste commune de France métropolitaine, conjugue un patrimoine romain classé UNESCO (arènes, théâtre antique), un rayonnement culturel mondial via les Rencontres de la photographie et la fondation LUMA, et une économie agricole camarguaise (riziculture, élevage taurin, sel). Le tissu de TPE et PME couvre le tourisme, l'hôtellerie, l'artisanat d'art, l'agroalimentaire et le commerce.",
+    "Arles, plus vaste commune de France métropolitaine, conjugue un patrimoine romain classé UNESCO (arènes, théâtre antique), un rayonnement culturel mondial via les Rencontres de la photographie et la fondation LUMA, et une économie agricole camarguaise (riziculture, élevage taurin, sel). Le tissu de PME et TPE couvre le tourisme, l'hôtellerie, l'artisanat d'art, l'agroalimentaire et le commerce.",
   distancesFr:
     "La gare d'Avignon TGV est à environ 35 km et Nîmes à environ 30 km. L'aéroport de Nîmes-Garons est proche, et l'A54 relie Arles à Marseille (environ 1h) et Montpellier.",
   distancesEn:
@@ -42,8 +42,8 @@ export const ARLES_COPY: VilleCopy = {
       en: "Implémentation IA à Arles : gestion des réservations et de la billetterie, agents conversationnels multilingues pour le tourisme, classification d'images pour l'événementiel photo, traçabilité agricole camarguaise et automatisation administrative.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Arles pour dirigeants de TPE et PME du tourisme, de la culture, de l'agriculture ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
-      en: "Coaching 1-to-1 à Arles pour dirigeants de TPE et PME du tourisme, de la culture, de l'agriculture ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
+      fr: "Coaching 1-to-1 à Arles pour dirigeants de PME et TPE du tourisme, de la culture, de l'agriculture ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
+      en: "Coaching 1-to-1 à Arles pour dirigeants de PME et TPE du tourisme, de la culture, de l'agriculture ou du commerce : sessions dans vos locaux ou en visio pour piloter votre feuille de route IA en restant autonome.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Arles : plateformes de réservation et de billetterie, portfolios et catalogues photo IA, vitrines multilingues pour le tourisme culturel et l'artisanat d'art.",
@@ -84,7 +84,7 @@ export const ARLES_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Tests d'acceptation sur site à Arles, formation de vos équipes, remise de la documentation. Vous gérez ensuite la plateforme en autonomie ; le code et les données vous appartiennent, transférables à tout prestataire.",
+              "Tests d'acceptation sur site à Arles, formation de vos équipes, remise de la documentation. Vous gérez ensuite la plateforme en autonomie.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "Un devis vous est transmis à partir de 24 à 48 h selon la complexité du projet, après un premier échange de cadrage. Nous n'avançons jamais de chiffre au hasard : le devis repose sur vos contenus réels et le périmètre fonctionnel défini ensemble.",
+            a: "Un devis vous est transmis selon la complexité du projet, après un premier échange de cadrage. Nous n'avançons jamais de chiffre au hasard : le devis repose sur vos contenus réels et le périmètre fonctionnel défini ensemble.",
           },
           {
             q: "Travaillez-vous avec les entreprises du port fluvial et des zones d'activités d'Arles ?",
@@ -132,11 +132,11 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             q: "Le site et les données restent-ils notre propriété ?",
-            a: "Oui, intégralement. Le code, les contenus et les données vous appartiennent et sont transférables à tout prestataire. L'hébergement est en Union européenne, conforme au RGPD. Nous revendiquons UX/UI, mobile, e-commerce multi-CMS et IA, sans aucun verrou éditeur ni dépendance technique imposée.",
+            a: "Oui, intégralement. L'hébergement est en Union européenne, conforme au RGPD. Nous revendiquons UX/UI, mobile, e-commerce multi-CMS et IA, sans aucun verrou éditeur ni dépendance technique imposée.",
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24 à 48 h selon la complexité, fondé sur vos contenus réels et le périmètre défini ensemble — jamais un montant au hasard. Conception UX/UI, version mobile et e-commerce multi-CMS inclus dans notre périmètre. Hébergement en Union européenne conforme RGPD ; le code, les contenus et les données restent votre propriété et sont transférables à tout prestataire. Aucun verrou éditeur, aucun témoignage ni chiffre client inventé : nos références se construisent sur des projets réels à Arles et en Camargue.",
+          "Devis transmis selon la complexité, fondé sur vos contenus réels et le périmètre défini ensemble — jamais un montant au hasard. Conception UX/UI, version mobile et e-commerce multi-CMS inclus dans notre périmètre. Hébergement en Union européenne conforme RGPD ; le code. Aucun verrou éditeur, aucun témoignage ni chiffre client inventé : nos références se construisent sur des projets réels à Arles et en Camargue.",
       },
       en: {
         hero: "In Arles, the largest commune in metropolitan France, the economy rests on two pillars few cities combine: a world-class creative sector — LUMA Arles and its Atelier LUMA on the Parc des Ateliers, the Actes Sud publishing house, the Rencontres de la photographie running since 1970, and the ENSP, France's only national school dedicated to photography — and a real productive base, from the Rhône river port to the Z.I. Nord industrial zone and the Camargue PGI rice sector. Axion-IA builds AI-augmented websites and SaaS platforms for both worlds: indexed photo portfolios and catalogues, multilingual ticketing and booking platforms, agricultural traceability and port management tools. Custom code, EU hosting compliant with GDPR, no vendor lock-in.",
@@ -210,7 +210,7 @@ export const ARLES_COPY: VilleCopy = {
           },
           {
             q: "How quickly do we receive a quote?",
-            a: "A quote is sent from 24 to 48 hours depending on project complexity, after an initial framing exchange. We never put forward a random figure: the quote is based on your real content and the functional scope defined together.",
+            a: "A quote is sent based on project complexity, after an initial framing exchange. We never put forward a random figure: the quote is based on your real content and the functional scope defined together.",
           },
           {
             q: "Do you work with river-port and activity-zone companies in Arles?",
@@ -222,7 +222,7 @@ export const ARLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote sent from 24 to 48 hours depending on complexity, based on your real content and the scope defined together — never a random figure. UX/UI design, mobile version and multi-CMS e-commerce included in our scope. EU hosting compliant with GDPR; the code, content and data remain your property and are transferable to any vendor. No vendor lock-in, no invented testimonials or client figures: our references are built on real projects in Arles and Camargue.",
+          "Quote sent based on complexity, based on your real content and the scope defined together — never a random figure. UX/UI design, mobile version and multi-CMS e-commerce included in our scope. EU hosting compliant with GDPR; the code, content and data remain your property and are transferable to any vendor. No vendor lock-in, no invented testimonials or client figures: our references are built on real projects in Arles and Camargue.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ARLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Arles et en Camargue ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Arles et de son vaste territoire camarguais. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
+      a: "Oui, Axion-IA accompagne les PME et TPE d'Arles et de son vaste territoire camarguais. Nous nous déplaçons sur site et travaillons aussi en visio. Tarifs publics.",
     },
     {
       q: "Quels gains IA pour un hôtel ou un acteur culturel arlésien ?",
@@ -242,7 +242,7 @@ export const ARLES_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les exploitations agricoles camarguaises ?",
-      a: "Oui, riziculture, élevage taurin et production de sel : nous travaillons la traçabilité, la prévision de récolte, la classification de photos de cultures et la vente directe pour les TPE et PME agricoles de Camargue.",
+      a: "Oui, riziculture, élevage taurin et production de sel : nous travaillons la traçabilité, la prévision de récolte, la classification de photos de cultures et la vente directe pour les PME et TPE agricoles de Camargue.",
     },
     {
       q: "Vos solutions IA sont-elles conformes au RGPD ?",

@@ -38,8 +38,8 @@ export const RABASTENS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Rabastens : formats adaptés au domaine viticole, commerce de bourg, cabinet libéral ou exploitation agricole. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Rabastens : traçabilité parcellaire, gestion cave, CRM oenotourisme, automatisation comptabilité, agents conversationnels pour les TPE/PME du vignoble tarnais.",
-      en: "Implémentation IA à Rabastens : traçabilité parcellaire, gestion cave, CRM oenotourisme, automatisation comptabilité, agents conversationnels pour les TPE/PME du vignoble tarnais.",
+      fr: "Implémentation IA à Rabastens : traçabilité parcellaire, gestion cave, CRM oenotourisme, automatisation comptabilité, agents conversationnels pour les PME/TPE du vignoble tarnais.",
+      en: "Implémentation IA à Rabastens : traçabilité parcellaire, gestion cave, CRM oenotourisme, automatisation comptabilité, agents conversationnels pour les PME/TPE du vignoble tarnais.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Rabastens : sessions dans vos locaux, domaine viticole ou en visio. Dirigeants TPE vignerons, gérants PME, commerçants et professions libérales du vignoble Gaillac.",
@@ -65,7 +65,7 @@ export const RABASTENS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Rabastens ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Rabastens. Format flexible : dans vos locaux, en visio ou sur votre domaine viticole. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Rabastens. Format flexible : dans vos locaux, en visio ou sur votre domaine viticole. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -40,8 +40,8 @@ export const LE_BEAUSSET_COPY: VilleCopy = {
       en: "Implémentation IA au Beausset : automatisation traçabilité AOC Bandol, agents IA œnotourisme, CRM domaines, gestion stocks, multilingue. Arrière-pays bandolais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Beausset : sessions adaptées dirigeants TPE/PME, vignerons AOC Bandol, artisans et professions libérales de l'arrière-pays varois.",
-      en: "Coaching 1-to-1 au Beausset : sessions adaptées dirigeants TPE/PME, vignerons AOC Bandol, artisans et professions libérales de l'arrière-pays varois.",
+      fr: "Coaching 1-to-1 au Beausset : sessions adaptées dirigeants PME/TPE, vignerons AOC Bandol, artisans et professions libérales de l'arrière-pays varois.",
+      en: "Coaching 1-to-1 au Beausset : sessions adaptées dirigeants PME/TPE, vignerons AOC Bandol, artisans et professions libérales de l'arrière-pays varois.",
     },
   },
   faqGeolocalisee: [
@@ -59,11 +59,11 @@ export const LE_BEAUSSET_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants au Beausset ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, vignerons et artisans de l'arrière-pays bandolais. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, vignerons et artisans de l'arrière-pays bandolais. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission au Beausset ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

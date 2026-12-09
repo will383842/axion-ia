@@ -42,8 +42,8 @@ export const FUVEAU_COPY: VilleCopy = {
       en: "Implémentation IA à Fuveau : gestion parcellaire viticole, automatisation cabinet libéral, CRM augmentés, agents conversationnels caveau, marketing digital local. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fuveau : sessions pour vignerons AOC, professions libérales et dirigeants TPE/PME de l'est aixois souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 à Fuveau : sessions pour vignerons AOC, professions libérales et dirigeants TPE/PME de l'est aixois souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 à Fuveau : sessions pour vignerons AOC, professions libérales et dirigeants PME/TPE de l'est aixois souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 à Fuveau : sessions pour vignerons AOC, professions libérales et dirigeants PME/TPE de l'est aixois souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

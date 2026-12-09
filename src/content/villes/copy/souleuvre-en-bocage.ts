@@ -38,12 +38,12 @@ export const SOULEUVRE_EN_BOCAGE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Souleuvre en Bocage : formats adaptés à l'exploitation agricole, atelier agroalimentaire, commerce rural ou site touristique. Vos équipes repartent autonomes sur outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Souleuvre en Bocage : gestion troupeaux, prédiction production laitière, automatisation traçabilité, agents conversationnels réservations tourisme vert. Adapté TPE/PME bocage.",
-      en: "Implémentation IA à Souleuvre en Bocage : gestion troupeaux, prédiction production laitière, automatisation traçabilité, agents conversationnels réservations tourisme vert. Adapté TPE/PME bocage.",
+      fr: "Implémentation IA à Souleuvre en Bocage : gestion troupeaux, prédiction production laitière, automatisation traçabilité, agents conversationnels réservations tourisme vert. Adapté PME/TPE bocage.",
+      en: "Implémentation IA à Souleuvre en Bocage : gestion troupeaux, prédiction production laitière, automatisation traçabilité, agents conversationnels réservations tourisme vert. Adapté PME/TPE bocage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Souleuvre en Bocage : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants TPE/PME bocage.",
-      en: "Coaching 1-to-1 à Souleuvre en Bocage : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants TPE/PME bocage.",
+      fr: "Coaching 1-to-1 à Souleuvre en Bocage : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants PME/TPE bocage.",
+      en: "Coaching 1-to-1 à Souleuvre en Bocage : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs, dirigeants agroalimentaires, artisans BTP, gérants PME/TPE bocage.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const VALENCIENNES_COPY: VilleCopy = {
       en: "Implémentation IA à Valenciennes : automatisation de la planification de production, contrôle qualité assisté, assistants de création pour studios et agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Valenciennes : sessions sur site ou en visio pour dirigeants de TPE/PME, industriels, studios numériques, artisans et gérants souhaitant piloter l'IA.",
-      en: "Coaching 1-to-1 à Valenciennes : sessions sur site ou en visio pour dirigeants de TPE/PME, industriels, studios numériques, artisans et gérants souhaitant piloter l'IA.",
+      fr: "Coaching 1-to-1 à Valenciennes : sessions sur site ou en visio pour dirigeants de PME/TPE, industriels, studios numériques, artisans et gérants souhaitant piloter l'IA.",
+      en: "Coaching 1-to-1 à Valenciennes : sessions sur site ou en visio pour dirigeants de PME/TPE, industriels, studios numériques, artisans et gérants souhaitant piloter l'IA.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Valenciennes : plateformes pour PME industrielles, studios numériques et commerces, avec recherche IA, devis automatisés et formulaires intelligents.",
@@ -53,7 +53,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Valenciennes, le web et le SaaS ne se conçoivent pas comme dans une métropole de services : ils servent un tissu industriel ultra-spécialisé. L'usine Toyota d'Onnaing (env. 5 000 salariés, un véhicule toutes les 58 secondes) et son réseau de sous-traitants automobile, le pôle ferroviaire Alstom de Petite-Forêt et Crespin (env. 4 000 salariés, ex-Bombardier), le siège valenciennois de l'Agence de l'Union européenne pour les chemins de fer (ERA) et les studios de la Serre Numérique (jeu vidéo, serious game, animation 3D autour de Rubika) ont chacun des besoins digitaux radicalement différents. Axion-IA conçoit à Valenciennes des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels et recherche sémantique — pour ces équipementiers, ces fournisseurs ferroviaires, ces studios numériques et les TPE/PME du Hainaut, avec du code maîtrisé et un hébergement UE conforme RGPD.",
+        hero: "À Valenciennes, le web et le SaaS ne se conçoivent pas comme dans une métropole de services : ils servent un tissu industriel ultra-spécialisé. L'usine Toyota d'Onnaing (env. 5 000 salariés, un véhicule toutes les 58 secondes) et son réseau de sous-traitants automobile, le pôle ferroviaire Alstom de Petite-Forêt et Crespin (env. 4 000 salariés, ex-Bombardier), le siège valenciennois de l'Agence de l'Union européenne pour les chemins de fer (ERA) et les studios de la Serre Numérique (jeu vidéo, serious game, animation 3D autour de Rubika) ont chacun des besoins digitaux radicalement différents. Axion-IA conçoit à Valenciennes des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile, e-commerce multi-CMS, agents conversationnels et recherche sémantique — pour ces équipementiers, ces fournisseurs ferroviaires, ces studios numériques et les PME/TPE du Hainaut, avec du code maîtrisé et un hébergement UE conforme RGPD.",
         whyHere: [
           "Sous-traitance automobile et ferroviaire : autour de Toyota Onnaing et des sites Alstom de Petite-Forêt/Crespin gravitent des équipementiers et fournisseurs qui ont besoin de portails fournisseurs, de catalogues de pièces avec configurateur e-commerce et de recherche IA dans des nomenclatures techniques volumineuses — pas de simple site vitrine.",
           "Filière numérique de la Serre Numérique : les studios de jeu vidéo, serious game et animation 3D issus de l'écosystème Rubika ont besoin de sites builds/portfolios performants, de plateformes de diffusion et d'outils SaaS d'organisation de pipeline de production — un usage très différent de l'industriel d'à côté.",
@@ -136,7 +136,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Hébergement dans l'Union européenne et conformité RGPD par défaut. Vous restez propriétaire du code, des accès et des données : aucun verrou éditeur, aucune dépendance imposée à Axion-IA, et toute reprise par vos équipes ou un autre prestataire du Hainaut reste possible. Devis à partir de 24-48 h selon la complexité, chiffré et sans tarif caché. UX/UI, mobile, e-commerce multi-CMS et couche IA sont calibrés sur votre secteur réel à Valenciennes — automobile, ferroviaire, numérique ou commerce — jamais un gabarit recyclé.",
+          "Hébergement dans l'Union européenne et conformité RGPD par défaut. Des accès et des données : aucun verrou éditeur, aucune dépendance imposée à Axion-IA. Devis selon la complexité, chiffré et sans tarif caché. UX/UI, mobile, e-commerce multi-CMS et couche IA sont calibrés sur votre secteur réel à Valenciennes — automobile, ferroviaire, numérique ou commerce — jamais un gabarit recyclé.",
       },
       en: {
         hero: "In Valenciennes, web and SaaS aren't built like in a services metropolis: they serve a highly specialised industrial fabric. The Toyota plant in Onnaing (around 5,000 staff, one vehicle every 58 seconds) and its network of automotive subcontractors, the Alstom rail hub at Petite-Forêt and Crespin (around 4,000 staff, formerly Bombardier), the Valenciennes headquarters of the European Union Agency for Railways (ERA) and the studios of the Serre Numérique (video games, serious games, 3D animation around the Rubika school) each have radically different digital needs. In Valenciennes, Axion-IA designs AI-augmented websites and SaaS platforms — UX/UI, mobile, multi-CMS e-commerce, conversational agents and semantic search — for these equipment suppliers, rail vendors, digital studios and the micro-businesses and SMEs of the Hainaut, with owned code and EU, GDPR-compliant hosting.",
@@ -222,7 +222,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting and GDPR compliance by default. You remain the owner of the code, access and data: no vendor lock-in, no dependency imposed by Axion-IA, and a handover to your teams or another Hainaut provider stays possible. Quote from 24-48 h depending on complexity, costed and with no hidden pricing. UX/UI, mobile, multi-CMS e-commerce and the AI layer are calibrated to your real Valenciennes sector — automotive, rail, digital or retail — never a recycled template.",
+          "EU hosting and GDPR compliance by default. You remain the owner of the code, access and data: no vendor lock-in, no dependency imposed by Axion-IA, and a handover to your teams or another Hainaut provider stays possible. Quote depending on complexity, costed and with no hidden pricing. UX/UI, mobile, multi-CMS e-commerce and the AI layer are calibrated to your real Valenciennes sector — automotive, rail, digital or retail — never a recycled template.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const VALENCIENNES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Valenciennes et dans le Valenciennois ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Valenciennes, Onnaing, Anzin, Denain et tout le Hainaut. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Valenciennes, Onnaing, Anzin, Denain et tout le Hainaut. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants automobile et ferroviaires ?",

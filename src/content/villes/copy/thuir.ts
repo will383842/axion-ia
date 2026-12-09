@@ -42,8 +42,8 @@ export const THUIR_COPY: VilleCopy = {
       en: "Implémentation IA à Thuir : classification qualité fruits par vision, gestion cave viticole, automatisation traçabilité agroalimentaire, agents conversationnels. Aspres.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Thuir : sessions dans votre cave, exploitation, commerce ou en visio. Dirigeants viticulteurs, arboriculteurs, artisans, commerçants, gérants TPE/PME thuirinois.",
-      en: "Coaching 1-to-1 à Thuir : sessions dans votre cave, exploitation, commerce ou en visio. Dirigeants viticulteurs, arboriculteurs, artisans, commerçants, gérants TPE/PME thuirinois.",
+      fr: "Coaching 1-to-1 à Thuir : sessions dans votre cave, exploitation, commerce ou en visio. Dirigeants viticulteurs, arboriculteurs, artisans, commerçants, gérants PME/TPE thuirinois.",
+      en: "Coaching 1-to-1 à Thuir : sessions dans votre cave, exploitation, commerce ou en visio. Dirigeants viticulteurs, arboriculteurs, artisans, commerçants, gérants PME/TPE thuirinois.",
     },
   },
   faqGeolocalisee: [

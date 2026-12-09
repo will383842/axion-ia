@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-sur-Seine, commune des Hauts-de-Seine de 59 538 habitants intégrée à la Métropole du Grand Paris et à l'EPT Paris Ouest La Défense. Frontalière de Paris à l'est, Levallois-Perret au nord et Courbevoie au nord-ouest, la ville concentre cabinets de conseil, sièges sociaux, agences de communication et professions libérales. Notre cabinet IA opérationnelle se déplace sur site pour auditer, prototyper et déployer des automatisations métier (devis, relances, knowledge base, OCR), avec un focus marqué TPE-PME et un complément ETI ponctuel.",
   directAnswerFr:
     "Axion-IA intervient à Neuilly-sur-Seine (Hauts-de-Seine, EPT Paris Ouest La Défense) auprès des TPE, PME et professions libérales du quartier d'affaires axial Champs-Élysées / La Défense. Williams intervient sur site pour un Audit sur place 4h à {{price:audit-flash|flat}}, une intervention ciblée à {{price:intervention-4h|flat}} ou une implémentation complète à partir de {{price:impl-poc|entry}}, livrée en code custom (Python, Node, n8n self-host), conforme RGPD, hébergée en Europe et sans no-code propriétaire.",
   directAnswerEn:
@@ -44,8 +44,8 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation complète à Neuilly-sur-Seine à partir de {{price:impl-poc|entry}} : code custom Python/Node intégré à votre SI (Salesforce, HubSpot, ERP), tests recette et transfert de compétences équipe.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 dirigeant à Neuilly-sur-Seine dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
-      en: "Coaching 1-to-1 dirigeant à Neuilly-sur-Seine dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage sous 2 semaines.",
+      fr: "Coaching 1-to-1 dirigeant à Neuilly-sur-Seine dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
+      en: "Coaching 1-to-1 dirigeant à Neuilly-sur-Seine dès {{price:intervention-dirigeants|flat}} : feuille de route IA personnalisée pour gérant TPE-PME, choix d'outils sobres et activation d'un premier cas d'usage dans un délai précisé au devis.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes (marketing, juridique, éditorial), remise de la documentation et des accès, transfert complet du code. Vous restez propriétaire de la plateforme, sans dépendance Axion-IA ni abonnement éditeur imposé.",
+              "Formation de vos équipes (marketing, juridique, éditorial), remise de la documentation et des accès, transfert complet du code. Sans dépendance Axion-IA ni abonnement éditeur imposé.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis et quelle technologie utilisez-vous ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Nous livrons exclusivement du code custom (front, API, modèles IA intégrés) hébergé en Europe : vous restez propriétaire de la plateforme, sans abonnement éditeur imposé ni verrou technique, ce qui est critique pour les sièges et cabinets gérant des données de marque ou clients sensibles.",
+            a: "Le devis est remis selon la complexité du projet. Nous livrons exclusivement du code custom (front, API, modèles IA intégrés) hébergé en Europe : ce qui est critique pour les sièges et cabinets gérant des données de marque ou clients sensibles.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA livrés en code custom, hébergés en Europe et conformes RGPD dès la conception — un prérequis pour les marques de luxe, les cabinets d'audit et les professions libérales de Neuilly-sur-Seine. Vous restez intégralement propriétaire du code et de la plateforme, sans verrou éditeur ni dépendance Axion-IA : la solution est reprenable par vos équipes ou tout prestataire francilien après la mission.",
+          "Devis remis selon la complexité. Conception UX/UI, développement web et mobile, e-commerce multi-CMS et briques IA livrés en code custom, hébergés en Europe et conformes RGPD dès la conception — un prérequis pour les marques de luxe, les cabinets d'audit et les professions libérales de Neuilly-sur-Seine. Vous restez intégralement propriétaire du code et de la plateforme, sans verrou éditeur ni dépendance Axion-IA.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for Neuilly-sur-Seine, one of France's densest business districts — around 13,000 companies across 3.7 km² along avenue Charles-de-Gaulle (RN 13), between the Champs-Élysées and La Défense. Here the digital stakes are those of luxury and cosmetics headquarters (Chanel, Sephora-LVMH, Dior), media and advertising groups (Groupe M6, RTL, JCDecaux), consulting and audit firms (Deloitte, PwC, Bureau Veritas), branded food and beverage (Orangina Suntory) and a high density of business legal professions (lawyers, notaries). We deliver multilingual e-commerce interfaces, secure client portals and RAG semantic search engines in custom code, hosted in Europe and GDPR-compliant, with no vendor lock-in.",
@@ -216,11 +216,11 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and what technology do you use?",
-            a: "Quotes are issued from 24-48 h depending on project complexity. We deliver exclusively custom code (front, API, embedded AI models) hosted in Europe: you remain the platform owner, with no imposed vendor subscription or technical lock-in — critical for headquarters and firms handling sensitive brand or client data.",
+            a: "Quotes are issued depending on project complexity. We deliver exclusively custom code (front, API, embedded AI models) hosted in Europe: you remain the platform owner, with no imposed vendor subscription or technical lock-in — critical for headquarters and firms handling sensitive brand or client data.",
           },
         ],
         guarantees:
-          "Quote issued from 24-48 h depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks delivered in custom code, hosted in Europe and GDPR-compliant from the design stage — a prerequisite for Neuilly-sur-Seine's luxury brands, audit firms and legal professions. You remain the full owner of the code and platform, with no vendor lock-in or Axion-IA dependency: the solution can be taken over by your teams or any Île-de-France provider after the engagement.",
+          "Quote issued depending on complexity. UX/UI design, web and mobile development, multi-CMS e-commerce and AI building blocks delivered in custom code, hosted in Europe and GDPR-compliant from the design stage — a prerequisite for Neuilly-sur-Seine's luxury brands, audit firms and legal professions. You remain the full owner of the code and platform, with no vendor lock-in or Axion-IA dependency: the solution can be taken over by your teams or any Île-de-France provider after the engagement.",
       },
     },
   },
@@ -228,11 +228,11 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour un audit IA à Neuilly-sur-Seine ?",
-      a: "L'Audit sur place 4h sur site à Neuilly-sur-Seine démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage, aucun abonnement.",
+      a: "L'Audit sur place 4h sur site à Neuilly-sur-Seine démarre à {{price:audit-flash|flat}}. Une intervention ciblée est facturée {{price:intervention-4h|flat}}, une implémentation complète à partir de {{price:impl-poc|entry}}. Tarifs publics fixes, devis signé avant démarrage.",
     },
     {
       q: "Intervenez-vous à Neuilly-sur-Seine ?",
-      a: "Oui. Nous intervenons sur site à Neuilly-sur-Seine sous 5 jours ouvrés.",
+      a: "Oui. Nous intervenons sur site à Neuilly-sur-Seine dans un délai précisé au devis.",
     },
     {
       q: "Quelles communes proches de Neuilly-sur-Seine couvrez-vous ?",
@@ -248,7 +248,7 @@ export const NEUILLY_SUR_SEINE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code aux entreprises de Neuilly-sur-Seine ?",
-      a: "Non. Nous livrons exclusivement du code custom (Python, Node.js, n8n self-host) — vous restez propriétaire des automatisations, sans abonnement plateforme imposé, ce qui est critique pour les cabinets gérant des données sensibles client.",
+      a: "Non. Nous livrons exclusivement du code custom (Python, Node.js, n8n self-host) — ce qui est critique pour les cabinets gérant des données sensibles client.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const VALLONS_DE_L_ERDRE_COPY: VilleCopy = {
       en: "Implémentation IA à Vallons-de-l'Erdre : automatisation gestion exploitation, traçabilité élevage, agents conversationnels vente directe, extraction données commerciales. Nord Loire-Atlantique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vallons-de-l'Erdre : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME du nord Loire-Atlantique souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Vallons-de-l'Erdre : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME du nord Loire-Atlantique souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Vallons-de-l'Erdre : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE du nord Loire-Atlantique souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Vallons-de-l'Erdre : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE du nord Loire-Atlantique souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const VALLONS_DE_L_ERDRE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Vallons-de-l'Erdre  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du nord Loire-Atlantique.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du nord Loire-Atlantique.",
     },
     {
       q: "Comment se déroule une mission en zone rurale ?",

@@ -42,8 +42,8 @@ export const MOUGUERRE_COPY: VilleCopy = {
       en: "Implémentation IA à Mouguerre : optimisation tournées livraison, automatisation préparation commandes, gestion flotte IA, traçabilité colis et reporting logistique automatisé.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mouguerre : sessions dans vos locaux ou en visio. Responsables logistique, gérants TPE/PME et artisans de l'agglomération bayonnaise.",
-      en: "Coaching 1-to-1 à Mouguerre : sessions dans vos locaux ou en visio. Responsables logistique, gérants TPE/PME et artisans de l'agglomération bayonnaise.",
+      fr: "Coaching 1-to-1 à Mouguerre : sessions dans vos locaux ou en visio. Responsables logistique, gérants PME/TPE et artisans de l'agglomération bayonnaise.",
+      en: "Coaching 1-to-1 à Mouguerre : sessions dans vos locaux ou en visio. Responsables logistique, gérants PME/TPE et artisans de l'agglomération bayonnaise.",
     },
   },
   faqGeolocalisee: [

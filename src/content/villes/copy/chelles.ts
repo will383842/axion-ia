@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const CHELLES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
+    "Axion-IA accompagne les PME et TPE de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
+    "Axion-IA accompagne les PME et TPE de Chelles (54 620 habitants, 77500), deuxième commune de Seine-et-Marne après Meaux et porte est de la métropole parisienne. Située à 18 km de Paris et reliée au RER E (terminus Chelles-Gournay) avec la ligne Transilien P, la ville concentre commerces, logistique et services autour du centre Terre-Ciel. Notre équipe se déplace sur site pour automatiser devis, relances, suivis administratifs et processus métiers avec du code custom (pas de no-code), adapté aux dirigeants chellois.",
   directAnswerFr:
-    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
+    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les PME et TPE locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site dans un délai précisé au devis après confirmation, conformité RGPD documentée.",
   directAnswerEn:
-    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les TPE et PME locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site sous 5 jours ouvrés après confirmation, conformité RGPD documentée.",
+    "Axion-IA intervient à Chelles (Seine-et-Marne, 77500) pour les PME et TPE locales — commerces du centre-ville et de la zone Terre-Ciel, prestataires logistiques liés au RER E et à la future ligne 16 du Grand Paris Express prévue en 2028, artisans du bâtiment, professions libérales. Nous proposons un Audit sur place 4h dès {{price:audit-flash|flat}}, une Formation 4 h à partir de {{price:intervention-4h|flat}} et un accompagnement un-à-un dirigeant. Code custom uniquement, intervention sur site dans un délai précisé au devis après confirmation, conformité RGPD documentée.",
   seoHook: "TPE & PME Chelles · commerce, logistique, services",
   ecosystemFr:
     "Chelles appartient à la communauté d'agglomération Paris-Vallée de la Marne (arrondissement de Torcy). Son tissu économique mêle commerces de proximité, centre commercial Terre-Ciel, activités logistiques portées par la position est-parisienne et services aux entreprises. Historiquement marquée par le filage du coton, l'horlogerie et l'extraction du plâtre, la ville a basculé vers une économie tertiaire et résidentielle, avec une part importante de TPE et professions libérales.",
@@ -37,16 +37,16 @@ export const CHELLES_COPY: VilleCopy = {
       en: "Auditer à Chelles les processus métiers d'un commerce Terre-Ciel, d'un prestataire logistique ou d'une TPE de services — Audit sur place 4h dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Intervenir à Chelles pour automatiser devis, relances et planning d'une TPE ou PME — Formation 4 h à partir de {{price:intervention-4h|flat}}, code custom sans no-code.",
-      en: "Intervenir à Chelles pour automatiser devis, relances et planning d'une TPE ou PME — Formation 4 h à partir de {{price:intervention-4h|flat}}, code custom sans no-code.",
+      fr: "Intervenir à Chelles pour automatiser devis, relances et planning d'une PME ou TPE — Formation 4 h à partir de {{price:intervention-4h|flat}}, code custom sans no-code.",
+      en: "Intervenir à Chelles pour automatiser devis, relances et planning d'une PME ou TPE — Formation 4 h à partir de {{price:intervention-4h|flat}}, code custom sans no-code.",
     },
     implementation: {
       fr: "Implémenter à Chelles des outils IA opérationnels (extraction documents, classification clients, reporting) — déploiement sur site dès {{price:impl-poc|entry}}.",
       en: "Implémenter à Chelles des outils IA opérationnels (extraction documents, classification clients, reporting) — déploiement sur site dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un à Chelles un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste — à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagner en un-à-un à Chelles un dirigeant TPE/PME pour cadrer une feuille de route IA réaliste — à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagner en un-à-un à Chelles un dirigeant PME/TPE pour cadrer une feuille de route IA réaliste — à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagner en un-à-un à Chelles un dirigeant PME/TPE pour cadrer une feuille de route IA réaliste — à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -131,11 +131,11 @@ export const CHELLES_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site, et qui en garde le contrôle ?",
-            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement chez vous, transférables à tout prestataire ou repris en interne. Aucun verrou éditeur, aucune licence Axion-IA imposée.",
+            a: "Hébergement en Union européenne, conformité RGPD documentée (DPA signé avant tout traitement). Le code, les contenus et les modèles IA restent intégralement chez vous. Aucun verrou éditeur, aucune licence Axion-IA imposée.",
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité du projet. Sites et plateformes en code custom (pas de no-code propriétaire), maintenables et auditables. UX/UI et développement mobile-first, e-commerce multi-CMS et briques IA inclus dans notre périmètre. Hébergement en UE, conformité RGPD documentée. Le code source, les contenus et les modèles IA vous appartiennent et restent portables vers tout intégrateur ou vos équipes internes — aucune dépendance contractuelle continue obligatoire.",
+          "Devis selon la complexité du projet. Sites et plateformes en code custom (pas de no-code propriétaire), maintenables et auditables. UX/UI et développement mobile-first, e-commerce multi-CMS et briques IA inclus dans notre périmètre. Hébergement en UE, conformité RGPD documentée. Le code source, aucune dépendance contractuelle continue obligatoire.",
       },
       en: {
         hero: "In Chelles, the second-largest town in Seine-et-Marne and the eastern gateway to Greater Paris, the local economy revolves around three realities: the Tuilerie business park (~200 companies, the area's leading employment hub, home to Numatic International, FAUN Environnement and Jean Lefebvre Île-de-France), the Terre-Ciel retail centre (Carrefour, Leroy Merlin) and a major mobility node at Chelles-Gournay (RER E terminus, Transilien P, future Grand Paris Express Line 16 in 2028). Axion-IA builds AI-augmented websites and SaaS platforms for these retailers, logistics firms and manufacturers — multi-CMS e-commerce storefronts, order-tracking portals, support agents — in custom code, hosted in the EU, with no vendor lock-in.",
@@ -221,7 +221,7 @@ export const CHELLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote within 24 to 48 hours depending on project complexity. Sites and platforms in custom code (no proprietary no-code), maintainable and auditable. Mobile-first UX/UI and development, multi-CMS e-commerce and AI building blocks all within our scope. EU hosting, documented GDPR compliance. The source code, content and AI models belong to you and stay portable to any integrator or your internal teams — no mandatory ongoing contractual dependency.",
+          "Quote based on project complexity. Sites and platforms in custom code (no proprietary no-code), maintainable and auditable. Mobile-first UX/UI and development, multi-CMS e-commerce and AI building blocks all within our scope. EU hosting, documented GDPR compliance. The source code, content and AI models belong to you and stay portable to any integrator or your internal teams — no mandatory ongoing contractual dependency.",
       },
     },
   },
@@ -229,11 +229,11 @@ export const CHELLES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont vos tarifs pour une intervention à Chelles ?",
-      a: "À Chelles (77500), l'Audit sur place 4h démarre à {{price:audit-flash|flat}}, la Formation 4 h à {{price:intervention-4h|flat}}, et l'Implémentation à {{price:impl-poc|entry}}. Tarifs publics, sans abonnement, sans frais cachés.",
+      a: "À Chelles (77500), l'Audit sur place 4h démarre à {{price:audit-flash|flat}}, la Formation 4 h à {{price:intervention-4h|flat}}, et l'Implémentation à {{price:impl-poc|entry}}. Tarifs publics, sans frais cachés.",
     },
     {
       q: "Sous quel délai vous déplacez-vous à Chelles ?",
-      a: "Notre équipe nationale intervient à Chelles sous 5 jours ouvrés après validation du devis.",
+      a: "Notre équipe nationale intervient à Chelles dans un délai précisé au devis du devis.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Chelles ?",
@@ -245,7 +245,7 @@ export const CHELLES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous principalement à Chelles ?",
-      a: "Commerces du centre-ville et de Terre-Ciel, prestataires logistiques liés au RER E, artisans du bâtiment, restaurateurs, professions libérales (santé, droit, comptabilité) et services aux entreprises — l'IA est ajustée à l'usage TPE/PME, pas un produit standardisé.",
+      a: "Commerces du centre-ville et de Terre-Ciel, prestataires logistiques liés au RER E, artisans du bâtiment, restaurateurs, professions libérales (santé, droit, comptabilité) et services aux entreprises — l'IA est ajustée à l'usage PME/TPE, pas un produit standardisé.",
     },
     {
       q: "Faites-vous du no-code à Chelles ?",

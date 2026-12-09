@@ -53,11 +53,11 @@ export const SAINT_ETIENNE_AU_MONT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Saint-Etienne-au-Mont ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de l'agglo boulonnaise ?",
-      a: "Pour les TPE et PME du bassin boulonnais, nous proposons : automatisation administrative, agents conversationnels, CRM augmente, IA predictive et formations equipes. Audit sur place {{price:audit-flash|flat}}.",
+      q: "Quels services IA pour les PME et TPE de l'agglo boulonnaise ?",
+      a: "Pour les PME et TPE du bassin boulonnais, nous proposons : automatisation administrative, agents conversationnels, CRM augmente, IA predictive et formations equipes. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
       q: "Accompagnez-vous les professionnels du tourisme de la Cote d'Opale ?",

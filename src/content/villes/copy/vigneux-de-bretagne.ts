@@ -42,8 +42,8 @@ export const VIGNEUX_DE_BRETAGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Vigneux-de-Bretagne : agents conversationnels B2B, automatisation workflow tertiaire, gestion planning, extraction données commerciales. Nord-ouest Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vigneux-de-Bretagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du nord-ouest nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Vigneux-de-Bretagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du nord-ouest nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Vigneux-de-Bretagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du nord-ouest nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Vigneux-de-Bretagne : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du nord-ouest nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const VIGNEUX_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Vigneux-de-Bretagne  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du nord-ouest nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du nord-ouest nantais.",
     },
     {
       q: "Comment se déroule une intervention sur site ?",

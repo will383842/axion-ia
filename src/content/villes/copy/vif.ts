@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const VIF_COPY: VilleCopy = {
   pitchFr:
-    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
+    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de PME/TPE. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
   pitchEn:
-    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de TPE/PME. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
+    "Vif (38), commune du sud grenoblois dans la vallée de la Gresse, conjugue caractère résidentiel péri-urbain et tissu local de PME/TPE. Activité économique mixte : artisanat BTP, commerces, professions libérales, agriculture résiduelle, services. Axion-IA y conduit ses missions auprès des entreprises locales du sud-grenoblois rural.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vif (38). Nous accompagnons tous types d'activités : TPE artisans BTP, commerçants de proximité, agriculteurs et éleveurs de la vallée de la Gresse, professions libérales, indépendants, PME tertiaires et structures rurales du sud-grenoblois.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const VIF_COPY: VilleCopy = {
       en: "Implémentation IA à Vif : agents conversationnels client, automatisation devis BTP, classification photos cultures/animaux, gestion RDV, CRM augmentés. Adapté tissu rural péri-urbain.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vif : sessions dans votre exploitation, commerce, atelier ou en visio. Agriculteurs, éleveurs, artisans, gérants TPE/PME vifards souhaitant maîtriser l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Vif : sessions dans votre exploitation, commerce, atelier ou en visio. Agriculteurs, éleveurs, artisans, gérants TPE/PME vifards souhaitant maîtriser l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Vif : sessions dans votre exploitation, commerce, atelier ou en visio. Agriculteurs, éleveurs, artisans, gérants PME/TPE vifards souhaitant maîtriser l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Vif : sessions dans votre exploitation, commerce, atelier ou en visio. Agriculteurs, éleveurs, artisans, gérants PME/TPE vifards souhaitant maîtriser l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

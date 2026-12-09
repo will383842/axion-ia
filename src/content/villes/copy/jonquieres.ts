@@ -38,12 +38,12 @@ export const JONQUIERES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Jonquières : formats adaptés aux domaines viticoles, exploitations agricoles, PME agroalimentaires, artisans et commerces. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Jonquières : traçabilité parcellaire Côtes-du-Rhône, gestion vendanges et cave, relation client B2B export, oenotourisme, automatisation devis artisans, fiches Google Business. Adapté TPE/PME vallée du Rhône.",
-      en: "Implémentation IA à Jonquières : traçabilité parcellaire Côtes-du-Rhône, gestion vendanges et cave, relation client B2B export, oenotourisme, automatisation devis artisans, fiches Google Business. Adapté TPE/PME vallée du Rhône.",
+      fr: "Implémentation IA à Jonquières : traçabilité parcellaire Côtes-du-Rhône, gestion vendanges et cave, relation client B2B export, oenotourisme, automatisation devis artisans, fiches Google Business. Adapté PME/TPE vallée du Rhône.",
+      en: "Implémentation IA à Jonquières : traçabilité parcellaire Côtes-du-Rhône, gestion vendanges et cave, relation client B2B export, oenotourisme, automatisation devis artisans, fiches Google Business. Adapté PME/TPE vallée du Rhône.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Jonquières : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
-      en: "Coaching 1-to-1 à Jonquières : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
+      fr: "Coaching 1-to-1 à Jonquières : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
+      en: "Coaching 1-to-1 à Jonquières : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce de la vallée du Rhône.",
     },
   },
   faqGeolocalisee: [

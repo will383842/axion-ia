@@ -9,9 +9,9 @@ export const ERAGNY_SUR_OISE_COPY: VilleCopy = {
   pitchEn:
     "Éragny-sur-Oise (95), commune de l'agglomération Cergy-Pontoise en bord d'Oise, conjugue dynamisme commercial et cadre résidentiel. Tissu TPE commerces et services, PME tertiaire, professions libérales, restauration, prestataires logistique. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éragny-sur-Oise (95). Nous accompagnons TPE et PME : commerçants zone commerciale, PME tertiaire agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires logistique Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éragny-sur-Oise (95). Nous accompagnons PME et TPE : commerçants zone commerciale, PME tertiaire agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires logistique Val-d'Oise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éragny-sur-Oise (95). Nous accompagnons TPE et PME : commerçants zone commerciale, PME tertiaire agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires logistique Val-d'Oise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Éragny-sur-Oise (95). Nous accompagnons PME et TPE : commerçants zone commerciale, PME tertiaire agglo Cergy-Pontoise, professions libérales, restaurateurs, prestataires logistique Val-d'Oise. Audit sur place sur mesure.",
   seoHook: "commerce détail & tertiaire services",
   ecosystemFr:
     "Éragny-sur-Oise fait partie de l'agglomération Cergy-Pontoise, pôle économique majeur du Val-d'Oise en bord d'Oise. Tissu TPE commerces et services, PME tertiaire, professions libérales, restauration, prestataires logistique.",
@@ -42,8 +42,8 @@ export const ERAGNY_SUR_OISE_COPY: VilleCopy = {
       en: "Implémentation IA à Éragny-sur-Oise : CRM augmenté commerçants, automatisation back-office PME tertiaire, outils réservation restauration, optimisation flux logistique, facturation intelligente.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Éragny-sur-Oise : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME éragnyens, gérants zone commerciale, professions libérales.",
-      en: "Coaching 1-to-1 à Éragny-sur-Oise : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME éragnyens, gérants zone commerciale, professions libérales.",
+      fr: "Coaching 1-to-1 à Éragny-sur-Oise : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE éragnyens, gérants zone commerciale, professions libérales.",
+      en: "Coaching 1-to-1 à Éragny-sur-Oise : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE éragnyens, gérants zone commerciale, professions libérales.",
     },
   },
   faqGeolocalisee: [

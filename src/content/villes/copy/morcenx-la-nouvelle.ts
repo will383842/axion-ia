@@ -9,9 +9,9 @@ export const MORCENX_LA_NOUVELLE_COPY: VilleCopy = {
   pitchEn:
     "Morcenx-la-Nouvelle (40), commune nouvelle des Landes née en 2019 de la fusion de Morcenx, Arjuzanx, Garrosse et Sindères. Lac d'Arjuzanx et sa réserve naturelle (grues cendrées), forêt landaise, nœud ferroviaire historique, TPE artisans, commerces, agriculture, professions libérales. Axion-IA collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morcenx-la-Nouvelle (40). Nous accompagnons TPE et PME de la filière bois et forestière, acteurs du tourisme nature (lac Arjuzanx, réserve grues cendrées), agriculteurs, commerçants, artisans BTP et professions libérales du cœur des Landes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morcenx-la-Nouvelle (40). Nous accompagnons PME et TPE de la filière bois et forestière, acteurs du tourisme nature (lac Arjuzanx, réserve grues cendrées), agriculteurs, commerçants, artisans BTP et professions libérales du cœur des Landes.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morcenx-la-Nouvelle (40). Nous accompagnons TPE et PME de la filière bois et forestière, acteurs du tourisme nature (lac Arjuzanx, réserve grues cendrées), agriculteurs, commerçants, artisans BTP et professions libérales du cœur des Landes.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Morcenx-la-Nouvelle (40). Nous accompagnons PME et TPE de la filière bois et forestière, acteurs du tourisme nature (lac Arjuzanx, réserve grues cendrées), agriculteurs, commerçants, artisans BTP et professions libérales du cœur des Landes.",
   seoHook: "forêt, réserve naturelle & commune nouvelle",
   ecosystemFr:
     "Morcenx-la-Nouvelle est une commune nouvelle créée en 2019 par fusion de quatre communes. Le lac d'Arjuzanx (ancienne mine à ciel ouvert reconvertie) et sa réserve naturelle accueillent chaque hiver des milliers de grues cendrées. Nœud ferroviaire historique (ligne Bordeaux-Irun). Patrimoine remarquable : église XIIe siècle, château de Moré. Économie : exploitation forestière landaise, agriculture, tourisme nature, TPE artisans, commerces de bourg.",
@@ -30,8 +30,8 @@ export const MORCENX_LA_NOUVELLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Morcenx-la-Nouvelle : diagnostic adapté aux TPE et PME forestières, acteurs tourisme nature (lac Arjuzanx), agriculteurs, commerçants et artisans BTP du cœur des Landes. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
-      en: "Audit IA à Morcenx-la-Nouvelle : diagnostic adapté aux TPE et PME forestières, acteurs tourisme nature (lac Arjuzanx), agriculteurs, commerçants et artisans BTP du cœur des Landes. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
+      fr: "Audit IA à Morcenx-la-Nouvelle : diagnostic adapté aux PME et TPE forestières, acteurs tourisme nature (lac Arjuzanx), agriculteurs, commerçants et artisans BTP du cœur des Landes. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
+      en: "Audit IA à Morcenx-la-Nouvelle : diagnostic adapté aux PME et TPE forestières, acteurs tourisme nature (lac Arjuzanx), agriculteurs, commerçants et artisans BTP du cœur des Landes. Audit sur place {{price:audit-flash|flat}}, ROI documenté en chiffres.",
     },
     interventions: {
       fr: "Interventions IA sur site à Morcenx-la-Nouvelle : formations adaptées aux exploitations forestières, structures tourisme nature, exploitations agricoles et commerces. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
@@ -53,7 +53,7 @@ export const MORCENX_LA_NOUVELLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des audits IA pour les exploitants forestiers ?",
-      a: "Oui, audit IA adapté aux TPE et PME de l'exploitation forestière landaise. Diagnostic optimisation parcellaire, planification coupes, traçabilité bois, automatisation documents administratifs, gestion stocks et commercialisation.",
+      a: "Oui, audit IA adapté aux PME et TPE de l'exploitation forestière landaise. Diagnostic optimisation parcellaire, planification coupes, traçabilité bois, automatisation documents administratifs, gestion stocks et commercialisation.",
     },
     {
       q: "Accompagnez-vous les structures du tourisme nature ?",

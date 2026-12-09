@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const MEYZIEU_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Meyzieu, dans l'est lyonnais — PME industrielles de la zone de la Mi-Plaine, logistique, négoce et services aux entreprises. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Meyzieu, commune de l'est lyonnais structurée par la zone industrielle de la Mi-Plaine et intégrée à la métropole de Lyon. Nous nous déplaçons sur site auprès des PME industrielles, des entreprises de logistique, du négoce et des services pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "industrie & logistique Mi-Plaine",
   ecosystemFr:
-    "Meyzieu s'appuie sur la vaste zone industrielle de la Mi-Plaine, l'une des plus importantes de l'est lyonnais, qui concentre PME industrielles, ateliers de production, négoce et plateformes logistiques. Bien reliée à la métropole de Lyon et à l'aéroport Saint Exupéry, la commune attire des activités tournées vers la distribution et la sous-traitance. Pour ces TPE et PME, l'IA opérationnelle fiabilise la gestion des commandes, le suivi de stock et la planification, sans surdimensionner les outils ni alourdir des équipes resserrées.",
+    "Meyzieu s'appuie sur la vaste zone industrielle de la Mi-Plaine, l'une des plus importantes de l'est lyonnais, qui concentre PME industrielles, ateliers de production, négoce et plateformes logistiques. Bien reliée à la métropole de Lyon et à l'aéroport Saint Exupéry, la commune attire des activités tournées vers la distribution et la sous-traitance. Pour ces PME et TPE, l'IA opérationnelle fiabilise la gestion des commandes, le suivi de stock et la planification, sans surdimensionner les outils ni alourdir des équipes resserrées.",
   ecosystemEn:
-    "Meyzieu s'appuie sur la vaste zone industrielle de la Mi-Plaine, l'une des plus importantes de l'est lyonnais, qui concentre PME industrielles, ateliers de production, négoce et plateformes logistiques. Bien reliée à la métropole de Lyon et à l'aéroport Saint Exupéry, la commune attire des activités tournées vers la distribution et la sous-traitance. Pour ces TPE et PME, l'IA opérationnelle fiabilise la gestion des commandes, le suivi de stock et la planification, sans surdimensionner les outils ni alourdir des équipes resserrées.",
+    "Meyzieu s'appuie sur la vaste zone industrielle de la Mi-Plaine, l'une des plus importantes de l'est lyonnais, qui concentre PME industrielles, ateliers de production, négoce et plateformes logistiques. Bien reliée à la métropole de Lyon et à l'aéroport Saint Exupéry, la commune attire des activités tournées vers la distribution et la sous-traitance. Pour ces PME et TPE, l'IA opérationnelle fiabilise la gestion des commandes, le suivi de stock et la planification, sans surdimensionner les outils ni alourdir des équipes resserrées.",
   distancesFr:
     "Meyzieu est intégrée à la métropole de Lyon : l'aéroport Lyon-Saint Exupéry se trouve à une dizaine de kilomètres et la gare TGV de Lyon Part-Dieu à une quinzaine, accessibles par le tramway, la rocade Est et l'autoroute A43. La zone de la Mi-Plaine borde la commune et facilite les flux logistiques. Nos experts se déplacent sur tout l'est lyonnais.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MEYZIEU_COPY: VilleCopy = {
       en: "Auditer à Meyzieu les processus d'une PME industrielle ou logistique de la Mi-Plaine — cartographie des tâches automatisables et feuille de route IA priorisée par retour réel.",
     },
     interventions: {
-      fr: "Intervenir sur site à Meyzieu pour automatiser la gestion des commandes, le suivi de stock et la planification des TPE/PME, sans bouleverser les équipes.",
-      en: "Intervenir sur site à Meyzieu pour automatiser la gestion des commandes, le suivi de stock et la planification des TPE/PME, sans bouleverser les équipes.",
+      fr: "Intervenir sur site à Meyzieu pour automatiser la gestion des commandes, le suivi de stock et la planification des PME/TPE, sans bouleverser les équipes.",
+      en: "Intervenir sur site à Meyzieu pour automatiser la gestion des commandes, le suivi de stock et la planification des PME/TPE, sans bouleverser les équipes.",
     },
     implementation: {
       fr: "Implémenter à Meyzieu des outils IA durables, intégrés aux logiciels de gestion et de stock existants et documentés pour rester maîtrisés en interne après notre intervention.",
       en: "Implémenter à Meyzieu des outils IA durables, intégrés aux logiciels de gestion et de stock existants et documentés pour rester maîtrisés en interne après notre intervention.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME de Meyzieu pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME de Meyzieu pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      fr: "Accompagner en un-à-un les dirigeants de PME/TPE de Meyzieu pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      en: "Accompagner en un-à-un les dirigeants de PME/TPE de Meyzieu pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
     },
     sitesWeb: {
       fr: "Concevoir à Meyzieu un site ou une plateforme web augmentée par l'IA pour une PME industrielle ou de négoce — catalogue, demandes de devis et suivi client enrichis intelligemment.",
@@ -53,7 +53,7 @@ export const MEYZIEU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA conçoit et augmente avec l'IA des sites web, catalogues et plateformes SaaS pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Meyzieu, itérations à distance.",
+        hero: "À Meyzieu, dans l'est lyonnais, Axion-IA conçoit et augmente avec l'IA des sites web, catalogues et plateformes SaaS pour le tissu réel de la zone Meyzieu-Jonage / Mi-Plaine : PME industrielles, négoce B2B et transporteurs-logisticiens. UX/UI sur mesure, chatbot RAG ancré sur vos fiches techniques et vos contenus, recherche sémantique de pièces et références, portail client et demandes de devis enrichies. Devis selon la complexité du projet, hébergement UE/RGPD. Kick-off en présentiel à Meyzieu, itérations à distance.",
         whyHere: [
           "Cœur de cible local : les PME industrielles et le négoce de la zone Meyzieu-Jonage / Mi-Plaine (plus de 1 300 entreprises sur ~940 ha) ont besoin de catalogues techniques en ligne, de recherche de références et de portails de devis B2B, pas de vitrines génériques.",
           "Transport & logistique sur-représenté autour du Parc des Gaulnes (terminus T3, Rhônexpress, A46) : nous augmentons portails transporteurs, suivi de tournées, traçabilité d'expéditions et échanges EDI pour des acteurs du type Chronopost, UPS ou prestataires de la sous-traitance.",
@@ -64,7 +64,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           {
             step: "Cadrage à Meyzieu",
             detail:
-              "Atelier sur site dans vos locaux de la zone Meyzieu-Jonage / Mi-Plaine ou du Parc des Gaulnes : objectifs, parcours utilisateurs, audit de la stack, du catalogue et des contenus techniques. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans vos locaux de la zone Meyzieu-Jonage / Mi-Plaine ou du Parc des Gaulnes : objectifs, parcours utilisateurs, audit de la stack, du catalogue et des contenus techniques. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour rester maîtrisés en interne. Aucun abonnement imposé : c'est à vous.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour rester maîtrisés en interne.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const MEYZIEU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Meyzieu, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme logistique ou un catalogue technique étendu. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site à Meyzieu, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme logistique ou un catalogue technique étendu. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, intégration aux logiciels de gestion et de stock déjà en place dans vos locaux de la Mi-Plaine ou du Parc des Gaulnes. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et documentés : propriété totale, aucun abonnement imposé, transférable à tout prestataire de l'est lyonnais ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans interruption de service quand on augmente l'existant, intégration aux logiciels de gestion et de stock déjà en place dans vos locaux de la Mi-Plaine ou du Parc des Gaulnes. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et documentés.",
       },
       en: {
-        hero: "In Meyzieu, in eastern Lyon, Axion-IA designs and augments websites, catalogues and SaaS platforms with built-in AI for the real fabric of the Meyzieu-Jonage / Mi-Plaine industrial zone: industrial SMEs, B2B wholesalers and transport-logistics operators. Bespoke UX/UI, RAG chatbot grounded in your technical sheets and content, semantic part and reference search, client portal and enriched quote requests. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Meyzieu kick-off, remote iterations.",
+        hero: "In Meyzieu, in eastern Lyon, Axion-IA designs and augments websites, catalogues and SaaS platforms with built-in AI for the real fabric of the Meyzieu-Jonage / Mi-Plaine industrial zone: industrial SMEs, B2B wholesalers and transport-logistics operators. Bespoke UX/UI, RAG chatbot grounded in your technical sheets and content, semantic part and reference search, client portal and enriched quote requests. Quote depending on project complexity, EU/GDPR hosting. On-site Meyzieu kick-off, remote iterations.",
         whyHere: [
           "Local core target: the industrial SMEs and wholesalers of the Meyzieu-Jonage / Mi-Plaine zone (over 1,300 companies across ~940 ha) need online technical catalogues, reference search and B2B quote portals, not generic showcase sites.",
           "Transport & logistics over-represented around the Parc des Gaulnes (T3 terminus, Rhônexpress, A46): we augment carrier portals, route tracking, shipment traceability and EDI exchanges for operators such as Chronopost, UPS or industrial subcontractors.",
@@ -150,7 +150,7 @@ export const MEYZIEU_COPY: VilleCopy = {
           {
             step: "Scoping in Meyzieu",
             detail:
-              "On-site workshop at your premises in the Meyzieu-Jonage / Mi-Plaine zone or the Parc des Gaulnes: goals, user journeys, audit of the stack, catalogue and technical content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop at your premises in the Meyzieu-Jonage / Mi-Plaine zone or the Parc des Gaulnes: goals, user journeys, audit of the stack, catalogue and technical content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -218,11 +218,11 @@ export const MEYZIEU_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After the on-site scoping in Meyzieu, we issue a firm fixed-price quote. The turnaround depends on complexity — from 24-48 h for a simple project, more for a logistics platform or an extensive technical catalogue. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After the on-site scoping in Meyzieu, we issue a firm fixed-price quote. The turnaround depends on complexity, more for a logistics platform or an extensive technical catalogue. No time-and-materials, no hidden hourly drift.",
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Go-live with no service interruption when augmenting the existing site, integration with the management and stock software already in place at your Mi-Plaine or Parc des Gaulnes premises. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR-compliant and documented: full ownership, no imposed subscription, transferable to any eastern-Lyon provider or taken over in-house.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Go-live with no service interruption when augmenting the existing site, integration with the management and stock software already in place at your Mi-Plaine or Parc des Gaulnes premises. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting available), GDPR-compliant and documented: full ownership, no imposed subscription, transferable to any eastern-Lyon provider or taken over in-house.",
       },
     },
   },

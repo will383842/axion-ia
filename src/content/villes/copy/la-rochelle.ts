@@ -14,9 +14,9 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Rochelle (17). Nous accompagnons en priorité les TPE — chantiers et services nautiques, hôtels, restaurants, commerces, agences touristiques, startups French Tech — puis les PME du tourisme et des services, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client, devis, reporting saisonnier). Tarifs publics.",
   seoHook: "nautisme, tourisme & French Tech",
   ecosystemFr:
-    "La Rochelle s'appuie sur quatre piliers : le nautisme (premier port de plaisance atlantique, salon Grand Pavois, chantiers et services), le tourisme (Vieux-Port, Aquarium, Île de Ré, forte saisonnalité), l'enseignement et la recherche (université, La Rochelle Technopole, French Tech) et un commerce de centre-ville vivant. Cette économie très saisonnière et orientée services génère des pics d'activité que l'IA aide à absorber. Axion-IA y privilégie les TPE et PME — hôtellerie, restauration, chantiers nautiques, agences, startups — pour qui l'automatisation libère un temps précieux en haute saison.",
+    "La Rochelle s'appuie sur quatre piliers : le nautisme (premier port de plaisance atlantique, salon Grand Pavois, chantiers et services), le tourisme (Vieux-Port, Aquarium, Île de Ré, forte saisonnalité), l'enseignement et la recherche (université, La Rochelle Technopole, French Tech) et un commerce de centre-ville vivant. Cette économie très saisonnière et orientée services génère des pics d'activité que l'IA aide à absorber. Axion-IA y privilégie les PME et TPE — hôtellerie, restauration, chantiers nautiques, agences, startups — pour qui l'automatisation libère un temps précieux en haute saison.",
   ecosystemEn:
-    "La Rochelle s'appuie sur quatre piliers : le nautisme (premier port de plaisance atlantique, salon Grand Pavois, chantiers et services), le tourisme (Vieux-Port, Aquarium, Île de Ré, forte saisonnalité), l'enseignement et la recherche (université, La Rochelle Technopole, French Tech) et un commerce de centre-ville vivant. Cette économie très saisonnière et orientée services génère des pics d'activité que l'IA aide à absorber. Axion-IA y privilégie les TPE et PME — hôtellerie, restauration, chantiers nautiques, agences, startups — pour qui l'automatisation libère un temps précieux en haute saison.",
+    "La Rochelle s'appuie sur quatre piliers : le nautisme (premier port de plaisance atlantique, salon Grand Pavois, chantiers et services), le tourisme (Vieux-Port, Aquarium, Île de Ré, forte saisonnalité), l'enseignement et la recherche (université, La Rochelle Technopole, French Tech) et un commerce de centre-ville vivant. Cette économie très saisonnière et orientée services génère des pics d'activité que l'IA aide à absorber. Axion-IA y privilégie les PME et TPE — hôtellerie, restauration, chantiers nautiques, agences, startups — pour qui l'automatisation libère un temps précieux en haute saison.",
   distancesFr:
     "Gare de La Rochelle-Ville desservie en TGV (Paris-Montparnasse en ~3h). Aéroport de La Rochelle-Île de Ré à 5 km du centre. Niort à 65 km, Nantes à 145 km, Bordeaux à 185 km. Nos consultants se déplacent sur site dans toute l'agglomération rochelaise.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
       en: "Implémentation IA à La Rochelle : agents de réservation et de relation client, automatisation des devis de chantiers nautiques, réponses multilingues pour le tourisme, reporting saisonnier. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Rochelle : sessions dans votre établissement, chantier, agence ou en visio. Pour dirigeants de TPE/PME nautiques, touristiques, tech et commerçants rochelais souhaitant piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à La Rochelle : sessions dans votre établissement, chantier, agence ou en visio. Pour dirigeants de TPE/PME nautiques, touristiques, tech et commerçants rochelais souhaitant piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à La Rochelle : sessions dans votre établissement, chantier, agence ou en visio. Pour dirigeants de PME/TPE nautiques, touristiques, tech et commerçants rochelais souhaitant piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à La Rochelle : sessions dans votre établissement, chantier, agence ou en visio. Pour dirigeants de PME/TPE nautiques, touristiques, tech et commerçants rochelais souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à La Rochelle : plateformes de réservation, sites vitrines touristiques multilingues et portails nautiques dotés d'assistants intelligents, devis automatisés et contenus optimisés pour le référencement local.",
@@ -84,7 +84,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           {
             step: "Mise en production et transfert",
             detail:
-              "Déploiement sur hébergement UE, recette avec vos équipes, formation des référents internes et remise de la documentation. Vous gardez le code et la main sur la stack — aucun verrou éditeur, maintenance reprenable en interne ou par tout prestataire de la French Tech Atlantic Valley.",
+              "Déploiement sur hébergement UE, recette avec vos équipes, formation des référents internes et remise de la documentation. Vous gardez le code et la main sur la stack — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -130,13 +130,9 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
             q: "Travaillez-vous avec les startups de La Rochelle Technopole et de la French Tech Atlantic Valley ?",
             a: "Oui. Nous intégrons des briques IA (RAG, recherche sémantique, agents) dans les produits SaaS des scale-ups locales — deeptech robotiques comme Shark Robotics ou Tecdron, edtech comme eMundus — en lien avec l'écosystème Université de La Rochelle, EIGSI et Excelia.",
           },
-          {
-            q: "Quelles garanties sur l'hébergement et la propriété du code ?",
-            a: "Hébergement en Union européenne et conformité RGPD par défaut, ce qui est essentiel pour les données clients export, les réservations et les paiements. Vous restez propriétaire du code et des données ; la maintenance est reprenable en interne ou par tout prestataire local, sans dépendance à Axion-IA.",
-          },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité du projet. Tous nos sites et plateformes SaaS sont livrés avec le code source et la documentation : vous en êtes propriétaire, sans verrou éditeur ni dépendance à Axion-IA, et la maintenance est reprenable en interne ou par tout prestataire de la French Tech Atlantic Valley. Hébergement en Union européenne et conformité RGPD par défaut sur l'ensemble des traitements (données clients export, réservations touristiques, flux documentaires portuaires). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sur une même mission, avec des Web Vitals soignés dès la conception.",
+          "Devis selon la complexité du projet. Tous nos sites et plateformes SaaS sont livrés avec le code source et la documentation : vous en êtes propriétaire, sans verrou éditeur ni dépendance à Axion-IA. Hébergement en Union européenne et conformité RGPD par défaut sur l'ensemble des traitements (données clients export, réservations touristiques, flux documentaires portuaires). Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA sur une même mission, avec des Web Vitals soignés dès la conception.",
       },
       en: {
         hero: "In La Rochelle (17), a website or SaaS platform isn't a cosmetic exercise: it exists to sell boats for export, smooth the port logistics of La Pallice and absorb the July-August tourist peaks. Axion-IA designs AI-augmented websites and SaaS products for boat builders (Fountaine Pajot, Dufour Yachts, Amel), the city's nautical supply chain, the industrial firms and logisticians of the Périgny industrial zone and the Grand Port Maritime, French Tech Atlantic Valley startups and tourism operators. UX/UI, mobile, multi-CMS e-commerce and AI (RAG chatbot, configurators, automated quotes, semantic search), code delivered to you, hosting in the European Union and GDPR compliance.",
@@ -222,7 +218,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote within 24 to 48 hours depending on project complexity. Every website and SaaS platform is delivered with source code and documentation: you own it, with no vendor lock-in or dependence on Axion-IA, and maintenance can be taken in-house or by any French Tech Atlantic Valley provider. EU hosting and GDPR compliance by default across all processing (export customer data, tourist bookings, port document flows). We deliver UX/UI, mobile, multi-CMS e-commerce and AI within a single engagement, with Web Vitals handled from the design stage.",
+          "Quote based on project complexity. Every website and SaaS platform is delivered with source code and documentation: you own it, with no vendor lock-in or dependence on Axion-IA, and maintenance can be taken in-house or by any French Tech Atlantic Valley provider. EU hosting and GDPR compliance by default across all processing (export customer data, tourist bookings, port document flows). We deliver UX/UI, mobile, multi-CMS e-commerce and AI within a single engagement, with Web Vitals handled from the design stage.",
       },
     },
   },
@@ -246,7 +242,7 @@ export const LA_ROCHELLE_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, réservations, paiements) et nous privilégions un hébergement européen. Vous restez propriétaire de vos données, sans dépendance technique.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, réservations, paiements) et nous privilégions un hébergement européen.",
     },
     {
       q: "Quel délai pour démarrer une mission à La Rochelle ?",

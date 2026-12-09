@@ -42,8 +42,8 @@ export const FIGEAC_COPY: VilleCopy = {
       en: "Implémentation IA à Figeac : contrôle qualité vision pièces usinées, prédiction maintenance machines-outils, automatisation traçabilité aéronautique, chatbot tourisme multilingue pèlerins. Adapté aéro + patrimoine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Figeac : sessions dans votre atelier aéronautique, commerce, hébergement touristique ou en visio. Dirigeants PME aéro, artisans, commerçants, gérants TPE/PME lotois.",
-      en: "Coaching 1-to-1 à Figeac : sessions dans votre atelier aéronautique, commerce, hébergement touristique ou en visio. Dirigeants PME aéro, artisans, commerçants, gérants TPE/PME lotois.",
+      fr: "Coaching 1-to-1 à Figeac : sessions dans votre atelier aéronautique, commerce, hébergement touristique ou en visio. Dirigeants PME aéro, artisans, commerçants, gérants PME/TPE lotois.",
+      en: "Coaching 1-to-1 à Figeac : sessions dans votre atelier aéronautique, commerce, hébergement touristique ou en visio. Dirigeants PME aéro, artisans, commerçants, gérants PME/TPE lotois.",
     },
   },
   faqGeolocalisee: [

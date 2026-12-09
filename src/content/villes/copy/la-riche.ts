@@ -42,8 +42,8 @@ export const LA_RICHE_COPY: VilleCopy = {
       en: "Implémentation IA à La Riche : automatisation gestion administrative PME, agents conversationnels visiteurs prieuré, classification documents, optimisation planning artisans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Riche : sessions dans votre bureau, atelier, commerce ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants TPE/PME larichois.",
-      en: "Coaching 1-to-1 à La Riche : sessions dans votre bureau, atelier, commerce ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants TPE/PME larichois.",
+      fr: "Coaching 1-to-1 à La Riche : sessions dans votre bureau, atelier, commerce ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants PME/TPE larichois.",
+      en: "Coaching 1-to-1 à La Riche : sessions dans votre bureau, atelier, commerce ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants PME/TPE larichois.",
     },
   },
   faqGeolocalisee: [

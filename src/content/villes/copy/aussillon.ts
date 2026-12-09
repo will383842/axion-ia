@@ -38,8 +38,8 @@ export const AUSSILLON_COPY: VilleCopy = {
       en: "Interventions IA sur site à Aussillon : formats adaptés à l'atelier artisan, PME industrielle, commerce ou cabinet libéral. Vos équipes repartent autonomes sur les outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Aussillon : automatisation gestion production, CRM clients, gestion documentaire, agents conversationnels, reporting pour les TPE/PME de l'agglo Castres-Mazamet.",
-      en: "Implémentation IA à Aussillon : automatisation gestion production, CRM clients, gestion documentaire, agents conversationnels, reporting pour les TPE/PME de l'agglo Castres-Mazamet.",
+      fr: "Implémentation IA à Aussillon : automatisation gestion production, CRM clients, gestion documentaire, agents conversationnels, reporting pour les PME/TPE de l'agglo Castres-Mazamet.",
+      en: "Implémentation IA à Aussillon : automatisation gestion production, CRM clients, gestion documentaire, agents conversationnels, reporting pour les PME/TPE de l'agglo Castres-Mazamet.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Aussillon : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME, commerçants et professions libérales du bassin Castres-Mazamet.",
@@ -57,7 +57,7 @@ export const AUSSILLON_COPY: VilleCopy = {
     },
     {
       q: "L'IA est-elle adaptée aux petites communes ?",
-      a: "Oui, l'IA bénéficie aux TPE et PME de toutes tailles et tous territoires. À Aussillon, nous adaptons nos solutions aux réalités locales : artisanat, commerce de proximité, industrie, tourisme.",
+      a: "Oui, l'IA bénéficie aux PME et TPE de toutes tailles et tous territoires. À Aussillon, nous adaptons nos solutions aux réalités locales : artisanat, commerce de proximité, industrie, tourisme.",
     },
     {
       q: "Accompagnez-vous les hébergeurs tourisme vert ?",
@@ -65,7 +65,7 @@ export const AUSSILLON_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Aussillon ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Aussillon. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Aussillon. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

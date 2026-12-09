@@ -65,7 +65,7 @@ export const DECAZEVILLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Decazeville ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Decazeville. Format flexible : dans vos locaux, en visio ou à Rodez. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Decazeville. Format flexible : dans vos locaux, en visio ou à Rodez. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

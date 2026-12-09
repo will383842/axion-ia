@@ -14,9 +14,9 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mandelieu-la-Napoule (06). Nous accompagnons en priorité les TPE — hôtels, restaurants, commerces, services nautiques et de golf, indépendants — puis les PME du tourisme, du yachting et de l'événementiel, et plus marginalement les ETI. Nos consultants se déplacent sur site pour auditer vos processus, former vos équipes et déployer des automatisations utiles (réservations, relation client multilingue, devis, reporting saisonnier). Tarifs publics.",
   seoHook: "mimosa, golf & yachting Côte d'Azur",
   ecosystemFr:
-    "Mandelieu-la-Napoule vit du tourisme et des loisirs haut de gamme : capitale du mimosa, ville de golfs réputés, de plages et d'un yachting porté par la proximité immédiate de Cannes. Cette économie très saisonnière, à clientèle internationale, repose sur un tissu de TPE — hôtellerie, restauration, commerces, services nautiques et de golf — et de PME du tourisme, de l'événementiel et de la plaisance. Les pics d'activité (festivals cannois, saison estivale, événements golfiques) et la clientèle multilingue génèrent une forte charge de relation client. Axion-IA y privilégie les TPE et PME, pour qui automatiser réservations et accueil multilingue libère un temps décisif.",
+    "Mandelieu-la-Napoule vit du tourisme et des loisirs haut de gamme : capitale du mimosa, ville de golfs réputés, de plages et d'un yachting porté par la proximité immédiate de Cannes. Cette économie très saisonnière, à clientèle internationale, repose sur un tissu de TPE — hôtellerie, restauration, commerces, services nautiques et de golf — et de PME du tourisme, de l'événementiel et de la plaisance. Les pics d'activité (festivals cannois, saison estivale, événements golfiques) et la clientèle multilingue génèrent une forte charge de relation client. Axion-IA y privilégie les PME et TPE, pour qui automatiser réservations et accueil multilingue libère un temps décisif.",
   ecosystemEn:
-    "Mandelieu-la-Napoule vit du tourisme et des loisirs haut de gamme : capitale du mimosa, ville de golfs réputés, de plages et d'un yachting porté par la proximité immédiate de Cannes. Cette économie très saisonnière, à clientèle internationale, repose sur un tissu de TPE — hôtellerie, restauration, commerces, services nautiques et de golf — et de PME du tourisme, de l'événementiel et de la plaisance. Les pics d'activité (festivals cannois, saison estivale, événements golfiques) et la clientèle multilingue génèrent une forte charge de relation client. Axion-IA y privilégie les TPE et PME, pour qui automatiser réservations et accueil multilingue libère un temps décisif.",
+    "Mandelieu-la-Napoule vit du tourisme et des loisirs haut de gamme : capitale du mimosa, ville de golfs réputés, de plages et d'un yachting porté par la proximité immédiate de Cannes. Cette économie très saisonnière, à clientèle internationale, repose sur un tissu de TPE — hôtellerie, restauration, commerces, services nautiques et de golf — et de PME du tourisme, de l'événementiel et de la plaisance. Les pics d'activité (festivals cannois, saison estivale, événements golfiques) et la clientèle multilingue génèrent une forte charge de relation client. Axion-IA y privilégie les PME et TPE, pour qui automatiser réservations et accueil multilingue libère un temps décisif.",
   distancesFr:
     "Gare de Mandelieu-la-Napoule sur la ligne Cannes-Vintimille ; Cannes à 10 km, gare TGV de Cannes accessible. Aéroport Nice Côte d'Azur à 30 km, Antibes à 25 km, Monaco à 60 km. Nos consultants se déplacent sur site sur tout le bassin cannois.",
   distancesEn:
@@ -42,8 +42,8 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
       en: "Implémentation IA à Mandelieu-la-Napoule : agents de réservation et de relation client multilingues, automatisation des devis nautiques et événementiels, gestion des avis, reporting saisonnier. Solutions RGPD-conformes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mandelieu-la-Napoule : sessions dans votre établissement, club, commerce ou en visio. Pour dirigeants de TPE/PME du tourisme, du golf et du yachting souhaitant piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à Mandelieu-la-Napoule : sessions dans votre établissement, club, commerce ou en visio. Pour dirigeants de TPE/PME du tourisme, du golf et du yachting souhaitant piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à Mandelieu-la-Napoule : sessions dans votre établissement, club, commerce ou en visio. Pour dirigeants de PME/TPE du tourisme, du golf et du yachting souhaitant piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à Mandelieu-la-Napoule : sessions dans votre établissement, club, commerce ou en visio. Pour dirigeants de PME/TPE du tourisme, du golf et du yachting souhaitant piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web & SaaS IA à Mandelieu-la-Napoule : plateformes de réservation multilingues, sites vitrines haut de gamme pour hôtels, golfs et acteurs du yachting, dotés d'assistants intelligents, devis automatisés et contenus optimisés.",
@@ -53,7 +53,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Mandelieu-la-Napoule des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure haut de gamme et mobile-first, moteur de réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette station de la Côte d'Azur aux portes de Cannes, capitale du mimosa, où l'économie saisonnière vit du golf — dont le Golf Old Course Cannes-Mandelieu, plus ancien parcours de la Riviera —, du yachting, de l'hôtellerie et d'une clientèle internationale exigeante. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mandelieu-la-Napoule, le long du port de la Rague, au pied du Château de la Napoule ou dans la zone des Tourrades, puis itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Mandelieu-la-Napoule des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure haut de gamme et mobile-first, moteur de réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette station de la Côte d'Azur aux portes de Cannes, capitale du mimosa, où l'économie saisonnière vit du golf — dont le Golf Old Course Cannes-Mandelieu, plus ancien parcours de la Riviera —, du yachting, de l'hôtellerie et d'une clientèle internationale exigeante. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Mandelieu-la-Napoule, le long du port de la Rague, au pied du Château de la Napoule ou dans la zone des Tourrades, puis itérations à distance.",
         whyHere: [
           "Économie 100 % saisonnière et balnéaire : hôtels, restaurants et plages vivent des pics estivaux et du calendrier des festivals cannois voisins. Pour les commerces de la Z.A. Les Tourrades et les établissements du front de mer, nous bâtissons des sites de réservation directe et des parcours clients mobile-first qui absorbent les rushs sans saturer l'accueil ni multiplier les commissions des plateformes tierces.",
           "Capitale du mimosa et destination golfique de référence : le Golf Old Course Cannes-Mandelieu, ses 74 hectares et le corso fleuri du mimosa font vivre clubs, hôtels et événementiel. Vitrines premium, billetterie en ligne, e-commerce de produits dérivés et agents conversationnels multilingues valorisent cette image haut de gamme tout en automatisant les demandes de tee-times et de séjours.",
@@ -64,7 +64,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Cadrage à Mandelieu-la-Napoule",
             detail:
-              "Atelier sur site (centre-ville, port de la Rague, quartier de Capitou, abords du Château de la Napoule ou de vos golfs) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, port de la Rague, quartier de Capitou, abords du Château de la Napoule ou de vos golfs) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Mandelieu-la-Napoule, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Mandelieu-la-Napoule, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison estivale, pendant le corso du mimosa ou un festival cannois. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in technique. Solution transférable à tout prestataire local des Alpes-Maritimes ou du bassin cannois, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison estivale, pendant le corso du mimosa ou un festival cannois. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Mandelieu-la-Napoule des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure haut de gamme et mobile-first, moteur de réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette station de la Côte d'Azur aux portes de Cannes, capitale du mimosa, où l'économie saisonnière vit du golf — dont le Golf Old Course Cannes-Mandelieu, plus ancien parcours de la Riviera —, du yachting, de l'hôtellerie et d'une clientèle internationale exigeante. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Mandelieu-la-Napoule, le long du port de la Rague, au pied du Château de la Napoule ou dans la zone des Tourrades, puis itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Mandelieu-la-Napoule des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure haut de gamme et mobile-first, moteur de réservation directe, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette station de la Côte d'Azur aux portes de Cannes, capitale du mimosa, où l'économie saisonnière vit du golf — dont le Golf Old Course Cannes-Mandelieu, plus ancien parcours de la Riviera —, du yachting, de l'hôtellerie et d'une clientèle internationale exigeante. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Mandelieu-la-Napoule, le long du port de la Rague, au pied du Château de la Napoule ou dans la zone des Tourrades, puis itérations à distance.",
         whyHere: [
           "Économie 100 % saisonnière et balnéaire : hôtels, restaurants et plages vivent des pics estivaux et du calendrier des festivals cannois voisins. Pour les commerces de la Z.A. Les Tourrades et les établissements du front de mer, nous bâtissons des sites de réservation directe et des parcours clients mobile-first qui absorbent les rushs sans saturer l'accueil ni multiplier les commissions des plateformes tierces.",
           "Capitale du mimosa et destination golfique de référence : le Golf Old Course Cannes-Mandelieu, ses 74 hectares et le corso fleuri du mimosa font vivre clubs, hôtels et événementiel. Vitrines premium, billetterie en ligne, e-commerce de produits dérivés et agents conversationnels multilingues valorisent cette image haut de gamme tout en automatisant les demandes de tee-times et de séjours.",
@@ -150,7 +150,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Cadrage à Mandelieu-la-Napoule",
             detail:
-              "Atelier sur site (centre-ville, port de la Rague, quartier de Capitou, abords du Château de la Napoule ou de vos golfs) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, port de la Rague, quartier de Capitou, abords du Château de la Napoule ou de vos golfs) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, même avec une équipe réduite hors saison entre deux pics du calendrier touristique mandolocien.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Mandelieu-la-Napoule, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Mandelieu-la-Napoule, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant le premier sprint.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison estivale, pendant le corso du mimosa ou un festival cannois. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in technique. Solution transférable à tout prestataire local des Alpes-Maritimes ou du bassin cannois, ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison estivale, pendant le corso du mimosa ou un festival cannois. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technique.",
       },
     },
   },
@@ -246,7 +246,7 @@ export const MANDELIEU_LA_NAPOULE_COPY: VilleCopy = {
     },
     {
       q: "Comment garantissez-vous la conformité RGPD ?",
-      a: "Chaque déploiement intègre l'analyse RGPD (données clients, réservations, paiements) et nous privilégions un hébergement européen. Vous restez propriétaire de vos données, sans dépendance technique.",
+      a: "Chaque déploiement intègre l'analyse RGPD (données clients, réservations, paiements) et nous privilégions un hébergement européen.",
     },
     {
       q: "Quel délai pour démarrer une mission à Mandelieu-la-Napoule ?",

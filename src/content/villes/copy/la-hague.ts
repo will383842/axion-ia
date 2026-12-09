@@ -42,8 +42,8 @@ export const LA_HAGUE_COPY: VilleCopy = {
       en: "Implémentation IA à La Hague : automatisation contrôle qualité industriel, gestion traçabilité agricole, agents IA accueil touristique, prédiction maintenance sous-traitance nucléaire, CRM commerces ruraux.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Hague : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, sous-traitants industriels, agriculteurs, commerçants et indépendants du nord Cotentin.",
-      en: "Coaching 1-to-1 à La Hague : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, sous-traitants industriels, agriculteurs, commerçants et indépendants du nord Cotentin.",
+      fr: "Coaching 1-to-1 à La Hague : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, sous-traitants industriels, agriculteurs, commerçants et indépendants du nord Cotentin.",
+      en: "Coaching 1-to-1 à La Hague : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, sous-traitants industriels, agriculteurs, commerçants et indépendants du nord Cotentin.",
     },
   },
   faqGeolocalisee: [

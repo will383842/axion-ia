@@ -42,8 +42,8 @@ export const ORAISON_COPY: VilleCopy = {
       en: "Implémentation IA à Oraison : classification qualité fruits par vision, prédiction récolte lavande, automatisation traçabilité verger-à-expédition, agents e-commerce vente directe producteur.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Oraison : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, gérants TPE/PME de la Moyenne Durance souhaitant intégrer l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Oraison : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, gérants TPE/PME de la Moyenne Durance souhaitant intégrer l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Oraison : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, gérants PME/TPE de la Moyenne Durance souhaitant intégrer l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Oraison : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, gérants PME/TPE de la Moyenne Durance souhaitant intégrer l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

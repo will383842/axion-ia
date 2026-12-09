@@ -38,8 +38,8 @@ export const VALENCE_82_COPY: VilleCopy = {
       en: "Interventions IA sur site à Valence (82) : formats adaptés à la PME agroalimentaire, exploitation agricole, artisan du bâtiment ou cabinet libéral de Lomagne. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Valence (82) : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients, automatisation facturation et agents conversationnels pour les TPE/PME du canal de Garonne.",
-      en: "Implémentation IA à Valence (82) : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients, automatisation facturation et agents conversationnels pour les TPE/PME du canal de Garonne.",
+      fr: "Implémentation IA à Valence (82) : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients, automatisation facturation et agents conversationnels pour les PME/TPE du canal de Garonne.",
+      en: "Implémentation IA à Valence (82) : traçabilité récoltes, gestion qualité agroalimentaire, CRM clients, automatisation facturation et agents conversationnels pour les PME/TPE du canal de Garonne.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Valence (82) : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME agroalimentaires et professions libérales de la Lomagne tarn-et-garonnaise.",
@@ -65,7 +65,7 @@ export const VALENCE_82_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Valence (82) ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Valence-d'Agen. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Valence-d'Agen. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

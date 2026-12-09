@@ -14,9 +14,9 @@ export const CHARTRES_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chartres (28, Eure-et-Loir). Nous accompagnons en priorité les TPE, puis les PME du territoire : sous-traitants et façonniers de la Cosmetic Valley (parfum, cosmétique, packaging), agroalimentaire de la Beauce, commerces, artisans et cabinets de services. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations concrètes, conformes RGPD, et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "Cosmetic Valley & agro Beauce",
   ecosystemFr:
-    "Chartres est le berceau de la Cosmetic Valley, premier cluster mondial de la parfumerie et de la cosmétique, qui fédère grands noms, façonniers, sous-traitants de packaging et laboratoires. Au cœur de la Beauce, la ville s'appuie aussi sur un puissant secteur agricole et agroalimentaire (céréales, transformation), un commerce de centre patrimonial dopé par le tourisme cathédrale, et un réseau dense de TPE et PME de services. La proximité parisienne renforce l'attractivité économique du bassin chartrain.",
+    "Chartres est le berceau de la Cosmetic Valley, premier cluster mondial de la parfumerie et de la cosmétique, qui fédère grands noms, façonniers, sous-traitants de packaging et laboratoires. Au cœur de la Beauce, la ville s'appuie aussi sur un puissant secteur agricole et agroalimentaire (céréales, transformation), un commerce de centre patrimonial dopé par le tourisme cathédrale, et un réseau dense de PME et TPE de services. La proximité parisienne renforce l'attractivité économique du bassin chartrain.",
   ecosystemEn:
-    "Chartres est le berceau de la Cosmetic Valley, premier cluster mondial de la parfumerie et de la cosmétique, qui fédère grands noms, façonniers, sous-traitants de packaging et laboratoires. Au cœur de la Beauce, la ville s'appuie aussi sur un puissant secteur agricole et agroalimentaire (céréales, transformation), un commerce de centre patrimonial dopé par le tourisme cathédrale, et un réseau dense de TPE et PME de services. La proximité parisienne renforce l'attractivité économique du bassin chartrain.",
+    "Chartres est le berceau de la Cosmetic Valley, premier cluster mondial de la parfumerie et de la cosmétique, qui fédère grands noms, façonniers, sous-traitants de packaging et laboratoires. Au cœur de la Beauce, la ville s'appuie aussi sur un puissant secteur agricole et agroalimentaire (céréales, transformation), un commerce de centre patrimonial dopé par le tourisme cathédrale, et un réseau dense de PME et TPE de services. La proximité parisienne renforce l'attractivité économique du bassin chartrain.",
   distancesFr:
     "Paris-Montparnasse à environ 1h en TER direct. Aéroport de Paris-Orly à 1h par l'A10/A11. Le Mans à 1h, Orléans à 1h, Dreux à 35 min. Gare de Chartres en centre-ville.",
   distancesEn:
@@ -30,8 +30,8 @@ export const CHARTRES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Chartres : diagnostic adapté aux TPE et PME — façonniers de la Cosmetic Valley, agroalimentaire de la Beauce, commerces et services. Nous ciblons les automatisations à fort ROI.",
-      en: "Audit IA à Chartres : diagnostic adapté aux TPE et PME — façonniers de la Cosmetic Valley, agroalimentaire de la Beauce, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      fr: "Audit IA à Chartres : diagnostic adapté aux PME et TPE — façonniers de la Cosmetic Valley, agroalimentaire de la Beauce, commerces et services. Nous ciblons les automatisations à fort ROI.",
+      en: "Audit IA à Chartres : diagnostic adapté aux PME et TPE — façonniers de la Cosmetic Valley, agroalimentaire de la Beauce, commerces et services. Nous ciblons les automatisations à fort ROI.",
     },
     interventions: {
       fr: "Interventions IA sur site à Chartres : formats courts pour automatiser devis, relances et tâches administratives. Vos collaborateurs prennent ensuite la main en autonomie.",
@@ -42,8 +42,8 @@ export const CHARTRES_COPY: VilleCopy = {
       en: "Implémentation IA à Chartres : agents conversationnels, automatisation des flux qualité et classification documentaire pour la cosmétique et l'agroalimentaire. Déploiement souverain et conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Chartres : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de la Cosmetic Valley, de la Beauce et du commerce chartrain.",
-      en: "Coaching un-à-un à Chartres : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de la Cosmetic Valley, de la Beauce et du commerce chartrain.",
+      fr: "Coaching un-à-un à Chartres : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de la Cosmetic Valley, de la Beauce et du commerce chartrain.",
+      en: "Coaching un-à-un à Chartres : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de la Cosmetic Valley, de la Beauce et du commerce chartrain.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Chartres : plateformes et outils sur mesure pour façonniers cosmétique, acteurs agroalimentaires et commerces, avec automatisations et SEO local intégrés.",
@@ -128,7 +128,7 @@ export const CHARTRES_COPY: VilleCopy = {
           },
           {
             q: "Sur quel CMS ou quelle technologie travaillez-vous ?",
-            a: "Nous sommes multi-CMS et faisons aussi du développement sur mesure : selon votre besoin (vitrine, e-commerce, portail fournisseurs au Jardin d'Entreprises, SaaS métier), nous choisissons le socle le plus adapté, en code propriétaire et sans verrou éditeur. Vous restez propriétaire du code et des données.",
+            a: "Nous sommes multi-CMS et faisons aussi du développement sur mesure : selon votre besoin (vitrine, e-commerce, portail fournisseurs au Jardin d'Entreprises, SaaS métier), nous choisissons le socle le plus adapté, en code propriétaire et sans verrou éditeur.",
           },
           {
             q: "Où sont hébergées les données et le site est-il conforme RGPD ?",
@@ -136,7 +136,7 @@ export const CHARTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
+          "Devis remis selon la complexité. Vous gardez la propriété pleine du code et des données : hébergement en Union européenne par défaut, conformité RGPD, aucun verrou éditeur ni dépendance durable à Axion-IA. Nous concevons des sites et plateformes performants (chargement rapide, mobile-first) et formons vos équipes à les administrer en autonomie, que vous soyez façonnier de la Cosmetic Valley, site pharma du bassin chartrain, négociant de la Beauce ou commerce du centre patrimonial.",
       },
       en: {
         hero: "In Chartres, web and SaaS work doesn't serve a generic market: it serves a dual industrial territory, where the global headquarters of Cosmetic Valley sits on the cathedral site itself and where Polepharma, Europe's leading pharmaceutical cluster, is headquartered on rue de Loigny-la-Bataille. For contract manufacturers and packaging subcontractors orbiting Parfums Christian Dior (its second French site, avenue Nicolas), Guerlain, Puig and Reckitt Benckiser, pharma sites in the wake of Novo Nordisk's €2.1bn investment, Beauce grain trading and the heritage town-centre retailers, Axion-IA builds AI-augmented sites and SaaS platforms — bespoke UX/UI, mobile, multi-CMS e-commerce and business automations — with proprietary code, European Union hosting and GDPR compliance.",
@@ -222,7 +222,7 @@ export const CHARTRES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity. You keep full ownership of the code and data: European Union hosting by default, GDPR compliance, no vendor lock-in and no lasting dependency on Axion-IA. We build high-performance sites and platforms (fast loading, mobile-first) and train your teams to administer them autonomously, whether you are a Cosmetic Valley contract manufacturer, a pharma site in the Chartres basin, a Beauce trader or a heritage town-centre shop.",
+          "Quote provided based on complexity. You keep full ownership of the code and data: European Union hosting by default, GDPR compliance, no vendor lock-in and no lasting dependency on Axion-IA. We build high-performance sites and platforms (fast loading, mobile-first) and train your teams to administer them autonomously, whether you are a Cosmetic Valley contract manufacturer, a pharma site in the Chartres basin, a Beauce trader or a heritage town-centre shop.",
       },
     },
   },
@@ -230,11 +230,11 @@ export const CHARTRES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Chartres et en Eure-et-Loir ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Chartres et des communes voisines : Lucé, Mainvilliers, Lèves, Le Coudray. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Chartres et des communes voisines : Lucé, Mainvilliers, Lèves, Le Coudray. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les acteurs de la Cosmetic Valley ?",
-      a: "Oui. De nombreuses TPE et PME chartraines sont façonniers, sous-traitants packaging ou prestataires de la filière parfum-cosmétique. Nous automatisons leurs flux qualité, devis et classification documentaire dans le respect des exigences du secteur.",
+      a: "Oui. De nombreuses PME et TPE chartraines sont façonniers, sous-traitants packaging ou prestataires de la filière parfum-cosmétique. Nous automatisons leurs flux qualité, devis et classification documentaire dans le respect des exigences du secteur.",
     },
     {
       q: "Accompagnez-vous l'agroalimentaire et l'agriculture de la Beauce ?",

@@ -38,12 +38,12 @@ export const AUBIGNAN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Aubignan : formats adaptés aux domaines viticoles, maraîchers, PME agroalimentaires, coopératives et artisans. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Aubignan : traçabilité parcellaire AOC Ventoux, gestion vendanges, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale et fiches Google Business. Adapté TPE/PME Comtat.",
-      en: "Implémentation IA à Aubignan : traçabilité parcellaire AOC Ventoux, gestion vendanges, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale et fiches Google Business. Adapté TPE/PME Comtat.",
+      fr: "Implémentation IA à Aubignan : traçabilité parcellaire AOC Ventoux, gestion vendanges, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale et fiches Google Business. Adapté PME/TPE Comtat.",
+      en: "Implémentation IA à Aubignan : traçabilité parcellaire AOC Ventoux, gestion vendanges, automatisation devis maraîchers, outils prédictifs coopératives, gestion commerciale et fiches Google Business. Adapté PME/TPE Comtat.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aubignan : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
-      en: "Coaching 1-to-1 à Aubignan : sessions dans vos locaux ou en visio. Dirigeants TPE/PME viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
+      fr: "Coaching 1-to-1 à Aubignan : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
+      en: "Coaching 1-to-1 à Aubignan : sessions dans vos locaux ou en visio. Dirigeants PME/TPE viticulture, agriculture, agroalimentaire, artisanat et commerce du Comtat Venaissin.",
     },
   },
   faqGeolocalisee: [

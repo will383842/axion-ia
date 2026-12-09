@@ -9,9 +9,9 @@ export const PARAY_LE_MONIAL_COPY: VilleCopy = {
   pitchEn:
     "Paray-le-Monial (71), cité du Sacré-Cœur en Saône-et-Loire, reconnue pour sa basilique romane et son pèlerinage international. Tissu TPE artisanat, commerce centre-ville, tourisme religieux et culturel, PME tertiaires, hébergement pèlerins. Axion-IA répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paray-le-Monial (71). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, acteurs tourisme religieux (basilique, pèlerinage Sacré-Cœur), hébergeurs, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paray-le-Monial (71). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, acteurs tourisme religieux (basilique, pèlerinage Sacré-Cœur), hébergeurs, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paray-le-Monial (71). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, acteurs tourisme religieux (basilique, pèlerinage Sacré-Cœur), hébergeurs, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Paray-le-Monial (71). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, acteurs tourisme religieux (basilique, pèlerinage Sacré-Cœur), hébergeurs, PME tertiaires, restaurateurs. Audit sur place sur mesure.",
   ecosystemFr:
     "Paray-le-Monial est la cité du Sacré-Cœur en Charolais-Brionnais, célèbre pour sa basilique romane et son pèlerinage international attirant des visiteurs du monde entier. Tissu TPE commerce et artisanat, tourisme religieux et culturel, hébergement, restauration, PME tertiaires.",
   ecosystemEn:
@@ -42,8 +42,8 @@ export const PARAY_LE_MONIAL_COPY: VilleCopy = {
       en: "Implémentation IA à Paray-le-Monial : chatbot accueil pèlerins multilingue, gestion réservations hébergement, automatisation flux visiteurs basilique, CRM commerçants centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Paray-le-Monial : sessions dans votre commerce, hôtel, restaurant ou en visio. Dirigeants TPE/PME, hébergeurs, restaurateurs, gérants tourisme religieux.",
-      en: "Coaching 1-to-1 à Paray-le-Monial : sessions dans votre commerce, hôtel, restaurant ou en visio. Dirigeants TPE/PME, hébergeurs, restaurateurs, gérants tourisme religieux.",
+      fr: "Coaching 1-to-1 à Paray-le-Monial : sessions dans votre commerce, hôtel, restaurant ou en visio. Dirigeants PME/TPE, hébergeurs, restaurateurs, gérants tourisme religieux.",
+      en: "Coaching 1-to-1 à Paray-le-Monial : sessions dans votre commerce, hôtel, restaurant ou en visio. Dirigeants PME/TPE, hébergeurs, restaurateurs, gérants tourisme religieux.",
     },
   },
   faqGeolocalisee: [

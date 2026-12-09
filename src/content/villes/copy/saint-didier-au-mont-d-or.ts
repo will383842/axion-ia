@@ -42,8 +42,8 @@ export const SAINT_DIDIER_AU_MONT_D_OR_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Didier-au-Mont-d'Or : agents conversationnels patient/client haut de gamme, automatisation workflow, classification dossiers, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Didier-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME desidériens.",
-      en: "Coaching 1-to-1 à Saint-Didier-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME desidériens.",
+      fr: "Coaching 1-to-1 à Saint-Didier-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE desidériens.",
+      en: "Coaching 1-to-1 à Saint-Didier-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE desidériens.",
     },
   },
   faqGeolocalisee: [

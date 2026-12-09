@@ -42,8 +42,8 @@ export const SAINT_DOULCHARD_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Doulchard : automatisation workflows tertiaires, gestion stocks et logistique, agents conversationnels commerce, CRM augmentés PME agglo Bourges.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Doulchard : sessions dans vos locaux zones d'activités ou en visio. Dirigeants TPE/PME, commerçants, professions libérales, gérants logistique agglo Bourges.",
-      en: "Coaching 1-to-1 à Saint-Doulchard : sessions dans vos locaux zones d'activités ou en visio. Dirigeants TPE/PME, commerçants, professions libérales, gérants logistique agglo Bourges.",
+      fr: "Coaching 1-to-1 à Saint-Doulchard : sessions dans vos locaux zones d'activités ou en visio. Dirigeants PME/TPE, commerçants, professions libérales, gérants logistique agglo Bourges.",
+      en: "Coaching 1-to-1 à Saint-Doulchard : sessions dans vos locaux zones d'activités ou en visio. Dirigeants PME/TPE, commerçants, professions libérales, gérants logistique agglo Bourges.",
     },
   },
   faqGeolocalisee: [

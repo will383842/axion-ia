@@ -42,8 +42,8 @@ export const BOURG_DE_PEAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Bourg-de-Péage : classification photos pièces cuir/maroquinerie, prédiction maintenance industrielle, agents conversationnels client, CRM augmentés. Bassin Romans-Valence.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bourg-de-Péage : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants filière cuir, industriels, artisans, gérants TPE/PME péageois.",
-      en: "Coaching 1-to-1 à Bourg-de-Péage : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants filière cuir, industriels, artisans, gérants TPE/PME péageois.",
+      fr: "Coaching 1-to-1 à Bourg-de-Péage : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants filière cuir, industriels, artisans, gérants PME/TPE péageois.",
+      en: "Coaching 1-to-1 à Bourg-de-Péage : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants filière cuir, industriels, artisans, gérants PME/TPE péageois.",
     },
   },
   faqGeolocalisee: [

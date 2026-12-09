@@ -42,8 +42,8 @@ export const PONT_DE_CHERUY_COPY: VilleCopy = {
       en: "Implémentation IA à Pont-de-Chéruy : optimisation supply chain (Lyon-Saint-Exupéry), prédiction maintenance industrielle, automatisation devis BTP, agents conversationnels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pont-de-Chéruy : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME chérulanes.",
-      en: "Coaching 1-to-1 à Pont-de-Chéruy : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants TPE/PME chérulanes.",
+      fr: "Coaching 1-to-1 à Pont-de-Chéruy : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE chérulanes.",
+      en: "Coaching 1-to-1 à Pont-de-Chéruy : sessions dans votre atelier, entrepôt, commerce ou en visio. Dirigeants industriels, logistique, artisans, gérants PME/TPE chérulanes.",
     },
   },
   faqGeolocalisee: [

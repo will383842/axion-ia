@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const MONTFERMEIL_COPY: VilleCopy = {
   pitchFr:
-    "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA y intervient pour TPE et PME montfermeilloises.",
+    "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA y intervient pour PME et TPE montfermeilloises.",
   pitchEn:
-    "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA y intervient pour TPE et PME montfermeilloises.",
+    "Montfermeil (93), commune de 28 703 habitants (2023) sur 5,45 km² en Seine-Saint-Denis, à 15 km à l'est de Paris sur le flanc sud du plateau forestier de Bondy. Membre de l'Établissement public territorial Grand Paris Grand Est et de la Métropole du Grand Paris depuis 2016. Desservie par trois stations du tramway T4 (Notre-Dame-des-Anges, Arboretum, Hôpital de Montfermeil), future station Clichy-Montfermeil sur la ligne 16 du Grand Paris Express. Patrimoine : pèlerinage de Notre-Dame-des-Anges, lieu emblématique des Misérables de Victor Hugo (Jean Valjean et Cosette à l'auberge des Thénardier). Tissu local : commerces de proximité, services à la personne, santé et action sociale, artisans BTP, professions libérales. Axion-IA y intervient pour PME et TPE montfermeilloises.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montfermeil (93) et dans l'EPT Grand Paris Grand Est. Nous intervenons partout en France, sur place ou à distance. Nous accompagnons en priorité les TPE locales (commerçants centre-ville, artisans BTP, professions libérales, services à la personne) puis les PME du tissu montfermeillois (santé humaine, action sociale, construction, services aux entreprises). Code custom, pas no-code, tarifs publics.",
   directAnswerEn:
@@ -36,8 +36,8 @@ export const MONTFERMEIL_COPY: VilleCopy = {
       en: "Audit IA à Montfermeil : diagnostic priorisé TPE (commerces centre-ville, artisans BTP, services à la personne, professions libérales) puis PME (santé, action sociale, construction, services aux entreprises EPT Grand Paris Grand Est). Audit sur place {{price:audit-flash|flat}}, ROI chiffré, 4 h sur site ou visio.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Montfermeil : ateliers adaptés au format de votre TPE/PME — commerce, atelier artisan, cabinet libéral, structure santé ou action sociale. Équipes formées et autonomes après une journée. Accès facile T4 (3 stations).",
-      en: "Interventions IA sur site à Montfermeil : ateliers adaptés au format de votre TPE/PME — commerce, atelier artisan, cabinet libéral, structure santé ou action sociale. Équipes formées et autonomes après une journée. Accès facile T4 (3 stations).",
+      fr: "Interventions IA sur site à Montfermeil : ateliers adaptés au format de votre PME/TPE — commerce, atelier artisan, cabinet libéral, structure santé ou action sociale. Équipes formées et autonomes après une journée. Accès facile T4 (3 stations).",
+      en: "Interventions IA sur site à Montfermeil : ateliers adaptés au format de votre PME/TPE — commerce, atelier artisan, cabinet libéral, structure santé ou action sociale. Équipes formées et autonomes après une journée. Accès facile T4 (3 stations).",
     },
     implementation: {
       fr: "Implémentation IA à Montfermeil : code custom pour automatisation gestion administrative, devis artisans BTP, chatbot client commerçants, classification documents santé/action sociale, workflow services à la personne. Pas no-code, propriété du code livré.",
@@ -56,7 +56,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           "Premier employeur de la ville, le Groupe Hospitalier Intercommunal Le Raincy-Montfermeil (~2 000 salariés, rue du Général Leclerc) et le secteur médico-social local (Centre de Long Séjour des Ormes, EHPAD et soins de réadaptation) génèrent des besoins web et SaaS très spécifiques : portails patients, prise de rendez-vous, classification de documents, support multilingue — tous soumis à un cadre RGPD et données de santé strict que nous intégrons dès la conception.",
           "La revitalisation du centre-ville (ZAC ~6,2 ha, rue Henri Barbusse, îlots Tuilerie et Barbusse, commerces réimplantés au pied des immeubles des Bosquets) crée une vague de commerçants et artisans qui ont besoin de vitrines e-commerce, de fiches Google à jour et de réservation en ligne — pas de templates génériques mais des sites ancrés dans le commerce de proximité montfermeillois.",
           "Le pôle culture et création autour des Ateliers Médicis (nouveau bâtiment de 5 000 m² livré en 2026, résidences d'artistes, programmation) appelle des plateformes éditoriales, billetterie, médiation numérique et catalogues en ligne que nous concevons en sites IA-native plutôt qu'en assemblage de plugins.",
-          "La rénovation urbaine ANRU du Plateau (hôtel d'entreprises, nouvelles écoles, stade Henri-Vidal) et l'arrivée de la gare Clichy-Montfermeil sur la ligne 16 du Grand Paris Express (~35 000 voyageurs/jour attendus) accélèrent l'installation de TPE et PME : nous accompagnons cette dynamique avec des sites et SaaS prêts à monter en charge.",
+          "La rénovation urbaine ANRU du Plateau (hôtel d'entreprises, nouvelles écoles, stade Henri-Vidal) et l'arrivée de la gare Clichy-Montfermeil sur la ligne 16 du Grand Paris Express (~35 000 voyageurs/jour attendus) accélèrent l'installation de PME et TPE : nous accompagnons cette dynamique avec des sites et SaaS prêts à monter en charge.",
         ],
         methodology: [
           {
@@ -82,7 +82,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           {
             step: "Mise en ligne",
             detail:
-              "Déploiement et indexation. Visite à Montfermeil si besoin. Vous gardez la propriété pleine du code, transférable à tout prestataire ou repris en interne.",
+              "Déploiement et indexation. Visite à Montfermeil si besoin. Vous gardez la propriété pleine du code.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code custom dont vous gardez la pleine propriété, transférable à tout prestataire ou repris en interne — aucun verrou éditeur, aucune dépendance Axion-IA. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis sous 24 à 48 h selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
+          "Code custom dont vous gardez la pleine propriété, aucun verrou éditeur, aucune dépendance Axion-IA. Hébergement en Union européenne, conformité RGPD native et exigences données de santé prises en compte pour les acteurs médico-sociaux montfermeillois (GHI Le Raincy-Montfermeil, Centre des Ormes). Devis sous 24 à 48 h selon la complexité, tarifs et périmètre cadrés avant signature. Sites mobile-first, accessibles et soignés sur les performances. Vos référents internes sont formés pour rester autonomes après la mise en ligne.",
       },
       en: {
         hero: "Axion-IA's AI-augmented websites and SaaS platforms in Montfermeil (93) are built for the town's real fabric: healthcare and medico-social organisations around the Groupe Hospitalier Intercommunal Le Raincy-Montfermeil and the Centre de Long Séjour des Ormes (Énéal, Groupe SOS Seniors), culture and creation players gravitating around the Ateliers Médicis, local shops of the town-centre ZAC (rue Henri Barbusse, Tuilerie and Barbusse blocks) and BTP craftspeople driven by the Plateau urban renewal. We deliver accessible interfaces, mobile-first sites and AI-native SaaS (RAG chatbot, semantic search, smart booking) — custom code, European Union hosting, GDPR-compliant, zero vendor lock-in. We work at your premises in Montfermeil, as everywhere in France.",
@@ -220,7 +220,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code that you fully own, transferable to any vendor or taken in-house — no vendor lock-in, no Axion-IA dependency. European Union hosting, native GDPR compliance and health-data requirements handled for Montfermeil's medico-social players (GHI Le Raincy-Montfermeil, Centre des Ormes). Quote within 24 to 48 hours depending on complexity, pricing and scope agreed before signature. Mobile-first, accessible sites with careful performance. Your internal leads are trained to stay autonomous after go-live.",
+          "Custom code that you fully own, transferable to any vendor or taken in-house — no vendor lock-in, no Axion-IA dependency. European Union hosting, native GDPR compliance and health-data requirements handled for Montfermeil's medico-social players (GHI Le Raincy-Montfermeil, Centre des Ormes). Quote based on complexity, pricing and scope agreed before signature. Mobile-first, accessible sites with careful performance. Your internal leads are trained to stay autonomous after go-live.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const MONTFERMEIL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais d'intervention sur Montfermeil ?",
-      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage sous 3-4 semaines selon périmètre.",
+      a: "Audit sur place : créneau sous 5 à 10 jours ouvrés. Interventions terrain : planification à 2-3 semaines. Implémentation code custom : démarrage dans un délai précisé au devis selon périmètre.",
     },
     {
       q: "Accompagnez-vous les structures de santé et d'action sociale de Montfermeil ?",

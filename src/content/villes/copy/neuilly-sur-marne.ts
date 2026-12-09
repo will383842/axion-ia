@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Marne (93330, Seine-Saint-Denis, 39 800 habitants en 2023), commune située à 13,1 km à l'est de Paris en bordure de Marne. Avec 2 221 établissements actifs dont 1 546 dans le commerce, le transport et les services, 324 dans la construction et 100 dans l'industrie, et la présence des hôpitaux psychiatriques de Ville-Évrard et Maison Blanche comme employeurs majeurs, la ville offre un terrain riche pour automatiser les processus métier des PME locales en code custom.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-sur-Marne (93330, Seine-Saint-Denis, 39 800 habitants en 2023), commune située à 13,1 km à l'est de Paris en bordure de Marne. Avec 2 221 établissements actifs dont 1 546 dans le commerce, le transport et les services, 324 dans la construction et 100 dans l'industrie, et la présence des hôpitaux psychiatriques de Ville-Évrard et Maison Blanche comme employeurs majeurs, la ville offre un terrain riche pour automatiser les processus métier des PME locales en code custom.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Neuilly-sur-Marne (93330, Seine-Saint-Denis, 39 800 habitants en 2023), commune située à 13,1 km à l'est de Paris en bordure de Marne. Avec 2 221 établissements actifs dont 1 546 dans le commerce, le transport et les services, 324 dans la construction et 100 dans l'industrie, et la présence des hôpitaux psychiatriques de Ville-Évrard et Maison Blanche comme employeurs majeurs, la ville offre un terrain riche pour automatiser les processus métier des PME locales en code custom.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-sur-Marne (93330, Seine-Saint-Denis, 39 800 habitants en 2023), commune située à 13,1 km à l'est de Paris en bordure de Marne. Avec 2 221 établissements actifs dont 1 546 dans le commerce, le transport et les services, 324 dans la construction et 100 dans l'industrie, et la présence des hôpitaux psychiatriques de Ville-Évrard et Maison Blanche comme employeurs majeurs, la ville offre un terrain riche pour automatiser les processus métier des PME locales en code custom.",
   directAnswerFr:
-    "À Neuilly-sur-Marne (Seine-Saint-Denis, 93330), Axion-IA déploie des automatisations IA sur mesure pour les TPE et PME locales — commerces, services aux entreprises, construction, transport et structures médico-sociales liées à l'écosystème des hôpitaux Ville-Évrard et Maison Blanche. Nous nous déplaçons chez vous pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Code custom uniquement.",
+    "À Neuilly-sur-Marne (Seine-Saint-Denis, 93330), Axion-IA déploie des automatisations IA sur mesure pour les PME et TPE locales — commerces, services aux entreprises, construction, transport et structures médico-sociales liées à l'écosystème des hôpitaux Ville-Évrard et Maison Blanche. Nous nous déplaçons chez vous pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Code custom uniquement.",
   directAnswerEn:
-    "À Neuilly-sur-Marne (Seine-Saint-Denis, 93330), Axion-IA déploie des automatisations IA sur mesure pour les TPE et PME locales — commerces, services aux entreprises, construction, transport et structures médico-sociales liées à l'écosystème des hôpitaux Ville-Évrard et Maison Blanche. Nous nous déplaçons chez vous pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Code custom uniquement.",
+    "À Neuilly-sur-Marne (Seine-Saint-Denis, 93330), Axion-IA déploie des automatisations IA sur mesure pour les PME et TPE locales — commerces, services aux entreprises, construction, transport et structures médico-sociales liées à l'écosystème des hôpitaux Ville-Évrard et Maison Blanche. Nous nous déplaçons chez vous pour un Audit sur place dès {{price:audit-flash|flat}}, une Formation 4 h dès {{price:intervention-4h|flat}}, ou un accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Code custom uniquement.",
   seoHook: "commerce, services & médico-social",
   ecosystemFr:
     "Neuilly-sur-Marne, 39 800 habitants en 2023 en Seine-Saint-Denis, présente 2 221 établissements actifs : 1 546 dans le commerce, le transport et les services, 324 dans la construction, 100 dans l'industrie. Le tissu local est marqué par la présence des hôpitaux psychiatriques de Ville-Évrard et Maison Blanche, employeurs majeurs, et bénéficie de la proximité immédiate de Bry-sur-Marne, Gagny, Gournay-sur-Marne, Neuilly-Plaisance, Noisy-le-Grand, Rosny-sous-Bois et Villemomble.",
@@ -41,12 +41,12 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
       en: "Intervention en groupe à Neuilly-sur-Marne dès {{price:intervention-4h|flat}} — Williams intervient sur site pour automatiser un workflow (relances, planning, reporting).",
     },
     implementation: {
-      fr: "Implémentation IA en code custom à Neuilly-sur-Marne dès {{price:impl-poc|entry}} — développement sur mesure et conformité RGPD pour les TPE et PME du Nord-Est parisien.",
-      en: "Implémentation IA en code custom à Neuilly-sur-Marne dès {{price:impl-poc|entry}} — développement sur mesure et conformité RGPD pour les TPE et PME du Nord-Est parisien.",
+      fr: "Implémentation IA en code custom à Neuilly-sur-Marne dès {{price:impl-poc|entry}} — développement sur mesure et conformité RGPD pour les PME et TPE du Nord-Est parisien.",
+      en: "Implémentation IA en code custom à Neuilly-sur-Marne dès {{price:impl-poc|entry}} — développement sur mesure et conformité RGPD pour les PME et TPE du Nord-Est parisien.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un dirigeant à Neuilly-sur-Marne dès {{price:intervention-dirigeants|flat}} — sessions stratégiques pour piloter l'intégration de l'IA dans votre TPE ou PME.",
-      en: "Accompagnement un-à-un dirigeant à Neuilly-sur-Marne dès {{price:intervention-dirigeants|flat}} — sessions stratégiques pour piloter l'intégration de l'IA dans votre TPE ou PME.",
+      fr: "Accompagnement un-à-un dirigeant à Neuilly-sur-Marne dès {{price:intervention-dirigeants|flat}} — sessions stratégiques pour piloter l'intégration de l'IA dans votre PME ou TPE.",
+      en: "Accompagnement un-à-un dirigeant à Neuilly-sur-Marne dès {{price:intervention-dirigeants|flat}} — sessions stratégiques pour piloter l'intégration de l'IA dans votre PME ou TPE.",
     },
   },
   services: {
@@ -83,7 +83,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests d'acceptation sur site à Neuilly-sur-Marne, mise en production sur hébergement UE, formation de vos équipes et remise de la documentation. Vous gardez la main sur le code et les accès — aucun verrou éditeur, projet repris en interne ou par tout prestataire francilien.",
+              "Tests d'acceptation sur site à Neuilly-sur-Marne, mise en production sur hébergement UE, formation de vos équipes et remise de la documentation. Vous gardez la main sur le code et les accès — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -123,7 +123,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis sur un projet de site ou SaaS à Neuilly-sur-Marne ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine de commerce nivéen, c'est rapide ; pour une plateforme SaaS intégrée au SI d'une structure liée à Ville-Évrard, le chiffrage demande un cadrage technique préalable.",
+            a: "Le devis est remis selon la complexité, après un premier échange de cadrage. Pour un site vitrine de commerce nivéen, c'est rapide ; pour une plateforme SaaS intégrée au SI d'une structure liée à Ville-Évrard, le chiffrage demande un cadrage technique préalable.",
           },
           {
             q: "Où hébergez-vous les données et sites de Neuilly-sur-Marne ?",
@@ -135,7 +135,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis à partir de 24 à 48 h selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
+          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
       },
       en: {
         hero: "Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour les organisations de Neuilly-sur-Marne (93330), en bordure de Marne à 13,1 km à l'est de Paris. La ville concentre un pôle public de santé mentale unique en Seine-Saint-Denis — l'EPS de Ville-Évrard (environ 2 537 agents, son IFSI) et l'EPS de Maison Blanche, tous deux sur le même domaine — auquel s'ajoutent l'éco-quartier du Parc de Maison Blanche (env. 40 000 m² d'activités tertiaires créées sur 58,6 ha d'ancien foncier hospitalier) et la Z.I. des Chanoux (37,68 ha, environ 664 entreprises). Pour ces structures médico-sociales, ces PME industrielles et ces commerces nivéens, nous construisons en code custom : portails patients/usagers, intranets, e-commerce multi-CMS et interfaces IA — UX/UI, mobile et hébergement UE conformes RGPD compris.",
@@ -169,7 +169,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et transfert",
             detail:
-              "Tests d'acceptation sur site à Neuilly-sur-Marne, mise en production sur hébergement UE, formation de vos équipes et remise de la documentation. Vous gardez la main sur le code et les accès — aucun verrou éditeur, projet repris en interne ou par tout prestataire francilien.",
+              "Tests d'acceptation sur site à Neuilly-sur-Marne, mise en production sur hébergement UE, formation de vos équipes et remise de la documentation. Vous gardez la main sur le code et les accès — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -209,7 +209,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis sur un projet de site ou SaaS à Neuilly-sur-Marne ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Pour un site vitrine de commerce nivéen, c'est rapide ; pour une plateforme SaaS intégrée au SI d'une structure liée à Ville-Évrard, le chiffrage demande un cadrage technique préalable.",
+            a: "Le devis est remis selon la complexité, après un premier échange de cadrage. Pour un site vitrine de commerce nivéen, c'est rapide ; pour une plateforme SaaS intégrée au SI d'une structure liée à Ville-Évrard, le chiffrage demande un cadrage technique préalable.",
           },
           {
             q: "Où hébergez-vous les données et sites de Neuilly-sur-Marne ?",
@@ -221,7 +221,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis à partir de 24 à 48 h selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur, le projet est repris en interne ou par tout prestataire francilien. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
+          "Tous nos sites et plateformes SaaS sont développés en code custom, hébergés dans l'Union européenne et conformes RGPD — minimisation des données, chiffrement et registre des traitements, traités dès l'architecture, ce qui est impératif pour les structures médico-sociales de l'écosystème Ville-Évrard / Maison Blanche. Devis selon la complexité. Vous conservez la pleine propriété du code, des données et des accès : aucun verrou éditeur. Nous revendiquons UX/UI, mobile et e-commerce multi-CMS autant que l'IA, sans dépendance plateforme imposée.",
       },
     },
   },
@@ -245,7 +245,7 @@ export const NEUILLY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Neuilly-sur-Marne ?",
-      a: "À Neuilly-sur-Marne, nous accompagnons en priorité les TPE et PME du commerce, des services aux entreprises, de la construction, du transport, et les structures médico-sociales ou paramédicales liées à l'écosystème Ville-Évrard / Maison Blanche.",
+      a: "À Neuilly-sur-Marne, nous accompagnons en priorité les PME et TPE du commerce, des services aux entreprises, de la construction, du transport, et les structures médico-sociales ou paramédicales liées à l'écosystème Ville-Évrard / Maison Blanche.",
     },
     {
       q: "Faites-vous du no-code à Neuilly-sur-Marne ?",

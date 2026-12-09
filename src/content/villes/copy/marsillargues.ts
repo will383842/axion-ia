@@ -42,8 +42,8 @@ export const MARSILLARGUES_COPY: VilleCopy = {
       en: "Implémentation IA à Marsillargues : automatisation gestion vignoble, traçabilité agricole, chatbot touristique Camargue, optimisation vente directe producteurs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marsillargues : sessions sur site ou en visio pour viticulteurs, agriculteurs, éleveurs, commerçants et gérants TPE/PME de la Petite Camargue.",
-      en: "Coaching 1-to-1 à Marsillargues : sessions sur site ou en visio pour viticulteurs, agriculteurs, éleveurs, commerçants et gérants TPE/PME de la Petite Camargue.",
+      fr: "Coaching 1-to-1 à Marsillargues : sessions sur site ou en visio pour viticulteurs, agriculteurs, éleveurs, commerçants et gérants PME/TPE de la Petite Camargue.",
+      en: "Coaching 1-to-1 à Marsillargues : sessions sur site ou en visio pour viticulteurs, agriculteurs, éleveurs, commerçants et gérants PME/TPE de la Petite Camargue.",
     },
   },
   faqGeolocalisee: [

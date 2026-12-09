@@ -42,8 +42,8 @@ export const CHASSIEU_COPY: VilleCopy = {
       en: "Implémentation IA à Chassieu : agents conversationnels exposants/visiteurs Eurexpo multilingue, automatisation salons, optimisation supply chain, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chassieu : sessions dans votre espace Eurexpo, entrepôt, bureau ou en visio. Acteurs événementiels, logistique, tertiaires, artisans, gérants TPE/PME chasselands.",
-      en: "Coaching 1-to-1 à Chassieu : sessions dans votre espace Eurexpo, entrepôt, bureau ou en visio. Acteurs événementiels, logistique, tertiaires, artisans, gérants TPE/PME chasselands.",
+      fr: "Coaching 1-to-1 à Chassieu : sessions dans votre espace Eurexpo, entrepôt, bureau ou en visio. Acteurs événementiels, logistique, tertiaires, artisans, gérants PME/TPE chasselands.",
+      en: "Coaching 1-to-1 à Chassieu : sessions dans votre espace Eurexpo, entrepôt, bureau ou en visio. Acteurs événementiels, logistique, tertiaires, artisans, gérants PME/TPE chasselands.",
     },
   },
   faqGeolocalisee: [

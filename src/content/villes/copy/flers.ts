@@ -42,8 +42,8 @@ export const FLERS_COPY: VilleCopy = {
       en: "Implémentation IA à Flers : automatisation production mécanique, prédiction maintenance, agents conversationnels B2B, classification documents. Tous secteurs bocage ornais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Flers : sessions dans votre atelier, bureau ou en visio. Dirigeants industriels, artisans, commerçants, gérants TPE/PME flérien(ne)s souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Flers : sessions dans votre atelier, bureau ou en visio. Dirigeants industriels, artisans, commerçants, gérants TPE/PME flérien(ne)s souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Flers : sessions dans votre atelier, bureau ou en visio. Dirigeants industriels, artisans, commerçants, gérants PME/TPE flérien(ne)s souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Flers : sessions dans votre atelier, bureau ou en visio. Dirigeants industriels, artisans, commerçants, gérants PME/TPE flérien(ne)s souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

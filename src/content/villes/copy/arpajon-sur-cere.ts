@@ -42,8 +42,8 @@ export const ARPAJON_SUR_CERE_COPY: VilleCopy = {
       en: "Implémentation IA à Arpajon-sur-Cère : traçabilité élevage Salers, classification photos animaux, agents conversationnels B2B, automatisation workflow. Cantal.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Arpajon-sur-Cère : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs, agriculteurs, artisans, gérants TPE/PME arpajonais.",
-      en: "Coaching 1-to-1 à Arpajon-sur-Cère : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs, agriculteurs, artisans, gérants TPE/PME arpajonais.",
+      fr: "Coaching 1-to-1 à Arpajon-sur-Cère : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs, agriculteurs, artisans, gérants PME/TPE arpajonais.",
+      en: "Coaching 1-to-1 à Arpajon-sur-Cère : sessions dans votre bureau, exploitation, commerce ou en visio. Tertiaires, éleveurs, agriculteurs, artisans, gérants PME/TPE arpajonais.",
     },
   },
   faqGeolocalisee: [

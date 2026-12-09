@@ -42,8 +42,8 @@ export const VILLEFONTAINE_COPY: VilleCopy = {
       en: "Implémentation IA à Villefontaine : optimisation tournées logistiques (proximité Saint-Exupéry), agents conversationnels, automatisation devis BTP, classification documents. Tous secteurs Nord-Isère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villefontaine : sessions dans vos bureaux, atelier ou en visio. Artisans, gérants TPE/PME logistiques, commerçants villardiens et dirigeants Nord-Isère souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Villefontaine : sessions dans vos bureaux, atelier ou en visio. Artisans, gérants TPE/PME logistiques, commerçants villardiens et dirigeants Nord-Isère souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Villefontaine : sessions dans vos bureaux, atelier ou en visio. Artisans, gérants PME/TPE logistiques, commerçants villardiens et dirigeants Nord-Isère souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Villefontaine : sessions dans vos bureaux, atelier ou en visio. Artisans, gérants PME/TPE logistiques, commerçants villardiens et dirigeants Nord-Isère souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

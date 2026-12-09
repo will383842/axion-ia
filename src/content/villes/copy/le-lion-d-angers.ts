@@ -42,8 +42,8 @@ export const LE_LION_D_ANGERS_COPY: VilleCopy = {
       en: "Implémentation IA au Lion-d'Angers : gestion élevage équin, traçabilité troupeau, agents conversationnels tourisme équestre, automatisation devis artisans et planning événementiel.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Lion-d'Angers : sessions dans votre exploitation, centre équestre, commerce ou en visio. Dirigeants TPE/PME filière équine, agriculteurs, artisans, gérants.",
-      en: "Coaching 1-to-1 au Lion-d'Angers : sessions dans votre exploitation, centre équestre, commerce ou en visio. Dirigeants TPE/PME filière équine, agriculteurs, artisans, gérants.",
+      fr: "Coaching 1-to-1 au Lion-d'Angers : sessions dans votre exploitation, centre équestre, commerce ou en visio. Dirigeants PME/TPE filière équine, agriculteurs, artisans, gérants.",
+      en: "Coaching 1-to-1 au Lion-d'Angers : sessions dans votre exploitation, centre équestre, commerce ou en visio. Dirigeants PME/TPE filière équine, agriculteurs, artisans, gérants.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const LE_LION_D_ANGERS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA individuel pour les dirigeants ?",
-      a: "Oui, notre format 1-to-1 permet un accompagnement personnalisé pour les dirigeants TPE/PME du Lion-d'Angers. Sessions sur site, dans votre exploitation ou en visio, à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, notre format 1-to-1 permet un accompagnement personnalisé pour les dirigeants PME/TPE du Lion-d'Angers. Sessions sur site, dans votre exploitation ou en visio, à partir de {{price:intervention-dirigeants|flat}}.",
     },
     {
       q: "Comment se déroule une mission au Lion-d'Angers ?",

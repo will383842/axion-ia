@@ -42,8 +42,8 @@ export const SAINT_RAMBERT_D_ALBON_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Rambert-d'Albon : optimisation supply chain A7+ferroviaire, prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Rambert-d'Albon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique, industriels, agriculteurs, artisans, gérants TPE/PME rambertois.",
-      en: "Coaching 1-to-1 à Saint-Rambert-d'Albon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique, industriels, agriculteurs, artisans, gérants TPE/PME rambertois.",
+      fr: "Coaching 1-to-1 à Saint-Rambert-d'Albon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique, industriels, agriculteurs, artisans, gérants PME/TPE rambertois.",
+      en: "Coaching 1-to-1 à Saint-Rambert-d'Albon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique, industriels, agriculteurs, artisans, gérants PME/TPE rambertois.",
     },
   },
   faqGeolocalisee: [

@@ -30,8 +30,8 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Chilly-Mazarin : diagnostic adapté aux TPE et PME du sud parisien — logistique Orly, commerce de gros, services et artisans. Nous ciblons les automatisations à fort ROI.",
-      en: "Audit IA à Chilly-Mazarin : diagnostic adapté aux TPE et PME du sud parisien — logistique Orly, commerce de gros, services et artisans. Nous ciblons les automatisations à fort ROI.",
+      fr: "Audit IA à Chilly-Mazarin : diagnostic adapté aux PME et TPE du sud parisien — logistique Orly, commerce de gros, services et artisans. Nous ciblons les automatisations à fort ROI.",
+      en: "Audit IA à Chilly-Mazarin : diagnostic adapté aux PME et TPE du sud parisien — logistique Orly, commerce de gros, services et artisans. Nous ciblons les automatisations à fort ROI.",
     },
     interventions: {
       fr: "Interventions IA sur site à Chilly-Mazarin : formats courts pour automatiser planning, suivi de flux et tâches administratives. Vos collaborateurs reprennent la main en autonomie.",
@@ -42,8 +42,8 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
       en: "Implémentation IA à Chilly-Mazarin : agents conversationnels, optimisation des flux d'entrepôt et classification documentaire pour la logistique et le commerce de gros. Déploiement conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Chilly-Mazarin : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME logistiques, tertiaires et commerçantes du sud Essonne.",
-      en: "Coaching un-à-un à Chilly-Mazarin : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME logistiques, tertiaires et commerçantes du sud Essonne.",
+      fr: "Coaching un-à-un à Chilly-Mazarin : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE logistiques, tertiaires et commerçantes du sud Essonne.",
+      en: "Coaching un-à-un à Chilly-Mazarin : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE logistiques, tertiaires et commerçantes du sud Essonne.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Chilly-Mazarin : plateformes et outils sur mesure pour acteurs logistiques, grossistes et PME tertiaires du sud parisien, avec automatisations et SEO local intégrés.",
@@ -53,7 +53,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Chilly-Mazarin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie sud-parisienne adossée à la plateforme d'Orly et à Rungis tout proche, où logistique, entreposage, commerce de gros et messagerie côtoient un tissu dense de PME tertiaires, de TPE de services et d'artisans. Le parc de la Vigne aux Loups (135 ha, plus de 250 entreprises) et les zones logistiques de la Butte aux Bergers et du Moulin à Vent ancrent ce dynamisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chilly-Mazarin, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Chilly-Mazarin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie sud-parisienne adossée à la plateforme d'Orly et à Rungis tout proche, où logistique, entreposage, commerce de gros et messagerie côtoient un tissu dense de PME tertiaires, de TPE de services et d'artisans. Le parc de la Vigne aux Loups (135 ha, plus de 250 entreprises) et les zones logistiques de la Butte aux Bergers et du Moulin à Vent ancrent ce dynamisme. Devis selon la complexité, hébergement UE. Kick-off sur site à Chilly-Mazarin, itérations à distance.",
         whyHere: [
           "Logistique et entreposage des parcs de la Butte aux Bergers et du Moulin à Vent, branchés sur Orly et Rungis : on greffe l'IA à votre WMS ou ERP pour des portails de suivi d'expéditions, des tableaux de bord de flux d'entrepôt et des automatisations de planning, le long des axes A6, A10 et N20, sans refonte lourde de votre outil métier existant.",
           "Commerce de gros et grossistes du bassin sud-parisien, dans la continuité de Rungis : on bâtit des catalogues B2B sur mesure, des portails de commande client et des boutiques e-commerce multi-CMS (PrestaShop, WooCommerce, Shopify, Magento) avec recherche sémantique sur des milliers de références, pensés pour les volumes du commerce inter-entreprises.",
@@ -64,7 +64,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Cadrage à Chilly-Mazarin",
             detail:
-              "Atelier sur site dans vos locaux (parc de la Vigne aux Loups, zones logistiques de la Butte aux Bergers ou du Moulin à Vent, centre-ville) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans vos locaux (parc de la Vigne aux Loups, zones logistiques de la Butte aux Bergers ou du Moulin à Vent, centre-ville) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre vos commandes ni vos expéditions au départ des entrepôts de la Butte aux Bergers ou du Moulin à Vent. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution transférable à tout prestataire francilien — en Essonne ou ailleurs en Île-de-France — ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre vos commandes ni vos expéditions au départ des entrepôts de la Butte aux Bergers ou du Moulin à Vent. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in. En Essonne ou ailleurs en Île-de-France.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Chilly-Mazarin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie sud-parisienne adossée à la plateforme d'Orly et à Rungis tout proche, où logistique, entreposage, commerce de gros et messagerie côtoient un tissu dense de PME tertiaires, de TPE de services et d'artisans. Le parc de la Vigne aux Loups (135 ha, plus de 250 entreprises) et les zones logistiques de la Butte aux Bergers et du Moulin à Vent ancrent ce dynamisme. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Chilly-Mazarin, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Chilly-Mazarin des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie sud-parisienne adossée à la plateforme d'Orly et à Rungis tout proche, où logistique, entreposage, commerce de gros et messagerie côtoient un tissu dense de PME tertiaires, de TPE de services et d'artisans. Le parc de la Vigne aux Loups (135 ha, plus de 250 entreprises) et les zones logistiques de la Butte aux Bergers et du Moulin à Vent ancrent ce dynamisme. Devis selon la complexité, hébergement UE. Kick-off sur site à Chilly-Mazarin, itérations à distance.",
         whyHere: [
           "Logistique et entreposage des parcs de la Butte aux Bergers et du Moulin à Vent, branchés sur Orly et Rungis : on greffe l'IA à votre WMS ou ERP pour des portails de suivi d'expéditions, des tableaux de bord de flux d'entrepôt et des automatisations de planning, le long des axes A6, A10 et N20, sans refonte lourde de votre outil métier existant.",
           "Commerce de gros et grossistes du bassin sud-parisien, dans la continuité de Rungis : on bâtit des catalogues B2B sur mesure, des portails de commande client et des boutiques e-commerce multi-CMS (PrestaShop, WooCommerce, Shopify, Magento) avec recherche sémantique sur des milliers de références, pensés pour les volumes du commerce inter-entreprises.",
@@ -150,7 +150,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Cadrage à Chilly-Mazarin",
             detail:
-              "Atelier sur site dans vos locaux (parc de la Vigne aux Loups, zones logistiques de la Butte aux Bergers ou du Moulin à Vent, centre-ville) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site dans vos locaux (parc de la Vigne aux Loups, zones logistiques de la Butte aux Bergers ou du Moulin à Vent, centre-ville) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des flux. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie, sans verrou ni abonnement imposé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), au plus près de vos équipes du parc de la Vigne aux Loups ou des zones logistiques. Vos collaborateurs pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre vos commandes ni vos expéditions au départ des entrepôts de la Butte aux Bergers ou du Moulin à Vent. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. Solution transférable à tout prestataire francilien — en Essonne ou ailleurs en Île-de-France — ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, sans interrompre vos commandes ni vos expéditions au départ des entrepôts de la Butte aux Bergers ou du Moulin à Vent. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in. En Essonne ou ailleurs en Île-de-France.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Chilly-Mazarin et dans l'Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Chilly-Mazarin et des communes voisines : Longjumeau, Morangis, Massy, Antony, Wissous. Nous nous déplaçons sur site et travaillons aussi en visio.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Chilly-Mazarin et des communes voisines : Longjumeau, Morangis, Massy, Antony, Wissous. Nous nous déplaçons sur site et travaillons aussi en visio.",
     },
     {
       q: "Travaillez-vous avec les acteurs de la logistique et du commerce de gros ?",

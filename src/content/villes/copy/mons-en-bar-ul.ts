@@ -14,9 +14,9 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mons-en-Barœul (59, Nord). Nous accompagnons en priorité les TPE puis les PME de cette commune de la métropole lilloise : services aux entreprises, professions libérales, commerces, artisanat et ESN. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "tertiaire & services métropole Lille",
   ecosystemFr:
-    "Mons-en-Barœul a transformé son ancien passé industriel et ses grands ensembles en un pôle tertiaire et résidentiel intégré à la métropole européenne de Lille, l'un des plus vastes bassins économiques du nord de l'Europe. La proximité immédiate de Lille, de son écosystème numérique EuraTechnologies et de ses sièges sociaux irrigue un tissu local de services aux entreprises, professions libérales, commerces et artisans. Ces TPE et PME, riches en tâches administratives répétitives, sont idéales pour l'automatisation IA.",
+    "Mons-en-Barœul a transformé son ancien passé industriel et ses grands ensembles en un pôle tertiaire et résidentiel intégré à la métropole européenne de Lille, l'un des plus vastes bassins économiques du nord de l'Europe. La proximité immédiate de Lille, de son écosystème numérique EuraTechnologies et de ses sièges sociaux irrigue un tissu local de services aux entreprises, professions libérales, commerces et artisans. Ces PME et TPE, riches en tâches administratives répétitives, sont idéales pour l'automatisation IA.",
   ecosystemEn:
-    "Mons-en-Barœul a transformé son ancien passé industriel et ses grands ensembles en un pôle tertiaire et résidentiel intégré à la métropole européenne de Lille, l'un des plus vastes bassins économiques du nord de l'Europe. La proximité immédiate de Lille, de son écosystème numérique EuraTechnologies et de ses sièges sociaux irrigue un tissu local de services aux entreprises, professions libérales, commerces et artisans. Ces TPE et PME, riches en tâches administratives répétitives, sont idéales pour l'automatisation IA.",
+    "Mons-en-Barœul a transformé son ancien passé industriel et ses grands ensembles en un pôle tertiaire et résidentiel intégré à la métropole européenne de Lille, l'un des plus vastes bassins économiques du nord de l'Europe. La proximité immédiate de Lille, de son écosystème numérique EuraTechnologies et de ses sièges sociaux irrigue un tissu local de services aux entreprises, professions libérales, commerces et artisans. Ces PME et TPE, riches en tâches administratives répétitives, sont idéales pour l'automatisation IA.",
   distancesFr:
     "Mons-en-Barœul est limitrophe de Lille et desservie par la ligne 2 du métro lillois, qui rejoint le centre en quelques minutes. La gare de Lille-Europe, hub TGV et Eurostar, est à 5 km, plaçant Paris à une heure et Bruxelles à 35 minutes. L'aéroport de Lille-Lesquin est à environ 15 km. Cette intégration au cœur de la métropole facilite nos interventions sur tout l'est lillois.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
       en: "Audit IA à Mons-en-Barœul : diagnostic des processus pour professions libérales, services aux entreprises et commerces de la métropole lilloise. Nous priorisons les automatisations à fort ROI.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Mons-en-Barœul : automatisation des devis, relances et tâches administratives pour les TPE et PME locales, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Mons-en-Barœul : automatisation des devis, relances et tâches administratives pour les TPE et PME locales, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Mons-en-Barœul : automatisation des devis, relances et tâches administratives pour les PME et TPE locales, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Mons-en-Barœul : automatisation des devis, relances et tâches administratives pour les PME et TPE locales, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Mons-en-Barœul : agents conversationnels, classification de documents et automatisation des flux entre CRM et outils métier des entreprises de services.",
       en: "Implémentation IA à Mons-en-Barœul : agents conversationnels, classification de documents et automatisation des flux entre CRM et outils métier des entreprises de services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mons-en-Barœul : sessions dans vos locaux ou en visio pour les dirigeants de TPE et PME souhaitant piloter l'IA en autonomie au sein de la métropole lilloise.",
-      en: "Coaching 1-to-1 à Mons-en-Barœul : sessions dans vos locaux ou en visio pour les dirigeants de TPE et PME souhaitant piloter l'IA en autonomie au sein de la métropole lilloise.",
+      fr: "Coaching 1-to-1 à Mons-en-Barœul : sessions dans vos locaux ou en visio pour les dirigeants de PME et TPE souhaitant piloter l'IA en autonomie au sein de la métropole lilloise.",
+      en: "Coaching 1-to-1 à Mons-en-Barœul : sessions dans vos locaux ou en visio pour les dirigeants de PME et TPE souhaitant piloter l'IA en autonomie au sein de la métropole lilloise.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Mons-en-Barœul : plateformes sur mesure avec IA intégrée pour professions libérales, commerces et services souhaitant capter une clientèle de toute la métropole lilloise.",
@@ -53,7 +53,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Mons-en-Barœul des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ancienne cité ouvrière reconvertie en pôle tertiaire et résidentiel, intégrée à la métropole européenne de Lille, où le tissu mêle services aux entreprises, professions libérales, commerces et artisans aux portes immédiates de Lille et d'EuraTechnologies. Du quartier du Fort, dont l'ancien fort militaire est devenu un pôle culturel (conservatoire, bibliothèque, théâtre de verdure), aux zones tertiaires de l'est lillois, nous bâtissons des outils utiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Mons-en-Barœul, comme partout en France, avec des itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Mons-en-Barœul des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ancienne cité ouvrière reconvertie en pôle tertiaire et résidentiel, intégrée à la métropole européenne de Lille, où le tissu mêle services aux entreprises, professions libérales, commerces et artisans aux portes immédiates de Lille et d'EuraTechnologies. Du quartier du Fort, dont l'ancien fort militaire est devenu un pôle culturel (conservatoire, bibliothèque, théâtre de verdure), aux zones tertiaires de l'est lillois, nous bâtissons des outils utiles. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Mons-en-Barœul, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Cabinets libéraux denses (avocats, experts-comptables, conseils) dans l'orbite lilloise et autour du centre-ville montois : on bâtit des portails clients sécurisés, des prises de rendez-vous en ligne et des chatbots RAG qui répondent sur vos propres documents métier, sans saisie manuelle, et hébergés en UE pour les pièces sensibles de vos dossiers.",
           "Tissu de services aux entreprises et d'ESN nourri par la proximité immédiate d'EuraTechnologies, du quartier d'affaires de la ligne 2 et des sièges sociaux de la métropole (Villeneuve-d'Ascq voisine) : terrain idéal pour des plateformes SaaS IA-native et de la recherche sémantique branchées sur vos CRM et ERP existants.",
@@ -64,7 +64,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Cadrage à Mons-en-Barœul",
             detail:
-              "Atelier sur site (hôtel de ville, quartier d'affaires de la ligne 2, abords du Fort de Mons, zones tertiaires de l'est lillois) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (hôtel de ville, quartier d'affaires de la ligne 2, abords du Fort de Mons, zones tertiaires de l'est lillois) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, ou en interne par vos développeurs.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles. Après le cadrage sur place à Mons-en-Barœul, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple : pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles. Après le cadrage sur place à Mons-en-Barœul, on remet un devis ferme en forfait fixe, : pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en heures d'ouverture de vos commerces, cabinets ou guichets. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Tout est transférable à un autre prestataire de la métropole lilloise ou des Hauts-de-France, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en heures d'ouverture de vos commerces, cabinets ou guichets. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Mons-en-Barœul des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ancienne cité ouvrière reconvertie en pôle tertiaire et résidentiel, intégrée à la métropole européenne de Lille, où le tissu mêle services aux entreprises, professions libérales, commerces et artisans aux portes immédiates de Lille et d'EuraTechnologies. Du quartier du Fort, dont l'ancien fort militaire est devenu un pôle culturel (conservatoire, bibliothèque, théâtre de verdure), aux zones tertiaires de l'est lillois, nous bâtissons des outils utiles. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Mons-en-Barœul, comme partout en France, avec des itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Mons-en-Barœul des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ancienne cité ouvrière reconvertie en pôle tertiaire et résidentiel, intégrée à la métropole européenne de Lille, où le tissu mêle services aux entreprises, professions libérales, commerces et artisans aux portes immédiates de Lille et d'EuraTechnologies. Du quartier du Fort, dont l'ancien fort militaire est devenu un pôle culturel (conservatoire, bibliothèque, théâtre de verdure), aux zones tertiaires de l'est lillois, nous bâtissons des outils utiles. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Mons-en-Barœul, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Cabinets libéraux denses (avocats, experts-comptables, conseils) dans l'orbite lilloise et autour du centre-ville montois : on bâtit des portails clients sécurisés, des prises de rendez-vous en ligne et des chatbots RAG qui répondent sur vos propres documents métier, sans saisie manuelle, et hébergés en UE pour les pièces sensibles de vos dossiers.",
           "Tissu de services aux entreprises et d'ESN nourri par la proximité immédiate d'EuraTechnologies, du quartier d'affaires de la ligne 2 et des sièges sociaux de la métropole (Villeneuve-d'Ascq voisine) : terrain idéal pour des plateformes SaaS IA-native et de la recherche sémantique branchées sur vos CRM et ERP existants.",
@@ -150,7 +150,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Cadrage à Mons-en-Barœul",
             detail:
-              "Atelier sur site (hôtel de ville, quartier d'affaires de la ligne 2, abords du Fort de Mons, zones tertiaires de l'est lillois) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site (hôtel de ville, quartier d'affaires de la ligne 2, abords du Fort de Mons, zones tertiaires de l'est lillois) : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, reprenable par tout prestataire de la métropole lilloise ou des Hauts-de-France, ou en interne par vos développeurs.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie, ou en interne par vos développeurs.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles. Après le cadrage sur place à Mons-en-Barœul, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple : pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles. Après le cadrage sur place à Mons-en-Barœul, on remet un devis ferme en forfait fixe, : pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en heures d'ouverture de vos commerces, cabinets ou guichets. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé. Tout est transférable à un autre prestataire de la métropole lilloise ou des Hauts-de-France, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie ouverte. Mise en ligne sans downtime quand on augmente l'existant, y compris en heures d'ouverture de vos commerces, cabinets ou guichets. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const MONS_EN_BAR_UL_COPY: VilleCopy = {
       a: "Oui. Avocats, experts-comptables, cabinets et autres libéraux sont un public clé. Nous automatisons devis, relances, gestion documentaire et réponses aux demandes pour leur faire gagner un temps administratif considérable.",
     },
     {
-      q: "Travaillez-vous avec les TPE et PME locales en priorité ?",
+      q: "Travaillez-vous avec les PME et TPE locales en priorité ?",
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mons-en-Barœul. Nous adaptons les formats aux petites structures de services et commerces. Les ETI restent un public marginal de notre activité.",
     },
     {

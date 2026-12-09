@@ -30,8 +30,8 @@ export const MARENNES_HIERS_BROUAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Marennes-Hiers-Brouage : diagnostic adapté aux ostréiculteurs, PME aquacoles, professionnels du tourisme patrimonial et TPE/PME du bassin de Marennes. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Marennes-Hiers-Brouage : diagnostic adapté aux ostréiculteurs, PME aquacoles, professionnels du tourisme patrimonial et TPE/PME du bassin de Marennes. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Marennes-Hiers-Brouage : diagnostic adapté aux ostréiculteurs, PME aquacoles, professionnels du tourisme patrimonial et PME/TPE du bassin de Marennes. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Marennes-Hiers-Brouage : diagnostic adapté aux ostréiculteurs, PME aquacoles, professionnels du tourisme patrimonial et PME/TPE du bassin de Marennes. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Marennes-Hiers-Brouage : formats adaptés au parc ostréicole, au site touristique, au commerce ou au bureau. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",

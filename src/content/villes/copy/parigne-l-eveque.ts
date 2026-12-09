@@ -42,8 +42,8 @@ export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
       en: "Implémentation IA à Parigné-l'Évêque : gestion parcellaire agricole, automatisation TPE artisanales, outils prédictifs PME industrielles. Adapté au tissu économique sud Le Mans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Parigné-l'Évêque : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce sud Le Mans.",
-      en: "Coaching 1-to-1 à Parigné-l'Évêque : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce sud Le Mans.",
+      fr: "Coaching 1-to-1 à Parigné-l'Évêque : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce sud Le Mans.",
+      en: "Coaching 1-to-1 à Parigné-l'Évêque : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce sud Le Mans.",
     },
   },
   faqGeolocalisee: [
@@ -52,7 +52,7 @@ export const PARIGNE_L_EVEQUE_COPY: VilleCopy = {
       a: "Oui, Axion-IA intervient à Parigné-l'Évêque et dans tout le sud de Le Mans Métropole.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de Parigné-l'Évêque ?",
+      q: "Quels services IA pour les PME et TPE de Parigné-l'Évêque ?",
       a: "Audit sur place {{price:audit-flash|flat}}, interventions sur site, coaching 1-to-1, implémentation IA. Nous adaptons chaque mission aux artisans, PME industrielles, exploitants agricoles et commerçants de la commune.",
     },
     {

@@ -42,8 +42,8 @@ export const GAREOULT_COPY: VilleCopy = {
       en: "Implémentation IA à Garéoult : gestion parcellaire viticole AOC, traçabilité vendanges, marketing IA vente directe caveau, automatisation devis BTP, agents conversationnels commerçants. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Garéoult : sessions pour vignerons AOC, maraîchers et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Garéoult : sessions pour vignerons AOC, maraîchers et gérants TPE/PME artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Garéoult : sessions pour vignerons AOC, maraîchers et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Garéoult : sessions pour vignerons AOC, maraîchers et gérants PME/TPE artisanat et services souhaitant maîtriser l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

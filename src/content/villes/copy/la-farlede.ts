@@ -40,8 +40,8 @@ export const LA_FARLEDE_COPY: VilleCopy = {
       en: "Implémentation IA à La Farlède : automatisation traçabilité, gestion stocks PME agroalimentaires, agents IA commerciaux, CRM, classification documents. Vallée Gapeau, agglo TPM.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Farlède : sessions adaptées dirigeants TPE/PME, maraîchers, gérants agroalimentaires et professions libérales de la vallée du Gapeau.",
-      en: "Coaching 1-to-1 à La Farlède : sessions adaptées dirigeants TPE/PME, maraîchers, gérants agroalimentaires et professions libérales de la vallée du Gapeau.",
+      fr: "Coaching 1-to-1 à La Farlède : sessions adaptées dirigeants PME/TPE, maraîchers, gérants agroalimentaires et professions libérales de la vallée du Gapeau.",
+      en: "Coaching 1-to-1 à La Farlède : sessions adaptées dirigeants PME/TPE, maraîchers, gérants agroalimentaires et professions libérales de la vallée du Gapeau.",
     },
   },
   faqGeolocalisee: [
@@ -51,7 +51,7 @@ export const LA_FARLEDE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à La Farlède  : quel budget prévoir ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME varoises. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE varoises. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous le maraîchage et l'agroalimentaire à La Farlède ?",
@@ -59,11 +59,11 @@ export const LA_FARLEDE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à La Farlède ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, maraîchers et gérants agroalimentaires de la vallée du Gapeau. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, maraîchers et gérants agroalimentaires de la vallée du Gapeau. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA métier.",
     },
     {
       q: "Quels délais pour une mission à La Farlède ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

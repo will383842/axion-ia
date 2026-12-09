@@ -84,7 +84,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
         whyHere: [
           "Aix-en-Provence est un pôle d'intervention prioritaire pour Axion-IA dans le quart sud-est : tissu dense d'activités scientifiques et techniques (6 242 établissements), PME industrielles bassin Marignane-Rousset, cabinets conseil et ingénierie en forte croissance.",
           "Proximité de clusters à forte intensité R&D (CEA Cadarache, ITER, Capenergies, Pôle SAFE) où les équipes d'ingénieurs ont les cas d'usage IA les plus complexes et les plus rentables.",
-          "Tissu de TPE et PME de services (conseil, juridique, formation, santé) bien représenté dans nos audits régionaux : Technopôle Arbois, Les Milles, centre-ville aixois.",
+          "Tissu de PME et TPE de services (conseil, juridique, formation, santé) bien représenté dans nos audits régionaux : Technopôle Arbois, Les Milles, centre-ville aixois.",
           "Restitutions toujours en présentiel dans vos locaux à Aix ou dans le bassin (Marignane, Vitrolles, Rousset, Bouc-Bel-Air) : atelier d'idéation, lecture du livrable avec votre comité de direction.",
           "Tarifs publics affichés, aucun devis opaque. Vous connaissez le prix avant de signer.",
           "Votre plan d'action est exécutable avec n'importe quel prestataire ou en interne après notre audit : aucun lock-in Axion-IA.",
@@ -813,7 +813,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
     },
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Aix-en-Provence des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE, code et données à vous. Kick-off en présentiel à Aix-en-Provence, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Aix-en-Provence des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Devis selon la complexité du projet, hébergement UE. Kick-off en présentiel à Aix-en-Provence, itérations à distance.",
         whyHere: [
           "Projets web & SaaS aixois : deeptech & énergie (CEA Cadarache, ITER, STMicroelectronics Rousset), industrie (Airbus Helicopters), tourisme & culture, PME et ETI du bassin Aix-Marseille.",
           "Conception UX/UI complète si besoin — research, wireframes, design system, prototype Figma — pas seulement la brique IA.",
@@ -824,7 +824,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           {
             step: "Cadrage à Aix-en-Provence",
             detail:
-              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -843,8 +843,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             step: "Livraison + autonomie",
-            detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : c'est à vous.",
+            detail: "Code, bases et modèles livrés chez vous (hébergement UE possible).",
           },
         ],
         pricing: [
@@ -888,7 +887,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité — à partir de 24-48 h pour un projet simple, davantage pour une plateforme étendue. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage, on remet un devis ferme en forfait fixe. Le délai de remise dépend de la complexité, davantage pour une plateforme étendue. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Avec quelles technologies travaillez-vous ?",
@@ -896,10 +895,10 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD : propriété totale, aucun abonnement imposé, transférable à tout prestataire de la région aixoise ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD.",
       },
       en: {
-        hero: "In Aix-en-Provence, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote from 24-48 h depending on project complexity, EU hosting, code and data yours. On-site Aix-en-Provence kick-off, remote iterations.",
+        hero: "In Aix-en-Provence, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. Quote depending on project complexity, EU hosting. On-site Aix-en-Provence kick-off, remote iterations.",
         whyHere: [
           "Aix-en-Provence web & SaaS projects: deeptech & energy (CEA Cadarache, ITER, STMicroelectronics Rousset), industry (Airbus Helicopters), tourism & culture, Aix-Marseille SMEs and mid-caps.",
           "Full UX/UI design if needed — research, wireframes, design system, Figma prototype — not just the AI brick.",
@@ -910,7 +909,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           {
             step: "Scoping in Aix-en-Provence",
             detail:
-              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop: goals, journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -974,7 +973,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
           {
             q: "Is the quote firm and the price fixed?",
-            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity — from 24-48 h for a simple project, more for an extended platform. No time-and-materials, no hidden hourly drift.",
+            a: "Yes. After scoping, we deliver a firm quote on a fixed package. Turnaround depends on complexity, more for an extended platform. No time-and-materials, no hidden hourly drift.",
           },
           {
             q: "Which technologies do you work with?",
@@ -982,7 +981,7 @@ export const AIX_EN_PROVENCE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm quote on a fixed package (from 24-48 h depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Aix-area provider or taken in-house.",
+          "Firm quote on a fixed package (depending on complexity): no hidden hourly drift. Go-live without downtime when augmenting the existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU hosting possible), GDPR-compliant: full ownership, no imposed subscription, transferable to any Aix-area provider or taken in-house.",
       },
     },
   },

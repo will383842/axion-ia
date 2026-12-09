@@ -60,7 +60,7 @@ export const THORIGNE_FOUILLARD_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de Thorigné-Fouillard sur des cas IA pratiques : automatisation devis, agents IA prise de rendez-vous, gestion stocks, optimisation planning. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME à Thorigné-Fouillard ?",
+      q: "Quels tarifs pour une PME ou TPE à Thorigné-Fouillard ?",
       a: "L'audit sur place s'adapte à votre périmètre, accessible aux TPE. Pour les PME de services, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

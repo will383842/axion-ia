@@ -42,8 +42,8 @@ export const BEAUZELLE_COPY: VilleCopy = {
       en: "Implémentation IA à Beauzelle : automatisation gestion documentaire, agents conversationnels, classification courriers, reporting pour PME du nord-ouest Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beauzelle : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Beauzelle : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Beauzelle : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Beauzelle : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const BEAUZELLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Beauzelle ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Beauzelle. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Beauzelle. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

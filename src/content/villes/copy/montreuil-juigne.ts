@@ -49,7 +49,7 @@ export const MONTREUIL_JUIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Montreuil-Juigné ?",
-      a: "Oui, Axion-IA intervient à Montreuil-Juigné et dans tout le nord-ouest angevin (Avrillé, Cantenay-Épinard, Feneu). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Montreuil-Juigné et dans tout le nord-ouest angevin (Avrillé, Cantenay-Épinard, Feneu). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Montreuil-Juigné  : quel budget prévoir ?",

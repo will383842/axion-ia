@@ -42,8 +42,8 @@ export const DARDILLY_COPY: VilleCopy = {
       en: "Implémentation IA à Dardilly : agents conversationnels B2B tech, automatisation workflow R&D, classification documents, CRM augmentés. Techlid Métropole Lyon NO.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Dardilly : sessions dans votre siège Techlid, bureau, commerce ou en visio. Dirigeants tech/tertiaires, professions libérales, artisans, gérants TPE/PME dardillois.",
-      en: "Coaching 1-to-1 à Dardilly : sessions dans votre siège Techlid, bureau, commerce ou en visio. Dirigeants tech/tertiaires, professions libérales, artisans, gérants TPE/PME dardillois.",
+      fr: "Coaching 1-to-1 à Dardilly : sessions dans votre siège Techlid, bureau, commerce ou en visio. Dirigeants tech/tertiaires, professions libérales, artisans, gérants PME/TPE dardillois.",
+      en: "Coaching 1-to-1 à Dardilly : sessions dans votre siège Techlid, bureau, commerce ou en visio. Dirigeants tech/tertiaires, professions libérales, artisans, gérants PME/TPE dardillois.",
     },
   },
   faqGeolocalisee: [

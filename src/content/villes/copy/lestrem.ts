@@ -42,8 +42,8 @@ export const LESTREM_COPY: VilleCopy = {
       en: "Implementation IA a Lestrem : automatisation processus industriels, IA predictive agroalimentaire, agents conversationnels clients, CRM augmentes pour PME de Flandre artesienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Lestrem : sessions individuelles pour dirigeants d'usines, exploitants agricoles, gerants TPE/PME et cadres industriels du bassin de la Lys.",
-      en: "Coaching 1-to-1 a Lestrem : sessions individuelles pour dirigeants d'usines, exploitants agricoles, gerants TPE/PME et cadres industriels du bassin de la Lys.",
+      fr: "Coaching 1-to-1 a Lestrem : sessions individuelles pour dirigeants d'usines, exploitants agricoles, gerants PME/TPE et cadres industriels du bassin de la Lys.",
+      en: "Coaching 1-to-1 a Lestrem : sessions individuelles pour dirigeants d'usines, exploitants agricoles, gerants PME/TPE et cadres industriels du bassin de la Lys.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LESTREM_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Lestrem ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires du Pas-de-Calais ?",

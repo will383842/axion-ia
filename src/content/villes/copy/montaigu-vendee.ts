@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const MONTAIGU_VENDEE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Montaigu-Vendée (85600, Vendée, 21 134 habitants en 2023), commune nouvelle créée le 1er janvier 2019 par la fusion de Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu et Saint-Hilaire-de-Loulay. Pôle agroalimentaire et industriel majeur de Vendée, le territoire concentre des entreprises emblématiques : Sodebo (plus de 2 000 salariés), Haworth France (mobilier de bureau), Microcar (véhicules électriques à Boufféré), la Laiterie de Montaigu et le siège transport national DB Schenker.",
+    "Axion-IA accompagne les PME et TPE de Montaigu-Vendée (85600, Vendée, 21 134 habitants en 2023), commune nouvelle créée le 1er janvier 2019 par la fusion de Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu et Saint-Hilaire-de-Loulay. Pôle agroalimentaire et industriel majeur de Vendée, le territoire concentre des entreprises emblématiques : Sodebo (plus de 2 000 salariés), Haworth France (mobilier de bureau), Microcar (véhicules électriques à Boufféré), la Laiterie de Montaigu et le siège transport national DB Schenker.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Montaigu-Vendée (85600, Vendée, 21 134 habitants en 2023), commune nouvelle créée le 1er janvier 2019 par la fusion de Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu et Saint-Hilaire-de-Loulay. Pôle agroalimentaire et industriel majeur de Vendée, le territoire concentre des entreprises emblématiques : Sodebo (plus de 2 000 salariés), Haworth France (mobilier de bureau), Microcar (véhicules électriques à Boufféré), la Laiterie de Montaigu et le siège transport national DB Schenker.",
+    "Axion-IA accompagne les PME et TPE de Montaigu-Vendée (85600, Vendée, 21 134 habitants en 2023), commune nouvelle créée le 1er janvier 2019 par la fusion de Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu et Saint-Hilaire-de-Loulay. Pôle agroalimentaire et industriel majeur de Vendée, le territoire concentre des entreprises emblématiques : Sodebo (plus de 2 000 salariés), Haworth France (mobilier de bureau), Microcar (véhicules électriques à Boufféré), la Laiterie de Montaigu et le siège transport national DB Schenker.",
   directAnswerFr:
     "Axion-IA se déplace à Montaigu-Vendée pour accompagner les TPE, PME et plus ponctuellement ETI agroalimentaires, industrielles et tertiaires. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous priorisons les sous-traitants et fournisseurs des grands employeurs locaux : Sodebo, Haworth France, Microcar, Laiterie de Montaigu, DB Schenker. Tous nos livrables sont en code custom, conformes RGPD et documentés pour l'audit CNIL.",
   directAnswerEn:
     "Axion-IA se déplace à Montaigu-Vendée pour accompagner les TPE, PME et plus ponctuellement ETI agroalimentaires, industrielles et tertiaires. Nous intervenons partout en France, sur place ou à distance. Audit sur place dès {{price:audit-flash|flat}}, Formation 4 h dès {{price:intervention-4h|flat}}, Implémentation dès {{price:intervention-dirigeants|flat}}. Nous priorisons les sous-traitants et fournisseurs des grands employeurs locaux : Sodebo, Haworth France, Microcar, Laiterie de Montaigu, DB Schenker. Tous nos livrables sont en code custom, conformes RGPD et documentés pour l'audit CNIL.",
   seoHook: "agroalimentaire & industrie Vendée",
   ecosystemFr:
-    "Montaigu-Vendée est un pôle économique majeur du nord Vendée, structuré autour de l'agroalimentaire (Sodebo, Laiterie de Montaigu), du mobilier (Haworth France), de la mobilité électrique (Microcar à Boufféré) et du transport-logistique (siège national DB Schenker). La commune nouvelle bénéficie de sa position sur l'A83 (sortie 4 Boufféré) reliant Nantes à Bordeaux, et d'une gare TGV Paris-Montparnasse en environ 2h30. Le tissu local est dominé par les TPE et PME sous-traitantes des grands donneurs d'ordres agroalimentaires et industriels, ainsi que par les commerces de détail et les services aux entreprises.",
+    "Montaigu-Vendée est un pôle économique majeur du nord Vendée, structuré autour de l'agroalimentaire (Sodebo, Laiterie de Montaigu), du mobilier (Haworth France), de la mobilité électrique (Microcar à Boufféré) et du transport-logistique (siège national DB Schenker). La commune nouvelle bénéficie de sa position sur l'A83 (sortie 4 Boufféré) reliant Nantes à Bordeaux, et d'une gare TGV Paris-Montparnasse en environ 2h30. Le tissu local est dominé par les PME et TPE sous-traitantes des grands donneurs d'ordres agroalimentaires et industriels, ainsi que par les commerces de détail et les services aux entreprises.",
   ecosystemEn:
-    "Montaigu-Vendée est un pôle économique majeur du nord Vendée, structuré autour de l'agroalimentaire (Sodebo, Laiterie de Montaigu), du mobilier (Haworth France), de la mobilité électrique (Microcar à Boufféré) et du transport-logistique (siège national DB Schenker). La commune nouvelle bénéficie de sa position sur l'A83 (sortie 4 Boufféré) reliant Nantes à Bordeaux, et d'une gare TGV Paris-Montparnasse en environ 2h30. Le tissu local est dominé par les TPE et PME sous-traitantes des grands donneurs d'ordres agroalimentaires et industriels, ainsi que par les commerces de détail et les services aux entreprises.",
+    "Montaigu-Vendée est un pôle économique majeur du nord Vendée, structuré autour de l'agroalimentaire (Sodebo, Laiterie de Montaigu), du mobilier (Haworth France), de la mobilité électrique (Microcar à Boufféré) et du transport-logistique (siège national DB Schenker). La commune nouvelle bénéficie de sa position sur l'A83 (sortie 4 Boufféré) reliant Nantes à Bordeaux, et d'une gare TGV Paris-Montparnasse en environ 2h30. Le tissu local est dominé par les PME et TPE sous-traitantes des grands donneurs d'ordres agroalimentaires et industriels, ainsi que par les commerces de détail et les services aux entreprises.",
   distancesFr:
     "Montaigu-Vendée est à environ 40 km de l'aéroport Nantes-Atlantique, desservie par la gare de Montaigu (ligne Nantes-Bordeaux, Paris-Montparnasse en TGV ~2h30) et par l'A83 (sortie 4 Boufféré), les D137, D753 et D763.",
   distancesEn:
@@ -32,8 +32,8 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place à Montaigu-Vendée pour les TPE/PME agroalimentaires sous-traitantes de Sodebo, Laiterie de Montaigu ou Haworth, dès {{price:audit-flash|flat}}.",
-      en: "Audit sur place à Montaigu-Vendée pour les TPE/PME agroalimentaires sous-traitantes de Sodebo, Laiterie de Montaigu ou Haworth, dès {{price:audit-flash|flat}}.",
+      fr: "Audit sur place à Montaigu-Vendée pour les PME/TPE agroalimentaires sous-traitantes de Sodebo, Laiterie de Montaigu ou Haworth, dès {{price:audit-flash|flat}}.",
+      en: "Audit sur place à Montaigu-Vendée pour les PME/TPE agroalimentaires sous-traitantes de Sodebo, Laiterie de Montaigu ou Haworth, dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Formation collective à Montaigu-Vendée pour automatiser bons de livraison, traçabilité et facturation des PME industrielles, dès {{price:intervention-4h|flat}}.",
@@ -44,25 +44,25 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
       en: "Implémentation à Montaigu-Vendée d'agents IA en code custom pour la qualité, le contrôle production et la logistique, dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Montaigu-Vendée pour dirigeants de TPE/PME agroalimentaires et industrielles : feuille de route IA et arbitrages, dès {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Montaigu-Vendée pour dirigeants de TPE/PME agroalimentaires et industrielles : feuille de route IA et arbitrages, dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Montaigu-Vendée pour dirigeants de PME/TPE agroalimentaires et industrielles : feuille de route IA et arbitrages, dès {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Montaigu-Vendée pour dirigeants de PME/TPE agroalimentaires et industrielles : feuille de route IA et arbitrages, dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montaigu-Vendée des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle agroalimentaire et industriel du nord Vendée — l'un des plus denses du département avec plus de 1 500 entreprises recensées sur le territoire de Terres de Montaigu — où cohabitent grands donneurs d'ordres (Sodebo à Saint-Georges-de-Montaigu, Haworth France, Microcar à Boufféré, Laiterie de Montaigu, siège transport DB Schenker) et un dense réseau de TPE/PME sous-traitantes, commerces et services répartis dans les parcs d'activités. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montaigu, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montaigu-Vendée des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle agroalimentaire et industriel du nord Vendée — l'un des plus denses du département avec plus de 1 500 entreprises recensées sur le territoire de Terres de Montaigu — où cohabitent grands donneurs d'ordres (Sodebo à Saint-Georges-de-Montaigu, Haworth France, Microcar à Boufféré, Laiterie de Montaigu, siège transport DB Schenker) et un dense réseau de PME/TPE sous-traitantes, commerces et services répartis dans les parcs d'activités. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montaigu, itérations à distance.",
         whyHere: [
           "Territoire agroalimentaire structurant autour de Sodebo (site unique à Saint-Georges-de-Montaigu) et de la Laiterie de Montaigu : on construit des portails fournisseurs, des espaces clients B2B et des sites qui automatisent bons de livraison, traçabilité et fiches produits — avec recherche sémantique sur catalogue ou, sans IA imposée, une refonte propre branchée sur vos flux logistiques. Idéal pour les sous-traitants installés dans la Z.I. Les Landes-de-Roussais.",
           "Donneurs d'ordres industriels comme Haworth France (mobilier de bureau) et Microcar (véhicules électriques à Boufféré) : leurs sous-traitants et équipementiers gagnent une vitrine e-commerce sur mesure ou un configurateur produit branché sur leur catalogue et leur ERP, mobile-first pour les acheteurs et les commerciaux terrain qui circulent entre les parcs Vendée-Sud Loire et La Daunière Nord.",
-          "Tissu majoritairement TPE/PME issu de la commune nouvelle (Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu, Saint-Hilaire-de-Loulay) : artisans, commerçants et services implantés au cœur de Montaigu ou en zone d'activité. On greffe l'IA sur le site existant — widget, plugin, API, chatbot RAG multilingue — sans refonte coûteuse, ou on refait une boutique propre multi-CMS quand c'est plus rentable.",
+          "Tissu majoritairement PME/TPE issu de la commune nouvelle (Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu, Saint-Hilaire-de-Loulay) : artisans, commerçants et services implantés au cœur de Montaigu ou en zone d'activité. On greffe l'IA sur le site existant — widget, plugin, API, chatbot RAG multilingue — sans refonte coûteuse, ou on refait une boutique propre multi-CMS quand c'est plus rentable.",
           "Carrefour logistique sur l'A83 (sortie 4 Boufféré) avec le siège national DB Schenker et le parc Le Point du Jour : nos agents conversationnels et nos automatisations fluidifient suivi de commandes, prise de RDV transport et relation client. Hébergeables en UE, conformes RGPD et AI Act, documentés pour audit CNIL, sans verrou ni dépendance à un prestataire unique.",
         ],
         methodology: [
           {
             step: "Cadrage à Montaigu-Vendée",
             detail:
-              "Atelier sur site (cœur de Montaigu, zones d'activité de Boufféré près de la sortie 4 de l'A83, parc Vendée-Sud Loire ou Z.I. Les Landes-de-Roussais) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de vos flux fournisseurs. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de Montaigu, zones d'activité de Boufféré près de la sortie 4 de l'A83, parc Vendée-Sud Loire ou Z.I. Les Landes-de-Roussais) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de vos flux fournisseurs. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -130,25 +130,25 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Montaigu-Vendée — au cœur de Montaigu ou dans votre zone d'activité — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de chantier.",
+            a: "Oui. Après le cadrage sur place à Montaigu-Vendée — au cœur de Montaigu ou dans votre zone d'activité — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de chantier.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de livraisons. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act, documentés pour audit CNIL : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est transférable à un prestataire local du nord Vendée ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de livraisons. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act, documentés pour audit CNIL : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montaigu-Vendée des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle agroalimentaire et industriel du nord Vendée — l'un des plus denses du département avec plus de 1 500 entreprises recensées sur le territoire de Terres de Montaigu — où cohabitent grands donneurs d'ordres (Sodebo à Saint-Georges-de-Montaigu, Haworth France, Microcar à Boufféré, Laiterie de Montaigu, siège transport DB Schenker) et un dense réseau de TPE/PME sous-traitantes, commerces et services répartis dans les parcs d'activités. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montaigu, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montaigu-Vendée des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour ce pôle agroalimentaire et industriel du nord Vendée — l'un des plus denses du département avec plus de 1 500 entreprises recensées sur le territoire de Terres de Montaigu — où cohabitent grands donneurs d'ordres (Sodebo à Saint-Georges-de-Montaigu, Haworth France, Microcar à Boufféré, Laiterie de Montaigu, siège transport DB Schenker) et un dense réseau de PME/TPE sous-traitantes, commerces et services répartis dans les parcs d'activités. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montaigu, itérations à distance.",
         whyHere: [
           "Territoire agroalimentaire structurant autour de Sodebo (site unique à Saint-Georges-de-Montaigu) et de la Laiterie de Montaigu : on construit des portails fournisseurs, des espaces clients B2B et des sites qui automatisent bons de livraison, traçabilité et fiches produits — avec recherche sémantique sur catalogue ou, sans IA imposée, une refonte propre branchée sur vos flux logistiques. Idéal pour les sous-traitants installés dans la Z.I. Les Landes-de-Roussais.",
           "Donneurs d'ordres industriels comme Haworth France (mobilier de bureau) et Microcar (véhicules électriques à Boufféré) : leurs sous-traitants et équipementiers gagnent une vitrine e-commerce sur mesure ou un configurateur produit branché sur leur catalogue et leur ERP, mobile-first pour les acheteurs et les commerciaux terrain qui circulent entre les parcs Vendée-Sud Loire et La Daunière Nord.",
-          "Tissu majoritairement TPE/PME issu de la commune nouvelle (Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu, Saint-Hilaire-de-Loulay) : artisans, commerçants et services implantés au cœur de Montaigu ou en zone d'activité. On greffe l'IA sur le site existant — widget, plugin, API, chatbot RAG multilingue — sans refonte coûteuse, ou on refait une boutique propre multi-CMS quand c'est plus rentable.",
+          "Tissu majoritairement PME/TPE issu de la commune nouvelle (Boufféré, La Guyonnière, Montaigu, Saint-Georges-de-Montaigu, Saint-Hilaire-de-Loulay) : artisans, commerçants et services implantés au cœur de Montaigu ou en zone d'activité. On greffe l'IA sur le site existant — widget, plugin, API, chatbot RAG multilingue — sans refonte coûteuse, ou on refait une boutique propre multi-CMS quand c'est plus rentable.",
           "Carrefour logistique sur l'A83 (sortie 4 Boufféré) avec le siège national DB Schenker et le parc Le Point du Jour : nos agents conversationnels et nos automatisations fluidifient suivi de commandes, prise de RDV transport et relation client. Hébergeables en UE, conformes RGPD et AI Act, documentés pour audit CNIL, sans verrou ni dépendance à un prestataire unique.",
         ],
         methodology: [
           {
             step: "Cadrage à Montaigu-Vendée",
             detail:
-              "Atelier sur site (cœur de Montaigu, zones d'activité de Boufféré près de la sortie 4 de l'A83, parc Vendée-Sud Loire ou Z.I. Les Landes-de-Roussais) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de vos flux fournisseurs. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de Montaigu, zones d'activité de Boufféré près de la sortie 4 de l'A83, parc Vendée-Sud Loire ou Z.I. Les Landes-de-Roussais) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de vos flux fournisseurs. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, et restez propriétaire de tout.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentés pour audit CNIL et pour une reprise par vos équipes ou un prestataire régional. Vous pilotez l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const MONTAIGU_VENDEE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Montaigu-Vendée — au cœur de Montaigu ou dans votre zone d'activité — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de chantier.",
+            a: "Oui. Après le cadrage sur place à Montaigu-Vendée — au cœur de Montaigu ou dans votre zone d'activité — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de chantier.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de livraisons. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act, documentés pour audit CNIL : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est transférable à un prestataire local du nord Vendée ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison de livraisons. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act, documentés pour audit CNIL : aucun verrou propriétaire.",
       },
     },
   },

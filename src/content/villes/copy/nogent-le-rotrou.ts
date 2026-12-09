@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
   pitchFr:
-    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu PME/TPE industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
   pitchEn:
-    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu TPE/PME industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
+    "Nogent-le-Rotrou (28), sous-préfecture d'Eure-et-Loir et capitale du Perche, est une ville industrielle historique dominée par le château Saint-Jean. Tissu PME/TPE industrie mécanique, agroalimentaire, artisanat, commerces centre-ville et services de proximité. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nogent-le-Rotrou (28). Nous accompagnons tous types d'activités : PME industrielles mécanique/métallurgie, TPE artisans, commerçants du centre-ville, exploitants agricoles du Perche, agroalimentaire et services aux entreprises de la sous-préfecture.",
   directAnswerEn:
@@ -57,7 +57,7 @@ export const NOGENT_LE_ROTROU_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à Nogent-le-Rotrou ?",
-      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour TPE/PME. ROI chiffré dès le diagnostic initial.",
+      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour PME/TPE. ROI chiffré dès le diagnostic initial.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles du Perche ?",

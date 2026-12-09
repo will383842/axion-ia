@@ -14,9 +14,9 @@ export const CHAURAY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chauray (79). Nous accompagnons tous types d'activités : TPE artisans et commerçants des zones d'activités, PME tertiaires et logistiques, prestataires mutuelles niortaises, professions libérales et services aux entreprises de l'agglomération de Niort.",
   seoHook: "artisanat services & tertiaires agglomération",
   ecosystemFr:
-    "Chauray fait partie de l'agglomération de Niort, capitale française des mutuelles. La commune accueille des zones d'activités dynamiques (Mendès-France, La Coupe) avec un tissu TPE/PME tertiaires, logistique, commerces et artisanat. Proximité directe du bassin d'emploi niortais (assurances, mutuelles, services).",
+    "Chauray fait partie de l'agglomération de Niort, capitale française des mutuelles. La commune accueille des zones d'activités dynamiques (Mendès-France, La Coupe) avec un tissu PME/TPE tertiaires, logistique, commerces et artisanat. Proximité directe du bassin d'emploi niortais (assurances, mutuelles, services).",
   ecosystemEn:
-    "Chauray fait partie de l'agglomération de Niort, capitale française des mutuelles. La commune accueille des zones d'activités dynamiques (Mendès-France, La Coupe) avec un tissu TPE/PME tertiaires, logistique, commerces et artisanat. Proximité directe du bassin d'emploi niortais (assurances, mutuelles, services).",
+    "Chauray fait partie de l'agglomération de Niort, capitale française des mutuelles. La commune accueille des zones d'activités dynamiques (Mendès-France, La Coupe) avec un tissu PME/TPE tertiaires, logistique, commerces et artisanat. Proximité directe du bassin d'emploi niortais (assurances, mutuelles, services).",
   distancesFr:
     "Niort centre à 5 min. Gare Niort à 10 min (TGV Paris-La Rochelle). Poitiers à 1h10. La Rochelle à 1h. Aéroport Poitiers-Biard à 1h20.",
   distancesEn:
@@ -42,8 +42,8 @@ export const CHAURAY_COPY: VilleCopy = {
       en: "Implémentation IA à Chauray : agents conversationnels B2B, automatisation workflow mutuelles/assurances, prédiction flux logistiques, classification documents. Agglomération niortaise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chauray : sessions dans votre bureau, entrepôt ou en visio. Dirigeants TPE/PME, cadres tertiaires, gérants commerces et prestataires du bassin niortais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Chauray : sessions dans votre bureau, entrepôt ou en visio. Dirigeants TPE/PME, cadres tertiaires, gérants commerces et prestataires du bassin niortais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Chauray : sessions dans votre bureau, entrepôt ou en visio. Dirigeants PME/TPE, cadres tertiaires, gérants commerces et prestataires du bassin niortais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Chauray : sessions dans votre bureau, entrepôt ou en visio. Dirigeants PME/TPE, cadres tertiaires, gérants commerces et prestataires du bassin niortais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

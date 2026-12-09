@@ -38,12 +38,12 @@ export const LUCON_COPY: VilleCopy = {
       en: "Interventions IA sur site à Luçon : formats adaptés aux exploitations agricoles, PME agroalimentaires, commerces et professions libérales. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Luçon : agriculture de précision plaine vendéenne, automatisation PME agroalimentaires, gestion clients commerces, outils prédictifs. Adapté TPE/PME sud-Vendée.",
-      en: "Implémentation IA à Luçon : agriculture de précision plaine vendéenne, automatisation PME agroalimentaires, gestion clients commerces, outils prédictifs. Adapté TPE/PME sud-Vendée.",
+      fr: "Implémentation IA à Luçon : agriculture de précision plaine vendéenne, automatisation PME agroalimentaires, gestion clients commerces, outils prédictifs. Adapté PME/TPE sud-Vendée.",
+      en: "Implémentation IA à Luçon : agriculture de précision plaine vendéenne, automatisation PME agroalimentaires, gestion clients commerces, outils prédictifs. Adapté PME/TPE sud-Vendée.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Luçon : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, commerce et professions libérales sud-Vendée.",
-      en: "Coaching 1-to-1 à Luçon : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, commerce et professions libérales sud-Vendée.",
+      fr: "Coaching 1-to-1 à Luçon : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, commerce et professions libérales sud-Vendée.",
+      en: "Coaching 1-to-1 à Luçon : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, commerce et professions libérales sud-Vendée.",
     },
   },
   faqGeolocalisee: [

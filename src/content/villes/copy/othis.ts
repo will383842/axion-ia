@@ -9,9 +9,9 @@ export const OTHIS_COPY: VilleCopy = {
   pitchEn:
     "Othis (77), commune résidentielle du nord Seine-et-Marne aux portes de Roissy-CDG, accueille des TPE artisanales, PME de services logistiques et transport, commerçants de proximité, professions libérales et prestataires liés au hub aéroportuaire. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons PME et TPE : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons TPE et PME : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Othis (77). Nous accompagnons PME et TPE : prestataires logistiques Roissy, TPE artisanales, PME de services, commerçants de proximité et professions libérales du nord Seine-et-Marne.",
   seoHook: "transport logistique & artisanat rénovation",
   ecosystemFr:
     "Othis se situe dans le nord de la Seine-et-Marne, à proximité immédiate de l'aéroport Roissy-Charles de Gaulle. Commune résidentielle limitrophe de Dammartin-en-Goële et Moussy-le-Neuf. Tissu économique marqué par la logistique aéroportuaire, les TPE artisanales BTP, les PME de transport et services, les commerces de bourg et les professions libérales. Accès direct N2 et A1 vers Paris et Roissy.",
@@ -42,8 +42,8 @@ export const OTHIS_COPY: VilleCopy = {
       en: "Implémentation IA à Othis : optimisation tournées transport, automatisation tracking colis, agents conversationnels, gestion planning artisans, classification documents comptables.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Othis : sessions dans vos locaux ou en visio. Gérants TPE/PME, responsables logistique Roissy, artisans, professions libérales du nord Seine-et-Marne souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Othis : sessions dans vos locaux ou en visio. Gérants TPE/PME, responsables logistique Roissy, artisans, professions libérales du nord Seine-et-Marne souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Othis : sessions dans vos locaux ou en visio. Gérants PME/TPE, responsables logistique Roissy, artisans, professions libérales du nord Seine-et-Marne souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Othis : sessions dans vos locaux ou en visio. Gérants PME/TPE, responsables logistique Roissy, artisans, professions libérales du nord Seine-et-Marne souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,11 +53,11 @@ export const OTHIS_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les PME logistiques du bassin Roissy ?",
-      a: "Oui, nous accompagnons les TPE et PME de transport et logistique du bassin Roissy-CDG (Othis, Dammartin, Moussy) sur des cas IA concrets : optimisation tournées, automatisation tracking, agents IA dispatch, planification équipes. Audit sur place {{price:audit-flash|flat}}.",
+      a: "Oui, nous accompagnons les PME et TPE de transport et logistique du bassin Roissy-CDG (Othis, Dammartin, Moussy) sur des cas IA concrets : optimisation tournées, automatisation tracking, agents IA dispatch, planification équipes. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
       q: "Tarifs audit IA à Othis  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord Seine-et-Marne et du bassin Roissy, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics et transparents.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du nord Seine-et-Marne et du bassin Roissy, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics et transparents.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP à Othis ?",

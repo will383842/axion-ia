@@ -38,12 +38,12 @@ export const TALMONT_SAINT_HILAIRE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Talmont-Saint-Hilaire : formats adaptés aux ostréiculteurs, campings, hôtels-restaurants et commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Talmont-Saint-Hilaire : traçabilité ostréicole, pricing dynamique campings, agents conversationnels tourisme patrimoine, automatisation réservations. Adapté TPE/PME littoral vendéen.",
-      en: "Implémentation IA à Talmont-Saint-Hilaire : traçabilité ostréicole, pricing dynamique campings, agents conversationnels tourisme patrimoine, automatisation réservations. Adapté TPE/PME littoral vendéen.",
+      fr: "Implémentation IA à Talmont-Saint-Hilaire : traçabilité ostréicole, pricing dynamique campings, agents conversationnels tourisme patrimoine, automatisation réservations. Adapté PME/TPE littoral vendéen.",
+      en: "Implémentation IA à Talmont-Saint-Hilaire : traçabilité ostréicole, pricing dynamique campings, agents conversationnels tourisme patrimoine, automatisation réservations. Adapté PME/TPE littoral vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Talmont-Saint-Hilaire : sessions dans votre exploitation ostréicole, camping, hôtel ou en visio. Dirigeants TPE/PME tourisme, conchyliculture, commerce littoral.",
-      en: "Coaching 1-to-1 à Talmont-Saint-Hilaire : sessions dans votre exploitation ostréicole, camping, hôtel ou en visio. Dirigeants TPE/PME tourisme, conchyliculture, commerce littoral.",
+      fr: "Coaching 1-to-1 à Talmont-Saint-Hilaire : sessions dans votre exploitation ostréicole, camping, hôtel ou en visio. Dirigeants PME/TPE tourisme, conchyliculture, commerce littoral.",
+      en: "Coaching 1-to-1 à Talmont-Saint-Hilaire : sessions dans votre exploitation ostréicole, camping, hôtel ou en visio. Dirigeants PME/TPE tourisme, conchyliculture, commerce littoral.",
     },
   },
   faqGeolocalisee: [

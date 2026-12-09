@@ -42,8 +42,8 @@ export const ARRADON_COPY: VilleCopy = {
       en: "Implémentation IA à Arradon : automatisation gestion clientèle haut de gamme, agents conversationnels réservation nautique, classification documents cabinets, optimisation planning libéral. Adapté conseil + tourisme premium golfe.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Arradon : sessions dans votre cabinet, étude, entreprise ou en visio. Consultants, professions libérales, artisans nautiques, gérants TPE/PME arradonaises souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Arradon : sessions dans votre cabinet, étude, entreprise ou en visio. Consultants, professions libérales, artisans nautiques, gérants TPE/PME arradonaises souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Arradon : sessions dans votre cabinet, étude, entreprise ou en visio. Consultants, professions libérales, artisans nautiques, gérants PME/TPE arradonaises souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Arradon : sessions dans votre cabinet, étude, entreprise ou en visio. Consultants, professions libérales, artisans nautiques, gérants PME/TPE arradonaises souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

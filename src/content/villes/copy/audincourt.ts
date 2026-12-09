@@ -9,9 +9,9 @@ export const AUDINCOURT_COPY: VilleCopy = {
   pitchEn:
     "Audincourt (25), commune du Pays de Montbéliard dans le Doubs, est historiquement liée à l'industrie automobile et à la sous-traitance mécanique. Tissu PME sous-traitance automobile, TPE usinage et mécanique de précision, industrie métallurgique, commerces centre-ville, services aux entreprises industrielles. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons PME et TPE du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons TPE et PME du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Audincourt (25). Nous accompagnons PME et TPE du Pays de Montbéliard : sous-traitants automobile, usineurs et mécaniciens de précision, métallurgistes, commerçants et prestataires services aux entreprises industrielles de l'agglomération.",
   seoHook: "sous-traitance automobile & usinage mécanique",
   ecosystemFr:
     "Audincourt est une commune industrielle du Pays de Montbéliard (14 071 habitants), au cœur d'un bassin historiquement lié à l'automobile. Économie structurée autour de la sous-traitance automobile, l'usinage de précision, la métallurgie et les services aux entreprises industrielles. En reconversion progressive vers l'industrie du futur et l'électromobilité.",
@@ -60,8 +60,8 @@ export const AUDINCOURT_COPY: VilleCopy = {
       a: "Oui, automatisation programmation CNC, contrôle dimensionnel assisté IA, optimisation parcours outils, gestion stocks matières, devis automatisés pièces sur plan.",
     },
     {
-      q: "Quels tarifs pour les TPE et PME industrielles d'Audincourt ?",
-      a: "Pour les TPE et PME industrielles d'Audincourt, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : contrôle qualité, maintenance prédictive, automatisation traçabilité, pilotage production.",
+      q: "Quels tarifs pour les PME et TPE industrielles d'Audincourt ?",
+      a: "Pour les PME et TPE industrielles d'Audincourt, audit sur place {{price:audit-flash|flat}}, intervention 1 journée formation, coaching 1-to-1. Cas typiques : contrôle qualité, maintenance prédictive, automatisation traçabilité, pilotage production.",
     },
     {
       q: "Comment se déroule une mission à Audincourt ?",

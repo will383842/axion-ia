@@ -32,20 +32,20 @@ export const CASTRIES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
-      en: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Castries : diagnostic pour TPE (cabinets libéraux, artisans, commerces RD 610) et PME services de l'est Montpellier. Audit sur place {{price:audit-flash|flat}}, livrables ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Castries : ateliers adaptés TPE/PME (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes sur outils IA métier. Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Interventions IA sur site à Castries : ateliers adaptés TPE/PME (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes sur outils IA métier. Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Interventions IA sur site à Castries : ateliers adaptés PME/TPE (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes sur outils IA métier. Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Interventions IA sur site à Castries : ateliers adaptés PME/TPE (cabinet libéral, commerce, artisan BTP). Vos équipes repartent autonomes sur outils IA métier. Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Castries en code custom : automatisation prise de RDV cabinet, chatbot client, classification dossiers, gestion devis artisan, suivi commande commerce.",
       en: "Implémentation IA à Castries en code custom : automatisation prise de RDV cabinet, chatbot client, classification dossiers, gestion devis artisan, suivi commande commerce.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Castries : sessions sur site ou en visio pour professions libérales, dirigeants TPE/PME, artisans et gérants commerce de l'est montpelliérain. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Castries : sessions sur site ou en visio pour professions libérales, dirigeants TPE/PME, artisans et gérants commerce de l'est montpelliérain. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Castries : sessions sur site ou en visio pour professions libérales, dirigeants PME/TPE, artisans et gérants commerce de l'est montpelliérain. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Castries : sessions sur site ou en visio pour professions libérales, dirigeants PME/TPE, artisans et gérants commerce de l'est montpelliérain. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   faqGeolocalisee: [
@@ -55,11 +55,11 @@ export const CASTRIES_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une mission IA à Castries ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action dans un délai précisé au devis), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais pour une intervention sur site à Castries ?",
-      a: "Déplacement de nos consultants sous 5 jours ouvrés après validation de la mission. Pour les TPE et artisans pressés (devis urgent, panne d'outil), nous proposons un créneau d'audit visio sous 48 h.",
+      a: "Déplacement de nos consultants dans un délai précisé au devis de la mission. Pour les TPE et artisans pressés (devis urgent, panne d'outil), nous proposons un créneau d'audit visio dans un délai précisé au devis.",
     },
     {
       q: "Quelles garanties RGPD pour les données traitées à Castries ?",

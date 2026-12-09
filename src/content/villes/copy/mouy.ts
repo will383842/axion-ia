@@ -42,8 +42,8 @@ export const MOUY_COPY: VilleCopy = {
       en: "Implémentation IA à Mouy : automatisation devis BTP, prédiction rendements agricoles, classification documents, agents conversationnels prise de RDV, optimisation gestion stocks. Pays de Thelle / sud Oise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mouy : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, gérants et indépendants du Pays de Thelle souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Mouy : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, agriculteurs, gérants et indépendants du Pays de Thelle souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Mouy : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, gérants et indépendants du Pays de Thelle souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Mouy : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, agriculteurs, gérants et indépendants du Pays de Thelle souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

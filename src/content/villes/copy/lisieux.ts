@@ -42,8 +42,8 @@ export const LISIEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Lisieux : traçabilité fromages AOP Pont-l'Évêque/Livarot, optimisation accueil pèlerins (agents conversationnels multilingues), classification photos produits normands, automatisation gestion réservations touristiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lisieux : sessions dans votre fromagerie, cidrerie, hôtel ou en visio. Producteurs normands, hôteliers, commerçants, gérants TPE/PME du Pays d'Auge souhaitant intégrer l'IA dans leur activité.",
-      en: "Coaching 1-to-1 à Lisieux : sessions dans votre fromagerie, cidrerie, hôtel ou en visio. Producteurs normands, hôteliers, commerçants, gérants TPE/PME du Pays d'Auge souhaitant intégrer l'IA dans leur activité.",
+      fr: "Coaching 1-to-1 à Lisieux : sessions dans votre fromagerie, cidrerie, hôtel ou en visio. Producteurs normands, hôteliers, commerçants, gérants PME/TPE du Pays d'Auge souhaitant intégrer l'IA dans leur activité.",
+      en: "Coaching 1-to-1 à Lisieux : sessions dans votre fromagerie, cidrerie, hôtel ou en visio. Producteurs normands, hôteliers, commerçants, gérants PME/TPE du Pays d'Auge souhaitant intégrer l'IA dans leur activité.",
     },
   },
   faqGeolocalisee: [

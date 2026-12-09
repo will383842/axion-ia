@@ -9,9 +9,9 @@ export const SCIONZIER_COPY: VilleCopy = {
   pitchEn:
     "Scionzier (74), commune de la vallée de l'Arve en Haute-Savoie, est un bastion historique du décolletage et de la micromécanique de précision. Tissu dense de PME industrielles, sous-traitants vallée de l'Arve, TPE artisans, commerces de proximité. Axion-IA y intervient pour tous types d'activités de la communauté de communes Cluses-Arve-Montagnes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Scionzier (74). Nous accompagnons TPE et PME : industriels du décolletage et de la micromécanique, sous-traitants vallée de l'Arve, artisans, commerçants et prestataires de services du bassin de Cluses.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Scionzier (74). Nous accompagnons PME et TPE : industriels du décolletage et de la micromécanique, sous-traitants vallée de l'Arve, artisans, commerçants et prestataires de services du bassin de Cluses.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Scionzier (74). Nous accompagnons TPE et PME : industriels du décolletage et de la micromécanique, sous-traitants vallée de l'Arve, artisans, commerçants et prestataires de services du bassin de Cluses.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Scionzier (74). Nous accompagnons PME et TPE : industriels du décolletage et de la micromécanique, sous-traitants vallée de l'Arve, artisans, commerçants et prestataires de services du bassin de Cluses.",
   seoHook: "vallée arve",
   ecosystemFr:
     "Scionzier est au coeur de la vallée de l'Arve, à 3 km de Cluses, dans la communauté de communes Cluses-Arve-Montagnes. Berceau mondial du décolletage et de la micromécanique de précision, la commune concentre un tissu dense de PME industrielles, sous-traitants spécialisés, TPE artisanales et commerces alimentés par le dynamisme industriel local.",
@@ -42,8 +42,8 @@ export const SCIONZIER_COPY: VilleCopy = {
       en: "Implémentation IA à Scionzier : contrôle qualité par vision industrielle, prédiction maintenance machines-outils, optimisation production décolletage, agents conversationnels client. Tissu industriel vallée de l'Arve.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Scionzier : sessions dans votre atelier, usine ou commerce. Dirigeants industriels du décolletage, gérants TPE/PME, artisans et commerçants du bassin de Cluses.",
-      en: "Coaching 1-to-1 à Scionzier : sessions dans votre atelier, usine ou commerce. Dirigeants industriels du décolletage, gérants TPE/PME, artisans et commerçants du bassin de Cluses.",
+      fr: "Coaching 1-to-1 à Scionzier : sessions dans votre atelier, usine ou commerce. Dirigeants industriels du décolletage, gérants PME/TPE, artisans et commerçants du bassin de Cluses.",
+      en: "Coaching 1-to-1 à Scionzier : sessions dans votre atelier, usine ou commerce. Dirigeants industriels du décolletage, gérants PME/TPE, artisans et commerçants du bassin de Cluses.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SCIONZIER_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Scionzier ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME de Scionzier. Diagnostic complet des opportunités IA dans votre activité (décolletage, artisanat, commerce), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux PME et TPE de Scionzier. Diagnostic complet des opportunités IA dans votre activité (décolletage, artisanat, commerce), ROI chiffré et plan d'action concret dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les sous-traitants industriels de la vallée de l'Arve ?",

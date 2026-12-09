@@ -42,8 +42,8 @@ export const TREGUNC_COPY: VilleCopy = {
       en: "Implémentation IA à Trégunc : agents conversationnels réservation multilingues, traçabilité ostréicole, classification photos cultures, tarification dynamique saisonnière. Adapté tourisme + agriculture littoral sud Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Trégunc : sessions dans votre hébergement, exploitation, commerce ou en visio. Dirigeants TPE/PME, hébergeurs, ostréiculteurs, commerçants et agriculteurs du littoral sud Finistère.",
-      en: "Coaching 1-to-1 à Trégunc : sessions dans votre hébergement, exploitation, commerce ou en visio. Dirigeants TPE/PME, hébergeurs, ostréiculteurs, commerçants et agriculteurs du littoral sud Finistère.",
+      fr: "Coaching 1-to-1 à Trégunc : sessions dans votre hébergement, exploitation, commerce ou en visio. Dirigeants PME/TPE, hébergeurs, ostréiculteurs, commerçants et agriculteurs du littoral sud Finistère.",
+      en: "Coaching 1-to-1 à Trégunc : sessions dans votre hébergement, exploitation, commerce ou en visio. Dirigeants PME/TPE, hébergeurs, ostréiculteurs, commerçants et agriculteurs du littoral sud Finistère.",
     },
   },
   faqGeolocalisee: [

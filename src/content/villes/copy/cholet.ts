@@ -8,9 +8,9 @@ import type { VilleCopy } from "./types";
 
 export const CHOLET_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA accompagne les PME et TPE du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
+    "Axion-IA accompagne les PME et TPE du Choletais dans l'automatisation de leurs opérations. Sous-préfecture de Maine-et-Loire (54 404 habitants en 2023, deuxième ville du département après Angers), Cholet rassemble un tissu industriel diversifié : chaussure, textile (mouchoirs, prêt-à-porter), électronique, équipement automobile, agroalimentaire. Notre équipe se déplace sur site pour cadrer chaque chantier IA avec les dirigeants locaux, dans une logique de code custom — sans no-code — et de mise en production rapide.",
   directAnswerFr:
     "Axion-IA intervient à Cholet (Maine-et-Loire, Pays de la Loire) pour les TPE, PME et, en complément, les ETI du deuxième bassin d'emploi régional. Nous réalisons des audits IA (dès {{price:audit-flash|flat}}), des interventions ciblées (dès {{price:intervention-4h|flat}}) et des implémentations sur mesure pour les secteurs historiques du Choletais : industrie de la chaussure, textile-habillement, électronique, équipement automobile, agroalimentaire. Nous intervenons partout en France, sur place ou à distance, dans le respect strict du RGPD et avec un code applicatif livré au client.",
   directAnswerEn:
@@ -92,7 +92,7 @@ export const CHOLET_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce essentiel augmenté IA",
             detail:
-              "Pour artisans, façonniers chaussure/textile, commerces et indépendants du Choletais : site vitrine ou boutique e-commerce mobile-first, fiches produit assistées par IA, chatbot simple. Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, façonniers chaussure/textile, commerces et indépendants du Choletais : site vitrine ou boutique e-commerce mobile-first, fiches produit assistées par IA, chatbot simple. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -124,7 +124,7 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Quels délais et quel devis pour un site ou une plateforme à Cholet ?",
-            a: "Le devis est établi à partir de 24-48 h selon la complexité du projet (site vitrine, e-commerce omnicanal, portail B2B, plateforme SaaS). Un site vitrine se livre en quelques semaines ; une plateforme e-commerce ou SaaS avec intégration ERP/OMS et briques IA s'étale sur plusieurs semaines à quelques mois, cadrées dans un périmètre signé au démarrage.",
+            a: "Le devis est établi selon la complexité du projet (site vitrine, e-commerce omnicanal, portail B2B, plateforme SaaS). Un site vitrine se livre en quelques semaines ; une plateforme e-commerce ou SaaS avec intégration ERP/OMS et briques IA s'étale sur plusieurs semaines à quelques mois, cadrées dans un périmètre signé au démarrage.",
           },
           {
             q: "Intervenez-vous dans les zones d'activité et communes autour de Cholet ?",
@@ -132,7 +132,7 @@ export const CHOLET_COPY: VilleCopy = {
           },
           {
             q: "Mes données produit et clients restent-elles protégées et chez moi ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD stricte, et code applicatif livré au client. Vos données catalogue, vos fiches multi-marques et vos données clients restent votre propriété ; nous n'imposons aucune solution no-code propriétaire ni verrou éditeur. Vos équipes peuvent reprendre la maintenance en interne ou la confier à tout prestataire après notre mission.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD stricte, et code applicatif livré au client. Vos données catalogue, vos fiches multi-marques et vos données clients restent votre propriété ; nous n'imposons aucune solution no-code propriétaire ni verrou éditeur.",
           },
         ],
         guarantees:
@@ -178,7 +178,7 @@ export const CHOLET_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "Showcase site or essential AI-augmented e-commerce",
             detail:
-              "For Choletais craftspeople, footwear/textile makers, shops and freelancers: mobile-first showcase or e-commerce store, AI-assisted product sheets, simple chatbot. Quote within 24-48 h depending on complexity.",
+              "For Choletais craftspeople, footwear/textile makers, shops and freelancers: mobile-first showcase or e-commerce store, AI-assisted product sheets, simple chatbot. Quote based on complexity.",
           },
           {
             sizeLabel: "SME",

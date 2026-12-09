@@ -53,7 +53,7 @@ export const ROUVROY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Rouvroy  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Rouvroy ?",
@@ -65,7 +65,7 @@ export const ROUVROY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Rouvroy ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

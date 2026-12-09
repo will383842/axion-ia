@@ -53,7 +53,7 @@ export const AUCHEL_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Auchel  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans BTP d'Auchel ?",
@@ -65,7 +65,7 @@ export const AUCHEL_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une mission à Auchel ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

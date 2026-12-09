@@ -40,8 +40,8 @@ export const SEYSSINET_PARISET_COPY: VilleCopy = {
       en: "Implémentation IA à Seyssinet-Pariset : agents conversationnels client/patient, automatisation devis BTP/honoraires libéraux, classification dossiers, CRM augmentés. Tous secteurs « La Métro ».",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Seyssinet-Pariset : sessions dans votre cabinet, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants TPE/PME seyssinardes souhaitant intégrer l'IA dans leur métier.",
-      en: "Coaching 1-to-1 à Seyssinet-Pariset : sessions dans votre cabinet, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants TPE/PME seyssinardes souhaitant intégrer l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 à Seyssinet-Pariset : sessions dans votre cabinet, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants PME/TPE seyssinardes souhaitant intégrer l'IA dans leur métier.",
+      en: "Coaching 1-to-1 à Seyssinet-Pariset : sessions dans votre cabinet, atelier ou en visio. Médecins, avocats, artisans, commerçants, gérants PME/TPE seyssinardes souhaitant intégrer l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

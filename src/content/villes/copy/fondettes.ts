@@ -42,8 +42,8 @@ export const FONDETTES_COPY: VilleCopy = {
       en: "Implémentation IA à Fondettes : automatisation gestion administrative PME, agents conversationnels clients, classification documents, optimisation planning exploitations agricoles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fondettes : sessions dans votre bureau, atelier ou en visio. Artisans BTP, gérants PME tertiaires, exploitants agricoles, professions libérales, dirigeants TPE/PME fondettois.",
-      en: "Coaching 1-to-1 à Fondettes : sessions dans votre bureau, atelier ou en visio. Artisans BTP, gérants PME tertiaires, exploitants agricoles, professions libérales, dirigeants TPE/PME fondettois.",
+      fr: "Coaching 1-to-1 à Fondettes : sessions dans votre bureau, atelier ou en visio. Artisans BTP, gérants PME tertiaires, exploitants agricoles, professions libérales, dirigeants PME/TPE fondettois.",
+      en: "Coaching 1-to-1 à Fondettes : sessions dans votre bureau, atelier ou en visio. Artisans BTP, gérants PME tertiaires, exploitants agricoles, professions libérales, dirigeants PME/TPE fondettois.",
     },
   },
   faqGeolocalisee: [

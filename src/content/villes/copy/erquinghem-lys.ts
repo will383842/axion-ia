@@ -42,8 +42,8 @@ export const ERQUINGHEM_LYS_COPY: VilleCopy = {
       en: "Implémentation IA à Erquinghem-Lys : contrôle qualité textile, prédiction récoltes, agents conversationnels, automatisation facturation et gestion stocks. Tous secteurs val de Lys.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Erquinghem-Lys : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du bassin armentiérois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Erquinghem-Lys : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du bassin armentiérois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Erquinghem-Lys : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du bassin armentiérois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Erquinghem-Lys : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du bassin armentiérois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

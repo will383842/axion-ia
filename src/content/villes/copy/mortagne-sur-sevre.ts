@@ -38,12 +38,12 @@ export const MORTAGNE_SUR_SEVRE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mortagne-sur-Sèvre : formats adaptés aux PME industrielles, ateliers agroalimentaires, artisans et commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Mortagne-sur-Sèvre : maintenance prédictive industrie, automatisation agroalimentaire, gestion exploitation agricole, outils artisans. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA à Mortagne-sur-Sèvre : maintenance prédictive industrie, automatisation agroalimentaire, gestion exploitation agricole, outils artisans. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA à Mortagne-sur-Sèvre : maintenance prédictive industrie, automatisation agroalimentaire, gestion exploitation agricole, outils artisans. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA à Mortagne-sur-Sèvre : maintenance prédictive industrie, automatisation agroalimentaire, gestion exploitation agricole, outils artisans. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mortagne-sur-Sèvre : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants TPE/PME mécanique, agroalimentaire, artisanat bocage vendéen.",
-      en: "Coaching 1-to-1 à Mortagne-sur-Sèvre : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants TPE/PME mécanique, agroalimentaire, artisanat bocage vendéen.",
+      fr: "Coaching 1-to-1 à Mortagne-sur-Sèvre : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants PME/TPE mécanique, agroalimentaire, artisanat bocage vendéen.",
+      en: "Coaching 1-to-1 à Mortagne-sur-Sèvre : sessions dans vos locaux industriels, atelier ou en visio. Dirigeants PME/TPE mécanique, agroalimentaire, artisanat bocage vendéen.",
     },
   },
   faqGeolocalisee: [

@@ -38,8 +38,8 @@ export const VILLEFRANCHE_SUR_MER_COPY: VilleCopy = {
       en: "Interventions IA sur site à Villefranche-sur-Mer : formats adaptés à l'hôtel de luxe, le restaurant gastronomique, la galerie d'art, le yacht charter ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Villefranche-sur-Mer : gestion réservations multilingues, yield management luxe, CRM clientèle internationale, agents conversationnels multilingues, automatisation conciergerie pour les TPE/PME de la Riviera.",
-      en: "Implémentation IA à Villefranche-sur-Mer : gestion réservations multilingues, yield management luxe, CRM clientèle internationale, agents conversationnels multilingues, automatisation conciergerie pour les TPE/PME de la Riviera.",
+      fr: "Implémentation IA à Villefranche-sur-Mer : gestion réservations multilingues, yield management luxe, CRM clientèle internationale, agents conversationnels multilingues, automatisation conciergerie pour les PME/TPE de la Riviera.",
+      en: "Implémentation IA à Villefranche-sur-Mer : gestion réservations multilingues, yield management luxe, CRM clientèle internationale, agents conversationnels multilingues, automatisation conciergerie pour les PME/TPE de la Riviera.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Villefranche-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants hôtels de luxe, restaurateurs, galeristes, professionnels du yachting et professions libérales de la Côte d'Azur.",
@@ -65,7 +65,7 @@ export const VILLEFRANCHE_SUR_MER_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Villefranche-sur-Mer ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Villefranche-sur-Mer. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Villefranche-sur-Mer. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

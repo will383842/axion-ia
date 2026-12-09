@@ -42,8 +42,8 @@ export const LANNEMEZAN_COPY: VilleCopy = {
       en: "Implémentation IA à Lannemezan : traçabilité filière viande automatisée, prédiction rendements agricoles, classification documents administratifs, chatbot services publics. Adapté agroalimentaire + agriculture + services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lannemezan : sessions dans votre exploitation, entreprise, commerce ou en visio. Éleveurs, dirigeants PME agroalimentaires, artisans, commerçants, gérants TPE/PME du plateau.",
-      en: "Coaching 1-to-1 à Lannemezan : sessions dans votre exploitation, entreprise, commerce ou en visio. Éleveurs, dirigeants PME agroalimentaires, artisans, commerçants, gérants TPE/PME du plateau.",
+      fr: "Coaching 1-to-1 à Lannemezan : sessions dans votre exploitation, entreprise, commerce ou en visio. Éleveurs, dirigeants PME agroalimentaires, artisans, commerçants, gérants PME/TPE du plateau.",
+      en: "Coaching 1-to-1 à Lannemezan : sessions dans votre exploitation, entreprise, commerce ou en visio. Éleveurs, dirigeants PME agroalimentaires, artisans, commerçants, gérants PME/TPE du plateau.",
     },
   },
   faqGeolocalisee: [

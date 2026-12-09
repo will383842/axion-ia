@@ -56,12 +56,12 @@ export const PLUNERET_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les entreprises nautiques et touristiques de Pluneret et du golfe du Morbihan sur leurs cas IA : automatisation réservations et plannings, chatbots accueil client, gestion de flotte, agents IA relation visiteurs et optimisation saisonnière.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de services de Pluneret ?",
+      q: "Accompagnez-vous les PME et TPE de services de Pluneret ?",
       a: "Oui, nous accompagnons TPE artisanales et PME de services de Pluneret sur des cas IA concrets : automatisation devis et facturation, chatbots relation client, gestion documentaire, agents IA prise de RDV. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
       q: "Tarifs audit IA à Pluneret  : quel budget prévoir ?",
-      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE et PME de Pluneret et du Pays d'Auray. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
+      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME et TPE de Pluneret et du Pays d'Auray. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Pluneret ?",

@@ -65,7 +65,7 @@ export const PORNICHET_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Pornichet ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Pornichet. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Pornichet. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

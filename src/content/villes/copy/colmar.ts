@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const COLMAR_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Colmar, capitale des vins d'Alsace. Entre la vieille ville et sa Petite Venise, le musée Unterlinden et son retable d'Issenheim, et le départ de la route des vins, Colmar — ville natale de Bartholdi, créateur de la statue de la Liberté — vit du tourisme, du vignoble, du commerce et de l'industrie. Nous y ancrons l'IA dans le concret : réservations, devis, relances, gestion administrative.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Colmar, capitale des vins d'Alsace. Entre la vieille ville et sa Petite Venise, le musée Unterlinden et son retable d'Issenheim, et le départ de la route des vins, Colmar — ville natale de Bartholdi, créateur de la statue de la Liberté — vit du tourisme, du vignoble, du commerce et de l'industrie. Nous y ancrons l'IA dans le concret : réservations, devis, relances, gestion administrative.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Colmar, capitale des vins d'Alsace. Entre la vieille ville et sa Petite Venise, le musée Unterlinden et son retable d'Issenheim, et le départ de la route des vins, Colmar — ville natale de Bartholdi, créateur de la statue de la Liberté — vit du tourisme, du vignoble, du commerce et de l'industrie. Nous y ancrons l'IA dans le concret : réservations, devis, relances, gestion administrative.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Colmar, capitale des vins d'Alsace. Entre la vieille ville et sa Petite Venise, le musée Unterlinden et son retable d'Issenheim, et le départ de la route des vins, Colmar — ville natale de Bartholdi, créateur de la statue de la Liberté — vit du tourisme, du vignoble, du commerce et de l'industrie. Nous y ancrons l'IA dans le concret : réservations, devis, relances, gestion administrative.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colmar (Haut-Rhin). Nous accompagnons en priorité les TPE et PME : domaines viticoles et négociants de la route des vins, hôtels, restaurants et commerces du centre touristique, artisans, industries (produits métalliques, agroalimentaire) et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colmar (Haut-Rhin). Nous accompagnons en priorité les PME et TPE : domaines viticoles et négociants de la route des vins, hôtels, restaurants et commerces du centre touristique, artisans, industries (produits métalliques, agroalimentaire) et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colmar (Haut-Rhin). Nous accompagnons en priorité les TPE et PME : domaines viticoles et négociants de la route des vins, hôtels, restaurants et commerces du centre touristique, artisans, industries (produits métalliques, agroalimentaire) et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Colmar (Haut-Rhin). Nous accompagnons en priorité les PME et TPE : domaines viticoles et négociants de la route des vins, hôtels, restaurants et commerces du centre touristique, artisans, industries (produits métalliques, agroalimentaire) et services. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "vins d'Alsace & tourisme",
   ecosystemFr:
-    "Colmar, capitale des vins d'Alsace, conjugue un tourisme de premier plan — vieille ville, Petite Venise, musée Unterlinden et son retable d'Issenheim, marchés de Noël — avec un vignoble réputé sur la route des vins et une base industrielle (produits métalliques, agroalimentaire, équipementiers viticoles). Le tissu local repose largement sur des TPE et PME : domaines, caves, hôtels, restaurants, commerces et artisans. Soumises à une forte saisonnalité touristique, ces structures gagnent à automatiser réservations, devis et gestion administrative.",
+    "Colmar, capitale des vins d'Alsace, conjugue un tourisme de premier plan — vieille ville, Petite Venise, musée Unterlinden et son retable d'Issenheim, marchés de Noël — avec un vignoble réputé sur la route des vins et une base industrielle (produits métalliques, agroalimentaire, équipementiers viticoles). Le tissu local repose largement sur des PME et TPE : domaines, caves, hôtels, restaurants, commerces et artisans. Soumises à une forte saisonnalité touristique, ces structures gagnent à automatiser réservations, devis et gestion administrative.",
   ecosystemEn:
-    "Colmar, capitale des vins d'Alsace, conjugue un tourisme de premier plan — vieille ville, Petite Venise, musée Unterlinden et son retable d'Issenheim, marchés de Noël — avec un vignoble réputé sur la route des vins et une base industrielle (produits métalliques, agroalimentaire, équipementiers viticoles). Le tissu local repose largement sur des TPE et PME : domaines, caves, hôtels, restaurants, commerces et artisans. Soumises à une forte saisonnalité touristique, ces structures gagnent à automatiser réservations, devis et gestion administrative.",
+    "Colmar, capitale des vins d'Alsace, conjugue un tourisme de premier plan — vieille ville, Petite Venise, musée Unterlinden et son retable d'Issenheim, marchés de Noël — avec un vignoble réputé sur la route des vins et une base industrielle (produits métalliques, agroalimentaire, équipementiers viticoles). Le tissu local repose largement sur des PME et TPE : domaines, caves, hôtels, restaurants, commerces et artisans. Soumises à une forte saisonnalité touristique, ces structures gagnent à automatiser réservations, devis et gestion administrative.",
   distancesFr:
     "Colmar est sur la ligne TGV Strasbourg-Mulhouse-Bâle (gare en centre-ville), à 70 km au sud de Strasbourg et 40 km au nord de Mulhouse. L'aéroport de Bâle-Mulhouse est à 50 km. Nos consultants se déplacent sur tout le centre-Alsace : Sélestat, Munster, Kaysersberg, Ribeauvillé et la route des vins.",
   distancesEn:
@@ -30,20 +30,20 @@ export const COLMAR_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Colmar : diagnostic des réservations, devis et gestion administrative dans les domaines viticoles, l'hôtellerie touristique et les commerces. ROI chiffré, priorité TPE/PME.",
-      en: "Audit IA à Colmar : diagnostic des réservations, devis et gestion administrative dans les domaines viticoles, l'hôtellerie touristique et les commerces. ROI chiffré, priorité TPE/PME.",
+      fr: "Audit IA à Colmar : diagnostic des réservations, devis et gestion administrative dans les domaines viticoles, l'hôtellerie touristique et les commerces. ROI chiffré, priorité PME/TPE.",
+      en: "Audit IA à Colmar : diagnostic des réservations, devis et gestion administrative dans les domaines viticoles, l'hôtellerie touristique et les commerces. ROI chiffré, priorité PME/TPE.",
     },
     interventions: {
       fr: "Interventions IA sur site à Colmar : formats courts adaptés au domaine, à l'hôtel, au commerce ou à l'atelier. Vos équipes repartent autonomes sur leurs outils IA.",
       en: "Interventions IA sur site à Colmar : formats courts adaptés au domaine, à l'hôtel, au commerce ou à l'atelier. Vos équipes repartent autonomes sur leurs outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Colmar : agents conversationnels de réservation et vente directe, automatisation des devis et relances, classification de documents pour TPE et PME.",
-      en: "Implémentation IA à Colmar : agents conversationnels de réservation et vente directe, automatisation des devis et relances, classification de documents pour TPE et PME.",
+      fr: "Implémentation IA à Colmar : agents conversationnels de réservation et vente directe, automatisation des devis et relances, classification de documents pour PME et TPE.",
+      en: "Implémentation IA à Colmar : agents conversationnels de réservation et vente directe, automatisation des devis et relances, classification de documents pour PME et TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Colmar : sessions au domaine, à l'hôtel, au commerce ou en visio. Pour dirigeants de TPE/PME colmariennes du tourisme, du vin et des services.",
-      en: "Coaching 1-to-1 à Colmar : sessions au domaine, à l'hôtel, au commerce ou en visio. Pour dirigeants de TPE/PME colmariennes du tourisme, du vin et des services.",
+      fr: "Coaching 1-to-1 à Colmar : sessions au domaine, à l'hôtel, au commerce ou en visio. Pour dirigeants de PME/TPE colmariennes du tourisme, du vin et des services.",
+      en: "Coaching 1-to-1 à Colmar : sessions au domaine, à l'hôtel, au commerce ou en visio. Pour dirigeants de PME/TPE colmariennes du tourisme, du vin et des services.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Colmar : plateformes et outils IA sur mesure pour domaines viticoles, hôtels et commerces touristiques — réservation, vente directe, gestion d'avis, portails clients.",
@@ -84,7 +84,7 @@ export const COLMAR_COPY: VilleCopy = {
           {
             step: "Recette & autonomie",
             detail:
-              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent chez vous, repris en interne ou par tout intégrateur du Grand Est, sans verrou éditeur.",
+              "Tests sur vos vraies données, formation de vos équipes à l'administration du site, remise de la documentation. Vous gardez la main : code, modèles et intégrations restent chez vous, sans verrou éditeur.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour obtenir un devis et qui possède le code final ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement chez vous : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.",
+            a: "Devis selon la complexité, après un échange de cadrage. Le code, les modèles et les intégrations restent intégralement chez vous : vous pouvez reprendre la maintenance en interne ou la confier à tout intégrateur du Grand Est, sans verrou éditeur ni dépendance contractuelle à Axion-IA.",
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété, repris en interne ou par tout intégrateur du Grand Est. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
+          "Devis selon la complexité, périmètre et livrables définis par écrit avant toute signature. Hébergement en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : code source, modèles IA et intégrations (ERP industriel, logiciel de cave, PMS, catalogues du Biopôle) restent votre propriété. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'IA en une seule équipe — sites de vente directe pour les domaines de la route des vins, portails techniques pour l'industrie d'équipement, plateformes de réservation pour le tourisme colmarien.",
       },
       en: {
         hero: "Colmar combines an industrial hub built around Liebherr's France headquarters — three local entities: Liebherr-France SAS (crawler hydraulic, electric, tunnel and demolition excavators), Liebherr-Mining Equipment Colmar SAS (mining excavators) and Liebherr-Components Colmar SAS (high-power diesel engines) — with other manufacturers such as Ricoh Industrie France and Timken Europe, the Scapalsace logistics platform (E. Leclerc North-East), and a wine-science cluster unique in France, the Biopôle Adrien Zeller (INRAE Grand Est-Colmar, IFV, CIVA, RITTMO, UHA). Axion-IA designs AI-augmented websites and SaaS platforms for this fabric, from Alsace Wine Route estates to industrial engineering offices.",
@@ -218,11 +218,11 @@ export const COLMAR_COPY: VilleCopy = {
           },
           {
             q: "What is the turnaround for a quote and who owns the final code?",
-            a: "Quote from 24-48 h depending on complexity, after a framing exchange. The code, models and integrations stay entirely with you: you can take over maintenance in-house or hand it to any Grand Est integrator, with no vendor lock-in or contractual dependency on Axion-IA.",
+            a: "Quote depending on complexity, after a framing exchange. The code, models and integrations stay entirely with you: you can take over maintenance in-house or hand it to any Grand Est integrator, with no vendor lock-in or contractual dependency on Axion-IA.",
           },
         ],
         guarantees:
-          "Quote from 24-48 h depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
+          "Quote depending on complexity, scope and deliverables defined in writing before any signature. EU hosting by default, GDPR compliance, DPO on request. No vendor lock-in: source code, AI models and integrations (industrial ERP, cellar software, PMS, Biopôle catalogues) remain your property, taken over in-house or by any Grand Est integrator. We deliver UX/UI, mobile, multi-CMS e-commerce and AI in a single team — direct-sale sites for Wine Route estates, technical portals for the equipment industry, booking platforms for Colmar tourism.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const COLMAR_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Colmar et dans le centre-Alsace ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Colmar et de tout le centre-Alsace (Sélestat, Kaysersberg, Ribeauvillé, la route des vins). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Colmar et de tout le centre-Alsace (Sélestat, Kaysersberg, Ribeauvillé, la route des vins). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Accompagnez-vous les domaines viticoles de la route des vins ?",

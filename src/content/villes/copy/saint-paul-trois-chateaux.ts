@@ -42,8 +42,8 @@ export const SAINT_PAUL_TROIS_CHATEAUX_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Paul-Trois-Châteaux : classification photos truffes/vignobles, prédiction vendanges, traçabilité AOC, agents conversationnels oenotourisme multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Paul-Trois-Châteaux : sessions dans votre exploitation viticole, trufficole, atelier ou en visio. Trufficulteurs, viticulteurs AOC, industriels, artisans, gérants TPE/PME tricastins.",
-      en: "Coaching 1-to-1 à Saint-Paul-Trois-Châteaux : sessions dans votre exploitation viticole, trufficole, atelier ou en visio. Trufficulteurs, viticulteurs AOC, industriels, artisans, gérants TPE/PME tricastins.",
+      fr: "Coaching 1-to-1 à Saint-Paul-Trois-Châteaux : sessions dans votre exploitation viticole, trufficole, atelier ou en visio. Trufficulteurs, viticulteurs AOC, industriels, artisans, gérants PME/TPE tricastins.",
+      en: "Coaching 1-to-1 à Saint-Paul-Trois-Châteaux : sessions dans votre exploitation viticole, trufficole, atelier ou en visio. Trufficulteurs, viticulteurs AOC, industriels, artisans, gérants PME/TPE tricastins.",
     },
   },
   faqGeolocalisee: [

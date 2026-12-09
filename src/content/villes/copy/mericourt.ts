@@ -14,9 +14,9 @@ export const MERICOURT_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Méricourt (62). Nous accompagnons tous types d'activités : TPE artisans BTP et services du bassin minier reconverti, PME industrie et sous-traitance, commerçants de proximité, professions libérales, prestataires de services de l'agglomération Lens-Liévin.",
   seoHook: "artisanat & industrie reconvertie",
   ecosystemFr:
-    "Méricourt fait partie de l'agglomération Lens-Liévin, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. Commune résidentielle avec tissu TPE/PME : artisanat BTP, industrie reconvertie, commerces de proximité, services aux particuliers, professions libérales. Accès rapide à Lens (5 min) et Liévin (10 min). A21 vers Lille (30 min) et Douai (15 min).",
+    "Méricourt fait partie de l'agglomération Lens-Liévin, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. Commune résidentielle avec tissu PME/TPE : artisanat BTP, industrie reconvertie, commerces de proximité, services aux particuliers, professions libérales. Accès rapide à Lens (5 min) et Liévin (10 min). A21 vers Lille (30 min) et Douai (15 min).",
   ecosystemEn:
-    "Méricourt fait partie de l'agglomération Lens-Liévin, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. Commune résidentielle avec tissu TPE/PME : artisanat BTP, industrie reconvertie, commerces de proximité, services aux particuliers, professions libérales. Accès rapide à Lens (5 min) et Liévin (10 min). A21 vers Lille (30 min) et Douai (15 min).",
+    "Méricourt fait partie de l'agglomération Lens-Liévin, dans le bassin minier reconverti inscrit au patrimoine mondial UNESCO. Commune résidentielle avec tissu PME/TPE : artisanat BTP, industrie reconvertie, commerces de proximité, services aux particuliers, professions libérales. Accès rapide à Lens (5 min) et Liévin (10 min). A21 vers Lille (30 min) et Douai (15 min).",
   distancesFr:
     "Lens à 5 min. Liévin à 10 min. Avion à 5 min. Douai à 15 min. Arras à 25 min. Lille à 30 min A21/A1. Aéroport Lille-Lesquin à 30 min.",
   distancesEn:
@@ -38,8 +38,8 @@ export const MERICOURT_COPY: VilleCopy = {
       en: "Interventions IA sur site à Méricourt : formats adaptés à l'atelier BTP, l'usine, le commerce, le cabinet. Vos équipes repartent autonomes sur les outils IA usage quotidien.",
     },
     implementation: {
-      fr: "Implémentation IA à Méricourt : automatisation devis BTP, agents IA service client, gestion documentaire, optimisation planning, CRM augmentés pour TPE et PME du bassin minier.",
-      en: "Implémentation IA à Méricourt : automatisation devis BTP, agents IA service client, gestion documentaire, optimisation planning, CRM augmentés pour TPE et PME du bassin minier.",
+      fr: "Implémentation IA à Méricourt : automatisation devis BTP, agents IA service client, gestion documentaire, optimisation planning, CRM augmentés pour PME et TPE du bassin minier.",
+      en: "Implémentation IA à Méricourt : automatisation devis BTP, agents IA service client, gestion documentaire, optimisation planning, CRM augmentés pour PME et TPE du bassin minier.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Méricourt : sessions dans votre atelier, usine, commerce ou en visio. Dirigeants TPE artisans BTP, gérants PME industrie, professions libérales, commerçants du bassin minier Lens-Liévin.",

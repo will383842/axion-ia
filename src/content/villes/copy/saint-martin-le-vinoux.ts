@@ -40,8 +40,8 @@ export const SAINT_MARTIN_LE_VINOUX_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Martin-le-Vinoux : agents conversationnels patient/client, automatisation devis BTP, classification dossiers, CRM augmentés. Adapté tissu péri-urbain Métro.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Martin-le-Vinoux : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME saint-martinois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Martin-le-Vinoux : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants TPE/PME saint-martinois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Martin-le-Vinoux : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE saint-martinois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Martin-le-Vinoux : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans, gérants PME/TPE saint-martinois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

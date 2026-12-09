@@ -9,9 +9,9 @@ export const ORGERES_COPY: VilleCopy = {
   pitchEn:
     "Orgères (35), commune résidentielle au sud de Rennes en Ille-et-Vilaine, accueille un tissu de TPE artisanales, commerces de proximité, PME de services, professions libérales et exploitations agricoles périurbaines. Axion-IA opère sur l'ensemble des activités professionnelles locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons PME et TPE : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons TPE et PME : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Orgères (35). Nous accompagnons PME et TPE : artisans, commerçants, PME de services, professions libérales et exploitants agricoles du sud rennais. Audit sur place sur mesure.",
   ecosystemFr:
     "Orgères est une commune résidentielle en croissance au sud de Rennes Métropole (Ille-et-Vilaine), desservie par l'axe routier vers Nantes. Son économie locale repose sur l'artisanat, les commerces de centre-bourg, les services aux entreprises, les professions libérales et une agriculture périurbaine active.",
   ecosystemEn:
@@ -42,8 +42,8 @@ export const ORGERES_COPY: VilleCopy = {
       en: "Implémentation IA à Orgères : automatisation devis artisans, CRM commerces de proximité, gestion planning professions libérales, reporting PME services, agents conversationnels et facturation IA.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Orgères : sessions dans vos locaux ou en visio pour dirigeants TPE/PME orgérois, artisans, commerçants et professions libérales du sud de Rennes.",
-      en: "Coaching 1-to-1 à Orgères : sessions dans vos locaux ou en visio pour dirigeants TPE/PME orgérois, artisans, commerçants et professions libérales du sud de Rennes.",
+      fr: "Coaching 1-to-1 à Orgères : sessions dans vos locaux ou en visio pour dirigeants PME/TPE orgérois, artisans, commerçants et professions libérales du sud de Rennes.",
+      en: "Coaching 1-to-1 à Orgères : sessions dans vos locaux ou en visio pour dirigeants PME/TPE orgérois, artisans, commerçants et professions libérales du sud de Rennes.",
     },
   },
   faqGeolocalisee: [

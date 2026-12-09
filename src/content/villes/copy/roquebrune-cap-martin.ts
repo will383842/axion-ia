@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const ROQUEBRUNE_CAP_MARTIN_COPY: VilleCopy = {
   pitchFr:
-    "Roquebrune-Cap-Martin (06), entre Monaco et Menton sur la Côte d'Azur, est célèbre pour le Cabanon de Le Corbusier et sa villa E-1027 d'Eileen Gray (patrimoine architectural mondial). Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, services résidentiels et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Roquebrune-Cap-Martin (06), entre Monaco et Menton sur la Côte d'Azur, est célèbre pour le Cabanon de Le Corbusier et sa villa E-1027 d'Eileen Gray (patrimoine architectural mondial). Tissu PME/TPE tourisme haut de gamme, hôtellerie-restauration, services résidentiels et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
   pitchEn:
-    "Roquebrune-Cap-Martin (06), entre Monaco et Menton sur la Côte d'Azur, est célèbre pour le Cabanon de Le Corbusier et sa villa E-1027 d'Eileen Gray (patrimoine architectural mondial). Tissu TPE/PME tourisme haut de gamme, hôtellerie-restauration, services résidentiels et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
+    "Roquebrune-Cap-Martin (06), entre Monaco et Menton sur la Côte d'Azur, est célèbre pour le Cabanon de Le Corbusier et sa villa E-1027 d'Eileen Gray (patrimoine architectural mondial). Tissu PME/TPE tourisme haut de gamme, hôtellerie-restauration, services résidentiels et professions libérales. Axion-IA y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Roquebrune-Cap-Martin (06). Nous accompagnons tous types d'activités : TPE hôtellerie-restauration haut de gamme, commerces de bord de mer, professions libérales, PME services résidentiels et entreprises touristiques de la Riviera entre Monaco et Menton.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const ROQUEBRUNE_CAP_MARTIN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Roquebrune-Cap-Martin : formats adaptés à l'hôtel, restaurant, cabinet ou commerce balnéaire. Vos collaborateurs maîtrisent leurs outils IA après notre intervention tourisme et services.",
     },
     implementation: {
-      fr: "Implémentation IA à Roquebrune-Cap-Martin : agents conversationnels multilingues (clientèle internationale Monaco-Menton), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux TPE/PME tourisme haut de gamme.",
-      en: "Implémentation IA à Roquebrune-Cap-Martin : agents conversationnels multilingues (clientèle internationale Monaco-Menton), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux TPE/PME tourisme haut de gamme.",
+      fr: "Implémentation IA à Roquebrune-Cap-Martin : agents conversationnels multilingues (clientèle internationale Monaco-Menton), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux PME/TPE tourisme haut de gamme.",
+      en: "Implémentation IA à Roquebrune-Cap-Martin : agents conversationnels multilingues (clientèle internationale Monaco-Menton), automatisation réservations, gestion avis clients, CRM hôtelier augmenté. Adapté aux PME/TPE tourisme haut de gamme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roquebrune-Cap-Martin : sessions dans votre hôtel, restaurant, cabinet ou en visio. Gérants hôtellerie-restauration, professions libérales et dirigeants TPE/PME de la Riviera souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Roquebrune-Cap-Martin : sessions dans votre hôtel, restaurant, cabinet ou en visio. Gérants hôtellerie-restauration, professions libérales et dirigeants TPE/PME de la Riviera souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Roquebrune-Cap-Martin : sessions dans votre hôtel, restaurant, cabinet ou en visio. Gérants hôtellerie-restauration, professions libérales et dirigeants PME/TPE de la Riviera souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Roquebrune-Cap-Martin : sessions dans votre hôtel, restaurant, cabinet ou en visio. Gérants hôtellerie-restauration, professions libérales et dirigeants PME/TPE de la Riviera souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

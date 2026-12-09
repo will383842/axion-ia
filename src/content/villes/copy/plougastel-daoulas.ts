@@ -42,8 +42,8 @@ export const PLOUGASTEL_DAOULAS_COPY: VilleCopy = {
       en: "Implémentation IA à Plougastel-Daoulas : classification photos cultures, traçabilité ostréicole, automatisation devis BTP, prédiction météo récolte, agents conversationnels. Presqu'île et Brest Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Plougastel-Daoulas : sessions dans votre exploitation, atelier ou en visio. Dirigeants TPE/PME de la presqu'île, maraîchers, ostréiculteurs et artisans souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Plougastel-Daoulas : sessions dans votre exploitation, atelier ou en visio. Dirigeants TPE/PME de la presqu'île, maraîchers, ostréiculteurs et artisans souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Plougastel-Daoulas : sessions dans votre exploitation, atelier ou en visio. Dirigeants PME/TPE de la presqu'île, maraîchers, ostréiculteurs et artisans souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Plougastel-Daoulas : sessions dans votre exploitation, atelier ou en visio. Dirigeants PME/TPE de la presqu'île, maraîchers, ostréiculteurs et artisans souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

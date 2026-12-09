@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const GOUSSAINVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Goussainville (95), aux portes de l'aéroport Roissy-Charles-de-Gaulle, vit au rythme de la logistique aéroportuaire, de l'entreposage, du transport et d'un commerce de proximité dense. Ses zones d'activité concentrent de nombreuses TPE et PME de fret, de services aux entreprises et d'artisanat. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME val-d'oisiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui fluidifie flux, planning et relation client sans dépendance technique.",
+    "Goussainville (95), aux portes de l'aéroport Roissy-Charles-de-Gaulle, vit au rythme de la logistique aéroportuaire, de l'entreposage, du transport et d'un commerce de proximité dense. Ses zones d'activité concentrent de nombreuses PME et TPE de fret, de services aux entreprises et d'artisanat. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME val-d'oisiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui fluidifie flux, planning et relation client sans dépendance technique.",
   pitchEn:
-    "Goussainville (95), aux portes de l'aéroport Roissy-Charles-de-Gaulle, vit au rythme de la logistique aéroportuaire, de l'entreposage, du transport et d'un commerce de proximité dense. Ses zones d'activité concentrent de nombreuses TPE et PME de fret, de services aux entreprises et d'artisanat. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME val-d'oisiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui fluidifie flux, planning et relation client sans dépendance technique.",
+    "Goussainville (95), aux portes de l'aéroport Roissy-Charles-de-Gaulle, vit au rythme de la logistique aéroportuaire, de l'entreposage, du transport et d'un commerce de proximité dense. Ses zones d'activité concentrent de nombreuses PME et TPE de fret, de services aux entreprises et d'artisanat. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME val-d'oisiennes, plus rarement les ETI, pour déployer une IA opérationnelle qui fluidifie flux, planning et relation client sans dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Goussainville (95) auprès des TPE et PME : logistique et fret aéroportuaire de Roissy-CDG, entreposage, transport, services aux entreprises et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Goussainville (95) auprès des PME et TPE : logistique et fret aéroportuaire de Roissy-CDG, entreposage, transport, services aux entreprises et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Goussainville (95) auprès des TPE et PME : logistique et fret aéroportuaire de Roissy-CDG, entreposage, transport, services aux entreprises et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Goussainville (95) auprès des PME et TPE : logistique et fret aéroportuaire de Roissy-CDG, entreposage, transport, services aux entreprises et commerce. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "logistique Roissy & entreposage",
   ecosystemFr:
-    "Goussainville, dans le Val-d'Oise au nord de la plaine de France, tire son dynamisme de la proximité immédiate de l'aéroport Roissy-Charles-de-Gaulle. Ses zones d'activité accueillent des TPE et PME de logistique, fret, entreposage, transport routier et services aux entreprises, complétées par un commerce de détail et un artisanat de proximité. Le contraste entre le Vieux Pays patrimonial et les pôles logistiques modernes nourrit un écosystème où l'IA appliquée aux flux et à l'administration crée une vraie valeur.",
+    "Goussainville, dans le Val-d'Oise au nord de la plaine de France, tire son dynamisme de la proximité immédiate de l'aéroport Roissy-Charles-de-Gaulle. Ses zones d'activité accueillent des PME et TPE de logistique, fret, entreposage, transport routier et services aux entreprises, complétées par un commerce de détail et un artisanat de proximité. Le contraste entre le Vieux Pays patrimonial et les pôles logistiques modernes nourrit un écosystème où l'IA appliquée aux flux et à l'administration crée une vraie valeur.",
   ecosystemEn:
-    "Goussainville, dans le Val-d'Oise au nord de la plaine de France, tire son dynamisme de la proximité immédiate de l'aéroport Roissy-Charles-de-Gaulle. Ses zones d'activité accueillent des TPE et PME de logistique, fret, entreposage, transport routier et services aux entreprises, complétées par un commerce de détail et un artisanat de proximité. Le contraste entre le Vieux Pays patrimonial et les pôles logistiques modernes nourrit un écosystème où l'IA appliquée aux flux et à l'administration crée une vraie valeur.",
+    "Goussainville, dans le Val-d'Oise au nord de la plaine de France, tire son dynamisme de la proximité immédiate de l'aéroport Roissy-Charles-de-Gaulle. Ses zones d'activité accueillent des PME et TPE de logistique, fret, entreposage, transport routier et services aux entreprises, complétées par un commerce de détail et un artisanat de proximité. Le contraste entre le Vieux Pays patrimonial et les pôles logistiques modernes nourrit un écosystème où l'IA appliquée aux flux et à l'administration crée une vraie valeur.",
   distancesFr:
     "Goussainville est à 10 min de l'aéroport Roissy-Charles-de-Gaulle et desservie par le RER D. La gare de Paris-Nord est à environ 30 min, et l'A1 relie directement Paris et le nord.",
   distancesEn:
@@ -38,12 +38,12 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Goussainville : ateliers pratiques pour exploitation logistique, planning et administration, afin de rendre vos équipes autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Goussainville : optimisation des tournées, suivi des expéditions, automatisation documentaire douane et CRM augmenté pour TPE et PME de fret aéroportuaire.",
-      en: "Implémentation IA à Goussainville : optimisation des tournées, suivi des expéditions, automatisation documentaire douane et CRM augmenté pour TPE et PME de fret aéroportuaire.",
+      fr: "Implémentation IA à Goussainville : optimisation des tournées, suivi des expéditions, automatisation documentaire douane et CRM augmenté pour PME et TPE de fret aéroportuaire.",
+      en: "Implémentation IA à Goussainville : optimisation des tournées, suivi des expéditions, automatisation documentaire douane et CRM augmenté pour PME et TPE de fret aéroportuaire.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Goussainville : sessions sur site ou en visio pour dirigeants de TPE et PME logistiques, ciblées sur vos priorités d'exploitation et de gestion.",
-      en: "Accompagnement un-à-un à Goussainville : sessions sur site ou en visio pour dirigeants de TPE et PME logistiques, ciblées sur vos priorités d'exploitation et de gestion.",
+      fr: "Accompagnement un-à-un à Goussainville : sessions sur site ou en visio pour dirigeants de PME et TPE logistiques, ciblées sur vos priorités d'exploitation et de gestion.",
+      en: "Accompagnement un-à-un à Goussainville : sessions sur site ou en visio pour dirigeants de PME et TPE logistiques, ciblées sur vos priorités d'exploitation et de gestion.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Goussainville : portail client ou vitrine B2B avec IA intégrée (suivi colis, devis transport, recherche) pour logisticiens, transporteurs et services aux entreprises.",
@@ -56,7 +56,7 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
         hero: "À Goussainville (95), aux portes de Roissy-Charles-de-Gaulle, l'économie tourne autour du fret aéroportuaire, de l'entreposage et du transport routier : 946 entreprises et 8 374 salariés, des transitaires comme Dachser et Barsan Global Logistics, et trois pôles logistiques structurants — la Z.A. Le Pied de Fer, la Z.A.E. Le Pont de la Brèche en cours de requalification et la Z.I. du Dessous de l'Orme de la Garde. Axion-IA conçoit pour ces logisticiens, transporteurs et services aux entreprises des sites web et plateformes SaaS augmentés par l'IA — portail client de suivi d'expéditions, devis transport et douane, recherche sémantique — en code maîtrisé, hébergement UE/RGPD, sans dépendance éditeur. Nous adressons aussi la facette singulière de la ville : le Vieux Pays patrimonial revitalisé, lieu de tournages et d'attractions comme Abracadaparc.",
         whyHere: [
           "Goussainville vit du fret aéroportuaire de Roissy : nos sites et SaaS sont calibrés pour les transitaires et transporteurs des zones Le Pied de Fer, Le Pont de la Brèche et Dessous de l'Orme — suivi d'expéditions, portail transporteur, documents douane, là où Dachser et Barsan Global Logistics donnent le tempo local.",
-          "Tissu de TPE/PME dense (564 établissements en services, commerce et transport) : nous concevons des vitrines B2B et e-commerce multi-CMS pour la messagerie (Messageries Courses Express), les services aux entreprises et le commerce de gros, plutôt que des sites génériques sans ancrage métier.",
+          "Tissu de PME/TPE dense (564 établissements en services, commerce et transport) : nous concevons des vitrines B2B et e-commerce multi-CMS pour la messagerie (Messageries Courses Express), les services aux entreprises et le commerce de gros, plutôt que des sites génériques sans ancrage métier.",
           "Le Vieux Pays, village déserté depuis les années 1970 et aujourd'hui revitalisé, accueille tournages, shootings et l'accrobranche Abracadaparc ouvert en 2024 : nous outillons billetterie, réservation et présence en ligne de ces activités touristiques et culturelles avec IA intégrée.",
           "Implantation aux portes de Roissy : nous intervenons sur site dans les zones d'activité goussainvilloises et les communes voisines (Le Thillay, Louvres, Gonesse, Sarcelles) pour un cadrage en présentiel.",
         ],
@@ -127,11 +127,11 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour obtenir un devis à Goussainville ?",
-            a: "Nous établissons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange. Pour les missions sur site dans les zones d'activité goussainvilloises ou au Vieux Pays, nous calons rapidement un cadrage en présentiel.",
+            a: "Nous établissons un devis selon la complexité du projet, après un premier échange. Pour les missions sur site dans les zones d'activité goussainvilloises ou au Vieux Pays, nous calons rapidement un cadrage en présentiel.",
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre et les délais convenus à la signature. Hébergement des données en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : le code, les intégrations et les modèles IA restent votre propriété, repris en interne ou par tout intégrateur du Val-d'Oise. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe, formée à vos équipes exploitation et administration sans dépendance technique imposée.",
+          "Engagement contractuel sur le périmètre et les délais convenus à la signature. Hébergement des données en Union européenne par défaut, conformité RGPD, DPO sur demande. Aucun verrou éditeur : le code, les intégrations et les modèles IA restent votre propriété. UX/UI, mobile, e-commerce multi-CMS et IA livrés par une seule équipe, formée à vos équipes exploitation et administration sans dépendance technique imposée.",
       },
       en: {
         hero: "In Goussainville (95), at the gates of Roissy-Charles-de-Gaulle airport, the economy revolves around air freight, warehousing and road transport: 946 businesses and 8,374 employees, freight forwarders such as Dachser and Barsan Global Logistics, and three structuring logistics hubs — Z.A. Le Pied de Fer, the Z.A.E. Le Pont de la Brèche under requalification, and Z.I. du Dessous de l'Orme de la Garde. Axion-IA builds AI-augmented websites and SaaS platforms for these logisticians, carriers and B2B service firms — shipment-tracking client portals, transport and customs quoting, semantic search — with owned code, EU/GDPR hosting and no vendor lock-in. We also serve the city's singular side: the revitalised heritage Vieux Pays, a film-shoot location and home to attractions such as Abracadaparc.",
@@ -208,7 +208,7 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote in Goussainville?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity, after an initial discussion. For on-site missions in Goussainville's activity zones or at the Vieux Pays, we quickly set up in-person framing.",
+            a: "We provide a quote based on project complexity, after an initial discussion. For on-site missions in Goussainville's activity zones or at the Vieux Pays, we quickly set up in-person framing.",
           },
         ],
         guarantees:
@@ -224,11 +224,11 @@ export const GOUSSAINVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Goussainville ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux TPE et PME val-d'oisiennes : logistique, transport, entreposage et services aux entreprises.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux PME et TPE val-d'oisiennes : logistique, transport, entreposage et services aux entreprises.",
     },
     {
       q: "Comment l'IA aide-t-elle les entreprises logistiques de Roissy ?",
-      a: "Pour les TPE et PME de fret et d'entreposage : optimisation des tournées, suivi des expéditions, automatisation documentaire et douanière, et réponses client plus rapides, par étapes maîtrisées.",
+      a: "Pour les PME et TPE de fret et d'entreposage : optimisation des tournées, suivi des expéditions, automatisation documentaire et douanière, et réponses client plus rapides, par étapes maîtrisées.",
     },
     {
       q: "Quels services pour les commerces et artisans de Goussainville ?",

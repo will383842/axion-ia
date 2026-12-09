@@ -42,8 +42,8 @@ export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
       en: "Implémentation IA à Grandchamp-des-Fontaines : agents conversationnels B2B, automatisation workflow tertiaire, gestion planning, extraction données commerciales. Nord Nantes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Grandchamp-des-Fontaines : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du nord nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Grandchamp-des-Fontaines : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants TPE/PME du nord nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Grandchamp-des-Fontaines : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du nord nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Grandchamp-des-Fontaines : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants PME/TPE du nord nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const GRANDCHAMP_DES_FONTAINES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Grandchamp-des-Fontaines  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du nord nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du nord nantais.",
     },
     {
       q: "Comment se déroule une mission à Grandchamp-des-Fontaines ?",

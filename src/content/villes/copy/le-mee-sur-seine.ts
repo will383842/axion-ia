@@ -9,9 +9,9 @@ export const LE_MEE_SUR_SEINE_COPY: VilleCopy = {
   pitchEn:
     "Le Mée-sur-Seine (77), commune de l'agglomération melunaise en bord de Seine, conjugue tissu résidentiel dense et dynamisme économique sud francilien. Tissu TPE commerces et artisanat, PME tertiaire et services, professions libérales, restauration, prestataires logistique. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mée-sur-Seine (77). Nous accompagnons TPE et PME : commerçants et artisans, PME tertiaire agglomération Melun, professions libérales, restaurateurs, prestataires logistique sud Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mée-sur-Seine (77). Nous accompagnons PME et TPE : commerçants et artisans, PME tertiaire agglomération Melun, professions libérales, restaurateurs, prestataires logistique sud Seine-et-Marne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mée-sur-Seine (77). Nous accompagnons TPE et PME : commerçants et artisans, PME tertiaire agglomération Melun, professions libérales, restaurateurs, prestataires logistique sud Seine-et-Marne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient au Mée-sur-Seine (77). Nous accompagnons PME et TPE : commerçants et artisans, PME tertiaire agglomération Melun, professions libérales, restaurateurs, prestataires logistique sud Seine-et-Marne. Audit sur place sur mesure.",
   seoHook: "commerce détail & tertiaire services",
   ecosystemFr:
     "Le Mée-sur-Seine fait partie de l'agglomération melunaise, pôle administratif et économique du sud Seine-et-Marne en bord de Seine. Tissu TPE commerces et artisanat, PME tertiaire et services, professions libérales, restauration, prestataires logistique.",
@@ -42,8 +42,8 @@ export const LE_MEE_SUR_SEINE_COPY: VilleCopy = {
       en: "Implémentation IA au Mée-sur-Seine : CRM augmenté commerçants, automatisation back-office PME tertiaire, outils réservation restauration, optimisation flux logistique, facturation intelligente.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Mée-sur-Seine : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME méens, gérants agglomération Melun, professions libérales.",
-      en: "Coaching 1-to-1 au Mée-sur-Seine : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME méens, gérants agglomération Melun, professions libérales.",
+      fr: "Coaching 1-to-1 au Mée-sur-Seine : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE méens, gérants agglomération Melun, professions libérales.",
+      en: "Coaching 1-to-1 au Mée-sur-Seine : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE méens, gérants agglomération Melun, professions libérales.",
     },
   },
   faqGeolocalisee: [

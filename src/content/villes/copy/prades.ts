@@ -42,8 +42,8 @@ export const PRADES_COPY: VilleCopy = {
       en: "Implémentation IA à Prades : chatbots tourisme Canigou multilingues, gestion planning santé, automatisation facturation, agents conversationnels accueil. Conflent.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Prades : sessions dans votre cabinet, commerce, hébergement ou en visio. Dirigeants santé, commerçants, artisans, gérants TPE/PME pradéens et du Conflent.",
-      en: "Coaching 1-to-1 à Prades : sessions dans votre cabinet, commerce, hébergement ou en visio. Dirigeants santé, commerçants, artisans, gérants TPE/PME pradéens et du Conflent.",
+      fr: "Coaching 1-to-1 à Prades : sessions dans votre cabinet, commerce, hébergement ou en visio. Dirigeants santé, commerçants, artisans, gérants PME/TPE pradéens et du Conflent.",
+      en: "Coaching 1-to-1 à Prades : sessions dans votre cabinet, commerce, hébergement ou en visio. Dirigeants santé, commerçants, artisans, gérants PME/TPE pradéens et du Conflent.",
     },
   },
   faqGeolocalisee: [

@@ -40,8 +40,8 @@ export const SASSENAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Sassenage : agents conversationnels touristiques multilingues (château, Cuves), traçabilité Bleu Vercors-Sassenage AOC, automatisation devis BTP, classification photos. Tissu Vercors.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sassenage : sessions dans votre fromagerie, château, atelier ou en visio. Fromagers AOC, acteurs tourisme patrimoine, artisans, gérants TPE/PME sassenageoises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Sassenage : sessions dans votre fromagerie, château, atelier ou en visio. Fromagers AOC, acteurs tourisme patrimoine, artisans, gérants TPE/PME sassenageoises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Sassenage : sessions dans votre fromagerie, château, atelier ou en visio. Fromagers AOC, acteurs tourisme patrimoine, artisans, gérants PME/TPE sassenageoises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Sassenage : sessions dans votre fromagerie, château, atelier ou en visio. Fromagers AOC, acteurs tourisme patrimoine, artisans, gérants PME/TPE sassenageoises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

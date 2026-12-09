@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const RODEZ_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Rodez (12), préfecture de l'Aveyron. Ville du musée Soulages et de la cathédrale de grès rose, Rodez vit de l'agroalimentaire (RAGT semences), du commerce, de la santé et du tourisme culturel. Nous y apportons une IA concrète et utile aux petites structures du plateau aveyronnais.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Rodez (12), en Aveyron. Nous accompagnons en priorité les TPE puis les PME : acteurs de l'agroalimentaire et des semences (filière RAGT), commerces, professions de santé, artisans et structures touristiques liées au musée Soulages. Audit sur place sur site, tarifs publics. Les ETI restent un cas marginal de notre clientèle.",
   seoHook: "agroalimentaire & semences",
   ecosystemFr:
-    "Rodez, capitale de l'Aveyron, mêle patrimoine et économie productive : autour de la cathédrale de grès rose et du musée Soulages, dédié à Pierre Soulages né dans la ville, gravite un tourisme culturel actif. L'agroalimentaire structure le bassin, porté par la filière semencière RAGT, aux côtés du commerce, de la santé et d'un artisanat dense. Ce tissu de TPE et PME est un terrain idéal pour des automatisations IA pragmatiques.",
+    "Rodez, capitale de l'Aveyron, mêle patrimoine et économie productive : autour de la cathédrale de grès rose et du musée Soulages, dédié à Pierre Soulages né dans la ville, gravite un tourisme culturel actif. L'agroalimentaire structure le bassin, porté par la filière semencière RAGT, aux côtés du commerce, de la santé et d'un artisanat dense. Ce tissu de PME et TPE est un terrain idéal pour des automatisations IA pragmatiques.",
   ecosystemEn:
-    "Rodez, capitale de l'Aveyron, mêle patrimoine et économie productive : autour de la cathédrale de grès rose et du musée Soulages, dédié à Pierre Soulages né dans la ville, gravite un tourisme culturel actif. L'agroalimentaire structure le bassin, porté par la filière semencière RAGT, aux côtés du commerce, de la santé et d'un artisanat dense. Ce tissu de TPE et PME est un terrain idéal pour des automatisations IA pragmatiques.",
+    "Rodez, capitale de l'Aveyron, mêle patrimoine et économie productive : autour de la cathédrale de grès rose et du musée Soulages, dédié à Pierre Soulages né dans la ville, gravite un tourisme culturel actif. L'agroalimentaire structure le bassin, porté par la filière semencière RAGT, aux côtés du commerce, de la santé et d'un artisanat dense. Ce tissu de PME et TPE est un terrain idéal pour des automatisations IA pragmatiques.",
   distancesFr:
     "Aéroport de Rodez-Aveyron à 10 km (liaisons Paris, vols saisonniers). Gare de Rodez (liaison Toulouse ~2h30, Paris via correspondance). Toulouse à 150 km par la RN88. Montpellier et l'A75 accessibles vers l'est.",
   distancesEn:
@@ -42,8 +42,8 @@ export const RODEZ_COPY: VilleCopy = {
       en: "Implémentation IA à Rodez : traçabilité agroalimentaire, gestion documentaire, agents conversationnels multilingues pour le tourisme et automatisation des devis pour les artisans du plateau.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rodez : sessions individuelles pour dirigeants de TPE et PME aveyronnaises, en entreprise ou en visio, pour piloter l'IA sans dépendre d'un prestataire extérieur.",
-      en: "Coaching 1-to-1 à Rodez : sessions individuelles pour dirigeants de TPE et PME aveyronnaises, en entreprise ou en visio, pour piloter l'IA sans dépendre d'un prestataire extérieur.",
+      fr: "Coaching 1-to-1 à Rodez : sessions individuelles pour dirigeants de PME et TPE aveyronnaises, en entreprise ou en visio, pour piloter l'IA sans dépendre d'un prestataire extérieur.",
+      en: "Coaching 1-to-1 à Rodez : sessions individuelles pour dirigeants de PME et TPE aveyronnaises, en entreprise ou en visio, pour piloter l'IA sans dépendre d'un prestataire extérieur.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Rodez : plateformes et SaaS IA sur mesure pour commerces, producteurs et sites touristiques — boutiques en ligne, réservations, agents IA d'accueil autour du musée Soulages.",
@@ -53,7 +53,7 @@ export const RODEZ_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
@@ -64,7 +64,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Cadrage à Rodez",
             detail:
-              "Atelier sur site, au centre-ville autour du Foirail ou dans les zones d'activité de Cantaranne et Bel-Air à Onet-le-Château : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au centre-ville autour du Foirail ou dans les zones d'activité de Cantaranne et Bel-Air à Onet-le-Château : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, avec une passation documentée et une formation à la prise en main.",
           },
         ],
         pricing: [
@@ -132,18 +132,18 @@ export const RODEZ_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos contenus, données clients et modèles, sans verrou ni dépendance à un prestataire unique : tout est transférable à un prestataire local de l'Aveyron ou repris en interne.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos contenus, données clients et modèles, sans verrou ni dépendance à un prestataire unique.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rodez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise sur la facture finale.",
+            a: "Oui. Après le cadrage sur site à Rodez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise sur la facture finale.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est transférable à tout prestataire de l'Aveyron ou de l'Occitanie, ou repris par vos équipes en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Ou repris par vos équipes en interne.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Rodez, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Rodez des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale de l'Aveyron, où la filière semencière et agroalimentaire (RAGT, Unicor, Lactalis-Valmont, Sodiaal) structure le bassin aux côtés de l'industrie de la zone de Cantaranne à Onet-le-Château (Bosch), du commerce de centre-ville autour du Foirail, des professions de santé et d'un tourisme culturel porté par le musée Soulages et la cathédrale de grès rose. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Rodez, itérations à distance.",
         whyHere: [
           "Filière semencière et agroalimentaire structurante : RAGT et son écosystème de coopératives, la coopérative Unicor (dont le siège est sur l'agglomération), Lactalis-Valmont et Sodiaal forment un terrain idéal pour des plateformes de traçabilité, des portails producteurs et de la gestion documentaire augmentée à l'IA, branchés sur vos ERP et votre SI existants.",
           "Tourisme culturel autour du musée Soulages, dédié à Pierre Soulages né à Rodez, et de la cathédrale de grès rose : hôtels, restaurants et lieux d'accueil ruthénois gagnent à un chatbot RAG multilingue, à la réservation directe et à la gestion d'avis, calibrés pour une clientèle française et internationale en pleine saison.",
@@ -154,7 +154,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Cadrage à Rodez",
             detail:
-              "Atelier sur site, au centre-ville autour du Foirail ou dans les zones d'activité de Cantaranne et Bel-Air à Onet-le-Château : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au centre-ville autour du Foirail ou dans les zones d'activité de Cantaranne et Bel-Air à Onet-le-Château : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -174,7 +174,7 @@ export const RODEZ_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, avec une passation documentée et une formation à la prise en main.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible). Vos équipes aveyronnaises pilotent l'outil en autonomie, avec une passation documentée et une formation à la prise en main.",
           },
         ],
         pricing: [
@@ -222,15 +222,15 @@ export const RODEZ_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos contenus, données clients et modèles, sans verrou ni dépendance à un prestataire unique : tout est transférable à un prestataire local de l'Aveyron ou repris en interne.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos contenus, données clients et modèles, sans verrou ni dépendance à un prestataire unique.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rodez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise sur la facture finale.",
+            a: "Oui. Après le cadrage sur site à Rodez, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise sur la facture finale.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. L'ensemble est transférable à tout prestataire de l'Aveyron ou de l'Occitanie, ou repris par vos équipes en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique ou en période de commandes agricoles. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Ou repris par vos équipes en interne.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const RODEZ_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Rodez ?",
-      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux TPE et PME aveyronnaises, sans devis opaque.",
+      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. C'est un diagnostic court adapté aux PME et TPE aveyronnaises, sans devis opaque.",
     },
     {
       q: "Accompagnez-vous l'agroalimentaire et la filière semencière ?",

@@ -42,8 +42,8 @@ export const ARGELES_SUR_MER_COPY: VilleCopy = {
       en: "Implémentation IA à Argelès-sur-Mer : yield management campings, chatbots réservation multilingues, prédiction remplissage saisonnier, classification qualité vignoble. Côte Vermeille.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Argelès-sur-Mer : sessions dans votre camping, établissement, cave ou en visio. Dirigeants campings, hôteliers, viticulteurs, commerçants, gérants TPE/PME argelésiens.",
-      en: "Coaching 1-to-1 à Argelès-sur-Mer : sessions dans votre camping, établissement, cave ou en visio. Dirigeants campings, hôteliers, viticulteurs, commerçants, gérants TPE/PME argelésiens.",
+      fr: "Coaching 1-to-1 à Argelès-sur-Mer : sessions dans votre camping, établissement, cave ou en visio. Dirigeants campings, hôteliers, viticulteurs, commerçants, gérants PME/TPE argelésiens.",
+      en: "Coaching 1-to-1 à Argelès-sur-Mer : sessions dans votre camping, établissement, cave ou en visio. Dirigeants campings, hôteliers, viticulteurs, commerçants, gérants PME/TPE argelésiens.",
     },
   },
   faqGeolocalisee: [

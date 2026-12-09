@@ -42,8 +42,8 @@ export const BUXEROLLES_COPY: VilleCopy = {
       en: "Implémentation IA à Buxerolles : agents conversationnels patients/clients, automatisation gestion RDV cabinets, classification dossiers, CRM augmenté PME tertiaires. Agglo Grand Poitiers nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Buxerolles : sessions dans votre cabinet, commerce, bureau PME ou en visio. Dirigeants, praticiens libéraux, gérants TPE/PME buxerollois souhaitant intégrer l'IA dans leur quotidien professionnel.",
-      en: "Coaching 1-to-1 à Buxerolles : sessions dans votre cabinet, commerce, bureau PME ou en visio. Dirigeants, praticiens libéraux, gérants TPE/PME buxerollois souhaitant intégrer l'IA dans leur quotidien professionnel.",
+      fr: "Coaching 1-to-1 à Buxerolles : sessions dans votre cabinet, commerce, bureau PME ou en visio. Dirigeants, praticiens libéraux, gérants PME/TPE buxerollois souhaitant intégrer l'IA dans leur quotidien professionnel.",
+      en: "Coaching 1-to-1 à Buxerolles : sessions dans votre cabinet, commerce, bureau PME ou en visio. Dirigeants, praticiens libéraux, gérants PME/TPE buxerollois souhaitant intégrer l'IA dans leur quotidien professionnel.",
     },
   },
   faqGeolocalisee: [

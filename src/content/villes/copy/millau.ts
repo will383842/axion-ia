@@ -14,9 +14,9 @@ export const MILLAU_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Millau (12, Aveyron). Nous accompagnons en priorité les TPE puis les PME du bassin millavois : ateliers de ganterie et maroquinerie, acteurs du tourisme et des sports de pleine nature, commerces, hôtellerie-restauration et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "ganterie cuir & tourisme causses",
   ecosystemFr:
-    "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de TPE et PME, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
+    "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de PME et TPE, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
   ecosystemEn:
-    "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de TPE et PME, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
+    "Millau conjugue un patrimoine artisanal rare, la ganterie et la mégisserie du cuir, avec une forte économie touristique portée par le Viaduc, les gorges du Tarn et les sports de pleine nature. Le voisinage du plateau de Roquefort ajoute une dimension agroalimentaire reconnue. Ce tissu de PME et TPE, ateliers de maroquinerie, hôtels, restaurants et commerces, gère beaucoup de saisonnalité, de commandes et de relances : autant de processus que l'IA opérationnelle peut fiabiliser et automatiser.",
   distancesFr:
     "Millau est traversée par l'A75 et son célèbre Viaduc, qui la relie à Clermont-Ferrand au nord et à Béziers et la Méditerranée au sud. Montpellier et sa gare TGV sont à environ 110 km, son aéroport à 115 km, Rodez et son aéroport à une heure de route. Cette position de carrefour des grands causses facilite nos interventions sur le sud de l'Aveyron et le nord de l'Hérault.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MILLAU_COPY: VilleCopy = {
       en: "Audit IA à Millau : diagnostic des processus pour ateliers de ganterie, acteurs du tourisme et commerces. Nous identifions les automatisations utiles malgré la forte saisonnalité.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Millau : automatisation des devis, réservations et relances pour les TPE et PME de l'artisanat et du tourisme, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Millau : automatisation des devis, réservations et relances pour les TPE et PME de l'artisanat et du tourisme, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Millau : automatisation des devis, réservations et relances pour les PME et TPE de l'artisanat et du tourisme, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Millau : automatisation des devis, réservations et relances pour les PME et TPE de l'artisanat et du tourisme, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Millau : agents conversationnels pour la relation client touristique, classification de commandes et automatisation des flux des ateliers de cuir et hôteliers.",
       en: "Implémentation IA à Millau : agents conversationnels pour la relation client touristique, classification de commandes et automatisation des flux des ateliers de cuir et hôteliers.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Millau : sessions dans votre atelier, hôtel ou commerce, ou en visio, pour les dirigeants de TPE et PME du bassin millavois.",
-      en: "Coaching 1-to-1 à Millau : sessions dans votre atelier, hôtel ou commerce, ou en visio, pour les dirigeants de TPE et PME du bassin millavois.",
+      fr: "Coaching 1-to-1 à Millau : sessions dans votre atelier, hôtel ou commerce, ou en visio, pour les dirigeants de PME et TPE du bassin millavois.",
+      en: "Coaching 1-to-1 à Millau : sessions dans votre atelier, hôtel ou commerce, ou en visio, pour les dirigeants de PME et TPE du bassin millavois.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Millau : plateformes sur mesure avec IA intégrée pour ateliers de maroquinerie, hôtels et acteurs du tourisme souhaitant vendre et réserver en ligne.",
@@ -53,7 +53,7 @@ export const MILLAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme selon la complexité, hébergement UE. Lancement en présentiel à Millau, itérations à distance.",
         whyHere: [
           "Ganterie et maroquinerie d'excellence : des ateliers millavois comme Causse Gantier, gantier depuis 1892 et entré dans les Métiers d'art de Chanel en 2012, vendent à des maisons de luxe et à une clientèle internationale exigeante. Terrain idéal pour des vitrines e-commerce sur mesure, des configurateurs produit (cuir, coloris, taille) et un suivi de commande et des relances automatisés par l'IA.",
           "Économie touristique très saisonnière autour du Viaduc de Millau, des gorges du Tarn, du Larzac et des sports de pleine nature (parapente du Puech d'Andan, canoë, via ferrata) : nos chatbots et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, la restauration et les bases de loisirs qui absorbent les pics d'été et la fréquentation de l'aire du Viaduc.",
@@ -64,7 +64,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Cadrage à Millau",
             detail:
-              "Atelier sur site (cœur de ville autour de la place du Mandarous, abords du Viaduc, zones d'activité du bassin millavois) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de votre saisonnalité estivale. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville autour de la place du Mandarous, abords du Viaduc, zones d'activité du bassin millavois) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de votre saisonnalité estivale. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -136,10 +136,10 @@ export const MILLAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée, même à distance des grandes métropoles. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur le Viaduc et les gorges du Tarn. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout est transférable à un prestataire local d'Occitanie ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée, même à distance des grandes métropoles. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur le Viaduc et les gorges du Tarn. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Lancement en présentiel à Millau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Millau, dans l'Aveyron, des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour un bassin où cohabitent le savoir-faire rare de la ganterie et de la mégisserie du cuir — illustré par une maison comme Causse Gantier, gantier depuis 1892 et membre des Métiers d'art de Chanel —, une économie touristique portée par le Viaduc et les gorges du Tarn, et le terroir voisin du Roquefort. Devis ferme selon la complexité, hébergement UE. Lancement en présentiel à Millau, itérations à distance.",
         whyHere: [
           "Ganterie et maroquinerie d'excellence : des ateliers millavois comme Causse Gantier, gantier depuis 1892 et entré dans les Métiers d'art de Chanel en 2012, vendent à des maisons de luxe et à une clientèle internationale exigeante. Terrain idéal pour des vitrines e-commerce sur mesure, des configurateurs produit (cuir, coloris, taille) et un suivi de commande et des relances automatisés par l'IA.",
           "Économie touristique très saisonnière autour du Viaduc de Millau, des gorges du Tarn, du Larzac et des sports de pleine nature (parapente du Puech d'Andan, canoë, via ferrata) : nos chatbots et moteurs de réservation directe sont multilingues par défaut, calibrés pour l'hôtellerie, la restauration et les bases de loisirs qui absorbent les pics d'été et la fréquentation de l'aire du Viaduc.",
@@ -150,7 +150,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Cadrage à Millau",
             detail:
-              "Atelier sur site (cœur de ville autour de la place du Mandarous, abords du Viaduc, zones d'activité du bassin millavois) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de votre saisonnalité estivale. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville autour de la place du Mandarous, abords du Viaduc, zones d'activité du bassin millavois) : objectifs, parcours utilisateurs, audit de votre stack, de vos contenus et de votre saisonnalité estivale. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const MILLAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie, sans verrou technique ni abonnement imposé.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible), documentation et passation à l'appui. Vos équipes d'atelier de ganterie, d'hôtel ou de commerce du causse pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -222,7 +222,7 @@ export const MILLAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée, même à distance des grandes métropoles. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur le Viaduc et les gorges du Tarn. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou technique. Tout est transférable à un prestataire local d'Occitanie ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée, même à distance des grandes métropoles. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine saison estivale sur le Viaduc et les gorges du Tarn. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const MILLAU_COPY: VilleCopy = {
       a: "Oui. Le savoir-faire de la ganterie et de la maroquinerie est emblématique de Millau. Nous automatisons devis, suivi de commandes et relances, et déployons des outils IA pour fiabiliser la relation avec les marques et clients finaux.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME du tourisme à Millau ?",
+      q: "Accompagnez-vous les PME et TPE du tourisme à Millau ?",
       a: "Oui. Hôtels, restaurants et acteurs des sports de nature autour du Viaduc et des gorges du Tarn sont un public clé. Nous automatisons réservations, réponses aux demandes et relances saisonnières. Les ETI restent marginales pour nous.",
     },
     {

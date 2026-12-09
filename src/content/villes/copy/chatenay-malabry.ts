@@ -12,7 +12,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtenay-Malabry (92). Nous accompagnons les TPE, PME, professions libérales et commerces de la commune et des villes limitrophes (Antony, Sceaux, Clamart, Le Plessis-Robinson) avec des audits IA, interventions sur site et coaching 1-to-1. Audit sur place à {{price:audit-flash|flat}}, interventions sur devis. Code custom, pas no-code.",
-  seoHook: "TPE/PME résidentielles & professions libérales sud Paris",
+  seoHook: "PME/TPE résidentielles & professions libérales sud Paris",
   ecosystemFr:
     "Tissu économique de Châtenay-Malabry dominé par les services aux entreprises, professions libérales (santé, conseil), commerces de proximité du centre-ville et de la rue Jean Longuet, artisanat et BTP. Présence institutionnelle forte (AFLD, CREPS Île-de-France). L'éco-quartier LaVallée (ex-Centrale) ouvre une nouvelle dynamique tertiaire. Proximité du pôle d'affaires d'Antony et du plateau de Saclay.",
   ecosystemEn:
@@ -38,12 +38,12 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Châtenay-Malabry : ateliers adaptés cabinet libéral, PME services, artisan ou commerce. Équipes formées et autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Châtenay-Malabry : automatisation prise de RDV, chatbot client, classification de dossiers, optimisation administrative pour TPE et PME du 92 sud.",
-      en: "Implémentation IA à Châtenay-Malabry : automatisation prise de RDV, chatbot client, classification de dossiers, optimisation administrative pour TPE et PME du 92 sud.",
+      fr: "Implémentation IA à Châtenay-Malabry : automatisation prise de RDV, chatbot client, classification de dossiers, optimisation administrative pour PME et TPE du 92 sud.",
+      en: "Implémentation IA à Châtenay-Malabry : automatisation prise de RDV, chatbot client, classification de dossiers, optimisation administrative pour PME et TPE du 92 sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châtenay-Malabry : sessions sur site ou en visio pour dirigeants TPE/PME, professions libérales, artisans et commerçants du sud parisien.",
-      en: "Coaching 1-to-1 à Châtenay-Malabry : sessions sur site ou en visio pour dirigeants TPE/PME, professions libérales, artisans et commerçants du sud parisien.",
+      fr: "Coaching 1-to-1 à Châtenay-Malabry : sessions sur site ou en visio pour dirigeants PME/TPE, professions libérales, artisans et commerçants du sud parisien.",
+      en: "Coaching 1-to-1 à Châtenay-Malabry : sessions sur site ou en visio pour dirigeants PME/TPE, professions libérales, artisans et commerçants du sud parisien.",
     },
   },
   services: {
@@ -80,7 +80,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Mise en production, transfert des accès et de la documentation, formation de votre équipe pour mettre à jour catalogue, contenus et paramètres IA sans nous. Vous restez propriétaire du code et libre de tout intégrateur de la Vallée Sud Grand Paris.",
+              "Mise en production, transfert des accès et de la documentation, formation de votre équipe pour mettre à jour catalogue, contenus et paramètres IA sans nous.",
           },
         ],
         pricing: [
@@ -124,15 +124,15 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis sites web / SaaS à Châtenay-Malabry ?",
-            a: "Devis à partir de 24-48 h selon la complexité du projet. Un site vitrine pour un commerce du centre-ville se chiffre vite ; une plateforme SaaS IA-native avec intégrations CRM/ERP demande un cadrage plus poussé. Dans tous les cas, périmètre et prix sont clairs avant signature.",
+            a: "Devis selon la complexité du projet. Un site vitrine pour un commerce du centre-ville se chiffre vite ; une plateforme SaaS IA-native avec intégrations CRM/ERP demande un cadrage plus poussé. Dans tous les cas, périmètre et prix sont clairs avant signature.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles en Europe ?",
-            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD dès la conception : registre de traitements, anonymisation, gestion des consentements. Le code et les données vous appartiennent ; vous pouvez reprendre la main ou confier la maintenance à tout intégrateur de la Vallée Sud Grand Paris, sans dépendance à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut et conformité RGPD dès la conception : registre de traitements, anonymisation, gestion des consentements. Vous pouvez reprendre la main ou confier la maintenance à tout intégrateur de la Vallée Sud Grand Paris, sans dépendance à Axion-IA.",
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code source et de vos données, hébergées en Union européenne avec conformité RGPD dès la conception. Aucun verrou éditeur : votre site ou plateforme — UX/UI, mobile, e-commerce multi-CMS, briques IA — est maintenable par vos équipes ou par tout intégrateur de la Vallée Sud Grand Paris après livraison. Devis à partir de 24-48 h selon la complexité, périmètre et prix arrêtés avant signature, kick-off sur site à Châtenay-Malabry. Code custom, pas de no-code opaque.",
+          "Hébergées en Union européenne avec conformité RGPD dès la conception. Aucun verrou éditeur : votre site ou plateforme — UX/UI, mobile, e-commerce multi-CMS, briques IA — est maintenable par vos équipes ou par tout intégrateur de la Vallée Sud Grand Paris après livraison. Devis selon la complexité, périmètre et prix arrêtés avant signature, kick-off sur site à Châtenay-Malabry. Code custom, pas de no-code opaque.",
       },
       en: {
         hero: "Châtenay-Malabry is not just another commuter suburb: since September 2024, Lidl France's head office (nearly 1,000 staff, ~40,000 sqm) has moved into the LaVallée eco-district, built on the former École Centrale Paris campus. Around that anchor, the local fabric stays highly fragmented — about 2,031 businesses, nearly three quarters in retail and services, mostly micro-firms under ten staff (town centre, rue Jean Longuet, Zone Europe, Appert-Justice project). Axion-IA builds AI-augmented websites and SaaS platforms for these structures: custom code, EU/GDPR hosting, UX/UI, mobile, multi-CMS e-commerce and conversational AI, with no vendor lock-in.",
@@ -210,7 +210,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
           {
             q: "What is the turnaround for a website / SaaS quote in Châtenay-Malabry?",
-            a: "Quote from 24-48 hours depending on project complexity. A showcase site for a town-centre shop is priced quickly; an AI-native SaaS platform with CRM/ERP integrations needs deeper framing. Either way, scope and price are clear before signing.",
+            a: "Quote based on project complexity. A showcase site for a town-centre shop is priced quickly; an AI-native SaaS platform with CRM/ERP integrations needs deeper framing. Either way, scope and price are clear before signing.",
           },
           {
             q: "Do my data and my clients' data stay in Europe?",
@@ -218,7 +218,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "You own the source code and your data, hosted in the European Union with GDPR compliance by design. No vendor lock-in: your site or platform — UX/UI, mobile, multi-CMS e-commerce, AI building blocks — can be maintained by your own teams or any Vallée Sud Grand Paris integrator after delivery. Quote from 24-48 hours depending on complexity, scope and price agreed before signing, on-site kick-off in Châtenay-Malabry. Custom code, no opaque no-code.",
+          "You own the source code and your data, hosted in the European Union with GDPR compliance by design. No vendor lock-in: your site or platform — UX/UI, mobile, multi-CMS e-commerce, AI building blocks — can be maintained by your own teams or any Vallée Sud Grand Paris integrator after delivery. Quote based on complexity, scope and price agreed before signing, on-site kick-off in Châtenay-Malabry. Custom code, no opaque no-code.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const CHATENAY_MALABRY_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une intervention à Châtenay-Malabry ?",
-      a: "Audit sur place livré sous 5 jours ouvrés. Interventions sur site planifiables sous 2 semaines. Implémentations selon périmètre, généralement 4 à 8 semaines.",
+      a: "Audit sur place livré dans un délai précisé au devis. Interventions sur site planifiables dans un délai précisé au devis. Implémentations selon périmètre, généralement 4 à 8 semaines.",
     },
     {
       q: "Quels secteurs locaux accompagnez-vous à Châtenay-Malabry ?",

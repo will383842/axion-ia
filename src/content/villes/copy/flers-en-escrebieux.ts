@@ -42,8 +42,8 @@ export const FLERS_EN_ESCREBIEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Flers-en-Escrebieux : optimisation tournées logistiques (A21/A1), agents conversationnels, automatisation devis BTP, classification documents. Tous secteurs Douaisis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Flers-en-Escrebieux : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Flers-en-Escrebieux : sessions dans vos locaux, atelier ou en visio. Artisans, gérants TPE/PME, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Flers-en-Escrebieux : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Flers-en-Escrebieux : sessions dans vos locaux, atelier ou en visio. Artisans, gérants PME/TPE, commerçants et dirigeants du Douaisis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

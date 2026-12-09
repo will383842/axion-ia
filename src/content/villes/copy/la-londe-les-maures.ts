@@ -40,8 +40,8 @@ export const LA_LONDE_LES_MAURES_COPY: VilleCopy = {
       en: "Implémentation IA à La Londe-les-Maures : automatisation réservations, agents IA œnotourisme, CRM domaines, gestion stocks, multilingue, traçabilité AOC. Littoral Maures.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Londe-les-Maures : sessions adaptées dirigeants TPE/PME, vignerons Côtes de Provence, hôteliers et restaurateurs du littoral des Maures.",
-      en: "Coaching 1-to-1 à La Londe-les-Maures : sessions adaptées dirigeants TPE/PME, vignerons Côtes de Provence, hôteliers et restaurateurs du littoral des Maures.",
+      fr: "Coaching 1-to-1 à La Londe-les-Maures : sessions adaptées dirigeants PME/TPE, vignerons Côtes de Provence, hôteliers et restaurateurs du littoral des Maures.",
+      en: "Coaching 1-to-1 à La Londe-les-Maures : sessions adaptées dirigeants PME/TPE, vignerons Côtes de Provence, hôteliers et restaurateurs du littoral des Maures.",
     },
   },
   faqGeolocalisee: [
@@ -59,11 +59,11 @@ export const LA_LONDE_LES_MAURES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à La Londe-les-Maures ?",
-      a: "Oui, sessions 1-to-1 adaptées dirigeants TPE/PME, vignerons et hôteliers du littoral des Maures. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées dirigeants PME/TPE, vignerons et hôteliers du littoral des Maures. Sur site ou visio, dès {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à La Londe-les-Maures ?",
-      a: "Intervention sous 5 jours ouvrés. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

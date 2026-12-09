@@ -42,8 +42,8 @@ export const WINGLES_COPY: VilleCopy = {
       en: "Implémentation IA à Wingles : automatisation gestion commerciale, agents conversationnels, classification documents, CRM simplifié. Bassin minier Lens.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Wingles : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Wingles : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Wingles : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Wingles : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const WINGLES_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Wingles  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Wingles ?",
@@ -61,11 +61,11 @@ export const WINGLES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Wingles ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Wingles ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

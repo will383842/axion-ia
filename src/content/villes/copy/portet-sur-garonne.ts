@@ -42,8 +42,8 @@ export const PORTET_SUR_GARONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Portet-sur-Garonne : automatisation gestion stocks, optimisation logistique, agents conversationnels clients, classification documents pour PME commerciales du sud Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Portet-sur-Garonne : sessions dirigeants TPE et PME commerciales du sud toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Portet-sur-Garonne : sessions dirigeants TPE et PME commerciales du sud toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Portet-sur-Garonne : sessions dirigeants PME et TPE commerciales du sud toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Portet-sur-Garonne : sessions dirigeants PME et TPE commerciales du sud toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [

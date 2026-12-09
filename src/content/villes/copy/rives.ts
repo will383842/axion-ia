@@ -42,8 +42,8 @@ export const RIVES_COPY: VilleCopy = {
       en: "Implémentation IA à Rives : prédiction maintenance industrielle, classification photos qualité, automatisation devis BTP, agents conversationnels client. Tissu Voironnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rives : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME rivois du Voironnais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Rives : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME rivois du Voironnais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Rives : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE rivois du Voironnais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Rives : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE rivois du Voironnais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

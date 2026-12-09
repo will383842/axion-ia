@@ -42,8 +42,8 @@ export const MEHUN_SUR_YEVRE_COPY: VilleCopy = {
       en: "Implémentation IA à Mehun-sur-Yèvre : classification visuelle défauts porcelaine, automatisation gestion stocks artisanat, agents conversationnels tourisme château Charles VII, CRM augmenté PME Berry.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mehun-sur-Yèvre : sessions dans votre atelier, bureau, commerce ou en visio. Artisans porcelaine, gérants TPE/PME, commerçants, acteurs tourisme Berry.",
-      en: "Coaching 1-to-1 à Mehun-sur-Yèvre : sessions dans votre atelier, bureau, commerce ou en visio. Artisans porcelaine, gérants TPE/PME, commerçants, acteurs tourisme Berry.",
+      fr: "Coaching 1-to-1 à Mehun-sur-Yèvre : sessions dans votre atelier, bureau, commerce ou en visio. Artisans porcelaine, gérants PME/TPE, commerçants, acteurs tourisme Berry.",
+      en: "Coaching 1-to-1 à Mehun-sur-Yèvre : sessions dans votre atelier, bureau, commerce ou en visio. Artisans porcelaine, gérants PME/TPE, commerçants, acteurs tourisme Berry.",
     },
   },
   faqGeolocalisee: [

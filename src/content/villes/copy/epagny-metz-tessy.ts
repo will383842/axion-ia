@@ -9,9 +9,9 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
   pitchEn:
     "Epagny Metz-Tessy (74), commune nouvelle au nord d'Annecy en Haute-Savoie, accueille la zone commerciale Grand Épagny, pôle majeur du commerce et des services du bassin annécien. Tissu varié de PME tertiaires, enseignes commerciales, TPE artisans, logistique et services. Axion-IA répond aux besoins des activités professionnelles présentes du nord Annecy.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons PME et TPE : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons TPE et PME : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Epagny Metz-Tessy (74). Nous accompagnons PME et TPE : commerces et enseignes de la zone Grand Épagny, entreprises tertiaires, prestataires logistiques, artisans et professions de services du bassin annécien.",
   seoHook: "commerce grande & tertiaires services",
   ecosystemFr:
     "Epagny Metz-Tessy, commune nouvelle créée en 2016, est située au nord immédiat d'Annecy. La zone commerciale Grand Épagny est l'un des plus grands pôles commerciaux de Haute-Savoie, attirant PME tertiaires, enseignes de grande distribution, logisticiens, TPE artisanales et prestataires de services sur un axe stratégique vers La Roche-sur-Foron et Genève.",
@@ -42,8 +42,8 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
       en: "Implémentation IA à Epagny Metz-Tessy : agents conversationnels client retail, optimisation stocks et logistique, automatisation gestion commerciale, chatbots service après-vente. Tissu commercial Grand Épagny.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Epagny Metz-Tessy : sessions dans votre enseigne, bureau ou entrepôt. Dirigeants commerciaux, gérants TPE/PME, responsables logistique et prestataires de services du bassin annécien.",
-      en: "Coaching 1-to-1 à Epagny Metz-Tessy : sessions dans votre enseigne, bureau ou entrepôt. Dirigeants commerciaux, gérants TPE/PME, responsables logistique et prestataires de services du bassin annécien.",
+      fr: "Coaching 1-to-1 à Epagny Metz-Tessy : sessions dans votre enseigne, bureau ou entrepôt. Dirigeants commerciaux, gérants PME/TPE, responsables logistique et prestataires de services du bassin annécien.",
+      en: "Coaching 1-to-1 à Epagny Metz-Tessy : sessions dans votre enseigne, bureau ou entrepôt. Dirigeants commerciaux, gérants PME/TPE, responsables logistique et prestataires de services du bassin annécien.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const EPAGNY_METZ_TESSY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA pour une TPE à Epagny Metz-Tessy ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux TPE et PME d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret sous 5 jours ouvrés.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}, adapté aux PME et TPE d'Epagny Metz-Tessy. Diagnostic complet des opportunités IA dans votre activité (commerce, services, logistique), ROI chiffré et plan d'action concret dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les entreprises de logistique à Epagny Metz-Tessy ?",

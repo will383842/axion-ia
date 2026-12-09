@@ -42,8 +42,8 @@ export const CASTANET_TOLOSAN_COPY: VilleCopy = {
       en: "Implémentation IA à Castanet-Tolosan : automatisation gestion clients, agents conversationnels, classification documentaire, optimisation planning pour PME du Sicoval.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Castanet-Tolosan : sessions dirigeants TPE et PME du Sicoval, dans vos locaux ou en visio, pour intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Castanet-Tolosan : sessions dirigeants TPE et PME du Sicoval, dans vos locaux ou en visio, pour intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Castanet-Tolosan : sessions dirigeants PME et TPE du Sicoval, dans vos locaux ou en visio, pour intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Castanet-Tolosan : sessions dirigeants PME et TPE du Sicoval, dans vos locaux ou en visio, pour intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const CASTANET_TOLOSAN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel pour dirigeants à Castanet-Tolosan ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Castanet-Tolosan. Format flexible : dans vos locaux, en visio ou en espace partagé. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Castanet-Tolosan. Format flexible : dans vos locaux, en visio ou en espace partagé. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -38,12 +38,12 @@ export const VEIGNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Veigné : formats adaptés à l'atelier artisan, au commerce, au cabinet professionnel ou à la PME de services. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Veigné : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning. Adapté aux TPE/PME de la vallée de l'Indre.",
-      en: "Implémentation IA à Veigné : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning. Adapté aux TPE/PME de la vallée de l'Indre.",
+      fr: "Implémentation IA à Veigné : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning. Adapté aux PME/TPE de la vallée de l'Indre.",
+      en: "Implémentation IA à Veigné : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning. Adapté aux PME/TPE de la vallée de l'Indre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Veigné : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, gérants TPE/PME, professions libérales et indépendants veignéens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Veigné : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, gérants TPE/PME, professions libérales et indépendants veignéens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Veigné : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, gérants PME/TPE, professions libérales et indépendants veignéens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Veigné : sessions dans votre atelier, commerce, cabinet ou en visio. Artisans, gérants PME/TPE, professions libérales et indépendants veignéens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const VEIGNE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Veigné  : quel budget prévoir ?",
-      a: "L'audit sur place propose un tarif d'entrée accessible. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
+      a: "L'audit sur place propose un tarif d'entrée accessible. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible dans un délai précisé au devis.",
     },
     {
       q: "Comment se passe une mission Axion-IA à Veigné ?",

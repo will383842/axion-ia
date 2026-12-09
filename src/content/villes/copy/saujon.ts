@@ -42,8 +42,8 @@ export const SAUJON_COPY: VilleCopy = {
       en: "Implémentation IA à Saujon : automatisation gestion réservations curistes, agents conversationnels accueil thermal multilingue, optimisation planning soins, classification dossiers patients, marketing IA fidélisation.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saujon : sessions dans votre établissement thermal, cabinet ou en visio. Dirigeants TPE/PME thermalisme, professionnels de santé et commerçants du bassin souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saujon : sessions dans votre établissement thermal, cabinet ou en visio. Dirigeants TPE/PME thermalisme, professionnels de santé et commerçants du bassin souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saujon : sessions dans votre établissement thermal, cabinet ou en visio. Dirigeants PME/TPE thermalisme, professionnels de santé et commerçants du bassin souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saujon : sessions dans votre établissement thermal, cabinet ou en visio. Dirigeants PME/TPE thermalisme, professionnels de santé et commerçants du bassin souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

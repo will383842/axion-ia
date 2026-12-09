@@ -42,8 +42,8 @@ export const BRIANCON_COPY: VilleCopy = {
       en: "Implémentation IA à Briançon : agents conversationnels réservation station, prédiction fréquentation domaine skiable, automatisation gestion hébergements saisonniers, classification photos patrimoine Vauban.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Briançon : sessions dans votre hébergement, commerce ou en visio. Dirigeants TPE/PME du Briançonnais souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
-      en: "Coaching 1-to-1 à Briançon : sessions dans votre hébergement, commerce ou en visio. Dirigeants TPE/PME du Briançonnais souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
+      fr: "Coaching 1-to-1 à Briançon : sessions dans votre hébergement, commerce ou en visio. Dirigeants PME/TPE du Briançonnais souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
+      en: "Coaching 1-to-1 à Briançon : sessions dans votre hébergement, commerce ou en visio. Dirigeants PME/TPE du Briançonnais souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const ETOILE_SUR_RHONE_COPY: VilleCopy = {
       en: "Implémentation IA à Étoile-sur-Rhône : agents conversationnels B2B, automatisation workflow tertiaire, prédiction maintenance industrielle, classification photos vergers. Sud-Valence.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Étoile-sur-Rhône : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME étoiliens.",
-      en: "Coaching 1-to-1 à Étoile-sur-Rhône : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME étoiliens.",
+      fr: "Coaching 1-to-1 à Étoile-sur-Rhône : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE étoiliens.",
+      en: "Coaching 1-to-1 à Étoile-sur-Rhône : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE étoiliens.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const SAINT_QUENTIN_FALLAVIER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Quentin-Fallavier : optimisation tournées logistiques massives, automatisation supply chain, agents conversationnels B2B multilingues, prédiction demande. Adapté ZA CAPI.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Quentin-Fallavier : sessions dans votre entrepôt, atelier ou en visio. Dirigeants logistique massive, industriels, artisans, gérants TPE/PME saint-quentinois.",
-      en: "Coaching 1-to-1 à Saint-Quentin-Fallavier : sessions dans votre entrepôt, atelier ou en visio. Dirigeants logistique massive, industriels, artisans, gérants TPE/PME saint-quentinois.",
+      fr: "Coaching 1-to-1 à Saint-Quentin-Fallavier : sessions dans votre entrepôt, atelier ou en visio. Dirigeants logistique massive, industriels, artisans, gérants PME/TPE saint-quentinois.",
+      en: "Coaching 1-to-1 à Saint-Quentin-Fallavier : sessions dans votre entrepôt, atelier ou en visio. Dirigeants logistique massive, industriels, artisans, gérants PME/TPE saint-quentinois.",
     },
   },
   faqGeolocalisee: [

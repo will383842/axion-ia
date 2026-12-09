@@ -38,8 +38,8 @@ export const MOUILLERON_LE_CAPTIF_COPY: VilleCopy = {
       en: "Interventions IA sur site à Mouilleron-le-Captif : formats adaptés à la PME industrielle, le bureau d'études, l'artisan ou le cabinet libéral. Vos équipes repartent autonomes sur outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Mouilleron-le-Captif : gestion production industrielle, CRM clients, automatisation devis et facturation, gestion événementielle Vendéspace, agents conversationnels pour les TPE/PME yonnaises nord.",
-      en: "Implémentation IA à Mouilleron-le-Captif : gestion production industrielle, CRM clients, automatisation devis et facturation, gestion événementielle Vendéspace, agents conversationnels pour les TPE/PME yonnaises nord.",
+      fr: "Implémentation IA à Mouilleron-le-Captif : gestion production industrielle, CRM clients, automatisation devis et facturation, gestion événementielle Vendéspace, agents conversationnels pour les PME/TPE yonnaises nord.",
+      en: "Implémentation IA à Mouilleron-le-Captif : gestion production industrielle, CRM clients, automatisation devis et facturation, gestion événementielle Vendéspace, agents conversationnels pour les PME/TPE yonnaises nord.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Mouilleron-le-Captif : sessions dans vos locaux ou en visio. Dirigeants TPE artisans, gérants PME industrielles et services, commerçants et professions libérales de l'agglomération yonnaise.",
@@ -65,7 +65,7 @@ export const MOUILLERON_LE_CAPTIF_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Mouilleron-le-Captif ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Mouilleron-le-Captif. Format flexible : dans vos locaux, en visio ou en espace partagé à La Roche-sur-Yon. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Mouilleron-le-Captif. Format flexible : dans vos locaux, en visio ou en espace partagé à La Roche-sur-Yon. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

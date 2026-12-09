@@ -42,8 +42,8 @@ export const ELNE_COPY: VilleCopy = {
       en: "Implémentation IA à Elne : tri qualité fruits par vision, classification parcellaire viticole, chatbots tourisme patrimonial, automatisation facturation. Plaine du Roussillon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Elne : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants agriculture, viticulteurs, artisans, commerçants, gérants TPE/PME elnois.",
-      en: "Coaching 1-to-1 à Elne : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants agriculture, viticulteurs, artisans, commerçants, gérants TPE/PME elnois.",
+      fr: "Coaching 1-to-1 à Elne : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants agriculture, viticulteurs, artisans, commerçants, gérants PME/TPE elnois.",
+      en: "Coaching 1-to-1 à Elne : sessions dans votre exploitation, cave, commerce ou en visio. Dirigeants agriculture, viticulteurs, artisans, commerçants, gérants PME/TPE elnois.",
     },
   },
   faqGeolocalisee: [

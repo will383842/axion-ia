@@ -10,13 +10,13 @@ import type { VilleCopy } from "./types";
 
 export const SARCELLES_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Sarcelles (59 173 habitants, Val-d'Oise) dans l'adoption concrète de l'IA. Chef-lieu d'arrondissement à 15 km au nord de Paris, la commune combine commerces de proximité, services aux entreprises, santé, action sociale et enseignement, avec une densité élevée de 7 003 hab/km². Nous intervenons sur site, en code custom, pour automatiser devis, relances, gestion administrative et reporting. Notre approche s'adapte aussi aux ETI du nord francilien.",
+    "Axion-IA accompagne les PME et TPE de Sarcelles (59 173 habitants, Val-d'Oise) dans l'adoption concrète de l'IA. Chef-lieu d'arrondissement à 15 km au nord de Paris, la commune combine commerces de proximité, services aux entreprises, santé, action sociale et enseignement, avec une densité élevée de 7 003 hab/km². Nous intervenons sur site, en code custom, pour automatiser devis, relances, gestion administrative et reporting. Notre approche s'adapte aussi aux ETI du nord francilien.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Sarcelles (59 173 habitants, Val-d'Oise) dans l'adoption concrète de l'IA. Chef-lieu d'arrondissement à 15 km au nord de Paris, la commune combine commerces de proximité, services aux entreprises, santé, action sociale et enseignement, avec une densité élevée de 7 003 hab/km². Nous intervenons sur site, en code custom, pour automatiser devis, relances, gestion administrative et reporting. Notre approche s'adapte aussi aux ETI du nord francilien.",
+    "Axion-IA accompagne les PME et TPE de Sarcelles (59 173 habitants, Val-d'Oise) dans l'adoption concrète de l'IA. Chef-lieu d'arrondissement à 15 km au nord de Paris, la commune combine commerces de proximité, services aux entreprises, santé, action sociale et enseignement, avec une densité élevée de 7 003 hab/km². Nous intervenons sur site, en code custom, pour automatiser devis, relances, gestion administrative et reporting. Notre approche s'adapte aussi aux ETI du nord francilien.",
   directAnswerFr:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Sarcelles (chef-lieu d'arrondissement du Val-d'Oise) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi dossiers patients, gestion planning enseignement, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Sarcelles (chef-lieu d'arrondissement du Val-d'Oise) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi dossiers patients, gestion planning enseignement, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   directAnswerEn:
-    "Axion-IA, cabinet IA pour TPE et PME francophones, se déplace à Sarcelles (chef-lieu d'arrondissement du Val-d'Oise) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi dossiers patients, gestion planning enseignement, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
+    "Axion-IA, cabinet IA pour PME et TPE francophones, se déplace à Sarcelles (chef-lieu d'arrondissement du Val-d'Oise) pour des audits, interventions ciblées et implémentations sur mesure. Nous démarrons par un Audit sur place 4 h à {{price:audit-flash|flat}} qui cartographie les processus automatisables (saisie commandes, suivi dossiers patients, gestion planning enseignement, relances clients) avant toute Formation 4 h dès {{price:intervention-4h|flat}}. Nos livrables sont en code custom — pas de no-code — et respectent strictement le RGPD.",
   seoHook: "commerce détail & services à la population",
   ecosystemFr:
     "Chef-lieu d'arrondissement du Val-d'Oise depuis 2000, Sarcelles dispose d'un tissu économique dense lié à sa population : commerces de proximité, restauration, santé humaine, action sociale, enseignement et services administratifs. L'urbanisation autour du grand ensemble construit entre 1955 et 1970 structure encore l'organisation économique de la commune. Deux gares (Sarcelles-Saint-Brice et Garges-Sarcelles) et le tramway T5 depuis 2013 ouvrent le bassin d'emploi vers Paris et Roissy.",
@@ -36,8 +36,8 @@ export const SARCELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
-      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré sous 5 jours ouvrés.",
+      fr: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré dans un délai précisé au devis.",
+      en: "Audit sur place 4 h à Sarcelles dès {{price:audit-flash|flat}} : cartographie des processus automatisables côté commerce, santé, enseignement ou services, livré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Formation 4 h dès {{price:intervention-4h|flat}} à Sarcelles pour automatiser devis, relances clients et suivi administratif — code custom, pas de no-code.",
@@ -48,8 +48,8 @@ export const SARCELLES_COPY: VilleCopy = {
       en: "Implémentation IA sur site à Sarcelles à partir de {{price:impl-poc|entry}} : intégration aux outils existants (CRM, ERP, comptabilité) avec passation à l'équipe.",
     },
     unAUn: {
-      fr: "Session 1-to-1 dirigeant TPE/PME à Sarcelles dès {{price:intervention-dirigeants|flat}} : feuille de route IA priorisée sur 90 jours, sans jargon.",
-      en: "Session 1-to-1 dirigeant TPE/PME à Sarcelles dès {{price:intervention-dirigeants|flat}} : feuille de route IA priorisée sur 90 jours, sans jargon.",
+      fr: "Session 1-to-1 dirigeant PME/TPE à Sarcelles dès {{price:intervention-dirigeants|flat}} : feuille de route IA priorisée sur 90 jours, sans jargon.",
+      en: "Session 1-to-1 dirigeant PME/TPE à Sarcelles dès {{price:intervention-dirigeants|flat}} : feuille de route IA priorisée sur 90 jours, sans jargon.",
     },
   },
   services: {
@@ -86,7 +86,7 @@ export const SARCELLES_COPY: VilleCopy = {
           {
             step: "Mise en ligne et passation",
             detail:
-              "Déploiement, formation de votre équipe à l'administration du site ou du SaaS, remise de la documentation et du code. Vous gardez la pleine maîtrise — aucun verrou éditeur, reprise possible en interne ou par tout prestataire francilien.",
+              "Déploiement, formation de votre équipe à l'administration du site ou du SaaS, remise de la documentation et du code. Vous gardez la pleine maîtrise — aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -130,7 +130,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevoir un devis pour un projet à Sarcelles ?",
-            a: "Nous remettons un devis à partir de 24 à 48 h selon la complexité du projet. Une boutique vitrine pour un joaillier se cadre vite ; une plateforme SaaS multi-tenant pour un éditeur Numixs ou un portail industriel intégré à l'ERP d'une ETI du Val de France demande un cadrage plus approfondi avant chiffrage.",
+            a: "Nous remettons un devis selon la complexité du projet. Une boutique vitrine pour un joaillier se cadre vite ; une plateforme SaaS multi-tenant pour un éditeur Numixs ou un portail industriel intégré à l'ERP d'une ETI du Val de France demande un cadrage plus approfondi avant chiffrage.",
           },
           {
             q: "Comment garantissez-vous la conformité RGPD pour un site fait à Sarcelles ?",
@@ -138,7 +138,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, périmètre et tarifs annoncés avant signature. Tous nos sites et plateformes SaaS sont développés en code custom et hébergés dans l'Union européenne, conformes RGPD avec registre de traitement et minimisation des données. Aucun verrou éditeur : le code, les données et la documentation vous appartiennent et sont repris en interne ou par tout prestataire francilien. UX/UI mobile-first, e-commerce multi-CMS et briques IA optionnelles selon votre métier — joaillerie, industrie du Val de France ou startup Numixs.",
+          "Devis remis selon la complexité, périmètre et tarifs annoncés avant signature. Tous nos sites et plateformes SaaS sont développés en code custom et hébergés dans l'Union européenne, conformes RGPD avec registre de traitement et minimisation des données. Aucun verrou éditeur : le code. UX/UI mobile-first, e-commerce multi-CMS et briques IA optionnelles selon votre métier — joaillerie, industrie du Val de France ou startup Numixs.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for businesses in Sarcelles (Val-d'Oise, 59,173 inhabitants, sub-prefecture town). We serve three very different ecosystems: the city's diamond dealers, precious-stone wholesalers and jewellers (premium product catalogues, gemmological traceability, secure online sales), the manufacturers and logistics firms of the Parc d'Activité Technopolitain Val de France (75 ha, nearly 593 establishments — Daimler Buses France, Gilson, Sepur, Paprec) that need business portals and internal SaaS tools, and the young companies incubated at Station Numixs, attached to the Cergy IUT GEII department on the Sarcelles campus. Custom code, EU GDPR-compliant hosting, mobile-first UX/UI, multi-CMS e-commerce.",
@@ -216,7 +216,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
           {
             q: "How quickly can I get a quote for a project in Sarcelles?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity. A showcase store for a jeweller is scoped quickly; a multi-tenant SaaS platform for a Numixs publisher or an industrial portal integrated with a Val de France mid-cap's ERP requires deeper framing before pricing.",
+            a: "We provide a quote based on project complexity. A showcase store for a jeweller is scoped quickly; a multi-tenant SaaS platform for a Numixs publisher or an industrial portal integrated with a Val de France mid-cap's ERP requires deeper framing before pricing.",
           },
           {
             q: "How do you ensure GDPR compliance for a site built in Sarcelles?",
@@ -224,7 +224,7 @@ export const SARCELLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity, with scope and pricing announced before signature. All our sites and SaaS platforms are developed in custom code and hosted in the European Union, GDPR-compliant with a processing register and data minimisation. No vendor lock-in: the code, data and documentation are yours and can be taken over in-house or by any Île-de-France provider. Mobile-first UX/UI, multi-CMS e-commerce and optional AI blocks depending on your trade — jewellery, Val de France industry or Numixs startup.",
+          "Quote delivered based on complexity, with scope and pricing announced before signature. All our sites and SaaS platforms are developed in custom code and hosted in the European Union, GDPR-compliant with a processing register and data minimisation. No vendor lock-in: the code, data and documentation are yours and can be taken over in-house or by any Île-de-France provider. Mobile-first UX/UI, multi-CMS e-commerce and optional AI blocks depending on your trade — jewellery, Val de France industry or Numixs startup.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const SARCELLES_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA intervient à Sarcelles ?",
-      a: `Pour les TPE, PME et ETI de Sarcelles, l'Audit sur place est planifié sous 5 jours ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
+      a: `Pour les TPE, PME et ETI de Sarcelles, l'Audit sur place est planifié dans un délai précisé au devis ouvrés. ${DELAI_ACCES_PHRASE} La date de la formation est convenue avec vous.`,
     },
     {
       q: "Intervenez-vous à Garges-lès-Gonesse, Villiers-le-Bel et Saint-Brice-sous-Forêt, autour de Sarcelles ?",
@@ -252,7 +252,7 @@ export const SARCELLES_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous des sessions IA pour dirigeants à Sarcelles ?",
-      a: "Oui, nos sessions 1-to-1 dirigeants à Sarcelles démarrent à {{price:intervention-dirigeants|flat}} et débouchent sur une feuille de route IA priorisée sur 90 jours, alignée sur vos contraintes de TPE ou PME.",
+      a: "Oui, nos sessions 1-to-1 dirigeants à Sarcelles démarrent à {{price:intervention-dirigeants|flat}} et débouchent sur une feuille de route IA priorisée sur 90 jours, alignée sur vos contraintes de PME ou TPE.",
     },
   ],
 };

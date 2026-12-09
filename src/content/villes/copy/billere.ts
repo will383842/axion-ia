@@ -42,8 +42,8 @@ export const BILLERE_COPY: VilleCopy = {
       en: "Implémentation IA à Billère : automatisation processus gestion cabinet libéral, chatbot accueil patients/clients, classification documents, optimisation planning et facturation PME paloise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Billère : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, commerçants de l'agglo Pau souhaitant intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Billère : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, commerçants de l'agglo Pau souhaitant intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Billère : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, commerçants de l'agglo Pau souhaitant intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Billère : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, commerçants de l'agglo Pau souhaitant intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

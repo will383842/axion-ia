@@ -60,7 +60,7 @@ export const LE_MENE_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP, exploitants agricoles et commerçants du Mené sur des cas IA pratiques : automatisation devis, gestion de troupeau assistée, agents IA prise de rendez-vous, optimisation planning saisonnier. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME du centre Bretagne ?",
+      q: "Quels tarifs pour une PME ou TPE du centre Bretagne ?",
       a: "L'audit sur place débute selon la taille de votre activité, accessible aux TPE. Pour les PME agroalimentaires et coopératives, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

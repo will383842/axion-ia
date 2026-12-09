@@ -42,8 +42,8 @@ export const ESCALQUENS_COPY: VilleCopy = {
       en: "Implémentation IA à Escalquens : génération de devis, planification, classification de documents techniques, agents conversationnels et CRM augmentés pour TPE-PME du sud-est toulousain.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Escalquens : sessions pour dirigeants de TPE et PME du Sicoval, dans vos locaux ou en visio, centrées sur des outils IA directement applicables.",
-      en: "Coaching 1-to-1 à Escalquens : sessions pour dirigeants de TPE et PME du Sicoval, dans vos locaux ou en visio, centrées sur des outils IA directement applicables.",
+      fr: "Coaching 1-to-1 à Escalquens : sessions pour dirigeants de PME et TPE du Sicoval, dans vos locaux ou en visio, centrées sur des outils IA directement applicables.",
+      en: "Coaching 1-to-1 à Escalquens : sessions pour dirigeants de PME et TPE du Sicoval, dans vos locaux ou en visio, centrées sur des outils IA directement applicables.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Escalquens : vitrines et portails métiers enrichis d'IA pour artisans, sous-traitants et services — prise de contact qualifiée, devis en ligne, contenu local automatisé.",
@@ -73,7 +73,7 @@ export const ESCALQUENS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Escalquens ?",
-      a: "Oui, des sessions 1-to-1 pour dirigeants de TPE et PME du Sicoval, en présentiel ou en visio, axées sur des outils IA directement utiles à votre activité.",
+      a: "Oui, des sessions 1-to-1 pour dirigeants de PME et TPE du Sicoval, en présentiel ou en visio, axées sur des outils IA directement utiles à votre activité.",
     },
   ],
 };

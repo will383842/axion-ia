@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Cyr-l'École, commune des Yvelines (21 268 habitants en 2023, +13 % depuis 2017), se situe à 21,5 km à l'ouest de Paris, accolée à Versailles. Axion-IA y accompagne les TPE et PME du tissu local — commerces, prestataires de services, écosystème aéronautique autour de l'aérodrome historique et de l'Institut aérotechnique — dans la mise en place d'automatisations IA codées maison : devis, relances, suivi qualité, reporting. Approche artisanale, sans no-code, code livré au client.",
+    "Saint-Cyr-l'École, commune des Yvelines (21 268 habitants en 2023, +13 % depuis 2017), se situe à 21,5 km à l'ouest de Paris, accolée à Versailles. Axion-IA y accompagne les PME et TPE du tissu local — commerces, prestataires de services, écosystème aéronautique autour de l'aérodrome historique et de l'Institut aérotechnique — dans la mise en place d'automatisations IA codées maison : devis, relances, suivi qualité, reporting. Approche artisanale, sans no-code, code livré au client.",
   pitchEn:
-    "Saint-Cyr-l'École, commune des Yvelines (21 268 habitants en 2023, +13 % depuis 2017), se situe à 21,5 km à l'ouest de Paris, accolée à Versailles. Axion-IA y accompagne les TPE et PME du tissu local — commerces, prestataires de services, écosystème aéronautique autour de l'aérodrome historique et de l'Institut aérotechnique — dans la mise en place d'automatisations IA codées maison : devis, relances, suivi qualité, reporting. Approche artisanale, sans no-code, code livré au client.",
+    "Saint-Cyr-l'École, commune des Yvelines (21 268 habitants en 2023, +13 % depuis 2017), se situe à 21,5 km à l'ouest de Paris, accolée à Versailles. Axion-IA y accompagne les PME et TPE du tissu local — commerces, prestataires de services, écosystème aéronautique autour de l'aérodrome historique et de l'Institut aérotechnique — dans la mise en place d'automatisations IA codées maison : devis, relances, suivi qualité, reporting. Approche artisanale, sans no-code, code livré au client.",
   directAnswerFr:
-    "Axion-IA intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
+    "Axion-IA intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des PME et TPE, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
   directAnswerEn:
-    "Axion-IA intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des TPE et PME, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
+    "Axion-IA intervient à Saint-Cyr-l'École (Yvelines, Île-de-France) auprès des PME et TPE, et plus marginalement des ETI, de la commune et du bassin versaillais. La présence du Lycée militaire (héritier de l'École spéciale militaire 1808-1940), de l'aérodrome civil (un des plus anciens de France, 1907) et de l'Institut aérotechnique structure un tissu mixte enseignement / aéronautique / services. Williams intervient sur site pour des audits Sur place à {{price:audit-flash|flat}}, des interventions ciblées et des accompagnements 1-à-1, entièrement codés maison.",
   seoHook: "aéronautique & enseignement",
   ecosystemFr:
-    "Le tissu économique saint-cyrien combine l'écosystème aéronautique (aérodrome géré par Paris Aéroport, Institut aérotechnique fondé en 1911), le secteur de l'enseignement (Lycée militaire, écoles), et un réseau de TPE/PME dans le commerce et les services. Les communes voisines Versailles, Guyancourt, Montigny-le-Bretonneux, Bois-d'Arcy, Fontenay-le-Fleury et Bailly forment un bassin d'emploi dense de l'ouest francilien.",
+    "Le tissu économique saint-cyrien combine l'écosystème aéronautique (aérodrome géré par Paris Aéroport, Institut aérotechnique fondé en 1911), le secteur de l'enseignement (Lycée militaire, écoles), et un réseau de PME/TPE dans le commerce et les services. Les communes voisines Versailles, Guyancourt, Montigny-le-Bretonneux, Bois-d'Arcy, Fontenay-le-Fleury et Bailly forment un bassin d'emploi dense de l'ouest francilien.",
   ecosystemEn:
-    "Le tissu économique saint-cyrien combine l'écosystème aéronautique (aérodrome géré par Paris Aéroport, Institut aérotechnique fondé en 1911), le secteur de l'enseignement (Lycée militaire, écoles), et un réseau de TPE/PME dans le commerce et les services. Les communes voisines Versailles, Guyancourt, Montigny-le-Bretonneux, Bois-d'Arcy, Fontenay-le-Fleury et Bailly forment un bassin d'emploi dense de l'ouest francilien.",
+    "Le tissu économique saint-cyrien combine l'écosystème aéronautique (aérodrome géré par Paris Aéroport, Institut aérotechnique fondé en 1911), le secteur de l'enseignement (Lycée militaire, écoles), et un réseau de PME/TPE dans le commerce et les services. Les communes voisines Versailles, Guyancourt, Montigny-le-Bretonneux, Bois-d'Arcy, Fontenay-le-Fleury et Bailly forment un bassin d'emploi dense de l'ouest francilien.",
   distancesFr:
     "Saint-Cyr-l'École est à 21,5 km de Paris Notre-Dame. La gare de Saint-Cyr est un hub Transilien (lignes N, U et RER C) ; le tramway T13 relie Saint-Germain-en-Laye depuis 2022. Accès autoroute A12 via l'échangeur de Bois-d'Arcy.",
   distancesEn:
@@ -32,8 +32,8 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place à Saint-Cyr-l'École pour TPE/PME du commerce, des services et de la filière aéronautique : cartographie des processus, identification des tâches automatisables, plan d'action 30/60/90 jours.",
-      en: "Audit sur place à Saint-Cyr-l'École pour TPE/PME du commerce, des services et de la filière aéronautique : cartographie des processus, identification des tâches automatisables, plan d'action 30/60/90 jours.",
+      fr: "Audit sur place à Saint-Cyr-l'École pour PME/TPE du commerce, des services et de la filière aéronautique : cartographie des processus, identification des tâches automatisables, plan d'action 30/60/90 jours.",
+      en: "Audit sur place à Saint-Cyr-l'École pour PME/TPE du commerce, des services et de la filière aéronautique : cartographie des processus, identification des tâches automatisables, plan d'action 30/60/90 jours.",
     },
     interventions: {
       fr: "Interventions ciblées à Saint-Cyr-l'École pour les commerces, prestataires de la filière aéronautique et services aux entreprises : assistants email, génération de devis, reporting hebdomadaire.",
@@ -44,14 +44,14 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
       en: "Implémentation de solutions IA codées maison à Saint-Cyr-l'École, hébergées en France, intégrées aux outils métier existants sans dépendance no-code.",
     },
     unAUn: {
-      fr: "Accompagnement 1-à-1 à Saint-Cyr-l'École pour dirigeants de TPE/PME : 2 heures de coaching IA opérationnel, cas concrets, prompts métier, sensibilisation RGPD et AI Act.",
-      en: "Accompagnement 1-à-1 à Saint-Cyr-l'École pour dirigeants de TPE/PME : 2 heures de coaching IA opérationnel, cas concrets, prompts métier, sensibilisation RGPD et AI Act.",
+      fr: "Accompagnement 1-à-1 à Saint-Cyr-l'École pour dirigeants de PME/TPE : 2 heures de coaching IA opérationnel, cas concrets, prompts métier, sensibilisation RGPD et AI Act.",
+      en: "Accompagnement 1-à-1 à Saint-Cyr-l'École pour dirigeants de PME/TPE : 2 heures de coaching IA opérationnel, cas concrets, prompts métier, sensibilisation RGPD et AI Act.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Saint-Cyr-l'École, aux portes de Versailles, Axion-IA conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 268 habitants (+13 % depuis 2017) où coexistent l'écosystème aéronautique de l'aérodrome historique (un des plus anciens de France, 1907), l'héritage de l'Institut aérotechnique fondé en 1911, le Lycée militaire et un réseau dense de TPE du commerce et des services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Saint-Cyr-l'École, comme partout en France, avec des itérations à distance.",
+        hero: "À Saint-Cyr-l'École, aux portes de Versailles, Axion-IA conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 268 habitants (+13 % depuis 2017) où coexistent l'écosystème aéronautique de l'aérodrome historique (un des plus anciens de France, 1907), l'héritage de l'Institut aérotechnique fondé en 1911, le Lycée militaire et un réseau dense de TPE du commerce et des services. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Saint-Cyr-l'École, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Filière aéronautique et aérotechnique structurante : l'aérodrome civil (1907, un des plus anciens de France), géré par le Groupe ADP, et l'héritage de l'Institut aérotechnique fondé en 1911 forment un terrain idéal pour des portails techniques, des plateformes de gestion de pièces et des outils documentaires augmentés par recherche sémantique sur catalogues, procédures et exigences de traçabilité, branchés sur votre GED et votre SI métier.",
           "Bassin d'enseignement marqué par le Lycée militaire (héritier de l'École spéciale militaire 1808-1940) et un réseau dense d'écoles et d'établissements : nous construisons des sites institutionnels accessibles (RGAA), des espaces élèves/parents sécurisés et des chatbots multilingues calibrés pour répondre aux questions récurrentes de scolarité, d'admission et de calendrier sans alourdir la charge administrative des secrétariats, avec une recherche sémantique sur règlements et procédures internes.",
@@ -62,7 +62,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Cyr-l'École",
             detail:
-              "Atelier sur site (centre-ville, abords de l'aérodrome géré par le Groupe ADP, quartier de la gare Transilien) : objectifs, parcours utilisateurs, audit de la stack existante, des contenus et des contraintes métier. On cartographie les processus à automatiser. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, abords de l'aérodrome géré par le Groupe ADP, quartier de la gare Transilien) : objectifs, parcours utilisateurs, audit de la stack existante, des contenus et des contraintes métier. On cartographie les processus à automatiser. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
           },
         ],
         pricing: [
@@ -122,7 +122,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
+            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
           },
           {
             q: "Gérez-vous des projets pour la filière aéronautique locale ?",
@@ -130,14 +130,14 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Construisez-vous des sites pour les écoles et le Lycée militaire de Saint-Cyr-l'École ?",
-            a: "Oui. Le tissu d'enseignement saint-cyrien — Lycée militaire, héritier de l'École spéciale militaire (1808-1940), et réseau d'écoles et d'établissements — a besoin de sites institutionnels accessibles (RGAA), d'espaces élèves/parents sécurisés et de chatbots multilingues qui répondent aux questions récurrentes d'admission, de calendrier et de scolarité sans alourdir les secrétariats. On les conçoit mobile-first, hébergés en UE, conformes RGPD et AI Act, avec Web Vitals contrôlés, et transférables à vos équipes ou à un prestataire local sans verrou ni abonnement imposé.",
+            a: "Oui. Le tissu d'enseignement saint-cyrien — Lycée militaire, héritier de l'École spéciale militaire (1808-1940), et réseau d'écoles et d'établissements — a besoin de sites institutionnels accessibles (RGAA), d'espaces élèves/parents sécurisés et de chatbots multilingues qui répondent aux questions récurrentes d'admission, de calendrier et de scolarité sans alourdir les secrétariats. On les conçoit mobile-first, hébergés en UE, conformes RGPD et AI Act, avec Web Vitals contrôlés.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : périmètre figé par écrit, pas de dérive horaire cachée, pas de coût par exécution. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site institutionnel du Lycée militaire ou une boutique du centre-ville et des abords de la gare en pleine activité commerciale. Web Vitals et accessibilité RGAA contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, en France), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in no-code, documentation et passation incluses, transférable à tout prestataire local de Versailles, Guyancourt ou Montigny-le-Bretonneux, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : périmètre figé par écrit, pas de dérive horaire cachée, pas de coût par exécution. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site institutionnel du Lycée militaire ou une boutique du centre-ville et des abords de la gare en pleine activité commerciale. Web Vitals et accessibilité RGAA contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, en France), conformes RGPD et AI Act : pas de lock-in no-code, documentation et passation incluses, Guyancourt ou Montigny-le-Bretonneux.",
       },
       en: {
-        hero: "À Saint-Cyr-l'École, aux portes de Versailles, Axion-IA conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 268 habitants (+13 % depuis 2017) où coexistent l'écosystème aéronautique de l'aérodrome historique (un des plus anciens de France, 1907), l'héritage de l'Institut aérotechnique fondé en 1911, le Lycée militaire et un réseau dense de TPE du commerce et des services. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Nous intervenons dans vos locaux à Saint-Cyr-l'École, comme partout en France, avec des itérations à distance.",
+        hero: "À Saint-Cyr-l'École, aux portes de Versailles, Axion-IA conçoit et augmente sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune de 21 268 habitants (+13 % depuis 2017) où coexistent l'écosystème aéronautique de l'aérodrome historique (un des plus anciens de France, 1907), l'héritage de l'Institut aérotechnique fondé en 1911, le Lycée militaire et un réseau dense de TPE du commerce et des services. Devis selon la complexité, hébergement UE. Nous intervenons dans vos locaux à Saint-Cyr-l'École, comme partout en France, avec des itérations à distance.",
         whyHere: [
           "Filière aéronautique et aérotechnique structurante : l'aérodrome civil (1907, un des plus anciens de France), géré par le Groupe ADP, et l'héritage de l'Institut aérotechnique fondé en 1911 forment un terrain idéal pour des portails techniques, des plateformes de gestion de pièces et des outils documentaires augmentés par recherche sémantique sur catalogues, procédures et exigences de traçabilité, branchés sur votre GED et votre SI métier.",
           "Bassin d'enseignement marqué par le Lycée militaire (héritier de l'École spéciale militaire 1808-1940) et un réseau dense d'écoles et d'établissements : nous construisons des sites institutionnels accessibles (RGAA), des espaces élèves/parents sécurisés et des chatbots multilingues calibrés pour répondre aux questions récurrentes de scolarité, d'admission et de calendrier sans alourdir la charge administrative des secrétariats, avec une recherche sémantique sur règlements et procédures internes.",
@@ -148,7 +148,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Cadrage à Saint-Cyr-l'École",
             detail:
-              "Atelier sur site (centre-ville, abords de l'aérodrome géré par le Groupe ADP, quartier de la gare Transilien) : objectifs, parcours utilisateurs, audit de la stack existante, des contenus et des contraintes métier. On cartographie les processus à automatiser. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, abords de l'aérodrome géré par le Groupe ADP, quartier de la gare Transilien) : objectifs, parcours utilisateurs, audit de la stack existante, des contenus et des contraintes métier. On cartographie les processus à automatiser. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire local de Versailles, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible, en France). Vos équipes pilotent l'outil en autonomie, Guyancourt ou du bassin de Montigny-le-Bretonneux. Documentation, prise en main et passation incluses pour que l'outil survive à tout changement de fournisseur.",
           },
         ],
         pricing: [
@@ -208,7 +208,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
+            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
           },
           {
             q: "Gérez-vous des projets pour la filière aéronautique locale ?",
@@ -216,11 +216,11 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Construisez-vous des sites pour les écoles et le Lycée militaire de Saint-Cyr-l'École ?",
-            a: "Oui. Le tissu d'enseignement saint-cyrien — Lycée militaire, héritier de l'École spéciale militaire (1808-1940), et réseau d'écoles et d'établissements — a besoin de sites institutionnels accessibles (RGAA), d'espaces élèves/parents sécurisés et de chatbots multilingues qui répondent aux questions récurrentes d'admission, de calendrier et de scolarité sans alourdir les secrétariats. On les conçoit mobile-first, hébergés en UE, conformes RGPD et AI Act, avec Web Vitals contrôlés, et transférables à vos équipes ou à un prestataire local sans verrou ni abonnement imposé.",
+            a: "Oui. Le tissu d'enseignement saint-cyrien — Lycée militaire, héritier de l'École spéciale militaire (1808-1940), et réseau d'écoles et d'établissements — a besoin de sites institutionnels accessibles (RGAA), d'espaces élèves/parents sécurisés et de chatbots multilingues qui répondent aux questions récurrentes d'admission, de calendrier et de scolarité sans alourdir les secrétariats. On les conçoit mobile-first, hébergés en UE, conformes RGPD et AI Act, avec Web Vitals contrôlés.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : périmètre figé par écrit, pas de dérive horaire cachée, pas de coût par exécution. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site institutionnel du Lycée militaire ou une boutique du centre-ville et des abords de la gare en pleine activité commerciale. Web Vitals et accessibilité RGAA contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, en France), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, pas de lock-in no-code, documentation et passation incluses, transférable à tout prestataire local de Versailles, Guyancourt ou Montigny-le-Bretonneux, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : périmètre figé par écrit, pas de dérive horaire cachée, pas de coût par exécution. Mise en ligne sans downtime quand on augmente l'existant, y compris pour un site institutionnel du Lycée militaire ou une boutique du centre-ville et des abords de la gare en pleine activité commerciale. Web Vitals et accessibilité RGAA contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, en France), conformes RGPD et AI Act : pas de lock-in no-code, documentation et passation incluses, Guyancourt ou Montigny-le-Bretonneux.",
       },
     },
   },
@@ -244,7 +244,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Saint-Cyr-l'École ?",
-      a: "Principalement les TPE et PME du commerce, des services aux entreprises, de la filière aéronautique (aérodrome, Institut aérotechnique) et de l'enseignement. Plus marginalement, quelques ETI locales.",
+      a: "Principalement les PME et TPE du commerce, des services aux entreprises, de la filière aéronautique (aérodrome, Institut aérotechnique) et de l'enseignement. Plus marginalement, quelques ETI locales.",
     },
     {
       q: "Pourquoi Axion-IA refuse les outils no-code à Saint-Cyr-l'École ?",

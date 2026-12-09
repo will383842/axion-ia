@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VITROLLES_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vitrolles, au bord de l'étang de Berre — logistique et transport autour de l'aéroport Marseille-Provence, commerce des grandes zones d'activité et industrie. Nous concevons des automatisations sobres et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vitrolles, ville des Bouches-du-Rhône au bord de l'étang de Berre, à deux pas de l'aéroport Marseille-Provence. Au cœur d'un pôle logistique et de vastes zones commerciales comme la ZAC de l'Anjoly, nous nous déplaçons sur site auprès des entreprises de transport, de négoce, du commerce et de l'industrie pour cartographier les tâches automatisables, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "logistique & zones commerciales",
   ecosystemFr:
-    "Vitrolles tire son dynamisme de sa position stratégique au bord de l'étang de Berre, à proximité immédiate de l'aéroport Marseille-Provence. La commune concentre un important pôle logistique et de transport, de vastes zones commerciales comme la ZAC de l'Anjoly et un tissu industriel hérité de l'aire métropolitaine d'Aix-Marseille. Pour ces TPE et PME du transport, du négoce et du commerce, l'IA opérationnelle fiabilise la gestion des flux, le suivi des commandes et la relation client sans surdimensionner les outils.",
+    "Vitrolles tire son dynamisme de sa position stratégique au bord de l'étang de Berre, à proximité immédiate de l'aéroport Marseille-Provence. La commune concentre un important pôle logistique et de transport, de vastes zones commerciales comme la ZAC de l'Anjoly et un tissu industriel hérité de l'aire métropolitaine d'Aix-Marseille. Pour ces PME et TPE du transport, du négoce et du commerce, l'IA opérationnelle fiabilise la gestion des flux, le suivi des commandes et la relation client sans surdimensionner les outils.",
   ecosystemEn:
-    "Vitrolles tire son dynamisme de sa position stratégique au bord de l'étang de Berre, à proximité immédiate de l'aéroport Marseille-Provence. La commune concentre un important pôle logistique et de transport, de vastes zones commerciales comme la ZAC de l'Anjoly et un tissu industriel hérité de l'aire métropolitaine d'Aix-Marseille. Pour ces TPE et PME du transport, du négoce et du commerce, l'IA opérationnelle fiabilise la gestion des flux, le suivi des commandes et la relation client sans surdimensionner les outils.",
+    "Vitrolles tire son dynamisme de sa position stratégique au bord de l'étang de Berre, à proximité immédiate de l'aéroport Marseille-Provence. La commune concentre un important pôle logistique et de transport, de vastes zones commerciales comme la ZAC de l'Anjoly et un tissu industriel hérité de l'aire métropolitaine d'Aix-Marseille. Pour ces PME et TPE du transport, du négoce et du commerce, l'IA opérationnelle fiabilise la gestion des flux, le suivi des commandes et la relation client sans surdimensionner les outils.",
   distancesFr:
     "Vitrolles est voisine de l'aéroport Marseille-Provence, à seulement quelques kilomètres, et dispose de sa propre gare reliée à Marseille en une vingtaine de minutes. Les autoroutes A7 et A55 desservent l'agglomération et Marseille se trouve à une trentaine de kilomètres. Nos experts se déplacent sur site dans tout le pourtour de l'étang de Berre et l'aire d'Aix-Marseille.",
   distancesEn:
@@ -34,16 +34,16 @@ export const VITROLLES_COPY: VilleCopy = {
       en: "Auditer à Vitrolles les processus d'une entreprise de transport, de logistique ou de commerce — cartographie des tâches automatisables et feuille de route IA priorisée par retour réel.",
     },
     interventions: {
-      fr: "Intervenir sur site à Vitrolles pour automatiser la gestion des flux, le suivi des commandes et les relances clients des TPE/PME, sans alourdir le quotidien des équipes.",
-      en: "Intervenir sur site à Vitrolles pour automatiser la gestion des flux, le suivi des commandes et les relances clients des TPE/PME, sans alourdir le quotidien des équipes.",
+      fr: "Intervenir sur site à Vitrolles pour automatiser la gestion des flux, le suivi des commandes et les relances clients des PME/TPE, sans alourdir le quotidien des équipes.",
+      en: "Intervenir sur site à Vitrolles pour automatiser la gestion des flux, le suivi des commandes et les relances clients des PME/TPE, sans alourdir le quotidien des équipes.",
     },
     implementation: {
       fr: "Implémenter à Vitrolles des outils IA durables, intégrés aux logiciels de gestion et de transport existants et documentés pour rester maîtrisés en interne après notre intervention.",
       en: "Implémenter à Vitrolles des outils IA durables, intégrés aux logiciels de gestion et de transport existants et documentés pour rester maîtrisés en interne après notre intervention.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME vitrollaises pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME vitrollaises pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      fr: "Accompagner en un-à-un les dirigeants de PME/TPE vitrollaises pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
+      en: "Accompagner en un-à-un les dirigeants de PME/TPE vitrollaises pour comprendre l'IA, choisir les bons cas d'usage et garder la main sur leur stratégie d'automatisation.",
     },
     sitesWeb: {
       fr: "Concevoir à Vitrolles un site ou une plateforme web augmentée par l'IA pour une PME de logistique ou de commerce — suivi de commandes, devis en ligne et relation client enrichis intelligemment.",
@@ -84,7 +84,7 @@ export const VITROLLES_COPY: VilleCopy = {
           {
             step: "Mise en production et transfert",
             detail:
-              "Déploiement, formation de vos équipes à l'administration du site, remise de la documentation runbook. Vous gardez la main : code, contenus et accès restent à votre nom, repris en interne ou par tout intégrateur de la métropole Aix-Marseille.",
+              "Déploiement, formation de vos équipes à l'administration du site, remise de la documentation runbook. Vous gardez la main : code.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const VITROLLES_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site restent-ils sous mon contrôle ?",
-            a: "Oui. Hébergement en Union européenne conforme RGPD, code et contenus livrés à votre nom, documentation remise. Aucun verrou éditeur : vous reprenez l'administration en interne ou la confiez à tout intégrateur de la métropole Aix-Marseille.",
+            a: "Oui. Hébergement en Union européenne conforme RGPD, documentation remise. Aucun verrou éditeur : vous reprenez l'administration en interne ou la confiez à tout intégrateur de la métropole Aix-Marseille.",
           },
         ],
         guarantees:
-          "Devis détaillé fourni à partir de 24-48 h selon la complexité du projet. Nous revendiquons l'ensemble de la chaîne : UX/UI, développement mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne conforme RGPD par défaut. Code, contenus et accès vous appartiennent et restent portables, repris en interne ou par tout prestataire de la métropole Aix-Marseille-Provence, sans dépendance contractuelle imposée ni lock-in éditeur.",
+          "Devis détaillé fourni selon la complexité du projet. Nous revendiquons l'ensemble de la chaîne : UX/UI, développement mobile-first, e-commerce multi-CMS et briques IA (chatbot RAG, recherche sémantique, agents). Hébergement en Union européenne conforme RGPD par défaut. Code, sans dépendance contractuelle imposée ni lock-in éditeur.",
       },
       en: {
         hero: "In Vitrolles, the local economy is built on three concrete realities: aerospace subcontracting around Airbus Helicopters and the TEAM Henri-Fabre cluster (spanning Vitrolles, Marignane and Saint-Victoret), a dense logistics hub anchored to Marseille-Provence Airport (Estroublans industrial zone, Anjoly business park, Daher, Géodis), and mass retail structured by the Carrefour Grand Vitrolles shopping centre at Le Griffon. Axion-IA designs AI-augmented websites and SaaS platforms for these companies: logistics tracking portals, quote configurators, supplier spaces for the aerospace chain, multi-CMS e-commerce for the retailers of the business parks. Custom code, EU hosting compliant with GDPR, no vendor lock-in.",
@@ -222,7 +222,7 @@ export const VITROLLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote provided from 24-48 h depending on project complexity. We cover the full chain: UX/UI, mobile-first development, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents). EU hosting compliant with GDPR by default. Code, content and access belong to you and stay portable, taken over in-house or by any provider in the Aix-Marseille-Provence metropolis, with no imposed contractual dependency or vendor lock-in.",
+          "Detailed quote provided depending on project complexity. We cover the full chain: UX/UI, mobile-first development, multi-CMS e-commerce and AI building blocks (RAG chatbot, semantic search, agents). EU hosting compliant with GDPR by default. Code, content and access belong to you and stay portable, taken over in-house or by any provider in the Aix-Marseille-Provence metropolis, with no imposed contractual dependency or vendor lock-in.",
       },
     },
   },

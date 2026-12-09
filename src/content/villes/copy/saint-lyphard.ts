@@ -42,8 +42,8 @@ export const SAINT_LYPHARD_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Lyphard : automatisation réservations gîtes, agents IA multilingues pour touristes, gestion saisonnalité stocks, digitalisation exploitations agricoles et artisans chaumiers.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Lyphard : sessions dans votre gîte, atelier ou commerce. Dirigeants touristiques, artisans, gérants TPE/PME du parc de Brière souhaitant exploiter l'IA.",
-      en: "Coaching 1-to-1 à Saint-Lyphard : sessions dans votre gîte, atelier ou commerce. Dirigeants touristiques, artisans, gérants TPE/PME du parc de Brière souhaitant exploiter l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Lyphard : sessions dans votre gîte, atelier ou commerce. Dirigeants touristiques, artisans, gérants PME/TPE du parc de Brière souhaitant exploiter l'IA.",
+      en: "Coaching 1-to-1 à Saint-Lyphard : sessions dans votre gîte, atelier ou commerce. Dirigeants touristiques, artisans, gérants PME/TPE du parc de Brière souhaitant exploiter l'IA.",
     },
   },
   faqGeolocalisee: [

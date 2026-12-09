@@ -30,8 +30,8 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA à Mûrs-Erigné : diagnostic adapté aux professions libérales, PME tertiaires et commerçants du sud angevin. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Mûrs-Erigné : formations pour cabinets, commerces et PME services. Ateliers pratiques adaptés aux professionnels du sud angevin.",
@@ -49,7 +49,7 @@ export const MURS_ERIGNE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Mûrs-Erigné et dans le sud angevin ?",
-      a: "Oui, Axion-IA intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Mûrs-Erigné et dans tout le sud d'Angers Loire Métropole (Les Ponts-de-Cé, Bouchemaine, Brissac Loire Aubance). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Combien coûte un audit IA à Mûrs-Erigné  ?",

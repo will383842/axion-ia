@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const SAINT_PANTALEON_DE_LARCHE_COPY: VilleCopy = {
   pitchFr:
-    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu PME/TPE artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
   pitchEn:
-    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu TPE/PME artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
+    "Saint-Pantaléon-de-Larche (19), commune du sud de l'agglomération briviste en Corrèze, à proximité de l'A20. Tissu PME/TPE artisanat, commerce de proximité, services, agriculture et BTP. Axion-IA répond aux besoins des activités professionnelles présentes.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons PME/TPE de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons TPE/PME de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Pantaléon-de-Larche (19). Nous accompagnons PME/TPE de l'artisanat, du commerce, des services et de l'agriculture du sud de l'agglo briviste. Audit sur place sur mesure.",
   ecosystemFr:
     "Saint-Pantaléon-de-Larche est une commune résidentielle et artisanale du sud de l'agglomération de Brive-la-Gaillarde, traversée par l'A20. Zones artisanales et d'activités, commerces de proximité, services, exploitations agricoles (noix, élevage) et BTP. Cadre de vie attractif entre vallées de la Corrèze et de la Vézère.",
   ecosystemEn:
@@ -30,8 +30,8 @@ export const SAINT_PANTALEON_DE_LARCHE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saint-Pantaléon-de-Larche : diagnostic adapté aux TPE/PME artisanales, commerces et exploitations agricoles du sud briviste. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Saint-Pantaléon-de-Larche : diagnostic adapté aux TPE/PME artisanales, commerces et exploitations agricoles du sud briviste. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Saint-Pantaléon-de-Larche : diagnostic adapté aux PME/TPE artisanales, commerces et exploitations agricoles du sud briviste. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Saint-Pantaléon-de-Larche : diagnostic adapté aux PME/TPE artisanales, commerces et exploitations agricoles du sud briviste. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Saint-Pantaléon-de-Larche : formations pratiques pour artisans, commerçants et exploitants agricoles de l'agglo Brive.",
@@ -61,11 +61,11 @@ export const SAINT_PANTALEON_DE_LARCHE_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour démarrer une mission IA à Saint-Pantaléon-de-Larche ?",
-      a: "Intervention sous 5 jours ouvrés. Déplacements sur site ou sessions en visio selon vos préférences.",
+      a: "Intervention dans un délai précisé au devis. Déplacements sur site ou sessions en visio selon vos préférences.",
     },
     {
       q: "Proposez-vous du coaching IA individuel dans l'agglo Brive ?",
-      a: "Oui, coaching 1-to-1 sur site ou en visio pour dirigeants TPE/PME de Saint-Pantaléon-de-Larche et alentours. Sessions à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, coaching 1-to-1 sur site ou en visio pour dirigeants PME/TPE de Saint-Pantaléon-de-Larche et alentours. Sessions à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

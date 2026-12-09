@@ -42,8 +42,8 @@ export const LIGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Ligné : automatisation gestion exploitation, agents conversationnels B2B, gestion planning, extraction données commerciales. Nord-est nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ligné : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants TPE/PME du nord-est nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Ligné : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants TPE/PME du nord-est nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Ligné : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants PME/TPE du nord-est nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Ligné : sessions dans votre exploitation, bureau, commerce ou en visio. Dirigeants PME/TPE du nord-est nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const LIGNE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Ligné  ?",
-      a: "L'Audit sur place, d'une durée de 4 heures avec diagnostic complet et ROI chiffré, est proposé dès {{price:audit-flash|flat}}. Tarifs publics et transparents adaptés aux TPE et PME du nord-est nantais.",
+      a: "L'Audit sur place, d'une durée de 4 heures avec diagnostic complet et ROI chiffré, est proposé dès {{price:audit-flash|flat}}. Tarifs publics et transparents adaptés aux PME et TPE du nord-est nantais.",
     },
     {
       q: "Comment se déroule une mission à Ligné ?",

@@ -42,8 +42,8 @@ export const MIONS_COPY: VilleCopy = {
       en: "Implémentation IA à Mions : optimisation supply chain, agents conversationnels B2B, automatisation workflow tertiaire, classification documents. Métropole Lyon SE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mions : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants TPE/PME mionnais.",
-      en: "Coaching 1-to-1 à Mions : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants TPE/PME mionnais.",
+      fr: "Coaching 1-to-1 à Mions : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants PME/TPE mionnais.",
+      en: "Coaching 1-to-1 à Mions : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, professions libérales, artisans, gérants PME/TPE mionnais.",
     },
   },
   faqGeolocalisee: [

@@ -56,7 +56,7 @@ export const LE_PLESSIS_BOUCHARD_COPY: VilleCopy = {
       a: "L'audit sur place IA au Plessis-Bouchard démarre à {{price:audit-flash|flat}}. Ce diagnostic couvre l'analyse de vos processus métier, l'identification des cas d'usage IA prioritaires et un plan d'action chiffré avec ROI estimé.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME au Plessis-Bouchard ?",
+      q: "Accompagnez-vous les PME et TPE au Plessis-Bouchard ?",
       a: "Oui, nous accompagnons les TPE artisanales et les PME de services du Plessis-Bouchard sur des cas IA pratiques : automatisation devis et facturation, agents IA prise de rendez-vous, gestion planning, comptabilité assistée. Audit sur place {{price:audit-flash|flat}} accessible.",
     },
     {

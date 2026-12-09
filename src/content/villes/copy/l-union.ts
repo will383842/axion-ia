@@ -42,8 +42,8 @@ export const L_UNION_COPY: VilleCopy = {
       en: "Implémentation IA à L'Union : automatisation gestion documentaire, agents conversationnels, classification courriers, reporting automatisé pour PME du nord-est Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Union : sessions dirigeants TPE et PME du nord-est toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à L'Union : sessions dirigeants TPE et PME du nord-est toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à L'Union : sessions dirigeants PME et TPE du nord-est toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à L'Union : sessions dirigeants PME et TPE du nord-est toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const L_UNION_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à L'Union ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à L'Union. Format flexible : locaux, visio ou coworking. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à L'Union. Format flexible : locaux, visio ou coworking. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

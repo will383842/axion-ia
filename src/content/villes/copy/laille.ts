@@ -9,9 +9,9 @@ export const LAILLE_COPY: VilleCopy = {
   pitchEn:
     "Laillé (35), commune résidentielle et rurale au sud de Rennes en Ille-et-Vilaine, s'appuie sur un tissu économique de TPE artisanales, commerces de proximité, exploitations agricoles, PME de services et professions libérales du bassin rennais. Axion-IA y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons PME et TPE du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons TPE et PME du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Laillé (35). Nous accompagnons PME et TPE du sud rennais : artisans, commerçants, exploitants agricoles, professions libérales, prestataires de services et PME adossées au dynamisme de Rennes Métropole. Audit sur place sur mesure.",
   ecosystemFr:
     "Laillé est une commune résidentielle et rurale du sud de Rennes Métropole (Ille-et-Vilaine), attractive pour les familles avec un cadre de vie verdoyant. L'économie locale associe TPE artisanales, exploitations agricoles (maraîchage, élevage), commerces de proximité et PME de services tirant parti de la proximité rennaise.",
   ecosystemEn:
@@ -42,8 +42,8 @@ export const LAILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Laillé : automatisation devis artisans, gestion parcellaire agricole, CRM augmenté commerçants, agents conversationnels PME, reporting intelligent professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Laillé : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, exploitants agricoles et commerçants du sud rennais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Laillé : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, exploitants agricoles et commerçants du sud rennais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Laillé : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, exploitants agricoles et commerçants du sud rennais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Laillé : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, exploitants agricoles et commerçants du sud rennais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LAILLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Laillé  ?",
-      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les TPE et PME de Laillé et du bassin sud-rennais. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
+      a: "L'audit sur place IA démarre à {{price:audit-flash|flat}} pour les PME et TPE de Laillé et du bassin sud-rennais. Formats supérieurs disponibles selon la taille et la complexité de votre activité. Devis transparent, sans engagement.",
     },
     {
       q: "Accompagnez-vous les exploitations agricoles et maraîchères ?",

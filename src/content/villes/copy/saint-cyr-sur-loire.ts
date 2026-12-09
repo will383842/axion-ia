@@ -42,8 +42,8 @@ export const SAINT_CYR_SUR_LOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Cyr-sur-Loire : automatisation CRM/ERP PME tertiaires, agents conversationnels commerces zones Atlantes/Petite Arche, gestion rendez-vous professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Cyr-sur-Loire : sessions dans vos locaux zone commerciale, cabinet ou en visio. PME tertiaires, commerçants, professions libérales, gérants TPE/PME de Tours Métropole nord.",
-      en: "Coaching 1-to-1 à Saint-Cyr-sur-Loire : sessions dans vos locaux zone commerciale, cabinet ou en visio. PME tertiaires, commerçants, professions libérales, gérants TPE/PME de Tours Métropole nord.",
+      fr: "Coaching 1-to-1 à Saint-Cyr-sur-Loire : sessions dans vos locaux zone commerciale, cabinet ou en visio. PME tertiaires, commerçants, professions libérales, gérants PME/TPE de Tours Métropole nord.",
+      en: "Coaching 1-to-1 à Saint-Cyr-sur-Loire : sessions dans vos locaux zone commerciale, cabinet ou en visio. PME tertiaires, commerçants, professions libérales, gérants PME/TPE de Tours Métropole nord.",
     },
   },
   faqGeolocalisee: [

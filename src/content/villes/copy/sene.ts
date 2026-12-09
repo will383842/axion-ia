@@ -10,9 +10,9 @@ export const SENE_COPY: VilleCopy = {
     "Séné (56), commune littorale aux portes du Golfe du Morbihan et de sa réserve naturelle, fait partie de l'agglomération de Vannes. TPE maritimes, PME de services, artisans, commerces de proximité, professions libérales et acteurs de l'écotourisme composent son tissu économique. Axion-IA collabore avec toutes les structures locales de l'agglomération vannetaise.",
   seoHook: "écotourisme, maritime & services",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Séné (56). Nous accompagnons tous types d'activités : TPE maritimes, PME de services, artisans, commerçants, professions libérales et acteurs de l'écotourisme du Golfe du Morbihan. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Séné est une commune littorale de l'agglomération de Vannes, porte d'entrée de la réserve naturelle du Golfe du Morbihan. L'économie locale s'appuie sur les activités maritimes (ostréiculture, pêche, nautisme), l'écotourisme, les services aux entreprises du bassin vannetais, l'artisanat et les professions libérales. La proximité immédiate de Vannes offre un accès aux services urbains.",
   ecosystemEn:
@@ -38,12 +38,12 @@ export const SENE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Séné : formations pratiques pour équipes maritimes, acteurs touristiques, PME de services et artisans de l'agglomération vannetaise. Vos collaborateurs repartent autonomes sur les outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Séné : traçabilité production ostréicole, agents conversationnels accueil tourisme, automatisation devis artisans, gestion planning saisonnier. Adapté au tissu TPE/PME Golfe du Morbihan.",
-      en: "Implémentation IA à Séné : traçabilité production ostréicole, agents conversationnels accueil tourisme, automatisation devis artisans, gestion planning saisonnier. Adapté au tissu TPE/PME Golfe du Morbihan.",
+      fr: "Implémentation IA à Séné : traçabilité production ostréicole, agents conversationnels accueil tourisme, automatisation devis artisans, gestion planning saisonnier. Adapté au tissu PME/TPE Golfe du Morbihan.",
+      en: "Implémentation IA à Séné : traçabilité production ostréicole, agents conversationnels accueil tourisme, automatisation devis artisans, gestion planning saisonnier. Adapté au tissu PME/TPE Golfe du Morbihan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Séné : sessions individuelles pour dirigeants TPE/PME, ostréiculteurs, artisans et professionnels du tourisme du Golfe du Morbihan souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Séné : sessions individuelles pour dirigeants TPE/PME, ostréiculteurs, artisans et professionnels du tourisme du Golfe du Morbihan souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Séné : sessions individuelles pour dirigeants PME/TPE, ostréiculteurs, artisans et professionnels du tourisme du Golfe du Morbihan souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Séné : sessions individuelles pour dirigeants PME/TPE, ostréiculteurs, artisans et professionnels du tourisme du Golfe du Morbihan souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SENE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Séné  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux PME et TPE sénéennes, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme à Séné ?",
@@ -65,7 +65,7 @@ export const SENE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Séné ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nos consultants interviennent sur site à Séné ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const COMMERCY_COPY: VilleCopy = {
   pitchFr:
-    "Commercy (55), ville des bords de Meuse mondialement connue pour ses madeleines et son château Stanislas, conjugue patrimoine ducal, savoir-faire pâtissier et tissu industriel local. Tissu de TPE/PME agroalimentaire, commerce, artisanat, tourisme patrimonial et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Commercy (55), ville des bords de Meuse mondialement connue pour ses madeleines et son château Stanislas, conjugue patrimoine ducal, savoir-faire pâtissier et tissu industriel local. Tissu de PME/TPE agroalimentaire, commerce, artisanat, tourisme patrimonial et services. Axion-IA répond aux besoins de toutes les entreprises.",
   pitchEn:
-    "Commercy (55), ville des bords de Meuse mondialement connue pour ses madeleines et son château Stanislas, conjugue patrimoine ducal, savoir-faire pâtissier et tissu industriel local. Tissu de TPE/PME agroalimentaire, commerce, artisanat, tourisme patrimonial et services. Axion-IA répond aux besoins de toutes les entreprises.",
+    "Commercy (55), ville des bords de Meuse mondialement connue pour ses madeleines et son château Stanislas, conjugue patrimoine ducal, savoir-faire pâtissier et tissu industriel local. Tissu de PME/TPE agroalimentaire, commerce, artisanat, tourisme patrimonial et services. Axion-IA répond aux besoins de toutes les entreprises.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commercy (55). Nous accompagnons TPE et PME : pâtissiers et artisans agroalimentaires, commerçants, restaurateurs, artisans et prestataires de services de la Meuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commercy (55). Nous accompagnons PME et TPE : pâtissiers et artisans agroalimentaires, commerçants, restaurateurs, artisans et prestataires de services de la Meuse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commercy (55). Nous accompagnons TPE et PME : pâtissiers et artisans agroalimentaires, commerçants, restaurateurs, artisans et prestataires de services de la Meuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Commercy (55). Nous accompagnons PME et TPE : pâtissiers et artisans agroalimentaires, commerçants, restaurateurs, artisans et prestataires de services de la Meuse. Audit sur place sur mesure.",
   seoHook: "vallée meuse",
   ecosystemFr:
     "Commercy est située sur les bords de la Meuse, au cœur du sud meusien. La ville est mondialement connue pour ses madeleines (savoir-faire artisanal protégé) et son château Stanislas, ancienne résidence du duc de Lorraine. L'économie locale repose sur l'agroalimentaire artisanal (pâtisserie), le commerce de proximité, l'artisanat BTP, le tourisme patrimonial et les services. Proximité de Toul (40 min) et Nancy (50 min).",
@@ -38,12 +38,12 @@ export const COMMERCY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Commercy : formats adaptés à la pâtisserie artisanale, au commerce, au restaurant ou à la TPE artisanale. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Commercy : automatisation e-commerce madeleines et produits artisanaux, gestion stocks et expéditions, CRM touristique patrimonial, agents conversationnels accueil clients pour TPE/PME meusiennes.",
-      en: "Implémentation IA à Commercy : automatisation e-commerce madeleines et produits artisanaux, gestion stocks et expéditions, CRM touristique patrimonial, agents conversationnels accueil clients pour TPE/PME meusiennes.",
+      fr: "Implémentation IA à Commercy : automatisation e-commerce madeleines et produits artisanaux, gestion stocks et expéditions, CRM touristique patrimonial, agents conversationnels accueil clients pour PME/TPE meusiennes.",
+      en: "Implémentation IA à Commercy : automatisation e-commerce madeleines et produits artisanaux, gestion stocks et expéditions, CRM touristique patrimonial, agents conversationnels accueil clients pour PME/TPE meusiennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Commercy : sessions dans votre atelier, boutique, restaurant ou en visio. Dirigeants TPE/PME et artisans de la Meuse souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Commercy : sessions dans votre atelier, boutique, restaurant ou en visio. Dirigeants TPE/PME et artisans de la Meuse souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Commercy : sessions dans votre atelier, boutique, restaurant ou en visio. Dirigeants PME/TPE et artisans de la Meuse souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Commercy : sessions dans votre atelier, boutique, restaurant ou en visio. Dirigeants PME/TPE et artisans de la Meuse souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const COMMERCY_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Commercy  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Commercy et de la Meuse, il identifie les cas d'usage IA à fort ROI pour votre atelier, commerce ou activité de services.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de Commercy et de la Meuse, il identifie les cas d'usage IA à fort ROI pour votre atelier, commerce ou activité de services.",
     },
     {
       q: "Accompagnez-vous les pâtissiers et artisans agroalimentaires de Commercy ?",

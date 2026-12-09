@@ -42,8 +42,8 @@ export const DONGES_COPY: VilleCopy = {
       en: "Implémentation IA à Donges : automatisation maintenance prédictive, gestion qualité industrielle, agents conversationnels B2B, traçabilité et planification production PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Donges : sessions dans vos locaux (bureau, atelier, site) ou en visio. Dirigeants TPE/PME industrielles de l'estuaire souhaitant intégrer l'IA dans leur activité.",
-      en: "Coaching 1-to-1 à Donges : sessions dans vos locaux (bureau, atelier, site) ou en visio. Dirigeants TPE/PME industrielles de l'estuaire souhaitant intégrer l'IA dans leur activité.",
+      fr: "Coaching 1-to-1 à Donges : sessions dans vos locaux (bureau, atelier, site) ou en visio. Dirigeants PME/TPE industrielles de l'estuaire souhaitant intégrer l'IA dans leur activité.",
+      en: "Coaching 1-to-1 à Donges : sessions dans vos locaux (bureau, atelier, site) ou en visio. Dirigeants PME/TPE industrielles de l'estuaire souhaitant intégrer l'IA dans leur activité.",
     },
   },
   faqGeolocalisee: [

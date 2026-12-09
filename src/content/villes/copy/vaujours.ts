@@ -42,8 +42,8 @@ export const VAUJOURS_COPY: VilleCopy = {
       en: "Implémentation IA à Vaujours : automatisation devis BTP, agents conversationnels, gestion planning artisans, classification documents comptables. Tous secteurs est Seine-Saint-Denis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vaujours : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants de l'est Seine-Saint-Denis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Vaujours : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants de l'est Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Vaujours : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants de l'est Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Vaujours : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants de l'est Seine-Saint-Denis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

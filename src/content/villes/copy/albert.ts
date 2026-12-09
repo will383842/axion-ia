@@ -42,8 +42,8 @@ export const ALBERT_COPY: VilleCopy = {
       en: "Implementation IA a Albert : automatisation chaines industrielles, IA predictive qualite aeronautique, agents conversationnels tourisme, CRM augmentes pour PME de la Somme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Albert : sessions individuelles pour dirigeants industriels, sous-traitants aeronautiques, gerants TPE/PME et acteurs du tourisme memoriel de la Somme.",
-      en: "Coaching 1-to-1 a Albert : sessions individuelles pour dirigeants industriels, sous-traitants aeronautiques, gerants TPE/PME et acteurs du tourisme memoriel de la Somme.",
+      fr: "Coaching 1-to-1 a Albert : sessions individuelles pour dirigeants industriels, sous-traitants aeronautiques, gerants PME/TPE et acteurs du tourisme memoriel de la Somme.",
+      en: "Coaching 1-to-1 a Albert : sessions individuelles pour dirigeants industriels, sous-traitants aeronautiques, gerants PME/TPE et acteurs du tourisme memoriel de la Somme.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const ALBERT_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Albert ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les sous-traitants aeronautiques d'Albert ?",

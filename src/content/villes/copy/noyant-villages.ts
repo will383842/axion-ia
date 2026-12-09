@@ -42,8 +42,8 @@ export const NOYANT_VILLAGES_COPY: VilleCopy = {
       en: "Implémentation IA à Noyant-Villages : traçabilité troupeau, optimisation assolement, agents conversationnels tourisme patrimonial, automatisation devis artisans et gestion stocks.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Noyant-Villages : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME agricoles, artisans, commerçants, hébergeurs.",
-      en: "Coaching 1-to-1 à Noyant-Villages : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME agricoles, artisans, commerçants, hébergeurs.",
+      fr: "Coaching 1-to-1 à Noyant-Villages : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE agricoles, artisans, commerçants, hébergeurs.",
+      en: "Coaching 1-to-1 à Noyant-Villages : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE agricoles, artisans, commerçants, hébergeurs.",
     },
   },
   faqGeolocalisee: [

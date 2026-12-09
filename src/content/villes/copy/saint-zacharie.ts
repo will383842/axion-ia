@@ -38,12 +38,12 @@ export const SAINT_ZACHARIE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Zacharie : ateliers pour artisans, BTP, commerçants, restaurateurs et agriculteurs. Outils IA configurés métier réel local.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Zacharie : automatisation devis BTP, gestion chantiers, agents conversationnels commerçants, marketing IA local, automatisation administrative TPE/PME. RGPD strict.",
-      en: "Implémentation IA à Saint-Zacharie : automatisation devis BTP, gestion chantiers, agents conversationnels commerçants, marketing IA local, automatisation administrative TPE/PME. RGPD strict.",
+      fr: "Implémentation IA à Saint-Zacharie : automatisation devis BTP, gestion chantiers, agents conversationnels commerçants, marketing IA local, automatisation administrative PME/TPE. RGPD strict.",
+      en: "Implémentation IA à Saint-Zacharie : automatisation devis BTP, gestion chantiers, agents conversationnels commerçants, marketing IA local, automatisation administrative PME/TPE. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Zacharie : sessions pour artisans, BTP, commerçants et dirigeants TPE/PME de la vallée de l'Huveaune souhaitant maîtriser l'IA dans leur quotidien.",
-      en: "Coaching 1-to-1 à Saint-Zacharie : sessions pour artisans, BTP, commerçants et dirigeants TPE/PME de la vallée de l'Huveaune souhaitant maîtriser l'IA dans leur quotidien.",
+      fr: "Coaching 1-to-1 à Saint-Zacharie : sessions pour artisans, BTP, commerçants et dirigeants PME/TPE de la vallée de l'Huveaune souhaitant maîtriser l'IA dans leur quotidien.",
+      en: "Coaching 1-to-1 à Saint-Zacharie : sessions pour artisans, BTP, commerçants et dirigeants PME/TPE de la vallée de l'Huveaune souhaitant maîtriser l'IA dans leur quotidien.",
     },
   },
   faqGeolocalisee: [

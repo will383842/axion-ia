@@ -42,8 +42,8 @@ export const BRIGNAIS_COPY: VilleCopy = {
       en: "Implémentation IA à Brignais : agents conversationnels patient/client, automatisation workflow tertiaire, classification dossiers, CRM augmentés. SO lyonnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Brignais : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME brignairots.",
-      en: "Coaching 1-to-1 à Brignais : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants TPE/PME brignairots.",
+      fr: "Coaching 1-to-1 à Brignais : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE brignairots.",
+      en: "Coaching 1-to-1 à Brignais : sessions dans votre cabinet, bureau, commerce ou en visio. Médecins, avocats, dirigeants tertiaires, artisans, gérants PME/TPE brignairots.",
     },
   },
   faqGeolocalisee: [

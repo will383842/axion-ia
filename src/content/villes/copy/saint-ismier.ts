@@ -42,8 +42,8 @@ export const SAINT_ISMIER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Ismier : agents conversationnels patient/client, automatisation devis BTP haut de gamme, classification dossiers, CRM augmentés. Adapté tissu résidentiel premium.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Ismier : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans haut de gamme, gérants TPE/PME saint-ismiéroises souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Ismier : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans haut de gamme, gérants TPE/PME saint-ismiéroises souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Ismier : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans haut de gamme, gérants PME/TPE saint-ismiéroises souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Ismier : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans haut de gamme, gérants PME/TPE saint-ismiéroises souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

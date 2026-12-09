@@ -42,8 +42,8 @@ export const SAINTE_SOULLE_COPY: VilleCopy = {
       en: "Implémentation IA à Sainte-Soulle : automatisation traçabilité agricole, prédiction rendements, gestion stocks, agents conversationnels gestion administrative PME, optimisation planification.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sainte-Soulle : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME, exploitants agricoles, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Sainte-Soulle : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME, exploitants agricoles, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Sainte-Soulle : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE, exploitants agricoles, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Sainte-Soulle : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE, exploitants agricoles, artisans et commerçants de l'agglomération rochelaise souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

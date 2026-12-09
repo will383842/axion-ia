@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Vandœuvre-lès-Nancy, grande banlieue sud de Nancy en Meurthe-et-Moselle. Sur ce pôle santé et recherche structuré par le CHU de Brabois, le Technopôle Nancy-Brabois et l'Université de Lorraine, nous aidons cabinets médicaux, laboratoires, start-up, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : prise de rendez-vous, comptes rendus, devis, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Vandœuvre-lès-Nancy, grande banlieue sud de Nancy en Meurthe-et-Moselle. Sur ce pôle santé et recherche structuré par le CHU de Brabois, le Technopôle Nancy-Brabois et l'Université de Lorraine, nous aidons cabinets médicaux, laboratoires, start-up, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : prise de rendez-vous, comptes rendus, devis, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Vandœuvre-lès-Nancy, grande banlieue sud de Nancy en Meurthe-et-Moselle. Sur ce pôle santé et recherche structuré par le CHU de Brabois, le Technopôle Nancy-Brabois et l'Université de Lorraine, nous aidons cabinets médicaux, laboratoires, start-up, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : prise de rendez-vous, comptes rendus, devis, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Vandœuvre-lès-Nancy, grande banlieue sud de Nancy en Meurthe-et-Moselle. Sur ce pôle santé et recherche structuré par le CHU de Brabois, le Technopôle Nancy-Brabois et l'Université de Lorraine, nous aidons cabinets médicaux, laboratoires, start-up, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : prise de rendez-vous, comptes rendus, devis, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vandœuvre-lès-Nancy, en Meurthe-et-Moselle, dans la métropole du Grand Nancy. Autour du CHU de Brabois, du Technopôle Nancy-Brabois et de l'Université de Lorraine, où santé et recherche dominent, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : prise de rendez-vous, comptes rendus, suivi administratif, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
       en: "Audit IA à Vandœuvre-lès-Nancy : une journée pour cartographier les tâches répétitives d'un cabinet de santé, d'un laboratoire ou d'une start-up du Technopôle — prise de rendez-vous, comptes rendus, reporting — et prioriser ce qui mérite d'être automatisé.",
     },
     interventions: {
-      fr: "Interventions à Vandœuvre-lès-Nancy : nous traitons un irritant précis d'une TPE ou PME locale — gestion des rendez-vous, relances, mise en forme de comptes rendus — avec une automatisation sobre, livrée vite et tenable.",
-      en: "Interventions à Vandœuvre-lès-Nancy : nous traitons un irritant précis d'une TPE ou PME locale — gestion des rendez-vous, relances, mise en forme de comptes rendus — avec une automatisation sobre, livrée vite et tenable.",
+      fr: "Interventions à Vandœuvre-lès-Nancy : nous traitons un irritant précis d'une PME ou TPE locale — gestion des rendez-vous, relances, mise en forme de comptes rendus — avec une automatisation sobre, livrée vite et tenable.",
+      en: "Interventions à Vandœuvre-lès-Nancy : nous traitons un irritant précis d'une PME ou TPE locale — gestion des rendez-vous, relances, mise en forme de comptes rendus — avec une automatisation sobre, livrée vite et tenable.",
     },
     implementation: {
       fr: "Implémentation à Vandœuvre-lès-Nancy : nous connectons l'IA aux logiciels métiers déjà utilisés par les acteurs de la santé et de la recherche — agendas, dossiers, outils de laboratoire — pour un déploiement documenté et sans dépendance imposée.",
       en: "Implémentation à Vandœuvre-lès-Nancy : nous connectons l'IA aux logiciels métiers déjà utilisés par les acteurs de la santé et de la recherche — agendas, dossiers, outils de laboratoire — pour un déploiement documenté et sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Vandœuvre-lès-Nancy : un dirigeant ou praticien de TPE ou PME, un expert IA senior, pour clarifier les usages utiles de l'IA dans la santé et la recherche et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Vandœuvre-lès-Nancy : un dirigeant ou praticien de TPE ou PME, un expert IA senior, pour clarifier les usages utiles de l'IA dans la santé et la recherche et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Vandœuvre-lès-Nancy : un dirigeant ou praticien de PME ou TPE, un expert IA senior, pour clarifier les usages utiles de l'IA dans la santé et la recherche et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Vandœuvre-lès-Nancy : un dirigeant ou praticien de PME ou TPE, un expert IA senior, pour clarifier les usages utiles de l'IA dans la santé et la recherche et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Vandœuvre-lès-Nancy : pour les cabinets, laboratoires et start-up du Technopôle, nous bâtissons des sites dopés à l'IA — prise de rendez-vous, qualification de contacts, contenus assistés — pensés pour servir une patientèle ou une clientèle exigeante.",
@@ -84,7 +84,7 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement, formation de votre équipe à l'administration du site ou de la plateforme, remise de la documentation. Vous gardez la main : code, accès et hébergement vous appartiennent, transférables à tout prestataire du Grand Nancy ou repris en interne.",
+              "Déploiement, formation de votre équipe à l'administration du site ou de la plateforme, remise de la documentation. Vous gardez la main : code.",
           },
         ],
         pricing: [
@@ -130,13 +130,9 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
             q: "Sous quel délai puis-je avoir un devis à Vandœuvre-lès-Nancy ?",
             a: "À partir de 24 à 48 h selon la complexité. Après un premier échange sur votre projet — site vitrine de commerce, plateforme SaaS du Technopôle ou portail santé de Brabois — nous vous transmettons une proposition chiffrée et un périmètre clair, sans engagement de poursuivre avec nous.",
           },
-          {
-            q: "Le site ou la plateforme reste-t-il ma propriété ?",
-            a: "Oui, intégralement. Code, accès, contenus et hébergement vous appartiennent. Vous pouvez confier la maintenance à un autre prestataire du Grand Nancy ou la reprendre en interne — aucune dépendance Axion-IA, aucun verrou éditeur. L'hébergement est en UE et conforme RGPD.",
-          },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre écrit avant toute signature. Hébergement dans l'Union européenne et conformité RGPD par défaut, avec vigilance renforcée sur les données de santé pour les acteurs de Brabois. Le site ou la plateforme — code, contenus, accès — reste votre propriété, transférable à tout prestataire du Grand Nancy ou repris en interne, sans lock-in éditeur. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA (chatbot RAG, recherche sémantique, génération assistée) sous un seul interlocuteur senior.",
+          "Devis selon la complexité, périmètre écrit avant toute signature. Hébergement dans l'Union européenne et conformité RGPD par défaut, avec vigilance renforcée sur les données de santé pour les acteurs de Brabois. Le site ou la plateforme — code, contenus, accès — reste votre propriété, sans lock-in éditeur. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et les briques IA (chatbot RAG, recherche sémantique, génération assistée) sous un seul interlocuteur senior.",
       },
       en: {
         hero: "Vandœuvre-lès-Nancy brings together two worlds in a single Grand Nancy commune: the Nancy-Brabois Technopole — 576 hectares, nearly 300 companies, ~16,000 jobs, 7,000 students, of which 55% in IT/electronics/telecoms and 20% in health-biotech around the Brabois Hospitals (Nancy University Hospital), the Lorraine Cancer Institute and the University of Lorraine (ENSAIA, ENSEM, ENSG) — and a fabric of ~2,150 SMEs and micro-businesses in retail and services, including the Urban Enterprise Zone of the Nations district and the Vélodrome and Roberval activity zones. Axion-IA designs AI-augmented websites and SaaS platforms for these players, on site in Vandœuvre, hosted in the EU.",
@@ -222,7 +218,7 @@ export const VAND_UVRE_LES_NANCY_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, written scope before any signature. EU hosting and GDPR compliance by default, with heightened care on health data for Brabois players. The site or platform — code, content, access — remains your property, transferable to any Grand Nancy provider or taken in-house, with no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and AI blocks (RAG chatbot, semantic search, assisted generation) under a single senior point of contact.",
+          "Quote based on complexity, written scope before any signature. EU hosting and GDPR compliance by default, with heightened care on health data for Brabois players. The site or platform — code, content, access — remains your property, transferable to any Grand Nancy provider or taken in-house, with no vendor lock-in. We cover UX/UI, mobile, multi-CMS e-commerce and AI blocks (RAG chatbot, semantic search, assisted generation) under a single senior point of contact.",
       },
     },
   },

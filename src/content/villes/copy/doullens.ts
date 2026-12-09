@@ -42,8 +42,8 @@ export const DOULLENS_COPY: VilleCopy = {
       en: "Implémentation IA à Doullens : optimisation rendements agricoles, automatisation gestion stocks PME, agents conversationnels commerces centre-ville, outils IA gestion cabinet médical et planning soins.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Doullens : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans BTP, commerçants, gérants TPE/PME et professionnels de santé du Doullennais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Doullens : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans BTP, commerçants, gérants TPE/PME et professionnels de santé du Doullennais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Doullens : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans BTP, commerçants, gérants PME/TPE et professionnels de santé du Doullennais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Doullens : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans BTP, commerçants, gérants PME/TPE et professionnels de santé du Doullennais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

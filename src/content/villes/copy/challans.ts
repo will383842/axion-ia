@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const CHALLANS_COPY: VilleCopy = {
   pitchFr:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses PME et TPE : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   pitchEn:
-    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses TPE et PME : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
+    "Challans (85), capitale du Marais nord-vendéen, est réputée pour son canard de Challans, son agroalimentaire avicole et son marché traditionnel animé. Porte d'entrée du littoral vendéen, la ville rassemble de nombreuses PME et TPE : volaille et agroalimentaire, commerce, artisanat, BTP et tourisme. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces TPE puis les PME challandaises, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des PME et TPE : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des TPE et PME : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Challans (85) auprès des PME et TPE : filière volaille et canard de Challans, agroalimentaire, commerce, artisanat, BTP et tourisme du littoral vendéen. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "volaille & agroalimentaire vendéen",
   ecosystemFr:
-    "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de TPE et PME, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
+    "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de PME et TPE, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
   ecosystemEn:
-    "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de TPE et PME, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
+    "Challans, au cœur du Marais nord-vendéen, doit sa renommée à la filière avicole et au canard de Challans, soutenue par un agroalimentaire dynamique et un marché traditionnel emblématique. Porte d'entrée du littoral (Saint-Jean-de-Monts, Noirmoutier), la ville accueille un commerce de détail vivant, de l'artisanat, du BTP, de la logistique et un tourisme saisonnier fort. Ce tissu de PME et TPE, à la fois rural, agroalimentaire et tourné vers la côte, constitue un terrain concret pour une IA appliquée à la production, à la vente et à la gestion saisonnière.",
   distancesFr:
     "Challans est à 40 min de Nantes par la D937 et à 20 min du littoral (Saint-Jean-de-Monts). La gare de Nantes est à environ 1 h, l'aéroport Nantes-Atlantique à 50 min.",
   distancesEn:
@@ -38,12 +38,12 @@ export const CHALLANS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Challans : ateliers pratiques pour exploitations avicoles, ateliers agroalimentaires, commerces et BTP, afin de rendre vos équipes autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Challans : traçabilité de la filière volaille, prévision de la demande, automatisation des devis et stocks, e-boutique terroir et CRM augmenté pour TPE et PME.",
-      en: "Implémentation IA à Challans : traçabilité de la filière volaille, prévision de la demande, automatisation des devis et stocks, e-boutique terroir et CRM augmenté pour TPE et PME.",
+      fr: "Implémentation IA à Challans : traçabilité de la filière volaille, prévision de la demande, automatisation des devis et stocks, e-boutique terroir et CRM augmenté pour PME et TPE.",
+      en: "Implémentation IA à Challans : traçabilité de la filière volaille, prévision de la demande, automatisation des devis et stocks, e-boutique terroir et CRM augmenté pour PME et TPE.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Challans : sessions sur site ou en visio pour dirigeants de TPE et PME avicoles, agroalimentaires, commerciales et touristiques, ciblées sur vos priorités.",
-      en: "Accompagnement un-à-un à Challans : sessions sur site ou en visio pour dirigeants de TPE et PME avicoles, agroalimentaires, commerciales et touristiques, ciblées sur vos priorités.",
+      fr: "Accompagnement un-à-un à Challans : sessions sur site ou en visio pour dirigeants de PME et TPE avicoles, agroalimentaires, commerciales et touristiques, ciblées sur vos priorités.",
+      en: "Accompagnement un-à-un à Challans : sessions sur site ou en visio pour dirigeants de PME et TPE avicoles, agroalimentaires, commerciales et touristiques, ciblées sur vos priorités.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Challans : e-boutique terroir, plateforme de réservation ou vitrine avec IA intégrée (vente, recommandation, réservation) pour producteurs, commerces et hébergeurs.",
@@ -53,18 +53,18 @@ export const CHALLANS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
+        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
         whyHere: [
           "Filière canard de Challans et agroalimentaire avicole, portés par l'appellation Label Rouge et des transformateurs reconnus du nord-vendéen : éleveurs, abatteurs et conserveurs ont besoin de traçabilité fine et de vente directe. On construit des e-boutiques terroir et des portails B2B avec recommandation, étiquetage et suivi de lots automatisés, branchés sur vos outils existants, sans refonte du SI.",
           "Commerce de centre-ville rythmé par le marché traditionnel hebdomadaire et l'affluence du festival Autrefois Challans : pour les boutiques, primeurs, conserveurs et artisans, on greffe une vitrine e-commerce click-and-collect multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et un chatbot RAG qui répond stocks, horaires de marché et disponibilités produits, le tout pensé mobile-first.",
           "Tourisme saisonnier vers le littoral nord-vendéen (Saint-Jean-de-Monts, Noirmoutier, Saint-Gilles-Croix-de-Vie) : hébergeurs, campings, loueurs de vélos et restaurateurs gagnent à un moteur de réservation directe sans commission et des agents conversationnels multilingues calibrés sur le pic estival de juillet-août et les ponts de printemps.",
-          "Tissu dense de TPE/PME du BTP, de l'artisanat et de la logistique installées dans les parcs d'activités de la périphérie challandaise : on automatise devis, plannings de chantier et suivis de tournées via une brique IA et des agents greffés sur le site ou l'ERP déjà en place, avec recherche sémantique sur vos documents métier.",
+          "Tissu dense de PME/TPE du BTP, de l'artisanat et de la logistique installées dans les parcs d'activités de la périphérie challandaise : on automatise devis, plannings de chantier et suivis de tournées via une brique IA et des agents greffés sur le site ou l'ERP déjà en place, avec recherche sémantique sur vos documents métier.",
         ],
         methodology: [
           {
             step: "Cadrage à Challans",
             detail:
-              "Atelier sur site — centre-ville près du marché, parcs d'activités de la périphérie, exploitation avicole ou atelier de transformation : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité touristique du littoral. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville près du marché, parcs d'activités de la périphérie, exploitation avicole ou atelier de transformation : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité touristique du littoral. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const CHALLANS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert documenté, transférable à tout prestataire des Pays de la Loire ou repris en interne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -128,29 +128,29 @@ export const CHALLANS_COPY: VilleCopy = {
           },
           {
             q: "Comment l'IA aide-t-elle les artisans, le BTP et la logistique challandais ?",
-            a: "Pour les TPE/PME des parcs d'activités de Challans, on greffe une brique IA sur le site ou l'ERP existant : génération et suivi de devis, plannings de chantier, optimisation de tournées et recherche sémantique sur vos documents métier (devis, fiches techniques, normes). Pas de refonte coûteuse, déploiement par étapes maîtrisées.",
+            a: "Pour les PME/TPE des parcs d'activités de Challans, on greffe une brique IA sur le site ou l'ERP existant : génération et suivi de devis, plannings de chantier, optimisation de tournées et recherche sémantique sur vos documents métier (devis, fiches techniques, normes). Pas de refonte coûteuse, déploiement par étapes maîtrisées.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données clients, de réservation et de traçabilité. Après le cadrage sur site à Challans, on remet un devis ferme en forfait fixe — à partir de 24-48 h pour un projet simple, sans régie ni dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données clients, de réservation et de traçabilité. Après le cadrage sur site à Challans, on remet un devis ferme en forfait fixe, sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur le littoral ou en période de fêtes pour la volaille de Challans. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Pays de la Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur le littoral ou en période de fêtes pour la volaille de Challans. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
+        hero: "Axion-IA conçoit et augmente à Challans des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce terroir multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale du Marais nord-vendéen, où la filière avicole et le canard de Challans Label Rouge côtoient un agroalimentaire dynamique, un commerce de centre-ville rythmé par le marché traditionnel et le festival Autrefois Challans, et un tourisme littoral saisonnier vers Saint-Jean-de-Monts, Saint-Gilles-Croix-de-Vie et Noirmoutier. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Challans, itérations à distance, à 40 minutes de Nantes par la D937.",
         whyHere: [
           "Filière canard de Challans et agroalimentaire avicole, portés par l'appellation Label Rouge et des transformateurs reconnus du nord-vendéen : éleveurs, abatteurs et conserveurs ont besoin de traçabilité fine et de vente directe. On construit des e-boutiques terroir et des portails B2B avec recommandation, étiquetage et suivi de lots automatisés, branchés sur vos outils existants, sans refonte du SI.",
           "Commerce de centre-ville rythmé par le marché traditionnel hebdomadaire et l'affluence du festival Autrefois Challans : pour les boutiques, primeurs, conserveurs et artisans, on greffe une vitrine e-commerce click-and-collect multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop) et un chatbot RAG qui répond stocks, horaires de marché et disponibilités produits, le tout pensé mobile-first.",
           "Tourisme saisonnier vers le littoral nord-vendéen (Saint-Jean-de-Monts, Noirmoutier, Saint-Gilles-Croix-de-Vie) : hébergeurs, campings, loueurs de vélos et restaurateurs gagnent à un moteur de réservation directe sans commission et des agents conversationnels multilingues calibrés sur le pic estival de juillet-août et les ponts de printemps.",
-          "Tissu dense de TPE/PME du BTP, de l'artisanat et de la logistique installées dans les parcs d'activités de la périphérie challandaise : on automatise devis, plannings de chantier et suivis de tournées via une brique IA et des agents greffés sur le site ou l'ERP déjà en place, avec recherche sémantique sur vos documents métier.",
+          "Tissu dense de PME/TPE du BTP, de l'artisanat et de la logistique installées dans les parcs d'activités de la périphérie challandaise : on automatise devis, plannings de chantier et suivis de tournées via une brique IA et des agents greffés sur le site ou l'ERP déjà en place, avec recherche sémantique sur vos documents métier.",
         ],
         methodology: [
           {
             step: "Cadrage à Challans",
             detail:
-              "Atelier sur site — centre-ville près du marché, parcs d'activités de la périphérie, exploitation avicole ou atelier de transformation : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité touristique du littoral. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville près du marché, parcs d'activités de la périphérie, exploitation avicole ou atelier de transformation : objectifs, parcours clients, audit de la stack, des contenus et de la saisonnalité touristique du littoral. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const CHALLANS_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Transfert documenté, transférable à tout prestataire des Pays de la Loire ou repris en interne.",
+              "Code source, bases de données et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -214,15 +214,15 @@ export const CHALLANS_COPY: VilleCopy = {
           },
           {
             q: "Comment l'IA aide-t-elle les artisans, le BTP et la logistique challandais ?",
-            a: "Pour les TPE/PME des parcs d'activités de Challans, on greffe une brique IA sur le site ou l'ERP existant : génération et suivi de devis, plannings de chantier, optimisation de tournées et recherche sémantique sur vos documents métier (devis, fiches techniques, normes). Pas de refonte coûteuse, déploiement par étapes maîtrisées.",
+            a: "Pour les PME/TPE des parcs d'activités de Challans, on greffe une brique IA sur le site ou l'ERP existant : génération et suivi de devis, plannings de chantier, optimisation de tournées et recherche sémantique sur vos documents métier (devis, fiches techniques, normes). Pas de refonte coûteuse, déploiement par étapes maîtrisées.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données clients, de réservation et de traçabilité. Après le cadrage sur site à Challans, on remet un devis ferme en forfait fixe — à partir de 24-48 h pour un projet simple, sans régie ni dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. Vous gardez la propriété complète de vos données clients, de réservation et de traçabilité. Après le cadrage sur site à Challans, on remet un devis ferme en forfait fixe, sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur le littoral ou en période de fêtes pour la volaille de Challans. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, transférable à tout prestataire des Pays de la Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison touristique sur le littoral ou en période de fêtes pour la volaille de Challans. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure, hébergement UE possible, conformes RGPD et AI Act.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const CHALLANS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Challans ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux TPE et PME challandaises : filière volaille, agroalimentaire, commerce, artisanat et tourisme.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux PME et TPE challandaises : filière volaille, agroalimentaire, commerce, artisanat et tourisme.",
     },
     {
       q: "Comment l'IA aide-t-elle la filière volaille de Challans ?",

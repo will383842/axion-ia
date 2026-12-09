@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const EVREUX_COPY: VilleCopy = {
   pitchFr:
-    "À Évreux, préfecture de l'Eure, Axion-IA accompagne les TPE et PME de la pharmacie, de l'agroalimentaire, de l'aéronautique et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
+    "À Évreux, préfecture de l'Eure, Axion-IA accompagne les PME et TPE de la pharmacie, de l'agroalimentaire, de l'aéronautique et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Évreux, préfecture de l'Eure, Axion-IA accompagne les TPE et PME de la pharmacie, de l'agroalimentaire, de l'aéronautique et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
+    "À Évreux, préfecture de l'Eure, Axion-IA accompagne les PME et TPE de la pharmacie, de l'agroalimentaire, de l'aéronautique et des services. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à fiabiliser leurs processus, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Évreux pour accompagner les TPE et PME locales. Préfecture de l'Eure, la ville s'appuie sur un pôle pharmaceutique et cosmétique reconnu, un solide tissu agroalimentaire et des activités aéronautiques. Auprès des sous-traitants, fournisseurs et prestataires de services qui gravitent autour, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Évreux pour accompagner les PME et TPE locales. Préfecture de l'Eure, la ville s'appuie sur un pôle pharmaceutique et cosmétique reconnu, un solide tissu agroalimentaire et des activités aéronautiques. Auprès des sous-traitants, fournisseurs et prestataires de services qui gravitent autour, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Évreux pour accompagner les TPE et PME locales. Préfecture de l'Eure, la ville s'appuie sur un pôle pharmaceutique et cosmétique reconnu, un solide tissu agroalimentaire et des activités aéronautiques. Auprès des sous-traitants, fournisseurs et prestataires de services qui gravitent autour, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Évreux pour accompagner les PME et TPE locales. Préfecture de l'Eure, la ville s'appuie sur un pôle pharmaceutique et cosmétique reconnu, un solide tissu agroalimentaire et des activités aéronautiques. Auprès des sous-traitants, fournisseurs et prestataires de services qui gravitent autour, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales.",
   seoHook: "pharma, agroalimentaire & aéro",
   ecosystemFr:
-    "Évreux, préfecture de l'Eure, dispose d'une économie industrielle diversifiée. Le territoire est reconnu pour son pôle pharmaceutique et cosmétique, soutenu par la présence de grands groupes du secteur dans la région, ainsi que pour son tissu agroalimentaire et ses activités aéronautiques, renforcées par la base aérienne locale. Autour de ces filières gravitent de nombreux sous-traitants, fournisseurs, artisans et sociétés de services. Ce dense réseau de TPE et PME, exigeant en qualité et en traçabilité, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses processus administratifs et industriels sans rupture.",
+    "Évreux, préfecture de l'Eure, dispose d'une économie industrielle diversifiée. Le territoire est reconnu pour son pôle pharmaceutique et cosmétique, soutenu par la présence de grands groupes du secteur dans la région, ainsi que pour son tissu agroalimentaire et ses activités aéronautiques, renforcées par la base aérienne locale. Autour de ces filières gravitent de nombreux sous-traitants, fournisseurs, artisans et sociétés de services. Ce dense réseau de PME et TPE, exigeant en qualité et en traçabilité, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses processus administratifs et industriels sans rupture.",
   ecosystemEn:
-    "Évreux, préfecture de l'Eure, dispose d'une économie industrielle diversifiée. Le territoire est reconnu pour son pôle pharmaceutique et cosmétique, soutenu par la présence de grands groupes du secteur dans la région, ainsi que pour son tissu agroalimentaire et ses activités aéronautiques, renforcées par la base aérienne locale. Autour de ces filières gravitent de nombreux sous-traitants, fournisseurs, artisans et sociétés de services. Ce dense réseau de TPE et PME, exigeant en qualité et en traçabilité, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses processus administratifs et industriels sans rupture.",
+    "Évreux, préfecture de l'Eure, dispose d'une économie industrielle diversifiée. Le territoire est reconnu pour son pôle pharmaceutique et cosmétique, soutenu par la présence de grands groupes du secteur dans la région, ainsi que pour son tissu agroalimentaire et ses activités aéronautiques, renforcées par la base aérienne locale. Autour de ces filières gravitent de nombreux sous-traitants, fournisseurs, artisans et sociétés de services. Ce dense réseau de PME et TPE, exigeant en qualité et en traçabilité, trouve dans Axion-IA un partenaire pragmatique pour automatiser ses processus administratifs et industriels sans rupture.",
   distancesFr:
     "Évreux est reliée à Paris en environ 1 heure par le train depuis la gare d'Évreux-Normandie, et en environ 1h15 par l'autoroute A13. Rouen, capitale régionale de Normandie, est accessible en une cinquantaine de minutes. L'aéroport Paris-Charles-de-Gaulle se situe à environ 1h30 de route. Cette position centrale entre Paris, Rouen et la vallée de la Seine facilite les déplacements de nos consultants vers les entreprises de l'Eure et leurs donneurs d'ordre.",
   distancesEn:
@@ -42,8 +42,8 @@ export const EVREUX_COPY: VilleCopy = {
       en: "L'implémentation à Évreux déploie des solutions IA durables pour les industriels et leurs sous-traitants, avec une attention forte à la traçabilité, à la confidentialité et à la conformité RGPD des données traitées.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Évreux forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la sous-traitance et des services locaux.",
-      en: "Nos sessions un-à-un à Évreux forment les dirigeants de TPE et PME à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la sous-traitance et des services locaux.",
+      fr: "Nos sessions un-à-un à Évreux forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la sous-traitance et des services locaux.",
+      en: "Nos sessions un-à-un à Évreux forment les dirigeants de PME et TPE à intégrer l'IA dans leur quotidien, avec des cas concrets issus de l'industrie, de la sous-traitance et des services locaux.",
     },
     sitesWeb: {
       fr: "Pour les entreprises d'Évreux, nous concevons des sites web et plateformes augmentés par l'IA : portails de commande pour les fournisseurs industriels, devis automatisés et assistants qualifiant les demandes B2B entrantes.",
@@ -132,11 +132,11 @@ export const EVREUX_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtient-on un devis ?",
-            a: "Un devis est établi à partir de 24 à 48 h selon la complexité, après un premier échange de cadrage. Le périmètre, les intégrations et les contraintes réglementaires éventuelles déterminent le détail de la proposition.",
+            a: "Un devis est établi selon la complexité, après un premier échange de cadrage. Le périmètre, les intégrations et les contraintes réglementaires éventuelles déterminent le détail de la proposition.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception et journalisation des traitements pour les contenus sensibles pharma et cosmétique. Code, modèles IA et contenus restent intégralement chez vous, repris en interne ou par tout intégrateur normand — aucun verrou éditeur. Pour les acteurs liés à la Base aérienne 105 et à la filière aéronautique, gestion des accès et des flux documentaires bilingues FR/DE possible. Devis établi à partir de 24 à 48 h selon la complexité.",
+          "Hébergement en Union européenne par défaut, conformité RGPD intégrée dès la conception et journalisation des traitements pour les contenus sensibles pharma et cosmétique. Code, modèles IA et contenus restent intégralement chez vous, aucun verrou éditeur. Pour les acteurs liés à la Base aérienne 105 et à la filière aéronautique, gestion des accès et des flux documentaires bilingues FR/DE possible. Devis établi selon la complexité.",
       },
       en: {
         hero: "Évreux, capital of the Eure, brings together three demanding worlds: regulated pharma and cosmetics (the GSK site producing inhaled medicines for asthma and COPD, ~1,100 staff; Delpharm, a dry-form medicines contract manufacturer; dual membership of Cosmetic Valley and Polepharma), industrial subcontracting on the Long Buisson business park (Compin, Schneider Electric, Sofrastock logistics), and the aeronautical defence cluster of Air Base 105, the Eure's leading employer with its Franco-German C-130J transport squadron. Axion-IA builds AI-augmented websites and SaaS platforms for these players — supplier portals, quote configurators, B2B qualification assistants — covering UX/UI, mobile, multi-CMS e-commerce and AI, with GDPR-compliant EU hosting.",
@@ -218,11 +218,11 @@ export const EVREUX_COPY: VilleCopy = {
           },
           {
             q: "How quickly can we get a quote?",
-            a: "A quote is issued from 24 to 48 hours depending on complexity, after an initial framing exchange. Scope, integrations and any regulatory constraints determine the detail of the proposal.",
+            a: "A quote is issued based on complexity, after an initial framing exchange. Scope, integrations and any regulatory constraints determine the detail of the proposal.",
           },
         ],
         guarantees:
-          "EU hosting by default, GDPR compliance built in from the design stage and processing logs for sensitive pharma and cosmetics content. Code, AI models and content remain entirely with you, reclaimable in-house or by any Normandy integrator — no vendor lock-in. For players linked to Air Base 105 and the aeronautics chain, access management and bilingual FR/DE document flows are available. Quote issued from 24 to 48 hours depending on complexity.",
+          "EU hosting by default, GDPR compliance built in from the design stage and processing logs for sensitive pharma and cosmetics content. Code, AI models and content remain entirely with you, reclaimable in-house or by any Normandy integrator — no vendor lock-in. For players linked to Air Base 105 and the aeronautics chain, access management and bilingual FR/DE document flows are available. Quote issued based on complexity.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const EVREUX_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Évreux ?",
-      a: "Nous accompagnons en priorité les TPE et PME : pharmacie, cosmétique, agroalimentaire, aéronautique, sous-traitance et services. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
+      a: "Nous accompagnons en priorité les PME et TPE : pharmacie, cosmétique, agroalimentaire, aéronautique, sous-traitance et services. Les ETI restent un cas marginal. Notre approche convient aux structures qui veulent un résultat concret et rapide.",
     },
     {
       q: "L'IA est-elle compatible avec les exigences qualité de l'industrie d'Évreux ?",

@@ -42,8 +42,8 @@ export const LES_AVENIERES_VEYRINS_THUELLIN_COPY: VilleCopy = {
       en: "Implémentation IA aux Avenières : prédiction maintenance industrielle, classification photos cultures/animaux, automatisation devis BTP, agents conversationnels. Tous secteurs Vals du Dauphiné.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Avenières : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME Vals du Dauphiné souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 aux Avenières : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME Vals du Dauphiné souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 aux Avenières : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE Vals du Dauphiné souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 aux Avenières : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE Vals du Dauphiné souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

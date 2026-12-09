@@ -9,9 +9,9 @@ export const AUTUN_COPY: VilleCopy = {
   pitchEn:
     "Autun (71), cité gallo-romaine et sous-préfecture de Saône-et-Loire aux portes du Morvan. Cathédrale Saint-Lazare, vestiges romains (temple de Janus, portes d'Arroux). Tissu TPE artisanat, PME tertiaires, tourisme patrimonial, services publics, commerce centre-bourg. Axion-IA accompagne entreprises et indépendants.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Autun (71). Nous accompagnons TPE et PME : artisans et commerçants centre-bourg, acteurs tourisme patrimonial (cathédrale Saint-Lazare, vestiges romains), PME tertiaires, services publics sous-préfecture, professionnels Morvan. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Autun (71). Nous accompagnons PME et TPE : artisans et commerçants centre-bourg, acteurs tourisme patrimonial (cathédrale Saint-Lazare, vestiges romains), PME tertiaires, services publics sous-préfecture, professionnels Morvan. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Autun (71). Nous accompagnons TPE et PME : artisans et commerçants centre-bourg, acteurs tourisme patrimonial (cathédrale Saint-Lazare, vestiges romains), PME tertiaires, services publics sous-préfecture, professionnels Morvan. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Autun (71). Nous accompagnons PME et TPE : artisans et commerçants centre-bourg, acteurs tourisme patrimonial (cathédrale Saint-Lazare, vestiges romains), PME tertiaires, services publics sous-préfecture, professionnels Morvan. Audit sur place sur mesure.",
   ecosystemFr:
     "Autun est une sous-préfecture de Saône-et-Loire aux portes du Morvan, riche d'un patrimoine gallo-romain exceptionnel (cathédrale Saint-Lazare, temple de Janus). Tissu TPE artisanat et commerce, PME tertiaires, tourisme patrimonial et culturel, services publics, filière bois Morvan.",
   ecosystemEn:
@@ -42,8 +42,8 @@ export const AUTUN_COPY: VilleCopy = {
       en: "Implémentation IA à Autun : chatbot visiteurs patrimoine gallo-romain multilingue, CRM commerçants, gestion flux touristiques cathédrale Saint-Lazare, automatisation administrative sous-préfecture.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Autun : sessions dans votre commerce, bureau, site touristique ou en visio. Dirigeants TPE/PME, artisans, gérants tourisme, professionnels Morvan.",
-      en: "Coaching 1-to-1 à Autun : sessions dans votre commerce, bureau, site touristique ou en visio. Dirigeants TPE/PME, artisans, gérants tourisme, professionnels Morvan.",
+      fr: "Coaching 1-to-1 à Autun : sessions dans votre commerce, bureau, site touristique ou en visio. Dirigeants PME/TPE, artisans, gérants tourisme, professionnels Morvan.",
+      en: "Coaching 1-to-1 à Autun : sessions dans votre commerce, bureau, site touristique ou en visio. Dirigeants PME/TPE, artisans, gérants tourisme, professionnels Morvan.",
     },
   },
   faqGeolocalisee: [

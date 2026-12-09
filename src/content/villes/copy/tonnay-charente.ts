@@ -42,8 +42,8 @@ export const TONNAY_CHARENTE_COPY: VilleCopy = {
       en: "Implémentation IA à Tonnay-Charente : optimisation flux logistiques, automatisation traçabilité agricole, gestion stocks prédictive, agents conversationnels gestion commandes et documentation.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tonnay-Charente : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME industrielles, agriculteurs, artisans et commerçants du bassin Rochefort-Tonnay souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Tonnay-Charente : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME industrielles, agriculteurs, artisans et commerçants du bassin Rochefort-Tonnay souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Tonnay-Charente : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE industrielles, agriculteurs, artisans et commerçants du bassin Rochefort-Tonnay souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Tonnay-Charente : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE industrielles, agriculteurs, artisans et commerçants du bassin Rochefort-Tonnay souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Champs-sur-Marne (77) et dans tout Marne-la-Vallée. Nous accompagnons en priorité les TPE puis les PME de la Cité Descartes et de l'est francilien : jeunes pousses issues de la recherche, bureaux d'études, sociétés d'ingénierie et de services, commerces. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et relances, avec des livrables documentés et sans dépendance technique imposée.",
   seoHook: "recherche, ingénierie & services",
   ecosystemFr:
-    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
+    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en PME et TPE technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
   ecosystemEn:
-    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en TPE et PME technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
+    "Champs-sur-Marne est le cœur de la Cité Descartes, cluster de recherche et d'innovation de Marne-la-Vallée. On y trouve l'Université Gustave Eiffel, l'ESIEE Paris, l'École des Ponts et de nombreux laboratoires, ce qui irrigue le territoire en PME et TPE technologiques : ingénierie, bureaux d'études, numérique, services aux entreprises. Le château de Champs-sur-Marne et un cadre résidentiel verdoyant complètent ce profil. Axion-IA y adapte ses chantiers IA à des structures jeunes et à des PME de services qui veulent industrialiser leurs process sans alourdir leurs équipes.",
   distancesFr:
     "RER A (station Noisy-Champs) vers Paris en 30 min, à proximité immédiate de la Cité Descartes. Gare TGV de Marne-la-Vallée - Chessy à 15 km. Aéroport de Paris-Charles-de-Gaulle à 25 km. Disneyland Paris à 15 min, Paris-Bercy à 25 min par l'A4.",
   distancesEn:
@@ -38,12 +38,12 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Champs-sur-Marne : ateliers pour jeunes pousses, bureaux d'études et PME de services. Vos équipes deviennent autonomes sur des outils IA configurés pour leur activité.",
     },
     implementation: {
-      fr: "Implémentation IA à Champs-sur-Marne : automatisation des devis, du reporting projet, de la gestion documentaire et des relances pour TPE et PME de l'écosystème Descartes.",
-      en: "Implémentation IA à Champs-sur-Marne : automatisation des devis, du reporting projet, de la gestion documentaire et des relances pour TPE et PME de l'écosystème Descartes.",
+      fr: "Implémentation IA à Champs-sur-Marne : automatisation des devis, du reporting projet, de la gestion documentaire et des relances pour PME et TPE de l'écosystème Descartes.",
+      en: "Implémentation IA à Champs-sur-Marne : automatisation des devis, du reporting projet, de la gestion documentaire et des relances pour PME et TPE de l'écosystème Descartes.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Champs-sur-Marne : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de Marne-la-Vallée souhaitant maximiser l'impact de l'IA.",
-      en: "Accompagnement un-à-un à Champs-sur-Marne : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME de Marne-la-Vallée souhaitant maximiser l'impact de l'IA.",
+      fr: "Accompagnement un-à-un à Champs-sur-Marne : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de Marne-la-Vallée souhaitant maximiser l'impact de l'IA.",
+      en: "Accompagnement un-à-un à Champs-sur-Marne : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE de Marne-la-Vallée souhaitant maximiser l'impact de l'IA.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Champs-sur-Marne : plateforme dotée d'IA pour jeunes pousses et bureaux d'études — qualification automatique des leads, espace client, réponses instantanées aux demandes techniques.",
@@ -84,7 +84,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Mise en production et autonomie",
             detail:
-              "Déploiement, documentation runbook remise, formation de vos référents internes. Vous gardez la main sur le code, les contenus et les intégrations — aucun verrou Axion-IA, plateforme reprenable par tout prestataire francilien.",
+              "Déploiement, documentation runbook remise, formation de vos référents internes. Vous gardez la main sur le code, les contenus et les intégrations — aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -116,7 +116,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes IA pour les jeunes pousses de l'Incubateur Descartes ?",
-            a: "Oui. Pour les deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ou de l'Université Gustave Eiffel, nous concevons des sites et SaaS IA-native dès l'amorçage : qualification automatique des leads, démos interactives, chatbot RAG sur votre documentation. Le devis est remis à partir de 24-48 h selon la complexité, et vous gardez la pleine propriété du code.",
+            a: "Oui. Pour les deep-tech issues de l'Incubateur Descartes et des filières IA d'ESIEE Paris ou de l'Université Gustave Eiffel, nous concevons des sites et SaaS IA-native dès l'amorçage : qualification automatique des leads, démos interactives, chatbot RAG sur votre documentation. Le devis est remis selon la complexité, et vous gardez la pleine propriété du code.",
           },
           {
             q: "Pouvez-vous intégrer de la donnée technique du bâtiment ou de l'ingénierie urbaine ?",
@@ -136,7 +136,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété, plateforme reprenable par tout prestataire de l'est francilien ou par vos équipes internes. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
+          "Devis remis selon la complexité. Hébergement en Union européenne par défaut, conformité RGPD et AI Act intégrée dès la conception. Aucun verrou éditeur : code, contenus et intégrations IA restent votre propriété. Optimisation Web Vitals et accessibilité incluses. Vos référents internes formés sont autonomes après la mise en production.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms for the players of the Cité Descartes, in Champs-sur-Marne (77). This 123-hectare technology cluster concentrates around a quarter of France's R&D on the sustainable city, around Université Gustave Eiffel, ESIEE Paris, École des Ponts ParisTech, the CSTB and the Efficacity institute. We build AI-native platforms for deep-tech startups born from research, urban and building engineering consultancies, and the corporate offices located on the campus — RAG chatbot, semantic search, client portal, automatic lead qualification. Custom code, EU GDPR-compliant hosting, zero vendor lock-in.",
@@ -202,7 +202,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
         faq: [
           {
             q: "Do you build AI platforms for Incubateur Descartes startups?",
-            a: "Yes. For deep-techs from the Incubateur Descartes and the AI streams of ESIEE Paris or Université Gustave Eiffel, we build AI-native sites and SaaS from seed stage: automatic lead qualification, interactive demos, RAG chatbot on your documentation. The quote is issued from 24-48 hours depending on complexity, and you keep full ownership of the code.",
+            a: "Yes. For deep-techs from the Incubateur Descartes and the AI streams of ESIEE Paris or Université Gustave Eiffel, we build AI-native sites and SaaS from seed stage: automatic lead qualification, interactive demos, RAG chatbot on your documentation. The quote is issued based on complexity, and you keep full ownership of the code.",
           },
           {
             q: "Can you integrate building or urban-engineering technical data?",
@@ -222,7 +222,7 @@ export const CHAMPS_SUR_MARNE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote issued from 24-48 hours depending on complexity. EU hosting by default, GDPR and AI Act compliance built in from the design stage. No vendor lock-in: code, content and AI integrations remain your property, platform handover-ready to any eastern Île-de-France provider or your internal teams. Web Vitals optimisation and accessibility included. Your trained internal leads are autonomous after go-live.",
+          "Quote issued based on complexity. EU hosting by default, GDPR and AI Act compliance built in from the design stage. No vendor lock-in: code, content and AI integrations remain your property, platform handover-ready to any eastern Île-de-France provider or your internal teams. Web Vitals optimisation and accessibility included. Your trained internal leads are autonomous after go-live.",
       },
     },
   },

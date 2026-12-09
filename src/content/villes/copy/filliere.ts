@@ -9,9 +9,9 @@ export const FILLIERE_COPY: VilleCopy = {
   pitchEn:
     "Fillière (74), commune nouvelle de Haute-Savoie née de la fusion de 2019, est située au nord d'Annecy sur le plateau des Bornes avec accès au plateau des Glières. Tissu agriculture plateau des Bornes, TPE artisanat BTP, commerce rural, PME tertiaires, tourisme nature Glières. Axion-IA opère pour toutes les structures économiques de la commune.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons PME et TPE : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons TPE et PME : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fillière (74). Nous accompagnons PME et TPE : exploitants agricoles du plateau des Bornes, artisans BTP, commerçants ruraux, PME tertiaires, acteurs tourisme nature plateau des Glières.",
   seoHook: "agriculture plateau & commerce rural",
   ecosystemFr:
     "Fillière est une commune nouvelle issue de la fusion de 2019, au nord d'Annecy sur le plateau des Bornes. Tissu agricole (élevage, reblochon, filières courtes), TPE artisanat BTP, commerces ruraux, PME tertiaires bassin annécien, tourisme nature plateau des Glières (mémorial Résistance, randonnée, ski de fond).",
@@ -42,8 +42,8 @@ export const FILLIERE_COPY: VilleCopy = {
       en: "Implémentation IA à Fillière : automatisation gestion parcellaire agricole, traçabilité filières courtes reblochon, optimisation stocks commerces ruraux, workflows PME tertiaires.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fillière : sessions dans vos locaux plateau des Bornes ou en visio. Exploitants agricoles, artisans, commerçants, gérants TPE/PME filliérands.",
-      en: "Coaching 1-to-1 à Fillière : sessions dans vos locaux plateau des Bornes ou en visio. Exploitants agricoles, artisans, commerçants, gérants TPE/PME filliérands.",
+      fr: "Coaching 1-to-1 à Fillière : sessions dans vos locaux plateau des Bornes ou en visio. Exploitants agricoles, artisans, commerçants, gérants PME/TPE filliérands.",
+      en: "Coaching 1-to-1 à Fillière : sessions dans vos locaux plateau des Bornes ou en visio. Exploitants agricoles, artisans, commerçants, gérants PME/TPE filliérands.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const FILLIERE_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Fillière  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics consultables sur notre site, adaptés aux TPE et PME du plateau des Bornes.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics consultables sur notre site, adaptés aux PME et TPE du plateau des Bornes.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles du plateau des Bornes ?",

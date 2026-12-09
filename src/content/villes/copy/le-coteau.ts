@@ -42,8 +42,8 @@ export const LE_COTEAU_COPY: VilleCopy = {
       en: "Implémentation IA au Coteau : agents conversationnels B2B/patient, classification photos textile, prédiction maintenance industrielle, automatisation workflow. Roannais Agglomération.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Coteau : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants TPE/PME costellois.",
-      en: "Coaching 1-to-1 au Coteau : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants TPE/PME costellois.",
+      fr: "Coaching 1-to-1 au Coteau : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants PME/TPE costellois.",
+      en: "Coaching 1-to-1 au Coteau : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels textile, médecins, avocats, artisans, gérants PME/TPE costellois.",
     },
   },
   faqGeolocalisee: [

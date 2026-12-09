@@ -42,8 +42,8 @@ export const CLISSON_COPY: VilleCopy = {
       en: "Implémentation IA à Clisson : automatisation gestion vignoble, agents conversationnels tourisme, optimisation réservations événementiel, extraction données commerciales. Vignoble nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Clisson : sessions dans votre domaine viticole, commerce, restaurant ou en visio. Dirigeants TPE/PME du vignoble nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Clisson : sessions dans votre domaine viticole, commerce, restaurant ou en visio. Dirigeants TPE/PME du vignoble nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Clisson : sessions dans votre domaine viticole, commerce, restaurant ou en visio. Dirigeants PME/TPE du vignoble nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Clisson : sessions dans votre domaine viticole, commerce, restaurant ou en visio. Dirigeants PME/TPE du vignoble nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const CLISSON_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Clisson  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du vignoble nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du vignoble nantais.",
     },
     {
       q: "Intervenez-vous sur site dans les domaines viticoles ?",

@@ -42,8 +42,8 @@ export const FIRMINY_COPY: VilleCopy = {
       en: "Implémentation IA à Firminy : agents conversationnels visiteurs Site Le Corbusier multilingue, prédiction maintenance industrielle, automatisation devis BTP. Saint-Étienne Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Firminy : sessions dans votre atelier, site touristique, commerce ou en visio. Dirigeants industriels vallée Ondaine, acteurs tourisme Le Corbusier, artisans, gérants TPE/PME appelous.",
-      en: "Coaching 1-to-1 à Firminy : sessions dans votre atelier, site touristique, commerce ou en visio. Dirigeants industriels vallée Ondaine, acteurs tourisme Le Corbusier, artisans, gérants TPE/PME appelous.",
+      fr: "Coaching 1-to-1 à Firminy : sessions dans votre atelier, site touristique, commerce ou en visio. Dirigeants industriels vallée Ondaine, acteurs tourisme Le Corbusier, artisans, gérants PME/TPE appelous.",
+      en: "Coaching 1-to-1 à Firminy : sessions dans votre atelier, site touristique, commerce ou en visio. Dirigeants industriels vallée Ondaine, acteurs tourisme Le Corbusier, artisans, gérants PME/TPE appelous.",
     },
   },
   faqGeolocalisee: [

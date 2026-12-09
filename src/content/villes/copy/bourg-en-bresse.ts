@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const BOURG_EN_BRESSE_COPY: VilleCopy = {
   pitchFr:
-    "Bourg-en-Bresse (01, Ain), préfecture de l'Ain célèbre pour la volaille de Bresse AOP et le monastère royal de Brou, est aussi un pôle de la plasturgie animé par le cluster Plastipolis. Autour de ces filières gravite un dense réseau de TPE et PME : agroalimentaire, transformation des plastiques, services, commerce et tourisme patrimonial. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourg-en-Bresse (01, Ain), préfecture de l'Ain célèbre pour la volaille de Bresse AOP et le monastère royal de Brou, est aussi un pôle de la plasturgie animé par le cluster Plastipolis. Autour de ces filières gravite un dense réseau de PME et TPE : agroalimentaire, transformation des plastiques, services, commerce et tourisme patrimonial. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   pitchEn:
-    "Bourg-en-Bresse (01, Ain), préfecture de l'Ain célèbre pour la volaille de Bresse AOP et le monastère royal de Brou, est aussi un pôle de la plasturgie animé par le cluster Plastipolis. Autour de ces filières gravite un dense réseau de TPE et PME : agroalimentaire, transformation des plastiques, services, commerce et tourisme patrimonial. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
+    "Bourg-en-Bresse (01, Ain), préfecture de l'Ain célèbre pour la volaille de Bresse AOP et le monastère royal de Brou, est aussi un pôle de la plasturgie animé par le cluster Plastipolis. Autour de ces filières gravite un dense réseau de PME et TPE : agroalimentaire, transformation des plastiques, services, commerce et tourisme patrimonial. Axion-IA accompagne en priorité ces TPE puis les PME, l'ETI en complément.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Bourg-en-Bresse (01) et dans la Bresse. Nous accompagnons en priorité les TPE — éleveurs et transformateurs de volaille AOP, ateliers de plasturgie, artisans, commerces — puis les PME agroalimentaires et plasturgistes, l'ETI restant un complément. Nous définissons un cas d'usage IA concret — qualité, traçabilité AOP, planification, relation client — avant tout déploiement, sur site ou en visio.",
   directAnswerEn:
@@ -53,7 +53,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente par l'IA des sites web, applications et plateformes SaaS pour les entreprises de Bourg-en-Bresse (01) et du bassin de l'Ain — de la boutique de volaille de Bresse AOP au site industriel d'un sous-traitant de Renault Trucks ou de la Plastics Vallée. Nous couvrons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) et le développement sur mesure, le tout enrichi d'IA : chatbot RAG sur vos fiches produits, configurateur de pièces, qualification de leads, recherche sémantique. Code custom, hébergement Europe conforme RGPD, zéro lock-in éditeur. Devis à partir de 24-48 h selon la complexité.",
+        hero: "Axion-IA conçoit et augmente par l'IA des sites web, applications et plateformes SaaS pour les entreprises de Bourg-en-Bresse (01) et du bassin de l'Ain — de la boutique de volaille de Bresse AOP au site industriel d'un sous-traitant de Renault Trucks ou de la Plastics Vallée. Nous couvrons l'UX/UI, le responsive mobile, l'e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, headless) et le développement sur mesure, le tout enrichi d'IA : chatbot RAG sur vos fiches produits, configurateur de pièces, qualification de leads, recherche sémantique. Code custom, hébergement Europe conforme RGPD, zéro lock-in éditeur. Devis selon la complexité.",
         whyHere: [
           "Bourg-en-Bresse vit d'un tissu très typé : la filière volaille de Bresse AOP (seule volaille au monde sous AOC et AOP, bague d'identification par bête, 275 communes), l'usine Renault Trucks / Volvo (117 ha, ~1 350 salariés, camions haut de gamme >16 t) et sa sous-traitance, et la proximité du cluster plasturgie Plastipolis / Polymeris — autant de besoins web spécifiques que nous traitons.",
           "Pour les éleveurs et transformateurs de volaille AOP, nous construisons des boutiques e-commerce avec calendrier de commandes pour les fêtes, fiches produits valorisant la bague et le cahier des charges, et un assistant IA qui répond aux questions de conservation et de cuisson — pas un template générique.",
@@ -124,7 +124,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
           },
           {
             q: "Quels CMS et technologies e-commerce utilisez-vous ?",
-            a: "Nous sommes multi-CMS : Shopify, WooCommerce, PrestaShop, solutions headless ou développement sur mesure selon vos volumes et votre saisonnalité. Le choix est justifié au cadrage, jamais imposé, et vous restez propriétaire du code et des contenus.",
+            a: "Nous sommes multi-CMS : Shopify, WooCommerce, PrestaShop, solutions headless ou développement sur mesure selon vos volumes et votre saisonnalité. Le choix est justifié au cadrage, jamais imposé.",
           },
           {
             q: "Intervenez-vous sur place à Bourg-en-Bresse et dans l'Ain ?",
@@ -136,10 +136,10 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement Axion-IA pour Bourg-en-Bresse : devis transparent à partir de 24-48 h selon la complexité, sans tarif opaque. Hébergement Europe conforme RGPD, accessibilité et performances Web Vitals soignées dès la conception. Vous restez intégralement propriétaire du code, des contenus, des données et des modèles IA livrés — portables vers tout prestataire de l'Ain ou repris en interne, sans dépendance contractuelle. Vos équipes sont formées et autonomes à la mise en ligne, que vous soyez éleveur de volaille AOP, atelier de plasturgie, fournisseur industriel ou acteur tertiaire du bassin.",
+          "Engagement Axion-IA pour Bourg-en-Bresse : devis transparent selon la complexité, sans tarif opaque. Hébergement Europe conforme RGPD, accessibilité et performances Web Vitals soignées dès la conception. Vous restez intégralement propriétaire du code, des contenus, des données et des modèles IA livrés — sans dépendance contractuelle. Vos équipes sont formées et autonomes à la mise en ligne, que vous soyez éleveur de volaille AOP, atelier de plasturgie, fournisseur industriel ou acteur tertiaire du bassin.",
       },
       en: {
-        hero: "Axion-IA designs and AI-augments websites, applications and SaaS platforms for businesses in Bourg-en-Bresse (Ain, 01) and across the Ain basin — from the Bresse AOP poultry shop to the industrial site of a Renault Trucks subcontractor or a Plastics Vallée plastics workshop. We cover UX/UI, mobile responsive, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) and custom development, all enriched with AI: RAG chatbot on your product sheets, parts configurator, lead qualification, semantic search. Custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote from 24-48 h depending on complexity.",
+        hero: "Axion-IA designs and AI-augments websites, applications and SaaS platforms for businesses in Bourg-en-Bresse (Ain, 01) and across the Ain basin — from the Bresse AOP poultry shop to the industrial site of a Renault Trucks subcontractor or a Plastics Vallée plastics workshop. We cover UX/UI, mobile responsive, multi-CMS e-commerce (Shopify, WooCommerce, PrestaShop, headless) and custom development, all enriched with AI: RAG chatbot on your product sheets, parts configurator, lead qualification, semantic search. Custom code, EU GDPR-compliant hosting, zero vendor lock-in. Quote depending on complexity.",
         whyHere: [
           "Bourg-en-Bresse runs on a highly distinctive fabric: the Bresse AOP poultry industry (the only poultry in the world holding both AOC and AOP, an identification ring per bird, 275 communes), the Renault Trucks / Volvo plant (117 ha, ~1,350 staff, high-range trucks over 16 t) and its subcontractors, and the nearby Plastipolis / Polymeris plastics cluster — each with specific web needs we handle.",
           "For Bresse AOP poultry farmers and processors, we build e-commerce stores with holiday order calendars, product sheets showcasing the ring and the AOP specification, and an AI assistant answering storage and cooking questions — not a generic template.",
@@ -222,7 +222,7 @@ export const BOURG_EN_BRESSE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA commitment for Bourg-en-Bresse: transparent quote from 24-48 h depending on complexity, no opaque pricing. EU GDPR-compliant hosting, accessibility and Web Vitals performance crafted from the design stage. You remain full owner of the delivered code, content, data and AI models — portable to any Ain provider or taken in-house, with no contractual dependency. Your teams are trained and autonomous at go-live, whether you are an AOP poultry farmer, a plastics workshop, an industrial supplier or a tertiary player in the basin.",
+          "Axion-IA commitment for Bourg-en-Bresse: transparent quote depending on complexity, no opaque pricing. EU GDPR-compliant hosting, accessibility and Web Vitals performance crafted from the design stage. You remain full owner of the delivered code, content, data and AI models — portable to any Ain provider or taken in-house, with no contractual dependency. Your teams are trained and autonomous at go-live, whether you are an AOP poultry farmer, a plastics workshop, an industrial supplier or a tertiary player in the basin.",
       },
     },
   },

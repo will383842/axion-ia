@@ -42,8 +42,8 @@ export const NEUVILLE_DE_POITOU_COPY: VilleCopy = {
       en: "Implémentation IA à Neuville-de-Poitou : automatisation secrétariat médical, CRM augmenté, classification documents, agents conversationnels, gestion planning. Tous secteurs Grand Poitiers nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Neuville-de-Poitou : sessions dans votre cabinet, commerce, exploitation ou en visio. Dirigeants TPE/PME, professions libérales, commerçants souhaitant intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Neuville-de-Poitou : sessions dans votre cabinet, commerce, exploitation ou en visio. Dirigeants TPE/PME, professions libérales, commerçants souhaitant intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Neuville-de-Poitou : sessions dans votre cabinet, commerce, exploitation ou en visio. Dirigeants PME/TPE, professions libérales, commerçants souhaitant intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Neuville-de-Poitou : sessions dans votre cabinet, commerce, exploitation ou en visio. Dirigeants PME/TPE, professions libérales, commerçants souhaitant intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

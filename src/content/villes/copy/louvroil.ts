@@ -13,9 +13,9 @@ export const LOUVROIL_COPY: VilleCopy = {
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Louvroil (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services, PME industrie métallurgique et mécanique, sous-traitants, commerçants et entreprises du bassin industriel Maubeuge-Val de Sambre.",
   ecosystemFr:
-    "Louvroil est une commune de l'agglomération Maubeuge-Val de Sambre à l'héritage industriel fort (métallurgie, sidérurgie, mécanique). Tissu TPE/PME artisanat BTP, industrie métallurgique et mécanique de précision, sous-traitance, commerces de proximité, services. Reconversion industrielle en cours. Accès Maubeuge (5 min), Valenciennes (25 min), frontière belge proche.",
+    "Louvroil est une commune de l'agglomération Maubeuge-Val de Sambre à l'héritage industriel fort (métallurgie, sidérurgie, mécanique). Tissu PME/TPE artisanat BTP, industrie métallurgique et mécanique de précision, sous-traitance, commerces de proximité, services. Reconversion industrielle en cours. Accès Maubeuge (5 min), Valenciennes (25 min), frontière belge proche.",
   ecosystemEn:
-    "Louvroil est une commune de l'agglomération Maubeuge-Val de Sambre à l'héritage industriel fort (métallurgie, sidérurgie, mécanique). Tissu TPE/PME artisanat BTP, industrie métallurgique et mécanique de précision, sous-traitance, commerces de proximité, services. Reconversion industrielle en cours. Accès Maubeuge (5 min), Valenciennes (25 min), frontière belge proche.",
+    "Louvroil est une commune de l'agglomération Maubeuge-Val de Sambre à l'héritage industriel fort (métallurgie, sidérurgie, mécanique). Tissu PME/TPE artisanat BTP, industrie métallurgique et mécanique de précision, sous-traitance, commerces de proximité, services. Reconversion industrielle en cours. Accès Maubeuge (5 min), Valenciennes (25 min), frontière belge proche.",
   distancesFr:
     "Maubeuge à 5 min, Hautmont à 5 min, Valenciennes à 25 min, Mons (Belgique) à 25 min, Lille à 1h10 A2/A23, gare de Louvroil (TER Maubeuge-Jeumont) sur place, gare de Maubeuge (TER vers Lille/Paris) à 5 min, aéroport Lille-Lesquin à 1h10.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LOUVROIL_COPY: VilleCopy = {
       en: "Implémentation IA à Louvroil : contrôle qualité métallurgie par vision, prédiction maintenance mécanique, traçabilité sous-traitance, automatisation devis BTP, agents IA service client industriel.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Louvroil : sessions dans votre atelier, usine, chantier ou en visio. Dirigeants TPE/PME métallurgie et mécanique, artisans BTP, sous-traitants et commerçants du Val de Sambre.",
-      en: "Coaching 1-to-1 à Louvroil : sessions dans votre atelier, usine, chantier ou en visio. Dirigeants TPE/PME métallurgie et mécanique, artisans BTP, sous-traitants et commerçants du Val de Sambre.",
+      fr: "Coaching 1-to-1 à Louvroil : sessions dans votre atelier, usine, chantier ou en visio. Dirigeants PME/TPE métallurgie et mécanique, artisans BTP, sous-traitants et commerçants du Val de Sambre.",
+      en: "Coaching 1-to-1 à Louvroil : sessions dans votre atelier, usine, chantier ou en visio. Dirigeants PME/TPE métallurgie et mécanique, artisans BTP, sous-traitants et commerçants du Val de Sambre.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LOUVROIL_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à Louvroil ?",
-      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour TPE/PME. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
+      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour PME/TPE. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
     },
     {
       q: "Accompagnez-vous les PME métallurgie et mécanique de Louvroil ?",

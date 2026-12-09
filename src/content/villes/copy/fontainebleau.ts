@@ -42,8 +42,8 @@ export const FONTAINEBLEAU_COPY: VilleCopy = {
       en: "Implémentation IA à Fontainebleau : agents conversationnels multilingues tourisme, automatisation réservations hôtelières, gestion flux visiteurs château, prédiction saisonnalité, outils IA pour PME services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fontainebleau : sessions dans vos locaux ou en visio. Dirigeants hôtellerie-restauration, gérants TPE/PME, professions libérales, entrepreneurs du sud Seine-et-Marne.",
-      en: "Coaching 1-to-1 à Fontainebleau : sessions dans vos locaux ou en visio. Dirigeants hôtellerie-restauration, gérants TPE/PME, professions libérales, entrepreneurs du sud Seine-et-Marne.",
+      fr: "Coaching 1-to-1 à Fontainebleau : sessions dans vos locaux ou en visio. Dirigeants hôtellerie-restauration, gérants PME/TPE, professions libérales, entrepreneurs du sud Seine-et-Marne.",
+      en: "Coaching 1-to-1 à Fontainebleau : sessions dans vos locaux ou en visio. Dirigeants hôtellerie-restauration, gérants PME/TPE, professions libérales, entrepreneurs du sud Seine-et-Marne.",
     },
   },
   faqGeolocalisee: [

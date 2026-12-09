@@ -42,8 +42,8 @@ export const LAMBESC_COPY: VilleCopy = {
       en: "Implémentation IA à Lambesc : gestion parcellaire viticole et oléicole, automatisation gestion cabinet, CRM augmentés, agents conversationnels caveau, marketing patrimonial. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lambesc : sessions pour vignerons, oléiculteurs, professions libérales et gérants TPE/PME du pays d'Aix souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Lambesc : sessions pour vignerons, oléiculteurs, professions libérales et gérants TPE/PME du pays d'Aix souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Lambesc : sessions pour vignerons, oléiculteurs, professions libérales et gérants PME/TPE du pays d'Aix souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Lambesc : sessions pour vignerons, oléiculteurs, professions libérales et gérants PME/TPE du pays d'Aix souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

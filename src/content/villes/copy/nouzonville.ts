@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const NOUZONVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Nouzonville (08), commune de 5 500 habitants nichée dans la vallée de la Meuse, héritière d'une forte tradition de métallurgie et de forge ardennaise. TPE et PME industrielles, ateliers de mécanique, sous-traitants automobile, artisans, commerces de proximité et acteurs de la transition. Axion-IA y travaille avec les organisations du territoire.",
+    "Nouzonville (08), commune de 5 500 habitants nichée dans la vallée de la Meuse, héritière d'une forte tradition de métallurgie et de forge ardennaise. PME et TPE industrielles, ateliers de mécanique, sous-traitants automobile, artisans, commerces de proximité et acteurs de la transition. Axion-IA y travaille avec les organisations du territoire.",
   pitchEn:
-    "Nouzonville (08), commune de 5 500 habitants nichée dans la vallée de la Meuse, héritière d'une forte tradition de métallurgie et de forge ardennaise. TPE et PME industrielles, ateliers de mécanique, sous-traitants automobile, artisans, commerces de proximité et acteurs de la transition. Axion-IA y travaille avec les organisations du territoire.",
+    "Nouzonville (08), commune de 5 500 habitants nichée dans la vallée de la Meuse, héritière d'une forte tradition de métallurgie et de forge ardennaise. PME et TPE industrielles, ateliers de mécanique, sous-traitants automobile, artisans, commerces de proximité et acteurs de la transition. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nouzonville (08). Nous accompagnons TPE et PME : ateliers de métallurgie et forge, sous-traitants mécanique et automobile, artisans, commerces de proximité, acteurs de la vallée de la Meuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nouzonville (08). Nous accompagnons PME et TPE : ateliers de métallurgie et forge, sous-traitants mécanique et automobile, artisans, commerces de proximité, acteurs de la vallée de la Meuse. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nouzonville (08). Nous accompagnons TPE et PME : ateliers de métallurgie et forge, sous-traitants mécanique et automobile, artisans, commerces de proximité, acteurs de la vallée de la Meuse. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Nouzonville (08). Nous accompagnons PME et TPE : ateliers de métallurgie et forge, sous-traitants mécanique et automobile, artisans, commerces de proximité, acteurs de la vallée de la Meuse. Audit sur place sur mesure.",
   seoHook: "métallurgie forge & mécanique sous-traitance",
   ecosystemFr:
-    "Nouzonville est une commune ardennaise de la vallée de la Meuse, ancrée dans une longue tradition de métallurgie, forge et sous-traitance industrielle. Tissu TPE/PME : ateliers mécaniques, fonderie, sous-traitants automobile, artisans du bâtiment, commerces de proximité et services.",
+    "Nouzonville est une commune ardennaise de la vallée de la Meuse, ancrée dans une longue tradition de métallurgie, forge et sous-traitance industrielle. Tissu PME/TPE : ateliers mécaniques, fonderie, sous-traitants automobile, artisans du bâtiment, commerces de proximité et services.",
   ecosystemEn:
-    "Nouzonville est une commune ardennaise de la vallée de la Meuse, ancrée dans une longue tradition de métallurgie, forge et sous-traitance industrielle. Tissu TPE/PME : ateliers mécaniques, fonderie, sous-traitants automobile, artisans du bâtiment, commerces de proximité et services.",
+    "Nouzonville est une commune ardennaise de la vallée de la Meuse, ancrée dans une longue tradition de métallurgie, forge et sous-traitance industrielle. Tissu PME/TPE : ateliers mécaniques, fonderie, sous-traitants automobile, artisans du bâtiment, commerces de proximité et services.",
   distancesFr:
     "Charleville-Mézières à 10 min en voiture. Sedan à 30 min. Reims à 1 h via A34. Paris-Est à 2 h en TGV depuis Charleville. Aéroport CDG à 2 h 30.",
   distancesEn:
@@ -42,8 +42,8 @@ export const NOUZONVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Nouzonville : automatisation devis et facturation TPE, suivi production atelier, gestion stocks pièces, planning sous-traitance, maintenance prédictive PME industrielles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Nouzonville : sessions dans vos ateliers ou en visio. Dirigeants TPE/PME industrielles, chefs d'atelier, artisans, commerçants de la vallée de la Meuse.",
-      en: "Coaching 1-to-1 à Nouzonville : sessions dans vos ateliers ou en visio. Dirigeants TPE/PME industrielles, chefs d'atelier, artisans, commerçants de la vallée de la Meuse.",
+      fr: "Coaching 1-to-1 à Nouzonville : sessions dans vos ateliers ou en visio. Dirigeants PME/TPE industrielles, chefs d'atelier, artisans, commerçants de la vallée de la Meuse.",
+      en: "Coaching 1-to-1 à Nouzonville : sessions dans vos ateliers ou en visio. Dirigeants PME/TPE industrielles, chefs d'atelier, artisans, commerçants de la vallée de la Meuse.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const NOUZONVILLE_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants automobile et mécanique ?",
-      a: "Oui, gestion planning, suivi commandes donneurs d'ordre, contrôle qualité, traçabilité, automatisation reporting, optimisation flux production pour sous-traitants TPE/PME.",
+      a: "Oui, gestion planning, suivi commandes donneurs d'ordre, contrôle qualité, traçabilité, automatisation reporting, optimisation flux production pour sous-traitants PME/TPE.",
     },
     {
       q: "Comment se déroule une mission à Nouzonville ?",

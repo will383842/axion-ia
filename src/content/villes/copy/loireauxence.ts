@@ -42,8 +42,8 @@ export const LOIREAUXENCE_COPY: VilleCopy = {
       en: "Implémentation IA à Loireauxence : agents conversationnels, automatisation devis/facturation, gestion documentaire, CRM augmentés. Adapté aux PME et cabinets en bords de Loire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Loireauxence : sessions dans vos locaux (bureau, exploitation, atelier) ou en visio. Dirigeants TPE/PME, artisans et professions libérales souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Loireauxence : sessions dans vos locaux (bureau, exploitation, atelier) ou en visio. Dirigeants TPE/PME, artisans et professions libérales souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Loireauxence : sessions dans vos locaux (bureau, exploitation, atelier) ou en visio. Dirigeants PME/TPE, artisans et professions libérales souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Loireauxence : sessions dans vos locaux (bureau, exploitation, atelier) ou en visio. Dirigeants PME/TPE, artisans et professions libérales souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const SAUSSET_LES_PINS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sausset-les-Pins (13). Nous accompagnons TPE restaurateurs, commerçants, artisans, PME du tourisme balnéaire, pêcheurs et entreprises de la Côte Bleue. Audit sur place sur mesure.",
   seoHook: "tourisme balnéaire & restauration gastronomie",
   ecosystemFr:
-    "Sausset-les-Pins est une station balnéaire familiale de la Côte Bleue, entre Carry-le-Rouet et Martigues. Port de pêche traditionnel, parc marin de la Côte Bleue (réserve marine). Économie tournée vers le tourisme saisonnier, la restauration, la pêche artisanale et un tissu résidentiel de TPE/PME services.",
+    "Sausset-les-Pins est une station balnéaire familiale de la Côte Bleue, entre Carry-le-Rouet et Martigues. Port de pêche traditionnel, parc marin de la Côte Bleue (réserve marine). Économie tournée vers le tourisme saisonnier, la restauration, la pêche artisanale et un tissu résidentiel de PME/TPE services.",
   ecosystemEn:
-    "Sausset-les-Pins est une station balnéaire familiale de la Côte Bleue, entre Carry-le-Rouet et Martigues. Port de pêche traditionnel, parc marin de la Côte Bleue (réserve marine). Économie tournée vers le tourisme saisonnier, la restauration, la pêche artisanale et un tissu résidentiel de TPE/PME services.",
+    "Sausset-les-Pins est une station balnéaire familiale de la Côte Bleue, entre Carry-le-Rouet et Martigues. Port de pêche traditionnel, parc marin de la Côte Bleue (réserve marine). Économie tournée vers le tourisme saisonnier, la restauration, la pêche artisanale et un tissu résidentiel de PME/TPE services.",
   distancesFr:
     "Gare SNCF Sausset-les-Pins (TER Côte Bleue vers Marseille 35 min). Aéroport Marseille-Provence à 15 min. Marseille centre à 35 min par A55. Martigues à 15 min. Aix-en-Provence à 40 min.",
   distancesEn:

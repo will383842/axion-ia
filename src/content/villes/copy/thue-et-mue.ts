@@ -38,8 +38,8 @@ export const THUE_ET_MUE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Thue et Mue : formats adaptés au bureau tertiaire, exploitation agricole, atelier BTP ou commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Thue et Mue : automatisation processus tertiaires, agents conversationnels, prédiction rendements céréaliers, classification documents. Adapté TPE/PME périurbaines Caen.",
-      en: "Implémentation IA à Thue et Mue : automatisation processus tertiaires, agents conversationnels, prédiction rendements céréaliers, classification documents. Adapté TPE/PME périurbaines Caen.",
+      fr: "Implémentation IA à Thue et Mue : automatisation processus tertiaires, agents conversationnels, prédiction rendements céréaliers, classification documents. Adapté PME/TPE périurbaines Caen.",
+      en: "Implémentation IA à Thue et Mue : automatisation processus tertiaires, agents conversationnels, prédiction rendements céréaliers, classification documents. Adapté PME/TPE périurbaines Caen.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Thue et Mue : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants PME services, agriculteurs, artisans BTP, professions libérales agglo Caen.",

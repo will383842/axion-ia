@@ -14,9 +14,9 @@ export const CESSY_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cessy (01, Ain), dans le pays de Gex. Nous accompagnons en priorité les TPE, puis les PME : PME tertiaires tournées vers l'économie frontalière de Genève, TPE artisanales du BTP, commerçants, cabinets de services et indépendants gessiens. Audit, interventions sur site, implémentation et coaching un-à-un — avec des automatisations conformes RGPD, multilingues FR/EN/DE et un transfert d'autonomie à vos équipes. Les ETI restent un complément marginal de notre activité.",
   seoHook: "économie frontalière & tertiaire Gex",
   ecosystemFr:
-    "Cessy s'inscrit dans le pays de Gex, territoire dynamisé par la frontière suisse, le bassin d'emploi de Genève et la proximité du CERN. L'économie y est tirée par les services aux travailleurs frontaliers, une forte croissance résidentielle, des PME tertiaires et un artisanat du BTP très actif porté par l'expansion immobilière. Les commerces de proximité de Gex, Ferney-Voltaire et Saint-Genis-Pouilly complètent un tissu de TPE et PME tourné vers une clientèle internationale et bilingue.",
+    "Cessy s'inscrit dans le pays de Gex, territoire dynamisé par la frontière suisse, le bassin d'emploi de Genève et la proximité du CERN. L'économie y est tirée par les services aux travailleurs frontaliers, une forte croissance résidentielle, des PME tertiaires et un artisanat du BTP très actif porté par l'expansion immobilière. Les commerces de proximité de Gex, Ferney-Voltaire et Saint-Genis-Pouilly complètent un tissu de PME et TPE tourné vers une clientèle internationale et bilingue.",
   ecosystemEn:
-    "Cessy s'inscrit dans le pays de Gex, territoire dynamisé par la frontière suisse, le bassin d'emploi de Genève et la proximité du CERN. L'économie y est tirée par les services aux travailleurs frontaliers, une forte croissance résidentielle, des PME tertiaires et un artisanat du BTP très actif porté par l'expansion immobilière. Les commerces de proximité de Gex, Ferney-Voltaire et Saint-Genis-Pouilly complètent un tissu de TPE et PME tourné vers une clientèle internationale et bilingue.",
+    "Cessy s'inscrit dans le pays de Gex, territoire dynamisé par la frontière suisse, le bassin d'emploi de Genève et la proximité du CERN. L'économie y est tirée par les services aux travailleurs frontaliers, une forte croissance résidentielle, des PME tertiaires et un artisanat du BTP très actif porté par l'expansion immobilière. Les commerces de proximité de Gex, Ferney-Voltaire et Saint-Genis-Pouilly complètent un tissu de PME et TPE tourné vers une clientèle internationale et bilingue.",
   distancesFr:
     "Genève centre à environ 15 min, aéroport Genève-Cointrin à 20 min. Gex à 5 min, Ferney-Voltaire à 10 min, Saint-Genis-Pouilly et le CERN à 10 min. Lyon centre à 1h30 par l'A40.",
   distancesEn:
@@ -30,8 +30,8 @@ export const CESSY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Cessy : diagnostic adapté aux TPE et PME du pays de Gex — frontaliers, tertiaires, artisans BTP, commerces. Nous identifions les automatisations à fort retour, sans jargon.",
-      en: "Audit IA à Cessy : diagnostic adapté aux TPE et PME du pays de Gex — frontaliers, tertiaires, artisans BTP, commerces. Nous identifions les automatisations à fort retour, sans jargon.",
+      fr: "Audit IA à Cessy : diagnostic adapté aux PME et TPE du pays de Gex — frontaliers, tertiaires, artisans BTP, commerces. Nous identifions les automatisations à fort retour, sans jargon.",
+      en: "Audit IA à Cessy : diagnostic adapté aux PME et TPE du pays de Gex — frontaliers, tertiaires, artisans BTP, commerces. Nous identifions les automatisations à fort retour, sans jargon.",
     },
     interventions: {
       fr: "Interventions IA sur site à Cessy : formats courts adaptés au bureau, au commerce ou à l'atelier. Vos collaborateurs gèrent ensuite la stack IA en autonomie.",
@@ -42,8 +42,8 @@ export const CESSY_COPY: VilleCopy = {
       en: "Implémentation IA à Cessy : agents conversationnels multilingues FR/EN/DE, automatisation des workflows transfrontaliers, classification documentaire. Déploiement souverain et conforme RGPD.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Cessy : sessions dans votre bureau, votre commerce ou en visio, pour dirigeants frontaliers, tertiaires et gérants de TPE/PME gessiennes.",
-      en: "Coaching un-à-un à Cessy : sessions dans votre bureau, votre commerce ou en visio, pour dirigeants frontaliers, tertiaires et gérants de TPE/PME gessiennes.",
+      fr: "Coaching un-à-un à Cessy : sessions dans votre bureau, votre commerce ou en visio, pour dirigeants frontaliers, tertiaires et gérants de PME/TPE gessiennes.",
+      en: "Coaching un-à-un à Cessy : sessions dans votre bureau, votre commerce ou en visio, pour dirigeants frontaliers, tertiaires et gérants de PME/TPE gessiennes.",
     },
     sitesWeb: {
       fr: "Sites web augmentés par l'IA à Cessy : plateformes multilingues FR/EN/DE pour PME tertiaires et commerces du pays de Gex, avec automatisations et SEO local intégrés.",
@@ -53,7 +53,7 @@ export const CESSY_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Cessy et dans le pays de Gex ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Cessy et de tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Divonne). Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Cessy et de tout le pays de Gex (Gex, Ferney-Voltaire, Saint-Genis-Pouilly, Divonne). Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec l'économie frontalière de Genève ?",

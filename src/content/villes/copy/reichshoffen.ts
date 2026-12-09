@@ -9,9 +9,9 @@ export const REICHSHOFFEN_COPY: VilleCopy = {
   pitchEn:
     "Reichshoffen (67), commune de 5 418 habitants au nord de l'Alsace, est un pôle industriel ferroviaire historique du Bas-Rhin. Constructeur ferroviaire de référence depuis le XIXe siècle. Tissu industrie ferroviaire et métallurgie, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Axion-IA collabore avec toutes les structures locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : PME/TPE industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Reichshoffen (67). Nous accompagnons tous types d'activités : PME/TPE industrielles, sous-traitants ferroviaires et métallurgie, artisans, commerçants et services aux entreprises du nord de l'Alsace (Outre-Forêt).",
   seoHook: "frontalier allemande",
   ecosystemFr:
     "Reichshoffen est un pôle industriel ferroviaire historique du nord de l'Alsace. Constructeur ferroviaire de référence (matériel roulant TER, tram-train, métro). Tissu industrie métallurgique, PME sous-traitants industriels, TPE artisans, commerces, services aux entreprises. Patrimoine industriel et bataille 1870.",
@@ -30,8 +30,8 @@ export const REICHSHOFFEN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Reichshoffen : diagnostic adapté aux TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans et commerçants. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
-      en: "Audit IA à Reichshoffen : diagnostic adapté aux TPE/PME industrielles, sous-traitants ferroviaires et métallurgie, artisans et commerçants. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Reichshoffen : diagnostic adapté aux PME/TPE industrielles, sous-traitants ferroviaires et métallurgie, artisans et commerçants. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Reichshoffen : diagnostic adapté aux PME/TPE industrielles, sous-traitants ferroviaires et métallurgie, artisans et commerçants. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Reichshoffen : formats adaptés à l'industrie ferroviaire, atelier métallurgie, PME sous-traitante, commerce local. Vos collaborateurs sont autonomes ensuite.",
@@ -42,8 +42,8 @@ export const REICHSHOFFEN_COPY: VilleCopy = {
       en: "Implémentation IA à Reichshoffen : maintenance prédictive industrie ferroviaire, classification photos pièces métallurgie, automatisation devis sous-traitants, agents conversationnels SAV multilingue (DE/FR), optimisation supply chain.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Reichshoffen : sessions dans votre atelier, PME, commerce ou en visio. TPE/PME industries ferroviaires et métallurgie, sous-traitants, artisans, gérants commerces reichshoffenois.",
-      en: "Coaching 1-to-1 à Reichshoffen : sessions dans votre atelier, PME, commerce ou en visio. TPE/PME industries ferroviaires et métallurgie, sous-traitants, artisans, gérants commerces reichshoffenois.",
+      fr: "Coaching 1-to-1 à Reichshoffen : sessions dans votre atelier, PME, commerce ou en visio. PME/TPE industries ferroviaires et métallurgie, sous-traitants, artisans, gérants commerces reichshoffenois.",
+      en: "Coaching 1-to-1 à Reichshoffen : sessions dans votre atelier, PME, commerce ou en visio. PME/TPE industries ferroviaires et métallurgie, sous-traitants, artisans, gérants commerces reichshoffenois.",
     },
   },
   faqGeolocalisee: [

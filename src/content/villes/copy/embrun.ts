@@ -42,8 +42,8 @@ export const EMBRUN_COPY: VilleCopy = {
       en: "Implémentation IA à Embrun : agents conversationnels réservation activités nautiques, prédiction fréquentation lac, automatisation gestion campings/hébergements saisonniers, classification photos nature.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Embrun : sessions dans votre hébergement, base nautique ou en visio. Dirigeants TPE/PME embrunaises souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
-      en: "Coaching 1-to-1 à Embrun : sessions dans votre hébergement, base nautique ou en visio. Dirigeants TPE/PME embrunaises souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
+      fr: "Coaching 1-to-1 à Embrun : sessions dans votre hébergement, base nautique ou en visio. Dirigeants PME/TPE embrunaises souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
+      en: "Coaching 1-to-1 à Embrun : sessions dans votre hébergement, base nautique ou en visio. Dirigeants PME/TPE embrunaises souhaitant intégrer l'IA dans leur activité touristique ou montagnarde.",
     },
   },
   faqGeolocalisee: [

@@ -53,11 +53,11 @@ export const CORBIE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Corbie ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
-      q: "Quels services IA pour les TPE et PME de Corbie ?",
-      a: "Pour les TPE et PME de Corbie, nous proposons : automatisation administrative, agents conversationnels, CRM augmente, IA predictive, formations equipes et coaching dirigeants. Audit sur place {{price:audit-flash|flat}}.",
+      q: "Quels services IA pour les PME et TPE de Corbie ?",
+      a: "Pour les PME et TPE de Corbie, nous proposons : automatisation administrative, agents conversationnels, CRM augmente, IA predictive, formations equipes et coaching dirigeants. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
       q: "Accompagnez-vous les agriculteurs de la vallee de la Somme ?",

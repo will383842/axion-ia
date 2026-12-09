@@ -42,8 +42,8 @@ export const GUEMENE_PENFAO_COPY: VilleCopy = {
       en: "Implémentation IA à Guémené-Penfao : automatisation traçabilité élevage, gestion stocks filière bois, agents IA prise de RDV santé, digitalisation commerces et PME agroalimentaires pays de Redon.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Guémené-Penfao : sessions sur votre exploitation, atelier ou cabinet. Dirigeants agricoles, artisans bois, gérants TPE/PME et professionnels de santé souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Guémené-Penfao : sessions sur votre exploitation, atelier ou cabinet. Dirigeants agricoles, artisans bois, gérants TPE/PME et professionnels de santé souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Guémené-Penfao : sessions sur votre exploitation, atelier ou cabinet. Dirigeants agricoles, artisans bois, gérants PME/TPE et professionnels de santé souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Guémené-Penfao : sessions sur votre exploitation, atelier ou cabinet. Dirigeants agricoles, artisans bois, gérants PME/TPE et professionnels de santé souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const GUEMENE_PENFAO_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les entreprises de la filière bois à Guémené-Penfao ?",
-      a: "Oui. Pour les TPE et PME de la filière bois autour de Guémené-Penfao, l'IA optimise la gestion des stocks, la planification des coupes, le suivi des commandes, l'automatisation des devis et la traçabilité des lots de bois.",
+      a: "Oui. Pour les PME et TPE de la filière bois autour de Guémené-Penfao, l'IA optimise la gestion des stocks, la planification des coupes, le suivi des commandes, l'automatisation des devis et la traçabilité des lots de bois.",
     },
     {
       q: "Accompagnez-vous les professionnels de santé ruraux ?",

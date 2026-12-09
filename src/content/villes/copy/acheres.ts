@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const ACHERES_COPY: VilleCopy = {
   pitchFr:
-    "À Achères (78), ville cheminote au bord de la Seine qui abrite la plus grande gare de triage d'Europe et l'une des plus importantes stations d'épuration de France, Axion-IA accompagne les TPE et PME de la logistique, de l'industrie et des services. Prestataires ferroviaires et logistiques, PME de maintenance et d'environnement, artisans du bâtiment, commerces et professions libérales : nous concevons des usages IA concrets pour fiabiliser planning, devis et reporting.",
+    "À Achères (78), ville cheminote au bord de la Seine qui abrite la plus grande gare de triage d'Europe et l'une des plus importantes stations d'épuration de France, Axion-IA accompagne les PME et TPE de la logistique, de l'industrie et des services. Prestataires ferroviaires et logistiques, PME de maintenance et d'environnement, artisans du bâtiment, commerces et professions libérales : nous concevons des usages IA concrets pour fiabiliser planning, devis et reporting.",
   pitchEn:
-    "À Achères (78), ville cheminote au bord de la Seine qui abrite la plus grande gare de triage d'Europe et l'une des plus importantes stations d'épuration de France, Axion-IA accompagne les TPE et PME de la logistique, de l'industrie et des services. Prestataires ferroviaires et logistiques, PME de maintenance et d'environnement, artisans du bâtiment, commerces et professions libérales : nous concevons des usages IA concrets pour fiabiliser planning, devis et reporting.",
+    "À Achères (78), ville cheminote au bord de la Seine qui abrite la plus grande gare de triage d'Europe et l'une des plus importantes stations d'épuration de France, Axion-IA accompagne les PME et TPE de la logistique, de l'industrie et des services. Prestataires ferroviaires et logistiques, PME de maintenance et d'environnement, artisans du bâtiment, commerces et professions libérales : nous concevons des usages IA concrets pour fiabiliser planning, devis et reporting.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achères (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires ferroviaires et logistiques liés à la grande gare de triage, les PME de maintenance et d'environnement, les artisans du bâtiment et les commerces de cette ville cheminote de la Seine. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achères (Yvelines) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les prestataires ferroviaires et logistiques liés à la grande gare de triage, les PME de maintenance et d'environnement, les artisans du bâtiment et les commerces de cette ville cheminote de la Seine. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achères (Yvelines) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les prestataires ferroviaires et logistiques liés à la grande gare de triage, les PME de maintenance et d'environnement, les artisans du bâtiment et les commerces de cette ville cheminote de la Seine. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Achères (Yvelines) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les prestataires ferroviaires et logistiques liés à la grande gare de triage, les PME de maintenance et d'environnement, les artisans du bâtiment et les commerces de cette ville cheminote de la Seine. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "logistique ferroviaire & industrie",
   ecosystemFr:
-    "Achères est une ville cheminote des bords de Seine, structurée autour de la plus grande gare de triage SNCF d'Europe et de la station d'épuration Seine Aval, l'une des plus importantes du continent. Son économie repose sur la logistique ferroviaire, la maintenance, les métiers de l'environnement et un tissu de TPE et PME de services et d'artisanat du bâtiment. Bien reliée à Paris et à La Défense par le RER A et le Transilien, la commune offre aux petites structures un terrain idéal pour des usages IA qui optimisent planning, tournées et gestion documentaire.",
+    "Achères est une ville cheminote des bords de Seine, structurée autour de la plus grande gare de triage SNCF d'Europe et de la station d'épuration Seine Aval, l'une des plus importantes du continent. Son économie repose sur la logistique ferroviaire, la maintenance, les métiers de l'environnement et un tissu de PME et TPE de services et d'artisanat du bâtiment. Bien reliée à Paris et à La Défense par le RER A et le Transilien, la commune offre aux petites structures un terrain idéal pour des usages IA qui optimisent planning, tournées et gestion documentaire.",
   ecosystemEn:
-    "Achères est une ville cheminote des bords de Seine, structurée autour de la plus grande gare de triage SNCF d'Europe et de la station d'épuration Seine Aval, l'une des plus importantes du continent. Son économie repose sur la logistique ferroviaire, la maintenance, les métiers de l'environnement et un tissu de TPE et PME de services et d'artisanat du bâtiment. Bien reliée à Paris et à La Défense par le RER A et le Transilien, la commune offre aux petites structures un terrain idéal pour des usages IA qui optimisent planning, tournées et gestion documentaire.",
+    "Achères est une ville cheminote des bords de Seine, structurée autour de la plus grande gare de triage SNCF d'Europe et de la station d'épuration Seine Aval, l'une des plus importantes du continent. Son économie repose sur la logistique ferroviaire, la maintenance, les métiers de l'environnement et un tissu de PME et TPE de services et d'artisanat du bâtiment. Bien reliée à Paris et à La Défense par le RER A et le Transilien, la commune offre aux petites structures un terrain idéal pour des usages IA qui optimisent planning, tournées et gestion documentaire.",
   distancesFr:
     "Achères est reliée à Paris-centre en 35 minutes et à La Défense en 25 minutes par le RER A (Achères-Ville) et le Transilien (ligne J). Cergy-Pontoise est à 15 minutes, Saint-Germain-en-Laye à 10 minutes et l'aéroport de Paris-Charles de Gaulle à 45 km.",
   distancesEn:
@@ -42,8 +42,8 @@ export const ACHERES_COPY: VilleCopy = {
       en: "Implémentation IA à Achères : optimisation des tournées logistiques, planification de maintenance, automatisation des devis et de la gestion documentaire et reporting pour PME ferroviaires et d'environnement.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Achères : sessions individuelles pour dirigeants de TPE et PME, sur site, en atelier ou en visio, pour adopter l'IA dans le pilotage opérationnel.",
-      en: "Accompagnement un-à-un à Achères : sessions individuelles pour dirigeants de TPE et PME, sur site, en atelier ou en visio, pour adopter l'IA dans le pilotage opérationnel.",
+      fr: "Accompagnement un-à-un à Achères : sessions individuelles pour dirigeants de PME et TPE, sur site, en atelier ou en visio, pour adopter l'IA dans le pilotage opérationnel.",
+      en: "Accompagnement un-à-un à Achères : sessions individuelles pour dirigeants de PME et TPE, sur site, en atelier ou en visio, pour adopter l'IA dans le pilotage opérationnel.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Achères : plateformes pour PME logistiques, de maintenance et artisans, avec demande de devis intelligente, prise de rendez-vous et suivi d'intervention automatisé.",
@@ -53,7 +53,7 @@ export const ACHERES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Achères (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, demande de devis intelligente, suivi d'intervention automatisé, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville cheminote des bords de Seine, structurée autour de l'historique gare de triage SNCF, de la station d'épuration Seine Aval et du futur port multimodal Seine-Métropole Ouest (HAROPA PORT, à cheval sur Achères, Conflans et Andrésy), où le tissu est fait de TPE et PME de la logistique, du BTP, de l'environnement, de la maintenance et de l'artisanat. On fait tout : du site vitrine d'artisan à la plateforme SaaS multimodale, e-commerce inclus. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Achères, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Achères (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, demande de devis intelligente, suivi d'intervention automatisé, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville cheminote des bords de Seine, structurée autour de l'historique gare de triage SNCF, de la station d'épuration Seine Aval et du futur port multimodal Seine-Métropole Ouest (HAROPA PORT, à cheval sur Achères, Conflans et Andrésy), où le tissu est fait de PME et TPE de la logistique, du BTP, de l'environnement, de la maintenance et de l'artisanat. On fait tout : du site vitrine d'artisan à la plateforme SaaS multimodale, e-commerce inclus. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Achères, itérations à distance.",
         whyHere: [
           "Écosystème logistique et fluvial en pleine recomposition autour du futur Port Seine-Métropole Ouest (HAROPA PORT) et de l'historique gare de triage : transporteurs, prestataires BTP et PME de maintenance ont besoin de portails de suivi d'intervention, de planning de tournées et de tableaux de bord d'activité — terrain idéal pour des plateformes métier augmentées à l'IA, branchées sur vos flux multimodaux.",
           "Métiers de l'environnement structurés par la station d'épuration Seine Aval, l'une des plus importantes du continent : pour ces PME techniques, on greffe recherche sémantique et agents documentaires sur la masse de procédures, rapports d'exploitation et fiches de maintenance, plus un chatbot RAG qui répond depuis vos référentiels, sans refonte lourde de l'existant.",
@@ -64,7 +64,7 @@ export const ACHERES_COPY: VilleCopy = {
           {
             step: "Cadrage à Achères",
             detail:
-              "Atelier sur site — bureau, atelier, plateforme logistique près de la gare de triage, abords de la station Seine Aval ou des emprises du futur port — pour cerner objectifs, parcours utilisateurs et flux d'intervention. Audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — bureau, atelier, plateforme logistique près de la gare de triage, abords de la station Seine Aval ou des emprises du futur port — pour cerner objectifs, parcours utilisateurs et flux d'intervention. Audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const ACHERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation et transfert de compétences inclus, transférable à tout prestataire local des Yvelines ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie. Documentation et transfert de compétences inclus.",
           },
         ],
         pricing: [
@@ -132,14 +132,14 @@ export const ACHERES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Achères, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine d'artisan de la Z.A. des Communes. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Achères, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité comme une vitrine d'artisan de la Z.A. des Communes. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris sur un outil de suivi utilisé au quotidien. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire local des Yvelines ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris sur un outil de suivi utilisé au quotidien. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Achères (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, demande de devis intelligente, suivi d'intervention automatisé, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville cheminote des bords de Seine, structurée autour de l'historique gare de triage SNCF, de la station d'épuration Seine Aval et du futur port multimodal Seine-Métropole Ouest (HAROPA PORT, à cheval sur Achères, Conflans et Andrésy), où le tissu est fait de TPE et PME de la logistique, du BTP, de l'environnement, de la maintenance et de l'artisanat. On fait tout : du site vitrine d'artisan à la plateforme SaaS multimodale, e-commerce inclus. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Achères, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Achères (78) des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, demande de devis intelligente, suivi d'intervention automatisé, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une ville cheminote des bords de Seine, structurée autour de l'historique gare de triage SNCF, de la station d'épuration Seine Aval et du futur port multimodal Seine-Métropole Ouest (HAROPA PORT, à cheval sur Achères, Conflans et Andrésy), où le tissu est fait de PME et TPE de la logistique, du BTP, de l'environnement, de la maintenance et de l'artisanat. On fait tout : du site vitrine d'artisan à la plateforme SaaS multimodale, e-commerce inclus. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Achères, itérations à distance.",
         whyHere: [
           "Écosystème logistique et fluvial en pleine recomposition autour du futur Port Seine-Métropole Ouest (HAROPA PORT) et de l'historique gare de triage : transporteurs, prestataires BTP et PME de maintenance ont besoin de portails de suivi d'intervention, de planning de tournées et de tableaux de bord d'activité — terrain idéal pour des plateformes métier augmentées à l'IA, branchées sur vos flux multimodaux.",
           "Métiers de l'environnement structurés par la station d'épuration Seine Aval, l'une des plus importantes du continent : pour ces PME techniques, on greffe recherche sémantique et agents documentaires sur la masse de procédures, rapports d'exploitation et fiches de maintenance, plus un chatbot RAG qui répond depuis vos référentiels, sans refonte lourde de l'existant.",
@@ -150,7 +150,7 @@ export const ACHERES_COPY: VilleCopy = {
           {
             step: "Cadrage à Achères",
             detail:
-              "Atelier sur site — bureau, atelier, plateforme logistique près de la gare de triage, abords de la station Seine Aval ou des emprises du futur port — pour cerner objectifs, parcours utilisateurs et flux d'intervention. Audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — bureau, atelier, plateforme logistique près de la gare de triage, abords de la station Seine Aval ou des emprises du futur port — pour cerner objectifs, parcours utilisateurs et flux d'intervention. Audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const ACHERES_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé. Documentation et transfert de compétences inclus, transférable à tout prestataire local des Yvelines ou repris en interne.",
+              "Code source, bases et modèles livrés chez vous, hébergement UE possible. Vos équipes pilotent l'outil en autonomie. Documentation et transfert de compétences inclus.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const ACHERES_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Achères, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine d'artisan de la Z.A. des Communes. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Achères, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité comme une vitrine d'artisan de la Z.A. des Communes. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris sur un outil de suivi utilisé au quotidien. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, transférable à tout prestataire local des Yvelines ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, vous savez ce que vous payez avant de signer. Mise en ligne sans downtime quand on augmente l'existant, y compris sur un outil de suivi utilisé au quotidien. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const ACHERES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Achères et dans les Yvelines ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME d'Achères et du secteur de Saint-Germain-en-Laye et Cergy-Pontoise. Axion IA intervient partout en France, sur site ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE d'Achères et du secteur de Saint-Germain-en-Laye et Cergy-Pontoise. Axion IA intervient partout en France, sur site ou à distance.",
     },
     {
       q: "Travaillez-vous avec les prestataires logistiques et ferroviaires d'Achères ?",

@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const SCHILTIGHEIM_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
+    "Axion-IA accompagne les PME et TPE de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
+    "Axion-IA accompagne les PME et TPE de Schiltigheim, commune du Bas-Rhin limitrophe nord de Strasbourg (34 708 habitants), dans le développement de solutions d'intelligence artificielle codées sur mesure. Surnommée la « cité des Brasseurs » pour son héritage industriel (Kronenbourg, Fischer, Adelshoffen, Schützenberger), la ville accueille aujourd'hui l'Espace Européen de l'Entreprise et un tissu de services, commerces et activités tertiaires. Notre cabinet code en custom, sans no-code, pour les dirigeants schilikois.",
   directAnswerFr:
     "Axion-IA se déplace à Schiltigheim (Bas-Rhin, Grand Est) pour accompagner les TPE, PME et ETI locales dans leurs projets d'intelligence artificielle. Limitrophe nord de Strasbourg, Schiltigheim concentre une économie tertiaire structurée autour de l'Espace Européen de l'Entreprise (96 hectares, environ 500 sociétés et 9 000 emplois), des services, du commerce de gros et de l'industrie agroalimentaire. Nous proposons audits, interventions, implémentations et accompagnements 1-to-1, avec tarifs publics dès {{price:audit-flash|flat}}.",
   directAnswerEn:
@@ -33,16 +33,16 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Schiltigheim pour TPE et PME locales — cartographie des automatisations dans les services BtoB de l'Espace Européen de l'Entreprise, le commerce ou l'agroalimentaire, dès {{price:audit-flash|flat}}.",
-      en: "Audit IA à Schiltigheim pour TPE et PME locales — cartographie des automatisations dans les services BtoB de l'Espace Européen de l'Entreprise, le commerce ou l'agroalimentaire, dès {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Schiltigheim pour PME et TPE locales — cartographie des automatisations dans les services BtoB de l'Espace Européen de l'Entreprise, le commerce ou l'agroalimentaire, dès {{price:audit-flash|flat}}.",
+      en: "Audit IA à Schiltigheim pour PME et TPE locales — cartographie des automatisations dans les services BtoB de l'Espace Européen de l'Entreprise, le commerce ou l'agroalimentaire, dès {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Intervention sur site à Schiltigheim pour automatiser tâches administratives, support client et reporting — Formation 4 h dès {{price:intervention-4h|flat}}.",
       en: "Intervention sur site à Schiltigheim pour automatiser tâches administratives, support client et reporting — Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation IA à Schiltigheim pour TPE/PME du tertiaire, du commerce de gros ou de l'agroalimentaire — code custom intégré à vos outils, dès {{price:impl-poc|entry}}.",
-      en: "Implémentation IA à Schiltigheim pour TPE/PME du tertiaire, du commerce de gros ou de l'agroalimentaire — code custom intégré à vos outils, dès {{price:impl-poc|entry}}.",
+      fr: "Implémentation IA à Schiltigheim pour PME/TPE du tertiaire, du commerce de gros ou de l'agroalimentaire — code custom intégré à vos outils, dès {{price:impl-poc|entry}}.",
+      en: "Implémentation IA à Schiltigheim pour PME/TPE du tertiaire, du commerce de gros ou de l'agroalimentaire — code custom intégré à vos outils, dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
       fr: "Accompagnement 1-to-1 à Schiltigheim pour dirigeants schilikois — stratégie IA et adoption opérationnelle, dès {{price:intervention-dirigeants|flat}}.",
@@ -82,8 +82,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           },
           {
             step: "Transfert",
-            detail:
-              "Documentation runbook remise, code et accès intégralement chez vous, transférables à tout intégrateur de l'Eurométropole ou repris en interne.",
+            detail: "Documentation runbook remise, code et accès intégralement chez vous.",
           },
         ],
         pricing: [
@@ -123,7 +122,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           },
           {
             q: "Quel est le délai pour recevoir un devis à Schiltigheim ?",
-            a: "Nous renvoyons un devis à partir de 24-48 h selon la complexité du projet. Le périmètre fonctionnel, l'arborescence et les cas d'usage IA sont cadrés lors d'un premier échange à distance avant chiffrage.",
+            a: "Nous renvoyons un devis selon la complexité du projet. Le périmètre fonctionnel, l'arborescence et les cas d'usage IA sont cadrés lors d'un premier échange à distance avant chiffrage.",
           },
           {
             q: "Où sont hébergées les données du site et est-ce conforme RGPD ?",
@@ -135,7 +134,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini au cahier des charges, livraison dans les délais convenus à la signature. Hébergement en UE par défaut, conformité RGPD, accessibilité et performance Web Vitals contrôlées à la recette. Code, accès et runbook remis intégralement : votre site ou plateforme est transférable à tout intégrateur de l'Eurométropole de Strasbourg ou repris en interne, sans contrat de maintenance imposé. UX/UI, mobile, e-commerce multi-CMS et couche IA livrés sans verrou éditeur.",
+          "Engagement contractuel sur le périmètre défini au cahier des charges, livraison dans les délais convenus à la signature. Hébergement en UE par défaut, conformité RGPD, accessibilité et performance Web Vitals contrôlées à la recette. Code, accès et runbook remis intégralement : sans contrat de maintenance imposé. UX/UI, mobile, e-commerce multi-CMS et couche IA livrés sans verrou éditeur.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Schiltigheim, a commune of the Eurométropole de Strasbourg that has shifted from being the « City of Brewers » to the leading tertiary hub of the agglomeration. We address three precise local realities: the ~540 companies of the Espace Européen de l'Entreprise (EEE) — home to Capgemini Technology Services, Orange's Northeast Division and Securitas France — that need B2B platforms and AI-native business tools; the new retail units of the Quartier Fischer, delivered in late 2024 on the former brewery brownfield, building their e-commerce storefronts; and Schiltigheim SMEs in services, consulting and engineering. Custom code, EU hosting GDPR-compliant, zero vendor lock-in.",
@@ -237,7 +236,7 @@ export const SCHILTIGHEIM_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs schilikois Axion-IA accompagne-t-il ?",
-      a: "Nous accompagnons en priorité les TPE et PME de Schiltigheim dans les services aux entreprises (EEE), le commerce de gros, l'industrie agroalimentaire, le conseil et la programmation informatique, secteurs structurants du tissu local.",
+      a: "Nous accompagnons en priorité les PME et TPE de Schiltigheim dans les services aux entreprises (EEE), le commerce de gros, l'industrie agroalimentaire, le conseil et la programmation informatique, secteurs structurants du tissu local.",
     },
     {
       q: "Intervenez-vous dans les communes proches de Schiltigheim ?",

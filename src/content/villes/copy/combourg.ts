@@ -42,8 +42,8 @@ export const COMBOURG_COPY: VilleCopy = {
       en: "Implémentation IA à Combourg : agents conversationnels visiteurs château multilingue, automatisation réservations tourisme, traçabilité élevage laitier, gestion devis artisans BTP, CRM augmenté PME services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Combourg : sessions dans vos locaux, site patrimonial, exploitation ou en visio. Dirigeants TPE/PME, acteurs tourisme, exploitants agricoles et commerçants du pays de Combourg.",
-      en: "Coaching 1-to-1 à Combourg : sessions dans vos locaux, site patrimonial, exploitation ou en visio. Dirigeants TPE/PME, acteurs tourisme, exploitants agricoles et commerçants du pays de Combourg.",
+      fr: "Coaching 1-to-1 à Combourg : sessions dans vos locaux, site patrimonial, exploitation ou en visio. Dirigeants PME/TPE, acteurs tourisme, exploitants agricoles et commerçants du pays de Combourg.",
+      en: "Coaching 1-to-1 à Combourg : sessions dans vos locaux, site patrimonial, exploitation ou en visio. Dirigeants PME/TPE, acteurs tourisme, exploitants agricoles et commerçants du pays de Combourg.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const COMBOURG_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Combourg  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du pays de Combourg, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, artisanat, agriculture, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du pays de Combourg, il identifie les cas d'usage IA à fort ROI pour votre activité (tourisme, artisanat, agriculture, commerce). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les exploitants agricoles du pays de Combourg ?",

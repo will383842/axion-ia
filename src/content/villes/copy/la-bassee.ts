@@ -13,9 +13,9 @@ export const LA_BASSEE_COPY: VilleCopy = {
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Bassée (59). Nous accompagnons tous types d'activités : TPE artisans BTP et services, PME logistique et transport routier, agriculteurs, commerçants et entreprises du sud-ouest de la métropole lilloise aux portes du bassin minier.",
   ecosystemFr:
-    "La Bassée est un bourg historique du pays de Weppes dans le sud-ouest de la métropole lilloise, aux portes du bassin minier du Pas-de-Calais. Tissu TPE/PME artisanat BTP, logistique et transport routier (carrefour A26/A1), agriculture périurbaine (grandes cultures), commerces de centre-bourg, services. Accès Lille (25 min), Lens (20 min), Béthune (15 min).",
+    "La Bassée est un bourg historique du pays de Weppes dans le sud-ouest de la métropole lilloise, aux portes du bassin minier du Pas-de-Calais. Tissu PME/TPE artisanat BTP, logistique et transport routier (carrefour A26/A1), agriculture périurbaine (grandes cultures), commerces de centre-bourg, services. Accès Lille (25 min), Lens (20 min), Béthune (15 min).",
   ecosystemEn:
-    "La Bassée est un bourg historique du pays de Weppes dans le sud-ouest de la métropole lilloise, aux portes du bassin minier du Pas-de-Calais. Tissu TPE/PME artisanat BTP, logistique et transport routier (carrefour A26/A1), agriculture périurbaine (grandes cultures), commerces de centre-bourg, services. Accès Lille (25 min), Lens (20 min), Béthune (15 min).",
+    "La Bassée est un bourg historique du pays de Weppes dans le sud-ouest de la métropole lilloise, aux portes du bassin minier du Pas-de-Calais. Tissu PME/TPE artisanat BTP, logistique et transport routier (carrefour A26/A1), agriculture périurbaine (grandes cultures), commerces de centre-bourg, services. Accès Lille (25 min), Lens (20 min), Béthune (15 min).",
   distancesFr:
     "Lille à 25 min A1, Lens à 20 min, Béthune à 15 min, Douai à 25 min, Arras à 30 min, gare de La Bassée-Violaines (TER Lille-Béthune) sur place, aéroport Lille-Lesquin à 30 min. Carrefour A26/A1.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_BASSEE_COPY: VilleCopy = {
       en: "Implémentation IA à La Bassée : optimisation tournées transport, traçabilité logistique, automatisation devis BTP, outils IA agriculture de précision, agents conversationnels commerce.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Bassée : sessions dans votre entrepôt, chantier, exploitation, commerce ou en visio. Dirigeants TPE/PME logistique, artisans BTP, agriculteurs et commerçants du pays de Weppes.",
-      en: "Coaching 1-to-1 à La Bassée : sessions dans votre entrepôt, chantier, exploitation, commerce ou en visio. Dirigeants TPE/PME logistique, artisans BTP, agriculteurs et commerçants du pays de Weppes.",
+      fr: "Coaching 1-to-1 à La Bassée : sessions dans votre entrepôt, chantier, exploitation, commerce ou en visio. Dirigeants PME/TPE logistique, artisans BTP, agriculteurs et commerçants du pays de Weppes.",
+      en: "Coaching 1-to-1 à La Bassée : sessions dans votre entrepôt, chantier, exploitation, commerce ou en visio. Dirigeants PME/TPE logistique, artisans BTP, agriculteurs et commerçants du pays de Weppes.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LA_BASSEE_COPY: VilleCopy = {
     },
     {
       q: "Quels tarifs pour un audit IA à La Bassée ?",
-      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour TPE/PME. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
+      a: "Audit sur place {{price:audit-flash|flat}}. Tarifs publics et transparents pour PME/TPE. ROI chiffré dès le diagnostic initial, sans engagement de suite.",
     },
     {
       q: "Accompagnez-vous les PME transport et logistique de La Bassée ?",

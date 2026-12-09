@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "Mont-Saint-Aignan (76, Seine-Maritime) compte 20 165 habitants (recensement 2023), accolée à Rouen et intégrée à la Métropole Rouen Normandie. Ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus accueillant l'Université de Rouen Normandie et NEOMA Business School), elle conjugue économie de l'enseignement supérieur, sièges d'entreprises (Ferrero France), commerce de détail, services et un patrimoine reconnu (ruines de l'église Saint-Jacques XIIe, Saint-Thomas-de-Canterbury, espace Marc-Sangnier). Axion-IA accompagne TPE et PME normandes en code custom.",
+    "Mont-Saint-Aignan (76, Seine-Maritime) compte 20 165 habitants (recensement 2023), accolée à Rouen et intégrée à la Métropole Rouen Normandie. Ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus accueillant l'Université de Rouen Normandie et NEOMA Business School), elle conjugue économie de l'enseignement supérieur, sièges d'entreprises (Ferrero France), commerce de détail, services et un patrimoine reconnu (ruines de l'église Saint-Jacques XIIe, Saint-Thomas-de-Canterbury, espace Marc-Sangnier). Axion-IA accompagne PME et TPE normandes en code custom.",
   pitchEn:
-    "Mont-Saint-Aignan (76, Seine-Maritime) compte 20 165 habitants (recensement 2023), accolée à Rouen et intégrée à la Métropole Rouen Normandie. Ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus accueillant l'Université de Rouen Normandie et NEOMA Business School), elle conjugue économie de l'enseignement supérieur, sièges d'entreprises (Ferrero France), commerce de détail, services et un patrimoine reconnu (ruines de l'église Saint-Jacques XIIe, Saint-Thomas-de-Canterbury, espace Marc-Sangnier). Axion-IA accompagne TPE et PME normandes en code custom.",
+    "Mont-Saint-Aignan (76, Seine-Maritime) compte 20 165 habitants (recensement 2023), accolée à Rouen et intégrée à la Métropole Rouen Normandie. Ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus accueillant l'Université de Rouen Normandie et NEOMA Business School), elle conjugue économie de l'enseignement supérieur, sièges d'entreprises (Ferrero France), commerce de détail, services et un patrimoine reconnu (ruines de l'église Saint-Jacques XIIe, Saint-Thomas-de-Canterbury, espace Marc-Sangnier). Axion-IA accompagne PME et TPE normandes en code custom.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mont-Saint-Aignan (76) et dans toute la Métropole Rouen Normandie. Nous accompagnons en priorité les TPE et PME locales (laboratoires & spin-off universitaires, sièges et établissements industriels comme Ferrero France, commerces de détail, services aux étudiants, artisans BTP) avec du code custom — sans no-code. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD, ville desservie par la gare Rouen Rive-Droite.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mont-Saint-Aignan (76) et dans toute la Métropole Rouen Normandie. Nous accompagnons en priorité les PME et TPE locales (laboratoires & spin-off universitaires, sièges et établissements industriels comme Ferrero France, commerces de détail, services aux étudiants, artisans BTP) avec du code custom — sans no-code. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD, ville desservie par la gare Rouen Rive-Droite.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mont-Saint-Aignan (76) et dans toute la Métropole Rouen Normandie. Nous accompagnons en priorité les TPE et PME locales (laboratoires & spin-off universitaires, sièges et établissements industriels comme Ferrero France, commerces de détail, services aux étudiants, artisans BTP) avec du code custom — sans no-code. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD, ville desservie par la gare Rouen Rive-Droite.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mont-Saint-Aignan (76) et dans toute la Métropole Rouen Normandie. Nous accompagnons en priorité les PME et TPE locales (laboratoires & spin-off universitaires, sièges et établissements industriels comme Ferrero France, commerces de détail, services aux étudiants, artisans BTP) avec du code custom — sans no-code. Audit sur place dès {{price:audit-flash|flat}}, intervention sur site, conformité RGPD, ville desservie par la gare Rouen Rive-Droite.",
   seoHook: "campus universitaire, ferrero & services rouen métropole",
   ecosystemFr:
     "Mont-Saint-Aignan est accolée à Rouen sur le plateau nord, intégrée à la Métropole Rouen Normandie (71 communes, environ 500 000 habitants). Son campus universitaire (Université de Rouen Normandie, NEOMA Business School) en fait la ville la plus étudiante de France en proportion. Économie tirée par l'enseignement supérieur, le siège Ferrero France, le commerce de détail et les services aux étudiants. Communes limitrophes Rouen, Bois-Guillaume, Déville-lès-Rouen, Houppeville et Notre-Dame-de-Bondeville. Ligne T1 TEOR vers Rouen toutes les 6 min en heure de pointe.",
@@ -33,8 +33,8 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Mont-Saint-Aignan : diagnostic adapté aux TPE et PME du plateau nord rouennais (services aux étudiants, commerces, laboratoires, artisans). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
-      en: "Audit IA à Mont-Saint-Aignan : diagnostic adapté aux TPE et PME du plateau nord rouennais (services aux étudiants, commerces, laboratoires, artisans). Audit sur place {{price:audit-flash|flat}}, ROI quantifié sous 5 jours ouvrés.",
+      fr: "Audit IA à Mont-Saint-Aignan : diagnostic adapté aux PME et TPE du plateau nord rouennais (services aux étudiants, commerces, laboratoires, artisans). Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
+      en: "Audit IA à Mont-Saint-Aignan : diagnostic adapté aux PME et TPE du plateau nord rouennais (services aux étudiants, commerces, laboratoires, artisans). Audit sur place {{price:audit-flash|flat}}, ROI quantifié dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Mont-Saint-Aignan : formats adaptés à votre commerce campus, votre cabinet, votre laboratoire ou vos bureaux du plateau. Atelier 1 journée pour vos équipes opérationnelles.",
@@ -45,14 +45,14 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
       en: "Implémentation IA code custom à Mont-Saint-Aignan : assistants conversationnels services étudiants, OCR documents administratifs universitaires, automatisation devis artisans, classification feedback clients commerce.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mont-Saint-Aignan : sessions dans vos locaux du plateau, sur le campus ou en visio. Format dédié aux gérants TPE/PME commerces, services, laboratoires et artisans mont-saint-aignanais.",
-      en: "Coaching 1-to-1 à Mont-Saint-Aignan : sessions dans vos locaux du plateau, sur le campus ou en visio. Format dédié aux gérants TPE/PME commerces, services, laboratoires et artisans mont-saint-aignanais.",
+      fr: "Coaching 1-to-1 à Mont-Saint-Aignan : sessions dans vos locaux du plateau, sur le campus ou en visio. Format dédié aux gérants PME/TPE commerces, services, laboratoires et artisans mont-saint-aignanais.",
+      en: "Coaching 1-to-1 à Mont-Saint-Aignan : sessions dans vos locaux du plateau, sur le campus ou en visio. Format dédié aux gérants PME/TPE commerces, services, laboratoires et artisans mont-saint-aignanais.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Mont-Saint-Aignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le plateau nord rouennais, ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus de l'Université de Rouen Normandie et de NEOMA Business School), où le tissu mêle siège Ferrero France, parc technologique de la Vatine, parc Biosciences de Normandie autour d'UniLaSalle, laboratoires de recherche, commerces de détail et services aux étudiants. On greffe une brique IA sur votre site existant ou on construit une plateforme IA-native sur mesure, selon votre maturité. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Mont-Saint-Aignan, itérations à distance pour avancer vite.",
+        hero: "Axion-IA conçoit et augmente à Mont-Saint-Aignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le plateau nord rouennais, ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus de l'Université de Rouen Normandie et de NEOMA Business School), où le tissu mêle siège Ferrero France, parc technologique de la Vatine, parc Biosciences de Normandie autour d'UniLaSalle, laboratoires de recherche, commerces de détail et services aux étudiants. On greffe une brique IA sur votre site existant ou on construit une plateforme IA-native sur mesure, selon votre maturité. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Mont-Saint-Aignan, itérations à distance pour avancer vite.",
         whyHere: [
           "Ville la plus étudiante de France en proportion : un campus de ~12 000 étudiants (Université de Rouen Normandie, NEOMA Business School) appelle des portails de services, des intranets de scolarité et des applis mobiles à fort trafic. On y déploie des parcours utilisateurs augmentés à l'IA, une recherche sémantique sur vos contenus de scolarité et un chatbot RAG multilingue dimensionné pour les pics de rentrée et les campagnes d'admission.",
           "Pôles d'activités structurants du plateau — parc technologique de la Vatine et parc Biosciences de Normandie autour de l'Institut Polytechnique UniLaSalle — où cohabitent PME tertiaires, sociétés de services et acteurs des biosciences : pour ces établissements, on construit des plateformes métier IA-native branchées sur le SI (CRM, ERP) ou on greffe une brique IA sur l'existant, sans refonte coûteuse ni rupture d'exploitation.",
@@ -63,7 +63,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Cadrage à Mont-Saint-Aignan",
             detail:
-              "Atelier sur site — campus universitaire, espace Marc-Sangnier, bureaux du parc de la Vatine, locaux du parc Biosciences ou commerces du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site — campus universitaire, espace Marc-Sangnier, bureaux du parc de la Vatine, locaux du parc Biosciences ou commerces du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -83,7 +83,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, libre de toute reprise interne ou externe.",
           },
         ],
         pricing: [
@@ -127,18 +127,18 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et conformes RGPD ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. C'est essentiel pour le siège Ferrero France, les laboratoires universitaires et les services traitant des données étudiantes du plateau. Registre des traitements fourni, minimisation appliquée, traçabilité complète. Vous gardez la propriété totale de vos données et de vos modèles.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. C'est essentiel pour le siège Ferrero France, les laboratoires universitaires et les services traitant des données étudiantes du plateau. Registre des traitements fourni, minimisation appliquée, traçabilité complète.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de coût de licence surprise. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine rentrée universitaire ou en pic de campagne sur le plateau. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution transférable à tout prestataire de la Métropole Rouen Normandie ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de coût de licence surprise. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine rentrée universitaire ou en pic de campagne sur le plateau. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Mont-Saint-Aignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le plateau nord rouennais, ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus de l'Université de Rouen Normandie et de NEOMA Business School), où le tissu mêle siège Ferrero France, parc technologique de la Vatine, parc Biosciences de Normandie autour d'UniLaSalle, laboratoires de recherche, commerces de détail et services aux étudiants. On greffe une brique IA sur votre site existant ou on construit une plateforme IA-native sur mesure, selon votre maturité. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou ni abonnement imposé. Kick-off en présentiel à Mont-Saint-Aignan, itérations à distance pour avancer vite.",
+        hero: "Axion-IA conçoit et augmente à Mont-Saint-Aignan des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations métier. Pensé pour le plateau nord rouennais, ville la plus étudiante de France en proportion (environ 12 000 étudiants sur le campus de l'Université de Rouen Normandie et de NEOMA Business School), où le tissu mêle siège Ferrero France, parc technologique de la Vatine, parc Biosciences de Normandie autour d'UniLaSalle, laboratoires de recherche, commerces de détail et services aux étudiants. On greffe une brique IA sur votre site existant ou on construit une plateforme IA-native sur mesure, selon votre maturité. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Mont-Saint-Aignan, itérations à distance pour avancer vite.",
         whyHere: [
           "Ville la plus étudiante de France en proportion : un campus de ~12 000 étudiants (Université de Rouen Normandie, NEOMA Business School) appelle des portails de services, des intranets de scolarité et des applis mobiles à fort trafic. On y déploie des parcours utilisateurs augmentés à l'IA, une recherche sémantique sur vos contenus de scolarité et un chatbot RAG multilingue dimensionné pour les pics de rentrée et les campagnes d'admission.",
           "Pôles d'activités structurants du plateau — parc technologique de la Vatine et parc Biosciences de Normandie autour de l'Institut Polytechnique UniLaSalle — où cohabitent PME tertiaires, sociétés de services et acteurs des biosciences : pour ces établissements, on construit des plateformes métier IA-native branchées sur le SI (CRM, ERP) ou on greffe une brique IA sur l'existant, sans refonte coûteuse ni rupture d'exploitation.",
@@ -149,7 +149,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Cadrage à Mont-Saint-Aignan",
             detail:
-              "Atelier sur site — campus universitaire, espace Marc-Sangnier, bureaux du parc de la Vatine, locaux du parc Biosciences ou commerces du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité du projet.",
+              "Atelier sur site — campus universitaire, espace Marc-Sangnier, bureaux du parc de la Vatine, locaux du parc Biosciences ou commerces du centre : objectifs, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité du projet.",
           },
           {
             step: "Conception UX/UI",
@@ -169,7 +169,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, sans verrou propriétaire ni abonnement imposé, libre de toute reprise interne ou externe.",
+              "Code source, bases de données et modèles livrés chez vous (hébergement UE possible), documentation et passation aux équipes mont-saint-aignanaises. Vous pilotez l'outil en autonomie, libre de toute reprise interne ou externe.",
           },
         ],
         pricing: [
@@ -213,15 +213,15 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et conformes RGPD ?",
-            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. C'est essentiel pour le siège Ferrero France, les laboratoires universitaires et les services traitant des données étudiantes du plateau. Registre des traitements fourni, minimisation appliquée, traçabilité complète. Vous gardez la propriété totale de vos données et de vos modèles.",
+            a: "Oui. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA. C'est essentiel pour le siège Ferrero France, les laboratoires universitaires et les services traitant des données étudiantes du plateau. Registre des traitements fourni, minimisation appliquée, traçabilité complète.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de coût de licence surprise. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine rentrée universitaire ou en pic de campagne sur le plateau. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun verrou propriétaire. Solution transférable à tout prestataire de la Métropole Rouen Normandie ou reprise en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de coût de licence surprise. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine rentrée universitaire ou en pic de campagne sur le plateau. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -233,7 +233,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA peut-il intervenir à Mont-Saint-Aignan ?",
-      a: "Nous intervenons généralement sous 5 à 10 jours ouvrés après signature du devis. Visio de cadrage possible sous 48h. Axion IA intervient partout en France, sur site ou à distance, y compris à Mont-Saint-Aignan.",
+      a: "Nous intervenons généralement sous 5 à 10 jours ouvrés après signature du devis. Visio de cadrage possible dans un délai précisé au devis. Axion IA intervient partout en France, sur site ou à distance, y compris à Mont-Saint-Aignan.",
     },
     {
       q: "Couvrez-vous les communes proches comme Rouen, Bois-Guillaume ou Déville-lès-Rouen ?",
@@ -245,7 +245,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec l'écosystème universitaire et NEOMA Business School ?",
-      a: "Oui, nous accompagnons les TPE/PME prestataires du campus (services étudiants, restauration, librairies, coworking, formations privées) ainsi que les laboratoires souhaitant déployer des assistants IA sur leurs jeux de données de recherche.",
+      a: "Oui, nous accompagnons les PME/TPE prestataires du campus (services étudiants, restauration, librairies, coworking, formations privées) ainsi que les laboratoires souhaitant déployer des assistants IA sur leurs jeux de données de recherche.",
     },
     {
       q: "Accompagnez-vous les commerçants et artisans du plateau nord rouennais ?",

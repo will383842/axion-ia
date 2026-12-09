@@ -42,8 +42,8 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
       en: "Implémentation IA à Villemoisson-sur-Orge : agents conversationnels cabinet médical, automatisation facturation, classification documents, gestion planning. Tous secteurs vallée de l'Orge.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants de la vallée de l'Orge souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Villemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants TPE/PME, artisans et dirigeants de la vallée de l'Orge souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Villemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants PME/TPE, artisans et dirigeants de la vallée de l'Orge souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Villemoisson-sur-Orge : sessions dans vos locaux ou en visio. Professions libérales, gérants PME/TPE, artisans et dirigeants de la vallée de l'Orge souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const VILLEMOISSON_SUR_ORGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Villemoisson-sur-Orge  ?",
-      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Villemoisson-sur-Orge débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux PME et TPE locales. ROI chiffré et plan d'action livré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Villemoisson-sur-Orge ?",

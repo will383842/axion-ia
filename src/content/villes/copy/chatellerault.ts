@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const CHATELLERAULT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
   pitchEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les TPE et PME de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne les PME et TPE de Châtellerault (86). Héritière de la Manufacture d'armes (MAC), la ville vit aujourd'hui de l'équipement automobile, de la fonderie et de la sous-traitance aéronautique. Nous outillons ateliers, bureaux d'études et commerces du bassin de la Vienne avec une IA concrète et mesurée.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtellerault (86), dans la Vienne. Nous accompagnons en priorité les TPE puis les PME de la ville et de la zone industrielle Nord : fonderies, équipementiers automobile, sous-traitants aéronautique, artisans et commerces. Audit sur place sur site, tarifs publics, déplacement sur site. Les ETI restent un cas plus marginal de notre clientèle.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const CHATELLERAULT_COPY: VilleCopy = {
       en: "Audit IA à Châtellerault : diagnostic 4h pour fonderies, équipementiers automobile, sous-traitants aéronautique et TPE de la zone industrielle Nord. On repère les tâches ateliers et bureaux d'études à automatiser en priorité.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Châtellerault : ateliers concrets pour rendre vos équipes autonomes sur des outils IA configurés pour la fonderie, l'usinage et la gestion d'atelier. Format adapté aux TPE et PME industrielles.",
-      en: "Interventions IA sur site à Châtellerault : ateliers concrets pour rendre vos équipes autonomes sur des outils IA configurés pour la fonderie, l'usinage et la gestion d'atelier. Format adapté aux TPE et PME industrielles.",
+      fr: "Interventions IA sur site à Châtellerault : ateliers concrets pour rendre vos équipes autonomes sur des outils IA configurés pour la fonderie, l'usinage et la gestion d'atelier. Format adapté aux PME et TPE industrielles.",
+      en: "Interventions IA sur site à Châtellerault : ateliers concrets pour rendre vos équipes autonomes sur des outils IA configurés pour la fonderie, l'usinage et la gestion d'atelier. Format adapté aux PME et TPE industrielles.",
     },
     implementation: {
       fr: "Implémentation IA à Châtellerault : automatisation devis et chiffrage, contrôle qualité assisté, agents conversationnels, gestion documentaire pour sous-traitants automobile et aéronautique de la Vienne.",
       en: "Implémentation IA à Châtellerault : automatisation devis et chiffrage, contrôle qualité assisté, agents conversationnels, gestion documentaire pour sous-traitants automobile et aéronautique de la Vienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châtellerault : sessions individuelles pour dirigeants de TPE et PME industrielles, en atelier ou en visio, pour piloter l'IA sans dépendre d'un prestataire externe.",
-      en: "Coaching 1-to-1 à Châtellerault : sessions individuelles pour dirigeants de TPE et PME industrielles, en atelier ou en visio, pour piloter l'IA sans dépendre d'un prestataire externe.",
+      fr: "Coaching 1-to-1 à Châtellerault : sessions individuelles pour dirigeants de PME et TPE industrielles, en atelier ou en visio, pour piloter l'IA sans dépendre d'un prestataire externe.",
+      en: "Coaching 1-to-1 à Châtellerault : sessions individuelles pour dirigeants de PME et TPE industrielles, en atelier ou en visio, pour piloter l'IA sans dépendre d'un prestataire externe.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Châtellerault : plateformes et SaaS IA sur mesure pour équipementiers et artisans — configurateurs de devis, portails sous-traitance, suivi commandes connecté à vos outils.",
@@ -84,7 +84,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & autonomie",
             detail:
-              "Tests sur vos vraies données, mise en production sur hébergement UE/RGPD, formation de vos référents internes et remise de la documentation. Vous restez propriétaire du code et autonome, sans dépendance Axion-IA.",
+              "Tests sur vos vraies données, mise en production sur hébergement UE/RGPD, formation de vos référents internes et remise de la documentation.",
           },
         ],
         pricing: [
@@ -120,7 +120,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             q: "Mes données et plans restent-ils hébergés en Europe ?",
-            a: "Oui, hébergement UE par défaut et conformité RGPD. Pour les sous-traitants aéro et défense de la ZI Nord des Varennes, soumis aux exigences de souveraineté de leurs donneurs d'ordre, nous cadrons dès la conception l'hébergement, le chiffrement et la maîtrise des accès. Vous restez propriétaire du code et des données.",
+            a: "Oui, hébergement UE par défaut et conformité RGPD. Pour les sous-traitants aéro et défense de la ZI Nord des Varennes, soumis aux exigences de souveraineté de leurs donneurs d'ordre, nous cadrons dès la conception l'hébergement, le chiffrement et la maîtrise des accès.",
           },
           {
             q: "Faites-vous l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
@@ -128,7 +128,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour recevoir un devis ?",
-            a: "Le devis est remis à partir de 24 à 48 h selon la complexité du projet. Un site vitrine pour artisan se chiffre vite ; un portail de sous-traitance connecté à un ERP demande un cadrage un peu plus long, calé lors du kick-off sur site à Châtellerault.",
+            a: "Le devis est remis selon la complexité du projet. Un site vitrine pour artisan se chiffre vite ; un portail de sous-traitance connecté à un ERP demande un cadrage un peu plus long, calé lors du kick-off sur site à Châtellerault.",
           },
           {
             q: "Intervenez-vous sur place dans les zones industrielles du Grand Châtellerault ?",
@@ -136,7 +136,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité. Vous restez propriétaire intégral du code, des données et de la documentation : aucun lock-in éditeur, le site ou le SaaS est repris par n'importe quel intégrateur de la Vienne ou par vos équipes en interne. Hébergement UE par défaut, conformité RGPD, exigences de souveraineté cadrées dès la conception pour les sous-traitants aéro et défense. Périmètre, jalons et budget fixés avant signature, sans dérive cachée.",
+          "Devis remis selon la complexité. Des données et de la documentation : aucun lock-in éditeur, le site ou le SaaS est repris par n'importe quel intégrateur de la Vienne ou par vos équipes en interne. Hébergement UE par défaut, conformité RGPD, exigences de souveraineté cadrées dès la conception pour les sous-traitants aéro et défense. Périmètre, jalons et budget fixés avant signature, sans dérive cachée.",
       },
       en: {
         hero: "Châtellerault, the second city of the Vienne, runs on an industrial base inherited from the former state Arms Manufacture: aerospace subcontracting (Safran Aircraft Engines, ~800 staff on military engine MRO; Nexteam Châtellerault Machining; Mecafi and its reactor blades), automotive equipment (Valeo Systèmes d'Essuyage, Hutchinson, Spirax Sarco) and foundry-machining concentrated on the ZI Nord des Varennes (117 ha, ~210 companies), the ZI du Sanital and the ZI de Saint-Ustre. Axion-IA builds, for these equipment makers, workshops and craftspeople, AI-augmented websites and SaaS platforms: supplier portals, quote configurators, order tracking wired to the shop-floor ERP — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -214,7 +214,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
           {
             q: "How long to get a quote?",
-            a: "The quote is delivered from 24 to 48 hours depending on project complexity. A showcase site for a craftsperson is priced quickly; a subcontracting portal connected to an ERP needs slightly longer framing, set during the on-site kick-off in Châtellerault.",
+            a: "The quote is delivered based on project complexity. A showcase site for a craftsperson is priced quickly; a subcontracting portal connected to an ERP needs slightly longer framing, set during the on-site kick-off in Châtellerault.",
           },
           {
             q: "Do you come on site to the Grand Châtellerault industrial zones?",
@@ -222,7 +222,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote delivered from 24 to 48 hours depending on complexity. You retain full ownership of the code, data and documentation: no vendor lock-in, the site or SaaS can be taken over by any integrator in the Vienne or by your in-house teams. EU hosting by default, GDPR compliance, sovereignty requirements framed from design for aerospace and defence subcontractors. Scope, milestones and budget fixed before signature, with no hidden drift.",
+          "Quote delivered based on complexity. You retain full ownership of the code, data and documentation: no vendor lock-in, the site or SaaS can be taken over by any integrator in the Vienne or by your in-house teams. EU hosting by default, GDPR compliance, sovereignty requirements framed from design for aerospace and defence subcontractors. Scope, milestones and budget fixed before signature, with no hidden drift.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const CHATELLERAULT_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Châtellerault ?",
-      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. Il s'agit d'un diagnostic court adapté aux TPE et PME de la zone industrielle Nord, sans devis opaque.",
+      a: "L'Audit sur place démarre à un tarif public consultable sur notre site. Il s'agit d'un diagnostic court adapté aux PME et TPE de la zone industrielle Nord, sans devis opaque.",
     },
     {
       q: "Accompagnez-vous les équipementiers automobile et la fonderie ?",

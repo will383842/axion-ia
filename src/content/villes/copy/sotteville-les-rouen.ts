@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const SOTTEVILLE_LES_ROUEN_COPY: VilleCopy = {
   pitchFr:
-    "Sotteville-lès-Rouen (76), deuxième ville de l'agglomération rouennaise, est historiquement liée au chemin de fer : son technicentre SNCF, l'un des plus anciens et importants de France, y entretient et rénove le matériel ferroviaire depuis le XIXe siècle. Autour de ce pôle gravitent un tissu industriel, logistique, des sous-traitants et de nombreuses TPE/PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les très petites entreprises puis les PME dans l'adoption concrète de l'intelligence artificielle.",
+    "Sotteville-lès-Rouen (76), deuxième ville de l'agglomération rouennaise, est historiquement liée au chemin de fer : son technicentre SNCF, l'un des plus anciens et importants de France, y entretient et rénove le matériel ferroviaire depuis le XIXe siècle. Autour de ce pôle gravitent un tissu industriel, logistique, des sous-traitants et de nombreuses PME/TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les très petites entreprises puis les PME dans l'adoption concrète de l'intelligence artificielle.",
   pitchEn:
-    "Sotteville-lès-Rouen (76), deuxième ville de l'agglomération rouennaise, est historiquement liée au chemin de fer : son technicentre SNCF, l'un des plus anciens et importants de France, y entretient et rénove le matériel ferroviaire depuis le XIXe siècle. Autour de ce pôle gravitent un tissu industriel, logistique, des sous-traitants et de nombreuses TPE/PME de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les très petites entreprises puis les PME dans l'adoption concrète de l'intelligence artificielle.",
+    "Sotteville-lès-Rouen (76), deuxième ville de l'agglomération rouennaise, est historiquement liée au chemin de fer : son technicentre SNCF, l'un des plus anciens et importants de France, y entretient et rénove le matériel ferroviaire depuis le XIXe siècle. Autour de ce pôle gravitent un tissu industriel, logistique, des sous-traitants et de nombreuses PME/TPE de services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, y accompagne en priorité les très petites entreprises puis les PME dans l'adoption concrète de l'intelligence artificielle.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Sotteville-lès-Rouen, au cœur de la métropole rouennaise. Nous accompagnons en priorité les TPE puis les PME : sous-traitants ferroviaires gravitant autour du technicentre SNCF, acteurs de la maintenance industrielle, logistique fluviale et routière, artisans du bâtiment et services aux entreprises. Nos missions vont de l'audit du potentiel IA à l'automatisation des tâches administratives et à l'accompagnement individuel des dirigeants, avec des livrables actionnables et des tarifs publics.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const SOTTEVILLE_LES_ROUEN_COPY: VilleCopy = {
       en: "Implémentation IA à Sotteville-lès-Rouen : automatisation des flux logistiques, planification de maintenance assistée, classification documentaire et agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sotteville-lès-Rouen : sessions sur site ou en visio pour dirigeants de TPE/PME, responsables d'atelier et gérants souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Sotteville-lès-Rouen : sessions sur site ou en visio pour dirigeants de TPE/PME, responsables d'atelier et gérants souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Sotteville-lès-Rouen : sessions sur site ou en visio pour dirigeants de PME/TPE, responsables d'atelier et gérants souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Sotteville-lès-Rouen : sessions sur site ou en visio pour dirigeants de PME/TPE, responsables d'atelier et gérants souhaitant maîtriser l'IA au quotidien.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Sotteville-lès-Rouen : plateformes pour PME industrielles et artisans, avec devis automatisés, prise de rendez-vous intelligente et recherche IA intégrée.",
@@ -136,7 +136,7 @@ export const SOTTEVILLE_LES_ROUEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et prix fermes avant signature, sans coût caché. Hébergement en Union européenne, conformité RGPD et AI Act intégrée dès la conception, minimisation des données. Vous restez propriétaire du code, des contenus et des intégrations : aucun verrou éditeur, plateforme portable vers vos équipes ou tout intégrateur de la Métropole rouennaise. Performance (Web Vitals), accessibilité et sécurité vérifiées avant mise en ligne.",
+          "Devis selon la complexité, périmètre et prix fermes avant signature, sans coût caché. Hébergement en Union européenne, conformité RGPD et AI Act intégrée dès la conception, minimisation des données. Des contenus et des intégrations : aucun verrou éditeur, plateforme portable vers vos équipes ou tout intégrateur de la Métropole rouennaise. Performance (Web Vitals), accessibilité et sécurité vérifiées avant mise en ligne.",
       },
       en: {
         hero: "Sotteville-lès-Rouen, the second economic hub of the Rouen Normandy Metropolis (~13,000 jobs), lives by the railway: the SNCF Rouen Quatre-Mares Technicentre (over 70,000 m², 800+ staff, modernised through a near-€250M investment backed by the Normandy Region) and the legacy of the Buddicom workshops feed a fabric of industrial subcontractors. Alongside, the East Industrial Zone (~89 ha, ~271 companies, ~5,000 direct jobs: Kimberly-Clark, SADE, Segafredo Zanetti, Transdev Normandie, Metro France, TK Elevator, ArcelorMittal Distribution) and the Jonquay river port structure a dense logistics network along the A13 and N138. In Sotteville-lès-Rouen, Axion-IA builds AI-augmented websites and SaaS platforms for these industrial, logistics and craft SMEs — custom code, EU/GDPR hosting, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const SOTTEVILLE_LES_ROUEN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48 hours depending on complexity, firm scope and price before signing, no hidden costs. Hosting in the European Union, GDPR and AI Act compliance built in from design, data minimisation. You remain owner of the code, content and integrations: no vendor lock-in, platform portable to your teams or any integrator in the Rouen metropolis. Performance (Web Vitals), accessibility and security verified before go-live.",
+          "Quote based on complexity, firm scope and price before signing, no hidden costs. Hosting in the European Union, GDPR and AI Act compliance built in from design, data minimisation. You remain owner of the code, content and integrations: no vendor lock-in, platform portable to your teams or any integrator in the Rouen metropolis. Performance (Web Vitals), accessibility and security verified before go-live.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const SOTTEVILLE_LES_ROUEN_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Sotteville-lès-Rouen et dans la métropole rouennaise ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Sotteville-lès-Rouen, Rouen, Saint-Étienne-du-Rouvray et toute la métropole. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Sotteville-lès-Rouen, Rouen, Saint-Étienne-du-Rouvray et toute la métropole. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants ferroviaires et industriels ?",

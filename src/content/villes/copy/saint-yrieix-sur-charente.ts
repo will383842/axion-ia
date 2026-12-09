@@ -42,8 +42,8 @@ export const SAINT_YRIEIX_SUR_CHARENTE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Yrieix-sur-Charente : automatisation gestion administrative, agents conversationnels accueil client zones commerciales, classification documents, optimisation planification rendez-vous santé.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Yrieix-sur-Charente : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, commerçants, professions libérales de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Yrieix-sur-Charente : sessions dans vos locaux ou en visio. Dirigeants TPE/PME tertiaires, commerçants, professions libérales de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Yrieix-sur-Charente : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, commerçants, professions libérales de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Yrieix-sur-Charente : sessions dans vos locaux ou en visio. Dirigeants PME/TPE tertiaires, commerçants, professions libérales de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

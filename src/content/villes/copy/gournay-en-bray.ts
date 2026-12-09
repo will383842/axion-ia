@@ -57,7 +57,7 @@ export const GOURNAY_EN_BRAY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Gournay-en-Bray ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les exploitants agricoles du pays de Bray ?",

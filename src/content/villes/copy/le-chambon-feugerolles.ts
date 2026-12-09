@@ -42,8 +42,8 @@ export const LE_CHAMBON_FEUGEROLLES_COPY: VilleCopy = {
       en: "Implémentation IA au Chambon-Feugerolles : prédiction maintenance industrielle, contrôle qualité par vision (mécanique de précision), agents conversationnels B2B. Vallée Ondaine.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Chambon-Feugerolles : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Ondaine, artisans, gérants TPE/PME chambonnais.",
-      en: "Coaching 1-to-1 au Chambon-Feugerolles : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Ondaine, artisans, gérants TPE/PME chambonnais.",
+      fr: "Coaching 1-to-1 au Chambon-Feugerolles : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Ondaine, artisans, gérants PME/TPE chambonnais.",
+      en: "Coaching 1-to-1 au Chambon-Feugerolles : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels vallée Ondaine, artisans, gérants PME/TPE chambonnais.",
     },
   },
   faqGeolocalisee: [

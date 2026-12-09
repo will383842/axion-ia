@@ -9,9 +9,9 @@ export const LA_MOTTE_SERVOLEX_COPY: VilleCopy = {
   pitchEn:
     "La Motte-Servolex (73), 2e commune de l'agglomération de Chambéry en Savoie, est un pôle résidentiel dynamique doté de zones d'activités commerciales et tertiaires. Tissu PME tertiaires, professions libérales, TPE artisanat BTP, services aux entreprises. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Motte-Servolex (73). Nous accompagnons TPE et PME de l'agglomération chambérienne : sociétés tertiaires des zones d'activités, professions libérales, artisans BTP, commerces, services aux entreprises et indépendants du bassin savoyard.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Motte-Servolex (73). Nous accompagnons PME et TPE de l'agglomération chambérienne : sociétés tertiaires des zones d'activités, professions libérales, artisans BTP, commerces, services aux entreprises et indépendants du bassin savoyard.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Motte-Servolex (73). Nous accompagnons TPE et PME de l'agglomération chambérienne : sociétés tertiaires des zones d'activités, professions libérales, artisans BTP, commerces, services aux entreprises et indépendants du bassin savoyard.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Motte-Servolex (73). Nous accompagnons PME et TPE de l'agglomération chambérienne : sociétés tertiaires des zones d'activités, professions libérales, artisans BTP, commerces, services aux entreprises et indépendants du bassin savoyard.",
   seoHook: "tertiaires services & zones d'activités",
   ecosystemFr:
     "La Motte-Servolex est la 2e commune de l'agglomération de Chambéry (12 000 habitants). Pôle résidentiel dynamique, elle accueille plusieurs zones d'activités commerciales et tertiaires qui concentrent PME de services, professions libérales, TPE artisanat BTP et commerces.",
@@ -42,8 +42,8 @@ export const LA_MOTTE_SERVOLEX_COPY: VilleCopy = {
       en: "Implémentation IA à La Motte-Servolex : automatisation gestion clients, agents conversationnels cabinet libéral, classification documents comptables, prédiction flux commercial. Adapté tertiaire + artisanat savoyard.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Motte-Servolex : sessions dans vos locaux ou en visio. Dirigeants PME tertiaires, professions libérales, artisans, gérants TPE/PME de l'agglomération de Chambéry.",
-      en: "Coaching 1-to-1 à La Motte-Servolex : sessions dans vos locaux ou en visio. Dirigeants PME tertiaires, professions libérales, artisans, gérants TPE/PME de l'agglomération de Chambéry.",
+      fr: "Coaching 1-to-1 à La Motte-Servolex : sessions dans vos locaux ou en visio. Dirigeants PME tertiaires, professions libérales, artisans, gérants PME/TPE de l'agglomération de Chambéry.",
+      en: "Coaching 1-to-1 à La Motte-Servolex : sessions dans vos locaux ou en visio. Dirigeants PME tertiaires, professions libérales, artisans, gérants PME/TPE de l'agglomération de Chambéry.",
     },
   },
   faqGeolocalisee: [

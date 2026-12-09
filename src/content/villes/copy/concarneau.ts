@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const CONCARNEAU_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Concarneau (20 845 habitants, 3e commune du Finistère), septième port de pêche français en tonnage débarqué. Notre cabinet accompagne les TPE et PME du tissu local — conserveries héritières des trente conserveries de sardines historiques (Courtin fondée en 1883), industrie navale, mareyage, hôtellerie de bord de mer et activités liées à la Station de biologie marine — pour automatiser leurs processus administratifs avec une IA codée sur mesure, sans dépendance à des plateformes no-code.",
+    "Axion-IA intervient à Concarneau (20 845 habitants, 3e commune du Finistère), septième port de pêche français en tonnage débarqué. Notre cabinet accompagne les PME et TPE du tissu local — conserveries héritières des trente conserveries de sardines historiques (Courtin fondée en 1883), industrie navale, mareyage, hôtellerie de bord de mer et activités liées à la Station de biologie marine — pour automatiser leurs processus administratifs avec une IA codée sur mesure, sans dépendance à des plateformes no-code.",
   pitchEn:
-    "Axion-IA intervient à Concarneau (20 845 habitants, 3e commune du Finistère), septième port de pêche français en tonnage débarqué. Notre cabinet accompagne les TPE et PME du tissu local — conserveries héritières des trente conserveries de sardines historiques (Courtin fondée en 1883), industrie navale, mareyage, hôtellerie de bord de mer et activités liées à la Station de biologie marine — pour automatiser leurs processus administratifs avec une IA codée sur mesure, sans dépendance à des plateformes no-code.",
+    "Axion-IA intervient à Concarneau (20 845 habitants, 3e commune du Finistère), septième port de pêche français en tonnage débarqué. Notre cabinet accompagne les PME et TPE du tissu local — conserveries héritières des trente conserveries de sardines historiques (Courtin fondée en 1883), industrie navale, mareyage, hôtellerie de bord de mer et activités liées à la Station de biologie marine — pour automatiser leurs processus administratifs avec une IA codée sur mesure, sans dépendance à des plateformes no-code.",
   directAnswerFr:
-    "Axion-IA se déplace à Concarneau pour auditer et automatiser les processus des TPE et PME du Finistère sud. Notre équipe intervient sur site auprès des conserveries, mareyeurs, chantiers navals et hôteliers du port de pêche (7e port français en tonnage débarqué), ainsi qu'auprès des PME des communes limitrophes Trégunc, Melgven, La Forêt-Fouesnant et Saint-Yvi. Nous codons en interne (Python, Node.js) chaque automatisation : facturation, devis, gestion des criées, rapprochement bancaire, suivi clientèle hôtelière saisonnière. Axion-IA n'utilise aucune plateforme no-code et garantit la portabilité du code livré.",
+    "Axion-IA se déplace à Concarneau pour auditer et automatiser les processus des PME et TPE du Finistère sud. Notre équipe intervient sur site auprès des conserveries, mareyeurs, chantiers navals et hôteliers du port de pêche (7e port français en tonnage débarqué), ainsi qu'auprès des PME des communes limitrophes Trégunc, Melgven, La Forêt-Fouesnant et Saint-Yvi. Nous codons en interne (Python, Node.js) chaque automatisation : facturation, devis, gestion des criées, rapprochement bancaire, suivi clientèle hôtelière saisonnière. Axion-IA n'utilise aucune plateforme no-code et garantit la portabilité du code livré.",
   directAnswerEn:
-    "Axion-IA se déplace à Concarneau pour auditer et automatiser les processus des TPE et PME du Finistère sud. Notre équipe intervient sur site auprès des conserveries, mareyeurs, chantiers navals et hôteliers du port de pêche (7e port français en tonnage débarqué), ainsi qu'auprès des PME des communes limitrophes Trégunc, Melgven, La Forêt-Fouesnant et Saint-Yvi. Nous codons en interne (Python, Node.js) chaque automatisation : facturation, devis, gestion des criées, rapprochement bancaire, suivi clientèle hôtelière saisonnière. Axion-IA n'utilise aucune plateforme no-code et garantit la portabilité du code livré.",
+    "Axion-IA se déplace à Concarneau pour auditer et automatiser les processus des PME et TPE du Finistère sud. Notre équipe intervient sur site auprès des conserveries, mareyeurs, chantiers navals et hôteliers du port de pêche (7e port français en tonnage débarqué), ainsi qu'auprès des PME des communes limitrophes Trégunc, Melgven, La Forêt-Fouesnant et Saint-Yvi. Nous codons en interne (Python, Node.js) chaque automatisation : facturation, devis, gestion des criées, rapprochement bancaire, suivi clientèle hôtelière saisonnière. Axion-IA n'utilise aucune plateforme no-code et garantit la portabilité du code livré.",
   seoHook: "pêche, conserveries & industrie navale",
   ecosystemFr:
     "Concarneau s'organise autour de son port de pêche en eau profonde dans l'estuaire du Moros (7e tonnage national), de ses chantiers navals historiques, de la conserverie Courtin (1883) et de la Station de biologie marine fondée en 1859, plus ancienne station marine en activité au monde. Le tissu TPE-PME mêle mareyage, hôtellerie, restauration, voilerie et tourisme balnéaire (Ville Close, plages). La RN 165 dessert la ville par deux échangeurs, et la voie verte n°7 Roscoff-Concarneau (160 km) ouverte en 2016 structure l'activité cyclotouristique. Les communes limitrophes Trégunc, Melgven, La Forêt-Fouesnant et Saint-Yvi complètent le bassin d'emploi.",
@@ -40,8 +40,8 @@ export const CONCARNEAU_COPY: VilleCopy = {
       en: "Nos interventions à Concarneau couvrent les TPE-PME du port de pêche et de la Ville Close : automatisation des bons de commande mareyage, devis chantiers navals, suivi des réservations hôtelières via OTA. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
     },
     implementation: {
-      fr: "L'implémentation à Concarneau s'adresse aux PME de l'agroalimentaire et de l'industrie navale qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, sans abonnement Zapier ou Make. Dès {{price:impl-poc|entry}}, code livré et documenté.",
-      en: "L'implémentation à Concarneau s'adresse aux PME de l'agroalimentaire et de l'industrie navale qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, sans abonnement Zapier ou Make. Dès {{price:impl-poc|entry}}, code livré et documenté.",
+      fr: "L'implémentation à Concarneau s'adresse aux PME de l'agroalimentaire et de l'industrie navale qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France. Dès {{price:impl-poc|entry}}, code livré et documenté.",
+      en: "L'implémentation à Concarneau s'adresse aux PME de l'agroalimentaire et de l'industrie navale qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France. Dès {{price:impl-poc|entry}}, code livré et documenté.",
     },
     unAUn: {
       fr: "Sessions un-à-un à Concarneau pour les dirigeants de conserveries, chantiers et hôtels qui veulent monter en compétence sur l'IA appliquée (ChatGPT pro, Claude, scripting). À partir de {{price:intervention-dirigeants|flat}} la demi-journée.",
@@ -51,7 +51,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Concarneau — 20 845 habitants, 3e commune du Finistère — des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Finistère sud, où le 7e port de pêche français en tonnage débarqué, les conserveries héritières des trente conserveries de sardines historiques (maison Courtin, 1883), les chantiers navals de l'estuaire du Moros et l'hôtellerie balnéaire de la Ville Close font vivre un tissu dense de TPE et de PME, jusqu'à Trégunc, Melgven et La Forêt-Fouesnant. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Concarneau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Concarneau — 20 845 habitants, 3e commune du Finistère — des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Finistère sud, où le 7e port de pêche français en tonnage débarqué, les conserveries héritières des trente conserveries de sardines historiques (maison Courtin, 1883), les chantiers navals de l'estuaire du Moros et l'hôtellerie balnéaire de la Ville Close font vivre un tissu dense de TPE et de PME, jusqu'à Trégunc, Melgven et La Forêt-Fouesnant. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Concarneau, itérations à distance.",
         whyHere: [
           "Économie maritime et halieutique : la criée, les mareyeurs et les conserveries du port en eau profonde de l'estuaire du Moros — septième tonnage national — gèrent encore beaucoup de bons de commande à la main, au rythme des arrivages. C'est le terrain idéal pour des portails e-commerce B2B, des catalogues produits de la mer dynamiques et des agents qui automatisent la saisie criée, du débarquement à la facturation du mareyage.",
           "Hôtellerie et tourisme balnéaire saisonniers : Ville Close, plages, port de plaisance et voie verte n°7 Roscoff-Concarneau (160 km, ouverte en 2016) attirent une clientèle estivale internationale. Nos sites de réservation directe, calibrés mobile-first, et nos chatbots RAG multilingues captent cette demande sans commission d'OTA et lissent le suivi des réservations sur toute la saison touristique.",
@@ -62,7 +62,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Cadrage à Concarneau",
             detail:
-              "Atelier sur site, au port de pêche, dans la Ville Close, sur les zones d'activité ou aux chantiers du Moros : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au port de pêche, dans la Ville Close, sur les zones d'activité ou aux chantiers du Moros : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible (OVH, Scaleway). Documentation et passation pour que vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire finistérien de Quimper, Rosporden ou alentour.",
+              "Code, bases et modèles livrés chez vous, hébergement UE possible (OVH, Scaleway). Documentation et passation pour que vos équipes pilotent l'outil en autonomie, Rosporden ou alentour.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const CONCARNEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
+            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée, un périmètre écrit tenu jusqu'au bout. Mise en ligne sans downtime quand on augmente l'existant, y compris en plein pic estival ou de campagne de pêche. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire finistérien — de Quimper à Rosporden — ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée, un périmètre écrit tenu jusqu'au bout. Mise en ligne sans downtime quand on augmente l'existant, y compris en plein pic estival ou de campagne de pêche. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVH ou Scaleway), conformes RGPD et AI Act : aucun verrou, de Quimper à Rosporden.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Concarneau — 20 845 habitants, 3e commune du Finistère — des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Finistère sud, où le 7e port de pêche français en tonnage débarqué, les conserveries héritières des trente conserveries de sardines historiques (maison Courtin, 1883), les chantiers navals de l'estuaire du Moros et l'hôtellerie balnéaire de la Ville Close font vivre un tissu dense de TPE et de PME, jusqu'à Trégunc, Melgven et La Forêt-Fouesnant. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Concarneau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Concarneau — 20 845 habitants, 3e commune du Finistère — des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le Finistère sud, où le 7e port de pêche français en tonnage débarqué, les conserveries héritières des trente conserveries de sardines historiques (maison Courtin, 1883), les chantiers navals de l'estuaire du Moros et l'hôtellerie balnéaire de la Ville Close font vivre un tissu dense de TPE et de PME, jusqu'à Trégunc, Melgven et La Forêt-Fouesnant. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Concarneau, itérations à distance.",
         whyHere: [
           "Économie maritime et halieutique : la criée, les mareyeurs et les conserveries du port en eau profonde de l'estuaire du Moros — septième tonnage national — gèrent encore beaucoup de bons de commande à la main, au rythme des arrivages. C'est le terrain idéal pour des portails e-commerce B2B, des catalogues produits de la mer dynamiques et des agents qui automatisent la saisie criée, du débarquement à la facturation du mareyage.",
           "Hôtellerie et tourisme balnéaire saisonniers : Ville Close, plages, port de plaisance et voie verte n°7 Roscoff-Concarneau (160 km, ouverte en 2016) attirent une clientèle estivale internationale. Nos sites de réservation directe, calibrés mobile-first, et nos chatbots RAG multilingues captent cette demande sans commission d'OTA et lissent le suivi des réservations sur toute la saison touristique.",
@@ -148,7 +148,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Cadrage à Concarneau",
             detail:
-              "Atelier sur site, au port de pêche, dans la Ville Close, sur les zones d'activité ou aux chantiers du Moros : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site, au port de pêche, dans la Ville Close, sur les zones d'activité ou aux chantiers du Moros : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la saisonnalité touristique. On repart avec un périmètre clair et un devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous, hébergement UE possible (OVH, Scaleway). Documentation et passation pour que vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout prestataire finistérien de Quimper, Rosporden ou alentour.",
+              "Code, bases et modèles livrés chez vous, hébergement UE possible (OVH, Scaleway). Documentation et passation pour que vos équipes pilotent l'outil en autonomie, Rosporden ou alentour.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const CONCARNEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
+            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée, un périmètre écrit tenu jusqu'au bout. Mise en ligne sans downtime quand on augmente l'existant, y compris en plein pic estival ou de campagne de pêche. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVH ou Scaleway), conformes RGPD et AI Act : propriété totale, aucun verrou, aucun abonnement imposé, projet transférable à tout prestataire finistérien — de Quimper à Rosporden — ou repris en interne.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée, un périmètre écrit tenu jusqu'au bout. Mise en ligne sans downtime quand on augmente l'existant, y compris en plein pic estival ou de campagne de pêche. Web Vitals, SEO/AEO et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible, OVH ou Scaleway), conformes RGPD et AI Act : aucun verrou, de Quimper à Rosporden.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
     },
     {
       q: "Combien de temps faut-il pour réaliser un audit IA à Concarneau ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit (cartographie des tâches automatisables + chiffrage) est livré dans un délai précisé au devis après la visite.",
     },
     {
       q: "Comment Axion-IA garantit-il le RGPD pour une conserverie ou un mareyeur de Concarneau ?",
@@ -248,7 +248,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA utilise-t-il des outils no-code comme Make ou Zapier à Concarneau ?",
-      a: "Non. Axion-IA code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre serveur, sans abonnement mensuel à une plateforme tierce.",
+      a: "Non. Axion-IA code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre serveur.",
     },
   ],
 };

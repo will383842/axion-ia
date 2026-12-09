@@ -42,8 +42,8 @@ export const GENAS_COPY: VilleCopy = {
       en: "Implémentation IA à Genas : optimisation supply chain Saint-Exupéry, agents conversationnels B2B, automatisation workflow, classification documents. Métropole Lyon E.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Genas : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, artisans, gérants TPE/PME genassiens.",
-      en: "Coaching 1-to-1 à Genas : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, artisans, gérants TPE/PME genassiens.",
+      fr: "Coaching 1-to-1 à Genas : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, artisans, gérants PME/TPE genassiens.",
+      en: "Coaching 1-to-1 à Genas : sessions dans votre bureau, entrepôt, cabinet ou en visio. Dirigeants logistique, tertiaires, artisans, gérants PME/TPE genassiens.",
     },
   },
   faqGeolocalisee: [

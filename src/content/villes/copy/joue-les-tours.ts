@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const JOUE_LES_TOURS_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Joué-lès-Tours, deuxième ville de la métropole tourangelle en Indre-et-Loire. Sur ce territoire à l'ancrage industriel marqué — pneumatique Michelin, roulements SKF, sous-traitance — nous aidons ateliers, commerces, sociétés de services et PME industrielles à transformer une envie d'IA en automatisations concrètes : devis, planification d'atelier, suivi qualité. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Joué-lès-Tours, en Indre-et-Loire, au sein de la métropole de Tours. Sur ce bassin à forte tradition industrielle — pneumatique, roulements, mécanique de précision — et autour de la ZAC des Deux Lions, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : devis, planification, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
       en: "Audit IA à Joué-lès-Tours : une journée pour cartographier les tâches répétitives d'un atelier ou d'une PME industrielle — devis, planification de production, suivi qualité — et prioriser ce qui mérite d'être automatisé.",
     },
     interventions: {
-      fr: "Interventions à Joué-lès-Tours : nous traitons un irritant précis d'une TPE ou PME locale — chiffrage de devis, relances fournisseurs, reporting d'atelier — avec une automatisation sobre, livrée vite et tenable.",
-      en: "Interventions à Joué-lès-Tours : nous traitons un irritant précis d'une TPE ou PME locale — chiffrage de devis, relances fournisseurs, reporting d'atelier — avec une automatisation sobre, livrée vite et tenable.",
+      fr: "Interventions à Joué-lès-Tours : nous traitons un irritant précis d'une PME ou TPE locale — chiffrage de devis, relances fournisseurs, reporting d'atelier — avec une automatisation sobre, livrée vite et tenable.",
+      en: "Interventions à Joué-lès-Tours : nous traitons un irritant précis d'une PME ou TPE locale — chiffrage de devis, relances fournisseurs, reporting d'atelier — avec une automatisation sobre, livrée vite et tenable.",
     },
     implementation: {
       fr: "Implémentation à Joué-lès-Tours : nous connectons l'IA aux ERP et outils de production déjà utilisés par les industriels et sous-traitants locaux, pour un déploiement intégré, documenté et sans dépendance imposée.",
       en: "Implémentation à Joué-lès-Tours : nous connectons l'IA aux ERP et outils de production déjà utilisés par les industriels et sous-traitants locaux, pour un déploiement intégré, documenté et sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Joué-lès-Tours : un dirigeant de TPE ou PME industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Joué-lès-Tours : un dirigeant de TPE ou PME industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Joué-lès-Tours : un dirigeant de PME ou TPE industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Joué-lès-Tours : un dirigeant de PME ou TPE industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Joué-lès-Tours : pour les industriels, sous-traitants et commerces locaux, nous bâtissons des sites dopés à l'IA — demande de devis qualifiée, catalogue assisté, prise de contact — pensés pour générer des affaires.",
@@ -132,11 +132,11 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtient-on un devis et le site est-il conforme RGPD ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet. Tous nos sites sont hébergés dans l'Union européenne, conçus conformes RGPD dès le cadrage (minimisation des données, consentement, traçabilité) — une exigence de départ pour qui gère des données clients, fournisseurs ou étudiants.",
+            a: "Le devis est remis selon la complexité du projet. Tous nos sites sont hébergés dans l'Union européenne, conçus conformes RGPD dès le cadrage (minimisation des données, consentement, traçabilité) — une exigence de départ pour qui gère des données clients, fournisseurs ou étudiants.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité. Hébergement dans l'Union européenne, conformité RGPD intégrée dès le cadrage. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA sur un même projet. Code et accès restent à votre nom, transférables à tout intégrateur ou repris en interne : aucun verrou éditeur, aucune dépendance Axion-IA imposée.",
+          "Devis remis selon la complexité. Hébergement dans l'Union européenne, conformité RGPD intégrée dès le cadrage. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et la couche IA sur un même projet. Aucun verrou éditeur, aucune dépendance Axion-IA imposée.",
       },
       en: {
         hero: "In Joué-lès-Tours, the second city of Tours Métropole Val de Loire, the local fabric plays out on three fronts: the southern business parks (Liodière, Gutenberg, Cugnot, the Artisans zone) and their workshops, craftspeople and SMEs; the Deux Lions district with its University of Tours site (Polytech Tours, law faculty) and the L'Heure Tranquille shopping centre; and the conversion of the former Michelin site into the « Les Carmeries » business district (100,000 m² of offices, 5,000 jobs targeted long term). Axion-IA designs AI-augmented websites and SaaS platforms for these organisations: qualified quote requests, assisted catalogues, client portals. Custom code, UX/UI, mobile, multi-CMS e-commerce, EU hosting compliant with GDPR, no vendor lock-in.",
@@ -218,11 +218,11 @@ export const JOUE_LES_TOURS_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote and is the site GDPR-compliant?",
-            a: "A quote is provided from 24-48 h depending on project complexity. All our sites are hosted in the European Union, designed GDPR-compliant from framing (data minimisation, consent, traceability) — a baseline requirement for anyone handling customer, supplier or student data.",
+            a: "A quote is provided depending on project complexity. All our sites are hosted in the European Union, designed GDPR-compliant from framing (data minimisation, consent, traceability) — a baseline requirement for anyone handling customer, supplier or student data.",
           },
         ],
         guarantees:
-          "Quote provided from 24-48 h depending on complexity. Hosting in the European Union, GDPR compliance built in from framing. We deliver UX/UI, mobile, multi-CMS e-commerce and the AI layer within a single project. Code and access stay in your name, transferable to any integrator or brought in-house: no vendor lock-in, no imposed Axion-IA dependency.",
+          "Quote provided depending on complexity. Hosting in the European Union, GDPR compliance built in from framing. We deliver UX/UI, mobile, multi-CMS e-commerce and the AI layer within a single project. Code and access stay in your name, transferable to any integrator or brought in-house: no vendor lock-in, no imposed Axion-IA dependency.",
       },
     },
   },

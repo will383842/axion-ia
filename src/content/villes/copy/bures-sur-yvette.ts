@@ -42,8 +42,8 @@ export const BURES_SUR_YVETTE_COPY: VilleCopy = {
       en: "Implémentation IA à Bures-sur-Yvette : agents conversationnels client, automatisation documents scientifiques, gestion RDV professions libérales, CRM augmentés pour PME du bassin Paris-Saclay.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Bures-sur-Yvette : sessions dans votre cabinet, commerce, bureau ou en visio. Professions libérales, commerçants, dirigeants TPE/PME buressois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Bures-sur-Yvette : sessions dans votre cabinet, commerce, bureau ou en visio. Professions libérales, commerçants, dirigeants TPE/PME buressois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Bures-sur-Yvette : sessions dans votre cabinet, commerce, bureau ou en visio. Professions libérales, commerçants, dirigeants PME/TPE buressois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Bures-sur-Yvette : sessions dans votre cabinet, commerce, bureau ou en visio. Professions libérales, commerçants, dirigeants PME/TPE buressois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

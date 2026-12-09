@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const CAVAILLON_COPY: VilleCopy = {
   pitchFr:
-    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les PME et TPE du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   pitchEn:
-    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les TPE et PME du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
+    "Cavaillon, 25 636 habitants (2023), 4ème commune du Vaucluse en Provence-Alpes-Côte d'Azur, est siège de l'agglomération Luberon Monts de Vaucluse au pied de la colline Saint-Jacques. Capitale française du melon, la ville abrite un Marché d'Intérêt National (MIN) structurant la filière fruits et légumes (melons, pommes, poires, cerises). Axion-IA, cabinet IA en code custom, accompagne ici les PME et TPE du maraîchage, du commerce de détail et de la logistique agroalimentaire avec des automatisations sur mesure, sans no-code, conformes RGPD et AI Act.",
   directAnswerFr:
     "Axion-IA intervient à Cavaillon (Vaucluse, 84300) auprès des TPE, PME puis ETI du Luberon — maraîchers, négociants du MIN, commerces de détail, transporteurs de la zone A7 (sortie 25). Notre cabinet basé en France développe en code custom (TypeScript, Python) des automatisations IA mesurables : gestion d'achats fruits et légumes, traçabilité agricole, reporting RGPD. Audit sur place 4 h à {{price:audit-flash|flat}}, intervention sur site à {{price:intervention-4h|flat}}, parc régional du Luberon couvert.",
   directAnswerEn:
@@ -32,26 +32,26 @@ export const CAVAILLON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA à Cavaillon (4 h, {{price:audit-flash|flat}}) pour TPE/PME du MIN, du maraîchage et du commerce de détail : cartographie des processus, scoring ROI, conformité RGPD.",
-      en: "Audit sur place IA à Cavaillon (4 h, {{price:audit-flash|flat}}) pour TPE/PME du MIN, du maraîchage et du commerce de détail : cartographie des processus, scoring ROI, conformité RGPD.",
+      fr: "Audit sur place IA à Cavaillon (4 h, {{price:audit-flash|flat}}) pour PME/TPE du MIN, du maraîchage et du commerce de détail : cartographie des processus, scoring ROI, conformité RGPD.",
+      en: "Audit sur place IA à Cavaillon (4 h, {{price:audit-flash|flat}}) pour PME/TPE du MIN, du maraîchage et du commerce de détail : cartographie des processus, scoring ROI, conformité RGPD.",
     },
     interventions: {
-      fr: "Intervention sur site à Cavaillon dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation des bons de commande, suivi qualité fruits/légumes, reporting fournisseurs du MIN.",
-      en: "Intervention sur site à Cavaillon dès {{price:intervention-4h|flat}} pour TPE et PME — automatisation des bons de commande, suivi qualité fruits/légumes, reporting fournisseurs du MIN.",
+      fr: "Intervention sur site à Cavaillon dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation des bons de commande, suivi qualité fruits/légumes, reporting fournisseurs du MIN.",
+      en: "Intervention sur site à Cavaillon dès {{price:intervention-4h|flat}} pour PME et TPE — automatisation des bons de commande, suivi qualité fruits/légumes, reporting fournisseurs du MIN.",
     },
     implementation: {
       fr: "Implémentation IA à Cavaillon dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour transporteurs, négociants et industries alimentaires de la vallée de la Durance.",
       en: "Implémentation IA à Cavaillon dès {{price:impl-poc|entry}} en code custom (TypeScript/Python) pour transporteurs, négociants et industries alimentaires de la vallée de la Durance.",
     },
     unAUn: {
-      fr: "Coaching un-à-un dirigeants TPE/PME de Cavaillon dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour exploitations agricoles, commerces et acteurs du MIN.",
-      en: "Coaching un-à-un dirigeants TPE/PME de Cavaillon dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour exploitations agricoles, commerces et acteurs du MIN.",
+      fr: "Coaching un-à-un dirigeants PME/TPE de Cavaillon dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour exploitations agricoles, commerces et acteurs du MIN.",
+      en: "Coaching un-à-un dirigeants PME/TPE de Cavaillon dès {{price:intervention-dirigeants|flat}} — feuille de route IA pour exploitations agricoles, commerces et acteurs du MIN.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Cavaillon, itérations à distance.",
         whyHere: [
           "Capitale du melon et MIN structurant : sur ses 27 hectares, la halle réunit une douzaine de grossistes et près de 76 entreprises qui gèrent achats, lots et traçabilité au rythme d'un million de tonnes par an. Terrain idéal pour des portails fournisseurs, des catalogues e-commerce de produits du Luberon et des agents qui automatisent bons de commande et reporting branchés sur votre SI.",
           "Filière melon IGP et exploitations familiales de la vallée de la Durance : le syndicat des producteurs de melon de Cavaillon rassemble une cinquantaine de maraîchers et une dizaine d'expéditeurs autour de l'IGP « Melon de Cavaillon ». On greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — suivi qualité saisonnier, recherche sémantique sur fiches produits, boutique e-commerce de vente directe pour les producteurs.",
@@ -62,7 +62,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Cadrage à Cavaillon",
             detail:
-              "Atelier sur site (cœur de ville au pied de la colline Saint-Jacques, halle du MIN sur ses 27 hectares, zone d'activité proche de l'A7 sortie 25) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la forte saisonnalité du melon et des fruits et légumes. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville au pied de la colline Saint-Jacques, halle du MIN sur ses 27 hectares, zone d'activité proche de l'A7 sortie 25) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la forte saisonnalité du melon et des fruits et légumes. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance.",
           },
         ],
         pricing: [
@@ -114,7 +114,7 @@ export const CAVAILLON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète — recherche, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce de produits du Luberon ou une plateforme métier, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure : c'est vous qui choisissez, et le résultat vous appartient.",
+            a: "Oui. On conçoit l'expérience complète — recherche, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce de produits du Luberon ou une plateforme métier, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure : c'est vous qui choisissez.",
           },
           {
             q: "Pouvez-vous gérer la traçabilité et les achats de la filière fruits et légumes du MIN ?",
@@ -130,14 +130,14 @@ export const CAVAILLON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison du melon de Cavaillon de juin à septembre. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, aucun lock-in technologique. L'ensemble est transférable à tout prestataire local du Vaucluse ou de la région PACA, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison du melon de Cavaillon de juin à septembre. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technologique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Cavaillon, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Cavaillon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour la capitale française du melon, où le Marché d'Intérêt National (MIN) — 27 hectares, environ 76 entreprises et une douzaine de grossistes, près d'un million de tonnes de fruits et légumes par an — structure une filière de maraîchers, négociants et transporteurs frigorifiques, au pied de la colline Saint-Jacques et au cœur du Parc Naturel Régional du Luberon. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Cavaillon, itérations à distance.",
         whyHere: [
           "Capitale du melon et MIN structurant : sur ses 27 hectares, la halle réunit une douzaine de grossistes et près de 76 entreprises qui gèrent achats, lots et traçabilité au rythme d'un million de tonnes par an. Terrain idéal pour des portails fournisseurs, des catalogues e-commerce de produits du Luberon et des agents qui automatisent bons de commande et reporting branchés sur votre SI.",
           "Filière melon IGP et exploitations familiales de la vallée de la Durance : le syndicat des producteurs de melon de Cavaillon rassemble une cinquantaine de maraîchers et une dizaine d'expéditeurs autour de l'IGP « Melon de Cavaillon ». On greffe l'IA sur l'existant (widget, API, plugin) sans refonte coûteuse — suivi qualité saisonnier, recherche sémantique sur fiches produits, boutique e-commerce de vente directe pour les producteurs.",
@@ -148,7 +148,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Cadrage à Cavaillon",
             detail:
-              "Atelier sur site (cœur de ville au pied de la colline Saint-Jacques, halle du MIN sur ses 27 hectares, zone d'activité proche de l'A7 sortie 25) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la forte saisonnalité du melon et des fruits et légumes. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (cœur de ville au pied de la colline Saint-Jacques, halle du MIN sur ses 27 hectares, zone d'activité proche de l'A7 sortie 25) : objectifs, parcours utilisateurs, audit de la stack, des contenus et de la forte saisonnalité du melon et des fruits et légumes. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance, sans verrou ni abonnement imposé, transférable à un prestataire local du Vaucluse ou repris en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes pilotent l'outil en autonomie depuis Cavaillon ou la vallée de la Durance.",
           },
         ],
         pricing: [
@@ -200,7 +200,7 @@ export const CAVAILLON_COPY: VilleCopy = {
         faq: [
           {
             q: "Faites-vous vraiment l'UX/UI et l'e-commerce, pas seulement l'IA ?",
-            a: "Oui. On conçoit l'expérience complète — recherche, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce de produits du Luberon ou une plateforme métier, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure : c'est vous qui choisissez, et le résultat vous appartient.",
+            a: "Oui. On conçoit l'expérience complète — recherche, wireframes, design system, maquettes Figma, prototype mobile-first — pour un site vitrine, une boutique e-commerce de produits du Luberon ou une plateforme métier, avec ou sans brique IA. Multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento) ou code sur mesure : c'est vous qui choisissez.",
           },
           {
             q: "Pouvez-vous gérer la traçabilité et les achats de la filière fruits et légumes du MIN ?",
@@ -216,11 +216,11 @@ export const CAVAILLON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison du melon de Cavaillon de juin à septembre. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou ni abonnement imposé, aucun lock-in technologique. L'ensemble est transférable à tout prestataire local du Vaucluse ou de la région PACA, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison du melon de Cavaillon de juin à septembre. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in technologique.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const CAVAILLON_COPY: VilleCopy = {
     },
     {
       q: "Sous quels délais Axion-IA intervient-il à Cavaillon ?",
-      a: "Nous intervenons à Cavaillon sous 5 jours ouvrés après validation, pour des interventions courtes ou récurrentes.",
+      a: "Nous intervenons à Cavaillon dans un délai précisé au devis, pour des interventions courtes ou récurrentes.",
     },
     {
       q: "Axion-IA couvre-t-il les communes autour de Cavaillon ?",
@@ -244,11 +244,11 @@ export const CAVAILLON_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA garantit-elle la conformité RGPD et AI Act à Cavaillon ?",
-      a: "Nos automatisations sont développées en code custom (pas no-code), hébergées en Union européenne, avec registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Adapté aux TPE/PME maraîchères et commerciales.",
+      a: "Nos automatisations sont développées en code custom (pas no-code), hébergées en Union européenne, avec registre des traitements, DPIA et journal d'audit IA conformes RGPD et AI Act. Adapté aux PME/TPE maraîchères et commerciales.",
     },
     {
       q: "Axion-IA propose-t-il du no-code à Cavaillon ?",
-      a: "Non. Axion-IA développe exclusivement en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire des automatisations livrées aux TPE/PME de Cavaillon.",
+      a: "Non. Axion-IA développe exclusivement en code custom (TypeScript, Python, Next.js) pour garantir la propriété intellectuelle, la portabilité et la conformité réglementaire des automatisations livrées aux PME/TPE de Cavaillon.",
     },
   ],
 };

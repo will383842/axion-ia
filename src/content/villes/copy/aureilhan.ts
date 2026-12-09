@@ -42,8 +42,8 @@ export const AUREILHAN_COPY: VilleCopy = {
       en: "Implémentation IA à Aureilhan : prédiction maintenance industrielle, optimisation stocks zone commerciale, automatisation planification logistique, classification documents comptables. Adapté industrie + commerce + services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aureilhan : sessions dans votre entreprise, enseigne, restaurant ou en visio. Dirigeants PME industrielles, commerçants, restaurateurs, artisans, gérants TPE/PME tarbais.",
-      en: "Coaching 1-to-1 à Aureilhan : sessions dans votre entreprise, enseigne, restaurant ou en visio. Dirigeants PME industrielles, commerçants, restaurateurs, artisans, gérants TPE/PME tarbais.",
+      fr: "Coaching 1-to-1 à Aureilhan : sessions dans votre entreprise, enseigne, restaurant ou en visio. Dirigeants PME industrielles, commerçants, restaurateurs, artisans, gérants PME/TPE tarbais.",
+      en: "Coaching 1-to-1 à Aureilhan : sessions dans votre entreprise, enseigne, restaurant ou en visio. Dirigeants PME industrielles, commerçants, restaurateurs, artisans, gérants PME/TPE tarbais.",
     },
   },
   faqGeolocalisee: [

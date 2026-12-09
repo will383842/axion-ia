@@ -42,8 +42,8 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Montauban-de-Bretagne : traçabilité élevage laitier, automatisation logistique, agents conversationnels client, gestion devis BTP, optimisation chaîne agroalimentaire bretonne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montauban-de-Bretagne : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME, exploitants agricoles et commerçants du centre Ille-et-Vilaine souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Montauban-de-Bretagne : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME, exploitants agricoles et commerçants du centre Ille-et-Vilaine souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Montauban-de-Bretagne : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE, exploitants agricoles et commerçants du centre Ille-et-Vilaine souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Montauban-de-Bretagne : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE, exploitants agricoles et commerçants du centre Ille-et-Vilaine souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const MONTAUBAN_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Montauban-de-Bretagne  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du centre Ille-et-Vilaine, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du centre Ille-et-Vilaine, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics, transparents.",
     },
     {
       q: "Travaillez-vous avec les PME logistique du corridor Rennes-Saint-Brieuc ?",

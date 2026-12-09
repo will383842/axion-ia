@@ -42,8 +42,8 @@ export const AMBERIEU_EN_BUGEY_COPY: VilleCopy = {
       en: "Implémentation IA à Ambérieu-en-Bugey : optimisation logistique ferroviaire, prédiction maintenance, agents conversationnels B2B, classification documents. Bugey.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ambérieu-en-Bugey : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants ferroviaire, industriels, professions libérales, artisans, gérants TPE/PME ambarrois.",
-      en: "Coaching 1-to-1 à Ambérieu-en-Bugey : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants ferroviaire, industriels, professions libérales, artisans, gérants TPE/PME ambarrois.",
+      fr: "Coaching 1-to-1 à Ambérieu-en-Bugey : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants ferroviaire, industriels, professions libérales, artisans, gérants PME/TPE ambarrois.",
+      en: "Coaching 1-to-1 à Ambérieu-en-Bugey : sessions dans votre bureau, atelier, commerce ou en visio. Dirigeants ferroviaire, industriels, professions libérales, artisans, gérants PME/TPE ambarrois.",
     },
   },
   faqGeolocalisee: [

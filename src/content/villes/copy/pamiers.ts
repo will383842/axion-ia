@@ -42,8 +42,8 @@ export const PAMIERS_COPY: VilleCopy = {
       en: "Implémentation IA à Pamiers : automatisation contrôle qualité fonderie, prédiction maintenance industrielle, agents conversationnels commerce, classification documents agricoles, pilotage logistique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pamiers : sessions dans vos locaux (usine, exploitation, commerce, cabinet) ou en visio. Dirigeants TPE/PME du premier bassin économique de l'Ariège.",
-      en: "Coaching 1-to-1 à Pamiers : sessions dans vos locaux (usine, exploitation, commerce, cabinet) ou en visio. Dirigeants TPE/PME du premier bassin économique de l'Ariège.",
+      fr: "Coaching 1-to-1 à Pamiers : sessions dans vos locaux (usine, exploitation, commerce, cabinet) ou en visio. Dirigeants PME/TPE du premier bassin économique de l'Ariège.",
+      en: "Coaching 1-to-1 à Pamiers : sessions dans vos locaux (usine, exploitation, commerce, cabinet) ou en visio. Dirigeants PME/TPE du premier bassin économique de l'Ariège.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const MONTOIR_DE_BRETAGNE_COPY: VilleCopy = {
       en: "Implémentation IA à Montoir-de-Bretagne : automatisation workflow logistique portuaire, maintenance prédictive industrielle, agents IA gestion sous-traitance, extraction données transport.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montoir-de-Bretagne : sessions dans votre atelier, bureau ou en visio. Dirigeants TPE/PME industrielles et logistiques du bassin nazairien souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Montoir-de-Bretagne : sessions dans votre atelier, bureau ou en visio. Dirigeants TPE/PME industrielles et logistiques du bassin nazairien souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Montoir-de-Bretagne : sessions dans votre atelier, bureau ou en visio. Dirigeants PME/TPE industrielles et logistiques du bassin nazairien souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Montoir-de-Bretagne : sessions dans votre atelier, bureau ou en visio. Dirigeants PME/TPE industrielles et logistiques du bassin nazairien souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const MONTOIR_DE_BRETAGNE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Montoir-de-Bretagne  : quel budget prévoir ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME du bassin nazairien.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE du bassin nazairien.",
     },
     {
       q: "Intervenez-vous dans les zones industrielles et portuaires ?",

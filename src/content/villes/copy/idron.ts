@@ -42,8 +42,8 @@ export const IDRON_COPY: VilleCopy = {
       en: "Implémentation IA à Idron : automatisation gestion cabinet libéral, chatbot accueil patients/clients, classification documents, optimisation planning et comptabilité PME paloise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Idron : sessions dans votre cabinet, bureaux ou en visio. Professions libérales, dirigeants TPE/PME et commerçants de l'agglomération paloise sud.",
-      en: "Coaching 1-to-1 à Idron : sessions dans votre cabinet, bureaux ou en visio. Professions libérales, dirigeants TPE/PME et commerçants de l'agglomération paloise sud.",
+      fr: "Coaching 1-to-1 à Idron : sessions dans votre cabinet, bureaux ou en visio. Professions libérales, dirigeants PME/TPE et commerçants de l'agglomération paloise sud.",
+      en: "Coaching 1-to-1 à Idron : sessions dans votre cabinet, bureaux ou en visio. Professions libérales, dirigeants PME/TPE et commerçants de l'agglomération paloise sud.",
     },
   },
   faqGeolocalisee: [

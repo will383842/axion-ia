@@ -42,8 +42,8 @@ export const VIAS_COPY: VilleCopy = {
       en: "Implémentation IA à Vias : automatisation réservations campings, chatbot touristique multilingue, gestion vignoble, optimisation saisonnalité commerces Vias-Plage.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Vias : sessions sur site ou en visio pour gérants campings, viticulteurs, commerçants saisonniers et dirigeants TPE/PME du littoral.",
-      en: "Coaching 1-to-1 à Vias : sessions sur site ou en visio pour gérants campings, viticulteurs, commerçants saisonniers et dirigeants TPE/PME du littoral.",
+      fr: "Coaching 1-to-1 à Vias : sessions sur site ou en visio pour gérants campings, viticulteurs, commerçants saisonniers et dirigeants PME/TPE du littoral.",
+      en: "Coaching 1-to-1 à Vias : sessions sur site ou en visio pour gérants campings, viticulteurs, commerçants saisonniers et dirigeants PME/TPE du littoral.",
     },
   },
   faqGeolocalisee: [

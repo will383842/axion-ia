@@ -14,9 +14,9 @@ export const SOISSONS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Soissons (02) et dans le sud de l'Aisne. Nous accompagnons en priorité les TPE puis les PME du bassin soissonnais : coopératives et industries de la filière sucre-betterave, commerces du centre historique, entreprises du BTP et de services. Audit, interventions et implémentation pour automatiser devis, relances et gestion administrative, avec des livrables documentés et zéro dépendance technique imposée.",
   seoHook: "agroalimentaire, commerce & BTP",
   ecosystemFr:
-    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
+    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses PME et TPE : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
   ecosystemEn:
-    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses TPE et PME : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
+    "Soissons, ville d'art et d'histoire dominée par sa cathédrale Saint-Gervais-Saint-Protais et marquée par la légende du vase de Soissons, est aussi un pôle agroalimentaire majeur de l'Aisne. La plaine betteravière environnante alimente sucreries et industries de transformation, autour desquelles gravitent de nombreuses PME et TPE : maintenance, transport, conseil, commerce. Le centre historique concentre commerces et professions libérales. Axion-IA y déploie des chantiers IA calibrés pour des entreprises ancrées dans le territoire, soucieuses d'efficacité plus que de gadgets.",
   distancesFr:
     "Gare de Soissons à liaison directe vers Paris-Gare du Nord via Crépy-en-Valois (environ 1h15). Gare TGV Haute-Picardie à 70 km. Aéroport de Paris-Charles-de-Gaulle à 90 km par l'A1. Reims à 60 km, Laon à 35 km, Compiègne à 40 km.",
   distancesEn:
@@ -30,20 +30,20 @@ export const SOISSONS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Soissons : diagnostic pour TPE et PME du bassin soissonnais. On identifie les processus automatisables — gestion des commandes agroalimentaires, devis BTP, relances commerce — et on priorise par retour rapide.",
-      en: "Audit IA à Soissons : diagnostic pour TPE et PME du bassin soissonnais. On identifie les processus automatisables — gestion des commandes agroalimentaires, devis BTP, relances commerce — et on priorise par retour rapide.",
+      fr: "Audit IA à Soissons : diagnostic pour PME et TPE du bassin soissonnais. On identifie les processus automatisables — gestion des commandes agroalimentaires, devis BTP, relances commerce — et on priorise par retour rapide.",
+      en: "Audit IA à Soissons : diagnostic pour PME et TPE du bassin soissonnais. On identifie les processus automatisables — gestion des commandes agroalimentaires, devis BTP, relances commerce — et on priorise par retour rapide.",
     },
     interventions: {
       fr: "Interventions IA sur site à Soissons : ateliers pour acteurs de l'agroalimentaire, commerçants et entreprises du BTP. Vos équipes deviennent autonomes sur des outils IA configurés pour leur métier.",
       en: "Interventions IA sur site à Soissons : ateliers pour acteurs de l'agroalimentaire, commerçants et entreprises du BTP. Vos équipes deviennent autonomes sur des outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Soissons : automatisation des commandes et de la traçabilité agroalimentaire, devis BTP, relances clients et classement documentaire pour TPE et PME locales.",
-      en: "Implémentation IA à Soissons : automatisation des commandes et de la traçabilité agroalimentaire, devis BTP, relances clients et classement documentaire pour TPE et PME locales.",
+      fr: "Implémentation IA à Soissons : automatisation des commandes et de la traçabilité agroalimentaire, devis BTP, relances clients et classement documentaire pour PME et TPE locales.",
+      en: "Implémentation IA à Soissons : automatisation des commandes et de la traçabilité agroalimentaire, devis BTP, relances clients et classement documentaire pour PME et TPE locales.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Soissons : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du Soissonnais souhaitant intégrer l'IA à leur rythme.",
-      en: "Accompagnement un-à-un à Soissons : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du Soissonnais souhaitant intégrer l'IA à leur rythme.",
+      fr: "Accompagnement un-à-un à Soissons : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du Soissonnais souhaitant intégrer l'IA à leur rythme.",
+      en: "Accompagnement un-à-un à Soissons : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du Soissonnais souhaitant intégrer l'IA à leur rythme.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Soissons : vitrine ou plateforme dotée d'IA pour commerces, acteurs agroalimentaires et entreprises de services — devis en ligne, prise de commande automatisée, réponses clients instantanées.",
@@ -53,7 +53,7 @@ export const SOISSONS_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de TPE/PME en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
+        hero: "À Soissons (02), l'économie réelle n'est pas celle d'un quartier d'affaires : c'est la filière sucre-betterave (Cristal Union, Tereos) sous pression marché en 2024-2025, la zone d'activités Le Plateau à Courmelles — 180 hectares, près de 580 salariés, labellisée site industriel clés en main par Territoires d'industrie — et un tissu de PME/TPE en logistique, plasturgie, commerce et maraîchage de la vallée de l'Aisne. Axion-IA conçoit ici des sites web et plateformes SaaS augmentés par l'IA pour ces métiers concrets : prise de commande agroalimentaire, devis B2B de fournitures industrielles, suivi de tournées transport, vitrine du commerce du centre historique. Code sur mesure, hébergement en Union européenne conforme RGPD, zéro verrou éditeur.",
         whyHere: [
           "La filière betteravière soissonnaise (Cristal Union, Tereos) traverse une chute des prps du sucre d'environ 40 % et une rémunération betterave passée de 41,44 €/t à une fourchette 30-35 €/t : les coopératives et industries de transformation ont besoin de portails de suivi des contrats, des tonnages livrés et de la traçabilité — pas de gadgets, des outils qui sécurisent la marge.",
           "La ZA Le Plateau à Courmelles concentre des acteurs comme OREXAD (distribution de fournitures industrielles), HBS WICONA (laquage aluminium et logistique), HOUTCT (transport) ou BASTIDE (matériel médical) : autant de besoins e-commerce B2B, de configurateurs de devis et de suivi de livraison que nous savons bâtir avec un moteur IA de recherche produit et de génération de devis.",
@@ -124,7 +124,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis sur mon projet de site ou SaaS à Soissons ?",
-            a: "Un premier devis est généralement remis à partir de 24 à 48 h selon la complexité, une fois le besoin cadré. Nous démarrons par un kick-off à Soissons ou sur Le Plateau pour qualifier le périmètre avant tout chiffrage détaillé.",
+            a: "Un premier devis est généralement remis selon la complexité, une fois le besoin cadré. Nous démarrons par un kick-off à Soissons ou sur Le Plateau pour qualifier le périmètre avant tout chiffrage détaillé.",
           },
           {
             q: "Faites-vous aussi l'UX/UI, le mobile et l'e-commerce, ou seulement l'IA ?",
@@ -132,11 +132,11 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et le site ?",
-            a: "En Union européenne par défaut, dans le respect du RGPD : minimisation des données, traçabilité des traitements et conformité dès la conception. Vous restez propriétaire du code, des contenus et des modèles, sans verrou éditeur ni dépendance à Axion-IA.",
+            a: "En Union européenne par défaut, dans le respect du RGPD : minimisation des données, traçabilité des traitements et conformité dès la conception. Des contenus et des modèles, sans verrou éditeur ni dépendance à Axion-IA.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24 à 48 h selon la complexité, après un kick-off à Soissons. Hébergement en Union européenne conforme RGPD, code et contenus livrés sans verrou éditeur : vous pouvez reprendre la maintenance en interne ou avec tout prestataire de l'Aisne. Nous couvrons l'ensemble de la chaîne — UX/UI, mobile, e-commerce multi-CMS et IA — et les cas d'usage sont ancrés dans le tissu réel du Soissonnais (sucre-betterave, ZA Le Plateau, plasturgie, commerce, maraîchage), jamais des modèles génériques recyclés.",
+          "Devis remis selon la complexité, après un kick-off à Soissons. Hébergement en Union européenne conforme RGPD, code et contenus livrés sans verrou éditeur. Nous couvrons l'ensemble de la chaîne — UX/UI, mobile, e-commerce multi-CMS et IA — et les cas d'usage sont ancrés dans le tissu réel du Soissonnais (sucre-betterave, ZA Le Plateau, plasturgie, commerce, maraîchage), jamais des modèles génériques recyclés.",
       },
       en: {
         hero: "In Soissons (02), the real economy isn't a downtown business district: it's the sugar-beet supply chain (Cristal Union, Tereos) under market pressure in 2024-2025, the Le Plateau business park in Courmelles — 180 hectares, nearly 580 employees, certified a turnkey industrial site by France's Territoires d'industrie programme — and a fabric of micro-businesses and SMEs in logistics, plastics, retail and market gardening across the Aisne valley. Axion-IA designs AI-augmented websites and SaaS platforms for these concrete trades: agri-food order intake, B2B industrial-supply quoting, transport route tracking, and storefronts for the historic-centre retailers. Custom code, EU hosting under GDPR, zero vendor lock-in.",
@@ -210,7 +210,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
           {
             q: "How fast do you quote a site or SaaS project in Soissons?",
-            a: "A first quote is generally provided from 24 to 48 hours depending on complexity, once the need is framed. We start with a kick-off in Soissons or at Le Plateau to qualify scope before any detailed pricing.",
+            a: "A first quote is generally provided based on complexity, once the need is framed. We start with a kick-off in Soissons or at Le Plateau to qualify scope before any detailed pricing.",
           },
           {
             q: "Do you also do UX/UI, mobile and e-commerce, or only AI?",
@@ -222,7 +222,7 @@ export const SOISSONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on complexity, after a kick-off in Soissons. EU hosting under GDPR, code and content delivered without vendor lock-in: you can take maintenance in-house or with any Aisne provider. We cover the full chain — UX/UI, mobile, multi-CMS e-commerce and AI — and the use cases are grounded in the real Soissons fabric (sugar-beet, the Le Plateau park, plastics, retail, market gardening), never recycled generic templates.",
+          "Quote provided based on complexity, after a kick-off in Soissons. EU hosting under GDPR, code and content delivered without vendor lock-in: you can take maintenance in-house or with any Aisne provider. We cover the full chain — UX/UI, mobile, multi-CMS e-commerce and AI — and the use cases are grounded in the real Soissons fabric (sugar-beet, the Le Plateau park, plastics, retail, market gardening), never recycled generic templates.",
       },
     },
   },
@@ -242,7 +242,7 @@ export const SOISSONS_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Soissons ?",
-      a: "Un Audit sur place peut démarrer sous quelques jours après la prise de contact. Il aboutit à un plan d'action priorisé et à des recommandations concrètes adaptées à votre TPE ou PME soissonnaise.",
+      a: "Un Audit sur place peut démarrer sous quelques jours après la prise de contact. Il aboutit à un plan d'action priorisé et à des recommandations concrètes adaptées à votre PME ou TPE soissonnaise.",
     },
     {
       q: "Comment assurez-vous la conformité RGPD à Soissons ?",

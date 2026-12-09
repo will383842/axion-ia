@@ -7,9 +7,9 @@ import type { VilleCopy } from "./types";
 
 export const VINCENNES_COPY: VilleCopy = {
   pitchFr:
-    "Vincennes (94), commune du Val-de-Marne en porte de Paris (48 193 habitants, 2e densité de France à 25 232 hab/km²), structurée autour du château royal et du Bois de Vincennes. Tissu très dense de TPE et PME — commerce de centre-ville, professions libérales (cadres = principale CSP), services aux entreprises, restauration. Axion-IA accompagne en priorité les TPE/PME vincennoises et de l'est parisien.",
+    "Vincennes (94), commune du Val-de-Marne en porte de Paris (48 193 habitants, 2e densité de France à 25 232 hab/km²), structurée autour du château royal et du Bois de Vincennes. Tissu très dense de PME et TPE — commerce de centre-ville, professions libérales (cadres = principale CSP), services aux entreprises, restauration. Axion-IA accompagne en priorité les PME/TPE vincennoises et de l'est parisien.",
   pitchEn:
-    "Vincennes (94), commune du Val-de-Marne en porte de Paris (48 193 habitants, 2e densité de France à 25 232 hab/km²), structurée autour du château royal et du Bois de Vincennes. Tissu très dense de TPE et PME — commerce de centre-ville, professions libérales (cadres = principale CSP), services aux entreprises, restauration. Axion-IA accompagne en priorité les TPE/PME vincennoises et de l'est parisien.",
+    "Vincennes (94), commune du Val-de-Marne en porte de Paris (48 193 habitants, 2e densité de France à 25 232 hab/km²), structurée autour du château royal et du Bois de Vincennes. Tissu très dense de PME et TPE — commerce de centre-ville, professions libérales (cadres = principale CSP), services aux entreprises, restauration. Axion-IA accompagne en priorité les PME/TPE vincennoises et de l'est parisien.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vincennes (94) et dans l'est parisien (Saint-Mandé, Fontenay-sous-Bois, Montreuil, Paris 12e/20e). Nous accompagnons en priorité TPE commerçants de la rue de Fontenay et avenue de Paris, professions libérales (avocats, médecins, experts-comptables), PME services et restaurateurs. Audit sur place {{price:audit-flash|flat}}, code sur mesure — pas de no-code.",
   directAnswerEn:
@@ -51,7 +51,7 @@ export const VINCENNES_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "À Vincennes (94), 2e ville la plus dense de France, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu de plus de 12 000 établissements dominé par les TPE/PME, les professions libérales et les services financiers — là où la BRED Banque Populaire a été fondée en 1919. Cabinets de l'avenue de Paris et de la rue de Fontenay, sièges nommés (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), commerces de centre-ville et acteurs du Domaine du Bois : nous livrons du code sur mesure (UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique), hébergé en UE, sans verrou éditeur.",
+        hero: "À Vincennes (94), 2e ville la plus dense de France, Axion-IA conçoit des sites web et plateformes SaaS augmentés par l'IA pour un tissu de plus de 12 000 établissements dominé par les PME/TPE, les professions libérales et les services financiers — là où la BRED Banque Populaire a été fondée en 1919. Cabinets de l'avenue de Paris et de la rue de Fontenay, sièges nommés (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), commerces de centre-ville et acteurs du Domaine du Bois : nous livrons du code sur mesure (UX/UI, mobile, e-commerce multi-CMS, chatbot RAG, recherche sémantique), hébergé en UE, sans verrou éditeur.",
         whyHere: [
           "Vincennes concentre des services financiers et du conseil sur un territoire d'1,91 km² : héritière de la BRED Banque Populaire (fondée ici en 1919), la ville aligne cabinets d'expertise, courtiers et institut d'études Harris Interactive — des métiers où un site avec espace client, simulateurs et recherche documentaire IA crée un vrai avantage.",
           "Le profil cadres et professions libérales (avocats, médecins, experts-comptables, architectes du quartier des Murs du Parc) appelle des sites de prise de rendez-vous, de qualification de demandes et d'assistants documentaires conformes au secret professionnel et au RGPD santé/juridique.",
@@ -130,11 +130,11 @@ export const VINCENNES_COPY: VilleCopy = {
           },
           {
             q: "Quels délais pour un devis et un démarrage à Vincennes ?",
-            a: "Devis à partir de 24-48 h selon la complexité. Kick-off sur site à Vincennes ou en visio. Le calendrier précis est fixé au cadrage selon le périmètre : vitrine, e-commerce, espace client ou plateforme SaaS.",
+            a: "Devis selon la complexité. Kick-off sur site à Vincennes ou en visio. Le calendrier précis est fixé au cadrage selon le périmètre : vitrine, e-commerce, espace client ou plateforme SaaS.",
           },
         ],
         guarantees:
-          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent chez vous, transférables à tout prestataire francilien ou repris en interne — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au cadrage.",
+          "Code sur mesure, maintenable et documenté : vos accès, vos modèles et votre code restent chez vous, aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. Hébergement UE par défaut et conformité RGPD intégrée dès la conception, avec vigilance renforcée pour les professions libérales et les services financiers vincennois. Devis selon la complexité, périmètre et livrables fixés au cadrage.",
       },
       en: {
         hero: "In Vincennes (94), France's second densest city, Axion-IA builds AI-augmented websites and SaaS platforms for a fabric of over 12,000 establishments dominated by micro-businesses, SMEs, professional practices and financial services — the very city where BRED Banque Populaire was founded in 1919. Practices on avenue de Paris and rue de Fontenay, named headquarters (Magimix, Logista, Harris Interactive, Alban Muller, Bouygues Immobilier), town-centre retail and Domaine du Bois players: we deliver custom code (UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, semantic search), EU-hosted, with no vendor lock-in.",
@@ -216,11 +216,11 @@ export const VINCENNES_COPY: VilleCopy = {
           },
           {
             q: "What lead time for a quote and start in Vincennes?",
-            a: "Quote from 24-48 h depending on complexity. On-site kick-off in Vincennes or remote. The precise schedule is set at framing based on scope: showcase, e-commerce, client area or SaaS platform.",
+            a: "Quote depending on complexity. On-site kick-off in Vincennes or remote. The precise schedule is set at framing based on scope: showcase, e-commerce, client area or SaaS platform.",
           },
         ],
         guarantees:
-          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote from 24-48 h depending on complexity, scope and deliverables set at framing.",
+          "Custom, maintainable and documented code: your access, your models and your code stay with you, transferable to any Île-de-France provider or taken in-house — no vendor lock-in, no contractual dependency on Axion-IA. EU hosting by default and GDPR compliance built in from design, with reinforced care for Vincennes professional practices and financial services. Quote depending on complexity, scope and deliverables set at framing.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const VINCENNES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Vincennes ?",
-      a: "Williams intervient à Vincennes sous 5 jours ouvrés. Audit sur place restitué sous 7 jours. Interventions selon planning convenu, généralement 2 à 4 semaines.",
+      a: "Williams intervient à Vincennes dans un délai précisé au devis. Audit sur place restitué dans un délai précisé au devis. Interventions selon planning convenu, généralement 2 à 4 semaines.",
     },
     {
       q: "Accompagnez-vous les professions libérales de Vincennes ?",

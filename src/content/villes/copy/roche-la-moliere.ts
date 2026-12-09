@@ -42,8 +42,8 @@ export const ROCHE_LA_MOLIERE_COPY: VilleCopy = {
       en: "Implémentation IA à Roche-la-Molière : prédiction maintenance industrielle, agents conversationnels B2B, automatisation workflow, classification documents. Saint-Étienne Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Roche-la-Molière : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants TPE/PME rochois.",
-      en: "Coaching 1-to-1 à Roche-la-Molière : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants TPE/PME rochois.",
+      fr: "Coaching 1-to-1 à Roche-la-Molière : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants PME/TPE rochois.",
+      en: "Coaching 1-to-1 à Roche-la-Molière : sessions dans votre atelier, bureau, commerce ou en visio. Dirigeants industriels, artisans, gérants PME/TPE rochois.",
     },
   },
   faqGeolocalisee: [

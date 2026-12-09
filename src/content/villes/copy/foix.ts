@@ -42,8 +42,8 @@ export const FOIX_COPY: VilleCopy = {
       en: "Implémentation IA à Foix : agents conversationnels multilingues tourisme château de Foix, automatisation billetterie, classification documents administratifs, gestion saisonnalité hôtelière.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Foix : sessions dans vos locaux (site touristique, commerce, cabinet, exploitation) ou en visio. Dirigeants TPE/PME de la préfecture ariégeoise et du bassin fuxéen.",
-      en: "Coaching 1-to-1 à Foix : sessions dans vos locaux (site touristique, commerce, cabinet, exploitation) ou en visio. Dirigeants TPE/PME de la préfecture ariégeoise et du bassin fuxéen.",
+      fr: "Coaching 1-to-1 à Foix : sessions dans vos locaux (site touristique, commerce, cabinet, exploitation) ou en visio. Dirigeants PME/TPE de la préfecture ariégeoise et du bassin fuxéen.",
+      en: "Coaching 1-to-1 à Foix : sessions dans vos locaux (site touristique, commerce, cabinet, exploitation) ou en visio. Dirigeants PME/TPE de la préfecture ariégeoise et du bassin fuxéen.",
     },
   },
   faqGeolocalisee: [

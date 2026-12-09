@@ -42,8 +42,8 @@ export const SAINT_AMAND_MONTROND_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Amand-Montrond : automatisation devis bijouterie, gestion catalogue métiers d'art, agents conversationnels e-commerce, classification qualité production.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Amand-Montrond : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans bijoutiers, commerçants, professions libérales du bassin saint-amandois.",
-      en: "Coaching 1-to-1 à Saint-Amand-Montrond : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans bijoutiers, commerçants, professions libérales du bassin saint-amandois.",
+      fr: "Coaching 1-to-1 à Saint-Amand-Montrond : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans bijoutiers, commerçants, professions libérales du bassin saint-amandois.",
+      en: "Coaching 1-to-1 à Saint-Amand-Montrond : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans bijoutiers, commerçants, professions libérales du bassin saint-amandois.",
     },
   },
   faqGeolocalisee: [

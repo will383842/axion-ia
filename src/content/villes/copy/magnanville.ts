@@ -9,9 +9,9 @@ export const MAGNANVILLE_COPY: VilleCopy = {
   pitchEn:
     "Magnanville (78), commune résidentielle de l'agglomération de Mantes, dans le nord-ouest des Yvelines. Tissu de TPE artisans, PME de services, commerces de quartier, professions libérales et activités tertiaires liées au bassin mantais. Axion-IA opère pour toutes les structures économiques de la commune du Mantois.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons PME et TPE : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons TPE et PME : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Magnanville (78). Nous accompagnons PME et TPE : artisans, commerces de quartier, PME de services et professions libérales de cette commune résidentielle de l'agglomération mantaise. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Magnanville est une commune résidentielle intégrée à l'agglomération de Mantes-la-Jolie, dans le nord-ouest des Yvelines. Cadre pavillonnaire avec commerces de proximité et services de voisinage. Tissu économique : TPE artisans bâtiment, commerces de quartier, PME tertiaires, professions libérales et services à la personne. Communes voisines : Mantes-la-Jolie, Mantes-la-Ville, Buchelay, Rosny-sur-Seine.",
@@ -38,8 +38,8 @@ export const MAGNANVILLE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Magnanville : formats adaptés au commerce, à l'atelier ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Magnanville : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour TPE et PME de l'agglomération mantaise.",
-      en: "Implémentation IA à Magnanville : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour TPE et PME de l'agglomération mantaise.",
+      fr: "Implémentation IA à Magnanville : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour PME et TPE de l'agglomération mantaise.",
+      en: "Implémentation IA à Magnanville : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour PME et TPE de l'agglomération mantaise.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Magnanville : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et commerçants du Mantois.",

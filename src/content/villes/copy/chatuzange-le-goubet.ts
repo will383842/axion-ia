@@ -42,8 +42,8 @@ export const CHATUZANGE_LE_GOUBET_COPY: VilleCopy = {
       en: "Implémentation IA à Chatuzange-le-Goubet : prédiction récoltes diversifiées, classification photos cultures, prédiction maintenance industrielle, automatisation devis BTP. Drôme des Collines.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chatuzange-le-Goubet : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs Drôme des Collines, industriels bassin Romans, artisans, gérants TPE/PME.",
-      en: "Coaching 1-to-1 à Chatuzange-le-Goubet : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs Drôme des Collines, industriels bassin Romans, artisans, gérants TPE/PME.",
+      fr: "Coaching 1-to-1 à Chatuzange-le-Goubet : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs Drôme des Collines, industriels bassin Romans, artisans, gérants PME/TPE.",
+      en: "Coaching 1-to-1 à Chatuzange-le-Goubet : sessions dans votre exploitation, atelier, commerce ou en visio. Agriculteurs Drôme des Collines, industriels bassin Romans, artisans, gérants PME/TPE.",
     },
   },
   faqGeolocalisee: [

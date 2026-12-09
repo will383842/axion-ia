@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const LA_CHAPELLE_SAINT_LUC_COPY: VilleCopy = {
   pitchFr:
-    "La Chapelle-Saint-Luc (10), commune résidentielle de 13 000 habitants au cœur de l'agglomération de Troyes. TPE et PME services aux entreprises, commerces de proximité, artisans, restauration, professions libérales, santé et sous-traitants industriels du bassin troyen. Axion-IA couvre les activités professionnelles du bassin.",
+    "La Chapelle-Saint-Luc (10), commune résidentielle de 13 000 habitants au cœur de l'agglomération de Troyes. PME et TPE services aux entreprises, commerces de proximité, artisans, restauration, professions libérales, santé et sous-traitants industriels du bassin troyen. Axion-IA couvre les activités professionnelles du bassin.",
   pitchEn:
-    "La Chapelle-Saint-Luc (10), commune résidentielle de 13 000 habitants au cœur de l'agglomération de Troyes. TPE et PME services aux entreprises, commerces de proximité, artisans, restauration, professions libérales, santé et sous-traitants industriels du bassin troyen. Axion-IA couvre les activités professionnelles du bassin.",
+    "La Chapelle-Saint-Luc (10), commune résidentielle de 13 000 habitants au cœur de l'agglomération de Troyes. PME et TPE services aux entreprises, commerces de proximité, artisans, restauration, professions libérales, santé et sous-traitants industriels du bassin troyen. Axion-IA couvre les activités professionnelles du bassin.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-Saint-Luc (10). Nous accompagnons TPE et PME : services aux entreprises, commerces de proximité, artisans, professions libérales, santé, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-Saint-Luc (10). Nous accompagnons PME et TPE : services aux entreprises, commerces de proximité, artisans, professions libérales, santé, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-Saint-Luc (10). Nous accompagnons TPE et PME : services aux entreprises, commerces de proximité, artisans, professions libérales, santé, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à La Chapelle-Saint-Luc (10). Nous accompagnons PME et TPE : services aux entreprises, commerces de proximité, artisans, professions libérales, santé, sous-traitants industriels de l'agglo Troyes. Audit sur place sur mesure.",
   seoHook: "santé professions & artisanat bâtiment",
   ecosystemFr:
-    "La Chapelle-Saint-Luc est une commune résidentielle de l'agglo Troyes, dotée d'un tissu économique de proximité. TPE/PME diversifiées : services, commerces, artisanat, restauration, professions libérales, santé, sous-traitance industrielle au sein du bassin troyen.",
+    "La Chapelle-Saint-Luc est une commune résidentielle de l'agglo Troyes, dotée d'un tissu économique de proximité. PME/TPE diversifiées : services, commerces, artisanat, restauration, professions libérales, santé, sous-traitance industrielle au sein du bassin troyen.",
   ecosystemEn:
-    "La Chapelle-Saint-Luc est une commune résidentielle de l'agglo Troyes, dotée d'un tissu économique de proximité. TPE/PME diversifiées : services, commerces, artisanat, restauration, professions libérales, santé, sous-traitance industrielle au sein du bassin troyen.",
+    "La Chapelle-Saint-Luc est une commune résidentielle de l'agglo Troyes, dotée d'un tissu économique de proximité. PME/TPE diversifiées : services, commerces, artisanat, restauration, professions libérales, santé, sous-traitance industrielle au sein du bassin troyen.",
   distancesFr:
     "Troyes centre à 5 min. Autoroute A5 accessible en 10 min. Paris-Est à 1 h 30 en TGV depuis Troyes. Reims à 1 h 15. Aéroport CDG à 1 h 45.",
   distancesEn:
@@ -42,8 +42,8 @@ export const LA_CHAPELLE_SAINT_LUC_COPY: VilleCopy = {
       en: "Implémentation IA à La Chapelle-Saint-Luc : automatisation devis et facturation TPE, CRM commerces, gestion rendez-vous santé et libéraux, planning artisans, suivi sous-traitance.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Chapelle-Saint-Luc : sessions dans vos locaux ou en visio. Dirigeants TPE/PME services, commerçants, artisans, professions libérales, responsables santé.",
-      en: "Coaching 1-to-1 à La Chapelle-Saint-Luc : sessions dans vos locaux ou en visio. Dirigeants TPE/PME services, commerçants, artisans, professions libérales, responsables santé.",
+      fr: "Coaching 1-to-1 à La Chapelle-Saint-Luc : sessions dans vos locaux ou en visio. Dirigeants PME/TPE services, commerçants, artisans, professions libérales, responsables santé.",
+      en: "Coaching 1-to-1 à La Chapelle-Saint-Luc : sessions dans vos locaux ou en visio. Dirigeants PME/TPE services, commerçants, artisans, professions libérales, responsables santé.",
     },
   },
   faqGeolocalisee: [
@@ -57,11 +57,11 @@ export const LA_CHAPELLE_SAINT_LUC_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les professions libérales et cabinets santé ?",
-      a: "Oui, gestion rendez-vous, automatisation comptes-rendus, CRM patient, facturation, reporting cabinet, télésecrétariat IA pour professions libérales et cabinets santé TPE/PME.",
+      a: "Oui, gestion rendez-vous, automatisation comptes-rendus, CRM patient, facturation, reporting cabinet, télésecrétariat IA pour professions libérales et cabinets santé PME/TPE.",
     },
     {
       q: "Accompagnez-vous les commerces et artisans de proximité ?",
-      a: "Oui, CRM client, automatisation devis, gestion stocks, planning interventions, fidélisation, communication locale pour commerces et artisans de proximité TPE/PME.",
+      a: "Oui, CRM client, automatisation devis, gestion stocks, planning interventions, fidélisation, communication locale pour commerces et artisans de proximité PME/TPE.",
     },
     {
       q: "Comment se déroule une mission à La Chapelle-Saint-Luc ?",

@@ -65,7 +65,7 @@ export const ANCENIS_SAINT_GEREON_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel IA à Ancenis ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Ancenis-Saint-Géréon. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Ancenis-Saint-Géréon. Format flexible : dans vos locaux, en visio ou en espace partagé. Accompagnement personnalisé à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

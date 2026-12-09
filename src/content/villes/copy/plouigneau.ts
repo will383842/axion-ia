@@ -10,9 +10,9 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
     "Plouigneau (29), commune rurale du Trégor finistérien entre Morlaix et Guingamp, est un territoire agricole dynamique adossé aux filières lait, porc et légumes. TPE agricoles, PME agroalimentaires, artisans BTP, commerces de bourg et transporteurs composent son économie. Axion-IA y conduit ses missions auprès des entreprises locales du Trégor finistérien.",
   seoHook: "agriculture, agroalimentaire & Trégor",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouigneau (29). Nous accompagnons tous types d'activités : TPE agricoles, PME agroalimentaires, artisans BTP, commerçants de bourg, transporteurs et indépendants du Trégor finistérien. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouigneau (29). Nous accompagnons tous types d'activités : TPE agricoles, PME agroalimentaires, artisans BTP, commerçants de bourg, transporteurs et indépendants du Trégor finistérien. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouigneau (29). Nous accompagnons tous types d'activités : TPE agricoles, PME agroalimentaires, artisans BTP, commerçants de bourg, transporteurs et indépendants du Trégor finistérien. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Plouigneau (29). Nous accompagnons tous types d'activités : TPE agricoles, PME agroalimentaires, artisans BTP, commerçants de bourg, transporteurs et indépendants du Trégor finistérien. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Plouigneau est une vaste commune rurale du Trégor finistérien, à mi-chemin entre Morlaix et Guingamp. L'économie locale est dominée par l'agriculture (élevage laitier, porcin, cultures légumières), l'agroalimentaire de transformation, l'artisanat BTP, le transport routier et le commerce de proximité. La commune bénéficie de la voie express Brest-Rennes (RN12) et irrigue un bassin rural actif.",
   ecosystemEn:
@@ -38,12 +38,12 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
       en: "Interventions IA sur site à Plouigneau : formations pratiques pour exploitants agricoles, équipes agroalimentaires, artisans et transporteurs. Vos collaborateurs repartent autonomes sur les outils IA métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Plouigneau : suivi troupeaux et parcelles, traçabilité agroalimentaire, automatisation devis artisans, gestion planning transport. Adapté au tissu TPE/PME du Trégor.",
-      en: "Implémentation IA à Plouigneau : suivi troupeaux et parcelles, traçabilité agroalimentaire, automatisation devis artisans, gestion planning transport. Adapté au tissu TPE/PME du Trégor.",
+      fr: "Implémentation IA à Plouigneau : suivi troupeaux et parcelles, traçabilité agroalimentaire, automatisation devis artisans, gestion planning transport. Adapté au tissu PME/TPE du Trégor.",
+      en: "Implémentation IA à Plouigneau : suivi troupeaux et parcelles, traçabilité agroalimentaire, automatisation devis artisans, gestion planning transport. Adapté au tissu PME/TPE du Trégor.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Plouigneau : sessions individuelles pour dirigeants TPE/PME, exploitants agricoles, artisans et commerçants du Trégor souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Plouigneau : sessions individuelles pour dirigeants TPE/PME, exploitants agricoles, artisans et commerçants du Trégor souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Plouigneau : sessions individuelles pour dirigeants PME/TPE, exploitants agricoles, artisans et commerçants du Trégor souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Plouigneau : sessions individuelles pour dirigeants PME/TPE, exploitants agricoles, artisans et commerçants du Trégor souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Plouigneau  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et PME du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux PME et TPE du secteur, il inclut un diagnostic complet de vos processus, une cartographie des cas d'usage IA pertinents et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les PME agroalimentaires autour de Plouigneau ?",
@@ -65,7 +65,7 @@ export const PLOUIGNEAU_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Plouigneau ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance. Livrable actionnable.",
     },
   ],
 };

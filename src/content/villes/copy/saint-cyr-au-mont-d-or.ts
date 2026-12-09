@@ -42,8 +42,8 @@ export const SAINT_CYR_AU_MONT_D_OR_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Cyr-au-Mont-d'Or : agents conversationnels patient/client, automatisation workflow, classification dossiers, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Cyr-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME saint-cyrôts.",
-      en: "Coaching 1-to-1 à Saint-Cyr-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants TPE/PME saint-cyrôts.",
+      fr: "Coaching 1-to-1 à Saint-Cyr-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE saint-cyrôts.",
+      en: "Coaching 1-to-1 à Saint-Cyr-au-Mont-d'Or : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants tertiaires, artisans, gérants PME/TPE saint-cyrôts.",
     },
   },
   faqGeolocalisee: [

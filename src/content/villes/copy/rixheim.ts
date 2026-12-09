@@ -34,8 +34,8 @@ export const RIXHEIM_COPY: VilleCopy = {
       en: "Audit IA à Rixheim : diagnostic adapté aux TPE artisans, PME industrielles et de services, commerçants et professions libérales de l'agglomération est de Mulhouse. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Rixheim : formations adaptées TPE/PME industrielles, édition impression et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Rixheim : formations adaptées TPE/PME industrielles, édition impression et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Rixheim : formations adaptées PME/TPE industrielles, édition impression et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Rixheim : formations adaptées PME/TPE industrielles, édition impression et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Rixheim : automatisation devis artisans BTP, contrôle qualité PME industrielles, optimisation chaînes d'impression, classification documents professions libérales, agents conversationnels commerce est Mulhouse.",
@@ -53,7 +53,7 @@ export const RIXHEIM_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Rixheim  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME de Rixheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE de Rixheim souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME de l'édition et impression à Rixheim ?",

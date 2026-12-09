@@ -42,8 +42,8 @@ export const SURGERES_COPY: VilleCopy = {
       en: "Implémentation IA à Surgères : traçabilité lait-beurre AOP, contrôle qualité production laitière, optimisation logistique coopérative, prédiction rendements élevage, automatisation gestion stocks.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Surgères : sessions dans votre laiterie, coopérative, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, éleveurs et commerçants du bassin souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Surgères : sessions dans votre laiterie, coopérative, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, éleveurs et commerçants du bassin souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Surgères : sessions dans votre laiterie, coopérative, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, éleveurs et commerçants du bassin souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Surgères : sessions dans votre laiterie, coopérative, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, éleveurs et commerçants du bassin souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -38,8 +38,8 @@ export const BLAINVILLE_SUR_ORNE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Blainville-sur-Orne : formats adaptés à l'entrepôt logistique, atelier industriel, bureau tertiaire ou commerce. Vos équipes repartent autonomes sur outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Blainville-sur-Orne : optimisation logistique canal, prédiction maintenance industrielle, automatisation processus, agents conversationnels. Adapté TPE/PME agglo Caen.",
-      en: "Implémentation IA à Blainville-sur-Orne : optimisation logistique canal, prédiction maintenance industrielle, automatisation processus, agents conversationnels. Adapté TPE/PME agglo Caen.",
+      fr: "Implémentation IA à Blainville-sur-Orne : optimisation logistique canal, prédiction maintenance industrielle, automatisation processus, agents conversationnels. Adapté PME/TPE agglo Caen.",
+      en: "Implémentation IA à Blainville-sur-Orne : optimisation logistique canal, prédiction maintenance industrielle, automatisation processus, agents conversationnels. Adapté PME/TPE agglo Caen.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Blainville-sur-Orne : sessions dans votre entrepôt, bureau, commerce ou en visio. Dirigeants PME logistique/industrie, artisans BTP, gérants TPE agglo Caen.",

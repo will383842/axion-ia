@@ -42,8 +42,8 @@ export const MEXIMIEUX_COPY: VilleCopy = {
       en: "Implémentation IA à Meximieux : agents conversationnels B2B, prédiction maintenance, classification photos cultures, automatisation workflow. Plaine de l'Ain.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Meximieux : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME meximolan.",
-      en: "Coaching 1-to-1 à Meximieux : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME meximolan.",
+      fr: "Coaching 1-to-1 à Meximieux : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE meximolan.",
+      en: "Coaching 1-to-1 à Meximieux : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE meximolan.",
     },
   },
   faqGeolocalisee: [

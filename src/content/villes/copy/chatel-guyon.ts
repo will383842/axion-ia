@@ -9,9 +9,9 @@ export const CHATEL_GUYON_COPY: VilleCopy = {
   pitchEn:
     "Châtel-Guyon (63), station thermale du Puy-de-Dôme dans l'aire urbaine de Riom, est réputée pour son thermalisme et son offre bien-être. Tissu thermalisme/santé, hôtellerie/hébergement, professions santé, TPE commerces, tourisme thermal. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons PME et TPE : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons TPE et PME : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Châtel-Guyon (63). Nous accompagnons PME et TPE : établissements thermaux, hôtels et hébergements, professionnels de santé, commerçants et artisans, acteurs tourisme bien-être. Audit sur place sur mesure.",
   seoHook: "station thermale",
   ecosystemFr:
     "Châtel-Guyon est une station thermale historique du Puy-de-Dôme, à 5 min de Riom et 20 min de Clermont-Ferrand. Tissu thermalisme/bien-être, hôtellerie, professions santé, TPE commerces, tourisme thermal.",
@@ -42,8 +42,8 @@ export const CHATEL_GUYON_COPY: VilleCopy = {
       en: "Implémentation IA à Châtel-Guyon : automatisation réservations thermales et hôtelières, chatbot curistes multilingue, CRM fidélisation patients, gestion planning bien-être.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châtel-Guyon : sessions dans votre établissement thermal, hôtel, cabinet ou en visio. Dirigeants TPE/PME castelguyonnais, gérants tourisme santé.",
-      en: "Coaching 1-to-1 à Châtel-Guyon : sessions dans votre établissement thermal, hôtel, cabinet ou en visio. Dirigeants TPE/PME castelguyonnais, gérants tourisme santé.",
+      fr: "Coaching 1-to-1 à Châtel-Guyon : sessions dans votre établissement thermal, hôtel, cabinet ou en visio. Dirigeants PME/TPE castelguyonnais, gérants tourisme santé.",
+      en: "Coaching 1-to-1 à Châtel-Guyon : sessions dans votre établissement thermal, hôtel, cabinet ou en visio. Dirigeants PME/TPE castelguyonnais, gérants tourisme santé.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const LAVELANET_COPY: VilleCopy = {
       en: "Implémentation IA à Lavelanet : automatisation contrôle qualité textile/composites, agents conversationnels tourisme Montségur multilingues, gestion production industrielle, classification documents conformité.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lavelanet : sessions dans vos locaux (atelier, exploitation, commerce, site touristique) ou en visio. Dirigeants TPE/PME du Pays d'Olmes et piémont ariégeois.",
-      en: "Coaching 1-to-1 à Lavelanet : sessions dans vos locaux (atelier, exploitation, commerce, site touristique) ou en visio. Dirigeants TPE/PME du Pays d'Olmes et piémont ariégeois.",
+      fr: "Coaching 1-to-1 à Lavelanet : sessions dans vos locaux (atelier, exploitation, commerce, site touristique) ou en visio. Dirigeants PME/TPE du Pays d'Olmes et piémont ariégeois.",
+      en: "Coaching 1-to-1 à Lavelanet : sessions dans vos locaux (atelier, exploitation, commerce, site touristique) ou en visio. Dirigeants PME/TPE du Pays d'Olmes et piémont ariégeois.",
     },
   },
   faqGeolocalisee: [

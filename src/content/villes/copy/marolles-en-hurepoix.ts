@@ -34,16 +34,16 @@ export const MAROLLES_EN_HUREPOIX_COPY: VilleCopy = {
       en: "Audit IA à Marolles-en-Hurepoix : diagnostic adapté aux TPE artisanales, commerces, PME tertiaires et professions libérales du Hurepoix. Audit sur place à {{price:audit-flash|flat}}, retour sur investissement chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Marolles-en-Hurepoix : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
-      en: "Interventions IA sur site à Marolles-en-Hurepoix : formats adaptés aux TPE/PME. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      fr: "Interventions IA sur site à Marolles-en-Hurepoix : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
+      en: "Interventions IA sur site à Marolles-en-Hurepoix : formats adaptés aux PME/TPE. Demi-journée à 2 jours, vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Marolles-en-Hurepoix : agents conversationnels, automatisation devis BTP, CRM augmentés, classification documents. Adapté aux TPE/PME résidentielles du Hurepoix.",
-      en: "Implémentation IA à Marolles-en-Hurepoix : agents conversationnels, automatisation devis BTP, CRM augmentés, classification documents. Adapté aux TPE/PME résidentielles du Hurepoix.",
+      fr: "Implémentation IA à Marolles-en-Hurepoix : agents conversationnels, automatisation devis BTP, CRM augmentés, classification documents. Adapté aux PME/TPE résidentielles du Hurepoix.",
+      en: "Implémentation IA à Marolles-en-Hurepoix : agents conversationnels, automatisation devis BTP, CRM augmentés, classification documents. Adapté aux PME/TPE résidentielles du Hurepoix.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marolles-en-Hurepoix : sessions dans vos bureaux ou en visio. Artisans, gérants TPE/PME, professions libérales marollais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Marolles-en-Hurepoix : sessions dans vos bureaux ou en visio. Artisans, gérants TPE/PME, professions libérales marollais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Marolles-en-Hurepoix : sessions dans vos bureaux ou en visio. Artisans, gérants PME/TPE, professions libérales marollais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Marolles-en-Hurepoix : sessions dans vos bureaux ou en visio. Artisans, gérants PME/TPE, professions libérales marollais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

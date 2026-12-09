@@ -42,8 +42,8 @@ export const COUTANCES_COPY: VilleCopy = {
       en: "Implémentation IA à Coutances : automatisation traçabilité laitière AOP, agents IA accueil tourisme patrimonial, gestion billetterie festival, prédiction stocks commerce, CRM professions libérales.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Coutances : sessions dans votre entreprise, commerce, cabinet ou en visio. Dirigeants TPE/PME, gérants agroalimentaire, commerçants, prestataires culturels et indépendants du bocage coutançais.",
-      en: "Coaching 1-to-1 à Coutances : sessions dans votre entreprise, commerce, cabinet ou en visio. Dirigeants TPE/PME, gérants agroalimentaire, commerçants, prestataires culturels et indépendants du bocage coutançais.",
+      fr: "Coaching 1-to-1 à Coutances : sessions dans votre entreprise, commerce, cabinet ou en visio. Dirigeants PME/TPE, gérants agroalimentaire, commerçants, prestataires culturels et indépendants du bocage coutançais.",
+      en: "Coaching 1-to-1 à Coutances : sessions dans votre entreprise, commerce, cabinet ou en visio. Dirigeants PME/TPE, gérants agroalimentaire, commerçants, prestataires culturels et indépendants du bocage coutançais.",
     },
   },
   faqGeolocalisee: [

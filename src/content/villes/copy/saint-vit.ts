@@ -60,7 +60,7 @@ export const SAINT_VIT_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les TPE artisans BTP et commerçants de Saint-Vit sur des cas IA pratiques : automatisation devis, agents IA prise de rendez-vous, gestion stocks, optimisation planning. Audit sur place {{price:audit-flash|flat}} adapté aux petites structures.",
     },
     {
-      q: "Quels tarifs pour une TPE ou PME de Saint-Vit ?",
+      q: "Quels tarifs pour une PME ou TPE de Saint-Vit ?",
       a: "L'audit sur place est tarifé selon vos enjeux, accessible aux TPE. Pour les PME industrielles et logistiques, les audits Stratégiques et implémentations sont dimensionnés selon vos effectifs et cas d'usage. Tarifs publics, transparents, sans engagement longue durée.",
     },
     {

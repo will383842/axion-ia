@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const BELFORT_COPY: VilleCopy = {
   pitchFr:
-    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
+    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les PME et TPE du bassin, les ETI en complément.",
   pitchEn:
-    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE et PME du bassin, les ETI en complément.",
+    "Belfort (90), ville-symbole du Lion de Bartholdi et capitale industrielle du nord Franche-Comté, vit au rythme des grandes turbines (Alstom, General Electric), de la sous-traitance mécanique et du technopôle Techn'Hom. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les PME et TPE du bassin, les ETI en complément.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les PME et TPE industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les TPE et PME industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient sur site à Belfort et dans tout le nord Franche-Comté. Nous accompagnons en priorité les PME et TPE industrielles du bassin — sous-traitants mécaniques et métalliers, bureaux d'études, fournisseurs de la filière énergie/transport, commerces et services — puis les ETI en complément. Audit, intervention sur site, implémentation et coaching un-à-un, à tarifs publics.",
   seoHook: "turbines, mécanique & Techn'Hom",
   ecosystemFr:
-    "Belfort est un bassin industriel historique structuré autour des grandes turbines (Alstom, General Electric), de la mécanique de précision et du technopôle Techn'Hom. Autour des donneurs d'ordre gravite un réseau dense de TPE et PME sous-traitantes, complété par le commerce et les services.",
+    "Belfort est un bassin industriel historique structuré autour des grandes turbines (Alstom, General Electric), de la mécanique de précision et du technopôle Techn'Hom. Autour des donneurs d'ordre gravite un réseau dense de PME et TPE sous-traitantes, complété par le commerce et les services.",
   ecosystemEn:
-    "Belfort est un bassin industriel historique structuré autour des grandes turbines (Alstom, General Electric), de la mécanique de précision et du technopôle Techn'Hom. Autour des donneurs d'ordre gravite un réseau dense de TPE et PME sous-traitantes, complété par le commerce et les services.",
+    "Belfort est un bassin industriel historique structuré autour des grandes turbines (Alstom, General Electric), de la mécanique de précision et du technopôle Techn'Hom. Autour des donneurs d'ordre gravite un réseau dense de PME et TPE sous-traitantes, complété par le commerce et les services.",
   distancesFr:
     "Gare de Belfort en centre-ville ; gare TGV Belfort-Montbéliard à 10 km (Paris en 2h15). Montbéliard à 20 min, Mulhouse à 40 min, frontière suisse (Bâle) à 1h.",
   distancesEn:
@@ -42,8 +42,8 @@ export const BELFORT_COPY: VilleCopy = {
       en: "Implémentation IA à Belfort : maintenance prédictive et contrôle qualité en atelier, automatisation des devis et de la documentation technique, agents de support pour les PME industrielles du Techn'Hom.",
     },
     unAUn: {
-      fr: "Coaching un-à-un à Belfort : sessions dans vos locaux ou en visio pour les dirigeants de TPE/PME industrielles — gérants d'atelier, responsables BE, patrons de sous-traitance du nord Franche-Comté.",
-      en: "Coaching un-à-un à Belfort : sessions dans vos locaux ou en visio pour les dirigeants de TPE/PME industrielles — gérants d'atelier, responsables BE, patrons de sous-traitance du nord Franche-Comté.",
+      fr: "Coaching un-à-un à Belfort : sessions dans vos locaux ou en visio pour les dirigeants de PME/TPE industrielles — gérants d'atelier, responsables BE, patrons de sous-traitance du nord Franche-Comté.",
+      en: "Coaching un-à-un à Belfort : sessions dans vos locaux ou en visio pour les dirigeants de PME/TPE industrielles — gérants d'atelier, responsables BE, patrons de sous-traitance du nord Franche-Comté.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Belfort : portails techniques et configurateurs avec IA intégrée pour les sous-traitants mécaniques et bureaux d'études — devis assisté, base documentaire interrogeable, espace client.",
@@ -132,11 +132,11 @@ export const BELFORT_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour un devis et où intervenez-vous ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. Nous nous déplaçons sur site à Belfort, Techn'Hom, Montbéliard et dans tout le nord Franche-Comté pour le cadrage, la recette et la mise en ligne.",
+            a: "Devis selon la complexité, après un premier échange. Nous nous déplaçons sur site à Belfort, Techn'Hom, Montbéliard et dans tout le nord Franche-Comté pour le cadrage, la recette et la mise en ligne.",
           },
         ],
         guarantees:
-          "Engagement contractuel sur le périmètre défini à la signature : maquettes validées avant développement, recette sur vos vraies données avant mise en ligne. Conformité RGPD, hébergement en Europe par défaut, confidentialité industrielle stricte (aucun entraînement de modèle tiers sur vos plans). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous, transférables à tout intégrateur du nord Franche-Comté ou repris en interne. Vos équipes sont formées à l'administration du site et de la couche IA avant la fin de mission.",
+          "Engagement contractuel sur le périmètre défini à la signature : maquettes validées avant développement, recette sur vos vraies données avant mise en ligne. Conformité RGPD, hébergement en Europe par défaut, confidentialité industrielle stricte (aucun entraînement de modèle tiers sur vos plans). Aucun verrou éditeur : code, contenus et accès restent intégralement chez vous. Vos équipes sont formées à l'administration du site et de la couche IA avant la fin de mission.",
       },
       en: {
         hero: "Belfort (90) concentrates three world-class energy and transport prime contractors in a single industrial basin: GE Vernova (gas turbines), Arabelle Solutions — an EDF subsidiary since May 2024, where the world's most powerful nuclear steam turbines are built — and Alstom, currently building a new 3,800 m² railway workshop for its Coradia/Régiolis hydrogen trains. Around them gravitates a dense network of machining and metalworking subcontractors at the Techn'Hom technopole (106 ha, 265 companies) and a hydrogen-energy hub led by the UTBM and the FCLab laboratory. Axion-IA designs AI-augmented websites and SaaS platforms for this industrial fabric — technical configurators, documentation portals, supplier spaces — hosted in Europe, with no vendor lock-in.",
@@ -218,7 +218,7 @@ export const BELFORT_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where do you operate?",
-            a: "Quote from 24-48 h depending on complexity, after an initial exchange. We travel on site to Belfort, Techn'Hom, Montbéliard and across north Franche-Comté for kick-off, acceptance and go-live.",
+            a: "Quote depending on complexity, after an initial exchange. We travel on site to Belfort, Techn'Hom, Montbéliard and across north Franche-Comté for kick-off, acceptance and go-live.",
           },
         ],
         guarantees:
@@ -230,7 +230,7 @@ export const BELFORT_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Belfort et dans le nord Franche-Comté ?",
-      a: "Oui, Axion-IA se déplace sur site à Belfort, Montbéliard et dans tout le bassin industriel. Nous accompagnons en priorité les TPE et PME, puis les ETI en complément.",
+      a: "Oui, Axion-IA se déplace sur site à Belfort, Montbéliard et dans tout le bassin industriel. Nous accompagnons en priorité les PME et TPE, puis les ETI en complément.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants mécaniques du bassin ?",
@@ -242,7 +242,7 @@ export const BELFORT_COPY: VilleCopy = {
     },
     {
       q: "Faut-il être un grand groupe pour travailler avec Axion-IA à Belfort ?",
-      a: "Non. Notre priorité, ce sont les TPE et PME sous-traitantes du bassin. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
+      a: "Non. Notre priorité, ce sont les PME et TPE sous-traitantes du bassin. Un Audit sur place permet de démarrer petit, à tarif public, avec un ROI quantifié avant tout engagement.",
     },
     {
       q: "Comment garantissez-vous la confidentialité des plans et données techniques ?",

@@ -42,8 +42,8 @@ export const THIZY_LES_BOURGS_COPY: VilleCopy = {
       en: "Implémentation IA à Thizy-les-Bourgs : classification photos textile, prédiction maintenance industrielle, classification photos cultures, agents conversationnels B2B.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Thizy-les-Bourgs : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants textile, agriculteurs, artisans, gérants TPE/PME thizéens.",
-      en: "Coaching 1-to-1 à Thizy-les-Bourgs : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants textile, agriculteurs, artisans, gérants TPE/PME thizéens.",
+      fr: "Coaching 1-to-1 à Thizy-les-Bourgs : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants textile, agriculteurs, artisans, gérants PME/TPE thizéens.",
+      en: "Coaching 1-to-1 à Thizy-les-Bourgs : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants textile, agriculteurs, artisans, gérants PME/TPE thizéens.",
     },
   },
   faqGeolocalisee: [

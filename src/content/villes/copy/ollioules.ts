@@ -38,12 +38,12 @@ export const OLLIOULES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Ollioules : formats adaptés aux horticulteurs, PME agroalimentaires, artisans et commerces. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Ollioules : optimisation production horticole, prévision rendements, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté TPE/PME agglo Toulon ouest.",
-      en: "Implémentation IA à Ollioules : optimisation production horticole, prévision rendements, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté TPE/PME agglo Toulon ouest.",
+      fr: "Implémentation IA à Ollioules : optimisation production horticole, prévision rendements, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté PME/TPE agglo Toulon ouest.",
+      en: "Implémentation IA à Ollioules : optimisation production horticole, prévision rendements, automatisation devis artisans, outils prédictifs PME agroalimentaires. Adapté PME/TPE agglo Toulon ouest.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ollioules : sessions dans vos locaux ou en visio. Dirigeants TPE/PME horticulture, agroalimentaire, artisanat et commerce agglo Toulon ouest.",
-      en: "Coaching 1-to-1 à Ollioules : sessions dans vos locaux ou en visio. Dirigeants TPE/PME horticulture, agroalimentaire, artisanat et commerce agglo Toulon ouest.",
+      fr: "Coaching 1-to-1 à Ollioules : sessions dans vos locaux ou en visio. Dirigeants PME/TPE horticulture, agroalimentaire, artisanat et commerce agglo Toulon ouest.",
+      en: "Coaching 1-to-1 à Ollioules : sessions dans vos locaux ou en visio. Dirigeants PME/TPE horticulture, agroalimentaire, artisanat et commerce agglo Toulon ouest.",
     },
   },
   faqGeolocalisee: [

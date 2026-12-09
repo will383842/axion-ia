@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Sainte-Foy-lès-Lyon (21 692 habitants, Métropole de Lyon), commune résidentielle et tertiaire de l'ouest lyonnais, siège des Laboratoires Boiron (550 salariés depuis 1974, leader mondial de l'homéopathie). Notre cabinet accompagne les quelque 350 TPE et PME locales — services, professions libérales, santé, commerces — avec une IA codée sur mesure, sans plateformes no-code, à 15 minutes en voiture du centre de Lyon.",
+    "Axion-IA intervient à Sainte-Foy-lès-Lyon (21 692 habitants, Métropole de Lyon), commune résidentielle et tertiaire de l'ouest lyonnais, siège des Laboratoires Boiron (550 salariés depuis 1974, leader mondial de l'homéopathie). Notre cabinet accompagne les quelque 350 PME et TPE locales — services, professions libérales, santé, commerces — avec une IA codée sur mesure, sans plateformes no-code, à 15 minutes en voiture du centre de Lyon.",
   pitchEn:
-    "Axion-IA intervient à Sainte-Foy-lès-Lyon (21 692 habitants, Métropole de Lyon), commune résidentielle et tertiaire de l'ouest lyonnais, siège des Laboratoires Boiron (550 salariés depuis 1974, leader mondial de l'homéopathie). Notre cabinet accompagne les quelque 350 TPE et PME locales — services, professions libérales, santé, commerces — avec une IA codée sur mesure, sans plateformes no-code, à 15 minutes en voiture du centre de Lyon.",
+    "Axion-IA intervient à Sainte-Foy-lès-Lyon (21 692 habitants, Métropole de Lyon), commune résidentielle et tertiaire de l'ouest lyonnais, siège des Laboratoires Boiron (550 salariés depuis 1974, leader mondial de l'homéopathie). Notre cabinet accompagne les quelque 350 PME et TPE locales — services, professions libérales, santé, commerces — avec une IA codée sur mesure, sans plateformes no-code, à 15 minutes en voiture du centre de Lyon.",
   directAnswerFr:
     "Axion-IA se déplace à Sainte-Foy-lès-Lyon pour auditer et automatiser les processus des TPE, PME et professions libérales fidésiennes. Notre équipe accompagne les acteurs santé (Hôpital de Sainte-Foy-lès-Lyon 170 lits, Clinique Charcot 106 lits, cabinets médicaux), les services aux entreprises gravitant autour des Laboratoires Boiron, ainsi que les commerçants et artisans des communes limitrophes Lyon 5e, Francheville, Oullins-Pierre-Bénite, La Mulatière et Chaponost. Nous codons chaque automatisation en interne (Python, Node.js) — agenda, facturation, dossiers patients, devis — sans dépendance no-code.",
   directAnswerEn:
@@ -40,8 +40,8 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
       en: "Nos interventions à Sainte-Foy-lès-Lyon couvrent les TPE-PME tertiaires et santé : automatisation des prises de rendez-vous, génération de devis, suivi clientèle, reporting. Intervention essentielle dès {{price:intervention-4h|flat}}, réalisée sur site.",
     },
     implementation: {
-      fr: "L'implémentation à Sainte-Foy-lès-Lyon s'adresse aux PME du tertiaire et de la santé qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, conforme RGPD santé. Dès {{price:impl-poc|entry}}, code livré et documenté, sans abonnement no-code.",
-      en: "L'implémentation à Sainte-Foy-lès-Lyon s'adresse aux PME du tertiaire et de la santé qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, conforme RGPD santé. Dès {{price:impl-poc|entry}}, code livré et documenté, sans abonnement no-code.",
+      fr: "L'implémentation à Sainte-Foy-lès-Lyon s'adresse aux PME du tertiaire et de la santé qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, conforme RGPD santé. Dès {{price:impl-poc|entry}}, code livré et documenté.",
+      en: "L'implémentation à Sainte-Foy-lès-Lyon s'adresse aux PME du tertiaire et de la santé qui veulent un outil IA codé sur mesure (Python/Node), hébergé en France, conforme RGPD santé. Dès {{price:impl-poc|entry}}, code livré et documenté.",
     },
     unAUn: {
       fr: "Sessions un-à-un à Sainte-Foy-lès-Lyon pour dirigeants de cabinets, professions libérales et PME tertiaires qui veulent maîtriser l'IA générative (ChatGPT, Claude, scripting). Dès {{price:intervention-dirigeants|flat}} la demi-journée.",
@@ -51,7 +51,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Sainte-Foy-lès-Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle et tertiaire de l'ouest lyonnais (21 692 habitants, territoire artificialisé à 95 %), siège des Laboratoires Boiron — leader mondial de l'homéopathie depuis 1974, 550 salariés — et dotée d'une offre de santé dense entre l'Hôpital de Sainte-Foy (170 lits) et la Clinique Charcot (106 lits). On greffe l'IA sur vos cabinets, vos sièges et vos commerces du Plateau, ou on construit une plateforme métier complète. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sainte-Foy-lès-Lyon, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Sainte-Foy-lès-Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle et tertiaire de l'ouest lyonnais (21 692 habitants, territoire artificialisé à 95 %), siège des Laboratoires Boiron — leader mondial de l'homéopathie depuis 1974, 550 salariés — et dotée d'une offre de santé dense entre l'Hôpital de Sainte-Foy (170 lits) et la Clinique Charcot (106 lits). On greffe l'IA sur vos cabinets, vos sièges et vos commerces du Plateau, ou on construit une plateforme métier complète. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Sainte-Foy-lès-Lyon, itérations à distance.",
         whyHere: [
           "Pôle santé dense — Hôpital de Sainte-Foy (170 lits : maternité, gériatrie, EHPAD), Clinique Charcot (106 lits : imagerie, radiothérapie, dialyse) et de nombreux cabinets médicaux et professions libérales : on conçoit des portails patients, prises de rendez-vous en ligne et espaces praticiens hébergés en HDS, avec une UX rassurante, accessible et conforme au RGPD santé.",
           "Siège des Laboratoires Boiron (550 salariés, industrie pharmaceutique) et écosystème de sous-traitants et de services aux entreprises : terrain idéal pour des plateformes métier sur mesure, des portails fournisseurs et des automatisations greffées sur vos SI (CRM, ERP), avec la traçabilité et l'auditabilité qu'exige le secteur pharmaceutique, et une recherche sémantique sur vos référentiels.",
@@ -62,7 +62,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Cadrage à Sainte-Foy-lès-Lyon",
             detail:
-              "Atelier sur site — centre-ville du Plateau, abords de l'Hôpital de Sainte-Foy ou de la Clinique Charcot, ou locaux Boiron : on pose les objectifs, les parcours utilisateurs, l'audit de la stack et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville du Plateau, abords de l'Hôpital de Sainte-Foy ou de la Clinique Charcot, ou locaux Boiron : on pose les objectifs, les parcours utilisateurs, l'audit de la stack et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
+              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -122,7 +122,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Sainte-Foy-lès-Lyon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine de commerce du Plateau. Pas de régie, pas de dérive horaire cachée, et le périmètre est figé par écrit avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Sainte-Foy-lès-Lyon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité comme une vitrine de commerce du Plateau. Pas de régie, pas de dérive horaire cachée, et le périmètre est figé par écrit avant le premier sprint.",
           },
           {
             q: "Pouvez-vous outiller un siège ou un sous-traitant des Laboratoires Boiron ?",
@@ -134,10 +134,10 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour un cabinet médical du Plateau ou un site marchand fidésien. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE, ou HDS pour la santé), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour un cabinet médical du Plateau ou un site marchand fidésien. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE, ou HDS pour la santé), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Sainte-Foy-lès-Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle et tertiaire de l'ouest lyonnais (21 692 habitants, territoire artificialisé à 95 %), siège des Laboratoires Boiron — leader mondial de l'homéopathie depuis 1974, 550 salariés — et dotée d'une offre de santé dense entre l'Hôpital de Sainte-Foy (170 lits) et la Clinique Charcot (106 lits). On greffe l'IA sur vos cabinets, vos sièges et vos commerces du Plateau, ou on construit une plateforme métier complète. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Sainte-Foy-lès-Lyon, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Sainte-Foy-lès-Lyon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette commune résidentielle et tertiaire de l'ouest lyonnais (21 692 habitants, territoire artificialisé à 95 %), siège des Laboratoires Boiron — leader mondial de l'homéopathie depuis 1974, 550 salariés — et dotée d'une offre de santé dense entre l'Hôpital de Sainte-Foy (170 lits) et la Clinique Charcot (106 lits). On greffe l'IA sur vos cabinets, vos sièges et vos commerces du Plateau, ou on construit une plateforme métier complète. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Sainte-Foy-lès-Lyon, itérations à distance.",
         whyHere: [
           "Pôle santé dense — Hôpital de Sainte-Foy (170 lits : maternité, gériatrie, EHPAD), Clinique Charcot (106 lits : imagerie, radiothérapie, dialyse) et de nombreux cabinets médicaux et professions libérales : on conçoit des portails patients, prises de rendez-vous en ligne et espaces praticiens hébergés en HDS, avec une UX rassurante, accessible et conforme au RGPD santé.",
           "Siège des Laboratoires Boiron (550 salariés, industrie pharmaceutique) et écosystème de sous-traitants et de services aux entreprises : terrain idéal pour des plateformes métier sur mesure, des portails fournisseurs et des automatisations greffées sur vos SI (CRM, ERP), avec la traçabilité et l'auditabilité qu'exige le secteur pharmaceutique, et une recherche sémantique sur vos référentiels.",
@@ -148,7 +148,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Cadrage à Sainte-Foy-lès-Lyon",
             detail:
-              "Atelier sur site — centre-ville du Plateau, abords de l'Hôpital de Sainte-Foy ou de la Clinique Charcot, ou locaux Boiron : on pose les objectifs, les parcours utilisateurs, l'audit de la stack et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville du Plateau, abords de l'Hôpital de Sainte-Foy ou de la Clinique Charcot, ou locaux Boiron : on pose les objectifs, les parcours utilisateurs, l'audit de la stack et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -168,7 +168,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais.",
+              "Code, bases et modèles livrés chez vous (hébergement UE, ou HDS pour les acteurs de santé proches de l'Hôpital et de la Clinique Charcot). Vos équipes pilotent l'outil en autonomie.",
           },
         ],
         pricing: [
@@ -208,7 +208,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Sainte-Foy-lès-Lyon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple comme une vitrine de commerce du Plateau. Pas de régie, pas de dérive horaire cachée, et le périmètre est figé par écrit avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Sainte-Foy-lès-Lyon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité comme une vitrine de commerce du Plateau. Pas de régie, pas de dérive horaire cachée, et le périmètre est figé par écrit avant le premier sprint.",
           },
           {
             q: "Pouvez-vous outiller un siège ou un sous-traitant des Laboratoires Boiron ?",
@@ -220,7 +220,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour un cabinet médical du Plateau ou un site marchand fidésien. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE, ou HDS pour la santé), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé, le tout transférable à tout prestataire local de l'ouest lyonnais ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant — essentiel pour un cabinet médical du Plateau ou un site marchand fidésien. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE, ou HDS pour la santé), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -236,7 +236,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour un audit IA à Sainte-Foy-lès-Lyon ?",
-      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage des gains est livré sous 5 jours après la visite.",
+      a: "L'Audit sur place sur site dure 4 heures et est programmé sous 5 à 10 jours ouvrés après validation. Le rapport écrit avec cartographie des tâches automatisables et chiffrage des gains est livré dans un délai précisé au devis après la visite.",
     },
     {
       q: "Comment Axion-IA assure-t-il le RGPD pour un cabinet médical ou la santé à Sainte-Foy-lès-Lyon ?",
@@ -248,7 +248,7 @@ export const SAINTE_FOY_LES_LYON_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA propose-t-il du no-code (Make, Zapier, n8n) à Sainte-Foy-lès-Lyon ?",
-      a: "Non. Axion-IA code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre infrastructure, sans abonnement mensuel à une plateforme tierce. C'est un atout pour les acteurs santé et les sous-traitants Boiron qui doivent garantir traçabilité et conformité.",
+      a: "Non. Axion-IA code chaque automatisation en interne (Python, Node.js, TypeScript). Vous récupérez le code source, déployable sur votre propre infrastructure. C'est un atout pour les acteurs santé et les sous-traitants Boiron qui doivent garantir traçabilité et conformité.",
     },
   ],
 };

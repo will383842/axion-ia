@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
   pitchFr:
-    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
+    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu PME/TPE du Pays de Montereau et du sud Seine-et-Marne.",
   pitchEn:
-    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
+    "Montereau-Fault-Yonne (77, Seine-et-Marne), 22 279 habitants, 14e ville du département, au confluent de la Seine et de l'Yonne. Port industriel de 33 hectares, héritage faïence et sidérurgie (SAM, Soletanche Bachy), TPE artisanat, PME industrielles et commerces. Axion-IA accompagne le tissu PME/TPE du Pays de Montereau et du sud Seine-et-Marne.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montereau-Fault-Yonne (77). Nous accompagnons en priorité les TPE, puis les TPE, PME et ETI du Pays de Montereau : artisans BTP, PME industrielles et logistique du port, commerces et restauration, services aux entreprises. Audit sur place {{price:audit-flash|flat}}, tarifs publics.",
   directAnswerEn:
@@ -42,14 +42,14 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
       en: "Implémentation IA à Montereau-Fault-Yonne : optimisation logistique fluviale, planification industrielle PME, automatisation devis-facturation BTP, gestion stocks commerces et agents IA RDV.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montereau-Fault-Yonne : sessions en usine, au port, en boutique ou en visio. Dirigeants TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
-      en: "Coaching 1-to-1 à Montereau-Fault-Yonne : sessions en usine, au port, en boutique ou en visio. Dirigeants TPE/PME du Pays de Montereau et du sud Seine-et-Marne.",
+      fr: "Coaching 1-to-1 à Montereau-Fault-Yonne : sessions en usine, au port, en boutique ou en visio. Dirigeants PME/TPE du Pays de Montereau et du sud Seine-et-Marne.",
+      en: "Coaching 1-to-1 à Montereau-Fault-Yonne : sessions en usine, au port, en boutique ou en visio. Dirigeants PME/TPE du Pays de Montereau et du sud Seine-et-Marne.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montereau, itérations à distance.",
         whyHere: [
           "Port industriel de 33 hectares au confluent Seine-Yonne, l'un des principaux ports du sud francilien : la logistique fluviale, le vrac, les conteneurs et le transport appellent des portails de suivi de flux en temps réel, des espaces clients sécurisés et des automatisations de devis-facturation avec recherche sémantique sur les bordereaux, taillés pour les opérateurs et transporteurs du port.",
           "PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie locale (SAM Montereau, Soletanche Bachy et son pôle géotechnique) : on greffe l'IA sur l'existant — recherche sémantique sur catalogues et fiches techniques, configurateurs produit, agents de planification atelier — sans imposer la refonte lourde que ces équipes industrielles ne peuvent pas se permettre.",
@@ -60,7 +60,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Montereau",
             detail:
-              "Atelier sur site — au choix dans votre commerce du centre-ville, à la gare en ville basse, sur le plateau de Surville en ville haute ou directement sur le quai du port industriel : objectifs business, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — au choix dans votre commerce du centre-ville, à la gare en ville basse, sur le plateau de Surville en ville haute ou directement sur le quai du port industriel : objectifs business, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui.",
           },
         ],
         pricing: [
@@ -124,18 +124,18 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les commerces et artisans du centre-ville et de Surville ?",
-            a: "Oui, c'est même le cœur du tissu local. Pour les TPE BTP, restaurateurs et commerces, de la ville basse (gare, parc des Noues) au plateau de Surville en ville haute, on déploie des vitrines et boutiques e-commerce multi-CMS, la prise de RDV en ligne et des chatbots de qualification. Tout est calibré pour des budgets serrés et des équipes réduites, avec un devis ferme à partir de 24-48 h.",
+            a: "Oui, c'est même le cœur du tissu local. Pour les TPE BTP, restaurateurs et commerces, de la ville basse (gare, parc des Noues) au plateau de Surville en ville haute, on déploie des vitrines et boutiques e-commerce multi-CMS, la prise de RDV en ligne et des chatbots de qualification. Tout est calibré pour des budgets serrés et des équipes réduites, avec un devis ferme selon la complexité.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site marchand ou un portail déjà en activité, sans interrompre vos ventes ni vos flux logistiques. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local du Pays de Montereau et du sud Seine-et-Marne, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site marchand ou un portail déjà en activité, sans interrompre vos ventes ni vos flux logistiques. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Montereau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Montereau-Fault-Yonne des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour cette ville-confluent de 22 279 habitants du sud Seine-et-Marne, où le port industriel de 33 hectares brasse le vrac et la logistique fluviale sur la Seine et l'Yonne, où l'héritage de la faïence de Creil-Montereau et de la sidérurgie (SAM, Soletanche Bachy) côtoie un tissu dense de TPE artisanales, de PME industrielles et de commerces, de la ville basse (gare, parc, centre) au plateau de Surville en ville haute. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Montereau, itérations à distance.",
         whyHere: [
           "Port industriel de 33 hectares au confluent Seine-Yonne, l'un des principaux ports du sud francilien : la logistique fluviale, le vrac, les conteneurs et le transport appellent des portails de suivi de flux en temps réel, des espaces clients sécurisés et des automatisations de devis-facturation avec recherche sémantique sur les bordereaux, taillés pour les opérateurs et transporteurs du port.",
           "PME industrielles héritières des manufactures de faïence Creil-Montereau et de la sidérurgie locale (SAM Montereau, Soletanche Bachy et son pôle géotechnique) : on greffe l'IA sur l'existant — recherche sémantique sur catalogues et fiches techniques, configurateurs produit, agents de planification atelier — sans imposer la refonte lourde que ces équipes industrielles ne peuvent pas se permettre.",
@@ -146,7 +146,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Cadrage à Montereau",
             detail:
-              "Atelier sur site — au choix dans votre commerce du centre-ville, à la gare en ville basse, sur le plateau de Surville en ville haute ou directement sur le quai du port industriel : objectifs business, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — au choix dans votre commerce du centre-ville, à la gare en ville basse, sur le plateau de Surville en ville haute ou directement sur le quai du port industriel : objectifs business, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui, sans verrou technique ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible. Vos équipes du port, de l'atelier industriel ou de la boutique pilotent l'outil en autonomie, documentation et passation à l'appui.",
           },
         ],
         pricing: [
@@ -210,15 +210,15 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les commerces et artisans du centre-ville et de Surville ?",
-            a: "Oui, c'est même le cœur du tissu local. Pour les TPE BTP, restaurateurs et commerces, de la ville basse (gare, parc des Noues) au plateau de Surville en ville haute, on déploie des vitrines et boutiques e-commerce multi-CMS, la prise de RDV en ligne et des chatbots de qualification. Tout est calibré pour des budgets serrés et des équipes réduites, avec un devis ferme à partir de 24-48 h.",
+            a: "Oui, c'est même le cœur du tissu local. Pour les TPE BTP, restaurateurs et commerces, de la ville basse (gare, parc des Noues) au plateau de Surville en ville haute, on déploie des vitrines et boutiques e-commerce multi-CMS, la prise de RDV en ligne et des chatbots de qualification. Tout est calibré pour des budgets serrés et des équipes réduites, avec un devis ferme selon la complexité.",
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site marchand ou un portail déjà en activité, sans interrompre vos ventes ni vos flux logistiques. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou technique, aucun abonnement imposé. L'ensemble est documenté et transférable à tout prestataire local du Pays de Montereau et du sud Seine-et-Marne, ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée, pas de régie. Mise en ligne sans downtime quand on augmente un site marchand ou un portail déjà en activité, sans interrompre vos ventes ni vos flux logistiques. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou technique.",
       },
     },
   },
@@ -234,11 +234,11 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs accompagnez-vous à Montereau-Fault-Yonne ?",
-      a: "À Montereau, en priorité les TPE et PME : artisans BTP, PME industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises. Les ETI sont également accompagnées en complément.",
+      a: "À Montereau, en priorité les PME et TPE : artisans BTP, PME industrielles héritières de la faïence et sidérurgie (SAM, Soletanche Bachy), logistique fluviale du port Seine-Yonne, commerces et services aux entreprises. Les ETI sont également accompagnées en complément.",
     },
     {
       q: "Comment se déroule une mission IA sur site à Montereau-Fault-Yonne ?",
-      a: "Williams intervient à Montereau-Fault-Yonne sous 5 jours ouvrés en moyenne. Mission dans vos locaux industriels, au port fluvial ou en boutique.",
+      a: "Williams intervient à Montereau-Fault-Yonne dans un délai précisé au devis en moyenne. Mission dans vos locaux industriels, au port fluvial ou en boutique.",
     },
     {
       q: "Comment Axion-IA garantit la conformité RGPD à Montereau-Fault-Yonne ?",

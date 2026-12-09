@@ -38,12 +38,12 @@ export const SAINT_GILLES_CROIX_DE_VIE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Gilles-Croix-de-Vie : formats adaptés aux professionnels de la pêche, hôtels-restaurants, commerces et artisans nautiques. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Gilles-Croix-de-Vie : traçabilité pêche, prédiction marées et stocks, agents conversationnels tourisme, automatisation mareyage. Adapté TPE/PME port et littoral.",
-      en: "Implémentation IA à Saint-Gilles-Croix-de-Vie : traçabilité pêche, prédiction marées et stocks, agents conversationnels tourisme, automatisation mareyage. Adapté TPE/PME port et littoral.",
+      fr: "Implémentation IA à Saint-Gilles-Croix-de-Vie : traçabilité pêche, prédiction marées et stocks, agents conversationnels tourisme, automatisation mareyage. Adapté PME/TPE port et littoral.",
+      en: "Implémentation IA à Saint-Gilles-Croix-de-Vie : traçabilité pêche, prédiction marées et stocks, agents conversationnels tourisme, automatisation mareyage. Adapté PME/TPE port et littoral.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Gilles-Croix-de-Vie : sessions dans vos locaux portuaires, restaurant, commerce ou en visio. Dirigeants TPE/PME pêche, tourisme, commerce littoral vendéen.",
-      en: "Coaching 1-to-1 à Saint-Gilles-Croix-de-Vie : sessions dans vos locaux portuaires, restaurant, commerce ou en visio. Dirigeants TPE/PME pêche, tourisme, commerce littoral vendéen.",
+      fr: "Coaching 1-to-1 à Saint-Gilles-Croix-de-Vie : sessions dans vos locaux portuaires, restaurant, commerce ou en visio. Dirigeants PME/TPE pêche, tourisme, commerce littoral vendéen.",
+      en: "Coaching 1-to-1 à Saint-Gilles-Croix-de-Vie : sessions dans vos locaux portuaires, restaurant, commerce ou en visio. Dirigeants PME/TPE pêche, tourisme, commerce littoral vendéen.",
     },
   },
   faqGeolocalisee: [

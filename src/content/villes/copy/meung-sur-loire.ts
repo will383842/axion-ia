@@ -38,12 +38,12 @@ export const MEUNG_SUR_LOIRE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Meung-sur-Loire : formats adaptés à l'exploitation agricole, commerce, site touristique ou PME tertiaire. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Meung-sur-Loire : automatisation devis artisans, agents conversationnels visiteurs château, classification photos vignoble, prédiction rendements agricoles, gestion stocks commerce. Adapté TPE/PME ligériennes.",
-      en: "Implémentation IA à Meung-sur-Loire : automatisation devis artisans, agents conversationnels visiteurs château, classification photos vignoble, prédiction rendements agricoles, gestion stocks commerce. Adapté TPE/PME ligériennes.",
+      fr: "Implémentation IA à Meung-sur-Loire : automatisation devis artisans, agents conversationnels visiteurs château, classification photos vignoble, prédiction rendements agricoles, gestion stocks commerce. Adapté PME/TPE ligériennes.",
+      en: "Implémentation IA à Meung-sur-Loire : automatisation devis artisans, agents conversationnels visiteurs château, classification photos vignoble, prédiction rendements agricoles, gestion stocks commerce. Adapté PME/TPE ligériennes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Meung-sur-Loire : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants TPE/PME, artisans, viticulteurs, commerçants et gérants du bassin orléanais ouest.",
-      en: "Coaching 1-to-1 à Meung-sur-Loire : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants TPE/PME, artisans, viticulteurs, commerçants et gérants du bassin orléanais ouest.",
+      fr: "Coaching 1-to-1 à Meung-sur-Loire : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants PME/TPE, artisans, viticulteurs, commerçants et gérants du bassin orléanais ouest.",
+      en: "Coaching 1-to-1 à Meung-sur-Loire : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants PME/TPE, artisans, viticulteurs, commerçants et gérants du bassin orléanais ouest.",
     },
   },
   faqGeolocalisee: [

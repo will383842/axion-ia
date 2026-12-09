@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const DREUX_COPY: VilleCopy = {
   pitchFr:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Dreux, sous-préfecture d'Eure-et-Loir aux portes de l'Île-de-France. Sur ce bassin industriel marqué par l'héritage électronique de Philips-Radiotechnique, l'automobile et la plasturgie, nous aidons ateliers, sous-traitants, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, planification, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Dreux, sous-préfecture d'Eure-et-Loir aux portes de l'Île-de-France. Sur ce bassin industriel marqué par l'héritage électronique de Philips-Radiotechnique, l'automobile et la plasturgie, nous aidons ateliers, sous-traitants, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, planification, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   pitchEn:
-    "Architectes IA seniors, Axion-IA accompagne les TPE et PME de Dreux, sous-préfecture d'Eure-et-Loir aux portes de l'Île-de-France. Sur ce bassin industriel marqué par l'héritage électronique de Philips-Radiotechnique, l'automobile et la plasturgie, nous aidons ateliers, sous-traitants, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, planification, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
+    "Architectes IA seniors, Axion-IA accompagne les PME et TPE de Dreux, sous-préfecture d'Eure-et-Loir aux portes de l'Île-de-France. Sur ce bassin industriel marqué par l'héritage électronique de Philips-Radiotechnique, l'automobile et la plasturgie, nous aidons ateliers, sous-traitants, commerces et sociétés de services à transformer une envie d'IA en automatisations concrètes : devis, planification, suivi qualité, relances. Un dirigeant, un interlocuteur senior, des décisions tenables — l'ETI reste marginale.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Dreux, en Eure-et-Loir, aux portes de l'Île-de-France. Sur ce bassin industriel hérité de l'électronique Philips-Radiotechnique et tourné vers l'automobile et la plasturgie, nous diagnostiquons les tâches répétitives avant d'automatiser ce qui compte : chiffrage de devis, planification d'atelier, suivi qualité, relances. Un interlocuteur senior unique, des livrables sobres, un ROI vérifiable. Les ETI sont accompagnées plus à la marge.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const DREUX_COPY: VilleCopy = {
       en: "Audit IA à Dreux : une journée pour cartographier les tâches répétitives d'un atelier ou d'une PME industrielle — chiffrage, planification, suivi qualité — et prioriser ce qui mérite réellement d'être automatisé.",
     },
     interventions: {
-      fr: "Interventions à Dreux : nous traitons un irritant précis d'une TPE ou PME locale — devis, relances fournisseurs, reporting de production — avec une automatisation sobre, livrée vite et tenable.",
-      en: "Interventions à Dreux : nous traitons un irritant précis d'une TPE ou PME locale — devis, relances fournisseurs, reporting de production — avec une automatisation sobre, livrée vite et tenable.",
+      fr: "Interventions à Dreux : nous traitons un irritant précis d'une PME ou TPE locale — devis, relances fournisseurs, reporting de production — avec une automatisation sobre, livrée vite et tenable.",
+      en: "Interventions à Dreux : nous traitons un irritant précis d'une PME ou TPE locale — devis, relances fournisseurs, reporting de production — avec une automatisation sobre, livrée vite et tenable.",
     },
     implementation: {
       fr: "Implémentation à Dreux : nous connectons l'IA aux ERP et outils de production déjà en place dans les industriels et sous-traitants locaux, pour un déploiement intégré, documenté et sans dépendance imposée.",
       en: "Implémentation à Dreux : nous connectons l'IA aux ERP et outils de production déjà en place dans les industriels et sous-traitants locaux, pour un déploiement intégré, documenté et sans dépendance imposée.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Dreux : un dirigeant de TPE ou PME industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
-      en: "Accompagnement un-à-un à Dreux : un dirigeant de TPE ou PME industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
+      fr: "Accompagnement un-à-un à Dreux : un dirigeant de PME ou TPE industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
+      en: "Accompagnement un-à-un à Dreux : un dirigeant de PME ou TPE industrielle, un expert IA senior, pour clarifier les usages réellement utiles de l'IA en atelier et décider des priorités sans jargon.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Dreux : pour les industriels, sous-traitants et commerces locaux, nous bâtissons des sites dopés à l'IA — demande de devis qualifiée, catalogue assisté, prise de contact — pensés pour générer des affaires.",
@@ -84,7 +84,7 @@ export const DREUX_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests sur vos vrais volumes, mise en production sur hébergement UE, documentation runbook remise à vos équipes. Vous gardez le code et la main : aucune dépendance Axion-IA, reprise possible en interne ou par tout prestataire.",
+              "Tests sur vos vrais volumes, mise en production sur hébergement UE, documentation runbook remise à vos équipes. Vous gardez le code et la main : aucune dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -132,11 +132,11 @@ export const DREUX_COPY: VilleCopy = {
           },
           {
             q: "Nos données et notre code restent-ils chez nous ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD, et surtout aucun verrou éditeur : vous récupérez le code source, la documentation et la main sur la plateforme. Reprise possible en interne ou par tout prestataire, sans contrat de maintenance imposé — un impératif pour les acteurs pharma et logistiques du bassin soumis à des contraintes de souveraineté.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD, et surtout aucun verrou éditeur : vous récupérez le code source, la documentation et la main sur la plateforme. Sans contrat de maintenance imposé — un impératif pour les acteurs pharma et logistiques du bassin soumis à des contraintes de souveraineté.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut et conformité RGPD intégrée dès le cadrage — un prérequis non négociable pour les façonniers pharmaceutiques et les acteurs de relation client de Dreux. Devis à partir de 24 à 48 h selon la complexité, scope écrit et tarifs transparents. Aucun verrou éditeur : code source, documentation et accès vous appartiennent, la plateforme est reprenable en interne ou par tout prestataire. UX/UI, mobile et e-commerce multi-CMS livrés par une équipe senior unique, sans sous-traitance opaque.",
+          "Hébergement en Union européenne par défaut et conformité RGPD intégrée dès le cadrage — un prérequis non négociable pour les façonniers pharmaceutiques et les acteurs de relation client de Dreux. Devis selon la complexité, scope écrit et tarifs transparents. Aucun verrou éditeur : code source. UX/UI, mobile et e-commerce multi-CMS livrés par une équipe senior unique, sans sous-traitance opaque.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Dreux, one of the industrial capitals of the Polepharma cluster where pharmaceutical manufacturing accounts for nearly 30% of industrial jobs — Norgine Pharma, Beaufour Ipsen Industrie, Ethypharm, Sophartex, Léo Pharma. We also build e-commerce storefronts for the area's consumer brands, such as the Dammann Frères tea house and its Livraindières factory store, and customer-relations portals for service firms like those on the Châtelets business park. Custom code, GDPR-compliant EU hosting, integrated UX/UI, mobile and multi-CMS e-commerce, zero vendor lock-in.",
@@ -222,7 +222,7 @@ export const DREUX_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting by default and GDPR compliance built in from framing — a non-negotiable prerequisite for Dreux's pharmaceutical contract manufacturers and customer-relations players. Quote from 24 to 48 hours depending on complexity, written scope and transparent pricing. No vendor lock-in: source code, documentation and access are yours, and the platform can be taken over in-house or by any provider. UX/UI, mobile and multi-CMS e-commerce delivered by a single senior team, with no opaque subcontracting.",
+          "EU hosting by default and GDPR compliance built in from framing — a non-negotiable prerequisite for Dreux's pharmaceutical contract manufacturers and customer-relations players. Quote based on complexity, written scope and transparent pricing. No vendor lock-in: source code, documentation and access are yours, and the platform can be taken over in-house or by any provider. UX/UI, mobile and multi-CMS e-commerce delivered by a single senior team, with no opaque subcontracting.",
       },
     },
   },

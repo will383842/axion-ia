@@ -42,8 +42,8 @@ export const CLAIX_COPY: VilleCopy = {
       en: "Implémentation IA à Claix : agents conversationnels client/patient, automatisation devis BTP/honoraires libéraux, classification dossiers, CRM augmentés. Adapté tissu résidentiel haut de gamme et Vercors périphérique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Claix : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans BTP haut de gamme, commerçants, gérants TPE/PME claixois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Claix : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans BTP haut de gamme, commerçants, gérants TPE/PME claixois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Claix : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans BTP haut de gamme, commerçants, gérants PME/TPE claixois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Claix : sessions dans votre cabinet, atelier, commerce ou en visio. Médecins, avocats, artisans BTP haut de gamme, commerçants, gérants PME/TPE claixois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

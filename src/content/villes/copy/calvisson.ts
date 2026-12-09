@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const CALVISSON_COPY: VilleCopy = {
   pitchFr:
-    "Calvisson (30), commune viticole de la Vaunage gardoise entre Nîmes et Sommières. Tissu TPE/PME viticulture, agriculture méditerranéenne, commerces, artisanat BTP et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de la Vaunage.",
+    "Calvisson (30), commune viticole de la Vaunage gardoise entre Nîmes et Sommières. Tissu PME/TPE viticulture, agriculture méditerranéenne, commerces, artisanat BTP et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de la Vaunage.",
   pitchEn:
-    "Calvisson (30), commune viticole de la Vaunage gardoise entre Nîmes et Sommières. Tissu TPE/PME viticulture, agriculture méditerranéenne, commerces, artisanat BTP et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de la Vaunage.",
+    "Calvisson (30), commune viticole de la Vaunage gardoise entre Nîmes et Sommières. Tissu PME/TPE viticulture, agriculture méditerranéenne, commerces, artisanat BTP et professions libérales. Axion-IA répond aux besoins de toutes les entreprises de la Vaunage.",
   directAnswerFr:
     "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient à Calvisson (30). Nous accompagnons les TPE, PME et ETI locales : viticulteurs, agriculteurs, commerçants, artisans BTP et professions libérales de la Vaunage gardoise. Audit sur place sur mesure.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const CALVISSON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Calvisson : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans de la Vaunage gardoise. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Calvisson : diagnostic adapté aux TPE/PME viticoles, agriculteurs, commerçants et artisans de la Vaunage gardoise. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Calvisson : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans de la Vaunage gardoise. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Calvisson : diagnostic adapté aux PME/TPE viticoles, agriculteurs, commerçants et artisans de la Vaunage gardoise. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Calvisson : formats adaptés aux caves viticoles, exploitations agricoles, commerces et artisans de la Vaunage.",
@@ -42,8 +42,8 @@ export const CALVISSON_COPY: VilleCopy = {
       en: "Implémentation IA à Calvisson : prédiction vendanges, gestion parcellaire viticole, automatisation traçabilité, agents conversationnels commerce, devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Calvisson : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA en Vaunage.",
-      en: "Coaching 1-to-1 à Calvisson : sessions dirigeants TPE/PME viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA en Vaunage.",
+      fr: "Coaching 1-to-1 à Calvisson : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA en Vaunage.",
+      en: "Coaching 1-to-1 à Calvisson : sessions dirigeants PME/TPE viticoles, agriculteurs, commerçants et artisans souhaitant intégrer l'IA en Vaunage.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const CALVISSON_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA à Calvisson ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site à Calvisson. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage dans un délai précisé au devis. Nos consultants se déplacent sur site à Calvisson. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

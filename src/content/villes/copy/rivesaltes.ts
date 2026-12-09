@@ -42,8 +42,8 @@ export const RIVESALTES_COPY: VilleCopy = {
       en: "Implémentation IA à Rivesaltes : gestion cave et stocks viticoles, classification qualité raisin, automatisation négoce export, optimisation logistique. Perpignan Méditerranée Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Rivesaltes : sessions dans votre cave, négoce, bureau ou en visio. Dirigeants viticulteurs, négociants, artisans, commerçants, gérants TPE/PME rivesaltais.",
-      en: "Coaching 1-to-1 à Rivesaltes : sessions dans votre cave, négoce, bureau ou en visio. Dirigeants viticulteurs, négociants, artisans, commerçants, gérants TPE/PME rivesaltais.",
+      fr: "Coaching 1-to-1 à Rivesaltes : sessions dans votre cave, négoce, bureau ou en visio. Dirigeants viticulteurs, négociants, artisans, commerçants, gérants PME/TPE rivesaltais.",
+      en: "Coaching 1-to-1 à Rivesaltes : sessions dans votre cave, négoce, bureau ou en visio. Dirigeants viticulteurs, négociants, artisans, commerçants, gérants PME/TPE rivesaltais.",
     },
   },
   faqGeolocalisee: [

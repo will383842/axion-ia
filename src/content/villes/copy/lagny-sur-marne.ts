@@ -6,14 +6,14 @@ import type { VilleCopy } from "./types";
 
 export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
   pitchFr:
-    "Lagny-sur-Marne (77), 21 461 habitants, commune de Seine-et-Marne située à 28 km à l'est de Paris dans la vallée de la Marne. Chef-lieu de la Communauté d'agglomération Marne et Gondoire, elle réunit environ 2 000 établissements actifs dominés par commerce, transports, services, construction et industrie. Voisine de Pomponne, Thorigny-sur-Marne, Saint-Thibault-des-Vignes et Montévrain, elle accueille un tissu TPE/PME qu'Axion-IA accompagne.",
+    "Lagny-sur-Marne (77), 21 461 habitants, commune de Seine-et-Marne située à 28 km à l'est de Paris dans la vallée de la Marne. Chef-lieu de la Communauté d'agglomération Marne et Gondoire, elle réunit environ 2 000 établissements actifs dominés par commerce, transports, services, construction et industrie. Voisine de Pomponne, Thorigny-sur-Marne, Saint-Thibault-des-Vignes et Montévrain, elle accueille un tissu PME/TPE qu'Axion-IA accompagne.",
   pitchEn:
-    "Lagny-sur-Marne (77), 21 461 habitants, commune de Seine-et-Marne située à 28 km à l'est de Paris dans la vallée de la Marne. Chef-lieu de la Communauté d'agglomération Marne et Gondoire, elle réunit environ 2 000 établissements actifs dominés par commerce, transports, services, construction et industrie. Voisine de Pomponne, Thorigny-sur-Marne, Saint-Thibault-des-Vignes et Montévrain, elle accueille un tissu TPE/PME qu'Axion-IA accompagne.",
+    "Lagny-sur-Marne (77), 21 461 habitants, commune de Seine-et-Marne située à 28 km à l'est de Paris dans la vallée de la Marne. Chef-lieu de la Communauté d'agglomération Marne et Gondoire, elle réunit environ 2 000 établissements actifs dominés par commerce, transports, services, construction et industrie. Voisine de Pomponne, Thorigny-sur-Marne, Saint-Thibault-des-Vignes et Montévrain, elle accueille un tissu PME/TPE qu'Axion-IA accompagne.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Lagny-sur-Marne (77) auprès des TPE/PME de la Communauté d'agglomération Marne et Gondoire. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME tertiaires, transports et industrie installées à Lagny, Thorigny-sur-Marne, Saint-Thibault-des-Vignes, Pomponne et Montévrain. Audits, interventions et coaching 1-to-1 sur site via la ligne P et l'A104, sans implantation locale.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Lagny-sur-Marne (77) auprès des PME/TPE de la Communauté d'agglomération Marne et Gondoire. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME tertiaires, transports et industrie installées à Lagny, Thorigny-sur-Marne, Saint-Thibault-des-Vignes, Pomponne et Montévrain. Audits, interventions et coaching 1-to-1 sur site via la ligne P et l'A104, sans implantation locale.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Lagny-sur-Marne (77) auprès des TPE/PME de la Communauté d'agglomération Marne et Gondoire. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME tertiaires, transports et industrie installées à Lagny, Thorigny-sur-Marne, Saint-Thibault-des-Vignes, Pomponne et Montévrain. Audits, interventions et coaching 1-to-1 sur site via la ligne P et l'A104, sans implantation locale.",
-  seoHook: "TPE/PME commerce, services & artisanat Marne et Gondoire",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Lagny-sur-Marne (77) auprès des PME/TPE de la Communauté d'agglomération Marne et Gondoire. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME tertiaires, transports et industrie installées à Lagny, Thorigny-sur-Marne, Saint-Thibault-des-Vignes, Pomponne et Montévrain. Audits, interventions et coaching 1-to-1 sur site via la ligne P et l'A104, sans implantation locale.",
+  seoHook: "PME/TPE commerce, services & artisanat Marne et Gondoire",
   ecosystemFr:
     "Lagny-sur-Marne, chef-lieu de Marne et Gondoire, totalise environ 2 000 établissements actifs avec une nette dominante commerce-transports-services (≈ 1 400), suivis de l'administratif, de la construction et de l'industrie. Le tissu local est essentiellement composé de TPE et petites PME, en lien direct avec les communes voisines de la vallée de la Marne et du plateau de Brie.",
   ecosystemEn:
@@ -31,37 +31,37 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle sous 5 jours.",
-      en: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle sous 5 jours.",
+      fr: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle dans un délai précisé au devis.",
+      en: "Audit IA à Lagny-sur-Marne : diagnostic des processus TPE commerce, services et PME tertiaires/industrielles de Marne et Gondoire. Audit sur place dès {{price:audit-flash|flat}}, restitution opérationnelle dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Intervention IA sur site à Lagny-sur-Marne : automatisation devis-facture, relances, classification documents pour TPE/PME commerce, construction, transports et services de la vallée de la Marne. Dès {{price:intervention-4h|flat}}.",
-      en: "Intervention IA sur site à Lagny-sur-Marne : automatisation devis-facture, relances, classification documents pour TPE/PME commerce, construction, transports et services de la vallée de la Marne. Dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention IA sur site à Lagny-sur-Marne : automatisation devis-facture, relances, classification documents pour PME/TPE commerce, construction, transports et services de la vallée de la Marne. Dès {{price:intervention-4h|flat}}.",
+      en: "Intervention IA sur site à Lagny-sur-Marne : automatisation devis-facture, relances, classification documents pour PME/TPE commerce, construction, transports et services de la vallée de la Marne. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Lagny-sur-Marne : agents conversationnels B2B, workflows ERP, traitement courriers et bons, intégration aux outils existants des PME industrielles et tertiaires locales. Dès {{price:impl-poc|entry}}.",
       en: "Implémentation IA à Lagny-sur-Marne : agents conversationnels B2B, workflows ERP, traitement courriers et bons, intégration aux outils existants des PME industrielles et tertiaires locales. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lagny-sur-Marne : sessions dans votre bureau, atelier, commerce ou en visio, pour dirigeants TPE/PME de Marne et Gondoire. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Lagny-sur-Marne : sessions dans votre bureau, atelier, commerce ou en visio, pour dirigeants TPE/PME de Marne et Gondoire. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Lagny-sur-Marne : sessions dans votre bureau, atelier, commerce ou en visio, pour dirigeants PME/TPE de Marne et Gondoire. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Lagny-sur-Marne : sessions dans votre bureau, atelier, commerce ou en visio, pour dirigeants PME/TPE de Marne et Gondoire. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Lagny-sur-Marne des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu de la Communauté d'agglomération Marne et Gondoire — près de 2 000 établissements actifs où dominent le commerce de détail, les services aux entreprises, les transports-logistique, la construction et l'industrie de proximité. De la rue Saint-Denis et du marché couvert du centre historique jusqu'aux zones d'activité de Saint-Thibault-des-Vignes, on transforme une clientèle locale et de passage en commandes en ligne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Lagny, puis itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Lagny-sur-Marne des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu de la Communauté d'agglomération Marne et Gondoire — près de 2 000 établissements actifs où dominent le commerce de détail, les services aux entreprises, les transports-logistique, la construction et l'industrie de proximité. De la rue Saint-Denis et du marché couvert du centre historique jusqu'aux zones d'activité de Saint-Thibault-des-Vignes, on transforme une clientèle locale et de passage en commandes en ligne. Devis selon la complexité, hébergement UE. Kick-off sur site à Lagny, puis itérations à distance.",
         whyHere: [
           "Cœur commerçant dense le long de la Marne, autour de la rue Saint-Denis, du marché couvert et de l'ancienne abbaye Saint-Pierre devenue hôtel de ville : pour les boutiques, restaurants et artisans du centre historique de Lagny, on construit des vitrines et des e-commerce mobile-first qui transforment la clientèle de proximité en commandes, réservations et clics-and-collect en ligne.",
           "Plateforme logistique de la vallée de la Marne, à cheval sur l'A104 (Francilienne) et la RD 934, à proximité immédiate des zones d'activité de Saint-Thibault-des-Vignes et de Marne et Gondoire : les acteurs du transport terrestre et de l'entreposage profitent d'agents et d'automatisations qui digitalisent devis, suivi de tournées, bons de livraison et relations donneurs d'ordre.",
           "Bassin touristique adossé à Marne-la-Vallée et au pôle de Chessy-Disney à 15 minutes par le RER A : nos chatbots RAG sont multilingues par défaut (français, anglais, et au-delà), calibrés pour l'hôtellerie, la restauration et les loisirs qui captent une clientèle francilienne et internationale en quête de réservation immédiate et de réponses 24/7.",
-          "Réseau de TPE artisans BTP et de PME tertiaires de Marne et Gondoire, depuis Thorigny-sur-Marne et Pomponne jusqu'à Montévrain et Dampmart : on greffe l'IA sur l'existant (widget, plugin WordPress, API) sans refonte coûteuse, ou on bâtit une boutique PrestaShop ou Shopify sur mesure — l'effort s'ajuste au budget d'une petite structure, sans abonnement imposé.",
+          "Réseau de TPE artisans BTP et de PME tertiaires de Marne et Gondoire, depuis Thorigny-sur-Marne et Pomponne jusqu'à Montévrain et Dampmart : on greffe l'IA sur l'existant (widget, plugin WordPress, API) sans refonte coûteuse, ou on bâtit une boutique PrestaShop ou Shopify sur mesure — l'effort s'ajuste au budget d'une petite structure.",
         ],
         methodology: [
           {
             step: "Cadrage à Lagny-sur-Marne",
             detail:
-              "Atelier sur site — centre-ville historique au bord de la Marne près de l'abbaye Saint-Pierre, ou zones d'activité de Saint-Thibault-des-Vignes et de l'axe Marne-la-Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville historique au bord de la Marne près de l'abbaye Saint-Pierre, ou zones d'activité de Saint-Thibault-des-Vignes et de l'axe Marne-la-Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -81,7 +81,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -129,25 +129,25 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
+            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, même en pleine saison commerciale ou touristique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Projet transférable à tout moment à un prestataire local de Seine-et-Marne ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, même en pleine saison commerciale ou touristique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Lagny-sur-Marne des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu de la Communauté d'agglomération Marne et Gondoire — près de 2 000 établissements actifs où dominent le commerce de détail, les services aux entreprises, les transports-logistique, la construction et l'industrie de proximité. De la rue Saint-Denis et du marché couvert du centre historique jusqu'aux zones d'activité de Saint-Thibault-des-Vignes, on transforme une clientèle locale et de passage en commandes en ligne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off sur site à Lagny, puis itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Lagny-sur-Marne des sites web, boutiques en ligne, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour le tissu de la Communauté d'agglomération Marne et Gondoire — près de 2 000 établissements actifs où dominent le commerce de détail, les services aux entreprises, les transports-logistique, la construction et l'industrie de proximité. De la rue Saint-Denis et du marché couvert du centre historique jusqu'aux zones d'activité de Saint-Thibault-des-Vignes, on transforme une clientèle locale et de passage en commandes en ligne. Devis selon la complexité, hébergement UE. Kick-off sur site à Lagny, puis itérations à distance.",
         whyHere: [
           "Cœur commerçant dense le long de la Marne, autour de la rue Saint-Denis, du marché couvert et de l'ancienne abbaye Saint-Pierre devenue hôtel de ville : pour les boutiques, restaurants et artisans du centre historique de Lagny, on construit des vitrines et des e-commerce mobile-first qui transforment la clientèle de proximité en commandes, réservations et clics-and-collect en ligne.",
           "Plateforme logistique de la vallée de la Marne, à cheval sur l'A104 (Francilienne) et la RD 934, à proximité immédiate des zones d'activité de Saint-Thibault-des-Vignes et de Marne et Gondoire : les acteurs du transport terrestre et de l'entreposage profitent d'agents et d'automatisations qui digitalisent devis, suivi de tournées, bons de livraison et relations donneurs d'ordre.",
           "Bassin touristique adossé à Marne-la-Vallée et au pôle de Chessy-Disney à 15 minutes par le RER A : nos chatbots RAG sont multilingues par défaut (français, anglais, et au-delà), calibrés pour l'hôtellerie, la restauration et les loisirs qui captent une clientèle francilienne et internationale en quête de réservation immédiate et de réponses 24/7.",
-          "Réseau de TPE artisans BTP et de PME tertiaires de Marne et Gondoire, depuis Thorigny-sur-Marne et Pomponne jusqu'à Montévrain et Dampmart : on greffe l'IA sur l'existant (widget, plugin WordPress, API) sans refonte coûteuse, ou on bâtit une boutique PrestaShop ou Shopify sur mesure — l'effort s'ajuste au budget d'une petite structure, sans abonnement imposé.",
+          "Réseau de TPE artisans BTP et de PME tertiaires de Marne et Gondoire, depuis Thorigny-sur-Marne et Pomponne jusqu'à Montévrain et Dampmart : on greffe l'IA sur l'existant (widget, plugin WordPress, API) sans refonte coûteuse, ou on bâtit une boutique PrestaShop ou Shopify sur mesure — l'effort s'ajuste au budget d'une petite structure.",
         ],
         methodology: [
           {
             step: "Cadrage à Lagny-sur-Marne",
             detail:
-              "Atelier sur site — centre-ville historique au bord de la Marne près de l'abbaye Saint-Pierre, ou zones d'activité de Saint-Thibault-des-Vignes et de l'axe Marne-la-Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville historique au bord de la Marne près de l'abbaye Saint-Pierre, ou zones d'activité de Saint-Thibault-des-Vignes et de l'axe Marne-la-Vallée : objectifs commerciaux, parcours utilisateurs, audit de la stack existante et des contenus. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -167,7 +167,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, sans verrou propriétaire ni abonnement imposé, transférable à tout moment.",
+              "Code source, bases de données et modèles livrés chez vous, avec hébergement UE possible et documentation. Vos équipes pilotent l'outil en autonomie depuis Lagny, Thorigny-sur-Marne ou Saint-Thibault, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -215,11 +215,11 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
+            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, même en pleine saison commerciale ou touristique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Projet transférable à tout moment à un prestataire local de Seine-et-Marne ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, même en pleine saison commerciale ou touristique. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire.",
       },
     },
   },
@@ -243,7 +243,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Lagny-sur-Marne ?",
-      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable client TPE/PME de Marne et Gondoire.",
+      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable client PME/TPE de Marne et Gondoire.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",

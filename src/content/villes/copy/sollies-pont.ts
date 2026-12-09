@@ -42,8 +42,8 @@ export const SOLLIES_PONT_COPY: VilleCopy = {
       en: "Implémentation IA à Solliès-Pont : traçabilité AOP automatisée, prévision de récolte, gestion des stocks coopératives, agents commerciaux et CRM augmentés pour le négoce de fruits.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Solliès-Pont : sessions sur mesure pour dirigeants de TPE/PME, exploitants arboricoles et gérants de coopératives de la vallée du Gapeau, sur site ou en visio.",
-      en: "Coaching 1-to-1 à Solliès-Pont : sessions sur mesure pour dirigeants de TPE/PME, exploitants arboricoles et gérants de coopératives de la vallée du Gapeau, sur site ou en visio.",
+      fr: "Coaching 1-to-1 à Solliès-Pont : sessions sur mesure pour dirigeants de PME/TPE, exploitants arboricoles et gérants de coopératives de la vallée du Gapeau, sur site ou en visio.",
+      en: "Coaching 1-to-1 à Solliès-Pont : sessions sur mesure pour dirigeants de PME/TPE, exploitants arboricoles et gérants de coopératives de la vallée du Gapeau, sur site ou en visio.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Solliès-Pont : vitrines et plateformes de vente de fruits AOP enrichies d'IA — recommandations, contenus saisonniers, prise de commande automatisée pour producteurs et commerces.",
@@ -69,7 +69,7 @@ export const SOLLIES_PONT_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants à Solliès-Pont ?",
-      a: "Oui, des sessions 1-to-1 pour dirigeants de TPE/PME et exploitants agricoles de la vallée du Gapeau, sur site ou en visio. L'objectif est la prise en main d'outils IA directement utiles à votre métier.",
+      a: "Oui, des sessions 1-to-1 pour dirigeants de PME/TPE et exploitants agricoles de la vallée du Gapeau, sur site ou en visio. L'objectif est la prise en main d'outils IA directement utiles à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Solliès-Pont ?",

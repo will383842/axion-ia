@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const PAU_COPY: VilleCopy = {
   pitchFr:
-    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA accompagne TPE/PME locales et ETI du bassin béarnais.",
+    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA accompagne PME/TPE locales et ETI du bassin béarnais.",
   pitchEn:
-    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA accompagne TPE/PME locales et ETI du bassin béarnais.",
+    "Pau (64000), préfecture des Pyrénées-Atlantiques en Nouvelle-Aquitaine, 80 441 habitants (2023), siège de la Communauté d'agglomération Pau Béarn Pyrénées (227 communes dans la zone d'attraction). Située à 25 km des contreforts pyrénéens et 110 km de la côte atlantique, la ville est structurée par trois piliers économiques : aéronautique (Safran Helicopter Engines, plus grand site mondial de moteurs d'hélicoptères), énergie (TotalEnergies, héritage du gaz de Lacq 1951) et tertiaire (Technopole Hélioparc, UPPA Université de Pau et des Pays de l'Adour). Patrimoine majeur : château de Pau (naissance d'Henri IV en 1553) et boulevard des Pyrénées (1893-1899). Axion-IA accompagne PME/TPE locales et ETI du bassin béarnais.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services, ainsi que les ETI des filières aéronautique et énergie (sous-traitants Safran, TotalEnergies, écosystème Hélioparc) quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pau (64000) et dans toute la Communauté d'agglomération Pau Béarn Pyrénées. Nous accompagnons en priorité les TPE (cabinets libéraux, artisans, commerces béarnais) et PME de services, ainsi que les ETI des filières aéronautique et énergie (sous-traitants Safran, TotalEnergies, écosystème Hélioparc) quand le besoin se présente. Code custom (Python, TypeScript, FastAPI), pas de no-code rigide. Audit sur place {{price:audit-flash|flat}}, Formation 4 h {{price:intervention-4h|flat}}, Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Conformité RGPD et AI Act documentée.",
   seoHook: "énergie, hélicoptères Safran & Hélioparc",
   ecosystemFr:
-    "Pau structure une aire urbaine de plus de 200 000 habitants et une zone d'attraction de 227 communes. L'économie locale s'appuie sur l'aéronautique (Safran Helicopter Engines, ex-Turbomeca), l'énergie et la pétrochimie (héritage du gisement de gaz de Lacq découvert en 1951, TotalEnergies), la recherche-développement (Technopole Hélioparc, UPPA), l'administration publique (préfecture, services départementaux) et le tertiaire (banque, assurance, conseil). Le tissu TPE/PME compte de nombreux sous-traitants industriels, cabinets libéraux, commerces de centre-ville (rues Joffre, Serviez, Maréchal-Foch) et artisans. Communes limitrophes principales : Jurançon, Bizanos et Gelos.",
+    "Pau structure une aire urbaine de plus de 200 000 habitants et une zone d'attraction de 227 communes. L'économie locale s'appuie sur l'aéronautique (Safran Helicopter Engines, ex-Turbomeca), l'énergie et la pétrochimie (héritage du gisement de gaz de Lacq découvert en 1951, TotalEnergies), la recherche-développement (Technopole Hélioparc, UPPA), l'administration publique (préfecture, services départementaux) et le tertiaire (banque, assurance, conseil). Le tissu PME/TPE compte de nombreux sous-traitants industriels, cabinets libéraux, commerces de centre-ville (rues Joffre, Serviez, Maréchal-Foch) et artisans. Communes limitrophes principales : Jurançon, Bizanos et Gelos.",
   ecosystemEn:
-    "Pau structure une aire urbaine de plus de 200 000 habitants et une zone d'attraction de 227 communes. L'économie locale s'appuie sur l'aéronautique (Safran Helicopter Engines, ex-Turbomeca), l'énergie et la pétrochimie (héritage du gisement de gaz de Lacq découvert en 1951, TotalEnergies), la recherche-développement (Technopole Hélioparc, UPPA), l'administration publique (préfecture, services départementaux) et le tertiaire (banque, assurance, conseil). Le tissu TPE/PME compte de nombreux sous-traitants industriels, cabinets libéraux, commerces de centre-ville (rues Joffre, Serviez, Maréchal-Foch) et artisans. Communes limitrophes principales : Jurançon, Bizanos et Gelos.",
+    "Pau structure une aire urbaine de plus de 200 000 habitants et une zone d'attraction de 227 communes. L'économie locale s'appuie sur l'aéronautique (Safran Helicopter Engines, ex-Turbomeca), l'énergie et la pétrochimie (héritage du gisement de gaz de Lacq découvert en 1951, TotalEnergies), la recherche-développement (Technopole Hélioparc, UPPA), l'administration publique (préfecture, services départementaux) et le tertiaire (banque, assurance, conseil). Le tissu PME/TPE compte de nombreux sous-traitants industriels, cabinets libéraux, commerces de centre-ville (rues Joffre, Serviez, Maréchal-Foch) et artisans. Communes limitrophes principales : Jurançon, Bizanos et Gelos.",
   distancesFr:
     "Gare de Pau (TGV/Intercités) en centre-ville, Paris-Montparnasse en 4 h. Aéroport Pau Pyrénées à 12 km au nord (Uzein). Autoroute A64 (Bayonne-Toulouse) accès direct, A65 vers Bordeaux. Bordeaux à 220 km, Toulouse à 195 km, Bayonne à 110 km. Communes limitrophes Jurançon, Bizanos et Gelos à 5 min.",
   distancesEn:
@@ -32,20 +32,20 @@ export const PAU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
-      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 7 jours.",
+      fr: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Pau : diagnostic pour TPE (cabinets libéraux, artisans, commerces béarnais), PME services et ETI sous-traitantes aéronautique/énergie. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Pau : ateliers adaptés TPE/PME (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
-      en: "Interventions IA sur site à Pau : ateliers adaptés TPE/PME (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
+      fr: "Interventions IA sur site à Pau : ateliers adaptés PME/TPE (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
+      en: "Interventions IA sur site à Pau : ateliers adaptés PME/TPE (cabinet, commerce, artisan) ou équipes ingénierie aéronautique. Vos équipes repartent autonomes. Formation 4 h dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Pau en code custom : automatisation prise de RDV cabinet libéral, chatbot client commerce, classification documents techniques aéronautique, RAG documentaire pour bureaux d'études énergie, suivi devis artisan.",
       en: "Implémentation IA à Pau en code custom : automatisation prise de RDV cabinet libéral, chatbot client commerce, classification documents techniques aéronautique, RAG documentaire pour bureaux d'études énergie, suivi devis artisan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants TPE/PME, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants PME/TPE, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Pau : sessions sur site (centre-ville, Hélioparc, zone Lons) ou en visio pour dirigeants PME/TPE, professions libérales et responsables d'équipe ETI. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const PAU_COPY: VilleCopy = {
           {
             step: "Mise en production et passation",
             detail:
-              "Recette finale sur site à Pau, déploiement sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation runbook. Le code, les modèles et les accès restent chez vous, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
+              "Recette finale sur site à Pau, déploiement sur hébergement UE conforme RGPD, formation de vos équipes et remise de la documentation runbook. Le code, les modèles et les accès restent chez vous.",
           },
         ],
         pricing: [
@@ -134,7 +134,7 @@ export const PAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Périmètre et livrables définis à la signature, devis transparent à partir de 24 à 48 h selon la complexité. Code custom (TypeScript, Python, FastAPI) et UX/UI sur mesure, e-commerce multi-CMS et briques IA intégrés sans recours à plusieurs prestataires. Hébergement en Union européenne, conformité RGPD documentée. Aucun lock-in : code source, modèles et accès restent chez vous, repris en interne ou par tout intégrateur de la French Tech Pau Béarn.",
+          "Périmètre et livrables définis à la signature, devis transparent selon la complexité. Code custom (TypeScript, Python, FastAPI) et UX/UI sur mesure, e-commerce multi-CMS et briques IA intégrés sans recours à plusieurs prestataires. Hébergement en Union européenne, conformité RGPD documentée. Aucun lock-in : code source, modèles et accès restent chez vous.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms in Pau, rooted in the real fabric of the Pau Béarn Pyrénées agglomeration: software publishers and startups from the Atelier Numérique and the La Banquiz accelerator at the Hélioparc technopole, aerospace subcontractors around Safran Helicopter Engines (Bordes), and energy engineering teams orbiting TotalEnergies' CSTJF — home to the Pangea supercomputer. We build IA-native platforms in custom code (TypeScript, Python, FastAPI): RAG chatbots, semantic search, conversational agents, e-commerce portals. EU hosting, GDPR compliance, zero vendor lock-in.",
@@ -220,7 +220,7 @@ export const PAU_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Scope and deliverables defined at signature, transparent quote from 24 to 48 hours depending on complexity. Custom code (TypeScript, Python, FastAPI) and bespoke UX/UI, multi-CMS e-commerce and AI building blocks integrated without juggling several providers. EU hosting, documented GDPR compliance. No lock-in: source code, models and accesses stay with you, taken over in-house or by any French Tech Pau Béarn integrator.",
+          "Scope and deliverables defined at signature, transparent quote based on complexity. Custom code (TypeScript, Python, FastAPI) and bespoke UX/UI, multi-CMS e-commerce and AI building blocks integrated without juggling several providers. EU hosting, documented GDPR compliance. No lock-in: source code, models and accesses stay with you, taken over in-house or by any French Tech Pau Béarn integrator.",
       },
     },
   },
@@ -232,11 +232,11 @@ export const PAU_COPY: VilleCopy = {
     },
     {
       q: "Quels sont vos tarifs pour une intervention IA à Pau ?",
-      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action sous 7 jours), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
+      a: "Audit sur place {{price:audit-flash|flat}} (diagnostic et plan d'action dans un délai précisé au devis), Formation 4 h {{price:intervention-4h|flat}} (atelier sur site), Implémentation et Coaching 1-to-1 dès {{price:intervention-dirigeants|flat}}. Tarifs publics affichés, pas de devis opaque.",
     },
     {
       q: "Quels délais d'intervention pour une mission à Pau ?",
-      a: "Nous intervenons sous 5 jours ouvrés. Possibilité d'audit visio sous 48 h.",
+      a: "Nous intervenons dans un délai précisé au devis. Possibilité d'audit visio dans un délai précisé au devis.",
     },
     {
       q: "Quelles garanties RGPD et AI Act pour les missions à Pau ?",

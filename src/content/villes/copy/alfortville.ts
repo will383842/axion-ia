@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const ALFORTVILLE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME d'Alfortville, commune du Val-de-Marne de 45 531 habitants située en bord de Seine au sud-est de Paris. Notre cabinet intervient sur site auprès des commerçants, artisans, restaurateurs et PME industrielles installés à Alfortville, pour automatiser devis, relances clients, facturation et reporting via du code source sur-mesure.",
+    "Axion-IA accompagne les PME et TPE d'Alfortville, commune du Val-de-Marne de 45 531 habitants située en bord de Seine au sud-est de Paris. Notre cabinet intervient sur site auprès des commerçants, artisans, restaurateurs et PME industrielles installés à Alfortville, pour automatiser devis, relances clients, facturation et reporting via du code source sur-mesure.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME d'Alfortville, commune du Val-de-Marne de 45 531 habitants située en bord de Seine au sud-est de Paris. Notre cabinet intervient sur site auprès des commerçants, artisans, restaurateurs et PME industrielles installés à Alfortville, pour automatiser devis, relances clients, facturation et reporting via du code source sur-mesure.",
+    "Axion-IA accompagne les PME et TPE d'Alfortville, commune du Val-de-Marne de 45 531 habitants située en bord de Seine au sud-est de Paris. Notre cabinet intervient sur site auprès des commerçants, artisans, restaurateurs et PME industrielles installés à Alfortville, pour automatiser devis, relances clients, facturation et reporting via du code source sur-mesure.",
   directAnswerFr:
-    "Axion-IA se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
+    "Axion-IA se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des PME et TPE locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
   directAnswerEn:
-    "Axion-IA se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des TPE et PME locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
+    "Axion-IA se déplace à Alfortville (Val-de-Marne, 45 531 habitants) pour auditer et automatiser les processus des PME et TPE locales. Bordée par Charenton-le-Pont, Maisons-Alfort, Ivry-sur-Seine, Vitry-sur-Seine, Choisy-le-Roi et Créteil, la commune accueille un tissu de commerces de détail, services aux entreprises, restauration et logistique urbaine porté par les axes A4 et A86. Nos interventions intègrent la conformité RGPD et reposent sur du code custom, jamais sur des outils no-code.",
   seoHook: "commerce détail & services aux PME",
   ecosystemFr:
     "Le tissu économique d'Alfortville s'appuie sur des commerces de proximité, des PME de services, des artisans du BTP et un héritage industriel en bord de Seine. La communauté d'origine arménienne, présente depuis les années 1920, structure une part notable du commerce indépendant. La commune est rattachée à l'EPT Grand Paris Sud Est Avenir et bénéficie de la dynamique du Grand Paris ainsi que des dessertes RER D et bus RATP qui relient Paris en moins de 15 minutes.",
@@ -32,20 +32,20 @@ export const ALFORTVILLE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place 4h sur site à Alfortville pour les TPE et PME : cartographie des processus commerce/restauration/BTP et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
-      en: "Audit sur place 4h sur site à Alfortville pour les TPE et PME : cartographie des processus commerce/restauration/BTP et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
+      fr: "Audit sur place 4h sur site à Alfortville pour les PME et TPE : cartographie des processus commerce/restauration/BTP et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
+      en: "Audit sur place 4h sur site à Alfortville pour les PME et TPE : cartographie des processus commerce/restauration/BTP et plan d'automatisation, à partir de {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions ponctuelles à Alfortville pour automatiser devis, relances, facturation et reporting des PME locales, dès {{price:intervention-4h|flat}}.",
       en: "Interventions ponctuelles à Alfortville pour automatiser devis, relances, facturation et reporting des PME locales, dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
-      fr: "Implémentation de solutions IA en code source à Alfortville (intégration SI, ERP, outils métier) pour TPE et PME, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
-      en: "Implémentation de solutions IA en code source à Alfortville (intégration SI, ERP, outils métier) pour TPE et PME, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
+      fr: "Implémentation de solutions IA en code source à Alfortville (intégration SI, ERP, outils métier) pour PME et TPE, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
+      en: "Implémentation de solutions IA en code source à Alfortville (intégration SI, ERP, outils métier) pour PME et TPE, à partir de {{price:impl-poc|entry}}, hébergement RGPD France.",
     },
     unAUn: {
-      fr: "Sessions 1-to-1 à Alfortville pour dirigeants de TPE et PME : cadrage stratégie IA, choix des cas d'usage, formation pratique, à partir de {{price:intervention-dirigeants|flat}}.",
-      en: "Sessions 1-to-1 à Alfortville pour dirigeants de TPE et PME : cadrage stratégie IA, choix des cas d'usage, formation pratique, à partir de {{price:intervention-dirigeants|flat}}.",
+      fr: "Sessions 1-to-1 à Alfortville pour dirigeants de PME et TPE : cadrage stratégie IA, choix des cas d'usage, formation pratique, à partir de {{price:intervention-dirigeants|flat}}.",
+      en: "Sessions 1-to-1 à Alfortville pour dirigeants de PME et TPE : cadrage stratégie IA, choix des cas d'usage, formation pratique, à partir de {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -130,11 +130,11 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai obtient-on un devis pour un projet à Alfortville ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité du projet, après un premier échange de cadrage. Le kick-off se tient ensuite sur site à Alfortville — secteur Confluence ou zones d'activité des bords de Seine.",
+            a: "Le devis est remis selon la complexité du projet, après un premier échange de cadrage. Le kick-off se tient ensuite sur site à Alfortville — secteur Confluence ou zones d'activité des bords de Seine.",
           },
         ],
         guarantees:
-          "Vous restez propriétaire du code source, des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis à partir de 24-48 h selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
+          "Des accès et des données : hébergement en UE conforme RGPD, aucun verrou éditeur, reprise possible par vos équipes ou tout intégrateur du Val-de-Marne. Nous revendiquons l'UX/UI, le mobile, l'e-commerce multi-CMS et l'intégration IA (chatbot RAG, search sémantique, agents) en code maîtrisé. Devis remis selon la complexité, kick-off sur site à Alfortville. Aucun chiffre client ni témoignage inventé : nos engagements sont contractuels et vérifiables.",
       },
       en: {
         hero: 'Alfortville spreads its ~8,700 businesses along a 350-hectare peninsula at the confluence of the Seine and Marne: a fabric overwhelmingly made of micro-firms (average ~3 staff), dominated by last-mile urban logistics — led by Star\'s Service on rue Félix Mothiro, 500-999 employees — the independent retail of "Little Armenia" (garment-making, food, services), and public works / fluid networks embodied by Valentin (a EUROVIA subsidiary). Axion-IA builds AI-augmented websites and SaaS platforms for these players, in owned source code, EU-hosted, from the shopkeeper on rue Étienne-Dolet to the riverside logistics mid-cap.',
@@ -216,11 +216,11 @@ export const ALFORTVILLE_COPY: VilleCopy = {
           },
           {
             q: "How fast can I get a quote for a project in Alfortville?",
-            a: "A quote is provided from 24-48 hours depending on project complexity, after an initial framing exchange. The kick-off then takes place on site in Alfortville — the Confluence area or the riverside business zones.",
+            a: "A quote is provided based on project complexity, after an initial framing exchange. The kick-off then takes place on site in Alfortville — the Confluence area or the riverside business zones.",
           },
         ],
         guarantees:
-          "You remain the owner of the source code, access and data: EU GDPR-compliant hosting, no vendor lock-in, takeover possible by your teams or any Val-de-Marne integrator. We claim UX/UI, mobile, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, agents) in owned code. Quote provided from 24-48 hours depending on complexity, kick-off on site in Alfortville. No invented client figures or testimonials: our commitments are contractual and verifiable.",
+          "You remain the owner of the source code, access and data: EU GDPR-compliant hosting, no vendor lock-in, takeover possible by your teams or any Val-de-Marne integrator. We claim UX/UI, mobile, multi-CMS e-commerce and AI integration (RAG chatbot, semantic search, agents) in owned code. Quote provided based on complexity, kick-off on site in Alfortville. No invented client figures or testimonials: our commitments are contractual and verifiable.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const ALFORTVILLE_COPY: VilleCopy = {
     },
     {
       q: "Sous quel délai Axion-IA intervient-il à Alfortville ?",
-      a: "Nous intervenons à Alfortville sous 5 jours ouvrés après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée sous 48 h.",
+      a: "Nous intervenons à Alfortville dans un délai précisé au devis après signature du devis. Pour une demande urgente, une visioconférence de cadrage peut être planifiée dans un délai précisé au devis.",
     },
     {
       q: "Axion-IA intervient-il dans les communes proches d'Alfortville ?",
@@ -244,11 +244,11 @@ export const ALFORTVILLE_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs économiques d'Alfortville Axion-IA accompagne-t-il ?",
-      a: "Nous accompagnons les TPE et PME du commerce de détail, de la restauration, des services aux entreprises, du BTP et de la logistique urbaine présentes à Alfortville et autour des stations RER D.",
+      a: "Nous accompagnons les PME et TPE du commerce de détail, de la restauration, des services aux entreprises, du BTP et de la logistique urbaine présentes à Alfortville et autour des stations RER D.",
     },
     {
       q: "Proposez-vous des formations IA sur site à Alfortville ?",
-      a: "Oui, nous animons des ateliers en présentiel à Alfortville (demi-journée ou journée complète) pour les équipes des TPE et PME, et des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, nous animons des ateliers en présentiel à Alfortville (demi-journée ou journée complète) pour les équipes des PME et TPE, et des sessions 1-to-1 pour dirigeants à partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

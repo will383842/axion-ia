@@ -38,12 +38,12 @@ export const PONT_L_EVEQUE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Pont-l'Évêque : formats adaptés à la fromagerie, hôtel, restaurant, cidrerie ou commerce. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Pont-l'Évêque : traçabilité AOP fromage, agents conversationnels multilingues tourisme, gestion saisonnalité hôtelière, automatisation réservations. Adapté TPE/PME Pays d'Auge.",
-      en: "Implémentation IA à Pont-l'Évêque : traçabilité AOP fromage, agents conversationnels multilingues tourisme, gestion saisonnalité hôtelière, automatisation réservations. Adapté TPE/PME Pays d'Auge.",
+      fr: "Implémentation IA à Pont-l'Évêque : traçabilité AOP fromage, agents conversationnels multilingues tourisme, gestion saisonnalité hôtelière, automatisation réservations. Adapté PME/TPE Pays d'Auge.",
+      en: "Implémentation IA à Pont-l'Évêque : traçabilité AOP fromage, agents conversationnels multilingues tourisme, gestion saisonnalité hôtelière, automatisation réservations. Adapté PME/TPE Pays d'Auge.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pont-l'Évêque : sessions dans votre fromagerie, hôtel, restaurant ou en visio. Dirigeants fromageries AOP, hôteliers, restaurateurs, gérants TPE/PME Pays d'Auge.",
-      en: "Coaching 1-to-1 à Pont-l'Évêque : sessions dans votre fromagerie, hôtel, restaurant ou en visio. Dirigeants fromageries AOP, hôteliers, restaurateurs, gérants TPE/PME Pays d'Auge.",
+      fr: "Coaching 1-to-1 à Pont-l'Évêque : sessions dans votre fromagerie, hôtel, restaurant ou en visio. Dirigeants fromageries AOP, hôteliers, restaurateurs, gérants PME/TPE Pays d'Auge.",
+      en: "Coaching 1-to-1 à Pont-l'Évêque : sessions dans votre fromagerie, hôtel, restaurant ou en visio. Dirigeants fromageries AOP, hôteliers, restaurateurs, gérants PME/TPE Pays d'Auge.",
     },
   },
   faqGeolocalisee: [

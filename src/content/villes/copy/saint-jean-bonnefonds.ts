@@ -42,8 +42,8 @@ export const SAINT_JEAN_BONNEFONDS_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Jean-Bonnefonds : agents conversationnels B2B/patient, automatisation workflow tertiaire, prédiction maintenance industrielle, classification dossiers. Saint-Étienne Métropole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Jean-Bonnefonds : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants TPE/PME san-johannais.",
-      en: "Coaching 1-to-1 à Saint-Jean-Bonnefonds : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants TPE/PME san-johannais.",
+      fr: "Coaching 1-to-1 à Saint-Jean-Bonnefonds : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants PME/TPE san-johannais.",
+      en: "Coaching 1-to-1 à Saint-Jean-Bonnefonds : sessions dans votre bureau, cabinet, atelier, commerce ou en visio. Dirigeants tertiaires, industriels, médecins, avocats, artisans, gérants PME/TPE san-johannais.",
     },
   },
   faqGeolocalisee: [

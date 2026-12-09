@@ -42,8 +42,8 @@ export const LA_TOUR_DU_PIN_COPY: VilleCopy = {
       en: "Implémentation IA à La Tour-du-Pin : agents conversationnels documents administratifs, automatisation traitement dossiers, classification documents juridiques, prédiction maintenance industrielle. Tous secteurs Nord-Isère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Tour-du-Pin : sessions dans vos bureaux, atelier, exploitation ou en visio. Directeurs administratifs, dirigeants industriels, artisans, agriculteurs, gérants TPE/PME tour-du-pinois.",
-      en: "Coaching 1-to-1 à La Tour-du-Pin : sessions dans vos bureaux, atelier, exploitation ou en visio. Directeurs administratifs, dirigeants industriels, artisans, agriculteurs, gérants TPE/PME tour-du-pinois.",
+      fr: "Coaching 1-to-1 à La Tour-du-Pin : sessions dans vos bureaux, atelier, exploitation ou en visio. Directeurs administratifs, dirigeants industriels, artisans, agriculteurs, gérants PME/TPE tour-du-pinois.",
+      en: "Coaching 1-to-1 à La Tour-du-Pin : sessions dans vos bureaux, atelier, exploitation ou en visio. Directeurs administratifs, dirigeants industriels, artisans, agriculteurs, gérants PME/TPE tour-du-pinois.",
     },
   },
   faqGeolocalisee: [

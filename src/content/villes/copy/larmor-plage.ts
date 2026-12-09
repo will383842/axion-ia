@@ -30,8 +30,8 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA à Larmor-Plage : diagnostic pour TPE hôtelières, commerces balnéaires, PME nautiques et artisans du littoral lorientais. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Larmor-Plage : ateliers adaptés aux équipes hôtelières, commerces saisonniers et PME nautiques. Vos collaborateurs repartent autonomes sur les outils IA du quotidien.",
@@ -42,8 +42,8 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Larmor-Plage : automatisation réservations et channel management hôtelier, agents conversationnels touristes multilingues, optimisation logistique ostréicole, prédiction affluence saisonnière.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Larmor-Plage : sessions dans votre établissement, commerce ou en visio. Dirigeants TPE/PME tourisme, restauration, nautisme et artisans souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Larmor-Plage : sessions dans votre établissement, commerce ou en visio. Dirigeants TPE/PME tourisme, restauration, nautisme et artisans souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Larmor-Plage : sessions dans votre établissement, commerce ou en visio. Dirigeants PME/TPE tourisme, restauration, nautisme et artisans souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Larmor-Plage : sessions dans votre établissement, commerce ou en visio. Dirigeants PME/TPE tourisme, restauration, nautisme et artisans souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Larmor-Plage  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les TPE et PME de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré sous 10 jours ouvrés.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour les PME et TPE de Larmor-Plage. Il comprend un diagnostic de 4 heures, une cartographie des processus automatisables et un rapport ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les TPE du tourisme à Larmor-Plage ?",
@@ -65,7 +65,7 @@ export const LARMOR_PLAGE_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Larmor-Plage ?",
-      a: "Nous intervenons partout en France, sur place ou à distance. Mission type : audit sur place demi-journée, restitution sous 10 jours, puis intervention ou implémentation sur devis.",
+      a: "Nous intervenons partout en France, sur place ou à distance. Mission type : audit sur place demi-journée, restitution dans un délai précisé au devis, puis intervention ou implémentation sur devis.",
     },
   ],
 };

@@ -7,13 +7,13 @@ import type { VilleCopy } from "./types";
 
 export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Neuilly-Plaisance, commune résidentielle de 21 941 habitants en Seine-Saint-Denis (4e revenu net par foyer du département). Notre cabinet conçoit du code IA sur mesure pour les artisans, commerces de proximité, professions libérales et PME de services implantés autour de la gare RER A. En complément, nos interventions couvrent les ETI locales.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-Plaisance, commune résidentielle de 21 941 habitants en Seine-Saint-Denis (4e revenu net par foyer du département). Notre cabinet conçoit du code IA sur mesure pour les artisans, commerces de proximité, professions libérales et PME de services implantés autour de la gare RER A. En complément, nos interventions couvrent les ETI locales.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Neuilly-Plaisance, commune résidentielle de 21 941 habitants en Seine-Saint-Denis (4e revenu net par foyer du département). Notre cabinet conçoit du code IA sur mesure pour les artisans, commerces de proximité, professions libérales et PME de services implantés autour de la gare RER A. En complément, nos interventions couvrent les ETI locales.",
+    "Axion-IA accompagne les PME et TPE de Neuilly-Plaisance, commune résidentielle de 21 941 habitants en Seine-Saint-Denis (4e revenu net par foyer du département). Notre cabinet conçoit du code IA sur mesure pour les artisans, commerces de proximité, professions libérales et PME de services implantés autour de la gare RER A. En complément, nos interventions couvrent les ETI locales.",
   directAnswerFr:
-    "Axion-IA intervient à Neuilly-Plaisance pour automatiser les processus métier des TPE et PME locales : facturation, relances, prise de rendez-vous, reporting. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées au tissu résidentiel et de services de la commune (revenu fiscal médian 25 910 €/an en 2019). Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA intervient à Neuilly-Plaisance pour automatiser les processus métier des PME et TPE locales : facturation, relances, prise de rendez-vous, reporting. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées au tissu résidentiel et de services de la commune (revenu fiscal médian 25 910 €/an en 2019). Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
   directAnswerEn:
-    "Axion-IA intervient à Neuilly-Plaisance pour automatiser les processus métier des TPE et PME locales : facturation, relances, prise de rendez-vous, reporting. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées au tissu résidentiel et de services de la commune (revenu fiscal médian 25 910 €/an en 2019). Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
+    "Axion-IA intervient à Neuilly-Plaisance pour automatiser les processus métier des PME et TPE locales : facturation, relances, prise de rendez-vous, reporting. Notre cabinet code des solutions IA sur mesure (pas de no-code) adaptées au tissu résidentiel et de services de la commune (revenu fiscal médian 25 910 €/an en 2019). Audit sur place 4h à {{price:audit-flash|flat}}. Les ETI sont également couvertes.",
   seoHook: "commerces de proximité & professions libérales",
   ecosystemFr:
     "Neuilly-Plaisance est une commune à dominante résidentielle, 4e du département de la Seine-Saint-Denis par revenu net moyen par foyer (derrière Gournay-sur-Marne, Le Raincy et Coubron). Son tissu économique repose sur les commerces de proximité, l'artisanat, les professions libérales (santé, droit, conseil) et les PME de services. Le parc urbain de 31,4 hectares (1999), aménagé sur d'anciennes carrières de gypse du plateau d'Avron, structure le cadre de vie.",
@@ -36,22 +36,22 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
       en: "Audit sur place 4h sur site à Neuilly-Plaisance pour les TPE de commerce de proximité ou les professions libérales — {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions Axion-IA à Neuilly-Plaisance pour automatiser facturation, relances, prise de rendez-vous et reporting des TPE/PME locales.",
-      en: "Interventions Axion-IA à Neuilly-Plaisance pour automatiser facturation, relances, prise de rendez-vous et reporting des TPE/PME locales.",
+      fr: "Interventions Axion-IA à Neuilly-Plaisance pour automatiser facturation, relances, prise de rendez-vous et reporting des PME/TPE locales.",
+      en: "Interventions Axion-IA à Neuilly-Plaisance pour automatiser facturation, relances, prise de rendez-vous et reporting des PME/TPE locales.",
     },
     implementation: {
       fr: "Implémentation de code IA sur mesure à Neuilly-Plaisance pour PME de services et artisans — pas de no-code.",
       en: "Implémentation de code IA sur mesure à Neuilly-Plaisance pour PME de services et artisans — pas de no-code.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants TPE/PME à Neuilly-Plaisance pour cadrer leur feuille de route IA.",
-      en: "Accompagnement un-à-un des dirigeants TPE/PME à Neuilly-Plaisance pour cadrer leur feuille de route IA.",
+      fr: "Accompagnement un-à-un des dirigeants PME/TPE à Neuilly-Plaisance pour cadrer leur feuille de route IA.",
+      en: "Accompagnement un-à-un des dirigeants PME/TPE à Neuilly-Plaisance pour cadrer leur feuille de route IA.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Neuilly-Plaisance des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une commune résidentielle de 21 941 habitants en Seine-Saint-Denis — 4e du département par revenu net par foyer, derrière Gournay-sur-Marne, Le Raincy et Coubron — dont le tissu repose sur les commerces de proximité, les professions libérales (santé, droit, conseil) et les PME de services autour de la gare du RER A. Cadrage en présentiel à Neuilly-Plaisance, du centre-ville aux abords du parc urbain du plateau d'Avron, puis itérations à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou.",
+        hero: "Axion-IA conçoit et augmente à Neuilly-Plaisance des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une commune résidentielle de 21 941 habitants en Seine-Saint-Denis — 4e du département par revenu net par foyer, derrière Gournay-sur-Marne, Le Raincy et Coubron — dont le tissu repose sur les commerces de proximité, les professions libérales (santé, droit, conseil) et les PME de services autour de la gare du RER A. Cadrage en présentiel à Neuilly-Plaisance, du centre-ville aux abords du parc urbain du plateau d'Avron, puis itérations à distance. Devis selon la complexité, hébergement UE, sans verrou.",
         whyHere: [
           "Clientèle résidentielle aisée et exigeante : Neuilly-Plaisance est la 4e commune de Seine-Saint-Denis par revenu net moyen par foyer, avec un revenu fiscal médian de 25 910 € par an. Pour les commerces du centre-ville et les artisans, un site vitrine ou une boutique soignée, rapide et mobile-first convertit bien mieux qu'une page générique — on travaille l'UX/UI sur mesure et l'e-commerce multi-CMS, pas seulement l'IA.",
           "Forte densité de professions libérales de santé, de droit et de conseil autour de la gare RER A et du centre-ville : nos automatisations de prise de rendez-vous en ligne, de relances et de facturation, couplées à un chatbot RAG ancré sur vos contenus et à la recherche sémantique, déchargent les secrétariats des cabinets médicaux et des études implantés dans la commune, le tout conforme RGPD.",
@@ -62,7 +62,7 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           {
             step: "Cadrage à Neuilly-Plaisance",
             detail:
-              "Atelier sur site — centre-ville, abords de la gare RER A, parc urbain de 31,4 hectares aménagé sur les anciennes carrières de gypse du plateau d'Avron : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, abords de la gare RER A, parc urbain de 31,4 hectares aménagé sur les anciennes carrières de gypse du plateau d'Avron : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI sur mesure",
@@ -82,7 +82,7 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible). Documentation et transfert de compétences pour que vos équipes pilotent l'outil en autonomie depuis le centre-ville, sans verrou ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible). Documentation et transfert de compétences pour que vos équipes pilotent l'outil en autonomie depuis le centre-ville.",
           },
         ],
         pricing: [
@@ -130,14 +130,14 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Neuilly-Plaisance — centre-ville, abords de la gare RER A ou plateau d'Avron — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, le prix annoncé est celui que vous payez.",
+            a: "Oui. Après le cadrage sur place à Neuilly-Plaisance — centre-ville, abords de la gare RER A ou plateau d'Avron — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, le prix annoncé est celui que vous payez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucune donnée utilisée pour entraîner un modèle externe. Propriété totale, aucun abonnement imposé, aucun lock-in : votre projet reste transférable à tout prestataire local de l'est francilien — Noisy-le-Grand, Le Perreux-sur-Marne, Fontenay-sous-Bois — ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucune donnée utilisée pour entraîner un modèle externe. Aucun lock-in : Noisy-le-Grand, Le Perreux-sur-Marne, Fontenay-sous-Bois.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Neuilly-Plaisance des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une commune résidentielle de 21 941 habitants en Seine-Saint-Denis — 4e du département par revenu net par foyer, derrière Gournay-sur-Marne, Le Raincy et Coubron — dont le tissu repose sur les commerces de proximité, les professions libérales (santé, droit, conseil) et les PME de services autour de la gare du RER A. Cadrage en présentiel à Neuilly-Plaisance, du centre-ville aux abords du parc urbain du plateau d'Avron, puis itérations à distance. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous, sans verrou.",
+        hero: "Axion-IA conçoit et augmente à Neuilly-Plaisance des sites web, boutiques en ligne et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS (WordPress, Shopify, WooCommerce, PrestaShop, Magento), chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Calibré pour une commune résidentielle de 21 941 habitants en Seine-Saint-Denis — 4e du département par revenu net par foyer, derrière Gournay-sur-Marne, Le Raincy et Coubron — dont le tissu repose sur les commerces de proximité, les professions libérales (santé, droit, conseil) et les PME de services autour de la gare du RER A. Cadrage en présentiel à Neuilly-Plaisance, du centre-ville aux abords du parc urbain du plateau d'Avron, puis itérations à distance. Devis selon la complexité, hébergement UE, sans verrou.",
         whyHere: [
           "Clientèle résidentielle aisée et exigeante : Neuilly-Plaisance est la 4e commune de Seine-Saint-Denis par revenu net moyen par foyer, avec un revenu fiscal médian de 25 910 € par an. Pour les commerces du centre-ville et les artisans, un site vitrine ou une boutique soignée, rapide et mobile-first convertit bien mieux qu'une page générique — on travaille l'UX/UI sur mesure et l'e-commerce multi-CMS, pas seulement l'IA.",
           "Forte densité de professions libérales de santé, de droit et de conseil autour de la gare RER A et du centre-ville : nos automatisations de prise de rendez-vous en ligne, de relances et de facturation, couplées à un chatbot RAG ancré sur vos contenus et à la recherche sémantique, déchargent les secrétariats des cabinets médicaux et des études implantés dans la commune, le tout conforme RGPD.",
@@ -148,7 +148,7 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           {
             step: "Cadrage à Neuilly-Plaisance",
             detail:
-              "Atelier sur site — centre-ville, abords de la gare RER A, parc urbain de 31,4 hectares aménagé sur les anciennes carrières de gypse du plateau d'Avron : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — centre-ville, abords de la gare RER A, parc urbain de 31,4 hectares aménagé sur les anciennes carrières de gypse du plateau d'Avron : objectifs business, parcours utilisateurs, audit de la stack et des contenus existants. Devis ferme remis selon la complexité.",
           },
           {
             step: "Conception UX/UI sur mesure",
@@ -168,7 +168,7 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible). Documentation et transfert de compétences pour que vos équipes pilotent l'outil en autonomie depuis le centre-ville, sans verrou ni abonnement imposé par Axion-IA.",
+              "Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible). Documentation et transfert de compétences pour que vos équipes pilotent l'outil en autonomie depuis le centre-ville.",
           },
         ],
         pricing: [
@@ -216,11 +216,11 @@ export const NEUILLY_PLAISANCE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Neuilly-Plaisance — centre-ville, abords de la gare RER A ou plateau d'Avron — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité : à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, le prix annoncé est celui que vous payez.",
+            a: "Oui. Après le cadrage sur place à Neuilly-Plaisance — centre-ville, abords de la gare RER A ou plateau d'Avron — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, le prix annoncé est celui que vous payez.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (remis à partir de 24-48 h selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucune donnée utilisée pour entraîner un modèle externe. Propriété totale, aucun abonnement imposé, aucun lock-in : votre projet reste transférable à tout prestataire local de l'est francilien — Noisy-le-Grand, Le Perreux-sur-Marne, Fontenay-sous-Bois — ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (remis selon la complexité) : pas de régie ni de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site ou une boutique déjà en activité. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases de données et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucune donnée utilisée pour entraîner un modèle externe. Aucun lock-in : Noisy-le-Grand, Le Perreux-sur-Marne, Fontenay-sous-Bois.",
       },
     },
   },

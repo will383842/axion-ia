@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const GRADIGNAN_COPY: VilleCopy = {
   pitchFr:
-    "À Gradignan, dans la métropole bordelaise, Axion-IA accompagne les TPE et PME des services, du commerce, de l'artisanat et de la santé. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Gradignan, dans la métropole bordelaise, Axion-IA accompagne les PME et TPE des services, du commerce, de l'artisanat et de la santé. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   pitchEn:
-    "À Gradignan, dans la métropole bordelaise, Axion-IA accompagne les TPE et PME des services, du commerce, de l'artisanat et de la santé. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
+    "À Gradignan, dans la métropole bordelaise, Axion-IA accompagne les PME et TPE des services, du commerce, de l'artisanat et de la santé. Notre cabinet d'architectes seniors en intelligence artificielle aide les dirigeants à automatiser leur administratif et à structurer leur relation client, sans complexité technique ni jargon inutile.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gradignan pour accompagner les TPE et PME locales. Commune résidentielle du sud de Bordeaux, proche du campus universitaire et bien intégrée à la métropole, Gradignan compte de nombreux commerces, services aux particuliers, professions libérales et artisans. Auprès d'eux, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gradignan pour accompagner les PME et TPE locales. Commune résidentielle du sud de Bordeaux, proche du campus universitaire et bien intégrée à la métropole, Gradignan compte de nombreux commerces, services aux particuliers, professions libérales et artisans. Auprès d'eux, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gradignan pour accompagner les TPE et PME locales. Commune résidentielle du sud de Bordeaux, proche du campus universitaire et bien intégrée à la métropole, Gradignan compte de nombreux commerces, services aux particuliers, professions libérales et artisans. Auprès d'eux, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Gradignan pour accompagner les PME et TPE locales. Commune résidentielle du sud de Bordeaux, proche du campus universitaire et bien intégrée à la métropole, Gradignan compte de nombreux commerces, services aux particuliers, professions libérales et artisans. Auprès d'eux, nous réalisons des audits, déployons des automatisations concrètes et formons les dirigeants. La priorité va aux très petites entreprises et PME ; les ETI restent marginales. Chaque mission part d'un diagnostic terrain.",
   seoHook: "services, commerce & campus",
   ecosystemFr:
     "Gradignan est une commune résidentielle prisée du sud de la métropole bordelaise, marquée par la proximité du campus universitaire de Talence-Pessac-Gradignan, qui irrigue le territoire d'une population étudiante et de chercheurs. Son économie repose largement sur les services aux particuliers et aux entreprises, le commerce de proximité, l'artisanat du bâtiment, la restauration et les professions libérales et de santé. Ce tissu dense de TPE et de petites PME, ancré dans le quotidien d'une population active et qualifiée, dispose rarement de ressources numériques internes : Axion-IA leur apporte une expertise IA pragmatique pour gagner du temps et fidéliser leur clientèle.",
@@ -38,12 +38,12 @@ export const GRADIGNAN_COPY: VilleCopy = {
       en: "Nos interventions à Gradignan automatisent les tâches répétitives des services et commerces locaux : prise de rendez-vous, relances clients, devis et traitement administratif, sans bouleverser vos outils existants.",
     },
     implementation: {
-      fr: "L'implémentation à Gradignan déploie des solutions IA durables pour les TPE et PME de services, de santé et de commerce, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
-      en: "L'implémentation à Gradignan déploie des solutions IA durables pour les TPE et PME de services, de santé et de commerce, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      fr: "L'implémentation à Gradignan déploie des solutions IA durables pour les PME et TPE de services, de santé et de commerce, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
+      en: "L'implémentation à Gradignan déploie des solutions IA durables pour les PME et TPE de services, de santé et de commerce, avec une attention particulière à la simplicité d'usage et à la conformité RGPD des données clients.",
     },
     unAUn: {
-      fr: "Nos sessions un-à-un à Gradignan forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus des services, des professions libérales ou du commerce local.",
-      en: "Nos sessions un-à-un à Gradignan forment les dirigeants de TPE et PME à utiliser l'IA au quotidien, avec des cas concrets issus des services, des professions libérales ou du commerce local.",
+      fr: "Nos sessions un-à-un à Gradignan forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus des services, des professions libérales ou du commerce local.",
+      en: "Nos sessions un-à-un à Gradignan forment les dirigeants de PME et TPE à utiliser l'IA au quotidien, avec des cas concrets issus des services, des professions libérales ou du commerce local.",
     },
     sitesWeb: {
       fr: "Pour les entreprises de Gradignan, nous concevons des sites web et plateformes augmentés par l'IA : prise de rendez-vous en ligne, devis automatisés et assistants qui qualifient et orientent les demandes des clients locaux.",
@@ -84,7 +84,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Formation à la prise en main pour que vous éditiez vos contenus et vos rendez-vous sans dépendre de nous. Documentation remise, aucun verrou éditeur : le site reste repris par tout prestataire de la métropole bordelaise.",
+              "Formation à la prise en main pour que vous éditiez vos contenus et vos rendez-vous sans dépendre de nous. Documentation remise, aucun verrou éditeur.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24 à 48 h selon la complexité, périmètre fixé avant le développement. UX/UI, responsive mobile et e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) ou code sur mesure pour un SaaS, avec intégration IA utile (prise de rendez-vous, devis, qualification, recherche sémantique). Hébergement en Union européenne, conformité RGPD intégrée dès la conception. Aucun verrou éditeur : le site et ses données restent repris par tout prestataire de la métropole bordelaise ou par vos équipes. Première rencontre toujours sur place à Gradignan, du commerce de Laurenzane à la Canopée.",
+          "Devis selon la complexité, périmètre fixé avant le développement. UX/UI, responsive mobile et e-commerce multi-CMS (WooCommerce, Shopify, Prestashop) ou code sur mesure pour un SaaS, avec intégration IA utile (prise de rendez-vous, devis, qualification, recherche sémantique). Hébergement en Union européenne, conformité RGPD intégrée dès la conception. Première rencontre toujours sur place à Gradignan, du commerce de Laurenzane à la Canopée.",
       },
       en: {
         hero: "In Gradignan, the local economy rests on a web of very small businesses spread across eight activity zones, on neighbourhood retail polarised by the Laurenzane shopping centre, and on a support ecosystem clustered at the Château de l'Ermitage (La Canopée coworking, the Gradignan Premières incubator, the Club des Entreprises). Axion-IA builds AI-augmented websites and SaaS platforms for these structures: retailers, healthcare and liberal professions, building-trade craftspeople and project leaders from the Talence-Pessac-Gradignan campus, who need a site that books appointments, qualifies enquiries and frees up time — not an over-engineered machine.",
@@ -222,7 +222,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24 to 48 hours depending on complexity, scope fixed before development. UX/UI, mobile responsive and multi-CMS e-commerce (WooCommerce, Shopify, Prestashop) or custom code for a SaaS, with useful AI integration (booking, quotes, qualification, semantic search). EU hosting, GDPR compliance built in by design. No vendor lock-in: the site and its data can be taken over by any provider in the Bordeaux metro area or by your own teams. First meeting always on site in Gradignan, from a Laurenzane shop to La Canopée.",
+          "Quote based on complexity, scope fixed before development. UX/UI, mobile responsive and multi-CMS e-commerce (WooCommerce, Shopify, Prestashop) or custom code for a SaaS, with useful AI integration (booking, quotes, qualification, semantic search). EU hosting, GDPR compliance built in by design. No vendor lock-in: the site and its data can be taken over by any provider in the Bordeaux metro area or by your own teams. First meeting always on site in Gradignan, from a Laurenzane shop to La Canopée.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const GRADIGNAN_COPY: VilleCopy = {
     },
     {
       q: "Quels types d'entreprises accompagnez-vous à Gradignan ?",
-      a: "Nous accompagnons en priorité les TPE et PME : commerces de proximité, professions libérales et de santé, artisans, restauration et sociétés de services. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
+      a: "Nous accompagnons en priorité les PME et TPE : commerces de proximité, professions libérales et de santé, artisans, restauration et sociétés de services. Les ETI restent un cas marginal. Notre approche est calibrée pour des structures aux ressources limitées.",
     },
     {
       q: "Par quoi commence une mission IA à Gradignan ?",

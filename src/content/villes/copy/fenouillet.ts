@@ -42,8 +42,8 @@ export const FENOUILLET_COPY: VilleCopy = {
       en: "Implémentation IA à Fenouillet : automatisation gestion stocks commerce, classification documents, agents conversationnels clients, reporting pour PME du nord Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fenouillet : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Fenouillet : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Fenouillet : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Fenouillet : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [

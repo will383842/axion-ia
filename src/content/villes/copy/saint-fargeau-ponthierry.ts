@@ -9,9 +9,9 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
   pitchEn:
     "Saint-Fargeau-Ponthierry (77), commune résidentielle de Seine-et-Marne en bords de Seine au sud de Melun, abrite un tissu économique de TPE artisanales, PME de services, commerces de proximité, professions libérales et prestataires BtoB. Proximité directe de Melun et du bassin d'emploi sud francilien. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons PME et TPE : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons TPE et PME : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Fargeau-Ponthierry (77). Nous accompagnons PME et TPE : artisans, commerçants, PME de services aux entreprises, professions libérales et indépendants du bassin sud Melun. Audit sur place sur mesure.",
   seoHook: "artisanat second & services aux",
   ecosystemFr:
     "Saint-Fargeau-Ponthierry est une commune résidentielle du sud de Melun, en bords de Seine. Tissu économique de TPE artisanales BTP, PME de services aux entreprises, commerces de centre-bourg, professions libérales de santé et prestataires BtoB. Accès direct à Melun préfecture et au bassin d'emploi sud francilien.",
@@ -38,12 +38,12 @@ export const SAINT_FARGEAU_PONTHIERRY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Fargeau-Ponthierry : formats adaptés atelier artisan, bureau PME, commerce ou cabinet libéral. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Fargeau-Ponthierry : automatisation gestion commerciale, CRM, classification documentaire, outils IA métier. Adapté TPE/PME bassin Melun sud francilien.",
-      en: "Implémentation IA à Saint-Fargeau-Ponthierry : automatisation gestion commerciale, CRM, classification documentaire, outils IA métier. Adapté TPE/PME bassin Melun sud francilien.",
+      fr: "Implémentation IA à Saint-Fargeau-Ponthierry : automatisation gestion commerciale, CRM, classification documentaire, outils IA métier. Adapté PME/TPE bassin Melun sud francilien.",
+      en: "Implémentation IA à Saint-Fargeau-Ponthierry : automatisation gestion commerciale, CRM, classification documentaire, outils IA métier. Adapté PME/TPE bassin Melun sud francilien.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Fargeau-Ponthierry : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants et professions libérales du sud Melun.",
-      en: "Coaching 1-to-1 à Saint-Fargeau-Ponthierry : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants et professions libérales du sud Melun.",
+      fr: "Coaching 1-to-1 à Saint-Fargeau-Ponthierry : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants et professions libérales du sud Melun.",
+      en: "Coaching 1-to-1 à Saint-Fargeau-Ponthierry : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants et professions libérales du sud Melun.",
     },
   },
   faqGeolocalisee: [

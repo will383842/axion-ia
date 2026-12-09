@@ -42,8 +42,8 @@ export const HAUTE_GOULAINE_COPY: VilleCopy = {
       en: "Implémentation IA à Haute-Goulaine : automatisation gestion vignoble, agents conversationnels œnotourisme, optimisation workflow tertiaire, extraction données commerciales. Est nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Haute-Goulaine : sessions dans votre domaine, bureau, commerce ou en visio. Dirigeants TPE/PME de l'est nantais souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Haute-Goulaine : sessions dans votre domaine, bureau, commerce ou en visio. Dirigeants TPE/PME de l'est nantais souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Haute-Goulaine : sessions dans votre domaine, bureau, commerce ou en visio. Dirigeants PME/TPE de l'est nantais souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Haute-Goulaine : sessions dans votre domaine, bureau, commerce ou en visio. Dirigeants PME/TPE de l'est nantais souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const HAUTE_GOULAINE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Haute-Goulaine  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux TPE et PME de l'est nantais.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 heures, diagnostic complet avec ROI chiffré). Tarifs publics et transparents adaptés aux PME et TPE de l'est nantais.",
     },
     {
       q: "Intervenez-vous dans les domaines viticoles sur site ?",

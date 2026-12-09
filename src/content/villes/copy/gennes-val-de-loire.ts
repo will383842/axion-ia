@@ -30,8 +30,8 @@ export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Gennes-Val-de-Loire : diagnostic adapté aux acteurs touristiques, domaines viticoles et TPE/PME du Val de Loire. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Gennes-Val-de-Loire : diagnostic adapté aux acteurs touristiques, domaines viticoles et TPE/PME du Val de Loire. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Gennes-Val-de-Loire : diagnostic adapté aux acteurs touristiques, domaines viticoles et PME/TPE du Val de Loire. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Gennes-Val-de-Loire : diagnostic adapté aux acteurs touristiques, domaines viticoles et PME/TPE du Val de Loire. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Gennes-Val-de-Loire : formations pour équipes tourisme, viticulture et commerces. Ateliers pratiques adaptés au contexte Loire UNESCO.",
@@ -49,7 +49,7 @@ export const GENNES_VAL_DE_LOIRE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Gennes-Val-de-Loire ?",
-      a: "Oui, Axion-IA intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Gennes-Val-de-Loire et sur tout le Val de Loire angevin (Doué-en-Anjou, Brissac Loire Aubance, Saumur). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Gennes-Val-de-Loire  : quel budget prévoir ?",

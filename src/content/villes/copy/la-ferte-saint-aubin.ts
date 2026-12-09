@@ -38,12 +38,12 @@ export const LA_FERTE_SAINT_AUBIN_COPY: VilleCopy = {
       en: "Interventions IA sur site à La Ferté-Saint-Aubin : formats adaptés au commerce, à la PME forestière, à l'hébergement touristique ou au cabinet libéral. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à La Ferté-Saint-Aubin : agents conversationnels tourisme, automatisation réservations hébergement, gestion stocks forestiers, CRM augmentés. Adapté aux TPE/PME et acteurs tourisme nature Sologne.",
-      en: "Implémentation IA à La Ferté-Saint-Aubin : agents conversationnels tourisme, automatisation réservations hébergement, gestion stocks forestiers, CRM augmentés. Adapté aux TPE/PME et acteurs tourisme nature Sologne.",
+      fr: "Implémentation IA à La Ferté-Saint-Aubin : agents conversationnels tourisme, automatisation réservations hébergement, gestion stocks forestiers, CRM augmentés. Adapté aux PME/TPE et acteurs tourisme nature Sologne.",
+      en: "Implémentation IA à La Ferté-Saint-Aubin : agents conversationnels tourisme, automatisation réservations hébergement, gestion stocks forestiers, CRM augmentés. Adapté aux PME/TPE et acteurs tourisme nature Sologne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Ferté-Saint-Aubin : sessions dans votre commerce, exploitation forestière, gîte ou cabinet. Artisans, commerçants, hébergeurs et gérants TPE/PME fertésiennes souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à La Ferté-Saint-Aubin : sessions dans votre commerce, exploitation forestière, gîte ou cabinet. Artisans, commerçants, hébergeurs et gérants TPE/PME fertésiennes souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à La Ferté-Saint-Aubin : sessions dans votre commerce, exploitation forestière, gîte ou cabinet. Artisans, commerçants, hébergeurs et gérants PME/TPE fertésiennes souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à La Ferté-Saint-Aubin : sessions dans votre commerce, exploitation forestière, gîte ou cabinet. Artisans, commerçants, hébergeurs et gérants PME/TPE fertésiennes souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

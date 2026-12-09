@@ -42,8 +42,8 @@ export const CASTELGINEST_COPY: VilleCopy = {
       en: "Implémentation IA à Castelginest : automatisation suivi colis, gestion planning, classification documents, agents conversationnels clients pour PME du nord Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Castelginest : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Castelginest : sessions dirigeants TPE et PME du nord toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Castelginest : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Castelginest : sessions dirigeants PME et TPE du nord toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [

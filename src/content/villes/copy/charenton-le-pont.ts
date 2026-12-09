@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const CHARENTON_LE_PONT_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Charenton-le-Pont, commune de 28 830 habitants du Val-de-Marne située à la porte sud-est de Paris. Membre de l'établissement public territorial Paris-Est-Marne et Bois, Charenton-le-Pont accueille le siège historique des vins Nicolas, un technicentre SNCF dédié à la maintenance des TGV et le centre commercial Bercy 2. Nous intervenons sur site auprès des commerces, sociétés de services et PME du tissu local pour automatiser leurs processus métier avec du code custom adapté à leurs outils existants.",
+    "Axion-IA accompagne les PME et TPE de Charenton-le-Pont, commune de 28 830 habitants du Val-de-Marne située à la porte sud-est de Paris. Membre de l'établissement public territorial Paris-Est-Marne et Bois, Charenton-le-Pont accueille le siège historique des vins Nicolas, un technicentre SNCF dédié à la maintenance des TGV et le centre commercial Bercy 2. Nous intervenons sur site auprès des commerces, sociétés de services et PME du tissu local pour automatiser leurs processus métier avec du code custom adapté à leurs outils existants.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Charenton-le-Pont, commune de 28 830 habitants du Val-de-Marne située à la porte sud-est de Paris. Membre de l'établissement public territorial Paris-Est-Marne et Bois, Charenton-le-Pont accueille le siège historique des vins Nicolas, un technicentre SNCF dédié à la maintenance des TGV et le centre commercial Bercy 2. Nous intervenons sur site auprès des commerces, sociétés de services et PME du tissu local pour automatiser leurs processus métier avec du code custom adapté à leurs outils existants.",
+    "Axion-IA accompagne les PME et TPE de Charenton-le-Pont, commune de 28 830 habitants du Val-de-Marne située à la porte sud-est de Paris. Membre de l'établissement public territorial Paris-Est-Marne et Bois, Charenton-le-Pont accueille le siège historique des vins Nicolas, un technicentre SNCF dédié à la maintenance des TGV et le centre commercial Bercy 2. Nous intervenons sur site auprès des commerces, sociétés de services et PME du tissu local pour automatiser leurs processus métier avec du code custom adapté à leurs outils existants.",
   directAnswerFr:
-    "Axion-IA est un cabinet IA qui se déplace à Charenton-le-Pont (Val-de-Marne, 28 830 habitants) pour auditer, intervenir et implémenter des solutions sur mesure chez les TPE et PME locales. Limitrophe de Paris, Saint-Maurice, Maisons-Alfort, Ivry-sur-Seine et Alfortville, la commune est desservie par la ligne 8 du métro (Liberté, Charenton-Écoles) et l'autoroute A4. Nous y servons en priorité les TPE et PME du commerce, des services, du négoce de vins et spiritueux, et de la logistique, avec un audit sur place dès {{price:audit-flash|flat}} et des interventions code custom dès {{price:intervention-4h|flat}}.",
+    "Axion-IA est un cabinet IA qui se déplace à Charenton-le-Pont (Val-de-Marne, 28 830 habitants) pour auditer, intervenir et implémenter des solutions sur mesure chez les PME et TPE locales. Limitrophe de Paris, Saint-Maurice, Maisons-Alfort, Ivry-sur-Seine et Alfortville, la commune est desservie par la ligne 8 du métro (Liberté, Charenton-Écoles) et l'autoroute A4. Nous y servons en priorité les PME et TPE du commerce, des services, du négoce de vins et spiritueux, et de la logistique, avec un audit sur place dès {{price:audit-flash|flat}} et des interventions code custom dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
-    "Axion-IA est un cabinet IA qui se déplace à Charenton-le-Pont (Val-de-Marne, 28 830 habitants) pour auditer, intervenir et implémenter des solutions sur mesure chez les TPE et PME locales. Limitrophe de Paris, Saint-Maurice, Maisons-Alfort, Ivry-sur-Seine et Alfortville, la commune est desservie par la ligne 8 du métro (Liberté, Charenton-Écoles) et l'autoroute A4. Nous y servons en priorité les TPE et PME du commerce, des services, du négoce de vins et spiritueux, et de la logistique, avec un audit sur place dès {{price:audit-flash|flat}} et des interventions code custom dès {{price:intervention-4h|flat}}.",
+    "Axion-IA est un cabinet IA qui se déplace à Charenton-le-Pont (Val-de-Marne, 28 830 habitants) pour auditer, intervenir et implémenter des solutions sur mesure chez les PME et TPE locales. Limitrophe de Paris, Saint-Maurice, Maisons-Alfort, Ivry-sur-Seine et Alfortville, la commune est desservie par la ligne 8 du métro (Liberté, Charenton-Écoles) et l'autoroute A4. Nous y servons en priorité les PME et TPE du commerce, des services, du négoce de vins et spiritueux, et de la logistique, avec un audit sur place dès {{price:audit-flash|flat}} et des interventions code custom dès {{price:intervention-4h|flat}}.",
   seoHook: "TPE & PME · code custom · commerce, services, négoce",
   ecosystemFr:
-    "Charenton-le-Pont fait partie de la Métropole du Grand Paris via l'établissement public territorial Paris-Est-Marne et Bois. Le tissu local mêle le siège des vins Nicolas (négoce installé depuis 1920), un technicentre SNCF de maintenance TGV, le centre commercial Bercy 2 et de nombreuses TPE/PME de commerce, services et logistique. La commune profite de la ligne 8 du métro, du tramway T3a tout proche et de l'autoroute A4 pour rayonner sur l'est parisien.",
+    "Charenton-le-Pont fait partie de la Métropole du Grand Paris via l'établissement public territorial Paris-Est-Marne et Bois. Le tissu local mêle le siège des vins Nicolas (négoce installé depuis 1920), un technicentre SNCF de maintenance TGV, le centre commercial Bercy 2 et de nombreuses PME/TPE de commerce, services et logistique. La commune profite de la ligne 8 du métro, du tramway T3a tout proche et de l'autoroute A4 pour rayonner sur l'est parisien.",
   ecosystemEn:
-    "Charenton-le-Pont fait partie de la Métropole du Grand Paris via l'établissement public territorial Paris-Est-Marne et Bois. Le tissu local mêle le siège des vins Nicolas (négoce installé depuis 1920), un technicentre SNCF de maintenance TGV, le centre commercial Bercy 2 et de nombreuses TPE/PME de commerce, services et logistique. La commune profite de la ligne 8 du métro, du tramway T3a tout proche et de l'autoroute A4 pour rayonner sur l'est parisien.",
+    "Charenton-le-Pont fait partie de la Métropole du Grand Paris via l'établissement public territorial Paris-Est-Marne et Bois. Le tissu local mêle le siège des vins Nicolas (négoce installé depuis 1920), un technicentre SNCF de maintenance TGV, le centre commercial Bercy 2 et de nombreuses PME/TPE de commerce, services et logistique. La commune profite de la ligne 8 du métro, du tramway T3a tout proche et de l'autoroute A4 pour rayonner sur l'est parisien.",
   distancesFr:
     "Charenton-le-Pont est limitrophe de Paris (porte de Bercy), à environ 5 km de la gare de Lyon, 8 km de la gare Montparnasse et 14 km de l'aéroport de Paris-Orly. L'accès se fait via la ligne 8 du métro ou la sortie 2/3 de l'A4.",
   distancesEn:
@@ -32,26 +32,26 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place chez les TPE et PME de Charenton-le-Pont (commerces de Bercy 2, négoce, services) dès {{price:audit-flash|flat}} pour cartographier vos process et identifier les automatisations rentables.",
-      en: "Audit sur place chez les TPE et PME de Charenton-le-Pont (commerces de Bercy 2, négoce, services) dès {{price:audit-flash|flat}} pour cartographier vos process et identifier les automatisations rentables.",
+      fr: "Audit sur place chez les PME et TPE de Charenton-le-Pont (commerces de Bercy 2, négoce, services) dès {{price:audit-flash|flat}} pour cartographier vos process et identifier les automatisations rentables.",
+      en: "Audit sur place chez les PME et TPE de Charenton-le-Pont (commerces de Bercy 2, négoce, services) dès {{price:audit-flash|flat}} pour cartographier vos process et identifier les automatisations rentables.",
     },
     interventions: {
-      fr: "Intervention sur site à Charenton-le-Pont dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, relances, factures et reportings des TPE/PME locales.",
-      en: "Intervention sur site à Charenton-le-Pont dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, relances, factures et reportings des TPE/PME locales.",
+      fr: "Intervention sur site à Charenton-le-Pont dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, relances, factures et reportings des PME/TPE locales.",
+      en: "Intervention sur site à Charenton-le-Pont dès {{price:intervention-4h|flat}} : développement code custom pour automatiser devis, relances, factures et reportings des PME/TPE locales.",
     },
     implementation: {
       fr: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours au no-code.",
       en: "Implémentation IA chez les PME de Charenton-le-Pont : connecteurs sur mesure entre vos ERP, CRM et outils métiers, sans recours au no-code.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants de TPE et PME de Charenton-le-Pont : sessions de cadrage IA en face-à-face dans vos bureaux.",
-      en: "Accompagnement un-à-un des dirigeants de TPE et PME de Charenton-le-Pont : sessions de cadrage IA en face-à-face dans vos bureaux.",
+      fr: "Accompagnement un-à-un des dirigeants de PME et TPE de Charenton-le-Pont : sessions de cadrage IA en face-à-face dans vos bureaux.",
+      en: "Accompagnement un-à-un des dirigeants de PME et TPE de Charenton-le-Pont : sessions de cadrage IA en face-à-face dans vos bureaux.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Charenton-le-Pont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons au plus près du tissu local — siège mondial d'EssilorLuxottica rue de Paris, siège de La Martiniquaise (Label 5, Poliakov) rue de l'Entrepôt, pôle bancaire Natixis/BPCE de l'avenue de la Liberté, parc d'affaires Coupole Liberté et commerces de Bercy 2. Devis à partir de 24-48 h selon la complexité du projet, hébergement UE/RGPD, code et données à vous. Kick-off en présentiel à Charenton-le-Pont, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Charenton-le-Pont des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure, chatbot RAG ancré sur vos contenus, recherche sémantique, agents et automatisations. Nous travaillons au plus près du tissu local — siège mondial d'EssilorLuxottica rue de Paris, siège de La Martiniquaise (Label 5, Poliakov) rue de l'Entrepôt, pôle bancaire Natixis/BPCE de l'avenue de la Liberté, parc d'affaires Coupole Liberté et commerces de Bercy 2. Devis selon la complexité du projet, hébergement UE/RGPD. Kick-off en présentiel à Charenton-le-Pont, itérations à distance.",
         whyHere: [
           "Tissu B2B haut de gamme à deux pas de Paris-Bercy : siège mondial d'EssilorLuxottica (147 rue de Paris), filiales et fournisseurs de l'optique, prestataires et sous-traitants gravitant autour du leader de la lunetterie.",
           "Négoce et industrie des vins & spiritueux avec le siège de La Martiniquaise (marques Label 5, Poliakov) rue de l'Entrepôt : nous concevons portails B2B, configurateurs de gammes, catalogues e-commerce multi-CMS et plateformes data pour ce secteur.",
@@ -62,7 +62,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           {
             step: "Cadrage à Charenton-le-Pont",
             detail:
-              "Atelier sur site (vos bureaux du quartier Liberté, de la rue de Paris ou de la Coupole) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (vos bureaux du quartier Liberté, de la rue de Paris ou de la Coupole) : objectifs, parcours utilisateurs, audit de la stack et des contenus. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -82,7 +82,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Aucun abonnement imposé : la stack est à vous, transférable à tout prestataire francilien ou reprise en interne.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). La stack est à vous.",
           },
         ],
         pricing: [
@@ -134,10 +134,10 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible) : propriété totale, aucun abonnement imposé, transférable à tout prestataire d'Île-de-France ou repris en interne par vos équipes de Charenton-le-Pont.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE/RGPD possible).",
       },
       en: {
-        hero: "In Charenton-le-Pont, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work close to the local fabric — EssilorLuxottica's world headquarters on rue de Paris, La Martiniquaise's head office (Label 5, Poliakov) on rue de l'Entrepôt, the Natixis/BPCE banking hub on avenue de la Liberté, the Coupole Liberté business park and the Bercy 2 retail centre. Quote from 24-48 h depending on project complexity, EU/GDPR hosting, code and data yours. On-site Charenton-le-Pont kick-off, remote iterations.",
+        hero: "In Charenton-le-Pont, Axion-IA designs and augments websites, applications and SaaS platforms with built-in AI: bespoke UX/UI, RAG chatbot grounded in your content, semantic search, agents and automations. We work close to the local fabric — EssilorLuxottica's world headquarters on rue de Paris, La Martiniquaise's head office (Label 5, Poliakov) on rue de l'Entrepôt, the Natixis/BPCE banking hub on avenue de la Liberté, the Coupole Liberté business park and the Bercy 2 retail centre. Quote depending on project complexity, EU/GDPR hosting. On-site Charenton-le-Pont kick-off, remote iterations.",
         whyHere: [
           "High-end B2B fabric next to Paris-Bercy: EssilorLuxottica's world headquarters (147 rue de Paris), optical subsidiaries and suppliers, plus the service providers and subcontractors orbiting the eyewear leader.",
           "Wines & spirits trade and industry with La Martiniquaise's head office (Label 5, Poliakov brands) on rue de l'Entrepôt: we build B2B portals, range configurators, multi-CMS e-commerce catalogues and data platforms for this sector.",
@@ -148,7 +148,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           {
             step: "Scoping in Charenton-le-Pont",
             detail:
-              "On-site workshop (your offices in the Liberté district, rue de Paris or the Coupole): goals, user journeys, audit of the existing stack and content. Firm quote from 24-48 h depending on complexity.",
+              "On-site workshop (your offices in the Liberté district, rue de Paris or the Coupole): goals, user journeys, audit of the existing stack and content. Firm quote depending on complexity.",
           },
           {
             step: "UX/UI design",
@@ -220,7 +220,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Firm fixed-price quote (from 24-48 h depending on complexity): no hidden hourly drift. Downtime-free go-live when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting possible): full ownership, no imposed subscription, transferable to any Île-de-France provider or taken in-house by your Charenton-le-Pont teams.",
+          "Firm fixed-price quote (depending on complexity): no hidden hourly drift. Downtime-free go-live when augmenting an existing site. Web Vitals and accessibility checked at delivery. Source code, databases and models delivered into your infrastructure (EU/GDPR hosting possible): full ownership, no imposed subscription, transferable to any Île-de-France provider or taken in-house by your Charenton-le-Pont teams.",
       },
     },
   },
@@ -232,7 +232,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour intervenir à Charenton-le-Pont ?",
-      a: "Nous nous engageons à intervenir sur site à Charenton-le-Pont sous 5 jours ouvrés après validation de votre demande.",
+      a: "Nous nous engageons à intervenir sur site à Charenton-le-Pont dans un délai précisé au devis de votre demande.",
     },
     {
       q: "Intervenez-vous aussi dans les communes proches de Charenton-le-Pont ?",
@@ -244,7 +244,7 @@ export const CHARENTON_LE_PONT_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux accompagnez-vous le plus à Charenton-le-Pont ?",
-      a: "Principalement les TPE et PME du commerce de détail, du négoce de vins et spiritueux (héritage Nicolas), des services aux entreprises et de la logistique urbaine présentes autour de Bercy 2 et de la porte de Charenton.",
+      a: "Principalement les PME et TPE du commerce de détail, du négoce de vins et spiritueux (héritage Nicolas), des services aux entreprises et de la logistique urbaine présentes autour de Bercy 2 et de la porte de Charenton.",
     },
     {
       q: "Faites-vous du no-code pour les entreprises de Charenton-le-Pont ?",

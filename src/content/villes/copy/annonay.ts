@@ -42,8 +42,8 @@ export const ANNONAY_COPY: VilleCopy = {
       en: "Implémentation IA à Annonay : prédiction maintenance industrielle, classification photos cultures montagne, agents conversationnels visiteurs Montgolfier multilingue, automatisation workflow.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Annonay : sessions dans votre atelier, exploitation, site ou en visio. Industriels, agriculteurs, acteurs tourisme, artisans, gérants TPE/PME annonéens.",
-      en: "Coaching 1-to-1 à Annonay : sessions dans votre atelier, exploitation, site ou en visio. Industriels, agriculteurs, acteurs tourisme, artisans, gérants TPE/PME annonéens.",
+      fr: "Coaching 1-to-1 à Annonay : sessions dans votre atelier, exploitation, site ou en visio. Industriels, agriculteurs, acteurs tourisme, artisans, gérants PME/TPE annonéens.",
+      en: "Coaching 1-to-1 à Annonay : sessions dans votre atelier, exploitation, site ou en visio. Industriels, agriculteurs, acteurs tourisme, artisans, gérants PME/TPE annonéens.",
     },
   },
   faqGeolocalisee: [

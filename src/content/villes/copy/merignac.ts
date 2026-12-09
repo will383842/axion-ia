@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const MERIGNAC_COPY: VilleCopy = {
   pitchFr:
-    "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses TPE et PME : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
+    "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses PME et TPE : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
   pitchEn:
-    "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses TPE et PME : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
+    "Mérignac, en Gironde, est la deuxième ville de la métropole bordelaise et le poumon aéronautique du Sud-Ouest. On y trouve l'aéroport de Bordeaux-Mérignac, Dassault Aviation qui y assemble le Rafale, ainsi que Thales et toute une filière aéronautique-défense. Autour gravitent de nombreuses PME et TPE : sous-traitants industriels, ESN, commerces de la zone commerciale Mérignac-Soleil et services. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité ces dirigeants pour automatiser leurs processus avec un ROI mesurable.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mérignac (33, Gironde). Nous accompagnons en priorité les TPE puis les PME de la filière aéronautique-défense de la métropole bordelaise : sous-traitants de Dassault Aviation et Thales, ESN, commerces de Mérignac-Soleil et services. Audit des processus, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
@@ -34,16 +34,16 @@ export const MERIGNAC_COPY: VilleCopy = {
       en: "Audit IA à Mérignac : diagnostic des processus pour sous-traitants aéronautique-défense, ESN et PME de services de la métropole bordelaise. Nous chiffrons les automatisations à fort ROI.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Mérignac : automatisation des devis, relances et flux documentaires pour les TPE et PME industrielles et de services, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Mérignac : automatisation des devis, relances et flux documentaires pour les TPE et PME industrielles et de services, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Mérignac : automatisation des devis, relances et flux documentaires pour les PME et TPE industrielles et de services, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Mérignac : automatisation des devis, relances et flux documentaires pour les PME et TPE industrielles et de services, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Mérignac : agents conversationnels, classification de documents techniques et automatisation des flux entre ERP et donneurs d'ordres de la filière aéronautique.",
       en: "Implémentation IA à Mérignac : agents conversationnels, classification de documents techniques et automatisation des flux entre ERP et donneurs d'ordres de la filière aéronautique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mérignac : sessions dans vos locaux du parc du Phare ou en visio pour les dirigeants de TPE et PME de la métropole bordelaise.",
-      en: "Coaching 1-to-1 à Mérignac : sessions dans vos locaux du parc du Phare ou en visio pour les dirigeants de TPE et PME de la métropole bordelaise.",
+      fr: "Coaching 1-to-1 à Mérignac : sessions dans vos locaux du parc du Phare ou en visio pour les dirigeants de PME et TPE de la métropole bordelaise.",
+      en: "Coaching 1-to-1 à Mérignac : sessions dans vos locaux du parc du Phare ou en visio pour les dirigeants de PME et TPE de la métropole bordelaise.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Mérignac : plateformes sur mesure avec IA intégrée pour sous-traitants industriels, ESN et commerces souhaitant qualifier leurs leads B2B girondins.",
@@ -136,7 +136,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Code sur mesure et propriété intégrale : vous récupérez sources, données et documentation, exécutables par tout intégrateur de la French Tech Bordeaux ou repris en interne, sans verrou Axion-IA. Hébergement en Union européenne et conformité RGPD par défaut, contraintes de souveraineté et de confidentialité appliquées dès la conception pour les acteurs de la filière défense. Performances web maîtrisées (mobile-first, Web Vitals), UX/UI et accessibilité contrôlées à la recette. Devis à partir de 24 à 48 h selon la complexité, tarifs transparents, sans engagement de maintenance imposé.",
+          "Code sur mesure et propriété intégrale : vous récupérez sources, données et documentation, sans verrou Axion-IA. Hébergement en Union européenne et conformité RGPD par défaut, contraintes de souveraineté et de confidentialité appliquées dès la conception pour les acteurs de la filière défense. Performances web maîtrisées (mobile-first, Web Vitals), UX/UI et accessibilité contrôlées à la recette. Devis selon la complexité, tarifs transparents, sans engagement de maintenance imposé.",
       },
       en: {
         hero: "In Mérignac, the regional capital of aerospace, space and defence, the economy is driven by prime contractors — Dassault Aviation (assembling the Rafale and Falcon jets since 1950), the Thales campus opened in 2016 (Rafale radars), ArianeGroup (Ariane 5 and Ariane 6 launchers), Sabena Technics (aircraft MRO, headquartered on Rue Marcel Issartier) and Roxel (missile propulsion) — together with the cloud of Tier-1/Tier-2 subcontractors around them, plus the retailers and services of the fast-changing Mérignac Soleil district. Axion-IA designs AI-augmented websites and SaaS platforms for these players: supplier portals, technical configurators, RAG chatbots on documentation, client areas — custom code, polished UX/UI and mobile, multi-CMS e-commerce, EU/GDPR hosting, no vendor lock-in.",
@@ -222,7 +222,7 @@ export const MERIGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Custom code and full ownership: you get the source, data and documentation, runnable by any French Tech Bordeaux integrator or in-house, with no Axion-IA lock-in. EU hosting and GDPR compliance by default, sovereignty and confidentiality constraints applied from the design stage for defence-sector players. Controlled web performance (mobile-first, Web Vitals), UX/UI and accessibility checked at acceptance. Quote from 24 to 48 hours depending on complexity, transparent pricing, no mandatory maintenance commitment.",
+          "Custom code and full ownership: you get the source, data and documentation, runnable by any French Tech Bordeaux integrator or in-house, with no Axion-IA lock-in. EU hosting and GDPR compliance by default, sovereignty and confidentiality constraints applied from the design stage for defence-sector players. Controlled web performance (mobile-first, Web Vitals), UX/UI and accessibility checked at acceptance. Quote based on complexity, transparent pricing, no mandatory maintenance commitment.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const MERIGNAC_COPY: VilleCopy = {
       a: "Oui. La filière aéronautique-défense autour de Dassault Aviation et Thales est notre cœur de cible. Nous automatisons devis, relances et flux de documents techniques entre vous et vos donneurs d'ordres, dans le respect de la traçabilité.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de Mérignac en priorité ?",
+      q: "Accompagnez-vous les PME et TPE de Mérignac en priorité ?",
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Mérignac. Nous adaptons les formats aux ateliers, ESN et commerces. Les ETI restent un public marginal de notre activité.",
     },
     {

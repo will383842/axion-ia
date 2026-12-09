@@ -14,9 +14,9 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ris-Orangis (91, Essonne) et dans le sud francilien. Nous accompagnons en priorité les TPE de commerce, BTP et services, puis les PME de logistique et de services aux entreprises implantées le long de la Seine et du RER D. Notre méthode : un audit ciblé des tâches répétitives, des automatisations utiles déployées sur vos outils, et la formation de vos équipes. Les grandes ETI restent une part marginale de notre clientèle.",
   seoHook: "logistique & services bord de Seine",
   ecosystemFr:
-    "Ris-Orangis appartient à la communauté d'agglomération Grand Paris Sud, vaste bassin d'emploi du sud francilien centré sur Évry-Courcouronnes. Située sur les bords de Seine et desservie par le RER D, la ville accueille des zones d'activités tournées vers la logistique, le transport, le BTP, le commerce et les PME de services. Ces TPE et PME, souvent dirigées par des indépendants, gèrent en propre devis, plannings et relances clients. Des automatisations IA bien ciblées leur permettent de gagner un temps précieux sur ces tâches répétitives.",
+    "Ris-Orangis appartient à la communauté d'agglomération Grand Paris Sud, vaste bassin d'emploi du sud francilien centré sur Évry-Courcouronnes. Située sur les bords de Seine et desservie par le RER D, la ville accueille des zones d'activités tournées vers la logistique, le transport, le BTP, le commerce et les PME de services. Ces PME et TPE, souvent dirigées par des indépendants, gèrent en propre devis, plannings et relances clients. Des automatisations IA bien ciblées leur permettent de gagner un temps précieux sur ces tâches répétitives.",
   ecosystemEn:
-    "Ris-Orangis appartient à la communauté d'agglomération Grand Paris Sud, vaste bassin d'emploi du sud francilien centré sur Évry-Courcouronnes. Située sur les bords de Seine et desservie par le RER D, la ville accueille des zones d'activités tournées vers la logistique, le transport, le BTP, le commerce et les PME de services. Ces TPE et PME, souvent dirigées par des indépendants, gèrent en propre devis, plannings et relances clients. Des automatisations IA bien ciblées leur permettent de gagner un temps précieux sur ces tâches répétitives.",
+    "Ris-Orangis appartient à la communauté d'agglomération Grand Paris Sud, vaste bassin d'emploi du sud francilien centré sur Évry-Courcouronnes. Située sur les bords de Seine et desservie par le RER D, la ville accueille des zones d'activités tournées vers la logistique, le transport, le BTP, le commerce et les PME de services. Ces PME et TPE, souvent dirigées par des indépendants, gèrent en propre devis, plannings et relances clients. Des automatisations IA bien ciblées leur permettent de gagner un temps précieux sur ces tâches répétitives.",
   distancesFr:
     "Gare de Ris-Orangis (RER D) en centre-ville, Évry-Courcouronnes à 5 min, Corbeil-Essonnes à 10 min. Paris-Gare de Lyon à 25 km, aéroport de Paris-Orly à 15 km. Accès par la N7 et l'A6. Nous intervenons partout en France, sur place ou à distance.",
   distancesEn:
@@ -57,7 +57,7 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
         whyHere: [
           "Ris-Orangis est d'abord un nœud logistique de la grande couronne sud, le long de la Seine et de l'A6 : les Z.A. de l'Orme Pomponne (L4 Logistics, Bansard International) et des Terres Saint-Lazare concentrent transport, entreposage et négoce — d'où une forte demande de portails de suivi de fret, d'espaces transporteurs et d'EDI augmentés par l'IA.",
           "La présence d'un back-office data d'envergure comme l'établissement PMU (Chemin du Bois de l'Hôtel-Dieu) ancre localement la culture du traitement de flux et de la donnée à grande échelle, terrain naturel pour des plateformes SaaS IA-native et des interfaces analytiques.",
-          "Le tissu TPE/PME dominant (commerce, BTP second œuvre, services aux entreprises — 1er secteur en créations d'entreprises en 2024) a besoin de sites métiers simples mais intelligents : devis automatisés, prise de rendez-vous, suivi client, visibilité locale sur Grand Paris Sud.",
+          "Le tissu PME/TPE dominant (commerce, BTP second œuvre, services aux entreprises — 1er secteur en créations d'entreprises en 2024) a besoin de sites métiers simples mais intelligents : devis automatisés, prise de rendez-vous, suivi client, visibilité locale sur Grand Paris Sud.",
           "Les acteurs culturels et de l'événementiel — au premier rang desquels Le Plan, SMAC labellisée (830 + 150 places, studios, label) près de la gare Orangis-Bois de l'Épine — et les opérations d'aménagement Docks de Ris et Le Plateau appellent des sites billetterie, agenda et portails riverains performants.",
         ],
         methodology: [
@@ -84,7 +84,7 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos collaborateurs à l'administration du site et des agents IA, remise du runbook et des accès. Vous restez propriétaire du code et des données, sans dépendance Axion-IA ni lock-in éditeur.",
+              "Formation de vos collaborateurs à l'administration du site et des agents IA, remise du runbook et des accès. Sans dépendance Axion-IA ni lock-in éditeur.",
           },
         ],
         pricing: [
@@ -132,18 +132,18 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai démarrez-vous un projet à Ris-Orangis ?",
-            a: "Un premier devis est remis à partir de 24 à 48 h selon la complexité, après un échange de cadrage. Le kick-off se fait sur site à Ris-Orangis, puis les itérations se poursuivent à distance avec des points réguliers ; nous intervenons partout en France, sur place ou à distance.",
+            a: "Un premier devis est remis selon la complexité, après un échange de cadrage. Le kick-off se fait sur site à Ris-Orangis, puis les itérations se poursuivent à distance avec des points réguliers ; nous intervenons partout en France, sur place ou à distance.",
           },
         ],
         guarantees:
-          "Code et données vous appartiennent : aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA, sites repris par n'importe quel prestataire francilien ou en interne. Hébergement Union européenne RGPD par défaut, sauvegardes et plan de reprise documentés. UX/UI, version mobile et accessibilité inclus dans chaque projet. Devis à partir de 24 à 48 h selon la complexité ; performances Web Vitals contrôlées avant mise en ligne.",
+          "Aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA, sites repris par n'importe quel prestataire francilien ou en interne. Hébergement Union européenne RGPD par défaut, sauvegardes et plan de reprise documentés. UX/UI, version mobile et accessibilité inclus dans chaque projet. Devis selon la complexité ; performances Web Vitals contrôlées avant mise en ligne.",
       },
       en: {
         hero: "In Ris-Orangis (91), Axion-IA builds AI-augmented websites and SaaS platforms for a very concrete local economy: hauliers and logistics operators in the Orme Pomponne and Terres Saint-Lazare business zones (L4 Logistics, Bansard International, ULS Transports, Lidl), data back-offices such as the PMU site at Bois de l'Hôtel-Dieu, retailers and construction trades across the southern Paris region, and cultural venues around Le Plan. Freight-tracking portals, B2B customer areas, RAG-powered business sites, chatbots and semantic search — custom code, European Union GDPR hosting, zero vendor lock-in. UX/UI, mobile and multi-CMS e-commerce included.",
         whyHere: [
           "Ris-Orangis is first and foremost a logistics hub of the southern Paris outer ring, along the Seine and the A6: the Orme Pomponne (L4 Logistics, Bansard International) and Terres Saint-Lazare zones concentrate transport, warehousing and trade — driving strong demand for freight-tracking portals, haulier areas and AI-augmented EDI.",
           "The presence of a large-scale data back-office such as the PMU establishment (Chemin du Bois de l'Hôtel-Dieu) anchors a local culture of high-volume flow and data processing, a natural ground for AI-native SaaS platforms and analytical interfaces.",
-          "The dominant TPE/PME fabric (retail, construction trades, business services — the top sector for new business registrations in 2024) needs simple but smart business sites: automated quotes, online booking, customer tracking, local visibility across Grand Paris Sud.",
+          "The dominant PME/TPE fabric (retail, construction trades, business services — the top sector for new business registrations in 2024) needs simple but smart business sites: automated quotes, online booking, customer tracking, local visibility across Grand Paris Sud.",
           "Cultural and events players — chief among them Le Plan, a state-labelled SMAC (830 + 150 seats, studios, label) near Orangis-Bois de l'Épine station — and the Docks de Ris and Le Plateau urban projects call for high-performance ticketing, listings and resident-facing portals.",
         ],
         methodology: [
@@ -218,11 +218,11 @@ export const RIS_ORANGIS_COPY: VilleCopy = {
           },
           {
             q: "How quickly can you start a project in Ris-Orangis?",
-            a: "A first quote is provided from 24 to 48 hours depending on complexity, after a framing call. The kick-off happens on site in Ris-Orangis, then iterations continue remotely with regular check-ins. Axion-IA works anywhere in France, on site or remotely.",
+            a: "A first quote is provided based on complexity, after a framing call. The kick-off happens on site in Ris-Orangis, then iterations continue remotely with regular check-ins. Axion-IA works anywhere in France, on site or remotely.",
           },
         ],
         guarantees:
-          "The code and data are yours: no vendor lock-in, no contractual dependency on Axion-IA, sites transferable to any Paris-region provider or in-house. European Union GDPR hosting by default, documented backups and recovery plan. UX/UI, mobile version and accessibility included in every project. Quote from 24 to 48 hours depending on complexity; Web Vitals performance checked before go-live.",
+          "The code and data are yours: no vendor lock-in, no contractual dependency on Axion-IA, sites transferable to any Paris-region provider or in-house. European Union GDPR hosting by default, documented backups and recovery plan. UX/UI, mobile version and accessibility included in every project. Quote based on complexity; Web Vitals performance checked before go-live.",
       },
     },
   },

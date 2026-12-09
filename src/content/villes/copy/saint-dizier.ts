@@ -42,25 +42,25 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Dizier : prédiction maintenance industrielle, contrôle qualité par vision, classification photos production/élevage, automatisation devis/factures BTP, agents conversationnels. Tous secteurs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Dizier : sessions dans votre atelier, exploitation, cabinet ou en visio. Industriels, éleveurs, artisans, commerçants, gérants TPE/PME bragardes souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Saint-Dizier : sessions dans votre atelier, exploitation, cabinet ou en visio. Industriels, éleveurs, artisans, commerçants, gérants TPE/PME bragardes souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Dizier : sessions dans votre atelier, exploitation, cabinet ou en visio. Industriels, éleveurs, artisans, commerçants, gérants PME/TPE bragardes souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Saint-Dizier : sessions dans votre atelier, exploitation, cabinet ou en visio. Industriels, éleveurs, artisans, commerçants, gérants PME/TPE bragardes souhaitant maîtriser l'IA.",
     },
   },
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
         whyHere: [
           "Pôle industriel historique de la Haute-Marne, premier département français pour la fonderie : autour des grands sites comme ArcelorMittal, La Meusienne (laminage, tubes, cintrage) et la Société des Fonderies de Saint-Dizier, on construit des portails B2B, configurateurs techniques et catalogues de pièces, ou on greffe une recherche sémantique sur vos documentations, plans et nomenclatures sans tout refondre.",
           "Activité agricole structurante du département — élevage bovin, grandes cultures céréalières et fromagerie : sites de vente directe, boutiques e-commerce de produits fermiers (WooCommerce, Shopify) et agents conversationnels pour gérer commandes, traçabilité et points de retrait au plus près des exploitations du Perthois et de la vallée de la Marne canalisée.",
-          "Tissu serré de TPE de l'artisanat du BTP et de commerces du centre-ville bragard, du quartier de la gare à la rue Gambetta : vitrines mobile-first, prise de contact et de devis en ligne, fiches Google Business optimisées, le tout livré clé en main sans abonnement imposé, pour des gérants souvent seuls et pressés.",
+          "Tissu serré de TPE de l'artisanat du BTP et de commerces du centre-ville bragard, du quartier de la gare à la rue Gambetta : vitrines mobile-first, prise de contact et de devis en ligne, fiches Google Business optimisées, pour des gérants souvent seuls et pressés.",
           "Bassin labellisé Territoire d'Industrie mais éloigné des grandes métropoles tech (2 h de Paris-Est en TER, 1 h 20 de Reims, A4 vers Metz et Strasbourg) : on cadre sur place puis on itère à distance, avec un hébergement UE strict et conforme RGPD pour les données industrielles sensibles des fondeurs, équipementiers automobile et acteurs comme AGORA Technologies (mobilier urbain, éclairage).",
         ],
         methodology: [
           {
             step: "Cadrage à Saint-Dizier",
             detail:
-              "Atelier sur site — atelier de fonderie en zone industrielle, exploitation agricole du Perthois, commerce de la rue Gambetta ou cabinet du centre-ville : objectifs, parcours utilisateurs, audit de la stack, des contenus et de vos contraintes métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — atelier de fonderie en zone industrielle, exploitation agricole du Perthois, commerce de la rue Gambetta ou cabinet du centre-ville : objectifs, parcours utilisateurs, audit de la stack, des contenus et de vos contraintes métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -80,7 +80,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, avec une passation documentée.",
           },
         ],
         pricing: [
@@ -124,29 +124,29 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les exploitations agricoles et fromageries du secteur ?",
-            a: "Oui. Pour les éleveurs bovins, céréaliers et fromagers du Perthois et de la vallée de la Marne, on crée des sites de vente directe et boutiques e-commerce (commande de paniers, points de retrait à la ferme), des agents conversationnels pour gérer la relation client et des automatisations de traçabilité. Mobile-first, pensé pour un usage au champ ou à l'exploitation, sans abonnement imposé.",
+            a: "Oui. Pour les éleveurs bovins, céréaliers et fromagers du Perthois et de la vallée de la Marne, on crée des sites de vente directe et boutiques e-commerce (commande de paniers, points de retrait à la ferme), des agents conversationnels pour gérer la relation client et des automatisations de traçabilité. Mobile-first, pensé pour un usage au champ ou à l'exploitation.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Dizier — en zone industrielle, à l'exploitation ou au cabinet — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Saint-Dizier — en zone industrielle, à l'exploitation ou au cabinet — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Tout est documenté et transférable — à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente à Saint-Dizier des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une sous-préfecture haut-marnaise labellisée Territoire d'Industrie, où la métallurgie, la fonderie, la mécanique de précision et les équipementiers automobile pèsent plus de 8 000 emplois industriels, aux côtés d'un monde agricole d'élevage bovin et de céréales et d'un tissu dense de TPE du commerce et de l'artisanat bragard. Des grands fondeurs comme ArcelorMittal, La Meusienne ou la Société des Fonderies de Saint-Dizier au commerce de la rue Gambetta, on couvre toute la chaîne. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Saint-Dizier, itérations à distance.",
         whyHere: [
           "Pôle industriel historique de la Haute-Marne, premier département français pour la fonderie : autour des grands sites comme ArcelorMittal, La Meusienne (laminage, tubes, cintrage) et la Société des Fonderies de Saint-Dizier, on construit des portails B2B, configurateurs techniques et catalogues de pièces, ou on greffe une recherche sémantique sur vos documentations, plans et nomenclatures sans tout refondre.",
           "Activité agricole structurante du département — élevage bovin, grandes cultures céréalières et fromagerie : sites de vente directe, boutiques e-commerce de produits fermiers (WooCommerce, Shopify) et agents conversationnels pour gérer commandes, traçabilité et points de retrait au plus près des exploitations du Perthois et de la vallée de la Marne canalisée.",
-          "Tissu serré de TPE de l'artisanat du BTP et de commerces du centre-ville bragard, du quartier de la gare à la rue Gambetta : vitrines mobile-first, prise de contact et de devis en ligne, fiches Google Business optimisées, le tout livré clé en main sans abonnement imposé, pour des gérants souvent seuls et pressés.",
+          "Tissu serré de TPE de l'artisanat du BTP et de commerces du centre-ville bragard, du quartier de la gare à la rue Gambetta : vitrines mobile-first, prise de contact et de devis en ligne, fiches Google Business optimisées, pour des gérants souvent seuls et pressés.",
           "Bassin labellisé Territoire d'Industrie mais éloigné des grandes métropoles tech (2 h de Paris-Est en TER, 1 h 20 de Reims, A4 vers Metz et Strasbourg) : on cadre sur place puis on itère à distance, avec un hébergement UE strict et conforme RGPD pour les données industrielles sensibles des fondeurs, équipementiers automobile et acteurs comme AGORA Technologies (mobilier urbain, éclairage).",
         ],
         methodology: [
           {
             step: "Cadrage à Saint-Dizier",
             detail:
-              "Atelier sur site — atelier de fonderie en zone industrielle, exploitation agricole du Perthois, commerce de la rue Gambetta ou cabinet du centre-ville : objectifs, parcours utilisateurs, audit de la stack, des contenus et de vos contraintes métier. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — atelier de fonderie en zone industrielle, exploitation agricole du Perthois, commerce de la rue Gambetta ou cabinet du centre-ville : objectifs, parcours utilisateurs, audit de la stack, des contenus et de vos contraintes métier. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -166,7 +166,7 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, sans verrou ni abonnement imposé, avec une passation documentée.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible). Vos équipes — ouvriers de fonderie, gérants de TPE, commerciaux, exploitants agricoles — pilotent l'outil en autonomie depuis Saint-Dizier, avec une passation documentée.",
           },
         ],
         pricing: [
@@ -210,15 +210,15 @@ export const SAINT_DIZIER_COPY: VilleCopy = {
           },
           {
             q: "Travaillez-vous avec les exploitations agricoles et fromageries du secteur ?",
-            a: "Oui. Pour les éleveurs bovins, céréaliers et fromagers du Perthois et de la vallée de la Marne, on crée des sites de vente directe et boutiques e-commerce (commande de paniers, points de retrait à la ferme), des agents conversationnels pour gérer la relation client et des automatisations de traçabilité. Mobile-first, pensé pour un usage au champ ou à l'exploitation, sans abonnement imposé.",
+            a: "Oui. Pour les éleveurs bovins, céréaliers et fromagers du Perthois et de la vallée de la Marne, on crée des sites de vente directe et boutiques e-commerce (commande de paniers, points de retrait à la ferme), des agents conversationnels pour gérer la relation client et des automatisations de traçabilité. Mobile-first, pensé pour un usage au champ ou à l'exploitation.",
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Dizier — en zone industrielle, à l'exploitation ou au cabinet — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur site à Saint-Dizier — en zone industrielle, à l'exploitation ou au cabinet — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun verrou propriétaire, aucun abonnement imposé. Tout est documenté et transférable — repris en interne par vos équipes bragardes ou confié à un prestataire local du Grand-Est, à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, y compris en pleine charge de production. Web Vitals et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun verrou propriétaire. Tout est documenté et transférable — à Saint-Dizier, Chaumont ou Reims, sans dépendance à Axion-IA.",
       },
     },
   },

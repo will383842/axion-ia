@@ -38,12 +38,12 @@ export const FONTENAY_LE_COMTE_COPY: VilleCopy = {
       en: "Interventions IA sur site à Fontenay-le-Comte : formats adaptés aux commerces, professions libérales, PME industrielles et acteurs tourisme. Vos collaborateurs gèrent leurs solutions IA configurées sur-mesure.",
     },
     implementation: {
-      fr: "Implémentation IA à Fontenay-le-Comte : automatisation gestion clients commerces, agents conversationnels tourisme marais poitevin, outils prédictifs PME. Adapté TPE/PME sud-Vendée.",
-      en: "Implémentation IA à Fontenay-le-Comte : automatisation gestion clients commerces, agents conversationnels tourisme marais poitevin, outils prédictifs PME. Adapté TPE/PME sud-Vendée.",
+      fr: "Implémentation IA à Fontenay-le-Comte : automatisation gestion clients commerces, agents conversationnels tourisme marais poitevin, outils prédictifs PME. Adapté PME/TPE sud-Vendée.",
+      en: "Implémentation IA à Fontenay-le-Comte : automatisation gestion clients commerces, agents conversationnels tourisme marais poitevin, outils prédictifs PME. Adapté PME/TPE sud-Vendée.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Fontenay-le-Comte : sessions dans vos locaux ou en visio. Dirigeants TPE/PME commerces, artisanat, professions libérales, tourisme sud-Vendée.",
-      en: "Coaching 1-to-1 à Fontenay-le-Comte : sessions dans vos locaux ou en visio. Dirigeants TPE/PME commerces, artisanat, professions libérales, tourisme sud-Vendée.",
+      fr: "Coaching 1-to-1 à Fontenay-le-Comte : sessions dans vos locaux ou en visio. Dirigeants PME/TPE commerces, artisanat, professions libérales, tourisme sud-Vendée.",
+      en: "Coaching 1-to-1 à Fontenay-le-Comte : sessions dans vos locaux ou en visio. Dirigeants PME/TPE commerces, artisanat, professions libérales, tourisme sud-Vendée.",
     },
   },
   faqGeolocalisee: [

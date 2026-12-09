@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LES_ANGLES_COPY: VilleCopy = {
   pitchFr:
-    "Les Angles (30), commune résidentielle du Gard face à Avignon, intégrée au Grand Avignon. Tissu TPE/PME services aux entreprises, professions libérales, commerces zone commerciale, artisanat et restauration. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Avignon rive droite.",
+    "Les Angles (30), commune résidentielle du Gard face à Avignon, intégrée au Grand Avignon. Tissu PME/TPE services aux entreprises, professions libérales, commerces zone commerciale, artisanat et restauration. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Avignon rive droite.",
   pitchEn:
-    "Les Angles (30), commune résidentielle du Gard face à Avignon, intégrée au Grand Avignon. Tissu TPE/PME services aux entreprises, professions libérales, commerces zone commerciale, artisanat et restauration. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Avignon rive droite.",
+    "Les Angles (30), commune résidentielle du Gard face à Avignon, intégrée au Grand Avignon. Tissu PME/TPE services aux entreprises, professions libérales, commerces zone commerciale, artisanat et restauration. Axion-IA y conduit ses missions auprès des entreprises locales du Grand Avignon rive droite.",
   directAnswerFr:
     "Axion-IA est un cabinet de conseil en intelligence artificielle qui intervient aux Angles (30). Nous accompagnons les TPE, PME et ETI locales : professions libérales, entreprises de services, commerçants zone commerciale, artisans et restaurateurs du Grand Avignon. Audit sur place sur mesure.",
   directAnswerEn:
@@ -30,8 +30,8 @@ export const LES_ANGLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Angles : diagnostic adapté aux TPE/PME de services, professions libérales, commerçants et restaurateurs du Grand Avignon. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA aux Angles : diagnostic adapté aux TPE/PME de services, professions libérales, commerçants et restaurateurs du Grand Avignon. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA aux Angles : diagnostic adapté aux PME/TPE de services, professions libérales, commerçants et restaurateurs du Grand Avignon. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA aux Angles : diagnostic adapté aux PME/TPE de services, professions libérales, commerçants et restaurateurs du Grand Avignon. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site aux Angles : formats adaptés aux cabinets, commerces, restaurants et entreprises de services Grand Avignon rive droite.",
@@ -42,8 +42,8 @@ export const LES_ANGLES_COPY: VilleCopy = {
       en: "Implémentation IA aux Angles : automatisation secrétariat cabinets, agents conversationnels commerce, optimisation gestion restaurant, CRM services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Angles : sessions dirigeants TPE/PME, professions libérales, commerçants et restaurateurs souhaitant intégrer l'IA Grand Avignon.",
-      en: "Coaching 1-to-1 aux Angles : sessions dirigeants TPE/PME, professions libérales, commerçants et restaurateurs souhaitant intégrer l'IA Grand Avignon.",
+      fr: "Coaching 1-to-1 aux Angles : sessions dirigeants PME/TPE, professions libérales, commerçants et restaurateurs souhaitant intégrer l'IA Grand Avignon.",
+      en: "Coaching 1-to-1 aux Angles : sessions dirigeants PME/TPE, professions libérales, commerçants et restaurateurs souhaitant intégrer l'IA Grand Avignon.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const LES_ANGLES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour démarrer une mission IA aux Angles ?",
-      a: "Démarrage sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site aux Angles. Possibilité de sessions visio pour les phases de cadrage et suivi.",
+      a: "Démarrage dans un délai précisé au devis. Nos consultants se déplacent sur site aux Angles. Possibilité de sessions visio pour les phases de cadrage et suivi.",
     },
   ],
 };

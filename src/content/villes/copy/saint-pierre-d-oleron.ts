@@ -30,8 +30,8 @@ export const SAINT_PIERRE_D_OLERON_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Saint-Pierre-d'Oléron : diagnostic adapté aux ostréiculteurs, hôteliers-restaurateurs, commerçants saisonniers et TPE/PME de l'île d'Oléron. Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA à Saint-Pierre-d'Oléron : diagnostic adapté aux ostréiculteurs, hôteliers-restaurateurs, commerçants saisonniers et TPE/PME de l'île d'Oléron. Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA à Saint-Pierre-d'Oléron : diagnostic adapté aux ostréiculteurs, hôteliers-restaurateurs, commerçants saisonniers et PME/TPE de l'île d'Oléron. Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA à Saint-Pierre-d'Oléron : diagnostic adapté aux ostréiculteurs, hôteliers-restaurateurs, commerçants saisonniers et PME/TPE de l'île d'Oléron. Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site à Saint-Pierre-d'Oléron : formats adaptés au parc ostréicole, à l'hôtel, au restaurant, au camping ou au commerce. Vos équipes repartent autonomes sur outils IA configurés métier.",

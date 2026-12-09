@@ -42,8 +42,8 @@ export const GRIGNY_SUR_RHONE_COPY: VilleCopy = {
       en: "Implémentation IA à Grigny : agents conversationnels B2B/patient, automatisation workflow, prédiction maintenance industrielle, classification documents. Métropole Lyon sud.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Grigny : sessions dans votre bureau, atelier, cabinet, commerce ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants TPE/PME grignois.",
-      en: "Coaching 1-to-1 à Grigny : sessions dans votre bureau, atelier, cabinet, commerce ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants TPE/PME grignois.",
+      fr: "Coaching 1-to-1 à Grigny : sessions dans votre bureau, atelier, cabinet, commerce ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants PME/TPE grignois.",
+      en: "Coaching 1-to-1 à Grigny : sessions dans votre bureau, atelier, cabinet, commerce ou en visio. Dirigeants tertiaires, industriels, professions libérales, artisans, gérants PME/TPE grignois.",
     },
   },
   faqGeolocalisee: [

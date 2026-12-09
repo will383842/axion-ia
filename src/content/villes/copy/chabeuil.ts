@@ -42,8 +42,8 @@ export const CHABEUIL_COPY: VilleCopy = {
       en: "Implémentation IA à Chabeuil : agents conversationnels prise RDV pilotage multilingue, optimisation planning vol/maintenance, classification photos vergers, automatisation devis BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chabeuil : sessions dans votre cabinet aéronautique, exploitation, commerce ou en visio. Acteurs aéronautique, agriculteurs, artisans, gérants TPE/PME chabeuilloises.",
-      en: "Coaching 1-to-1 à Chabeuil : sessions dans votre cabinet aéronautique, exploitation, commerce ou en visio. Acteurs aéronautique, agriculteurs, artisans, gérants TPE/PME chabeuilloises.",
+      fr: "Coaching 1-to-1 à Chabeuil : sessions dans votre cabinet aéronautique, exploitation, commerce ou en visio. Acteurs aéronautique, agriculteurs, artisans, gérants PME/TPE chabeuilloises.",
+      en: "Coaching 1-to-1 à Chabeuil : sessions dans votre cabinet aéronautique, exploitation, commerce ou en visio. Acteurs aéronautique, agriculteurs, artisans, gérants PME/TPE chabeuilloises.",
     },
   },
   faqGeolocalisee: [

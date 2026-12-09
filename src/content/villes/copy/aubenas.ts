@@ -42,8 +42,8 @@ export const AUBENAS_COPY: VilleCopy = {
       en: "Implémentation IA à Aubenas : agents conversationnels touristes gorges Ardèche multilingue, traçabilité marrons AOC, classification photos châtaigneraie, automatisation réservations.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aubenas : sessions dans votre site touristique, exploitation, administration ou en visio. Acteurs tourisme, agriculteurs, administration, artisans, gérants TPE/PME albenassiens.",
-      en: "Coaching 1-to-1 à Aubenas : sessions dans votre site touristique, exploitation, administration ou en visio. Acteurs tourisme, agriculteurs, administration, artisans, gérants TPE/PME albenassiens.",
+      fr: "Coaching 1-to-1 à Aubenas : sessions dans votre site touristique, exploitation, administration ou en visio. Acteurs tourisme, agriculteurs, administration, artisans, gérants PME/TPE albenassiens.",
+      en: "Coaching 1-to-1 à Aubenas : sessions dans votre site touristique, exploitation, administration ou en visio. Acteurs tourisme, agriculteurs, administration, artisans, gérants PME/TPE albenassiens.",
     },
   },
   faqGeolocalisee: [

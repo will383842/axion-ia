@@ -38,12 +38,12 @@ export const LE_POIRE_SUR_VIE_COPY: VilleCopy = {
       en: "Interventions IA sur site au Poiré-sur-Vie : formats adaptés aux artisans, PME industrielles, exploitations agricoles et commerces. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA au Poiré-sur-Vie : gestion chantiers artisans, optimisation exploitation agricole, automatisation PME industrielles, outils prédictifs commerces. Adapté TPE/PME bocage vendéen.",
-      en: "Implémentation IA au Poiré-sur-Vie : gestion chantiers artisans, optimisation exploitation agricole, automatisation PME industrielles, outils prédictifs commerces. Adapté TPE/PME bocage vendéen.",
+      fr: "Implémentation IA au Poiré-sur-Vie : gestion chantiers artisans, optimisation exploitation agricole, automatisation PME industrielles, outils prédictifs commerces. Adapté PME/TPE bocage vendéen.",
+      en: "Implémentation IA au Poiré-sur-Vie : gestion chantiers artisans, optimisation exploitation agricole, automatisation PME industrielles, outils prédictifs commerces. Adapté PME/TPE bocage vendéen.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Poiré-sur-Vie : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce bocage vendéen.",
-      en: "Coaching 1-to-1 au Poiré-sur-Vie : sessions dans vos locaux ou en visio. Dirigeants TPE/PME artisanat, agriculture, industrie et commerce bocage vendéen.",
+      fr: "Coaching 1-to-1 au Poiré-sur-Vie : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce bocage vendéen.",
+      en: "Coaching 1-to-1 au Poiré-sur-Vie : sessions dans vos locaux ou en visio. Dirigeants PME/TPE artisanat, agriculture, industrie et commerce bocage vendéen.",
     },
   },
   faqGeolocalisee: [
@@ -52,7 +52,7 @@ export const LE_POIRE_SUR_VIE_COPY: VilleCopy = {
       a: "Oui, Axion-IA intervient au Poiré-sur-Vie et dans tout le bocage vendéen. Déplacements sur site couvrent l'agglo yonnaise et alentours.",
     },
     {
-      q: "Quels services IA pour les TPE et PME du Poiré-sur-Vie ?",
+      q: "Quels services IA pour les PME et TPE du Poiré-sur-Vie ?",
       a: "Audit sur place {{price:audit-flash|flat}}, interventions sur site, coaching 1-to-1, implémentation IA. Nous adaptons chaque mission aux artisans BTP, PME industrielles, exploitants agricoles et commerçants.",
     },
     {

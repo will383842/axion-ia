@@ -30,8 +30,8 @@ export const PERONNE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA a Peronne : diagnostic adapte aux TPE et PME de la Haute Somme, acteurs du tourisme memoriel, exploitants agricoles et commercants. ROI chiffre, Audit sur place {{price:audit-flash|flat}}.",
-      en: "Audit IA a Peronne : diagnostic adapte aux TPE et PME de la Haute Somme, acteurs du tourisme memoriel, exploitants agricoles et commercants. ROI chiffre, Audit sur place {{price:audit-flash|flat}}.",
+      fr: "Audit IA a Peronne : diagnostic adapte aux PME et TPE de la Haute Somme, acteurs du tourisme memoriel, exploitants agricoles et commercants. ROI chiffre, Audit sur place {{price:audit-flash|flat}}.",
+      en: "Audit IA a Peronne : diagnostic adapte aux PME et TPE de la Haute Somme, acteurs du tourisme memoriel, exploitants agricoles et commercants. ROI chiffre, Audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
       fr: "Interventions IA sur site a Peronne : formations adaptees au musee, a l'exploitation agricole, au commerce ou au bureau. Equipes autonomes sur outils IA.",
@@ -53,7 +53,7 @@ export const PERONNE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Peronne ?",
-      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'Audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Quels services IA pour les acteurs du tourisme memoriel en Somme ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const CESTAS_COPY: VilleCopy = {
   pitchFr:
-    "Cestas (33), commune au sud-ouest de Bordeaux Métropole en lisière de la forêt des Landes, abrite le technopôle Bordeaux-Cestas (laser, photonique, numérique) et un tissu dynamique de TPE/PME. Axion-IA opère pour toutes les structures économiques de la commune : startups tech, PME industrielles, artisans, commerces et professions libérales.",
+    "Cestas (33), commune au sud-ouest de Bordeaux Métropole en lisière de la forêt des Landes, abrite le technopôle Bordeaux-Cestas (laser, photonique, numérique) et un tissu dynamique de PME/TPE. Axion-IA opère pour toutes les structures économiques de la commune : startups tech, PME industrielles, artisans, commerces et professions libérales.",
   pitchEn:
-    "Cestas (33), commune au sud-ouest de Bordeaux Métropole en lisière de la forêt des Landes, abrite le technopôle Bordeaux-Cestas (laser, photonique, numérique) et un tissu dynamique de TPE/PME. Axion-IA opère pour toutes les structures économiques de la commune : startups tech, PME industrielles, artisans, commerces et professions libérales.",
+    "Cestas (33), commune au sud-ouest de Bordeaux Métropole en lisière de la forêt des Landes, abrite le technopôle Bordeaux-Cestas (laser, photonique, numérique) et un tissu dynamique de PME/TPE. Axion-IA opère pour toutes les structures économiques de la commune : startups tech, PME industrielles, artisans, commerces et professions libérales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cestas (33). Nous accompagnons TPE et PME du technopôle Bordeaux-Cestas et du bassin sud-ouest bordelais : entreprises tech (laser, photonique), PME industrielles, artisans, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cestas (33). Nous accompagnons PME et TPE du technopôle Bordeaux-Cestas et du bassin sud-ouest bordelais : entreprises tech (laser, photonique), PME industrielles, artisans, commerçants et professions libérales. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cestas (33). Nous accompagnons TPE et PME du technopôle Bordeaux-Cestas et du bassin sud-ouest bordelais : entreprises tech (laser, photonique), PME industrielles, artisans, commerçants et professions libérales. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Cestas (33). Nous accompagnons PME et TPE du technopôle Bordeaux-Cestas et du bassin sud-ouest bordelais : entreprises tech (laser, photonique), PME industrielles, artisans, commerçants et professions libérales. Audit sur place sur mesure.",
   seoHook: "tech photonique & industrielles",
   ecosystemFr:
     "Cestas accueille le technopôle Bordeaux-Cestas, pôle de compétitivité laser-photonique-numérique de rang européen. En lisière de forêt des Landes, la commune allie R&D high-tech, PME industrielles et tissu TPE résidentiel. Accès rapide A63 (Bayonne) et rocade Bordeaux.",

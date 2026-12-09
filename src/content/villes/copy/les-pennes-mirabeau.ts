@@ -14,9 +14,9 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace aux Pennes-Mirabeau (13) et dans la métropole Aix-Marseille-Provence. Nous accompagnons en priorité les TPE puis les PME implantées autour de Plan de Campagne et de l'étang de Berre : commerces et enseignes, entrepôts et acteurs logistiques, restauration, services aux entreprises. Audit, interventions et implémentation pour automatiser devis, relances, gestion des stocks et suivi clients, avec des livrables documentés.",
   seoHook: "commerce, logistique & retail",
   ecosystemFr:
-    "Les Pennes-Mirabeau occupent une position stratégique entre Marseille, Aix-en-Provence et l'étang de Berre. La commune accueille une partie de Plan de Campagne, considérée comme l'une des premières zones commerciales d'Europe, qui concentre des centaines d'enseignes et un immense flux de chalandise. À cela s'ajoutent des zones logistiques tirant parti de la proximité de l'A7, de l'A55 et du complexe portuaire et aéroportuaire. Le tissu local mêle commerce, retail, logistique, restauration et services. Axion-IA y déploie des chantiers IA pour TPE et PME confrontées à de gros volumes opérationnels.",
+    "Les Pennes-Mirabeau occupent une position stratégique entre Marseille, Aix-en-Provence et l'étang de Berre. La commune accueille une partie de Plan de Campagne, considérée comme l'une des premières zones commerciales d'Europe, qui concentre des centaines d'enseignes et un immense flux de chalandise. À cela s'ajoutent des zones logistiques tirant parti de la proximité de l'A7, de l'A55 et du complexe portuaire et aéroportuaire. Le tissu local mêle commerce, retail, logistique, restauration et services. Axion-IA y déploie des chantiers IA pour PME et TPE confrontées à de gros volumes opérationnels.",
   ecosystemEn:
-    "Les Pennes-Mirabeau occupent une position stratégique entre Marseille, Aix-en-Provence et l'étang de Berre. La commune accueille une partie de Plan de Campagne, considérée comme l'une des premières zones commerciales d'Europe, qui concentre des centaines d'enseignes et un immense flux de chalandise. À cela s'ajoutent des zones logistiques tirant parti de la proximité de l'A7, de l'A55 et du complexe portuaire et aéroportuaire. Le tissu local mêle commerce, retail, logistique, restauration et services. Axion-IA y déploie des chantiers IA pour TPE et PME confrontées à de gros volumes opérationnels.",
+    "Les Pennes-Mirabeau occupent une position stratégique entre Marseille, Aix-en-Provence et l'étang de Berre. La commune accueille une partie de Plan de Campagne, considérée comme l'une des premières zones commerciales d'Europe, qui concentre des centaines d'enseignes et un immense flux de chalandise. À cela s'ajoutent des zones logistiques tirant parti de la proximité de l'A7, de l'A55 et du complexe portuaire et aéroportuaire. Le tissu local mêle commerce, retail, logistique, restauration et services. Axion-IA y déploie des chantiers IA pour PME et TPE confrontées à de gros volumes opérationnels.",
   distancesFr:
     "Aéroport Marseille-Provence à 10 km. Gare TGV d'Aix-en-Provence à 20 km, gare de Marseille-Saint-Charles à 20 min. Marseille et Aix-en-Provence à environ 20 min par l'A7 et l'A51. Zone commerciale de Plan de Campagne à proximité immédiate.",
   distancesEn:
@@ -30,8 +30,8 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA aux Pennes-Mirabeau : diagnostic pour TPE et PME de Plan de Campagne et des zones logistiques. On cible les automatisations à fort volume — relances, devis, gestion des stocks, suivi clients — sans recruter.",
-      en: "Audit IA aux Pennes-Mirabeau : diagnostic pour TPE et PME de Plan de Campagne et des zones logistiques. On cible les automatisations à fort volume — relances, devis, gestion des stocks, suivi clients — sans recruter.",
+      fr: "Audit IA aux Pennes-Mirabeau : diagnostic pour PME et TPE de Plan de Campagne et des zones logistiques. On cible les automatisations à fort volume — relances, devis, gestion des stocks, suivi clients — sans recruter.",
+      en: "Audit IA aux Pennes-Mirabeau : diagnostic pour PME et TPE de Plan de Campagne et des zones logistiques. On cible les automatisations à fort volume — relances, devis, gestion des stocks, suivi clients — sans recruter.",
     },
     interventions: {
       fr: "Interventions IA sur site aux Pennes-Mirabeau : ateliers pour commerces, enseignes et acteurs logistiques. Vos équipes deviennent autonomes sur des outils IA configurés pour leurs volumes.",
@@ -42,8 +42,8 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
       en: "Implémentation IA aux Pennes-Mirabeau : automatisation des relances, de la gestion des stocks, des devis et du suivi clients pour commerces de Plan de Campagne et PME logistiques.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un aux Pennes-Mirabeau : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du commerce et de la logistique souhaitant adopter l'IA de façon maîtrisée.",
-      en: "Accompagnement un-à-un aux Pennes-Mirabeau : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME du commerce et de la logistique souhaitant adopter l'IA de façon maîtrisée.",
+      fr: "Accompagnement un-à-un aux Pennes-Mirabeau : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du commerce et de la logistique souhaitant adopter l'IA de façon maîtrisée.",
+      en: "Accompagnement un-à-un aux Pennes-Mirabeau : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE du commerce et de la logistique souhaitant adopter l'IA de façon maîtrisée.",
     },
     sitesWeb: {
       fr: "Sites web augmentés aux Pennes-Mirabeau : plateforme dotée d'IA pour commerces et logisticiens — catalogue intelligent, suivi de commande, réponses clients automatisées et qualification des prospects.",
@@ -53,18 +53,18 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente aux Pennes-Mirabeau des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, catalogue intelligent, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune charnière entre Marseille, Aix-en-Provence et l'étang de Berre, qui partage avec Cabriès la zone de Plan de Campagne — l'une des plus grandes zones commerciales d'Europe — et structure un dense tissu de retail, de logistique, de restauration et de services entre La Gavotte, le Pin de Galle, le centre-village et les zones d'activité du Pas-des-Lanciers. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Pennes-Mirabeau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente aux Pennes-Mirabeau des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, catalogue intelligent, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune charnière entre Marseille, Aix-en-Provence et l'étang de Berre, qui partage avec Cabriès la zone de Plan de Campagne — l'une des plus grandes zones commerciales d'Europe — et structure un dense tissu de retail, de logistique, de restauration et de services entre La Gavotte, le Pin de Galle, le centre-village et les zones d'activité du Pas-des-Lanciers. Devis selon la complexité, hébergement UE. Kick-off en présentiel aux Pennes-Mirabeau, itérations à distance.",
         whyHere: [
           "Plan de Campagne, étendue sur Les Pennes-Mirabeau et Cabriès, est l'une des premières zones commerciales d'Europe : elle concentre des centaines d'enseignes d'ameublement, de bricolage, d'équipement de la maison et de prêt-à-porter, avec un flux de chalandise massif venu de toute la métropole. On construit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des catalogues augmentés à l'IA pour convertir ce trafic physique en ventes en ligne et en click-and-collect.",
           "Forte densité d'entrepôts et de PME logistiques le long de l'A7 et de l'A55, dopée par la proximité de l'aéroport Marseille-Provence (à 10 km), du Grand Port Maritime et de la gare du Pas-des-Lanciers : on développe des portails de suivi d'expédition, des agents de gestion documentaire (bons de livraison, douane, transport) et des automatisations de planning branchés sur votre SI et votre ERP.",
-          "Tissu majoritairement TPE/PME du commerce, de la restauration et des services aux entreprises, réparti entre le centre-village, La Gavotte et le Pin de Galle : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre une vitrine sur mesure quand le site mérite une refonte complète, avec catalogue, réservation et prise de contact qualifiée.",
+          "Tissu majoritairement PME/TPE du commerce, de la restauration et des services aux entreprises, réparti entre le centre-village, La Gavotte et le Pin de Galle : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre une vitrine sur mesure quand le site mérite une refonte complète, avec catalogue, réservation et prise de contact qualifiée.",
           "Clientèle métropolitaine Aix-Marseille-Provence et touristique de passage entre la Côte Bleue, Aix et la zone de la Pioline : nos chatbots RAG et nos moteurs de recherche sémantique sont multilingues par défaut, calibrés pour qualifier les prospects, orienter vers le bon rayon ou le bon service et répondre aux demandes 24/7, y compris hors horaires d'ouverture.",
         ],
         methodology: [
           {
             step: "Cadrage aux Pennes-Mirabeau",
             detail:
-              "Atelier sur site — Plan de Campagne, zones d'activité du Pas-des-Lanciers, centre-village ou La Gavotte : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et des volumes opérationnels (catalogue, commandes, flux logistiques). Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — Plan de Campagne, zones d'activité du Pas-des-Lanciers, centre-village ou La Gavotte : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et des volumes opérationnels (catalogue, commandes, flux logistiques). Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, et restez libre de reprendre la main quand vous voulez.",
           },
         ],
         pricing: [
@@ -132,25 +132,25 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site aux Pennes-Mirabeau, on remet un devis ferme en forfait fixe, périmètre et livrables détaillés. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage sur site aux Pennes-Mirabeau, on remet un devis ferme en forfait fixe, périmètre et livrables détaillés. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : périmètre et livrables détaillés, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, y compris en pleine affluence commerciale. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local de la métropole Aix-Marseille-Provence ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : périmètre et livrables détaillés, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, y compris en pleine affluence commerciale. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente aux Pennes-Mirabeau des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, catalogue intelligent, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune charnière entre Marseille, Aix-en-Provence et l'étang de Berre, qui partage avec Cabriès la zone de Plan de Campagne — l'une des plus grandes zones commerciales d'Europe — et structure un dense tissu de retail, de logistique, de restauration et de services entre La Gavotte, le Pin de Galle, le centre-village et les zones d'activité du Pas-des-Lanciers. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel aux Pennes-Mirabeau, itérations à distance.",
+        hero: "Axion-IA conçoit et augmente aux Pennes-Mirabeau des sites web, boutiques e-commerce et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure mobile-first, catalogue intelligent, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une commune charnière entre Marseille, Aix-en-Provence et l'étang de Berre, qui partage avec Cabriès la zone de Plan de Campagne — l'une des plus grandes zones commerciales d'Europe — et structure un dense tissu de retail, de logistique, de restauration et de services entre La Gavotte, le Pin de Galle, le centre-village et les zones d'activité du Pas-des-Lanciers. Devis selon la complexité, hébergement UE. Kick-off en présentiel aux Pennes-Mirabeau, itérations à distance.",
         whyHere: [
           "Plan de Campagne, étendue sur Les Pennes-Mirabeau et Cabriès, est l'une des premières zones commerciales d'Europe : elle concentre des centaines d'enseignes d'ameublement, de bricolage, d'équipement de la maison et de prêt-à-porter, avec un flux de chalandise massif venu de toute la métropole. On construit des boutiques e-commerce multi-CMS (Shopify, WooCommerce, PrestaShop, Magento) et des catalogues augmentés à l'IA pour convertir ce trafic physique en ventes en ligne et en click-and-collect.",
           "Forte densité d'entrepôts et de PME logistiques le long de l'A7 et de l'A55, dopée par la proximité de l'aéroport Marseille-Provence (à 10 km), du Grand Port Maritime et de la gare du Pas-des-Lanciers : on développe des portails de suivi d'expédition, des agents de gestion documentaire (bons de livraison, douane, transport) et des automatisations de planning branchés sur votre SI et votre ERP.",
-          "Tissu majoritairement TPE/PME du commerce, de la restauration et des services aux entreprises, réparti entre le centre-village, La Gavotte et le Pin de Galle : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre une vitrine sur mesure quand le site mérite une refonte complète, avec catalogue, réservation et prise de contact qualifiée.",
+          "Tissu majoritairement PME/TPE du commerce, de la restauration et des services aux entreprises, réparti entre le centre-village, La Gavotte et le Pin de Galle : on greffe l'IA sur l'existant (widget, plugin, API) sans refonte coûteuse, ou on livre une vitrine sur mesure quand le site mérite une refonte complète, avec catalogue, réservation et prise de contact qualifiée.",
           "Clientèle métropolitaine Aix-Marseille-Provence et touristique de passage entre la Côte Bleue, Aix et la zone de la Pioline : nos chatbots RAG et nos moteurs de recherche sémantique sont multilingues par défaut, calibrés pour qualifier les prospects, orienter vers le bon rayon ou le bon service et répondre aux demandes 24/7, y compris hors horaires d'ouverture.",
         ],
         methodology: [
           {
             step: "Cadrage aux Pennes-Mirabeau",
             detail:
-              "Atelier sur site — Plan de Campagne, zones d'activité du Pas-des-Lanciers, centre-village ou La Gavotte : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et des volumes opérationnels (catalogue, commandes, flux logistiques). Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site — Plan de Campagne, zones d'activité du Pas-des-Lanciers, centre-village ou La Gavotte : objectifs commerciaux, parcours utilisateurs, audit de la stack, des contenus et des volumes opérationnels (catalogue, commandes, flux logistiques). Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, sans verrou ni abonnement imposé, et restez libre de reprendre la main quand vous voulez.",
+              "Code source, bases et modèles livrés chez vous (hébergement UE possible). Documentation, transfert de compétences et formation des équipes : vous pilotez l'outil en autonomie depuis Les Pennes-Mirabeau, et restez libre de reprendre la main quand vous voulez.",
           },
         ],
         pricing: [
@@ -218,11 +218,11 @@ export const LES_PENNES_MIRABEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site aux Pennes-Mirabeau, on remet un devis ferme en forfait fixe, périmètre et livrables détaillés. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
+            a: "Oui. Après le cadrage sur site aux Pennes-Mirabeau, on remet un devis ferme en forfait fixe, périmètre et livrables détaillés. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en cours de route.",
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : périmètre et livrables détaillés, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, y compris en pleine affluence commerciale. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun lock-in, aucun abonnement imposé. L'ensemble reste transférable à tout prestataire local de la métropole Aix-Marseille-Provence ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : périmètre et livrables détaillés, pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente un site existant, y compris en pleine affluence commerciale. Web Vitals, accessibilité et SEO/AEO contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },

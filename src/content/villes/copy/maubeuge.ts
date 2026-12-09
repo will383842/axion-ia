@@ -6,9 +6,9 @@ import type { VilleCopy } from "./types";
 
 export const MAUBEUGE_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
+    "Axion-IA accompagne les PME et TPE de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
+    "Axion-IA accompagne les PME et TPE de Maubeuge, ville-porte du parc naturel régional de l'Avesnois et héritière d'une longue tradition métallurgique et de machine-outil. Les zones d'activités du Champ de l'Abbesse et de la Petite Savate rassemblent 36 entreprises industrielles, à 7 km de la frontière belge.",
   directAnswerFr:
     "À Maubeuge, Axion-IA aide les TPE, PME et ETI à intégrer l'IA sur leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. L'héritage métallurgique, la mécanique de précision et la position transfrontalière vers la Belgique structurent un tissu industriel concret. Nous y mobilisons des compétences techniques formées à l'IUT informatique de Douzies (campus de Valenciennes), avec des tarifs publics et un code custom hébergé en Europe.",
   directAnswerEn:
@@ -32,8 +32,8 @@ export const MAUBEUGE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit IA à Maubeuge pour une TPE ou PME industrielle des zones Champ de l'Abbesse et Petite Savate — identifier les gisements d'automatisation côté production et administration.",
-      en: "Réaliser un audit IA à Maubeuge pour une TPE ou PME industrielle des zones Champ de l'Abbesse et Petite Savate — identifier les gisements d'automatisation côté production et administration.",
+      fr: "Réaliser un audit IA à Maubeuge pour une PME ou TPE industrielle des zones Champ de l'Abbesse et Petite Savate — identifier les gisements d'automatisation côté production et administration.",
+      en: "Réaliser un audit IA à Maubeuge pour une PME ou TPE industrielle des zones Champ de l'Abbesse et Petite Savate — identifier les gisements d'automatisation côté production et administration.",
     },
     interventions: {
       fr: "Intervenir à Maubeuge et dans les communes voisines (Louvroil, Feignies, Rousies, Assevent) pour automatiser saisies, devis et reportings des TPE-PME industrielles et de services.",
@@ -44,8 +44,8 @@ export const MAUBEUGE_COPY: VilleCopy = {
       en: "Implémenter des solutions IA sur mesure à Maubeuge, code custom intégré aux ERP et outils métiers, en mobilisant les compétences formées au campus de Douzies.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de Maubeuge pour cadrer une stratégie IA pragmatique adaptée au tissu industriel et transfrontalier local.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de Maubeuge pour cadrer une stratégie IA pragmatique adaptée au tissu industriel et transfrontalier local.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de Maubeuge pour cadrer une stratégie IA pragmatique adaptée au tissu industriel et transfrontalier local.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de Maubeuge pour cadrer une stratégie IA pragmatique adaptée au tissu industriel et transfrontalier local.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const MAUBEUGE_COPY: VilleCopy = {
           {
             step: "Transfert et autonomie",
             detail:
-              "Formation de vos équipes sur l'administration du site et des fonctions IA, documentation runbook remise en main propre. Vous gardez modèles, code et données — transférables à tout intégrateur des Hauts-de-France ou repris en interne, sans dépendance Axion-IA.",
+              "Formation de vos équipes sur l'administration du site et des fonctions IA, documentation runbook remise en main propre. Vous gardez modèles, code et données — sans dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const MAUBEUGE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et combien de temps pour démarrer ?",
-            a: "Hébergement exclusivement en Union européenne, conformité RGPD, traitements documentés et registre fourni. Le devis est établi à partir de 24-48 h selon la complexité du projet. Vous restez propriétaire du code, des modèles et des données, sans verrou éditeur.",
+            a: "Hébergement exclusivement en Union européenne, conformité RGPD, traitements documentés et registre fourni. Le devis est établi selon la complexité du projet. Des modèles et des données, sans verrou éditeur.",
           },
         ],
         guarantees:
-          "Code custom et données hébergés en Union européenne, conformité RGPD avec registre des traitements remis au client. Aucun verrou éditeur : vous récupérez l'intégralité du code, des accès et de la documentation, transférables à tout intégrateur des Hauts-de-France ou repris en interne. Devis établi à partir de 24-48 h selon la complexité ; tarifs publics consultables sur axion-ia.com. UX/UI mobile-first, e-commerce multi-CMS et intégration IA livrés par une même équipe, du parc de Grévaux-les-Guides aux ateliers du Val de Sambre.",
+          "Code custom et données hébergés en Union européenne, conformité RGPD avec registre des traitements remis au client. Aucun verrou éditeur : vous récupérez l'intégralité du code, des accès et de la documentation. Devis établi selon la complexité ; tarifs publics consultables sur axion-ia.com. UX/UI mobile-first, du parc de Grévaux-les-Guides aux ateliers du Val de Sambre.",
       },
       en: {
         hero: "Axion-IA designs and ships AI-augmented websites and SaaS platforms for businesses in Maubeuge and the Val de Sambre, an area shaped by electric-vehicle manufacturing at the Renault Maubeuge plant (MCA, ElectriCity cluster) and Vallourec's seamless steel-tube metallurgy. We work for the suppliers and subcontractors of the Grévaux-les-Guides business park (Framatome, DAHER Technologies, Sumitomo Electric Wiring Systems Europe) as well as for the micro-businesses, SMEs and industrial firms of the agglomeration: client portals, quote configurators, B2B multi-CMS e-commerce, RAG chatbots over technical documentation — custom code, polished UX/UI and mobile, hosting in the European Union under GDPR, zero vendor lock-in.",
@@ -216,11 +216,11 @@ export const MAUBEUGE_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et combien de temps pour démarrer ?",
-            a: "Hébergement exclusivement en Union européenne, conformité RGPD, traitements documentés et registre fourni. Le devis est établi à partir de 24-48 h selon la complexité du projet. Vous restez propriétaire du code, des modèles et des données, sans verrou éditeur.",
+            a: "Hébergement exclusivement en Union européenne, conformité RGPD, traitements documentés et registre fourni. Le devis est établi selon la complexité du projet. Des modèles et des données, sans verrou éditeur.",
           },
         ],
         guarantees:
-          "Code custom et données hébergés en Union européenne, conformité RGPD avec registre des traitements remis au client. Aucun verrou éditeur : vous récupérez l'intégralité du code, des accès et de la documentation, transférables à tout intégrateur des Hauts-de-France ou repris en interne. Devis établi à partir de 24-48 h selon la complexité ; tarifs publics consultables sur axion-ia.com. UX/UI mobile-first, e-commerce multi-CMS et intégration IA livrés par une même équipe, du parc de Grévaux-les-Guides aux ateliers du Val de Sambre.",
+          "Code custom et données hébergés en Union européenne, conformité RGPD avec registre des traitements remis au client. Aucun verrou éditeur : vous récupérez l'intégralité du code, des accès et de la documentation. Devis établi selon la complexité ; tarifs publics consultables sur axion-ia.com. UX/UI mobile-first, du parc de Grévaux-les-Guides aux ateliers du Val de Sambre.",
       },
     },
   },
@@ -244,11 +244,11 @@ export const MAUBEUGE_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA travaille-t-elle avec les TPE industrielles de Maubeuge ?",
-      a: "Oui, la métallurgie, la mécanique et la fabrication de machines sont des terrains prioritaires. Nous automatisons devis, suivi production et reportings qualité pour les TPE et PME industrielles.",
+      a: "Oui, la métallurgie, la mécanique et la fabrication de machines sont des terrains prioritaires. Nous automatisons devis, suivi production et reportings qualité pour les PME et TPE industrielles.",
     },
     {
       q: "Proposez-vous des formations IA pour les dirigeants à Maubeuge ?",
-      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de TPE et PME de Maubeuge, à partir de {{price:intervention-dirigeants|flat}}, pour bâtir une feuille de route IA concrète.",
+      a: "Oui, nous proposons des sessions un-à-un pour dirigeants de PME et TPE de Maubeuge, à partir de {{price:intervention-dirigeants|flat}}, pour bâtir une feuille de route IA concrète.",
     },
   ],
 };

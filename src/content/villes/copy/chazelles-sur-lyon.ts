@@ -42,8 +42,8 @@ export const CHAZELLES_SUR_LYON_COPY: VilleCopy = {
       en: "Implémentation IA à Chazelles-sur-Lyon : classification photos pièces feutre/textile (contrôle qualité), prédiction maintenance industrielle, agents conversationnels B2B savoir-faire artisanal export.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chazelles-sur-Lyon : sessions dans votre atelier chapellerie, exploitation, commerce ou en visio. Dirigeants chapellerie/textile, agriculteurs monts Lyonnais, artisans, gérants TPE/PME chazellois.",
-      en: "Coaching 1-to-1 à Chazelles-sur-Lyon : sessions dans votre atelier chapellerie, exploitation, commerce ou en visio. Dirigeants chapellerie/textile, agriculteurs monts Lyonnais, artisans, gérants TPE/PME chazellois.",
+      fr: "Coaching 1-to-1 à Chazelles-sur-Lyon : sessions dans votre atelier chapellerie, exploitation, commerce ou en visio. Dirigeants chapellerie/textile, agriculteurs monts Lyonnais, artisans, gérants PME/TPE chazellois.",
+      en: "Coaching 1-to-1 à Chazelles-sur-Lyon : sessions dans votre atelier chapellerie, exploitation, commerce ou en visio. Dirigeants chapellerie/textile, agriculteurs monts Lyonnais, artisans, gérants PME/TPE chazellois.",
     },
   },
   faqGeolocalisee: [

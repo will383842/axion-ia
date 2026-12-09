@@ -42,8 +42,8 @@ export const CHAMBRAY_LES_TOURS_COPY: VilleCopy = {
       en: "Implémentation IA à Chambray-lès-Tours : automatisation gestion stocks et approvisionnement, agents conversationnels service client, classification flux logistiques, optimisation planning.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Chambray-lès-Tours : sessions dans votre commerce, bureau ou en visio. Gérants TPE/PME, directeurs de magasin, responsables logistique, dirigeants tertiaires.",
-      en: "Coaching 1-to-1 à Chambray-lès-Tours : sessions dans votre commerce, bureau ou en visio. Gérants TPE/PME, directeurs de magasin, responsables logistique, dirigeants tertiaires.",
+      fr: "Coaching 1-to-1 à Chambray-lès-Tours : sessions dans votre commerce, bureau ou en visio. Gérants PME/TPE, directeurs de magasin, responsables logistique, dirigeants tertiaires.",
+      en: "Coaching 1-to-1 à Chambray-lès-Tours : sessions dans votre commerce, bureau ou en visio. Gérants PME/TPE, directeurs de magasin, responsables logistique, dirigeants tertiaires.",
     },
   },
   faqGeolocalisee: [

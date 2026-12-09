@@ -9,9 +9,9 @@ export const LUDON_MEDOC_COPY: VilleCopy = {
   pitchEn:
     "Ludon-Médoc (33), commune viticole à l'entrée du Médoc et terre du château La Lagune (Haut-Médoc classé 1855), conjugue vignobles AOC, artisanat BTP, commerces et professions libérales dans un cadre résidentiel prisé entre Bordeaux et l'estuaire. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne en priorité les TPE puis les PME de l'entrée du Médoc, plus rarement les ETI, pour intégrer une IA concrète et rentable sans jargon ni dépendance technique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des PME et TPE de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des TPE et PME de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Ludon-Médoc (33) auprès des PME et TPE de l'entrée du Médoc : vignerons et châteaux Haut-Médoc, artisans BTP, commerçants et professions libérales. Nous diagnostiquons les tâches automatisables, déployons des outils IA fiables et formons vos équipes, sans dépendance technique. Les ETI sont accompagnées en complément.",
   seoHook: "viticulture Haut-Médoc & artisanat",
   ecosystemFr:
     "Ludon-Médoc, à l'entrée du Médoc entre Blanquefort et Macau, est une commune viticole structurée autour des AOC Haut-Médoc, dont le château La Lagune classé en 1855. Le tissu économique mêle propriétés viticoles, oenotourisme, TPE d'artisanat BTP, commerces de proximité et professions libérales, dans un cadre résidentiel attractif proche de Bordeaux. La rocade A630 et la route du Médoc D2 le relient à la métropole, offrant un terrain propice à une IA appliquée à la traçabilité viticole et à la gestion locale.",
@@ -38,8 +38,8 @@ export const LUDON_MEDOC_COPY: VilleCopy = {
       en: "Interventions IA sur site à Ludon-Médoc : ateliers pratiques en chai, atelier BTP ou commerce, afin de rendre vos équipes autonomes sur les outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Ludon-Médoc : traçabilité viticole, prédiction des vendanges, automatisation des devis BTP, agents oenotourisme et CRM augmenté pour TPE et PME locales.",
-      en: "Implémentation IA à Ludon-Médoc : traçabilité viticole, prédiction des vendanges, automatisation des devis BTP, agents oenotourisme et CRM augmenté pour TPE et PME locales.",
+      fr: "Implémentation IA à Ludon-Médoc : traçabilité viticole, prédiction des vendanges, automatisation des devis BTP, agents oenotourisme et CRM augmenté pour PME et TPE locales.",
+      en: "Implémentation IA à Ludon-Médoc : traçabilité viticole, prédiction des vendanges, automatisation des devis BTP, agents oenotourisme et CRM augmenté pour PME et TPE locales.",
     },
     unAUn: {
       fr: "Accompagnement un-à-un à Ludon-Médoc : sessions en chai, atelier ou visio pour dirigeants vignerons, artisans et professions libérales de l'entrée du Médoc.",
@@ -57,7 +57,7 @@ export const LUDON_MEDOC_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Ludon-Médoc ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux TPE et PME de l'entrée du Médoc : vignerons, artisans BTP, commerces et professions libérales.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}}, avec une grille tarifaire publique. Il est adapté aux PME et TPE de l'entrée du Médoc : vignerons, artisans BTP, commerces et professions libérales.",
     },
     {
       q: "Accompagnez-vous les vignerons et châteaux du Haut-Médoc ?",

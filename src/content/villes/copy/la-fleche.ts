@@ -42,8 +42,8 @@ export const LA_FLECHE_COPY: VilleCopy = {
       en: "Implémentation IA à La Flèche : agents conversationnels tourisme et réservation, automatisation gestion commerces, outils IA pour professions libérales, optimisation planning événementiel.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à La Flèche : sessions dans vos locaux, commerce, cabinet ou en visio. Dirigeants TPE/PME de services, commerçants, professions libérales, acteurs touristiques.",
-      en: "Coaching 1-to-1 à La Flèche : sessions dans vos locaux, commerce, cabinet ou en visio. Dirigeants TPE/PME de services, commerçants, professions libérales, acteurs touristiques.",
+      fr: "Coaching 1-to-1 à La Flèche : sessions dans vos locaux, commerce, cabinet ou en visio. Dirigeants PME/TPE de services, commerçants, professions libérales, acteurs touristiques.",
+      en: "Coaching 1-to-1 à La Flèche : sessions dans vos locaux, commerce, cabinet ou en visio. Dirigeants PME/TPE de services, commerçants, professions libérales, acteurs touristiques.",
     },
   },
   faqGeolocalisee: [

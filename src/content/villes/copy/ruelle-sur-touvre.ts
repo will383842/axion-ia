@@ -42,8 +42,8 @@ export const RUELLE_SUR_TOUVRE_COPY: VilleCopy = {
       en: "Implémentation IA à Ruelle-sur-Touvre : maintenance prédictive équipements industriels, contrôle qualité pièces métalliques, traçabilité production défense, automatisation reporting et documentation technique.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ruelle-sur-Touvre : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, sous-traitants défense et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Ruelle-sur-Touvre : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants TPE/PME industrielles, sous-traitants défense et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Ruelle-sur-Touvre : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, sous-traitants défense et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Ruelle-sur-Touvre : sessions dans vos locaux industriels, bureau ou en visio. Dirigeants PME/TPE industrielles, sous-traitants défense et artisans de l'agglomération angoumoisine souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

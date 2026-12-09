@@ -42,8 +42,8 @@ export const SAINT_BONNET_DE_MURE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Bonnet-de-Mure : optimisation supply chain Saint-Exupéry, agents conversationnels B2B, automatisation workflow, classification documents.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Bonnet-de-Mure : sessions dans votre entrepôt, bureau, commerce ou en visio. Dirigeants logistique, tertiaires, artisans, gérants TPE/PME saint-bonnetiers.",
-      en: "Coaching 1-to-1 à Saint-Bonnet-de-Mure : sessions dans votre entrepôt, bureau, commerce ou en visio. Dirigeants logistique, tertiaires, artisans, gérants TPE/PME saint-bonnetiers.",
+      fr: "Coaching 1-to-1 à Saint-Bonnet-de-Mure : sessions dans votre entrepôt, bureau, commerce ou en visio. Dirigeants logistique, tertiaires, artisans, gérants PME/TPE saint-bonnetiers.",
+      en: "Coaching 1-to-1 à Saint-Bonnet-de-Mure : sessions dans votre entrepôt, bureau, commerce ou en visio. Dirigeants logistique, tertiaires, artisans, gérants PME/TPE saint-bonnetiers.",
     },
   },
   faqGeolocalisee: [

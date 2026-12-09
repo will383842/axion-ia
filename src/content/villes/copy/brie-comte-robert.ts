@@ -9,9 +9,9 @@ export const BRIE_COMTE_ROBERT_COPY: VilleCopy = {
   pitchEn:
     "Brie-Comte-Robert (77), capitale historique de la Brie française au sud-est de Paris, conjugue patrimoine médiéval (château des Comtes de Brie) et tissu économique diversifié. TPE commerces et artisanat, PME tertiaire et logistique, professions libérales, restauration, exploitants agricoles Brie. Axion-IA accompagne tout le tissu professionnel local.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brie-Comte-Robert (77). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME tertiaire et logistique, professions libérales, restaurateurs, exploitants agricoles Brie française. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brie-Comte-Robert (77). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME tertiaire et logistique, professions libérales, restaurateurs, exploitants agricoles Brie française. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brie-Comte-Robert (77). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME tertiaire et logistique, professions libérales, restaurateurs, exploitants agricoles Brie française. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Brie-Comte-Robert (77). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME tertiaire et logistique, professions libérales, restaurateurs, exploitants agricoles Brie française. Audit sur place sur mesure.",
   seoHook: "commerce détail & tertiaire logistique",
   ecosystemFr:
     "Brie-Comte-Robert est la capitale historique de la Brie française, au carrefour de la Francilienne et de l'A5. Tissu économique diversifié : TPE commerces et artisanat, PME tertiaire et logistique, professions libérales, restauration, agriculture céréalière.",
@@ -42,8 +42,8 @@ export const BRIE_COMTE_ROBERT_COPY: VilleCopy = {
       en: "Implémentation IA à Brie-Comte-Robert : CRM augmenté commerçants, automatisation back-office PME, outils réservation restauration, optimisation flux logistique, gestion exploitation agricole.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Brie-Comte-Robert : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME briards, gérants zone logistique, professions libérales, exploitants agricoles.",
-      en: "Coaching 1-to-1 à Brie-Comte-Robert : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME briards, gérants zone logistique, professions libérales, exploitants agricoles.",
+      fr: "Coaching 1-to-1 à Brie-Comte-Robert : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE briards, gérants zone logistique, professions libérales, exploitants agricoles.",
+      en: "Coaching 1-to-1 à Brie-Comte-Robert : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE briards, gérants zone logistique, professions libérales, exploitants agricoles.",
     },
   },
   faqGeolocalisee: [

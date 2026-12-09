@@ -14,9 +14,9 @@ export const BLAGNAC_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Blagnac (31) et dans l'ouest toulousain. Nous accompagnons en priorité les TPE puis les PME sous-traitantes de la filière aéronautique et spatiale gravitant autour du siège mondial d'Airbus et de l'aéroport Toulouse-Blagnac : usinage, ingénierie, contrôle, logistique, services techniques. Audit, interventions et implémentation pour automatiser devis, reporting, gestion documentaire et qualité, avec des livrables documentés.",
   seoHook: "aéronautique, ingénierie & spatial",
   ecosystemFr:
-    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
+    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de PME et TPE sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
   ecosystemEn:
-    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de TPE et PME sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
+    "Blagnac est le cœur battant de l'aéronautique européenne : siège mondial d'Airbus, présence d'ATR, aéroport Toulouse-Blagnac et lignes d'assemblage majeures. Autour de ces donneurs d'ordres s'est structuré un écosystème dense de PME et TPE sous-traitantes — usinage de précision, ingénierie, bureaux d'études, contrôle qualité, logistique industrielle et services techniques — relayé par des zones comme la ZAC Andromède. La filière spatiale toulousaine complète ce paysage. Axion-IA y adapte ses chantiers IA aux PME de la supply chain aéronautique soumises à de fortes exigences de qualité et de traçabilité.",
   distancesFr:
     "Aéroport Toulouse-Blagnac à 2 km du centre, relié au centre de Toulouse par le tramway T1 et T2. Gare de Toulouse-Matabiau (TGV) à 20 min. Toulouse centre à 15 min. Accès direct au périphérique toulousain et aux zones industrielles aéronautiques de l'ouest de l'agglomération.",
   distancesEn:
@@ -30,8 +30,8 @@ export const BLAGNAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Blagnac : diagnostic pour TPE et PME de la supply chain aéronautique. On cible les automatisations à fort retour — chiffrage, dossiers qualité, traçabilité, reporting — sans recruter.",
-      en: "Audit IA à Blagnac : diagnostic pour TPE et PME de la supply chain aéronautique. On cible les automatisations à fort retour — chiffrage, dossiers qualité, traçabilité, reporting — sans recruter.",
+      fr: "Audit IA à Blagnac : diagnostic pour PME et TPE de la supply chain aéronautique. On cible les automatisations à fort retour — chiffrage, dossiers qualité, traçabilité, reporting — sans recruter.",
+      en: "Audit IA à Blagnac : diagnostic pour PME et TPE de la supply chain aéronautique. On cible les automatisations à fort retour — chiffrage, dossiers qualité, traçabilité, reporting — sans recruter.",
     },
     interventions: {
       fr: "Interventions IA sur site à Blagnac : ateliers pour sous-traitants aéronautiques, ateliers d'usinage et bureaux d'études. Vos équipes deviennent autonomes sur des outils IA configurés pour leurs exigences qualité.",
@@ -42,8 +42,8 @@ export const BLAGNAC_COPY: VilleCopy = {
       en: "Implémentation IA à Blagnac : automatisation du chiffrage, des dossiers qualité et de traçabilité, du reporting et de la gestion documentaire pour PME sous-traitantes de l'aéronautique.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Blagnac : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME aéronautiques souhaitant piloter leur adoption de l'IA dans un cadre exigeant.",
-      en: "Accompagnement un-à-un à Blagnac : sessions dans vos locaux ou en visio pour dirigeants de TPE et PME aéronautiques souhaitant piloter leur adoption de l'IA dans un cadre exigeant.",
+      fr: "Accompagnement un-à-un à Blagnac : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE aéronautiques souhaitant piloter leur adoption de l'IA dans un cadre exigeant.",
+      en: "Accompagnement un-à-un à Blagnac : sessions dans vos locaux ou en visio pour dirigeants de PME et TPE aéronautiques souhaitant piloter leur adoption de l'IA dans un cadre exigeant.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Blagnac : plateforme dotée d'IA pour sous-traitants et bureaux d'études — qualification des appels d'offres, espace client sécurisé, réponses automatisées aux demandes techniques.",
@@ -57,7 +57,7 @@ export const BLAGNAC_COPY: VilleCopy = {
         whyHere: [
           "La supply chain Airbus/ATR de Blagnac impose une exigence de traçabilité et de conformité qualité (référentiels donneurs d'ordres) que nos plateformes intègrent nativement : espaces fournisseurs auditables, historisation des échanges techniques, recherche sémantique sur cahiers des charges et normes.",
           "Sur le boulevard Henri Ziegler dans la ZAC Andromède, les ESN et bureaux d'études (Capgemini Technology Services, Sogeti High Tech) et les sous-traitants d'AéroConstellation ont besoin de sites vitrines crédibles côté ingénierie : nous y déployons portails projet, espaces client sécurisés et chatbots RAG branchés sur la documentation technique.",
-          "Pour les TPE et PME d'usinage et de contrôle des parcs Aéroport Nord/Sud, nous automatisons la réponse aux demandes de devis et la qualification des appels d'offres entrants — sans recruter, en gardant vos données sur infrastructure UE.",
+          "Pour les PME et TPE d'usinage et de contrôle des parcs Aéroport Nord/Sud, nous automatisons la réponse aux demandes de devis et la qualification des appels d'offres entrants — sans recruter, en gardant vos données sur infrastructure UE.",
           "L'aéroport Toulouse-Blagnac (7,6 millions de passagers en 2025, 81 destinations au catalogue 2026) irrigue un tissu d'hôtellerie, restauration, services aux voyageurs et mobilité (tramway T1, future Ligne Aéroport fin 2026) pour lequel nous construisons des sites e-commerce et de réservation multi-CMS dopés à l'IA.",
         ],
         methodology: [
@@ -69,7 +69,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Architecture et maquettage",
             detail:
-              "Conception UX/UI desktop et mobile, choix de la stack (CMS headless, e-commerce, framework sur mesure) et des points d'intégration IA : chatbot RAG sur votre documentation, qualification automatique des leads, recherche sémantique. Devis à partir de 24-48 h selon la complexité.",
+              "Conception UX/UI desktop et mobile, choix de la stack (CMS headless, e-commerce, framework sur mesure) et des points d'intégration IA : chatbot RAG sur votre documentation, qualification automatique des leads, recherche sémantique. Devis selon la complexité.",
           },
           {
             step: "Développement et intégration IA",
@@ -116,7 +116,7 @@ export const BLAGNAC_COPY: VilleCopy = {
         faq: [
           {
             q: "Concevez-vous des plateformes pour les sous-traitants d'Airbus et d'ATR à Blagnac ?",
-            a: "Oui, c'est notre cœur de cible local. Pour les TPE et PME de la supply chain aéronautique gravitant autour du siège Airbus, d'ATR et de la zone AéroConstellation, nous construisons portails fournisseurs traçables, espaces de qualification d'appels d'offres et chatbots RAG branchés sur la documentation technique — avec hébergement UE et conformité RGPD adaptés aux exigences des donneurs d'ordres.",
+            a: "Oui, c'est notre cœur de cible local. Pour les PME et TPE de la supply chain aéronautique gravitant autour du siège Airbus, d'ATR et de la zone AéroConstellation, nous construisons portails fournisseurs traçables, espaces de qualification d'appels d'offres et chatbots RAG branchés sur la documentation technique — avec hébergement UE et conformité RGPD adaptés aux exigences des donneurs d'ordres.",
           },
           {
             q: "Intervenez-vous dans la ZAC Andromède et autour de l'aéroport Toulouse-Blagnac ?",
@@ -136,7 +136,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Conformité RGPD et AI Act, hébergement des données en UE par défaut. Sites et plateformes pensés performance (Web Vitals) et accessibilité, UX/UI desktop et mobile, e-commerce multi-CMS et IA intégrée. Code et contenus portables, repris par vos équipes ou tout intégrateur de l'écosystème toulousain — aucun verrou éditeur, aucune dépendance contractuelle durable. Devis à partir de 24-48 h selon la complexité, scope et livrables définis avant signature.",
+          "Conformité RGPD et AI Act, hébergement des données en UE par défaut. Sites et plateformes pensés performance (Web Vitals) et accessibilité, UX/UI desktop et mobile, e-commerce multi-CMS et IA intégrée. Code et contenus portables, repris par vos équipes ou tout intégrateur de l'écosystème toulousain — aucun verrou éditeur, aucune dépendance contractuelle durable. Devis selon la complexité, scope et livrables définis avant signature.",
       },
       en: {
         hero: "Blagnac brings together, on a single territory, Airbus' global headquarters, ATR (the Airbus/Leonardo joint venture) and the 272-hectare AéroConstellation zone that hosted the A380 final assembly line — Europe's largest aeronautics site. Around these prime contractors revolves a dense supply chain of design offices, precision-machining workshops, equipment suppliers and IT services firms (Capgemini, Sogeti, Derichebourg Aeronautics, Akka). Axion-IA builds AI-augmented websites and SaaS platforms for these players: aerospace tender qualification, traceable supplier portals, technical document search — EU-hosted, GDPR-compliant, with no vendor lock-in.",
@@ -155,7 +155,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           {
             step: "Architecture and prototyping",
             detail:
-              "Desktop and mobile UX/UI design, stack selection (headless CMS, e-commerce, custom framework) and AI integration points: RAG chatbot on your documentation, automatic lead qualification, semantic search. Quote from 24-48 h depending on complexity.",
+              "Desktop and mobile UX/UI design, stack selection (headless CMS, e-commerce, custom framework) and AI integration points: RAG chatbot on your documentation, automatic lead qualification, semantic search. Quote depending on complexity.",
           },
           {
             step: "Development and AI integration",
@@ -222,7 +222,7 @@ export const BLAGNAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "GDPR and AI Act compliance, EU data hosting by default. Sites and platforms built for performance (Web Vitals) and accessibility, desktop and mobile UX/UI, multi-CMS e-commerce and integrated AI. Portable code and content, taken over by your teams or any integrator in the Toulouse ecosystem — no vendor lock-in, no lasting contractual dependency. Quote from 24-48 h depending on complexity, scope and deliverables defined before signature.",
+          "GDPR and AI Act compliance, EU data hosting by default. Sites and platforms built for performance (Web Vitals) and accessibility, desktop and mobile UX/UI, multi-CMS e-commerce and integrated AI. Portable code and content, taken over by your teams or any integrator in the Toulouse ecosystem — no vendor lock-in, no lasting contractual dependency. Quote depending on complexity, scope and deliverables defined before signature.",
       },
     },
   },
@@ -234,7 +234,7 @@ export const BLAGNAC_COPY: VilleCopy = {
     },
     {
       q: "Accompagnez-vous les sous-traitants d'Airbus ?",
-      a: "Oui, c'est un cœur de cible. Pour les TPE et PME de la supply chain aéronautique, nous automatisons le chiffrage, les dossiers qualité et de traçabilité, ainsi que le reporting exigés par les donneurs d'ordres.",
+      a: "Oui, c'est un cœur de cible. Pour les PME et TPE de la supply chain aéronautique, nous automatisons le chiffrage, les dossiers qualité et de traçabilité, ainsi que le reporting exigés par les donneurs d'ordres.",
     },
     {
       q: "Quels services pour les bureaux d'études aéronautiques ?",

@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VAULX_EN_VELIN_COPY: VilleCopy = {
   pitchFr:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vaulx-en-Velin, dans l'est de la métropole lyonnaise — ateliers industriels, artisanat, BTP, commerce et services. Nous concevons des automatisations utiles et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vaulx-en-Velin, dans l'est de la métropole lyonnaise — ateliers industriels, artisanat, BTP, commerce et services. Nous concevons des automatisations utiles et durables, sans enfermement technologique.",
   pitchEn:
-    "Cabinet d'experts IA seniors, Axion-IA accompagne les TPE et PME de Vaulx-en-Velin, dans l'est de la métropole lyonnaise — ateliers industriels, artisanat, BTP, commerce et services. Nous concevons des automatisations utiles et durables, sans enfermement technologique.",
+    "Cabinet d'experts IA seniors, Axion-IA accompagne les PME et TPE de Vaulx-en-Velin, dans l'est de la métropole lyonnaise — ateliers industriels, artisanat, BTP, commerce et services. Nous concevons des automatisations utiles et durables, sans enfermement technologique.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vaulx-en-Velin, commune de l'est lyonnais marquée par une longue reconversion industrielle et la présence de l'école d'ingénieurs ENTPE. Nous nous déplaçons sur site, au plus près des ateliers, du BTP, du commerce et des services, pour identifier les tâches répétitives, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vaulx-en-Velin, commune de l'est lyonnais marquée par une longue reconversion industrielle et la présence de l'école d'ingénieurs ENTPE. Nous nous déplaçons sur site, au plus près des ateliers, du BTP, du commerce et des services, pour identifier les tâches répétitives, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vaulx-en-Velin, commune de l'est lyonnais marquée par une longue reconversion industrielle et la présence de l'école d'ingénieurs ENTPE. Nous nous déplaçons sur site, au plus près des ateliers, du BTP, du commerce et des services, pour identifier les tâches répétitives, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, sans abonnement caché ni dépendance à un éditeur ; les ETI ne sont qu'un complément marginal de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne en priorité les TPE puis les PME de Vaulx-en-Velin, commune de l'est lyonnais marquée par une longue reconversion industrielle et la présence de l'école d'ingénieurs ENTPE. Nous nous déplaçons sur site, au plus près des ateliers, du BTP, du commerce et des services, pour identifier les tâches répétitives, prioriser celles à fort retour et implémenter des outils maîtrisés. Tarifs publics, les ETI ne sont qu'un complément marginal de notre activité.",
   seoHook: "industrie & BTP de l'est lyonnais",
   ecosystemFr:
-    "Vaulx-en-Velin a transformé son passé industriel en un tissu varié d'ateliers, d'entreprises du BTP, de logistique et de services, dans le sillage de la dynamique de la métropole de Lyon. La présence de l'école d'ingénieurs ENTPE et d'équipements comme le planétarium ancre une culture technique et scientifique, tandis que les quartiers en renouvellement urbain attirent de nouvelles activités. Pour ces TPE et PME souvent jeunes, l'IA opérationnelle simplifie la gestion administrative, les devis et le suivi de chantier sans surdimensionner les outils.",
+    "Vaulx-en-Velin a transformé son passé industriel en un tissu varié d'ateliers, d'entreprises du BTP, de logistique et de services, dans le sillage de la dynamique de la métropole de Lyon. La présence de l'école d'ingénieurs ENTPE et d'équipements comme le planétarium ancre une culture technique et scientifique, tandis que les quartiers en renouvellement urbain attirent de nouvelles activités. Pour ces PME et TPE souvent jeunes, l'IA opérationnelle simplifie la gestion administrative, les devis et le suivi de chantier sans surdimensionner les outils.",
   ecosystemEn:
-    "Vaulx-en-Velin a transformé son passé industriel en un tissu varié d'ateliers, d'entreprises du BTP, de logistique et de services, dans le sillage de la dynamique de la métropole de Lyon. La présence de l'école d'ingénieurs ENTPE et d'équipements comme le planétarium ancre une culture technique et scientifique, tandis que les quartiers en renouvellement urbain attirent de nouvelles activités. Pour ces TPE et PME souvent jeunes, l'IA opérationnelle simplifie la gestion administrative, les devis et le suivi de chantier sans surdimensionner les outils.",
+    "Vaulx-en-Velin a transformé son passé industriel en un tissu varié d'ateliers, d'entreprises du BTP, de logistique et de services, dans le sillage de la dynamique de la métropole de Lyon. La présence de l'école d'ingénieurs ENTPE et d'équipements comme le planétarium ancre une culture technique et scientifique, tandis que les quartiers en renouvellement urbain attirent de nouvelles activités. Pour ces PME et TPE souvent jeunes, l'IA opérationnelle simplifie la gestion administrative, les devis et le suivi de chantier sans surdimensionner les outils.",
   distancesFr:
     "Vaulx-en-Velin est intégrée à la métropole de Lyon : la gare TGV de Lyon Part-Dieu se trouve à une dizaine de kilomètres et l'aéroport Lyon-Saint Exupéry à une vingtaine, accessibles par le périphérique et les transports en commun. Le quartier du Carré de Soie, à la limite de la commune, renforce sa connexion au cœur lyonnais. Nos experts se déplacent sur tout l'est lyonnais.",
   distancesEn:
@@ -34,16 +34,16 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
       en: "Auditer à Vaulx-en-Velin les processus d'un atelier industriel ou d'une entreprise du BTP — repérer les tâches répétitives et bâtir une feuille de route IA priorisée par retour réel.",
     },
     interventions: {
-      fr: "Intervenir sur site dans l'est lyonnais pour automatiser devis, suivi de chantier et tâches administratives des TPE/PME, sans alourdir le quotidien des équipes.",
-      en: "Intervenir sur site dans l'est lyonnais pour automatiser devis, suivi de chantier et tâches administratives des TPE/PME, sans alourdir le quotidien des équipes.",
+      fr: "Intervenir sur site dans l'est lyonnais pour automatiser devis, suivi de chantier et tâches administratives des PME/TPE, sans alourdir le quotidien des équipes.",
+      en: "Intervenir sur site dans l'est lyonnais pour automatiser devis, suivi de chantier et tâches administratives des PME/TPE, sans alourdir le quotidien des équipes.",
     },
     implementation: {
       fr: "Implémenter à Vaulx-en-Velin des outils IA durables, intégrés aux logiciels métier existants et documentés pour rester maîtrisés en interne après notre intervention.",
       en: "Implémenter à Vaulx-en-Velin des outils IA durables, intégrés aux logiciels métier existants et documentés pour rester maîtrisés en interne après notre intervention.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE/PME de Vaulx-en-Velin pour démystifier l'IA, choisir les bons cas d'usage et garder la main sur leurs décisions.",
-      en: "Accompagner en un-à-un les dirigeants de TPE/PME de Vaulx-en-Velin pour démystifier l'IA, choisir les bons cas d'usage et garder la main sur leurs décisions.",
+      fr: "Accompagner en un-à-un les dirigeants de PME/TPE de Vaulx-en-Velin pour démystifier l'IA, choisir les bons cas d'usage et garder la main sur leurs décisions.",
+      en: "Accompagner en un-à-un les dirigeants de PME/TPE de Vaulx-en-Velin pour démystifier l'IA, choisir les bons cas d'usage et garder la main sur leurs décisions.",
     },
     sitesWeb: {
       fr: "Concevoir à Vaulx-en-Velin un site ou une plateforme web augmentée par l'IA pour une PME industrielle ou de services — devis en ligne, suivi client et contenu enrichis intelligemment.",
@@ -53,7 +53,7 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Vaulx-en-Velin, dans l'est de la Métropole de Lyon, concentre près de 2 500 entreprises sur quatre zones d'activité — ZI La Rize (86 ha, négoce de gros, fabrication, ingénierie technique), ZI La Soie (70 ha, négoce de composants et matériaux), et le Carré de Soie, ancien site de l'usine de soie TASE devenu quartier d'affaires avec le siège électronique ferroviaire d'Alstom Transport (~800 ingénieurs), Veolia, EDF et Technip. Axion-IA conçoit pour ces TPE et PME des sites web et plateformes SaaS augmentés par l'IA — devis en ligne, configurateurs techniques, recherche sémantique catalogue, agents conversationnels — en code maîtrisé, hébergé en UE et conforme RGPD, sans verrou éditeur.",
+        hero: "Vaulx-en-Velin, dans l'est de la Métropole de Lyon, concentre près de 2 500 entreprises sur quatre zones d'activité — ZI La Rize (86 ha, négoce de gros, fabrication, ingénierie technique), ZI La Soie (70 ha, négoce de composants et matériaux), et le Carré de Soie, ancien site de l'usine de soie TASE devenu quartier d'affaires avec le siège électronique ferroviaire d'Alstom Transport (~800 ingénieurs), Veolia, EDF et Technip. Axion-IA conçoit pour ces PME et TPE des sites web et plateformes SaaS augmentés par l'IA — devis en ligne, configurateurs techniques, recherche sémantique catalogue, agents conversationnels — en code maîtrisé, hébergé en UE et conforme RGPD, sans verrou éditeur.",
         whyHere: [
           "Le négoce de gros de composants et matériaux qui structure les ZI La Rize et La Soie a besoin de catalogues web exploitables : nous construisons des sites e-commerce B2B multi-CMS avec recherche sémantique par référence technique, devis en ligne et portail revendeur, là où un site vitrine statique ne suffit plus.",
           "Le tissu d'ingénierie technique et industrielle gravitant autour du Carré de Soie (signalisation ferroviaire Alstom, environnement Veolia, énergie EDF/Technip) attire des PME sous-traitantes qui ont besoin de plateformes de documentation, configurateurs produit et espaces clients sécurisés plutôt que de simples pages institutionnelles.",
@@ -84,7 +84,7 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
           {
             step: "Mise en ligne, formation et autonomie",
             detail:
-              "Recette finale dans vos locaux vaudais, formation de vos équipes à l'administration du site et de la couche IA, documentation runbook remise. Vous restez autonome : le code, les contenus et les modèles vous appartiennent, reprenables par tout intégrateur de la Métropole.",
+              "Recette finale dans vos locaux vaudais, formation de vos équipes à l'administration du site et de la couche IA, documentation runbook remise. Vous restez autonome : le code, reprenables par tout intégrateur de la Métropole.",
           },
         ],
         pricing: [
@@ -128,15 +128,15 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai recevons-nous un devis ?",
-            a: "À partir de 24 à 48 h selon la complexité de votre projet. Après un premier échange sur votre activité — négoce, sous-traitance industrielle ou commerce — nous vous transmettons une proposition chiffrée claire, sans abonnement caché ni dépendance à un éditeur.",
+            a: "À partir de 24 à 48 h selon la complexité de votre projet. Après un premier échange sur votre activité — négoce, sous-traitance industrielle ou commerce — nous vous transmettons une proposition chiffrée claire.",
           },
           {
             q: "Où sont hébergées les données et le site est-il conforme RGPD ?",
-            a: "L'hébergement est en Union européenne par défaut et chaque plateforme est conçue dans le respect du RGPD. Le code, les contenus et les modèles IA vous appartiennent : vos équipes vaudaises peuvent les reprendre en interne ou les confier à tout intégrateur de la Métropole, sans verrou.",
+            a: "L'hébergement est en Union européenne par défaut et chaque plateforme est conçue dans le respect du RGPD. Le code, vos équipes vaudaises peuvent les reprendre en interne ou les confier à tout intégrateur de la Métropole, sans verrou.",
           },
         ],
         guarantees:
-          "Hébergement en Union européenne par défaut et conformité RGPD sur l'ensemble de la plateforme. Devis clair à partir de 24 à 48 h selon la complexité, sans abonnement caché. Vous restez propriétaire du code, des contenus et des modèles IA : pas de verrou éditeur, reprise possible en interne ou par tout intégrateur de la Métropole de Lyon. Formation de vos équipes et documentation runbook remises à la mise en ligne, pour que votre site web ou plateforme SaaS reste maîtrisé à Vaulx-en-Velin après notre intervention.",
+          "Hébergement en Union européenne par défaut et conformité RGPD sur l'ensemble de la plateforme. Devis clair selon la complexité. Des contenus et des modèles IA : pas de verrou éditeur, reprise possible en interne ou par tout intégrateur de la Métropole de Lyon. Formation de vos équipes et documentation runbook remises à la mise en ligne, pour que votre site web ou plateforme SaaS reste maîtrisé à Vaulx-en-Velin après notre intervention.",
       },
       en: {
         hero: "Vaulx-en-Velin, in the eastern Lyon Métropole, hosts nearly 2,500 businesses across four activity zones — the La Rize industrial estate (86 ha: wholesale trade, manufacturing, technical engineering), the La Soie estate (70 ha: components and materials wholesale), and the Carré de Soie, the former TASE silk factory site turned business district home to Alstom Transport's railway electronics headquarters (~800 engineers), Veolia, EDF and Technip. Axion-IA designs AI-augmented websites and SaaS platforms for these micro-businesses and SMEs — online quoting, technical configurators, semantic catalogue search, conversational agents — with controlled code, EU hosting and GDPR compliance, no vendor lock-in.",
@@ -222,7 +222,7 @@ export const VAULX_EN_VELIN_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "EU hosting by default and GDPR compliance across the whole platform. Clear quote from 24 to 48 hours depending on complexity, with no hidden subscription. You remain owner of the code, content and AI models: no vendor lock-in, recoverable in-house or by any Lyon Métropole integrator. Team training and runbook documentation delivered at go-live, so your website or SaaS platform stays under control in Vaulx-en-Velin after our intervention.",
+          "EU hosting by default and GDPR compliance across the whole platform. Clear quote based on complexity, with no hidden subscription. You remain owner of the code, content and AI models: no vendor lock-in, recoverable in-house or by any Lyon Métropole integrator. Team training and runbook documentation delivered at go-live, so your website or SaaS platform stays under control in Vaulx-en-Velin after our intervention.",
       },
     },
   },

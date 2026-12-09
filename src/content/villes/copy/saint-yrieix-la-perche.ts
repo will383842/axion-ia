@@ -42,8 +42,8 @@ export const SAINT_YRIEIX_LA_PERCHE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Yrieix-la-Perche : contrôle qualité vision céramique, traçabilité élevage, automatisation devis artisans, CRM augmenté, agents conversationnels. Tous secteurs sud Haute-Vienne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Yrieix-la-Perche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, éleveurs, gérants arédiens souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Yrieix-la-Perche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants TPE/PME, artisans, éleveurs, gérants arédiens souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Yrieix-la-Perche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, éleveurs, gérants arédiens souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Yrieix-la-Perche : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants PME/TPE, artisans, éleveurs, gérants arédiens souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

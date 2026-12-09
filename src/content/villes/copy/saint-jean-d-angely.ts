@@ -42,8 +42,8 @@ export const SAINT_JEAN_D_ANGELY_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Jean-d'Angély : traçabilité production agroalimentaire, prédiction rendements agricoles, automatisation gestion coopérative, agents conversationnels accueil touristique Compostelle.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Jean-d'Angély : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, exploitants agricoles et commerçants du bassin angérien souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Jean-d'Angély : sessions dans vos locaux, exploitation ou en visio. Dirigeants TPE/PME agroalimentaires, exploitants agricoles et commerçants du bassin angérien souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Jean-d'Angély : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, exploitants agricoles et commerçants du bassin angérien souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Jean-d'Angély : sessions dans vos locaux, exploitation ou en visio. Dirigeants PME/TPE agroalimentaires, exploitants agricoles et commerçants du bassin angérien souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

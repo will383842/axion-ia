@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const PEGOMAS_COPY: VilleCopy = {
   pitchFr:
-    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu PME/TPE horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
   pitchEn:
-    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu TPE/PME horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
+    "Pégomas (06), dans la vallée de la Siagne entre Cannes et Grasse, est réputée pour sa culture du mimosa (fête du Mimosa) et son cadre provençal verdoyant. Tissu PME/TPE horticulture, artisanat BTP, commerces de proximité, services et professions libérales. Axion-IA y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Pégomas (06). Nous accompagnons tous types d'activités : TPE horticulteurs et pépiniéristes, artisans BTP, commerçants, professions libérales, PME services et entreprises de la vallée de la Siagne entre Cannes et Grasse.",
   directAnswerEn:
@@ -38,12 +38,12 @@ export const PEGOMAS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Pégomas : formats adaptés à la pépinière, atelier artisan, commerce ou cabinet libéral. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Pégomas : gestion cultures prédictive (mimosa, plantes à parfum), automatisation commandes, agents conversationnels client, CRM augmenté. Adapté aux TPE/PME horticulture et artisanat.",
-      en: "Implémentation IA à Pégomas : gestion cultures prédictive (mimosa, plantes à parfum), automatisation commandes, agents conversationnels client, CRM augmenté. Adapté aux TPE/PME horticulture et artisanat.",
+      fr: "Implémentation IA à Pégomas : gestion cultures prédictive (mimosa, plantes à parfum), automatisation commandes, agents conversationnels client, CRM augmenté. Adapté aux PME/TPE horticulture et artisanat.",
+      en: "Implémentation IA à Pégomas : gestion cultures prédictive (mimosa, plantes à parfum), automatisation commandes, agents conversationnels client, CRM augmenté. Adapté aux PME/TPE horticulture et artisanat.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Pégomas : sessions dans votre pépinière, atelier, commerce ou en visio. Horticulteurs, artisans BTP, commerçants et gérants TPE/PME de la vallée de la Siagne souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Pégomas : sessions dans votre pépinière, atelier, commerce ou en visio. Horticulteurs, artisans BTP, commerçants et gérants TPE/PME de la vallée de la Siagne souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Pégomas : sessions dans votre pépinière, atelier, commerce ou en visio. Horticulteurs, artisans BTP, commerçants et gérants PME/TPE de la vallée de la Siagne souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Pégomas : sessions dans votre pépinière, atelier, commerce ou en visio. Horticulteurs, artisans BTP, commerçants et gérants PME/TPE de la vallée de la Siagne souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

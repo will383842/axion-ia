@@ -38,12 +38,12 @@ export const SANARY_SUR_MER_COPY: VilleCopy = {
       en: "Interventions IA sur site à Sanary-sur-Mer : formats adaptés aux hôtels, restaurants, commerces et professionnels du tourisme. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Sanary-sur-Mer : gestion réservations hôtelières, optimisation occupation, automatisation devis artisans, outils prédictifs commerce. Adapté TPE/PME côte varoise.",
-      en: "Implémentation IA à Sanary-sur-Mer : gestion réservations hôtelières, optimisation occupation, automatisation devis artisans, outils prédictifs commerce. Adapté TPE/PME côte varoise.",
+      fr: "Implémentation IA à Sanary-sur-Mer : gestion réservations hôtelières, optimisation occupation, automatisation devis artisans, outils prédictifs commerce. Adapté PME/TPE côte varoise.",
+      en: "Implémentation IA à Sanary-sur-Mer : gestion réservations hôtelières, optimisation occupation, automatisation devis artisans, outils prédictifs commerce. Adapté PME/TPE côte varoise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sanary-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-restauration, commerce, artisanat et tourisme côte varoise.",
-      en: "Coaching 1-to-1 à Sanary-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants TPE/PME hôtellerie-restauration, commerce, artisanat et tourisme côte varoise.",
+      fr: "Coaching 1-to-1 à Sanary-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-restauration, commerce, artisanat et tourisme côte varoise.",
+      en: "Coaching 1-to-1 à Sanary-sur-Mer : sessions dans vos locaux ou en visio. Dirigeants PME/TPE hôtellerie-restauration, commerce, artisanat et tourisme côte varoise.",
     },
   },
   faqGeolocalisee: [

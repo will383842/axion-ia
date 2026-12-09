@@ -42,8 +42,8 @@ export const LE_BOULOU_COPY: VilleCopy = {
       en: "Implémentation IA au Boulou : optimisation tournées logistiques transfrontalières, gestion planning thermal, automatisation douane/export, agents conversationnels bilingues FR/ES. Vallespir.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Boulou : sessions dans votre dépôt, établissement, commerce ou en visio. Dirigeants logistique, thermalisme, commerçants frontaliers, artisans, gérants TPE/PME boulounais.",
-      en: "Coaching 1-to-1 au Boulou : sessions dans votre dépôt, établissement, commerce ou en visio. Dirigeants logistique, thermalisme, commerçants frontaliers, artisans, gérants TPE/PME boulounais.",
+      fr: "Coaching 1-to-1 au Boulou : sessions dans votre dépôt, établissement, commerce ou en visio. Dirigeants logistique, thermalisme, commerçants frontaliers, artisans, gérants PME/TPE boulounais.",
+      en: "Coaching 1-to-1 au Boulou : sessions dans votre dépôt, établissement, commerce ou en visio. Dirigeants logistique, thermalisme, commerçants frontaliers, artisans, gérants PME/TPE boulounais.",
     },
   },
   faqGeolocalisee: [

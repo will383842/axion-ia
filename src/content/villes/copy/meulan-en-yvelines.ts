@@ -9,9 +9,9 @@ export const MEULAN_EN_YVELINES_COPY: VilleCopy = {
   pitchEn:
     "Meulan-en-Yvelines (78), commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de centre-ville, professions libérales et entreprises liées au fleuve et à l'agriculture périurbaine. Axion-IA accompagne tout le tissu professionnel local du nord-ouest des Yvelines.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons PME et TPE : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons TPE et PME : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Meulan-en-Yvelines (78). Nous accompagnons PME et TPE : artisans, commerces de centre-ville, PME de services, professions libérales et entreprises agricoles de cette commune historique à la confluence Aubette/Seine, aux portes du Vexin. Audit sur place sur mesure.",
   seoHook: "commerce proximité & services aux",
   ecosystemFr:
     "Meulan-en-Yvelines est une commune historique à la confluence de l'Aubette et de la Seine, aux portes du Vexin français. Centre-ville commerçant actif avec marché traditionnel. Tissu économique : TPE artisans bâtiment, commerces de proximité, PME de services, professions libérales, agriculture et maraîchage périurbain. Communes voisines : Les Mureaux, Hardricourt, Vaux-sur-Seine, Mézy-sur-Seine, Juziers.",
@@ -38,8 +38,8 @@ export const MEULAN_EN_YVELINES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Meulan-en-Yvelines : formats adaptés au commerce, à l'atelier ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Meulan-en-Yvelines : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour TPE et PME locales.",
-      en: "Implémentation IA à Meulan-en-Yvelines : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour TPE et PME locales.",
+      fr: "Implémentation IA à Meulan-en-Yvelines : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour PME et TPE locales.",
+      en: "Implémentation IA à Meulan-en-Yvelines : automatisation gestion clients, agents conversationnels, gestion stocks, CRM augmenté. Solutions sur mesure pour PME et TPE locales.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Meulan-en-Yvelines : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et commerçants du nord-ouest Yvelines.",

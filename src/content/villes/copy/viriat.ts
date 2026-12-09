@@ -42,8 +42,8 @@ export const VIRIAT_COPY: VilleCopy = {
       en: "Implémentation IA à Viriat : agents conversationnels B2B, traçabilité volaille AOC Bresse, classification photos élevage, automatisation workflow. Bresse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Viriat : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, éleveurs Bresse, industriels, artisans, gérants TPE/PME viriatois.",
-      en: "Coaching 1-to-1 à Viriat : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, éleveurs Bresse, industriels, artisans, gérants TPE/PME viriatois.",
+      fr: "Coaching 1-to-1 à Viriat : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, éleveurs Bresse, industriels, artisans, gérants PME/TPE viriatois.",
+      en: "Coaching 1-to-1 à Viriat : sessions dans votre bureau, exploitation, commerce ou en visio. Dirigeants tertiaires, éleveurs Bresse, industriels, artisans, gérants PME/TPE viriatois.",
     },
   },
   faqGeolocalisee: [

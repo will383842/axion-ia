@@ -34,8 +34,8 @@ export const ILLZACH_COPY: VilleCopy = {
       en: "Audit IA à Illzach : diagnostic adapté aux TPE artisans, PME industrielles et logistiques, commerçants et professions libérales des zones d'activités nord de Mulhouse. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Illzach : formations adaptées TPE/PME industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
-      en: "Interventions IA sur site à Illzach : formations adaptées TPE/PME industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      fr: "Interventions IA sur site à Illzach : formations adaptées PME/TPE industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
+      en: "Interventions IA sur site à Illzach : formations adaptées PME/TPE industrielles, logistiques et de services, ateliers pratiques outils IA métier. Vos équipes repartent autonomes, formats demi-journée ou journée complète.",
     },
     implementation: {
       fr: "Implémentation IA à Illzach : automatisation devis artisans BTP, contrôle qualité PME industrielles automobiles, optimisation tournées logistique, classification documents professions libérales, agents conversationnels commerce zones d'activités.",
@@ -53,7 +53,7 @@ export const ILLZACH_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Illzach  ?",
-      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les TPE et PME d'Illzach souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré sous 10 jours.",
+      a: "L'Audit sur place IA démarre à {{price:audit-flash|flat}} pour une session de 4h. Idéal pour les PME et TPE d'Illzach souhaitant identifier rapidement leurs cas d'usage IA prioritaires avec ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les PME industrielles automobiles à Illzach ?",

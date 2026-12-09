@@ -42,8 +42,8 @@ export const CARHAIX_PLOUGUER_COPY: VilleCopy = {
       en: "Implémentation IA à Carhaix-Plouguer : automatisation traçabilité laitière, gestion logistique festival, agents conversationnels, prédiction stocks. Adapté agroalimentaire + événementiel centre Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Carhaix-Plouguer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, artisans, commerçants et professionnels de l'événementiel du Poher.",
-      en: "Coaching 1-to-1 à Carhaix-Plouguer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, artisans, commerçants et professionnels de l'événementiel du Poher.",
+      fr: "Coaching 1-to-1 à Carhaix-Plouguer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, artisans, commerçants et professionnels de l'événementiel du Poher.",
+      en: "Coaching 1-to-1 à Carhaix-Plouguer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, artisans, commerçants et professionnels de l'événementiel du Poher.",
     },
   },
   faqGeolocalisee: [

@@ -42,8 +42,8 @@ export const SAINS_EN_GOHELLE_COPY: VilleCopy = {
       en: "Implementation IA a Sains-en-Gohelle : automatisation gestion artisanale, agenda medical intelligent, agents conversationnels commerce, CRM augmentes pour PME.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Sains-en-Gohelle : accompagnement personnalise dirigeants artisans, gerants TPE/PME et professionnels de sante du bassin minier.",
-      en: "Coaching 1-to-1 a Sains-en-Gohelle : accompagnement personnalise dirigeants artisans, gerants TPE/PME et professionnels de sante du bassin minier.",
+      fr: "Coaching 1-to-1 a Sains-en-Gohelle : accompagnement personnalise dirigeants artisans, gerants PME/TPE et professionnels de sante du bassin minier.",
+      en: "Coaching 1-to-1 a Sains-en-Gohelle : accompagnement personnalise dirigeants artisans, gerants PME/TPE et professionnels de sante du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SAINS_EN_GOHELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Sains-en-Gohelle ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les artisans BTP de Sains-en-Gohelle ?",

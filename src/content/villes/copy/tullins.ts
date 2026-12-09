@@ -42,8 +42,8 @@ export const TULLINS_COPY: VilleCopy = {
       en: "Implémentation IA à Tullins : optimisation supply chain (axe A48), prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP, agents conversationnels. Voironnais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Tullins : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME tullinoises souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Tullins : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME tullinoises souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Tullins : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE tullinoises souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Tullins : sessions dans votre atelier, exploitation, commerce ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE tullinoises souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

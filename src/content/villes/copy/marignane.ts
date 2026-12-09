@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const MARIGNANE_COPY: VilleCopy = {
   pitchFr:
-    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
+    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de PME et TPE : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
   pitchEn:
-    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de TPE et PME : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
+    "Marignane, dans les Bouches-du-Rhône, abrite l'aéroport Marseille-Provence et le siège mondial d'Airbus Helicopters, premier hélicoptériste de la planète. Autour de ce pôle aéronautique et logistique de l'étang de Berre gravitent des centaines de PME et TPE : sous-traitants mécaniques, ateliers d'usinage, transitaires, commerces et services aux entreprises. Axion-IA, cabinet d'architectes seniors en intelligence artificielle, accompagne ces dirigeants pour transformer une corvée administrative en automatisation fiable et mesurable.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   directAnswerEn:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Marignane (13, Bouches-du-Rhône). Nous accompagnons en priorité les TPE puis les PME du bassin aéronautique de l'étang de Berre : sous-traitants d'Airbus Helicopters, ateliers d'usinage, transitaires de l'aéroport Marseille-Provence, commerces et services. Audit, automatisation des devis et relances, agents conversationnels, formation des équipes sur site. Les ETI restent un public marginal pour nous. Tarifs publics, ROI documenté.",
   seoHook: "aéronautique & logistique aéroportuaire",
   ecosystemFr:
-    "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de TPE et PME industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
+    "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de PME et TPE industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
   ecosystemEn:
-    "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de TPE et PME industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
+    "Marignane structure son économie autour de l'aéroport Marseille-Provence et du siège mondial d'Airbus Helicopters, qui irrigue une dense filière de sous-traitants mécaniques et électroniques. La ZAC des Florides et les zones logistiques de l'étang de Berre concentrent transitaires, ateliers d'usinage et entreprises de maintenance aéronautique. Ce tissu de PME et TPE industrielles et de services, souvent en flux tendu, offre un terrain idéal pour l'automatisation des tâches répétitives par l'IA opérationnelle.",
   distancesFr:
     "Marignane jouxte l'aéroport Marseille-Provence, deuxième aéroport de province. Marseille centre est à 25 km par l'A55, Aix-en-Provence à 30 km par l'A51. La gare TGV d'Aix-en-Provence est à 20 km, celle de Marseille Saint-Charles à 30 minutes. Le port de Fos-sur-Mer et la zone industrielle de l'étang de Berre sont accessibles en moins de 30 minutes, plaçant la ville au cœur des flux logistiques régionaux.",
   distancesEn:
@@ -34,16 +34,16 @@ export const MARIGNANE_COPY: VilleCopy = {
       en: "Audit IA à Marignane : diagnostic des processus chez les sous-traitants aéronautiques, ateliers d'usinage et transitaires de l'étang de Berre. Nous repérons les tâches automatisables et chiffrons le ROI.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Marignane : automatisation des devis, relances et bons de commande pour les TPE et PME industrielles, avec montée en autonomie des équipes.",
-      en: "Interventions IA sur site à Marignane : automatisation des devis, relances et bons de commande pour les TPE et PME industrielles, avec montée en autonomie des équipes.",
+      fr: "Interventions IA sur site à Marignane : automatisation des devis, relances et bons de commande pour les PME et TPE industrielles, avec montée en autonomie des équipes.",
+      en: "Interventions IA sur site à Marignane : automatisation des devis, relances et bons de commande pour les PME et TPE industrielles, avec montée en autonomie des équipes.",
     },
     implementation: {
       fr: "Implémentation IA à Marignane : agents conversationnels, classification de documents logistiques et automatisation des flux entre ERP, transitaires et donneurs d'ordres aéronautiques.",
       en: "Implémentation IA à Marignane : agents conversationnels, classification de documents logistiques et automatisation des flux entre ERP, transitaires et donneurs d'ordres aéronautiques.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Marignane : sessions dans vos locaux ou en visio pour les dirigeants de TPE et PME de la filière aéronautique et logistique de l'étang de Berre.",
-      en: "Coaching 1-to-1 à Marignane : sessions dans vos locaux ou en visio pour les dirigeants de TPE et PME de la filière aéronautique et logistique de l'étang de Berre.",
+      fr: "Coaching 1-to-1 à Marignane : sessions dans vos locaux ou en visio pour les dirigeants de PME et TPE de la filière aéronautique et logistique de l'étang de Berre.",
+      en: "Coaching 1-to-1 à Marignane : sessions dans vos locaux ou en visio pour les dirigeants de PME et TPE de la filière aéronautique et logistique de l'étang de Berre.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Marignane : plateformes sur mesure avec IA intégrée pour sous-traitants aéronautiques, transitaires et commerces souhaitant capter la clientèle B2B locale.",
@@ -84,7 +84,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement sur hébergement UE conforme RGPD, formation de vos équipes à la mise à jour du contenu et des modules IA, remise de la documentation. Vous gardez la main : code et accès vous appartiennent, sans verrou Axion-IA.",
+              "Déploiement sur hébergement UE conforme RGPD, formation de vos équipes à la mise à jour du contenu et des modules IA, remise de la documentation. Vous gardez la main : sans verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -92,7 +92,7 @@ export const MARIGNANE_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine augmenté IA",
             detail:
-              "Pour les artisans, commerces et petits ateliers de Marignane et de la ZAC des Florides : site vitrine responsive, formulaire de devis intelligent et chatbot de premier contact. Devis à partir de 24-48 h selon la complexité.",
+              "Pour les artisans, commerces et petits ateliers de Marignane et de la ZAC des Florides : site vitrine responsive, formulaire de devis intelligent et chatbot de premier contact. Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -128,7 +128,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour obtenir un devis et où sont hébergées les données ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un échange de cadrage. Tous les sites et plateformes que nous livrons sont hébergés dans l'Union européenne et conformes RGPD par défaut. Le code et les accès vous appartiennent intégralement, sans verrou Axion-IA ni dépendance contractuelle imposée.",
+            a: "Devis selon la complexité, après un échange de cadrage. Tous les sites et plateformes que nous livrons sont hébergés dans l'Union européenne et conformes RGPD par défaut. Sans verrou Axion-IA ni dépendance contractuelle imposée.",
           },
           {
             q: "Intervenez-vous au-delà de Marignane, sur le bassin de l'étang de Berre ?",
@@ -136,7 +136,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis à partir de 24-48 h selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, les accès et la documentation vous appartiennent : votre site ou votre SaaS est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
+          "Devis selon la complexité, périmètre et prix fixés avant développement. Sites et plateformes hébergés dans l'Union européenne, conformes RGPD par défaut, DPO sur demande. Le code source, votre site ou votre SaaS est repris par n'importe quel prestataire de la filière aéronautique régionale ou maintenu en interne, sans verrou éditeur ni dépendance Axion-IA. UX/UI, responsive mobile, e-commerce multi-CMS et briques IA livrés au même niveau d'exigence.",
       },
       en: {
         hero: "Marignane is no ordinary city for anyone building software: it is home to the global headquarters of Airbus Helicopters (~12,500 staff, PACA's largest private employer), a chain of ~250 regional precision-machining subcontractors, the Technoparc des Florides within the Henri Fabre cluster, and Marseille-Provence Airport, whose platform brings together 139 companies and 4,680 direct jobs. Axion-IA designs AI-augmented websites and SaaS platforms for this fabric: supplier portals for aerospace prime contractors, order-tracking spaces for machining workshops, freight-tracking tools for forwarders in the cargo zone. Custom code, EU hosting compliant with GDPR, zero vendor lock-in.",
@@ -178,7 +178,7 @@ export const MARIGNANE_COPY: VilleCopy = {
             sizeLabel: "Micro-business",
             price: "AI-augmented showcase site",
             detail:
-              "For craftspeople, shops and small workshops in Marignane and the ZAC des Florides: responsive showcase site, smart quote form and first-contact chatbot. Quote from 24-48h depending on complexity.",
+              "For craftspeople, shops and small workshops in Marignane and the ZAC des Florides: responsive showcase site, smart quote form and first-contact chatbot. Quote depending on complexity.",
           },
           {
             sizeLabel: "SME",
@@ -214,7 +214,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
           {
             q: "How long for a quote and where is the data hosted?",
-            a: "Quote from 24-48h depending on complexity, after a framing exchange. Every site and platform we deliver is hosted in the European Union and GDPR-compliant by default. The code and access belong entirely to you, with no Axion-IA lock-in or imposed contractual dependency.",
+            a: "Quote depending on complexity, after a framing exchange. Every site and platform we deliver is hosted in the European Union and GDPR-compliant by default. The code and access belong entirely to you, with no Axion-IA lock-in or imposed contractual dependency.",
           },
           {
             q: "Do you work beyond Marignane, across the Étang de Berre basin?",
@@ -222,7 +222,7 @@ export const MARIGNANE_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote from 24-48h depending on complexity, scope and price fixed before development. Sites and platforms hosted in the European Union, GDPR-compliant by default, DPO on request. The source code, access and documentation belong to you: your site or SaaS can be taken over by any provider in the regional aerospace supply chain or maintained in-house, with no vendor lock-in or Axion-IA dependency. UX/UI, mobile responsive, multi-CMS e-commerce and AI building blocks delivered to the same standard of quality.",
+          "Quote depending on complexity, scope and price fixed before development. Sites and platforms hosted in the European Union, GDPR-compliant by default, DPO on request. The source code, access and documentation belong to you: your site or SaaS can be taken over by any provider in the regional aerospace supply chain or maintained in-house, with no vendor lock-in or Axion-IA dependency. UX/UI, mobile responsive, multi-CMS e-commerce and AI building blocks delivered to the same standard of quality.",
       },
     },
   },
@@ -237,7 +237,7 @@ export const MARIGNANE_COPY: VilleCopy = {
       a: "Oui. La filière autour d'Airbus Helicopters et de l'aéroport Marseille-Provence est notre cœur de cible : ateliers d'usinage, maintenance, transit. Nous automatisons devis, relances et flux documentaires entre vous et vos donneurs d'ordres.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de Marignane en priorité ?",
+      q: "Accompagnez-vous les PME et TPE de Marignane en priorité ?",
       a: "Oui. Les TPE puis les PME sont notre public prioritaire à Marignane. Nous adaptons les formats aux petites structures industrielles et de services. Les ETI restent un public marginal de notre activité.",
     },
     {

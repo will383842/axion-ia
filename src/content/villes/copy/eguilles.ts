@@ -42,8 +42,8 @@ export const EGUILLES_COPY: VilleCopy = {
       en: "Implémentation IA à Éguilles : automatisation gestion cabinet, agents conversationnels clients, rédaction assistée, classification dossiers, CRM augmentés. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Éguilles : sessions confidentielles pour avocats, médecins, consultants, gérants TPE/PME du nord-aixois souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Éguilles : sessions confidentielles pour avocats, médecins, consultants, gérants TPE/PME du nord-aixois souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Éguilles : sessions confidentielles pour avocats, médecins, consultants, gérants PME/TPE du nord-aixois souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Éguilles : sessions confidentielles pour avocats, médecins, consultants, gérants PME/TPE du nord-aixois souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

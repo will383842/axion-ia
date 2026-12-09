@@ -42,8 +42,8 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Digne-les-Bains : agents conversationnels réservation thermale, classification photos géoparc, automatisation gestion stocks lavande, optimisation parcours patient thermes.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Digne-les-Bains : sessions dans votre établissement thermal, hébergement, exploitation ou en visio. Dirigeants TPE/PME dignoises souhaitant intégrer l'IA dans leur activité locale.",
-      en: "Coaching 1-to-1 à Digne-les-Bains : sessions dans votre établissement thermal, hébergement, exploitation ou en visio. Dirigeants TPE/PME dignoises souhaitant intégrer l'IA dans leur activité locale.",
+      fr: "Coaching 1-to-1 à Digne-les-Bains : sessions dans votre établissement thermal, hébergement, exploitation ou en visio. Dirigeants PME/TPE dignoises souhaitant intégrer l'IA dans leur activité locale.",
+      en: "Coaching 1-to-1 à Digne-les-Bains : sessions dans votre établissement thermal, hébergement, exploitation ou en visio. Dirigeants PME/TPE dignoises souhaitant intégrer l'IA dans leur activité locale.",
     },
   },
   faqGeolocalisee: [
@@ -56,8 +56,8 @@ export const DIGNE_LES_BAINS_COPY: VilleCopy = {
       a: "Oui, nous accompagnons les établissements thermaux dignois sur leurs cas IA : agents conversationnels réservation cure, optimisation parcours patient, classification dossiers médicaux, automatisation gestion planning soins.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de la filière lavande ?",
-      a: "Oui, nous accompagnons les TPE et PME lavandicoles autour de Digne (plateau Valensole, vallée Bléone) : prédiction récolte, classification qualité huile essentielle, automatisation traçabilité champ-à-distillerie, agents e-commerce vente directe.",
+      q: "Accompagnez-vous les PME et TPE de la filière lavande ?",
+      a: "Oui, nous accompagnons les PME et TPE lavandicoles autour de Digne (plateau Valensole, vallée Bléone) : prédiction récolte, classification qualité huile essentielle, automatisation traçabilité champ-à-distillerie, agents e-commerce vente directe.",
     },
     {
       q: "Quel est le tarif d'un audit IA à Digne-les-Bains  ?",

@@ -65,7 +65,7 @@ export const LEGUEVIN_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Léguevin ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME à Léguevin. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE à Léguevin. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const BELLEVILLE_EN_BEAUJOLAIS_COPY: VilleCopy = {
       en: "Implémentation IA à Belleville-en-Beaujolais : prédiction vendanges crus, classification photos cépages gamay, traçabilité AOC, agents conversationnels oenotourisme multilingue export.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Belleville-en-Beaujolais : sessions dans votre domaine viticole, cave, négoce ou en visio. Viticulteurs AOC/crus, négociants, acteurs oenotourisme, artisans, gérants TPE/PME bellevillois.",
-      en: "Coaching 1-to-1 à Belleville-en-Beaujolais : sessions dans votre domaine viticole, cave, négoce ou en visio. Viticulteurs AOC/crus, négociants, acteurs oenotourisme, artisans, gérants TPE/PME bellevillois.",
+      fr: "Coaching 1-to-1 à Belleville-en-Beaujolais : sessions dans votre domaine viticole, cave, négoce ou en visio. Viticulteurs AOC/crus, négociants, acteurs oenotourisme, artisans, gérants PME/TPE bellevillois.",
+      en: "Coaching 1-to-1 à Belleville-en-Beaujolais : sessions dans votre domaine viticole, cave, négoce ou en visio. Viticulteurs AOC/crus, négociants, acteurs oenotourisme, artisans, gérants PME/TPE bellevillois.",
     },
   },
   faqGeolocalisee: [

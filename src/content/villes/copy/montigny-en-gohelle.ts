@@ -42,8 +42,8 @@ export const MONTIGNY_EN_GOHELLE_COPY: VilleCopy = {
       en: "Implémentation IA à Montigny-en-Gohelle : automatisation gestion commerciale, agents conversationnels, classification documents, CRM. Bassin minier lensois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montigny-en-Gohelle : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier lensois.",
-      en: "Coaching 1-to-1 à Montigny-en-Gohelle : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier lensois.",
+      fr: "Coaching 1-to-1 à Montigny-en-Gohelle : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier lensois.",
+      en: "Coaching 1-to-1 à Montigny-en-Gohelle : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier lensois.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const MONTIGNY_EN_GOHELLE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Montigny-en-Gohelle  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les commerces de Montigny-en-Gohelle ?",
@@ -61,11 +61,11 @@ export const MONTIGNY_EN_GOHELLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants dans le Lensois ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du Lensois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du Lensois. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Montigny-en-Gohelle ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

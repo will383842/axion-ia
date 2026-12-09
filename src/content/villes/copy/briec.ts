@@ -42,8 +42,8 @@ export const BRIEC_COPY: VilleCopy = {
       en: "Implémentation IA à Briec : prédiction sanitaire élevage, contrôle qualité agroalimentaire par vision, automatisation traçabilité, agents conversationnels, gestion troupeaux. Centre Cornouaille.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Briec : sessions dans votre exploitation, atelier ou en visio. Éleveurs, agriculteurs, gérants TPE/PME agroalimentaires et artisans cornouaillais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Briec : sessions dans votre exploitation, atelier ou en visio. Éleveurs, agriculteurs, gérants TPE/PME agroalimentaires et artisans cornouaillais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Briec : sessions dans votre exploitation, atelier ou en visio. Éleveurs, agriculteurs, gérants PME/TPE agroalimentaires et artisans cornouaillais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Briec : sessions dans votre exploitation, atelier ou en visio. Éleveurs, agriculteurs, gérants PME/TPE agroalimentaires et artisans cornouaillais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

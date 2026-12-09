@@ -42,8 +42,8 @@ export const SAINT_BERTHEVIN_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Berthevin : automatisation processus industriels, maintenance prédictive, optimisation logistique, agents conversationnels B2B et outils IA métiers artisans.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Berthevin : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, prestataires B2B, artisans, commerçants.",
-      en: "Coaching 1-to-1 à Saint-Berthevin : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants TPE/PME industrielles, prestataires B2B, artisans, commerçants.",
+      fr: "Coaching 1-to-1 à Saint-Berthevin : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, prestataires B2B, artisans, commerçants.",
+      en: "Coaching 1-to-1 à Saint-Berthevin : sessions dans vos locaux en zone d'activités ou en visio. Dirigeants PME/TPE industrielles, prestataires B2B, artisans, commerçants.",
     },
   },
   faqGeolocalisee: [

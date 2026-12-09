@@ -30,8 +30,8 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
-      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et TPE/PME du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution sous 5 jours.",
+      fr: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et PME/TPE du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
+      en: "Audit IA à Longué-Jumelles : diagnostic adapté aux exploitants agricoles, champignonnistes et PME/TPE du Baugeois. Audit sur place {{price:audit-flash|flat}}, ROI chiffré, restitution dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site à Longué-Jumelles : formations pour équipes agricoles, agroalimentaires et commerciales. Ateliers pratiques adaptés au contexte Baugeois.",
@@ -42,14 +42,14 @@ export const LONGUE_JUMELLES_COPY: VilleCopy = {
       en: "Implémentation IA à Longué-Jumelles : automatisation traçabilité cultures, gestion champignonnières, devis artisans, CRM commerces de bourg. Solutions adaptées agriculture et agroalimentaire.",
     },
     unAUn: {
-      fr: "Coaching IA 1-to-1 à Longué-Jumelles : sessions pour dirigeants TPE/PME, exploitants agricoles, champignonnistes et commerçants du Baugeois.",
-      en: "Coaching IA 1-to-1 à Longué-Jumelles : sessions pour dirigeants TPE/PME, exploitants agricoles, champignonnistes et commerçants du Baugeois.",
+      fr: "Coaching IA 1-to-1 à Longué-Jumelles : sessions pour dirigeants PME/TPE, exploitants agricoles, champignonnistes et commerçants du Baugeois.",
+      en: "Coaching IA 1-to-1 à Longué-Jumelles : sessions pour dirigeants PME/TPE, exploitants agricoles, champignonnistes et commerçants du Baugeois.",
     },
   },
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Longué-Jumelles et dans le Baugeois ?",
-      a: "Oui, Axion-IA intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Longué-Jumelles et dans tout le Baugeois (Baugé-en-Anjou, Beaufort-en-Anjou, Vernantes). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Longué-Jumelles  : quel budget prévoir ?",

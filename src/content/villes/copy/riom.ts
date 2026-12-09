@@ -42,8 +42,8 @@ export const RIOM_COPY: VilleCopy = {
       en: "Implémentation IA à Riom : automatisation flux administratifs, agents conversationnels visiteurs patrimoine multilingue, classification photos cultures Limagne, CRM augmentés.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Riom : sessions dans votre administration, site patrimonial, exploitation ou en visio. Administration, acteurs tourisme, agriculteurs, artisans, gérants TPE/PME riomois.",
-      en: "Coaching 1-to-1 à Riom : sessions dans votre administration, site patrimonial, exploitation ou en visio. Administration, acteurs tourisme, agriculteurs, artisans, gérants TPE/PME riomois.",
+      fr: "Coaching 1-to-1 à Riom : sessions dans votre administration, site patrimonial, exploitation ou en visio. Administration, acteurs tourisme, agriculteurs, artisans, gérants PME/TPE riomois.",
+      en: "Coaching 1-to-1 à Riom : sessions dans votre administration, site patrimonial, exploitation ou en visio. Administration, acteurs tourisme, agriculteurs, artisans, gérants PME/TPE riomois.",
     },
   },
   faqGeolocalisee: [

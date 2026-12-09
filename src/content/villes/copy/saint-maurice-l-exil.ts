@@ -42,8 +42,8 @@ export const SAINT_MAURICE_L_EXIL_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Maurice-l'Exil : prédiction maintenance industrielle, optimisation supply chain rhodanien, classification photos vergers/cultures, automatisation devis BTP. Tous secteurs.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Maurice-l'Exil : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME samauritaines souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Maurice-l'Exil : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants TPE/PME samauritaines souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Maurice-l'Exil : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE samauritaines souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Maurice-l'Exil : sessions dans votre atelier, exploitation ou en visio. Dirigeants industriels, agriculteurs, artisans, gérants PME/TPE samauritaines souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

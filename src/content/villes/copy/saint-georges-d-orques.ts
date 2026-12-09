@@ -57,10 +57,10 @@ export const SAINT_GEORGES_D_ORQUES_COPY: VilleCopy = {
     },
     {
       q: "Quels délais pour une implémentation IA à Saint-Georges-d'Orques ?",
-      a: "Audit sur place : 2 jours ouvrés. Intervention sur site : sous 2 semaines. Implémentation custom (chatbot œnotouristique, automatisation devis BTP, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
+      a: "Audit sur place : 2 jours ouvrés. Intervention sur site : dans un délai précisé au devis. Implémentation custom (chatbot œnotouristique, automatisation devis BTP, agents IA) : 4 à 8 semaines selon le périmètre, avec livraison incrémentale validée.",
     },
     {
-      q: "Vos solutions IA sont-elles conformes RGPD pour les TPE/PME de Saint-Georges-d'Orques ?",
+      q: "Vos solutions IA sont-elles conformes RGPD pour les PME/TPE de Saint-Georges-d'Orques ?",
       a: "Oui. Tous nos déploiements respectent le RGPD : minimisation des données, hébergement UE quand possible, contrats DPA avec les fournisseurs LLM, registre de traitement fourni. Adapté commerces, artisans, professions libérales et PME viticoles.",
     },
     {

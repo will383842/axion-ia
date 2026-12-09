@@ -57,7 +57,7 @@ export const CUCQ_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Cucq ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "L'IA peut-elle aider a gerer la saisonnalite touristique a Cucq ?",

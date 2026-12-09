@@ -5,9 +5,9 @@ import type { VilleCopy } from "./types";
 
 export const LES_CLAYES_SOUS_BOIS_COPY: VilleCopy = {
   pitchFr:
-    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
+    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de PME/TPE et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
   pitchEn:
-    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de TPE/PME et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
+    "Les Clayes-sous-Bois (78), commune résidentielle de l'ouest francilien, conjugue commerces dynamiques, tissu de PME/TPE et proximité des pôles économiques de Saint-Quentin-en-Yvelines et Versailles. Axion-IA y déploie son expertise pour toutes les organisations des Yvelines ouest.",
   directAnswerFr:
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient aux Clayes-sous-Bois (78). Nous accompagnons tous types d'activités : TPE commerçants et artisans, PME de services et tertiaires, professions libérales, indépendants, prestataires locaux et structures liées aux pôles de Saint-Quentin-en-Yvelines.",
   directAnswerEn:
@@ -42,8 +42,8 @@ export const LES_CLAYES_SOUS_BOIS_COPY: VilleCopy = {
       en: "Implémentation IA aux Clayes-sous-Bois : agents conversationnels client, automatisation commerciale, CRM augmentés, gestion stocks, outils de reporting. Adapté au tissu commercial et tertiaire ouest-francilien.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 aux Clayes-sous-Bois : sessions dans votre commerce, bureau, atelier ou en visio. Commerçants, gérants TPE/PME, professions libérales des Yvelines ouest souhaitant maîtriser l'IA dans leur métier.",
-      en: "Coaching 1-to-1 aux Clayes-sous-Bois : sessions dans votre commerce, bureau, atelier ou en visio. Commerçants, gérants TPE/PME, professions libérales des Yvelines ouest souhaitant maîtriser l'IA dans leur métier.",
+      fr: "Coaching 1-to-1 aux Clayes-sous-Bois : sessions dans votre commerce, bureau, atelier ou en visio. Commerçants, gérants PME/TPE, professions libérales des Yvelines ouest souhaitant maîtriser l'IA dans leur métier.",
+      en: "Coaching 1-to-1 aux Clayes-sous-Bois : sessions dans votre commerce, bureau, atelier ou en visio. Commerçants, gérants PME/TPE, professions libérales des Yvelines ouest souhaitant maîtriser l'IA dans leur métier.",
     },
   },
   faqGeolocalisee: [

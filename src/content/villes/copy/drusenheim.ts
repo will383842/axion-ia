@@ -9,9 +9,9 @@ export const DRUSENHEIM_COPY: VilleCopy = {
   pitchEn:
     "Drusenheim (67), commune de 5 388 habitants sur les bords du Rhin frontalier avec l'Allemagne, est un pôle industriel et logistique du nord-est Alsace. Plateforme industrielle pétrochimique et chimique. Tissu industrie chimique/pétrochimique, PME sous-traitants industriels, TPE artisans, logistique fluviale, commerces. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Drusenheim (67). Nous accompagnons tous types d'activités : TPE/PME industries pétrochimique et chimique, sous-traitants industriels, logistique fluviale (port rhénan), artisans, commerçants et services aux entreprises transfrontaliers (Allemagne).",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Drusenheim (67). Nous accompagnons tous types d'activités : PME/TPE industries pétrochimique et chimique, sous-traitants industriels, logistique fluviale (port rhénan), artisans, commerçants et services aux entreprises transfrontaliers (Allemagne).",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Drusenheim (67). Nous accompagnons tous types d'activités : TPE/PME industries pétrochimique et chimique, sous-traitants industriels, logistique fluviale (port rhénan), artisans, commerçants et services aux entreprises transfrontaliers (Allemagne).",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Drusenheim (67). Nous accompagnons tous types d'activités : PME/TPE industries pétrochimique et chimique, sous-traitants industriels, logistique fluviale (port rhénan), artisans, commerçants et services aux entreprises transfrontaliers (Allemagne).",
   seoHook: "industrie chimique & logistique fluviale",
   ecosystemFr:
     "Drusenheim est un pôle industriel et logistique du nord-est Alsace, en bord de Rhin face à l'Allemagne. Plateforme industrielle pétrochimique et chimique. Tissu industrie chimique, PME sous-traitants industriels, logistique fluviale (port rhénan), TPE artisans, commerces, services transfrontaliers.",
@@ -30,8 +30,8 @@ export const DRUSENHEIM_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Drusenheim : diagnostic adapté aux TPE/PME industries chimique/pétrochimique, sous-traitants industriels, logistique fluviale, artisans et commerçants transfrontaliers. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
-      en: "Audit IA à Drusenheim : diagnostic adapté aux TPE/PME industries chimique/pétrochimique, sous-traitants industriels, logistique fluviale, artisans et commerçants transfrontaliers. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
+      fr: "Audit IA à Drusenheim : diagnostic adapté aux PME/TPE industries chimique/pétrochimique, sous-traitants industriels, logistique fluviale, artisans et commerçants transfrontaliers. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
+      en: "Audit IA à Drusenheim : diagnostic adapté aux PME/TPE industries chimique/pétrochimique, sous-traitants industriels, logistique fluviale, artisans et commerçants transfrontaliers. Audit sur place {{price:audit-flash|flat}} avec ROI quantifié.",
     },
     interventions: {
       fr: "Interventions IA sur site à Drusenheim : formats adaptés à la plateforme industrielle, PME sous-traitante, logistique fluviale, commerce transfrontalier. Vos collaborateurs gèrent ensuite la stack en autonomie.",
@@ -42,8 +42,8 @@ export const DRUSENHEIM_COPY: VilleCopy = {
       en: "Implémentation IA à Drusenheim : maintenance prédictive industrie chimique, classification incidents HSE, optimisation supply chain rhénane, agents conversationnels multilingue (DE/FR/EN), automatisation conformité réglementaire.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Drusenheim : sessions dans votre site industriel, PME, atelier ou en visio. TPE/PME industries chimique/pétrochimique, sous-traitants, logistique fluviale, artisans et commerçants drusenheimois.",
-      en: "Coaching 1-to-1 à Drusenheim : sessions dans votre site industriel, PME, atelier ou en visio. TPE/PME industries chimique/pétrochimique, sous-traitants, logistique fluviale, artisans et commerçants drusenheimois.",
+      fr: "Coaching 1-to-1 à Drusenheim : sessions dans votre site industriel, PME, atelier ou en visio. PME/TPE industries chimique/pétrochimique, sous-traitants, logistique fluviale, artisans et commerçants drusenheimois.",
+      en: "Coaching 1-to-1 à Drusenheim : sessions dans votre site industriel, PME, atelier ou en visio. PME/TPE industries chimique/pétrochimique, sous-traitants, logistique fluviale, artisans et commerçants drusenheimois.",
     },
   },
   faqGeolocalisee: [

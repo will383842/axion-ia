@@ -42,8 +42,8 @@ export const DIVONNE_LES_BAINS_COPY: VilleCopy = {
       en: "Implémentation IA à Divonne-les-Bains : agents conversationnels curistes/golfeurs multilingue FR/EN/DE, automatisation réservations thermes/casino/golf, classification feedback haut de gamme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Divonne-les-Bains : sessions dans votre hôtel, casino, golf ou en visio. Acteurs tourisme thermal, hôteliers, dirigeants casino, gérants TPE/PME divonnais.",
-      en: "Coaching 1-to-1 à Divonne-les-Bains : sessions dans votre hôtel, casino, golf ou en visio. Acteurs tourisme thermal, hôteliers, dirigeants casino, gérants TPE/PME divonnais.",
+      fr: "Coaching 1-to-1 à Divonne-les-Bains : sessions dans votre hôtel, casino, golf ou en visio. Acteurs tourisme thermal, hôteliers, dirigeants casino, gérants PME/TPE divonnais.",
+      en: "Coaching 1-to-1 à Divonne-les-Bains : sessions dans votre hôtel, casino, golf ou en visio. Acteurs tourisme thermal, hôteliers, dirigeants casino, gérants PME/TPE divonnais.",
     },
   },
   faqGeolocalisee: [

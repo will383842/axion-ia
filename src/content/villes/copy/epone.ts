@@ -9,9 +9,9 @@ export const EPONE_COPY: VilleCopy = {
   pitchEn:
     "Épône (78), commune des bords de Seine rive gauche à 45 km à l'ouest de Paris dans les Yvelines, accueille TPE artisans, PME industrielles et logistiques, commerces de proximité et exploitants agricoles. Axion-IA accompagne entreprises et indépendants de la vallée de Seine yvelinoise.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons PME et TPE : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons TPE et PME : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Épône (78). Nous accompagnons PME et TPE : artisans locaux, PME industrielles et logistiques de la vallée de Seine, commerçants et professions libérales de cette commune dynamique entre Mantes-la-Jolie et Les Mureaux.",
   seoHook: "industrie logistique & artisanat bâtiment",
   ecosystemFr:
     "Épône est une commune de la rive gauche de Seine dans les Yvelines, à mi-chemin entre Mantes-la-Jolie et Les Mureaux. Zones d'activités industrielles et logistiques le long de l'axe Seine. Tissu économique : PME industrie et logistique, TPE artisanat bâtiment, commerces de centre-bourg, professions libérales, exploitations agricoles (plaine de Versailles).",
@@ -57,7 +57,7 @@ export const EPONE_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Épône  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de la vallée de Seine, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, artisanat, commerce). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de la vallée de Seine, il identifie les cas d'usage IA à fort ROI pour votre activité (industrie, logistique, artisanat, commerce). Tarifs publics.",
     },
     {
       q: "Intervenez-vous auprès des artisans et commerçants d'Épône ?",

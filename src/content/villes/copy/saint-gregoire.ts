@@ -9,9 +9,9 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
   pitchEn:
     "Saint-Grégoire (35), commune au nord de Rennes en Ille-et-Vilaine, concentre d'importantes zones d'activités tertiaires (Espace Performance, ZA Saint-Sulpice). Tissu de PME tertiaires, services B2B, TPE artisans, commerces, professions libérales et sièges régionaux d'entreprises. Axion-IA y intervient pour tous types d'activités du nord rennais.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons PME et TPE : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons TPE et PME : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Saint-Grégoire (35). Nous accompagnons PME et TPE : entreprises tertiaires des zones d'activités nord rennais (Espace Performance, Saint-Sulpice), services B2B, artisans, commerçants, professions libérales et sièges régionaux de Rennes Métropole nord.",
   seoHook: "tertiaires sièges & services b2b",
   ecosystemFr:
     "Saint-Grégoire est un pôle tertiaire majeur au nord immédiat de Rennes, intégré à Rennes Métropole. Les zones d'activités (Espace Performance, ZA Saint-Sulpice) regroupent PME tertiaires, services B2B, sièges régionaux et cabinets de conseil. Également présents : TPE artisanat, commerces de proximité, professions libérales et quelques exploitations agricoles périphériques. Accès rocade nord et N137 vers Saint-Malo.",
@@ -42,8 +42,8 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Grégoire : automatisation workflow tertiaire, agents conversationnels B2B, outils IA cabinets conseil (analyse documentaire, veille augmentée), CRM augmenté, reporting automatisé.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Grégoire : sessions dans vos locaux, bureau ou en visio. Dirigeants TPE/PME nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, conseil ou commerciale.",
-      en: "Coaching 1-to-1 à Saint-Grégoire : sessions dans vos locaux, bureau ou en visio. Dirigeants TPE/PME nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, conseil ou commerciale.",
+      fr: "Coaching 1-to-1 à Saint-Grégoire : sessions dans vos locaux, bureau ou en visio. Dirigeants PME/TPE nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, conseil ou commerciale.",
+      en: "Coaching 1-to-1 à Saint-Grégoire : sessions dans vos locaux, bureau ou en visio. Dirigeants PME/TPE nord rennais souhaitant maîtriser l'IA dans leur activité tertiaire, conseil ou commerciale.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const SAINT_GREGOIRE_COPY: VilleCopy = {
     },
     {
       q: "Tarifs audit IA à Saint-Grégoire  : quel budget prévoir ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME du nord rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, conseil, services, BTP). Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE du nord rennais, il identifie les cas d'usage IA à fort ROI pour votre activité (tertiaire, conseil, services, BTP). Tarifs publics.",
     },
     {
       q: "Travaillez-vous avec les cabinets de conseil du secteur ?",

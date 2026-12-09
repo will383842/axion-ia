@@ -9,9 +9,9 @@ export const MENNECY_COPY: VilleCopy = {
   pitchEn:
     "Mennecy (91), commune résidentielle du sud de l'Essonne bordée par le Parc de Villeroy, mêle cadre verdoyant et dynamisme économique local. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne. Axion-IA y intervient pour tous types d'activités.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mennecy (91). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mennecy (91). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne sud Essonne. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mennecy (91). Nous accompagnons TPE et PME : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne sud Essonne. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Mennecy (91). Nous accompagnons PME et TPE : commerçants et artisans centre-ville, PME services aux entreprises, professions libérales, restaurateurs, prestataires services à la personne sud Essonne. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Mennecy est une commune résidentielle du sud de l'Essonne, réputée pour le Parc de Villeroy et son cadre de vie verdoyant. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, services à la personne.",
@@ -42,8 +42,8 @@ export const MENNECY_COPY: VilleCopy = {
       en: "Implémentation IA à Mennecy : CRM augmenté commerçants, automatisation gestion cabinet, outils réservation restauration, facturation intelligente PME services.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mennecy : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants TPE/PME mennecéens, professions libérales, artisans.",
-      en: "Coaching 1-to-1 à Mennecy : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants TPE/PME mennecéens, professions libérales, artisans.",
+      fr: "Coaching 1-to-1 à Mennecy : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants PME/TPE mennecéens, professions libérales, artisans.",
+      en: "Coaching 1-to-1 à Mennecy : sessions dans votre commerce, cabinet, restaurant ou en visio. Dirigeants PME/TPE mennecéens, professions libérales, artisans.",
     },
   },
   faqGeolocalisee: [

@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const TAVERNY_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Taverny, commune de 27 593 habitants du Val-d'Oise, à 20 km au nord-ouest de Paris. La zone industrielle de Taverny s'étend sur 70 hectares et regroupe environ 170 entreprises (mécanique de précision, transport, chimie, électronique) pour 3 000 emplois — un tissu dense de TPE et PME sous-traitantes parfaitement aligné avec notre cœur de cible. Nous automatisons en code custom les devis, relances, reporting qualité et gestion documentaire. Les ETI sont également servies en complément.",
+    "Axion-IA, cabinet de conseil en intelligence artificielle pour PME et TPE francophones, intervient à Taverny, commune de 27 593 habitants du Val-d'Oise, à 20 km au nord-ouest de Paris. La zone industrielle de Taverny s'étend sur 70 hectares et regroupe environ 170 entreprises (mécanique de précision, transport, chimie, électronique) pour 3 000 emplois — un tissu dense de PME et TPE sous-traitantes parfaitement aligné avec notre cœur de cible. Nous automatisons en code custom les devis, relances, reporting qualité et gestion documentaire. Les ETI sont également servies en complément.",
   pitchEn:
-    "Axion-IA, cabinet de conseil en intelligence artificielle pour TPE et PME francophones, intervient à Taverny, commune de 27 593 habitants du Val-d'Oise, à 20 km au nord-ouest de Paris. La zone industrielle de Taverny s'étend sur 70 hectares et regroupe environ 170 entreprises (mécanique de précision, transport, chimie, électronique) pour 3 000 emplois — un tissu dense de TPE et PME sous-traitantes parfaitement aligné avec notre cœur de cible. Nous automatisons en code custom les devis, relances, reporting qualité et gestion documentaire. Les ETI sont également servies en complément.",
+    "Axion-IA, cabinet de conseil en intelligence artificielle pour PME et TPE francophones, intervient à Taverny, commune de 27 593 habitants du Val-d'Oise, à 20 km au nord-ouest de Paris. La zone industrielle de Taverny s'étend sur 70 hectares et regroupe environ 170 entreprises (mécanique de précision, transport, chimie, électronique) pour 3 000 emplois — un tissu dense de PME et TPE sous-traitantes parfaitement aligné avec notre cœur de cible. Nous automatisons en code custom les devis, relances, reporting qualité et gestion documentaire. Les ETI sont également servies en complément.",
   directAnswerFr:
-    "Axion-IA accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais TPE et PME de moins de 50 salariés restent notre cœur de cible.",
+    "Axion-IA accompagne les PME et TPE de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais PME et TPE de moins de 50 salariés restent notre cœur de cible.",
   directAnswerEn:
-    "Axion-IA accompagne les TPE et PME de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais TPE et PME de moins de 50 salariés restent notre cœur de cible.",
+    "Axion-IA accompagne les PME et TPE de Taverny (Val-d'Oise, 27 593 habitants) — mécanique de précision, chimie, électronique, transport, services BtoB — implantées dans la zone industrielle de 70 hectares ou sur le reste de la commune. Nous automatisons en code custom (Python, Node.js, jamais no-code) les devis, relances, reporting qualité, ordres de fabrication et qualification de leads. Notre équipe se déplace sur site dans un délai de 5 jours ouvrés. Les ETI sont également servies, mais PME et TPE de moins de 50 salariés restent notre cœur de cible.",
   seoHook: "mécanique de précision & électronique",
   ecosystemFr:
     "Taverny abrite une zone industrielle de 70 hectares regroupant environ 170 entreprises de tailles variées pour 3 000 emplois, spécialisées en mécanique de précision, transport, chimie et électronique. La commune accueille également la base aérienne 921 « Frères Mahé » (rouverte en septembre 2024). Le tissu économique mêle PME industrielles sous-traitantes, commerces de détail, restauration et services aux entreprises — un terrain dense pour les automatisations Axion-IA.",
@@ -36,16 +36,16 @@ export const TAVERNY_COPY: VilleCopy = {
       en: "Audit sur place IA à Taverny (4 h sur site) dès {{price:audit-flash|flat}} : cartographie des processus automatisables pour PME industrielles de la zone des 70 hectares.",
     },
     interventions: {
-      fr: "Interventions à Taverny dès {{price:intervention-4h|flat}} pour automatiser devis, relances, ordres de fabrication et reporting qualité des TPE et PME industrielles — code custom.",
-      en: "Interventions à Taverny dès {{price:intervention-4h|flat}} pour automatiser devis, relances, ordres de fabrication et reporting qualité des TPE et PME industrielles — code custom.",
+      fr: "Interventions à Taverny dès {{price:intervention-4h|flat}} pour automatiser devis, relances, ordres de fabrication et reporting qualité des PME et TPE industrielles — code custom.",
+      en: "Interventions à Taverny dès {{price:intervention-4h|flat}} pour automatiser devis, relances, ordres de fabrication et reporting qualité des PME et TPE industrielles — code custom.",
     },
     implementation: {
       fr: "Implémentation IA à Taverny dès {{price:impl-poc|entry}} : intégration sur-mesure dans ERP industriels, GMAO et CRM, conformité RGPD garantie.",
       en: "Implémentation IA à Taverny dès {{price:impl-poc|entry}} : intégration sur-mesure dans ERP industriels, GMAO et CRM, conformité RGPD garantie.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Taverny dès {{price:intervention-dirigeants|flat}} pour dirigeants TPE et PME : prise en main des outils IA déployés, sessions sur site ou en visio.",
-      en: "Accompagnement un-à-un à Taverny dès {{price:intervention-dirigeants|flat}} pour dirigeants TPE et PME : prise en main des outils IA déployés, sessions sur site ou en visio.",
+      fr: "Accompagnement un-à-un à Taverny dès {{price:intervention-dirigeants|flat}} pour dirigeants PME et TPE : prise en main des outils IA déployés, sessions sur site ou en visio.",
+      en: "Accompagnement un-à-un à Taverny dès {{price:intervention-dirigeants|flat}} pour dirigeants PME et TPE : prise en main des outils IA déployés, sessions sur site ou en visio.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const TAVERNY_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne & passation",
             detail:
-              "Tests sur vos vraies données, mise en ligne sur hébergement UE, formation de vos équipes et remise d'une documentation runbook. Vous gardez le code, les accès et les modèles : tout est repris en interne ou par tout intégrateur d'Île-de-France.",
+              "Tests sur vos vraies données, mise en ligne sur hébergement UE, formation de vos équipes et remise d'une documentation runbook. Vous gardez le code, les accès et les modèles.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const TAVERNY_COPY: VilleCopy = {
           },
           {
             q: "Sous quel délai avez-vous un devis, et quel délai pour le site ?",
-            a: "Le devis est remis à partir de 24-48 h selon la complexité de votre projet. Le délai de réalisation dépend du périmètre : un site vitrine technique se livre en quelques semaines, un portail SaaS avec intégration ERP/GPAO s'étale sur plusieurs mois. Le planning précis est fixé au cadrage à Taverny.",
+            a: "Le devis est remis selon la complexité de votre projet. Le délai de réalisation dépend du périmètre : un site vitrine technique se livre en quelques semaines, un portail SaaS avec intégration ERP/GPAO s'étale sur plusieurs mois. Le planning précis est fixé au cadrage à Taverny.",
           },
         ],
         guarantees:
-          "Devis remis à partir de 24-48 h selon la complexité, sans engagement. Développement en code custom (jamais de no-code fragile), hébergement dans l'Union européenne et conformité RGPD par défaut. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont inclus dans notre périmètre. Vous restez propriétaire du code, des accès et des modèles : la solution est reprenable en interne ou par tout intégrateur d'Île-de-France, sans verrou éditeur ni dépendance contractuelle continue.",
+          "Devis remis selon la complexité, sans engagement. Développement en code custom (jamais de no-code fragile), hébergement dans l'Union européenne et conformité RGPD par défaut. UX/UI, version mobile, e-commerce multi-CMS et briques IA sont inclus dans notre périmètre. Des accès et des modèles : la solution est reprenable en interne ou par tout intégrateur d'Île-de-France, sans verrou éditeur ni dépendance contractuelle continue.",
       },
       en: {
         hero: "Axion-IA designs AI-augmented websites and SaaS platforms for businesses in Taverny (Val-d'Oise), where the local economy is dominated by industrial subcontracting: the Châtaigniers business park (54.2 ha), the Chêne Bocquet and Écouardes parks together host around 165 companies and over 3,000 jobs, centred on precision engineering, springs and metal wire (CGR Comptoir Général du Ressort), machining (CIFR Industries) and boilermaking/sheet metal (CFP Industries). We build technical showcase sites, customer/supplier portals and SaaS back-offices where AI handles quotes, work orders, quality control reports and parts catalogues — in custom code, hosted in the EU and GDPR-compliant.",
@@ -216,11 +216,11 @@ export const TAVERNY_COPY: VilleCopy = {
           },
           {
             q: "How fast is the quote, and how long for the site?",
-            a: "The quote is delivered from 24-48 hours depending on project complexity. Delivery time depends on scope: a technical showcase site ships in a few weeks, a SaaS portal with ERP/MES integration spans several months. The precise schedule is set at the framing meeting in Taverny.",
+            a: "The quote is delivered based on project complexity. Delivery time depends on scope: a technical showcase site ships in a few weeks, a SaaS portal with ERP/MES integration spans several months. The precise schedule is set at the framing meeting in Taverny.",
           },
         ],
         guarantees:
-          "Quote delivered from 24-48 hours depending on complexity, no commitment. Custom-code development (never fragile no-code), hosting in the European Union and GDPR compliance by default. UX/UI, mobile version, multi-CMS e-commerce and AI building blocks are all within our scope. You stay owner of the code, access and models: the solution can be taken over in-house or by any Île-de-France integrator, with no vendor lock-in or ongoing contractual dependency.",
+          "Quote delivered based on complexity, no commitment. Custom-code development (never fragile no-code), hosting in the European Union and GDPR compliance by default. UX/UI, mobile version, multi-CMS e-commerce and AI building blocks are all within our scope. You stay owner of the code, access and models: the solution can be taken over in-house or by any Île-de-France integrator, with no vendor lock-in or ongoing contractual dependency.",
       },
     },
   },
@@ -244,7 +244,7 @@ export const TAVERNY_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs Axion-IA cible-t-elle à Taverny ?",
-      a: "Nous accompagnons en priorité les TPE et PME de Taverny : mécanique de précision, électronique, chimie, transport, commerce de détail et restauration. Les 170 entreprises de la zone industrielle constituent notre cible principale. Les ETI restent marginales.",
+      a: "Nous accompagnons en priorité les PME et TPE de Taverny : mécanique de précision, électronique, chimie, transport, commerce de détail et restauration. Les 170 entreprises de la zone industrielle constituent notre cible principale. Les ETI restent marginales.",
     },
     {
       q: "Proposez-vous des solutions no-code à Taverny ?",

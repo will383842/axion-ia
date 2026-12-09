@@ -42,8 +42,8 @@ export const AMBOISE_COPY: VilleCopy = {
       en: "Implémentation IA à Amboise : agents conversationnels visiteurs patrimoine multilingue, yield management hôtelier, prédiction vendanges AOC Touraine-Amboise, automatisation réservations.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Amboise : sessions dans votre établissement, domaine viticole, commerce ou en visio. Acteurs tourisme patrimonial, hôteliers, viticulteurs, artisans d'art, gérants TPE/PME amboisiens.",
-      en: "Coaching 1-to-1 à Amboise : sessions dans votre établissement, domaine viticole, commerce ou en visio. Acteurs tourisme patrimonial, hôteliers, viticulteurs, artisans d'art, gérants TPE/PME amboisiens.",
+      fr: "Coaching 1-to-1 à Amboise : sessions dans votre établissement, domaine viticole, commerce ou en visio. Acteurs tourisme patrimonial, hôteliers, viticulteurs, artisans d'art, gérants PME/TPE amboisiens.",
+      en: "Coaching 1-to-1 à Amboise : sessions dans votre établissement, domaine viticole, commerce ou en visio. Acteurs tourisme patrimonial, hôteliers, viticulteurs, artisans d'art, gérants PME/TPE amboisiens.",
     },
   },
   faqGeolocalisee: [

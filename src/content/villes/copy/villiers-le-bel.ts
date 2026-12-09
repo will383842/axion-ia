@@ -10,9 +10,9 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   pitchEn:
     "Villiers-le-Bel (95), 30 053 habitants, commune du Val-d'Oise située à 14 km au nord de Paris, membre de la Communauté d'agglomération Roissy Pays de France et de l'arrondissement de Sarcelles. Voisine de Sarcelles, Arnouville, Gonesse, Écouen et Bouqueval, à proximité immédiate de Roissy-CDG, elle accueille un tissu TPE commerces, artisans BTP et PME services qu'Axion-IA accompagne.",
   directAnswerFr:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des PME/TPE de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
   directAnswerEn:
-    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des TPE/PME de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
+    "Axion-IA, cabinet d'architectes seniors en intelligence artificielle, intervient à Villiers-le-Bel (95) auprès des PME/TPE de la Communauté d'agglomération Roissy Pays de France. Nous accompagnons en priorité les TPE artisans BTP, commerçants, restaurateurs et PME services / logistique installés à Villiers-le-Bel, Sarcelles, Arnouville, Gonesse et Écouen, en lien direct avec la plateforme aéroportuaire Roissy-CDG. Audits, interventions et coaching 1-to-1 sur site via le RER D.",
   seoHook: "TPE commerce, artisans BTP & PME services Roissy Pays de France",
   ecosystemFr:
     "Villiers-le-Bel appartient à la Communauté d'agglomération Roissy Pays de France et au bassin économique nord-francilien. Le tissu local rassemble des TPE commerce de détail, artisans BTP, restaurateurs et PME services aux entreprises, avec une forte exposition à la plateforme Roissy-CDG voisine et aux pôles logistiques de Gonesse et Goussainville.",
@@ -31,20 +31,20 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
-      en: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable sous 5 jours.",
+      fr: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
+      en: "Audit IA à Villiers-le-Bel : diagnostic processus TPE commerce, artisans BTP et PME services / logistique de Roissy Pays de France. Audit sur place dès {{price:audit-flash|flat}}, livrable dans un délai précisé au devis.",
     },
     interventions: {
-      fr: "Intervention IA sur site à Villiers-le-Bel : automatisation devis-facture, relances, classification documents et workflows pour TPE/PME commerce, BTP et services nord-franciliens. Dès {{price:intervention-4h|flat}}.",
-      en: "Intervention IA sur site à Villiers-le-Bel : automatisation devis-facture, relances, classification documents et workflows pour TPE/PME commerce, BTP et services nord-franciliens. Dès {{price:intervention-4h|flat}}.",
+      fr: "Intervention IA sur site à Villiers-le-Bel : automatisation devis-facture, relances, classification documents et workflows pour PME/TPE commerce, BTP et services nord-franciliens. Dès {{price:intervention-4h|flat}}.",
+      en: "Intervention IA sur site à Villiers-le-Bel : automatisation devis-facture, relances, classification documents et workflows pour PME/TPE commerce, BTP et services nord-franciliens. Dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation IA à Villiers-le-Bel : agents conversationnels B2B, traitement courriers, automatisation back-office et intégration ERP pour PME services et logistique de Roissy Pays de France. Dès {{price:impl-poc|entry}}.",
       en: "Implémentation IA à Villiers-le-Bel : agents conversationnels B2B, traitement courriers, automatisation back-office et intégration ERP pour PME services et logistique de Roissy Pays de France. Dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villiers-le-Bel : sessions dans votre commerce, atelier, bureau ou en visio, pour dirigeants TPE/PME du Val-d'Oise et de Roissy Pays de France. Dès {{price:intervention-dirigeants|flat}}.",
-      en: "Coaching 1-to-1 à Villiers-le-Bel : sessions dans votre commerce, atelier, bureau ou en visio, pour dirigeants TPE/PME du Val-d'Oise et de Roissy Pays de France. Dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Coaching 1-to-1 à Villiers-le-Bel : sessions dans votre commerce, atelier, bureau ou en visio, pour dirigeants PME/TPE du Val-d'Oise et de Roissy Pays de France. Dès {{price:intervention-dirigeants|flat}}.",
+      en: "Coaching 1-to-1 à Villiers-le-Bel : sessions dans votre commerce, atelier, bureau ou en visio, pour dirigeants PME/TPE du Val-d'Oise et de Roissy Pays de France. Dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -81,7 +81,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           {
             step: "Passation et autonomie",
             detail:
-              "Formation de vos équipes à l'administration du site, remise de la documentation et des accès. Le code et les contenus restent chez vous : pas de verrou éditeur, vous pouvez reprendre la main en interne ou avec tout prestataire.",
+              "Formation de vos équipes à l'administration du site, remise de la documentation et des accès. Le code et les contenus restent chez vous : pas de verrou éditeur.",
           },
         ],
         pricing: [
@@ -121,7 +121,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour obtenir un devis pour mon site ou ma plateforme ?",
-            a: "Devis à partir de 24-48 h selon la complexité, après un premier échange. Pour un site vitrine de commerçant villierbellois le chiffrage est rapide ; pour un SaaS logistique multi-intégrations nous prenons le temps d'un cadrage technique avant d'engager un montant.",
+            a: "Devis selon la complexité, après un premier échange. Pour un site vitrine de commerçant villierbellois le chiffrage est rapide ; pour un SaaS logistique multi-intégrations nous prenons le temps d'un cadrage technique avant d'engager un montant.",
           },
           {
             q: "Travaillez-vous avec les TPE, artisans et entreprises adaptées de Villiers-le-Bel ?",
@@ -129,11 +129,11 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "Mes données et mon site restent-ils conformes RGPD et hébergés en Europe ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act dès la conception, DPA contractuel. Le code, les contenus et les accès restent votre propriété : vous pouvez les reprendre en interne ou les confier à un autre prestataire à tout moment, sans dépendance à Axion-IA.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD et AI Act dès la conception, DPA contractuel. Le code, les contenus et les accès restent votre propriété : sans dépendance à Axion-IA.",
           },
         ],
         guarantees:
-          "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis à partir de 24-48 h selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, contenus et accès vous appartiennent : aucun verrou éditeur, reprise possible en interne ou par tout prestataire.",
+          "Nous concevons des sites web et plateformes SaaS augmentés par l'IA — UX/UI, mobile-first, e-commerce multi-CMS — pour les entreprises de Villiers-le-Bel et de Roissy Pays de France. Devis selon la complexité. Hébergement en Union européenne, conformité RGPD et AI Act, DPA contractuel. Code, aucun verrou éditeur.",
       },
       en: {
         hero: "Villiers-le-Bel (95400, 30,053 residents, Roissy Pays de France) concentrates a fabric of very small businesses — wholesale trade, transport and logistics directly tied to Roissy-CDG, plus local trades and services — spread between the Technopolitain Val de France business park (20.26 ha, ~254 companies, in an Urban Free Zone) and the ZAC des Tissonvilliers III developed by Grand Paris Aménagement. Axion-IA designs AI-augmented websites and SaaS platforms for them, from a Technopolitain wholesaler's e-commerce to a carrier's logistics portal on Avenue des Entrepreneurs.",
@@ -207,7 +207,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
           {
             q: "How fast can I get a quote for my site or platform?",
-            a: "Quote from 24-48h depending on complexity, after an initial discussion. For a Villiers-le-Bel retailer's showcase site the estimate is quick; for a multi-integration logistics SaaS we take time for a technical framing before committing to a figure.",
+            a: "Quote depending on complexity, after an initial discussion. For a Villiers-le-Bel retailer's showcase site the estimate is quick; for a multi-integration logistics SaaS we take time for a technical framing before committing to a figure.",
           },
           {
             q: "Do you work with Villiers-le-Bel micro-businesses, trades and adapted enterprises?",
@@ -219,7 +219,7 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "We design AI-augmented websites and SaaS platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote from 24-48h depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
+          "We design AI-augmented websites and SaaS platforms — UX/UI, mobile-first, multi-CMS e-commerce — for businesses in Villiers-le-Bel and Roissy Pays de France. Quote depending on complexity. European Union hosting, GDPR and AI Act compliance, contractual DPA. Code, content and access belong to you: no vendor lock-in, takeover possible in-house or by any provider.",
       },
     },
   },
@@ -239,11 +239,11 @@ export const VILLIERS_LE_BEL_COPY: VilleCopy = {
     },
     {
       q: "Quel délai pour une intervention sur site à Villiers-le-Bel ?",
-      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible sous 48-72h en Val-d'Oise selon la disponibilité de nos consultants.",
+      a: "Délai standard : 5 jours ouvrés après cadrage. Intervention rapide possible, délai précisé au devis, en Val-d'Oise selon la disponibilité de nos consultants.",
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Villiers-le-Bel ?",
-      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable auprès des TPE/PME villierboises et de Roissy Pays de France.",
+      a: "Hébergement UE, DPA contractuel, minimisation et anonymisation des données, revue conformité RGPD/AI Act à chaque livrable auprès des PME/TPE villierboises et de Roissy Pays de France.",
     },
     {
       q: "Travaillez-vous avec les artisans BTP et commerçants indépendants ?",

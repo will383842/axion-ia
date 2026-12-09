@@ -9,9 +9,9 @@ export const MONTESSON_COPY: VilleCopy = {
   pitchEn:
     "Montesson (78), commune résidentielle des Yvelines sur la plaine de Montesson, héritière d'une longue tradition maraîchère, allie cadre verdoyant et proximité parisienne. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités agricoles et horticoles. Axion-IA y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montesson (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services boucle de Seine, professions libérales, restaurateurs, exploitants agricoles et horticulteurs plaine de Montesson. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montesson (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services boucle de Seine, professions libérales, restaurateurs, exploitants agricoles et horticulteurs plaine de Montesson. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montesson (78). Nous accompagnons TPE et PME : commerçants et artisans du centre-bourg, PME services boucle de Seine, professions libérales, restaurateurs, exploitants agricoles et horticulteurs plaine de Montesson. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Montesson (78). Nous accompagnons PME et TPE : commerçants et artisans du centre-bourg, PME services boucle de Seine, professions libérales, restaurateurs, exploitants agricoles et horticulteurs plaine de Montesson. Audit sur place sur mesure.",
   seoHook: "commerce détail & services aux",
   ecosystemFr:
     "Montesson est une commune résidentielle des Yvelines, sur la plaine maraîchère historique de Montesson, entre Le Vésinet et Sartrouville. Tissu TPE commerces et artisanat, PME services, professions libérales, restauration, activités agricoles et horticoles.",
@@ -42,8 +42,8 @@ export const MONTESSON_COPY: VilleCopy = {
       en: "Implémentation IA à Montesson : CRM augmenté commerçants, automatisation back-office PME, gestion cabinet, outils traçabilité agricole IA, réservation restauration.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montesson : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME montessonnais, professions libérales, exploitants plaine de Montesson.",
-      en: "Coaching 1-to-1 à Montesson : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants TPE/PME montessonnais, professions libérales, exploitants plaine de Montesson.",
+      fr: "Coaching 1-to-1 à Montesson : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE montessonnais, professions libérales, exploitants plaine de Montesson.",
+      en: "Coaching 1-to-1 à Montesson : sessions dans votre commerce, bureau, cabinet ou en visio. Dirigeants PME/TPE montessonnais, professions libérales, exploitants plaine de Montesson.",
     },
   },
   faqGeolocalisee: [

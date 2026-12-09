@@ -42,8 +42,8 @@ export const VILLENEUVE_LES_MAGUELONE_COPY: VilleCopy = {
       en: "Implémentation IA à Villeneuve-lès-Maguelone : automatisation gestion vignoble (suivi parcelles, relation client), chatbot touristique multilingue, optimisation réservations littoral.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villeneuve-lès-Maguelone : sessions sur site ou en visio pour viticulteurs, commerçants littoral, gérants TPE/PME du bassin montpelliérain sud.",
-      en: "Coaching 1-to-1 à Villeneuve-lès-Maguelone : sessions sur site ou en visio pour viticulteurs, commerçants littoral, gérants TPE/PME du bassin montpelliérain sud.",
+      fr: "Coaching 1-to-1 à Villeneuve-lès-Maguelone : sessions sur site ou en visio pour viticulteurs, commerçants littoral, gérants PME/TPE du bassin montpelliérain sud.",
+      en: "Coaching 1-to-1 à Villeneuve-lès-Maguelone : sessions sur site ou en visio pour viticulteurs, commerçants littoral, gérants PME/TPE du bassin montpelliérain sud.",
     },
   },
   faqGeolocalisee: [

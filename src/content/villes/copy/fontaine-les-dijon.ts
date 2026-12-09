@@ -5,14 +5,14 @@ import type { VilleCopy } from "./types";
 
 export const FONTAINE_LES_DIJON_COPY: VilleCopy = {
   pitchFr:
-    "Fontaine-lès-Dijon (21), commune résidentielle prisée au nord de Dijon, lieu de naissance de Saint Bernard de Clairvaux, accueille un tissu de TPE/PME tertiaires, professions libérales et commerces de quartier. Axion-IA y intervient pour tous types d'activités du nord dijonnais.",
+    "Fontaine-lès-Dijon (21), commune résidentielle prisée au nord de Dijon, lieu de naissance de Saint Bernard de Clairvaux, accueille un tissu de PME/TPE tertiaires, professions libérales et commerces de quartier. Axion-IA y intervient pour tous types d'activités du nord dijonnais.",
   pitchEn:
-    "Fontaine-lès-Dijon (21), commune résidentielle prisée au nord de Dijon, lieu de naissance de Saint Bernard de Clairvaux, accueille un tissu de TPE/PME tertiaires, professions libérales et commerces de quartier. Axion-IA y intervient pour tous types d'activités du nord dijonnais.",
+    "Fontaine-lès-Dijon (21), commune résidentielle prisée au nord de Dijon, lieu de naissance de Saint Bernard de Clairvaux, accueille un tissu de PME/TPE tertiaires, professions libérales et commerces de quartier. Axion-IA y intervient pour tous types d'activités du nord dijonnais.",
   seoHook: "tertiaire, professions libérales & résidentiel",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontaine-lès-Dijon (21). Nous accompagnons TPE, PME et professions libérales du nord dijonnais : cabinets conseil, santé, services B2B, commerçants de proximité. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontaine-lès-Dijon (21). Nous accompagnons TPE, PME et professions libérales du nord dijonnais : cabinets conseil, santé, services B2B, commerçants de proximité. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontaine-lès-Dijon (21). Nous accompagnons TPE, PME et professions libérales du nord dijonnais : cabinets conseil, santé, services B2B, commerçants de proximité. Audit sur place sur mesure, démarrage sous 5 jours.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontaine-lès-Dijon (21). Nous accompagnons TPE, PME et professions libérales du nord dijonnais : cabinets conseil, santé, services B2B, commerçants de proximité. Audit sur place sur mesure, démarrage dans un délai précisé au devis.",
   ecosystemFr:
     "Fontaine-lès-Dijon est une commune résidentielle aisée du nord de Dijon Métropole, connue pour être le lieu de naissance de Saint Bernard de Clairvaux. Économie locale dominée par les professions libérales (santé, conseil, juridique), les TPE tertiaires, le commerce de proximité et les services à la personne. Quartiers pavillonnaires recherchés.",
   ecosystemEn:
@@ -53,7 +53,7 @@ export const FONTAINE_LES_DIJON_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Fontaine-lès-Dijon  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré sous 5 jours.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}}. Adapté aux TPE et professions libérales fontainoises, il inclut un diagnostic complet, une cartographie des cas d'usage IA et un ROI chiffré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les cabinets médicaux à Fontaine-lès-Dijon ?",
@@ -65,7 +65,7 @@ export const FONTAINE_LES_DIJON_COPY: VilleCopy = {
     },
     {
       q: "Comment se déroule une mission Axion-IA à Fontaine-lès-Dijon ?",
-      a: "Après un premier échange gratuit, nous planifions l'intervention sous 5 jours. Nos consultants interviennent sur site à Fontaine-lès-Dijon ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
+      a: "Après un premier échange gratuit, nous planifions l'intervention dans un délai précisé au devis. Nos consultants interviennent sur site à Fontaine-lès-Dijon ou en visio. Chaque mission inclut un livrable actionnable et un plan IA chiffré.",
     },
   ],
 };

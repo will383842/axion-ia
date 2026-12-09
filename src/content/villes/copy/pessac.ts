@@ -6,13 +6,13 @@ import type { VilleCopy } from "./types";
 
 export const PESSAC_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA accompagne les PME et TPE de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
+    "Axion-IA accompagne les PME et TPE de Pessac, commune de 67 339 habitants (2023) au sud-ouest de Bordeaux, au sein de Bordeaux Métropole. La ville abrite une part majeure du domaine universitaire régional — Université Bordeaux Montaigne, Université de Bordeaux (droit, économie), Institut Polytechnique de Bordeaux et Sciences Po Bordeaux — ainsi qu'un tissu de PME tertiaires, viticoles (AOC Pessac-Léognan) et de santé (CHU). Nos consultants interviennent sur site en code custom, sans plateforme no-code captive.",
   directAnswerFr:
-    "Axion-IA intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA intervient à Pessac auprès des PME et TPE de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   directAnswerEn:
-    "Axion-IA intervient à Pessac auprès des TPE et PME de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
+    "Axion-IA intervient à Pessac auprès des PME et TPE de Bordeaux Métropole, en priorité sur les automatisations métier, l'audit IA et la formation des dirigeants. Nous intervenons partout en France, sur place ou à distance. Tarifs publics : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}.",
   seoHook: "TPE & PME · Bordeaux Métropole · IA opérationnelle code custom",
   ecosystemFr:
     "Pessac concentre un écosystème universitaire et tertiaire dense, structuré autour du domaine universitaire de Bordeaux Montaigne, Bordeaux (droit, économie), Bordeaux INP et Sciences Po Bordeaux. La ville est entourée par Bordeaux, Mérignac, Talence, Gradignan, Canéjan, Cestas et Saint-Jean-d'Illac au sein de Bordeaux Métropole. Le bassin combine PME de services aux entreprises, recherche, viticulture AOC Pessac-Léognan, santé (CHU) et patrimoine UNESCO (Cité Frugès, Le Corbusier).",
@@ -32,8 +32,8 @@ export const PESSAC_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "À Pessac, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de TPE ou PME d'identifier les processus métier automatisables — gestion documentaire, reporting, support client, traitement de candidatures — et de chiffrer un plan d'action concret.",
-      en: "À Pessac, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de TPE ou PME d'identifier les processus métier automatisables — gestion documentaire, reporting, support client, traitement de candidatures — et de chiffrer un plan d'action concret.",
+      fr: "À Pessac, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de PME ou TPE d'identifier les processus métier automatisables — gestion documentaire, reporting, support client, traitement de candidatures — et de chiffrer un plan d'action concret.",
+      en: "À Pessac, un Audit sur place sur site ({{price:audit-flash|flat}}, 4 h) permet à un dirigeant de PME ou TPE d'identifier les processus métier automatisables — gestion documentaire, reporting, support client, traitement de candidatures — et de chiffrer un plan d'action concret.",
     },
     interventions: {
       fr: "Nos interventions à Pessac (à partir de {{price:intervention-4h|flat}}) automatisent les flux récurrents : extraction de données depuis emails ou PDF, génération de devis, suivi qualité ou agents internes branchés sur les outils existants (CRM, ERP, ATS).",
@@ -44,8 +44,8 @@ export const PESSAC_COPY: VilleCopy = {
       en: "Sur les projets d'implémentation à Pessac, Axion-IA code en TypeScript, Python ou Node.js et raccorde les briques IA aux back-offices universitaires, viticoles, médicaux ou tertiaires des PME locales, sans verrouillage par une plateforme tierce.",
     },
     unAUn: {
-      fr: "L'accompagnement un-à-un à Pessac (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME, responsables de laboratoires de recherche ou propriétaires de domaines viticoles qui veulent arbitrer leurs usages IA sans déléguer la décision.",
-      en: "L'accompagnement un-à-un à Pessac (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de TPE et PME, responsables de laboratoires de recherche ou propriétaires de domaines viticoles qui veulent arbitrer leurs usages IA sans déléguer la décision.",
+      fr: "L'accompagnement un-à-un à Pessac (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de PME et TPE, responsables de laboratoires de recherche ou propriétaires de domaines viticoles qui veulent arbitrer leurs usages IA sans déléguer la décision.",
+      en: "L'accompagnement un-à-un à Pessac (dès {{price:intervention-dirigeants|flat}}) s'adresse aux dirigeants de PME et TPE, responsables de laboratoires de recherche ou propriétaires de domaines viticoles qui veulent arbitrer leurs usages IA sans déléguer la décision.",
     },
   },
   services: {
@@ -122,7 +122,7 @@ export const PESSAC_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour recevoir un devis à Pessac ?",
-            a: "Nous envoyons un devis à partir de 24 à 48 h selon la complexité du projet. Le devis détaille le périmètre (site vitrine, e-commerce multi-CMS, plateforme SaaS, briques IA) sans forfait caché. Le kick-off se tient ensuite sur site dans vos locaux pessacais.",
+            a: "Nous envoyons un devis selon la complexité du projet. Le devis détaille le périmètre (site vitrine, e-commerce multi-CMS, plateforme SaaS, briques IA) sans forfait caché. Le kick-off se tient ensuite sur site dans vos locaux pessacais.",
           },
           {
             q: "Concevez-vous des sites e-commerce, et avec quels CMS ?",
@@ -134,7 +134,7 @@ export const PESSAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis détaillé à partir de 24 à 48 h selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA : code, modèles et documentation runbook restent intégralement chez vous, repris en interne ou par tout intégrateur de la French Tech Bordeaux. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
+          "Devis détaillé selon la complexité, sans forfait caché. Développement en code custom (TypeScript, Python, Node.js) avec UX/UI, version mobile et e-commerce multi-CMS ; briques IA hébergées en UE, conformes RGPD, données traitées sur votre infrastructure. Aucun verrou éditeur ni dépendance Axion-IA : code, modèles et documentation runbook restent intégralement chez vous. Adapté aux contraintes de souveraineté des acteurs défense, électronique et santé de Pessac.",
       },
       en: {
         hero: "Axion-IA builds AI-augmented websites and SaaS platforms in Pessac, the third economic hub of Bordeaux Métropole, where the fabric is not a retail downtown but a cluster of specialized technology parks: the Grand Bersol zone (~19,000 jobs) with Thales Systèmes Aéroportés and Serma Technologies, the Cité de la Photonique and the Ampéris park run by SEML Route des Lasers, the biotech-health Bioparc, and the Europarc (AXA, Atos) and Canteranne (Renault, Monnaie de Paris) parks. For these players in airborne defense, optics-laser, biotech and tertiary services, we develop in custom code — business portals, RAG platforms, multi-CMS e-commerce, conversational agents — hosted in the EU, with no vendor lock-in.",
@@ -208,7 +208,7 @@ export const PESSAC_COPY: VilleCopy = {
           },
           {
             q: "How long to receive a quote in Pessac?",
-            a: "We send a quote from 24 to 48 hours depending on project complexity. The quote details the scope (showcase site, multi-CMS e-commerce, SaaS platform, AI building blocks) with no hidden package. The kick-off then takes place on site at your Pessac premises.",
+            a: "We send a quote based on project complexity. The quote details the scope (showcase site, multi-CMS e-commerce, SaaS platform, AI building blocks) with no hidden package. The kick-off then takes place on site at your Pessac premises.",
           },
           {
             q: "Do you design e-commerce sites, and with which CMS?",
@@ -220,7 +220,7 @@ export const PESSAC_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Detailed quote from 24 to 48 hours depending on complexity, with no hidden package. Development in custom code (TypeScript, Python, Node.js) with UX/UI, mobile version and multi-CMS e-commerce; AI building blocks hosted in the EU, GDPR-compliant, data processed on your infrastructure. No vendor lock-in or Axion-IA dependency: code, models and runbook documentation stay entirely with you, taken over in-house or by any French Tech Bordeaux integrator. Suited to the sovereignty constraints of Pessac's defense, electronics and health players.",
+          "Detailed quote based on complexity, with no hidden package. Development in custom code (TypeScript, Python, Node.js) with UX/UI, mobile version and multi-CMS e-commerce; AI building blocks hosted in the EU, GDPR-compliant, data processed on your infrastructure. No vendor lock-in or Axion-IA dependency: code, models and runbook documentation stay entirely with you, taken over in-house or by any French Tech Bordeaux integrator. Suited to the sovereignty constraints of Pessac's defense, electronics and health players.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const PESSAC_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs Axion-IA pour une intervention à Pessac ?",
-      a: "Nos tarifs publics s'appliquent à Pessac comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis envoyé sous 48 h, pas de forfait caché.",
+      a: "Nos tarifs publics s'appliquent à Pessac comme partout en France : Audit sur place 4 h à {{price:audit-flash|flat}}, Formation 4 h à {{price:intervention-4h|flat}}, accompagnement un-à-un dès {{price:intervention-dirigeants|flat}}. Devis envoyé dans un délai précisé au devis, pas de forfait caché.",
     },
     {
       q: "Sous quel délai un consultant Axion-IA peut-il se déplacer à Pessac ?",

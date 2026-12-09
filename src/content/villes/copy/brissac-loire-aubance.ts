@@ -30,8 +30,8 @@ export const BRISSAC_LOIRE_AUBANCE_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Brissac Loire Aubance : diagnostic adapté aux domaines viticoles, acteurs touristiques et TPE/PME de l'Aubance. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
-      en: "Audit IA à Brissac Loire Aubance : diagnostic adapté aux domaines viticoles, acteurs touristiques et TPE/PME de l'Aubance. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      fr: "Audit IA à Brissac Loire Aubance : diagnostic adapté aux domaines viticoles, acteurs touristiques et PME/TPE de l'Aubance. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
+      en: "Audit IA à Brissac Loire Aubance : diagnostic adapté aux domaines viticoles, acteurs touristiques et PME/TPE de l'Aubance. Audit sur place {{price:audit-flash|flat}}, ROI chiffré.",
     },
     interventions: {
       fr: "Interventions IA sur site à Brissac Loire Aubance : formations pour équipes viticoles, touristiques et commerciales. Ateliers métier adaptés au vignoble de l'Aubance.",
@@ -49,7 +49,7 @@ export const BRISSAC_LOIRE_AUBANCE_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Brissac Loire Aubance ?",
-      a: "Oui, Axion-IA intervient à Brissac Loire Aubance et sur tout le vignoble de l'Aubance (Les Ponts-de-Cé, Mûrs-Erigné, Doué-en-Anjou). Nos consultants se déplacent sur site, démarrage sous 5 jours.",
+      a: "Oui, Axion-IA intervient à Brissac Loire Aubance et sur tout le vignoble de l'Aubance (Les Ponts-de-Cé, Mûrs-Erigné, Doué-en-Anjou). Nos consultants se déplacent sur site, démarrage dans un délai précisé au devis.",
     },
     {
       q: "Tarifs audit IA à Brissac Loire Aubance  : quel budget prévoir ?",

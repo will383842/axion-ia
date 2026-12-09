@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const HOMECOURT_COPY: VilleCopy = {
   pitchFr:
-    "Homécourt (54), commune du Pays Haut en Meurthe-et-Moselle, est une ancienne ville sidérurgique reconvertie au cœur du bassin transfrontalier lorrain-luxembourgeois. Tissu de TPE/PME industrie reconvertie, artisanat, commerce, services et frontaliers. Axion-IA y travaille avec les organisations du territoire.",
+    "Homécourt (54), commune du Pays Haut en Meurthe-et-Moselle, est une ancienne ville sidérurgique reconvertie au cœur du bassin transfrontalier lorrain-luxembourgeois. Tissu de PME/TPE industrie reconvertie, artisanat, commerce, services et frontaliers. Axion-IA y travaille avec les organisations du territoire.",
   pitchEn:
-    "Homécourt (54), commune du Pays Haut en Meurthe-et-Moselle, est une ancienne ville sidérurgique reconvertie au cœur du bassin transfrontalier lorrain-luxembourgeois. Tissu de TPE/PME industrie reconvertie, artisanat, commerce, services et frontaliers. Axion-IA y travaille avec les organisations du territoire.",
+    "Homécourt (54), commune du Pays Haut en Meurthe-et-Moselle, est une ancienne ville sidérurgique reconvertie au cœur du bassin transfrontalier lorrain-luxembourgeois. Tissu de PME/TPE industrie reconvertie, artisanat, commerce, services et frontaliers. Axion-IA y travaille avec les organisations du territoire.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Homécourt (54). Nous accompagnons TPE et PME : industriels, artisans, commerçants, prestataires de services et frontaliers du Pays Haut lorrain. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Homécourt (54). Nous accompagnons PME et TPE : industriels, artisans, commerçants, prestataires de services et frontaliers du Pays Haut lorrain. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Homécourt (54). Nous accompagnons TPE et PME : industriels, artisans, commerçants, prestataires de services et frontaliers du Pays Haut lorrain. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Homécourt (54). Nous accompagnons PME et TPE : industriels, artisans, commerçants, prestataires de services et frontaliers du Pays Haut lorrain. Audit sur place sur mesure.",
   seoHook: "industrie métallurgie & artisanat second",
   ecosystemFr:
     "Homécourt est située dans la vallée de l'Orne, au cœur du Pays Haut lorrain, ancien bassin sidérurgique reconverti. Située à 25 km de la frontière luxembourgeoise, la ville bénéficie de l'attractivité transfrontalière (travailleurs frontaliers, sous-traitance industrielle). L'économie locale repose sur l'industrie reconvertie, l'artisanat BTP, le commerce de proximité, les services et l'activité frontalière. Intégration à la Communauté de communes Orne Lorraine Confluences.",
@@ -42,8 +42,8 @@ export const HOMECOURT_COPY: VilleCopy = {
       en: "Implémentation IA à Homécourt : automatisation devis sous-traitance industrielle, OCR documents transfrontaliers, agents conversationnels relation client B2B, gestion RH frontalière, prévision production.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Homécourt : sessions dans votre atelier, commerce ou en visio. Dirigeants TPE/PME du Pays Haut et travailleurs frontaliers souhaitant maîtriser l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Homécourt : sessions dans votre atelier, commerce ou en visio. Dirigeants TPE/PME du Pays Haut et travailleurs frontaliers souhaitant maîtriser l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Homécourt : sessions dans votre atelier, commerce ou en visio. Dirigeants PME/TPE du Pays Haut et travailleurs frontaliers souhaitant maîtriser l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Homécourt : sessions dans votre atelier, commerce ou en visio. Dirigeants PME/TPE du Pays Haut et travailleurs frontaliers souhaitant maîtriser l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const HOMECOURT_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Homécourt  ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Homécourt et de la vallée de l'Orne, il identifie les cas d'usage IA à fort ROI pour votre industrie reconvertie, atelier ou commerce.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de Homécourt et de la vallée de l'Orne, il identifie les cas d'usage IA à fort ROI pour votre industrie reconvertie, atelier ou commerce.",
     },
     {
       q: "Accompagnez-vous les industriels et sous-traitants du Pays Haut ?",
@@ -61,7 +61,7 @@ export const HOMECOURT_COPY: VilleCopy = {
     },
     {
       q: "L'IA peut-elle aider les TPE frontalières de Homécourt ?",
-      a: "Oui, nous accompagnons les TPE/PME, artisans et travailleurs frontaliers sur des cas concrets : gestion administrative bilingue, automatisation paie frontalière, chatbots SAV multilingues, devis multidevises et veille fiscale Luxembourg-France.",
+      a: "Oui, nous accompagnons les PME/TPE, artisans et travailleurs frontaliers sur des cas concrets : gestion administrative bilingue, automatisation paie frontalière, chatbots SAV multilingues, devis multidevises et veille fiscale Luxembourg-France.",
     },
     {
       q: "Proposez-vous des formations IA à Homécourt ?",

@@ -5,13 +5,13 @@ import type { VilleCopy } from "./types";
 
 export const DRAVEIL_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
   pitchEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les TPE et PME de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui accompagne les PME et TPE de Draveil, commune verte de l'Essonne entre les bords de Seine et la forêt de Sénart. Dans ce sud francilien à dominante résidentielle, le tissu économique repose sur le commerce de proximité, l'artisanat du bâtiment, les services aux particuliers et les professions libérales. Nous y ancrons l'IA dans le concret : devis automatisés, relances, prise de rendez-vous, support administratif.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les PME et TPE locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les TPE et PME locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Draveil (Essonne). Nous accompagnons en priorité les PME et TPE locales : commerces de proximité, artisans du bâtiment, professions libérales, services aux particuliers et petites entreprises du sud francilien. Audit pragmatique, formation des équipes sur site et implémentation d'outils concrets, sans jargon. Les ETI restent une cible marginale de notre activité.",
   seoHook: "commerce & artisanat de proximité",
   ecosystemFr:
     "Draveil, étirée le long de la Seine et adossée à la forêt de Sénart, est une commune résidentielle de l'Essonne intégrée au sud de l'agglomération parisienne. Son économie locale repose sur le commerce de centre-ville, l'artisanat du bâtiment, la restauration, les services aux particuliers et les professions libérales installées au plus près des habitants. Ce maillage de TPE et de petites PME, souvent en sous-effectif administratif, tire un bénéfice immédiat de l'IA pour automatiser devis, relances et gestion du quotidien.",
@@ -30,20 +30,20 @@ export const DRAVEIL_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Draveil : diagnostic des devis, relances et tâches administratives dans les commerces, l'artisanat et les cabinets libéraux. ROI chiffré, priorité TPE/PME.",
-      en: "Audit IA à Draveil : diagnostic des devis, relances et tâches administratives dans les commerces, l'artisanat et les cabinets libéraux. ROI chiffré, priorité TPE/PME.",
+      fr: "Audit IA à Draveil : diagnostic des devis, relances et tâches administratives dans les commerces, l'artisanat et les cabinets libéraux. ROI chiffré, priorité PME/TPE.",
+      en: "Audit IA à Draveil : diagnostic des devis, relances et tâches administratives dans les commerces, l'artisanat et les cabinets libéraux. ROI chiffré, priorité PME/TPE.",
     },
     interventions: {
       fr: "Interventions IA sur site à Draveil : formats courts adaptés au commerce, au chantier ou au cabinet. Vos équipes repartent autonomes sur leurs outils IA.",
       en: "Interventions IA sur site à Draveil : formats courts adaptés au commerce, au chantier ou au cabinet. Vos équipes repartent autonomes sur leurs outils IA.",
     },
     implementation: {
-      fr: "Implémentation IA à Draveil : automatisation des devis et relances, agents conversationnels, prise de RDV intelligente, classification de documents pour TPE et PME.",
-      en: "Implémentation IA à Draveil : automatisation des devis et relances, agents conversationnels, prise de RDV intelligente, classification de documents pour TPE et PME.",
+      fr: "Implémentation IA à Draveil : automatisation des devis et relances, agents conversationnels, prise de RDV intelligente, classification de documents pour PME et TPE.",
+      en: "Implémentation IA à Draveil : automatisation des devis et relances, agents conversationnels, prise de RDV intelligente, classification de documents pour PME et TPE.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Draveil : sessions au commerce, au cabinet, sur chantier ou en visio. Pour dirigeants de TPE/PME draveilloises qui veulent piloter l'IA eux-mêmes.",
-      en: "Coaching 1-to-1 à Draveil : sessions au commerce, au cabinet, sur chantier ou en visio. Pour dirigeants de TPE/PME draveilloises qui veulent piloter l'IA eux-mêmes.",
+      fr: "Coaching 1-to-1 à Draveil : sessions au commerce, au cabinet, sur chantier ou en visio. Pour dirigeants de PME/TPE draveilloises qui veulent piloter l'IA eux-mêmes.",
+      en: "Coaching 1-to-1 à Draveil : sessions au commerce, au cabinet, sur chantier ou en visio. Pour dirigeants de PME/TPE draveilloises qui veulent piloter l'IA eux-mêmes.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Draveil : plateformes et outils IA sur mesure pour commerces, artisans et professions libérales — prise de RDV, devis intelligents, portails clients.",
@@ -84,7 +84,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et passation",
             detail:
-              "Tests sur vos vraies données, mise en production, et formation pour que vous restiez autonome : pas de dépendance Axion-IA, code et accès vous appartiennent, transférables à tout prestataire francilien.",
+              "Tests sur vos vraies données, mise en production, et formation pour que vous restiez autonome : pas de dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -136,7 +136,7 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis transmis à partir de 24 à 48 h selon la complexité du projet. Sites et plateformes mobile-first, UX/UI soignée, e-commerce multi-CMS et briques IA intégrées à vos outils existants. Hébergement en Union européenne par défaut, conforme RGPD. Vous gardez la pleine propriété du code, des données et des accès — aucun verrou éditeur, projet transférable à tout prestataire francilien ou repris en interne. Pas de dépendance Axion-IA : à la livraison, vos équipes draveilloises sont autonomes.",
+          "Devis transmis selon la complexité du projet. Sites et plateformes mobile-first, UX/UI soignée, e-commerce multi-CMS et briques IA intégrées à vos outils existants. Hébergement en Union européenne par défaut, conforme RGPD. Vous gardez la pleine propriété du code, des données et des accès — aucun verrou éditeur. Pas de dépendance Axion-IA : à la livraison, vos équipes draveilloises sont autonomes.",
       },
       en: {
         hero: "In Draveil (91210), the economy is not a metropolitan one: it is close to 3,968 businesses, the vast majority sole traders and micro-businesses — personal services, real estate, trades, logistics and transport, independent professionals — alongside the Mainville business park (Avenue de l'Europe, managed by the Val d'Yerres Val de Seine agglomeration), bus operator Keolis Seine Sénart, the AP-HP Joffre-Dupuytren geriatric hospital and the leisure economy of the Port aux Cerises. Axion-IA designs AI-augmented websites and SaaS platforms calibrated for this reality: online booking, smart quotes, client portals and automations useful to organisations that are often short on back-office staff — hosted in the European Union, GDPR-compliant.",
@@ -218,11 +218,11 @@ export const DRAVEIL_COPY: VilleCopy = {
           },
           {
             q: "How does a mission work in Draveil?",
-            a: "Axion-IA works anywhere in France, on site or remotely, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote within 24 to 48 hours depending on complexity.",
+            a: "Axion-IA works anywhere in France, on site or remotely, including across south-east Essonne: Draveil, Montgeron, Vigneux-sur-Seine, Ris-Orangis. Kick-off and handover in person — at the shop, the practice or the Mainville park; iterations remote. Quote based on complexity.",
           },
         ],
         guarantees:
-          "Quote provided from 24 to 48 hours depending on project complexity. Mobile-first sites and platforms, polished UX/UI, multi-CMS e-commerce and AI building blocks integrated with your existing tools. EU hosting by default, GDPR-compliant. You keep full ownership of code, data and access — no vendor lock-in, project transferable to any Île-de-France provider or taken in-house. No Axion-IA dependency: at delivery, your Draveil teams are autonomous.",
+          "Quote provided based on project complexity. Mobile-first sites and platforms, polished UX/UI, multi-CMS e-commerce and AI building blocks integrated with your existing tools. EU hosting by default, GDPR-compliant. You keep full ownership of code, data and access — no vendor lock-in, project transferable to any Île-de-France provider or taken in-house. No Axion-IA dependency: at delivery, your Draveil teams are autonomous.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const DRAVEIL_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Draveil et dans le sud-est de l'Essonne ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Draveil et des communes voisines (Montgeron, Vigneux-sur-Seine, Ris-Orangis). Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment de Draveil ?",
@@ -238,7 +238,7 @@ export const DRAVEIL_COPY: VilleCopy = {
     },
     {
       q: "Travaillez-vous avec les professions libérales et les commerces ?",
-      a: "Oui, professions libérales et commerces de proximité font partie de notre cible TPE/PME. Prise de RDV intelligente, agents conversationnels, classification de documents.",
+      a: "Oui, professions libérales et commerces de proximité font partie de notre cible PME/TPE. Prise de RDV intelligente, agents conversationnels, classification de documents.",
     },
     {
       q: "Quels services pour une petite entreprise draveilloise ?",

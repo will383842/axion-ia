@@ -9,9 +9,9 @@ export const HOUILLES_COPY: VilleCopy = {
   pitchEn:
     "Houilles (78), commune des Yvelines située dans une boucle de la Seine à 7 km au nord-ouest de Paris, 33 983 habitants (Ovillois). Tissu économique tertiaire urbain : nombreuses TPE de services, PME du bâtiment, commerces de proximité, professions libérales, artisans. La gare de Houilles–Carrières-sur-Seine (RER A + Transilien L et J) draine 24 000 voyageurs/jour, plaçant la ville parmi les pôles résidentiels les plus actifs de l'ouest parisien. Axion-IA y accompagne les structures locales et celles des communes voisines Sartrouville, Carrières-sur-Seine et Bezons.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houilles (78) auprès des TPE et PME locales. Nous accompagnons en priorité les artisans, commerçants, professions libérales et petites structures de services des Yvelines nord, ainsi que les PME en croissance. Audit sur place dès {{price:audit-flash|flat}}, interventions sur site dès {{price:intervention-4h|flat}}. Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houilles (78) auprès des PME et TPE locales. Nous accompagnons en priorité les artisans, commerçants, professions libérales et petites structures de services des Yvelines nord, ainsi que les PME en croissance. Audit sur place dès {{price:audit-flash|flat}}, interventions sur site dès {{price:intervention-4h|flat}}. Nous intervenons partout en France, sur place ou à distance.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houilles (78) auprès des TPE et PME locales. Nous accompagnons en priorité les artisans, commerçants, professions libérales et petites structures de services des Yvelines nord, ainsi que les PME en croissance. Audit sur place dès {{price:audit-flash|flat}}, interventions sur site dès {{price:intervention-4h|flat}}. Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Houilles (78) auprès des PME et TPE locales. Nous accompagnons en priorité les artisans, commerçants, professions libérales et petites structures de services des Yvelines nord, ainsi que les PME en croissance. Audit sur place dès {{price:audit-flash|flat}}, interventions sur site dès {{price:intervention-4h|flat}}. Nous intervenons partout en France, sur place ou à distance.",
   seoHook: "services aux entreprises & commerce de proximité",
   ecosystemFr:
     "Houilles est une ville résidentielle dense de la boucle de Seine, organisée autour d'une gare RER A très fréquentée. Le tissu local est dominé par les services aux entreprises (cadres et professions intermédiaires représentent plus de 38 % des actifs), le commerce de proximité, la restauration, le BTP de second œuvre et les artisans. Peu d'industrie lourde, mais une dense population de TPE familiales, professions libérales (santé, juridique, conseil) et petites PME tertiaires. La proximité immédiate de La Défense (6 min en RER A) attire de nombreux indépendants et structures de service.",
@@ -81,7 +81,7 @@ export const HOUILLES_COPY: VilleCopy = {
           {
             step: "Mise en ligne et autonomie",
             detail:
-              "Déploiement, formation de votre équipe à la gestion quotidienne (catalogue, commandes, contenus), remise de la documentation. Vous gardez la main sur votre site et vos données — aucun verrou Axion-IA, transférable à tout prestataire de la boucle de Seine.",
+              "Déploiement, formation de votre équipe à la gestion quotidienne (catalogue, commandes, contenus), remise de la documentation. Vous gardez la main sur votre site et vos données — aucun verrou Axion-IA.",
           },
         ],
         pricing: [
@@ -125,15 +125,15 @@ export const HOUILLES_COPY: VilleCopy = {
           },
           {
             q: "Combien de temps pour obtenir un devis à Houilles ?",
-            a: "Nous fournissons un devis à partir de 24 à 48 h selon la complexité du projet, après un premier échange sur votre activité. Pour un site vitrine ou une petite boutique en ligne, le cadrage est rapide ; pour une plateforme SaaS sur mesure ou un espace événementiel, nous calons le périmètre lors d'un rendez-vous sur place.",
+            a: "Nous fournissons un devis selon la complexité du projet, après un premier échange sur votre activité. Pour un site vitrine ou une petite boutique en ligne, le cadrage est rapide ; pour une plateforme SaaS sur mesure ou un espace événementiel, nous calons le périmètre lors d'un rendez-vous sur place.",
           },
           {
             q: "Mes données et celles de mes clients restent-elles protégées ?",
-            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD by design : formulaires, gestion des cookies, registre des traitements, paiement sécurisé. Pour les commerçants et professions libérales de Houilles qui gèrent des données clients ou de santé, nous évitons les outils grand public non conformes et vous restez propriétaire de vos données.",
+            a: "Oui. Hébergement en Union européenne par défaut, conformité RGPD by design : formulaires, gestion des cookies, registre des traitements, paiement sécurisé. Pour les commerçants et professions libérales de Houilles qui gèrent des données clients ou de santé.",
           },
         ],
         guarantees:
-          "Engagement Axion-IA : devis à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans coût caché. Sites rapides et mobile-first, hébergement Union européenne, conformité RGPD by design. Vous restez pleinement propriétaire de votre site, de votre code et de vos données : aucune dépendance éditeur, aucun verrou Axion-IA — votre plateforme est reprenable en interne ou par tout prestataire de la boucle de Seine. Nous formons votre équipe à la gestion quotidienne pour que vous soyez autonome après la mise en ligne.",
+          "Engagement Axion-IA : devis selon la complexité, périmètre et livrables définis avant signature, sans coût caché. Sites rapides et mobile-first, hébergement Union européenne, conformité RGPD by design. Vous restez pleinement propriétaire de votre site, de votre code et de vos données : aucune dépendance éditeur, aucun verrou Axion-IA. Nous formons votre équipe à la gestion quotidienne pour que vous soyez autonome après la mise en ligne.",
       },
       en: {
         hero: "In Houilles, Axion-IA designs AI-augmented websites and SaaS platforms for a distinctive local economy: here, activity revolves around high-density proximity retail — the covered market on avenue Carnot (160 traders across 5,000 m², one of the largest in the Paris region) and the Braderie de Houilles on the first Sunday of October, France's second largest after Lille. We build e-commerce storefronts, digital loyalty programs and booking platforms for the traders, art craftspeople, liberal professions and service micro-businesses of the Seine loop — custom code, careful UX/UI, mobile-first, EU hosting, GDPR-compliant, zero vendor lock-in.",
@@ -211,7 +211,7 @@ export const HOUILLES_COPY: VilleCopy = {
           },
           {
             q: "How long does it take to get a quote in Houilles?",
-            a: "We provide a quote from 24 to 48 hours depending on project complexity, after a first conversation about your activity. For a showcase site or a small online store, scoping is quick; for a custom SaaS platform or an event space, we set the scope during an on-site meeting.",
+            a: "We provide a quote based on project complexity, after a first conversation about your activity. For a showcase site or a small online store, scoping is quick; for a custom SaaS platform or an event space, we set the scope during an on-site meeting.",
           },
           {
             q: "Is my data and my customers' data protected?",
@@ -219,7 +219,7 @@ export const HOUILLES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Axion-IA commitment: quote from 24 to 48 hours depending on complexity, scope and deliverables defined before signature, with no hidden costs. Fast, mobile-first sites, EU hosting, GDPR compliance by design. You remain the full owner of your site, code and data: no vendor lock-in, no Axion-IA lock-in — your platform can be taken over in-house or by any provider in the Seine loop. We train your team on day-to-day management so you are autonomous after go-live.",
+          "Axion-IA commitment: quote based on complexity, scope and deliverables defined before signature, with no hidden costs. Fast, mobile-first sites, EU hosting, GDPR compliance by design. You remain the full owner of your site, code and data: no vendor lock-in, no Axion-IA lock-in — your platform can be taken over in-house or by any provider in the Seine loop. We train your team on day-to-day management so you are autonomous after go-live.",
       },
     },
   },
@@ -239,7 +239,7 @@ export const HOUILLES_COPY: VilleCopy = {
     },
     {
       q: "Quelles communes proches de Houilles accompagnez-vous ?",
-      a: "Nous accompagnons les TPE et PME de toute la boucle de Seine : Sartrouville, Carrières-sur-Seine, Bezons, ainsi que Chatou, Maisons-Laffitte, Le Vésinet, Montesson, Nanterre et le secteur de La Défense.",
+      a: "Nous accompagnons les PME et TPE de toute la boucle de Seine : Sartrouville, Carrières-sur-Seine, Bezons, ainsi que Chatou, Maisons-Laffitte, Le Vésinet, Montesson, Nanterre et le secteur de La Défense.",
     },
     {
       q: "Comment Axion-IA gère-t-il la conformité RGPD pour les entreprises de Houilles ?",

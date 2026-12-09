@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const SANNOIS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
+    "Axion-IA accompagne les PME et TPE de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
+    "Axion-IA accompagne les PME et TPE de Sannois, commune du Val-d'Oise située à 15 km au nord-ouest de Paris. Avec près de 27 000 habitants sur 4,78 km² et une densité supérieure à 5 600 hab/km², la ville s'inscrit dans l'agglomération Val Parisis et bénéficie des autoroutes A15 et A115 et de la ligne J.",
   directAnswerFr:
     "À Sannois, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
   directAnswerEn:
     "À Sannois, Axion-IA aide les TPE, PME et ETI à intégrer l'IA dans leurs processus métiers : audits sur site, automatisations administratives, formations dirigeants. La population active locale (13 458 personnes en âge de travailler) est majoritairement composée de professions intermédiaires, employés et cadres, terrain idéal pour automatiser saisies, devis et reportings. Nos services démarrent à {{price:intervention-4h|flat}} avec un code custom et un retour sur investissement mesurable.",
   seoHook: "tertiaire Val Parisis & services aux entreprises",
   ecosystemFr:
-    "Sannois forme un grand centre urbain du Val-d'Oise intégré à l'aire d'attraction de Paris et à l'agglomération Val Parisis. La commune accueille un tissu dense de commerces, services et professions tertiaires, avec un revenu médian (24 250 € en 2022) supérieur à la moyenne départementale, signe d'un environnement favorable aux TPE et PME.",
+    "Sannois forme un grand centre urbain du Val-d'Oise intégré à l'aire d'attraction de Paris et à l'agglomération Val Parisis. La commune accueille un tissu dense de commerces, services et professions tertiaires, avec un revenu médian (24 250 € en 2022) supérieur à la moyenne départementale, signe d'un environnement favorable aux PME et TPE.",
   ecosystemEn:
-    "Sannois forme un grand centre urbain du Val-d'Oise intégré à l'aire d'attraction de Paris et à l'agglomération Val Parisis. La commune accueille un tissu dense de commerces, services et professions tertiaires, avec un revenu médian (24 250 € en 2022) supérieur à la moyenne départementale, signe d'un environnement favorable aux TPE et PME.",
+    "Sannois forme un grand centre urbain du Val-d'Oise intégré à l'aire d'attraction de Paris et à l'agglomération Val Parisis. La commune accueille un tissu dense de commerces, services et professions tertiaires, avec un revenu médian (24 250 € en 2022) supérieur à la moyenne départementale, signe d'un environnement favorable aux PME et TPE.",
   distancesFr:
     "Sannois est à 15 km au nord-ouest de Paris. Gare de Sannois sur la ligne J du Transilien. Autoroutes A15 et A115. Aéroport de Paris-Charles de Gaulle à 30 km.",
   distancesEn:
@@ -32,20 +32,20 @@ export const SANNOIS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Réaliser un audit IA à Sannois pour une TPE ou PME tertiaire de l'agglomération Val Parisis — identifier les processus manuels coûteux et prioriser les automatisations à fort impact.",
-      en: "Réaliser un audit IA à Sannois pour une TPE ou PME tertiaire de l'agglomération Val Parisis — identifier les processus manuels coûteux et prioriser les automatisations à fort impact.",
+      fr: "Réaliser un audit IA à Sannois pour une PME ou TPE tertiaire de l'agglomération Val Parisis — identifier les processus manuels coûteux et prioriser les automatisations à fort impact.",
+      en: "Réaliser un audit IA à Sannois pour une PME ou TPE tertiaire de l'agglomération Val Parisis — identifier les processus manuels coûteux et prioriser les automatisations à fort impact.",
     },
     interventions: {
       fr: "Intervenir à Sannois et dans les communes voisines (Argenteuil, Saint-Gratien, Ermont, Franconville) pour automatiser tâches administratives et améliorer l'efficacité des équipes TPE-PME.",
       en: "Intervenir à Sannois et dans les communes voisines (Argenteuil, Saint-Gratien, Ermont, Franconville) pour automatiser tâches administratives et améliorer l'efficacité des équipes TPE-PME.",
     },
     implementation: {
-      fr: "Implémenter des solutions IA sur mesure à Sannois, code custom intégré aux outils existants, avec une adoption fluide auprès des équipes des TPE et PME locales.",
-      en: "Implémenter des solutions IA sur mesure à Sannois, code custom intégré aux outils existants, avec une adoption fluide auprès des équipes des TPE et PME locales.",
+      fr: "Implémenter des solutions IA sur mesure à Sannois, code custom intégré aux outils existants, avec une adoption fluide auprès des équipes des PME et TPE locales.",
+      en: "Implémenter des solutions IA sur mesure à Sannois, code custom intégré aux outils existants, avec une adoption fluide auprès des équipes des PME et TPE locales.",
     },
     unAUn: {
-      fr: "Accompagner en un-à-un les dirigeants de TPE et PME de Sannois avec des sessions ciblées pour clarifier les bénéfices concrets de l'IA et bâtir une feuille de route.",
-      en: "Accompagner en un-à-un les dirigeants de TPE et PME de Sannois avec des sessions ciblées pour clarifier les bénéfices concrets de l'IA et bâtir une feuille de route.",
+      fr: "Accompagner en un-à-un les dirigeants de PME et TPE de Sannois avec des sessions ciblées pour clarifier les bénéfices concrets de l'IA et bâtir une feuille de route.",
+      en: "Accompagner en un-à-un les dirigeants de PME et TPE de Sannois avec des sessions ciblées pour clarifier les bénéfices concrets de l'IA et bâtir une feuille de route.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const SANNOIS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & autonomie",
             detail:
-              "Déploiement, formation à la prise en main et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucune dépendance Axion-IA, transférable à tout prestataire ou repris en interne.",
+              "Déploiement, formation à la prise en main et remise de la documentation. Vous gardez la main complète sur le code et les contenus — aucune dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -130,11 +130,11 @@ export const SANNOIS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et est-ce conforme RGPD ?",
-            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent chez vous, transférables à tout prestataire de l'agglomération Val Parisis ou repris en interne.",
+            a: "Hébergement dans l'Union européenne par défaut, traitements documentés, conformité RGPD intégrée dès la conception. Vos données et votre code restent chez vous.",
           },
         ],
         guarantees:
-          "Devis clair à partir de 24 à 48 h selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA, transférable à tout prestataire du Val Parisis ou repris en interne. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
+          "Devis clair selon la complexité, périmètre et livrables définis avant signature, sans montant caché. Code custom et contenus restent intégralement votre propriété — aucune dépendance Axion-IA. Hébergement UE par défaut, conformité RGPD dès la conception. Sites et plateformes pensés mobile-first, performants (Web Vitals) et référencés localement autour de Sannois et de l'agglomération Val Parisis. UX/UI, développement, e-commerce multi-CMS et intégration IA assurés en interne, sans sous-traitance opaque.",
       },
       en: {
         hero: "In Sannois, Axion-IA designs AI-augmented websites and SaaS platforms for a distinctive local economy: a town of ~27,000 residents with a heavily micro-business fabric (1,948 registered companies, over 70% in retail and services, and 419 very small firms of 1 to 9 staff), yet anchored by a genuine digital hub — Le Tremplin Val Parisis, the former Pépinière de Sannois, a 700 m² digital facility set right opposite the train station and run by the Wacano network and its community of 350+ companies. We equip both the merchants of the Place du Général Leclerc market and the young startups in its Digital, Fundraising and International accelerators. Custom code, careful UX/UI, mobile-first, multi-CMS e-commerce, EU GDPR-compliant hosting, no vendor lock-in.",
@@ -220,7 +220,7 @@ export const SANNOIS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Clear quote from 24 to 48 hours depending on complexity, with scope and deliverables defined before signature and no hidden amount. Custom code and content remain entirely your property — no Axion-IA dependency, transferable to any Val Parisis provider or taken in-house. EU hosting by default, GDPR compliance by design. Sites and platforms built mobile-first, performant (Web Vitals) and locally ranked around Sannois and the Val Parisis agglomeration. UX/UI, development, multi-CMS e-commerce and AI integration handled in-house, with no opaque subcontracting.",
+          "Clear quote based on complexity, with scope and deliverables defined before signature and no hidden amount. Custom code and content remain entirely your property — no Axion-IA dependency, transferable to any Val Parisis provider or taken in-house. EU hosting by default, GDPR compliance by design. Sites and platforms built mobile-first, performant (Web Vitals) and locally ranked around Sannois and the Val Parisis agglomeration. UX/UI, development, multi-CMS e-commerce and AI integration handled in-house, with no opaque subcontracting.",
       },
     },
   },
@@ -244,11 +244,11 @@ export const SANNOIS_COPY: VilleCopy = {
     },
     {
       q: "Axion-IA travaille-t-elle avec les TPE tertiaires et commerciales de Sannois ?",
-      a: "Oui, le commerce de détail, les services administratifs et la restauration locale sont des terrains prioritaires. Nous automatisons devis, planning, facturation et reportings pour les TPE et PME locales.",
+      a: "Oui, le commerce de détail, les services administratifs et la restauration locale sont des terrains prioritaires. Nous automatisons devis, planning, facturation et reportings pour les PME et TPE locales.",
     },
     {
       q: "Axion-IA propose-t-elle des formations IA à Sannois ?",
-      a: "Oui, des sessions un-à-un pour dirigeants de TPE et PME de Sannois, à partir de {{price:intervention-dirigeants|flat}}, pour comprendre et intégrer concrètement les bénéfices de l'IA.",
+      a: "Oui, des sessions un-à-un pour dirigeants de PME et TPE de Sannois, à partir de {{price:intervention-dirigeants|flat}}, pour comprendre et intégrer concrètement les bénéfices de l'IA.",
     },
   ],
 };

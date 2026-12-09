@@ -42,8 +42,8 @@ export const VILLETTE_D_ANTHON_COPY: VilleCopy = {
       en: "Implémentation IA à Villette-d'Anthon : optimisation tournées logistiques Saint-Exupéry, prédiction maintenance industrielle, classification photos cultures, agents conversationnels.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villette-d'Anthon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique aéroportuaire, industriels, agriculteurs, gérants TPE/PME villardons.",
-      en: "Coaching 1-to-1 à Villette-d'Anthon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique aéroportuaire, industriels, agriculteurs, gérants TPE/PME villardons.",
+      fr: "Coaching 1-to-1 à Villette-d'Anthon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique aéroportuaire, industriels, agriculteurs, gérants PME/TPE villardons.",
+      en: "Coaching 1-to-1 à Villette-d'Anthon : sessions dans votre entrepôt, atelier, exploitation ou en visio. Dirigeants logistique aéroportuaire, industriels, agriculteurs, gérants PME/TPE villardons.",
     },
   },
   faqGeolocalisee: [

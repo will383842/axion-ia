@@ -40,8 +40,8 @@ export const SAINT_MARTIN_D_URIAGE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Martin-d'Uriage : agents conversationnels multilingues curistes, automatisation réservations cure thermale, gestion saisonnalité hôtelière, classification documents santé.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Martin-d'Uriage : sessions dans votre établissement thermal, hôtel, exploitation ou en visio. Acteurs thermalisme, hôteliers, agriculteurs, artisans, gérants TPE/PME uriageois.",
-      en: "Coaching 1-to-1 à Saint-Martin-d'Uriage : sessions dans votre établissement thermal, hôtel, exploitation ou en visio. Acteurs thermalisme, hôteliers, agriculteurs, artisans, gérants TPE/PME uriageois.",
+      fr: "Coaching 1-to-1 à Saint-Martin-d'Uriage : sessions dans votre établissement thermal, hôtel, exploitation ou en visio. Acteurs thermalisme, hôteliers, agriculteurs, artisans, gérants PME/TPE uriageois.",
+      en: "Coaching 1-to-1 à Saint-Martin-d'Uriage : sessions dans votre établissement thermal, hôtel, exploitation ou en visio. Acteurs thermalisme, hôteliers, agriculteurs, artisans, gérants PME/TPE uriageois.",
     },
   },
   faqGeolocalisee: [

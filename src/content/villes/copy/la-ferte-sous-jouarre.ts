@@ -56,12 +56,12 @@ export const LA_FERTE_SOUS_JOUARRE_COPY: VilleCopy = {
       a: "L'Audit sur place IA à La Ferté-sous-Jouarre démarre à {{price:audit-flash|flat}}. Ce diagnostic couvre l'analyse de vos processus métier, l'identification des cas d'usage IA prioritaires et un plan d'action chiffré avec ROI estimé.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME de La Ferté-sous-Jouarre ?",
+      q: "Accompagnez-vous les PME et TPE de La Ferté-sous-Jouarre ?",
       a: "Oui, nous accompagnons les TPE artisans, commerçants de centre-bourg et PME agroalimentaires de La Ferté-sous-Jouarre sur leurs cas IA : automatisation administrative, gestion production, facturation, traçabilité augmentée.",
     },
     {
       q: "Proposez-vous des formations IA pour les entreprises du bassin fertois ?",
-      a: "Oui, nos interventions IA sur site à La Ferté-sous-Jouarre et bassin fertois sont adaptées aux TPE et PME locales. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
+      a: "Oui, nos interventions IA sur site à La Ferté-sous-Jouarre et bassin fertois sont adaptées aux PME et TPE locales. Formats demi-journée ou journée complète, vos équipes repartent autonomes.",
     },
     {
       q: "Comment se déroule un coaching individuel IA à La Ferté-sous-Jouarre ?",

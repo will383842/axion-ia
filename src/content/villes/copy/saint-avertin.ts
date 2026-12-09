@@ -42,8 +42,8 @@ export const SAINT_AVERTIN_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Avertin : automatisation CRM cabinets conseil, gestion rendez-vous professions libérales, classification documents juridiques/médicaux, agents conversationnels commerces.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Avertin : sessions dans votre cabinet, bureau ou en visio. PME conseil, professions libérales, commerçants, gérants TPE/PME de Tours Métropole sud.",
-      en: "Coaching 1-to-1 à Saint-Avertin : sessions dans votre cabinet, bureau ou en visio. PME conseil, professions libérales, commerçants, gérants TPE/PME de Tours Métropole sud.",
+      fr: "Coaching 1-to-1 à Saint-Avertin : sessions dans votre cabinet, bureau ou en visio. PME conseil, professions libérales, commerçants, gérants PME/TPE de Tours Métropole sud.",
+      en: "Coaching 1-to-1 à Saint-Avertin : sessions dans votre cabinet, bureau ou en visio. PME conseil, professions libérales, commerçants, gérants PME/TPE de Tours Métropole sud.",
     },
   },
   faqGeolocalisee: [

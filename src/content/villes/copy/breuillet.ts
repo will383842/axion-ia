@@ -38,12 +38,12 @@ export const BREUILLET_COPY: VilleCopy = {
       en: "Interventions IA sur site à Breuillet : formats adaptés au commerce, cabinet professionnel, atelier artisan ou exploitation agricole. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Breuillet : agents conversationnels client, automatisation devis BTP, gestion RDV professions libérales, traçabilité agricole, CRM augmentés pour TPE/PME du sud-essonnien.",
-      en: "Implémentation IA à Breuillet : agents conversationnels client, automatisation devis BTP, gestion RDV professions libérales, traçabilité agricole, CRM augmentés pour TPE/PME du sud-essonnien.",
+      fr: "Implémentation IA à Breuillet : agents conversationnels client, automatisation devis BTP, gestion RDV professions libérales, traçabilité agricole, CRM augmentés pour PME/TPE du sud-essonnien.",
+      en: "Implémentation IA à Breuillet : agents conversationnels client, automatisation devis BTP, gestion RDV professions libérales, traçabilité agricole, CRM augmentés pour PME/TPE du sud-essonnien.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Breuillet : sessions dans votre commerce, cabinet, atelier, exploitation ou en visio. Artisans, commerçants, agriculteurs, professions libérales, gérants TPE/PME breuilletois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Breuillet : sessions dans votre commerce, cabinet, atelier, exploitation ou en visio. Artisans, commerçants, agriculteurs, professions libérales, gérants TPE/PME breuilletois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Breuillet : sessions dans votre commerce, cabinet, atelier, exploitation ou en visio. Artisans, commerçants, agriculteurs, professions libérales, gérants PME/TPE breuilletois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Breuillet : sessions dans votre commerce, cabinet, atelier, exploitation ou en visio. Artisans, commerçants, agriculteurs, professions libérales, gérants PME/TPE breuilletois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

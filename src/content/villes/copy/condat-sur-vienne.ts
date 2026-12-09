@@ -42,8 +42,8 @@ export const CONDAT_SUR_VIENNE_COPY: VilleCopy = {
       en: "Implémentation IA à Condat-sur-Vienne : automatisation gestion commerciale, agents conversationnels clients, classification documents comptables, optimisation logistique A20.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Condat-sur-Vienne : sessions dans vos locaux (zone d'activités, commerce, cabinet) ou en visio. Dirigeants TPE/PME de la couronne sud Limoges Métropole.",
-      en: "Coaching 1-to-1 à Condat-sur-Vienne : sessions dans vos locaux (zone d'activités, commerce, cabinet) ou en visio. Dirigeants TPE/PME de la couronne sud Limoges Métropole.",
+      fr: "Coaching 1-to-1 à Condat-sur-Vienne : sessions dans vos locaux (zone d'activités, commerce, cabinet) ou en visio. Dirigeants PME/TPE de la couronne sud Limoges Métropole.",
+      en: "Coaching 1-to-1 à Condat-sur-Vienne : sessions dans vos locaux (zone d'activités, commerce, cabinet) ou en visio. Dirigeants PME/TPE de la couronne sud Limoges Métropole.",
     },
   },
   faqGeolocalisee: [

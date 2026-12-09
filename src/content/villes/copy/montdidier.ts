@@ -42,8 +42,8 @@ export const MONTDIDIER_COPY: VilleCopy = {
       en: "Implémentation IA à Montdidier : optimisation rendements agricoles, automatisation gestion stocks agroalimentaire, agents conversationnels commerce, prédiction météo cultures Santerre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Montdidier : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, commerçants, gérants TPE/PME du Santerre souhaitant intégrer l'IA dans leur activité quotidienne.",
-      en: "Coaching 1-to-1 à Montdidier : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, commerçants, gérants TPE/PME du Santerre souhaitant intégrer l'IA dans leur activité quotidienne.",
+      fr: "Coaching 1-to-1 à Montdidier : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, commerçants, gérants PME/TPE du Santerre souhaitant intégrer l'IA dans leur activité quotidienne.",
+      en: "Coaching 1-to-1 à Montdidier : sessions dans votre exploitation, atelier ou en visio. Agriculteurs, artisans, commerçants, gérants PME/TPE du Santerre souhaitant intégrer l'IA dans leur activité quotidienne.",
     },
   },
   faqGeolocalisee: [
@@ -56,8 +56,8 @@ export const MONTDIDIER_COPY: VilleCopy = {
       a: "Nous accompagnons les exploitations grandes cultures du Santerre sur leurs cas IA : prédiction rendements céréales/betteraves, optimisation intrants, classification photos parcellaire, automatisation comptabilité et traçabilité récoltes. Audit sur place {{price:audit-flash|flat}}.",
     },
     {
-      q: "Accompagnez-vous les TPE et PME agroalimentaires à Montdidier ?",
-      a: "Oui, nous accompagnons les TPE et PME agroalimentaires autour de Montdidier : automatisation gestion stocks, traçabilité matières premières, classification photos qualité produits, agents IA prise de commandes et optimisation logistique.",
+      q: "Accompagnez-vous les PME et TPE agroalimentaires à Montdidier ?",
+      a: "Oui, nous accompagnons les PME et TPE agroalimentaires autour de Montdidier : automatisation gestion stocks, traçabilité matières premières, classification photos qualité produits, agents IA prise de commandes et optimisation logistique.",
     },
     {
       q: "Quel est le tarif pour un audit IA à Montdidier ?",

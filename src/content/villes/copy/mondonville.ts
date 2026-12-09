@@ -42,8 +42,8 @@ export const MONDONVILLE_COPY: VilleCopy = {
       en: "Implémentation IA à Mondonville : automatisation gestion clients, classification documents, agents conversationnels, optimisation planning pour TPE-PME nord-ouest Toulouse.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mondonville : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
-      en: "Coaching 1-to-1 à Mondonville : sessions dirigeants TPE et PME du nord-ouest toulousain, dans vos locaux ou en visio.",
+      fr: "Coaching 1-to-1 à Mondonville : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
+      en: "Coaching 1-to-1 à Mondonville : sessions dirigeants PME et TPE du nord-ouest toulousain, dans vos locaux ou en visio.",
     },
   },
   faqGeolocalisee: [
@@ -65,7 +65,7 @@ export const MONDONVILLE_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching individuel à Mondonville ?",
-      a: "Oui, sessions 1-to-1 pour dirigeants TPE et PME. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
+      a: "Oui, sessions 1-to-1 pour dirigeants PME et TPE. Format flexible : locaux, visio. À partir de {{price:intervention-dirigeants|flat}}.",
     },
   ],
 };

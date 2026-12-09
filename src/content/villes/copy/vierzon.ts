@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const VIERZON_COPY: VilleCopy = {
   pitchFr:
-    "À Vierzon (18), carrefour ferroviaire majeur du Centre-Val de Loire et ancienne capitale du machinisme agricole, Axion-IA accompagne les TPE et PME de l'industrie en reconversion, de la logistique et des services. PME mécaniques et métallurgiques héritières du tracteur et de la porcelaine, transporteurs profitant de l'étoile ferroviaire, artisans, commerces et professions libérales : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
+    "À Vierzon (18), carrefour ferroviaire majeur du Centre-Val de Loire et ancienne capitale du machinisme agricole, Axion-IA accompagne les PME et TPE de l'industrie en reconversion, de la logistique et des services. PME mécaniques et métallurgiques héritières du tracteur et de la porcelaine, transporteurs profitant de l'étoile ferroviaire, artisans, commerces et professions libérales : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
   pitchEn:
-    "À Vierzon (18), carrefour ferroviaire majeur du Centre-Val de Loire et ancienne capitale du machinisme agricole, Axion-IA accompagne les TPE et PME de l'industrie en reconversion, de la logistique et des services. PME mécaniques et métallurgiques héritières du tracteur et de la porcelaine, transporteurs profitant de l'étoile ferroviaire, artisans, commerces et professions libérales : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
+    "À Vierzon (18), carrefour ferroviaire majeur du Centre-Val de Loire et ancienne capitale du machinisme agricole, Axion-IA accompagne les PME et TPE de l'industrie en reconversion, de la logistique et des services. PME mécaniques et métallurgiques héritières du tracteur et de la porcelaine, transporteurs profitant de l'étoile ferroviaire, artisans, commerces et professions libérales : nous concevons des usages IA concrets pour gagner en productivité sans complexité.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vierzon (Cher) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME industrielles et mécaniques issues de l'histoire du machinisme agricole, les acteurs de la logistique adossés au carrefour ferroviaire, les artisans et les commerces locaux. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vierzon (Cher) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les PME industrielles et mécaniques issues de l'histoire du machinisme agricole, les acteurs de la logistique adossés au carrefour ferroviaire, les artisans et les commerces locaux. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vierzon (Cher) auprès des TPE et PME, en priorité les très petites entreprises, puis les PME. Nous accompagnons les PME industrielles et mécaniques issues de l'histoire du machinisme agricole, les acteurs de la logistique adossés au carrefour ferroviaire, les artisans et les commerces locaux. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Vierzon (Cher) auprès des PME et TPE, en priorité les PME, puis les très petites entreprises. Nous accompagnons les PME industrielles et mécaniques issues de l'histoire du machinisme agricole, les acteurs de la logistique adossés au carrefour ferroviaire, les artisans et les commerces locaux. Tout commence par un audit qui chiffre le retour sur investissement avant tout engagement.",
   seoHook: "industrie & logistique ferroviaire",
   ecosystemFr:
-    "Vierzon doit son économie à sa position de carrefour ferroviaire, à l'intersection des grandes lignes du Centre, qui a fait sa prospérité industrielle. La ville garde l'empreinte du machinisme agricole et de la porcelaine, aujourd'hui prolongée par des PME de mécanique, de métallurgie et de fabrication en reconversion. La logistique tire parti de l'étoile ferroviaire et autoroutière. Ce tissu de TPE et PME industrielles et de services trouve dans l'IA un levier concret pour optimiser planning, devis et maintenance.",
+    "Vierzon doit son économie à sa position de carrefour ferroviaire, à l'intersection des grandes lignes du Centre, qui a fait sa prospérité industrielle. La ville garde l'empreinte du machinisme agricole et de la porcelaine, aujourd'hui prolongée par des PME de mécanique, de métallurgie et de fabrication en reconversion. La logistique tire parti de l'étoile ferroviaire et autoroutière. Ce tissu de PME et TPE industrielles et de services trouve dans l'IA un levier concret pour optimiser planning, devis et maintenance.",
   ecosystemEn:
-    "Vierzon doit son économie à sa position de carrefour ferroviaire, à l'intersection des grandes lignes du Centre, qui a fait sa prospérité industrielle. La ville garde l'empreinte du machinisme agricole et de la porcelaine, aujourd'hui prolongée par des PME de mécanique, de métallurgie et de fabrication en reconversion. La logistique tire parti de l'étoile ferroviaire et autoroutière. Ce tissu de TPE et PME industrielles et de services trouve dans l'IA un levier concret pour optimiser planning, devis et maintenance.",
+    "Vierzon doit son économie à sa position de carrefour ferroviaire, à l'intersection des grandes lignes du Centre, qui a fait sa prospérité industrielle. La ville garde l'empreinte du machinisme agricole et de la porcelaine, aujourd'hui prolongée par des PME de mécanique, de métallurgie et de fabrication en reconversion. La logistique tire parti de l'étoile ferroviaire et autoroutière. Ce tissu de PME et TPE industrielles et de services trouve dans l'IA un levier concret pour optimiser planning, devis et maintenance.",
   distancesFr:
     "Vierzon est un nœud ferroviaire majeur : Paris-Austerlitz en 1 h 40, Bourges en 20 minutes, Tours en 50 minutes, Châteauroux en 35 minutes. L'autoroute A71 traverse la ville et l'aéroport de Châteauroux-Centre est à 60 km.",
   distancesEn:
@@ -42,8 +42,8 @@ export const VIERZON_COPY: VilleCopy = {
       en: "Implémentation IA à Vierzon : automatisation des devis industriels, planification de production et de maintenance, optimisation des tournées logistiques et reporting pour PME mécaniques et transporteurs.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Vierzon : sessions individuelles pour dirigeants de TPE et PME industrielles ou de services, dans vos locaux ou en visio, pour adopter l'IA sans bouleverser l'organisation.",
-      en: "Accompagnement un-à-un à Vierzon : sessions individuelles pour dirigeants de TPE et PME industrielles ou de services, dans vos locaux ou en visio, pour adopter l'IA sans bouleverser l'organisation.",
+      fr: "Accompagnement un-à-un à Vierzon : sessions individuelles pour dirigeants de PME et TPE industrielles ou de services, dans vos locaux ou en visio, pour adopter l'IA sans bouleverser l'organisation.",
+      en: "Accompagnement un-à-un à Vierzon : sessions individuelles pour dirigeants de PME et TPE industrielles ou de services, dans vos locaux ou en visio, pour adopter l'IA sans bouleverser l'organisation.",
     },
     sitesWeb: {
       fr: "Sites web augmentés à Vierzon : plateformes pour PME industrielles, transporteurs et artisans, avec demande de devis intelligente, catalogue produits et suivi de commande automatisé.",
@@ -53,7 +53,7 @@ export const VIERZON_COPY: VilleCopy = {
   services: {
     sitesWeb: {
       fr: {
-        hero: "Axion-IA conçoit et augmente à Vierzon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de carrefour ferroviaire et d'industrie en reconversion, héritière de la Société Française de Vierzon, du machinisme agricole et de la porcelaine, où dominent les TPE et PME de mécanique, de métallurgie, de logistique et des services. Du Parc Technologique de Sologne au Parc d'activités des Forges, on greffe l'IA sur l'existant ou on build IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vierzon, itérations à distance en visio.",
+        hero: "Axion-IA conçoit et augmente à Vierzon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de carrefour ferroviaire et d'industrie en reconversion, héritière de la Société Française de Vierzon, du machinisme agricole et de la porcelaine, où dominent les PME et TPE de mécanique, de métallurgie, de logistique et des services. Du Parc Technologique de Sologne au Parc d'activités des Forges, on greffe l'IA sur l'existant ou on build IA-native. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Vierzon, itérations à distance en visio.",
         whyHere: [
           "Héritage du machinisme agricole et de la mécanique de précision : les PME industrielles et métallurgiques vierzonnaises, dans la lignée de la Société Française de Vierzon et autour d'employeurs comme Parker Hannifin (hydraulique), ont besoin de sites catalogues techniques, de configurateurs de devis et de portails de pièces — on greffe l'IA sur l'existant (configurateur, recherche sémantique de références) sans refonte coûteuse.",
           "Étoile ferroviaire et autoroute A71 : les transporteurs et acteurs logistiques adossés au nœud Vierzon, à 1 h 40 de Paris-Austerlitz et 20 minutes de Bourges, gagnent à un portail client de suivi d'expéditions, de prise de commande en ligne et d'automatisation du reporting, que l'on conçoit en plateforme SaaS sur mesure branchée sur votre SI.",
@@ -64,7 +64,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Cadrage à Vierzon",
             detail:
-              "Atelier sur site (centre-ville, Parc Technologique de Sologne, Parc des Forges, atelier ou entrepôt près de la gare et de l'A71) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, Parc Technologique de Sologne, Parc des Forges, atelier ou entrepôt près de la gare et de l'A71) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -84,7 +84,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -124,7 +124,7 @@ export const VIERZON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Vierzon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage à Vierzon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de signer.",
           },
           {
             q: "Pouvez-vous équiper une PME mécanique ou un transporteur de Vierzon ?",
@@ -136,10 +136,10 @@ export const VIERZON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de production des ateliers vierzonnais. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est transférable à un prestataire local du Centre-Val de Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de production des ateliers vierzonnais. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
       en: {
-        hero: "Axion-IA conçoit et augmente à Vierzon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de carrefour ferroviaire et d'industrie en reconversion, héritière de la Société Française de Vierzon, du machinisme agricole et de la porcelaine, où dominent les TPE et PME de mécanique, de métallurgie, de logistique et des services. Du Parc Technologique de Sologne au Parc d'activités des Forges, on greffe l'IA sur l'existant ou on build IA-native. Devis à partir de 24-48 h selon la complexité, hébergement UE, code et données à vous. Kick-off en présentiel à Vierzon, itérations à distance en visio.",
+        hero: "Axion-IA conçoit et augmente à Vierzon des sites web, applications et plateformes SaaS avec l'IA intégrée : UX/UI sur mesure et mobile-first, e-commerce multi-CMS, chatbot RAG multilingue ancré sur vos contenus, recherche sémantique, agents et automatisations. Pensé pour une économie de carrefour ferroviaire et d'industrie en reconversion, héritière de la Société Française de Vierzon, du machinisme agricole et de la porcelaine, où dominent les PME et TPE de mécanique, de métallurgie, de logistique et des services. Du Parc Technologique de Sologne au Parc d'activités des Forges, on greffe l'IA sur l'existant ou on build IA-native. Devis selon la complexité, hébergement UE. Kick-off en présentiel à Vierzon, itérations à distance en visio.",
         whyHere: [
           "Héritage du machinisme agricole et de la mécanique de précision : les PME industrielles et métallurgiques vierzonnaises, dans la lignée de la Société Française de Vierzon et autour d'employeurs comme Parker Hannifin (hydraulique), ont besoin de sites catalogues techniques, de configurateurs de devis et de portails de pièces — on greffe l'IA sur l'existant (configurateur, recherche sémantique de références) sans refonte coûteuse.",
           "Étoile ferroviaire et autoroute A71 : les transporteurs et acteurs logistiques adossés au nœud Vierzon, à 1 h 40 de Paris-Austerlitz et 20 minutes de Bourges, gagnent à un portail client de suivi d'expéditions, de prise de commande en ligne et d'automatisation du reporting, que l'on conçoit en plateforme SaaS sur mesure branchée sur votre SI.",
@@ -150,7 +150,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Cadrage à Vierzon",
             detail:
-              "Atelier sur site (centre-ville, Parc Technologique de Sologne, Parc des Forges, atelier ou entrepôt près de la gare et de l'A71) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme à partir de 24-48 h selon la complexité.",
+              "Atelier sur site (centre-ville, Parc Technologique de Sologne, Parc des Forges, atelier ou entrepôt près de la gare et de l'A71) : objectifs, parcours utilisateurs, audit de la stack, des contenus et des contraintes industrielles. Devis ferme selon la complexité.",
           },
           {
             step: "Conception UX/UI",
@@ -170,7 +170,7 @@ export const VIERZON_COPY: VilleCopy = {
           {
             step: "Livraison + autonomie",
             detail:
-              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, sans verrou ni abonnement imposé, transférable à tout moment.",
+              "Code, bases et modèles livrés chez vous (hébergement UE possible) après une passation depuis votre site vierzonnais. Vos équipes pilotent l'outil en autonomie, transférable à tout moment.",
           },
         ],
         pricing: [
@@ -210,7 +210,7 @@ export const VIERZON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Vierzon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité — à partir de 24-48 h pour un projet simple. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage à Vierzon, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez exactement ce que vous payez avant de signer.",
           },
           {
             q: "Pouvez-vous équiper une PME mécanique ou un transporteur de Vierzon ?",
@@ -222,7 +222,7 @@ export const VIERZON_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Devis ferme en forfait fixe (à partir de 24-48 h selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de production des ateliers vierzonnais. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : propriété totale, aucun abonnement imposé, aucun lock-in. Tout est transférable à un prestataire local du Centre-Val de Loire ou repris en interne par vos équipes.",
+          "Devis ferme en forfait fixe (selon la complexité) : pas de dérive horaire cachée. Mise en ligne sans downtime quand on augmente l'existant, même en pleine saison de production des ateliers vierzonnais. Web Vitals (LCP, INP, CLS) et accessibilité contrôlés à la livraison. Code source, bases et modèles livrés dans votre infrastructure (hébergement UE possible), conformes RGPD et AI Act : aucun lock-in.",
       },
     },
   },
@@ -230,7 +230,7 @@ export const VIERZON_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Axion-IA intervient-il à Vierzon et dans le Cher ?",
-      a: "Oui, Axion-IA accompagne les TPE et PME de Vierzon et du nord du Cher. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Oui, Axion-IA accompagne les PME et TPE de Vierzon et du nord du Cher. Nous intervenons partout en France, sur place ou à distance.",
     },
     {
       q: "Travaillez-vous avec les PME industrielles et mécaniques vierzonnaises ?",

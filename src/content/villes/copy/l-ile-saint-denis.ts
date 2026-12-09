@@ -42,8 +42,8 @@ export const L_ILE_SAINT_DENIS_COPY: VilleCopy = {
       en: "Implémentation IA à L'Île-Saint-Denis : automatisation gestion associative, agents conversationnels, outils IA économie circulaire (tri, traçabilité, logistique réemploi). Tous secteurs Plaine Commune.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à L'Île-Saint-Denis : sessions dans vos locaux ou en visio. Créateurs, gérants TPE/PME, acteurs de l'économie circulaire et dirigeants Plaine Commune souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à L'Île-Saint-Denis : sessions dans vos locaux ou en visio. Créateurs, gérants TPE/PME, acteurs de l'économie circulaire et dirigeants Plaine Commune souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à L'Île-Saint-Denis : sessions dans vos locaux ou en visio. Créateurs, gérants PME/TPE, acteurs de l'économie circulaire et dirigeants Plaine Commune souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à L'Île-Saint-Denis : sessions dans vos locaux ou en visio. Créateurs, gérants PME/TPE, acteurs de l'économie circulaire et dirigeants Plaine Commune souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

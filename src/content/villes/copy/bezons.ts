@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const BEZONS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA accompagne les TPE et PME de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA accompagne les PME et TPE de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, sur place ou à distance.",
   pitchEn:
-    "Axion-IA accompagne les TPE et PME de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, sur place ou à distance.",
+    "Axion-IA accompagne les PME et TPE de Bezons (36 434 habitants, Val-d'Oise) dans leur transformation par l'intelligence artificielle. Située sur la rive droite de la Seine, à la frontière des Hauts-de-Seine et des Yvelines, Bezons abrite le siège mondial d'Atos ainsi que des implantations SFR et Darty, héritages d'un tissu industriel historique (Rhône-Poulenc, Hispano-Suiza). Nous intervenons partout en France, sur place ou à distance.",
   directAnswerFr:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA intervient sur site auprès des PME et TPE, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   directAnswerEn:
-    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA intervient sur site auprès des TPE et PME, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
+    "À Bezons (95870, Val-d'Oise, 36 434 habitants), Axion-IA intervient sur site auprès des PME et TPE, et complémentairement des ETI implantées localement comme Atos, SFR ou Darty. Nous proposons des audits IA, des automatisations métier en code custom (jamais no-code) et un accompagnement un-à-un des dirigeants, avec un premier tarif public à {{price:intervention-4h|flat}}, dans le respect du RGPD et de l'AI Act.",
   seoHook: "Atos, SFR, Darty & tramway T2 La Défense",
   ecosystemFr:
-    "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les TPE et PME locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
+    "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les PME et TPE locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
   ecosystemEn:
-    "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les TPE et PME locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
+    "Bezons est marquée par un héritage industriel fort (anciennement Rhône-Poulenc, Hispano-Suiza, Le Joint français) reconverti en pôle tertiaire de premier plan : Atos y maintient son siège mondial, aux côtés de SFR et Darty. La commune borde Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, ce qui place les PME et TPE locales dans l'aire d'influence directe de La Défense, accessible en douze minutes par le tramway T2.",
   distancesFr:
     "Bezons est à 10 km au nord-ouest de Paris, à 12 minutes de La Défense par le tramway T2, et desservie par les autoroutes A14, A15 et A86 ; l'aéroport de Paris-Charles-de-Gaulle est à environ 30 km.",
   distancesEn:
@@ -32,20 +32,20 @@ export const BEZONS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA sur site à Bezons pour les TPE et PME du tissu tertiaire local (sous-traitants Atos, SFR, Darty) — Audit sur place dès {{price:audit-flash|flat}}.",
-      en: "Audit IA sur site à Bezons pour les TPE et PME du tissu tertiaire local (sous-traitants Atos, SFR, Darty) — Audit sur place dès {{price:audit-flash|flat}}.",
+      fr: "Audit IA sur site à Bezons pour les PME et TPE du tissu tertiaire local (sous-traitants Atos, SFR, Darty) — Audit sur place dès {{price:audit-flash|flat}}.",
+      en: "Audit IA sur site à Bezons pour les PME et TPE du tissu tertiaire local (sous-traitants Atos, SFR, Darty) — Audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions à Bezons pour automatiser les processus métiers des TPE et PME (relances, devis, reporting) en code custom — dès {{price:intervention-4h|flat}}.",
-      en: "Interventions à Bezons pour automatiser les processus métiers des TPE et PME (relances, devis, reporting) en code custom — dès {{price:intervention-4h|flat}}.",
+      fr: "Interventions à Bezons pour automatiser les processus métiers des PME et TPE (relances, devis, reporting) en code custom — dès {{price:intervention-4h|flat}}.",
+      en: "Interventions à Bezons pour automatiser les processus métiers des PME et TPE (relances, devis, reporting) en code custom — dès {{price:intervention-4h|flat}}.",
     },
     implementation: {
       fr: "Implémentation de solutions IA à Bezons pour TPE, PME et ETI, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
       en: "Implémentation de solutions IA à Bezons pour TPE, PME et ETI, adaptées aux SI existants (Atos, SFR, Darty et leur écosystème) — dès {{price:impl-poc|entry}}.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un des dirigeants de TPE et PME bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
-      en: "Accompagnement un-à-un des dirigeants de TPE et PME bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
+      fr: "Accompagnement un-à-un des dirigeants de PME et TPE bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
+      en: "Accompagnement un-à-un des dirigeants de PME et TPE bezonnaises pour cadrer leur stratégie IA — sessions dès {{price:intervention-dirigeants|flat}}.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const BEZONS_COPY: VilleCopy = {
           {
             step: "Recette, mise en ligne et autonomie",
             detail:
-              "Recette sur vos vraies données à Bezons, mise en production sur infrastructure UE, formation de vos équipes et remise de la documentation. Vous gardez le code, les modèles et les accès — transférables à tout intégrateur d'Île-de-France ou repris en interne.",
+              "Recette sur vos vraies données à Bezons, mise en production sur infrastructure UE, formation de vos équipes et remise de la documentation. Vous gardez le code, les modèles et les accès.",
           },
         ],
         pricing: [
@@ -122,11 +122,11 @@ export const BEZONS_COPY: VilleCopy = {
           },
           {
             q: "Quel délai pour un devis à Bezons ?",
-            a: "Un premier devis est remis à partir de 24 à 48 h selon la complexité du projet, après un échange de cadrage. Pour un site vitrine la trajectoire est courte ; pour une plateforme SaaS IA-native multi-modules, le périmètre est précisé avant chiffrage.",
+            a: "Un premier devis est remis selon la complexité du projet, après un échange de cadrage. Pour un site vitrine la trajectoire est courte ; pour une plateforme SaaS IA-native multi-modules, le périmètre est précisé avant chiffrage.",
           },
           {
             q: "Où sont hébergées les données et le code de ma plateforme ?",
-            a: "Sur infrastructure en Union européenne, conforme RGPD et AI Act. Un enjeu majeur pour les sous-traitants de sièges IT comme à Bezons, où la souveraineté des données est scrutée. Vous restez propriétaire du code, des modèles et des accès, transférables à tout intégrateur ou repris en interne.",
+            a: "Sur infrastructure en Union européenne, conforme RGPD et AI Act. Un enjeu majeur pour les sous-traitants de sièges IT comme à Bezons, où la souveraineté des données est scrutée. Des modèles et des accès.",
           },
           {
             q: "Vous déplacez-vous sur site à Bezons et dans les communes voisines ?",
@@ -134,7 +134,7 @@ export const BEZONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Plateforme livrée en code custom, sans verrou éditeur : vous gardez l'intégralité du code source, des modèles IA et des accès, transférables à tout intégrateur d'Île-de-France ou repris en interne. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un cadre adapté aux exigences de souveraineté de l'écosystème IT bezonnais (Atos, Eviden, Bull et leurs sous-traitants). Périmètre et livrables figés au démarrage, devis remis à partir de 24 à 48 h selon la complexité. Aucune dépendance contractuelle continue imposée.",
+          "Plateforme livrée en code custom, sans verrou éditeur : vous gardez l'intégralité du code source, des modèles IA et des accès. Hébergement en Union européenne par défaut, conformité RGPD et AI Act, DPO sur demande — un cadre adapté aux exigences de souveraineté de l'écosystème IT bezonnais (Atos, Eviden, Bull et leurs sous-traitants). Périmètre et livrables figés au démarrage, devis remis selon la complexité. Aucune dépendance contractuelle continue imposée.",
       },
       en: {
         hero: "Bezons (Val-d'Oise, 95870) is no generic office suburb: it is the address of Atos SE's and Eviden's world headquarters, housed together in the River Ouest building at 80 quai Voltaire, at the heart of a dense IT cluster where Bull and Dell occupy the Z.I. EST activity zone (24.63 hectares, nearly 329 companies). Axion-IA designs AI-augmented websites and SaaS platforms for the micro-businesses, SMEs and subcontractors orbiting this ecosystem of software publishers and corporate headquarters. Axion-IA works anywhere in France, on site or remotely, including in Bezons. Custom code, European Union hosting compliant with GDPR, zero vendor lock-in — for Bezons leaders who want a platform they own, not a rental.",
@@ -208,7 +208,7 @@ export const BEZONS_COPY: VilleCopy = {
           },
           {
             q: "How fast is a quote in Bezons?",
-            a: "A first quote is delivered from 24 to 48 hours depending on project complexity, after a framing exchange. For a showcase site the path is short; for a multi-module AI-native SaaS platform, the scope is specified before pricing.",
+            a: "A first quote is delivered based on project complexity, after a framing exchange. For a showcase site the path is short; for a multi-module AI-native SaaS platform, the scope is specified before pricing.",
           },
           {
             q: "Where are my platform's data and code hosted?",
@@ -220,7 +220,7 @@ export const BEZONS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Platform delivered in custom code, no vendor lock-in: you keep all source code, AI models and access, transferable to any Île-de-France integrator or brought in-house. EU hosting by default, GDPR and AI Act compliance, DPO on request — a framework suited to the sovereignty requirements of the Bezons IT ecosystem (Atos, Eviden, Bull and their subcontractors). Scope and deliverables fixed at the start, quote delivered from 24 to 48 hours depending on complexity. No mandatory ongoing contractual dependency.",
+          "Platform delivered in custom code, no vendor lock-in: you keep all source code, AI models and access, transferable to any Île-de-France integrator or brought in-house. EU hosting by default, GDPR and AI Act compliance, DPO on request — a framework suited to the sovereignty requirements of the Bezons IT ecosystem (Atos, Eviden, Bull and their subcontractors). Scope and deliverables fixed at the start, quote delivered based on complexity. No mandatory ongoing contractual dependency.",
       },
     },
   },
@@ -240,7 +240,7 @@ export const BEZONS_COPY: VilleCopy = {
     },
     {
       q: "Intervenez-vous dans les communes voisines de Bezons ?",
-      a: "Oui, nous couvrons Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, qui bordent Bezons et concentrent un tissu de TPE et PME similaire.",
+      a: "Oui, nous couvrons Argenteuil, Sartrouville, Houilles, Carrières-sur-Seine, Colombes et Nanterre, qui bordent Bezons et concentrent un tissu de PME et TPE similaire.",
     },
     {
       q: "Comment Axion-IA assure-t-il la conformité RGPD à Bezons ?",
@@ -248,7 +248,7 @@ export const BEZONS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux de Bezons accompagnez-vous en priorité ?",
-      a: "Nous priorisons les TPE et PME de la programmation informatique, du commerce de détail, des télécommunications et de la construction — soit l'écosystème direct d'Atos, SFR et Darty.",
+      a: "Nous priorisons les PME et TPE de la programmation informatique, du commerce de détail, des télécommunications et de la construction — soit l'écosystème direct d'Atos, SFR et Darty.",
     },
   ],
 };

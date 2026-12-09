@@ -5,18 +5,18 @@ import type { VilleCopy } from "./types";
 
 export const FRESNES_COPY: VilleCopy = {
   pitchFr:
-    "À Fresnes (94, Val-de-Marne), Axion-IA accompagne les TPE et PME du Sud parisien dans leur transition vers l'IA opérationnelle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site dans cette commune de 27 000 habitants du Val-de-Marne. Nous adressons en priorité les TPE et PME de l'écosystème santé-biotech gravitant autour du site historique Sanofi Pasteur, les acteurs logistiques et e-commerce liés au MIN de Rungis, les sièges sociaux du tertiaire, ainsi que les artisans et commerçants du tissu local. Audit, intervention sur site, implémentation, accompagnement un-à-un et plateformes web augmentées.",
+    "À Fresnes (94, Val-de-Marne), Axion-IA accompagne les PME et TPE du Sud parisien dans leur transition vers l'IA opérationnelle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site dans cette commune de 27 000 habitants du Val-de-Marne. Nous adressons en priorité les PME et TPE de l'écosystème santé-biotech gravitant autour du site historique Sanofi Pasteur, les acteurs logistiques et e-commerce liés au MIN de Rungis, les sièges sociaux du tertiaire, ainsi que les artisans et commerçants du tissu local. Audit, intervention sur site, implémentation, accompagnement un-à-un et plateformes web augmentées.",
   pitchEn:
-    "À Fresnes (94, Val-de-Marne), Axion-IA accompagne les TPE et PME du Sud parisien dans leur transition vers l'IA opérationnelle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site dans cette commune de 27 000 habitants du Val-de-Marne. Nous adressons en priorité les TPE et PME de l'écosystème santé-biotech gravitant autour du site historique Sanofi Pasteur, les acteurs logistiques et e-commerce liés au MIN de Rungis, les sièges sociaux du tertiaire, ainsi que les artisans et commerçants du tissu local. Audit, intervention sur site, implémentation, accompagnement un-à-un et plateformes web augmentées.",
+    "À Fresnes (94, Val-de-Marne), Axion-IA accompagne les PME et TPE du Sud parisien dans leur transition vers l'IA opérationnelle. Notre cabinet d'architectes seniors en intelligence artificielle intervient sur site dans cette commune de 27 000 habitants du Val-de-Marne. Nous adressons en priorité les PME et TPE de l'écosystème santé-biotech gravitant autour du site historique Sanofi Pasteur, les acteurs logistiques et e-commerce liés au MIN de Rungis, les sièges sociaux du tertiaire, ainsi que les artisans et commerçants du tissu local. Audit, intervention sur site, implémentation, accompagnement un-à-un et plateformes web augmentées.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fresnes (Val-de-Marne, 94260) pour accompagner les TPE et PME dans l'adoption opérationnelle de l'intelligence artificielle. Nous intervenons sur site auprès des entreprises de l'écosystème Sanofi Pasteur, des opérateurs logistiques connectés au MIN de Rungis (5 km) et aux plateformes d'Orly (8 km), ainsi que des sièges sociaux du Grand Paris Sud Seine-Bièvre. Notre offre couvre cinq services : audit IA, intervention sur site, implémentation, accompagnement un-à-un des dirigeants et plateformes web augmentées.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fresnes (Val-de-Marne, 94260) pour accompagner les PME et TPE dans l'adoption opérationnelle de l'intelligence artificielle. Nous intervenons sur site auprès des entreprises de l'écosystème Sanofi Pasteur, des opérateurs logistiques connectés au MIN de Rungis (5 km) et aux plateformes d'Orly (8 km), ainsi que des sièges sociaux du Grand Paris Sud Seine-Bièvre. Notre offre couvre cinq services : audit IA, intervention sur site, implémentation, accompagnement un-à-un des dirigeants et plateformes web augmentées.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fresnes (Val-de-Marne, 94260) pour accompagner les TPE et PME dans l'adoption opérationnelle de l'intelligence artificielle. Nous intervenons sur site auprès des entreprises de l'écosystème Sanofi Pasteur, des opérateurs logistiques connectés au MIN de Rungis (5 km) et aux plateformes d'Orly (8 km), ainsi que des sièges sociaux du Grand Paris Sud Seine-Bièvre. Notre offre couvre cinq services : audit IA, intervention sur site, implémentation, accompagnement un-à-un des dirigeants et plateformes web augmentées.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui se déplace à Fresnes (Val-de-Marne, 94260) pour accompagner les PME et TPE dans l'adoption opérationnelle de l'intelligence artificielle. Nous intervenons sur site auprès des entreprises de l'écosystème Sanofi Pasteur, des opérateurs logistiques connectés au MIN de Rungis (5 km) et aux plateformes d'Orly (8 km), ainsi que des sièges sociaux du Grand Paris Sud Seine-Bièvre. Notre offre couvre cinq services : audit IA, intervention sur site, implémentation, accompagnement un-à-un des dirigeants et plateformes web augmentées.",
   seoHook: "santé-biotech, logistique Rungis & tertiaire Orly",
   ecosystemFr:
-    "Fresnes structure son économie autour de trois pôles complémentaires. Le pôle santé-biotech est ancré par Sanofi Pasteur, implanté historiquement depuis 1947 pour la recherche et la production de vaccins, qui draine un tissu de TPE et PME sous-traitantes (bioproduction, qualité, instrumentation). Le pôle logistique et e-commerce profite de l'adjacence au MIN de Rungis (5 km, premier marché mondial de produits frais) et à la plateforme aéroportuaire d'Orly (8 km), avec zones d'activités dédiées aux entrepôts, transporteurs et opérateurs du dernier kilomètre. Le pôle tertiaire concentre sièges sociaux, centres de relation client et services aux entreprises attirés par la desserte RER B Antony, le tram T7 et le futur Grand Paris Express (lignes 14 et 15). À cela s'ajoutent le BTP du Grand Paris (NPNRU), la restauration et le commerce de proximité.",
+    "Fresnes structure son économie autour de trois pôles complémentaires. Le pôle santé-biotech est ancré par Sanofi Pasteur, implanté historiquement depuis 1947 pour la recherche et la production de vaccins, qui draine un tissu de PME et TPE sous-traitantes (bioproduction, qualité, instrumentation). Le pôle logistique et e-commerce profite de l'adjacence au MIN de Rungis (5 km, premier marché mondial de produits frais) et à la plateforme aéroportuaire d'Orly (8 km), avec zones d'activités dédiées aux entrepôts, transporteurs et opérateurs du dernier kilomètre. Le pôle tertiaire concentre sièges sociaux, centres de relation client et services aux entreprises attirés par la desserte RER B Antony, le tram T7 et le futur Grand Paris Express (lignes 14 et 15). À cela s'ajoutent le BTP du Grand Paris (NPNRU), la restauration et le commerce de proximité.",
   ecosystemEn:
-    "Fresnes structure son économie autour de trois pôles complémentaires. Le pôle santé-biotech est ancré par Sanofi Pasteur, implanté historiquement depuis 1947 pour la recherche et la production de vaccins, qui draine un tissu de TPE et PME sous-traitantes (bioproduction, qualité, instrumentation). Le pôle logistique et e-commerce profite de l'adjacence au MIN de Rungis (5 km, premier marché mondial de produits frais) et à la plateforme aéroportuaire d'Orly (8 km), avec zones d'activités dédiées aux entrepôts, transporteurs et opérateurs du dernier kilomètre. Le pôle tertiaire concentre sièges sociaux, centres de relation client et services aux entreprises attirés par la desserte RER B Antony, le tram T7 et le futur Grand Paris Express (lignes 14 et 15). À cela s'ajoutent le BTP du Grand Paris (NPNRU), la restauration et le commerce de proximité.",
+    "Fresnes structure son économie autour de trois pôles complémentaires. Le pôle santé-biotech est ancré par Sanofi Pasteur, implanté historiquement depuis 1947 pour la recherche et la production de vaccins, qui draine un tissu de PME et TPE sous-traitantes (bioproduction, qualité, instrumentation). Le pôle logistique et e-commerce profite de l'adjacence au MIN de Rungis (5 km, premier marché mondial de produits frais) et à la plateforme aéroportuaire d'Orly (8 km), avec zones d'activités dédiées aux entrepôts, transporteurs et opérateurs du dernier kilomètre. Le pôle tertiaire concentre sièges sociaux, centres de relation client et services aux entreprises attirés par la desserte RER B Antony, le tram T7 et le futur Grand Paris Express (lignes 14 et 15). À cela s'ajoutent le BTP du Grand Paris (NPNRU), la restauration et le commerce de proximité.",
   distancesFr:
     "Fresnes est positionnée sur l'A86 (rocade Grand Paris) à 12 km de Paris Porte d'Italie, 8 km de l'aéroport d'Orly, 5 km du MIN de Rungis, 3 km du RER B Antony et 5 km de Cachan. Tram T7 Villejuif-Athis et futures lignes 14 et 15 du Grand Paris Express (mise en service progressive 2025-2030).",
   distancesEn:
@@ -30,24 +30,24 @@ export const FRESNES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA à Fresnes pour cartographier les processus prioritaires des TPE et PME de l'écosystème Sanofi Pasteur, des opérateurs logistiques Rungis-Orly et des sièges tertiaires du Grand Paris Sud.",
-      en: "Audit IA à Fresnes pour cartographier les processus prioritaires des TPE et PME de l'écosystème Sanofi Pasteur, des opérateurs logistiques Rungis-Orly et des sièges tertiaires du Grand Paris Sud.",
+      fr: "Audit IA à Fresnes pour cartographier les processus prioritaires des PME et TPE de l'écosystème Sanofi Pasteur, des opérateurs logistiques Rungis-Orly et des sièges tertiaires du Grand Paris Sud.",
+      en: "Audit IA à Fresnes pour cartographier les processus prioritaires des PME et TPE de l'écosystème Sanofi Pasteur, des opérateurs logistiques Rungis-Orly et des sièges tertiaires du Grand Paris Sud.",
     },
     interventions: {
-      fr: "Intervention sur site à Fresnes pour déployer des solutions IA opérationnelles (automatisation logistique, qualité bioproduction, relation client) chez les TPE et PME du Val-de-Marne Sud.",
-      en: "Intervention sur site à Fresnes pour déployer des solutions IA opérationnelles (automatisation logistique, qualité bioproduction, relation client) chez les TPE et PME du Val-de-Marne Sud.",
+      fr: "Intervention sur site à Fresnes pour déployer des solutions IA opérationnelles (automatisation logistique, qualité bioproduction, relation client) chez les PME et TPE du Val-de-Marne Sud.",
+      en: "Intervention sur site à Fresnes pour déployer des solutions IA opérationnelles (automatisation logistique, qualité bioproduction, relation client) chez les PME et TPE du Val-de-Marne Sud.",
     },
     implementation: {
-      fr: "Implémentation d'outils IA à Fresnes pour les TPE et PME logistiques connectées au MIN de Rungis, les sous-traitants biotech et les sièges du tertiaire desservis par l'A86 et le RER B.",
-      en: "Implémentation d'outils IA à Fresnes pour les TPE et PME logistiques connectées au MIN de Rungis, les sous-traitants biotech et les sièges du tertiaire desservis par l'A86 et le RER B.",
+      fr: "Implémentation d'outils IA à Fresnes pour les PME et TPE logistiques connectées au MIN de Rungis, les sous-traitants biotech et les sièges du tertiaire desservis par l'A86 et le RER B.",
+      en: "Implémentation d'outils IA à Fresnes pour les PME et TPE logistiques connectées au MIN de Rungis, les sous-traitants biotech et les sièges du tertiaire desservis par l'A86 et le RER B.",
     },
     unAUn: {
-      fr: "Accompagnement un-à-un à Fresnes pour les dirigeants de TPE et PME du Sud parisien souhaitant intégrer l'IA dans leurs décisions opérationnelles et leur stratégie sectorielle.",
-      en: "Accompagnement un-à-un à Fresnes pour les dirigeants de TPE et PME du Sud parisien souhaitant intégrer l'IA dans leurs décisions opérationnelles et leur stratégie sectorielle.",
+      fr: "Accompagnement un-à-un à Fresnes pour les dirigeants de PME et TPE du Sud parisien souhaitant intégrer l'IA dans leurs décisions opérationnelles et leur stratégie sectorielle.",
+      en: "Accompagnement un-à-un à Fresnes pour les dirigeants de PME et TPE du Sud parisien souhaitant intégrer l'IA dans leurs décisions opérationnelles et leur stratégie sectorielle.",
     },
     sitesWeb: {
-      fr: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
-      en: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les TPE et PME locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
+      fr: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les PME et TPE locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
+      en: "Plateformes web et SaaS augmentés par IA conçus à Fresnes pour les PME et TPE locales : portails clients, outils métiers internes, automatisation des flux logistiques et e-commerce.",
     },
   },
   services: {
@@ -92,7 +92,7 @@ export const FRESNES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Site vitrine ou e-commerce essentiel",
             detail:
-              "Pour artisans, commerçants et indépendants de Fresnes et du corridor A86 : site vitrine performant ou boutique multi-CMS, avec briques IA simples (chatbot, génération de contenu). Devis à partir de 24-48 h selon la complexité.",
+              "Pour artisans, commerçants et indépendants de Fresnes et du corridor A86 : site vitrine performant ou boutique multi-CMS, avec briques IA simples (chatbot, génération de contenu). Devis selon la complexité.",
           },
           {
             sizeLabel: "PME",
@@ -136,7 +136,7 @@ export const FRESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Toutes nos plateformes web et SaaS conçues à Fresnes sont développées en code custom, sans lock-in éditeur : vous restez propriétaire de la stack, du design system et du contenu. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, documentation et formation de vos équipes incluses. Devis à partir de 24-48 h selon la complexité, périmètre et livrables fixés au contrat. Maintenance assurée chez nous, en interne ou par tout intégrateur du Val-de-Marne — vous gardez la liberté de la délégation.",
+          "Toutes nos plateformes web et SaaS conçues à Fresnes sont développées en code custom, sans lock-in éditeur : du design system et du contenu. Hébergement en France ou en UE par défaut, conformité RGPD et AI Act, documentation et formation de vos équipes incluses. Devis selon la complexité, périmètre et livrables fixés au contrat. Maintenance assurée chez nous, en interne ou par tout intégrateur du Val-de-Marne — vous gardez la liberté de la délégation.",
       },
       en: {
         hero: "In Fresnes (94260, Val-de-Marne), Axion-IA builds AI-augmented websites and SaaS platforms for a very distinctive economic fabric in southern Paris, on the A86 ring road. The town hosts the headquarters of Fresenius Medical Care France — the world's leading private dialysis operator, on avenue des Pépinières — and the global HQ of MGI Digital Technology, a Euronext-listed mid-cap manufacturing digital printing and embellishment presses. Around them sit the P.A. Médicis and Cerisaie zones (Castorama, BUT, Renault Retail Group, Elior Restauration) and a singular public-sector cluster (Fresnes prison, EPSNF). We deliver business portals, multi-CMS e-commerce and AI-native interfaces — UX/UI, mobile and EU/GDPR hosting included.",
@@ -178,7 +178,7 @@ export const FRESNES_COPY: VilleCopy = {
             sizeLabel: "TPE",
             price: "Showcase site or essential e-commerce",
             detail:
-              "For artisans, retailers and freelancers in Fresnes and the A86 corridor: a high-performance showcase site or multi-CMS store, with simple AI blocks (chatbot, content generation). Quote within 24-48 h depending on complexity.",
+              "For artisans, retailers and freelancers in Fresnes and the A86 corridor: a high-performance showcase site or multi-CMS store, with simple AI blocks (chatbot, content generation). Quote based on complexity.",
           },
           {
             sizeLabel: "PME",
@@ -222,7 +222,7 @@ export const FRESNES_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Every web and SaaS platform we build in Fresnes is developed in custom code, with no vendor lock-in: you own the stack, the design system and the content. Hosting in France or the EU by default, GDPR and AI Act compliance, documentation and team training included. Quote within 24-48 h depending on complexity, with scope and deliverables set in the contract. Maintenance handled with us, in-house or by any Val-de-Marne integrator — you keep freedom of delegation.",
+          "Every web and SaaS platform we build in Fresnes is developed in custom code, with no vendor lock-in: you own the stack, the design system and the content. Hosting in France or the EU by default, GDPR and AI Act compliance, documentation and team training included. Quote based on complexity, with scope and deliverables set in the contract. Maintenance handled with us, in-house or by any Val-de-Marne integrator — you keep freedom of delegation.",
       },
     },
   },
@@ -234,19 +234,19 @@ export const FRESNES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs d'activité accompagnez-vous en priorité à Fresnes ?",
-      a: "Nous adressons en priorité les TPE et PME de quatre filières locales : l'écosystème santé-biotech autour de Sanofi Pasteur, la logistique et l'e-commerce gravitant autour du MIN de Rungis et de l'aéroport d'Orly, les sièges tertiaires du Grand Paris Sud et le BTP lié au NPNRU.",
+      a: "Nous adressons en priorité les PME et TPE de quatre filières locales : l'écosystème santé-biotech autour de Sanofi Pasteur, la logistique et l'e-commerce gravitant autour du MIN de Rungis et de l'aéroport d'Orly, les sièges tertiaires du Grand Paris Sud et le BTP lié au NPNRU.",
     },
     {
       q: "Combien de temps faut-il pour démarrer un projet IA à Fresnes ?",
-      a: "Pour une TPE ou PME basée à Fresnes ou dans le Val-de-Marne, le démarrage opérationnel intervient sous 5 jours ouvrés après signature.",
+      a: "Pour une PME ou TPE basée à Fresnes ou dans le Val-de-Marne, le démarrage opérationnel intervient dans un délai précisé au devis après signature.",
     },
     {
       q: "Travaillez-vous avec les sous-traitants de l'écosystème Sanofi Pasteur à Fresnes ?",
-      a: "Oui. Nous accompagnons régulièrement les TPE et PME sous-traitantes des grands acteurs santé-biotech, sur des sujets de qualité bioproduction, traçabilité documentaire, gestion des écarts, automatisation des rapports réglementaires et conformité RGPD-données de santé.",
+      a: "Oui. Nous accompagnons régulièrement les PME et TPE sous-traitantes des grands acteurs santé-biotech, sur des sujets de qualité bioproduction, traçabilité documentaire, gestion des écarts, automatisation des rapports réglementaires et conformité RGPD-données de santé.",
     },
     {
       q: "Comment Axion-IA aide-t-elle les acteurs logistiques connectés au MIN de Rungis ?",
-      a: "Nous concevons pour les TPE et PME logistiques de Fresnes des outils d'IA opérationnelle : optimisation des tournées Rungis-Orly, prévision de la demande, automatisation des bordereaux, qualité du dernier kilomètre et tableaux de bord temps réel adaptés au tempo du marché.",
+      a: "Nous concevons pour les PME et TPE logistiques de Fresnes des outils d'IA opérationnelle : optimisation des tournées Rungis-Orly, prévision de la demande, automatisation des bordereaux, qualité du dernier kilomètre et tableaux de bord temps réel adaptés au tempo du marché.",
     },
     {
       q: "Garantissez-vous la conformité RGPD pour vos interventions à Fresnes ?",

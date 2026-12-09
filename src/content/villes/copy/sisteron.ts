@@ -42,8 +42,8 @@ export const SISTERON_COPY: VilleCopy = {
       en: "Implémentation IA à Sisteron : agents conversationnels réservation hôtelière, classification photos citadelle/patrimoine, automatisation billetterie festival, optimisation gestion stocks agricoles.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sisteron : sessions dans votre hébergement, exploitation, atelier ou en visio. Dirigeants TPE/PME sisteronaises souhaitant intégrer l'IA dans leur activité locale.",
-      en: "Coaching 1-to-1 à Sisteron : sessions dans votre hébergement, exploitation, atelier ou en visio. Dirigeants TPE/PME sisteronaises souhaitant intégrer l'IA dans leur activité locale.",
+      fr: "Coaching 1-to-1 à Sisteron : sessions dans votre hébergement, exploitation, atelier ou en visio. Dirigeants PME/TPE sisteronaises souhaitant intégrer l'IA dans leur activité locale.",
+      en: "Coaching 1-to-1 à Sisteron : sessions dans votre hébergement, exploitation, atelier ou en visio. Dirigeants PME/TPE sisteronaises souhaitant intégrer l'IA dans leur activité locale.",
     },
   },
   faqGeolocalisee: [

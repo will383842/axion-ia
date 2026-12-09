@@ -38,8 +38,8 @@ export const IFS_COPY: VilleCopy = {
       en: "Interventions IA sur site à Ifs : formats adaptés au bureau tertiaire, atelier BTP, commerce ou cabinet. Vos équipes repartent autonomes sur outils IA configurés métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Ifs : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads zones commerciales. Adapté TPE/PME agglo Caen.",
-      en: "Implémentation IA à Ifs : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads zones commerciales. Adapté TPE/PME agglo Caen.",
+      fr: "Implémentation IA à Ifs : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads zones commerciales. Adapté PME/TPE agglo Caen.",
+      en: "Implémentation IA à Ifs : automatisation processus tertiaires, agents conversationnels service client, classification documents, gestion leads zones commerciales. Adapté PME/TPE agglo Caen.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Ifs : sessions dans votre bureau, commerce ou en visio. Dirigeants PME services, artisans BTP, professions libérales, gérants TPE agglomération caennaise.",

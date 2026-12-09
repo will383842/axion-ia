@@ -42,8 +42,8 @@ export const SATHONAY_CAMP_COPY: VilleCopy = {
       en: "Implémentation IA à Sathonay-Camp : agents conversationnels B2B/patient, automatisation workflow, classification dossiers, CRM augmentés. Métropole Lyon nord.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sathonay-Camp : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME sathonards.",
-      en: "Coaching 1-to-1 à Sathonay-Camp : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants TPE/PME sathonards.",
+      fr: "Coaching 1-to-1 à Sathonay-Camp : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE sathonards.",
+      en: "Coaching 1-to-1 à Sathonay-Camp : sessions dans votre bureau, cabinet, commerce ou en visio. Dirigeants tertiaires, professions libérales, artisans, gérants PME/TPE sathonards.",
     },
   },
   faqGeolocalisee: [

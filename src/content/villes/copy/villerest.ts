@@ -42,8 +42,8 @@ export const VILLEREST_COPY: VilleCopy = {
       en: "Implémentation IA à Villerest : agents conversationnels touristes multilingue (plan d'eau, loisirs), automatisation réservations activités, classification feedback, recommandations parcours.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villerest : sessions dans votre site touristique, bureau, commerce ou en visio. Acteurs tourisme, dirigeants tertiaires, artisans, gérants TPE/PME villerestois.",
-      en: "Coaching 1-to-1 à Villerest : sessions dans votre site touristique, bureau, commerce ou en visio. Acteurs tourisme, dirigeants tertiaires, artisans, gérants TPE/PME villerestois.",
+      fr: "Coaching 1-to-1 à Villerest : sessions dans votre site touristique, bureau, commerce ou en visio. Acteurs tourisme, dirigeants tertiaires, artisans, gérants PME/TPE villerestois.",
+      en: "Coaching 1-to-1 à Villerest : sessions dans votre site touristique, bureau, commerce ou en visio. Acteurs tourisme, dirigeants tertiaires, artisans, gérants PME/TPE villerestois.",
     },
   },
   faqGeolocalisee: [

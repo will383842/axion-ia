@@ -42,8 +42,8 @@ export const BALLAN_MIRE_COPY: VilleCopy = {
       en: "Implémentation IA à Ballan-Miré : automatisation gestion administrative PME, agents conversationnels clients, classification documents comptables, optimisation planning artisans BTP.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ballan-Miré : sessions dans votre bureau, atelier, cabinet ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants TPE/PME ballanais.",
-      en: "Coaching 1-to-1 à Ballan-Miré : sessions dans votre bureau, atelier, cabinet ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants TPE/PME ballanais.",
+      fr: "Coaching 1-to-1 à Ballan-Miré : sessions dans votre bureau, atelier, cabinet ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants PME/TPE ballanais.",
+      en: "Coaching 1-to-1 à Ballan-Miré : sessions dans votre bureau, atelier, cabinet ou en visio. Artisans BTP, gérants PME tertiaires, commerçants, professions libérales, dirigeants PME/TPE ballanais.",
     },
   },
   faqGeolocalisee: [

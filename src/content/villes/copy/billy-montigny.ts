@@ -42,8 +42,8 @@ export const BILLY_MONTIGNY_COPY: VilleCopy = {
       en: "Implémentation IA à Billy-Montigny : automatisation gestion commerciale, agents conversationnels, classification documents, CRM simplifié. Bassin minier lensois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Billy-Montigny : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
-      en: "Coaching 1-to-1 à Billy-Montigny : sessions adaptées dirigeants TPE/PME, professions libérales et gérants de commerces du bassin minier.",
+      fr: "Coaching 1-to-1 à Billy-Montigny : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
+      en: "Coaching 1-to-1 à Billy-Montigny : sessions adaptées dirigeants PME/TPE, professions libérales et gérants de commerces du bassin minier.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const BILLY_MONTIGNY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Billy-Montigny  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME du bassin minier. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE du bassin minier. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans de Billy-Montigny ?",
@@ -61,11 +61,11 @@ export const BILLY_MONTIGNY_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA à Billy-Montigny ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE du bassin minier. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Billy-Montigny ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nos consultants se déplacent sur site.",
+      a: "Intervention dans un délai précisé au devis. Nos consultants se déplacent sur site.",
     },
   ],
 };

@@ -42,8 +42,8 @@ export const QUIMPERLE_COPY: VilleCopy = {
       en: "Implémentation IA à Quimperlé : contrôle qualité agroalimentaire par vision, automatisation traçabilité, agents conversationnels, gestion stocks, optimisation planning production. Pays de Quimperlé et sud Finistère.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Quimperlé : sessions dans vos locaux, atelier ou en visio. Dirigeants TPE/PME agroalimentaires, commerçants, artisans et acteurs du tourisme du sud Finistère souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Quimperlé : sessions dans vos locaux, atelier ou en visio. Dirigeants TPE/PME agroalimentaires, commerçants, artisans et acteurs du tourisme du sud Finistère souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Quimperlé : sessions dans vos locaux, atelier ou en visio. Dirigeants PME/TPE agroalimentaires, commerçants, artisans et acteurs du tourisme du sud Finistère souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Quimperlé : sessions dans vos locaux, atelier ou en visio. Dirigeants PME/TPE agroalimentaires, commerçants, artisans et acteurs du tourisme du sud Finistère souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

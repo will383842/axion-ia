@@ -9,9 +9,9 @@ export const BEAUMONT_SUR_OISE_COPY: VilleCopy = {
   pitchEn:
     "Beaumont-sur-Oise (95), commune des bords de l'Oise au nord du Val-d'Oise, forme avec Persan une unité urbaine dynamique. Tissu de TPE artisanales, PME industrielles et de services, commerces de centre-ville, professions libérales et acteurs de la santé. Axion-IA y déploie son expertise pour toutes les organisations.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons PME et TPE : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons TPE et PME : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Beaumont-sur-Oise (95). Nous accompagnons PME et TPE : artisans, commerçants du centre-ville, PME industrielles et de services, professions libérales et professionnels de santé de l'unité urbaine Persan-Beaumont. Audit sur place sur mesure.",
   seoHook: "santé médico-social & commerce centre-ville",
   ecosystemFr:
     "Beaumont-sur-Oise forme avec Persan un pôle urbain des bords de l'Oise. Centre hospitalier, commerces de centre-ville, TPE artisanales BTP, PME industrielles et de services, professions libérales. Gare Transilien H directe vers Paris. Dynamique de renouvellement urbain et tissu associatif dense.",
@@ -42,8 +42,8 @@ export const BEAUMONT_SUR_OISE_COPY: VilleCopy = {
       en: "Implémentation IA à Beaumont-sur-Oise : automatisation gestion patients, CRM commerces, outils devis artisans, agents conversationnels, classification documents PME. Unité urbaine Persan-Beaumont.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Beaumont-sur-Oise : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, professionnels de santé et commerçants du nord Val-d'Oise souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Beaumont-sur-Oise : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, professionnels de santé et commerçants du nord Val-d'Oise souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Beaumont-sur-Oise : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, professionnels de santé et commerçants du nord Val-d'Oise souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Beaumont-sur-Oise : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, professionnels de santé et commerçants du nord Val-d'Oise souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

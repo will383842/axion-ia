@@ -9,9 +9,9 @@ export const CHAMBOURCY_COPY: VilleCopy = {
   pitchEn:
     "Chambourcy (78), commune résidentielle en lisière de la forêt de Marly, à l'ouest de Paris dans les Yvelines. Tissu de TPE artisans, PME de services, commerces de village, professions libérales et prestataires tertiaires bénéficiant de la proximité de Saint-Germain-en-Laye et Poissy. Axion-IA y déploie son expertise pour toutes les organisations de l'ouest parisien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambourcy (78). Nous accompagnons TPE et PME : artisans, commerces de village, PME de services et professions libérales de cette commune résidentielle en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Poissy. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambourcy (78). Nous accompagnons PME et TPE : artisans, commerces de village, PME de services et professions libérales de cette commune résidentielle en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Poissy. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambourcy (78). Nous accompagnons TPE et PME : artisans, commerces de village, PME de services et professions libérales de cette commune résidentielle en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Poissy. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Chambourcy (78). Nous accompagnons PME et TPE : artisans, commerces de village, PME de services et professions libérales de cette commune résidentielle en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Poissy. Audit sur place sur mesure.",
   seoHook: "services aux & professions libérales",
   ecosystemFr:
     "Chambourcy est une commune résidentielle prisée en lisière de la forêt de Marly, entre Saint-Germain-en-Laye et Poissy. Cadre verdoyant attractif pour les professions libérales et indépendants. Tissu économique : TPE artisans, commerces de village, PME de services, conseil, immobilier haut de gamme. Communes voisines : Saint-Germain-en-Laye, Poissy, Aigremont, Fourqueux, L'Étang-la-Ville.",
@@ -38,8 +38,8 @@ export const CHAMBOURCY_COPY: VilleCopy = {
       en: "Interventions IA sur site à Chambourcy : formats adaptés au cabinet, au commerce ou au bureau. Vos équipes repartent autonomes sur les outils IA configurés pour leur métier.",
     },
     implementation: {
-      fr: "Implémentation IA à Chambourcy : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour TPE et PME locales.",
-      en: "Implémentation IA à Chambourcy : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour TPE et PME locales.",
+      fr: "Implémentation IA à Chambourcy : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour PME et TPE locales.",
+      en: "Implémentation IA à Chambourcy : automatisation gestion clients, agents conversationnels, CRM augmenté, gestion documentaire. Solutions sur mesure pour PME et TPE locales.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Chambourcy : sessions dans vos locaux ou en visio. Dirigeants TPE, gérants PME, professions libérales et indépendants de l'ouest parisien.",

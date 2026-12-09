@@ -34,8 +34,8 @@ export const NANS_LES_PINS_COPY: VilleCopy = {
       en: "Audit IA à Nans-les-Pins : diagnostic adapté aux TPE artisans, PME tourisme, hôtellerie de plein air, restauration et commerces du massif Sainte-Baume. ROI mesurable, audit sur place dès {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Nans-les-Pins : ateliers pour équipes TPE/PME, hôteliers, restaurateurs, gestionnaires de golf et artisans. Outils IA configurés métier réel, dans vos locaux.",
-      en: "Interventions IA sur site à Nans-les-Pins : ateliers pour équipes TPE/PME, hôteliers, restaurateurs, gestionnaires de golf et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      fr: "Interventions IA sur site à Nans-les-Pins : ateliers pour équipes PME/TPE, hôteliers, restaurateurs, gestionnaires de golf et artisans. Outils IA configurés métier réel, dans vos locaux.",
+      en: "Interventions IA sur site à Nans-les-Pins : ateliers pour équipes PME/TPE, hôteliers, restaurateurs, gestionnaires de golf et artisans. Outils IA configurés métier réel, dans vos locaux.",
     },
     implementation: {
       fr: "Implémentation IA à Nans-les-Pins : automatisation réservations hôtelières et golf, content marketing tourisme nature, agents conversationnels multilingues, devis BTP artisans, optimisation comptabilité TPE. RGPD strict.",

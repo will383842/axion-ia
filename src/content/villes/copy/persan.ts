@@ -42,8 +42,8 @@ export const PERSAN_COPY: VilleCopy = {
       en: "Implémentation IA à Persan : prédiction maintenance industrielle, automatisation workflow, agents conversationnels B2B, classification documents. Tous secteurs nord Val-d'Oise.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Persan : sessions dans votre atelier, bureau, cabinet ou en visio. Dirigeants industriels, artisans, gérants TPE/PME, professions libérales du nord Val-d'Oise.",
-      en: "Coaching 1-to-1 à Persan : sessions dans votre atelier, bureau, cabinet ou en visio. Dirigeants industriels, artisans, gérants TPE/PME, professions libérales du nord Val-d'Oise.",
+      fr: "Coaching 1-to-1 à Persan : sessions dans votre atelier, bureau, cabinet ou en visio. Dirigeants industriels, artisans, gérants PME/TPE, professions libérales du nord Val-d'Oise.",
+      en: "Coaching 1-to-1 à Persan : sessions dans votre atelier, bureau, cabinet ou en visio. Dirigeants industriels, artisans, gérants PME/TPE, professions libérales du nord Val-d'Oise.",
     },
   },
   faqGeolocalisee: [

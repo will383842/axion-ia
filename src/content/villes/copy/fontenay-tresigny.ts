@@ -9,9 +9,9 @@ export const FONTENAY_TRESIGNY_COPY: VilleCopy = {
   pitchEn:
     "Fontenay-Trésigny (77), commune résidentielle de la Brie en Seine-et-Marne, accueille un tissu de TPE artisans du bâtiment, commerces de centre-bourg, PME de services et logistique, professions libérales et exploitants agricoles. Axion-IA y conduit ses missions auprès des entreprises locales de l'est francilien.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-Trésigny (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerçants, PME de services et logistique de la Brie, professions libérales et exploitants agricoles de l'est Seine-et-Marne.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-Trésigny (77). Nous accompagnons PME et TPE : artisans du bâtiment, commerçants, PME de services et logistique de la Brie, professions libérales et exploitants agricoles de l'est Seine-et-Marne.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-Trésigny (77). Nous accompagnons TPE et PME : artisans du bâtiment, commerçants, PME de services et logistique de la Brie, professions libérales et exploitants agricoles de l'est Seine-et-Marne.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Fontenay-Trésigny (77). Nous accompagnons PME et TPE : artisans du bâtiment, commerçants, PME de services et logistique de la Brie, professions libérales et exploitants agricoles de l'est Seine-et-Marne.",
   seoHook: "artisanat bâtiment & commerce centre-bourg",
   ecosystemFr:
     "Fontenay-Trésigny est une commune résidentielle périurbaine de la Brie en Seine-et-Marne, à mi-chemin entre Melun et Meaux. Tissu économique : TPE artisanat bâtiment (construction, rénovation), commerces de centre-bourg, PME prestataires de services et logistique, professions libérales (santé, immobilier), exploitations agricoles céréalières (Brie). Accès rapide via N4 et proximité de Marne-la-Vallée.",
@@ -53,7 +53,7 @@ export const FONTENAY_TRESIGNY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Fontenay-Trésigny  ?",
-      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux TPE et PME de Fontenay-Trésigny et de la Brie, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
+      a: "L'audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Adapté aux PME et TPE de Fontenay-Trésigny et de la Brie, il identifie les cas d'usage IA à fort ROI pour votre activité. Tarifs publics.",
     },
     {
       q: "Accompagnez-vous les artisans du bâtiment à Fontenay-Trésigny ?",

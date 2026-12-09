@@ -7,18 +7,18 @@ import type { VilleCopy } from "./types";
 
 export const COLOMBES_COPY: VilleCopy = {
   pitchFr:
-    "Colombes, 91 053 habitants au nord-ouest des Hauts-de-Seine, accueille un tissu mixte de TPE de services et de quelques sièges (Oracle France y est implanté depuis 2001, Snecma et Thales y opèrent des sites). La ville est à environ 10 km de Paris, desservie par les gares Transilien J (Colombes, Le Stade) et L (La Garenne-Colombes, Les Vallées) ainsi que les tramways T1 et T2. Axion-IA y accompagne les TPE et PME locales (artisans, commerces, cabinets, agences) avec du code Python/TypeScript sur mesure, sans no-code, pour automatiser facturation, devis, relances et reporting.",
+    "Colombes, 91 053 habitants au nord-ouest des Hauts-de-Seine, accueille un tissu mixte de TPE de services et de quelques sièges (Oracle France y est implanté depuis 2001, Snecma et Thales y opèrent des sites). La ville est à environ 10 km de Paris, desservie par les gares Transilien J (Colombes, Le Stade) et L (La Garenne-Colombes, Les Vallées) ainsi que les tramways T1 et T2. Axion-IA y accompagne les PME et TPE locales (artisans, commerces, cabinets, agences) avec du code Python/TypeScript sur mesure, sans no-code, pour automatiser facturation, devis, relances et reporting.",
   pitchEn:
-    "Colombes, 91 053 habitants au nord-ouest des Hauts-de-Seine, accueille un tissu mixte de TPE de services et de quelques sièges (Oracle France y est implanté depuis 2001, Snecma et Thales y opèrent des sites). La ville est à environ 10 km de Paris, desservie par les gares Transilien J (Colombes, Le Stade) et L (La Garenne-Colombes, Les Vallées) ainsi que les tramways T1 et T2. Axion-IA y accompagne les TPE et PME locales (artisans, commerces, cabinets, agences) avec du code Python/TypeScript sur mesure, sans no-code, pour automatiser facturation, devis, relances et reporting.",
+    "Colombes, 91 053 habitants au nord-ouest des Hauts-de-Seine, accueille un tissu mixte de TPE de services et de quelques sièges (Oracle France y est implanté depuis 2001, Snecma et Thales y opèrent des sites). La ville est à environ 10 km de Paris, desservie par les gares Transilien J (Colombes, Le Stade) et L (La Garenne-Colombes, Les Vallées) ainsi que les tramways T1 et T2. Axion-IA y accompagne les PME et TPE locales (artisans, commerces, cabinets, agences) avec du code Python/TypeScript sur mesure, sans no-code, pour automatiser facturation, devis, relances et reporting.",
   directAnswerFr:
-    "Axion-IA intervient à Colombes (Hauts-de-Seine, 91 053 hab.) pour les TPE et PME locales — artisans, commerces, cabinets, agences, petites industries — qui veulent automatiser leurs opérations avec du code custom (Python/TypeScript), sans no-code. Nous intervenons partout en France, sur place ou à distance. Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une intervention ; les ETI implantées localement (Oracle France, sites Snecma et Thales) peuvent aussi nous solliciter en complément.",
+    "Axion-IA intervient à Colombes (Hauts-de-Seine, 91 053 hab.) pour les PME et TPE locales — artisans, commerces, cabinets, agences, petites industries — qui veulent automatiser leurs opérations avec du code custom (Python/TypeScript), sans no-code. Nous intervenons partout en France, sur place ou à distance. Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une intervention ; les ETI implantées localement (Oracle France, sites Snecma et Thales) peuvent aussi nous solliciter en complément.",
   directAnswerEn:
-    "Axion-IA intervient à Colombes (Hauts-de-Seine, 91 053 hab.) pour les TPE et PME locales — artisans, commerces, cabinets, agences, petites industries — qui veulent automatiser leurs opérations avec du code custom (Python/TypeScript), sans no-code. Nous intervenons partout en France, sur place ou à distance. Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une intervention ; les ETI implantées localement (Oracle France, sites Snecma et Thales) peuvent aussi nous solliciter en complément.",
+    "Axion-IA intervient à Colombes (Hauts-de-Seine, 91 053 hab.) pour les PME et TPE locales — artisans, commerces, cabinets, agences, petites industries — qui veulent automatiser leurs opérations avec du code custom (Python/TypeScript), sans no-code. Nous intervenons partout en France, sur place ou à distance. Nos tarifs publics démarrent à {{price:intervention-4h|flat}} pour une intervention ; les ETI implantées localement (Oracle France, sites Snecma et Thales) peuvent aussi nous solliciter en complément.",
   seoHook: "TPE & PME · IA opérationnelle code custom",
   ecosystemFr:
-    "Colombes mélange tissu résidentiel dense et zones d'activité : siège d'Oracle France depuis 2001, sites de production Snecma et Thales, héritage industriel (anciennes usines Kléber-Colombes, Gnome et Rhône, Guerlain). À côté de ces grands comptes, on trouve un maillage dense de TPE/PME — commerces du centre-ville, artisans du bâtiment, agences de communication, cabinets libéraux, ESN de petite taille — qui constituent le cœur de cible Axion-IA. La desserte par T1, T2, Transilien J et L facilite nos interventions sur site.",
+    "Colombes mélange tissu résidentiel dense et zones d'activité : siège d'Oracle France depuis 2001, sites de production Snecma et Thales, héritage industriel (anciennes usines Kléber-Colombes, Gnome et Rhône, Guerlain). À côté de ces grands comptes, on trouve un maillage dense de PME/TPE — commerces du centre-ville, artisans du bâtiment, agences de communication, cabinets libéraux, ESN de petite taille — qui constituent le cœur de cible Axion-IA. La desserte par T1, T2, Transilien J et L facilite nos interventions sur site.",
   ecosystemEn:
-    "Colombes mélange tissu résidentiel dense et zones d'activité : siège d'Oracle France depuis 2001, sites de production Snecma et Thales, héritage industriel (anciennes usines Kléber-Colombes, Gnome et Rhône, Guerlain). À côté de ces grands comptes, on trouve un maillage dense de TPE/PME — commerces du centre-ville, artisans du bâtiment, agences de communication, cabinets libéraux, ESN de petite taille — qui constituent le cœur de cible Axion-IA. La desserte par T1, T2, Transilien J et L facilite nos interventions sur site.",
+    "Colombes mélange tissu résidentiel dense et zones d'activité : siège d'Oracle France depuis 2001, sites de production Snecma et Thales, héritage industriel (anciennes usines Kléber-Colombes, Gnome et Rhône, Guerlain). À côté de ces grands comptes, on trouve un maillage dense de PME/TPE — commerces du centre-ville, artisans du bâtiment, agences de communication, cabinets libéraux, ESN de petite taille — qui constituent le cœur de cible Axion-IA. La desserte par T1, T2, Transilien J et L facilite nos interventions sur site.",
   distancesFr:
     "Colombes est à environ 10 km au nord-ouest du centre de Paris. Quatre gares Transilien desservent la ville : Colombes et Le Stade sur la ligne J, La Garenne-Colombes et Les Vallées sur la ligne L. Les tramways T1 et T2 complètent la desserte. L'aéroport Paris-Charles-de-Gaulle est à environ 30 km par l'A86 puis l'A1, l'aéroport d'Orly à environ 25 km via l'A86.",
   distancesEn:
@@ -32,8 +32,8 @@ export const COLOMBES_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place à Colombes pour TPE/PME locales : cartographie des tâches répétitives (facturation, devis, relances, reporting), évaluation des outils déjà en place (Sage, EBP, Excel, CRM) et roadmap d'automatisation 30/60/90 jours avec code custom plutôt que no-code.",
-      en: "Audit sur place à Colombes pour TPE/PME locales : cartographie des tâches répétitives (facturation, devis, relances, reporting), évaluation des outils déjà en place (Sage, EBP, Excel, CRM) et roadmap d'automatisation 30/60/90 jours avec code custom plutôt que no-code.",
+      fr: "Audit sur place à Colombes pour PME/TPE locales : cartographie des tâches répétitives (facturation, devis, relances, reporting), évaluation des outils déjà en place (Sage, EBP, Excel, CRM) et roadmap d'automatisation 30/60/90 jours avec code custom plutôt que no-code.",
+      en: "Audit sur place à Colombes pour PME/TPE locales : cartographie des tâches répétitives (facturation, devis, relances, reporting), évaluation des outils déjà en place (Sage, EBP, Excel, CRM) et roadmap d'automatisation 30/60/90 jours avec code custom plutôt que no-code.",
     },
     interventions: {
       fr: "Interventions sur site à Colombes pour automatiser des cas concrets : extraction et classement de PDF, enrichissement CRM, génération de devis depuis Excel, relances clients par email, exports comptables vers Sage ou EBP. Code Python/TypeScript versionné et documenté, livré à votre équipe.",
@@ -44,8 +44,8 @@ export const COLOMBES_COPY: VilleCopy = {
       en: "Implémentation à Colombes de briques IA durables : connecteurs entre vos outils existants (compta, CRM, messagerie), agents internes pour le support et la qualification, pipelines de reporting hebdo. Architecture pensée pour rester maintenable par votre équipe ou un prestataire tiers.",
     },
     unAUn: {
-      fr: "Sessions un-à-un à Colombes pour dirigeants de TPE/PME et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
-      en: "Sessions un-à-un à Colombes pour dirigeants de TPE/PME et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
+      fr: "Sessions un-à-un à Colombes pour dirigeants de PME/TPE et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
+      en: "Sessions un-à-un à Colombes pour dirigeants de PME/TPE et responsables d'agences : passer en revue 3 à 5 cas d'usage IA concrets sur vos process réels, identifier les quick wins et les pièges, sans jargon ni démo générique.",
     },
   },
   services: {
@@ -82,7 +82,7 @@ export const COLOMBES_COPY: VilleCopy = {
           {
             step: "Mise en ligne et transfert",
             detail:
-              "Déploiement sur hébergement Union européenne conforme RGPD, recette avec vos équipes, transfert de propriété complet du code et de la documentation. Vous pouvez reprendre la main en interne ou avec tout prestataire, sans verrou éditeur.",
+              "Déploiement sur hébergement Union européenne conforme RGPD, recette avec vos équipes, transfert de propriété complet du code et de la documentation.",
           },
         ],
         pricing: [
@@ -126,15 +126,15 @@ export const COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "Le code et la plateforme restent-ils notre propriété après la mission ?",
-            a: "Oui, intégralement. Le code est versionné, documenté et vous appartient. Vous pouvez le reprendre en interne ou le confier à tout prestataire du nord des Hauts-de-Seine — il n'y a aucun verrou éditeur ni dépendance contractuelle à Axion-IA. L'hébergement reste en Union européenne et conforme RGPD.",
+            a: "Oui, intégralement. Le code est versionné. Il n'y a aucun verrou éditeur ni dépendance contractuelle à Axion-IA. L'hébergement reste en Union européenne et conforme RGPD.",
           },
           {
             q: "Quels sont vos délais pour démarrer un projet à Colombes ?",
-            a: "Un devis est établi à partir de 24 à 48 h selon la complexité du projet. Le kick-off sur site à Colombes se planifie ensuite sous quelques jours ouvrés. Les projets sont jalonnés par lots avec un livrable utile à chaque étape, du design validé jusqu'à la mise en ligne.",
+            a: "Un devis est établi selon la complexité du projet. Le kick-off sur site à Colombes se planifie ensuite sous quelques jours ouvrés. Les projets sont jalonnés par lots avec un livrable utile à chaque étape, du design validé jusqu'à la mise en ligne.",
           },
         ],
         guarantees:
-          "Chaque site ou plateforme SaaS livré à Colombes est développé en code custom, versionné et documenté, et reste votre propriété pleine et entière — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. L'hébergement est en Union européenne et conforme RGPD par défaut, avec minimisation des données et clauses de confidentialité dans chaque devis, ce qui répond aux exigences des acteurs pharma et santé de la ville (UCB Pharma, Biogaran). Le devis est établi à partir de 24 à 48 h selon la complexité, sans prix croisé ni abonnement caché, et le transfert de propriété du code et de la documentation est complet à la livraison.",
+          "Chaque site ou plateforme SaaS livré à Colombes est développé en code custom, versionné et documenté, et reste votre propriété pleine et entière — aucun verrou éditeur, aucune dépendance contractuelle à Axion-IA. L'hébergement est en Union européenne et conforme RGPD par défaut, avec minimisation des données et clauses de confidentialité dans chaque devis, ce qui répond aux exigences des acteurs pharma et santé de la ville (UCB Pharma, Biogaran). Le devis est établi selon la complexité, sans prix croisé ni abonnement caché, et le transfert de propriété du code et de la documentation est complet à la livraison.",
       },
       en: {
         hero: "In Colombes, Axion-IA designs AI-augmented websites and SaaS platforms for a distinctive economic fabric: tertiary headquarters and offices backing onto La Défense — Arkema and UCB Pharma on rue d'Estienne d'Orves, Shell in the Les Portes de la Défense building, plus Oracle, Tetra Pak, PepsiCo, Biogaran and Snef, federated by the Club Colombes Expansion — and the dense network of SMEs and micro-businesses (94% with fewer than 10 employees) across the Kléber and Equilibre parks and the Fossés-Jean technology park. We build bespoke AI-native platforms: customer portals, multi-CMS e-commerce, line-of-business SaaS with RAG chatbot and semantic search — custom code, UX/UI and mobile, European Union hosting compliant with GDPR, no vendor lock-in.",
@@ -216,11 +216,11 @@ export const COLOMBES_COPY: VilleCopy = {
           },
           {
             q: "What are your lead times to start a project in Colombes?",
-            a: "A quote is issued from 24 to 48 hours depending on the complexity of the project. The on-site kick-off in Colombes is then scheduled within a few working days. Projects are milestoned in batches with a useful deliverable at each step, from validated design through to go-live.",
+            a: "A quote is issued based on the complexity of the project. The on-site kick-off in Colombes is then scheduled within a few working days. Projects are milestoned in batches with a useful deliverable at each step, from validated design through to go-live.",
           },
         ],
         guarantees:
-          "Every website or SaaS platform delivered in Colombes is developed in custom code, versioned and documented, and remains your full and entire property — no vendor lock-in, no contractual dependency on Axion-IA. Hosting is in the European Union and GDPR-compliant by default, with data minimisation and confidentiality clauses in every quote, which meets the requirements of the city's pharma and health players (UCB Pharma, Biogaran). The quote is issued from 24 to 48 hours depending on complexity, with no cross-pricing and no hidden subscription, and the transfer of ownership of the code and documentation is complete on delivery.",
+          "Every website or SaaS platform delivered in Colombes is developed in custom code, versioned and documented, and remains your full and entire property — no vendor lock-in, no contractual dependency on Axion-IA. Hosting is in the European Union and GDPR-compliant by default, with data minimisation and confidentiality clauses in every quote, which meets the requirements of the city's pharma and health players (UCB Pharma, Biogaran). The quote is issued based on complexity, with no cross-pricing and no hidden subscription, and the transfer of ownership of the code and documentation is complete on delivery.",
       },
     },
   },
@@ -228,7 +228,7 @@ export const COLOMBES_COPY: VilleCopy = {
   faqGeolocalisee: [
     {
       q: "Quels sont les tarifs pour un audit ou une intervention IA à Colombes ?",
-      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Colombes démarre à {{price:intervention-4h|flat}}. Les implémentations et accompagnements un-à-un sont publiés sur notre page Tarifs. Tous nos prix sont publics, sans engagement et sans abonnement caché.",
+      a: "L'Audit sur place démarre à {{price:audit-flash|flat}} (4 h), une intervention sur site à Colombes démarre à {{price:intervention-4h|flat}}. Les implémentations et accompagnements un-à-un sont publiés sur notre page Tarifs. Tous nos prix sont publics.",
     },
     {
       q: "Intervenez-vous réellement à Colombes ou tout se fait-il en visio ?",
@@ -240,7 +240,7 @@ export const COLOMBES_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs de Colombes accompagnez-vous le plus ?",
-      a: "Principalement les TPE et PME des services aux entreprises (agences, cabinets, ESN), du commerce, du bâtiment et de la santé libérale, plus quelques ETI industrielles héritières du tissu local (Oracle France, sites Snecma et Thales). Nous ne ciblons pas un secteur en particulier : nous regardons surtout le caractère répétitif et structuré des tâches à automatiser.",
+      a: "Principalement les PME et TPE des services aux entreprises (agences, cabinets, ESN), du commerce, du bâtiment et de la santé libérale, plus quelques ETI industrielles héritières du tissu local (Oracle France, sites Snecma et Thales). Nous ne ciblons pas un secteur en particulier : nous regardons surtout le caractère répétitif et structuré des tâches à automatiser.",
     },
     {
       q: "Comment Axion-IA gère-t-il le RGPD pour une mission à Colombes ?",

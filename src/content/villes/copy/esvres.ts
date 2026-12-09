@@ -38,12 +38,12 @@ export const ESVRES_COPY: VilleCopy = {
       en: "Interventions IA sur site à Esvres : formats adaptés à l'atelier artisan, au commerce, à l'exploitation agricole ou au cabinet professionnel. Vos collaborateurs maîtrisent leurs outils IA après notre intervention.",
     },
     implementation: {
-      fr: "Implémentation IA à Esvres : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning, suivi parcellaire agricole. Adapté aux TPE/PME vallée de l'Indre.",
-      en: "Implémentation IA à Esvres : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning, suivi parcellaire agricole. Adapté aux TPE/PME vallée de l'Indre.",
+      fr: "Implémentation IA à Esvres : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning, suivi parcellaire agricole. Adapté aux PME/TPE vallée de l'Indre.",
+      en: "Implémentation IA à Esvres : automatisation devis et facturation, agents conversationnels prise de RDV, classification documents, gestion planning, suivi parcellaire agricole. Adapté aux PME/TPE vallée de l'Indre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Esvres : sessions dans votre atelier, commerce, exploitation, cabinet ou en visio. Artisans, agriculteurs, gérants TPE/PME, professions libérales esvriens souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Esvres : sessions dans votre atelier, commerce, exploitation, cabinet ou en visio. Artisans, agriculteurs, gérants TPE/PME, professions libérales esvriens souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Esvres : sessions dans votre atelier, commerce, exploitation, cabinet ou en visio. Artisans, agriculteurs, gérants PME/TPE, professions libérales esvriens souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Esvres : sessions dans votre atelier, commerce, exploitation, cabinet ou en visio. Artisans, agriculteurs, gérants PME/TPE, professions libérales esvriens souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -61,7 +61,7 @@ export const ESVRES_COPY: VilleCopy = {
     },
     {
       q: "Combien coûte un audit IA à Esvres  ?",
-      a: "L'audit sur place est tarifé selon vos enjeux. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible sous 5 jours ouvrés après validation.",
+      a: "L'audit sur place est tarifé selon vos enjeux. Il couvre le diagnostic de vos processus, l'identification des cas d'usage IA prioritaires et un ROI chiffré. Intervention possible dans un délai précisé au devis.",
     },
     {
       q: "Comment se passe une mission Axion-IA à Esvres ?",

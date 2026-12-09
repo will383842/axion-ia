@@ -42,8 +42,8 @@ export const EGLY_COPY: VilleCopy = {
       en: "Implémentation IA à Égly : automatisation devis BTP, agents conversationnels cabinet libéral, classification documents, gestion planning, traçabilité agricole. Tous secteurs sud Essonne.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Égly : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants du Hurepoix souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Égly : sessions dans vos locaux ou en visio. Artisans, gérants TPE/PME, professions libérales et dirigeants du Hurepoix souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Égly : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants du Hurepoix souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Égly : sessions dans vos locaux ou en visio. Artisans, gérants PME/TPE, professions libérales et dirigeants du Hurepoix souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const EGLY_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA à Égly  ?",
-      a: "L'audit sur place IA à Égly débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux TPE et PME locales. ROI chiffré et plan d'action livré sous 48h.",
+      a: "L'audit sur place IA à Égly débute à {{price:audit-flash|flat}} pour 4 heures de diagnostic. Tarifs publics, sans engagement, adaptés aux PME et TPE locales. ROI chiffré et plan d'action livré dans un délai précisé au devis.",
     },
     {
       q: "Accompagnez-vous les TPE et artisans d'Égly ?",

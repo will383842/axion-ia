@@ -42,8 +42,8 @@ export const VELAUX_COPY: VilleCopy = {
       en: "Implémentation IA à Velaux : automatisation gestion cabinet, CRM augmentés, agents conversationnels commerce, marketing digital local, automatisation back-office, productivité tertiaire. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Velaux : sessions pour professions libérales, commerçants, dirigeants TPE/PME et cadres du bassin de Berre souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Velaux : sessions pour professions libérales, commerçants, dirigeants TPE/PME et cadres du bassin de Berre souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Velaux : sessions pour professions libérales, commerçants, dirigeants PME/TPE et cadres du bassin de Berre souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Velaux : sessions pour professions libérales, commerçants, dirigeants PME/TPE et cadres du bassin de Berre souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

@@ -14,9 +14,9 @@ export const GISORS_COPY: VilleCopy = {
     "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Gisors (27). Nous accompagnons tous types d'activités : TPE artisans, PME agriculture et agroalimentaire Vexin normand, commerces centre-ville, professions libérales, indépendants et services aux entreprises de l'arrondissement des Andelys.",
   seoHook: "frontalier entre",
   ecosystemFr:
-    "Gisors est la sous-préfecture de l'Eure et la capitale historique du Vexin normand, dominée par son imposant château fort. Économie portée par l'agriculture (grandes cultures céréalières du Vexin), l'agroalimentaire, le commerce de centre-ville, les professions libérales et un tissu TPE/PME de services. Position frontière entre Normandie et Île-de-France.",
+    "Gisors est la sous-préfecture de l'Eure et la capitale historique du Vexin normand, dominée par son imposant château fort. Économie portée par l'agriculture (grandes cultures céréalières du Vexin), l'agroalimentaire, le commerce de centre-ville, les professions libérales et un tissu PME/TPE de services. Position frontière entre Normandie et Île-de-France.",
   ecosystemEn:
-    "Gisors est la sous-préfecture de l'Eure et la capitale historique du Vexin normand, dominée par son imposant château fort. Économie portée par l'agriculture (grandes cultures céréalières du Vexin), l'agroalimentaire, le commerce de centre-ville, les professions libérales et un tissu TPE/PME de services. Position frontière entre Normandie et Île-de-France.",
+    "Gisors est la sous-préfecture de l'Eure et la capitale historique du Vexin normand, dominée par son imposant château fort. Économie portée par l'agriculture (grandes cultures céréalières du Vexin), l'agroalimentaire, le commerce de centre-ville, les professions libérales et un tissu PME/TPE de services. Position frontière entre Normandie et Île-de-France.",
   distancesFr:
     "Gare Gisors (ligne Paris-Gisors-Serqueux). Paris à 1h15 train. Rouen à 55 min. Évreux à 50 min. Beauvais à 30 min. Cergy-Pontoise à 40 min.",
   distancesEn:
@@ -42,8 +42,8 @@ export const GISORS_COPY: VilleCopy = {
       en: "Implémentation IA à Gisors : agriculture de précision Vexin, traçabilité agroalimentaire, automatisation comptabilité, chatbot tourisme château. Sous-préfecture Eure.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Gisors : sessions dans votre exploitation, atelier, cabinet ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, artisans, commerçants Vexin normand.",
-      en: "Coaching 1-to-1 à Gisors : sessions dans votre exploitation, atelier, cabinet ou en visio. Dirigeants TPE/PME agriculture, agroalimentaire, artisans, commerçants Vexin normand.",
+      fr: "Coaching 1-to-1 à Gisors : sessions dans votre exploitation, atelier, cabinet ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, artisans, commerçants Vexin normand.",
+      en: "Coaching 1-to-1 à Gisors : sessions dans votre exploitation, atelier, cabinet ou en visio. Dirigeants PME/TPE agriculture, agroalimentaire, artisans, commerçants Vexin normand.",
     },
   },
   faqGeolocalisee: [

@@ -9,9 +9,9 @@ export const LUCCIANA_COPY: VilleCopy = {
   pitchEn:
     "Lucciana (2B), commune de la plaine orientale et de l'agglomération bastiaise, abrite le site archéologique de Mariana (cité gallo-romaine fondée par Marius) et l'aéroport Bastia-Poretta. Tissu agricole plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire. Axion-IA y conduit ses missions auprès des entreprises locales.",
   directAnswerFr:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons PME et TPE : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
   directAnswerEn:
-    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons TPE et PME : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
+    "Axion-IA est un cabinet d'architectes seniors en intelligence artificielle qui intervient à Lucciana (2B). Nous accompagnons PME et TPE : exploitants agricoles plaine orientale (viticulture, agrumes), commerces et services agglo Bastia, acteurs aéroportuaires Bastia-Poretta, artisans, acteurs tourisme patrimonial (site de Mariana) et balnéaire. Audit sur place sur mesure.",
   seoHook: "agriculture plaine & commerces services",
   ecosystemFr:
     "Lucciana est une commune de la plaine orientale et de l'agglomération bastiaise, accueillant l'aéroport Bastia-Poretta et le site archéologique de Mariana. Tissu agricole (viticulture, agrumes), commerces et services agglo Bastia, TPE artisanat, tourisme patrimonial et balnéaire Costa Serena.",
@@ -42,8 +42,8 @@ export const LUCCIANA_COPY: VilleCopy = {
       en: "Implémentation IA à Lucciana : prédiction rendements viticulture/agrumes plaine orientale, CRM commerces agglo Bastia, optimisation flux aéroportuaires, billetterie site archéologique Mariana, CRM hébergeurs Costa Serena.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lucciana : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants TPE/PME lucciagiens, gérants tourisme patrimonial et balnéaire.",
-      en: "Coaching 1-to-1 à Lucciana : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants TPE/PME lucciagiens, gérants tourisme patrimonial et balnéaire.",
+      fr: "Coaching 1-to-1 à Lucciana : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants PME/TPE lucciagiens, gérants tourisme patrimonial et balnéaire.",
+      en: "Coaching 1-to-1 à Lucciana : sessions dans votre exploitation, commerce, atelier ou en visio. Dirigeants PME/TPE lucciagiens, gérants tourisme patrimonial et balnéaire.",
     },
   },
   faqGeolocalisee: [

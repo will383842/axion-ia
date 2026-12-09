@@ -42,8 +42,8 @@ export const FERRIERE_LA_GRANDE_COPY: VilleCopy = {
       en: "Implémentation IA à Ferrière-la-Grande : maintenance prédictive industrielle, contrôle qualité pièces, agents conversationnels B2B, automatisation workflow. Tous secteurs val de Sambre.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ferrière-la-Grande : sessions dans vos locaux, atelier ou en visio. Industriels, artisans, gérants TPE/PME et dirigeants du bassin sambre-avesnois souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Ferrière-la-Grande : sessions dans vos locaux, atelier ou en visio. Industriels, artisans, gérants TPE/PME et dirigeants du bassin sambre-avesnois souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Ferrière-la-Grande : sessions dans vos locaux, atelier ou en visio. Industriels, artisans, gérants PME/TPE et dirigeants du bassin sambre-avesnois souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Ferrière-la-Grande : sessions dans vos locaux, atelier ou en visio. Industriels, artisans, gérants PME/TPE et dirigeants du bassin sambre-avesnois souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

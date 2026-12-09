@@ -42,8 +42,8 @@ export const CHATEAURENARD_COPY: VilleCopy = {
       en: "Implémentation IA à Châteaurenard : prévision de récoltes, optimisation tournées transport frigo, automatisation cotation MIN, traçabilité produits frais, agents conversationnels commerciaux. RGPD strict.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Châteaurenard : sessions pour exploitants agricoles, négociants du MIN et dirigeants TPE/PME agroalimentaires souhaitant maîtriser l'IA opérationnelle.",
-      en: "Coaching 1-to-1 à Châteaurenard : sessions pour exploitants agricoles, négociants du MIN et dirigeants TPE/PME agroalimentaires souhaitant maîtriser l'IA opérationnelle.",
+      fr: "Coaching 1-to-1 à Châteaurenard : sessions pour exploitants agricoles, négociants du MIN et dirigeants PME/TPE agroalimentaires souhaitant maîtriser l'IA opérationnelle.",
+      en: "Coaching 1-to-1 à Châteaurenard : sessions pour exploitants agricoles, négociants du MIN et dirigeants PME/TPE agroalimentaires souhaitant maîtriser l'IA opérationnelle.",
     },
   },
   faqGeolocalisee: [

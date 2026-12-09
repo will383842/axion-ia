@@ -42,8 +42,8 @@ export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
       en: "Implémentation IA à Aire-sur-la-Lys : automatisation gestion parcelles, optimisation stocks, agents conversationnels, classification documents. Vallée de la Lys.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Aire-sur-la-Lys : sessions adaptées dirigeants TPE/PME agricoles, artisans et professions libérales de la vallée de la Lys.",
-      en: "Coaching 1-to-1 à Aire-sur-la-Lys : sessions adaptées dirigeants TPE/PME agricoles, artisans et professions libérales de la vallée de la Lys.",
+      fr: "Coaching 1-to-1 à Aire-sur-la-Lys : sessions adaptées dirigeants PME/TPE agricoles, artisans et professions libérales de la vallée de la Lys.",
+      en: "Coaching 1-to-1 à Aire-sur-la-Lys : sessions adaptées dirigeants PME/TPE agricoles, artisans et professions libérales de la vallée de la Lys.",
     },
   },
   faqGeolocalisee: [
@@ -53,7 +53,7 @@ export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
     },
     {
       q: "Quel est le prix d'un audit IA pour entreprises à Aire-sur-la-Lys  ?",
-      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux TPE et PME de la vallée de la Lys. Tarifs publics.",
+      a: "L'Audit sur place Axion-IA démarre à {{price:audit-flash|flat}} pour 4 heures sur site. Diagnostic complet avec ROI chiffré, adapté aux PME et TPE de la vallée de la Lys. Tarifs publics.",
     },
     {
       q: "L'IA peut-elle aider les exploitations agricoles près d'Aire-sur-la-Lys ?",
@@ -61,11 +61,11 @@ export const AIRE_SUR_LA_LYS_COPY: VilleCopy = {
     },
     {
       q: "Proposez-vous du coaching IA pour dirigeants dans la Lys ?",
-      a: "Oui, sessions 1-to-1 adaptées aux dirigeants TPE/PME de la vallée de la Lys. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
+      a: "Oui, sessions 1-to-1 adaptées aux dirigeants PME/TPE de la vallée de la Lys. Sur site ou visio, à partir de {{price:intervention-dirigeants|flat}}. Prise en main outils IA adaptés à votre métier.",
     },
     {
       q: "Quels délais pour une mission à Aire-sur-la-Lys ?",
-      a: "Intervention sous 5 jours ouvrés après validation. Nous intervenons partout en France, sur place ou à distance.",
+      a: "Intervention dans un délai précisé au devis. Nous intervenons partout en France, sur place ou à distance.",
     },
   ],
 };

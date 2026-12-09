@@ -6,18 +6,18 @@ import type { VilleCopy } from "./types";
 
 export const BEZIERS_COPY: VilleCopy = {
   pitchFr:
-    "Axion-IA intervient à Béziers, sous-préfecture de l'Hérault (81 545 habitants) proche de la Méditerranée. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour les acteurs locaux du tissu viticole (environ 2 000 hectares de vignes), du tourisme autour du Canal du Midi et des neuf écluses de Fonseranes, ainsi que des activités tertiaires animées par l'agglomération Béziers Méditerranée (17 communes, 131 383 habitants).",
+    "Axion-IA intervient à Béziers, sous-préfecture de l'Hérault (81 545 habitants) proche de la Méditerranée. Cabinet IA dédié aux PME et TPE francophones, nous concevons du code custom (pas de no-code) pour les acteurs locaux du tissu viticole (environ 2 000 hectares de vignes), du tourisme autour du Canal du Midi et des neuf écluses de Fonseranes, ainsi que des activités tertiaires animées par l'agglomération Béziers Méditerranée (17 communes, 131 383 habitants).",
   pitchEn:
-    "Axion-IA intervient à Béziers, sous-préfecture de l'Hérault (81 545 habitants) proche de la Méditerranée. Cabinet IA dédié aux TPE et PME francophones, nous concevons du code custom (pas de no-code) pour les acteurs locaux du tissu viticole (environ 2 000 hectares de vignes), du tourisme autour du Canal du Midi et des neuf écluses de Fonseranes, ainsi que des activités tertiaires animées par l'agglomération Béziers Méditerranée (17 communes, 131 383 habitants).",
+    "Axion-IA intervient à Béziers, sous-préfecture de l'Hérault (81 545 habitants) proche de la Méditerranée. Cabinet IA dédié aux PME et TPE francophones, nous concevons du code custom (pas de no-code) pour les acteurs locaux du tissu viticole (environ 2 000 hectares de vignes), du tourisme autour du Canal du Midi et des neuf écluses de Fonseranes, ainsi que des activités tertiaires animées par l'agglomération Béziers Méditerranée (17 communes, 131 383 habitants).",
   directAnswerFr:
     "À Béziers, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du bassin biterrois sur des projets IA en code custom : automatisation de devis, relances clients, traitement de données viticoles, outils sur mesure pour cavistes, hôteliers, agences immobilières et artisans. La ville est desservie par la gare de Béziers (ligne Montpellier-Perpignan) et l'aéroport Béziers Cap d'Agde. Nous intervenons partout en France, sur place ou à distance, dont Agde, Colombiers, Servian, Sérignan et l'aire d'attraction de 205 841 habitants. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}.",
   directAnswerEn:
     "À Béziers, Axion-IA accompagne en priorité les TPE puis les PME (et ponctuellement les ETI) du bassin biterrois sur des projets IA en code custom : automatisation de devis, relances clients, traitement de données viticoles, outils sur mesure pour cavistes, hôteliers, agences immobilières et artisans. La ville est desservie par la gare de Béziers (ligne Montpellier-Perpignan) et l'aéroport Béziers Cap d'Agde. Nous intervenons partout en France, sur place ou à distance, dont Agde, Colombiers, Servian, Sérignan et l'aire d'attraction de 205 841 habitants. Tarifs publics : Audit sur place dès {{price:audit-flash|flat}}, intervention dès {{price:intervention-4h|flat}}.",
   seoHook: "viticulture, tourisme & Canal du Midi",
   ecosystemFr:
-    "Le tissu économique biterrois s'appuie sur la viticulture (environ 2 000 hectares), l'agriculture (69,3 % de la surface communale), le tourisme patrimonial (cathédrale Saint-Nazaire, Feria d'août, écluses de Fonseranes inscrites UNESCO via le Canal du Midi) et les services aux particuliers. Béziers Méditerranée fédère 17 communes et 131 383 habitants. La formation locale repose sur l'antenne Université Paul-Valéry, l'IUT de Béziers et le CIRDOC, ce qui alimente un vivier TPE/PME en hôtellerie-restauration, commerce de détail, construction et services aux entreprises.",
+    "Le tissu économique biterrois s'appuie sur la viticulture (environ 2 000 hectares), l'agriculture (69,3 % de la surface communale), le tourisme patrimonial (cathédrale Saint-Nazaire, Feria d'août, écluses de Fonseranes inscrites UNESCO via le Canal du Midi) et les services aux particuliers. Béziers Méditerranée fédère 17 communes et 131 383 habitants. La formation locale repose sur l'antenne Université Paul-Valéry, l'IUT de Béziers et le CIRDOC, ce qui alimente un vivier PME/TPE en hôtellerie-restauration, commerce de détail, construction et services aux entreprises.",
   ecosystemEn:
-    "Le tissu économique biterrois s'appuie sur la viticulture (environ 2 000 hectares), l'agriculture (69,3 % de la surface communale), le tourisme patrimonial (cathédrale Saint-Nazaire, Feria d'août, écluses de Fonseranes inscrites UNESCO via le Canal du Midi) et les services aux particuliers. Béziers Méditerranée fédère 17 communes et 131 383 habitants. La formation locale repose sur l'antenne Université Paul-Valéry, l'IUT de Béziers et le CIRDOC, ce qui alimente un vivier TPE/PME en hôtellerie-restauration, commerce de détail, construction et services aux entreprises.",
+    "Le tissu économique biterrois s'appuie sur la viticulture (environ 2 000 hectares), l'agriculture (69,3 % de la surface communale), le tourisme patrimonial (cathédrale Saint-Nazaire, Feria d'août, écluses de Fonseranes inscrites UNESCO via le Canal du Midi) et les services aux particuliers. Béziers Méditerranée fédère 17 communes et 131 383 habitants. La formation locale repose sur l'antenne Université Paul-Valéry, l'IUT de Béziers et le CIRDOC, ce qui alimente un vivier PME/TPE en hôtellerie-restauration, commerce de détail, construction et services aux entreprises.",
   distancesFr:
     "Béziers est desservie par l'aéroport Béziers Cap d'Agde (15 km), sa gare sur la ligne Montpellier-Perpignan, et les autoroutes A9 (vallée du Rhône / Espagne) et A75 (Massif Central). Montpellier est à 61 km, Narbonne à 25 km.",
   distancesEn:
@@ -31,20 +31,20 @@ export const BEZIERS_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
-      en: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des TPE et PME biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
+      fr: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des PME et TPE biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
+      en: "Audit sur place IA sur site à Béziers dès {{price:audit-flash|flat}} : nous analysons les processus des PME et TPE biterroises (cavistes, hôtels, agences immobilières, artisans BTP) pour identifier 3 à 5 cas d'usage à fort ROI, sans no-code.",
     },
     interventions: {
       fr: "Interventions IA à Béziers dès {{price:intervention-4h|flat}} : automatisation devis-relances pour le commerce de détail, gestion des réservations touristiques autour du Canal du Midi, outils sur mesure pour le secteur viticole. Code custom déployé chez le client.",
       en: "Interventions IA à Béziers dès {{price:intervention-4h|flat}} : automatisation devis-relances pour le commerce de détail, gestion des réservations touristiques autour du Canal du Midi, outils sur mesure pour le secteur viticole. Code custom déployé chez le client.",
     },
     implementation: {
-      fr: "Implémentation IA à Béziers dès {{price:impl-poc|entry}} : nous codons et intégrons des assistants métiers chez les TPE/PME biterroises (cavistes, restaurateurs Feria, agents immobiliers de l'aire 205 841 hab), connectés à leurs outils existants.",
-      en: "Implémentation IA à Béziers dès {{price:impl-poc|entry}} : nous codons et intégrons des assistants métiers chez les TPE/PME biterroises (cavistes, restaurateurs Feria, agents immobiliers de l'aire 205 841 hab), connectés à leurs outils existants.",
+      fr: "Implémentation IA à Béziers dès {{price:impl-poc|entry}} : nous codons et intégrons des assistants métiers chez les PME/TPE biterroises (cavistes, restaurateurs Feria, agents immobiliers de l'aire 205 841 hab), connectés à leurs outils existants.",
+      en: "Implémentation IA à Béziers dès {{price:impl-poc|entry}} : nous codons et intégrons des assistants métiers chez les PME/TPE biterroises (cavistes, restaurateurs Feria, agents immobiliers de l'aire 205 841 hab), connectés à leurs outils existants.",
     },
     unAUn: {
-      fr: "Accompagnement 1-à-1 à Béziers dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME biterroises : montée en compétences IA sans jargon, en présentiel sur site ou en hybride, ciblé viticulture, tourisme ou services locaux.",
-      en: "Accompagnement 1-à-1 à Béziers dès {{price:intervention-dirigeants|flat}} pour dirigeants de TPE et PME biterroises : montée en compétences IA sans jargon, en présentiel sur site ou en hybride, ciblé viticulture, tourisme ou services locaux.",
+      fr: "Accompagnement 1-à-1 à Béziers dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE biterroises : montée en compétences IA sans jargon, en présentiel sur site ou en hybride, ciblé viticulture, tourisme ou services locaux.",
+      en: "Accompagnement 1-à-1 à Béziers dès {{price:intervention-dirigeants|flat}} pour dirigeants de PME et TPE biterroises : montée en compétences IA sans jargon, en présentiel sur site ou en hybride, ciblé viticulture, tourisme ou services locaux.",
     },
   },
   services: {
@@ -55,7 +55,7 @@ export const BEZIERS_COPY: VilleCopy = {
           "Pôle cleantech Capiscol : la dynamique Genvia (électrolyseurs SOEC, jusqu'à ~250 emplois visés à l'horizon 2032 sur le site Cameron) et son écosystème de sous-traitants mécanique/emballage des ~300 entreprises du parc appellent des plateformes techniques exigeantes — portails fournisseurs, configurateurs, documentation produit indexée par IA.",
           "Filière viti-logistique : pour les caves, négociants et embouteilleurs du bassin biterrois (Owens-Illinois et la verrerie/bouteille à Béziers Ouest, SBM au Capiscol), nous construisons des boutiques e-commerce multi-CMS, des portails B2B vrac/CHR et des fiches produit générées et traduites par IA pour l'export.",
           "Tourisme ultra-saisonnier : autour du Canal du Midi, des écluses de Fonseranes et de la Feria (~90 000 lits, pic mi-août), les hébergeurs, loueurs et offices ont besoin de sites mobile-first avec réservation, multilingue automatisé et chatbots de pré-réservation qui encaissent la pointe d'août sans tomber.",
-          "TPE/PME de proximité : l'agglo Béziers Méditerranée compte ~15 000 établissements à ~95 % TPE/PME (commerce, services, BTP, silver économie comme la Clinique Saint-Privat au parc Le Monestié) — pour eux, des sites vitrine et e-commerce performants, avec assistant IA de devis et de prise de contact.",
+          "PME/TPE de proximité : l'agglo Béziers Méditerranée compte ~15 000 établissements à ~95 % PME/TPE (commerce, services, BTP, silver économie comme la Clinique Saint-Privat au parc Le Monestié) — pour eux, des sites vitrine et e-commerce performants, avec assistant IA de devis et de prise de contact.",
         ],
         methodology: [
           {
@@ -81,7 +81,7 @@ export const BEZIERS_COPY: VilleCopy = {
           {
             step: "Mise en ligne & transfert",
             detail:
-              "Déploiement, formation de votre équipe sur l'admin et les briques IA, remise de la documentation runbook. Vous gardez le code, les modèles et les accès : pas de dépendance Axion-IA, reprenable par tout prestataire d'Occitanie ou en interne.",
+              "Déploiement, formation de votre équipe sur l'admin et les briques IA, remise de la documentation runbook. Vous gardez le code, les modèles et les accès : pas de dépendance Axion-IA.",
           },
         ],
         pricing: [
@@ -129,11 +129,11 @@ export const BEZIERS_COPY: VilleCopy = {
           },
           {
             q: "Où sont hébergées les données et qui possède le code ?",
-            a: "Hébergement en Union européenne par défaut, conformité RGPD, données minimisées. Vous gardez la propriété du code, des modèles et des accès : aucun verrou éditeur. Le projet est reprenable par tout prestataire d'Occitanie ou par vos équipes en interne.",
+            a: "Hébergement en Union européenne par défaut, conformité RGPD, données minimisées. Vous gardez la propriété du code, des modèles et des accès : aucun verrou éditeur.",
           },
         ],
         guarantees:
-          "Devis sous 24 à 48 h selon la complexité. Code custom, hébergement en Union européenne par défaut et conformité RGPD (minimisation, registre des traitements, clause DPA). Nous couvrons l'UX/UI, le mobile, le e-commerce multi-CMS et les briques IA, sans no-code propriétaire ni verrou éditeur : à la livraison, vous détenez le code, les modèles et les accès, et le projet reste reprenable par tout prestataire d'Occitanie ou en interne. Kick-off systématiquement sur site à Béziers — Capiscol, Mercorent, Béziers Ouest ou centre-ville.",
+          "Devis sous 24 à 48 h selon la complexité. Code custom, hébergement en Union européenne par défaut et conformité RGPD (minimisation, registre des traitements, clause DPA). Nous couvrons l'UX/UI, le mobile, le e-commerce multi-CMS et les briques IA, sans no-code propriétaire ni verrou éditeur : à la livraison, les modèles et les accès. Kick-off systématiquement sur site à Béziers — Capiscol, Mercorent, Béziers Ouest ou centre-ville.",
       },
       en: {
         hero: "In Béziers, Axion-IA designs AI-augmented websites and SaaS platforms for a three-faced local economy: the emerging cleantech industry around Genvia (the Schlumberger / CEA / Vinci / Vicat joint venture industrializing high-temperature hydrogen electrolyzers at the Cameron site in the Capiscol industrial zone), the historic wine-logistics sector (nearly 2,000 ha of vineyards, bottling and trade, with players such as Owens-Illinois at Béziers Ouest), and a highly seasonal heritage tourism economy (Canal du Midi, the 9 Fonseranes locks listed by UNESCO, the August Feria and its nearly one million visitors). We build custom code — UX/UI, mobile, multi-CMS e-commerce, RAG chatbot, agents — hosted in the EU, GDPR-compliant, with no vendor lock-in.",
@@ -219,7 +219,7 @@ export const BEZIERS_COPY: VilleCopy = {
           },
         ],
         guarantees:
-          "Quote within 24 to 48 hours depending on complexity. Custom code, hosting in the European Union by default and GDPR compliance (minimization, processing register, DPA clause). We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks, with no proprietary no-code or vendor lock-in: on delivery you own the code, models and access, and the project remains resumable by any Occitanie vendor or in-house. Kick-off always on site in Béziers — Capiscol, Mercorent, Béziers Ouest or downtown.",
+          "Quote based on complexity. Custom code, hosting in the European Union by default and GDPR compliance (minimization, processing register, DPA clause). We cover UX/UI, mobile, multi-CMS e-commerce and AI building blocks, with no proprietary no-code or vendor lock-in: on delivery you own the code, models and access, and the project remains resumable by any Occitanie vendor or in-house. Kick-off always on site in Béziers — Capiscol, Mercorent, Béziers Ouest or downtown.",
       },
     },
   },
@@ -243,7 +243,7 @@ export const BEZIERS_COPY: VilleCopy = {
     },
     {
       q: "Quels secteurs locaux bénéficient le plus de l'IA à Béziers ?",
-      a: "Les TPE et PME viticoles (environ 2 000 ha autour de Béziers), l'hôtellerie-restauration touristique autour du Canal du Midi et de Fonseranes, le commerce de détail et la construction tirent un bénéfice direct des automatisations IA en code custom.",
+      a: "Les PME et TPE viticoles (environ 2 000 ha autour de Béziers), l'hôtellerie-restauration touristique autour du Canal du Midi et de Fonseranes, le commerce de détail et la construction tirent un bénéfice direct des automatisations IA en code custom.",
     },
     {
       q: "Intervenez-vous à Béziers ?",

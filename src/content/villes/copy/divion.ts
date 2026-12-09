@@ -42,8 +42,8 @@ export const DIVION_COPY: VilleCopy = {
       en: "Implementation IA a Divion : automatisation gestion artisanale, planning IA garage, agents conversationnels commerce, CRM augmentes pour PME du bethunois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 a Divion : accompagnement personnalise pour dirigeants artisans, gerants TPE/PME et commercants du bassin minier bethunois.",
-      en: "Coaching 1-to-1 a Divion : accompagnement personnalise pour dirigeants artisans, gerants TPE/PME et commercants du bassin minier bethunois.",
+      fr: "Coaching 1-to-1 a Divion : accompagnement personnalise pour dirigeants artisans, gerants PME/TPE et commercants du bassin minier bethunois.",
+      en: "Coaching 1-to-1 a Divion : accompagnement personnalise pour dirigeants artisans, gerants PME/TPE et commercants du bassin minier bethunois.",
     },
   },
   faqGeolocalisee: [
@@ -57,7 +57,7 @@ export const DIVION_COPY: VilleCopy = {
     },
     {
       q: "Quel est le tarif d'un audit IA a Divion ?",
-      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site sous 5 jours ouvres apres validation.",
+      a: "L'audit sur place demarre a {{price:audit-flash|flat}}. Tous nos tarifs sont publics et consultables sur notre site. Intervention sur site dans un délai précisé au devis.",
     },
     {
       q: "L'IA peut-elle aider les garages automobiles de Divion ?",

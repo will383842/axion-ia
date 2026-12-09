@@ -42,8 +42,8 @@ export const DUGNY_COPY: VilleCopy = {
       en: "Implémentation IA à Dugny : automatisation gestion commerciale, agents conversationnels, suivi maintenance aéronautique, classification documents. Tous secteurs nord Seine-Saint-Denis.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Dugny : sessions dans vos locaux ou en visio. Gérants TPE/PME, prestataires aéroportuaires, commerçants et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Dugny : sessions dans vos locaux ou en visio. Gérants TPE/PME, prestataires aéroportuaires, commerçants et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Dugny : sessions dans vos locaux ou en visio. Gérants PME/TPE, prestataires aéroportuaires, commerçants et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Dugny : sessions dans vos locaux ou en visio. Gérants PME/TPE, prestataires aéroportuaires, commerçants et dirigeants nord Seine-Saint-Denis souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

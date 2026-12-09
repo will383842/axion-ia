@@ -42,8 +42,8 @@ export const MIGNALOUX_BEAUVOIR_COPY: VilleCopy = {
       en: "Implémentation IA à Mignaloux-Beauvoir : automatisation secrétariat médical, CRM augmenté, agents conversationnels, classification documents juridiques, gestion planning. Tous secteurs agglo Poitiers est.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Mignaloux-Beauvoir : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants souhaitant intégrer l'IA au quotidien.",
-      en: "Coaching 1-to-1 à Mignaloux-Beauvoir : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants TPE/PME, professions libérales, gérants souhaitant intégrer l'IA au quotidien.",
+      fr: "Coaching 1-to-1 à Mignaloux-Beauvoir : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants souhaitant intégrer l'IA au quotidien.",
+      en: "Coaching 1-to-1 à Mignaloux-Beauvoir : sessions dans votre cabinet, bureau, commerce ou en visio. Dirigeants PME/TPE, professions libérales, gérants souhaitant intégrer l'IA au quotidien.",
     },
   },
   faqGeolocalisee: [

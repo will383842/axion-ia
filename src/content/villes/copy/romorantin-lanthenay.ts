@@ -42,8 +42,8 @@ export const ROMORANTIN_LANTHENAY_COPY: VilleCopy = {
       en: "Implémentation IA à Romorantin-Lanthenay : prédiction maintenance industrielle, automatisation supply chain reconversion, agents conversationnels tourisme Sologne, classification documents administratifs. Adapté bassin solognot.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Romorantin-Lanthenay : sessions dans votre atelier, commerce, hébergement ou en visio. Dirigeants PME industrielles, artisans, hébergeurs solognots, gérants TPE/PME romorantinais.",
-      en: "Coaching 1-to-1 à Romorantin-Lanthenay : sessions dans votre atelier, commerce, hébergement ou en visio. Dirigeants PME industrielles, artisans, hébergeurs solognots, gérants TPE/PME romorantinais.",
+      fr: "Coaching 1-to-1 à Romorantin-Lanthenay : sessions dans votre atelier, commerce, hébergement ou en visio. Dirigeants PME industrielles, artisans, hébergeurs solognots, gérants PME/TPE romorantinais.",
+      en: "Coaching 1-to-1 à Romorantin-Lanthenay : sessions dans votre atelier, commerce, hébergement ou en visio. Dirigeants PME industrielles, artisans, hébergeurs solognots, gérants PME/TPE romorantinais.",
     },
   },
   faqGeolocalisee: [

@@ -30,8 +30,8 @@ export const LE_RAINCY_COPY: VilleCopy = {
   ],
   servicesContext: {
     audit: {
-      fr: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
-      en: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré sous 10 jours.",
+      fr: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
+      en: "Audit IA au Raincy : diagnostic adapté aux professions libérales, TPE commerçantes, cabinets spécialisés et PME tertiaires de la sous-préfecture. Audit sur place {{price:audit-flash|flat}}, ROI chiffré dans un délai précisé au devis.",
     },
     interventions: {
       fr: "Interventions IA sur site au Raincy : formations pratiques dans votre cabinet, commerce ou bureau. Équipes formées sur outils IA configurés métier, autonomes dès la fin de journée.",
@@ -42,8 +42,8 @@ export const LE_RAINCY_COPY: VilleCopy = {
       en: "Implémentation IA au Raincy : agents conversationnels client, automatisation administrative, classification dossiers, CRM augmentés. Adapté aux cabinets juridiques, professions de santé et PME tertiaires du secteur Raincy-Villemomble-Gagny.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 au Raincy : sessions dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, professions libérales, consultants indépendants et commerçants souhaitant intégrer l'IA dans leur pratique.",
-      en: "Coaching 1-to-1 au Raincy : sessions dans votre cabinet, bureau ou en visio. Dirigeants TPE/PME, professions libérales, consultants indépendants et commerçants souhaitant intégrer l'IA dans leur pratique.",
+      fr: "Coaching 1-to-1 au Raincy : sessions dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, professions libérales, consultants indépendants et commerçants souhaitant intégrer l'IA dans leur pratique.",
+      en: "Coaching 1-to-1 au Raincy : sessions dans votre cabinet, bureau ou en visio. Dirigeants PME/TPE, professions libérales, consultants indépendants et commerçants souhaitant intégrer l'IA dans leur pratique.",
     },
   },
   faqGeolocalisee: [

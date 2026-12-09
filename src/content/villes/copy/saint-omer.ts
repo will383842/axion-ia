@@ -42,8 +42,8 @@ export const SAINT_OMER_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Omer : optimisation traçabilité agroalimentaire, agents conversationnels tourisme/patrimoine, automatisation devis BTP, classification documents, prédiction stocks. Audomarois.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Omer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, maraîchers, artisans, gérants et professionnels du tourisme de l'Audomarois souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Omer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants TPE/PME, maraîchers, artisans, gérants et professionnels du tourisme de l'Audomarois souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Omer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, maraîchers, artisans, gérants et professionnels du tourisme de l'Audomarois souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Omer : sessions dans votre exploitation, atelier, commerce ou en visio. Dirigeants PME/TPE, maraîchers, artisans, gérants et professionnels du tourisme de l'Audomarois souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

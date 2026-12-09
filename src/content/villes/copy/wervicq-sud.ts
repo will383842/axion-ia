@@ -38,12 +38,12 @@ export const WERVICQ_SUD_COPY: VilleCopy = {
       en: "Interventions IA sur site à Wervicq-Sud : formats adaptés aux bureaux PME, ateliers artisans, commerces et cabinets. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Wervicq-Sud : automatisation flux transfrontaliers, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté TPE/PME vallée de la Lys.",
-      en: "Implémentation IA à Wervicq-Sud : automatisation flux transfrontaliers, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté TPE/PME vallée de la Lys.",
+      fr: "Implémentation IA à Wervicq-Sud : automatisation flux transfrontaliers, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté PME/TPE vallée de la Lys.",
+      en: "Implémentation IA à Wervicq-Sud : automatisation flux transfrontaliers, agents IA service client bilingue FR/NL, classification documents douaniers, prédiction commandes. Adapté PME/TPE vallée de la Lys.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Wervicq-Sud : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et acteurs transfrontaliers vallée de la Lys.",
-      en: "Coaching 1-to-1 à Wervicq-Sud : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, artisans, commerçants, professions libérales et acteurs transfrontaliers vallée de la Lys.",
+      fr: "Coaching 1-to-1 à Wervicq-Sud : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et acteurs transfrontaliers vallée de la Lys.",
+      en: "Coaching 1-to-1 à Wervicq-Sud : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, artisans, commerçants, professions libérales et acteurs transfrontaliers vallée de la Lys.",
     },
   },
   faqGeolocalisee: [

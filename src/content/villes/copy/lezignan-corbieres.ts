@@ -42,8 +42,8 @@ export const LEZIGNAN_CORBIERES_COPY: VilleCopy = {
       en: "Implémentation IA à Lézignan-Corbières : traçabilité AOC Corbières, gestion cave coopérative, automatisation commercialisation négoce vin, optimisation logistique transport, agents conversationnels oenotourisme.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Lézignan-Corbières : sessions dans vos locaux (cave, domaine, commerce, entrepôt) ou en visio. Dirigeants TPE/PME viticoles et acteurs économiques des Corbières.",
-      en: "Coaching 1-to-1 à Lézignan-Corbières : sessions dans vos locaux (cave, domaine, commerce, entrepôt) ou en visio. Dirigeants TPE/PME viticoles et acteurs économiques des Corbières.",
+      fr: "Coaching 1-to-1 à Lézignan-Corbières : sessions dans vos locaux (cave, domaine, commerce, entrepôt) ou en visio. Dirigeants PME/TPE viticoles et acteurs économiques des Corbières.",
+      en: "Coaching 1-to-1 à Lézignan-Corbières : sessions dans vos locaux (cave, domaine, commerce, entrepôt) ou en visio. Dirigeants PME/TPE viticoles et acteurs économiques des Corbières.",
     },
   },
   faqGeolocalisee: [

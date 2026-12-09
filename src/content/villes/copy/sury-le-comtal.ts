@@ -42,8 +42,8 @@ export const SURY_LE_COMTAL_COPY: VilleCopy = {
       en: "Implémentation IA à Sury-le-Comtal : agents conversationnels B2B, prédiction maintenance industrielle, classification photos cultures, automatisation devis BTP. Loire Forez Agglo.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Sury-le-Comtal : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME suryssois.",
-      en: "Coaching 1-to-1 à Sury-le-Comtal : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants TPE/PME suryssois.",
+      fr: "Coaching 1-to-1 à Sury-le-Comtal : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE suryssois.",
+      en: "Coaching 1-to-1 à Sury-le-Comtal : sessions dans votre bureau, atelier, exploitation ou en visio. Dirigeants tertiaires, industriels, agriculteurs, artisans, gérants PME/TPE suryssois.",
     },
   },
   faqGeolocalisee: [

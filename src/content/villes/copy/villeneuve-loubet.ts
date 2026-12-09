@@ -42,8 +42,8 @@ export const VILLENEUVE_LOUBET_COPY: VilleCopy = {
       en: "Implémentation IA à Villeneuve-Loubet : agents conversationnels réservation hôtel/restaurant multilingue, automatisation gestion locative saisonnière Marina, classification avis clients, optimisation taux occupation.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Villeneuve-Loubet : sessions dans votre hôtel, restaurant, cabinet ou en visio. Dirigeants TPE/PME villeneuvois souhaitant intégrer l'IA dans leur activité touristique ou libérale.",
-      en: "Coaching 1-to-1 à Villeneuve-Loubet : sessions dans votre hôtel, restaurant, cabinet ou en visio. Dirigeants TPE/PME villeneuvois souhaitant intégrer l'IA dans leur activité touristique ou libérale.",
+      fr: "Coaching 1-to-1 à Villeneuve-Loubet : sessions dans votre hôtel, restaurant, cabinet ou en visio. Dirigeants PME/TPE villeneuvois souhaitant intégrer l'IA dans leur activité touristique ou libérale.",
+      en: "Coaching 1-to-1 à Villeneuve-Loubet : sessions dans votre hôtel, restaurant, cabinet ou en visio. Dirigeants PME/TPE villeneuvois souhaitant intégrer l'IA dans leur activité touristique ou libérale.",
     },
   },
   faqGeolocalisee: [

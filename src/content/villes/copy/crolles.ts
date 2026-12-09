@@ -42,8 +42,8 @@ export const CROLLES_COPY: VilleCopy = {
       en: "Implémentation IA à Crolles : agents conversationnels documents techniques, automatisation contrôle qualité par vision, prédiction maintenance équipements high-tech, classification rapports R&D. Adapté Grésivaudan.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Crolles : sessions dans votre site industriel, atelier ou en visio. Dirigeants industriels high-tech, ingénieurs R&D, artisans, gérants TPE/PME du Grésivaudan souhaitant maîtriser l'IA.",
-      en: "Coaching 1-to-1 à Crolles : sessions dans votre site industriel, atelier ou en visio. Dirigeants industriels high-tech, ingénieurs R&D, artisans, gérants TPE/PME du Grésivaudan souhaitant maîtriser l'IA.",
+      fr: "Coaching 1-to-1 à Crolles : sessions dans votre site industriel, atelier ou en visio. Dirigeants industriels high-tech, ingénieurs R&D, artisans, gérants PME/TPE du Grésivaudan souhaitant maîtriser l'IA.",
+      en: "Coaching 1-to-1 à Crolles : sessions dans votre site industriel, atelier ou en visio. Dirigeants industriels high-tech, ingénieurs R&D, artisans, gérants PME/TPE du Grésivaudan souhaitant maîtriser l'IA.",
     },
   },
   faqGeolocalisee: [

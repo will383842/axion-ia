@@ -34,16 +34,16 @@ export const SAINT_ETIENNE_DE_MONTLUC_COPY: VilleCopy = {
       en: "Audit IA à Saint-Étienne-de-Montluc : diagnostic adapté aux TPE artisans, PME tertiaires et professions libérales du nord-ouest nantais. ROI chiffré pragmatique, audit sur place {{price:audit-flash|flat}}.",
     },
     interventions: {
-      fr: "Interventions IA sur site à Saint-Étienne-de-Montluc : formats courts adaptés TPE/PME. Vos équipes repartent avec outils IA configurés métier, demi-journée à 2 jours.",
-      en: "Interventions IA sur site à Saint-Étienne-de-Montluc : formats courts adaptés TPE/PME. Vos équipes repartent avec outils IA configurés métier, demi-journée à 2 jours.",
+      fr: "Interventions IA sur site à Saint-Étienne-de-Montluc : formats courts adaptés PME/TPE. Vos équipes repartent avec outils IA configurés métier, demi-journée à 2 jours.",
+      en: "Interventions IA sur site à Saint-Étienne-de-Montluc : formats courts adaptés PME/TPE. Vos équipes repartent avec outils IA configurés métier, demi-journée à 2 jours.",
     },
     implementation: {
       fr: "Implémentation IA à Saint-Étienne-de-Montluc : agents conversationnels, automatisation devis/facturation, classification documents. Adapté aux PME tertiaires et cabinets du nord-ouest nantais.",
       en: "Implémentation IA à Saint-Étienne-de-Montluc : agents conversationnels, automatisation devis/facturation, classification documents. Adapté aux PME tertiaires et cabinets du nord-ouest nantais.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Étienne-de-Montluc : sessions dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et artisans du nord-ouest nantais souhaitant intégrer l'IA.",
-      en: "Coaching 1-to-1 à Saint-Étienne-de-Montluc : sessions dans vos bureaux ou en visio. Dirigeants TPE/PME, professions libérales et artisans du nord-ouest nantais souhaitant intégrer l'IA.",
+      fr: "Coaching 1-to-1 à Saint-Étienne-de-Montluc : sessions dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et artisans du nord-ouest nantais souhaitant intégrer l'IA.",
+      en: "Coaching 1-to-1 à Saint-Étienne-de-Montluc : sessions dans vos bureaux ou en visio. Dirigeants PME/TPE, professions libérales et artisans du nord-ouest nantais souhaitant intégrer l'IA.",
     },
   },
   faqGeolocalisee: [

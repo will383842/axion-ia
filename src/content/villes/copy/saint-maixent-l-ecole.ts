@@ -42,8 +42,8 @@ export const SAINT_MAIXENT_L_ECOLE_COPY: VilleCopy = {
       en: "Implémentation IA à Saint-Maixent : automatisation gestion cabinet libéral, chatbot accueil client, classification documents, optimisation comptabilité PME et marketing digital commerce centre-ville.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Saint-Maixent-l'École : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, commerçants et artisans du Val de Sèvre.",
-      en: "Coaching 1-to-1 à Saint-Maixent-l'École : sessions dans vos locaux ou en visio. Dirigeants TPE/PME, professions libérales, commerçants et artisans du Val de Sèvre.",
+      fr: "Coaching 1-to-1 à Saint-Maixent-l'École : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, commerçants et artisans du Val de Sèvre.",
+      en: "Coaching 1-to-1 à Saint-Maixent-l'École : sessions dans vos locaux ou en visio. Dirigeants PME/TPE, professions libérales, commerçants et artisans du Val de Sèvre.",
     },
   },
   faqGeolocalisee: [

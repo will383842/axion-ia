@@ -38,8 +38,8 @@ export const SAINT_PRYVE_SAINT_MESMIN_COPY: VilleCopy = {
       en: "Interventions IA sur site à Saint-Pryvé-Saint-Mesmin : formats adaptés au cabinet libéral, commerce, PME tertiaire ou atelier. Vos équipes acquièrent l'autonomie sur les outils IA déployés.",
     },
     implementation: {
-      fr: "Implémentation IA à Saint-Pryvé-Saint-Mesmin : automatisation secrétariat médical, classification dossiers juridiques, agents conversationnels clients, reporting automatisé PME tertiaires. Adapté professions libérales et TPE/PME orléanaises.",
-      en: "Implémentation IA à Saint-Pryvé-Saint-Mesmin : automatisation secrétariat médical, classification dossiers juridiques, agents conversationnels clients, reporting automatisé PME tertiaires. Adapté professions libérales et TPE/PME orléanaises.",
+      fr: "Implémentation IA à Saint-Pryvé-Saint-Mesmin : automatisation secrétariat médical, classification dossiers juridiques, agents conversationnels clients, reporting automatisé PME tertiaires. Adapté professions libérales et PME/TPE orléanaises.",
+      en: "Implémentation IA à Saint-Pryvé-Saint-Mesmin : automatisation secrétariat médical, classification dossiers juridiques, agents conversationnels clients, reporting automatisé PME tertiaires. Adapté professions libérales et PME/TPE orléanaises.",
     },
     unAUn: {
       fr: "Coaching 1-to-1 à Saint-Pryvé-Saint-Mesmin : sessions dans votre cabinet, bureau, commerce ou en visio. Professions libérales, dirigeants PME tertiaires, artisans, commerçants et gérants de l'agglo orléanaise.",

@@ -42,8 +42,8 @@ export const ANSE_COPY: VilleCopy = {
       en: "Implémentation IA à Anse : prédiction vendanges Beaujolais, classification photos cépages, traçabilité AOC, agents conversationnels oenotourisme multilingue.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Anse : sessions dans votre domaine viticole, bureau, exploitation ou en visio. Viticulteurs, agriculteurs, tertiaires, artisans, gérants TPE/PME ansois.",
-      en: "Coaching 1-to-1 à Anse : sessions dans votre domaine viticole, bureau, exploitation ou en visio. Viticulteurs, agriculteurs, tertiaires, artisans, gérants TPE/PME ansois.",
+      fr: "Coaching 1-to-1 à Anse : sessions dans votre domaine viticole, bureau, exploitation ou en visio. Viticulteurs, agriculteurs, tertiaires, artisans, gérants PME/TPE ansois.",
+      en: "Coaching 1-to-1 à Anse : sessions dans votre domaine viticole, bureau, exploitation ou en visio. Viticulteurs, agriculteurs, tertiaires, artisans, gérants PME/TPE ansois.",
     },
   },
   faqGeolocalisee: [

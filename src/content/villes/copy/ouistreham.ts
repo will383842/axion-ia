@@ -42,8 +42,8 @@ export const OUISTREHAM_COPY: VilleCopy = {
       en: "Implémentation IA à Ouistreham : agents conversationnels multilingues touristes ferry, gestion saisonnalité hôtelière, automatisation réservations nautiques, classification avis clients.",
     },
     unAUn: {
-      fr: "Coaching 1-to-1 à Ouistreham : sessions dans votre hôtel, restaurant, port ou en visio. Acteurs tourisme balnéaire, hôteliers, restaurateurs, gérants TPE/PME Côte de Nacre.",
-      en: "Coaching 1-to-1 à Ouistreham : sessions dans votre hôtel, restaurant, port ou en visio. Acteurs tourisme balnéaire, hôteliers, restaurateurs, gérants TPE/PME Côte de Nacre.",
+      fr: "Coaching 1-to-1 à Ouistreham : sessions dans votre hôtel, restaurant, port ou en visio. Acteurs tourisme balnéaire, hôteliers, restaurateurs, gérants PME/TPE Côte de Nacre.",
+      en: "Coaching 1-to-1 à Ouistreham : sessions dans votre hôtel, restaurant, port ou en visio. Acteurs tourisme balnéaire, hôteliers, restaurateurs, gérants PME/TPE Côte de Nacre.",
     },
   },
   faqGeolocalisee: [
