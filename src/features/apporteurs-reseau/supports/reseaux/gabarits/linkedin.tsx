@@ -1,103 +1,87 @@
 /**
- * Gabarits LinkedIn (plan § 4.3, § 6.4, § 8.3) : 1584 × 396. La photo de profil recouvre x 0 → 440, y 170 → 396 :
- * tout le texte et le repère tiennent dans la zone utile de la spécification, à droite de cette photo.
+ * Gabarits LinkedIn (plan § 4.3, § 6.4, § 8.3) : 1584 × 396, au langage de la page collaborateur v4 — fond teinté
+ * de la famille (crème abricot pour « elle », crème de lin pour « lui »), arche et soleil aux deux couleurs de la
+ * famille, étiquette or / anis, prénom en grand, secteurs en pastilles, accroche, logo officiel (pilule blanche,
+ * posé sur le fond crème). La photo de profil recouvre x 0 → 440, y 170 → 396 : tout le texte tient dans la zone
+ * utile de la spécification, à droite de cette photo.
  */
-import type { ReactElement } from "react";
 import {
-  Racine,
-  Prenom,
-  Mention,
-  LienCourt,
+  Accroche,
+  Arche,
+  Disque,
+  Etiquette,
+  Feutre,
   Marque,
-  Halo,
-  couleurTexte,
-  couperAuMot,
+  Prenom,
+  Racine,
+  Secteurs,
+  Soleil,
+  famille,
 } from "../rendu/briques";
-import type { ContexteGabarit, Gabarit, RegistreGabarits } from "../rendu/contexte";
-
-/** Intitulé, une ligne, coupé au mot entier (§ 6.3). `null` sans intitulé. */
-function Intitule(ctx: ContexteGabarit, largeurMax: number, taille: number): ReactElement | null {
-  if (!ctx.p.intitule) return null;
-  return (
-    <div
-      style={{
-        display: "flex",
-        fontSize: taille,
-        fontWeight: 500,
-        lineHeight: 1.1,
-        color: couleurTexte(ctx, "clair"),
-      }}
-    >
-      {couperAuMot(ctx.p.intitule, largeurMax, taille, "manrope-500")}
-    </div>
-  );
-}
+import type { Gabarit, RegistreGabarits } from "../rendu/contexte";
 
 const linkedinOrdinateur: Gabarit = (ctx) => {
+  const f = famille(ctx);
   const z = ctx.spec.zoneUtile;
-  const accentDoux = ctx.jetons["accent-doux"];
   const decor = (
-    <div
-      style={{
-        display: "flex",
-        position: "absolute",
-        left: 1330,
-        top: 0,
-        width: 254,
-        height: 396,
-        background: accentDoux,
-      }}
-    />
+    <>
+      {Soleil(ctx, 1300, -120, 440)}
+      {Arche(1360, 120, 210, 330, f.base)}
+      {Arche(1390, 156, 150, 300, f.paleSecond)}
+      {Disque(1262, 300, 50, f.second)}
+      {Disque(1250, 70, 26, f.base)}
+      {Disque(1286, 214, 20, f.claire)}
+      {Feutre(ctx, 470, 224, 300)}
+    </>
   );
+  const colonne = 740;
   return Racine(
     ctx,
-    "clair",
+    "famille",
     decor,
-    <>
+    <div style={{ display: "flex", flexDirection: "column", width: colonne, height: z.h }}>
       <div
         style={{
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          width: z.l,
+          width: colonne,
         }}
       >
-        {Prenom(ctx, "clair", 640, 88, 60)}
-        {Marque(ctx, "clair", "logo", 64)}
+        {Etiquette(ctx, 28)}
+        {Marque(ctx, "famille", "logo", 58)}
       </div>
-      <div style={{ display: "flex", marginTop: 14 }}>{Mention(ctx, "clair", 44)}</div>
-      <div style={{ display: "flex", marginTop: 14 }}>{Intitule(ctx, 900, 36)}</div>
-      <div style={{ display: "flex", marginTop: 26 }}>{LienCourt(ctx, 34)}</div>
-    </>,
+      <div style={{ display: "flex", marginTop: 12 }}>
+        {Prenom(ctx, "famille", colonne, 90, 70)}
+      </div>
+      <div style={{ display: "flex", marginTop: 22 }}>{Accroche(ctx, "famille", 38)}</div>
+      <div style={{ display: "flex", marginTop: 12 }}>{Secteurs(ctx, 28, colonne)}</div>
+    </div>,
   );
 };
 
 const linkedinTelephone: Gabarit = (ctx) => {
+  const f = famille(ctx);
   const decor = (
     <>
-      {Halo(ctx, 1180, -120, 360)}
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          left: 460,
-          top: 360,
-          width: 880,
-          height: 8,
-          background: ctx.jetons.accent,
-        }}
-      />
+      {Soleil(ctx, 1110, -110, 400)}
+      {Arche(1170, 130, 170, 290, f.base)}
+      {Arche(1194, 164, 122, 260, f.paleSecond)}
+      {Disque(1100, 310, 40, f.second)}
+      {Disque(1090, 66, 24, f.base)}
+      {Feutre(ctx, 460, 216, 260)}
     </>
   );
   return Racine(
     ctx,
-    "clair",
+    "famille",
     decor,
-    <>
-      {Prenom(ctx, "clair", 880, 96, 64)}
-      <div style={{ display: "flex", marginTop: 16 }}>{Mention(ctx, "clair", 52)}</div>
-      <div style={{ display: "flex", marginTop: 20 }}>{Marque(ctx, "clair", "texte", 44)}</div>
-    </>,
+    <div style={{ display: "flex", flexDirection: "column", width: 880, height: 300 }}>
+      {Etiquette(ctx, 30)}
+      <div style={{ display: "flex", marginTop: 12 }}>{Prenom(ctx, "famille", 880, 92, 70)}</div>
+      <div style={{ display: "flex", marginTop: 26 }}>{Accroche(ctx, "famille", 40)}</div>
+      <div style={{ display: "flex", marginTop: 14 }}>{Secteurs(ctx, 28, 880)}</div>
+    </div>,
   );
 };
 

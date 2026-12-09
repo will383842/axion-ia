@@ -110,7 +110,9 @@ describe("LinkedIn · rendu", () => {
     const m = await sharp(f!.octets).metadata();
     expect([m.width, m.height, m.format]).toEqual([1584, 396, "png"]);
     expect(f!.octets.length).toBeLessThanOrEqual(8 * 1024 * 1024);
-    expect(f!.nomFichier).toBe(`axion-ia-com-linkedin-banniere-${id.split("-")[1]}-${p.nom.toLowerCase()}.png`);
+    expect(f!.nomFichier).toBe(
+      `axion-ia-com-linkedin-banniere-${id.split("-")[1]}-${p.nom.toLowerCase()}.png`,
+    );
   });
 
   it.each(PERSONNES.map((p) => [p.nom, p] as const))(
@@ -132,22 +134,35 @@ describe("LinkedIn · rendu", () => {
     },
   );
 
-  it("palette : prune pour elle, vert pour lui (les deux rendus diffèrent)", async () => {
+  it("palette : les 2 couleurs de la famille (prune + or / vert + anis), pas celles de l'autre", async () => {
+    const attendu = {
+      [CAMILLE.slug]: { famille: ["#8c1d5e", "#e5a419"], autre: ["#1c5b38", "#bcc93c"] },
+      [JULIEN.slug]: { famille: ["#1c5b38", "#bcc93c"], autre: ["#8c1d5e", "#e5a419"] },
+    } as const;
+    const compte = async (o: Buffer, hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      const { data } = await sharp(o).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      let n = 0;
+      for (let i = 0; i < data.length; i += 3) {
+        if (
+          Math.abs(data[i]! - r!) <= 4 &&
+          Math.abs(data[i + 1]! - g!) <= 4 &&
+          Math.abs(data[i + 2]! - b!) <= 4
+        )
+          n++;
+      }
+      return n;
+    };
+    for (const p of PERSONNES) {
+      for (const id of ["banniere-ordinateur", "banniere-telephone"]) {
+        const f = await rendreVisuel(p, "linkedin", id);
+        for (const c of attendu[p.slug]!.famille)
+          expect(await compte(f!.octets, c)).toBeGreaterThan(500);
+        for (const c of attendu[p.slug]!.autre) expect(await compte(f!.octets, c)).toBe(0);
+      }
+    }
     const a = await rendreVisuel(CAMILLE, "linkedin", "banniere-ordinateur");
     const b = await rendreVisuel(JULIEN, "linkedin", "banniere-ordinateur");
     expect(a!.octets.equals(b!.octets)).toBe(false);
-    const px = async (o: Buffer) =>
-      (
-        await sharp(o)
-          .removeAlpha()
-          .extract({ left: 1500, top: 50, width: 1, height: 1 })
-          .raw()
-          .toBuffer()
-      ).toJSON().data;
-    const [ra, ga, ba] = await px(a!.octets);
-    const [rb, gb, bb] = await px(b!.octets);
-    expect(ra! + ba!).toBeGreaterThan(ga! * 2 - 10); // aplat prune : rouge et bleu dominent le vert
-    expect(gb!).toBeGreaterThan(rb!); // aplat vert
-    expect(bb!).toBeLessThan(255);
   });
 });
