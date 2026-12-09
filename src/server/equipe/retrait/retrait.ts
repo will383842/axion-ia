@@ -36,7 +36,8 @@ import { cheminsHubDuMembre } from "@/lib/equipe/hubs-type-lecture";
 import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
 import { jetonDeUrl } from "../photo-variantes";
 import { noterRedirection } from "@/lib/equipe/redirections";
-import { signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import { viderBrouillon } from "@/features/apporteurs-reseau/page-equipe-brouillon-vidage";
+import { ficheAEteSignalee, signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { idSchema } from "@/lib/equipe/console/schemas";
 import { purgerFichiers, retirerPhotoCollaborateur } from "../photo-collaborateur";
 import { genererJetonQuestionnaire, hacherJetonQuestionnaire } from "../questionnaire/jeton";
@@ -393,6 +394,8 @@ export async function effacerDefinitivement(entree: {
   if (!m) return { ok: false, erreur: "Fiche introuvable." };
   // L-REG : région et ville lues AVANT la suppression de la fiche.
   const zone = cheminsZoneCollaborateur(m);
+  // B3 : le journal de la fiche (donc « mise_en_ligne_signalee ») disparaît dans la transaction : lu AVANT.
+  const dejaSignalee = await ficheAEteSignalee(m.slug);
   // D3 : le hub du type est lu AVANT la transaction (après le `delete`, la fiche n'existe plus).
   const hubs = await cheminsHubDuMembre(m.slug);
   const maintenant = new Date();
@@ -511,14 +514,28 @@ export async function effacerDefinitivement(entree: {
     };
   }
   await invaliderSansCasser(m.slug, [...hubs, ...avecMedias(zone, m, "total")]);
+  await signalerSansCasser(m.slug, zone, { dejaSignalee });
+  // B2 : le brouillon « Ma page » tient à l'apporteur, pas à la fiche : son fichier privé part aussi (et lui seul).
+  if (m.apporteurReseauId) {
+    try {
+      await viderBrouillon(m.apporteurReseauId);
+    } catch {
+      console.error("[equipe-effacement] brouillon « Ma page » non vidé");
+    }
+  }
   return { ok: true, photosNonSupprimees: fichiersRestants.length };
 }
 
 /** Une erreur d'invalidation ne casse jamais l'action de retrait. */
-/** Les moteurs apprennent le retrait (rien si l'interrupteur est éteint) ; une panne ne défait jamais le retrait. */
-async function signalerSansCasser(slug: string, zone: ReadonlyArray<string>): Promise<void> {
+/** Les moteurs apprennent le retrait (si la fiche avait été signalée) ; une panne ne défait jamais le retrait. */
+async function signalerSansCasser(
+  slug: string,
+  zone: ReadonlyArray<string>,
+  options: { readonly dejaSignalee?: boolean } = {},
+): Promise<void> {
   try {
-    await signalerFicheAuxMoteurs(slug, zone);
+    // B3 : le retrait est annoncé dès que la mise en ligne l'a été, interrupteur ou non.
+    await signalerRetraitAuxMoteurs(slug, zone, options);
   } catch {
     console.warn("[equipe] signalement aux moteurs en échec");
   }

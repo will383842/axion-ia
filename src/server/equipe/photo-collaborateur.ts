@@ -188,6 +188,30 @@ export async function traiterPhoto(
   }
 }
 
+/**
+ * B2 : ré-encode une photo déjà validée par `traiterPhoto`, dans son format d'origine, SANS métadonnées (EXIF,
+ * GPS, miniature, profil du téléphone) : Sharp n'en recopie aucune par défaut, et l'orientation est appliquée
+ * avant d'être perdue. Sert au brouillon « Ma page », qui ne garde jamais l'original brut.
+ * `null` si les octets sont illisibles.
+ */
+export async function reencoderSansMetadonnees(
+  octets: Buffer,
+  format: "jpeg" | "png" | "webp",
+): Promise<Buffer | null> {
+  try {
+    const img = sharp(octets, { limitInputPixels: PIXELS_MAX, failOn: "error" }).rotate();
+    const sortie =
+      format === "jpeg"
+        ? img.jpeg({ quality: 92 })
+        : format === "png"
+          ? img.png()
+          : img.webp({ quality: 92 });
+    return await sortie.toBuffer();
+  } catch {
+    return null;
+  }
+}
+
 function extensionOriginal(f: Format): string {
   return f === "jpeg" ? "jpg" : f;
 }

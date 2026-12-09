@@ -52,6 +52,7 @@ const MAINTENANT = new Date("2026-12-06T10:00:00Z");
 const fiche = (over: Record<string, unknown> = {}) => ({
   id: ID,
   slug: "camille-lyon",
+  firstName: "Camille",
   status: "a_valider",
   apporteurReseauId: "dossier-1",
   departmentCode: "69",
@@ -112,6 +113,94 @@ describe("publierFicheEquipe", () => {
     });
     expect(m.tm.updateMany).not.toHaveBeenCalled();
     expect(m.revalider).not.toHaveBeenCalled();
+  });
+
+  describe("B1 : garde slug_ville_non_consentie", () => {
+    it("apporteur, ville masquée, ville dans l'adresse : refus, aucune écriture", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-lyon" }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+      expect(m.revalider).not.toHaveBeenCalled();
+    });
+
+    it("ville composée (saint-etienne) dans l'adresse : refus aussi", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: "saint-etienne",
+          slug: "camille-saint-etienne-2",
+        }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+    });
+
+    it("ville supprimée (citySlug nul), slug figé avec l'ancienne ville : refus", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: null,
+          firstName: "Marie",
+          departmentCode: "38",
+          slug: "marie-grenoble",
+        }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+    });
+
+    it("prénom égal au nom de la ville (nancy à Nancy) : adresse par département acceptée", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: "nancy",
+          firstName: "Nancy",
+          departmentCode: "54",
+          slug: "nancy-meurthe-et-moselle",
+        }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("suffixe d'unicité accepté, autre suffixe refusé", async () => {
+      const base = { category: "apporteur", afficherVille: false, citySlug: "lyon" };
+      m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-2" }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+      m.tm.findUnique.mockResolvedValue(fiche({ ...base, slug: "camille-rhone-lyon" }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(false);
+    });
+
+    it("ville masquée et adresse par département : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-rhone" }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("ville affichée avec son consentement : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ category: "apporteur", afficherVille: true }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("hors catégorie apporteur : la garde ne s'applique pas", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "developpeur",
+          apporteurReseauId: null,
+          afficherVille: false,
+          slug: "julie-lyon",
+        }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
   });
 
   it("fiche en_apercu : refus, aucune écriture", async () => {

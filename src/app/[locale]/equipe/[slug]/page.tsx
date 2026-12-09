@@ -365,8 +365,9 @@ export default async function PublicAuthorPage({ params }: Props) {
 
   const resolu = await resoudreFicheEquipe(slug);
   if (resolu?.type === "deplace") permanentRedirect(`/fr/equipe/${resolu.slug}`);
-  if (resolu?.type === "retire") permanentRedirect("/fr/equipe");
-  if (!resolu) notFound();
+  // B3 : une page retirée répond 404 (noindex dans `generateMetadata`), plus un 308 vers la liste : la
+  // désindexation est plus rapide qu'avec une redirection (« soft 404 »).
+  if (!resolu || resolu.type === "retire") notFound();
 
   // ── Collaborateur publié en base ───────────────────────────────────────
   if (resolu.type === "membre") {

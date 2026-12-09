@@ -13,6 +13,7 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { TEAM_CONSENT_VERSIONS } from "@/lib/equipe/donnees";
 import { NOTE_PREUVE_MIN } from "@/lib/equipe/console/schemas";
+import { racineSlugPage } from "@/lib/equipe/regles";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
 import { pingIndexNow, signalerAuxMoteurs } from "@/lib/indexnow";
@@ -45,6 +46,32 @@ export type ResultatPublication =
 const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
 const MESSAGE_APERCU = "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.";
+
+export const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
+  "Mise en ligne impossible (slug_ville_non_consentie) : l'adresse de la page contient la ville, alors que la personne n'a pas coché « Afficher ma ville ». Corrigez l'adresse avant de publier.";
+
+/**
+ * Fiche d'apporteur, ville masquée, dont l'adresse n'est pas celle attendue sans ville : `racine` ou
+ * `racine-<n>` (suffixe d'unicité). Comparée à l'adresse attendue, pas à une sous-chaîne : un slug figé
+ * `marie-grenoble` reste refusé après suppression de la ville (`citySlug` nul), et un prénom égal au nom de la
+ * ville (`nancy-…` à Nancy) n'est plus refusé à tort.
+ */
+export function adresseContientLaVilleNonConsentie(m: {
+  category?: string | null;
+  afficherVille: boolean;
+  firstName: string;
+  departmentCode: string | null;
+  slug: string;
+}): boolean {
+  if (m.category !== "apporteur" || m.afficherVille) return false;
+  const racine = racineSlugPage(m.firstName, {
+    ville: null,
+    codeDepartement: m.departmentCode,
+    afficherVille: false,
+  });
+  if (!racine) return false;
+  return !(m.slug === racine || new RegExp(`^${racine}-\\d+$`).test(m.slug));
+}
 
 /**
  * Les deux refus propres à la mise en ligne d'une page de collaborateur, avec LEURS messages : appelée par la
@@ -116,6 +143,11 @@ export async function publierFicheEquipe(
     }
     if (m.consentSource === "console" && (m.consentNote ?? "").trim().length < NOTE_PREUVE_MIN) {
       return { ok: false as const, erreur: "La note de preuve de l'accord est manquante." };
+    }
+    // B1 (RGPD, décision n° 4) : la ville d'une personne qui a décoché « Afficher ma ville » ne doit jamais se
+    // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers).
+    if (adresseContientLaVilleNonConsentie(m)) {
+      return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
     }
     // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
     if (photoBloquePublication(m)) {

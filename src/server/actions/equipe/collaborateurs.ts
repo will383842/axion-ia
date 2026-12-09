@@ -30,6 +30,7 @@ import {
 import { cheminsHubDeCategorie } from "@/lib/equipe/hubs-type-lecture";
 import { exigerAdministrateur, type AdministrateurEquipe } from "@/server/equipe-garde";
 import { publierFicheEquipe, signalerFicheAuxMoteurs } from "@/server/equipe/publier";
+import { signalerRetraitAuxMoteurs } from "@/lib/equipe/signaler-retrait";
 import { pageModifieeSurLeFond } from "@/server/equipe/textes-page";
 import { decryptPii } from "@/lib/pii-crypto";
 import { envoyerPageEnLigne } from "@/features/apporteurs-reseau/envois";
@@ -203,6 +204,20 @@ export async function rechercherLieux(q: string): Promise<ResultatAction<{ lieux
   };
 }
 
+/**
+ * B1 : la ville n'entre dans l'adresse d'une page d'APPORTEUR que si la personne a coché « Afficher ma ville ».
+ * La console ne pose pas cette case : une fiche créée ici la porte à `false` (défaut de la colonne), donc
+ * adresse par département. Pour une fiche existante, la vraie valeur de la colonne décide. Les autres catégories
+ * gardent la règle d'origine (ville connue = ville dans l'adresse) : la case ne les concerne pas.
+ */
+function villeDansLAdresse(
+  categorie: string,
+  citySlug: string | null,
+  afficherVilleReel: boolean,
+): boolean {
+  return categorie === "apporteur" ? afficherVilleReel : citySlug !== null;
+}
+
 export async function proposerSlugCollaborateur(entree: {
   firstName: string;
   category: string;
@@ -228,12 +243,22 @@ export async function proposerSlugCollaborateur(entree: {
     lieu.citySlug !== null ? (lieu.locationLabel ?? "").replace(/\s*\(.*\)$/, "") : null;
   const exclure =
     entree.excluId && idSchema.safeParse(entree.excluId).success ? entree.excluId : undefined;
+  // Fiche existante (modification) : la vraie case ; sinon (création) : décochée.
+  const afficherVilleReel =
+    exclure !== undefined
+      ? ((
+          await prisma.teamMember.findUnique({
+            where: { id: exclure },
+            select: { afficherVille: true },
+          })
+        )?.afficherVille ?? false)
+      : false;
   const slug = await premierSlugLibre(
     prisma,
     racineSlugPage(parse.data.firstName, {
       ville: villeDuLieu,
       codeDepartement: lieu.departmentCode,
-      afficherVille: lieu.citySlug !== null,
+      afficherVille: villeDansLAdresse(parse.data.category, lieu.citySlug, afficherVilleReel),
     }) ?? "collaborateur",
     exclure,
   );
@@ -355,7 +380,8 @@ export async function creerCollaborateur(
           racineSlugPage(v.firstName, {
             ville: villeDuLieu,
             codeDepartement: lieu.departmentCode,
-            afficherVille: lieu.citySlug !== null,
+            // La console ne pose pas la case : la fiche est créée avec `afficherVille = false` (colonne).
+            afficherVille: villeDansLAdresse(v.category, lieu.citySlug, false),
           }) ?? "collaborateur",
         );
         if (!slug) return { ok: false as const, erreur: "Aucun slug libre trouvé." };
@@ -755,7 +781,8 @@ export async function depublierCollaborateur(
   if (res.ok && aRevalider) {
     await revalider(aRevalider, extras);
     // Les moteurs apprennent le retrait ; une panne ne défait jamais le retrait.
-    await signalerFicheAuxMoteurs(aRevalider, extras).catch(() => false);
+    // B3 : annoncé dès que la mise en ligne l'a été, quel que soit l'interrupteur `equipe.signalement_moteurs`.
+    await signalerRetraitAuxMoteurs(aRevalider, extras).catch(() => false);
   }
   return res;
 }

@@ -8,8 +8,8 @@ import "server-only";
  * (jamais supprimée) et le fichier est retiré du disque. Aucune donnée personnelle dans les journaux.
  */
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
-import { join, resolve, sep } from "node:path";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 
 import { estTableAbsente } from "@/lib/commercial-application/reponse-entrante";
 import {
@@ -18,8 +18,20 @@ import {
   VERSION_MA_PAGE,
 } from "@/lib/equipe/donnees/questionnaires";
 import { prisma } from "@/lib/prisma";
-import { racinePrivee, traiterPhoto } from "@/server/equipe/photo-collaborateur";
+import {
+  racinePrivee,
+  reencoderSansMetadonnees,
+  traiterPhoto,
+} from "@/server/equipe/photo-collaborateur";
 import { PHOTO_QUESTIONNAIRE_MAX_OCTETS } from "@/server/equipe/questionnaire/questionnaire";
+
+import {
+  cheminAbsoluBrouillon as cheminAbsolu,
+  retirerFichierBrouillon as retirerFichier,
+} from "./page-equipe-brouillon-vidage";
+
+// Le vidage vit dans un module sans `server-only` (le worker l'appelle) ; on le ré-exporte ici.
+export { viderBrouillon } from "./page-equipe-brouillon-vidage";
 
 export type AvertissementBrouillon = "floue" | "petite" | "floue_petite";
 export type CodeErreurPhoto = "photo_format" | "photo_petite" | "photo_lourde";
@@ -45,15 +57,6 @@ function plafonds(): Map<string, number> {
   }
   m.set("presenteeComme", MAX_PRESENTEE_COMME);
   return m;
-}
-
-const CHEMIN_PHOTO = /^brouillons\/[0-9a-f-]{36}\.(jpg|png|webp)$/;
-
-function cheminAbsolu(relatif: string): string | null {
-  if (!CHEMIN_PHOTO.test(relatif)) return null;
-  const racine = racinePrivee();
-  const complet = resolve(racine, relatif);
-  return complet.startsWith(racine + sep) ? complet : null;
 }
 
 const journaliser = (evenement: string, e: unknown): void => {
@@ -105,17 +108,6 @@ export async function lireBrouillon(apporteurId: string): Promise<BrouillonLu | 
   };
 }
 
-async function retirerFichier(relatif: string | null): Promise<void> {
-  if (!relatif) return;
-  const chemin = cheminAbsolu(relatif);
-  if (!chemin) return;
-  try {
-    await unlink(chemin);
-  } catch (e) {
-    if ((e as { code?: string }).code !== "ENOENT") journaliser("[ma-page-brouillon] fichier", e);
-  }
-}
-
 export function codePhoto(erreur: string): CodeErreurPhoto {
   if (erreur.startsWith("La photo dépasse")) return "photo_lourde";
   if (erreur.startsWith("La photo doit mesurer au moins")) return "photo_petite";
@@ -154,20 +146,26 @@ export async function enregistrerBrouillon(
         if (!complet) {
           erreurPhoto = "photo_format";
         } else {
-          await mkdir(join(racinePrivee(), "brouillons"), { recursive: true, mode: 0o700 });
-          await writeFile(complet, e.photo, { mode: 0o600 });
-          const a = t.avertissements;
-          nouveau = {
-            relatif,
-            avertissement:
-              a.includes("floue") && a.includes("petite")
-                ? "floue_petite"
-                : a.includes("floue")
-                  ? "floue"
-                  : a.includes("petite")
-                    ? "petite"
-                    : null,
-          };
+          // B2 : seule la version ré-encodée par Sharp (sans EXIF ni GPS) est gardée, jamais l'original.
+          const propre = await reencoderSansMetadonnees(e.photo, t.format);
+          if (!propre) {
+            erreurPhoto = "photo_format";
+          } else {
+            await mkdir(join(racinePrivee(), "brouillons"), { recursive: true, mode: 0o700 });
+            await writeFile(complet, propre, { mode: 0o600 });
+            const a = t.avertissements;
+            nouveau = {
+              relatif,
+              avertissement:
+                a.includes("floue") && a.includes("petite")
+                  ? "floue_petite"
+                  : a.includes("floue")
+                    ? "floue"
+                    : a.includes("petite")
+                      ? "petite"
+                      : null,
+            };
+          }
         }
       }
     }
@@ -222,27 +220,4 @@ export async function lirePhotoBrouillon(apporteurId: string): Promise<Buffer | 
     if ((e as { code?: string }).code !== "ENOENT") journaliser("[ma-page-brouillon] lecture", e);
     return null;
   }
-}
-
-/**
- * Vide le brouillon par `update` (jamais de suppression de ligne) et retire le fichier de la photo du disque,
- * déjà copiée dans la fiche. Un échec de retrait est journalisé sans chemin.
- */
-export async function viderBrouillon(apporteurId: string): Promise<void> {
-  let ancien: string | null = null;
-  try {
-    const avant = await prisma.teamPageBrouillon.findUnique({
-      where: { apporteurId },
-      select: { photoChemin: true },
-    });
-    ancien = avant?.photoChemin ?? null;
-  } catch (e) {
-    if (estTableAbsente(e)) return;
-    throw e;
-  }
-  await prisma.teamPageBrouillon.updateMany({
-    where: { apporteurId },
-    data: { reponses: {}, photoChemin: null, photoAvertissement: null },
-  });
-  await retirerFichier(ancien);
 }
