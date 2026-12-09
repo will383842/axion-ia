@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  AU_DELA_EFFECTIF_FR,
-  DEROULE_PUBLIC_JOURNEE_IA_FR,
-} from "@/content/faits-reference";
+import { AU_DELA_EFFECTIF_FR, DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
 import { garantieSitePhrase } from "@/content/garantie-site";
 import { EFFECTIF_CIBLE } from "@/content/offre";
 import {

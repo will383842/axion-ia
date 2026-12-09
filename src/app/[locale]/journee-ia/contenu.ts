@@ -12,10 +12,7 @@
 // apostrophes « ’ » sont ceux de la maquette : ne pas les « normaliser ».
 
 import { formatAmount } from "@/content/pricing";
-import {
-  AU_DELA_EFFECTIF_FR,
-  DEROULE_PUBLIC_JOURNEE_IA_FR,
-} from "@/content/faits-reference";
+import { AU_DELA_EFFECTIF_FR, DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
 import {
   GARANTIE_SOUS_CONDITIONS,
   LIEN_CGV_GARANTIE,
@@ -191,9 +188,7 @@ export const CONTENU = {
       },
       {
         icone: "formation",
-        jalons: [
-          { moment: "L’après-midi", texte: "La formation, sur vos dossiers" },
-        ],
+        jalons: [{ moment: "L’après-midi", texte: "La formation, sur vos dossiers" }],
       },
       {
         icone: "plan",
@@ -333,8 +328,7 @@ export const CONTENU = {
     {
       id: "faq-temps",
       question: "Combien de temps cela prend-il à nos équipes\u202f?",
-      reponse:
-        `${DEROULE_PUBLIC_JOURNEE_IA_FR} Chaque service nous reçoit à son tour, puis le total et les 3 à 5 tâches prioritaires sont validés avec vous. La date et les horaires sont fixés avec vous.`,
+      reponse: `${DEROULE_PUBLIC_JOURNEE_IA_FR} Chaque service nous reçoit à son tour, puis le total et les 3 à 5 tâches prioritaires sont validés avec vous. La date et les horaires sont fixés avec vous.`,
     },
     {
       id: "faq-rapport",
@@ -345,8 +339,7 @@ export const CONTENU = {
       id: "faq-personnes",
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
-      reponse:
-        `La Journée IA convient aux organisations ${EFFECTIF_CIBLE}\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour des équipes plus nombreuses\u202f: ${AU_DELA_EFFECTIF_FR}. Pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.`,
+      reponse: `La Journée IA convient aux organisations ${EFFECTIF_CIBLE}\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour des équipes plus nombreuses\u202f: ${AU_DELA_EFFECTIF_FR}. Pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.`,
     },
     {
       id: "faq-apres",
