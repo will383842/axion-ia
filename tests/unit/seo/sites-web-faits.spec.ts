@@ -23,7 +23,10 @@ const INTERDITS: ReadonlyArray<[string, RegExp]> = [
   ["si vous nous quittez", /si vous nous quittez|if you leave us/i],
   ["continue de fonctionner sans nous", /continue de fonctionner|keeps running/i],
   ["même équipe", /même équipe|une seule équipe|same team|one single team/i],
-  ["délais chiffrés en semaines (FAQ)", /2 à 3 semaines|6 à 12 semaines|2 to 3 weeks|6 to 12 weeks/i],
+  [
+    "délais chiffrés en semaines (FAQ)",
+    /2 à 3 semaines|6 à 12 semaines|2 to 3 weeks|6 to 12 weeks/i,
+  ],
 ];
 
 describe("Sites web : modèle économique et fonctionnement interne", () => {
