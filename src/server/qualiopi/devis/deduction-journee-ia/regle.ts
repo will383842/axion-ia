@@ -46,6 +46,10 @@ export interface JourneeCandidate {
   remboursee: boolean;
   /** Déjà acquise par un autre devis de projet. */
   dejaDeduite: { devisId: string; numero: string } | null;
+  /** Demande de remboursement reçue, sans décision : proposée, avec avertissement (plan § 3.5). */
+  garantieEnCours?: boolean;
+  /** Décision « avoir » (geste commercial) : question 2 à Williams ; par défaut proposée, avec avertissement. */
+  decisionAvoir?: boolean;
 }
 
 export type RaisonRefus =
