@@ -7,6 +7,8 @@
 import { describe, expect, it } from "vitest";
 import { motsInterdits, type ProfilTexte } from "@/lib/equipe/garde-independance";
 import { COPY_RESILIATION_EFFECTIVE } from "@/lib/email/templates/apporteur-resiliation-effective";
+import { titreCollaborateur } from "@/lib/equipe/depuis-membre";
+import { buildApporteurJobPostingJsonLd } from "@/lib/seo/job-posting-apporteur";
 import { MODELES } from "@/lib/equipe/modeles-categorie";
 import { TEXTES_PAGE } from "@/app/apporteur/dossier/[id]/[jeton]/ma-page/textes";
 
@@ -23,25 +25,37 @@ function aplatirTextesPage(): string[] {
   return sortie;
 }
 
+/** Toutes les chaînes d'un modèle de catégorie, quelle que soit la forme (sections, cartes, FAQ, actions…). */
+function textesModele(categorie: keyof typeof MODELES): string[] {
+  const sortie: string[] = [];
+  const visiter = (v: unknown): void => {
+    // Textes lus par le public seulement : ni liens, ni identifiants (aucune espace).
+    if (typeof v === "string") {
+      if (/\s/.test(v)) sortie.push(v);
+    } else if (Array.isArray(v)) v.forEach(visiter);
+    else if (v && typeof v === "object") Object.values(v).forEach(visiter);
+  };
+  visiter(MODELES[categorie]);
+  return sortie;
+}
+
 function textesModeleApporteur(): string[] {
-  const m = MODELES.apporteur;
-  const t: Array<string | undefined> = [];
-  for (const s of m.sections) {
-    t.push(s.titre, s.surTitre, s.question, s.reponse, ...s.paragraphes, s.lien?.libelle);
-  }
-  for (const c of m.vousEtes) t.push(c.titre, c.cout, c.action, c.gain);
-  t.push(m.presence.question, m.presence.reponse);
-  if (m.pourQui) {
-    t.push(m.pourQui.question, m.pourQui.phrase, ...m.pourQui.secteurs.map((s) => s.libelle));
-  }
-  for (const a of m.actions) t.push(a.libelle);
-  for (const f of m.faq) t.push(f.question, f.answer);
-  return t.filter((x): x is string => typeof x === "string");
+  return textesModele("apporteur");
 }
 
 export const TEXTES_SOUS_GARDE: Source[] = [
   { nom: "TEXTES_PAGE (Ma page)", profil: "prive", textes: aplatirTextesPage },
   { nom: "MODELES.apporteur", profil: "public", textes: textesModeleApporteur },
+  // V4 : tous les modèles de catégorie, pas seulement l'apporteur.
+  ...(Object.keys(MODELES) as Array<keyof typeof MODELES>)
+    .filter((c) => c !== "apporteur")
+    .map((c): Source => ({ nom: `MODELES.${c}`, profil: "public", textes: () => textesModele(c) })),
+  // V3 : titre et description de fiche (suffixe « · Axion-IA.com »).
+  {
+    nom: "titre d'une fiche collaborateur",
+    profil: "public",
+    textes: () => [titreCollaborateur("Camille", "Conseillère en transformation IA")],
+  },
   // F3 : phrase « page retirée » de l'e-mail de fin de contrat (#9).
   {
     nom: "e-mail fin de contrat : page retirée",
@@ -61,4 +75,19 @@ describe("textes des collaborateurs : indépendance", () => {
       expect(fautes).toEqual([]);
     });
   }
+});
+
+describe("vocabulaire public : « Axion-IA.com » et « indépendant »", () => {
+  it("la garde refuse « Axion-IA » seul et « indépendant » hors page de recrutement", () => {
+    expect(motsInterdits("Contacter Axion-IA", "public")).not.toEqual([]);
+    expect(motsInterdits("Contacter Axion-IA.com", "public")).toEqual([]);
+    expect(motsInterdits("Une conseillère indépendante", "public")).not.toEqual([]);
+  });
+
+  it("les textes JSON-LD de la page de recrutement n'emploient pas « Axion-IA » seul", () => {
+    // Le nœud `hiringOrganization` est l'entité de marque partagée : hors périmètre ici.
+    const { hiringOrganization: _org, ...offre } = buildApporteurJobPostingJsonLd("fr") ?? {};
+    const json = JSON.stringify(offre);
+    expect(/Axion-IA(?!\.com)/i.test(json)).toBe(false);
+  });
 });

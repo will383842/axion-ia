@@ -143,7 +143,10 @@ describe("sections propres — collaborateur", () => {
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toEqual(
-      expect.arrayContaining(["Réserver un Diagnostic IA avec Axion-IA", "Devenir collaborateur"]),
+      expect.arrayContaining([
+        "Réserver un Diagnostic IA avec Axion-IA.com",
+        "Devenir collaborateur",
+      ]),
     );
     expect(r.boutons.some((b) => /avec Camille/.test(b.texte))).toBe(false);
     expect(r.container.querySelector('a[href="/devenir-commercial-ia"]')).not.toBeNull();
@@ -171,7 +174,7 @@ describe("sections propres — collaborateur", () => {
   });
   it("FAQ modèle : visible en HTML ET dans le JSON-LD", () => {
     const r = rendre(membre("apporteur"));
-    expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA ?");
+    expect(r.container.textContent).toContain("Quel est le lien entre Camille et Axion-IA.com ?");
     expect(jsonFaq(r.graphe)).toContain("de collaborateurs d'Axion-IA.com");
   });
 });
@@ -181,8 +184,8 @@ describe("sections propres — partenaire", () => {
     const r = rendre(membre("autres"));
     expect(r.h2).toEqual(
       expect.arrayContaining([
-        "Que propose Camille avec Axion-IA ?",
-        "Comment travailler avec Camille et l'équipe d'Axion-IA ?",
+        "Que propose Camille avec Axion-IA.com ?",
+        "Comment travailler avec Camille et l'équipe d'Axion-IA.com ?",
       ]),
     );
     expect(r.boutons.map((b) => b.texte)).toContain("Contact");
