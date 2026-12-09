@@ -871,7 +871,8 @@ export async function retirerConsentementCollaborateur(
 
 /**
  * EFFACEMENT RÉEL, sur demande de la personne (RGPD) : exception décidée par le propriétaire à la
- * règle de non-suppression, pour les fiches collaborateurs seulement. Administrateur seulement,
+ * règle de non-suppression, pour les fiches collaborateurs seulement. Rôle `super_admin` seulement
+ * (audit ZA S2 : « jamais de purge sans Will » ; publier et dépublier restent ouverts à `admin`),
  * confirmation explicite (« EFFACER ») revérifiée ici.
  */
 export async function effacerCollaborateurDefinitivement(
@@ -881,6 +882,9 @@ export async function effacerCollaborateurDefinitivement(
 ): Promise<ResultatAction<{ photosNonSupprimees: number }>> {
   const admin = await adminOuRefus();
   if (!admin) return { ok: false, erreur: ERREUR_ACCES };
+  if (admin.role !== "super_admin") {
+    return { ok: false, erreur: "L'effacement définitif est réservé au super-administrateur." };
+  }
   const idOk = idSchema.safeParse(id);
   if (!idOk.success) return { ok: false, erreur: "Identifiant invalide." };
   if (typeof confirmation !== "string") return { ok: false, erreur: "Confirmation manquante." };

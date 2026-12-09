@@ -6,7 +6,10 @@ import type { Metadata } from "next";
 import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
-import { lireVuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-lecture";
+import {
+  lireVuePageEquipe,
+  lireVuePageEquipeV2,
+} from "@/features/apporteurs-reseau/page-equipe-lecture";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 
 import { Coquille, EcranInvalide } from "../../Coquille";
@@ -41,13 +44,15 @@ export default async function RetirerMaPage({ params }: PageProps) {
     );
   }
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
-  const vue = (await maPageV2Active()) ? await lireVuePageEquipeV2(dossier) : null;
+  // Interrupteur éteint (retour arrière) : la vue v1 sert, le retrait reste possible.
+  const vue = (await maPageV2Active())
+    ? await lireVuePageEquipeV2(dossier)
+    : await lireVuePageEquipe(dossier);
   const retirable =
-    vue !== null &&
-    (vue.etat === "en_ligne" ||
-      vue.etat === "apercu_pret" ||
-      vue.etat === "apercu_repli" ||
-      vue.etat === "en_relecture");
+    vue.etat === "en_ligne" ||
+    vue.etat === "apercu_pret" ||
+    vue.etat === "apercu_repli" ||
+    vue.etat === "en_relecture";
   if (!retirable) {
     return (
       <Coquille>

@@ -97,6 +97,16 @@ const fiche = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
+// D2 : image de partage + six adresses de la photo (jeton « a »×32, accord neutre).
+const MEDIAS = [
+  "/api/og/equipe/manon-lyon",
+  ...[1024, 640, 256].flatMap((l) =>
+    ["avif", "webp"].map(
+      (f) => `/equipe/photo/manon-lyon-collaborateur-axion-ia-aaaaaaaa-${l}.${f}`,
+    ),
+  ),
+];
+
 const entree = (over: Record<string, unknown> = {}) => ({
   jeton: JETON,
   portee: "total",
@@ -112,6 +122,12 @@ beforeEach(() => {
   m.signaler.mockResolvedValue(false);
   m.dejaSignalee.mockResolvedValue(false);
   m.vider.mockResolvedValue(undefined);
+  m.revalider.mockResolvedValue({
+    cheminsRevalides: [],
+    urlsPurgees: [],
+    edgeConfigure: false,
+    urlsEcartees: 0,
+  });
   m.rate.mockResolvedValue({ allowed: true });
   m.turnstile.mockResolvedValue(true);
   m.tm.findUnique.mockResolvedValue(fiche());
@@ -191,6 +207,7 @@ describe("retrait TOTAL par lien", () => {
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
     ]);
     expect(m.notify).toHaveBeenCalledTimes(1);
     // Preuve d'opposition : la clé est l'EMPREINTE d'e-mail, jamais l'adresse en clair.
@@ -216,6 +233,71 @@ describe("retrait TOTAL par lien", () => {
   });
 });
 
+describe("audit ZA : S3, D1, D2, D3", () => {
+  it("S3 : sans IP lisible, aucune limite par IP (seule celle du jeton s'applique)", async () => {
+    const r = await retirerParLien(entree({ ip: "" }));
+    expect(r.ok).toBe(true);
+    const cles = m.rate.mock.calls.map((c) => String(c[0]));
+    expect(cles.some((c) => c.includes(":ip:"))).toBe(false);
+    expect(cles.some((c) => c.includes(":jeton:"))).toBe(true);
+  });
+
+  it("S3 : avec une IP lisible, la limite par IP s'applique", async () => {
+    await retirerParLien(entree());
+    expect(m.rate.mock.calls.some((c) => String(c[0]).includes("equipe-retrait:ip:"))).toBe(true);
+  });
+
+  it("D1 : invalidation en échec au retrait par lien → trace « revalidation_a_refaire »", async () => {
+    m.revalider.mockRejectedValue(new Error("boom"));
+    const r = await retirerParLien(entree());
+    expect(r.ok).toBe(true);
+    expect(m.ev.create).toHaveBeenCalledWith({
+      data: { memberId: ID, action: "revalidation_a_refaire", actor: "systeme", details: {} },
+    });
+  });
+
+  it("D1 : edge configurée mais rien purgé → trace, retrait console aussi", async () => {
+    m.revalider.mockResolvedValue({
+      cheminsRevalides: ["/x"],
+      urlsPurgees: [],
+      edgeConfigure: true,
+      urlsEcartees: 0,
+    });
+    const r = await retirerUnConsentement({ memberId: ID, consentement: "total", acteur: "adm" });
+    expect(r.ok).toBe(true);
+    const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).toContain("revalidation_a_refaire");
+  });
+
+  it("D1 : invalidation réussie → aucune trace de rattrapage", async () => {
+    await retirerParLien(entree());
+    const actions = m.ev.create.mock.calls.map((c) => c[0].data.action);
+    expect(actions).not.toContain("revalidation_a_refaire");
+  });
+
+  it("D2 : le retrait LinkedIn seul ne purge pas les médias", async () => {
+    await retirerParLien(entree({ portee: "linkedin" }));
+    const extras = m.revalider.mock.calls[0]![1] as string[];
+    expect(extras.some((c) => c.startsWith("/api/og/") || c.startsWith("/equipe/photo/"))).toBe(
+      false,
+    );
+  });
+
+  it("D3 : à l'effacement, le hub du type est lu AVANT la suppression de la fiche", async () => {
+    const ordre: string[] = [];
+    m.tm.findFirst.mockImplementation(async (a: { where?: { OR?: unknown } }) => {
+      if (a?.where?.OR) ordre.push("lecture-hub");
+      return null;
+    });
+    m.tm.delete.mockImplementation(async () => {
+      ordre.push("delete");
+      return {};
+    });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(ordre).toEqual(["lecture-hub", "delete"]);
+  });
+});
+
 describe("retrait PARTIEL par lien", () => {
   it("photo seule : passe par le retrait de photo (avatar), la fiche reste publiée", async () => {
     expect(await retirerParLien(entree({ portee: "photo" }))).toEqual({
@@ -227,6 +309,7 @@ describe("retrait PARTIEL par lien", () => {
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
     ]);
   });
 
@@ -294,6 +377,7 @@ describe("effacement RÉEL", () => {
     expect(m.revalider).toHaveBeenCalledWith("manon-lyon", [
       "/fr/implantations/auvergne-rhone-alpes",
       "/fr/implantations/auvergne-rhone-alpes/lyon",
+      ...MEDIAS,
     ]);
   });
 
