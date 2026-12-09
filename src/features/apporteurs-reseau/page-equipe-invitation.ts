@@ -40,10 +40,16 @@ export function jobIdInvitationPage(e: {
   variante: "invitation" | "accord_v2";
   rappel: 0 | 1 | 2;
   maintenant: Date;
+  /**
+   * Chemin AUTOMATIQUE (contresignature, filet quotidien) : seul à porter la clé sans date.
+   * Console et envoi groupé gardent la clé datée : un renvoi le lendemain reste possible
+   * (BullMQ garde 7 jours un job terminé, une clé fixe ferait ignorer le renvoi en silence).
+   */
+  automatique?: boolean;
 }): string {
-  // Rang 0 : clé SANS date. L'enfilage à la contresignature et le filet quotidien produisent la
+  // Rang 0 automatique : clé SANS date. L'enfilage à la contresignature et le filet quotidien produisent la
   // même clé, donc le second est rejeté (une seule invitation par personne, même passée minuit).
-  if (e.variante === "invitation" && e.rappel === 0) {
+  if (e.automatique === true && e.variante === "invitation" && e.rappel === 0) {
     return `apporteur-page-invitation-${e.apporteurId}-r0-contresignature`;
   }
   const jour = jourParisCompact(e.maintenant);
@@ -59,6 +65,8 @@ export async function envoyerInvitationPage(e: {
   maintenant: Date;
   /** Différé (ms) avant l'envoi (étalement des envois automatiques). */
   delaiMs?: number;
+  /** Chemin automatique (contresignature, filet) : clé de rang 0 sans date. Absent = console ou groupe. */
+  automatique?: boolean;
 }): Promise<{ resultat: ResultatEnvoi; jobId: string } | MotifSansInvitation> {
   const eligible =
     e.variante === "accord_v2"
@@ -177,6 +185,7 @@ export async function passerInvitationsAutomatiques(
         rappel: 0,
         maintenant,
         delaiMs: i * ECART_ENVOIS_MS,
+        automatique: true,
       });
       if (typeof r === "string") {
         bilan.ecartees[r] = (bilan.ecartees[r] ?? 0) + 1;
@@ -249,6 +258,7 @@ export async function programmerInvitationPageApresContresignature(
     rappel: 0,
     maintenant,
     delaiMs: DELAI_INVITATION_APRES_CONTRESIGNATURE_MS,
+    automatique: true,
   });
   if (typeof r === "string") return { statut: "ignoree", raison: r };
   const partiraA = new Date(maintenant.getTime() + DELAI_INVITATION_APRES_CONTRESIGNATURE_MS);
@@ -258,7 +268,9 @@ export async function programmerInvitationPageApresContresignature(
     source: "auto",
     jobId: r.jobId,
     resultat: r.resultat,
-    // Les rappels J+5 / J+12 se comptent depuis l'ENVOI, pas depuis la contresignature.
+    // Sémantique mixte de `enfileeAt` (rang 0) : ici = DATE DE DÉPART PRÉVUE (contresignature + 15 min),
+    // pas l'instant de l'enfilage ; console, groupe et filet y mettent `maintenant`. Les rappels
+    // J+5 / J+12 se comptent depuis cette colonne, donc depuis l'ENVOI, pas depuis la contresignature.
     enfileeAt: partiraA,
     parId: "systeme",
   });

@@ -32,6 +32,7 @@ import {
   type GabaritFormateurIndependant,
 } from "@/lib/email/templates/formateur-independant-textes";
 import { decryptPii } from "@/lib/pii-crypto";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { CLE_CODE_SIGNATURE } from "@/server/email/code-en-file";
 import { CLE_DEPART_RELANCE, reponsesFormateurs } from "@/server/relances/reponses-formateurs";
 import {
@@ -87,7 +88,18 @@ const relireInvitationPageRang0: LecteurAuDepart = async (job) => {
   if (!estRang0) return null;
   if (job.entityType !== "ApporteurReseau" || !job.entityId) return null;
   const e = await eligibiliteInvitationPage(job.entityId);
-  return e.ok ? null : `invitation à créer sa page : plus d'actualité (${e.motif})`;
+  if (!e.ok) return `invitation à créer sa page : plus d'actualité (${e.motif})`;
+  // Interrupteur `equipe.invitation_auto` : relu au départ pour les seules invitations AUTOMATIQUES
+  // (ligne de rang 0 `source = "auto"`). Éteint pendant les 15 minutes : rien ne part. Console et groupe
+  // restent gardés par `equipe.ma_page_v2` à l'enfilage, non touchés ici. Base muette : l'erreur remonte.
+  const ligne = await prisma.teamPageInvitation.findFirst({
+    where: { apporteurId: job.entityId, rang: 0 },
+    select: { source: true },
+  });
+  if (ligne?.source === "auto" && !(await interrupteurEquipeActif(CLES_EQUIPE.invitationAuto))) {
+    return "invitation à créer sa page : invitation automatique éteinte (equipe.invitation_auto)";
+  }
+  return null;
 };
 
 /**

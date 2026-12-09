@@ -5,7 +5,12 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ elig: vi.fn() }));
+const m = vi.hoisted(() => ({ elig: vi.fn(), ligne: vi.fn(), allume: vi.fn() }));
+vi.mock("@/lib/prisma", () => ({ prisma: { teamPageInvitation: { findFirst: m.ligne } } }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { invitationAuto: "equipe.invitation_auto" },
+  interrupteurEquipeActif: m.allume,
+}));
 vi.mock("@/features/apporteurs-reseau/page-equipe-eligibilite", () => ({
   eligibiliteInvitationPage: m.elig,
 }));
@@ -23,6 +28,10 @@ const job = (payload: unknown) => ({
 beforeEach(() => {
   m.elig.mockReset();
   m.elig.mockResolvedValue({ ok: true });
+  m.ligne.mockReset();
+  m.ligne.mockResolvedValue({ source: "auto" });
+  m.allume.mockReset();
+  m.allume.mockResolvedValue(true);
 });
 
 describe("relecture au départ — invitation à créer sa page (rang 0)", () => {
@@ -64,5 +73,27 @@ describe("relecture au départ — invitation à créer sa page (rang 0)", () =>
   it("base muette : l'erreur remonte (le job réessaie, jamais d'envoi sans relecture)", async () => {
     m.elig.mockRejectedValue(new Error("base indisponible"));
     await expect(lecteur(job({ variante: "invitation", rappel: 0 }))).rejects.toThrow();
+  });
+
+  it("🔴 invitation automatique + interrupteur equipe.invitation_auto éteint pendant les 15 min : retenue", async () => {
+    m.allume.mockResolvedValue(false);
+    const r = await lecteur(job({ variante: "invitation", rappel: 0 }));
+    expect(r).toContain("equipe.invitation_auto");
+    expect(m.allume).toHaveBeenCalledWith("equipe.invitation_auto");
+  });
+
+  it.each(["console", "groupe"])(
+    "invitation %s : interrupteur automatique éteint sans effet, l'envoi part",
+    async (source) => {
+      m.ligne.mockResolvedValue({ source });
+      m.allume.mockResolvedValue(false);
+      expect(await lecteur(job({ variante: "invitation", rappel: 0 }))).toBeNull();
+    },
+  );
+
+  it("sans ligne de rang 0 : interrupteur non appliqué, l'envoi part", async () => {
+    m.ligne.mockResolvedValue(null);
+    m.allume.mockResolvedValue(false);
+    expect(await lecteur(job({ variante: "invitation", rappel: 0 }))).toBeNull();
   });
 });

@@ -187,6 +187,7 @@ describe("envoyerInvitationPage : envoi par la file", () => {
       variante: "invitation",
       rappel: 0,
       maintenant: MAINTENANT,
+      automatique: true,
     });
     expect(r).toEqual({
       resultat: "envoye",
@@ -209,21 +210,43 @@ describe("envoyerInvitationPage : envoi par la file", () => {
       variante: "invitation",
       rappel: 0,
       maintenant: MAINTENANT,
+      automatique: true,
     });
     const b = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
       rappel: 0,
       maintenant: new Date("2026-12-07T18:00:00Z"),
+      automatique: true,
     });
     const c = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
       rappel: 0,
       maintenant: new Date("2026-12-08T09:00:00Z"),
+      automatique: true,
     });
     expect((a as { jobId: string }).jobId).toBe((b as { jobId: string }).jobId);
     expect((c as { jobId: string }).jobId).toBe((a as { jobId: string }).jobId);
+  });
+    it("🔴 console et groupe (sans `automatique`) : clé DATÉE, un renvoi le lendemain n'est pas ignoré", async () => {
+    const a = await envoyerInvitationPage({
+      apporteurId: ID,
+      variante: "invitation",
+      rappel: 0,
+      maintenant: MAINTENANT,
+    });
+    const b = await envoyerInvitationPage({
+      apporteurId: ID,
+      variante: "invitation",
+      rappel: 0,
+      maintenant: new Date("2026-12-08T09:00:00Z"),
+    });
+    const ja = (a as { jobId: string }).jobId;
+    const jb = (b as { jobId: string }).jobId;
+    expect(ja).not.toContain("r0-contresignature");
+    expect(ja).toMatch(/-r0-\d{8}$/);
+    expect(jb).not.toBe(ja);
   });
   it("rappel 1 : minuit passé à Paris, la date de la clé est celle de Paris, pas celle d'UTC", async () => {
     const r = await envoyerInvitationPage({
