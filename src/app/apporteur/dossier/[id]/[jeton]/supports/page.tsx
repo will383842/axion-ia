@@ -25,7 +25,7 @@ import { SUPPORTS_BIENTOT, SUPPORTS_RESERVE } from "../_vues/textes-supports";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes supports — Axion-IA" },
+  title: { absolute: "Mes supports — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

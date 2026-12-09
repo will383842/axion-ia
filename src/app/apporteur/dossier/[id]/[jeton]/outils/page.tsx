@@ -32,7 +32,7 @@ import { OutilsCommunication } from "./OutilsCommunication";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Mes outils de communication — Axion-IA" },
+  title: { absolute: "Mes outils de communication — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

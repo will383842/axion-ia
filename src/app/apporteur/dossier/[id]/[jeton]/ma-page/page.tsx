@@ -36,7 +36,7 @@ import { TEXTES_PAGE as T } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Ma page sur le site — Axion-IA" },
+  title: { absolute: "Ma page sur le site — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
