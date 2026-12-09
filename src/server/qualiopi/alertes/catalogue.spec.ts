@@ -275,6 +275,7 @@ const CODES_ATTENDUS: string[] = [
   "apporteur_email_argent_non_parti",
   "apporteur_email_argent_renvoi_abandonne",
   "apporteur_changement_iban_confirme",
+  "apporteur_contrat_demande",
   "apporteur_changement_iban_oppose",
   "email_envois_retardes_limite",
   "positionnement_hors_delai",

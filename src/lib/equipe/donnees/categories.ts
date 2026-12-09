@@ -57,7 +57,25 @@ export const TEAM_SLUGS_RESERVES: readonly string[] = [
   "carte",
 ];
 
+/**
+ * F2 : adresses des hubs par type posées par l'amorçage de `team_member_types` (L1). Une fiche ne peut
+ * jamais les prendre ; les adresses des types créés ensuite en console sont refusées en base
+ * (`slugEstUnHub`, à la création d'une fiche).
+ */
+export const HUB_SLUGS_AMORCES: readonly string[] = [
+  "direction",
+  "mise-en-relation",
+  "developpement",
+  "specialistes-ia",
+  "partenaires",
+  "autres",
+];
+
 export function estSlugReserve(slug: string): boolean {
   const s = slug.trim().toLowerCase();
-  return TEAM_SLUGS_RESERVES.includes(s) || (TEAM_CATEGORY_SLUGS as readonly string[]).includes(s);
+  return (
+    TEAM_SLUGS_RESERVES.includes(s) ||
+    (TEAM_CATEGORY_SLUGS as readonly string[]).includes(s) ||
+    HUB_SLUGS_AMORCES.includes(s)
+  );
 }

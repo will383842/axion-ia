@@ -186,6 +186,22 @@ describe("premierSlugLibre", () => {
   });
 });
 
+describe("premierSlugLibre : F2, adresse d'un hub par type", () => {
+  it("saute l'adresse d'un type créé en console (marie-lyon est un hub → marie-lyon-2)", async () => {
+    const tx = {
+      teamMember: { findFirst: vi.fn(async () => null) },
+      authorProfile: { findUnique: vi.fn(async () => null) },
+      teamMemberRedirection: { findUnique: vi.fn().mockResolvedValue(null) },
+      teamMemberType: {
+        findFirst: vi.fn(async ({ where }: { where: { hubSlug: string } }) =>
+          where.hubSlug === "marie-lyon" ? { slug: "comptable" } : null,
+        ),
+      },
+    };
+    expect(await premierSlugLibre(tx as never, "marie-lyon")).toBe("marie-lyon-2");
+  });
+});
+
 describe("soumettreQuestionnaire", () => {
   it("envoi appliqué : l'alerte « page à relire » part une fois, avec le prénom seul", async () => {
     const r = await soumettreQuestionnaire(entree());

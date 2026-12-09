@@ -23,6 +23,7 @@ import { revalidatePath } from "next/cache";
 import { alerterPageEquipeAttendRelecture } from "@/features/apporteurs-reseau/alerte-telegram";
 import { prisma } from "@/lib/prisma";
 import { estSlugRedirige } from "@/lib/equipe/redirections";
+import { slugEstUnHub } from "@/server/equipe/types/slugs-hubs";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { hashIp, hashUserAgent } from "@/lib/security/ip-hash";
@@ -190,6 +191,8 @@ async function slugLibre(tx: Tx, slug: string): Promise<boolean> {
   });
   if (pris) return false;
   if (await estSlugRedirige(tx, slug)) return false;
+  // F2 : jamais l'adresse d'un hub par type.
+  if (await slugEstUnHub(tx, slug)) return false;
   return (await tx.authorProfile.findUnique({ where: { slug }, select: { id: true } })) === null;
 }
 

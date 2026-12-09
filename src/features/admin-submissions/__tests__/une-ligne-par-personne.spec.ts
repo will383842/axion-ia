@@ -102,6 +102,48 @@ describe("le périmètre apporteurs regroupe par personne", () => {
     expect(r.items[0]?.id).toBe("c");
   });
 
+  it("la demande de contrat de la personne se lit sur TOUTES ses lignes (la plus récente l'emporte)", async () => {
+    findMany.mockResolvedValue([
+      // La ligne montrée (la plus récente) n'a pas reçu l'e-mail : la demande vit sur une autre.
+      ligne({ id: "c", hash: "h1", quand: "2026-09-18T10:00:00Z", details: {} }),
+      ligne({
+        id: "b",
+        hash: "h1",
+        quand: "2026-09-12T10:00:00Z",
+        details: { contratDemande: { le: "2026-09-13T08:00:00.000Z" } },
+      }),
+      ligne({
+        id: "a",
+        hash: "h1",
+        quand: "2026-09-01T10:00:00Z",
+        details: { contratDemande: { le: "2026-09-14T08:00:00.000Z" } },
+      }),
+      ligne({ id: "z", hash: "h2", quand: "2026-09-10T10:00:00Z", details: {} }),
+    ]);
+    const r = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs" }),
+    );
+    const parId = new Map(r.map((p) => [p.id, p]));
+    expect(parId.get("c")?.contratDemandeLe).toBe("2026-09-14T08:00:00.000Z");
+    // Une autre personne n'hérite de rien ; une valeur illisible ne compte pas.
+    expect(parId.get("z")?.contratDemandeLe).toBeNull();
+  });
+
+  it("une demande illisible (pas une date) est ignorée", async () => {
+    findMany.mockResolvedValue([
+      ligne({
+        id: "q",
+        hash: "h3",
+        quand: "2026-09-10T10:00:00Z",
+        details: { contratDemande: { le: "pas une date" } },
+      }),
+    ]);
+    const r = await listerPersonnesApporteurs(
+      listSubmissionsSchema.parse({ perimetre: "apporteurs" }),
+    );
+    expect(r[0]?.contratDemandeLe).toBeNull();
+  });
+
   it("🔴 cinq lignes SANS empreinte restent CINQ personnes", async () => {
     findMany.mockResolvedValue(
       ["a", "b", "c", "d", "e"].map((id, i) =>

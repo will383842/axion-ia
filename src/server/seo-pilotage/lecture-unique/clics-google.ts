@@ -167,3 +167,28 @@ export async function lireJoursCouvertsGoogle(
   const jours = await db.gscPageJour.groupBy({ by: ["date"], where: ou(filtre) });
   return jours.length;
 }
+
+export interface ClicsDuJour {
+  /** Jour (AAAA-MM-JJ, UTC). */
+  readonly jour: string;
+  readonly clics: number;
+  readonly impressions: number;
+}
+
+/** Clics et affichages de tout le site, jour par jour (courbe). Un jour sans ligne n'est pas rendu. */
+export async function lireClicsGoogleParJour(
+  db: LecteurClicsGoogle,
+  filtre: Pick<FiltreClics, "debut" | "fin" | "typeRecherche">,
+): Promise<ClicsDuJour[]> {
+  const lignes = await db.gscPageJour.groupBy({
+    by: ["date"],
+    where: ou(filtre),
+    _sum: { clics: true, impressions: true },
+    orderBy: { date: "asc" },
+  });
+  return lignes.map((l) => ({
+    jour: l.date.toISOString().slice(0, 10),
+    clics: l._sum.clics ?? 0,
+    impressions: l._sum.impressions ?? 0,
+  }));
+}

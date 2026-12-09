@@ -116,7 +116,11 @@ export function SuggestedContent({
       >
         <Container>
           {variant === "articles" ? (
-            <ul className="xs:grid-cols-2 grid grid-cols-1 gap-5 md:grid-cols-3">
+            <ul
+              // Bloc tournant (change à chaque publication) : exclu de l'empreinte du texte principal (V2-6).
+              data-seo-volatil="true"
+              className="xs:grid-cols-2 grid grid-cols-1 gap-5 md:grid-cols-3"
+            >
               {items.map((item) => (
                 <li key={item.href}>
                   <ArticleCard

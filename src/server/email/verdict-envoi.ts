@@ -96,6 +96,9 @@ export const GABARITS_SOLLICITATION_SOUMIS_A_OPPOSITION: ReadonlySet<string> = n
   // 2026-09-27 — les rappels J+3 / J+7 de l'invitation : une personne opposée
   // ne les reçoit pas, et l'opposition est relue au départ par le worker.
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5 : une personne opposée ne les
+  // reçoit pas (l'opposition est relue à l'enfilage et au départ du worker).
+  "apporteur-apres-echange",
   // Invitation et rappels de la page : sollicitation facultative, l'opposition les retient à l'enfilage et au départ.
   "apporteur-page-invitation",
   // 2026-09-28 — « on t'a attendu, on reprend un créneau ? » : une nouvelle

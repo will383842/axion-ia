@@ -48,7 +48,8 @@ describe("texteProprePourComparaison", () => {
       terrain_phrase: "TERRAIN",
       langues: "anglais",
     });
-    expect(t).toBe("ETAPE\nSECTEUR\nCHEMIN\nTERRAIN");
+    // « Venue à l'IA » est un paragraphe de « Qui est X » : il vient avant le parcours (maquette v4).
+    expect(t).toBe("CHEMIN\nETAPE\nSECTEUR\nTERRAIN");
   });
 });
 

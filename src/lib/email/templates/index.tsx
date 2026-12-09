@@ -165,6 +165,10 @@ import {
   ApporteurInvitationRelanceEmail,
 } from "./apporteur-invitation-relance";
 import {
+  apporteurApresEchangeSubject,
+  ApporteurApresEchangeEmail,
+} from "./apporteur-apres-echange";
+import {
   apporteurIssueAbsentSubject,
   ApporteurIssueAbsentEmail,
   apporteurIssueRetenuSubject,
@@ -682,6 +686,11 @@ const TEMPLATES: TemplateMap = {
   "apporteur-invitation-relance": {
     subject: apporteurInvitationRelanceSubject,
     component: ApporteurInvitationRelanceEmail,
+  },
+  // « Après notre échange » : pièces jointes + bouton « recevoir mon contrat », puis rappels J+3 / J+5 (2026-12-08)
+  "apporteur-apres-echange": {
+    subject: apporteurApresEchangeSubject,
+    component: ApporteurApresEchangeEmail,
   },
   // L'issue de l'échange de 15 minutes, après aperçu confirmé (2026-09-28)
   "apporteur-issue-absent": {

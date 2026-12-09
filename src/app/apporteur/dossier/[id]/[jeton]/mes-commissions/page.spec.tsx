@@ -16,6 +16,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
 vi.mock("@/features/apporteurs-reseau/espace-commissions", () => ({

@@ -56,6 +56,9 @@ const SEGMENT_PAR_CIBLE: Readonly<Record<string, string>> = {
   // la page du rendez-vous, qui ouvre le compte rendu (lecture, validation,
   // retrait de l'accord).
   Rencontre: "rendez-vous/rencontres",
+  // Chantier « e-mail après l'échange » : le clic du candidat mène à sa fiche, où se trouve le
+  // geste « Envoyer le contrat ».
+  CandidatApporteur: "contacts/commercial",
 };
 
 /** Les types que ce module sait atteindre. Exporté pour la garde. */
