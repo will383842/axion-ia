@@ -29,17 +29,22 @@ describe("le PDF des fiches reste hors des pages", () => {
     });
     expect(fautifs.map(court)).toEqual([]);
   });
-  it("seule la route PDF des fiches importe fiche-prospect-pdf", () => {
+  it("seuls la route PDF des fiches et les générateurs PDF serveur importent fiche-prospect-pdf", () => {
     const importeurs = fichiers(SRC).filter((f) =>
       /from\s+["'][^"']*fiche-prospect-pdf["']/.test(readFileSync(f, "utf8")),
     );
     expect(importeurs.map(court)).toEqual([
       "src/app/apporteur/dossier/[id]/[jeton]/supports/fiche/[cle]/pdf/route.ts",
+      // S11 (aide-mémoire) réutilise les briques du gabarit ; la fiche Loi IA neutre est générée hors page.
+      "src/features/apporteurs-reseau/supports/aide-memoire-pdf.tsx",
+      "src/features/apporteurs-reseau/supports/fiche-loi-ia-neutre-pdf.tsx",
     ]);
   });
   it("le catalogue, les textes et le modèle n'importent aucun rendu PDF", () => {
     const dossier = join(SRC, "features/apporteurs-reseau/supports");
-    const purs = fichiers(dossier).filter((f) => !/fiche-prospect-pdf\.tsx$/.test(f));
+    const purs = fichiers(dossier).filter(
+      (f) => !/(?:fiche-prospect|aide-memoire|fiche-loi-ia-neutre)-pdf\.tsx$/.test(f),
+    );
     const fautifs = purs.filter((f) => /@react-pdf\/renderer|qrcode/.test(readFileSync(f, "utf8")));
     expect(fautifs.map(court)).toEqual([]);
   });

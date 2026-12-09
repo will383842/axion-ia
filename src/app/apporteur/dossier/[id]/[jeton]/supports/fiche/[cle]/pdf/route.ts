@@ -2,7 +2,9 @@
 //
 // `/apporteur/dossier/<id>/<jeton>/supports/fiche/<clé>/pdf[?accord=f|m][&sortie=imprimeur|bureau][&dl=1]`.
 // Même garde que la carte de visite : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple
-// exclu ; plus l'interrupteur des fiches, la LISTE BLANCHE du catalogue et `valideeParWill`. Tout autre cas (clé
+// exclu ; plus l'interrupteur des fiches, la LISTE BLANCHE du catalogue et `valideeParWill`. Un document POUR
+// L'APPORTEUR SEUL (S17) n'existe qu'en sortie « bureau » : `?sortie=imprimeur` y est un 404, et il n'a ni
+// contact ni QR (aucun code de carte n'est créé pour lui). Tout autre cas (clé
 // inconnue, fiche non validée, table absente…) : 404 neutre, sans rien dire du cas. Jamais en cache partagé,
 // jamais indexée, nom de fichier neutre. Sous `apporteur/dossier/` : déjà hors du proxy.
 
@@ -18,12 +20,13 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   rendreFichePdf,
   reponseFichePdf,
   sortieDe,
 } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
-import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
+import { textesAideMemoire, textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { modeleFiche } from "@/features/apporteurs-reseau/supports/modele-fiche";
 
@@ -75,23 +78,42 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
+    // S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL : « bureau » uniquement (jamais de sortie imprimeur, quoi que
+    // demande `?sortie=`), ni code de carte, ni identité, ni QR : rien de la personne n'y entre.
+    if (fiche.cle === "aide-memoire") {
+      const octets = await rendreAideMemoirePdf(textesAideMemoire());
+      return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", "bureau");
+    }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
-    const code = await assurerCodeCarte(dossier.id);
-    if (!code) return introuvable();
-    const ctx = await lireContexteCarte(dossier.id);
-    // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
-    const accord = ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
-    const modele = modeleFiche(textes, identiteCarteDe(dossier), {
-      palette: clePalette(ctx.pageEnLigne, ctx.palette),
-      accord,
-      urlQr: urlCarte(code),
-      pageEnLigne: ctx.pageEnLigne,
-    });
-    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut).
+    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut) ; une sortie que
+    // la fiche ne propose pas (S17 : bureau seulement) est un 404.
     const sortie = sortieDe(q.get("sortie"));
+    if (!fiche.sorties.includes(sortie)) return introuvable();
+    let modele;
+    if (fiche.audience === "apporteur") {
+      // Ni contact ni QR sur ce document : rien n'est lu ni créé pour la carte.
+      modele = modeleFiche(textes, identiteCarteDe(dossier), {
+        palette: "neutre",
+        accord: "m",
+        urlQr: "",
+      });
+    } else {
+      const code = await assurerCodeCarte(dossier.id);
+      if (!code) return introuvable();
+      const ctx = await lireContexteCarte(dossier.id);
+      // « f » ou « m » de la fiche : choix verrouillé. Sinon, le choix de l'onglet (défaut « m »).
+      const accord =
+        ctx.accordPage === "n" ? (q.get("accord") === "f" ? "f" : "m") : ctx.accordPage;
+      modele = modeleFiche(textes, identiteCarteDe(dossier), {
+        palette: clePalette(ctx.pageEnLigne, ctx.palette),
+        accord,
+        urlQr: urlCarte(code),
+        pageEnLigne: ctx.pageEnLigne,
+      });
+    }
     const octets = await rendreFichePdf(modele, sortie);
-    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie);
+    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie, fiche.format);
   } catch (err) {
     // Neutre pour la personne (404), mais pas muet pour l'exploitation : le NOM de l'erreur et la clé de fiche
     // (catalogue public) seulement — ni jeton, ni identifiant de dossier ou de personne.
