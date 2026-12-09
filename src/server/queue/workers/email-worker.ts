@@ -117,7 +117,7 @@ async function ficheEffacee(submissionId: string): Promise<boolean | null> {
  *
  * Rend le motif de la retenue, ou `null` si l'envoi peut partir.
  */
-async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null> {
+async function motifDeRetenueAuDepart(data: EmailJobData, jobId?: string): Promise<string | null> {
   const verdict = await verdictAvantEnvoi(data.to, {
     template: data.template,
     marketing: data.marketing === true,
@@ -148,7 +148,7 @@ async function motifDeRetenueAuDepart(data: EmailJobData): Promise<string | null
   // CAMP-1 — chaque gabarit relu déclare son lecteur dans le registre
   // (`relecture-au-depart.ts`) ; celui des rappels apporteurs est inchangé.
   const lecteur = RELECTURES_AU_DEPART.get(data.template);
-  if (lecteur) return lecteur(data);
+  if (lecteur) return lecteur(jobId === undefined ? data : { ...data, jobId });
   return null;
 }
 
@@ -360,7 +360,7 @@ export function startEmailWorker(): Worker<EmailJobData, void, EmailJobName> {
           job.data.marketing === true
         ) {
           // Gabarit de repli : le contrôle relit le gabarit RÉELLEMENT rendu, pas le nom inconnu.
-          const motif = await motifDeRetenueAuDepart({ ...job.data, template });
+          const motif = await motifDeRetenueAuDepart({ ...job.data, template }, job.id);
           if (motif !== null) {
             const trace = `Retenu à l'envoi : ${motif}`;
             if (job.id) {
