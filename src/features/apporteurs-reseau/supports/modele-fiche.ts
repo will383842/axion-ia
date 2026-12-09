@@ -148,7 +148,8 @@ export function modeleFiche(
     email: emailAffiche(identite.email),
     mention: mentionApporteur(ctx.accord),
     libelleQr: "Scannez pour me joindre",
-    phraseQr: ctx.pageEnLigne === false ? PHRASE_QR_HORS_LIGNE : PHRASE_QR_EN_LIGNE,
+    phraseQr:
+      ctx.pageEnLigne === false ? PHRASE_QR_HORS_LIGNE : (textes.phraseQr ?? PHRASE_QR_EN_LIGNE),
     urlQr: ctx.urlQr,
     cle: ctx.palette,
     couleurs: couleursFiche(ctx.palette),

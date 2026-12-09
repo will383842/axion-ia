@@ -16,6 +16,8 @@ const h = vi.hoisted(() => ({
   sorties: [] as unknown[],
   permis: true,
   debits: [] as string[],
+  /** Simule la validation par Will des fiches encore éteintes (S04, S17). */
+  toutValide: false,
 }));
 vi.mock("@/lib/client-ip", () => ({ getClientIp: async () => "203.0.113.9" }));
 vi.mock("@/lib/security/ip-hash", () => ({ hashIp: () => "hash" }));
@@ -29,6 +31,18 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
   lireDossierParLien: vi.fn(async () => h.dossier),
 }));
+vi.mock("@/features/apporteurs-reseau/supports/catalogue", async () => {
+  const reel = await vi.importActual<
+    typeof import("@/features/apporteurs-reseau/supports/catalogue")
+  >("@/features/apporteurs-reseau/supports/catalogue");
+  return {
+    ...reel,
+    ficheServie: (cle: string) => {
+      const f = reel.CATALOGUE_FICHES.find((x) => x.cle === cle);
+      return f && (f.valideeParWill || h.toutValide) ? f : null;
+    },
+  };
+});
 vi.mock("@/features/apporteurs-reseau/supports/interrupteur", () => ({
   supportsFichesActifs: () => h.actif,
 }));
@@ -56,6 +70,8 @@ vi.mock("@/features/apporteurs-reseau/supports/fiche-prospect-pdf", async () => 
 import { ENREGISTREMENT } from "@/lib/content-disposition";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 
+import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
+
 import { GET } from "./route";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -82,6 +98,8 @@ beforeEach(() => {
   h.sorties.length = 0;
   h.debits.length = 0;
   h.permis = true;
+  h.toutValide = false;
+  vi.mocked(assurerCodeCarte).mockClear();
 });
 
 describe("les fiches de support en PDF", () => {
@@ -186,5 +204,70 @@ describe("les fiches de support en PDF", () => {
     h.contexte = { pageEnLigne: true, palette: "collaborateur", accordPage: "m" };
     await appel("services");
     expect((h.modeles[0] as { cle: string }).cle).toBe("collaborateur");
+  });
+});
+
+describe("S04 « loi-ia » et S17 « paiement » : enregistrées, servies seulement une fois validées", () => {
+  const mediabox = async (r: Response) => {
+    const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(
+      Buffer.from(await r.arrayBuffer()).toString("latin1"),
+    );
+    return [Number(m?.[1]), Number(m?.[2])];
+  };
+  it.each(["loi-ia", "paiement"])("%s : 404 tant que Will n'a pas validé le texte", async (cle) => {
+    const r = await appel(cle);
+    expect(r.status).toBe(404);
+    expect(h.debits).toEqual([]);
+  });
+  it("S04 validée : PDF client, A4 bureau ou 216 × 303 mm imprimeur, QR /c/<code>", async () => {
+    h.toutValide = true;
+    const b = await appel("loi-ia");
+    expect(b.status).toBe(200);
+    expect(b.headers.get("content-disposition")).toBe(
+      'inline; filename="fiche-loi-ia-axion-ia-com-A4-bureau.pdf"',
+    );
+    const [bw, bh] = await mediabox(b);
+    expect(bw).toBeCloseTo(595.28, 1);
+    expect(bh).toBeCloseTo(841.89, 1);
+    const i = await appel("loi-ia", "sortie=imprimeur");
+    expect(i.status).toBe(200);
+    const [w, hh] = await mediabox(i);
+    expect(w).toBeCloseTo((216 * 72) / 25.4, 1);
+    expect(hh).toBeCloseTo((303 * 72) / 25.4, 1);
+    expect(h.modeles.length).toBe(2);
+    expect((h.modeles[0] as { urlQr: string }).urlQr).toBe("https://axion-ia.com/c/abcdefghjk");
+  });
+  it("S17 validée : PDF A4 bureau, nom neutre, ni code de carte créé, ni QR", async () => {
+    h.toutValide = true;
+    const r = await appel("paiement", "dl=1");
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-disposition")).toBe(
+      `${ENREGISTREMENT}; filename="fiche-paiement-axion-ia-com-A4-bureau.pdf"`,
+    );
+    expect(r.headers.get("cache-control")).toBe("private, no-store");
+    expect(r.headers.get("x-robots-tag")).toContain("noindex");
+    const [rw, rh] = await mediabox(r);
+    expect(rw).toBeCloseTo(595.28, 1);
+    expect(rh).toBeCloseTo(841.89, 1);
+    expect(assurerCodeCarte).not.toHaveBeenCalled();
+    expect((h.modeles[0] as { urlQr: string }).urlQr).toBe("");
+    expect(h.sorties).toEqual(["bureau"]);
+  });
+  it("S17 : jamais chez l'imprimeur (?sortie=imprimeur : 404, rien n'est rendu)", async () => {
+    h.toutValide = true;
+    const r = await appel("paiement", "sortie=imprimeur");
+    expect(r.status).toBe(404);
+    expect(h.modeles).toEqual([]);
+  });
+  it("S17 : même garde que les autres fiches (dossier non signé, restreint, exemple, interrupteur éteint)", async () => {
+    h.toutValide = true;
+    h.dossier = { ...signe, statut: "en_attente" };
+    expect((await appel("paiement")).status).toBe(404);
+    h.dossier = { ...signe, restreint: true };
+    expect((await appel("paiement")).status).toBe(404);
+    h.dossier = { ...signe };
+    expect((await appel("paiement", "", ID_DOSSIER_EXEMPLE)).status).toBe(404);
+    h.actif = false;
+    expect((await appel("paiement")).status).toBe(404);
   });
 });

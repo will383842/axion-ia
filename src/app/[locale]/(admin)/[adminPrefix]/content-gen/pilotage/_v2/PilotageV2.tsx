@@ -46,6 +46,8 @@ import type { ProspectsEcran } from "@/server/seo-pilotage/ecran/prospects";
 import { IndexNowBloc } from "./IndexNowBloc";
 import { VerificationsMoteurs, type VerificationMoteur } from "./VerificationsMoteurs";
 import { VisitesIA } from "./VisitesIA";
+import { CalendrierGoogleBloc } from "./CalendrierGoogle";
+import type { CalendrierGoogle } from "@/server/seo-pilotage/lecture-unique/calendrier-google";
 import { RequeteProspect } from "./RequeteProspect";
 import type { EstimationRequeteProspect } from "@/server/seo-pilotage/lecture-unique/requete-prospect";
 import { Depenses, type DonneesDepenses } from "./Depenses";
@@ -512,6 +514,8 @@ interface Props {
   readonly verifications?: ReadonlyArray<VerificationMoteur> | undefined;
   /** Onglet « Prospects » : cadre d'audience. */
   readonly audience?: DonneesAudience | undefined;
+  /** Onglet « Google » : calendrier des mises à jour et baisses expliquées (`null` = illisible ou non chargé). */
+  readonly calendrier?: CalendrierGoogle | null | undefined;
   /** Onglet « Google » : estimation requête → prospect (`null` = illisible ou non chargée). */
   readonly requeteProspect?: EstimationRequeteProspect | null | undefined;
   /** Onglet « Prospects » : chiffres déjà lus (`null` = illisible ou rôle sans accès). */
@@ -589,6 +593,7 @@ export function PilotageV2({
   depensesLueLe,
   indexNowConfigure = false,
   iaBing = null,
+  calendrier = null,
   requeteProspect = null,
   opportunitesValeur,
   objectifs,
@@ -693,6 +698,9 @@ export function PilotageV2({
         <div className="space-y-8">
           <Section id="sec-resultats" titre="Résultats par type de page">
             <VueEnsemble modele={m} />
+          </Section>
+          <Section id="sec-calendrier" titre="Mises à jour de Google et baisses">
+            <CalendrierGoogleBloc donnees={calendrier} />
           </Section>
           <Section id="sec-pages" titre="Pages du site">
             <Pages lignes={m.pages} base={base} type={type} />
