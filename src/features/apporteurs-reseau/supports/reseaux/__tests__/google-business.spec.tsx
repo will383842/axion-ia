@@ -124,3 +124,38 @@ describe("Google Business : parcours et descriptif", () => {
     expect(tout).not.toMatch(/obligatoire|vous devez/i);
   });
 });
+
+describe("Google Business · couleurs de la famille", () => {
+  const familles = {
+    "camille-lyon": { famille: ["#8c1d5e", "#e5a419"], autre: "#1c5b38" },
+    "julien-rhone": { famille: ["#1c5b38", "#bcc93c"], autre: "#8c1d5e" },
+  } as const;
+
+  it.each(["gbp-logo", "gbp-couverture", "gbp-photo"])(
+    "%s : les 2 couleurs de la famille, sans celles de l'autre",
+    async (id) => {
+      for (const p of PERSONNES) {
+        const f = await rendreVisuel(p, "google-business", id);
+        const { data } = await sharp(f!.octets)
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const compte = (hex: string) => {
+          const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+          let n = 0;
+          for (let i = 0; i < data.length; i += 3)
+            if (
+              Math.abs(data[i]! - r!) <= 4 &&
+              Math.abs(data[i + 1]! - g!) <= 4 &&
+              Math.abs(data[i + 2]! - b!) <= 4
+            )
+              n++;
+          return n;
+        };
+        const e = familles[p.slug as keyof typeof familles];
+        for (const c of e.famille) expect(compte(c), `${p.nom} ${id} ${c}`).toBeGreaterThan(500);
+        expect(compte(e.autre)).toBe(0);
+      }
+    },
+  );
+});
