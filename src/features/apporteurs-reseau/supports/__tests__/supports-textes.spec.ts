@@ -28,11 +28,14 @@ function tout(f: FicheTextes): string {
     ...f.cartes.flatMap((c) => chaines(c)),
     ...f.avant.flatMap((b) => chaines(b)),
     ...f.apres.flatMap((b) => chaines(b)),
-    ...chaines(f.appel),
+    ...(f.appel ? chaines(f.appel) : []),
     f.bonus ?? "",
     ...(f.mise ? chaines(f.mise) : []),
   ]
-    .filter((x) => x !== "mise-en-avant" && x !== "vedette" && x !== "garantie")
+    .filter(
+      (x) =>
+        !["mise-en-avant", "vedette", "garantie", "test", "vrai-faux", "pas", "duo"].includes(x),
+    )
     .join("\n");
 }
 
@@ -156,17 +159,22 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
-  it("liste blanche : S02 et S03 validées par Will, toute autre clé refusée", () => {
+  it("liste blanche : S02 et S03 validées par Will ; S04 et S17 enregistrées mais éteintes", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", true],
       ["S02", "services", true],
+      ["S04", "loi-ia", false],
+      ["S17", "paiement", false],
     ]);
     expect(ficheServie("journee-ia")?.id).toBe("S03");
-    for (const cle of ["", "autre", "../carte", "S03", "loi-ia", "constructor", "__proto__"])
+    // Tant que Will n'a pas validé le texte, la route répond 404 pour S04 et S17.
+    expect(ficheServie("loi-ia")).toBeNull();
+    expect(ficheServie("paiement")).toBeNull();
+    for (const cle of ["", "autre", "../carte", "S03", "S17", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
     for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
-    expect(textesDeLaFiche("loi-ia")).toBeNull();
+    expect(textesDeLaFiche("inconnue")).toBeNull();
   });
 });

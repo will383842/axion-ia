@@ -18,6 +18,10 @@ export interface SupportCatalogue {
   motsCles: readonly string[];
   publics: readonly string[];
   format: "A4" | "A5";
+  /** Pour qui : `client` (remise à un client) ou `apporteur` (pour lui seul, jamais remise). */
+  audience: "client" | "apporteur";
+  /** Sorties servies : « bureau » seul pour un document qui ne va pas chez l'imprimeur (S11, S17). */
+  sorties: readonly ("bureau" | "imprimeur")[];
   /** Texte validé par Will : tant que c'est `false`, la route répond 404. */
   valideeParWill: boolean;
 }
@@ -31,6 +35,8 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     motsCles: ["journée", "audit", "formation", "garantie", "prix"],
     publics: ["TPE", "PME"],
     format: "A4",
+    audience: "client",
+    sorties: ["bureau", "imprimeur"],
     valideeParWill: true,
   },
   {
@@ -41,7 +47,35 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     motsCles: ["services", "audit", "formation", "mise en place", "dirigeants", "diagnostic"],
     publics: ["TPE", "PME", "ETI"],
     format: "A4",
+    audience: "client",
+    sorties: ["bureau", "imprimeur"],
     valideeParWill: true,
+  },
+  {
+    cle: "loi-ia",
+    id: "S04",
+    categorie: "Parler d'un sujet",
+    titre: "La loi européenne sur l'IA",
+    motsCles: ["loi", "règlement", "IA Act", "ChatGPT", "conformité", "formation"],
+    publics: ["TPE", "PME", "ETI"],
+    format: "A4",
+    audience: "client",
+    sorties: ["bureau", "imprimeur"],
+    // Éteinte tant que Will n'a pas décidé de l'allumer (pas d'avocat : information générale, VERIFICATION-LOI-IA.md).
+    valideeParWill: false,
+  },
+  {
+    cle: "paiement",
+    id: "S17",
+    categorie: "Pour moi",
+    titre: "Comment je suis payé",
+    motsCles: ["paiement", "commission", "autofacture", "virement", "TVA", "facture"],
+    publics: [],
+    format: "A4",
+    audience: "apporteur",
+    sorties: ["bureau"],
+    // Éteinte tant que Will n'a pas validé le texte.
+    valideeParWill: false,
   },
 ];
 

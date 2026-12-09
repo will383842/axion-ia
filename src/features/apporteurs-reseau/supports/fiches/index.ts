@@ -1,5 +1,7 @@
 import type { FicheTextes } from "../types";
 import { ficheJourneeIa } from "./journee-ia";
+import { ficheLoiIa } from "./loi-ia";
+import { fichePaiement } from "./paiement";
 import { ficheServices } from "./services";
 
 /** « 09/12/2026 », à l'heure de Paris : la date imprimée sous la Journée IA (le tarif est celui du jour). */
@@ -16,5 +18,7 @@ export function dateDeLaFiche(maintenant: Date = new Date()): string {
 export function textesDeLaFiche(cle: string, maintenant: Date = new Date()): FicheTextes | null {
   if (cle === "journee-ia") return ficheJourneeIa(dateDeLaFiche(maintenant));
   if (cle === "services") return ficheServices();
+  if (cle === "loi-ia") return ficheLoiIa();
+  if (cle === "paiement") return fichePaiement();
   return null;
 }

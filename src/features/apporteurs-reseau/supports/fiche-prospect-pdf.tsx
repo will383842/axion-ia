@@ -91,7 +91,7 @@ interface Theme {
   contactFond: string;
   contactDisque: { couleur: string; opacite: number };
   pied: string;
-  carteStyle: "etapes" | "tuiles";
+  carteStyle: "etapes" | "tuiles" | "frise";
   /** Fond et texte du bloc « mise en avant ». */
   miseEnAvant: {
     fond: string;
@@ -102,15 +102,19 @@ interface Theme {
   };
   hauteurHero: number;
   tailleTitre: number;
+  /** Hauteur (mm) du bloc contact et du bloc « mise en avant » : réduites sur la fiche dense (S04). */
+  hauteurContact: number;
+  hauteurAppel: number;
 }
 
 function theme(m: ModeleFiche): Theme {
-  if (m.textes.carteStyle === "tuiles") {
+  const hauteur = m.textes.hauteurHero;
+  if (m.textes.carteStyle === "tuiles" || m.textes.carteStyle === "frise") {
     return {
       contactFond: C.brique,
       contactDisque: { couleur: C.safran, opacite: 0.55 },
       pied: C.encre,
-      carteStyle: "tuiles",
+      carteStyle: m.textes.carteStyle,
       miseEnAvant: {
         fond: C.miel,
         texte: C.encre,
@@ -118,8 +122,10 @@ function theme(m: ModeleFiche): Theme {
         accent: C.briqueFoncee,
         disque: null,
       },
-      hauteurHero: 71,
-      tailleTitre: 32,
+      hauteurHero: hauteur ?? 71,
+      tailleTitre: m.textes.carteStyle === "frise" ? 26 : 32,
+      hauteurContact: m.textes.carteStyle === "frise" ? 42 : HAUTEUR_CONTACT,
+      hauteurAppel: m.textes.carteStyle === "frise" ? 19 : 26,
     };
   }
   return {
@@ -134,8 +140,10 @@ function theme(m: ModeleFiche): Theme {
       accent: C.miel,
       disque: C.safran,
     },
-    hauteurHero: 99,
+    hauteurHero: hauteur ?? 99,
     tailleTitre: 28,
+    hauteurContact: HAUTEUR_CONTACT,
+    hauteurAppel: 26,
   };
 }
 function Logo({ hauteur }: { hauteur: number }) {
@@ -188,6 +196,8 @@ function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   const HH = mm(t.hauteurHero + fp);
   const { hero } = m.textes;
   const dx = mm(fp);
+  // Sans arche (S04, fiche dense), le titre et le chapô prennent toute la largeur utile.
+  const large = hero.arche === "";
   return (
     <View style={{ width: W, height: HH }}>
       <Svg
@@ -240,7 +250,12 @@ function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
         <Logo hauteur={12} />
       </View>
       <View
-        style={{ position: "absolute", left: mm(MARGE + fp), top: mm(21 + fp), width: mm(134) }}
+        style={{
+          position: "absolute",
+          left: mm(MARGE + fp),
+          top: mm(19 + fp),
+          width: mm(large ? 176 : 134),
+        }}
       >
         {hero.surtitre ? (
           <Text
@@ -286,39 +301,41 @@ function Hero({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
             fontSize: 12,
             lineHeight: 1.25,
             color: C.ivoireClair,
-            marginTop: mm(3),
-            width: mm(128),
+            marginTop: mm(large ? 2 : 3),
+            width: mm(large ? 170 : 128),
           }}
         >
           {txt(hero.chapo)}
         </Text>
-        <View
-          style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            marginTop: mm(3.5),
-            gap: mm(1.8),
-            width: mm(138),
-          }}
-        >
-          {hero.pastilles.map((p, i) => (
-            <View
-              key={i}
-              style={{
-                backgroundColor: [C.safran, C.miel, C.mandarine][i % 3] ?? C.safran,
-                borderRadius: 99,
-                paddingVertical: mm(1.2),
-                paddingHorizontal: mm(3.5),
-              }}
-            >
-              <Text
-                style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.encre }}
+        {hero.pastilles.length === 0 ? null : (
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              marginTop: mm(large ? 2.5 : 3.5),
+              gap: mm(1.8),
+              width: mm(large ? 176 : 138),
+            }}
+          >
+            {hero.pastilles.map((p, i) => (
+              <View
+                key={i}
+                style={{
+                  backgroundColor: [C.safran, C.miel, C.mandarine][i % 3] ?? C.safran,
+                  borderRadius: 99,
+                  paddingVertical: mm(1.2),
+                  paddingHorizontal: mm(3.5),
+                }}
               >
-                {txt(p)}
-              </Text>
-            </View>
-          ))}
-        </View>
+                <Text
+                  style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.encre }}
+                >
+                  {txt(p)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
       </View>
     </View>
   );
@@ -801,7 +818,7 @@ function MiseEnAvant({
   /** Phrase ajoutée au texte (le QR de l'appel à l'action). */
   suite?: string;
 }) {
-  const hauteur = 26;
+  const hauteur = t.hauteurAppel;
   const e = t.miseEnAvant;
   return (
     <View style={{ width: mm(LARGEUR_BLOC), height: mm(hauteur), marginLeft: mm(MARGE + fp) }}>
@@ -863,9 +880,348 @@ function MiseEnAvant({
   );
 }
 
+/** S04 : quatre colonnes dans la bande safran (une date par colonne : date, état, titre, texte). */
+function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
+  const fonds = [C.papier, C.mocha, C.miel, C.papier];
+  const carte = m.textes.hauteurCarte ?? 52;
+  const hauteur = carte + 10;
+  const gap = 3;
+  // Largeur de chaque colonne ∝ longueur de son texte : les dates courtes cèdent de la place aux longues.
+  const poids = m.textes.cartes.map((c) => c.texte.length + c.titre.length + 40);
+  const total = poids.reduce((a, b) => a + b, 0);
+  const utile = L - 2 * MARGE - (m.textes.cartes.length - 1) * gap;
+  return (
+    <View style={{ height: mm(hauteur), width: mm(L + 2 * fp) }}>
+      <FondBande hauteur={hauteur} fp={fp} />
+      <View
+        style={{
+          flexDirection: "row",
+          gap: mm(gap),
+          paddingHorizontal: mm(MARGE + fp),
+          paddingTop: mm(4.5),
+        }}
+      >
+        {m.textes.cartes.map((c: CarteFiche, i: number) => {
+          const sombre = i === 1;
+          const encre = sombre ? C.ivoireClair : C.texte;
+          return (
+            <View
+              key={c.numero}
+              style={{
+                width: mm((utile * (poids[i] ?? 1)) / total),
+                height: mm(carte),
+                borderRadius: mm(5),
+                backgroundColor: fonds[i] ?? C.miel,
+                paddingVertical: mm(3),
+                paddingHorizontal: mm(3),
+              }}
+            >
+              <Etiquette c={c} sombre={sombre} />
+              {c.pastille ? (
+                <Text
+                  style={{
+                    fontFamily: F.sans,
+                    fontWeight: GRAS,
+                    fontSize: 10.5,
+                    color: sombre ? C.safran : C.brique,
+                  }}
+                >
+                  {txt(c.pastille)}
+                </Text>
+              ) : null}
+              <Text
+                style={{
+                  fontFamily: F.sans,
+                  fontWeight: GRAS,
+                  fontSize: 12,
+                  lineHeight: 1.12,
+                  marginTop: mm(1.2),
+                  color: encre,
+                }}
+              >
+                {txt(c.titre)}
+              </Text>
+              <Text
+                style={{
+                  fontFamily: F.sans,
+                  fontSize: 10.5,
+                  lineHeight: 1.2,
+                  marginTop: mm(1),
+                  color: encre,
+                }}
+              >
+                {txt(c.texte)}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+/** Titre de bloc : gras, avec les mots d'accent en italique (comme le hero). */
+function TitreBloc({
+  titre,
+  accent,
+  taille = 14,
+}: {
+  titre: string;
+  accent: string;
+  taille?: number;
+}) {
+  return (
+    <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: taille, color: C.texte }}>
+      {txt(titre)}
+      <Text
+        style={{
+          fontFamily: F.serif,
+          fontStyle: "italic",
+          fontWeight: "normal",
+          color: C.briqueFoncee,
+        }}
+      >
+        {txt(accent)}
+      </Text>
+    </Text>
+  );
+}
+
+/** S04 : « Êtes-vous concerné ? » : trois constats à cocher, une seule case suffit. */
+function Test({ b, fp }: { b: Extract<BlocFiche, { type: "test" }>; fp: number }) {
+  return (
+    <View
+      style={{
+        marginHorizontal: mm(MARGE + fp),
+        flexDirection: "row",
+        alignItems: "center",
+        borderRadius: mm(5),
+        backgroundColor: C.papier,
+        borderWidth: mm(0.5),
+        borderColor: C.sable,
+        paddingVertical: mm(1.1),
+        paddingHorizontal: mm(5),
+        gap: mm(6),
+      }}
+    >
+      <View style={{ width: mm(52) }}>
+        <TitreBloc titre={b.titre} accent={b.accent} taille={15} />
+        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.texteDoux }}>
+          {txt(b.sous)}
+        </Text>
+      </View>
+      <View style={{ flex: 1, gap: mm(0.9) }}>
+        {b.items.map((it, i) => (
+          <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: mm(2.5) }}>
+            <Svg viewBox="0 0 10 10" style={{ width: mm(4.2), height: mm(4.2) }}>
+              <Rect
+                x={0.7}
+                y={0.7}
+                width={8.6}
+                height={8.6}
+                rx={1.5}
+                fill="none"
+                stroke={C.brique}
+                strokeWidth={1.2}
+              />
+            </Svg>
+            <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.texte }}>
+              {txt(it)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** S04 : trois affirmations entendues, chacune suivie de la réponse (une ligne de pastille « Faux »). */
+function VraiFaux({ b, fp }: { b: Extract<BlocFiche, { type: "vrai-faux" }>; fp: number }) {
+  return (
+    <View style={{ marginHorizontal: mm(MARGE + fp) }}>
+      <TitreBloc titre={b.titre} accent={b.accent} taille={13} />
+      <View style={{ marginTop: mm(1), gap: mm(1.2) }}>
+        {b.items.map((it, i) => (
+          <View
+            key={i}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: mm(3),
+              backgroundColor: C.papier,
+              borderLeftWidth: mm(1.6),
+              borderLeftColor: C.braise,
+              borderRadius: mm(2),
+              paddingVertical: mm(0.9),
+              paddingHorizontal: mm(3),
+            }}
+          >
+            <Text
+              style={{
+                width: mm(50),
+                fontFamily: F.sans,
+                fontWeight: GRAS,
+                fontSize: 10.5,
+                lineHeight: 1.15,
+                color: C.texte,
+              }}
+            >
+              {txt(it.affirmation)}
+            </Text>
+            <Text
+              style={{
+                flex: 1,
+                fontFamily: F.sans,
+                fontSize: 10.5,
+                lineHeight: 1.15,
+                color: C.texte,
+              }}
+            >
+              {txt(it.reponse)}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** S17 : étapes numérotées, titre en gras puis explication. */
+function Pas({ b, fp }: { b: Extract<BlocFiche, { type: "pas" }>; fp: number }) {
+  return (
+    <View style={{ marginHorizontal: mm(MARGE + fp), gap: mm(2.6) }}>
+      {b.items.map((it, i) => (
+        <View
+          key={i}
+          style={{
+            flexDirection: "row",
+            gap: mm(3.5),
+            backgroundColor: C.papier,
+            borderRadius: mm(3.5),
+            paddingVertical: mm(2.8),
+            paddingHorizontal: mm(4),
+          }}
+        >
+          <Disque n={String(i + 1)} fond={C.braise} texte={C.encre} />
+          <View style={{ flex: 1 }}>
+            <Text
+              style={{
+                fontFamily: F.sans,
+                fontWeight: GRAS,
+                fontSize: 11.5,
+                lineHeight: 1.2,
+                color: C.texte,
+              }}
+            >
+              {txt(it.titre)}
+            </Text>
+            <Text
+              style={{
+                fontFamily: F.sans,
+                fontSize: 10.5,
+                lineHeight: 1.28,
+                marginTop: mm(0.8),
+                color: C.texte,
+              }}
+            >
+              {txt(it.texte)}
+            </Text>
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** Deux encadrés côte à côte : un clair (détail en 8 pt permis), un mocha (texte 10,5 pt ivoire). */
+function Duo({ b, fp }: { b: Extract<BlocFiche, { type: "duo" }>; fp: number }) {
+  // Largeur ∝ longueur du texte (le détail en 8 pt compte pour 0,7) : les deux encadrés finissent à la même hauteur.
+  const utile = L - 2 * MARGE - 4;
+  const a = b.clair.texte.length + 0.7 * (b.clair.detail?.length ?? 0) + 25;
+  const c = b.sombre.texte.length + 25;
+  const base = {
+    borderRadius: mm(5),
+    paddingVertical: mm(2.2),
+    paddingHorizontal: mm(4),
+  } as const;
+  return (
+    <View style={{ flexDirection: "row", gap: mm(4), marginHorizontal: mm(MARGE + fp) }}>
+      <View style={{ ...base, width: mm((utile * a) / (a + c)), backgroundColor: C.miel }}>
+        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 12, color: C.encre }}>
+          {txt(b.clair.titre)}
+        </Text>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontSize: 10.5,
+            lineHeight: 1.2,
+            marginTop: mm(0.8),
+            color: C.encre,
+          }}
+        >
+          {txt(b.clair.texte)}
+        </Text>
+        {b.clair.detail ? (
+          <Text
+            style={{
+              fontFamily: F.sans,
+              fontSize: 8,
+              lineHeight: 1.3,
+              marginTop: mm(1.2),
+              color: C.encre,
+            }}
+          >
+            {txt(b.clair.detail)}
+          </Text>
+        ) : null}
+      </View>
+      <View style={{ ...base, width: mm((utile * c) / (a + c)), backgroundColor: C.mocha }}>
+        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 12, color: C.miel }}>
+          {txt(b.sombre.titre)}
+        </Text>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontSize: 10.5,
+            lineHeight: 1.2,
+            marginTop: mm(0.8),
+            color: C.ivoireClair,
+          }}
+        >
+          {txt(b.sombre.texte)}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/** S17 : le bandeau « Pour vous seul… » en tête de page (fond encre, 10,5 pt gras safran). */
+function Bandeau({ texte }: { texte: string }) {
+  return (
+    <View
+      style={{
+        width: mm(L),
+        height: mm(HAUTEUR_BANDEAU),
+        backgroundColor: C.encre,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 10.5, color: C.safran }}>
+        {txt(texte)}
+      </Text>
+    </View>
+  );
+}
+const HAUTEUR_BANDEAU = 9; // mm
+
 function Bloc({ b, m, t, fp }: { b: BlocFiche; m: ModeleFiche; t: Theme; fp: number }) {
   if (b.type === "vedette") return <Vedette b={b} fp={fp} />;
   if (b.type === "garantie") return <Garantie b={b} m={m} fp={fp} />;
+  if (b.type === "test") return <Test b={b} fp={fp} />;
+  if (b.type === "vrai-faux") return <VraiFaux b={b} fp={fp} />;
+  if (b.type === "pas") return <Pas b={b} fp={fp} />;
+  if (b.type === "duo") return <Duo b={b} fp={fp} />;
   return <MiseEnAvant b={b} t={t} fp={fp} />;
 }
 
@@ -901,10 +1257,12 @@ const HAUTEUR_PIED = 16; // mm
 
 function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
   // Sur le fond brique de S02, le titre reste blanc (contraste) ; sur mocha, il prend la couleur de la personne.
-  const contactTitre = t.carteStyle === "tuiles" ? C.papier : m.couleurs.contactTitre;
+  const contactTitre = t.carteStyle !== "etapes" ? C.papier : m.couleurs.contactTitre;
   const W = mm(L + 2 * fp);
-  const HH = mm(HAUTEUR_CONTACT);
+  const HH = mm(t.hauteurContact);
   const cote = geometrieQr(m.urlQr).cote;
+  // Fiche dense (S04) : bloc plus bas ; interlignes resserrés pour qu'un nom et un e-mail très longs tiennent.
+  const dense = t.hauteurContact < HAUTEUR_CONTACT;
   return (
     <View style={{ width: W, height: HH }}>
       <Svg
@@ -940,14 +1298,21 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
         style={{
           position: "absolute",
           left: mm(MARGE + fp),
-          top: mm(4.5),
+          top: mm(t.hauteurContact < HAUTEUR_CONTACT ? 3.2 : 4.5),
           width: mm(L - 2 * MARGE - cote - 6),
         }}
       >
-        <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 15, color: contactTitre }}>
+        <Text
+          style={{
+            fontFamily: F.sans,
+            fontWeight: GRAS,
+            fontSize: dense ? 13 : 15,
+            color: contactTitre,
+          }}
+        >
           Votre contact
         </Text>
-        <View style={{ marginTop: mm(1.2) }}>
+        <View style={{ marginTop: mm(dense ? 0.5 : 1.2) }}>
           {m.nomLignes.map((l, i) => (
             <Text
               key={i}
@@ -963,9 +1328,15 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
             </Text>
           ))}
         </View>
-        <View style={{ marginTop: mm(2) }}>
+        <View style={{ marginTop: mm(dense ? 1 : 2) }}>
           {m.telephone ? (
-            <View style={{ flexDirection: "row", alignItems: "center", marginBottom: mm(1.2) }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                marginBottom: mm(dense ? 0.6 : 1.2),
+              }}
+            >
               <Pastille pastille={m.couleurs.pastille} icone="tel" />
               <Text style={{ fontFamily: F.sans, fontWeight: GRAS, fontSize: 12, color: C.papier }}>
                 {txt(m.telephone)}
@@ -998,7 +1369,7 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
             fontWeight: GRAS,
             fontSize: 9,
             color: C.papier,
-            marginTop: mm(2),
+            marginTop: mm(dense ? 1 : 2),
           }}
         >
           {txt(m.mention)}
@@ -1008,7 +1379,7 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
         style={{
           position: "absolute",
           right: mm(MARGE + fp - 3),
-          top: mm(5),
+          top: mm(t.hauteurContact < HAUTEUR_CONTACT ? 3.4 : 5),
           width: mm(cote),
           alignItems: "center",
         }}
@@ -1032,8 +1403,23 @@ function Contact({ m, t, fp }: { m: ModeleFiche; t: Theme; fp: number }) {
 }
 
 /** Le pied : le statut dit une fois (charte B20), qui fait quoi, la raison sociale. 9 pt gras sur fond foncé. */
-function Pied({ t, fp }: { t: Theme; fp: number }) {
+function Pied({ t, fp, apporteur }: { t: Theme; fp: number; apporteur: boolean }) {
   const style = { fontFamily: F.sans, fontWeight: GRAS, fontSize: 9, color: C.papier } as const;
+  // Document pour l'apporteur seul : ni statut ni « qui fait quoi » (rien n'est remis à un client).
+  if (apporteur)
+    return (
+      <View
+        style={{
+          width: mm(L),
+          height: mm(HAUTEUR_PIED),
+          backgroundColor: t.pied,
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text style={style}>Axion-IA.com · AXION IA SAS</Text>
+      </View>
+    );
   return (
     <View
       style={{
@@ -1052,13 +1438,22 @@ function Pied({ t, fp }: { t: Theme; fp: number }) {
 
 function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
   const t = theme(m);
-  const bande = t.carteStyle === "etapes" ? <Etapes m={m} fp={fp} /> : <Tuiles m={m} fp={fp} />;
+  const apporteur = m.textes.audience === "apporteur";
+  const bande =
+    t.carteStyle === "etapes" ? (
+      <Etapes m={m} fp={fp} />
+    ) : t.carteStyle === "frise" ? (
+      <Frise m={m} fp={fp} />
+    ) : (
+      <Tuiles m={m} fp={fp} />
+    );
   const ligne = {
     fontFamily: F.sans,
     fontWeight: GRAS,
     fontSize: 10.5,
     color: C.texteDoux,
   } as const;
+  const decalage = m.textes.bandeau ? HAUTEUR_BANDEAU : 0;
   return (
     <View
       style={{
@@ -1067,9 +1462,10 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
         backgroundColor: C.ivoire,
       }}
     >
+      {m.textes.bandeau ? <Bandeau texte={m.textes.bandeau} /> : null}
       <Hero m={m} t={t} fp={fp} />
       {m.textes.avant.length > 0 ? (
-        <View style={{ paddingVertical: mm(3) }}>
+        <View style={{ paddingVertical: mm(1.1) }}>
           {m.textes.avant.map((b, i) => (
             <Bloc key={`a${i}`} b={b} m={m} t={t} fp={fp} />
           ))}
@@ -1080,7 +1476,9 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
         {m.textes.apres.map((b, i) => (
           <Bloc key={`p${i}`} b={b} m={m} t={t} fp={fp} />
         ))}
-        <MiseEnAvant b={m.textes.appel} t={t} suite={m.phraseQr} fp={fp} />
+        {m.textes.appel ? (
+          <MiseEnAvant b={m.textes.appel} t={t} suite={m.phraseQr} fp={fp} />
+        ) : null}
         {m.textes.bonus ? (
           <Text
             style={{
@@ -1103,13 +1501,15 @@ function Fiche({ m, fp }: { m: ModeleFiche; fp: number }) {
             }}
           >
             <Text style={ligne}>{txt(m.textes.mise.gauche)}</Text>
-            <Text style={ligne}>{txt(m.textes.mise.droite)}</Text>
+            {m.textes.mise.droite ? <Text style={ligne}>{txt(m.textes.mise.droite)}</Text> : null}
           </View>
         ) : null}
       </View>
-      <Contact m={m} t={t} fp={fp} />
-      <Pied t={t} fp={fp} />
-      <Arche texte={m.textes.hero.arche} hauteurHero={t.hauteurHero} fp={fp} />
+      {apporteur ? null : <Contact m={m} t={t} fp={fp} />}
+      <Pied t={t} fp={fp} apporteur={apporteur} />
+      {m.textes.hero.arche === "" ? null : (
+        <Arche texte={m.textes.hero.arche} hauteurHero={t.hauteurHero + decalage} fp={fp} />
+      )}
     </View>
   );
 }
@@ -1136,11 +1536,13 @@ export function taillePage(sortie: Sortie): [number, number] {
 
 export function DocumentFiche({
   modele,
-  sortie = "bureau",
+  sortie: demandee = "bureau",
 }: {
   modele: ModeleFiche;
   sortie?: Sortie;
 }) {
+  // Un document pour l'apporteur seul (S17) ne va jamais chez l'imprimeur : toujours l'A4 exact.
+  const sortie = modele.textes.audience === "apporteur" ? "bureau" : demandee;
   return (
     <Document title={modele.textes.titreDocument} author="Axion-IA.com" creator="Axion-IA.com">
       <Page size={taillePage(sortie)} style={{ padding: 0 }} wrap={false}>

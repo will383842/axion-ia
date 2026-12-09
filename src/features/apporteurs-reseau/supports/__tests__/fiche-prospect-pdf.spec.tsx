@@ -11,6 +11,7 @@ vi.mock("server-only", () => ({}));
 
 import { PALETTES_CARTE } from "../../carte-visite-palettes";
 import { ficheJourneeIa } from "../fiches/journee-ia";
+import { ficheLoiIa } from "../fiches/loi-ia";
 import { ficheServices } from "../fiches/services";
 import {
   IDENTITE_FICHE,
@@ -53,7 +54,7 @@ const PALETTES = [
   ["collaboratrice", "f"],
   ["collaborateur", "m"],
 ] as const;
-const textes = () => [ficheJourneeIa("09/12/2026"), ficheServices()];
+const textes = () => [ficheJourneeIa("09/12/2026"), ficheServices(), ficheLoiIa()];
 const nbPages = (b: Buffer) => b.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length ?? 0;
 const PT = 72 / 25.4;
 const SORTIES = ["imprimeur", "bureau"] as const;
@@ -154,7 +155,7 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
       }
   });
   it("sur fond foncé : mention, statut et libellé du QR à 9 pt gras au moins", () => {
-    expect(SRC).toMatch(/fontSize: 9,\s*color: C\.papier,\s*marginTop: mm\(2\)/);
+    expect(SRC).toMatch(/fontSize: 9,\s*color: C\.papier,\s*marginTop: mm\(/);
     expect(SRC).toMatch(
       /const style = \{ fontFamily: F\.sans, fontWeight: GRAS, fontSize: 9, color: C\.papier \}/,
     );
