@@ -10,25 +10,28 @@
  *  - AI Act : uniquement les formulations sûres de l'état du droit au 18/11/2026 ;
  *  - une page qui pose une de ces questions l'IMPORTE (`faqItems`) au lieu de la recopier.
  *
- * Décisions de Williams du 18/11/2026 reprises ici : l'audit convient aux entreprises de 2 à 250 salariés, la formation de l'après-midi va jusqu'à 15 personnes
- * (correction du 20/11/2026) ; audit le matin (2 à 4 h selon la structuration de l’entreprise), formation de 4 h l'après-midi ;
- * garantie gardée (« Si la Journée IA n'identifie pas des gains d'au moins 3 fois son prix, elle
- * est remboursée », distincte d'une « garantie de résultat », qu'on ne donne pas) ; les {{PRIX}}
+ * Décisions de Williams reprises ici : l'audit convient aux entreprises de l'effectif cible
+ * (`EFFECTIF_CIBLE`), la formation de l'après-midi va jusqu'à 15 personnes ; déroulé public sans
+ * heure (`DEROULE_PUBLIC_JOURNEE_IA_FR`, 09/12/2026) ; garantie gardée, avec sa condition et sans
+ * montant (`GARANTIE_PHRASE` + `CONDITION_GARANTIE`, ces réponses sont reprises dans llms),
+ * distincte d'une « garantie de résultat », qu'on ne donne pas ; les {{PRIX}}
  * sont déduits d'un devis d'automatisation ou de mise en place signé dans les 60 jours suivant
  * la Journée IA, jamais d'une formation.
  *
  * Volontairement absent : l'audit approfondi (durée non décidée) et le nom du fondateur.
  */
 import {
+  CONDITION_GARANTIE,
   DELAI_RAPPORT_JOURS_OUVRES,
-  MULTIPLE_GARANTIE,
+  GARANTIE_PHRASE,
   remplacerJetons,
-  seuilGarantieEur,
 } from "./journee-ia-commun";
-import { formatAmount } from "./pricing";
-
-/** Seuil de la garantie (3 fois le prix HT de la journée), calculé, jamais tapé. */
-const SEUIL = formatAmount(seuilGarantieEur(), "fr");
+import {
+  DELAI_AU_DEVIS_FR,
+  DEROULE_PUBLIC_JOURNEE_IA_FR,
+  ZONE_INTERVENTION_FR,
+} from "./faits-reference";
+import { EFFECTIF_CIBLE } from "./offre";
 
 /** Phrase unique sur l'audit approfondi : importée par la page /prix-audit-ia pour ne jamais diverger. */
 export const PHRASE_AUDIT_APPROFONDI =
@@ -58,7 +61,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-journee-prix": {
     id: "ref-journee-prix",
     question: "Combien coûte la Journée IA ?",
-    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. L’audit du matin convient aux entreprises de 2 à 250 salariés (2 à 4 h selon la structuration de l’entreprise) ; la formation de 4 h l’après-midi accueille jusqu’à 15 personnes. La journée comprend aussi le rapport détaillé, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, avec vos 3 à 5 priorités chiffrées et le plan d’action sur 90 jours. Si les gains identifiés dans ce rapport, sur 12 mois, n'atteignent pas ${MULTIPLE_GARANTIE} fois son prix HT, soit ${SEUIL}, elle est remboursée sur demande écrite.`,
+    reponse: `La Journée IA d’Axion-IA coûte {{PRIX}}, prix unique. ${DEROULE_PUBLIC_JOURNEE_IA_FR} L’audit convient aux entreprises ${EFFECTIF_CIBLE} ; la formation accueille jusqu’à 15 personnes. Le rapport est remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. ${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
     sujet: "Journée IA",
     source: "src/content/pricing.ts, src/content/journee-ia-commun.ts",
   },
@@ -96,7 +99,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-audit-prix": {
     id: "ref-audit-prix",
     question: "Combien coûte un audit IA pour une PME ?",
-    reponse: `Un audit IA se fait dans la Journée IA : 2 à 4 h d’audit le matin, suivies de 4 h de formation l’après-midi, pour {{PRIX}}, prix unique. Rien ne se paie en ligne : les modalités figurent dans votre devis écrit. ${PHRASE_AUDIT_APPROFONDI}`,
+    reponse: `Un audit IA se fait dans la Journée IA, pour {{PRIX}}, prix unique. ${DEROULE_PUBLIC_JOURNEE_IA_FR} Rien ne se paie en ligne : les modalités figurent dans votre devis écrit. ${PHRASE_AUDIT_APPROFONDI}`,
     sujet: "audit IA",
     source: "src/content/journee-ia-commun.ts, src/content/pricing.ts",
   },
@@ -143,8 +146,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-coaching": {
     id: "ref-coaching",
     question: "Qu’est-ce qu’un coaching IA individuel pour un dirigeant ?",
-    reponse:
-      "Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé sous 7 jours. Le coaching se fait partout en France, outre-mer compris, sur devis écrit après un premier échange gratuit.",
+    reponse: `Un coaching IA individuel est une journée en tête-à-tête (7 à 8 heures) entre un dirigeant ou un collaborateur et un expert Axion-IA, préparée en amont sur votre métier et menée sur vos vraies tâches. Vous recevez un livrable personnalisé remis dans le ${DELAI_AU_DEVIS_FR}. Le coaching se fait ${ZONE_INTERVENTION_FR}, sur devis écrit après un premier échange gratuit.`,
     sujet: "coaching IA",
     source: "src/app/[locale]/un-a-un/page.tsx",
   },
@@ -176,8 +178,7 @@ export const QUESTIONS_REFERENCE: Readonly<Record<string, QuestionReference>> = 
   "ref-partout-france": {
     id: "ref-partout-france",
     question: "Axion-IA intervient-il partout en France ?",
-    reponse:
-      "Axion-IA intervient partout en France, outre-mer compris, dans vos locaux. La Journée IA, la formation et l’audit se déroulent chez vous ; le Diagnostic IA de 45 minutes se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.",
+    reponse: `Axion-IA intervient ${ZONE_INTERVENTION_FR}. La Journée IA, la formation et l’audit se déroulent chez vous ; le Diagnostic IA de 45 minutes se fait en visio ou par téléphone. La date est fixée avec vous pendant cet appel, sans engagement avant le devis écrit.`,
     sujet: "Axion-IA",
     source: "src/content/offre.ts",
   },
