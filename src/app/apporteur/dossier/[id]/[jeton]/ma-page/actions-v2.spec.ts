@@ -89,6 +89,13 @@ const fd = (champs: Record<string, string> = COMPLET, accord = true) => {
   if (accord) f.set("accord", "oui");
   return f;
 };
+const grosFichier = () => {
+  const f = new File(["x"], "photo.jpg", { type: "image/jpeg" });
+  Object.defineProperty(f, "size", { value: 6 * 1024 * 1024 });
+  const lecture = vi.fn(async () => new ArrayBuffer(1));
+  Object.defineProperty(f, "arrayBuffer", { value: lecture });
+  return { f, lecture };
+};
 const destination = async (p: Promise<void>): Promise<string> => {
   try {
     await p;
@@ -127,6 +134,14 @@ beforeEach(() => {
 });
 
 describe("enregistrerBrouillonAction", () => {
+  it("S5 : photo de plus de 5 Mo, jamais copiée en mémoire avant le contrôle", async () => {
+    const { f, lecture } = grosFichier();
+    const formulaire = fd();
+    formulaire.set("photo", f);
+    await destination(enregistrerBrouillonAction(formulaire));
+    expect(lecture).not.toHaveBeenCalled();
+    expect(m.enregistrer.mock.calls[0]![1].photo.length).toBeGreaterThan(5 * 1024 * 1024);
+  });
   it("brouillon ancien -> sauvegarde -> secteurs conservés", async () => {
     m.lireBrouillon.mockResolvedValue({
       reponses: { secteur_1_nom: "Bâtiment", secteur_2_nom: "Santé" },

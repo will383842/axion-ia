@@ -193,7 +193,7 @@ export function FormulaireMaPageV2({
         <a
           href={lienExemple}
           target="_blank"
-          rel="noopener"
+          rel="noopener noreferrer"
           className="text-terracotta-deep inline-flex min-h-[48px] items-center text-[18px] font-bold underline underline-offset-4"
         >
           {T.voirPageExemple}
