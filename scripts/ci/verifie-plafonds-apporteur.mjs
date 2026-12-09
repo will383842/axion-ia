@@ -19,10 +19,13 @@ const dir = process.argv[2] ?? ".";
 const sortie = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "poids-apporteur-")), "m.json");
 // Préfixes contrôlés (sans le segment `/[locale]`). Ajouter un préfixe = ADR + lignes dans le JSON.
 const PREFIXES = ["/apporteur", "/equipe/[slug]", "/devenir-commercial-ia"];
+// Routes contrôlées EXACTEMENT (pas leurs sous-routes) : le hub `/equipe` (ADR 0082, avenant ZA-W2).
+// `/equipe` seul : `/equipe/[slug]` est déjà couvert par son préfixe, `/equipe/retrait/…` ne l'est pas.
+const EXACTES = ["/equipe"];
 const sansLocale = (route) => route.replace(/^\/\[locale\]/, "") || "/";
 const sousPrefixe = (route) => {
   const r = sansLocale(route);
-  return PREFIXES.some((p) => r === p || r.startsWith(p + "/"));
+  return EXACTES.includes(r) || PREFIXES.some((p) => r === p || r.startsWith(p + "/"));
 };
 // Mesure de toutes les routes (préfixe « / »), filtrée ici : une seule lecture du build.
 const r = spawnSync(
@@ -45,6 +48,10 @@ for (const p of PREFIXES) {
     )
   )
     fautes.push(`aucune page ${p} mesurée (build absent ?)`);
+}
+for (const e of EXACTES) {
+  if (!Object.keys(mesure).some((route) => sansLocale(route) === e))
+    fautes.push(`aucune page ${e} (exact) mesurée (build absent ?)`);
 }
 for (const [route, { ko }] of Object.entries(mesure).sort()) {
   const p = plafonds[route]?.plafond_ko;

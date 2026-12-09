@@ -31,6 +31,10 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { notify } from "@/server/notifications";
 import { revaliderFicheEquipe } from "@/lib/equipe/revalider";
 import { cheminsZoneCollaborateur } from "@/lib/equipe/zone";
+import { cheminsMediasFiche } from "@/lib/equipe/chemins-publics";
+import { cheminsHubDuMembre } from "@/lib/equipe/hubs-type-lecture";
+import { accordPourPhoto } from "@/lib/equipe/photo-adresse";
+import { jetonDeUrl } from "../photo-variantes";
 import { noterRedirection } from "@/lib/equipe/redirections";
 import { signalerFicheAuxMoteurs } from "@/server/equipe/publier";
 import { idSchema } from "@/lib/equipe/console/schemas";
@@ -178,11 +182,16 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
   }
   const tokenHash = hacherJetonQuestionnaire(entree.jeton);
 
-  const parIp = await checkRateLimit(`equipe-retrait:ip:${hashIp(entree.ip) ?? "inconnue"}`, {
-    limit: IP_PAR_HEURE,
-    windowSec: HEURE,
-  });
-  if (!parIp.allowed) return { ok: false, motif: "limite" };
+  // Sans empreinte (adresse absente ou illisible), pas de limite par IP : une clé commune « inconnue »
+  // laisserait 10 retraits bloquer les demandes RGPD de tous (audit ZA S3). Restent : jeton + Turnstile.
+  const empreinteIp = hashIp(entree.ip);
+  if (empreinteIp) {
+    const parIp = await checkRateLimit(`equipe-retrait:ip:${empreinteIp}`, {
+      limit: IP_PAR_HEURE,
+      windowSec: HEURE,
+    });
+    if (!parIp.allowed) return { ok: false, motif: "limite" };
+  }
   const humain = await verifyTurnstile(entree.turnstile, entree.ip).catch(() => false);
   if (!humain) return { ok: false, motif: "turnstile" };
   const parJeton = await checkRateLimit(`equipe-retrait:jeton:${tokenHash}`, {
@@ -255,7 +264,7 @@ export async function retirerParLien(entree: EntreeRetrait): Promise<ResultatRet
     if (!ok) return { ok: false, motif: "neutre" };
   }
   await tracerRetraitConsentement(m, portee, maintenant);
-  await invaliderSansCasser(m.slug, zone);
+  await invaliderSansCasser(m.slug, avecMedias(zone, m, portee), m.id);
   if (portee === "total") await signalerSansCasser(m.slug, zone);
   await alerterAdministrateur(portee);
   return { ok: true, portee };
@@ -358,7 +367,7 @@ export async function retirerUnConsentement(entree: {
     if (!ok) return { ok: false, erreur: "La fiche a changé entre-temps, rechargez la page." };
   }
   await tracerRetraitConsentement(m, entree.consentement, maintenant);
-  await invaliderSansCasser(m.slug, zone);
+  await invaliderSansCasser(m.slug, avecMedias(zone, m, entree.consentement), m.id);
   if (entree.consentement === "total") await signalerSansCasser(m.slug, zone);
   return { ok: true, slug: m.slug };
 }
@@ -384,6 +393,8 @@ export async function effacerDefinitivement(entree: {
   if (!m) return { ok: false, erreur: "Fiche introuvable." };
   // L-REG : région et ville lues AVANT la suppression de la fiche.
   const zone = cheminsZoneCollaborateur(m);
+  // D3 : le hub du type est lu AVANT la transaction (après le `delete`, la fiche n'existe plus).
+  const hubs = await cheminsHubDuMembre(m.slug);
   const maintenant = new Date();
   let demande = m.erasureRequestedAt ?? maintenant;
   if (entree.demandeLe) {
@@ -499,7 +510,7 @@ export async function effacerDefinitivement(entree: {
       erreur: "Effacement non terminé (fiche modifiée ou déjà effacée) : rechargez et réessayez.",
     };
   }
-  await invaliderSansCasser(m.slug, zone);
+  await invaliderSansCasser(m.slug, [...hubs, ...avecMedias(zone, m, "total")]);
   return { ok: true, photosNonSupprimees: fichiersRestants.length };
 }
 
@@ -513,10 +524,54 @@ async function signalerSansCasser(slug: string, zone: ReadonlyArray<string>): Pr
   }
 }
 
-async function invaliderSansCasser(slug: string, zone: ReadonlyArray<string> = []): Promise<void> {
+/**
+ * Chemins de zone + adresses médias (photo, image de partage) quand le retrait les concerne : retrait total
+ * ou de la photo (audit ZA D2). L'adresse de photo se lit sur la fiche AVANT l'écriture.
+ */
+function avecMedias(
+  zone: ReadonlyArray<string>,
+  m: {
+    slug: string;
+    photoUrl1024: string | null;
+    photoUrl256: string | null;
+    categoryAnswers: unknown;
+  },
+  portee: PorteeRetrait,
+): string[] {
+  if (portee === "linkedin") return [...zone];
+  const jeton = jetonDeUrl(m.photoUrl1024 ?? m.photoUrl256);
+  const photo = jeton ? { jeton, accord: accordPourPhoto(m.categoryAnswers) } : null;
+  return [...zone, ...cheminsMediasFiche(m.slug, photo)];
+}
+
+/** Même action que le rattrapage du worker (`retenterRevalidations`, page-equipe-retrait.ts). */
+const ACTION_REVALIDATION_A_REFAIRE = "revalidation_a_refaire";
+
+/**
+ * Invalide ; si l'invalidation échoue (exception, ou edge configurée mais aucune URL purgée), laisse la trace
+ * « à refaire » que le passage du worker rejoue (audit ZA D1) : sans elle, la fiche ISR 24 h resterait servie.
+ * `memberId` absent (effacement : la fiche n'existe plus) : pas de trace possible.
+ */
+async function invaliderSansCasser(
+  slug: string,
+  extras: ReadonlyArray<string> = [],
+  memberId?: string,
+): Promise<void> {
+  let echec = false;
   try {
-    await revaliderFicheEquipe(slug, zone);
+    const r = await revaliderFicheEquipe(slug, extras);
+    echec = r.edgeConfigure && r.urlsPurgees.length === 0;
   } catch {
-    console.warn("[equipe] invalidation en échec");
+    echec = true;
+  }
+  if (!echec) return;
+  console.warn("[equipe] invalidation en échec");
+  if (!memberId) return;
+  try {
+    await prisma.teamMemberEvent.create({
+      data: { memberId, action: ACTION_REVALIDATION_A_REFAIRE, actor: "systeme", details: {} },
+    });
+  } catch {
+    console.warn("[equipe] trace de revalidation non écrite");
   }
 }
