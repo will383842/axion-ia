@@ -461,7 +461,7 @@ async function passer(
       "pages-equipe-fin-contrat",
       async () => void (await rattraperPagesEquipeApporteurs(maintenant)),
     ],
-    // [B3b] Invitation à créer sa page, 2 jours après la contresignature (éteinte par défaut : `equipe.invitation_auto`).
+    // [B3b] Invitation à créer sa page : filet de rattrapage (elle part normalement 15 minutes après la contresignature ; éteinte par défaut : `equipe.invitation_auto`).
     [
       "pages-equipe-invitations",
       async () => {
