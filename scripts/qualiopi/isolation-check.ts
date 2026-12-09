@@ -38,8 +38,7 @@
  * de `main` : à partir d'ici, la dérive rougit avant d'entrer.
  */
 
-import { execSync } from "node:child_process";
-import path from "node:path";
+import { lireFichierOuNull, listerFichiers } from "../ci/fichiers-suivis";
 
 const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/server\/qualiopi\//,
@@ -939,22 +938,9 @@ function looksLikeQualiopi(filePath: string, content: string): boolean {
     .some((ligne) => EST_ARETE.test(ligne) && QUALIOPI_MARKERS.some((m) => ligne.includes(m)));
 }
 
-function listFiles(mode: "staged" | "all"): string[] {
-  const cmd =
-    mode === "staged" ? "git diff --cached --name-only --diff-filter=ACMR" : "git ls-files";
-  try {
-    return execSync(cmd, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
 async function main(): Promise<void> {
   const mode = process.argv.includes("--staged") ? "staged" : "all";
-  const files = listFiles(mode);
+  const files = listerFichiers(mode);
   const violations: Array<{ file: string; reason: string }> = [];
 
   // Exceptions effectivement utilisées pendant ce passage — sert à détecter
@@ -963,24 +949,19 @@ async function main(): Promise<void> {
 
   for (const f of files) {
     if (isPathAllowed(f)) continue;
-    try {
-      const content = await import("node:fs").then((m) =>
-        m.promises.readFile(path.join(process.cwd(), f), "utf8"),
-      );
-      if (!looksLikeQualiopi(f, content)) continue;
+    const content = await lireFichierOuNull(process.cwd(), f, mode);
+    if (content === null) continue;
+    if (!looksLikeQualiopi(f, content)) continue;
 
-      const normalized = f.replace(/\\/g, "/");
-      if (CONSOMMATEURS_ASSUMES.has(normalized)) {
-        exceptionsUtilisees.add(normalized);
-        continue;
-      }
-      violations.push({
-        file: f,
-        reason: "Importe le domaine qualiopi hors des zones dédiées (cloisonnement).",
-      });
-    } catch {
-      // binaire / illisible → skip
+    const normalized = f.replace(/\\/g, "/");
+    if (CONSOMMATEURS_ASSUMES.has(normalized)) {
+      exceptionsUtilisees.add(normalized);
+      continue;
     }
+    violations.push({
+      file: f,
+      reason: "Importe le domaine qualiopi hors des zones dédiées (cloisonnement).",
+    });
   }
 
   // ── La liste d'exceptions doit RÉTRÉCIR ──────────────────────────────────

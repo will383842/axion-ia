@@ -22,8 +22,7 @@
  * Usage : `pnpm content-gen:isolation-check` (script à ajouter package.json Day 6).
  */
 
-import { execSync } from "node:child_process";
-import path from "node:path";
+import { lireFichierOuNull, listerFichiers } from "../ci/fichiers-suivis";
 
 const ALLOWED_PATTERNS: ReadonlyArray<RegExp> = [
   /^src\/server\/content-gen\//,
@@ -742,54 +741,24 @@ function looksLikeContentGen(filePath: string, content: string): boolean {
   return CONTENT_GEN_MARKERS.some((m) => content.includes(m));
 }
 
-function listStagedFiles(): string[] {
-  try {
-    const out = execSync("git diff --cached --name-only --diff-filter=ACMR", {
-      encoding: "utf8",
-    });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
-function listAllTrackedFiles(): string[] {
-  try {
-    const out = execSync("git ls-files", { encoding: "utf8" });
-    return out
-      .split("\n")
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0);
-  } catch {
-    return [];
-  }
-}
-
 async function main(): Promise<void> {
   const mode = process.argv.includes("--staged") ? "staged" : "all";
-  const files = mode === "staged" ? listStagedFiles() : listAllTrackedFiles();
+  const files = listerFichiers(mode);
 
   const violations: Array<{ file: string; reason: string }> = [];
 
   for (const f of files) {
     // Skip allowed paths (rapide)
     if (isPathAllowed(f)) continue;
-    // Lookup marqueurs content-gen dans le contenu
-    try {
-      const content = await import("node:fs").then((m) =>
-        m.promises.readFile(path.join(process.cwd(), f), "utf8"),
-      );
-      if (looksLikeContentGen(f, content)) {
-        violations.push({
-          file: f,
-          reason: "Contient marqueur content-gen mais hors zones dédiées (§ 4.1bis)",
-        });
-      }
-    } catch {
-      // unreadable / binary → skip
+    // Lookup marqueurs content-gen dans le contenu. Illisible = erreur fatale
+    // (échec fermé) ; seuls ENOENT/EISDIR n'ont pas de contenu à examiner.
+    const content = await lireFichierOuNull(process.cwd(), f, mode);
+    if (content === null) continue;
+    if (looksLikeContentGen(f, content)) {
+      violations.push({
+        file: f,
+        reason: "Contient marqueur content-gen mais hors zones dédiées (§ 4.1bis)",
+      });
     }
   }
 
