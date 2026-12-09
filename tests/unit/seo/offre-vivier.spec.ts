@@ -103,12 +103,12 @@ describe("sitemap des offres", () => {
 });
 
 describe("API d'indexation Google", () => {
-  it("un vivier n'envoie jamais URL_UPDATED : seulement URL_DELETED", () => {
+  it("un vivier en 200 reçoit URL_UPDATED ; URL_DELETED est réservé aux pages disparues (N1)", () => {
     const src = readFileSync("src/features/admin-job-offers/actions.ts", "utf8");
     const bloc = src.slice(src.indexOf("function pingOfferIndexing"));
-    const vivier = bloc.slice(bloc.indexOf("estOffreVivier(slug)"), bloc.indexOf("// Guard"));
-    expect(vivier).toContain('lifecycleEvent: "delete"');
-    expect(vivier).not.toContain('"publish"');
-    expect(vivier).toMatch(/return;/);
+    expect(bloc).toContain("typeNotificationGoogle(slug, event, offer)");
+    expect(bloc.slice(0, bloc.indexOf("async function requireAdminWrite"))).not.toContain(
+      "estOffreVivier",
+    );
   });
 });
