@@ -314,11 +314,53 @@ describe("rendu", () => {
     },
   );
 
-  it("couleurs : anneau prune pour Camille, vert pour Julien, aucun bleu", async () => {
+  it("couleurs : DOUBLE anneau aux 2 couleurs de la famille (prune + or / vert + anis), aucun bleu", async () => {
     const attendu = {
-      [CAMILLE.slug]: [0x8c, 0x1d, 0x5e],
-      [JULIEN.slug]: [0x1c, 0x5b, 0x38],
+      [CAMILLE.slug]: { base: [0x8c, 0x1d, 0x5e], second: [0xe5, 0xa4, 0x19] },
+      [JULIEN.slug]: { base: [0x1c, 0x5b, 0x38], second: [0xbc, 0xc9, 0x3c] },
     } as const;
+    for (const p of PERSONNES) {
+      for (const id of ["photo-profil-logo", "photo-profil-texte"]) {
+        const f = await rendreVisuel(p, "facebook", id);
+        const { data, info } = await sharp(f!.octets)
+          .removeAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        const px = (x: number, y: number) =>
+          [0, 1, 2].map((k) => data[(y * info.width + x) * 3 + k]!);
+        // anneau extérieur (rayon 528) puis intérieur (rayon 508), à gauche du cercle
+        const e = px(540 - 528, 540);
+        attendu[p.slug]!.base.forEach((v, k) => expect(Math.abs(e[k]! - v)).toBeLessThanOrEqual(3));
+        const i = px(540 - 508, 540);
+        attendu[p.slug]!.second.forEach((v, k) =>
+          expect(Math.abs(i[k]! - v)).toBeLessThanOrEqual(3),
+        );
+        // aucun bleu franc dans tout le visuel
+        for (let o = 0; o < data.length; o += 3 * 7) {
+          expect(data[o + 2]! > data[o]! + 60 && data[o + 2]! > data[o + 1]! + 60).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("SVG de la photo de profil : les 2 couleurs de la famille y sont (elle : prune + or, lui : vert + anis)", async () => {
+    const familles = {
+      [CAMILLE.slug]: ["#8c1d5e", "#e5a419"],
+      [JULIEN.slug]: ["#1c5b38", "#bcc93c"],
+    } as const;
+    for (const p of PERSONNES) {
+      for (const id of ["photo-profil-logo", "photo-profil-texte"]) {
+        const f = await rendreVisuel(p, "linkedin", id, { format: "svg" });
+        const svg = f!.octets.toString().toLowerCase();
+        for (const couleur of familles[p.slug]!) expect(svg, `${p.nom} ${id}`).toContain(couleur);
+        // l'autre famille n'y est pas : deux personnes, deux jeux de couleurs distincts
+        const autre = familles[p.slug === CAMILLE.slug ? JULIEN.slug : CAMILLE.slug]!;
+        for (const couleur of autre) expect(svg).not.toContain(couleur);
+      }
+    }
+  });
+
+  it("couleurs : pastille du logo officiel #F03000 présente", async () => {
     for (const p of PERSONNES) {
       const f = await rendreVisuel(p, "facebook", "photo-profil-logo");
       const { data, info } = await sharp(f!.octets)
@@ -327,9 +369,6 @@ describe("rendu", () => {
         .toBuffer({ resolveWithObject: true });
       const px = (x: number, y: number) =>
         [0, 1, 2].map((k) => data[(y * info.width + x) * 3 + k]!);
-      // milieu de l'anneau, à gauche du cercle (rayon 526 du centre)
-      const a = px(540 - 526, 540);
-      attendu[p.slug]!.forEach((v, k) => expect(Math.abs(a[k]! - v)).toBeLessThanOrEqual(3));
       // pastille du logo : #F03000 quelque part dans la zone du logo
       let pastille = false;
       for (let y = 800; y < 960 && !pastille; y++)
