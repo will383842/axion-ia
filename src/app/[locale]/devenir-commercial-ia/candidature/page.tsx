@@ -32,7 +32,7 @@ export const revalidate = 3600;
 const PATH = "/devenir-commercial-ia/candidature";
 const LANDING_MESURE = "apporteur-dossier";
 
-const TITRE = "Dossier apporteur d'affaires : 3 minutes, sans CV · Axion-IA.com";
+const TITRE = "Dossier apporteur d'affaires : 3 min, sans CV · Axion-IA.com";
 const DESCRIPTION =
   "Trois minutes, une question par écran, sans CV. Un e-mail de confirmation, avec le bouton pour réserver un échange de 15 minutes en visio.";
 
