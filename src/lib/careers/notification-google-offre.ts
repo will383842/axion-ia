@@ -5,8 +5,9 @@
 // - `delete`  : l'offre est archivée ou supprimée. La page répond 404.
 //
 // Règle : `URL_DELETED` n'est réservé qu'aux pages qui disparaissent (404/410 ou
-// redirigées). Une page encore en 200, comme un vivier qui ne porte plus de
-// JobPosting, reçoit `URL_UPDATED` : Google la relit et retire l'annonce.
+// redirigées). Une page encore en 200 reçoit `URL_UPDATED` : Google la relit.
+// Décision du 09/12 : un vivier publié porte un JobPosting comme toute offre ; il suit donc
+// la règle commune (notification seulement si la page est réellement indexable).
 import type { JobOffer } from "../../../prisma/generated/client";
 import { isJobOfferIndexable } from "@/lib/careers/job-offers";
 import { estOffreVivier } from "@/lib/careers/offre-ouverte";
@@ -20,8 +21,7 @@ export function typeNotificationGoogle(
   offer?: Pick<JobOffer, "status" | "filledAt" | "indexationTier" | "validThrough">,
 ): NotificationGoogle {
   if (event === "delete") return "delete";
-  if (estOffreVivier(slug)) return "update";
-  if (event === "filled") return "delete";
+  if (event === "filled") return estOffreVivier(slug) ? "update" : "delete";
   // Offre ouverte publiée : seulement si la page est réellement indexable.
   if (offer && !isJobOfferIndexable(offer)) return null;
   return "update";
