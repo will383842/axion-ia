@@ -33,6 +33,41 @@ const deduction = (prix = -149_000, extra = {}) => ({
 const parse = (lignes: unknown[]) =>
   entreeDevisClassiqueSchema.safeParse({ clientId: CLIENT, lignes });
 
+describe("schéma serveur : la déduction ne mord jamais sur l'abonnement (CGV art. 47.7)", () => {
+  const abo = (designation: string, prix = 30_000, quantite = 12) => ({
+    designation,
+    quantite,
+    prixUnitaireHtCents: prix,
+  });
+  it("1 000 € de mise en place + « Accès plateforme 300 €/mois » × 12 : déduction de 1 490 € refusée", () => {
+    const r = parse([mep(100_000), abo("Accès plateforme 300 €/mois"), deduction()]);
+    expect(r.success).toBe(false);
+  });
+  it.each([
+    "Utilisation mensuelle de l'outil",
+    "Forfait IA moyen (jetons) — 12 mois",
+    "Redevance mensuelle",
+  ])("« %s » : l'abonnement ne compte pas dans le plafond", (libelle) => {
+    expect(parse([mep(100_000), abo(libelle), deduction()]).success).toBe(false);
+    expect(parse([mep(100_000), abo(libelle), deduction(-100_000)]).success).toBe(true);
+  });
+  it("problemesLignesDeduction : même refus, message du plafond", () => {
+    const p = problemesLignesDeduction([
+      { ...mep(100_000) },
+      { ...abo("Mensualité outil") },
+      { ...deduction() },
+    ]);
+    expect(p.join(" ")).toMatch(/dépasser le prix de mise en place/);
+  });
+});
+
+describe("commission partenaire (règle 8 du plan) : question ouverte", () => {
+  // `payloadDevisSigne` envoie les lignes AVANT déduction : la commission d'une offre à pourcentage
+  // de lignes n'est pas réduite. À trancher avec Axion Partners (contrat v4) AVANT D8 ; ce test
+  // sera alors écrit. Interrupteur éteint : aucun effet tant que la déduction n'est pas allumée.
+  it.todo("commission apporteur calculée sur le montant après déduction");
+});
+
 describe("schéma serveur des lignes", () => {
   it("ligne ordinaire négative : refusée (inchangé)", () => {
     expect(parse([mep(), mep(-100)]).success).toBe(false);
