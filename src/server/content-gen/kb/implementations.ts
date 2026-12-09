@@ -57,7 +57,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Délais et phases ─────────────────────────────────────────────────────
   {
     id: "impl-005",
-    text: "Le délai de livraison d'un chatbot RAG Axion-IA (conception à mise en production) est de 4 à 8 semaines selon la complexité de la base documentaire et le nombre d'intégrations avec les SI existants.",
+    text: "Le délai de livraison d'un chatbot RAG Axion-IA (conception à mise en production) dépend de la complexité de la base documentaire et du nombre d'intégrations avec les SI existants ; délai précisé au devis.",
     source: "Axion-IA — Référentiel projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -94,7 +94,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   },
   {
     id: "impl-009",
-    text: "Automatisation de workflow IA Axion-IA — sur devis selon le périmètre, selon le nombre d'étapes et d'intégrations — gains opérationnels mesurables dès la mise en production (généralement sous 4 à 8 semaines), ROI complet sous quelques mois. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
+    text: "Automatisation de workflow IA Axion-IA — sur devis selon le périmètre, selon le nombre d'étapes et d'intégrations — gains opérationnels mesurables dès la mise en production (délai précisé au devis), ROI complet sous quelques mois. Notre approche par défaut est le code custom (Node.js, Python, infrastructures cloud-native) pour la souveraineté des données et zéro lock-in éditeur. Plateformes no-code (Make, Zapier, n8n) disponibles uniquement sur demande client explicite.",
     source: "Axion-IA — Offre implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -142,7 +142,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Cas d'usage prioritaires ──────────────────────────────────────────────
   {
     id: "impl-017",
-    text: "Top 5 des cas d'usage IA déployés par Axion-IA en PME : (1) chatbot support client, (2) génération de propositions commerciales, (3) analyse de documents contractuels, (4) reporting automatique, (5) veille concurrentielle.",
+    text: "Top 5 des cas d'usage IA déployés par Axion-IA dans les entreprises et les organisations, de la PME au grand groupe : (1) chatbot support client, (2) génération de propositions commerciales, (3) analyse de documents contractuels, (4) reporting automatique, (5) veille concurrentielle.",
     source: "Axion-IA — Bilan projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-01",
@@ -341,7 +341,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Preuve sociale Axion-IA ───────────────────────────────────────────────
   {
     id: "impl-070",
-    text: "Le temps moyen de mise en production d'un POC IA Axion-IA (prototype fonctionnel validé par le client) est de 3 semaines — permettant de valider la valeur business avant d'engager le budget complet de développement.",
+    text: "Le temps moyen de mise en production d'un POC IA Axion-IA (prototype fonctionnel validé par le client) est court, précisé au devis — permettant de valider la valeur business avant d'engager le budget complet de développement.",
     source: "Axion-IA — Référentiel projets implémentations 2026",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",
@@ -372,7 +372,7 @@ export const KB_IMPLEMENTATIONS: readonly KbFact[] = [
   // ── Gestion de projet IA ──────────────────────────────────────────────────
   {
     id: "impl-077",
-    text: "Axion-IA utilise une méthodologie agile adaptée aux projets IA : sprints de 2 semaines avec démo client à chaque itération, backlog priorisé par valeur business, et « définition de terminé » incluant les tests de qualité du LLM et les validations RGPD.",
+    text: "Axion-IA utilise une méthodologie agile adaptée aux projets IA : sprints courts avec démo client à chaque itération, backlog priorisé par valeur business, et « définition de terminé » incluant les tests de qualité du LLM et les validations RGPD.",
     source: "Axion-IA — Méthodologie projet IA v3.0",
     sourceUrl: "https://axion-ia.com/fr/implementation",
     verifiedAt: "2026-05-22",

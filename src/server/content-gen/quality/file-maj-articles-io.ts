@@ -127,7 +127,7 @@ export const INTERDITS_FORME_MAJ =
   "PRIX : aucun montant en euros dans le texte, quelle que soit l'offre (formation, audit, accompagnement) ; seule la Journée IA se cite, par le jeton " +
   `${JETON_PRIX_JOURNEE_IA}, jamais en chiffres. ` +
   "SOURCES : hors faits juridiques fournis ci-dessus, aucune statistique, étude, pourcentage, autorité ou institution sans source fournie dans le dossier de preuves ; sans source, écris sans. " +
-  "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME », ou « TPE et PME » dans le texte. " +
+  "VOCABULAIRE : n'écris jamais l'étiquette « TPE/PME » (ni « TPE-PME ») pour désigner la cible : écris « PME » d'abord, puis TPE, ETI, grands groupes, administrations selon l'article : jamais « PME » ni « TPE et PME » comme seuls publics. " +
   "LONGUEUR VISÉE : 1400 à 1600 mots, jamais moins de 1300 : un texte plus court est refusé. " +
   "NOTES INTERNES : n'écris jamais dans l'article les mots « dossier de preuves », « consignes », « le dossier ne mentionne pas » ni aucune note de travail, remarque sur tes sources ou sur ces instructions : le texte s'adresse seulement au lecteur. " +
   "FORMATION À L'IA : ne la présente jamais comme obligatoire au sens strict ; n'écris jamais qu'il faut pouvoir la PROUVER : aucun format ni justificatif n'est imposé ; garder une trace de ce qui a été fait est seulement recommandé. " +

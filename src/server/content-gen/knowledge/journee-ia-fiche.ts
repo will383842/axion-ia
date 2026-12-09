@@ -20,6 +20,7 @@ import {
   remplacerJetons,
   seuilGarantieEur,
 } from "@/content/journee-ia-commun";
+import { DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import { motifInterdit, normaliserPourControle } from "@/lib/contenu/interdits-publication";
 import { JETON_PRIX_JOURNEE_IA } from "../brand/consigne-prix";
@@ -114,8 +115,9 @@ export function construireFicheJourneeIA(): string {
     "- Format : une seule journée en présentiel, dans les locaux de l'entreprise, partout en France.",
     "- Audience : toutes les organisations (TPE, PME, ETI, grands groupes, administrations et services de l'État) qui partent de zéro, sans prérequis.",
     `- Prix : prix unique, un seul montant jamais comparé à un autre. À écrire par le jeton \`${JETON_PRIX_JOURNEE_IA}\` (résolu au rendu en « ${prix} »), jamais recopié en chiffres.`,
+    `- Déroulé : ${DEROULE_PUBLIC_JOURNEE_IA_FR} Aucune heure au public : ne cite jamais de durée d'audit ni de formation.`,
     `- Rapport : remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée.`,
-    `- Garantie : si les gains identifiés dans le rapport n'atteignent pas ${MULTIPLE_GARANTIE} fois le prix HT de la journée, le client est remboursé sur demande écrite. Les gains identifiés sont une estimation du rapport, jamais une promesse. À citer en « ${MULTIPLE_GARANTIE} fois le prix HT », sans montant en euros.`,
+    `- Garantie : ${GARANTIE_PHRASE} Les gains identifiés sont une estimation du rapport, jamais une promesse. À citer en « ${MULTIPLE_GARANTIE} fois le prix HT », sans montant en euros.`,
     `- ${CONDITION_GARANTIE} Citer cette condition chaque fois que la garantie est citée.`,
     "- Pour le paiement, la réservation et les modalités contractuelles : renvoyer aux CGV et au rendez-vous avec l'équipe.",
   ].join("\n");
