@@ -199,28 +199,11 @@ export default async function PressReleaseDetailPage({ params }: Props) {
     inLanguage: loc,
     wordCount,
     keywords: [tagLabel, isFr ? "Communiqué de presse" : "Press release", "Axion-IA"],
-    author: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-      logo: {
-        "@type": "ImageObject",
-        url: `${SITE_URL}/icon.png`,
-      },
-    },
+    author: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     image: [ogImage],
-    mainEntityOfPage: {
-      "@type": "WebPage",
-      "@id": pageUrl,
-      url: pageUrl,
-    },
+    // Une seule WebPage sur la page : celle de `buildWebPageJsonLd` (même @id).
+    mainEntityOfPage: { "@id": pageUrl },
     isPartOf: {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,

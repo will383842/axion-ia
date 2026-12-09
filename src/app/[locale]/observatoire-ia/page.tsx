@@ -255,18 +255,8 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
     variableMeasured: [...STUDY_VARIABLES_MEASURED],
     measurementTechnique: STUDY_MEASUREMENT_TECHNIQUE,
     dateModified: dateRoute("/observatoire-ia"),
-    creator: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-    },
-    publisher: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-    },
+    creator: { "@id": `${SITE_URL}/#organization` },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     ...(hasData ? { numberOfItems: total } : {}),
     distribution: [
       {
@@ -292,12 +282,7 @@ export default async function ObservatoirePage({ params, searchParams }: Props) 
     description: t("meta.resultsDescription"),
     isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
     speakable: { selectors: ["h1", ".direct-answer", "[data-answer]"] },
-    about: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-    },
+    about: { "@id": `${SITE_URL}/#organization` },
   });
 
   const faqJsonLd = buildFaqSpeakableJsonLd({ items: faqItems });

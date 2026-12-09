@@ -178,16 +178,7 @@ export default async function Contact({ params }: Props) {
     description: isFr
       ? "Formulaire de contact Axion-IA — sans engagement, données stockées en UE."
       : "Axion-IA contact form — no commitment, data stored in the EU.",
-    publisher: {
-      "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
-      name: "Axion-IA",
-      url: SITE_URL,
-      address: {
-        "@type": "PostalAddress",
-        addressCountry: "FR",
-      },
-    },
+    publisher: { "@id": `${SITE_URL}/#organization` },
     mainEntity: {
       "@type": "ContactPoint",
       contactType: isFr ? "Service client" : "Customer service",
@@ -200,7 +191,7 @@ export default async function Contact({ params }: Props) {
       ...(env.COMPANY_PHONE ? { telephone: env.COMPANY_PHONE } : {}),
       url: `${SITE_URL}/${loc}/contact`,
       availableLanguage: ["French", "English"],
-      areaServed: ["FR", "EU"],
+      areaServed: ["FR"],
       hoursAvailable: {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
