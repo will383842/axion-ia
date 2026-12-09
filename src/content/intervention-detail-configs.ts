@@ -9,6 +9,7 @@
 // `InterventionDetailPage` rend chaque page de façon identique → harmonie
 // visuelle parfaite entre les pages.
 
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import { Compass, Target, Eye, Lightbulb } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { INTERVENTION_TIERS, getTierById } from "./pricing";
@@ -103,10 +104,9 @@ const DIRIGEANT_VISION_BENEFITS: ReadonlyArray<DetailBenefit> = [
     icon: Target,
     titleFr: "Plan stratégique en surface, pas un audit",
     titleEn: "Surface strategic plan, not a full audit",
-    bodyFr:
-      "À l'issue : note de cadrage stratégique sous 7 jours, avec priorités identifiées et orientations. Pas un audit complet (plus long, plus profond) — un point de départ clair pour vos décisions.",
+    bodyFr: `À l'issue : note de cadrage stratégique remise dans le ${DELAI_AU_DEVIS_FR}, avec priorités identifiées et orientations. Pas un audit complet (plus long, plus profond) — un point de départ clair pour vos décisions.`,
     bodyEn:
-      "By the end: strategic framing note within 7 days, with identified priorities and orientations. Not a full audit (longer, deeper) — a clear starting point for your decisions.",
+      "By the end: strategic framing note within the timeframe set in your quote, with identified priorities and orientations. Not a full audit (longer, deeper) — a clear starting point for your decisions.",
   },
 ];
 
@@ -168,8 +168,8 @@ const DIRIGEANT_VISION_SCHEDULE: ReadonlyArray<DetailScheduleItem> = [
   },
   {
     time: "17 h 00",
-    titleFr: "Synthèse + note de cadrage stratégique sous 7 jours",
-    titleEn: "Synthesis + strategic framing note within 7 days",
+    titleFr: `Synthèse + note de cadrage stratégique remise dans le ${DELAI_AU_DEVIS_FR}`,
+    titleEn: "Synthesis + strategic framing note within the timeframe set in your quote",
   },
 ];
 
@@ -189,8 +189,8 @@ const DIRIGEANT_VISION_FAQ: ReadonlyArray<DetailFaq> = [
   {
     qFr: "Et après la journée, si je veux approfondir ?",
     qEn: "What if I want to dig deeper after the day?",
-    aFr: "La note de cadrage sous 7 jours identifie les priorités. Si vous voulez un audit complet, on bascule vers le module Audit IA (sur devis selon profondeur). Si vous voulez former vos équipes, vers le module Interventions équipe.",
-    aEn: "The framing note within 7 days identifies priorities. If you want a full audit, we move to the AI Audit module (on request based on depth). If you want to train your teams, to the Team Interventions module.",
+    aFr: `La note de cadrage remise dans le ${DELAI_AU_DEVIS_FR} identifie les priorités. Si vous voulez un audit complet, on bascule vers le module Audit IA (sur devis selon profondeur). Si vous voulez former vos équipes, vers le module Interventions équipe.`,
+    aEn: "The framing note within the timeframe set in your quote identifies priorities. If you want a full audit, we move to the AI Audit module (on request based on depth). If you want to train your teams, to the Team Interventions module.",
   },
 ];
 
@@ -217,9 +217,13 @@ export const INTERVENTION_DETAIL_CONFIGS: Record<InterventionDetailSlug, Interve
       chipsFr: [
         "Panorama sectoriel ciblé",
         "5-10 leviers hiérarchisés",
-        "Note de cadrage sous 7 jours",
+        `Note de cadrage remise dans le ${DELAI_AU_DEVIS_FR}`,
       ],
-      chipsEn: ["Targeted sector panorama", "5-10 quantified levers", "Framing note within 7 days"],
+      chipsEn: [
+        "Targeted sector panorama",
+        "5-10 quantified levers",
+        "Framing note within the timeframe set in your quote",
+      ],
       benefits: DIRIGEANT_VISION_BENEFITS,
       schedule: DIRIGEANT_VISION_SCHEDULE,
       faq: DIRIGEANT_VISION_FAQ,

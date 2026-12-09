@@ -9,6 +9,7 @@
 // subpages (JSON-LD), booking-catalog, seed OffreSite. Voir skeletons.test.ts
 // qui verrouille l'absence de dérive.
 
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import {
   PRESENTIEL_DISTANCIEL,
   PRESENTIEL_SEUL,
@@ -195,8 +196,8 @@ export const FORMATION_SKELETONS: ReadonlyArray<FormationSkeleton> = [
     duration: "1-jour",
     hoursMin: 6,
     hoursMax: 8,
-    summaryDurationFr: "1 journée + rapport sous 7 jours",
-    summaryDurationEn: "1 day + report within 7 days",
+    summaryDurationFr: `1 journée + rapport remis dans le ${DELAI_AU_DEVIS_FR}`,
+    summaryDurationEn: "1 day + report within the timeframe set in your quote",
     publicViseFr: "Dirigeant en accompagnement individuel (1-to-1).",
     modalites: PRESENTIEL_DISTANCIEL,
     programme: DIRIGEANTS_PROGRAMME,

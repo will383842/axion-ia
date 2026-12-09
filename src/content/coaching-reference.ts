@@ -7,6 +7,8 @@
 // `coaching-1to1.ts`, jamais recopiés ici. Aucun prix de coaching : le seul montant
 // public du site est celui de la Journée IA, injecté par jeton (`remplacerJetons`).
 
+import { DELAI_AU_DEVIS_FR, DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
+import { EFFECTIF_CIBLE } from "@/content/offre";
 import { COACHING_1TO1_FORMULES } from "@/content/coaching-1to1";
 import { remplacerJetons } from "@/content/journee-ia-commun";
 
@@ -26,8 +28,7 @@ export const COACHING_PAGES_CANONIQUES_VERS_REFERENCE = [
 ] as const;
 
 /** Définition citable : première phrase autonome de la page (aucun chiffre client, aucun prix). */
-export const COACHING_DEFINITION_FR =
-  "Le coaching IA individuel d’Axion-IA est une journée de travail en tête-à-tête avec une seule personne, dirigeant ou collaborateur, sur ses vraies tâches, qui débouche sur un livrable écrit et personnel remis sous 7 jours.";
+export const COACHING_DEFINITION_FR = `Le coaching IA individuel d’Axion-IA est une journée de travail en tête-à-tête avec une seule personne, dirigeant ou collaborateur, sur ses vraies tâches, qui débouche sur un livrable écrit et personnel remis dans le ${DELAI_AU_DEVIS_FR}.`;
 
 export const COACHING_TITRES_FR = {
   deroule: "Le déroulé du coaching individuel",
@@ -77,15 +78,14 @@ export function comparaisonCoachingFr() {
       id: "coaching",
       titre: "Le coaching individuel",
       lien: null,
-      texte:
-        "Une seule personne, son poste et ses tâches. Une journée en tête-à-tête, un livrable écrit et nominatif sous 7 jours. Prestation sur devis.",
+      texte: `Une seule personne, son poste et ses tâches. Une journée en tête-à-tête, un livrable écrit et nominatif remis dans le ${DELAI_AU_DEVIS_FR}. Prestation sur devis.`,
     },
     {
       id: "journee-ia",
       titre: "La Journée IA",
       lien: { href: "/journee-ia", libelle: "Découvrir la Journée IA" },
       texte: remplacerJetons(
-        "Toute l’entreprise, en une journée chez vous : un audit le matin (entreprises de 2 à 250 salariés, 2 à 4 h selon la structuration de l’entreprise), une formation de 4 h l’après-midi, jusqu’à 15 personnes. {{PRIX}} la journée.",
+        `Toute l’entreprise, en une journée chez vous (entreprises ${EFFECTIF_CIBLE}, jusqu’à 15 personnes en formation). ${DEROULE_PUBLIC_JOURNEE_IA_FR} {{PRIX}} la journée.`,
       ),
     },
     {
