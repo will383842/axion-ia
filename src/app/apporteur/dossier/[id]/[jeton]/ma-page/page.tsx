@@ -7,7 +7,7 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
@@ -52,7 +52,7 @@ const LIEN =
 export default async function MaPageApporteur({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>

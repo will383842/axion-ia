@@ -10,6 +10,8 @@ export const EVENEMENTS_CONNEXION = [
   "echec_espace_ferme",
   "deconnexion",
   "lien_demande",
+  "echec_lien_expire",
+  "lien_renouvele",
 ] as const;
 
 export type EvenementConnexion = (typeof EVENEMENTS_CONNEXION)[number];
@@ -21,6 +23,8 @@ export const LIBELLE_EVENEMENT: Record<EvenementConnexion, string> = {
   echec_espace_ferme: "A essayé d'ouvrir son espace, qui est fermé",
   deconnexion: "S'est déconnecté",
   lien_demande: "A demandé un nouveau lien par e-mail",
+  echec_lien_expire: "A ouvert un lien expiré",
+  lien_renouvele: "A redemandé un lien (expiré)",
 };
 
 /** Une visite : des pages à moins de 30 minutes d'écart, depuis le même appareil. */

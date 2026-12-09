@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
 }));
 vi.mock("next/navigation", () => ({ useParams: () => h.params() }));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: (...a: unknown[]) => h.lireDossierParLien(...a),
 }));
 vi.mock("@/features/apporteurs-reseau/demande-aide", () => ({
