@@ -796,6 +796,12 @@ export default async function JourneeIaPage({ params }: Props) {
                 ) : null}
               </p>
               <p className="border-border-on-mocha mt-3 border-t pt-3">{prix.condition}</p>
+              <p className="text-mocha-fg-muted mt-3.5">
+                {prix.sousConditions} ·{" "}
+                <Link href={prix.lienCgv.href} className="underline underline-offset-4">
+                  {prix.lienCgv.libelle}
+                </Link>
+              </p>
               <p className="text-mocha-fg-muted mt-3.5">{prix.rapport}</p>
             </div>
           </div>

@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AU_DELA_EFFECTIF_FR,
+  DEROULE_PUBLIC_JOURNEE_IA_FR,
+} from "@/content/faits-reference";
+import { garantieSitePhrase } from "@/content/garantie-site";
+import { EFFECTIF_CIBLE } from "@/content/offre";
+import {
   CONDITION_GARANTIE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   GARANTIE_PHRASE,
   RAPPORT_COMPLET,
   gainExempleEur,
@@ -51,11 +60,20 @@ const MOTS_MESURES = 1067; // +9 dus à l'accroche V1, le reste est un recalage 
 const MOTS_PREMIER_ECRAN = 233; // +9 dus à l'accroche V1, le reste est un recalage sur la valeur mesurée
 
 describe("Journée IA — contenu.ts", () => {
-  it("les gains sont chiffrés dans le rapport, jamais « le jour même » ; l'audit dure de 2 à 4 h", () => {
+  it("les gains sont chiffrés dans le rapport, jamais « le jour même » ; le déroulé public ne donne aucune heure", () => {
     const t = tout.replace(/\s/g, " ");
     expect(t).not.toMatch(/chiffr[^.]{0,80}jour m[êe]me|jour m[êe]me[^.]{0,80}chiffr/i);
     expect(t).not.toMatch(/9 h\s?[–-]\s?12 h|de 9 h à 12 h/);
-    expect(t).toMatch(/de 2 à 4 h selon la structuration de l’entreprise/i);
+    expect(t).toContain(DEROULE_PUBLIC_JOURNEE_IA_FR.replace(/\s/g, " "));
+    // Le déroulé : accroche, ruban, étapes et FAQ « combien de temps » ne portent aucune heure.
+    const deroule = [
+      CONTENU.accroche.phrase,
+      CONTENU.accroche.carteDesGains.ruban,
+      CONTENU.accroche.carteDesGains.ariaLabelRuban,
+      CONTENU.deroule,
+      CONTENU.faq.find((q) => q.id === "faq-temps"),
+    ];
+    expect(JSON.stringify(deroule)).not.toMatch(/\b\d+(\\u00a0|[\u00a0 ])h\b|\d+ heures/);
     expect(t).toMatch(/court questionnaire/i);
   });
 
@@ -176,8 +194,29 @@ describe("Journée IA — contenu.ts", () => {
     expect(tout).not.toContain("Ni label, ni statut");
   });
 
-  it("écrit « 2 à 4 h » d'audit, jamais « 3 à 4 h »", () => {
-    expect(tout).toMatch(/2 à 4[\u00a0 ]h/);
+  it("affiche la garantie avec son montant calculé, « soit 3 fois », « Sous conditions » et le lien CGV", () => {
+    expect(CONTENU.prix.titreGarantie).toBe(garantieSitePhrase());
+    expect(CONTENU.prix.titreGarantie).toContain(formatAmount(seuilGarantieEur(), "fr"));
+    expect(CONTENU.prix.titreGarantie).toContain("soit 3 fois le prix HT de la journée");
+    expect(CONTENU.prix.garantie).toBe(GARANTIE_PHRASE);
+    expect(CONTENU.prix.sousConditions).toBe("Sous conditions");
+    expect(CONTENU.prix.lienCgv.href).toBe("/conditions-generales");
+    expect(CONTENU.accroche.tuiles[3]?.legende).toContain("soit 3 fois le prix HT de la journée");
+  });
+
+  it("les délais de remboursement viennent des constantes du socle", () => {
+    const calcul = CONTENU.faq.find((q) => q.id === "faq-garantie-calcul")?.reponse ?? "";
+    expect(calcul).toContain(`dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours`);
+    expect(calcul).toContain(`sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours`);
+    expect(calcul).toContain(`par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours`);
+  });
+
+  it("annonce les publics élargis, jamais « PME et TPE » seul ni « 3 à 4 h »", () => {
+    expect(CONTENU.accroche.surtitre).toBe("Entreprises et organisations");
+    expect(tout).toContain(EFFECTIF_CIBLE);
+    expect(tout).toContain(AU_DELA_EFFECTIF_FR);
+    expect(tout).not.toMatch(/PME ou TPE|PME et TPE/);
+    expect(tout).not.toMatch(/3 à 4[\u00a0 ]h/);
   });
 
   it("n'écrit aucun montant : ni symbole €, ni chiffre de prix", () => {
@@ -247,12 +286,10 @@ describe("Journée IA — contenu.ts", () => {
     expect(CONTENU.prix.condition).toBe(CONDITION_GARANTIE);
     expect(CONTENU.prix.rapport).toBe(RAPPORT_COMPLET);
     expect(GARANTIE_PHRASE).toContain(DEBUT_PROMESSE);
-    expect(CONTENU.prix.titreGarantie).toBe(
-      `Moins de ${formatAmount(seuilGarantieEur(), "fr")} de gains identifiés\u202f? Remboursement sur demande.`,
-    );
+    expect(CONTENU.prix.titreGarantie).toBe(garantieSitePhrase());
     // La FAQ répète la phrase et la condition, mot pour mot.
     const faqGarantie = faq.find((f) => f.id === "faq-garantie");
-    expect(faqGarantie?.reponse).toBe(`${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`);
+    expect(faqGarantie?.reponse).toContain(`${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`);
     // La précision « gains identifiés : calculés sur un an… » n'est pas encore validée.
     expect(JSON.stringify(CONTENU)).not.toMatch(/calculés sur un an/);
   });

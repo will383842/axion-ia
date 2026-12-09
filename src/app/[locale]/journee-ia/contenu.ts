@@ -12,6 +12,16 @@
 // apostrophes « ’ » sont ceux de la maquette : ne pas les « normaliser ».
 
 import { formatAmount } from "@/content/pricing";
+import {
+  AU_DELA_EFFECTIF_FR,
+  DEROULE_PUBLIC_JOURNEE_IA_FR,
+} from "@/content/faits-reference";
+import {
+  GARANTIE_SOUS_CONDITIONS,
+  LIEN_CGV_GARANTIE,
+  garantieSitePhrase,
+} from "@/content/garantie-site";
+import { EFFECTIF_CIBLE } from "@/content/offre";
 import { reponseReference } from "@/content/questions-reference";
 import {
   CONDITION_GARANTIE,
@@ -22,6 +32,9 @@ import {
   MENTION_DECLARATION_OF,
   RAPPORT_COMPLET,
   DEDUCTION_JOURNEE_IA,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
   DELAI_RAPPORT_JOURS_OUVRES,
   MAJORATION_PLANCHER_COUT_HORAIRE_PCT,
   MULTIPLE_GARANTIE,
@@ -53,7 +66,7 @@ export const DEBUT_PROMESSE = "vous êtes remboursé sur demande écrite";
 
 export const CONTENU = {
   accroche: {
-    surtitre: "PME et TPE",
+    surtitre: "Entreprises et organisations",
     titre:
       "La Journée IA, dans vos locaux : nous regardons comment vous travaillez, puis nous chiffrons vos gains.",
     // Mots mis en terracotta dans le titre.
@@ -77,7 +90,7 @@ export const CONTENU = {
       },
       {
         valeur: formatAmount(seuilGarantieEur(), "fr", { compact: true }),
-        legende: "de gains identifiés, ou remboursé sur demande →",
+        legende: "de gains identifiés, soit 3 fois le prix HT de la journée, ou remboursé →",
         ancre: "#garantie",
       },
     ],
@@ -106,19 +119,19 @@ export const CONTENU = {
       ruban: {
         audit: "Audit",
         formation: "Formation",
-        heures: ["2 à 4\u00a0h", "", "13\u00a0h 30", "17\u00a0h 30"],
+        heures: ["Le matin", "", "L’après-midi", ""],
       },
-      ariaLabelRuban: `Déroulé\u202f: audit de 2 à 4\u00a0h selon la structuration de l’entreprise, formation de 13\u00a0h 30 à 17\u00a0h 30, rapport détaillé avec vos priorités sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+      ariaLabelRuban: `Déroulé\u202f: ${DEROULE_PUBLIC_JOURNEE_IA_FR} Rapport détaillé avec vos priorités sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
     },
   },
   enBref: EN_BREF_JOURNEE_IA,
   pourQui: {
     surtitre: "Avant de réserver",
-    titre: "La Journée IA, pour quelles PME et TPE\u202f?",
+    titre: "La Journée IA, pour quelles entreprises et organisations\u202f?",
     titreOui: "C’est pour vous",
     titreNon: "Pas pour vous",
     pourVous: [
-      "PME ou TPE, de 2 à 250 salariés",
+      `Entreprise ou organisation, ${EFFECTIF_CIBLE}`,
       "Des heures perdues sur des tâches qui reviennent",
       "Chacun utilise l’IA dans son coin",
     ],
@@ -171,7 +184,7 @@ export const CONTENU = {
         icone: "audit",
         jalons: [
           {
-            moment: "De 2 à 4\u00a0h",
+            moment: "Le matin",
             texte: "La cartographie, service par service, selon la structuration de l’entreprise",
           },
         ],
@@ -179,13 +192,13 @@ export const CONTENU = {
       {
         icone: "formation",
         jalons: [
-          { moment: "13\u00a0h 30 – 17\u00a0h 30", texte: "La formation, sur vos dossiers" },
+          { moment: "L’après-midi", texte: "La formation, sur vos dossiers" },
         ],
       },
       {
         icone: "plan",
         jalons: [
-          { moment: "17\u00a0h 30", texte: "Fin de la journée\u202f: le point final avec vous" },
+          { moment: "En fin de journée", texte: "Le point final avec vous" },
           {
             moment: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
             texte: "Le rapport détaillé, avec vos 3 à 5 priorités",
@@ -236,7 +249,9 @@ export const CONTENU = {
     lignes: ["Dans vos locaux", "Sans remise", "Devis écrit, rien à payer en ligne"],
     deduction: DEDUCTION_JOURNEE_IA,
     ancre: "Dans cet exemple type, la journée coûte moins de deux mois de ces heures.",
-    titreGarantie: `Moins de ${SEUIL} de gains identifiés\u202f? Remboursement sur demande.`,
+    titreGarantie: garantieSitePhrase(),
+    sousConditions: GARANTIE_SOUS_CONDITIONS,
+    lienCgv: LIEN_CGV_GARANTIE,
     garantie: GARANTIE_PHRASE,
     condition: CONDITION_GARANTIE,
     rapport: RAPPORT_COMPLET,
@@ -302,12 +317,12 @@ export const CONTENU = {
     {
       id: "faq-garantie",
       question: "Et si l’audit trouve peu de gains\u202f?",
-      reponse: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE}`,
+      reponse: `${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${GARANTIE_SOUS_CONDITIONS}\u202f: ${LIEN_CGV_GARANTIE.libelle}.`,
     },
     {
       id: "faq-garantie-calcul",
       question: "Comment calculez-vous les gains identifiés\u202f?",
-      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner en 12 mois en appliquant le plan\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL}, soit ${MULTIPLE_GARANTIE} fois le prix HT de la journée, vous nous demandez le remboursement par écrit dans les 30 jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous 15 jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous 30 jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
+      reponse: `Dans votre rapport, remis sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés après la journée, nous chiffrons ce que votre entreprise peut gagner en 12 mois en appliquant le plan\u202f: pour chaque tâche retenue, les heures gagnées par semaine × 45 semaines × le coût horaire charges comprises que vous nous indiquez, les dépenses évitées, et les erreurs, retards et pénalités évités. Ce coût n'est jamais retenu en dessous du salaire minimum horaire brut majoré de ${MAJORATION_PLANCHER_COUT_HORAIRE_PCT}\u00a0%. Nous retirons seulement le coût des abonnements et licences des outils nécessaires. Si le total n'atteint pas ${SEUIL}, soit ${MULTIPLE_GARANTIE} fois le prix HT de la journée, vous nous demandez le remboursement par écrit dans les ${DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours suivant la remise du rapport\u202f; nous vérifions et vous répondons par écrit sous ${DELAI_REPONSE_REMBOURSEMENT_JOURS} jours\u202f; si la demande est acceptée, le remboursement est fait par virement sous ${DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours. Le remboursement n'a lieu qu'une seule fois par entreprise ou par groupe et ne se cumule pas avec la déduction du prix de la journée sur un devis de mise en place.`,
     },
     {
       id: "faq-preparer",
@@ -319,7 +334,7 @@ export const CONTENU = {
       id: "faq-temps",
       question: "Combien de temps cela prend-il à nos équipes\u202f?",
       reponse:
-        "Le matin, de 2 à 4\u00a0h selon la structuration de l’entreprise (les horaires et la date sont fixés avec vous), chaque service nous reçoit à son tour, puis le total et les 3 à 5 tâches prioritaires sont validés avec vous. L’après-midi, de 13\u00a0h 30 à 17\u00a0h 30, les personnes formées travaillent 4 heures sur leurs propres dossiers.",
+        `${DEROULE_PUBLIC_JOURNEE_IA_FR} Chaque service nous reçoit à son tour, puis le total et les 3 à 5 tâches prioritaires sont validés avec vous. La date et les horaires sont fixés avec vous.`,
     },
     {
       id: "faq-rapport",
@@ -331,7 +346,7 @@ export const CONTENU = {
       liens: [{ href: "/formations", libelle: "Nos formations IA" }],
       question: "Combien de personnes peuvent être formées\u202f?",
       reponse:
-        "L’audit du matin convient aux entreprises de 2 à 250 salariés\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour d’autres équipes, ou pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.",
+        `La Journée IA convient aux organisations ${EFFECTIF_CIBLE}\u00a0; la formation de l’après-midi accueille, du dirigeant aux collaborateurs, jusqu’à 15 personnes. Pour des équipes plus nombreuses\u202f: ${AU_DELA_EFFECTIF_FR}. Pour des formations par métier, nous vous proposons une suite sur devis\u00a0: nos formations IA.`,
     },
     {
       id: "faq-apres",
@@ -407,7 +422,7 @@ export const TEXTES_ANNEXES = {
   miseAJour: "Page mise à jour le",
   faqEntete: {
     surtitre: "Questions fréquentes",
-    titre: "Questions fréquentes\u202f: audit et formation IA en PME",
+    titre: "Questions fréquentes\u202f: audit et formation IA en entreprise",
     lienTous: "Toutes les questions sur l’IA en entreprise",
     lienTousHref: "/faq",
   },
