@@ -15,6 +15,7 @@ import {
   capture,
   emailsCaptures,
   refuserCookies,
+  remplirPersonneEtAdresse,
   semer,
   siretDe,
   type ApporteurSeme,
@@ -64,7 +65,8 @@ async function remplir(
 ) {
   await page.locator('input[name="siret"]').fill(siret);
   await page.locator('input[name="denomination"]').fill(denomination);
-  await page.locator('input[name="personneNom"]').fill(extra.nom ?? PERSONNE);
+  const [prenom = "", ...reste] = (extra.nom ?? PERSONNE).split(" ");
+  await remplirPersonneEtAdresse(page, { prenom, nom: reste.join(" ") });
   await page.locator('input[name="personneFonction"]').fill(extra.fonction ?? "Gérante");
   await page.locator('input[name="personneEmail"]').fill(extra.email ?? PERSONNE_EMAIL);
   await page.locator('input[name="personneTelephone"]').fill(extra.tel ?? PERSONNE_TEL);

@@ -76,6 +76,11 @@ import {
   suitLaRegleRendezVous,
   tableAbsente,
 } from "./reservation-presentation";
+import {
+  type CoordonneesPresentation,
+  enregistrerCoordonnees,
+  lireCoordonnees,
+} from "./coordonnees-presentation";
 import { annoncerRefus } from "./refus-annonce";
 import { annoncerAttribution } from "./attribution-annonce";
 import { fenetreOuverteParUnAutre, mettreEnAttente } from "./file-attente";
@@ -328,6 +333,11 @@ export interface SaisiePresentation {
   dateEchange: string | null;
   /** IGNORÉ depuis le 2026-10-07 : la déclaration est horodatée par le serveur (art. 3.4). */
   recueAt?: Date;
+  /**
+   * Prénom, nom de famille et adresse (formulaire de l'apporteur, 2026-12-10). Écrits dans la table
+   * `presentation_coordonnees`, DANS la transaction. Absent (saisie console) : rien n'est écrit.
+   */
+  coordonnees?: CoordonneesPresentation;
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -594,6 +604,8 @@ export async function creerPresentation(
         select: { id: true },
       });
       await enregistrerEtablissement(c.id, siret, entiere, tx);
+      // Écriture dans la même transaction : si elle échoue, la déclaration n'est pas créée à moitié.
+      if (s.coordonnees) await enregistrerCoordonnees(c.id, s.coordonnees, tx);
       if (priseEnCharge) {
         // « file_complete » (deux déclarations déjà en file) : la déclaration reste écartée, SANS ligne
         // de file ; l'appelant le sait et ne dit pas « conservée ».
@@ -642,6 +654,12 @@ export interface PresentationVue {
   personneFonction: string | null;
   personneEmail: string;
   personneTelephone: string | null;
+  /** Déclarations d'après le 2026-12-10 : prénom et nom de famille séparés ; sinon `null` (jamais découpé). */
+  personnePrenom: string | null;
+  personneNomFamille: string | null;
+  /** Adresse de l'établissement et son origine (registre | modifiee | saisie) ; `null` pour une déclaration d'avant. */
+  adresse: string | null;
+  adresseOrigine: string | null;
   besoin: string | null;
   dateEchange: Date | null;
   recueAt: Date;
@@ -694,6 +712,7 @@ export async function lirePresentations(onglet: OngletPresentations): Promise<Pr
     lignes.filter((p) => p.statut === "reservee" && p.contactEnvoyeAt).map((p) => p.id),
   );
   const etabs = await lireEtablissements(lignes.map((p) => p.id));
+  const coordonnees = await lireCoordonnees(lignes.map((p) => p.id));
   return lignes.map((p) => ({
     id: p.id,
     apporteurId: p.apporteurId,
@@ -704,6 +723,10 @@ export async function lirePresentations(onglet: OngletPresentations): Promise<Pr
     personneFonction: p.personneFonction,
     personneEmail: decryptPii(p.personneEmail) ?? "",
     personneTelephone: decryptPii(p.personneTelephone),
+    personnePrenom: coordonnees.get(p.id)?.prenom ?? null,
+    personneNomFamille: coordonnees.get(p.id)?.nomFamille ?? null,
+    adresse: coordonnees.get(p.id)?.adresse ?? null,
+    adresseOrigine: coordonnees.get(p.id)?.origine ?? null,
     besoin: p.besoin,
     dateEchange: p.dateEchange,
     recueAt: p.recueAt,
