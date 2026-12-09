@@ -65,7 +65,7 @@ import {
   lienDemande,
   type EmplacementCta,
 } from "./contenu";
-import { jsonLdDuTour } from "./jsonld";
+import { FIL_DU_TOUR, jsonLdDuTour } from "./jsonld";
 import { EmplacementVideo } from "./_composants/EmplacementVideo";
 import {
   CarteFrance,
@@ -548,6 +548,18 @@ export default async function TourDeFranceIaPage() {
       {/* Pied de page propre au Tour. */}
       <footer className="border-border bg-bg border-t">
         <div className={`${CONTENEUR} text-fg-muted pt-10 pb-12 text-sm`}>
+          {/* Fil d'Ariane visible, sans balise de navigation (la landing n'en porte aucune ; le JSON-LD le dit avec la même liste). Du texte, pas des
+              liens : le tunnel ne propose aucune sortie en dehors du pied de page. */}
+          <div className="mb-4">
+            <ol aria-label="Fil d'Ariane" className="flex flex-wrap gap-x-2">
+              {FIL_DU_TOUR.map((n, i) => (
+                <li key={n.url} aria-current={i === FIL_DU_TOUR.length - 1 ? "page" : undefined}>
+                  {i > 0 ? <span aria-hidden="true">› </span> : null}
+                  {n.name}
+                </li>
+              ))}
+            </ol>
+          </div>
           <p className="text-fg font-semibold">{PIED.organise}</p>
           <ul className="mt-3 flex flex-wrap gap-x-5">
             {PIED.liens.map((l) => (
