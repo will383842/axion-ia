@@ -3,7 +3,7 @@
  *
  * Sprint A · Phase 2 Extract-3 (Will 2026-05-25) — extrait depuis
  * `src/app/[locale]/implementation/page.tsx` (l.1276-1287). Levée d'objections
- * principales : prix, propriété, abonnement, délai, données, garantie, prérequis,
+ * principales : prix, arrêt, délai, données, garantie, prérequis,
  * taille. `FaqAccordion` auto-émet le FAQPage JSON-LD ; on injecte en plus une
  * SpeakableSpecification ciblée sur questions/réponses (AEO 2026). Si
  * `villeContext` est fourni, intercale 1-2 FAQs ville-spécifiques en tête.
@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { Section } from "@/components/layout/Section";
 import { FaqAccordion } from "@/components/marketing/FaqAccordion";
 import { faqItems } from "@/content/questions-reference";
+import { DELAI_MISE_EN_PLACE_FR } from "@/content/faits-reference";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { buildSpeakableSpecification } from "@/lib/seo/speakable-universal";
 import type { VilleContext } from "@/components/services/types";
@@ -43,34 +44,27 @@ export function ImplementationFaq({
           answer,
         })),
         {
-          id: "q-proprio",
-          question: "Qui est propriétaire de ce que vous installez ?",
+          id: "q-arret",
+          question: "Et si je veux arrêter ?",
           answer:
-            "Vous êtes propriétaire de tout ce qu'Axion-IA.com installe : le code, les workflows, les configurations et la documentation sont livrés dans vos comptes, vos outils et votre infrastructure. Si vous cessez de travailler avec nous demain, tout continue de fonctionner, sans redevance à nous verser.",
+            "Les conditions d'arrêt sont écrites dans votre devis, en clair, avant que vous signiez. Vos données vous sont remises.",
         },
         {
-          id: "q-abonnement",
-          question: "Y a-t-il une maintenance mensuelle obligatoire ?",
+          id: "q-donnees",
+          question: "Mes données sont-elles en sécurité ?",
           answer:
-            "Non, aucune maintenance mensuelle n'est obligatoire : vous payez une fois, et ce qui est installé est à vous. Si plus tard vous voulez faire évoluer vos automatisations (nouveaux flux, ajustements), vous nous rappelez et nous chiffrons une mission complémentaire sur devis. Aucune redevance ne tourne en arrière-plan.",
+            "Vos données restent à vous. Elles sont gardées en Europe, et rien ne part chez un client sans votre accord.",
         },
         {
           id: "q-delai",
           question: "Combien de temps avant que ça tourne chez moi ?",
-          answer:
-            "Entre 2 et 6 semaines selon la complexité, à compter de la signature du devis. Une automatisation simple (lecture de factures, chatbot site web) : 2 semaines. Un projet plus structurant (assistant commercial connecté à votre CRM) : 4 à 6 semaines.",
-        },
-        {
-          id: "q-donnees",
-          question: "Mes données sortent-elles de chez moi ?",
-          answer:
-            "Hébergement UE par défaut, modèles compatibles RGPD. Pour les sujets sensibles, on déploie en infra dédiée ou on utilise des modèles open-source (Llama, Mistral) hébergés chez vous. Les choix techniques sont justifiés dans le devis avant signature.",
+          answer: DELAI_MISE_EN_PLACE_FR,
         },
         {
           id: "q-garantie",
           question: "Et si je ne suis pas satisfait à la livraison ?",
           answer:
-            "Sprints courts avec démos hebdomadaires : vous validez à chaque étape, pas de mauvaise surprise à la fin. Si une fonctionnalité livrée ne correspond pas au cahier des charges signé, on la corrige sans surcoût.",
+            "Sprints courts avec démos régulières : vous validez à chaque étape, pas de mauvaise surprise à la fin. Si une fonctionnalité livrée ne correspond pas au cahier des charges signé, on la corrige sans surcoût.",
         },
         {
           id: "q-prerequis",
@@ -82,7 +76,7 @@ export function ImplementationFaq({
           id: "q-taille",
           question: "C'est adapté à une entreprise comme la mienne ?",
           answer:
-            "Oui, une mise en place d'IA convient à une entreprise comme la vôtre dès qu'il y a une tâche répétitive ou un agacement quotidien. Nous couvrons l'artisan (devis, suivi clients) comme le grand groupe (assistant juridique, agents internes). Si vous hésitez, un audit cadre le projet et priorise ce qui rapporte le plus vite.",
+            "Oui, une mise en place d'IA convient à une entreprise comme la vôtre dès qu'il y a une tâche répétitive ou un agacement quotidien. Nous travaillons avec les PME d'abord, puis les TPE, les ETI, les grands groupes et les administrations : de l'artisan (devis, suivi clients) au grand groupe (assistant juridique, agents internes). Si vous hésitez, un audit cadre le projet et priorise ce qui rapporte le plus vite.",
         },
         ...faqItems(["ref-automatiser-premier"]).map(({ id, question, answer }) => ({
           id,
@@ -95,37 +89,31 @@ export function ImplementationFaq({
           id: "q-prix",
           question: "How does it work, budget-wise?",
           answer:
-            "Always fixed-fee: a firm quote before any kick-off, with no overrun. The amount depends on scope — from a simple automation to several connected automations or custom AI for mid-caps and enterprise. We scope it together in a first chat, no commitment.",
+            "Always on a written quote, agreed before any kick-off. The amount depends on scope — from a simple automation to several connected automations or custom AI for mid-caps and enterprise. We scope it together in a first chat, no commitment.",
         },
         {
-          id: "q-proprio",
-          question: "Who owns what you install?",
+          id: "q-arret",
+          question: "What if I want to stop?",
           answer:
-            "You do. Code, workflows, configurations, documentation — everything is delivered into your accounts, your tools, your infrastructure. If you leave us tomorrow, everything keeps running.",
+            "The terms for stopping are written in your quote, in plain words, before you sign. Your data is handed back to you.",
         },
         {
-          id: "q-abonnement",
-          question: "Is there a mandatory monthly maintenance?",
+          id: "q-donnees",
+          question: "Is my data safe?",
           answer:
-            "No. You pay once, it's yours. If later you want to evolve (new automations, adjustments), you call us back and we quote a follow-up mission. Nothing runs in the background.",
+            "Your data stays yours. It is kept in Europe, and nothing goes to a client without your approval.",
         },
         {
           id: "q-delai",
           question: "How long before it runs at my place?",
           answer:
-            "Between 2 and 6 weeks depending on complexity, from quote signature. Simple automation (invoice reading, web chatbot): 2 weeks. Larger project (sales assistant connected to your CRM): 4 to 6 weeks.",
-        },
-        {
-          id: "q-donnees",
-          question: "Does my data leave my premises?",
-          answer:
-            "EU hosting by default, GDPR-compatible models. For sensitive topics, we deploy on dedicated infra or use open-source models (Llama, Mistral) hosted with you. Technical choices are justified in the quote before signing.",
+            "Fast lead times: from a few days for a simple project to several months for a complex integration. The lead time is stated in your quote.",
         },
         {
           id: "q-garantie",
           question: "What if I'm not satisfied at delivery?",
           answer:
-            "Short sprints with weekly demos: you validate at every step, no bad surprise at the end. If a delivered feature doesn't match the signed scope, we fix it at no extra cost.",
+            "Short sprints with regular demos: you validate at every step, no bad surprise at the end. If a delivered feature doesn't match the signed scope, we fix it at no extra cost.",
         },
         {
           id: "q-prerequis",
