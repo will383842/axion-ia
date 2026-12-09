@@ -69,7 +69,9 @@ import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import {
   DeductionRefusee,
   demandeDepuisLignes,
+  actionAuditDeduction,
   enregistrerDeductionDuDevis,
+  type GesteDeduction,
   reporterDeductionALaRevision,
   ligneEstDeduction,
   verifierDeductionALaSignature,
@@ -210,6 +212,7 @@ export async function createDevisAction(
   const deductionActive = demandeDeduction ? await deductionActivePourClient(v.clientId) : false;
 
   let created: { id: string; numero: string };
+  let gesteDeduction: GesteDeduction | null = null;
   try {
     created = await withNumberRetry(() =>
       prisma.$transaction(async (tx) => {
@@ -292,6 +295,16 @@ export async function createDevisAction(
     },
     session,
   });
+  const geste_gesteDeduction = gesteDeduction as GesteDeduction | null;
+  if (geste_gesteDeduction) {
+    await logQualiopiActivity({
+      action: actionAuditDeduction(geste_gesteDeduction),
+      targetType: "Devis",
+      targetId: created.id,
+      changes: { ...geste_gesteDeduction },
+      session,
+    });
+  }
 
   return { data: { id: created.id, numero: created.numero } };
 }

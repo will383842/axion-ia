@@ -17,6 +17,12 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createDevisAction, lireBandeauAttributionAction } from "@/server/actions/qualiopi/devis";
+import { DeductionJourneeIaBloc } from "@/components/admin/qualiopi/devis/DeductionJourneeIaBloc";
+import {
+  VALEUR_VIDE,
+  type DeductionExistante,
+  type ValeurDeduction,
+} from "@/components/admin/qualiopi/devis/deduction-valeur";
 import { creerDevisFormulesAction } from "@/server/actions/qualiopi/devis-formules";
 import {
   construireOffre,
@@ -106,6 +112,8 @@ export interface DevisFormProps {
     conditionsParticulieres: string | null;
     /** Colonne `Devis.journeeIa` : la case « Journée IA » (source de vérité). */
     journeeIa?: boolean;
+    /** Déduction de la Journée IA déjà enregistrée sur ce brouillon (CGV art. 47.7). */
+    deduction?: DeductionExistante | null;
   };
 }
 
@@ -253,7 +261,9 @@ export function DevisForm({
     saisieVide(formules?.tvaStandardPct),
   );
 
-  const total = totalHtCents(lignes);
+  // Déduction de la Journée IA (CGV art. 47.7) : le bloc propose, le serveur rejoue la règle.
+  const [deduction, setDeduction] = useState<ValeurDeduction>(VALEUR_VIDE);
+  const total = totalHtCents(lignes) + (deduction.ligne ? deduction.ligne.prixUnitaireHtCents : 0);
 
   // ── Lignes helpers ──
 
@@ -339,12 +349,17 @@ export function DevisForm({
         setError(offre.erreurs.join(" · "));
         return;
       }
+      if (deduction.erreur) {
+        setError(deduction.erreur);
+        return;
+      }
       const acteurActivite = activite;
       startTransition(async () => {
         const r = await creerDevisFormulesAction({
           clientId,
           offre: offre.offre,
           activite: acteurActivite,
+          ...(deduction.demande !== undefined ? { deductionJourneeIa: deduction.demande } : {}),
           // Même garde que le devis classique : le lien n'est posé que si le client choisi
           // est celui du projet (l'action le revérifie côté serveur).
           ...(projetId !== undefined && clientId === defaultClientId ? { projetId } : {}),
@@ -367,6 +382,11 @@ export function DevisForm({
       ...(l.offreCode !== "" ? { offreCode: l.offreCode } : {}),
     }));
 
+    if (deduction.erreur) {
+      setError(deduction.erreur);
+      return;
+    }
+    const lignesEnvoyees = deduction.ligne ? [...parsedLignes, deduction.ligne] : parsedLignes;
     if (parsedLignes.some((l) => !l.designation || l.quantite <= 0)) {
       setError("Chaque ligne doit avoir une désignation et une quantité positive.");
       return;
@@ -412,7 +432,10 @@ export function DevisForm({
           attenduMajLe: edition.attenduMajLe,
           input: {
             clientId,
-            lignes: parsedLignes,
+            lignes: lignesEnvoyees,
+            ...(deduction.motifDeduction !== undefined
+              ? { motifDeduction: deduction.motifDeduction }
+              : {}),
             ...(activite !== "" ? { activite } : {}),
             // Non éditable ici : transmis à l'identique (sinon l'action le remettrait à null).
             ...(edition.refClient !== null ? { refClient: edition.refClient } : {}),
@@ -435,7 +458,10 @@ export function DevisForm({
     startTransition(async () => {
       const result = await createDevisAction({
         clientId,
-        lignes: parsedLignes,
+        lignes: lignesEnvoyees,
+        ...(deduction.motifDeduction !== undefined
+          ? { motifDeduction: deduction.motifDeduction }
+          : {}),
         // Lien au projet seulement si le client choisi est bien celui du projet
         // (même garde que VenteWizard ; l'action le revérifie côté serveur).
         ...(projetId !== undefined && clientId === defaultClientId ? { projetId } : {}),
@@ -451,6 +477,24 @@ export function DevisForm({
       }
     });
   }
+
+  // Lignes ordinaires lues par le bloc de déduction (la ligne de déduction n'y figure jamais).
+  const lignesOrdinaires = lignes
+    .map((l) => ({
+      designation: l.designation.trim(),
+      quantite: parseFloat(l.quantite) || 0,
+      prixUnitaireHtCents: parseInt(l.prixUnitaireHtCents, 10) || 0,
+      ...(l.offreTierId !== "" ? { offreTierId: l.offreTierId } : {}),
+      ...(l.offreCode !== "" ? { offreCode: l.offreCode } : {}),
+    }))
+    .filter((l) => l.designation !== "" && l.quantite > 0);
+  const offreDeduction =
+    modeFormules && formules !== undefined
+      ? (() => {
+          const o = construireOffre(saisieFormules, formules.textes);
+          return o.ok ? o.offre : null;
+        })()
+      : null;
 
   // ── CSS helpers ──
 
@@ -723,6 +767,20 @@ export function DevisForm({
             </div>
           </div>
         </section>
+      ) : null}
+
+      {/* ── Déduction de la Journée IA (CGV art. 47.7) : invisible tant que l'interrupteur est éteint ── */}
+      {clientId !== "" && (!modeFormules || formules !== undefined) ? (
+        <DeductionJourneeIaBloc
+          clientId={clientId}
+          lignes={lignesOrdinaires}
+          {...(modeFormules ? { offre: offreDeduction } : {})}
+          activite={activite}
+          journeeIa={journeeIa}
+          existante={edition?.deduction ?? null}
+          disabled={isPending}
+          onChange={setDeduction}
+        />
       ) : null}
 
       {/* ── Conditions particulières (devis classique, pas en mode formules) ── */}

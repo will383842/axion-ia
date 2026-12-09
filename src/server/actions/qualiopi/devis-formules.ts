@@ -20,8 +20,10 @@ import { requireAdminWrite, logQualiopiActivity } from "@/server/actions/qualiop
 import { formulesActives } from "@/server/qualiopi/devis/interrupteur-formules";
 import type { ActiviteDevis } from "@/server/qualiopi/devis/deduction-journee-ia/regle";
 import {
+  actionAuditDeduction,
   DeductionRefusee,
   enregistrerDeductionDuDevis,
+  type GesteDeduction,
 } from "@/server/qualiopi/devis/deduction-journee-ia/application";
 import {
   deductionActivePourClient,
@@ -105,9 +107,9 @@ async function enregistrerDeductionConditionnelle(
     active: boolean;
     creePar: string | null;
   },
-): Promise<void> {
+): Promise<GesteDeduction | null> {
   const d = a.demande;
-  await enregistrerDeductionDuDevis(tx, {
+  return enregistrerDeductionDuDevis(tx, {
     devisId: a.devisId,
     clientId: a.clientId,
     activite: a.activite,
@@ -189,6 +191,7 @@ export async function modifierDevisBrouillonAction(
   // Déduction de la Journée IA (clé absente = on ne touche à rien : chemin historique, inchangé).
   const demandeDeduction = p.data.deductionJourneeIa;
   let count: number;
+  let gesteDeduction: GesteDeduction | null = null;
   if (demandeDeduction === undefined || existant === null) {
     count = (await ecrire(prisma)).count;
   } else {
@@ -197,7 +200,7 @@ export async function modifierDevisBrouillonAction(
       count = await prisma.$transaction(async (tx) => {
         const r = await ecrire(tx);
         if (r.count === 0) return 0;
-        await enregistrerDeductionConditionnelle(tx, {
+        gesteDeduction = await enregistrerDeductionConditionnelle(tx, {
           devisId: p.data.id,
           clientId: existant.clientId,
           activite: existant.activite,
@@ -235,6 +238,16 @@ export async function modifierDevisBrouillonAction(
     changes: { offreSha256: d.sha, montantTotalHtCents: d.total },
     session,
   });
+  const geste_gesteDeduction = gesteDeduction as GesteDeduction | null;
+  if (geste_gesteDeduction) {
+    await logQualiopiActivity({
+      action: actionAuditDeduction(geste_gesteDeduction),
+      targetType: "Devis",
+      targetId: p.data.id,
+      changes: { ...geste_gesteDeduction },
+      session,
+    });
+  }
   return { data: { id: p.data.id } };
 }
 
@@ -296,6 +309,7 @@ export async function creerDevisFormulesAction(
       ? await deductionActivePourClient(p.data.clientId)
       : false;
   let created: { id: string; numero: string };
+  let gesteCreation: GesteDeduction | null = null;
   try {
     created = await withNumberRetry(() =>
       prisma.$transaction(async (tx) => {
@@ -358,5 +372,15 @@ export async function creerDevisFormulesAction(
     },
     session,
   });
+  const geste_gesteCreation = gesteCreation as GesteDeduction | null;
+  if (geste_gesteCreation) {
+    await logQualiopiActivity({
+      action: actionAuditDeduction(geste_gesteCreation),
+      targetType: "Devis",
+      targetId: created.id,
+      changes: { ...geste_gesteCreation },
+      session,
+    });
+  }
   return { data: { id: created.id, numero: created.numero } };
 }

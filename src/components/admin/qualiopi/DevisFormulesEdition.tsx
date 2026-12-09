@@ -14,6 +14,12 @@ import {
   type SaisieFormules,
   type TexteCopie,
 } from "@/components/admin/qualiopi/devis-formules/saisie";
+import { DeductionJourneeIaBloc } from "@/components/admin/qualiopi/devis/DeductionJourneeIaBloc";
+import {
+  VALEUR_VIDE,
+  type DeductionExistante,
+  type ValeurDeduction,
+} from "@/components/admin/qualiopi/devis/deduction-valeur";
 import { DevisFormulesPanel } from "./DevisFormulesPanel";
 
 interface Props {
@@ -23,6 +29,11 @@ interface Props {
   /** Textes déjà copiés dans l'offre : conservés tels quels à l'enregistrement. */
   textes: TexteCopie[];
   retourHref: string;
+  /** Client et activité du devis : lus par le bloc de déduction de la Journée IA. */
+  clientId: string;
+  activite: string;
+  /** Déduction de la Journée IA déjà enregistrée sur ce brouillon (conditionnelle). */
+  deduction?: DeductionExistante | null;
 }
 
 export function DevisFormulesEdition({
@@ -31,11 +42,16 @@ export function DevisFormulesEdition({
   saisieInitiale,
   textes,
   retourHref,
+  clientId,
+  activite,
+  deduction = null,
 }: Props): React.ReactElement {
   const router = useRouter();
   const [saisie, setSaisie] = useState(saisieInitiale);
   const [erreur, setErreur] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const [valeurDeduction, setValeurDeduction] = useState<ValeurDeduction>(VALEUR_VIDE);
+  const offreSaisie = construireOffre(saisie, textes);
 
   function enregistrer(e: React.FormEvent) {
     e.preventDefault();
@@ -45,11 +61,18 @@ export function DevisFormulesEdition({
       setErreur(offre.erreurs.join(" · "));
       return;
     }
+    if (valeurDeduction.erreur) {
+      setErreur(valeurDeduction.erreur);
+      return;
+    }
     startTransition(async () => {
       const r = await modifierDevisBrouillonAction({
         id: devisId,
         attenduMajLe,
         offre: offre.offre,
+        ...(valeurDeduction.demande !== undefined
+          ? { deductionJourneeIa: valeurDeduction.demande }
+          : {}),
       });
       if ("error" in r) setErreur(r.error);
       else router.push(retourHref);
@@ -59,6 +82,16 @@ export function DevisFormulesEdition({
   return (
     <form onSubmit={enregistrer} className="flex flex-col gap-[var(--space-admin-6)]">
       <DevisFormulesPanel saisie={saisie} onChange={setSaisie} disabled={pending} />
+      <DeductionJourneeIaBloc
+        clientId={clientId}
+        lignes={[]}
+        offre={offreSaisie.ok ? offreSaisie.offre : null}
+        activite={activite}
+        journeeIa={false}
+        existante={deduction}
+        disabled={pending}
+        onChange={setValeurDeduction}
+      />
       {erreur !== null ? (
         <p
           role="alert"

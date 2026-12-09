@@ -9,6 +9,10 @@
  * Server Component — auth + redirect, force-dynamic, noindex.
  */
 
+import {
+  EncartDeductionJourneeIa,
+  type LigneDeductionFiche,
+} from "@/components/admin/qualiopi/devis/EncartDeductionJourneeIa";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -588,6 +592,35 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
     </li>
   );
 
+  // Déduction de la Journée IA (CGV art. 47.7) : lecture seule, jamais bloquante pour la fiche.
+  let deductionsFiche: LigneDeductionFiche[] = [];
+  try {
+    const lues = await prisma.deductionJourneeIa.findMany({
+      where: { devisId: devis.id, statut: { not: "remplacee" } },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        statut: true,
+        montantRetenuCents: true,
+        montantProposeCents: true,
+        dateJournee: true,
+        dateLimite: true,
+        motif: true,
+        conditionnelle: true,
+        acquiseLe: true,
+        repriseMotif: true,
+        journeeDevis: { select: { numero: true } },
+      },
+    });
+    deductionsFiche = lues.map(({ journeeDevis, ...l }) => ({
+      ...l,
+      journeeNumero: journeeDevis.numero,
+    }));
+  } catch {
+    deductionsFiche = [];
+  }
+
   return (
     <AdminPageShell width="wide">
       {/* Fil d&apos;Ariane */}
@@ -675,6 +708,8 @@ export default async function QualiopiDevisDetailPage({ params, searchParams }: 
           siret={(await lireSiretsDevis([devis.id])).get(devis.id) ?? null}
         />
       </section>
+
+      <EncartDeductionJourneeIa lignes={deductionsFiche} className="mb-[var(--space-admin-6)]" />
 
       {/* ── Fiche de statut ─────────────────────────────────────────────── */}
       <section className="mb-[var(--space-admin-8)]">

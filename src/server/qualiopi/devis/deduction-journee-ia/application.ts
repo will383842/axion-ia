@@ -223,10 +223,21 @@ async function evaluer(
  * Création ou modification d'un brouillon : enregistre la ligne de `deductions_journee_ia` qui
  * correspond à la demande, après avoir rejoué la règle. Rend `null` quand il n'y a rien à faire.
  */
+/** Le geste écrit, pour l'audit (`qualiopi.devis.deduction_journee_ia.<geste>`). */
+export interface GesteDeduction {
+  geste: "proposee" | "modifiee" | "retiree";
+  montantRetenuCents: number;
+  journeeDevisId: string | null;
+}
+
+/** Action d'audit d'un geste de déduction (même circuit que `qualiopi.devis.create`). */
+export const actionAuditDeduction = (g: GesteDeduction): string =>
+  `qualiopi.devis.deduction_journee_ia.${g.geste}`;
+
 export async function enregistrerDeductionDuDevis(
   tx: DbTx,
   p: ParamsEnregistrement,
-): Promise<{ id: string; statut: "proposee" | "modifiee"; montantRetenuCents: number } | null> {
+): Promise<GesteDeduction | null> {
   const anciennes = await tx.deductionJourneeIa.findMany({
     where: { devisId: p.devisId, archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
     select: { id: true, journeeDevisId: true, motif: true },
@@ -267,7 +278,11 @@ export async function enregistrerDeductionDuDevis(
         archiveLe: new Date(),
       },
     });
-    return null;
+    return {
+      geste: "retiree",
+      montantRetenuCents: 0,
+      journeeDevisId: anciennes[0]?.journeeDevisId ?? null,
+    };
   }
 
   // Interrupteur éteint : rien de neuf ; la reprise d'une ligne déjà là (révision) reste permise.
@@ -285,6 +300,22 @@ export async function enregistrerDeductionDuDevis(
     throw new DeductionRefusee(
       "ligne_incoherente",
       "Le montant déduit doit être positif et ne peut pas dépasser le prix de mise en place.",
+    );
+  }
+  // Le libellé imprimé vient de la journée lue en base, jamais de l'écran : une ligne dont le texte
+  // ne désigne pas la bonne journée (date, numéro) est refusée.
+  const imprimee = p.lignes.find(estLigneDeduction);
+  if (
+    imprimee &&
+    imprimee.designation !==
+      libelleLigneDeductionJourneeIa(
+        proposition.journee.dateJournee ?? "",
+        proposition.journee.numero,
+      )
+  ) {
+    throw new DeductionRefusee(
+      "ligne_incoherente",
+      "Le libellé de la ligne de déduction ne correspond pas à la Journée IA désignée : rechargez la proposition.",
     );
   }
   const modifie = forcee || retenu !== proposition.montantCents;
@@ -341,7 +372,12 @@ export async function enregistrerDeductionDuDevis(
     },
     select: { id: true },
   });
-  return { id: ligne.id, statut, montantRetenuCents: retenu };
+  void ligne;
+  return {
+    geste: statut,
+    montantRetenuCents: retenu,
+    journeeDevisId: proposition.journee.journeeDevisId,
+  };
 }
 
 /**

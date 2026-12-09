@@ -31,6 +31,7 @@ const journee = (extra: Partial<JourneeCandidate> = {}): JourneeCandidate => ({
   dejaDeduite: null,
   ...extra,
 });
+const LIBELLE = "Déduction Journée IA du 14/11/2026 (AXI-DEV-2026-041) — CGV art. 47.7";
 const mep = (prix = SEUIL_DEDUCTION_CENTS + 100_000) => ({
   designation: "Automatisation",
   quantite: 1,
@@ -99,7 +100,7 @@ describe("enregistrerDeductionDuDevis", () => {
   it("montant proposé : ligne `proposee`, date limite J + délai, sans motif", async () => {
     const f = fauxTx();
     const r = await enregistrerDeductionDuDevis(f.tx, params());
-    expect(r).toMatchObject({ statut: "proposee", montantRetenuCents: PRIX });
+    expect(r).toMatchObject({ geste: "proposee", montantRetenuCents: PRIX });
     expect(f.creees[0]).toMatchObject({
       devisId: "d1",
       journeeDevisId: JOURNEE_ID,
@@ -144,7 +145,7 @@ describe("enregistrerDeductionDuDevis", () => {
       g.tx,
       params({ demande: { ...demande, motif: "Geste commercial validé" } }),
     );
-    expect(r?.statut).toBe("modifiee");
+    expect(r?.geste).toBe("modifiee");
     expect(g.creees[0]).toMatchObject({
       montantProposeCents: PRIX,
       montantRetenuCents: PRIX - 10_000,
@@ -173,7 +174,7 @@ describe("enregistrerDeductionDuDevis", () => {
       motif: "Projet recommandé dans le rapport",
     };
     const r = await enregistrerDeductionDuDevis(f.tx, params({ lignes, demande }));
-    expect(r?.statut).toBe("modifiee");
+    expect(r?.geste).toBe("modifiee");
     // Forcer le SEUIL ne lève pas le délai de l'art. 47.7 : J + 60 reste la date limite.
     expect(f.creees[0]?.dateLimite).toEqual(new Date("2027-01-13T00:00:00.000Z"));
   });
@@ -419,7 +420,7 @@ describe("reporterDeductionALaRevision", () => {
   it("reprend la déduction : l'ancienne `remplacee`, la nouvelle créée sur la révision, un seul usage", async () => {
     const f = fauxTx({ findFirst: ancienne });
     const d = {
-      designation: "D",
+      designation: LIBELLE,
       quantite: 1,
       prixUnitaireHtCents: -PRIX,
       type: "deduction_journee_ia" as const,
@@ -436,7 +437,7 @@ describe("reporterDeductionALaRevision", () => {
     h.journees = [journee({ dateJournee: "2026-09-01" })];
     const f = fauxTx({ findFirst: ancienne });
     const d = {
-      designation: "D",
+      designation: LIBELLE,
       quantite: 1,
       prixUnitaireHtCents: -PRIX,
       type: "deduction_journee_ia" as const,
@@ -571,6 +572,21 @@ describe("signature", () => {
         { id: "r1", journeeDevisId: JOURNEE_ID, montantRetenuCents: PRIX, conditionnelle: false },
         true,
       ),
+    ).rejects.toMatchObject({ code: "ligne_incoherente" });
+  });
+});
+
+describe("libellé de la ligne de déduction", () => {
+  it("un libellé qui ne désigne pas la journée lue en base est refusé", async () => {
+    const d = {
+      designation: "Déduction Journée IA du 01/01/2026 (AXI-DEV-2026-999) — CGV art. 47.7",
+      quantite: 1,
+      prixUnitaireHtCents: -PRIX,
+      type: "deduction_journee_ia" as const,
+      journeeDevisId: JOURNEE_ID,
+    };
+    await expect(
+      enregistrerDeductionDuDevis(fauxTx().tx, params({ lignes: [mep(), d] })),
     ).rejects.toMatchObject({ code: "ligne_incoherente" });
   });
 });
