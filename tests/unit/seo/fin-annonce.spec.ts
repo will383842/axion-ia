@@ -91,3 +91,13 @@ describe("JobPosting d'une offre expirée", () => {
     }
   });
 });
+
+describe("tâche quotidienne : aucune sélection par slug", () => {
+  it("le worker ne filtre plus sur estOffreExplicitementOuverte (vivier compris)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync("src/server/queue/workers/qualiopi-formation-crons-worker.ts", "utf8");
+    const debut = src.indexOf("async function handleOffresFinAnnonce");
+    const fin = src.indexOf("// J-0", debut);
+    expect(src.slice(debut, fin)).not.toContain("estOffreExplicitementOuverte");
+  });
+});
