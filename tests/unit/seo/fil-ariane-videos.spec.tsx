@@ -53,7 +53,6 @@ function uneVideo(over: Partial<VideoPubliee> = {}): VideoPubliee {
   };
 }
 
-
 const NIVEAUX: ReadonlyArray<[string, EntreeFilVideos]> = [
   ["galerie", { niveau: "galerie" }],
   ["thème", { niveau: "theme", slug: "ia-pme", libelle: "IA pour PME" }],
@@ -159,8 +158,14 @@ describe("niveau vidéo : fil visible = JSON-LD de buildVideoPageJsonLd", () => 
   });
 
   it("la page et PageVideo passent le thème de la même façon (aucun des deux, aujourd'hui)", () => {
-    const page = readFileSync(join(process.cwd(), "src/app/[locale]/videos/[slug]/page.tsx"), "utf8");
-    const composant = readFileSync(join(process.cwd(), "src/components/videos/PageVideo.tsx"), "utf8");
+    const page = readFileSync(
+      join(process.cwd(), "src/app/[locale]/videos/[slug]/page.tsx"),
+      "utf8",
+    );
+    const composant = readFileSync(
+      join(process.cwd(), "src/components/videos/PageVideo.tsx"),
+      "utf8",
+    );
     const jsonLdAvecTheme = /buildVideoPageJsonLd\([^)]*theme/.test(page);
     const filAvecTheme = /niveau:\s*"video"[^)]*theme/.test(composant);
     expect(jsonLdAvecTheme).toBe(filAvecTheme);
