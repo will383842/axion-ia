@@ -25,6 +25,7 @@ import {
   DeductionRefusee,
   demandeDepuisLignes,
   enregistrerDeductionDuDevis,
+  ligneEstDeduction,
 } from "@/server/qualiopi/devis/deduction-journee-ia/application";
 import {
   deductionActivePourClient,
@@ -96,6 +97,7 @@ export async function modifierDevisClassiqueBrouillonAction(
       dateValidite: true,
       conditionsParticulieres: true,
       journeeIa: true,
+      lignes: true,
     },
   });
   if (!actuel) return { error: "Devis introuvable" };
@@ -173,14 +175,24 @@ export async function modifierDevisClassiqueBrouillonAction(
   // Déduction de la Journée IA : la règle est rejouée ici (l'écran propose, il ne décide pas). Les
   // écritures du brouillon et de la déduction partent dans UNE transaction. Interrupteur éteint et
   // aucune ligne de déduction : chemin historique, inchangé.
-  const demandeDeduction = demandeDepuisLignes(v.lignes, v.motifDeduction ?? null);
+  const demandeDeduction = demandeDepuisLignes(
+    v.lignes,
+    v.motifDeduction ?? null,
+    v.dateJourneeDeduction ?? null,
+  );
   const deductionActive = await deductionActivePourClient(v.clientId);
+  // Ligne ôtée d'un brouillon : la trace en table se clôt aussi quand l'interrupteur est éteint
+  // (elle serait sinon « proposée » à vie, sans motif). On ne lit la table que si le devis portait
+  // une ligne de déduction : interrupteur éteint et jamais de déduction = aucun accès.
+  const portaitUneLigne = Array.isArray(actuel.lignes) && actuel.lignes.some(ligneEstDeduction);
   const deductionExistante =
-    deductionActive && demandeDeduction === null
-      ? (await prisma.deductionJourneeIa.count({
-          where: { devisId: id, archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
-        })) > 0
-      : false;
+    demandeDeduction !== null
+      ? false
+      : deductionActive
+        ? (await prisma.deductionJourneeIa.count({
+            where: { devisId: id, archiveLe: null, statut: { in: ["proposee", "modifiee"] } },
+          })) > 0
+        : portaitUneLigne;
   let count: number;
   if (demandeDeduction === null && !deductionExistante) {
     count = (await ecrire(prisma)).count;

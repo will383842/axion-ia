@@ -202,7 +202,11 @@ export async function createDevisAction(
   // À L'INTÉRIEUR de `withNumberRetry` — une collision de numéro annule les
   // deux, et la reprise repart de zéro (aucun lien orphelin).
   // Déduction de la Journée IA : la règle est REJOUÉE ici, l'écran ne fait que proposer.
-  const demandeDeduction = demandeDepuisLignes(v.lignes, v.motifDeduction ?? null);
+  const demandeDeduction = demandeDepuisLignes(
+    v.lignes,
+    v.motifDeduction ?? null,
+    v.dateJourneeDeduction ?? null,
+  );
   const deductionActive = demandeDeduction ? await deductionActivePourClient(v.clientId) : false;
 
   let created: { id: string; numero: string };

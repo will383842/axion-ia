@@ -161,7 +161,7 @@ describe("enregistrerDeductionDuDevis", () => {
       DeductionRefusee,
     );
   });
-  it("sous le seuil : refusé sans motif, forcé avec motif (aucune date limite imposée)", async () => {
+  it("sous le seuil : refusé sans motif, forcé avec motif (le délai de 60 jours est conservé)", async () => {
     const lignes = [mep(SEUIL_DEDUCTION_CENTS - 1)];
     await expect(
       enregistrerDeductionDuDevis(fauxTx().tx, params({ lignes })),
@@ -174,7 +174,134 @@ describe("enregistrerDeductionDuDevis", () => {
     };
     const r = await enregistrerDeductionDuDevis(f.tx, params({ lignes, demande }));
     expect(r?.statut).toBe("modifiee");
-    expect(f.creees[0]).toMatchObject({ dateLimite: null });
+    // Forcer le SEUIL ne lève pas le délai de l'art. 47.7 : J + 60 reste la date limite.
+    expect(f.creees[0]?.dateLimite).toEqual(new Date("2027-01-13T00:00:00.000Z"));
+  });
+  it("forcer le seuil à J+10 : signer à J+300 est refusé (le délai survit au forçage)", async () => {
+    const f = fauxTx();
+    await enregistrerDeductionDuDevis(
+      f.tx,
+      params({
+        lignes: [mep(SEUIL_DEDUCTION_CENTS - 1)],
+        demande: {
+          journeeDevisId: JOURNEE_ID,
+          montantRetenuCents: PRIX,
+          motif: "Projet recommandé",
+        },
+      }),
+    );
+    const dateLimite = f.creees[0]?.dateLimite as Date;
+    const g = fauxTx({
+      findFirst: {
+        id: "l1",
+        journeeDevisId: JOURNEE_ID,
+        montantRetenuCents: PRIX,
+        conditionnelle: false,
+        dateLimite,
+      },
+    });
+    await expect(
+      verifierDeductionALaSignature(g.tx, {
+        devisId: "d1",
+        clientId: "c1",
+        lignes: [mep(), { ...mep(), type: "deduction_journee_ia", journeeDevisId: JOURNEE_ID }],
+        offre: null,
+        aujourdhuiParis: "2027-09-05",
+      }),
+    ).rejects.toMatchObject({ code: "delai_depasse" });
+  });
+  it("forcer le DÉLAI lève la date limite (décision tracée par le motif)", async () => {
+    h.journees = [journee({ dateJournee: "2026-09-01" })];
+    const f = fauxTx();
+    await enregistrerDeductionDuDevis(
+      f.tx,
+      params({
+        demande: {
+          journeeDevisId: JOURNEE_ID,
+          montantRetenuCents: PRIX,
+          motif: "Prolongation Williams",
+        },
+      }),
+    );
+    expect(f.creees[0]).toMatchObject({ dateLimite: null, statut: "modifiee" });
+  });
+  it("date inconnue : jamais remplacée par la date du jour, la date saisie est exigée", async () => {
+    h.journees = [journee({ dateJournee: null, origineDate: null })];
+    const demande = {
+      journeeDevisId: JOURNEE_ID,
+      montantRetenuCents: PRIX,
+      motif: "Journée tenue le 14/11",
+    };
+    await expect(
+      enregistrerDeductionDuDevis(fauxTx().tx, params({ demande })),
+    ).rejects.toMatchObject({ code: "date_requise" });
+    const f = fauxTx();
+    await enregistrerDeductionDuDevis(
+      f.tx,
+      params({ demande: { ...demande, dateJourneeSaisie: "2026-11-14" } }),
+    );
+    expect(f.creees[0]).toMatchObject({ origineDate: "saisie" });
+    expect(f.creees[0]?.dateJournee).toEqual(new Date("2026-11-14T00:00:00.000Z"));
+  });
+  it("date saisie dans le futur : refusée (journée non tenue)", async () => {
+    h.journees = [journee({ dateJournee: null, origineDate: null })];
+    await expect(
+      enregistrerDeductionDuDevis(
+        fauxTx().tx,
+        params({
+          demande: {
+            journeeDevisId: JOURNEE_ID,
+            montantRetenuCents: PRIX,
+            motif: "Journée à venir",
+            dateJourneeSaisie: "2027-01-05",
+          },
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "journee_non_realisee" });
+  });
+  it("abonnement mal libellé : la déduction ne dépasse pas la mise en place", async () => {
+    const lignes = [
+      mep(SEUIL_DEDUCTION_CENTS),
+      { designation: "Accès à l'outil, 12 mois", quantite: 1, prixUnitaireHtCents: 360_000 },
+    ];
+    const f = fauxTx();
+    await expect(
+      enregistrerDeductionDuDevis(
+        f.tx,
+        params({
+          lignes,
+          demande: {
+            journeeDevisId: JOURNEE_ID,
+            montantRetenuCents: SEUIL_DEDUCTION_CENTS + 1,
+            motif: null,
+          },
+        }),
+      ),
+    ).rejects.toMatchObject({ code: "ligne_incoherente" });
+  });
+  it("libellé imprimé réécrit par le serveur quand il contredit la journée", async () => {
+    const f = fauxTx();
+    const lignes = [
+      mep(),
+      {
+        designation: "Déduction Journée IA du 01/01/2020 (AXI-DEV-X) — CGV art. 47.7",
+        quantite: 1,
+        prixUnitaireHtCents: -PRIX,
+        type: "deduction_journee_ia",
+        journeeDevisId: JOURNEE_ID,
+      },
+    ];
+    await enregistrerDeductionDuDevis(f.tx, params({ lignes }));
+    const ecrites = f.devisMaj[0]?.lignes as Array<{ designation: string }>;
+    expect(ecrites[1]?.designation).toContain("14/11/2026");
+    expect(ecrites[1]?.designation).toContain("AXI-DEV-2026-041");
+  });
+  it("interrupteur éteint et ligne retirée du brouillon : la trace est close sans motif demandé", async () => {
+    const f = fauxTx({ anciennes: [{ id: "a1", journeeDevisId: JOURNEE_ID, motif: null }] });
+    await expect(
+      enregistrerDeductionDuDevis(f.tx, params({ demande: null, interrupteurActif: false })),
+    ).resolves.toBeNull();
+    expect(f.majs[0]?.data).toMatchObject({ statut: "retiree", montantRetenuCents: 0 });
   });
   it("délai dépassé : refusé sans motif ; forcé avec motif", async () => {
     h.journees = [journee({ dateJournee: "2026-09-01" })];
@@ -272,6 +399,23 @@ describe("reporterDeductionALaRevision", () => {
       reprise: false,
     });
   });
+  it("ligne imprimée sans trace en table : retirée de la révision, total recalculé", async () => {
+    const f = fauxTx();
+    const d = {
+      designation: "D",
+      quantite: 1,
+      prixUnitaireHtCents: -PRIX,
+      type: "deduction_journee_ia" as const,
+      journeeDevisId: JOURNEE_ID,
+    };
+    expect(await reporterDeductionALaRevision(f.tx, { ...base, lignes: [mep(), d] })).toEqual({
+      reprise: false,
+    });
+    expect(f.devisMaj[0]).toMatchObject({
+      lignes: [mep()],
+      montantTotalHtCents: mep().prixUnitaireHtCents,
+    });
+  });
   it("reprend la déduction : l'ancienne `remplacee`, la nouvelle créée sur la révision, un seul usage", async () => {
     const f = fauxTx({ findFirst: ancienne });
     const d = {
@@ -342,7 +486,12 @@ describe("signature", () => {
   });
 
   it("aucune déduction : null", async () => {
-    expect(await verifierDeductionALaSignature(fauxTx().tx, sig())).toBeNull();
+    expect(await verifierDeductionALaSignature(fauxTx().tx, sig({ lignes: [mep()] }))).toBeNull();
+  });
+  it("ligne imprimée sans ligne en table : refusée, jamais signée sans trace", async () => {
+    await expect(verifierDeductionALaSignature(fauxTx().tx, sig())).rejects.toMatchObject({
+      code: "ligne_incoherente",
+    });
   });
   it("jour limite inclus : acquise ; le lendemain : refusée (jour de Paris)", async () => {
     const f = fauxTx({ findFirst: ligneRow });

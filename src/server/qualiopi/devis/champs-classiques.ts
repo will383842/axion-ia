@@ -165,6 +165,11 @@ export const entreeDevisClassiqueSchema = z.object({
    * caractères : contrôlé côté serveur par `deduction-journee-ia/application.ts`.
    */
   motifDeduction: z.string().max(500).optional(),
+  /** Date de la journée saisie par l'admin quand aucune source ne la donne (`AAAA-MM-JJ`). */
+  dateJourneeDeduction: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
 });
 
 export type EntreeDevisClassique = z.infer<typeof entreeDevisClassiqueSchema>;

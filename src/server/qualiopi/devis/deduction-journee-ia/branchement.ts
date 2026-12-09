@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { parisDateISO } from "@/server/qualiopi/presence/time";
 import { estActifPour, lireInterrupteurQualiopi } from "../../socle/interrupteurs";
 import { LOT_DEVIS_DEDUCTION_JOURNEE_IA } from "./interrupteur";
+import { DeductionRefusee, ligneEstDeduction, verifierDeductionALaSignature } from "./application";
 
 /** Jour de Paris (`AAAA-MM-JJ`) d'un instant. */
 export const jourDeParis = (d: Date = new Date()): string => parisDateISO(d);
@@ -30,4 +31,36 @@ export async function deductionActivePourClient(
   } catch {
     return false;
   }
+}
+
+/**
+ * Contrôle EN LECTURE, avant la signature du client : le devis classique porte-t-il une déduction
+ * qui ne tiendrait plus ? Rend le message de refus, ou `null` (rien à refuser). Un devis sans ligne
+ * de déduction ne fait aucun accès à la base.
+ */
+export async function refusDeductionAvantSignature(
+  devis: ReadonlyArray<{
+    id?: string;
+    clientId?: string;
+    lignes?: unknown;
+    offre?: unknown;
+  }>,
+): Promise<string | null> {
+  for (const d of devis) {
+    if (d.offre != null || !Array.isArray(d.lignes) || !d.lignes.some(ligneEstDeduction)) continue;
+    if (!d.id || !d.clientId) continue;
+    try {
+      await verifierDeductionALaSignature(prisma, {
+        devisId: d.id,
+        clientId: d.clientId,
+        lignes: d.lignes as never,
+        offre: null,
+        aujourdhuiParis: jourDeParis(),
+      });
+    } catch (err) {
+      if (err instanceof DeductionRefusee) return err.message;
+      throw err;
+    }
+  }
+  return null;
 }

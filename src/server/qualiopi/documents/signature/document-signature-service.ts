@@ -38,6 +38,7 @@
  */
 
 import { REFUS_PIECE_INTROUVABLE } from "./refus-piece-introuvable";
+import { refusDeductionAvantSignature } from "@/server/qualiopi/devis/deduction-journee-ia/branchement";
 import { randomUUID } from "node:crypto";
 import * as Sentry from "@sentry/nextjs";
 import { Prisma } from "../../../../../prisma/generated/client";
@@ -220,7 +221,9 @@ export type RefusSignatureDocument =
   /** Signature renforcée — aucun code à usage unique récemment accepté pour cette pièce. */
   | "code_requis"
   /** Devis : une version plus récente a été émise pendant la signature ; rien n'est inscrit. */
-  | "version_remplacee";
+  | "version_remplacee"
+  /** Devis classique : la déduction de la Journée IA qu'il porte n'est plus applicable ; rien n'est inscrit. */
+  | "deduction_refusee";
 
 export type ResultatSignatureDocument =
   | {
@@ -364,6 +367,8 @@ const MESSAGES: Record<RefusSignatureDocument, string> = {
     "Saisissez le code reçu par e-mail pour signer. S'il a expiré, demandez-en un nouveau.",
   version_remplacee:
     "Une version plus récente de ce devis vient d'être émise : cette signature n'a pas été enregistrée. C'est la nouvelle version qui doit être signée.",
+  deduction_refusee:
+    "La déduction du prix de la Journée IA portée par ce devis n'est plus applicable : cette signature n'a pas été enregistrée. Votre interlocuteur chez Axion-IA vous adresse une version corrigée.",
 };
 
 /** Devis : la version signée a été remplacée avant l'inscription ; jamais réessayé. */
@@ -374,8 +379,8 @@ class SignatureSurVersionRemplaceeError extends Error {
   }
 }
 
-function refus(raison: RefusSignatureDocument): ResultatSignatureDocument {
-  return { ok: false, raison, message: MESSAGES[raison] };
+function refus(raison: RefusSignatureDocument, message?: string): ResultatSignatureDocument {
+  return { ok: false, raison, message: message ?? MESSAGES[raison] };
 }
 
 /**
@@ -427,7 +432,15 @@ async function lirePiece(documentGenereId: string, partie: PartieSignataire) {
       // Devis à formules (lot 4) : l'offre FIGÉE et sa validité, lues avec la pièce. Vide pour
       // tout autre type de pièce.
       devisPortes: {
-        select: { numero: true, offre: true, offreSha256: true, dateValidite: true },
+        select: {
+          id: true,
+          numero: true,
+          offre: true,
+          offreSha256: true,
+          dateValidite: true,
+          clientId: true,
+          lignes: true,
+        },
         // Tri déterministe, et 2 lignes (pas 1) pour DÉTECTER l'ambiguïté : une pièce ne doit
         // porter qu'un devis ; sinon on ne choisit pas au hasard le devis dont on scelle le choix.
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
@@ -997,6 +1010,20 @@ export async function signerDocument(
   const choixFourni = input.choixOffre !== undefined;
   let sceauV4: SceauV4 | null = null;
   if (!aOffre && choixFourni) return refus("choix_incoherent");
+  // Déduction de la Journée IA (CGV art. 47.7) : la règle est rejouée AVANT que le client signe. Un
+  // devis classique dont la déduction est périmée (J+61, journée remboursée ou déjà déduite) ne se
+  // signe pas : sinon la ligne −X € serait signée sans être acquise (double déduction de fait).
+  if (ctx.type === "devis" && partie === "client" && !aOffre) {
+    const motif = await refusDeductionAvantSignature(ctx.devisPortes);
+    if (motif !== null) {
+      Sentry.captureMessage("devis: signature refusée, déduction Journée IA non applicable", {
+        level: "warning",
+        tags: { action: "signerDocument:deduction_refusee" },
+        extra: { documentGenereId: ctx.id, motif },
+      });
+      return refus("deduction_refusee");
+    }
+  }
   if (aOffre && partie === "client") {
     if (porteur.type !== "signataire_jeton" || !choixFourni) return refus("choix_requis");
     if (input.cgvAccepteeAt === undefined || cgvVersion === null) {
