@@ -36,10 +36,17 @@ for (const largeur of [320, 768]) {
       fenetre: document.documentElement.clientWidth,
     }));
     expect(mesure.defilement, "largeur de la page").toBeLessThanOrEqual(mesure.fenetre);
-    const boite = await carte.boundingBox();
-    expect(boite!.x + boite!.width, "la carte reste dans l'écran").toBeLessThanOrEqual(
-      mesure.fenetre + 1,
-    );
+    // La carte peut être remontée par l'hydratation : on la mesure en réessayant (boundingBox()
+    // rend null le temps qu'elle est détachée), sans rien relâcher de la borne vérifiée.
+    await expect
+      .poll(
+        async () => {
+          const boite = await carte.boundingBox();
+          return boite ? boite.x + boite.width : null;
+        },
+        { message: "la carte reste dans l'écran", timeout: 15_000 },
+      )
+      .toBeLessThanOrEqual(mesure.fenetre + 1);
   });
 }
 

@@ -17,6 +17,7 @@ import {
   DOCUMENTS_NON_SIGNE,
   documentsRemis,
 } from "@/features/apporteurs-reseau/documents-remis";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
 import { lireLivret } from "@/features/apporteurs-reseau/documents-prives";
 import { dateFrancaise } from "@/features/apporteurs-reseau/signature-regles";
 
@@ -161,6 +162,23 @@ export async function VueDocuments({
             ) : null}
           </li>
         ))}
+        {sousContrat && carteVisiteActive() ? (
+          <li className="border-border bg-paper rounded-2xl border p-5" data-document="supports">
+            <h2 className="font-serif text-[22px] font-medium">Ma carte de visite</h2>
+            <p className="text-fg-soft mt-1 text-[16px] leading-relaxed">
+              Votre carte de visite Axion-IA.com, prête à imprimer.
+            </p>
+            {enConsole ? (
+              <p className="text-fg-soft mt-1 text-[16px]">
+                <LienInerte texte="Voir ma carte" />
+              </p>
+            ) : (
+              <a href={`${espace}/supports`} className={`${LIEN} mt-1`}>
+                Voir ma carte →
+              </a>
+            )}
+          </li>
+        ) : null}
         {vueAvenant && vueAvenant.statut !== "propose" ? (
           <li className="border-border bg-paper rounded-2xl border p-5">
             <h2 className="font-serif text-[22px] font-medium">{vueAvenant.titre}</h2>

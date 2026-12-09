@@ -1,47 +1,75 @@
 import type { ContenuV2 } from "@/lib/equipe/contenu";
+import type { Accord } from "@/lib/equipe/types";
 
 /**
- * Bande de repères sous le haut de page : 2 à 4 faits tirés des réponses de la personne et de sa date
- * d'arrivée, jamais une statistique d'activité. Moins de deux repères : rien. Pas de titre : c'est un
- * rang de repères, pas une section. Reçoit SEULEMENT `contenu.v2`.
+ * Années de métier : écart entre l'année de mise à jour de la page et la première année citée dans le
+ * parcours de la personne. `null` sans année dans le parcours, ou sous un an.
  */
-export function RepereCollaborateur({ v2 }: { v2: ContenuV2 }) {
-  const reperes: Array<{ avant: string; valeur: string; apres: string }> = [];
+export function anneesDeMetier(
+  v2: Pick<ContenuV2, "etapes">,
+  anneeReference: number,
+): number | null {
   const annees = v2.etapes.flatMap((e) => (e.annee === undefined ? [] : [e.annee]));
-  if (annees.length > 0) {
-    reperes.push({ avant: "Parcours depuis ", valeur: String(Math.min(...annees)), apres: "" });
-  }
+  if (annees.length === 0 || !Number.isFinite(anneeReference)) return null;
+  const n = anneeReference - Math.min(...annees);
+  return n >= 1 ? n : null;
+}
+
+/**
+ * Repères sous le haut de page, en grandes cartes colorées (maquette v4) : 2 ou 3 faits tirés des
+ * réponses de la personne et de sa date d'arrivée, jamais une statistique d'activité. Trois cartes au
+ * plus (jamais une carte seule sur une deuxième ligne) ; moins de deux : rien. Pas de titre : c'est un
+ * rang de repères, pas une section. Reçoit `contenu.v2`, l'accord et l'année de référence.
+ */
+export function RepereCollaborateur({
+  v2,
+  accord = "n",
+  anneeReference,
+}: {
+  v2: ContenuV2;
+  accord?: Accord;
+  anneeReference: number;
+}) {
+  const reperes: Array<{ valeur: string; unite?: string; libelle: string }> = [];
+  const ans = anneesDeMetier(v2, anneeReference);
+  if (ans !== null) reperes.push({ valeur: String(ans), unite: "ans", libelle: "de métier" });
   if (v2.secteurs.length > 0) {
     const n = v2.secteurs.length;
+    const connait =
+      accord === "f" ? "qu'elle connaît" : accord === "m" ? "qu'il connaît" : "connus";
     reperes.push({
-      avant: "",
       valeur: String(n),
-      apres: n > 1 ? " secteurs connus" : " secteur connu",
+      libelle: n > 1 ? `secteurs ${connait}` : `secteur ${connait}`,
     });
   }
   if (v2.anneeArrivee !== undefined) {
-    reperes.push({ avant: "Dans le réseau depuis ", valeur: String(v2.anneeArrivee), apres: "" });
+    reperes.push({ valeur: String(v2.anneeArrivee), libelle: "Arrivée chez Axion-IA.com" });
   }
   if (v2.langues.length >= 2) {
-    reperes.push({ avant: "", valeur: String(v2.langues.length), apres: " langues" });
+    reperes.push({ valeur: String(v2.langues.length), libelle: "langues parlées" });
   }
-  if (reperes.length < 2) return null;
+  const retenus = reperes.slice(0, 3);
+  if (retenus.length < 2) return null;
+  const classes = ["n1", "n2", "n3"] as const;
   return (
-    <div className="bg-bg border-border border-b">
-      <ul
-        aria-label="Repères"
-        className="mx-auto flex max-w-5xl flex-wrap justify-center gap-x-8 gap-y-3 px-4 py-5 text-base sm:px-6"
-      >
-        {reperes.map((r) => (
-          <li key={r.avant + r.apres} data-origine="commun" className="text-fg">
-            {r.avant}
-            <span data-origine="personne" className="font-semibold">
-              {r.valeur}
-            </span>
-            {r.apres}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul
+      aria-label="Repères"
+      className={retenus.length === 2 ? "nums reperes nums2" : "nums reperes"}
+    >
+      {retenus.map((r, i) => (
+        <li key={r.libelle} data-origine="commun" className={`${classes[i] ?? "n2"} rv`}>
+          <span data-origine="personne" className="nv">
+            {r.valeur}
+            {r.unite ? (
+              <>
+                {" "}
+                <small>{r.unite}</small>
+              </>
+            ) : null}
+          </span>{" "}
+          <span className="nl">{r.libelle}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

@@ -23,6 +23,10 @@ réduit à Accueil / Entreprises / Documents / Aide, écrans de challenge ou de 
     APPORTEUR_CHANGEMENT_IBAN_ENABLED=true   # + IBAN_EMPREINTE_SECRET (changement de RIB)
     R2_* / CLAMAV_HOST / NODE_EXTRA_CA_CERTS # faux services (relevés PDF, pièces)
 
+Parcours 19 (espace réorganisé : menu à cinq entrées, accueil « Que voulez-vous faire ? », « Mes supports ») :
+serveur lancé avec `APPORTEUR_SUPPORTS_FICHES_ENABLED=true` (+ carte de visite et commissions) et `E2E_SUPPORTS_FICHES=1`.
+Le parcours 17 (menu d'avant, libellés à 11 px) se joue, lui, avec cet interrupteur ÉTEINT.
+
 Deux pièges du bac à sable : la limite de débit des déclarations (20 par 15 min et par IP hachée) et celle
 du dossier se partagent entre tous les tests (vider les clés Redis hors `bull:*` entre deux campagnes), et un
 serveur `pnpm dev` redémarré à chaud peut répondre 404 sur des routes d'admin imbriquées (supprimer `.next`).

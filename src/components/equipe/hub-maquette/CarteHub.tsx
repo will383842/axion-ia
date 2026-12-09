@@ -1,0 +1,394 @@
+/**
+ * Carte de France du hub, fidèle à la maquette validée (gabarit/final/maquette-hub.html, décision de Will du
+ * 08/12/2026) : fond sombre, points en forme de rôle, filtres en pilules, encart « Lire la carte », liste par région.
+ *
+ * Les filtres sont des boutons radio + `:has()` : ZÉRO JavaScript. Les données viennent de `preparerCarte`
+ * (positions, regroupements, ancres) ; la maquette figeait à la main ce qui est calculé ici.
+ * La petite fiche (interrupteur `equipe.mini_fiche_carte`) n'est rendue qu'allumée ; éteinte, les points restent
+ * des liens avec leur nom de ville.
+ */
+import { CATEGORIES, HAUTEUR_CARTE, LARGEUR_CARTE } from "@/lib/equipe";
+import type { FichePublique, VilleConnue } from "@/lib/equipe";
+import { FOND_FRANCE_PATH } from "../fond-france";
+import { RAYON_COURONNE, preparerCarte, type Amas } from "../carte-donnees";
+import { libelleRole } from "../libelle-role";
+import { Fleche, Marque, ROLE_DE, ROLES_ORDRE, Visage, type RoleCle } from "./roles";
+import { HUB_TYPE_APPEL_BOUTON, HUB_TYPE_PERSONNE_PRES } from "@/content/equipe/hub-type";
+
+const LIBELLE_ROLE_PLURIEL: Readonly<Record<RoleCle, string>> = {
+  spec: CATEGORIES["specialiste-ia"].libellePluriel,
+  dev: CATEGORIES["developpeur"].libellePluriel,
+  rel: CATEGORIES["apporteur"].libellePluriel,
+  part: CATEGORIES["partenaire"].libellePluriel,
+  dir: CATEGORIES["direction"].libellePluriel,
+};
+
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(2)}%`;
+
+function Fiche({
+  f,
+  lieu,
+  rang,
+  href,
+}: {
+  f: FichePublique;
+  lieu: string;
+  rang: number;
+  href: string;
+}) {
+  const role = ROLE_DE[f.categorie];
+  const feminin = f.accord === "f";
+  const reseau = f.categorie === "apporteur";
+  return (
+    <div className={`fiche ${feminin ? "f" : "m"}`} id={`mf-${f.slug}`}>
+      <div className="fi-h">
+        <span className="ph">
+          <Visage fiche={f} rang={rang} carre alignement="xMidYMid" />
+        </span>
+        <div>
+          <span className="fi-n">{f.nom}</span>
+          {reseau || !lieu ? null : <span className="fi-v">{lieu}</span>}
+        </div>
+      </div>
+      <span className={`rl c-${role}`}>
+        <Marque role={role} />
+        <span>{libelleRole(f)}</span>
+      </span>
+      {f.ligneCarte ? <p className="ligne">{f.ligneCarte}</p> : null}
+      <a className="voir" href={href}>
+        Voir la page de {f.nom} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  );
+}
+
+function Point({
+  f,
+  amas,
+  x,
+  y,
+  rang,
+  multi,
+  href,
+  miniFiches,
+  dansEncart,
+}: {
+  f: FichePublique;
+  amas: Amas;
+  x: number;
+  y: number;
+  rang: number;
+  multi: boolean;
+  href: (slug: string) => string;
+  miniFiches: boolean;
+  dansEncart: boolean;
+}) {
+  const role = ROLE_DE[f.categorie];
+  const lieu = amas.lieux[f.slug] ?? amas.libelle;
+  const nom = `${f.nom}, ${CATEGORIES[f.categorie].libelleSingulier}, ${lieu}`;
+  const px = (x / LARGEUR_CARTE) * 100;
+  const py = (y / HAUTEUR_CARTE) * 100;
+  const cote = px > 50 ? "g" : "d";
+  const sens = py > 55 ? "up" : "dn";
+  const etiquette = px > 75 ? "vl-l" : py > 75 ? "vl-t" : "";
+  const classe = ["pt", dansEncart ? "omr" : `${sens} ${cote}`, multi ? "ly" : ""]
+    .filter(Boolean)
+    .join(" ");
+  return (
+    <div
+      className={classe}
+      data-role={role}
+      style={
+        dansEncart
+          ? undefined
+          : { left: pct(x, LARGEUR_CARTE), top: pct(y, HAUTEUR_CARTE), ["--i" as string]: rang }
+      }
+    >
+      <a
+        className={`dot souris c-${role}`}
+        href={href(f.slug)}
+        aria-label={nom}
+        aria-describedby={miniFiches ? `mf-${f.slug}` : undefined}
+      >
+        <Marque role={role} />
+      </a>
+      {miniFiches ? (
+        <>
+          <input type="radio" name="hm-point" id={`mf-r-${f.slug}`} className="tact-r" />
+          <label htmlFor={`mf-r-${f.slug}`} className={`dot tact c-${role}`}>
+            <span className="sr-only">{nom}</span>
+            <Marque role={role} />
+          </label>
+        </>
+      ) : null}
+      {multi || dansEncart ? null : (
+        <span className={`vl ${etiquette}`.trim()} aria-hidden="true">
+          {lieu}
+        </span>
+      )}
+      {miniFiches ? <Fiche f={f} lieu={lieu} rang={rang} href={href(f.slug)} /> : null}
+    </div>
+  );
+}
+
+export function CarteHub({
+  fiches,
+  villes = [],
+  hrefFiche = (slug) => `/fr/equipe/${slug}`,
+  miniFiches = false,
+  filtreInitial = "tous",
+  appelHref = "/fr/appel",
+}: {
+  fiches: ReadonlyArray<FichePublique>;
+  villes?: ReadonlyArray<VilleConnue>;
+  hrefFiche?: (slug: string) => string;
+  /** Interrupteur `equipe.mini_fiche_carte`, lu par la page. */
+  miniFiches?: boolean;
+  /** Filtre coché au chargement (hub par type : le rôle du type). */
+  filtreInitial?: RoleCle | "tous";
+  appelHref?: string;
+}) {
+  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
+  if (d.total === 0) return null;
+  const rolesPresents = ROLES_ORDRE.filter((r) =>
+    d.parCategorie.some((c) => ROLE_DE[c.categorie] === r),
+  );
+  const compteRole = (r: RoleCle) =>
+    d.parCategorie.filter((c) => ROLE_DE[c.categorie] === r).reduce((s, c) => s + c.nombre, 0);
+  const metropole = d.amas.filter((a) => a.outreMer === null);
+  const outreMer = d.amas.filter((a) => a.outreMer !== null);
+  const initial =
+    filtreInitial !== "tous" && rolesPresents.includes(filtreInitial) ? filtreInitial : "tous";
+  const rangDe = new Map(d.amas.flatMap((a) => a.personnes).map((f, i) => [f.slug, i] as const));
+
+  return (
+    <>
+      <fieldset className="flt">
+        <legend>Filtrer la carte par rôle</legend>
+        <div className="flt-in">
+          <input type="radio" name="role" id="f-tous" defaultChecked={initial === "tous"} />
+          <label htmlFor="f-tous">Tous</label>
+          {rolesPresents.map((r) => (
+            <span key={r} style={{ display: "contents" }}>
+              <input type="radio" name="role" id={`f-${r}`} defaultChecked={initial === r} />
+              <label className={`r-${r}`} htmlFor={`f-${r}`}>
+                <Marque role={r} />
+                {LIBELLE_ROLE_PLURIEL[r]}
+              </label>
+            </span>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="cg">
+        <div className="cw">
+          <div className="cmap">
+            <div className="carte">
+              <svg
+                className="fr"
+                viewBox={`0 0 ${LARGEUR_CARTE} ${HAUTEUR_CARTE}`}
+                aria-hidden="true"
+                focusable="false"
+              >
+                <defs>
+                  <linearGradient id="hm-fd" x1="0" y1="0" x2="0.6" y2="1">
+                    <stop offset="0" style={{ stopColor: "var(--color-hm-france-haut)" }} />
+                    <stop offset=".55" style={{ stopColor: "var(--color-hm-france-milieu)" }} />
+                    <stop offset="1" style={{ stopColor: "var(--color-hm-france-bas)" }} />
+                  </linearGradient>
+                </defs>
+                <path className="fr-p" d={FOND_FRANCE_PATH} />
+              </svg>
+              {metropole.map((a) => {
+                const multi = a.personnes.length > 1;
+                const cx = pct(a.centre.x, LARGEUR_CARTE);
+                const cy = pct(a.centre.y, HAUTEUR_CARTE);
+                if (a.decalages === null) {
+                  // Au-delà de la couronne : un seul point « +N » vers la liste.
+                  return (
+                    <div
+                      key={a.ancre}
+                      className="pt g"
+                      data-role="all"
+                      style={{ left: cx, top: cy }}
+                    >
+                      <a
+                        className="dot souris"
+                        href={`#${a.ancre}`}
+                        aria-label={`${a.personnes.length} collaborateurs à ${a.libelle} : voir la liste`}
+                      >
+                        <span className="plus" aria-hidden="true">{`+${a.personnes.length}`}</span>
+                      </a>
+                    </div>
+                  );
+                }
+                return (
+                  <span key={a.ancre} style={{ display: "contents" }}>
+                    {multi ? (
+                      <>
+                        <span
+                          className="couronne"
+                          aria-hidden="true"
+                          style={{
+                            left: cx,
+                            top: cy,
+                            width: pct(2 * (RAYON_COURONNE + 18), LARGEUR_CARTE),
+                          }}
+                        >
+                          <b>{a.personnes.length}</b>
+                        </span>
+                        <span className="lyl" aria-hidden="true" style={{ left: cx, top: cy }}>
+                          <span className="vl">{a.libelle}</span>
+                        </span>
+                        <a
+                          className="bulle2"
+                          href={`#${a.ancre}`}
+                          aria-label={`${a.libelle}, ${a.personnes.length} collaborateurs : voir la liste de ${a.libelle}`}
+                          style={{ left: cx, top: cy }}
+                        >
+                          {a.personnes.length}
+                        </a>
+                      </>
+                    ) : null}
+                    {a.personnes.map((f, i) => {
+                      const dec = a.decalages?.[i] ?? { x: 0, y: 0 };
+                      const p = (
+                        <Point
+                          key={f.slug}
+                          f={f}
+                          amas={a}
+                          x={a.centre.x + dec.x}
+                          y={a.centre.y + dec.y}
+                          rang={rangDe.get(f.slug) ?? 0}
+                          multi={multi}
+                          href={hrefFiche}
+                          miniFiches={miniFiches}
+                          dansEncart={false}
+                        />
+                      );
+                      return p;
+                    })}
+                  </span>
+                );
+              })}
+            </div>
+            {outreMer.length > 0 ? (
+              <div className="reu-rang" style={{ ["--n" as string]: outreMer.length }}>
+                {outreMer.map((a) => (
+                  <div key={a.ancre} className="reu">
+                    <svg viewBox="0 0 100 80" aria-hidden="true" focusable="false">
+                      <path d="M12 44C14 24 34 10 56 12c22 2 34 18 32 34-2 14-18 24-40 22C28 66 10 60 12 44Z" />
+                    </svg>
+                    <span className="nom">{a.libelle}</span>
+                    {a.personnes.map((f) => {
+                      const p = (
+                        <Point
+                          key={f.slug}
+                          f={f}
+                          amas={a}
+                          x={0}
+                          y={0}
+                          rang={rangDe.get(f.slug) ?? 0}
+                          multi={false}
+                          href={hrefFiche}
+                          miniFiches={miniFiches}
+                          dansEncart
+                        />
+                      );
+                      return p;
+                    })}
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <aside className="leg" aria-labelledby="t-leg">
+          <h3 id="t-leg">Lire la carte</h3>
+          <ul aria-label="Légende de la carte">
+            {rolesPresents.map((r) => (
+              <li key={r} className={`r-${r}`}>
+                <Marque role={r} />
+                <span className="lb">{LIBELLE_ROLE_PLURIEL[r]}</span>
+                <span className="nb2">{compteRole(r)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="regle">
+            Sur une carte de personne, le fond dit collaboratrice ou collaborateur&nbsp;; la forme
+            et sa couleur disent le rôle.
+          </p>
+          <div className="pas">
+            <p>{HUB_TYPE_PERSONNE_PRES}</p>
+            <a className="btn" href={appelHref}>
+              {HUB_TYPE_APPEL_BOUTON} <Fleche />
+            </a>
+          </div>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+/** « La même carte, en liste par région » : l'équivalent texte de la carte (ancres de ville et de région conservées). */
+export function ListeParRegion({
+  fiches,
+  villes = [],
+  hrefFiche = (slug) => `/fr/equipe/${slug}`,
+}: {
+  fiches: ReadonlyArray<FichePublique>;
+  villes?: ReadonlyArray<VilleConnue>;
+  hrefFiche?: (slug: string) => string;
+}) {
+  const d = preparerCarte(fiches, villes, { avecDirigeant: false });
+  if (d.total === 0) return null;
+  return (
+    <div className="liste">
+      <div className="w">
+        <h3>La même carte, en liste par région</h3>
+        <p>Chaque nom mène à la page de la personne.</p>
+        <div className="rg" id="equipe-liste">
+          {d.regions.map((r) => {
+            const personnes = r.villes.flatMap((v) => [...v.personnes]);
+            const roles = ROLES_ORDRE.filter((ro) =>
+              personnes.some((p) => ROLE_DE[p.categorie] === ro),
+            );
+            return (
+              <div key={r.cle} id={r.ancre} className="rc" data-roles={roles.join(" ")}>
+                <h4>{r.libelle}</h4>
+                <p className="rs">
+                  <span className="sh" aria-hidden="true">
+                    {roles.map((ro) => (
+                      <Marque key={ro} role={ro} className={`c-${ro}`} />
+                    ))}
+                  </span>
+                  <span>
+                    {personnes.length} personne{personnes.length > 1 ? "s" : ""}
+                  </span>
+                </p>
+                <ul>
+                  {r.villes.map((v) => (
+                    <li key={v.ancre} id={v.ancre}>
+                      <span className="vd">
+                        <span className="v">{v.libelle}</span> <span aria-hidden="true">—</span>
+                      </span>{" "}
+                      <span className="n">
+                        {v.personnes.map((f, i) => (
+                          <span key={f.slug}>
+                            {i > 0 ? ", " : ""}
+                            <a href={hrefFiche(f.slug)}>{f.nom}</a>
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

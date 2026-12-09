@@ -87,42 +87,66 @@ describe("GAB-9 : contact en bas de page, barre collante, pied de fiche", () => 
     );
   });
 
-  it("bandeau final : H2 et texte exacts", () => {
+  it("bandeau final : « Écrire à X ou réserver une visio », encart citation de la fiche", () => {
     const { container } = rendre();
     const h2 = container.querySelector("#appel-titre");
     expect(h2?.tagName).toBe("H2");
-    expect(h2?.textContent).toBe("Parler de votre projet avec Axion-IA.com");
-    expect(container.querySelector("#appel p")?.textContent).toBe(
-      "Sans engagement. Axion-IA.com vous répond et organise la suite.",
+    expect(h2?.textContent).toBe("Écrire à Camille ou réserver une visio");
+    expect(container.querySelector("#appel .ch")?.textContent).toBe("Sans engagement.");
+    expect(container.querySelector("#appel .note-hero")?.textContent).toContain(
+      "Votre message arrive à Camille et à Axion-IA.com.",
     );
+    // L'encart reprend un texte de la fiche (sa région) ; sans texte, pas d'encart.
+    const encart = container.querySelector("#appel blockquote.enc");
+    if (encart) expect(encart.getAttribute("data-origine")).toBe("personne");
+    expect(container.textContent).not.toContain("Parler de votre projet");
   });
 
-  it("barre : nav au libellé exact, fixe, sous 768 px seulement, cibles de 48 px, sans JS", () => {
+  it("barre : nav au libellé exact, fixe, sous 768 px seulement, boutons habillés, sans JS", () => {
     const { container } = rendre();
     const nav = container.querySelector('nav[aria-label="Contacter Axion-IA.com"]');
     expect(nav).not.toBeNull();
     const c = nav?.className ?? "";
+    expect(c).toContain("barre-fiche");
     expect(c).toContain("fixed");
     expect(c).toContain("bottom-0");
     expect(c).toContain("md:hidden");
     const liens = nav?.querySelectorAll("a") ?? [];
     expect(liens).toHaveLength(2);
-    liens.forEach((a) => expect(a.className).toContain("min-h-12"));
+    liens.forEach((a) => expect(a.className).toMatch(/\bbtn\b/));
     expect(container.querySelectorAll("button, script")).toHaveLength(0);
     // espace réservé : aucun contenu caché derrière la barre
     expect(container.querySelector("[data-barre-espace]")?.className).toContain("md:hidden");
+    // la feuille masque la barre dès 768 px et la style en dessous
+    const css = container.querySelector("style")?.textContent ?? "";
+    expect(css).toMatch(/\.fv4 \.barre-fiche\{display:none\}/);
+    expect(css).toMatch(
+      /@media\(max-width:767px\)\{[^@]*\.barre-fiche\{display:block;position:fixed/,
+    );
   });
 
-  it("pied : trois liens puis le lien discret, une seule occurrence de devenir-commercial-ia", () => {
+  it("bandeau « Devenir collaborateur d'Axion-IA.com » : fond clair, seul lien « Rejoindre le réseau »", () => {
+    const { container } = rendre();
+    const bandeau = container.querySelector("#devenir-collaborateur") as HTMLElement;
+    expect(bandeau.querySelector("h2")?.textContent).toBe("Devenir collaborateur d'Axion-IA.com");
+    expect(bandeau.getAttribute("data-fond")).toBe("clair");
+    expect(bandeau.querySelector("a")?.textContent).toBe("Rejoindre le réseau Axion-IA.com");
+    expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
+    expect(bandeau.querySelector('a[href="/devenir-commercial-ia"]')?.className).toContain("lt");
+    // il vient avant les liens du pied
+    const suivants = bandeau.compareDocumentPosition(
+      container.querySelector('nav[aria-label="Pour aller plus loin"]') as HTMLElement,
+    );
+    expect(suivants & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("pied : trois liens, puis la ligne légale (le lien de recrutement est dans le bandeau)", () => {
     const { container } = rendre();
     const pied = container.querySelector('nav[aria-label="Pour aller plus loin"]') as HTMLElement;
     const liens = Array.from(pied.querySelectorAll("a")).map((a) => a.textContent);
     expect(liens.slice(0, 2)).toEqual(["Toute l'équipe", "La Journée IA"]);
-    expect(liens[liens.length - 1]).toBe("Rejoindre le réseau Axion-IA.com");
-    expect(container.innerHTML.match(/devenir-commercial-ia/g) ?? []).toHaveLength(1);
-    const discret = pied.querySelector('a[href="/devenir-commercial-ia"]');
-    expect(discret?.className).toContain("underline");
-    expect(discret?.className).toContain("text-sm");
+    expect(liens).toHaveLength(3);
+    expect(pied.querySelector('a[href="/devenir-commercial-ia"]')).toBeNull();
   });
 
   it("aucun « apporteur » dans <main>, ligne légale une fois, aucun « indépendant » ni « freelance »", () => {
