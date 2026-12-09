@@ -16,6 +16,11 @@ import {
   nombreDeLignes,
   normaliserConditionsParticulieres,
 } from "@/server/qualiopi/devis/conditions-particulieres";
+import {
+  champsLigneDeduction,
+  problemesLigne,
+  problemesLignesDeduction,
+} from "@/server/qualiopi/devis/deduction-journee-ia/lignes";
 import { prisma } from "@/lib/prisma";
 import {
   dateDeReferenceDevis,
@@ -34,31 +39,42 @@ import { regimeTvaDepuisConfig, mentionTva } from "@/server/qualiopi/legal/tva";
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const ligneSchema = z.object({
-  designation: z.string().min(1).max(500),
-  quantite: z.number().positive(),
-  prixUnitaireHtCents: z.number().int().min(0),
-  /** Taux de TVA de la ligne (%) — devis mixtes (formation 0 % + conseil 20 %). */
-  tauxTvaPercent: z.number().min(0).max(100).optional(),
-  /**
-   * Référence à une offre du catalogue par son `tier_id` pricing.ts.
-   * Ne vaut QUE pour les offres legacy qui en ont un ; les offres du catalogue
-   * V2 ont `tier_id = NULL` et ne sont identifiables que par `offreCode`.
-   */
-  offreTierId: z.string().max(80).optional(),
-  /**
-   * Code AXI-OFF-NNN de l'offre catalogue — la référence qui vaut pour TOUTES
-   * les offres. Sans cette clé, Zod la STRIPPERAIT en silence (l'objet n'est pas
-   * `.strict()`) : la ligne serait persistée sans sa référence, sans erreur.
-   *
-   * Les lignes émises avant ce correctif rangeaient ce code dans `offreTierId`
-   * (le <select> émettait `tierId ?? code`), à côté de vrais tierId pour les
-   * offres legacy : la colonne est donc MIXTE. Aucune n'est réécrite — un devis
-   * émis est une pièce immuable. Tout futur reporting qui joint
-   * `lignes->>'offreTierId'` sur `offres_site.tier_id` doit tolérer les deux.
-   */
-  offreCode: z.string().max(40).optional(),
-});
+export const ligneSchema = z
+  .object({
+    designation: z.string().min(1).max(500),
+    quantite: z.number().positive(),
+    /**
+     * Jamais négatif, SAUF la ligne typée `deduction_journee_ia` (CGV art. 47.7) : voir
+     * `deduction-journee-ia/lignes.ts` pour le contrôle (une seule, base de mise en place, TVA).
+     */
+    prixUnitaireHtCents: z.number().int(),
+    ...champsLigneDeduction,
+    /** Taux de TVA de la ligne (%) — devis mixtes (formation 0 % + conseil 20 %). */
+    tauxTvaPercent: z.number().min(0).max(100).optional(),
+    /**
+     * Référence à une offre du catalogue par son `tier_id` pricing.ts.
+     * Ne vaut QUE pour les offres legacy qui en ont un ; les offres du catalogue
+     * V2 ont `tier_id = NULL` et ne sont identifiables que par `offreCode`.
+     */
+    offreTierId: z.string().max(80).optional(),
+    /**
+     * Code AXI-OFF-NNN de l'offre catalogue — la référence qui vaut pour TOUTES
+     * les offres. Sans cette clé, Zod la STRIPPERAIT en silence (l'objet n'est pas
+     * `.strict()`) : la ligne serait persistée sans sa référence, sans erreur.
+     *
+     * Les lignes émises avant ce correctif rangeaient ce code dans `offreTierId`
+     * (le <select> émettait `tierId ?? code`), à côté de vrais tierId pour les
+     * offres legacy : la colonne est donc MIXTE. Aucune n'est réécrite — un devis
+     * émis est une pièce immuable. Tout futur reporting qui joint
+     * `lignes->>'offreTierId'` sur `offres_site.tier_id` doit tolérer les deux.
+     */
+    offreCode: z.string().max(40).optional(),
+  })
+  .superRefine((l, ctx) => {
+    for (const message of problemesLigne(l)) {
+      ctx.addIssue({ code: "custom", path: ["prixUnitaireHtCents"], message });
+    }
+  });
 
 export const FINANCEMENTS = ["direct", "opco", "cpf", "france_travail"] as const;
 
@@ -83,7 +99,14 @@ export function dateDebutSessionPrevueValide(valeur: string, maintenant = new Da
 
 export const entreeDevisClassiqueSchema = z.object({
   clientId: z.string().uuid(),
-  lignes: z.array(ligneSchema).min(1),
+  lignes: z
+    .array(ligneSchema)
+    .min(1)
+    .superRefine((lignes, ctx) => {
+      for (const message of problemesLignesDeduction(lignes)) {
+        ctx.addIssue({ code: "custom", message });
+      }
+    }),
   /** Activité facturée (pré-remplit régime TVA + mentions du Hub). */
   activite: z.enum(ACTIVITES).optional(),
   /** Référence client / n° de bon de commande (exigé ETI/grands comptes/OPCO). */

@@ -24,9 +24,9 @@ export interface LigneRegle {
   designation: string;
   quantite: number;
   prixUnitaireHtCents: number;
-  type?: string;
-  offreTierId?: string;
-  offreCode?: string;
+  type?: string | undefined;
+  offreTierId?: string | undefined;
+  offreCode?: string | undefined;
 }
 
 export type OrigineDate = "garantie" | "mission" | "session" | "saisie";

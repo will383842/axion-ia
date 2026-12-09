@@ -378,6 +378,30 @@ describe("REQ-INT-006 + REQ-DM-040 — `devis.signe`", () => {
     }
   });
 
+  it("la ligne de déduction de la Journée IA ne part pas : le contrat v3 refuse un montant négatif", () => {
+    const p = payloadDevisSigne({
+      devis: {
+        ...devis,
+        montantTotalHtCents: 351_000,
+        lignes: [
+          ...devis.lignes,
+          {
+            designation: "Déduction Journée IA du 14/11/2026 (AXI-DEV-2026-041) — CGV art. 47.7",
+            quantite: 1,
+            prixUnitaireHtCents: -149_000,
+            type: "deduction_journee_ia",
+          },
+        ],
+      },
+      client: clientEntreprise,
+      prixPublics: SANS_PRIX,
+      dureesOffres: SANS_DUREE,
+    });
+    expect(p.lignes).toHaveLength(1);
+    expect(p.lignes.every((l) => l.montantHtCents >= 0)).toBe(true);
+    expect(p.montantTotalHtCents).toBe(351_000);
+  });
+
   it("🔴 A-2 : 2 journées = 1 000 € (500 € × 2), jamais un forfait de palier compté deux fois", () => {
     // Le prix public de l'offre (1 900 €/jour) est la référence du prorata (art. 4.1 bis) ; la
     // ligne est vendue au-dessus (2 500 €/jour) : commission pleine, 2 × 500 €.
