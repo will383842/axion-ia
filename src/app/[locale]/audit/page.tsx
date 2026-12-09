@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BRAND } from "@/lib/brand";
 import { DELAI_RAPPORT_JOURS_OUVRES } from "@/content/journee-ia-commun";
 import { EncartEnVideo } from "@/components/videos/EncartEnVideo";
 import { setRequestLocale } from "next-intl/server";
@@ -63,8 +64,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const loc: "fr" | "en" = locale === "fr" ? "fr" : "en";
   const titleStr =
     loc === "fr"
-      ? "Audit IA PME : où l’IA vous fait gagner du temps · Axion-IA"
-      : "Enterprise AI audit · costed action plan · Axion-IA";
+      ? `Audit IA PME : où l’IA vous fait gagner du temps · ${BRAND.name}`
+      : `Enterprise AI audit · costed action plan · ${BRAND.name}`;
   return {
     ...(await buildProductMetadata({
       locale,

@@ -9,8 +9,16 @@ import { HeroBadge } from "@/components/marketing/HeroBadge";
 import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { UnifiedContactForm } from "@/components/forms/UnifiedContactForm";
 import { buildProductMetadata } from "@/lib/seo";
+import { BRAND } from "@/lib/brand";
+import { ZONE_INTERVENTION_FR } from "@/content/faits-reference";
 
 export const revalidate = 3600;
+
+// R11 : « Partout en France, outre-mer compris » (dérivé de la source unique de la zone).
+const ZONE_LABEL_FR = (() => {
+  const t = ZONE_INTERVENTION_FR.replace("dans vos locaux, ", "");
+  return t.charAt(0).toUpperCase() + t.slice(1);
+})();
 
 interface Props {
   params: Promise<{ locale: string }>;
@@ -24,8 +32,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     path: "/audit/demande",
     title:
       locale === "fr"
-        ? "Demander un audit IA personnalisé : 6 questions · Axion-IA"
-        : "Request an AI audit · Axion-IA",
+        ? `Demander un audit IA personnalisé : 6 questions · ${BRAND.name}`
+        : `Request an AI audit · ${BRAND.name}`,
     description:
       locale === "fr"
         ? "Demandez un audit IA personnalisé : 6 questions sur votre entreprise. Un collaborateur d’Axion-IA vous répond avec un devis. Sans relance ni engagement."
@@ -53,11 +61,11 @@ export default async function AuditRequest({ params }: Props) {
   const reassurance = [
     {
       icon: Globe2,
-      label: isFr ? "France & international" : "France & international",
+      label: isFr ? ZONE_LABEL_FR : "Everywhere in France, overseas included",
     },
     {
       icon: Building2,
-      label: isFr ? "PME → grands groupes" : "SME → large groups",
+      label: isFr ? "De la TPE à l'administration" : "From small business to public administration",
     },
     {
       icon: Clock,
@@ -97,7 +105,7 @@ export default async function AuditRequest({ params }: Props) {
           <p className="text-fg-soft mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
             {isFr
               ? "Ce formulaire permet de demander un audit IA personnalisé. Vous répondez à 6 questions sur votre entreprise : taille, secteur, lieu, périmètre. Un collaborateur d’Axion-IA vous répond avec un devis écrit, sans relance ni engagement. Le point de départ habituel reste la Journée IA, dans vos locaux."
-              : "6 questions to frame your project. Personalised quote from 24-48 business hours depending on complexity · Small → enterprise · France & worldwide."}
+              : "6 questions to frame your project. Personalised quote from 24-48 business hours depending on complexity · From small business to public administration · Everywhere in France, overseas included."}
           </p>
 
           {/* Bandeau réassurance — 4 pills */}

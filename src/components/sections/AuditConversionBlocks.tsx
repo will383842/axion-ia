@@ -123,7 +123,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Layers,
           title: "Du diagnostic à l'implémentation",
-          body: "On ne livre pas un PDF qui dort dans un tiroir : on exécute le plan, même équipe.",
+          body: "On ne livre pas un PDF qui dort dans un tiroir : on exécute le plan avec vous.",
         },
         {
           icon: ScrollText,
@@ -150,7 +150,7 @@ export function WhyAxionIA({ isFr }: { isFr: boolean }): ReactNode {
         {
           icon: Layers,
           title: "From diagnosis to implementation",
-          body: "We don't ship a PDF that ends in a drawer: we execute the plan ourselves (Module 3 Implementation) with the same team.",
+          body: "We don't ship a PDF that ends in a drawer: we execute the plan with you (Module 3 Implementation).",
         },
         {
           icon: ScrollText,
@@ -321,8 +321,8 @@ export function BeyondAuditBlock({ isFr }: { isFr: boolean }): ReactNode {
             </h2>
             <p className="text-fg-soft mt-5 max-w-2xl text-base leading-relaxed sm:text-lg">
               {isFr
-                ? "Un rapport ne vaut rien dans un tiroir. La même équipe exécute : chatbots, automatisations, agents IA, intégrations CRM/ERP."
-                : "A report is worth nothing in a drawer. The same team executes: chatbots, automations, AI agents, CRM/ERP integrations."}
+                ? "Un rapport ne vaut rien dans un tiroir. Nous pouvons exécuter : chatbots, automatisations, agents IA, intégrations CRM/ERP."
+                : "A report is worth nothing in a drawer. We can execute: chatbots, automations, AI agents, CRM/ERP integrations."}
             </p>
           </div>
           <div className="flex flex-col gap-3 lg:items-end">
