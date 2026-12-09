@@ -260,7 +260,7 @@ export async function createDevisAction(
           });
         }
         if (demandeDeduction) {
-          await enregistrerDeductionDuDevis(tx, {
+          gesteDeduction = await enregistrerDeductionDuDevis(tx, {
             devisId: devis.id,
             clientId: v.clientId,
             activite: v.activite ?? null,

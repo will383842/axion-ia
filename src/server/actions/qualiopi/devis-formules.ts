@@ -344,7 +344,7 @@ export async function creerDevisFormulesAction(
           });
         }
         if (p.data.deductionJourneeIa !== undefined) {
-          await enregistrerDeductionConditionnelle(tx, {
+          gesteCreation = await enregistrerDeductionConditionnelle(tx, {
             devisId: devis.id,
             clientId: p.data.clientId,
             activite: p.data.activite,
