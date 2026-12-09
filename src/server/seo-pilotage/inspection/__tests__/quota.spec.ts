@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -9,6 +10,7 @@ import {
   jourPacifique,
   reserverInspections,
   reserverSuivi,
+  partRotation,
   magasinQuotaRedis,
   type MagasinQuota,
 } from "../quota";
@@ -32,9 +34,14 @@ function magasin(): MagasinQuota & { etat: Map<string, Record<string, number>> }
 
 describe("quota d'inspection partagé", () => {
   it("découpe 200 / 1 400 / 400 sous un plafond de 2 000", () => {
-    expect(QUOTA_PAR_USAGE).toEqual({ suivi: 200, rotation: 1400, manuel: 400 });
+    expect(QUOTA_PAR_USAGE).toEqual({ suivi: 200, rotation: 1400, hors_liste: 400, manuel: 400 });
     expect(PLAFOND_JOUR).toBe(2000);
-    expect(Object.values(QUOTA_PAR_USAGE).reduce((a, b) => a + b, 0)).toBe(PLAFOND_JOUR);
+    // Hors liste éteint : suivi + rotation + manuel = 2 000. Allumé : la rotation cède 400.
+    const { hors_liste, ...autres } = QUOTA_PAR_USAGE;
+    expect(Object.values(autres).reduce((a, b) => a + b, 0)).toBe(PLAFOND_JOUR);
+    expect(partRotation(true) + hors_liste + QUOTA_PAR_USAGE.suivi + QUOTA_PAR_USAGE.manuel).toBe(
+      PLAFOND_JOUR,
+    );
     expect(DEBIT_MAX_PAR_MINUTE).toBeLessThanOrEqual(300);
   });
 
@@ -105,5 +112,62 @@ describe("suivi après publication sur le compteur partagé", () => {
     const args = evalMock.mock.calls[0]!;
     expect(String(args[0])).toContain("HINCRBY");
     expect(args.slice(1)).toEqual([1, "k", "rotation", 10, 1400, 2000]);
+  });
+});
+
+describe("part « hors liste » du quota partagé (K4)", () => {
+  const maintenant = new Date("2026-11-27T12:00:00Z");
+
+  it("hors liste éteint : la rotation garde ses 1 400", async () => {
+    expect(partRotation(false)).toBe(1400);
+    const m = magasin();
+    expect(await reserverInspections(m, "rotation", 5000, maintenant)).toBe(1400);
+  });
+
+  it("hors liste allumé : 1 000 pour la rotation + 400 hors liste", async () => {
+    expect(partRotation(true)).toBe(1000);
+    const m = magasin();
+    const options = { horsListeActif: true };
+    expect(await reserverInspections(m, "rotation", 5000, maintenant, options)).toBe(1000);
+    expect(await reserverInspections(m, "hors_liste", 5000, maintenant, options)).toBe(400);
+    expect(await reserverInspections(m, "hors_liste", 1, maintenant, options)).toBe(0);
+  });
+
+  it("l'option ne change rien aux autres usages", async () => {
+    const m = magasin();
+    expect(await reserverInspections(m, "suivi", 500, maintenant, { horsListeActif: true })).toBe(
+      200,
+    );
+    expect(await reserverInspections(m, "manuel", 500, maintenant, { horsListeActif: true })).toBe(
+      400,
+    );
+  });
+
+  it("un ancien worker (sans hors_liste, rotation à 1 400) et un nouveau ne dépassent pas 2 000 ensemble", async () => {
+    const m = magasin();
+    // Ancien code : rotation plafonnée à 1 400, ignore hors_liste.
+    const ancien = await m.reserver(
+      cleQuota(jourPacifique(maintenant)),
+      "rotation",
+      5000,
+      1400,
+      2000,
+    );
+    expect(ancien).toBe(1400);
+    const nouveau = await reserverInspections(m, "hors_liste", 5000, maintenant, {
+      horsListeActif: true,
+    });
+    const suivi = await reserverInspections(m, "suivi", 5000, maintenant);
+    const manuel = await reserverInspections(m, "manuel", 5000, maintenant);
+    const total = [...m.etat.values()].flatMap((h) => Object.values(h)).reduce((a, b) => a + b, 0);
+    expect(total).toBeLessThanOrEqual(PLAFOND_JOUR);
+    expect(nouveau + suivi + manuel).toBe(600);
+  });
+
+  it("le script Lua somme TOUS les champs du hash (un champ inconnu compte)", () => {
+    // Le plafond total ne dépend pas de la liste des usages connus du worker.
+    const src = readFileSync("src/server/seo-pilotage/inspection/quota.ts", "utf8");
+    expect(src).toContain("for i = 1, #h, 2 do");
+    expect(src).toContain("total = total + v");
   });
 });

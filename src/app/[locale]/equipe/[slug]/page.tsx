@@ -410,10 +410,15 @@ export default async function PublicAuthorPage({ params }: Props) {
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
       {personJsonLd ? <JsonLd data={buildProfilePageAuteurJsonLd(profile)} /> : null}
       {/* VIS / E-E-A-T — fil d'ariane (+ BreadcrumbList JSON-LD) : la fiche
-          auteur était la seule page détail sans breadcrumb. Niveau unique
-          (Accueil > Auteur) car il n'existe pas d'index /equipe. */}
+          auteur était la seule page détail sans breadcrumb. Accueil > Équipe >
+          Auteur, comme les trois autres branches (l'index /equipe existe). */}
       <Container className="border-border border-b py-3">
-        <Breadcrumbs items={[{ href: `/equipe/${slug}`, label: profile.displayName }]} />
+        <Breadcrumbs
+          items={[
+            { href: "/equipe", label: "Équipe" },
+            { href: `/equipe/${slug}`, label: profile.displayName },
+          ]}
+        />
       </Container>
       <Section>
         <Container>
