@@ -191,15 +191,20 @@ describe("le catalogue", () => {
       ["S02", "services", true],
       ["S05", "formation", false],
       ["S06", "audit", false],
+      ["S08", "dirigeants", false],
+      ["S09", "sites-web", false],
+      ["S11", "aide-memoire", false],
     ]);
-    expect(ficheServie("formation")).toBeNull();
-    expect(ficheServie("audit")).toBeNull();
+    for (const cle of ["formation", "audit", "dirigeants", "sites-web", "aide-memoire"])
+      expect(ficheServie(cle)).toBeNull();
     expect(ficheServie("journee-ia")?.id).toBe("S03");
     for (const cle of ["", "autre", "../carte", "S03", "loi-ia", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
-    for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
+    // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
+    for (const c of CATALOGUE_FICHES.filter((x) => x.sortieImprimeur))
+      expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
     expect(textesDeLaFiche("loi-ia")).toBeNull();
   });
 });

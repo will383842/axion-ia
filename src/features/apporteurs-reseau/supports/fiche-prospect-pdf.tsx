@@ -40,7 +40,7 @@ import {
 import type { BlocFiche, CarteFiche } from "./types";
 
 const PT = 72 / 25.4;
-const mm = (v: number): number => v * PT;
+export const mm = (v: number): number => v * PT;
 
 /** Fond perdu (mm) de la sortie « imprimeur », sur les quatre côtés ; zone de sécurité (mm) en dedans. */
 export const FP = 3;
@@ -53,8 +53,8 @@ export const SORTIES: readonly Sortie[] = ["imprimeur", "bureau"];
 
 /** A4 fini, en points (sortie « bureau »). */
 export const TAILLE_FICHE: [number, number] = [595.28, 841.89];
-const L = 210; // mm
-const H = 297; // mm
+export const L = 210; // mm
+export const H = 297; // mm
 /** A4 + 3 mm de fond perdu de chaque côté : 216 × 303 mm (sortie « imprimeur »). */
 export const PAGE_A4_MM = { bureau: [L, H], imprimeur: [L + 2 * FP, H + 2 * FP] } as const;
 export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
@@ -63,12 +63,12 @@ export const TAILLE_FICHE_IMPRIMEUR: [number, number] = [
 ];
 // Le fond perdu de la sortie en cours (0 pour « bureau ») est passé en PROP `fp` à chaque bloc qui va jusqu'au
 // bord : pas de contexte React, ce module serveur n'est pas un composant client.
-const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
+export const MARGE = 14; // mm, depuis le bord FINI (donc ≥ 8 mm du bord de la page dans les deux sorties)
 /** Palette d'impression de l'identité : le code du PDF, jamais celui de l'écran. */
-const C = Object.fromEntries(
+export const C = Object.fromEntries(
   Object.entries(IDENTITE_FICHE).map(([k, v]) => [k, versImpression(v)]),
 ) as unknown as typeof IDENTITE_FICHE;
-const F = { serif: "Fraunces", sans: "Manrope" } as const;
+export const F = { serif: "Fraunces", sans: "Manrope" } as const;
 /**
  * Le QR (SPEC § 6) : correction M, module de 0,76 mm (≥ 0,4), marge blanche de 3,6 mm (≥ 3,5), CÔTÉ DU CODE NOIR
  * ≥ 22 mm (29 modules × 0,76 = 22,04 mm pour une adresse /c/<code>) : deux exigences distinctes, la marge n'entre
@@ -84,7 +84,7 @@ export function geometrieQr(url: string): { modules: number; code: number; cote:
 /** Le QR ne se pose que sur du blanc pur, en #14100e (l'encre de la charte). */
 export const ENCRE_QR = "#14100e";
 
-const GRAS = "bold" as const;
+export const GRAS = "bold" as const;
 
 /** Mise en forme propre à chaque fiche (la structure est la même). */
 interface Theme {
@@ -118,7 +118,8 @@ function theme(m: ModeleFiche): Theme {
         accent: C.briqueFoncee,
         disque: null,
       },
-      hauteurHero: 71,
+      // Un chapô long (S09 : 4 lignes) demande un hero plus haut ; sinon il passe sous la bande.
+      hauteurHero: m.textes.hero.chapo.length > 170 ? 98 : 71,
       tailleTitre: 32,
     };
   }
@@ -138,7 +139,7 @@ function theme(m: ModeleFiche): Theme {
     tailleTitre: 28,
   };
 }
-function Logo({ hauteur }: { hauteur: number }) {
+export function Logo({ hauteur }: { hauteur: number }) {
   const logo = lireLogo("couleur");
   if (!logo) return null;
   const [x, y, w, h] = logo.viewBox;
@@ -372,7 +373,7 @@ function Arche({ texte, hauteurHero, fp }: { texte: string; hauteurHero: number;
 }
 
 /** Fond d'une bande pleine largeur (fond perdu compris) : safran, haut et bas en biais, disque braise. */
-function FondBande({ hauteur, fp }: { hauteur: number; fp: number }) {
+export function FondBande({ hauteur, fp }: { hauteur: number; fp: number }) {
   const W = mm(L + 2 * fp);
   const HH = mm(hauteur);
   const b = mm(3);
@@ -400,7 +401,7 @@ function FondBande({ hauteur, fp }: { hauteur: number; fp: number }) {
   );
 }
 
-function Disque({ n, fond, texte }: { n: string; fond: string; texte: string }) {
+export function Disque({ n, fond, texte }: { n: string; fond: string; texte: string }) {
   return (
     <View
       style={{
@@ -423,6 +424,7 @@ function Etiquette({ c, sombre }: { c: CarteFiche; sombre: boolean }) {
   return (
     <Text
       style={{
+        flex: 1,
         fontFamily: F.sans,
         fontWeight: GRAS,
         fontSize: 10.5,

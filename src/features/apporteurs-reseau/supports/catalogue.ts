@@ -18,6 +18,11 @@ export interface SupportCatalogue {
   motsCles: readonly string[];
   publics: readonly string[];
   format: "A4" | "A5";
+  /**
+   * `false` : document POUR L'APPORTEUR SEUL (S11) : sortie « bureau » uniquement, jamais dans le pack imprimeur,
+   * ni QR ni bloc contact. La route force alors « bureau » quoi que demande `?sortie=`.
+   */
+  sortieImprimeur: boolean;
   /** Texte validé par Will : tant que c'est `false`, la route répond 404. */
   valideeParWill: boolean;
 }
@@ -31,6 +36,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     motsCles: ["journée", "audit", "formation", "garantie", "prix"],
     publics: ["TPE", "PME"],
     format: "A4",
+    sortieImprimeur: true,
     valideeParWill: true,
   },
   {
@@ -41,6 +47,7 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     motsCles: ["services", "audit", "formation", "mise en place", "dirigeants", "diagnostic"],
     publics: ["TPE", "PME", "ETI"],
     format: "A4",
+    sortieImprimeur: true,
     valideeParWill: true,
   },
   {
@@ -61,6 +68,39 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     motsCles: ["audit", "gains", "rapport", "diagnostic"],
     publics: ["TPE", "PME", "ETI"],
     format: "A4",
+    valideeParWill: false,
+  },
+  {
+    cle: "dirigeants",
+    id: "S08",
+    categorie: "Parler d'un sujet",
+    titre: "Dirigeants : accompagnement et conférences",
+    motsCles: ["dirigeants", "accompagnement", "conférence", "coaching", "tête-à-tête"],
+    publics: ["TPE", "PME", "ETI"],
+    format: "A4",
+    sortieImprimeur: true,
+    valideeParWill: false,
+  },
+  {
+    cle: "sites-web",
+    id: "S09",
+    categorie: "Parler d'un sujet",
+    titre: "Sites web augmentés par l'IA",
+    motsCles: ["site web", "chatbot", "boutique en ligne", "Shopify", "WooCommerce", "assistant"],
+    publics: ["TPE", "PME"],
+    format: "A4",
+    sortieImprimeur: true,
+    valideeParWill: false,
+  },
+  {
+    cle: "aide-memoire",
+    id: "S11",
+    categorie: "Pour moi",
+    titre: "Mon aide-mémoire",
+    motsCles: ["aide-mémoire", "déclarer", "SIRET", "rendez-vous", "phrase"],
+    publics: ["Apporteur"],
+    format: "A4",
+    sortieImprimeur: false,
     valideeParWill: false,
   },
 ];

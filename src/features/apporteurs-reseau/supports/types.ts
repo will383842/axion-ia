@@ -55,3 +55,29 @@ export interface FicheTextes {
   /** Ligne sous les blocs : à gauche, à droite (date, tarif à jour). */
   mise?: { gauche: string; droite: string };
 }
+
+/**
+ * S11 : l'aide-mémoire POUR L'APPORTEUR SEUL. Ni QR, ni bloc contact, ni mention de collaborateur : ce n'est pas
+ * une fiche remise à un client. Les montants et durées ne sont jamais écrits ici : ils viennent du code.
+ */
+export interface AideMemoireTextes {
+  cle: "aide-memoire";
+  titreDocument: string;
+  /** Bandeau du haut : à ne jamais remettre à un client. */
+  alerte: string;
+  titre: { avant: string; accent: string };
+  chapo: string;
+  /** Les trois disques de la bande : vous en parlez, vous déclarez, rendez-vous. */
+  disques: [string, string, string];
+  phrase: { titre: string; accent: string; texte: string };
+  nePasDire: { titre: string; liste: string[]; note: string };
+  motJuste: { titre: string; intro: string; mot: string; note: string };
+  parcours: {
+    titre: string;
+    accent: string;
+    pas: { titre: string; texte: string }[];
+    astuces: string[];
+  };
+  /** Date de l'aide-mémoire (les règles évoluent) : « Aide-mémoire du 09/12/2026 ». */
+  pied: { gauche: string; droite: string };
+}

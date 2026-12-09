@@ -18,12 +18,13 @@ import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
+import { rendreAideMemoirePdf } from "@/features/apporteurs-reseau/supports/aide-memoire-pdf";
 import {
   rendreFichePdf,
   reponseFichePdf,
   sortieDe,
 } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
-import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
+import { textesAideMemoire, textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
 import { modeleFiche } from "@/features/apporteurs-reseau/supports/modele-fiche";
 
@@ -75,6 +76,12 @@ export async function GET(
     const dossier = await lireDossierParLien(id, jeton);
     if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe")
       return introuvable();
+    // S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL : « bureau » uniquement (jamais de sortie imprimeur, quoi que
+    // demande `?sortie=`), ni code de carte, ni identité, ni QR : rien de la personne n'y entre.
+    if (!fiche.sortieImprimeur) {
+      const octets = await rendreAideMemoirePdf(textesAideMemoire());
+      return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", "bureau");
+    }
     const textes = textesDeLaFiche(fiche.cle);
     if (!textes) return introuvable();
     const code = await assurerCodeCarte(dossier.id);
