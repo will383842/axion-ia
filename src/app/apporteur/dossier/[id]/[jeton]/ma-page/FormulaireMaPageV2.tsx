@@ -15,11 +15,14 @@ import {
   ORDRE_AFFICHAGE_MA_PAGE_V2,
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
+  SECTEURS_CHOIX_V2,
+  secteursCoches,
   type GroupeMaPage,
   type Question,
 } from "@/lib/equipe/donnees/questionnaires";
 
 import { enregistrerBrouillonAction, preparerMaPageAction } from "./actions-v2";
+import { BoutonCopier } from "./BoutonCopier";
 import { ChampPhoto } from "./ChampPhoto";
 import { TEXTES_MA_PAGE_V2 as T } from "./textes-v2";
 
@@ -48,19 +51,20 @@ const TOUTES: ReadonlyMap<string, Question> = new Map(
   [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2].map((q) => [q.id, q]),
 );
 
-function Question({ q, valeur }: { q: Question; valeur: string }) {
-  const note = q.obligatoire ? T.necessaire : T.facultatif;
+function Question({ q, valeur, libelle }: { q: Question; valeur: string; libelle?: string }) {
+  const note = q.obligatoire || q.id === "secteurs_choix" ? T.necessaire : T.facultatif;
+  const titreQ = libelle ?? q.libelle;
   const id = `q-${q.id}`;
   const nom = `q_${q.id}`;
   return (
     <div>
-      {q.id === "presenteeComme" ? (
+      {q.id === "presenteeComme" || q.id === "secteurs_choix" ? (
         <span className={etiquette}>
-          {q.libelle} ({note})
+          {titreQ} ({note})
         </span>
       ) : (
         <label htmlFor={id} className={etiquette}>
-          {q.libelle} ({note})
+          {titreQ} ({note})
         </label>
       )}
       {q.id === "presenteeComme" ? (
@@ -80,6 +84,21 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
                 className="size-6"
               />
               <span>{l}</span>
+            </label>
+          ))}
+        </div>
+      ) : q.id === "secteurs_choix" ? (
+        <div id={id} role="group" aria-label={q.libelle} className="mt-2 grid gap-1 sm:grid-cols-2">
+          {SECTEURS_CHOIX_V2.map((s) => (
+            <label key={s} className="flex min-h-[48px] items-center gap-3 text-[17px]">
+              <input
+                type="checkbox"
+                name={nom}
+                value={s}
+                defaultChecked={secteursCoches(valeur).includes(s)}
+                className="size-6 shrink-0"
+              />
+              <span>{s}</span>
             </label>
           ))}
         </div>
@@ -125,6 +144,20 @@ function Question({ q, valeur }: { q: Question; valeur: string }) {
   );
 }
 
+/** « Ce que vous connaissez de « X », … » : la phrase suit le N-ième secteur coché. */
+function libelleSecteurPhrase(
+  id: string,
+  choix: string | undefined,
+  autre: string | undefined,
+): string | undefined {
+  const m = /^secteur_([123])_phrase$/.exec(id);
+  if (!m) return undefined;
+  const s = secteursCoches(choix)[Number(m[1]) - 1];
+  if (!s) return undefined;
+  const nom = s === "Autre" ? (autre ?? "").trim() || "Autre secteur" : s;
+  return `Ce que vous connaissez de « ${nom} », en une ou deux phrases`;
+}
+
 export function FormulaireMaPageV2({
   id,
   jeton,
@@ -139,7 +172,7 @@ export function FormulaireMaPageV2({
   const reponses = brouillon?.reponses ?? {};
   const questionsDuGroupe = (g: GroupeMaPage): Question[] =>
     ORDRE_AFFICHAGE_MA_PAGE_V2.map((qid) => TOUTES.get(qid)).filter(
-      (q): q is Question => q !== undefined && q.groupe === g,
+      (q): q is Question => q !== undefined && q.groupe === g && !/^secteur_[123]_nom$/.test(q.id),
     );
   const avertissement = brouillon?.photoAvertissement ?? null;
 
@@ -209,6 +242,21 @@ export function FormulaireMaPageV2({
                       : `${T.avertissementFloue} ${T.avertissementPetite}`}
                 </p>
               ) : null}
+              <div className="bg-paper border-border mt-5 rounded-2xl border p-4">
+                <h3 className="text-[19px] font-bold">{T.photoOptimiserTitre}</h3>
+                <p className="mt-1 text-[18px] leading-relaxed">{T.photoOptimiserTexte}</p>
+                <p
+                  className="bg-sand mt-3 rounded-xl p-3 text-[18px] leading-relaxed"
+                  data-testid="prompt-photo"
+                >
+                  {T.photoOptimiserPrompt}
+                </p>
+                <BoutonCopier
+                  texte={T.photoOptimiserPrompt}
+                  libelle={T.photoOptimiserCopier}
+                  copie={T.photoOptimiserCopie}
+                />
+              </div>
               <ChampPhoto
                 choisir={T.photoChoisir}
                 changer={T.photoChanger}
@@ -224,7 +272,15 @@ export function FormulaireMaPageV2({
           <div className="mt-3 grid gap-5">
             {qs.map((q) => (
               <div key={q.id} className="grid gap-5">
-                <Question q={q} valeur={reponses[q.id] ?? ""} />
+                <Question
+                  q={q}
+                  valeur={reponses[q.id] ?? ""}
+                  libelle={libelleSecteurPhrase(
+                    q.id,
+                    reponses["secteurs_choix"],
+                    reponses["secteur_autre"],
+                  )}
+                />
                 {q.id === "lieu" ? (
                   <div>
                     <label className="flex min-h-[48px] items-start gap-3 text-[16px]">

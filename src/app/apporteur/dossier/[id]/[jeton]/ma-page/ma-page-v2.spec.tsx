@@ -96,7 +96,9 @@ describe("Ma page v2", () => {
       expect(html).toContain(`id="groupe-${g}"`);
     }
     for (const id of ORDRE_AFFICHAGE_MA_PAGE_V2) {
-      expect(html).toContain(`id="q-${id}"`);
+      // Le nom d'un secteur n'est plus saisi : il vient des cases cochées.
+      if (/^secteur_[123]_nom$/.test(id)) expect(html).not.toContain(`id="q-${id}"`);
+      else expect(html).toContain(`id="q-${id}"`);
     }
     const toutes = [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2];
     for (const q of toutes) {
@@ -105,6 +107,44 @@ describe("Ma page v2", () => {
     expect(html).toContain("Trois exemples de bonne photo");
     expect(html).toContain('name="accord"');
     expect(html).toContain("<form");
+  });
+
+  it("(b2) femme/homme, 36 secteurs à cocher, motivation avant le refus, prompt photo", async () => {
+    const html = await rendre();
+    expect(html).toContain("Êtes-vous une femme ou un homme ?");
+    expect(html).toContain("Une femme");
+    expect(html).toContain("Un homme");
+    expect(html).toContain('value="collaboratrice"');
+    expect(html).toContain('value="collaborateur"');
+    expect((html.match(/name="q_secteurs_choix"/g) ?? []).length).toBe(36);
+    const motivation = html.indexOf(TEXTES_MA_PAGE_V2.motivationPage);
+    expect(motivation).toBeGreaterThan(-1);
+    expect(motivation).toBeLessThan(html.indexOf("Je ne souhaite pas de page"));
+    expect(TEXTES_MA_PAGE_V2.motivationPage).not.toContain("!");
+    expect(TEXTES_MA_PAGE_V2.motivationPage).not.toMatch(/\d/);
+    expect(html).toContain("Optimiser ma photo");
+    expect(html).toContain(
+      "Améliore cette photo de profil professionnelle : garde mon visage et mes traits STRICTEMENT identiques, ne change ni mes traits ni mon âge ; tenue professionnelle indispensable (veste ou chemise), fond neutre et lumineux, cadrage buste, lumière douce, rendu naturel.",
+    );
+    expect(html).not.toMatch(/page web|SEO|GEO/);
+  });
+
+  it("(b3) brouillon : les secteurs déjà cochés restent cochés", async () => {
+    h.vueV2 = {
+      ...base,
+      etat: "brouillon",
+      brouillon: {
+        reponses: { secteurs_choix: "Hôtellerie ; Agroalimentaire" },
+        afficherVille: false,
+        aUnePhoto: false,
+        photoAvertissement: null,
+        majAt: new Date("2026-12-05T10:00:00Z"),
+      },
+    };
+    const html = await rendre();
+    expect(html).toMatch(/checked=""\s+value="Hôtellerie"/);
+    expect(html).toMatch(/checked=""\s+value="Agroalimentaire"/);
+    expect(html).not.toMatch(/checked=""\s+value="Commerce de détail"/);
   });
 
   it("(c) aucun « obligatoire » ni « Apporteurs d'affaires » ; « Axion-IA.com »", async () => {

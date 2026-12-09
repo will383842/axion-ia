@@ -271,6 +271,11 @@ export function MaPageV2({
     >
       <p className="text-fg-soft mt-5 text-[16px] leading-relaxed">{T.intro}</p>
       {peutRefuser && !confirmerRefus ? (
+        <p className="bg-sage-soft mt-5 rounded-xl p-4 text-[18px] leading-relaxed">
+          {T.motivationPage}
+        </p>
+      ) : null}
+      {peutRefuser && !confirmerRefus ? (
         <a href={`${base}/ma-page?refus=1`} className={LIEN_DISCRET}>
           {T.refuserLien}
         </a>

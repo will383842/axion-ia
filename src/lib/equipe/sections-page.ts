@@ -67,6 +67,8 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
     id: "secteurs",
     titre: "Les secteurs que {Prénom} connaît",
     questions: [
+      "secteurs_choix",
+      "secteur_autre",
       "secteur_1_nom",
       "secteur_1_phrase",
       "secteur_2_nom",
@@ -75,7 +77,13 @@ export const SECTIONS_PAGE: readonly SectionPageDef[] = [
       "secteur_3_phrase",
     ],
     ameliorable: true,
-    questionsNonAmeliorables: ["secteur_1_nom", "secteur_2_nom", "secteur_3_nom"],
+    questionsNonAmeliorables: [
+      "secteurs_choix",
+      "secteur_autre",
+      "secteur_1_nom",
+      "secteur_2_nom",
+      "secteur_3_nom",
+    ],
   },
   {
     id: "zone",

@@ -35,6 +35,8 @@ import {
   QUESTIONS_APPORTEUR_V2,
   QUESTIONS_COMMUNES_APPORTEUR_V2,
   controlerGroupesV2,
+  deriverSecteurs,
+  joindreSecteurs,
   schemaReponse,
 } from "@/lib/equipe/donnees/questionnaires";
 import { questionsAmeliorables } from "@/lib/equipe/sections-page";
@@ -64,10 +66,15 @@ const txt = (fd: FormData, nom: string): string => {
 function reponsesDuFormulaire(fd: FormData): Record<string, string> {
   const r: Record<string, string> = {};
   for (const q of [...QUESTIONS_COMMUNES_APPORTEUR_V2, ...QUESTIONS_APPORTEUR_V2]) {
+    if (q.id === "secteurs_choix") {
+      const coches = joindreSecteurs(fd.getAll(`q_${q.id}`).map((v) => String(v)));
+      if (coches) r[q.id] = coches;
+      continue;
+    }
     const v = txt(fd, `q_${q.id}`);
     if (v) r[q.id] = v;
   }
-  return r;
+  return deriverSecteurs(r);
 }
 
 async function photoDuFormulaire(fd: FormData): Promise<Buffer | null> {
