@@ -111,7 +111,7 @@ export function lireAmeliorations(
     return { refus: "Graphique : aucune colonne « valides » ou « non valides » reconnue." };
   }
   if (graphique.lignes.length === 0) return { refus: "Export vide." };
-  const cols: ReadonlyArray<[number, PointSerie["cle"]]> = [
+  const cols: ReadonlyArray<[number, "valide" | "invalide" | "avertissement"]> = [
     [iV, "valide"],
     [iN, "invalide"],
     [iA, "avertissement"],
