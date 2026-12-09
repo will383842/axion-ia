@@ -16,6 +16,7 @@
  */
 
 import { prisma } from "@/lib/prisma";
+import { lireDepensesParRoleDuJob } from "@/server/seo-pilotage/lecture-unique/depenses";
 import { redis } from "@/lib/redis";
 import { readContentGenConfigDirect } from "../../config-store";
 import { PLAN_365 } from "../../plan-365/donnees";
@@ -173,16 +174,10 @@ export const dependancesReelles: DependancesFacade = {
     });
   },
   coutParRole: async (jobId) => {
-    const lignes = await prisma.costLedger.groupBy({
-      by: ["role"],
-      where: { jobId, role: { not: null } },
-      _sum: { costUsd: true },
-    });
+    const lignes = await lireDepensesParRoleDuJob(prisma, jobId);
     const sortie: Partial<Record<RoleChaine, number>> = {};
     for (const l of lignes) {
-      if (l.role && ROLES_API.includes(l.role)) {
-        sortie[l.role as RoleChaine] = Number(l._sum.costUsd ?? 0);
-      }
+      if (ROLES_API.includes(l.role)) sortie[l.role as RoleChaine] = l.usd;
     }
     return sortie;
   },
