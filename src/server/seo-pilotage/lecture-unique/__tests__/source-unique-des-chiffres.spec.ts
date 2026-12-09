@@ -169,12 +169,24 @@ const TOUS = [...fichiers(path.join(RACINE, "src")), ...fichiers(path.join(RACIN
   .filter((f) => !estTest(f))
   .map((f) => ({ rel: path.relative(RACINE, f).split(path.sep).join("/"), f }));
 
+/**
+ * Un fichier listé peut avoir disparu avant sa lecture : d'autres tests (page témoin de la garde de session,
+ * `tests/unit/ci/page-admin-sans-garde-de-session.spec.ts`) créent puis suppriment des fichiers sous `src/`
+ * pendant que ce balayage tourne en parallèle. Un fichier disparu ne contient aucun calcul : on le saute.
+ */
+function lireOuVide(f: string): string {
+  try {
+    return readFileSync(f, "utf8");
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return "";
+    throw e;
+  }
+}
+
 describe("source unique des chiffres", () => {
   for (const m of MOTIFS) {
     describe(m.nom, () => {
-      const contenant = TOUS.filter(({ f }) => m.re.test(readFileSync(f, "utf8"))).map(
-        (x) => x.rel,
-      );
+      const contenant = TOUS.filter(({ f }) => m.re.test(lireOuVide(f))).map((x) => x.rel);
 
       it("aucun deuxième calcul hors modules canoniques et dette connue", () => {
         const inattendus = contenant.filter(
