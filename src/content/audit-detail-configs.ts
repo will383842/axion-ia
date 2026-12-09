@@ -36,6 +36,7 @@ import {
   AUDIT_STRATEGIQUE_ETI_SUB_TIERS,
   type PricingSubTier,
 } from "./pricing";
+import { DELAI_AU_DEVIS_FR } from "./faits-reference";
 
 // Lookup type-safe d'un sous-tier par id — throw si introuvable (erreur de
 // migration des ids → casse tôt). `getTierById` de pricing.ts cible
@@ -209,12 +210,11 @@ const FLASH_BENEFITS: ReadonlyArray<AuditBenefit> = [
   },
   {
     icon: Target,
-    titleFr: "Plan d'action écrit sous 48 h",
-    titleEn: "Written action plan within 48 h",
-    bodyFr:
-      "Rapport de synthèse sous 48 h ouvrées en règle générale — remis sous 7 jours au plus tard : outils recommandés avec leur coût mensuel, 3 à 5 quick-wins classés par impact et par facilité, ordre de grandeur du temps libéré chaque mois. De quoi trancher seul·e ce que vous lancez en premier.",
+    titleFr: "Plan d'action écrit",
+    titleEn: "Written action plan",
+    bodyFr: `Rapport de synthèse, ${DELAI_AU_DEVIS_FR} : outils recommandés avec leur coût mensuel, 3 à 5 quick-wins classés par impact et par facilité, ordre de grandeur du temps libéré chaque mois. De quoi trancher seul·e ce que vous lancez en premier.`,
     bodyEn:
-      "Synthesis report within 48 business hours as a rule — 7 days at the latest: recommended tools with their monthly cost, 3 to 5 quick-wins ranked by impact and ease, order of magnitude of the time freed each month. Enough to decide on your own what to start first.",
+      "Synthesis report, lead time given in the quote: recommended tools with their monthly cost, 3 to 5 quick-wins ranked by impact and ease, order of magnitude of the time freed each month. Enough to decide on your own what to start first.",
   },
   {
     icon: ShieldCheck,
@@ -292,9 +292,9 @@ const FLASH_SUB_TIERS: ReadonlyArray<AuditSubTierCard> = [
     priceLabelFr: formatSubTierPrice(SUB_FLASH_ONSITE, "fr"),
     priceLabelEn: formatSubTierPrice(SUB_FLASH_ONSITE, "en", { compact: true }),
     bodyFr:
-      "1 journée complète dans vos locaux (9 h-17 h). Vous voyez l'IA opérer sur vos vrais cas avec votre équipe. Rapport écrit de 8 à 15 pages, prompts testés et quick-wins classés, remis sous 48 h ouvrées (7 j au plus tard). Réservation directe sur le calendrier.",
+      "1 journée complète dans vos locaux (9 h-17 h). Vous voyez l'IA opérer sur vos vrais cas avec votre équipe. Rapport écrit de 8 à 15 pages, prompts testés et quick-wins classés, remis, délai précisé au devis. Réservation directe sur le calendrier.",
     bodyEn:
-      "1 full day on your premises (9 a.m.-5 p.m.). You see AI operate on your real cases with your team. Written 8 to 15 page report, tested prompts and ranked quick-wins, delivered within 48 business hours (7 days at the latest). Direct booking on the calendar.",
+      "1 full day on your premises (9 a.m.-5 p.m.). You see AI operate on your real cases with your team. Written 8 to 15 page report, tested prompts and ranked quick-wins, delivered, lead time given in the quote. Direct booking on the calendar.",
     ctaType: "calendar",
     calendarSlug: "audit-flash-onsite",
   },
@@ -470,8 +470,8 @@ const PME_BENEFITS: ReadonlyArray<AuditBenefit> = [
   },
   {
     icon: Lightbulb,
-    titleFr: "Quick-wins déployables sous 30 jours",
-    titleEn: "Quick-wins deployable within 30 days",
+    titleFr: "Premières actions rapides",
+    titleEn: "Quick first actions",
     bodyFr:
       "3 à 5 quick-wins activables immédiatement par vos équipes (ou par nous), pendant que la stratégie long terme se met en place. Chacun est livré avec sa marche à suivre, son coût et l'indicateur à relever — vous mesurez l'effet sur vos propres chiffres, sans attendre la fin de la roadmap.",
     bodyEn:
@@ -524,8 +524,8 @@ const PME_FAQ: ReadonlyArray<AuditFaq> = [
   {
     qFr: "Que contient le plan remis, et qui peut s'en servir ?",
     qEn: "What does the delivered plan contain, and who can use it?",
-    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution COMEX. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 quick-wins activables sous 30 jours. La direction, les managers et le DPO y trouvent chacun leur lecture.",
-    aEn: "The delivered plan is a 25 to 60 page document, walked through in an EXCOM restitution. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick-wins activable within 30 days. Leadership, managers and the DPO each find their own reading.",
+    aFr: "Le plan remis est un document de 25 à 60 pages, déroulé en restitution COMEX. Il réunit la cartographie des 2 à 4 services audités, une fiche par opportunité IA (gain estimé, complexité, délai, coût, cadre RGPD et catégorie AI Act), une roadmap de 12 à 24 mois et 3 à 5 premières actions rapides, délai précisé au devis. La direction, les managers et le DPO y trouvent chacun leur lecture.",
+    aEn: "The delivered plan is a 25 to 60 page document, walked through in an EXCOM restitution. It brings together the map of the 2 to 4 audited departments, one sheet per AI opportunity (estimated gain, complexity, delay, cost, GDPR framing and AI Act category), a 12 to 24 month roadmap and 3 to 5 quick first actions, lead time given in the quote. Leadership, managers and the DPO each find their own reading.",
   },
   {
     qFr: "Quelle charge interne pendant l'audit ?",
@@ -717,23 +717,18 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       audienceFr:
         "TPE et petites entreprises jusqu'à 19 salariés · artisans · commerçants · indépendants",
       audienceEn: "Small businesses 1-19 staff · artisans · retailers · freelancers",
-      deliverableFr:
-        "Rapport 8-15 pages : cartographie, outils chiffrés, prompts testés, 3-5 quick-wins classés — sous 48 h ouvrées (7 jours max)",
+      deliverableFr: `Rapport 8-15 pages : cartographie, outils chiffrés, prompts testés, 3-5 quick-wins classés — ${DELAI_AU_DEVIS_FR}`,
       deliverableEn:
-        "8-15 page report: mapping, costed tools, tested prompts, 3-5 ranked quick-wins — within 48 working hours (7 days max)",
+        "8-15 page report: mapping, costed tools, tested prompts, 3-5 ranked quick-wins — lead time given in the quote",
     },
-    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos vrais cas, et vous recevez sous 48 h ouvrées (7 jours au plus tard) un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
-    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and within 48 business hours (7 days at the latest) you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start.`,
-    chipsFr: ["Rapport écrit sous 7 j max", "Prompts testés remis", "Confidentialité totale"],
-    chipsEn: [
-      "Written report within 7 days max",
-      "Tested prompts handed over",
-      "Total confidentiality",
-    ],
+    promiseFr: `Audit IA complet pour TPE, artisan ou commerçant. Une journée complète sur place : on cartographie toute votre activité, on teste l'IA en live sur vos vrais cas, et vous recevez un rapport écrit de 8 à 15 pages — outils chiffrés, prompts testés, 3 à 5 quick-wins classés par impact. De quoi décider seul·e par quoi commencer.`,
+    promiseEn: `Complete AI audit for a small business, artisan or retailer. One full day on site: we map your entire activity, test AI live on your real cases, and you receive a written 8 to 15 page report — costed tools, tested prompts, 3 to 5 quick-wins ranked by impact. Enough to decide on your own where to start.`,
+    chipsFr: ["Rapport écrit remis", "Prompts testés remis", "Confidentialité totale"],
+    chipsEn: ["Written report delivered", "Tested prompts handed over", "Total confidentiality"],
     benefits: FLASH_BENEFITS,
     schedule: FLASH_SCHEDULE,
-    scheduleEyebrowFr: "Déroulé type · 7 jours",
-    scheduleEyebrowEn: "Standard flow · 7 days",
+    scheduleEyebrowFr: "Déroulé type",
+    scheduleEyebrowEn: "Standard flow",
     scheduleDescriptionFr:
       "De la prise de contact au livrable, voici comment se déroule un audit sur place.",
     scheduleDescriptionEn:
@@ -750,9 +745,9 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
         "On-site AI audit for small businesses — one full day on your premises to make your company AI-ready, with use-case mapping and a costed action plan.",
     },
     heroMetaFr:
-      "1 journée sur site · 9 h-17 h · rapport écrit et plan chiffré sous 48 h ouvrées (7 j max)",
+      "1 journée sur site · 9 h-17 h · rapport écrit et plan chiffré, délai précisé au devis",
     heroMetaEn:
-      "1 day on site · 9 a.m.-5 p.m. · written report and costed plan within 48 business hours (7 days max)",
+      "1 day on site · 9 a.m.-5 p.m. · written report and costed plan, lead time given in the quote",
     forWhomFr: [
       "TPE et petites entreprises jusqu'à 19 salariés",
       "Artisans, commerçants, professions libérales",
@@ -765,12 +760,11 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
     ],
     deliverables: [
       {
-        titleFr: "Rapport d'audit 8-15 pages · sous 48 h ouvrées",
-        titleEn: "8-15 page audit report · within 48 business hours",
-        descFr:
-          "PDF remis sous 48 h ouvrées en règle générale, 7 jours au plus tard : cartographie de votre activité, opportunités IA priorisées, outils recommandés avec leur coût mensuel, ordre de grandeur du temps libéré. Le document sur lequel vous décidez d'investir — ou de ne pas investir.",
+        titleFr: "Rapport d'audit 8-15 pages",
+        titleEn: "8-15 page audit report",
+        descFr: `PDF remis, ${DELAI_AU_DEVIS_FR} : cartographie de votre activité, opportunités IA priorisées, outils recommandés avec leur coût mensuel, ordre de grandeur du temps libéré. Le document sur lequel vous décidez d'investir — ou de ne pas investir.`,
         descEn:
-          "PDF delivered within 48 business hours as a rule, 7 days at the latest: map of your activity, prioritised AI opportunities, recommended tools with their monthly cost, order of magnitude of time freed. The document you decide on — whether to invest or not.",
+          "PDF delivered, lead time given in the quote: map of your activity, prioritised AI opportunities, recommended tools with their monthly cost, order of magnitude of time freed. The document you decide on — whether to invest or not.",
       },
       {
         titleFr: "Bibliothèque de prompts testés",
@@ -891,9 +885,9 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       audienceFr: "PME 20-250 salariés · plusieurs services concernés",
       audienceEn: "SME 20-250 staff · several departments concerned",
       deliverableFr:
-        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, quick-wins sous 30 jours — remis en restitution COMEX (3 h)",
+        "Plan 25-60 pages : cartographie, fiches d'opportunité, roadmap chiffrée 12-24 mois, premières actions rapides — remis en restitution COMEX (3 h)",
       deliverableEn:
-        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick-wins within 30 days — handed over in a 3 h EXCOM restitution",
+        "25-60 page plan: mapping, opportunity sheets, costed 12-24 month roadmap, quick first actions — handed over in a 3 h EXCOM restitution",
     },
     h1Fr: "Audit stratégique IA pour PME :",
     h1EmFr: "décider avec un plan chiffré",
@@ -901,8 +895,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
       "Plusieurs services pourraient gagner du temps avec l’IA : par où commencer ? Nous les auditons et chiffrons un plan d’action pour votre direction. Sur devis.",
     reponseDirecteFr:
       "L’audit stratégique IA s’adresse aux PME dont plusieurs services peuvent gagner du temps avec l’IA. Nos collaborateurs auditent ces services, repèrent les opportunités et remettent un plan d’action chiffré, phase par phase, présenté à votre comité de direction. Sur devis écrit.",
-    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 quick-wins activables sous 30 jours — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 niveaux : 20-50 salariés · 50-250 salariés, sur devis.`,
-    promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick-wins activable within 30 days — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 levels: 20-50 staff · 50-250 staff, on request.`,
+    promiseFr: `Audit IA complet multi-départements pour PME ambitieuses (20 à 250 salariés). Cartographie de 2 à 4 services majeurs, une fiche par opportunité IA, roadmap 12-24 mois chiffrée phase par phase et 3 à 5 premières actions rapides — le tout remis et déroulé en restitution COMEX, prêt à servir de dossier d'arbitrage. 2 niveaux : 20-50 salariés · 50-250 salariés, sur devis.`,
+    promiseEn: `Full multi-department AI audit for ambitious SMEs (20 to 250 staff). Mapping of 2 to 4 major departments, one sheet per AI opportunity, a 12-24 month roadmap costed phase by phase and 3 to 5 quick first actions — all handed over and walked through in an EXCOM restitution, ready to serve as an arbitration file. 2 levels: 20-50 staff · 50-250 staff, on request.`,
     chipsFr: ["2-4 services cartographiés", "Roadmap chiffrée 12-24 mois", "Restitution COMEX 3 h"],
     chipsEn: ["2-4 departments mapped", "Costed 12-24 month roadmap", "3 h EXCOM restitution"],
     benefits: PME_BENEFITS,
@@ -954,8 +948,8 @@ export const AUDIT_DETAIL_CONFIGS: Record<AuditTier, AuditDetailConfig> = {
           "Phased execution plan, with internal workload, decision points and tracking indicators. It goes to EXCOM / board as is: the document on which the next two years' AI budget is settled.",
       },
       {
-        titleFr: "Quick-wins activables sous 30 jours",
-        titleEn: "Quick-wins activable within 30 days",
+        titleFr: "Premières actions rapides",
+        titleEn: "Quick first actions",
         descFr:
           "3 à 5 actions à lancer immédiatement pendant que la stratégie long terme se met en place. Chacune arrive avec sa marche à suivre, son coût et l'indicateur à relever pour en mesurer l'effet sur vos propres chiffres.",
         descEn:

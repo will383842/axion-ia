@@ -5,7 +5,7 @@
  * Refonte 2026-05-31 (Will) — message différenciant fort, distinct du reste de
  * la page :
  *   - On maîtrise TOUTE la chaîne IA & automatisation, de bout en bout : de la
- *     formation à l'implémentation complète, avec la même équipe (spécialistes,
+ *     formation à l'implémentation complète (spécialistes,
  *     ingénieurs, experts seniors).
  *   - Une plateforme qui couvre tout avec du VRAI code source sur-mesure
  *     — pas du rafistolage de connecteurs no-code grand public (non nommés).
@@ -103,9 +103,9 @@ export function AuditWhyChooseUs({ isFr }: AuditWhyChooseUsProps): ReactNode {
       titleFr: "Toute la chaîne IA, de bout en bout",
       titleEn: "The whole AI chain, end to end",
       bodyFr:
-        "De la formation à l'implémentation complète : audit, architecture, développement, déploiement, adoption. Une seule équipe, aucun passage de relais.",
+        "De la formation à l'implémentation complète : audit, architecture, développement, déploiement, adoption.",
       bodyEn:
-        "From training to full implementation: audit, architecture, development, deployment, adoption. One team, no handover.",
+        "From training to full implementation: audit, architecture, development, deployment, adoption.",
     },
     {
       icon: Code2,

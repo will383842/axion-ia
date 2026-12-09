@@ -55,13 +55,13 @@ export const COMPARISONS: ReadonlyArray<Comparison> = [
       title: "IA toute prête ou IA sur mesure : que choisir ?",
       excerpt:
         "Le SaaS IA générique couvre l'essentiel des besoins standards. Le cabinet adresse les besoins spécifiques au métier.",
-      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Coût ponctuel 5-50 k€ par projet, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un projet > 5 k€.",
+      body: "Le SaaS IA générique (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) couvre l'essentiel des besoins productivité standards : rédaction, résumés, traduction, analyse de documents génériques. Coût 20-30 €/user/mois. Le cabinet IA opérationnel comme Axion-IA adresse les besoins spécifiques métier non couverts : intégration aux process internes, RAG sur documents propriétaires, agents adaptés à votre stack outil. Projet ponctuel, sur devis écrit, ROI mesurable sur 6-12 mois. Règle simple : commencez par le SaaS générique, escaladez au cabinet quand un besoin spécifique justifie un vrai projet.",
     },
     en: {
       title: "AI consultancy vs generic SaaS: when to pick what?",
       excerpt:
         "Generic AI SaaS covers most standard needs. Consultancy addresses the domain-specific ones.",
-      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. An operational AI consultancy like Axion-IA addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off cost €5-50k per project, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a > €5k project.",
+      body: "Generic AI SaaS (ChatGPT Enterprise, Microsoft Copilot, Gemini for Workspace) covers most standard productivity needs: writing, summaries, translation, generic document analysis. Cost €20-30/user/month. An operational AI consultancy like Axion-IA addresses the domain-specific needs not covered: internal process integration, RAG on proprietary documents, agents adapted to your tool stack. One-off project, on written quote, measurable ROI over 6-12 months. Simple rule: start with generic SaaS, escalate to consultancy when a specific need justifies a real project.",
     },
   },
   {
@@ -120,8 +120,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
     optionA: { fr: "Cabinet IA", en: "AI consultancy" },
     optionB: { fr: "SaaS générique", en: "Generic SaaS" },
     directAnswer: {
-      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards pour 20-30 €/user/mois ; escaladez vers un cabinet IA opérationnel uniquement quand un besoin spécifique métier justifie un projet de plus de 5 k€.",
-      en: "Start with generic AI SaaS, which covers most standard productivity needs for €20-30/user/month; escalate to an operational AI consultancy only when a domain-specific need justifies a project above €5k.",
+      fr: "Commencez par le SaaS IA générique, qui couvre l'essentiel des besoins productivité standards pour 20-30 €/user/mois ; escaladez vers un cabinet IA opérationnel uniquement quand un besoin spécifique métier justifie un vrai projet.",
+      en: "Start with generic AI SaaS, which covers most standard productivity needs for €20-30/user/month; escalate to an operational AI consultancy only when a domain-specific need justifies a real project.",
     },
     criteria: [
       {
@@ -137,7 +137,7 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       },
       {
         label: { fr: "Coût", en: "Cost" },
-        optionA: { fr: "5-50 k€ ponctuel par projet", en: "€5-50k one-off per project" },
+        optionA: { fr: "Ponctuel par projet, sur devis", en: "One-off per project, on quote" },
         optionB: { fr: "20-30 €/user/mois", en: "€20-30/user/month" },
       },
       {
@@ -186,12 +186,12 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
       },
       {
         when: {
-          fr: "Un besoin spécifique métier justifie un projet de plus de 5 k€",
-          en: "A domain-specific need justifies a project above €5k",
+          fr: "Un besoin spécifique métier justifie un vrai projet",
+          en: "A domain-specific need justifies a real project",
         },
         choose: {
-          fr: "Le cabinet IA opérationnel, projet ponctuel 5-50 k€ avec ROI mesurable sur 6-12 mois",
-          en: "The operational AI consultancy, a €5-50k one-off project with measurable ROI over 6-12 months",
+          fr: "Le cabinet IA opérationnel, projet ponctuel sur devis avec ROI mesurable sur 6-12 mois",
+          en: "The operational AI consultancy, a one-off project on quote with measurable ROI over 6-12 months",
         },
       },
       {
@@ -200,8 +200,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "You are starting out and have not yet identified a need specific to your business",
         },
         choose: {
-          fr: "Commencez par le SaaS générique, puis escaladez au cabinet quand un besoin dépasse 5 k€",
-          en: "Start with generic SaaS, then escalate to a consultancy when a need exceeds €5k",
+          fr: "Commencez par le SaaS générique, puis escaladez au cabinet quand un besoin spécifique le justifie",
+          en: "Start with generic SaaS, then escalate to a consultancy when a specific need justifies it",
         },
       },
     ],
@@ -222,8 +222,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "When should you move from a generic SaaS to an AI consultancy?",
         },
         answer: {
-          fr: "La règle simple : commencez par le SaaS générique et escaladez vers un cabinet quand un besoin spécifique justifie un projet de plus de 5 k€, par exemple des agents adaptés à votre stack outil ou l'intégration à vos process internes.",
-          en: "The simple rule: start with generic SaaS and escalate to a consultancy when a specific need justifies a project above €5k, for example agents adapted to your tool stack or integration with your internal processes.",
+          fr: "La règle simple : commencez par le SaaS générique et escaladez vers un cabinet quand un besoin spécifique justifie un vrai projet, par exemple des agents adaptés à votre stack outil ou l'intégration à vos process internes.",
+          en: "The simple rule: start with generic SaaS and escalate to a consultancy when a specific need justifies a real project, for example agents adapted to your tool stack or integration with your internal processes.",
         },
       },
       {
@@ -232,8 +232,8 @@ const ENRICHED: Record<string, ComparisonEnrichment> = {
           en: "How much does an operational AI consultancy project cost?",
         },
         answer: {
-          fr: "Un projet est un coût ponctuel de 5 à 50 k€, avec un ROI mesurable sur 6 à 12 mois, contre un abonnement récurrent de 20-30 €/user/mois pour un SaaS générique.",
-          en: "A project is a one-off cost of €5-50k, with measurable ROI over 6-12 months, versus a recurring subscription of €20-30/user/month for a generic SaaS.",
+          fr: "Un projet est un coût ponctuel, sur devis écrit, sous 48 h ouvrées, avec un ROI mesurable sur 6 à 12 mois, contre un abonnement récurrent de 20-30 €/user/mois pour un SaaS générique.",
+          en: "A project is a one-off cost, on written quote, within 48 business hours, with measurable ROI over 6-12 months, versus a recurring subscription of €20-30/user/month for a generic SaaS.",
         },
       },
       {

@@ -16,6 +16,7 @@ import { getComparison, getAllComparisonSlugs, type ComparisonI18n } from "@/con
 import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import { WasHelpful } from "@/components/marketing/WasHelpful";
 
 interface Props {
@@ -254,8 +255,8 @@ export default async function ComparisonPage({ params }: Props) {
         title={isFr ? "Besoin d'arbitrer pour votre cas ?" : "Need to arbitrate for your case?"}
         description={
           isFr
-            ? "L'audit IA Axion-IA livre une recommandation chiffrée en 5 jours."
-            : "The Axion-IA AI audit delivers a costed recommendation in 5 days."
+            ? `L'audit IA Axion-IA livre une recommandation chiffrée, ${DELAI_AU_DEVIS_FR}.`
+            : "The Axion-IA AI audit delivers a costed recommendation, lead time given in the quote."
         }
         cta={
           <Cta href="/audit" size="lg">
