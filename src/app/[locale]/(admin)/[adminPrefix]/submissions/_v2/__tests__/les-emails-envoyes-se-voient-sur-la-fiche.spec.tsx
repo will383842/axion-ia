@@ -107,6 +107,9 @@ vi.mock("@/components/admin/contacts/BlocInvitationApporteur", () => ({
 vi.mock("@/components/admin/contacts/RendezVousApporteur", () => ({
   RendezVousApporteur: () => null,
 }));
+vi.mock("@/components/admin/contacts/AppelsRelanceApporteur", () => ({
+  AppelsRelanceApporteur: () => null,
+}));
 vi.mock("@/components/admin/contacts/ReponsesRecuesApporteur", () => ({
   ReponsesRecuesApporteur: () => null,
 }));

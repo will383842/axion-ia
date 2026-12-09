@@ -65,3 +65,12 @@ describe("ReseauFiche : légende de la carte (vraies données)", () => {
     expect(container.querySelectorAll(".cm-svg g")).toHaveLength(2);
   });
 });
+
+describe("ReseauFiche : le point de la fiche", () => {
+  it("rend le point « ici » (département seul, sans ville) et sa légende", () => {
+    const { container } = render(<ReseauFiche carte={carte} ici={{ x: 321, y: 123 }} />);
+    const pt = container.querySelector("circle.pin-ici[cx='321'][cy='123']");
+    expect(pt).not.toBeNull();
+    expect(container.querySelector(".leg")?.textContent).toContain("Vous êtes ici");
+  });
+});
