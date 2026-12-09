@@ -12,13 +12,15 @@ import { describe, expect, it } from "vitest";
 import {
   articleDansLePlanBlog,
   BARRIERE_NOTE_DEPUIS,
+  BARRIERE_RESSEMBLANCE_DEPUIS,
   BARRIERE_RESSEMBLANCE_MAX,
   tierEffectifArticle,
   WHERE_ARTICLE_DANS_LE_PLAN_BLOG,
 } from "@/lib/seo/indexabilite-article";
 
 const ANCIEN = new Date(BARRIERE_NOTE_DEPUIS.getTime() - 86_400_000);
-const NOUVEAU = new Date(BARRIERE_NOTE_DEPUIS.getTime() + 86_400_000);
+const ENTRE = new Date(BARRIERE_NOTE_DEPUIS.getTime() + 86_400_000);
+const NOUVEAU = new Date(BARRIERE_RESSEMBLANCE_DEPUIS.getTime() + 86_400_000);
 const base = { indexationTier: "tier_1_indexable" as const, isNews: false };
 
 describe("V5-4 · ressemblance des nouveaux articles", () => {
@@ -27,7 +29,7 @@ describe("V5-4 · ressemblance des nouveaux articles", () => {
   });
 
   it("nouvel article bien noté mais trop ressemblant : noindex,follow et hors plan", () => {
-    const a = { ...base, qualityScore: 90, publishedAt: NOUVEAU, plagiarismScore: 0.3 };
+    const a = { ...base, qualityScore: 90, publishedAt: NOUVEAU, plagiarismScore: 0.31 };
     expect(articleDansLePlanBlog(a)).toBe(false);
     expect(tierEffectifArticle(a)).toBe("tier_2_noindex_follow");
   });
@@ -60,16 +62,26 @@ describe("V5-4 · ressemblance des nouveaux articles", () => {
       }
   });
 
+  it("ROUGIT : publié entre les deux dates, note 90, ressemblance 0,99 ⇒ indexable et au plan", () => {
+    expect(BARRIERE_RESSEMBLANCE_DEPUIS.getTime()).toBeGreaterThan(BARRIERE_NOTE_DEPUIS.getTime());
+    const a = { ...base, qualityScore: 90, publishedAt: ENTRE, plagiarismScore: 0.99 };
+    expect(articleDansLePlanBlog(a)).toBe(true);
+    expect(tierEffectifArticle(a)).toBe("tier_1_indexable");
+  });
+
+  it("0,30 pile (arrondi Decimal(5,2) d'un 0,296) reste indexable", () => {
+    const a = { ...base, qualityScore: 90, publishedAt: NOUVEAU, plagiarismScore: 0.3 };
+    expect(tierEffectifArticle(a)).toBe("tier_1_indexable");
+  });
+
   it("le plan (requête) porte la même règle que la page", () => {
     const w = WHERE_ARTICLE_DANS_LE_PLAN_BLOG as unknown as {
-      OR: Array<Record<string, unknown>>;
+      AND: Array<{ OR: Array<Record<string, unknown>> }>;
     };
-    const branche = w.OR.find((c) => "qualityScore" in c) as {
-      qualityScore: { gte: number };
-      OR: Array<{ plagiarismScore: null | { lt: number } }>;
-    };
-    expect(branche.qualityScore.gte).toBe(70);
-    expect(branche.OR).toContainEqual({ plagiarismScore: null });
-    expect(branche.OR).toContainEqual({ plagiarismScore: { lt: BARRIERE_RESSEMBLANCE_MAX } });
+    const [note, ress] = w.AND.map((g) => g.OR);
+    expect(note).toContainEqual({ qualityScore: { gte: 70 } });
+    expect(ress).toContainEqual({ publishedAt: { lt: BARRIERE_RESSEMBLANCE_DEPUIS } });
+    expect(ress).toContainEqual({ plagiarismScore: null });
+    expect(ress).toContainEqual({ plagiarismScore: { lte: BARRIERE_RESSEMBLANCE_MAX } });
   });
 });
