@@ -38,6 +38,7 @@ export function EmailsEnvoyesDeLaFiche({
   estAutomatique,
   panne = false,
   pieceJointe,
+  evenements = [],
 }: {
   /** Titre du bloc, sans le compteur : « Historique des e-mails ». */
   titre: string;
@@ -59,6 +60,11 @@ export function EmailsEnvoyesDeLaFiche({
    * la liste de noms seule, comme avant (les autres fiches ne l'utilisent pas).
    */
   pieceJointe?: (nomFichier: string) => PieceJointeLien;
+  /**
+   * Faits de la fiche qui ne sont PAS un e-mail (ex. « Contrat demandé par le candidat (bouton de l'e-mail) »),
+   * rangés dans la chronologie, du plus récent au plus ancien. Ils ne comptent pas dans le nombre d'e-mails.
+   */
+  evenements?: readonly { readonly date: Date; readonly libelle: string }[];
 }): React.ReactElement {
   // « prévu le … » n'a de sens que pour une ligne encore en attente dont
   // l'échéance n'est pas passée ; sinon c'est la date de la ligne qui compte.
@@ -74,6 +80,16 @@ export function EmailsEnvoyesDeLaFiche({
   const lienJournal = (adresse: string): string =>
     `${base}/emails-envoyes?fenetre=0&destinataire=${encodeURIComponent(adresse)}`;
   const compteur = `${emails.length}${tronque ? "+" : ""}`;
+  // La chronologie : e-mails et événements, le plus récent d'abord (à égalité, l'e-mail passe en premier).
+  type Ligne = { e: EmailDeLaFiche } | { ev: { date: Date; libelle: string } };
+  const lignes: Ligne[] = [
+    ...emails.map((e): Ligne => ({ e })),
+    ...evenements.map((ev): Ligne => ({ ev })),
+  ].sort((a, b) => {
+    const da = "e" in a ? a.e.date : a.ev.date;
+    const db = "e" in b ? b.e.date : b.ev.date;
+    return db.getTime() - da.getTime();
+  });
 
   return (
     <AdminCard as="section">
@@ -89,7 +105,7 @@ export function EmailsEnvoyesDeLaFiche({
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Le journal des e-mails est illisible pour l&apos;instant.
         </p>
-      ) : emails.length === 0 ? (
+      ) : emails.length === 0 && evenements.length === 0 ? (
         <p className="text-[color:var(--color-admin-fg-muted)]">
           Aucun e-mail envoyé à cette personne pour l&apos;instant.
         </p>
@@ -114,7 +130,24 @@ export function EmailsEnvoyesDeLaFiche({
               </tr>
             </thead>
             <tbody>
-              {emails.map((e) => {
+              {lignes.map((ligne) => {
+                if ("ev" in ligne) {
+                  return (
+                    <tr
+                      key={`evenement-${ligne.ev.date.getTime()}-${ligne.ev.libelle}`}
+                      className="border-t border-[color:var(--color-admin-border)]"
+                      data-evenement-fiche
+                    >
+                      <td className="py-[var(--space-admin-2)] pr-[var(--space-admin-3)]">
+                        {dateHeure(ligne.ev.date)}
+                      </td>
+                      <td className="py-[var(--space-admin-2)] font-semibold" colSpan={6}>
+                        {ligne.ev.libelle}
+                      </td>
+                    </tr>
+                  );
+                }
+                const e = ligne.e;
                 const rat = rattachement(e.entityType ?? null, e.entityId ?? null, base);
                 const pieces = (e.piecesJointes ?? []).join(", ");
                 const zoho = e.origine === "zoho-manuel";

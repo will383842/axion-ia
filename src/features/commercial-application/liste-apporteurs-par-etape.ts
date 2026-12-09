@@ -215,6 +215,8 @@ export async function listerCandidatsParOnglet(
         dossier,
         sansSuite: p.sansSuiteAt !== null,
         motifSansLien: motifs.get(p.id) ?? null,
+        // Bouton de l'e-mail « après l'échange » : lu sur TOUTES les lignes de la personne.
+        contratDemandeLe: p.contratDemandeLe ? new Date(p.contratDemandeLe) : null,
       },
       maintenant,
     );
