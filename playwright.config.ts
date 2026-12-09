@@ -4,6 +4,8 @@ const isCI = !!process.env["CI"];
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  // Outillage du bac à sable local : jamais lancé par la CI (voir playwright.bac-a-sable.config.ts).
+  testIgnore: "**/pages-collaborateurs/**",
   timeout: 30_000,
   expect: { timeout: 5_000 },
   fullyParallel: true,

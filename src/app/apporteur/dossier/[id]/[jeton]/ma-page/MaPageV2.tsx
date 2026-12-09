@@ -8,6 +8,7 @@ import type { VuePageEquipeV2 } from "@/features/apporteurs-reseau/page-equipe-l
 import { EspaceCadre } from "../EspaceCadre";
 
 import { annulerRefusAction, refuserMaPageAction, validerApercuAction } from "./actions-v2";
+import { BoutonRedemander } from "./BoutonRedemander";
 import { FormulaireMaPageV2 } from "./FormulaireMaPageV2";
 import type { QrPage } from "./qr-page";
 import { TEXTES_PAGE as T1 } from "./textes";
@@ -61,6 +62,7 @@ export function MaPageV2({
   recherche,
   lienExemple,
   enLigne,
+  redemande,
 }: {
   dossier: DossierVue;
   jeton: string;
@@ -70,6 +72,8 @@ export function MaPageV2({
   lienExemple: string;
   /** État `en_ligne` : l'adresse publique et son QR code (fabriqués par le serveur). */
   enLigne?: QrPage;
+  /** « Redemander une mise en forme » : interrupteur de la mise en forme allumé, et limite du mois atteinte. */
+  redemande?: { actif: boolean; limiteAtteinte: boolean };
 }) {
   const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
   const erreurs = codesErreur(recherche);
@@ -230,6 +234,20 @@ export function MaPageV2({
             <a href={`${base}/ma-page?modifier=1`} className={LIEN_DISCRET}>
               {T.modifier}
             </a>
+            {typeof recherche["amelioration"] === "string" &&
+            T.retourRedemande[recherche["amelioration"]] ? (
+              <p role="status" className="bg-sand mt-4 rounded-xl p-3 text-[16px]">
+                {T.retourRedemande[recherche["amelioration"]]}
+              </p>
+            ) : null}
+            <BoutonRedemander
+              id={dossier.id}
+              jeton={jeton}
+              actif={redemande?.actif ?? false}
+              limiteAtteinte={
+                redemande?.limiteAtteinte === true || recherche["amelioration"] === "limite"
+              }
+            />
           </>
         )}
         <a

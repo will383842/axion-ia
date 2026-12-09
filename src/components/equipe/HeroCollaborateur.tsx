@@ -51,7 +51,7 @@ export function HeroCollaborateur({
   const codeDep = (fiche.departement ?? "").trim();
   const libelleCarte = [fiche.ville ?? nomDep, codeDep].filter(Boolean).join(" · ");
   return (
-    <header data-fond="fonce" className="s vif hero">
+    <header data-fond="fonce" className="s vif hero overflow-x-clip">
       <div className="w">
         <div className="hg">
           <div className="ht">
