@@ -139,10 +139,7 @@ async function traiterBrouillon(fd: FormData): Promise<string> {
   try {
     if (await limiteBrouillonAtteinte(ctx.dossier.id)) return `${ctx.base}/ma-page?e=limite`;
     const r = await enregistrerBrouillon(ctx.dossier.id, {
-      reponses: reponsesDuFormulaire(
-        fd,
-        (await lireBrouillon(ctx.dossier.id))?.reponses ?? {},
-      ),
+      reponses: reponsesDuFormulaire(fd, (await lireBrouillon(ctx.dossier.id))?.reponses ?? {}),
       afficherVille: fd.get("afficherVille") === "oui",
       photo: await photoDuFormulaire(fd),
     });
@@ -230,10 +227,7 @@ async function traiterPreparation(fd: FormData): Promise<string> {
   const jeton = txt(fd, "jeton");
   try {
     if (await limiteBrouillonAtteinte(dossier.id)) return `${base}/ma-page?e=limite`;
-    const reponses = reponsesDuFormulaire(
-      fd,
-      (await lireBrouillon(dossier.id))?.reponses ?? {},
-    );
+    const reponses = reponsesDuFormulaire(fd, (await lireBrouillon(dossier.id))?.reponses ?? {});
     const afficherVille = fd.get("afficherVille") === "oui";
     // 1. D'ABORD le brouillon : rien n'est jamais perdu.
     const sauve = await enregistrerBrouillon(dossier.id, {
