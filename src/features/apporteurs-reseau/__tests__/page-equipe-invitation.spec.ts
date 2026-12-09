@@ -229,7 +229,7 @@ describe("envoyerInvitationPage : envoi par la file", () => {
     expect((a as { jobId: string }).jobId).toBe((b as { jobId: string }).jobId);
     expect((c as { jobId: string }).jobId).toBe((a as { jobId: string }).jobId);
   });
-    it("🔴 console et groupe (sans `automatique`) : clé DATÉE, un renvoi le lendemain n'est pas ignoré", async () => {
+  it("🔴 console et groupe (sans `automatique`) : clé DATÉE, un renvoi le lendemain n'est pas ignoré", async () => {
     const a = await envoyerInvitationPage({
       apporteurId: ID,
       variante: "invitation",
