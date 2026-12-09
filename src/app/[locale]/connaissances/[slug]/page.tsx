@@ -22,7 +22,7 @@ import { Breadcrumbs } from "@/components/nav/Breadcrumbs";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { AiContentDisclaimer } from "@/components/marketing/AiContentDisclaimer";
 import { Link } from "@/i18n/navigation";
-import { buildProductMetadata, buildBreadcrumbJsonLd, SITE_URL } from "@/lib/seo";
+import { buildProductMetadata, SITE_URL } from "@/lib/seo";
 import { FOUNDER } from "@/lib/brand";
 import { buildPersonWilliamsJsonLd } from "@/lib/seo/williams-person";
 import { buildArticleJsonLd } from "@/lib/seo-content-gen-factories";
@@ -347,17 +347,6 @@ export default async function ConnaissanceDetail({ params }: Props) {
       />
 
       <JsonLd data={articleJsonLd} />
-      {/* AEO/GEO 2026 — BreadcrumbList (chaîne d'attribution Claude/Perplexity/SGE). */}
-      <JsonLd
-        data={buildBreadcrumbJsonLd({
-          locale: locale as Locale,
-          items: [
-            { name: "Connaissances", href: "/connaissances" },
-            { name: entry.title, href: `/connaissances/${entry.slug}` },
-          ],
-        })}
-        scriptId="jsonld-breadcrumb-connaissance"
-      />
       {personJsonLd ? <JsonLd data={personJsonLd} /> : null}
     </>
   );
