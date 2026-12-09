@@ -1177,7 +1177,12 @@ export async function acceptDevisAction(id: string): Promise<ActionResult<{ id: 
     session,
   });
   // Déduction de la Journée IA : acquisition (ou retrait, devis à formules sous le seuil) tracée.
-  const acquise = deductionAcquise as typeof deductionAcquise;
+  // Affectée dans la transaction (fermeture) : TypeScript la croit `null`, on rétablit son type.
+  const acquise = deductionAcquise as {
+    appliquee: boolean;
+    journeeDevisId: string;
+    montantCents: number;
+  } | null;
   if (acquise) {
     await logQualiopiActivity({
       action: `qualiopi.devis.deduction_journee_ia.${acquise.appliquee ? "acquise" : "retiree"}`,
