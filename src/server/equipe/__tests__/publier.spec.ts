@@ -114,6 +114,56 @@ describe("publierFicheEquipe", () => {
     expect(m.revalider).not.toHaveBeenCalled();
   });
 
+  describe("B1 : garde slug_ville_non_consentie", () => {
+    it("apporteur, ville masquée, ville dans l'adresse : refus, aucune écriture", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-lyon" }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(r.ok).toBe(false);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+      expect(m.tm.updateMany).not.toHaveBeenCalled();
+      expect(m.revalider).not.toHaveBeenCalled();
+    });
+
+    it("ville composée (saint-etienne) dans l'adresse : refus aussi", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "apporteur",
+          afficherVille: false,
+          citySlug: "saint-etienne",
+          slug: "camille-saint-etienne-2",
+        }),
+      );
+      const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);
+      expect(!r.ok && r.erreur).toContain("slug_ville_non_consentie");
+    });
+
+    it("ville masquée et adresse par département : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({ category: "apporteur", afficherVille: false, slug: "camille-rhone" }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("ville affichée avec son consentement : publication normale", async () => {
+      m.tm.findUnique.mockResolvedValue(fiche({ category: "apporteur", afficherVille: true }));
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+
+    it("hors catégorie apporteur : la garde ne s'applique pas", async () => {
+      m.tm.findUnique.mockResolvedValue(
+        fiche({
+          category: "developpeur",
+          apporteurReseauId: null,
+          afficherVille: false,
+          slug: "julie-lyon",
+        }),
+      );
+      expect((await publierFicheEquipe(ID, ACTEUR, MAINTENANT)).ok).toBe(true);
+    });
+  });
+
   it("fiche en_apercu : refus, aucune écriture", async () => {
     m.tm.findUnique.mockResolvedValue(fiche({ status: "en_apercu" }));
     const r = await publierFicheEquipe(ID, ACTEUR, MAINTENANT);

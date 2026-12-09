@@ -46,6 +46,20 @@ const MESSAGE_ACCORD_V2 =
   "Mise en ligne impossible : l'accord de publication v2 de la personne n'est pas enregistré.";
 const MESSAGE_APERCU = "Mise en ligne impossible : la personne relit encore l'aperçu de sa page.";
 
+const MESSAGE_SLUG_VILLE_NON_CONSENTIE =
+  "Mise en ligne impossible (slug_ville_non_consentie) : l'adresse de la page contient la ville, alors que la personne n'a pas coché « Afficher ma ville ». Corrigez l'adresse avant de publier.";
+
+/** Fiche d'apporteur, ville masquée, et le slug de sa ville figure dans son adresse. */
+export function adresseContientLaVilleNonConsentie(m: {
+  category?: string | null;
+  afficherVille: boolean;
+  citySlug: string | null;
+  slug: string;
+}): boolean {
+  if (m.category !== "apporteur" || m.afficherVille || !m.citySlug) return false;
+  return `-${m.slug}-`.includes(`-${m.citySlug}-`);
+}
+
 /**
  * Les deux refus propres à la mise en ligne d'une page de collaborateur, avec LEURS messages : appelée par la
  * transaction ci-dessous ET par `validerEtPublier` (avant toute écriture). `null` = rien à refuser.
@@ -116,6 +130,11 @@ export async function publierFicheEquipe(
     }
     if (m.consentSource === "console" && (m.consentNote ?? "").trim().length < NOTE_PREUVE_MIN) {
       return { ok: false as const, erreur: "La note de preuve de l'accord est manquante." };
+    }
+    // B1 (RGPD, décision n° 4) : la ville d'une personne qui a décoché « Afficher ma ville » ne doit jamais se
+    // trouver dans l'adresse de sa page (URL, canonique, plan du site, JSON-LD, noms de fichiers).
+    if (adresseContientLaVilleNonConsentie(m)) {
+      return { ok: false as const, erreur: MESSAGE_SLUG_VILLE_NON_CONSENTIE };
     }
     // Lot 39 : une fiche liée à un apporteur ne se publie qu'avec une photo validée par un administrateur.
     if (photoBloquePublication(m)) {

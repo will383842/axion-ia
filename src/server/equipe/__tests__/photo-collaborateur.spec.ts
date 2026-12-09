@@ -30,6 +30,7 @@ import {
   deposerPhotoCollaborateur,
   purgerFichiers,
   racinePublique,
+  reencoderSansMetadonnees,
   retirerPhotoCollaborateur,
   traiterPhoto,
 } from "../photo-collaborateur";
@@ -356,5 +357,37 @@ describe("purgerFichiers", () => {
       photoUrl1024: `/api/equipe/photo/${jeton}/1024`,
     });
     expect(restants).toEqual([]);
+  });
+});
+
+describe("reencoderSansMetadonnees (B2 : le brouillon ne garde jamais l'original)", () => {
+  for (const format of ["jpeg", "png", "webp"] as const) {
+    it(`${format} : octets ré-encodés par Sharp, aucune métadonnée (EXIF, GPS), même format`, async () => {
+      const source = await image(600, 600, format, true);
+      if (format !== "png") expect((await sharp(source).metadata()).exif).toBeDefined();
+      const sortie = await reencoderSansMetadonnees(source, format);
+      expect(sortie).not.toBeNull();
+      expect(sortie!.equals(source)).toBe(false);
+      const meta = await sharp(sortie!).metadata();
+      expect(meta.format).toBe(format);
+      expect(meta.exif).toBeUndefined();
+      expect(sortie!.includes(Buffer.from("secret-copyright"))).toBe(false);
+    });
+  }
+
+  it("applique l'orientation EXIF avant de la retirer", async () => {
+    const source = await sharp({
+      create: { width: 600, height: 300, channels: 3, background: { r: 1, g: 2, b: 3 } },
+    })
+      .jpeg()
+      .withMetadata({ orientation: 6 })
+      .toBuffer();
+    const meta = await sharp((await reencoderSansMetadonnees(source, "jpeg"))!).metadata();
+    expect([meta.width, meta.height]).toEqual([300, 600]);
+    expect(meta.orientation).toBeUndefined();
+  });
+
+  it("octets illisibles : null, jamais d'exception", async () => {
+    expect(await reencoderSansMetadonnees(Buffer.from("pas une image"), "jpeg")).toBeNull();
   });
 });

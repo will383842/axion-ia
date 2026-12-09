@@ -17,6 +17,8 @@ const m = vi.hoisted(() => ({
   sub: { findMany: vi.fn(), deleteMany: vi.fn() },
   red: { findUnique: vi.fn(), createMany: vi.fn() },
   signaler: vi.fn(),
+  dejaSignalee: vi.fn(),
+  vider: vi.fn(),
   rate: vi.fn(),
   turnstile: vi.fn(),
   retirerPhoto: vi.fn(),
@@ -38,7 +40,15 @@ vi.mock("@/lib/prisma", () => {
   };
   return { prisma };
 });
-vi.mock("@/server/equipe/publier", () => ({ signalerFicheAuxMoteurs: m.signaler }));
+// B3 : le signalement d'un RETRAIT ne dépend pas de l'interrupteur ; il part si la fiche a déjà été signalée.
+vi.mock("@/lib/equipe/signaler-retrait", () => ({
+  signalerRetraitAuxMoteurs: m.signaler,
+  ficheAEteSignalee: m.dejaSignalee,
+}));
+// B2 : l'effacement vide aussi le brouillon « Ma page » (fichier privé).
+vi.mock("@/features/apporteurs-reseau/page-equipe-brouillon-vidage", () => ({
+  viderBrouillon: m.vider,
+}));
 vi.mock("@/lib/rate-limit", () => ({ checkRateLimit: m.rate }));
 vi.mock("@/lib/turnstile", () => ({ verifyTurnstile: m.turnstile }));
 vi.mock("@/server/notifications", () => ({ notify: m.notify }));
@@ -100,6 +110,8 @@ beforeEach(() => {
   process.env["PII_EMPREINTE_SECRET"] = "secret-de-test-redirections";
   m.red.createMany.mockResolvedValue({ count: 1 });
   m.signaler.mockResolvedValue(false);
+  m.dejaSignalee.mockResolvedValue(false);
+  m.vider.mockResolvedValue(undefined);
   m.rate.mockResolvedValue({ allowed: true });
   m.turnstile.mockResolvedValue(true);
   m.tm.findUnique.mockResolvedValue(fiche());
@@ -363,7 +375,36 @@ describe("D9 : l'adresse retirée n'est jamais redonnée (empreinte, jamais le s
     expect(calls[0]!.data[0]!.empreinte).toMatch(/^[0-9a-f]{64}$/);
     expect(calls[0]!.data[0]!.motif).toBe("retrait");
     expect(JSON.stringify(m.red.createMany.mock.calls)).not.toContain("manon");
-    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array));
+    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array), {});
+  });
+
+  it("B3 : l'effacement signale le retrait, avec l'état « déjà signalée » lu AVANT la suppression du journal", async () => {
+    const ordre: string[] = [];
+    m.dejaSignalee.mockImplementation(async () => {
+      ordre.push("lecture");
+      return true;
+    });
+    m.ev.deleteMany.mockImplementation(async () => {
+      ordre.push("suppression-journal");
+      return { count: 1 };
+    });
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(ordre.indexOf("lecture")).toBeLessThan(ordre.indexOf("suppression-journal"));
+    expect(m.signaler).toHaveBeenCalledWith("manon-lyon", expect.any(Array), {
+      dejaSignalee: true,
+    });
+  });
+
+  it("B2 : l'effacement vide le brouillon « Ma page » de la personne (par apporteurReseauId)", async () => {
+    const APPORTEUR = "33333333-3333-4333-8333-333333333333";
+    m.tm.findUnique.mockResolvedValue(fiche({ apporteurReseauId: APPORTEUR }));
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.vider).toHaveBeenCalledWith(APPORTEUR);
+  });
+
+  it("B2 : fiche sans apporteur lié : aucun brouillon à vider", async () => {
+    await effacerDefinitivement({ memberId: ID, confirmation: "EFFACER", acteur: "adm" });
+    expect(m.vider).not.toHaveBeenCalled();
   });
 
   it("retrait de la photo ou de LinkedIn seul : aucune empreinte, aucun signalement", async () => {
