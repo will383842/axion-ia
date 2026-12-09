@@ -9,7 +9,7 @@ export interface SujetPlan365 {
   readonly intention: IntentionPlan;
   readonly modele: string; // conservé, non utilisé au lot 1
   readonly cta: "diagnostic" | "journee-ia";
-  readonly cible: "PME" | "TPE" | "ETI" | "GRANDE_ENTREPRISE";
+  readonly cible: "PME" | "TPE";
   readonly secteurSlug: string | null;
   readonly activiteSlug: string | null;
   /** La question porte une date : périmée si trop en retard. */
