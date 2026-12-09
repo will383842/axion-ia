@@ -30,12 +30,18 @@ import {
   CHEMIN_JOURNEE_IA,
   CONDITION_GARANTIE,
   DELAI_RAPPORT_JOURS_OUVRES,
-  DEROULE_JOURNEE_IA,
   GARANTIE_PHRASE,
   MULTIPLE_GARANTIE,
   RAPPORT_COMPLET,
   lienDiagnostic,
 } from "@/content/journee-ia-commun";
+import { Link } from "@/i18n/navigation";
+import { DELAI_MISE_EN_PLACE_FR, DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
+import {
+  GARANTIE_SOUS_CONDITIONS,
+  LIEN_CGV_GARANTIE,
+  garantieSitePhrase,
+} from "@/content/garantie-site";
 import { ANCRE_JOURNEE_IA, LIBELLE_RENDEZ_VOUS_RENVOI } from "@/content/renvoi-journee-ia";
 import { getFormationsV2 } from "@/content/formations/catalog-v2";
 import { EFFECTIF_PLAGE_EN, EFFECTIF_PLAGE_FR } from "@/content/formations/effectif";
@@ -152,7 +158,7 @@ export default async function PricingPage({ params }: Props) {
   const metaDescription = descriptionMeta(isFr);
 
   const heroDesc = isFr
-    ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, sous 48 h ouvrées.`
+    ? `${RAPPORT_COMPLET} ${GARANTIE_PHRASE} ${CONDITION_GARANTIE} ${GARANTIE_SOUS_CONDITIONS}. Tout le reste — formations, audit approfondi, accompagnement individuel, mise en place de l'IA — est sur devis écrit, sous 48 h ouvrées.`
     : `Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days after the day. If the gains identified in the report do not reach ${MULTIPLE_GARANTIE} times the price of the day excl. VAT, you are refunded on written request. Everything else — trainings, in-depth audit, 1-to-1 support, AI deployment — is on written quote, within 48 business hours.`;
 
   // Accompagnement individuel : Collaborateur & Dirigeant × 1 jour + coaching régulier.
@@ -217,11 +223,11 @@ export default async function PricingPage({ params }: Props) {
       eyebrow: isFr ? "Mise en production" : "Production deployment",
       title: serviceOfficial(SERVICE_BY_ID.implementation, isFr),
       description: isFr
-        ? "Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. Mise en production en 4 à 12 semaines."
-        : "Pilot, assistant on your documents, AI agents, automations, custom AI. In production in 4 to 12 weeks.",
+        ? `Pilote, assistant sur vos documents, agents IA, automatisations, IA sur mesure. ${DELAI_MISE_EN_PLACE_FR}`
+        : "Pilot, assistant on your documents, AI agents, automations, custom AI. Quick turnaround: from a few days for a simple project to several months for a complex integration. Timeline set in the quote.",
       detail: isFr
-        ? "Chaque chantier est chiffré sur devis écrit, après un cadrage de 45 minutes."
-        : "Each build is priced on written quote, after a 45-minute scoping call.",
+        ? "Une mise en service, puis un prix par mois. Chiffré pour votre entreprise, par écrit et gratuitement."
+        : "A go-live, then a monthly price. Priced for your business, in writing and free of charge.",
       ctaLabel: isFr ? "Voir la mise en place" : "See the builds",
     },
     {
@@ -262,10 +268,10 @@ export default async function PricingPage({ params }: Props) {
             "Non. Nos prix et nos devis sont établis hors taxes. La TVA au taux en vigueur s'ajoute sur toutes nos factures.",
         },
         {
-          id: "engagement",
-          question: "Y a-t-il un engagement dans la durée ?",
+          id: "abonnement",
+          question: "Y a-t-il un abonnement\u202f?",
           answer:
-            "Aucun engagement annuel : chaque prestation est un livrable autonome. Les conditions de règlement sont précisées au devis et dans les CGV. Maintenance optionnelle sur devis.",
+            "La Journée IA, les formations et les audits se paient une fois. Ce que nous mettons en place chez vous, lui, se paie en deux temps\u202f: une mise en service, puis un prix par mois pour qu’il tourne et reste à jour. Vous connaissez les deux avant de décider.",
         },
         {
           id: "devis-personnalise",
@@ -278,7 +284,7 @@ export default async function PricingPage({ params }: Props) {
         {
           id: "prix-journee-ia",
           question: "How much does the AI Day cost?",
-          answer: `${prixJournee}, single price. A 2 to 4 h audit in the morning on your premises, 4 h of team training in the afternoon. Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days. If the gains identified in the report do not reach ${MULTIPLE_GARANTIE} times the price of the day excl. VAT, you are refunded on written request.`,
+          answer: `${prixJournee}, single price. An audit in the morning on your premises, team training in the afternoon. Full report within ${DELAI_RAPPORT_JOURS_OUVRES} business days. If the gains identified in the report do not reach ${MULTIPLE_GARANTIE} times the price of the day excl. VAT, you are refunded on written request.`,
         },
         {
           id: "prix-formation-ia",
@@ -297,10 +303,10 @@ export default async function PricingPage({ params }: Props) {
             "No. Our prices and quotes are excl. VAT. VAT at the applicable rate is added on invoices, except non-EU customers (B2B EU reverse-charge).",
         },
         {
-          id: "engagement",
-          question: "Is there a long-term commitment?",
+          id: "abonnement",
+          question: "Is there a subscription?",
           answer:
-            "No annual commitment: each engagement is a standalone deliverable. Payment terms are detailed in the quote and Terms. Optional maintenance on quote.",
+            "The AI Day, trainings and audits are paid once. What we set up for you is paid in two steps: a go-live, then a monthly price to keep it running and up to date. You know both before you decide.",
         },
         {
           id: "devis-personnalise",
@@ -420,10 +426,16 @@ export default async function PricingPage({ params }: Props) {
             {isFr ? (
               <>
                 <p className="text-fg-soft mt-4 max-w-2xl text-sm leading-relaxed">
-                  {DEROULE_JOURNEE_IA} {RAPPORT_COMPLET}
+                  {DEROULE_PUBLIC_JOURNEE_IA_FR} {RAPPORT_COMPLET}
                 </p>
                 <p className="text-fg-soft mt-3 max-w-2xl text-sm leading-relaxed">
-                  {GARANTIE_PHRASE} {CONDITION_GARANTIE}
+                  {garantieSitePhrase()} {GARANTIE_PHRASE} {CONDITION_GARANTIE}
+                </p>
+                <p className="text-fg-soft mt-2 max-w-2xl text-sm leading-relaxed">
+                  {GARANTIE_SOUS_CONDITIONS} ·{" "}
+                  <Link href={LIEN_CGV_GARANTIE.href} className="underline underline-offset-4">
+                    {LIEN_CGV_GARANTIE.libelle}
+                  </Link>
                 </p>
               </>
             ) : (
