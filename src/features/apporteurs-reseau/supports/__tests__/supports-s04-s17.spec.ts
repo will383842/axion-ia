@@ -14,6 +14,7 @@ import { CONTRAT_V2_MARKDOWN } from "../../contrat-v2";
 import { CATALOGUE_FICHES } from "../catalogue";
 import { textesDeLaFiche } from "../fiches";
 import { DATE_VERIFICATION_LOI_IA, MENTION_LOI_IA, ficheLoiIa } from "../fiches/loi-ia";
+import { LOI_IA_NOTE_MARQUAGE } from "../fiches/loi-ia-faits";
 import { fichePaiement } from "../fiches/paiement";
 import {
   BORD_IMPRIMEUR,
@@ -124,7 +125,7 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       "Pour les fabricants",
     ]);
     expect(f.cartes[1]?.texte).toBe(
-      "Signaler une image, une vidéo ou un son truqués par IA. Pour un assistant qui répond à vos clients, le plus sûr est de l’afficher.",
+      "Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le. Pour un assistant qui répond à vos clients, l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
     );
     expect(f.cartes[2]?.texte).toBe(
       "Tri de CV, évaluation des salariés, crédit aux particuliers : un humain contrôle, les personnes sont informées.",
@@ -151,10 +152,9 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
       type: "duo",
       clair: {
         titre: "Les sanctions",
-        texte:
-          "Les plus lourdes visent les usages interdits. Pour une PME, c’est toujours le plus faible des deux plafonds.",
+        texte: "Pratiques interdites : jusqu’à 35 M€ ou 7 % du chiffre d’affaires mondial.",
         detail:
-          "Usages interdits, jusqu’à 35 M€ ou 7 % du chiffre d’affaires mondial ; transparence et décisions sur des personnes, jusqu’à 15 M€ ou 3 %.",
+          "Autres obligations, dont la transparence : jusqu’à 15 M€ ou 3 %. Pour une PME, le montant le plus faible des deux. Les règles pour les usages sensibles s’appliquent à partir du 2 décembre 2027.",
       },
       sombre: {
         titre: "Par où commencer",
@@ -165,9 +165,9 @@ describe("S04 · la loi européenne sur l'IA (client)", () => {
   });
   it("la mention : « information générale, à jour au 09/12/2026 », pas un conseil juridique, sources", () => {
     expect(DATE_VERIFICATION_LOI_IA).toBe("09/12/2026");
-    expect(f.bonus).toBe(MENTION_LOI_IA);
+    expect(f.bonus).toBe(`${LOI_IA_NOTE_MARQUAGE}\n${MENTION_LOI_IA}`);
     expect(MENTION_LOI_IA).toBe(
-      "Information générale, à jour au 09/12/2026, ne remplace pas un conseil juridique. Sources : règlement (UE) 2024/1689 modifié par le règlement (UE) 2026/1744 ; Commission européenne, 26/11/2026.",
+      "Information générale, à jour au 09/12/2026, ne remplace pas un conseil juridique. Sources : règlement (UE) 2024/1689 modifié par le règlement (UE) 2026/1744.",
     );
   });
   it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {

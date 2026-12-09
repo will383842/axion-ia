@@ -452,12 +452,21 @@ export function Disque({ n, fond, texte }: { n: string; fond: string; texte: str
 }
 
 /** « Audit » / « Le matin » : le nom de l'offre, petit, au-dessus du titre bénéfice. */
-function Etiquette({ c, sombre }: { c: CarteFiche; sombre: boolean }) {
+/** `etire` : l'étiquette prend la place restante d'une ligne (tuiles) ; dans une colonne (frise), pas de flex. */
+function Etiquette({
+  c,
+  sombre,
+  etire = false,
+}: {
+  c: CarteFiche;
+  sombre: boolean;
+  etire?: boolean;
+}) {
   if (!c.etiquette) return null;
   return (
     <Text
       style={{
-        flex: 1,
+        ...(etire ? { flex: 1 } : {}),
         fontFamily: F.sans,
         fontWeight: GRAS,
         fontSize: 10.5,
@@ -585,7 +594,7 @@ function Tuiles({ m, fp }: { m: ModeleFiche; fp: number }) {
               />
               <View style={{ flex: 1 }}>
                 <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                  <Etiquette c={c} sombre={sombre} />
+                  <Etiquette c={c} sombre={sombre} etire />
                   {c.pastille ? (
                     <View
                       style={{
@@ -1024,7 +1033,6 @@ function Lignes({
     </View>
   );
 }
-
 
 /** S04 : quatre colonnes dans la bande safran (une date par colonne : date, état, titre, texte). */
 function Frise({ m, fp }: { m: ModeleFiche; fp: number }) {
@@ -1808,15 +1816,17 @@ function FicheA5({ m, fp }: { m: ModeleFiche; fp: number }) {
     >
       <HeroA5 m={m} fp={fp} />
       <View style={{ flex: 1, justifyContent: "space-evenly" }}>
-        <MiseEnAvant
-          b={m.textes.appel}
-          t={t}
-          suite={m.phraseQr}
-          fp={fp}
-          largeur={LARGEUR_BLOC5}
-          hauteur={31}
-          marge={MARGE5}
-        />
+        {m.textes.appel ? (
+          <MiseEnAvant
+            b={m.textes.appel}
+            t={t}
+            suite={m.phraseQr}
+            fp={fp}
+            largeur={LARGEUR_BLOC5}
+            hauteur={31}
+            marge={MARGE5}
+          />
+        ) : null}
         {[...m.textes.avant, ...m.textes.apres].map((b, i) =>
           b.type === "lignes" ? (
             <Lignes key={i} b={b} fp={fp} largeur={LARGEUR_BLOC5} marge={MARGE5} />

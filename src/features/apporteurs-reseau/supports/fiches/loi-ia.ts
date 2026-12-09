@@ -1,15 +1,21 @@
 import type { FicheTextes } from "../types";
 import { APPEL_DIAGNOSTIC } from "./commun";
+import {
+  LOI_IA_FAITS,
+  LOI_IA_MENTION,
+  LOI_IA_NOTE_MARQUAGE,
+  LOI_IA_SANCTIONS_INTERDITES,
+  LOI_IA_SANCTIONS_SUITE,
+  dateEnToutesLettres,
+} from "./loi-ia-faits";
 
-/**
- * Le jour où les faits de S04 ont été vérifiés sur les sources officielles (`VERIFICATION-LOI-IA.md`). Ce n'est
- * PAS la date d'impression : à chaque nouvelle publication de la Commission, on revérifie, puis on change cette
- * constante (et au plus tard en juin 2027). Pas de conseil juridique personnalisé : information générale.
- */
-export const DATE_VERIFICATION_LOI_IA = "09/12/2026";
+const D = LOI_IA_FAITS.dates;
 
-/** La mention en petit de S04 (8 pt, fond clair) : information générale, date, sources. */
-export const MENTION_LOI_IA = `Information générale, à jour au ${DATE_VERIFICATION_LOI_IA}, ne remplace pas un conseil juridique. Sources : règlement (UE) 2024/1689 modifié par le règlement (UE) 2026/1744 ; Commission européenne, 26/11/2026.`;
+/** Le jour où les faits ont été vérifiés : la valeur vit dans `LOI_IA_FAITS`, ici seulement un alias. */
+export const DATE_VERIFICATION_LOI_IA: string = LOI_IA_FAITS.miseAJour;
+
+/** La mention en petit de S04 (8 pt, fond clair) : information générale, date, texte cité. */
+export const MENTION_LOI_IA: string = LOI_IA_MENTION;
 
 /**
  * S04 : les textes de `TEXTES-CLIENTS-CLARTE.md` § S04 (faits vérifiés le 09/12/2026, sources officielles).
@@ -27,8 +33,7 @@ export function ficheLoiIa(): FicheTextes {
       avant: "Vos équipes utilisent ChatGPT ? La loi européenne ",
       accent: "vous concerne déjà",
       apres: "",
-      chapo:
-        "Depuis le 2 février 2025, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.",
+      chapo: `Depuis le ${dateEnToutesLettres(D.interdictionsEtMaitrise)}, toute entreprise dont les salariés utilisent l’IA au travail doit agir pour qu’ils sachent s’en servir. Quelle que soit sa taille.`,
       pastilles: ["Déjà en vigueur", "Toutes les tailles", "Aucun certificat imposé"],
       arche: "",
     },
@@ -48,22 +53,22 @@ export function ficheLoiIa(): FicheTextes {
     cartes: [
       {
         numero: "1",
-        etiquette: "2 février 2025",
+        etiquette: dateEnToutesLettres(D.interdictionsEtMaitrise),
         titre: "Former vos équipes",
         texte: "Chacun doit savoir se servir de l’IA et en connaître les risques.",
         pastille: "En vigueur",
       },
       {
         numero: "2",
-        etiquette: "2 août 2026",
+        etiquette: dateEnToutesLettres(D.applicationGenerale),
         titre: "Dire quand c’est une IA",
         texte:
-          "Signaler une image, une vidéo ou un son truqués par IA. Pour un assistant qui répond à vos clients, le plus sûr est de l’afficher.",
+          "Vous diffusez une image, une vidéo ou un son truqués par IA : signalez-le. Pour un assistant qui répond à vos clients, l’obligation pèse d’abord sur l’éditeur ; l’afficher reste le plus sûr.",
         pastille: "En vigueur",
       },
       {
         numero: "3",
-        etiquette: "2 décembre 2027",
+        etiquette: dateEnToutesLettres(D.usagesSensibles),
         titre: "Décisions sur des personnes",
         texte:
           "Tri de CV, évaluation des salariés, crédit aux particuliers : un humain contrôle, les personnes sont informées.",
@@ -71,7 +76,7 @@ export function ficheLoiIa(): FicheTextes {
       },
       {
         numero: "4",
-        etiquette: "2 août 2028",
+        etiquette: dateEnToutesLettres(D.produitsReglementes),
         titre: "Pour les fabricants",
         texte:
           "IA intégrée à des machines ou à des dispositifs médicaux : surtout pour les fabricants.",
@@ -105,10 +110,8 @@ export function ficheLoiIa(): FicheTextes {
         type: "duo",
         clair: {
           titre: "Les sanctions",
-          texte:
-            "Les plus lourdes visent les usages interdits. Pour une PME, c’est toujours le plus faible des deux plafonds.",
-          detail:
-            "Usages interdits, jusqu’à 35 M€ ou 7 % du chiffre d’affaires mondial ; transparence et décisions sur des personnes, jusqu’à 15 M€ ou 3 %.",
+          texte: LOI_IA_SANCTIONS_INTERDITES,
+          detail: LOI_IA_SANCTIONS_SUITE,
         },
         sombre: {
           titre: "Par où commencer",
@@ -118,6 +121,6 @@ export function ficheLoiIa(): FicheTextes {
       },
     ],
     appel: APPEL_DIAGNOSTIC,
-    bonus: MENTION_LOI_IA,
+    bonus: `${LOI_IA_NOTE_MARQUAGE}\n${MENTION_LOI_IA}`,
   };
 }

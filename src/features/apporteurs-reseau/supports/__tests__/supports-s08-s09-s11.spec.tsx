@@ -54,7 +54,7 @@ function toutClient(f: FicheTextes): string {
     ...f.cartes.flatMap((c) => chaines(c)),
     ...f.avant.flatMap((b) => chaines(b)),
     ...f.apres.flatMap((b) => chaines(b)),
-    ...chaines(f.appel),
+    ...(f.appel ? chaines(f.appel) : []),
     f.bonus ?? "",
     ...(f.mise ? chaines(f.mise) : []),
   ]
