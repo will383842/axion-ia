@@ -237,6 +237,7 @@ vi.mock("@/lib/prisma", () => {
       ),
     },
     apporteurReseauRetrait: {
+      findMany: vi.fn(async () => []),
       findFirst: vi.fn(
         async (a: { where: { apporteurId: string; remisLe?: null } }) =>
           db.retraits.find(
