@@ -3,6 +3,7 @@
  * fictives (une par catégorie). Les mots interdits se cherchent dans le TEXTE rendu, jamais dans
  * le HTML brut (les attributs contiennent des `%` légitimes).
  */
+import { renderSansStyle } from "./sans-style";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,7 +77,7 @@ function williams(): Cas {
   const publique = fichePublique(fiche)!;
   return {
     nom: "Williams",
-    vue: render(<ProfilCollaborateur fiche={publique} contenu={contenu} indexable />),
+    vue: renderSansStyle(<ProfilCollaborateur fiche={publique} contenu={contenu} indexable />),
     graphe: buildGrapheCollaborateur(publique, contenu, { indexable: true }) as never,
   };
 }
@@ -89,7 +90,9 @@ function collaborateur(
   const publique = fichePublique(fiche)!;
   return {
     nom: `${category}${indexable ? "" : " (non indexable)"}`,
-    vue: render(<ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />),
+    vue: renderSansStyle(
+      <ProfilCollaborateur fiche={publique} contenu={contenu} indexable={indexable} />,
+    ),
     graphe: buildGrapheCollaborateur(publique, contenu, { indexable }) as never,
   };
 }
@@ -191,7 +194,7 @@ function verifierGabarit(c: Cas) {
   );
   // Chaque bouton d'action a un anneau de focus non bleu.
   for (const a of Array.from(racine.querySelectorAll("a[data-cta]"))) {
-    expect(a.className).toMatch(/focus-visible:ring-(terracotta|mocha-fg)/);
+    expect(a.className).toMatch(/focus-visible:ring-(terracotta|mocha-fg)|\bbtn\b/);
   }
   // Aucune image sans dimensions : le portrait est dans un conteneur à ratio fixe.
   expect(racine.querySelector("figure [class*='aspect-square']")).not.toBeNull();

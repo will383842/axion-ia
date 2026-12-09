@@ -1,12 +1,11 @@
 import { Link } from "@/i18n/navigation";
 import type { LienFiche } from "@/lib/equipe";
+import { Fleche } from "./SectionPersonne";
 import { Container } from "@/components/layout/Container";
 import { enRegion } from "@/content/villes/journee-ia-locale";
 
 const LIEN_PIED =
   "border-border-strong bg-paper text-fg hover:text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 items-center rounded-full border px-4 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2";
-const LIEN_DISCRET =
-  "text-fg hover:text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-11 items-center text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2";
 /** Ligne légale (décision n° 63) : le statut est dit une seule fois par page, en petit. */
 export const LIGNE_STATUT =
   "Les collaborateurs d'Axion-IA.com exercent sous leur propre statut professionnel.";
@@ -29,41 +28,53 @@ export function PiedFiche({
 }: {
   liens?: ReadonlyArray<LienFiche> | undefined;
   /** Fiche v2 (GAB-9) : trois liens fixes, lien discret de réseau, ligne légale du statut. */
-  v2?: { region?: { slug: string; nom: string } | undefined } | undefined;
+  v2?:
+    | {
+        region?: { slug: string; nom: string } | undefined;
+        /** Page du fondateur : le lien discret invite à rejoindre « l'équipe », sans le mot « réseau ». */
+        fondateur?: boolean | undefined;
+        /** Le lien de recrutement est ailleurs (`BandeauDevenirCollaborateur`, fiche des collaborateurs). */
+        sansRecrutement?: boolean | undefined;
+      }
+    | undefined;
 }) {
   if (v2) {
     return (
-      <nav aria-label="Pour aller plus loin" data-fond="clair" className="bg-bg py-10">
-        <Container>
-          <ul role="list" className="flex flex-wrap gap-3">
+      <nav
+        aria-label="Pour aller plus loin"
+        data-fond="fonce"
+        className="s noir rej arc pied-fiche"
+      >
+        <div className="w">
+          <ul role="list" className="pf-l">
             <li>
-              <Link href="/equipe" className={LIEN_PIED}>
-                Toute l&apos;équipe
-              </Link>
+              <Link href="/equipe">Toute l&apos;équipe</Link>
             </li>
             <li>
-              <Link href="/journee-ia" className={LIEN_PIED}>
-                La Journée IA
-              </Link>
+              <Link href="/journee-ia">La Journée IA</Link>
             </li>
             {v2.region ? (
               <li>
                 <Link
                   href={{ pathname: "/implantations/[region]", params: { region: v2.region.slug } }}
-                  className={LIEN_PIED}
                 >
                   Axion-IA.com {enRegion({ slug: v2.region.slug, nameFr: v2.region.nom })}
                 </Link>
               </li>
             ) : null}
           </ul>
-          <p className="mt-4">
-            <Link href={"/devenir-commercial-ia" as never} className={LIEN_DISCRET}>
-              Rejoindre le réseau Axion-IA.com
-            </Link>
-          </p>
-          <p className="text-fg-muted mt-6 text-xs">{LIGNE_STATUT}</p>
-        </Container>
+          {v2.sansRecrutement ? null : (
+            <p className="rej-l">
+              <Link href={"/devenir-commercial-ia" as never} className="lt">
+                {v2.fondateur
+                  ? "Rejoindre l'équipe Axion-IA.com"
+                  : "Rejoindre le réseau Axion-IA.com"}
+                <Fleche />
+              </Link>
+            </p>
+          )}
+          <p className="legal">{LIGNE_STATUT}</p>
+        </div>
       </nav>
     );
   }

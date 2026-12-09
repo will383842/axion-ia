@@ -7,7 +7,7 @@
 
 import type { Metadata } from "next";
 
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { maPageV2Active } from "@/features/apporteurs-reseau/interrupteur-ma-page-v2";
 import {
@@ -21,6 +21,9 @@ import {
 } from "@/features/apporteurs-reseau/page-equipe-regles";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
 import { QUESTIONNAIRES, QUESTIONS_COMMUNES_V1 } from "@/lib/equipe/donnees";
+import { prisma } from "@/lib/prisma";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
+import { REDEMANDES_MA_PAGE_PAR_MOIS, debutDuMoisParis } from "@/server/equipe/textes/plafonds";
 
 import { Coquille, EcranInvalide } from "../Coquille";
 import { EspaceCadre } from "../EspaceCadre";
@@ -36,7 +39,7 @@ import { TEXTES_PAGE as T } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Ma page sur le site — Axion-IA" },
+  title: { absolute: "Ma page sur le site — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
@@ -49,10 +52,36 @@ interface PageProps {
 const LIEN =
   "text-terracotta-deep focus-visible:outline-terracotta inline-flex min-h-[48px] items-center gap-2 text-[17px] font-bold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid";
 
+/** « Redemander une mise en forme » : seulement à l'aperçu, mise en forme allumée ; limite du mois (RED-3). */
+async function lireRedemande(
+  dossierId: string,
+  etat: string,
+): Promise<{ actif: boolean; limiteAtteinte: boolean }> {
+  if (etat !== "apercu_pret" && etat !== "apercu_repli")
+    return { actif: false, limiteAtteinte: false };
+  const actif = await interrupteurEquipeActif(CLES_EQUIPE.redactionAuto);
+  if (!actif) return { actif: false, limiteAtteinte: false };
+  const fiche = await prisma.teamMember.findUnique({
+    where: { apporteurReseauId: dossierId },
+    select: { id: true },
+  });
+  const ceMois = fiche
+    ? await prisma.teamPageAmelioration.count({
+        where: {
+          memberId: fiche.id,
+          nature: "amelioration",
+          origineDemande: "redemande_ma_page",
+          creeLe: { gte: debutDuMoisParis(new Date()) },
+        },
+      })
+    : 0;
+  return { actif: true, limiteAtteinte: ceMois >= REDEMANDES_MA_PAGE_PAR_MOIS };
+}
+
 export default async function MaPageApporteur({ params, searchParams }: PageProps) {
   const { id, jeton } = await params;
   const dossier =
-    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierParLien(id, jeton);
+    id.toLowerCase() === ID_DOSSIER_EXEMPLE ? null : await lireDossierOuAccueil(id, jeton);
   if (!dossier || etatDeLaPage(dossier.statut) !== "signe" || dossier.restreint) {
     return (
       <Coquille>
@@ -131,6 +160,7 @@ export default async function MaPageApporteur({ params, searchParams }: PageProp
           vue={vueV2}
           recherche={recherche}
           lienExemple={await lienPageExemple(lecteurPagesExemple())}
+          redemande={await lireRedemande(dossier.id, vueV2.etat)}
         />
       );
     }

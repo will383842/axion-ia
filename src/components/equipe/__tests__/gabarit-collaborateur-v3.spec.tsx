@@ -22,6 +22,7 @@ import { formulesInterdites } from "@/features/apporteurs-reseau/challenge-texte
 import { buildGrapheCollaborateur } from "@/lib/seo/collaborateur-jsonld";
 import { FicheAvecPalette } from "../FicheAvecPalette";
 import { ProfilCollaborateur } from "../ProfilCollaborateur";
+import { CSS_FICHE_V4 } from "../fiche-v4-css";
 
 vi.mock("next/image", () => ({
   default: ({ fill: _f, priority: _p, unoptimized: _u, ...props }: Record<string, unknown>) => (
@@ -129,6 +130,7 @@ function rendre(m: MembrePublic, { indexable = true } = {}) {
       </main>
     </FicheAvecPalette>,
   );
+  racine.querySelectorAll("style").forEach((e) => e.remove());
   const graphe = buildGrapheCollaborateur(publique, contenu, { indexable }) as unknown as Array<
     Record<string, unknown>
   >;
@@ -167,31 +169,31 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
   it("1 · arbre des titres de Camille (toutes réponses), dans l'ordre du tableau", () => {
     const attendu: Array<[number, string]> = [
       [1, "Camille, collaboratrice Axion-IA.com à Lyon"],
+      [2, "Comment se passe la mise en relation"],
+      [3, "1. Vous écrivez à Camille depuis cette page"],
+      [3, "2. Axion-IA.com vous envoie aussitôt un e-mail pour réserver une visio"],
+      [3, "3. Axion-IA.com étudie votre besoin, fait la proposition et réalise le travail"],
       [2, "Qui est Camille ?"],
       [2, "Le parcours de Camille"],
       [3, "Avant Axion-IA.com"],
       [4, "Cheffe d'agence dans le négoce de matériaux, à Vénissieux"],
       [4, "Conseillère de vente au comptoir, à Lyon"],
-      [3, "Dans le réseau Axion-IA.com depuis 2026"],
+      [3, "Avec Axion-IA.com depuis 2026"],
       [2, "Les secteurs que Camille connaît"],
       [3, "Artisans du bâtiment"],
       [3, "Négoce de matériaux"],
-      [2, "Comment Camille est venue à l'IA"],
-      [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Où Camille intervient habituellement"],
-      [2, "Ce que Camille aime dans sa région"],
       [2, "Ce que Camille entend sur le terrain"],
-      [2, "Comment se passe le premier échange"],
-      [3, "1. Vous écrivez à Axion-IA.com"],
-      [3, "2. Axion-IA.com vous répond"],
-      [3, "3. Axion-IA.com réalise l'accompagnement"],
+      [2, "Pourquoi Camille a choisi de travailler avec Axion-IA.com"],
       [2, "Ce qu'Axion-IA.com réalise pour les entreprises"],
       [3, "La Journée IA"],
       [3, "Formations IA"],
       [3, "Implémentation IA"],
       [3, "Coaching IA"],
+      [2, "Axion-IA.com partout en France"],
+      [2, "Écrire à Camille ou réserver une visio"],
       [2, "Qui dirige Axion-IA.com"],
-      [2, "Parler de votre projet avec Axion-IA.com"],
+      [2, "Devenir collaborateur d'Axion-IA.com"],
     ];
     // La place de « Questions fréquentes sur Camille » est vérifiée à part (ligne 1 bis).
     const reels = titres(camille.racine).filter(
@@ -201,15 +203,22 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(titres(camille.racine).some(([, t]) => t === FAQ)).toBe(true);
   });
 
-  // ESCALADE : le tableau place la FAQ après « Qui dirige Axion-IA.com » ; la page (GAB-6, PR 3142) place
-  // « Ce qu'Axion-IA.com réalise » et « Qui dirige » APRÈS la FAQ. Attendu en échec tant que l'ordre
-  // n'est pas tranché ; ce test passera au rouge dès que la page suivra le tableau : retirer alors `.fails`.
-  it.fails("1 bis · la FAQ vient après « Qui dirige Axion-IA.com » et avant l'appel final", () => {
+  // Maquette v4 validée (décision de Will du 08/12/2026) : les services, les avis et la carte de France
+  // viennent avant la FAQ ; « Qui dirige » est la carte pêche au pied de l'appel final.
+  it("1 bis · ordre de la maquette v4 : services, FAQ, appel final, puis « Qui dirige Axion-IA.com »", () => {
     const h2 = titres(camille.racine)
       .filter(([n]) => n === 2)
       .map(([, t]) => t);
-    expect(h2.indexOf(FAQ)).toBeGreaterThan(h2.indexOf("Qui dirige Axion-IA.com"));
-    expect(h2.indexOf(FAQ)).toBeLessThan(h2.indexOf("Parler de votre projet avec Axion-IA.com"));
+    const services = h2.indexOf("Ce qu'Axion-IA.com réalise pour les entreprises");
+    expect(h2.indexOf(FAQ)).toBeGreaterThan(services);
+    const appel = h2.indexOf("Écrire à Camille ou réserver une visio");
+    expect(appel).toBeGreaterThan(h2.indexOf(FAQ));
+    expect(h2.indexOf("Qui dirige Axion-IA.com")).toBe(appel + 1);
+    expect(h2.indexOf("Devenir collaborateur d'Axion-IA.com")).toBe(appel + 2);
+    // « Comment se passe la mise en relation » juste après les chiffres, avant « Qui est Camille ? ».
+    expect(h2.indexOf("Comment se passe la mise en relation")).toBeLessThan(
+      h2.indexOf("Qui est Camille ?"),
+    );
   });
 
   it("1 · l'ordre des H2 de la personne suit SECTIONS_PAGE", async () => {
@@ -239,31 +248,38 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
 
   it("3 · mots absents ; un seul lien « Rejoindre le réseau Axion-IA.com » ; accord masculin de Thomas", () => {
     for (const c of [camille, thomas]) {
-      for (const interdit of [
-        "transformation",
-        "recommande",
-        "Devenir collaborateur",
-        "promesse",
-        "apporteur",
-      ]) {
+      for (const interdit of ["transformation", "recommande", "promesse", "apporteur"]) {
         expect(c.toutLeTexte.toLowerCase(), interdit).not.toContain(interdit.toLowerCase());
       }
       // « apport » au début d'un mot (apport, apporte…) ; « rapport » (garantie de la Journée IA) reste permis.
       expect(c.toutLeTexte, "apport").not.toMatch(/\bapport/i);
+      // Le bandeau « Devenir collaborateur d'Axion-IA.com » est voulu par la maquette v4 (décision de Will du
+      // 08/12/2026) : le tableau d'origine l'interdisait. Le seul « réseau » côté clients est ce lien.
+      expect(c.toutLeTexte).toContain("Devenir collaborateur d'Axion-IA.com");
       const rejoindre = c.liens.filter(
         (a) => a.textContent?.trim() === "Rejoindre le réseau Axion-IA.com",
       );
       expect(rejoindre).toHaveLength(1);
     }
-    expect(thomas.texte).toContain("est venu à l'IA");
+    expect(thomas.texte).toContain("secteurs qu'il connaît");
   });
 
-  // ESCALADE : le tableau interdit « premier échange », mais la fiche GAB-4b écrit elle-même, mot pour mot,
-  // « Axion-IA.com prend contact avec vous et organise un premier échange. » (H3 « 2. Axion-IA.com vous
-  // répond ») et la page le rend. Attendu en échec tant que Will n'a pas tranché la contradiction.
-  it.fails("3 bis · « premier échange » absent du texte de la page", () => {
+  // Contradiction levée par la maquette v4 : les trois étapes de la mise en relation n'écrivent plus
+  // « premier échange » (« Comment se passe la mise en relation »).
+  it("3 bis · « premier échange » absent du texte de la page", () => {
     for (const c of [camille, thomas]) {
       expect(c.toutLeTexte.toLowerCase()).not.toContain("premier échange");
+    }
+  });
+
+  it("3 ter · le mot « réseau » n'apparaît que dans le lien « Rejoindre le réseau Axion-IA.com »", () => {
+    for (const c of [camille, thomas]) {
+      // Texte visible ; le JSON-LD garde le `jobTitle` de la décision n° 50, et la tuile « Club » reprend
+      // telle quelle la réponse de la personne (le fixture y écrit « Réseau d'entrepreneurs du Rhône »).
+      const sans = c.texte
+        .replace(/Rejoindre le réseau Axion-IA\.com/g, "")
+        .replace(/Réseau d'entrepreneurs du Rhône/g, "");
+      expect(sans, "réseau").not.toMatch(/r[ée]seau/i);
     }
   });
 
@@ -477,12 +493,18 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
     expect(JSON.stringify(g.graphe)).toContain("Grenoble");
     // Même texte que la fiche Lyon, ville et prénom échangés : « Grenoble » n'apparaît nulle part où
     // « Lyon » n'apparaît pas, donc dans aucun texte commun propre à Grenoble.
-    const commeLyon = g.texte
+    // Les éléments propres au département (carte, communes, code) diffèrent légitimement.
+    const sansDepartement = (r: ReturnType<typeof rendre>) => {
+      const clone = r.racine.cloneNode(true) as HTMLElement;
+      clone.querySelectorAll(".zp, .tu1, .cdep").forEach((e) => e.remove());
+      return (clone.textContent ?? "").replace(/\s+/g, " ").trim();
+    };
+    const commeLyon = sansDepartement(g)
       .replace(/Grenoble/g, "Lyon")
       .replace(/Paul/g, "Camille")
       .replace(/de l'Isère/g, "du Rhône")
       .replace(/l'Isère/g, "le Rhône");
-    expect(commeLyon).toBe(lyon.texte);
+    expect(commeLyon).toBe(sansDepartement(lyon));
     expect(lyon.texte).not.toContain("Grenoble");
   });
 
@@ -500,13 +522,9 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
         }
       }
       // Chaque paragraphe de texte courant est dans un conteneur à largeur bornée.
-      for (const p of Array.from(main.querySelectorAll("p"))) {
-        const borne = p.closest('[class*="max-w-"]');
-        expect(
-          borne,
-          `paragraphe non borné : ${(p.textContent ?? "").slice(0, 50)}`,
-        ).not.toBeNull();
-      }
+      // Gabarit v4 : la borne (62 ch) est posée par la feuille de la fiche, pas par une classe d'utilité.
+      expect(CSS_FICHE_V4).toContain("max-width:62ch");
+      expect(main.querySelector(".fv4")).not.toBeNull();
       // Liens-boutons de contact : cible tactile ≥ 44 px.
       const boutons = c.liens.filter((a) =>
         /^(Écrire à Axion-IA\.com|Réserver un appel avec Axion-IA\.com)$/.test(
@@ -516,7 +534,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(boutons.length).toBe(6);
       for (const b of boutons) {
         expect(b.getAttribute("class") ?? "", b.textContent ?? "").toMatch(
-          /min-h-(11|12|14)|h-1[1-9]/,
+          /\bbtn\b|min-h-(11|12|14)|h-1[1-9]/,
         );
       }
       const barre = c.racine.querySelector('nav[aria-label="Contacter Axion-IA.com"]');
@@ -525,6 +543,7 @@ describe("GAB-11 · tableau « Acceptation v3 »", () => {
       expect(`${img?.getAttribute("class") ?? ""} ${img?.getAttribute("style") ?? ""}`).toMatch(
         /max-w-full|max-width:\s*100%|w-full/,
       );
+      expect(CSS_FICHE_V4).toContain("min-height:56px");
     }
   });
 

@@ -155,6 +155,7 @@ import {
   type ActiviteCommission,
 } from "./regles";
 import { nomErreurNeutre } from "./nom-erreur-neutre";
+import { PREFIXE_JOB_RAPPEL_DOSSIER, dernierJourDuLien, jjmmParis } from "./expiration-lien";
 
 /** Renouvellement de l'attestation de vigilance : tant de jours avant son échéance. */
 export const RENOUVELLEMENT_VIGILANCE_JOURS = 15;
@@ -187,7 +188,7 @@ export function rappelDossierDu(lienEnvoyeAt: Date, maintenant: Date): 1 | 2 | n
 }
 
 /** Préfixe de la clé d'envoi d'un rappel : ces envois ne sont JAMAIS l'origine d'un délai. */
-export const PREFIXE_JOB_RAPPEL_DOSSIER = "apporteur-dossier-rappel-";
+export { PREFIXE_JOB_RAPPEL_DOSSIER } from "./expiration-lien";
 
 export interface EnvoiLienDossier {
   id: string;
@@ -235,6 +236,8 @@ export interface BilanPassageReseau {
   alertesPiecesVigilance: number;
   commandesSigneesAnnoncees: number;
   rappelsDossier: number;
+  /** Rappels J+3 / J+5 de l'e-mail « après notre échange » partis à ce passage. */
+  rappelsApresEchange?: number;
   /** Règle par rendez-vous : réservations arrivées à échéance sans rendez-vous (lot 4). */
   reservationsEchues: number;
   /** File d'attente (art. 3.5) : premiers rangs informés, déclarations effacées, éteintes (12 mois) à ce passage. */
@@ -370,6 +373,7 @@ type NomEtape =
   | "reservations-echues"
   | "prises-en-charge"
   | "file-attente"
+  | "relances-apres-echange"
   | "rappels-dossier"
   | "chiffrement-pieces"
   | "avoirs-sans-piece"
@@ -514,6 +518,18 @@ async function passer(
     ],
     // Art. 3.5 : la file d'attente (PR F), APRÈS les échéances : une réservation échue ce matin ouvre ses 30 jours de repos.
     ["file-attente", () => passerFileAttente(maintenant, bilan)],
+    // « Après notre échange » (2026-12-08) : rappels J+3 / J+5 de l'e-mail envoyé à la main, SANS pièce
+    // jointe. Importé à l'appel : le module décide et enfile, il ne charge rien au démarrage du passage.
+    [
+      "relances-apres-echange",
+      async () => {
+        const { passerRelancesApresEchange } =
+          await import("@/features/commercial-application/relances-apres-echange");
+        const r = await passerRelancesApresEchange(maintenant);
+        bilan.rappelsApresEchange =
+          (bilan.rappelsApresEchange ?? 0) + r.envoyees.j3 + r.envoyees.j5;
+      },
+    ],
     ["rappels-dossier", () => etapeRappelsDossier(maintenant, bilan)],
     // Rattrapage (07/10) : les pièces déposées avant le chiffrement au repos sont chiffrées.
     ["chiffrement-pieces", async () => void (await chiffrerPiecesEnClair())],
@@ -2397,6 +2413,7 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
     const { rappel } = decision;
     const jobId = decision.jobId(a.id);
     if (await dejaEnvoye(jobId)) continue;
+    const origineRappel = envois.find((e) => e.id === decision.origineId);
     const url = urlDossier(a.id, a.versionLien);
     const destinataire = decryptPii(a.email);
     if (!url || !destinataire) continue;
@@ -2412,6 +2429,10 @@ async function etapeRappelsDossier(maintenant: Date, bilan: BilanPassageReseau):
         contactName: decryptPii(a.prenom) ?? "",
         dossierUrl: url,
         rappel,
+        // Date de fin du lien (30 jours après l'envoi d'origine) : le rappel 2 la dit.
+        ...(origineRappel?.sentAt
+          ? { lienValableJusquAu: jjmmParis(dernierJourDuLien(origineRappel.sentAt)) }
+          : {}),
         ...annexes.payload,
       },
       entityType: "ApporteurReseau",

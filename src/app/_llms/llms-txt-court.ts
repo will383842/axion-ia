@@ -37,6 +37,7 @@ import { ligneInfographiesLlms, pagesAvecInfographiesPourLlms } from "@/app/_llm
 import {
   MAX_COLLABORATEURS_LLMS_COURT,
   collaborateursPourLlms,
+  hubsTypePourLlms,
   sectionCollaborateursLlms,
 } from "@/app/_llms/collaborateurs";
 import { videosPubliees } from "@/server/videos/lecture";
@@ -44,21 +45,24 @@ import { sectionVideosLlms } from "@/server/videos/llms";
 
 export async function construireLlmsTxt(): Promise<{ texte: string; blogIndisponible: boolean }> {
   let blogIndisponible = false;
-  const [videos, avisEnLigne, articlesBlog, pagesInfographies, collaborateurs] = await Promise.all([
-    videosPubliees(),
-    avisPublies(),
-    articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
-      if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
-      blogIndisponible = true;
-      return [];
-    }),
-    pagesAvecInfographiesPourLlms(),
-    collaborateursPourLlms(),
-  ]);
+  const [videos, avisEnLigne, articlesBlog, pagesInfographies, collaborateurs, hubsType] =
+    await Promise.all([
+      videosPubliees(),
+      avisPublies(),
+      articlesBlogPourLlms({ strict: true }).catch((err: unknown) => {
+        if (!(err instanceof BlogLlmsIndisponibleError)) throw err;
+        blogIndisponible = true;
+        return [];
+      }),
+      pagesAvecInfographiesPourLlms(),
+      collaborateursPourLlms(),
+      hubsTypePourLlms(),
+    ]);
   const sectionCollaborateurs = sectionCollaborateursLlms(
     collaborateurs,
     SITE_URL,
     MAX_COLLABORATEURS_LLMS_COURT,
+    hubsType,
   );
   const sectionBlog = sectionBlogLlms(articlesBlog, SITE_URL, true);
 

@@ -12,7 +12,7 @@ import { Coquille } from "../[id]/[jeton]/Coquille";
 import { FormulaireRetrouver } from "./FormulaireRetrouver";
 
 export const metadata: Metadata = {
-  title: { absolute: "Retrouver mon espace d'apporteur — Axion-IA" },
+  title: { absolute: "Retrouver mon espace d'apporteur — Axion-IA.com" },
   robots: { index: false, follow: false },
 };
 
@@ -34,8 +34,8 @@ export default async function RetrouverMonEspacePage({
         {deconnecte ? "Recevoir mon lien de connexion" : "Retrouver mon espace"}
       </h1>
       <p className="text-fg-soft mt-3 text-[16px] leading-relaxed">
-        Vous êtes apporteur d&apos;affaires du réseau Axion-IA et vous ne retrouvez plus le lien de
-        votre espace ? Indiquez l&apos;adresse e-mail que vous nous avez donnée : nous vous
+        Vous êtes apporteur d&apos;affaires du réseau Axion-IA.com et vous ne retrouvez plus le lien
+        de votre espace ? Indiquez l&apos;adresse e-mail que vous nous avez donnée : nous vous
         renvoyons votre lien personnel.
       </p>
       <FormulaireRetrouver />

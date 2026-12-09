@@ -205,6 +205,18 @@ Toujours **avec une forme et un libellé** (WCAG 1.4.1), jamais seules.
 
 Le rôle ne colore **jamais** le fond d'une carte de personne : il colore la pastille, le point sur la carte et la tuile de groupe.
 
+### 5.3 bis Jetons de la fiche collaborateur v4 (décision de Will, 08/12/2026)
+
+Maquettes v4 validées le 05/12/2026 ; décision de Will du 08/12/2026. Décor de la carte des membres et fiche ouverte d'un point de carte. Le texte est toujours posé en `--color-fg` (`#1a1815`) ou `--color-ink` (`#14100e`) dessus, jamais en blanc ni en couleur de marque.
+
+| Jeton                          | Code      | Usage                                     | `#1a1815` dessus | `#14100e` dessus |
+| ------------------------------ | --------- | ----------------------------------------- | ---------------- | ---------------- |
+| `--color-carte-creme`          | `#fff4dc` | fond de la fiche ouverte d'un point       | **16,22:1**      | **17,32:1**      |
+| `--color-role-carte-formateur` | `#ff4d5e` | losange « formateur » (décor, avec forme) | **5,46:1**       | **5,83:1**       |
+| `--color-role-carte-equipe`    | `#e6b52e` | étoile « équipe » (décor, avec forme)     | **9,29:1**       | **9,92:1**       |
+
+Les deux couleurs de rôle restent des décors : forme et libellé les accompagnent (WCAG 1.4.1).
+
 ### 5.4 Contrastes mesurés (WCAG 2.x)
 
 Seuils : **4,5:1** texte courant ; **3:1** texte de 24 px et plus (19 px en gras) et icônes.
@@ -242,7 +254,63 @@ Couples utiles hors tableau :
 
 **En une phrase** : les couleurs **sombres** portent du texte clair et s'écrivent sur ivoire ou sable ; les couleurs **claires** (corail, or, anis, safran, braise, versions claires) portent du texte `#1a1815` et s'écrivent sur mocha ou encre, **jamais en texte sur ivoire**. L'ocre `#b06a12` ne passe 4,5:1 nulle part : icônes et grands titres seulement ; en texte, `#7d4a0a`.
 
+### 5.5 La palette du fondateur (page de Williams Jullin seulement)
+
+Décision de la direction du 07/12/2026 (cahier D § 7), maquette v8 validée le 08/12/2026. **Une seule page** la porte : `/fr/equipe/williams` (gabarit FONDATEUR). Aucune autre page ne la prend, et elle ne se mélange pas aux familles « elle » / « lui » du § 5.1 ni au vert sauge.
+
+| Couleur        | Code      | Jeton                                    | Usage                                                      |
+| -------------- | --------- | ---------------------------------------- | ---------------------------------------------------------- |
+| Terracotta     | `#9a3412` | `--color-pep-fondateur-terracotta`       | boutons, liens sur clair, filets de carte, aplat « offre » |
+| Terracotta fon | `#7c2a0e` | `--color-pep-fondateur-terracotta-fonce` | survol du bouton                                           |
+| Doré           | `#c9a227` | `--color-pep-fondateur-or`               | liens, chiffres, pastilles et macaron **sur nuit**         |
+| Nuit           | `#1c1917` | `--color-pep-fondateur-nuit`             | héros, méthode, fondateur, contact                         |
+
+Fonds clairs : ivoire du socle `--color-bg`. Contrastes mesurés : doré sur nuit **7,23:1** ; terracotta sur ivoire **6,88:1** ; blanc sur terracotta **7,31:1** ; ivoire chaud `#fff7ed` sur terracotta 6,88:1. **Interdits** : doré en texte sur ivoire (2,28:1 ✗) ; doré en texte sur terracotta (3,02:1, filet et bordure seulement).
+
+#### Échelle typographique du fondateur et de « Rejoindre » (décision de Will, 08/12/2026)
+
+S'applique aux pages `/fr/equipe/williams` et « Rejoindre l'équipe » (jetons `--fs-*` de `echelle.ts`) : corps **18 à 20 px** (`clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem)`) ; H1 **36 à 56 px** ; H2 **26 à 36 px** ; H3 **22 px** ; boutons de **48 px** de haut au moins, texte **18 px** ; interligne **1,6** ; ligne de **68 caractères** au plus. Le petit corps (16 px) ne sert qu'aux appuis : fil d'Ariane, dates, légendes, pastilles. Le contenu courant (listes, fonctions, liens de section) reste au corps.
+
 ---
+
+### 5.5 Jetons du hub (maquette validée du 08/12/2026)
+
+La maquette du hub (`final/maquette-hub.html`) emploie des teintes qui ne sont pas dans le socle. Elles vivent dans `src/app/globals.css` sous le nom `--color-hm-*` (« hm » = hub maquette), **sans aucun hex dans la feuille du hub**. Tout nouveau jeton s'ajoute ici d'abord (§ 17). Le bleu en est absent.
+
+**Règle de texte** : la plupart servent de **décor** (aplats, dégradés) et ne portent jamais de texte. Cinq servent de **couleur de texte**, et seulement sur le fond indiqué : `ivoire-doux`, `corail-clair`, `peche-claire`, `sable-clair` (fond sombre : mocha `#2a2520`, `carte-region`) et `vert-lien` (fond clair).
+
+| Jeton                      | Valeur    | Usage                                                             | Nature                       |
+| -------------------------- | --------- | ----------------------------------------------------------------- | ---------------------------- |
+| `--color-hm-braise-vive`   | `#e2491a` | fin du dégradé du soleil (arrière-plan) et de la pastille d'angle | décor                        |
+| `--color-hm-brique-pale`   | `#f9c4a8` | début du dégradé d'une tuile de rôle claire                       | décor                        |
+| `--color-hm-carte-bas`     | `#241f1b` | bas du fond sombre de la carte de France                          | décor                        |
+| `--color-hm-carte-haut`    | `#3b312a` | centre éclairé du fond sombre de la carte de France               | décor                        |
+| `--color-hm-carte-region`  | `#352e28` | fond de la liste par région (sur mocha)                           | décor                        |
+| `--color-hm-corail-clair`  | `#ffb08f` | liens de la liste par région, sur `carte-region` (≈ 7,5:1)        | texte, fond sombre seulement |
+| `--color-hm-peche-chaude`  | `#f5b08f` | début du dégradé du galet chaud (variante douce)                  | décor                        |
+| `--color-hm-france-bas`    | `#f7cfb4` | bas du dégradé de la silhouette de la France                      | décor                        |
+| `--color-hm-france-haut`   | `#fffdf8` | haut du dégradé de la silhouette de la France                     | décor                        |
+| `--color-hm-france-milieu` | `#fdeadb` | milieu du dégradé de la silhouette de la France                   | décor                        |
+| `--color-hm-ivoire-doux`   | `#e6dfd2` | texte courant et règle de la maquette, sur mocha ou carte sombre  | texte, fond sombre seulement |
+| `--color-hm-jaune-pale`    | `#fff0bd` | début du dégradé de la tuile safran                               | décor                        |
+| `--color-hm-mocha-clair`   | `#4a4038` | haut des arches « mocha » de la mosaïque                          | décor                        |
+| `--color-hm-mocha-tuile`   | `#3a322b` | début du dégradé des tuiles sombres                               | décor                        |
+| `--color-hm-ocre-brun`     | `#744300` | milieu du dégradé des arches ocre                                 | décor                        |
+| `--color-hm-ocre-fonce`    | `#8a5000` | début du dégradé des arches ocre                                  | décor                        |
+| `--color-hm-ocre-nuit`     | `#4f2e00` | fin du dégradé des arches ocre                                    | décor                        |
+| `--color-hm-ocre-sombre`   | `#33220a` | début du dégradé de la tuile ocre sombre                          | décor                        |
+| `--color-hm-orange-pale`   | `#ffe2c2` | début du dégradé des galets orange                                | décor                        |
+| `--color-hm-orange-vif`    | `#ff7a1a` | fin du dégradé des galets orange ; accent `--ma-vif`              | décor                        |
+| `--color-hm-peche-claire`  | `#ffe3c9` | intitulé de fonction des cartes de direction, sur mocha           | texte, fond sombre seulement |
+| `--color-hm-rose-pale`     | `#ffd3de` | début du dégradé de la tuile framboise                            | décor                        |
+| `--color-hm-sable-clair`   | `#d8cfc0` | valeur secondaire de la liste par région, sur mocha               | texte, fond sombre seulement |
+| `--color-hm-vert-lien`     | `#0d5538` | texte des liens de la tuile « développement », sur fond clair     | texte, fond clair seulement  |
+| `--color-hm-vert-nuit`     | `#0a3f2c` | fin du dégradé des arches vertes                                  | décor                        |
+| `--color-hm-vert-profond`  | `#0f5c40` | milieu du dégradé des arches vertes                               | décor                        |
+| `--color-hm-vert-sombre`   | `#0f2a20` | début du dégradé de la tuile verte sombre                         | décor                        |
+| `--color-hm-violet-nuit`   | `#4e1a62` | fin du dégradé des arches violettes                               | décor                        |
+| `--color-hm-violet-sombre` | `#2b1433` | début du dégradé de la tuile violette sombre                      | décor                        |
+| `--color-hm-violet-vif`    | `#9a3bbd` | début du dégradé des arches violettes                             | décor                        |
 
 ## 6. Règles d'usage et proportions
 
@@ -4231,6 +4299,11 @@ Ajoutés dans `src/app/globals.css` du site (PR « Charte Axion-IA.com »), **sa
   --color-chart-4: #1c5b38;
   --color-chart-5: #bcc93c;
   --color-chart-6: #7a6a5c;
+  /* Page fondateur seulement (§ 5.5) */
+  --color-pep-fondateur-terracotta: #9a3412;
+  --color-pep-fondateur-terracotta-fonce: #7c2a0e;
+  --color-pep-fondateur-or: #c9a227;
+  --color-pep-fondateur-nuit: #1c1917;
 }
 ```
 
@@ -4278,7 +4351,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 
 ## 17. Gouvernance
 
-- **Version en vigueur** : 3.1 du 05/12/2026.
+- **Version en vigueur** : 3.3 du 08/12/2026.
 - **Comment demander un changement** : on écrit la demande (ce qui change, pourquoi, une capture). **La direction décide.** Puis on modifie **d'abord cette charte** (les copies de la charte, dans le même lot), on ajoute une ligne au journal, et **seulement ensuite** les pages, e-mails, gabarits ou le Studio. Aucune page ne change de style avant la charte.
 - **Comment adapter une page existante** : § 16.
 - **Qui fait quoi** : la session qui modifie la charte met aussi à jour `docs/charte/charte-axion-ia-com.html` et les aperçus si une recette du § 8 ou un bloc du § 8 bis change, et la liste des changements du Studio si le Studio est concerné.
@@ -4292,6 +4365,7 @@ Adapter une page, c'est d'abord **choisir ses blocs** (§ 8 bis), puis les rempl
 | 3.0     | 05/12/2026 | Blocs visuels : nouvelle section § 8 bis (20 blocs B1 à B20, dont 13 extraits des maquettes et 7 [À VALIDER] ; aperçus, code, contenu maximal, fonds, téléphone, accessibilité) ; tableau « quel contenu, quel bloc » ; recettes de 7 types de pages ; § 1.3 et § 16 réécrits autour des blocs ; photos du fondateur précisées (§ 10) ; points ouverts réduits (§ 21) ; rayons des questions repliables (§ 9). |
 | 3.1     | 05/12/2026 | Précisions : héros sombre de B1 réservé aux pages de campagne, citation seule de B8 validée, FAQ sur mocha de B12 retirée, règle « sombre ou clair » (§ 6) ; mode d’emploi pour ajouter une photo du fondateur (§ 10) ; voix : public visé et signature des articles (§ 2) ; documents remplacés complétés (§ 22).                                                                                             |
 | 3.2     | 06/12/2026 | Pages du site : mobile d’abord ; largeurs de contrôle de 320 à 2560 px ; portables de 13 à 14 pouces et écrans de 15 à 17 pouces (§ 13.1).                                                                                                                                                                                                                                                                     |
+| 3.3     | 08/12/2026 | Échelle typographique du fondateur et de Rejoindre (§ 5.5) ; palette du fondateur (§ 5.5 et § 15) : terracotta `#9a3412`, doré `#c9a227` sur nuit `#1c1917`, page `/fr/equipe/williams` seulement ; décision de la direction du 07/12/2026, maquette v8 validée le 08/12/2026.                                                                                                                                 |
 
 ---
 

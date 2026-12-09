@@ -6,19 +6,34 @@ import { AvantApres, PorteEntree, Rassurance } from "./BlocsTransformation";
 import { CitationsTerrain } from "./CitationsTerrain";
 import { FaqFiche } from "./FaqFiche";
 import { HeroCollaborateur } from "./HeroCollaborateur";
-import { RepereCollaborateur } from "./RepereCollaborateur";
 import { MethodeCollaborateur } from "./MethodeCollaborateur";
 import { MetiersCollaborateur } from "./MetiersCollaborateur";
 import { ParcoursSection } from "./ParcoursSection";
 import { BlocAvis } from "@/components/reviews/BlocAvis";
 import { PiedFiche } from "./PiedFiche";
 import { BarreContact } from "./BarreContact";
+import { FicheWilliams } from "./FicheWilliams";
 import { ZoneCollaborateur } from "./ZoneCollaborateur";
 import { SectionsPersonneA } from "./SectionsPersonneA";
+import { MiseEnRelation } from "./MiseEnRelation";
+import { BandeauDevenirCollaborateur } from "./BandeauDevenirCollaborateur";
+import type { DonneesCarte } from "./carte-donnees";
+import { positionSurCarte } from "@/lib/equipe/geo";
 import { SectionsPersonneB } from "./SectionsPersonneB";
 import { SectionsCategorie } from "./SectionsCategorie";
 import { ServicesEtDirection } from "./ServicesEtDirection";
 import { BandeauAppel } from "./visuels/BandeauAppel";
+import { CSS_FICHE_V4 } from "./fiche-v4-css";
+import { CSS_FICHE_V4_AJOUTS } from "./fiche-v4-ajouts-css";
+import { SPRITE_FICHE_SVG } from "./sprite-fiche";
+import { Link } from "@/i18n/navigation";
+import { nomDepartement } from "@/lib/equipe/departements";
+import { depuisEquipe, lieuApres } from "@/lib/equipe/reponse-courte";
+import { PortraitCollaborateur } from "./PortraitCollaborateur";
+import { PreuvesFiche, RubanFiche } from "./PreuvesFiche";
+import { QuiDirigeFiche } from "./QuiDirigeFiche";
+import { ReseauFiche } from "./ReseauFiche";
+import { Fleche } from "./SectionPersonne";
 import { GrilleEnBref } from "./visuels/GrilleEnBref";
 import { PartoutEnFrance } from "./visuels/PartoutEnFrance";
 import { SectionFiche } from "./visuels/SectionFiche";
@@ -30,6 +45,22 @@ const SILHOUETTES: Readonly<Record<string, 1 | 2 | 3>> = {
   tpe: 2,
   pme: 3,
 };
+
+/** Les trois pilules sous « X en chiffres » (maquette v4) : textes communs, valables pour toute fiche v2. */
+const PREUVES_COLLABORATEUR = [
+  { libelle: "Start-up française", icone: "entreprise" },
+  { libelle: "Dirigée par Williams Jullin", icone: "personne" },
+  { libelle: "Avis clients relus avant publication", icone: "donnees" },
+] as const;
+
+/** Citation de l'encart de l'appel final : un texte court de la personne (sa région), sinon rien. */
+function citationEncart(texte: string | undefined): string | null {
+  const t = (texte ?? "").replace(/\s+/g, " ").trim();
+  if (t === "") return null;
+  if (t.length <= 170) return t;
+  const premiere = /^(.{20,170}?[.!?…])(\s|$)/.exec(t)?.[1];
+  return premiere ?? null;
+}
 
 const REASSURANCE_APPEL = ["45 minutes", "Sans engagement", "En visio ou par téléphone"] as const;
 
@@ -83,12 +114,18 @@ export function ProfilCollaborateur({
   fiche,
   contenu,
   indexable = false,
+  carteFrance,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
   /** Règle d'indexation de la fiche (posée par la route) ; sans effet pour le dirigeant principal. */
   indexable?: boolean;
+  /** Points réels de la carte des membres (même lecture que le hub), posés par la route ; absent : villes d'Axion-IA.com. */
+  carteFrance?: DonneesCarte;
 }) {
+  // Page de Williams : mêmes briques, ordre de la maquette v10b (voir `FicheWilliams`).
+  if (fiche.estDirigeantPrincipal && contenu.v2)
+    return <FicheWilliams fiche={fiche} contenu={contenu} />;
   const jeton = jetonsDe(fiche.categorie).forme;
   const reponsePersonnelle = Boolean(contenu.entetes?.["en-bref"]?.reponse);
   const v2 = contenu.v2;
@@ -120,37 +157,102 @@ export function ProfilCollaborateur({
     question: `${fiche.nom} en bref`,
   };
 
-  return (
-    <>
-      <HeroCollaborateur
-        fiche={fiche}
-        contenu={contenu}
-        {...(chiffres.length >= 2 ? { chiffres } : {})}
-        {...(contenu.pastillesDetaillees
-          ? { pastillesDetaillees: contenu.pastillesDetaillees }
-          : {})}
-      />
-      {fiche.categorie === "apporteur" && contenu.v2 ? (
-        <RepereCollaborateur v2={contenu.v2} />
-      ) : null}
-
-      <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
-        <GrilleEnBref
-          lignes={contenu.identite}
-          jeton={jeton}
-          {...(contenu.liens.linkedin
+  const preuves = (
+    v2 && !fiche.estDirigeantPrincipal
+      ? PREUVES_COLLABORATEUR
+      : contenu.pastillesDetaillees && contenu.pastillesDetaillees.length > 0
+        ? contenu.pastillesDetaillees
+        : contenu.pastilles.map((libelle) => ({ libelle }))
+  ).slice(0, 4);
+  const lieux = [
+    ...new Set(
+      [fiche.ville, v2?.regionNom, nomDepartement(fiche.departement)].filter((l): l is string =>
+        Boolean(l && l.trim() !== ""),
+      ),
+    ),
+  ];
+  const citation = v2 && !fiche.estDirigeantPrincipal ? citationEncart(v2.regionAime) : null;
+  const lieuCitation = lieuApres(fiche);
+  const hrefContact = `/contact?depuis=${depuisEquipe(fiche.slug)}`;
+  const avis = contenu.v2 ? (
+    <BlocAvis
+      portee={{ genre: "tous" }}
+      titre="Ce que disent les clients d'Axion-IA.com"
+      ton="chaud"
+      habillage="fiche"
+      chapeau={`Des avis sur les prestations d'Axion-IA.com. Ils ne portent pas sur ${fiche.nom}.`}
+    />
+  ) : null;
+  const services = contenu.v2 ? (
+    <ServicesEtDirection v2={contenu.v2} {...(fiche.ville ? { ville: fiche.ville } : {})} />
+  ) : null;
+  const faq =
+    contenu.faq.length > 0 ? (
+      <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
+        <FaqFiche
+          items={contenu.faq}
+          questionsEnTitre={!contenu.v2}
+          ouvrirPremiere={Boolean(contenu.v2)}
+          {...(contenu.v2
             ? {
-                lien: {
-                  href: contenu.liens.linkedin,
-                  libelle: `LinkedIn de ${fiche.nom}`,
-                  rel: fiche.estDirigeantPrincipal
-                    ? "me noopener noreferrer"
-                    : "noopener noreferrer",
-                },
+                encart: (
+                  <aside className="faqd" aria-label="Une autre question">
+                    <span className="mp3" aria-hidden="true">
+                      <PortraitCollaborateur fiche={fiche} carre decoratif sizes="64px" />
+                    </span>
+                    <div>
+                      <b>Une autre question ?</b>
+                      <Link href={hrefContact as never} className="lt">
+                        Nous poser la question
+                        <Fleche />
+                      </Link>
+                    </div>
+                  </aside>
+                ),
               }
             : {})}
         />
       </SectionFiche>
+    ) : null;
+
+  return (
+    <div className="fv4">
+      <style dangerouslySetInnerHTML={{ __html: CSS_FICHE_V4 + CSS_FICHE_V4_AJOUTS }} />
+      <svg
+        width="0"
+        height="0"
+        style={{ position: "absolute" }}
+        aria-hidden="true"
+        focusable="false"
+        dangerouslySetInnerHTML={{ __html: `<defs>${SPRITE_FICHE_SVG}</defs>` }}
+      />
+      <HeroCollaborateur fiche={fiche} contenu={contenu} />
+      <RubanFiche secteurs={v2?.secteurs.map((x) => x.nom) ?? []} lieux={lieux} />
+      <PreuvesFiche fiche={fiche} contenu={contenu} preuves={preuves} chiffres={chiffres} />
+
+      {v2 ? null : (
+        <SectionFiche id="en-bref" ton="ivoire" entete={enteteBref}>
+          <GrilleEnBref
+            lignes={contenu.identite}
+            jeton={jeton}
+            {...(contenu.liens.linkedin
+              ? {
+                  lien: {
+                    href: contenu.liens.linkedin,
+                    libelle: `LinkedIn de ${fiche.nom}`,
+                    rel: fiche.estDirigeantPrincipal
+                      ? "me noopener noreferrer"
+                      : "noopener noreferrer",
+                  },
+                }
+              : {})}
+          />
+        </SectionFiche>
+      )}
+
+      {v2 ? (
+        <MiseEnRelation {...(fiche.estDirigeantPrincipal ? {} : { prenom: fiche.nom })} />
+      ) : null}
 
       {afficherVousEtes ? (
         <VousEtes
@@ -198,13 +300,7 @@ export function ProfilCollaborateur({
             departement: fiche.departement,
           }}
           v2={v2}
-        />
-      ) : null}
-      {v2 ? (
-        <SectionsPersonneB
-          personne={{ prenom: fiche.nom, accord: fiche.accord }}
-          v2={v2}
-          partie="avant-zone"
+          portrait={<PortraitCollaborateur fiche={fiche} carre decoratif sizes="200px" />}
         />
       ) : null}
       {v2 ? (
@@ -220,7 +316,14 @@ export function ProfilCollaborateur({
         <SectionsPersonneB
           personne={{ prenom: fiche.nom, accord: fiche.accord }}
           v2={v2}
-          partie="apres-zone"
+          partie="terrain"
+        />
+      ) : null}
+      {v2 ? (
+        <SectionsPersonneB
+          personne={{ prenom: fiche.nom, accord: fiche.accord }}
+          v2={v2}
+          partie="pourquoi"
         />
       ) : null}
       {!v2 && contenu.sectionsCategorie ? (
@@ -252,35 +355,54 @@ export function ProfilCollaborateur({
           regions={nomsRegions()}
           villes={villes}
           {...(presence.phraseLieu ? { phraseLieu: presence.phraseLieu } : {})}
-          lienIndex={{ href: "/implantations", libelle: "Toutes les implantations d'Axion-IA" }}
+          lienIndex={{ href: "/implantations", libelle: "Toutes les implantations d'Axion-IA.com" }}
         />
-      ) : null}
-
-      {contenu.v2 ? (
-        <BlocAvis
-          portee={{ genre: "tous" }}
-          titre="Ce que disent les clients d'Axion-IA.com"
-          ton="chaud"
-          chapeau={`Des avis sur les prestations d'Axion-IA.com. Ils ne portent pas sur ${fiche.nom}.`}
-        />
-      ) : null}
-
-      {contenu.faq.length > 0 ? (
-        <SectionFiche id="faq" ton="ivoire" entete={faqEntete}>
-          <FaqFiche items={contenu.faq} questionsEnTitre={!contenu.v2} />
-        </SectionFiche>
-      ) : null}
-
-      {contenu.v2 ? (
-        <ServicesEtDirection v2={contenu.v2} {...(fiche.ville ? { ville: fiche.ville } : {})} />
       ) : null}
 
       {v2 ? (
+        <>
+          {services}
+          {avis}
+          <ReseauFiche
+            ville={fiche.ville}
+            carte={carteFrance}
+            ici={
+              fiche.ville
+                ? positionSurCarte({ ville: fiche.ville, departement: fiche.departement ?? null })
+                : null
+            }
+          />
+          {faq}
+        </>
+      ) : (
+        faq
+      )}
+
+      {v2 ? (
         <BandeauAppel
-          titre="Parler de votre projet avec Axion-IA.com"
-          texte="Sans engagement. Axion-IA.com vous répond et organise la suite."
+          titre={`Écrire à ${fiche.nom} ou réserver une visio`}
+          texte="Sans engagement."
+          {...(fiche.estDirigeantPrincipal
+            ? {}
+            : {
+                note: `Votre message arrive à ${fiche.nom} et à Axion-IA.com. Vous recevez aussitôt un e-mail d'Axion-IA.com pour réserver une visio si vous le souhaitez.`,
+              })}
+          {...(citation
+            ? {
+                encart: (
+                  <blockquote className="enc" data-origine="personne">
+                    <p>« {citation} »</p>
+                    <cite>
+                      {fiche.nom}
+                      {lieuCitation ? `, ${lieuCitation}` : ""}
+                    </cite>
+                  </blockquote>
+                ),
+              }
+            : {})}
+          suite={<QuiDirigeFiche surPageFondateur={fiche.estDirigeantPrincipal} />}
         >
-          <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" />
+          <ActionsFiche fiche={fiche} contenu={contenu} emplacement="cta" fond="terracotta" v4 />
         </BandeauAppel>
       ) : (
         <BandeauAppel
@@ -294,26 +416,24 @@ export function ProfilCollaborateur({
 
       {v2 ? (
         <>
+          <BandeauDevenirCollaborateur fondateur={fiche.estDirigeantPrincipal} />
           <PiedFiche
             v2={{
               region:
                 v2.regionSlug && v2.regionNom
                   ? { slug: v2.regionSlug, nom: v2.regionNom }
                   : undefined,
+              sansRecrutement: true,
+              ...(fiche.estDirigeantPrincipal ? { fondateur: true } : {}),
             }}
           />
           <BarreContact>
-            <ActionsFiche
-              fiche={fiche}
-              contenu={contenu}
-              emplacement="barre"
-              classeBouton="min-h-12 flex-1 px-3 text-sm"
-            />
+            <ActionsFiche fiche={fiche} contenu={contenu} emplacement="barre" v4 />
           </BarreContact>
         </>
       ) : (
         <PiedFiche liens={contenu.liensInternes} />
       )}
-    </>
+    </div>
   );
 }

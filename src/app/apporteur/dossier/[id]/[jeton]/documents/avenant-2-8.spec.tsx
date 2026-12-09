@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/features/apporteurs-reseau/donnees", () => ({
+  etatLienDossier: vi.fn(async () => "invalide"),
   lireDossierParLien: vi.fn(
     async (id: string, jeton: string) => h.parLien[`${id}:${jeton}`] ?? null,
   ),

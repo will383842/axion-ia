@@ -180,6 +180,9 @@ export type EmailJobName =
   // Rappels J+3 / J+7 de cette invitation, posés par un passage quotidien tant
   // que la personne n'a pas réservé (décision Will, 2026-09-27).
   | "apporteur-invitation-relance"
+  // « Après notre échange » (2026-12-08) : envoyé à la main depuis la fiche du candidat, puis
+  // deux rappels (J+3, J+5) posés par le passage quotidien. Un seul nom, variante `rappel`.
+  | "apporteur-apres-echange"
   // L'issue de l'échange de 15 minutes, envoyée par Will depuis la console
   // APRÈS un aperçu confirmé (2026-09-28) — absent, retenu, non retenu.
   | "apporteur-issue-absent"

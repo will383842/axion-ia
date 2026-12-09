@@ -153,6 +153,62 @@ describe("listerCandidatsParOnglet", () => {
     expect(r.compteurs["contrat-a-envoyer"]).toBe(2);
   });
 
+  it("« Contrat demandé » : onglet « Contrat à envoyer », compté, dans « À faire » au rang 1 (le plus ancien d'abord)", async () => {
+    // e : le candidat a cliqué le bouton de l'e-mail « après l'échange » (aucune décision notée) ;
+    // f : même clic, mais la fiche est classée « sans suite » — la demande l'emporte ;
+    // b : retenu depuis le 05/11 (plus ancien) ; a : retenu depuis le 20/11.
+    lectures([
+      { ...personne("e", 5), contratDemandeLe: "2026-12-05T13:00:00.000Z" },
+      {
+        ...personne("f", 6),
+        contratDemandeLe: "2026-12-06T13:00:00.000Z",
+        sansSuiteAt: "2026-12-01T10:00:00.000Z",
+      },
+      personne("a", 1),
+      personne("b", 2),
+    ]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "a-faire" }, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["b", "a", "e", "f"]);
+    expect(r.compteurs["contrat-a-envoyer"]).toBe(4);
+    expect(r.compteurs["a-faire"]).toBe(4);
+    expect(r.compteurs["clos"]).toBe(0);
+    expect(r.etapeDe.get("e")).toEqual({
+      type: "contrat-demande",
+      le: new Date("2026-12-05T13:00:00.000Z"),
+    });
+    expect(r.etapeDe.get("f")?.type).toBe("contrat-demande");
+    expect(r.ongletDe.get("e")).toBe("contrat-a-envoyer");
+    const onglet = await listerCandidatsParOnglet({}, { onglet: "contrat-a-envoyer" }, MAINTENANT);
+    expect(onglet.items.map((i) => i.id).sort()).toEqual(["a", "b", "e", "f"]);
+  });
+
+  it("« Contrat demandé » ne l'emporte pas sur un dossier ouvert : le contrat est déjà parti", async () => {
+    lectures([{ ...personne("e", 5), contratDemandeLe: "2026-12-05T13:00:00.000Z" }]);
+    dossiers.mockResolvedValue(
+      new Map([
+        [
+          "e",
+          {
+            id: "dossier-e",
+            statut: "dossier_en_cours" as const,
+            signeParSocieteAt: null,
+            contratEnvoyeLe: new Date("2026-12-06T10:00:00Z"),
+          },
+        ],
+      ]),
+    );
+    const r = await listerCandidatsParOnglet({}, { onglet: "contrat-envoye" }, MAINTENANT);
+    expect(r.items.map((i) => i.id)).toEqual(["e"]);
+    expect(r.etapeDe.get("e")?.type).toBe("contrat-envoye");
+    expect(r.compteurs["contrat-a-envoyer"]).toBe(0);
+  });
+
+  it("une ligne sans le champ (anciennes données) se lit comme avant : aucune demande", async () => {
+    lectures([personne("d", 4)]);
+    const r = await listerCandidatsParOnglet({}, { onglet: "nouveaux" }, MAINTENANT);
+    expect(r.etapeDe.get("d")?.type).toBe("candidat");
+  });
+
   it("repère les tests et les doublons sans rien retirer des compteurs", async () => {
     lectures([
       { ...personne("a", 1), contactName: "test-will", contactEmail: "w@exemple.fr" },

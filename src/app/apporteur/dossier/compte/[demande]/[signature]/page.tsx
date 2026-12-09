@@ -19,9 +19,9 @@ import { FormulaireLien } from "./FormulaireLien";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Compte bancaire — Axion-IA",
+  title: "Compte bancaire — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
-  referrer: "no-referrer",
+  referrer: "same-origin",
 };
 
 const jour = (d: Date) =>
