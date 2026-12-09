@@ -125,7 +125,7 @@ test.describe.serial("@apporteur déclaration — champs obligatoires", () => {
     await remplirPersonneEtAdresse(page, CAMILLE);
     await remplirReste(page, { tel: "06 39" });
     await page.getByRole("button", { name: "Déclarer cette entreprise" }).click();
-    await expect(page.getByRole("alert")).toContainText("Ce numéro n'est pas valide");
+    await expect(page.locator("p[role=alert]")).toContainText("Ce numéro n'est pas valide");
     await expect(page.getByText("Déclaration reçue")).toHaveCount(0);
     await capture(page, "p20-03-telephone-refuse");
   });
