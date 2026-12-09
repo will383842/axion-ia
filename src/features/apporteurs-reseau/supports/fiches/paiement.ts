@@ -38,7 +38,7 @@ export function fichePaiement(): FicheTextes {
       },
       {
         numero: "3",
-        titre: "Virement sous 30 jours",
+        titre: `Virement sous ${ECHEANCE_JOURS} jours`,
         texte: `Au plus tard ${ECHEANCE_JOURS} jours après l’encaissement.`,
       },
     ],
