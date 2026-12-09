@@ -26,7 +26,6 @@ import {
   classerDansTransaction,
   MOTIF_MAX,
   MOTIF_MIN,
-  retraitDe,
 } from "@/features/apporteurs-reseau/retrait";
 import { envoyerLien } from "@/features/apporteurs-reseau/verification";
 
@@ -90,7 +89,6 @@ export async function noterAppel(
   if (!a) return { ok: false, message: "Dossier introuvable." };
   const refusEtat = refusDossier(a);
   if (refusEtat) return { ok: false, message: refusEtat };
-  if (await retraitDe(a.id)) return { ok: false, message: "Ce dossier est classé." };
 
   let revoirLe: string | null = null;
   if (e.decision === "clore") {
@@ -127,6 +125,13 @@ export async function noterAppel(
       if (!frais) return { refus: "Dossier introuvable." };
       const refus = refusDossier(frais);
       if (refus) return { refus };
+      // Le retrait est relu ICI, sous le verrou : un classement posé entre la lecture de la fiche et
+      // l'écriture de l'appel (autre administrateur, autre onglet) est vu, jamais écrasé.
+      const retrait = await tx.apporteurReseauRetrait.findUnique({
+        where: { apporteurId: a.id },
+        select: { remisLe: true },
+      });
+      if (retrait && !retrait.remisLe) return { refus: "Ce dossier est classé." };
 
       // Reprise : même administrateur, même décision, moins de 10 minutes → on n'écrit rien de plus.
       const recent = await tx.apporteurAppel.findFirst({
@@ -137,9 +142,21 @@ export async function noterAppel(
           appeleAt: { gte: new Date(maintenant.getTime() - FENETRE_REPRISE_MS) },
         },
         orderBy: { appeleAt: "desc" },
-        select: { id: true },
+        select: { id: true, revoirLe: true },
       });
-      if (recent) return { appelId: recent.id, reprise: true, classe: false };
+      if (recent) {
+        // Une reprise ne réécrit rien : une date de rappel différente ne peut donc pas être prise en
+        // compte. On le dit, au lieu de répondre « Appel déjà noté » en gardant l'ancienne date.
+        const ancienne = recent.revoirLe ? recent.revoirLe.toISOString().slice(0, 10) : null;
+        if (revoirLe && ancienne !== revoirLe) {
+          return {
+            refus: `Cet appel vient d'être noté (moins de 10 minutes) avec un rappel le ${
+              ancienne ? jjmm(ancienne) : "—"
+            } : la nouvelle date n'a pas été enregistrée. Réessayez dans quelques minutes.`,
+          };
+        }
+        return { appelId: recent.id, reprise: true, classe: false };
+      }
 
       const rang = await tx.apporteurAppel.count({ where: { apporteurId: a.id } });
       if (e.decision === "rappeler" && !decisionsPermises(rang).includes("rappeler")) {

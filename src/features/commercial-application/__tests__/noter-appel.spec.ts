@@ -10,13 +10,23 @@ const h = vi.hoisted(() => ({
   create: vi.fn(),
   logCreate: vi.fn(),
   retrait: vi.fn(),
+  ordre: [] as string[],
   envoyer: vi.fn(),
   origine: vi.fn(),
 }));
 
 vi.mock("@/lib/prisma", () => {
   const tx = {
-    $executeRaw: (...a: unknown[]) => h.lock(...a),
+    $executeRaw: (...a: unknown[]) => {
+      h.ordre.push("verrou");
+      return h.lock(...a);
+    },
+    apporteurReseauRetrait: {
+      findUnique: (...a: unknown[]) => {
+        h.ordre.push("retrait");
+        return h.retrait(...a);
+      },
+    },
     apporteurReseau: { findUnique: (...a: unknown[]) => h.findUnique(...a) },
     apporteurAppel: {
       create: (...a: unknown[]) => h.create(...a),
@@ -42,7 +52,6 @@ vi.mock("@/lib/pii-crypto", () => ({ encryptPii: (s: string) => `enc:${s}` }));
 vi.mock("@/features/apporteurs-reseau/retrait", () => ({
   MOTIF_MIN: 3,
   MOTIF_MAX: 500,
-  retraitDe: (...a: unknown[]) => h.retrait(...a),
   classerDansTransaction: (...a: unknown[]) => h.classer(...a),
   apresClassement: (...a: unknown[]) => h.apres(...a),
 }));
@@ -69,6 +78,7 @@ const base = {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  h.ordre.length = 0;
   h.findUnique.mockResolvedValue({
     id: ID,
     statut: "dossier_en_cours",
@@ -190,7 +200,7 @@ describe("noter un appel", () => {
       submissionId: null,
       effaceLe: null,
     });
-    h.retrait.mockResolvedValue(new Date());
+    h.retrait.mockResolvedValue({ remisLe: null });
     expect((await noterAppel(base, AUTEUR, NOW)).ok).toBe(false);
     h.findUnique.mockResolvedValue(null);
     expect((await noterAppel(base, AUTEUR, NOW)).ok).toBe(false);
@@ -230,7 +240,7 @@ describe("noter un appel : course, reprise, effacement", () => {
   });
 
   it("reprise : même décision du même administrateur il y a moins de 10 min → aucune nouvelle ligne", async () => {
-    h.findFirst.mockResolvedValue({ id: "ap-0" });
+    h.findFirst.mockResolvedValue({ id: "ap-0", revoirLe: new Date("2026-12-14T00:00:00Z") });
     h.count.mockResolvedValue(1); // sans la reprise, le rappel serait refusé (2e appel)
     const r = await noterAppel(base, AUTEUR, NOW);
     expect(r).toEqual({ ok: true, message: "Appel déjà noté." });
@@ -248,7 +258,7 @@ describe("noter un appel : course, reprise, effacement", () => {
     const r1 = await noterAppel(entree, AUTEUR, NOW);
     expect(r1.ok).toBe(false);
     expect(h.create).toHaveBeenCalledTimes(1);
-    h.findFirst.mockResolvedValue({ id: "ap-1" });
+    h.findFirst.mockResolvedValue({ id: "ap-1", revoirLe: new Date("2026-12-18T00:00:00Z") });
     const r2 = await noterAppel(entree, AUTEUR, NOW);
     expect(r2).toEqual({ ok: true, message: "Appel noté. Lien renvoyé." });
     expect(h.create).toHaveBeenCalledTimes(1);
@@ -311,6 +321,39 @@ describe("noter un appel : course, reprise, effacement", () => {
       })
       .mockResolvedValueOnce({ statut: "a_verifier", signeParApporteurAt: NOW, effaceLe: null });
     expect((await noterAppel(base, AUTEUR, NOW)).ok).toBe(false);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("sous le verrou", () => {
+  it("le retrait est relu APRÈS le verrou, dans la transaction : un classement tardif refuse l'appel", async () => {
+    h.retrait.mockResolvedValue({ remisLe: null });
+    const r = await noterAppel(base, AUTEUR, NOW);
+    expect(r).toEqual({ ok: false, message: "Ce dossier est classé." });
+    expect(h.ordre).toEqual(["verrou", "retrait"]);
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("un dossier remis dans le réseau (remisLe posé) peut de nouveau être appelé", async () => {
+    h.retrait.mockResolvedValue({ remisLe: new Date() });
+    expect((await noterAppel(base, AUTEUR, NOW)).ok).toBe(true);
+  });
+});
+
+describe("reprise < 10 min", () => {
+  it("même date : « Appel déjà noté », rien d'écrit", async () => {
+    h.findFirst.mockResolvedValue({ id: "ap-0", revoirLe: new Date("2026-12-14T00:00:00Z") });
+    const r = await noterAppel(base, AUTEUR, NOW);
+    expect(r).toEqual({ ok: true, message: "Appel déjà noté." });
+    expect(h.create).not.toHaveBeenCalled();
+  });
+
+  it("autre date : refusée avec un message clair, jamais ignorée en silence", async () => {
+    h.findFirst.mockResolvedValue({ id: "ap-0", revoirLe: new Date("2026-12-14T00:00:00Z") });
+    const r = await noterAppel({ ...base, revoirLe: "2026-12-20" }, AUTEUR, NOW);
+    expect(r.ok).toBe(false);
+    expect(r.message).toContain("14/12");
+    expect(r.message).toContain("nouvelle date n'a pas été enregistrée");
     expect(h.create).not.toHaveBeenCalled();
   });
 });

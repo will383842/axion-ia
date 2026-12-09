@@ -49,4 +49,11 @@ describe("migration apporteur_appels : additive", () => {
     expect(sql).toMatch(/CHECK \(\("decision" = 'clore'\) = \("revoir_le" IS NULL\)\)/);
     expect(schema).toMatch(/rgpd: dossier-client\nmodel ApporteurAppel \{/);
   });
+
+  it("l'identifiant n'a pas de DEFAULT en base : le schéma Prisma le pose (migrate diff vide)", () => {
+    expect(sql).not.toMatch(/gen_random_uuid/i);
+    expect(schema).toMatch(
+      /model ApporteurAppel \{\n\s+id\s+String\s+@id @default\(uuid\(\)\) @db\.Uuid/,
+    );
+  });
 });
