@@ -141,7 +141,8 @@ export async function lireOpportunitesParValeur(
   options: { readonly valeurs?: ReadonlyMap<string, ValeurProspectPage> | null } = {},
 ): Promise<OpportunitePageValeur[]> {
   const lignesDb = await db.seoOpportunite.findMany({
-    where: { etat: "ouverte" },
+    // K10 : `m` = corrections d'indexation « À valider », pas une page à classer par valeur.
+    where: { etat: "ouverte", detecteur: { not: "m" } },
     orderBy: { priorite: "desc" },
     take: LIMITE_OPPORTUNITES,
     select: { cible: true, detecteur: true, priorite: true, details: true },
