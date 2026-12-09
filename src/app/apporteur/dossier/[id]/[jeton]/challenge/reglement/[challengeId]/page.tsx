@@ -9,7 +9,7 @@ import { notFound } from "next/navigation";
 
 import { jourParis } from "@/features/apporteurs-reseau/autofacture-donnees";
 import { lireReglementChallenge } from "@/features/apporteurs-reseau/challenge-donnees";
-import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
 import { challengesEspaceActifs } from "@/features/apporteurs-reseau/interrupteur-challenges-espace";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
 import { etatDeLaPage } from "@/features/apporteurs-reseau/signature";
@@ -39,7 +39,7 @@ export default async function ReglementChallengePage({ params }: PageProps) {
   if (!challengesEspaceActifs()) notFound();
   if (id.toLowerCase() === ID_DOSSIER_EXEMPLE) notFound();
   if (!UUID.test(challengeId)) notFound();
-  const dossier = await lireDossierParLien(id, jeton);
+  const dossier = await lireDossierOuAccueil(id, jeton);
   if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") notFound();
   let vue = null;
   try {

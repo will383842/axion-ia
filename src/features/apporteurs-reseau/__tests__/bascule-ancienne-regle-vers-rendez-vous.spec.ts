@@ -231,6 +231,8 @@ vi.mock("@/lib/prisma", () => {
         db.avenants.filter((x) => ok(x, a.where)).map((x) => ({ ...x })),
       ),
     },
+    // Étape « relances-apres-echange » : aucun premier envoi dans la fenêtre.
+    emailLog: { findMany: vi.fn(async () => []) },
     activityLog: {
       create: vi.fn(async (a: { data: Ligne }) => {
         db.audit.push({ ...a.data, createdAt: new Date() });

@@ -3,6 +3,7 @@
 > Ces règles s'appliquent à **tous les rôles**, dans **les deux modes**. Elles priment sur chaque fichier `.claude/agents/seo-*.md`.
 > Une règle enfreinte = arrêt du chantier, verrou `echoue` si le passage ne peut pas continuer, et question au dirigeant.
 > Vérifié en partie par `tests/unit/seo/equipe-consignes.spec.ts`.
+> Voix, vocabulaire et preuves d'un texte public : skill `.claude/skills/axionia-contenu/SKILL.md`.
 
 ## 1. Deux modes, un seul jeu de consignes
 

@@ -13,7 +13,7 @@
 import { ListeCandidatsApporteurs } from "./_liste/ListeCandidatsApporteurs";
 import { gardePage } from "@/server/auth/garde-page";
 import { peutEngager } from "@/server/auth/habilitations";
-import { peutVoirLesAppels } from "@/features/admin-calendly/acces";
+import { peutInterdireReservation, peutVoirLesAppels } from "@/features/admin-calendly/acces";
 
 export const dynamic = "force-dynamic";
 
@@ -46,6 +46,7 @@ export default async function ContactsCommercialPage({ params, searchParams }: P
       searchParams={sp}
       peutEnvoyerContrat={peutEnvoyerContrat}
       peutEffacer={acces.role === "super_admin"}
+      peutInterdire={peutInterdireReservation(acces.role)}
     />
   );
 }

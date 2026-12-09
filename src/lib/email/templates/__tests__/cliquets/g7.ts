@@ -19,6 +19,8 @@ export const GROUPE_G7 = {
     "entreprise-demande-page-relance",
     "apporteur-invitation-appel",
     "apporteur-invitation-relance",
+    // 2026-12-08 — « après notre échange » + rappels J+3 / J+5.
+    "apporteur-apres-echange",
     "apporteur-issue-absent",
     "apporteur-issue-retenu",
     "apporteur-issue-non-retenu",
@@ -140,6 +142,8 @@ export const GROUPE_G7 = {
       "apporteur-challenge-annonce",
       // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
       "apporteur-page-en-ligne",
+      // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
+      "apporteur-apres-echange",
     ],
     salutationHorsOuverture: [
       "equipe-questionnaire-invitation",
@@ -205,6 +209,8 @@ export const GROUPE_G7 = {
       "apporteur-challenge-annonce",
       // F1a : mêmes deux dettes que tout gabarit apporteur (châssis : `data-destinataire`, salutation séparée).
       "apporteur-page-en-ligne",
+      // 2026-12-08 : « après notre échange » — mêmes deux dettes que tout gabarit apporteur.
+      "apporteur-apres-echange",
     ],
     salutationNomComplet: [],
     // Les trois e-mails d'échange ne signent plus dans le corps : formule de fin seule, la

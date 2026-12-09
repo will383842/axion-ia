@@ -114,6 +114,12 @@ export interface SubmissionListItem {
    */
   pretASignerLe: string | null;
   /**
+   * details.contratDemande.le — le candidat a cliqué « Je souhaite devenir apporteur d'affaires –
+   * recevoir mon contrat » dans l'e-mail « après notre échange » (ISO). Pour une liste regroupée par
+   * personne : la demande la plus RÉCENTE de toutes ses lignes (`listerPersonnesApporteurs`).
+   */
+  contratDemandeLe: string | null;
+  /**
    * Combien de lignes la MÊME personne occupe dans ce périmètre (≥ 1).
    *
    * 🔑 `1` pour toute liste non regroupée : le champ dit toujours la vérité,
@@ -177,6 +183,13 @@ const SELECT_LISTE = {
   },
 } satisfies Prisma.SubmissionSelect;
 
+/** `details.contratDemande.le` s'il est une date lisible (ISO), sinon `null`. */
+function contratDemandeDe(details: Record<string, unknown> | null): string | null {
+  const d = details?.["contratDemande"];
+  const le = d && typeof d === "object" ? (d as { le?: unknown }).le : undefined;
+  return typeof le === "string" && !Number.isNaN(Date.parse(le)) ? le : null;
+}
+
 // Mappe une ligne DB → SubmissionListItem. DÉCHIFFRE le PII : contactName /
 // contactEmail sont stockés chiffrés (enc:v1) par le formulaire ; decryptPii
 // est un no-op sur les valeurs en clair (leads chatbot) → sûr partout.
@@ -193,6 +206,7 @@ const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>)
     details && typeof details.sansSuiteAt === "string" ? details.sansSuiteAt : null;
   const pretASignerLe =
     details && typeof details.pretASignerAt === "string" ? details.pretASignerAt : null;
+  const contratDemandeLe = contratDemandeDe(details);
   const rawMessage = details && typeof details.message === "string" ? details.message.trim() : "";
   return {
     id: s.id,
@@ -222,6 +236,7 @@ const mapRow = (s: Prisma.SubmissionGetPayload<{ select: typeof SELECT_LISTE }>)
     origine,
     sansSuiteAt,
     pretASignerLe,
+    contratDemandeLe,
     lignesDeLaPersonne: 1,
     etape: null,
     prenomSeul: details?.["vsl"] !== undefined && details?.["vsl"] !== null,
@@ -355,8 +370,15 @@ export async function listerPersonnesApporteurs(
   return gardes.map(([, g]) => {
     const montree =
       (searchQ ? g.find((l) => matchSubmissionSearch(mapRow(l), searchQ)) : undefined) ?? g[0]!;
+    // La demande de contrat vit sur la ligne qui a reçu l'e-mail, pas forcément sur la ligne montrée :
+    // on lit TOUTES les lignes de la personne, la plus récente l'emporte.
+    const demandes = g
+      .map((l) => contratDemandeDe(l.details as Record<string, unknown> | null))
+      .filter((x): x is string => x !== null)
+      .sort();
     return {
       ...mapRow(montree),
+      contratDemandeLe: demandes.length > 0 ? (demandes[demandes.length - 1] as string) : null,
       lignesDeLaPersonne: g.length,
       etape: etapeLaPlusAvancee(g),
     };

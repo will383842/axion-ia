@@ -199,10 +199,17 @@ export interface EtatAnnexe {
 export async function etatDesAnnexes(
   octetsDejaPris = 0,
   signalerAbsence = true,
+  /**
+   * Ne lire que ces documents (ordre de `DOCUMENTS_ANNEXES`). Absent : les quatre, comme avant.
+   * Sert à l'e-mail « après notre échange », qui ne joint que la fiche des commissions et la
+   * fiche Loi IA : les autres ne comptent ni dans le poids ni en lectures R2.
+   */
+  ids?: readonly string[],
 ): Promise<EtatAnnexe[]> {
   const etats: EtatAnnexe[] = [];
   let cumul = octetsDejaPris;
   for (const doc of DOCUMENTS_ANNEXES) {
+    if (ids && !ids.includes(doc.id)) continue;
     const libelle = `document « ${doc.id} »`;
     // Point 11 : la version courante (clé immuable) ; à défaut, l'ancienne clé fixe. Un document
     // que le registre n'accepte pas n'a QUE sa clé fixe : on n'interroge pas la table pour lui.
