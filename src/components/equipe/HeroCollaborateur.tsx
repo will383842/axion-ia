@@ -12,10 +12,10 @@ import { aUnContour, CarteDepartement } from "./CarteDepartement";
 import { anneesDeMetier } from "./RepereCollaborateur";
 import { nomDepartement } from "@/lib/equipe/departements";
 
-/** « 27 novembre 2026 » : fuseau UTC, pour que la date affichée soit celle de la donnée. */
+/** « 27 novembre 2026 » : jour civil à Paris (une mise à jour à 00 h 30 heure de Paris est du jour même). */
 export function dateLisible(iso: string): string {
   return new Date(iso).toLocaleDateString("fr-FR", {
-    timeZone: "UTC",
+    timeZone: "Europe/Paris",
     day: "numeric",
     month: "long",
     year: "numeric",
