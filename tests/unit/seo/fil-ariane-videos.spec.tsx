@@ -10,9 +10,49 @@ import { describe, expect, it } from "vitest";
 
 import { FilAriane } from "@/components/videos/ListesVideos";
 import { filVideos, type EntreeFilVideos } from "@/lib/videos/fil-ariane";
-import { buildListeVideosJsonLd } from "@/lib/seo/video-jsonld";
+import { buildListeVideosJsonLd, buildVideoPageJsonLd } from "@/lib/seo/video-jsonld";
+
+import type { VideoPubliee } from "@/server/videos/lecture";
 
 const SITE = "https://axion-ia.com";
+
+// Copie de la fabrique de src/lib/seo/__tests__/video-jsonld.spec.ts.
+function uneVideo(over: Partial<VideoPubliee> = {}): VideoPubliee {
+  const base = "/medias/videos/ma-video/v3";
+  return {
+    slug: "ma-video",
+    version: 3,
+    theme: "automatisation",
+    titre: "Automatiser ses relances clients en quelques minutes",
+    description:
+      "Une description de la vidéo qui fait plus de quatre-vingts caractères pour être honnête.",
+    resume: "r".repeat(400),
+    aRetenir: ["a", "b", "c"],
+    questions: [],
+    chapitres: [
+      { titre: "Pourquoi relancer", debutSecondes: 0 },
+      { titre: "Automatiser sans perdre le ton", debutSecondes: 42 },
+    ],
+    fichiers: {
+      video: { chemin: `${base}/video-1080p.mp4`, type: "video/mp4", octets: 1 },
+      affiche169: { chemin: `${base}/affiche-16x9.avif`, type: "image/avif", octets: 1 },
+      vignette43: { chemin: `${base}/vignette-4x3.avif`, type: "image/avif", octets: 1 },
+      vignette11: { chemin: `${base}/vignette-1x1.avif`, type: "image/avif", octets: 1 },
+      sousTitres: { chemin: `${base}/sous-titres.fr.vtt`, type: "text/vtt", octets: 1 },
+    },
+    transcription: null,
+    dureeSecondes: 184,
+    serie: null,
+    lien: { type: "service", chemin: "/fr/implementation" },
+    iaVoixGeneree: false,
+    iaDoubleNumerique: false,
+    williamsALImage: false,
+    publieeLe: new Date("2026-11-02T09:00:00Z"),
+    modifieeLe: new Date("2026-11-05T09:00:00Z"),
+    ...over,
+  };
+}
+
 
 const NIVEAUX: ReadonlyArray<[string, EntreeFilVideos]> = [
   ["galerie", { niveau: "galerie" }],
@@ -89,5 +129,40 @@ describe("les 5 pages utilisent filVideos", () => {
     expect(comp).toMatch(/<FilAriane\b/);
     const ld = readFileSync(join(process.cwd(), "src/lib/seo/video-jsonld.ts"), "utf8");
     expect(ld).toMatch(/filVideos\(/);
+  });
+});
+
+describe("niveau vidéo : fil visible = JSON-LD de buildVideoPageJsonLd", () => {
+  const video = uneVideo();
+
+  function libellesJsonLdVideo(theme?: { libelle: string; href: string }): string[] {
+    const g = buildVideoPageJsonLd(video, { siteUrl: SITE, theme })["@graph"] as unknown as {
+      "@type": string;
+      itemListElement?: { name: string }[];
+    }[];
+    return (g.find((n) => n["@type"] === "BreadcrumbList")?.itemListElement ?? []).map(
+      (i) => i.name,
+    );
+  }
+
+  it("sans thème : mêmes libellés des deux côtés", () => {
+    const fil = filVideos({ niveau: "video", slug: video.slug, titre: video.titre });
+    const html = renderToStaticMarkup(<FilAriane fil={fil} />);
+    expect(libellesJsonLdVideo()).toEqual(libellesVisibles(html));
+  });
+
+  it("avec thème : le même `theme` passé aux deux garde les libellés alignés", () => {
+    const theme = { libelle: "Thème", href: "/videos/theme/t" };
+    const fil = filVideos({ niveau: "video", slug: video.slug, titre: video.titre, theme });
+    const html = renderToStaticMarkup(<FilAriane fil={fil} />);
+    expect(libellesJsonLdVideo(theme)).toEqual(libellesVisibles(html));
+  });
+
+  it("la page et PageVideo passent le thème de la même façon (aucun des deux, aujourd'hui)", () => {
+    const page = readFileSync(join(process.cwd(), "src/app/[locale]/videos/[slug]/page.tsx"), "utf8");
+    const composant = readFileSync(join(process.cwd(), "src/components/videos/PageVideo.tsx"), "utf8");
+    const jsonLdAvecTheme = /buildVideoPageJsonLd\([^)]*theme/.test(page);
+    const filAvecTheme = /niveau:\s*"video"[^)]*theme/.test(composant);
+    expect(jsonLdAvecTheme).toBe(filAvecTheme);
   });
 });
