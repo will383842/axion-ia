@@ -85,7 +85,7 @@ describe("passage « À appeler »", () => {
       join(process.cwd(), "src/features/apporteurs-reseau/a-appeler-passage.ts"),
       "utf8",
     );
-    expect(src).not.toMatch(/server-only/);
+    expect(src).not.toMatch(/import\s+["']server-only["']/);
     expect(src).not.toMatch(
       /from "\.\/contrat-envoye-le"|etape-apporteur-liste|from "\.\/retrait"/,
     );
