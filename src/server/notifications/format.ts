@@ -60,6 +60,7 @@ const THEME: Record<TelegramGroup, { emoji: string; label: string }> = {
   tour: { emoji: "🚌", label: "TOUR FRANCE IA" },
   apporteurs: { emoji: "✍️", label: "APPORTEUR" },
   presentations: { emoji: "🏢", label: "ENTREPRISE PRÉSENTÉE" },
+  "messages-apporteurs": { emoji: "💬", label: "MESSAGE APPORTEUR" },
   // Le salon général se nomme « 🔧 Axion-IA — Technique » dans Telegram (14/11/2026).
   system: { emoji: "🔔", label: "SYSTÈME" },
 };
