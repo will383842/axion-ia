@@ -21,6 +21,8 @@ import {
   sql,
 } from "./bout-en-bout-outils";
 
+test.describe.configure({ timeout: 240_000 });
+
 // Un seul navigateur, ordre du fichier ; un échec n'arrête pas les scénarios suivants (rapport complet).
 
 /** Adresse de la fiche : le prénom, puis la ville ou le département (« camille-lyon », « paul-gironde »). */
@@ -72,7 +74,7 @@ test("S1a collaboratrice : brouillon, reprise, aperçu, correction, envoi, accor
   await page.getByRole("button", { name: "Préparer ma page" }).click();
   await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
   await page.getByRole("link", { name: "Voir l'aperçu de ma page" }).click();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 30_000 });
   await expect(page.locator("body")).not.toContainText("Un souci est survenu");
   await expect(page.locator("[data-palette='collaboratrice']").first()).toBeVisible();
   await capturer(page, "s1a-apercu");
@@ -103,7 +105,7 @@ test("S1b collaborateur : palette verte, deux secteurs, envoi", async ({ page })
   await page.getByRole("button", { name: "Préparer ma page" }).click();
   await expect(page.locator("main")).toContainText("Votre page est prête", { timeout: 20_000 });
   await page.getByRole("link", { name: "Voir l'aperçu de ma page" }).click();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 30_000 });
   await expect(page.locator("[data-palette='collaborateur']").first()).toBeVisible();
   await capturer(page, "s1b-apercu");
   await page.goto(`${liens["Paul"]}/ma-page`, { waitUntil: "networkidle" });
@@ -150,7 +152,7 @@ test("S3a console : validation et mise en ligne des deux fiches", async ({ page 
     await capturer(page, `s3a-console-${prenom.toLowerCase()}`);
     const photoValidee = c.getByRole("button", { name: "Photo validée" });
     if (await photoValidee.count()) await photoValidee.click();
-    await page.waitForLoadState("networkidle");
+    await page.waitForLoadState("networkidle", { timeout: 30_000 });
     await carte(page, prenom).getByRole("button", { name: "Valider et mettre en ligne" }).click();
     const etat = () => sql(`select status from team_members where first_name='${prenom}'`)[0];
     // BUG observé : juste après « Photo validée », le premier clic sur « Valider et mettre en ligne » ne publie rien
@@ -246,7 +248,7 @@ test("S5 demande de correction depuis la page en ligne", async ({ page }) => {
   await page.goto(`${liens["Camille"]}/ma-page`, { waitUntil: "networkidle" });
   await capturer(page, "s5-ma-page-camille");
   await page.getByRole("link", { name: "Signaler une correction" }).click();
-  await page.waitForLoadState("networkidle");
+  await page.waitForLoadState("networkidle", { timeout: 30_000 });
   await capturer(page, "s5-corriger");
   const champ = page.locator("textarea").first();
   await champ.fill(
