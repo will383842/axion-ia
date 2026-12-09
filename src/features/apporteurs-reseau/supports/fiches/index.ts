@@ -6,6 +6,8 @@ import { ficheDirigeants } from "./dirigeants";
 import { ficheJourneeIa } from "./journee-ia";
 import { ficheMiseEnPlace } from "./mise-en-place";
 import { ficheProchaineEtape } from "./prochaine-etape";
+import { ficheLoiIa } from "./loi-ia";
+import { fichePaiement } from "./paiement";
 import { ficheServices } from "./services";
 import { ficheSitesWeb } from "./sites-web";
 
@@ -29,6 +31,8 @@ export function textesDeLaFiche(cle: string, maintenant: Date = new Date()): Fic
   if (cle === "sites-web") return ficheSitesWeb();
   if (cle === "mise-en-place") return ficheMiseEnPlace();
   if (cle === "prochaine-etape") return ficheProchaineEtape();
+  if (cle === "loi-ia") return ficheLoiIa();
+  if (cle === "paiement") return fichePaiement();
   return null;
 }
 

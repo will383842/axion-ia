@@ -32,11 +32,18 @@ function tout(f: FicheTextes): string {
     ...f.cartes.flatMap((c) => chaines(c)),
     ...f.avant.flatMap((b) => chaines(b)),
     ...f.apres.flatMap((b) => chaines(b)),
-    ...chaines(f.appel),
+    ...(f.appel ? chaines(f.appel) : []),
     f.bonus ?? "",
     ...(f.mise ? chaines(f.mise) : []),
   ]
+<<<<<<< HEAD
     .filter((x) => !["mise-en-avant", "vedette", "garantie", "note", "lignes"].includes(x))
+=======
+    .filter(
+      (x) =>
+        !["mise-en-avant", "vedette", "garantie", "test", "vrai-faux", "pas", "duo"].includes(x),
+    )
+>>>>>>> fe6b1a6aa (feat(apporteurs): supports S17 « Comment je suis payé » (apporteur seul, bureau) et S04 « Loi IA » (client))
     .join("\n");
 }
 
@@ -270,6 +277,7 @@ describe("la mention contractuelle", () => {
 });
 
 describe("le catalogue", () => {
+<<<<<<< HEAD
   it("liste blanche : S02 et S03 validées par Will ; toutes les autres en attente de sa validation (404)", () => {
     expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.format, c.valideeParWill])).toEqual([
       ["S03", "journee-ia", "A4", true],
@@ -281,18 +289,38 @@ describe("le catalogue", () => {
       ["S11", "aide-memoire", "A4", false],
       ["S07", "mise-en-place", "A4", false],
       ["S10", "prochaine-etape", "A5", false],
+=======
+  it("liste blanche : S02 et S03 validées par Will ; S04 et S17 enregistrées mais éteintes", () => {
+    expect(CATALOGUE_FICHES.map((c) => [c.id, c.cle, c.valideeParWill])).toEqual([
+      ["S03", "journee-ia", true],
+      ["S02", "services", true],
+      ["S04", "loi-ia", false],
+      ["S17", "paiement", false],
+>>>>>>> fe6b1a6aa (feat(apporteurs): supports S17 « Comment je suis payé » (apporteur seul, bureau) et S04 « Loi IA » (client))
     ]);
     for (const c of CATALOGUE_FICHES.filter((x) => !x.valideeParWill))
       expect(ficheServie(c.cle)).toBeNull();
     expect(ficheServie("journee-ia")?.id).toBe("S03");
+<<<<<<< HEAD
     for (const cle of ["", "autre", "../carte", "S03", "S10", "loi-ia", "constructor", "__proto__"])
       expect(ficheServie(cle)).toBeNull();
   });
   it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
     // S11 (aide-mémoire de l'apporteur) a son propre gabarit : `textesDeLaFiche` ne le sert jamais.
-    for (const c of CATALOGUE_FICHES.filter((x) => x.sortieImprimeur))
+    for (const c of CATALOGUE_FICHES.filter((x) => x.cle !== "aide-memoire" && x.audience === "client"))
       expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
     expect(textesDeLaFiche("loi-ia")).toBeNull();
     for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.format ?? "A4").toBe(c.format);
+=======
+    // Tant que Will n'a pas validé le texte, la route répond 404 pour S04 et S17.
+    expect(ficheServie("loi-ia")).toBeNull();
+    expect(ficheServie("paiement")).toBeNull();
+    for (const cle of ["", "autre", "../carte", "S03", "S17", "constructor", "__proto__"])
+      expect(ficheServie(cle)).toBeNull();
+  });
+  it("chaque entrée du catalogue a ses textes ; une clé inconnue n'en a pas", () => {
+    for (const c of CATALOGUE_FICHES) expect(textesDeLaFiche(c.cle)?.cle).toBe(c.cle);
+    expect(textesDeLaFiche("inconnue")).toBeNull();
+>>>>>>> fe6b1a6aa (feat(apporteurs): supports S17 « Comment je suis payé » (apporteur seul, bureau) et S04 « Loi IA » (client))
   });
 });

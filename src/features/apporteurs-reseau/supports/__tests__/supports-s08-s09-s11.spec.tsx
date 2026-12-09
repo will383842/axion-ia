@@ -296,15 +296,16 @@ describe("S11 : l'aide-mémoire est POUR L'APPORTEUR SEUL, sortie bureau uniquem
   const a = ficheAideMemoire("09/12/2026");
   const texte = toutAide(a);
 
-  it("catalogue : « Pour moi », sortieImprimeur = false ; les fiches clients restent imprimables", () => {
+  it("catalogue : « Pour moi », bureau seul ; les fiches clients restent imprimables", () => {
     const s11 = CATALOGUE_FICHES.find((c) => c.id === "S11");
     expect(s11).toMatchObject({
       cle: "aide-memoire",
       categorie: "Pour moi",
-      sortieImprimeur: false,
+      audience: "apporteur",
+      sorties: ["bureau"],
     });
-    for (const c of CATALOGUE_FICHES.filter((x) => x.id !== "S11"))
-      expect(c.sortieImprimeur).toBe(true);
+    for (const c of CATALOGUE_FICHES.filter((x) => x.audience === "client"))
+      expect(c.sorties).toContain("imprimeur");
     expect(textesDeLaFiche("aide-memoire")).toBeNull(); // pas une fiche client : jamais le gabarit client
     expect(textesAideMemoire(new Date("2026-12-09T10:00:00Z")).pied.droite).toBe(
       "Aide-mémoire du 09/12/2026",
