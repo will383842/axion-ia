@@ -43,6 +43,26 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     valideeParWill: true,
   },
+  {
+    cle: "formation",
+    id: "S05",
+    categorie: "Parler d'un sujet",
+    titre: "Former vos équipes à l'IA",
+    motsCles: ["formation", "équipes", "métier", "secteur", "attestation"],
+    publics: ["TPE", "PME", "ETI"],
+    format: "A4",
+    valideeParWill: false,
+  },
+  {
+    cle: "audit",
+    id: "S06",
+    categorie: "Parler d'un sujet",
+    titre: "L'audit IA",
+    motsCles: ["audit", "gains", "rapport", "diagnostic"],
+    publics: ["TPE", "PME", "ETI"],
+    format: "A4",
+    valideeParWill: false,
+  },
 ];
 
 /** Liste blanche : une clé inconnue ou non validée rend `null`. */

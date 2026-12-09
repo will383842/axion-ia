@@ -1,4 +1,6 @@
 import type { FicheTextes } from "../types";
+import { ficheAudit } from "./audit";
+import { ficheFormation } from "./formation";
 import { ficheJourneeIa } from "./journee-ia";
 import { ficheServices } from "./services";
 
@@ -16,5 +18,7 @@ export function dateDeLaFiche(maintenant: Date = new Date()): string {
 export function textesDeLaFiche(cle: string, maintenant: Date = new Date()): FicheTextes | null {
   if (cle === "journee-ia") return ficheJourneeIa(dateDeLaFiche(maintenant));
   if (cle === "services") return ficheServices();
+  if (cle === "formation") return ficheFormation();
+  if (cle === "audit") return ficheAudit();
   return null;
 }
