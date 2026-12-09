@@ -70,14 +70,16 @@ const C = Object.fromEntries(
 ) as unknown as typeof IDENTITE_FICHE;
 const F = { serif: "Fraunces", sans: "Manrope" } as const;
 /**
- * Le QR (SPEC § 6) : correction M, module de 0,7 mm (≥ 0,4), marge blanche de 3,6 mm (≥ 3,5), côté ≥ 22 mm.
- * Le côté suit le nombre de modules : la marge ne rétrécit jamais avec une adresse plus longue.
+ * Le QR (SPEC § 6) : correction M, module de 0,76 mm (≥ 0,4), marge blanche de 3,6 mm (≥ 3,5), CÔTÉ DU CODE NOIR
+ * ≥ 22 mm (29 modules × 0,76 = 22,04 mm pour une adresse /c/<code>) : deux exigences distinctes, la marge n'entre
+ * pas dans le côté. `cote` est la zone entière (code + marge des deux côtés) ; elle suit le nombre de modules.
  */
-export const MODULE_QR_MM = 0.7;
+export const MODULE_QR_MM = 0.76;
 export const SILENCE_QR_MM = 3.6;
-export function geometrieQr(url: string): { modules: number; cote: number } {
+export function geometrieQr(url: string): { modules: number; code: number; cote: number } {
   const n = QRCode.create(url, { errorCorrectionLevel: "M" }).modules.size;
-  return { modules: n, cote: (n + (2 * SILENCE_QR_MM) / MODULE_QR_MM) * MODULE_QR_MM };
+  const code = n * MODULE_QR_MM;
+  return { modules: n, code, cote: code + 2 * SILENCE_QR_MM };
 }
 /** Le QR ne se pose que sur du blanc pur, en #14100e (l'encre de la charte). */
 export const ENCRE_QR = "#14100e";

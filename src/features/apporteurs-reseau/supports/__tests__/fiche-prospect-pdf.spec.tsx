@@ -118,7 +118,8 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
     expect(ENCRE_QR).toBe("#14100e");
     for (const url of [URL_QR, `${URL_QR}${"a".repeat(40)}`]) {
       const g = geometrieQr(url);
-      expect(g.cote).toBeGreaterThanOrEqual(22);
+      expect(g.modules * MODULE_QR_MM).toBeGreaterThanOrEqual(22); // le code noir, marge exclue
+      expect(SILENCE_QR_MM).toBeGreaterThanOrEqual(3.5);
       expect(g.cote).toBeCloseTo(g.modules * MODULE_QR_MM + 2 * SILENCE_QR_MM, 6);
     }
   });
@@ -239,6 +240,43 @@ describe("impression : QR, tailles, fond perdu, palette", () => {
             rmSync(dossier, { recursive: true, force: true });
           }
         }
+    },
+    60_000,
+  );
+  const zbar = spawnSync("zbarimg", ["--version"]).error === undefined;
+  it.skipIf(!poppler || !zbar)(
+    "le QR rendu se DÉCODE et mène à /c/<code> (les deux sorties)",
+    async () => {
+      for (const sortie of ["bureau", "imprimeur"] as const) {
+        const dossier = mkdtempSync(join(tmpdir(), "fiche-"));
+        try {
+          const m = modeleFiche(ficheJourneeIa("09/12/2026"), IDENTITES.court, {
+            palette: "neutre",
+            accord: "m",
+            urlQr: URL_QR,
+          });
+          writeFileSync(join(dossier, "f.pdf"), await rendreFichePdf(m, sortie));
+          execFileSync("pdftoppm", [
+            "-r",
+            "300",
+            "-png",
+            "-singlefile",
+            join(dossier, "f.pdf"),
+            join(dossier, "p"),
+          ]);
+          const lu = spawnSync(
+            "zbarimg",
+            ["-q", "--raw", "-Sdisable", "-Sqrcode.enable", join(dossier, "p.png")],
+            {
+              encoding: "utf8",
+            },
+          );
+          expect(lu.stdout.trim()).toBe(URL_QR);
+          expect(new URL(lu.stdout.trim()).pathname).toBe("/c/abcdefghjk");
+        } finally {
+          rmSync(dossier, { recursive: true, force: true });
+        }
+      }
     },
     60_000,
   );

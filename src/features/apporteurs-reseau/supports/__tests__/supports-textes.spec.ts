@@ -117,6 +117,9 @@ describe("la Journée IA", () => {
 
 describe("les services", () => {
   const f = ficheServices();
+  it("aucune déduction sur la fiche des services (S02)", () => {
+    expect(f.bonus).toBeUndefined();
+  });
   it("titres bénéfice d'abord ; quatre tuiles « Sur devis » ; seule la vedette porte un prix", () => {
     expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
       "L’IA qui fait gagner du temps à vos équipes",

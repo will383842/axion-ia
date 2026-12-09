@@ -12,6 +12,7 @@ import { hashIp } from "@/lib/security/ip-hash";
 import { assurerCodeCarte, urlCarte } from "@/features/apporteurs-reseau/carte-code";
 import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
 import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
+import { nomErreurNeutre } from "@/features/apporteurs-reseau/nom-erreur-neutre";
 import { clePalette } from "@/features/apporteurs-reseau/carte-visite-palettes";
 import { lireDossierParLien } from "@/features/apporteurs-reseau/donnees";
 import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
@@ -91,7 +92,10 @@ export async function GET(
     const sortie = sortieDe(q.get("sortie"));
     const octets = await rendreFichePdf(modele, sortie);
     return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie);
-  } catch {
+  } catch (err) {
+    // Neutre pour la personne (404), mais pas muet pour l'exploitation : le NOM de l'erreur et la clé de fiche
+    // (catalogue public) seulement — ni jeton, ni identifiant de dossier ou de personne.
+    console.error(`[fiche-pdf] rendu en échec (fiche « ${fiche.cle} »)`, nomErreurNeutre(err));
     return introuvable();
   }
 }
