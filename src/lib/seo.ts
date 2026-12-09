@@ -296,7 +296,7 @@ function porteLaMarque(t: string): boolean {
   return /Axion[-\s\u00a0\u202f]IA/i.test(t);
 }
 
-const TITLE_BRAND_SUFFIX = " · Axion-IA";
+const TITLE_BRAND_SUFFIX = ` · ${BRAND.name}`;
 /** En dessous, le metaTitle est considéré absent/cassé → fallback sur le title. */
 const META_TITLE_MISSING_BELOW = 30;
 /** En dessous (mais ≥ MISSING), on suffixe la marque tant que ≤ 60 car. */
@@ -312,6 +312,41 @@ const META_DESCRIPTION_MIN = 80;
  *   (sinon on laisse tel quel : mieux vaut un titre court qu'un titre tronqué).
  * Ne touche jamais un metaTitle déjà ≥ 45 car (cas nominal).
  */
+/** Longueur maximale d'un titre final (marque comprise). */
+export const TITRE_FINAL_MAX = META_TITLE_MAX;
+
+/**
+ * Titres finaux autorisés à dépasser 60 caractères, un par un, avec la raison.
+ * Vide au départ : on ne l'allonge que sur décision écrite.
+ */
+export const TITRES_LONGS_AUTORISES: ReadonlySet<string> = new Set<string>();
+
+/**
+ * Garde-titre : un seul séparateur « · », la marque au plus une fois, et au plus
+ * 60 caractères. Rend la liste des fautes (vide = titre sain). Pure.
+ */
+export function fautesDeTitre(titreFinal: string): string[] {
+  const fautes: string[] = [];
+  const nbSeparateurs = (titreFinal.match(/ · /g) ?? []).length;
+  if (nbSeparateurs > 1) fautes.push(`plus d'un séparateur « · » (${nbSeparateurs})`);
+  const nbMarques = (titreFinal.match(/Axion[-\s\u00a0\u202f]IA/gi) ?? []).length;
+  if (nbMarques > 1) fautes.push(`la marque apparaît ${nbMarques} fois`);
+  if (/ [—–|] /.test(titreFinal)) fautes.push("séparateur autre que « · »");
+  if (titreFinal.length > TITRE_FINAL_MAX && !TITRES_LONGS_AUTORISES.has(titreFinal)) {
+    fautes.push(`${titreFinal.length} caractères (maximum ${TITRE_FINAL_MAX})`);
+  }
+  return fautes;
+}
+
+/** En test et en développement seulement : refuse un titre fautif. */
+export function verifierTitreFinal(titreFinal: string): void {
+  if (process.env.NODE_ENV === "production") return;
+  const fautes = fautesDeTitre(titreFinal);
+  if (fautes.length > 0) {
+    throw new Error(`Titre refusé « ${titreFinal} » : ${fautes.join(" ; ")}.`);
+  }
+}
+
 export function ensureArticleMetaTitle(
   metaTitle: string | null | undefined,
   title: string,
@@ -479,6 +514,12 @@ export async function buildProductMetadata({
     ogType === "article" && effectiveTitle.length + TITLE_BRAND_SUFFIX.length > META_TITLE_MAX;
   const resolvedTitle: NonNullable<Metadata["title"]> =
     porteLaMarque(effectiveTitle) || suffixeDeborde ? { absolute: effectiveTitle } : effectiveTitle;
+  // Garde-titre : titre final = titre seul s'il porte déjà la marque, sinon titre + suffixe.
+  verifierTitreFinal(
+    porteLaMarque(effectiveTitle) || suffixeDeborde
+      ? effectiveTitle
+      : `${effectiveTitle}${TITLE_BRAND_SUFFIX}`,
+  );
   // Sprint Web Vitals fix 2026-05-17 — normalize canonical (strip trailing
   // slash sauf root pour éviter Lighthouse `canonical` audit fail).
   // Next.js 16 defaults trailingSlash=false : `/fr/` doit pointer canonical
@@ -2264,9 +2305,29 @@ interface ReviewJsonLdInput {
    * comme host d'avis (« Type d'objet non valide pour itemReviewed »). Cf. SSOT
    * `service-lines.ts` (types productisés).
    */
-  itemReviewed: { type: "Organization"; name: string };
+  itemReviewed: {
+    type: "Organization" | "Product" | "Course" | "Service";
+    name: string;
+    /**
+     * `@id` propre à l'entité notée. Obligatoire dès que ce n'est pas l'entreprise
+     * (ex. `${pageUrl}#offre`) : `/#organization` n'appartient qu'à l'`Organization`,
+     * le poser sur un Product / Course / Service fusionnerait deux entités.
+     */
+    entityId?: string;
+  };
   /** Date in ISO format. */
   datePublished?: string;
+}
+
+/** `@id` de l'entité notée : `/#organization` seulement pour l'Organization elle-même. */
+function idEntiteNotee(item: ReviewJsonLdInput["itemReviewed"]): string {
+  if (item.type === "Organization") return item.entityId ?? `${SITE_URL}/#organization`;
+  if (!item.entityId || item.entityId.endsWith("/#organization")) {
+    throw new Error(
+      `buildReviewJsonLd : une entité notée de type ${item.type} exige son propre entityId (jamais /#organization).`,
+    );
+  }
+  return item.entityId;
 }
 
 // Review JSON-LD — used for testimonials / cas-concrets when client gives
@@ -2292,7 +2353,7 @@ export function buildReviewJsonLd({
   return {
     "@context": "https://schema.org",
     "@type": itemReviewed.type,
-    "@id": `${SITE_URL}/#organization`,
+    "@id": idEntiteNotee(itemReviewed),
     name: itemReviewed.name,
     review: {
       "@type": "Review",
@@ -2494,6 +2555,12 @@ interface ImageGraphImageInput {
    * devrait être `true`.
    */
   representativeOfPage?: boolean;
+  /**
+   * Provenance du fichier. `"own"` (ou absent) = image d'Axion-IA : licence,
+   * créateur et droit d'auteur sont déclarés. `"unsplash"` = photo tierce : on
+   * n'en déclare AUCUN (ni licence inventée, ni créateur Axion-IA).
+   */
+  origin?: "own" | "unsplash";
 }
 
 interface ImageGraphJsonLdInput {
@@ -2514,7 +2581,7 @@ export function buildImageGraphJsonLd({
   locale,
   images,
   license = "https://creativecommons.org/licenses/by/4.0/",
-  organizationName = "Axion-IA",
+  organizationName = BRAND.name,
 }: ImageGraphJsonLdInput) {
   return {
     "@context": "https://schema.org",
@@ -2529,32 +2596,11 @@ export function buildImageGraphJsonLd({
       ...(typeof img.height === "number" ? { height: img.height } : {}),
       encodingFormat: img.encodingFormat ?? "image/png",
       representativeOfPage: img.representativeOfPage === true,
-      license,
-      // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
-      // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
-      // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
-      acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
-      creator: {
-        "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-        "@id": `${SITE_URL}/#organization`,
-        name: organizationName,
-      },
-      copyrightHolder: {
-        "@type": "Organization",
-        // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
-        // l'Organization globale (`/#organization`) pour fusionner l'entité dans
-        // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
-        "@id": `${SITE_URL}/#organization`,
-        name: organizationName,
-      },
-      copyrightNotice: `© ${organizationName} 2026 — CC BY 4.0`,
-      // creditText : exigé par Google dès qu'on déclare `license` +
-      // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
-      // warning « Champ creditText manquant ». Texte d'attribution lisible.
-      creditText: organizationName,
+      // Photo tierce (Unsplash) : aucune des six propriétés de droits. Les
+      // déclarer revient à se dire titulaire d'une licence qu'on n'a pas.
+      ...(img.origin === "unsplash"
+        ? {}
+        : droitsImagePropre(img, license, organizationName, locale)),
       // datePublished émis seulement si fourni (audit fraîcheur 2026-06-08 :
       // retrait du défaut BUILD_DATE qui datait les images de ~28 hubs statiques
       // au timestamp du build). Les pages galerie DB passent leur vraie date via
@@ -2562,6 +2608,44 @@ export function buildImageGraphJsonLd({
       ...(img.datePublished ? { datePublished: img.datePublished } : {}),
       inLanguage: locale,
     })),
+  } as const;
+}
+
+/** Les six propriétés de droits d'une image d'Axion-IA (jamais d'une photo tierce). */
+function droitsImagePropre(
+  img: ImageGraphImageInput,
+  license: string,
+  organizationName: string,
+  locale: Locale,
+) {
+  const annee = img.datePublished?.slice(0, 4);
+  return {
+    license,
+    // `/cgu` n'a jamais existé : les 141 ImageObject des pages marketing
+    // pointaient un 404 (audit GEO/AEO 2026-08-14, GEO-016). La page réelle
+    // est `/conditions-generales` (EN : `/terms`), résolue via `routing.pathnames`.
+    acquireLicensePage: `${SITE_URL}/${locale}${resolveLocalizedPath("/conditions-generales", locale)}`,
+    creator: {
+      "@type": "Organization",
+      // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+      // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+      // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+      "@id": `${SITE_URL}/#organization`,
+      name: organizationName,
+    },
+    copyrightHolder: {
+      "@type": "Organization",
+      // VIS-17 (audit visibilité 2026-06-05) — aligne sur l'@id canonique de
+      // l'Organization globale (`/#organization`) pour fusionner l'entité dans
+      // le graphe (avant : `#org` ≠ `/#organization` → entité non reliée).
+      "@id": `${SITE_URL}/#organization`,
+      name: organizationName,
+    },
+    copyrightNotice: `© ${annee ? `${annee} ` : ""}${organizationName} — CC BY 4.0`,
+    // creditText : exigé par Google dès qu'on déclare `license` +
+    // `acquireLicensePage` (rapport « Métadonnées d'image » GSC). Sans lui,
+    // warning « Champ creditText manquant ». Texte d'attribution lisible.
+    creditText: organizationName,
   } as const;
 }
 
@@ -2603,6 +2687,7 @@ export function buildPageImageGraphJsonLd({ locale, path }: { locale: Locale; pa
       height: im.height,
       encodingFormat: im.encodingFormat ?? encodingFormatFromSrc(im.src),
       ...(im.representativeOfPage ? { representativeOfPage: true } : {}),
+      ...(im.origin ? { origin: im.origin } : {}),
     })),
   });
 }
