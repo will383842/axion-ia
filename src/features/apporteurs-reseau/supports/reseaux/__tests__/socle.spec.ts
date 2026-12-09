@@ -99,6 +99,7 @@ describe("zones", () => {
         const nom = f!.nomFichier;
         expect(nom).toBe(`axion-ia-com-photo-profil-logo-${p.nom.toLowerCase()}.${format}`);
         for (const lieu of [p.lieuCourt, p.slug.slice(p.nom.length + 1)]) {
+          if (!lieu) continue;
           expect(nom.toLowerCase()).not.toContain(lieu.toLowerCase());
         }
       }
