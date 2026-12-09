@@ -15,6 +15,7 @@ import {
 } from "../rendu/briques";
 import type { ContexteGabarit, Gabarit, RegistreGabarits } from "../rendu/contexte";
 
+/** Le lien ne descend jamais sous 46 (≈ 10,9 px sur téléphone, 390/1640) : base 48 ≈ 11,4 px, plan § 4. */
 interface Tailles {
   prenom: number;
   mention: number;
@@ -29,7 +30,7 @@ function bloc(ctx: ContexteGabarit, t: Tailles, avecLieu: boolean) {
     ctx.p.urlCourte,
     largeur - 2 * Math.round(t.lien * 0.6) - 8,
     t.lien,
-    28,
+    46,
     "manrope-700",
   );
   const accroche = ajusterTaille(
@@ -63,7 +64,7 @@ const facebookOrdinateur: Gabarit = (ctx) =>
     ctx,
     "fort",
     Halo(ctx, 1180, -140, 760),
-    bloc(ctx, { prenom: 112, mention: 52, accroche: 56, lieu: 40, lien: 40 }, true),
+    bloc(ctx, { prenom: 112, mention: 52, accroche: 56, lieu: 40, lien: 48 }, true),
   );
 
 const facebookTelephone: Gabarit = (ctx) =>
@@ -71,7 +72,7 @@ const facebookTelephone: Gabarit = (ctx) =>
     ctx,
     "fort",
     Halo(ctx, 620, -260, 900),
-    bloc(ctx, { prenom: 112, mention: 52, accroche: 52, lieu: 36, lien: 40 }, false),
+    bloc(ctx, { prenom: 112, mention: 52, accroche: 52, lieu: 36, lien: 48 }, false),
   );
 
 export const GABARITS_FACEBOOK: RegistreGabarits = {

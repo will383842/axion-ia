@@ -253,7 +253,7 @@ describe("rendu", () => {
 
   it("inconnu, gabarit non écrit ou photo absente : null", async () => {
     expect(await rendreVisuel(CAMILLE, "facebook", "inconnu")).toBeNull();
-    expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).toBeNull(); // gabarit à écrire (DEV 1)
+    expect(await rendreVisuel(CAMILLE, "facebook", "banniere-telephone")).not.toBeNull(); // gabarit écrit
     expect(
       await rendreVisuel({ ...CAMILLE, jetonPhoto: null }, "facebook", "photo-profil-logo"),
     ).toBeNull();
