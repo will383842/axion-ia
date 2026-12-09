@@ -258,7 +258,11 @@ async function main(): Promise<void> {
         },
         select: { id: true },
       });
-      sortie = { id: f.id, lien: lienDemandeContrat(f.id, new Date()) };
+      // `lienDemandeContrat` rend une URL ABSOLUE sur `SITE_URL` (https://axion-ia.com en CI) : un
+      // `page.goto` dessus partirait vers la production. On ne garde que le chemin, résolu par la
+      // `baseURL` du serveur de test (comme les autres liens de ce fichier).
+      const complet = lienDemandeContrat(f.id, new Date());
+      sortie = { id: f.id, lien: complet === null ? null : new URL(complet).pathname };
       break;
     }
     case "demande-contrat-enregistree": {

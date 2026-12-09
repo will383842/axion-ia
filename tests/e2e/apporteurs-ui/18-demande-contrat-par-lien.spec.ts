@@ -27,7 +27,12 @@ test("le clic sur le bouton enregistre la demande et affiche « Merci, c'est not
   );
 
   const bouton = page.getByRole("button", { name: /recevoir mon contrat/i });
-  await expect(bouton).toBeVisible({ timeout: 120_000 });
+  // En cas d'échec, on voit ce que la page affiche (lien non valable, 404, autre hôte…).
+  await bouton.waitFor({ state: "visible", timeout: 120_000 }).catch(async (e) => {
+    throw new Error(
+      `bouton absent sur ${page.url()} — page : ${(await page.locator("body").innerText()).slice(0, 400)}\n${String(e)}`,
+    );
+  });
   // Hydratation faite avant le clic : on rejoue le clic tant que la page n'a pas répondu.
   await expect(async () => {
     await page.waitForLoadState("load");
