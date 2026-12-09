@@ -34,7 +34,7 @@ import { TEXTES } from "./textes";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Votre dossier d'apporteur — Axion-IA",
+  title: "Votre dossier d'apporteur — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

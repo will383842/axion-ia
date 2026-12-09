@@ -111,7 +111,14 @@ export const TEXTES_MA_PAGE_V2 = {
   voirApercu: "Voir l'aperçu de ma page",
   envoyer: "C'est bon pour moi, envoyer à Axion-IA.com",
   corriger: "Corriger un texte",
-  redemander: "Redemander une amélioration",
+  redemander: "Redemander une mise en forme",
+  /** Retour de « Redemander une mise en forme » (`?amelioration=`) : jamais le mot « erreur », jamais de compteur. */
+  retourRedemande: {
+    lancee: "C'est demandé. Cette page se met à jour toute seule.",
+    attente: "Une demande vient d'être faite. Réessayez dans quelques minutes.",
+    eteinte: "La mise en forme automatique n'est pas disponible pour le moment.",
+    indisponible: "La mise en forme automatique n'est pas disponible pour le moment.",
+  } as Record<string, string>,
   modifier: "Modifier mes réponses",
   enRelecture:
     "Merci. Votre page est chez Axion-IA.com. Nous vous écrivons dès qu'elle est en ligne.",

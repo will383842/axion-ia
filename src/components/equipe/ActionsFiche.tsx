@@ -1,5 +1,7 @@
 import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/navigation";
 import { Cta } from "@/components/marketing/Cta";
+import { prefetchPourHref } from "@/lib/prefetch-appel";
 import type { ContenuFiche, FichePublique } from "@/lib/equipe";
 import { depuisEquipe } from "@/lib/equipe/reponse-courte";
 
@@ -14,6 +16,7 @@ export function ActionsFiche({
   fond = "clair",
   contact,
   classeBouton,
+  v4 = false,
 }: {
   fiche: FichePublique;
   contenu: ContenuFiche;
@@ -24,6 +27,8 @@ export function ActionsFiche({
   contact?: { href: string; libelle: string };
   /** Classes ajoutées à chaque bouton (la barre collante exige 48 px de haut au moins). */
   classeBouton?: string;
+  /** Boutons pilules de la maquette v4 (`.btn .b1` / `.btn .b2`, fiches v2 seulement). */
+  v4?: boolean;
 }) {
   const primaire = fond === "terracotta" ? "secondary" : "terracotta";
   const anneau =
@@ -35,8 +40,38 @@ export function ActionsFiche({
   const classes = classeBouton ? `${anneau} ${classeBouton}` : anneau;
   const { actions, bouton, boutonSecondaire } = contenu.appelFinal;
   const suivi = (suffixe: string) => `equipe-${fiche.slug}-${emplacement}-${suffixe}`;
-  if (fiche.categorie === "apporteur" && contenu.v2) {
+  if (contenu.v2) {
     const depuis = depuisEquipe(fiche.slug);
+    if (v4) {
+      const hrefContact = contact?.href ?? `/contact?depuis=${depuis}`;
+      const hrefAppel = `/appel?depuis=${depuis}`;
+      return (
+        <>
+          <Link
+            href={hrefContact as never}
+            prefetch={prefetchPourHref(hrefContact)}
+            className="btn b1"
+            data-cta={suivi("contact")}
+          >
+            {contact?.libelle ?? "Écrire à Axion-IA.com"}
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+              <use href="#i-fl" />
+            </svg>
+          </Link>
+          <Link
+            href={hrefAppel as never}
+            prefetch={prefetchPourHref(hrefAppel)}
+            className="btn b2"
+            data-cta={suivi("appel")}
+          >
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+              <use href="#i-cam" />
+            </svg>
+            Réserver un appel avec Axion-IA.com
+          </Link>
+        </>
+      );
+    }
     return (
       <>
         <Cta

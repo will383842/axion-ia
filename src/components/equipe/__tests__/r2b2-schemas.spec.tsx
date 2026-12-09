@@ -232,16 +232,11 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     citations: { titre: "Constats ?", items: ["Un.", "Deux.", "Trois."] },
   };
 
-  it("AvantApres : table sémantique avec rôles ARIA", () => {
+  it("AvantApres : une liste de couples « avant » puis « après » (maquette v4)", () => {
     const { container } = render(<AvantApres donnees={fiche.avantApres} />);
-    expect(container.querySelector("table caption")).not.toBeNull();
-    const th = container.querySelectorAll('thead th[scope="col"]');
-    expect(th).toHaveLength(2);
-    expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
-    expect(container.querySelector('table[role="table"]')).not.toBeNull();
-    expect(container.querySelectorAll('[role="row"]').length).toBe(3);
-    expect(container.querySelectorAll('[role="columnheader"]')).toHaveLength(2);
-    expect(container.querySelectorAll('[role="cell"]')).toHaveLength(4);
+    expect(container.querySelectorAll("ul.av > li")).toHaveLength(2);
+    expect(container.querySelectorAll(".av-a")).toHaveLength(2);
+    expect(container.querySelectorAll(".av-b")).toHaveLength(2);
     expect(container.textContent).toContain("Avant deux");
     expect(container.textContent).toContain("Phrase de synthèse.");
     expect(container.querySelectorAll("h2")).toHaveLength(1);
@@ -251,7 +246,8 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     const { container } = render(<Rassurance donnees={fiche.rassurance} />);
     expect(container.querySelectorAll("ul > li")).toHaveLength(5);
     expect(container.querySelectorAll("h3")).toHaveLength(5);
-    expect(container.querySelector("section")?.getAttribute("data-fond")).toBe("fonce");
+    expect(container.querySelector("section")?.getAttribute("data-fond")).toBe("clair");
+    expect(container.querySelector("section")?.className).toContain("sol");
   });
 
   it("PorteEntree : garantie importée, bouton terracotta, moments et chiffres", () => {
@@ -266,7 +262,7 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     expect(container.textContent).toContain("Matin");
     expect(container.textContent).toContain("de formation pratique");
     const cta = container.querySelector("[data-cta]");
-    expect(cta?.className).toContain("focus-visible:ring-terracotta");
+    expect(cta?.className).toContain("btn b1");
     expect(container.querySelectorAll("ol > li")).toHaveLength(3);
   });
 
@@ -299,7 +295,7 @@ describe("AvantApres, Rassurance, PorteEntree, MetiersCollaborateur, CitationsTe
     expect(container.querySelectorAll("blockquote")).toHaveLength(3);
     expect(container.querySelectorAll("cite")).toHaveLength(3);
     expect(container.querySelector("cite")?.textContent).toBe("Marie");
-    expect(container.querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector(".gm")?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("aucune classe bleue ni mocha-rich ; animations sous motion-safe", () => {
@@ -355,16 +351,15 @@ describe("Journée IA de Williams — contenu réel", () => {
     );
   });
 
-  it("l'étiquette de moment est lisible sur fond clair, sans classe mocha", () => {
+  it("l'étiquette de moment est une pastille de la carte (maquette v4), sans classe mocha", () => {
     const { container } = rendreJournee();
-    const etiquettes = Array.from(container.querySelectorAll("ol > li > p")).filter((p) =>
+    const etiquettes = Array.from(container.querySelectorAll("ol > li > .qui")).filter((p) =>
       WILLIAMS_JOURNEE_IA.moments.some((moment) => moment === p.textContent?.trim()),
     );
     expect(etiquettes).toHaveLength(WILLIAMS_JOURNEE_IA.moments.length);
     for (const etiquette of etiquettes) {
       const classes = (etiquette.getAttribute("class") ?? "").split(/\s+/);
       expect(classes.some((c) => c.includes("mocha"))).toBe(false);
-      expect(classes).toContain("text-fg-soft");
     }
   });
 

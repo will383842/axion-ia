@@ -22,6 +22,10 @@ export interface SupportCatalogue {
   audience: "client" | "apporteur";
   /** Sorties servies : « bureau » seul pour un document qui ne va pas chez l'imprimeur (S11, S17). */
   sorties: readonly ("bureau" | "imprimeur")[];
+  /** « Quand l'utiliser », une phrase, pour la carte du hub « Mes supports ». Absent : la carte n'a pas cette ligne. */
+  quand?: string;
+  /** « Pour qui », pour la carte du hub. Absent : on retombe sur `publics`. */
+  pourQui?: string;
   /** Texte validé par Will : tant que c'est `false`, la route répond 404. */
   valideeParWill: boolean;
 }
@@ -37,6 +41,8 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
+    quand: "L'entreprise veut commencer concrètement, en une journée.",
+    pourQui: "Dirigeants de TPE et PME",
     valideeParWill: true,
   },
   {
@@ -49,6 +55,8 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
     format: "A4",
     audience: "client",
     sorties: ["bureau", "imprimeur"],
+    quand: "Premier contact, quand le besoin est encore flou.",
+    pourQui: "Toute entreprise",
     valideeParWill: true,
   },
   {
@@ -167,4 +175,39 @@ export const CATALOGUE_FICHES: readonly SupportCatalogue[] = [
 export function ficheServie(cle: string): SupportCatalogue | null {
   const f = CATALOGUE_FICHES.find((x) => x.cle === cle);
   return f && f.valideeParWill ? f : null;
+}
+
+/** Les fiches que l'apporteur peut ouvrir : celles que Will a validées, dans l'ordre du catalogue. */
+export function fichesAffichables(): readonly SupportCatalogue[] {
+  return CATALOGUE_FICHES.filter((f) => f.valideeParWill);
+}
+
+/** « À remettre à un client » ou « Pour moi » : la famille d'une fiche du catalogue. */
+export function familleDe(f: SupportCatalogue): "remettre" | "pour-moi" {
+  return f.categorie === "Pour moi" ? "pour-moi" : "remettre";
+}
+
+/** Le texte « A4 · 1 page » de la carte. */
+export function formatLibelle(f: SupportCatalogue): string {
+  return `${f.format} · 1 page`;
+}
+
+/** Recherche simple, sans accent ni casse, sur le titre et les mots-clés. Vide : tout. */
+export function fichesCorrespondantes(
+  fiches: readonly SupportCatalogue[],
+  q: string,
+): readonly SupportCatalogue[] {
+  const norme = (x: string) =>
+    x
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  const mots = norme(q)
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  if (mots.length === 0) return fiches;
+  return fiches.filter((f) => {
+    const meule = norme([f.titre, ...f.motsCles, f.quand ?? "", f.pourQui ?? ""].join(" "));
+    return mots.some((m) => meule.includes(m));
+  });
 }
