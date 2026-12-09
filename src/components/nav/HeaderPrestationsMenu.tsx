@@ -1,72 +1,98 @@
 "use client";
-// use-client: bouton de divulgation (état ouvert/fermé, Échap, clic extérieur, intention de survol) ; le panneau est rendu côté serveur et passé en `children`.
+// use-client: état ouvert/fermé, focus et page courante dans le navigateur.
 /**
- * Méga-menu « Nos prestations » — refonte en-tête/pied du 2026-11-11.
+ * Menu déroulant de la barre (« Prestations », « Ressources ») — refonte v5 du 09/12/2026.
  *
- * Modèle « disclosure » (WAI-ARIA APG) et NON `role="menu"` : un `<button>` qui
- * porte `aria-expanded` + `aria-controls`, et un panneau de liens ordinaires.
- * L'ordre de tabulation reste celui du document : bouton → liens du panneau →
- * onglet suivant.
+ * Modèle « disclosure » (WAI-ARIA APG) et NON `role="menu"` : un `<button>` qui porte `aria-expanded` +
+ * `aria-controls`, et un panneau de liens ordinaires. L'ordre de tabulation reste celui du document :
+ * bouton → liens du panneau → onglet suivant.
  *
- * Comportement (C3 § 1.5) :
- *   - ouverture au clic (et au clavier, c'est un bouton) ; au survol de la souris
- *     avec 150 ms d'intention, pour ne pas ouvrir au simple passage du curseur ;
- *   - fermeture par Échap (le focus revient sur le bouton), par clic extérieur, à la
- *     sortie du focus, et au clic sur un lien du panneau ;
- *   - panneau fermé = attribut `hidden` : hors de l'ordre de tabulation, et il ne
- *     compte pas dans la largeur du document (le panneau `absolute` toujours monté
- *     de l'ancien méga-menu avait déjà fait déborder le site, audit 2026-07-26).
+ * Comportement (maquette validée) :
+ *   - ouverture au clic (et au clavier, c'est un bouton) ; au survol de la souris avec 150 ms d'intention ;
+ *   - fermeture par Échap (le focus revient sur le bouton), clic extérieur, sortie du focus, clic sur un
+ *     lien du panneau, et 0,5 s après la sortie de la souris du bouton ET du panneau ;
+ *   - d'un panneau à l'autre : un seul ouvert à la fois, sans délai ni animation (`nv-swap`) ;
+ *   - panneau fermé = attribut `hidden` : hors de l'ordre de tabulation et de la largeur du document ;
+ *   - le bouton porte `aria-current` quand la page courante est dans le groupe.
  *
- * Le contenu (liens, descriptions, prix de la Journée IA lu dans `pricing.ts`) est
- * rendu par le composant serveur `Header` : rien de tout cela n'entre dans le
- * bundle client.
+ * Le contenu (liens, descriptions, prix de la Journée IA lu dans `pricing.ts`) est rendu par le composant
+ * serveur `Header` : rien de tout cela n'entre dans le bundle client.
  */
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ChevronDown } from "lucide-react";
 
-import { cn } from "@/lib/utils";
+import { usePathname } from "@/i18n/navigation";
+import { Ico } from "./NavSprite";
+import { estPageCourante } from "./NavLink";
 
 const INTENTION_SURVOL_MS = 150;
-// Fermeture plus lente que l'ouverture : laisse le temps de traverser le vide
-// entre le bouton et le panneau (doublé d'un pont invisible, `before:` du panneau).
-const DELAI_FERMETURE_MS = 350;
+const DELAI_FERMETURE_MS = 500;
+const EVENEMENT_OUVERTURE = "nv-deroulant-ouvre";
 
 interface HeaderPrestationsMenuProps {
   label: string;
   panelLabel: string;
+  /** Panneau plus étroit (« Ressources »). */
+  etroit?: boolean;
+  /** Pages du groupe : le bouton est « courant » quand l'une d'elles l'est. */
+  hrefs?: readonly string[];
   children: ReactNode;
 }
 
-export function HeaderPrestationsMenu({ label, panelLabel, children }: HeaderPrestationsMenuProps) {
+export function HeaderPrestationsMenu({
+  label,
+  panelLabel,
+  etroit = false,
+  hrefs = [],
+  children,
+}: HeaderPrestationsMenuProps) {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const courant = hrefs.some((h) => estPageCourante(pathname, h));
   const panneauId = useId();
   const zone = useRef<HTMLDivElement>(null);
   const bouton = useRef<HTMLButtonElement>(null);
   const panneau = useRef<HTMLDivElement>(null);
   const minuteur = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  // Ouvert par le survol ? Alors le clic qui suit (souris déjà sur le bouton) le
-  // GARDE ouvert au lieu de le refermer — sans quoi survoler puis cliquer fermerait
-  // le menu que l'on vient de voir s'ouvrir.
   const ouvertParSurvol = useRef(false);
 
-  // Stables (refs et `setOpen` seulement) : utilisables dans les effets.
   const annuler = useCallback(() => {
     if (minuteur.current) clearTimeout(minuteur.current);
     minuteur.current = undefined;
   }, []);
+
+  const changer = useCallback((ouvrir: boolean) => {
+    if (ouvrir) {
+      // Dit aux autres déroulants de se fermer ; `nv-swap` coupe l'animation quand on passe de l'un à l'autre.
+      const entete = zone.current?.closest("header");
+      const autreOuvert =
+        !!entete?.querySelector(".nv-dd.nv-on") && !zone.current?.classList.contains("nv-on");
+      entete?.classList.toggle("nv-swap", autreOuvert);
+      document.dispatchEvent(new CustomEvent(EVENEMENT_OUVERTURE, { detail: zone.current }));
+    }
+    setOpen(ouvrir);
+  }, []);
+
   const planifier = useCallback(
     (ouvrir: boolean) => {
       annuler();
       minuteur.current = setTimeout(
         () => {
           ouvertParSurvol.current = ouvrir;
-          setOpen(ouvrir);
+          changer(ouvrir);
         },
         ouvrir ? INTENTION_SURVOL_MS : DELAI_FERMETURE_MS,
       );
     },
-    [annuler],
+    [annuler, changer],
   );
+
+  useEffect(() => {
+    const surAutreOuvert = (e: Event) => {
+      if ((e as CustomEvent).detail !== zone.current) setOpen(false);
+    };
+    document.addEventListener(EVENEMENT_OUVERTURE, surAutreOuvert);
+    return () => document.removeEventListener(EVENEMENT_OUVERTURE, surAutreOuvert);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -78,8 +104,6 @@ export function HeaderPrestationsMenu({ label, panelLabel, children }: HeaderPre
     const surClicExterieur = (e: PointerEvent) => {
       if (zone.current && !zone.current.contains(e.target as Node)) setOpen(false);
     };
-    // Délégation : les liens sont rendus côté serveur, on ne peut pas leur brancher
-    // un `onClick` un par un.
     const surClicLien = (e: MouseEvent) => {
       if ((e.target as HTMLElement).closest("a")) setOpen(false);
     };
@@ -94,9 +118,6 @@ export function HeaderPrestationsMenu({ label, panelLabel, children }: HeaderPre
     };
   }, [open]);
 
-  // Survol (souris seulement, avec intention) et sortie du focus, branchés sur la
-  // zone par `addEventListener` : la zone n'est pas un élément interactif, ce sont
-  // le bouton et les liens qui le sont.
   useEffect(() => {
     const z = zone.current;
     if (!z) return;
@@ -124,12 +145,13 @@ export function HeaderPrestationsMenu({ label, panelLabel, children }: HeaderPre
   }, [annuler, planifier]);
 
   return (
-    <div ref={zone}>
+    <div ref={zone} className={open ? "nv-dd nv-on" : "nv-dd"}>
       <button
         ref={bouton}
         type="button"
         aria-expanded={open}
         aria-controls={panneauId}
+        aria-current={courant ? "true" : undefined}
         onClick={() => {
           annuler();
           if (open && ouvertParSurvol.current) {
@@ -137,36 +159,21 @@ export function HeaderPrestationsMenu({ label, panelLabel, children }: HeaderPre
             return;
           }
           ouvertParSurvol.current = false;
-          setOpen(!open);
+          changer(!open);
         }}
-        className={cn(
-          "text-mocha-fg focus-visible:ring-mocha-fg focus-visible:ring-offset-terracotta relative inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-base font-semibold tracking-tight whitespace-nowrap focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-          "after:bg-mocha-fg after:absolute after:inset-x-3 after:bottom-1.5 after:h-0.5 after:origin-left after:transition-transform motion-reduce:after:transition-none",
-          open ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100",
-        )}
+        className="nv-ni nv-rel"
       >
-        {label}
-        <ChevronDown
-          aria-hidden="true"
-          className={cn(
-            "h-4 w-4 transition-transform motion-reduce:transition-none",
-            open && "rotate-180",
-          )}
-        />
+        {label} <Ico n="chev" zone="nv" className="nv-chev" />
       </button>
-      {/* Le BOUTON est sur la barre terracotta (texte `mocha-fg`) ; le PANNEAU reste
-          sur fond clair (`paper`, textes sombres), comme l'ancien méga-menu.
-          Positionné par rapport à la RANGÉE du header (le conteneur `relative` le
-          plus proche) : centré sous la barre, comme dans la maquette. */}
       <div
         ref={panneau}
         id={panneauId}
         role="region"
         aria-label={panelLabel}
         hidden={!open}
-        className="bg-paper border-border shadow-card absolute top-full left-1/2 z-50 w-[min(40rem,calc(100vw-2rem))] -translate-x-1/2 rounded-2xl border text-left before:absolute before:inset-x-0 before:-top-5 before:h-5"
+        className={etroit ? "nv-panel nv-small" : "nv-panel"}
       >
-        <div className="overflow-hidden rounded-[inherit]">{children}</div>
+        {children}
       </div>
     </div>
   );

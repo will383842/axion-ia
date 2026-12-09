@@ -1,45 +1,47 @@
 "use client";
-// use-client: Sheet (Radix Dialog) needs portals + focus trap + animation
-// states. Chargé À LA DEMANDE par `MobileNav` (dynamic, ssr:false) : ni Radix
-// Dialog ni le Sheet n'entrent dans le First Load JS des pages publiques.
+// use-client: état ouvert/fermé, focus et page courante dans le navigateur.
 
-import { useEffect, useRef } from "react";
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { useEffect, useRef, type ReactNode } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { Ico } from "./NavSprite";
 
 interface MobileNavTiroirProps {
-  children: React.ReactNode;
+  children: ReactNode;
+  pied: ReactNode;
+  logo: ReactNode;
   nomMarque: string;
+  fermer: string;
+  fermerAria: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Bouton ☰ : reçoit le focus à la fermeture (il n'est plus le déclencheur Radix). */
+  /** Bouton « Menu » : reçoit le focus à la fermeture (il n'est plus le déclencheur Radix). */
   declencheur: React.RefObject<HTMLButtonElement | null>;
 }
 
 /**
- * Tiroir mobile (contenu chargé au premier clic) = Radix Sheet (côté droit). Radix fournit : piège à focus, Échap,
- * fermeture au clic sur le fond, `aria-modal`, retour du focus au bouton ☰ à la
- * fermeture, et `aria-expanded` sur le déclencheur.
+ * Menu téléphone / tablette (chargé au premier clic) = Radix Dialog. Radix fournit : piège à focus (Tab et
+ * Maj+Tab bouclent dans le menu), Échap, fermeture au clic sur le fond, `aria-modal`.
  *
- * Refonte en-tête/pied du 2026-11-11 : on y ajoute `inert` sur le FOND (tous les
- * enfants de `<body>` sauf le portail du tiroir). Radix pose déjà `aria-hidden`
- * sur ces nœuds ; `inert` les retire aussi de la recherche dans la page et de toute
- * interaction, y compris pour les technologies d'assistance qui ignorent
- * `aria-hidden`. Il est retiré AVANT que Radix rende le focus au bouton ☰ : un
- * bouton encore `inert` ne pourrait pas le recevoir.
+ * Mise en page de la maquette validée (09/12/2026) : plein écran sous 768 px, volet de 420 px à droite
+ * au-delà ; barre orange avec le logo et « Fermer » exactement à la place de « Menu » ; corps défilant ;
+ * pied fixe (« Réserver un appel » au pouce, zone de sécurité iPhone).
+ *
+ * On y ajoute `inert` sur le FOND (tous les enfants de `<body>` sauf le portail du menu). Radix pose déjà
+ * `aria-hidden` ; `inert` retire aussi le fond de la recherche dans la page et de toute interaction. Il est
+ * retiré AVANT que le focus soit rendu au bouton « Menu » : un bouton encore `inert` ne pourrait pas le recevoir.
  */
 export default function MobileNavTiroir({
   children,
+  pied,
+  logo,
   nomMarque,
+  fermer,
+  fermerAria,
   open,
   onOpenChange,
   declencheur,
 }: MobileNavTiroirProps) {
   const contenu = useRef<HTMLDivElement>(null);
-  // Le portail Radix se monte un rendu APRÈS le passage de `open` à vrai : un
-  // `useEffect([open])` ne trouverait pas encore le tiroir (mesuré au navigateur,
-  // 2026-11-11 : zéro nœud rendu inerte). On s'accroche donc aux rappels de Radix :
-  // `onOpenAutoFocus` (le tiroir est monté) et `onCloseAutoFocus` (appelé AVANT que
-  // Radix rende le focus au bouton ☰, qui ne doit plus être inerte à ce moment-là).
   const fondInerte = useRef<HTMLElement[]>([]);
   const libererFond = () => {
     for (const el of fondInerte.current) el.removeAttribute("inert");
@@ -55,57 +57,50 @@ export default function MobileNavTiroir({
     );
     for (const el of fondInerte.current) el.setAttribute("inert", "");
   };
-  // Filets : fermeture sans rappel (navigation) et démontage du composant.
   useEffect(() => {
     if (!open) libererFond();
   }, [open]);
   useEffect(() => libererFond, []);
 
-  // Fermeture automatique du drawer dès qu'on sélectionne un lien : les enfants
-  // (liens) sont rendus côté serveur → impossible d'y brancher un onClick
-  // individuel. On capte le clic par délégation (bubbling) sur le contenu du
-  // Sheet : tout clic issu d'un `<a>` (souris ou clavier via Enter) referme le
-  // drawer. Corrige « le menu reste ouvert après un clic » (Will 2026-07-10).
-  const closeOnLinkClick = (e: React.MouseEvent<HTMLElement>) => {
+  const fermerAuClicSurLien = (e: React.MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest("a")) onOpenChange(false);
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        ref={contenu}
-        side="right"
-        onClick={closeOnLinkClick}
-        onOpenAutoFocus={rendreFondInerte}
-        onCloseAutoFocus={(e) => {
-          libererFond();
-          // Plus de SheetTrigger : on rend le focus au bouton ☰ nous-mêmes.
-          e.preventDefault();
-          declencheur.current?.focus();
-        }}
-        className="bg-bg flex w-full max-w-sm flex-col gap-0 overflow-hidden border-l-0 p-0 sm:max-w-sm"
-      >
-        <SheetTitle className="sr-only">Menu</SheetTitle>
-        <SheetDescription className="sr-only">{`${nomMarque} navigation`}</SheetDescription>
-        {/* Bandeau de marque — `pr-14` réserve la place du bouton fermeture (X)
-            positionné en absolu par SheetContent en haut à droite. */}
-        <div className="flex min-h-16 items-center px-4 pr-14">
-          <span
-            className="text-fg text-xl leading-none font-medium tracking-tight"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            Axion
-            <span aria-hidden="true" className="text-fg/70 mx-0.5">
-              -
-            </span>
-            <span className="text-terracotta italic" style={{ fontFamily: "var(--font-serif)" }}>
-              IA
-            </span>
-          </span>
-        </div>
-        {/* Corps scrollable */}
-        <div className="flex-1 overflow-y-auto px-4 pb-8">{children}</div>
-      </SheetContent>
-    </Sheet>
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="nv-scrim" />
+        <Dialog.Content
+          ref={contenu}
+          className="nv-drawer"
+          onClick={fermerAuClicSurLien}
+          onOpenAutoFocus={(e) => {
+            rendreFondInerte();
+            // Le focus part sur « Fermer » (premier élément de la barre du menu), comme dans la maquette.
+            e.preventDefault();
+            contenu.current?.querySelector<HTMLElement>(".nv-d-close")?.focus();
+          }}
+          onCloseAutoFocus={(e) => {
+            libererFond();
+            e.preventDefault();
+            declencheur.current?.focus();
+          }}
+        >
+          <Dialog.Title className="nv-sr">Menu</Dialog.Title>
+          <Dialog.Description className="nv-sr">{`${nomMarque} navigation`}</Dialog.Description>
+          <div className="nv-d-top">
+            {logo}
+            <Dialog.Close className="nv-d-close" aria-label={fermerAria}>
+              <Ico n="x" zone="nv" />
+              <span className="nv-w" aria-hidden="true">
+                {fermer}
+              </span>
+            </Dialog.Close>
+          </div>
+          <div className="nv-d-body">{children}</div>
+          <div className="nv-d-foot">{pied}</div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

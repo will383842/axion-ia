@@ -1,17 +1,13 @@
 /**
- * L'en-tête RESTE TERRACOTTA (correctif du 2026-11-11, après la PR 1916).
+ * L'en-tête RESTE ORANGE (décision de Williams, 2026-11-11 : « que le header reste orange, et surtout pas blanc »),
+ * confirmée par la maquette v5 validée le 09/12/2026. Ce fichier verrouille, sur le HTML RENDU et sur la feuille
+ * `nav-v5.css` qui le met en page :
  *
- * La refonte (PR 1916) avait passé la barre en fond ivoire (`bg-bg`). Williams avait
- * demandé le contraire : « que le header reste orange, et surtout pas blanc ». Ce
- * fichier verrouille, sur le HTML RENDU :
- *
- *   1. la barre porte `bg-terracotta` (et jamais `bg-bg` / `bg-paper`), et sa
- *      sentinelle `data-tone="terracotta"` dit vrai ;
- *   2. les onglets posés sur la barre sont en `text-mocha-fg` (5,24:1), jamais en
- *      `text-fg` ni `text-mocha` (2,61:1 sur terracotta) ;
- *   3. « La Journée IA » reste un onglet DISTINCT, en pastille de contraste (moka),
- *      jamais orange sur orange ;
- *   4. le méga-menu et le tiroir mobile, eux, restent clairs.
+ *   1. la barre est `terracotta` (fond, filet `terracotta-deep`), et sa sentinelle `data-tone="terracotta"` dit vrai ;
+ *   2. les entrées posées sur la barre sont en ivoire (`mocha-fg` : 5,24:1), jamais en texte sombre ;
+ *   3. « Réserver un appel » est une pilule ivoire à texte `terracotta-deep` (jamais orange sur orange) ;
+ *   4. les panneaux et le menu téléphone, eux, sont CLAIRS ; le focus est visible, le mouvement réduit respecté ;
+ *   5. aucun hex dans la feuille : tout passe par les jetons de la charte.
  *
  * Les rapports de contraste sont mesurés par `scripts/check-contrast.ts`.
  */
@@ -19,8 +15,6 @@ import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-
-import fr from "@/messages/fr.json";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
 
@@ -31,17 +25,9 @@ function versUrl(href: Href): string {
   return `/fr${href.pathname === "/" ? "" : href.pathname}${q}`;
 }
 
-function traduire(cle: string): string {
-  const v = cle.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], fr);
-  return typeof v === "string" ? v : cle;
-}
-
 vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => "fr"),
-  getTranslations: vi.fn(async () => traduire),
-}));
-vi.mock("next-intl", () => ({
-  useTranslations: () => (k: string) => traduire(`common.${k}`),
+  getTranslations: vi.fn(async () => (k: string) => k),
 }));
 vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/",
@@ -61,128 +47,136 @@ vi.mock("@/i18n/navigation", () => ({
     </a>
   ),
 }));
-vi.mock("next/link", () => ({
+vi.mock("next/image", () => ({
   default: ({
-    href,
-    children,
-    prefetch: _prefetch,
-    ...rest
+    src,
+    alt,
+    width,
+    height,
   }: {
-    href: string;
-    children: ReactNode;
-    prefetch?: boolean;
-    [k: string]: unknown;
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
   }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} width={width} height={height} />
   ),
 }));
-// Le tiroir Radix : on rend son contenu à plat pour le vérifier aussi.
 vi.mock("../MobileNav", () => ({
-  MobileNav: ({ children }: { children: ReactNode }) => <div data-tiroir="">{children}</div>,
+  MobileNav: ({ children, pied }: { children: ReactNode; pied: ReactNode }) => (
+    <div data-tiroir="">
+      {children}
+      {pied}
+    </div>
+  ),
 }));
 
 import { Header } from "../Header";
 
 let doc: Document;
+/** La feuille, compactée (la mise en forme de Prettier ne doit pas faire rougir une garde de contenu). */
+const css = readFileSync("src/components/nav/nav-v5.css", "utf8")
+  .replace(/\/\*[\s\S]*?\*\//g, "")
+  .replace(/\s+/g, " ")
+  .replace(/\s*([{};,])\s*/g, "$1")
+  .replace(/:\s+/g, ":")
+  .replace(/;\}/g, "}");
 
 beforeAll(async () => {
   const html = renderToStaticMarkup(await Header());
   doc = new DOMParser().parseFromString(html, "text/html");
 });
 
-const classes = (el: Element | null | undefined): string[] =>
-  (el?.getAttribute("class") ?? "").split(/\s+/).filter(Boolean);
+/** Le bloc d'une règle de la feuille compactée : `.nv-hd` → son contenu (hors requêtes média). */
+function regle(selecteur: string): string {
+  const m = new RegExp(`(?:^|\\})${selecteur.replace(/[.]/g, "\\.")}\\{([^}]*)\\}`).exec(css);
+  return m?.[1] ?? "";
+}
 
-describe("la barre de l'en-tête est terracotta", () => {
-  it("🔴 fond `bg-terracotta`, bordure `terracotta-deep`, jamais ivoire ni blanc", () => {
-    const header = doc.querySelector("header");
-    const c = classes(header);
-    expect(c).toContain("bg-terracotta");
-    expect(c).toContain("border-terracotta-deep");
-    expect(c).toContain("text-mocha-fg");
-    for (const clair of ["bg-bg", "bg-paper", "bg-sand", "border-border"]) {
-      expect(c, `la barre ne doit pas porter ${clair}`).not.toContain(clair);
-    }
+describe("la barre de l'en-tête est orange", () => {
+  it("🔴 fond `terracotta`, filet `terracotta-deep`, jamais ivoire ni blanc", () => {
+    const barre = regle(".nv-hd");
+    expect(barre).toContain("background:var(--color-terracotta)");
+    expect(barre).toContain("border-bottom:1px solid var(--color-terracotta-deep)");
+    expect(barre).not.toMatch(/background:var\(--color-(?:bg|paper|sand)\)/);
+    expect(barre).toContain("position:sticky");
   });
 
-  it("la sentinelle `data-tone` dit la couleur réelle", () => {
+  it("la sentinelle `data-tone` dit la couleur réelle, et la barre porte la classe de la feuille", () => {
     const header = doc.querySelector("header");
     expect(header?.getAttribute("data-tone")).toBe("terracotta");
-    expect(classes(header)).toContain(`bg-${header?.getAttribute("data-tone")}`);
+    expect(header?.getAttribute("class")).toBe("nv-hd");
+    expect(header?.getAttribute("data-chrome")).toBe("entete-public");
   });
 
-  it("🔴 les onglets de la barre sont en ivoire (`text-mocha-fg`), jamais en texte sombre", () => {
-    const nav = doc.querySelector("header nav");
-    const onglets = [...nav!.children].map((el) =>
-      el.matches("a") ? el : el.querySelector("button"),
-    );
-    expect(onglets).toHaveLength(4);
-    for (const o of onglets) {
-      const c = classes(o);
-      expect(c, o?.textContent ?? "").toContain("text-mocha-fg");
-      expect(c).not.toContain("text-fg");
-      expect(c).not.toContain("text-mocha");
-      // Anneau de focus décalé sur le terracotta, pas sur l'ivoire d'avant.
-      expect(c).toContain("focus-visible:ring-offset-terracotta");
-    }
+  it("🔴 les entrées de la barre sont en ivoire (`mocha-fg`), le survol en `terracotta-deep`", () => {
+    expect(regle(".nv-hd")).toContain("--hd-fg:var(--color-mocha-fg)");
+    expect(regle(".nv-hd")).toContain("--hd-hover:var(--color-terracotta-deep)");
+    expect(regle(".nv-ni")).toContain("color:var(--hd-fg)");
+    // La page courante est dite par `aria-current` ET par un soulignement (jamais la couleur seule).
+    expect(css).toContain(".nv-ni[aria-current]::after");
+    expect(doc.querySelectorAll("header nav > a.nv-ni, header nav button.nv-ni")).toHaveLength(5);
   });
 
-  it("🔴 « La Journée IA » reste un onglet distinct, en pastille de contraste", () => {
-    const nav = doc.querySelector("header nav");
-    const journee = [...nav!.children]
-      .filter((el) => el.matches("a"))
-      .find((a) => a.textContent?.trim() === "La Journée IA");
-    expect(journee, "onglet « La Journée IA » introuvable dans la barre").toBeDefined();
-    expect(journee!.getAttribute("href")).toBe("/fr/journee-ia");
-    const c = classes(journee);
-    expect(c).toContain("bg-mocha");
-    expect(c).toContain("rounded-full");
-    // Jamais orange sur orange : aucun fond terracotta sur la pastille.
-    expect(c.filter((k) => /^bg-terracotta/.test(k))).toEqual([]);
-    // Son point de couleur se lit sur le moka.
-    expect(classes(journee!.querySelector("span[aria-hidden]"))).toContain(
-      "bg-terracotta-on-mocha",
-    );
-    // Les autres onglets n'ont PAS cette pastille : elle reste la seule mise en avant.
-    const autres = [...nav!.children].filter((el) => el.matches("a")).filter((a) => a !== journee);
-    for (const a of autres) expect(classes(a)).not.toContain("bg-mocha");
+  it("🔴 « Réserver un appel » : pilule ivoire à texte `terracotta-deep`, jamais orange sur orange", () => {
+    const cta = regle(".nv-cta");
+    expect(cta).toContain("background:var(--color-mocha-fg)");
+    expect(cta).toContain("color:var(--color-terracotta-deep)");
+    expect(cta).toContain("999px"); // pilule
+    const btn = doc.querySelector("[data-cta='header-primary']");
+    expect(btn?.getAttribute("class")).toContain("nv-cta");
+    expect(btn?.getAttribute("href")).toBe("/fr/appel");
   });
 
-  it("logo en badge ivoire ; loupe et « Nous écrire » en pastille ivoire texte terracotta ; « Réserver un appel » en bleu", () => {
-    const logo = doc.querySelector("header a[aria-label$='accueil']");
-    expect(classes(logo)).toEqual(expect.arrayContaining(["bg-paper", "text-fg"]));
-    for (const cta of ["header-search", "header-secondary"]) {
-      expect(classes(doc.querySelector(`[data-cta='${cta}']`))).toEqual(
-        expect.arrayContaining(["bg-paper", "text-terracotta"]),
-      );
-    }
-    for (const cta of ["header-primary", "header-primary-compact"]) {
-      expect(classes(doc.querySelector(`[data-cta='${cta}']`))).toEqual(
-        expect.arrayContaining([
-          "bg-primary",
-          "text-primary-fg",
-          "focus-visible:ring-mocha-fg",
-          "focus-visible:ring-offset-terracotta",
-        ]),
-      );
-    }
+  it("le focus est visible : anneau ivoire sur la barre, anneau sombre dans les panneaux", () => {
+    expect(css).toMatch(/\.nv-hd :focus-visible\{outline:var\(--focus-ring-on-dark\)/);
+    expect(css).toMatch(/\.nv-hd \.nv-panel :focus-visible\{outline:var\(--focus-ring\)/);
+    expect(css).toMatch(/\.nv-drawer :focus-visible\{outline:var\(--focus-ring\)/);
   });
 
-  it("le méga-menu et le tiroir mobile restent clairs", () => {
-    const bouton = doc.querySelector("header nav button[aria-expanded]");
-    const panneau = doc.getElementById(bouton!.getAttribute("aria-controls")!);
-    expect(classes(panneau)).toContain("bg-paper");
-    // Dans le tiroir, le CTA principal reste celui du fond clair.
-    expect(classes(doc.querySelector("[data-cta='header-mobile-primary']"))).toContain(
-      "focus-visible:ring-offset-bg",
+  it("le mouvement réduit coupe les transitions et les animations", () => {
+    expect(css).toContain("@media (prefers-reduced-motion:reduce)");
+    expect(css).toMatch(
+      /prefers-reduced-motion:no-preference\)\{\.nv-dd\.nv-on \.nv-panel\{animation/,
     );
   });
+});
 
-  it("le bouton ☰ (posé sur la barre) est en ivoire", () => {
-    const src = readFileSync("src/components/nav/MobileNav.tsx", "utf8");
-    expect(src).toContain("border-mocha-fg text-mocha-fg");
-    expect(src).not.toContain("border-fg-muted text-fg");
+describe("panneaux et menu téléphone : fond clair", () => {
+  it("le panneau est blanc (`paper`), bordé, à ombre chaude", () => {
+    const p = regle(".nv-panel");
+    expect(p).toContain("background:var(--color-paper)");
+    expect(p).toContain("var(--shadow-card)");
+  });
+
+  it("le menu téléphone est ivoire (`bg`), sa barre du haut reste orange", () => {
+    expect(regle(".nv-drawer")).toContain("background:var(--color-bg)");
+    expect(regle(".nv-d-top")).toContain("background:var(--color-terracotta)");
+  });
+
+  it("le bouton « Réserver un appel » du menu est fixe en bas du menu, dans le pied (zone de sécurité iPhone)", () => {
+    expect(regle(".nv-d-foot")).toContain("env(safe-area-inset-bottom)");
+    expect(regle(".nv-d-cta")).toContain("background:var(--color-terracotta)");
+    expect(regle(".nv-d-cta")).toContain("min-height:56px");
+  });
+});
+
+describe("feuille de la charte : aucun hex, aucun bleu", () => {
+  it("🔴 aucune couleur hexadécimale en dur (garde `check-anti-hex`) — hors le tracé du trait à la main (URL encodée)", () => {
+    expect(css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
+  });
+
+  it("aucun jeton bleu (`--color-primary`, `info`) dans la feuille", () => {
+    expect(css).not.toMatch(/--color-(?:primary|info)\b/);
+  });
+});
+
+describe("le bouton « Menu » (posé sur la barre) est en ivoire", () => {
+  it("bordure et texte `--hd-fg`, 44 px au moins", () => {
+    const b = regle(".nv-m-menu");
+    expect(b).toContain("border:1.5px solid var(--hd-fg)");
+    expect(b).toContain("color:var(--hd-fg)");
+    expect(b).toContain("min-height:44px");
   });
 });

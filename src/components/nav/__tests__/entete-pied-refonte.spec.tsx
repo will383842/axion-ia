@@ -1,18 +1,17 @@
 /**
- * Refonte en-tête/pied du 2026-11-11 — ce que la maquette validée par Williams
- * engage, vérifié sur le HTML RENDU (pas sur le code source) :
+ * Refonte v5 de l'en-tête et du pied (maquettes validées par Williams le 09/12/2026) — ce que le registre de
+ * navigation engage, vérifié sur le HTML RENDU (pas sur le code source) :
  *
- *   1. la barre porte 4 onglets, dans l'ordre Accueil · La Journée IA ·
- *      Nos prestations · Tarifs ;
- *   2. le seul montant de l'en-tête et du pied est celui de la Journée IA, lu dans
- *      `pricing.ts` (jamais écrit en dur) ;
- *   3. aucun mot que la charte proscrit (Company Brain) n'y apparaît ;
- *   4. chaque lien interne mène à une route qui existe sous `src/app`.
+ *   1. la barre porte 5 entrées, dans l'ordre La Journée IA · Prestations ▾ · Ressources ▾ · Tarifs · À propos ;
+ *   2. le seul montant de l'en-tête et du pied est celui de la Journée IA, lu dans `pricing.ts` ;
+ *   3. aucun mot que la charte proscrit n'y apparaît (Qualiopi, CodeTrendy, « apporteur d'affaires », …) ;
+ *   4. chaque lien interne mène à une route qui existe sous `src/app` ;
+ *   5. les interrupteurs (avis, cas concrets) éteints retirent leur lien ; UN seul « Cookies », en bouton ;
+ *   6. les espaces privés (formateur, collaborateur) : `nofollow`, aucun appel à un service tiers.
  *
- * On rend les composants serveur (`await Header()`) puis l'arbre avec
- * `renderToStaticMarkup`. Seuls les points d'entrée du routeur sont simulés : le
- * `Link` de next-intl rend un `<a>` portant le chemin INTERNE (préfixé `/fr`), le
- * tiroir Radix rend ses enfants à plat (son contenu est donc vérifié aussi).
+ * On rend les composants serveur (`await Header()`) puis l'arbre avec `renderToStaticMarkup`. Seuls les points
+ * d'entrée du routeur sont simulés : le `Link` de next-intl rend un `<a>` portant le chemin INTERNE (préfixé
+ * `/fr`), le menu téléphone rend ses enfants à plat (son contenu est donc vérifié aussi).
  */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
@@ -20,7 +19,6 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import fr from "@/messages/fr.json";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 type Href = string | { pathname: string; query?: Record<string, string> };
@@ -32,17 +30,12 @@ function versUrl(href: Href): string {
   return `/fr${href.pathname === "/" ? "" : href.pathname}${q}`;
 }
 
-function traduire(cle: string): string {
-  const v = cle.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], fr);
-  return typeof v === "string" ? v : cle;
-}
+/** Interrupteurs : lus à chaque accès (liaison vivante), pour tester éteint ET allumé. */
+const etat = vi.hoisted(() => ({ cas: false, avis: false }));
 
 vi.mock("next-intl/server", () => ({
   getLocale: vi.fn(async () => "fr"),
-  getTranslations: vi.fn(async () => traduire),
-}));
-vi.mock("next-intl", () => ({
-  useTranslations: () => (k: string) => traduire(`common.${k}`),
+  getTranslations: vi.fn(async () => (k: string) => k),
 }));
 vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/",
@@ -79,22 +72,52 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
-// Le tiroir Radix : on rend son contenu à plat pour le vérifier aussi.
-vi.mock("../MobileNav", () => ({
-  MobileNav: ({ children }: { children: ReactNode }) => <div data-tiroir="">{children}</div>,
+vi.mock("next/image", () => ({
+  default: ({
+    src,
+    alt,
+    width,
+    height,
+    className,
+  }: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    className?: string;
+  }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} width={width} height={height} className={className} />
+  ),
 }));
-// Le badge tire l'authentification (next-auth) à l'import : sans objet ici.
-vi.mock("@/components/qualiopi/QualiopiBadge", () => ({ QualiopiBadge: () => null }));
-vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => false) }));
+// Le menu téléphone : on rend son contenu (corps + pied) à plat pour le vérifier aussi.
+vi.mock("../MobileNav", () => ({
+  MobileNav: ({ children, pied }: { children: ReactNode; pied: ReactNode }) => (
+    <div data-tiroir="">
+      {children}
+      {pied}
+    </div>
+  ),
+}));
+// Le consentement tire des modules navigateur à l'import : sans objet ici.
+vi.mock("@/components/analytics/CookieConsent", () => ({ resetAnalyticsConsent: vi.fn() }));
+vi.mock("@/content/preuves-sociales", () => ({
+  get CAS_CONCRETS_AFFICHES() {
+    return etat.cas;
+  },
+}));
+vi.mock("@/server/reviews/presence", () => ({ avisPublies: vi.fn(async () => etat.avis) }));
 
 import { Header } from "../Header";
 import { Footer } from "../Footer";
+import { GROUPES_PIED, LEGAL, tousLesLiens } from "../nav-registre";
 
 let enTete = "";
 let pied = "";
 
 beforeAll(async () => {
-  delete process.env["QUALIOPI_CERTIFICATION_OBTENUE"];
+  etat.cas = false;
+  etat.avis = false;
   enTete = renderToStaticMarkup(await Header());
   pied = renderToStaticMarkup(await Footer());
 });
@@ -109,64 +132,130 @@ function textes(html: string): string {
   const attributs = [...doc.querySelectorAll("[aria-label],[alt],[title]")].flatMap((el) =>
     ["aria-label", "alt", "title"].map((a) => el.getAttribute(a) ?? ""),
   );
-  return [doc.body.textContent ?? "", ...attributs].join(" \n ").replace(/[  ]/g, " ");
+  return [doc.body.textContent ?? "", ...attributs].join(" \n ").replace(/[\u00a0\u202f]/g, " ");
 }
 
-describe("en-tête — les 4 onglets de la maquette", () => {
-  it("Accueil · La Journée IA · Nos prestations · Tarifs, dans cet ordre", () => {
+const hrefs = (el: ParentNode): string[] =>
+  [...el.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")!);
+
+describe("en-tête — les 5 entrées de la maquette v5", () => {
+  it("La Journée IA · Prestations · Ressources · Tarifs · À propos, dans cet ordre", () => {
     const nav = analyser(enTete).querySelector("header nav");
     expect(nav, "navigation principale introuvable").not.toBeNull();
-    const onglets = [...nav!.children].map((el) =>
+    const entrees = [...nav!.children].map((el) =>
       (el.matches("a") ? el : el.querySelector("button"))?.textContent?.trim(),
     );
-    expect(onglets).toEqual(["Accueil", "La Journée IA", "Nos prestations", "Tarifs"]);
+    expect(entrees).toEqual(["La Journée IA", "Prestations", "Ressources", "Tarifs", "À propos"]);
   });
 
-  it("« Nos prestations » est un bouton de divulgation, et son panneau liste les 5 services + AI Act", () => {
+  it("« Prestations » et « Ressources » sont des boutons de divulgation, fermés au départ", () => {
     const doc = analyser(enTete);
-    const bouton = doc.querySelector("header nav button[aria-expanded]");
-    expect(bouton?.getAttribute("aria-expanded")).toBe("false");
-    const panneau = doc.getElementById(bouton!.getAttribute("aria-controls")!);
-    expect(panneau?.hasAttribute("hidden")).toBe(true);
-    const liens = [...panneau!.querySelectorAll("li a")].map((a) => a.getAttribute("href"));
-    expect(liens).toEqual([
+    const boutons = [...doc.querySelectorAll("header nav button[aria-expanded]")];
+    expect(boutons).toHaveLength(2);
+    for (const b of boutons) {
+      expect(b.getAttribute("aria-expanded")).toBe("false");
+      const panneau = doc.getElementById(b.getAttribute("aria-controls")!);
+      expect(panneau?.hasAttribute("hidden")).toBe(true);
+    }
+  });
+
+  it("le panneau « Prestations » : la carte Journée IA puis les 5 services — et PAS l'AI Act", () => {
+    const doc = analyser(enTete);
+    const b = doc.querySelectorAll("header nav button[aria-expanded]")[0]!;
+    const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
+    expect(hrefs(panneau)).toEqual([
+      "/fr/journee-ia",
       "/fr/audit",
       "/fr/formations",
       "/fr/implementation",
       "/fr/un-a-un",
       "/fr/sites-web-augmentes",
-      "/fr/faq/ai-act-2026",
+    ]);
+    const noms = [...panneau.querySelectorAll(".nv-plist b")].map((x) => x.textContent);
+    expect(noms).toEqual([
+      "Audit IA",
+      "Formations IA",
+      "Mise en place de l’IA",
+      "Coaching IA",
+      "Sites web IA",
     ]);
   });
 
-  it("les boutons de rendez-vous disent tous d'où l'on vient", () => {
-    const appels = [...analyser(enTete).querySelectorAll("a[href^='/fr/appel']")].map((a) =>
-      a.getAttribute("href"),
+  it("le panneau « Ressources » : 7 entrées, l'AI Act ici et nulle part ailleurs, puis « Toutes les ressources »", () => {
+    const doc = analyser(enTete);
+    const b = doc.querySelectorAll("header nav button[aria-expanded]")[1]!;
+    const panneau = doc.getElementById(b.getAttribute("aria-controls")!)!;
+    expect(hrefs(panneau)).toEqual([
+      "/fr/guide-ia",
+      "/fr/roi",
+      "/fr/secteurs",
+      "/fr/faq",
+      "/fr/faq/ai-act-2026",
+      "/fr/blog",
+      "/fr/glossaire",
+      "/fr/ressources",
+    ]);
+    expect(textes(enTete)).toContain("AI Act : former vos équipes (article 4)");
+  });
+
+  it("la barre est orange (sentinelles) et le logo est la pilule officielle", () => {
+    const doc = analyser(enTete);
+    const header = doc.querySelector("header")!;
+    expect(header.getAttribute("data-chrome")).toBe("entete-public");
+    expect(header.getAttribute("data-tone")).toBe("terracotta");
+    const logo = doc.querySelector("header a[aria-label='Axion-IA.com, accueil']");
+    expect(logo?.getAttribute("href")).toBe("/fr");
+    expect(logo?.querySelector("img")?.getAttribute("src")).toBe(
+      "/images/axion-ia-logo-vectoriel-couleur.svg",
     );
-    expect(appels.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("les boutons de rendez-vous disent tous d'où l'on vient", () => {
+    const doc = analyser(enTete);
+    const appels = hrefs(doc.body).filter((h) => h.startsWith("/fr/appel"));
+    // barre ordinateur, barre téléphone, pied du menu téléphone
+    expect(appels.length).toBeGreaterThanOrEqual(3);
     // H10 : une seule adresse `/fr/appel` ; l'emplacement est dans la classe d'événement Plausible.
     for (const h of appels) expect(h).toBe("/fr/appel");
-    const classes = [...analyser(enTete).querySelectorAll("a[href='/fr/appel']")].map(
-      (a) => a.getAttribute("class") ?? "",
-    );
-    for (const c of classes) {
-      expect(c).toMatch(
+    for (const a of doc.querySelectorAll("a[href='/fr/appel']")) {
+      expect(a.getAttribute("class") ?? "").toMatch(
         /plausible-event-name=Appel\+clic plausible-event-depuis=entete(-[a-z]+)?\b/,
       );
     }
-    const contacts = [...analyser(enTete).querySelectorAll("a[href^='/fr/contact']")];
-    for (const a of contacts)
+    for (const a of doc.querySelectorAll("a[href^='/fr/contact']"))
       expect(a.getAttribute("href")).toBe("/fr/contact?depuis=entete-ecrire");
+  });
+
+  it("le menu téléphone : recherche, carte Journée IA, deux accordéons natifs, Tarifs, À propos, appel en bas", () => {
+    const doc = analyser(enTete);
+    const tiroir = doc.querySelector("[data-tiroir]")!;
+    expect(tiroir.querySelector("a[href='/fr/recherche']")).not.toBeNull();
+    expect(tiroir.querySelector("a.nv-d-vedette")?.getAttribute("href")).toBe("/fr/journee-ia");
+    const accordeons = [...tiroir.querySelectorAll("details > summary")].map((x) =>
+      x.textContent?.trim(),
+    );
+    expect(accordeons).toEqual(["Prestations", "Ressources"]);
+    for (const d of tiroir.querySelectorAll("details")) expect(d.hasAttribute("open")).toBe(false);
+    expect(hrefs(tiroir.querySelector("nav")!).slice(-2)).toEqual(["/fr/tarifs", "/fr/a-propos"]);
+    // Le pied du menu : « Nous écrire », « Réserver un appel », micro-ligne du diagnostic.
+    expect(tiroir.querySelector("a.nv-d-cta")?.getAttribute("href")).toBe("/fr/appel");
+    expect(tiroir.textContent).toContain("Diagnostic IA · 45 minutes · gratuit et facultatif");
   });
 });
 
 describe("aucun montant autre que celui de la Journée IA", () => {
-  const PRIX = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/[  ]/g, " ");
-  const MONTANT = /\d[\d  .,]*\s*(?:€|euros?\b|EUR\b)/gi;
+  const PRIX = formatTierPrice(JOURNEE_IA_TIER, "fr").replace(/[\u00a0\u202f]/g, " ");
+  const MONTANT = /\d[\d\u00a0\u202f .,]*\s*(?:€|euros?\b|EUR\b)/gi;
 
   it("TÉMOIN : le prix de la Journée IA est bien affiché par l'en-tête", () => {
     expect(PRIX).toBe("1 490 € HT");
     expect(textes(enTete)).toContain(PRIX);
+  });
+
+  it("🔴 le prix de l'en-tête garde une espace INSÉCABLE (U+00A0) entre « 1 » et « 490 », jamais la fine U+202F", () => {
+    // `.nv-price` porte un letter-spacing négatif qui fait disparaître l'espace fine : « 1490 € HT ».
+    expect(enTete).toContain("1\u00a0490 € HT");
+    expect(enTete).not.toContain("\u202f");
   });
 
   it.each([
@@ -178,23 +267,29 @@ describe("aucun montant autre que celui de la Journée IA", () => {
   });
 });
 
-describe("aucun mot proscrit par la charte", () => {
+describe("aucun mot proscrit par la charte et le Guide de conviction", () => {
   const INTERDITS: ReadonlyArray<RegExp> = [
     /conforme/i,
     /conformité/i,
     /certifié/i,
     /certificat/i,
     /qualiopi/i,
+    /codetrendy/i,
     /\bCPF\b/,
     /\bOPCO\b/i,
     /financement/i,
     /offert/i,
     /amende/i,
+    /obligatoire/i,
     /\bETI\b/,
     /\b(?:TPE|PME)\s*[/-]\s*(?:TPE|PME)\b/,
+    /Partenaire IA des PME/i,
+    /apporteur/i,
+    /Implémentation/,
     /saas/i,
     /no-?code/i,
     /grenoble/i,
+    /\bWill\b/,
   ];
 
   it.each([
@@ -260,13 +355,38 @@ describe("chaque lien mène à une route qui existe", () => {
     ["en-tête", () => enTete],
     ["pied de page", () => pied],
   ])("%s", (_nom, html) => {
-    const internes = [...analyser(html()).querySelectorAll("a[href]")]
-      .map((a) => a.getAttribute("href")!)
-      .filter((h) => h.startsWith("/"));
+    const internes = hrefs(analyser(html()).body).filter((h) => h.startsWith("/"));
     // TÉMOIN : le parcours lit bien des liens.
     expect(internes.length).toBeGreaterThan(10);
     const morts = [...new Set(internes)].filter((h) => !resoudre(h));
     expect(morts).toEqual([]);
+  });
+
+  it("🔑 TOUT le registre : chaque lien (interrupteurs allumés compris) a une route, ou un repli qui en a une", () => {
+    const morts = tousLesLiens()
+      .filter((l) => !l.horsRoutage)
+      .filter((l) => {
+        // Pages sous interrupteur : la route existe même quand le lien est retiré du rendu.
+        const url = `/fr${l.href}`;
+        return !resoudre(url) && !(l.repli && resoudre(l.repli));
+      })
+      .map((l) => l.href);
+    expect(morts).toEqual([]);
+    // Les liens « hors routage localisé » (`/apporteur/*`) se résolvent depuis la racine de `src/app`.
+    for (const l of tousLesLiens().filter((x) => x.horsRoutage))
+      expect(resoudre(l.href)).toBe(true);
+  });
+
+  it("« Plan du site » : tant que la page HTML n'existe pas, le pied mène au plan XML, jamais à un 404", () => {
+    const plan = LEGAL.find((l) => l.id === "plan")!;
+    expect(plan.repli).toBe("/sitemap.xml");
+    const existe = resoudre(`/fr${plan.href}`);
+    const lien = [...analyser(pied).querySelectorAll(".pd-legal a")].find((a) =>
+      a.textContent?.includes("Plan du site"),
+    );
+    // Si la page est créée un jour, le registre doit perdre son `repli` (et le pied pointer vers elle).
+    expect(lien?.getAttribute("href")).toBe(existe ? `/fr${plan.href}` : "/sitemap.xml");
+    expect(Boolean(plan.repli)).toBe(!existe);
   });
 
   it("la page AI Act existe bien dans la FAQ (`/faq/[slug]`)", () => {
@@ -291,30 +411,175 @@ describe("chaque lien mène à une route qui existe", () => {
   });
 });
 
-describe("pied de page — mentions de la maquette", () => {
-  it("déclaration d'activité, prix HT, régions, contact", () => {
+describe("pied de page — maquette v5", () => {
+  it("les quatre groupes, dans l'ordre exact du registre", () => {
+    const doc = analyser(pied);
+    const groupes = [...doc.querySelectorAll(".pd-grp")].map((g) => ({
+      titre: g.querySelector(".pd-grp-t")?.textContent?.trim(),
+      liens: [...g.querySelectorAll("li a")].map((a) =>
+        a.textContent?.replace(/[\u00a0\u202f]/g, " ").trim(),
+      ),
+    }));
+    expect(groupes).toEqual([
+      {
+        titre: "Prestations",
+        liens: [
+          "La Journée IA",
+          "Audit IA",
+          "Formations IA",
+          "Mise en place de l’IA",
+          "Coaching IA",
+          "Sites web IA",
+          "Tarifs",
+        ],
+      },
+      {
+        titre: "Ressources",
+        liens: [
+          "Guide IA entreprise",
+          "Simulateur de gains",
+          "L’IA par secteur",
+          "Questions fréquentes",
+          "AI Act : former vos équipes (article 4)",
+          "Blog",
+          "Glossaire",
+          "Comparatifs",
+          "Observatoire IA",
+          "Toutes les ressources",
+        ],
+      },
+      {
+        titre: "Qui sommes-nous",
+        liens: [
+          "À propos",
+          "Williams Jullin, fondateur",
+          "Méthodologie",
+          "Presse",
+          "Charte éditoriale",
+          "Transparence IA",
+          "Corrections",
+        ],
+      },
+      {
+        titre: "Nous rejoindre",
+        liens: [
+          "Devenir collaborateur Axion-IA.com",
+          "Nos offres d’emploi",
+          "Espace formateur",
+          "Espace collaborateur",
+        ],
+      },
+    ]);
+    expect(GROUPES_PIED).toHaveLength(4);
+  });
+
+  it("la carte d'appel : un seul bouton plein « Réserver un appel » vers /fr/appel, « Nous écrire » vers /fr/contact", () => {
+    const doc = analyser(pied);
+    const btn = doc.querySelector(".pd-appel a.pd-btn");
+    expect(btn?.textContent?.trim()).toBe("Réserver un appel");
+    expect(btn?.getAttribute("href")).toBe("/fr/appel");
+    expect(btn?.getAttribute("class")).toContain("plausible-event-depuis=pied");
+    expect(doc.querySelector(".pd-appel a.pd-lien-fort")?.getAttribute("href")).toBe("/fr/contact");
+    expect(doc.querySelectorAll("a.pd-btn")).toHaveLength(1);
+  });
+
+  it("mentions : déclaration d'activité, prix HT, régions, contact, réseaux, signature", () => {
     const t = textes(pied);
     expect(t).toContain(
       "Enregistré sous le numéro 84381100438. Cet enregistrement ne vaut pas agrément de l'État.",
     );
     expect(t).toContain("Prix hors taxes. Prestations réservées aux professionnels.");
-    expect(t).toContain("Partout en France, dans vos locaux ou à distance : toutes nos régions");
+    expect(t).toContain(
+      "Partout en France, outre-mer compris, dans vos locaux ou à distance : toutes nos régions",
+    );
+    expect(t).toContain("L’IA prépare, vous validez.");
     expect(t).toContain("contact@axion-ia.com");
-    expect(t).toContain("LinkedIn");
+    expect(t).toContain("Centre d’aide");
+    expect(hrefs(analyser(pied).body)).toEqual(
+      expect.arrayContaining([
+        "https://www.linkedin.com/company/axion-ia-france/",
+        "https://www.facebook.com/axioniacom",
+        "/fr/implantations",
+        "/fr/centre-aide",
+        "#top",
+      ]),
+    );
   });
 
   it("aucune date de mise à jour écrite en dur", () => {
     expect(textes(pied)).not.toMatch(/mise à jour le/i);
   });
 
+  it("🔴 UN SEUL « Cookies » : un bouton qui rouvre le panneau (repli /fr/cookies) ; « Gérer mes cookies » n'existe plus", () => {
+    const doc = analyser(pied);
+    const liens = doc.querySelectorAll("a[data-cookies='rouvrir']");
+    expect(liens).toHaveLength(1);
+    expect(liens[0]!.textContent?.trim()).toBe("Cookies");
+    expect(liens[0]!.getAttribute("href")).toBe("/fr/cookies");
+    // Un seul lien « cookies », et plus de <noscript> : le href suffit sans JavaScript.
+    const autres = [...doc.querySelectorAll("a")].filter(
+      (a) => /cookie/i.test(a.textContent ?? "") && a !== liens[0],
+    );
+    expect(autres).toEqual([]);
+    expect(doc.querySelectorAll("noscript")).toHaveLength(0);
+    expect(textes(pied)).not.toMatch(/Gérer mes cookies/i);
+  });
+
+  it("la ligne légale porte les neuf entrées du registre, dans l'ordre", () => {
+    const noms = [...analyser(pied).querySelectorAll(".pd-legal > li")].map((li) =>
+      li.textContent
+        ?.replace(/\s+/g, " ")
+        .trim()
+        .replace(/ Cookies$/, ""),
+    );
+    expect(noms.map((n) => n?.replace(/Cookies Cookies/, "Cookies"))).toHaveLength(LEGAL.length);
+    expect(noms[0]).toBe("Mentions légales");
+    expect(noms[1]).toBe("CGV");
+    expect(noms[2]).toBe("Confidentialité");
+  });
+
   it("F0 : aucun titre rendu, et chaque liste est nommée par un intitulé visible", () => {
     expect(pied).not.toMatch(/<h[1-6][\s>]|role="heading"/);
-    const doc = new DOMParser().parseFromString(pied, "text/html");
+    const doc = analyser(pied);
     const listes = [...doc.querySelectorAll("ul[aria-labelledby]")];
     expect(listes.length).toBeGreaterThanOrEqual(4);
     for (const ul of listes) {
       const cible = doc.getElementById(ul.getAttribute("aria-labelledby") ?? "");
       expect(cible?.textContent?.trim()).toBeTruthy();
+    }
+  });
+
+  it("espaces privés : `nofollow`, aucun préfixe de langue sur le portail collaborateur, aucun appel tiers", () => {
+    const doc = analyser(pied);
+    const formateur = doc.querySelector("a[href='/fr/espace-formateur']");
+    const collab = doc.querySelector("a[href='/apporteur/dossier/retrouver']");
+    expect(formateur?.getAttribute("rel")).toBe("nofollow");
+    expect(collab?.getAttribute("rel")).toBe("nofollow");
+    expect(formateur?.getAttribute("aria-label")).toBe("Espace formateur (connexion)");
+    expect(collab?.getAttribute("aria-label")).toBe("Espace collaborateur, connexion");
+    // Seuls LinkedIn et Facebook sortent du site ; ni script, ni iframe, ni image distante.
+    const externes = hrefs(doc.body).filter((h) => /^https?:/.test(h));
+    expect(externes).toEqual([
+      "https://www.linkedin.com/company/axion-ia-france/",
+      "https://www.facebook.com/axioniacom",
+    ]);
+    expect(pied).not.toMatch(/<script|<iframe|src="https?:/);
+    expect(enTete).not.toMatch(/<script|<iframe|src="https?:/);
+  });
+
+  it("interrupteurs : « Avis clients » et « Cas concrets » absents tant qu'éteints, présents quand allumés", async () => {
+    expect(textes(pied)).not.toContain("Avis clients");
+    expect(textes(pied)).not.toContain("Cas concrets");
+    etat.avis = true;
+    etat.cas = true;
+    try {
+      const allume = renderToStaticMarkup(await Footer());
+      expect(hrefs(analyser(allume).body)).toEqual(
+        expect.arrayContaining(["/fr/avis", "/fr/cas-concrets"]),
+      );
+    } finally {
+      etat.avis = false;
+      etat.cas = false;
     }
   });
 });

@@ -67,7 +67,7 @@ test.describe("@qualiopi-public le header tient dans sa boîte de contenu", () =
       await page.waitForTimeout(250);
 
       const m = await page.evaluate(() => {
-        const groupe = document.querySelector("div.ml-auto");
+        const groupe = document.querySelector(".nv-right");
         const nav = document.querySelector("header nav");
         if (groupe === null || nav === null) return null;
         const gb = groupe.getBoundingClientRect();
@@ -119,7 +119,7 @@ test.describe("@qualiopi-public le header tient dans sa boîte de contenu", () =
     await page.setViewportSize({ width: 1279, height: 900 });
     await page.goto("/fr", { waitUntil: "networkidle", timeout: 90_000 });
     const enTiroir = await page.evaluate(() => {
-      const groupe = document.querySelector("div.ml-auto");
+      const groupe = document.querySelector(".nv-right");
       return groupe !== null && groupe.getBoundingClientRect().width === 0;
     });
     expect(enTiroir, "à 1279 px la nav horizontale doit céder la place au tiroir").toBe(true);
@@ -147,7 +147,7 @@ test.describe("@qualiopi-public le header tient dans sa boîte de contenu", () =
         };
         // Débordement mesuré sur la RANGÉE du header seule : un débordement du
         // contenu de la page n'est pas l'affaire de ce test.
-        const rangee = document.querySelector("header > div:last-child");
+        const rangee = document.querySelector(".nv-hd-row");
         return {
           debordement: rangee === null ? 0 : rangee.scrollWidth - rangee.clientWidth,
           menu: visible(document.querySelector("header button[aria-label='Ouvrir le menu']")),

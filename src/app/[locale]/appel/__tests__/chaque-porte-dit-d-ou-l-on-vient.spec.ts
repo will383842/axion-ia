@@ -40,11 +40,11 @@ const PORTES: ReadonlyArray<readonly [string, string, string]> = [
   ["src/app/[locale]/page.tsx", "accueil-hero", "Je réserve un appel"],
   ["src/app/[locale]/page.tsx", "accueil-final", "Réserver un appel"],
   ["src/app/[locale]/page.tsx", "accueil-mobile", "Échanger 45 min — sans engagement"],
-  ["src/components/nav/Header.tsx", "entete", 't("cta.bookCall")'],
-  ["src/components/nav/Header.tsx", "entete-mobile", 't("cta.bookCall")'],
-  // Refonte en-tête/pied du 2026-11-11 : le pied du méga-menu « Nos prestations ».
-  ["src/components/nav/Header.tsx", "entete-megamenu", "ou réservez un appel"],
-  ["src/components/nav/Footer.tsx", "pied", "Réserver un appel"],
+  // Refonte v5 du 2026-12-09 : le libellé vient du registre de navigation (`l(RDV)` → « Réserver un appel »,
+  // vérifié ci-dessous), le panneau « Prestations » ne porte plus de second lien d'appel.
+  ["src/components/nav/Header.tsx", "entete", "l(RDV)"],
+  ["src/components/nav/Header.tsx", "entete-mobile", "l(RDV)"],
+  ["src/components/nav/Footer.tsx", "pied", "l(RDV)"],
   ["src/components/services/audit/AuditHero.tsx", "page-audit", "Réserver un appel"],
   ["src/app/[locale]/formations/page.tsx", "page-formation", "Réserver un appel"],
   [
@@ -54,6 +54,14 @@ const PORTES: ReadonlyArray<readonly [string, string, string]> = [
   ],
   ["src/app/[locale]/un-a-un/page.tsx", "page-coaching", "Réserver un appel"],
 ];
+
+describe("🔑 le registre de navigation dit « Réserver un appel » (libellé unique, Guide de conviction § 0 règle 10)", () => {
+  it("nav-registre.ts : RDV.fr", () => {
+    expect(lire("src/components/nav/nav-registre.ts")).toMatch(
+      /id: "rdv",[\s\S]*?fr: "Réserver un appel"/,
+    );
+  });
+});
 
 describe("🔑 chaque lien principal porte son emplacement", () => {
   it.each(PORTES)("%s → depuis=%s", (fichier, depuis, texte) => {

@@ -32,12 +32,12 @@ import { describe, expect, it } from "vitest";
 const FOOTER = path.join(process.cwd(), "src/components/nav/Footer.tsx");
 const source = readFileSync(FOOTER, "utf8");
 
-/** Le corps de `FooterLinkList`, qui rend la trentaine de liens du pied. */
+/** Le corps de `LienPied`, qui rend CHAQUE lien du pied (la boucle des groupes l'appelle). */
 function listeDuPiedDePage(): string {
-  const debut = source.indexOf("function FooterLinkList");
-  expect(debut, "FooterLinkList a été renommé ou déplacé").toBeGreaterThan(-1);
+  const debut = source.indexOf("function LienPied");
+  expect(debut, "LienPied a été renommé ou déplacé").toBeGreaterThan(-1);
   const fin = source.indexOf("\n}", debut);
-  expect(fin, "la fin de FooterLinkList est introuvable").toBeGreaterThan(debut);
+  expect(fin, "la fin de LienPied est introuvable").toBeGreaterThan(debut);
   const corps = source.slice(debut, fin);
 
   // 🔴 LES COMMENTAIRES SONT RETIRES, ET C'EST LE POINT DU FICHIER.
@@ -45,7 +45,10 @@ function listeDuPiedDePage(): string {
   //    Le commentaire qui EXPLIQUE le correctif contient ces mots-la, si bien
   //    que la garde restait verte apres avoir retire l'attribut du `<Link>` —
   //    mutation jouee, zero rouge. Elle mesurait la prose, pas le code.
-  return corps.replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
+  return corps
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, "")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/^\s*\/\/.*$/gm, "");
 }
 
 describe("préchargement du pied de page", () => {
@@ -54,7 +57,7 @@ describe("préchargement du pied de page", () => {
     // regardant rien du tout.
     const liste = listeDuPiedDePage();
     expect(liste).toContain("<Link");
-    expect(liste).toContain("items.map");
+    expect(liste).toContain("x.href");
   });
 
   it("🔴 les liens du pied de page portent prefetch={false}", () => {

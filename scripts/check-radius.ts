@@ -56,6 +56,10 @@ for (const root of ROOTS) {
     // Hub équipe : arches, pilules et grands arrondis de la maquette validée (gabarit/final/maquette-hub.html).
     // Décision de Will du 08/12/2026 : les maquettes validées font foi, y compris sur les rayons.
     if (file.endsWith("hub-maquette.css") || file.endsWith("hub-maquette-css.ts")) continue;
+    // En-tête, menu téléphone et pied v5 : copie fidèle des maquettes validées par Williams le 09/12/2026
+    // (rayons 12, 16, 20, 24, 28 px et pilules). Même décision de Will du 08/12/2026 : les maquettes validées
+    // font foi, y compris sur les rayons. Les couleurs, elles, restent soumises à `check-anti-hex` (aucun hex).
+    if (file.endsWith("nav-v5.css")) continue;
 
     const lines = fs.readFileSync(file, "utf-8").split(/\r?\n/);
     lines.forEach((line, idx) => {
