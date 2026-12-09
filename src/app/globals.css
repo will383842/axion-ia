@@ -206,7 +206,12 @@
   line-gap-override: 0%;
 }
 
-@theme {
+/* `static` : TOUS les jetons sont émis, utilisés ou non. Sans lui, Tailwind v4 retire de la sortie
+   (--color-role-partenaire, --color-chart-*, --color-pep-anis…, mesuré : 54 sur 195) tout jeton qu'il ne
+   voit référencé nulle part ; or le hub équipe les lit par `var()` dans une feuille posée en ligne (hors de
+   sa vue). Un jeton absent rend `color: var(--ivory)` invalide, donc hérité du corps : texte brun sur fond
+   sombre, invisible. Verrouillé par src/components/equipe/hub-maquette/__tests__/hub-textes-visibles.spec.ts. */
+@theme static {
   /* ----- Surfaces : 4 tons éditoriaux (sans noir) ----- */
   --color-bg: #faf8f3; /* canvas — ivoire chaud (était blanc froid) */
   --color-paper: #ffffff; /* papier blanc pur — cards, sections de contraste */
@@ -339,6 +344,40 @@
   --color-role-developpement: #14704e;
   --color-role-relation: #9a5a00;
   --color-role-partenaire: #2a2520;
+
+  /* Jetons du hub fidèle à la maquette validée (gabarit/final/maquette-hub.html, décision de Will du 08/12/2026).
+     Valeurs lues dans la maquette ; documentées en charte § 5.5. Décor (aplats, dégradés), SAUF cinq jetons de texte :
+     ivoire-doux, corail-clair, peche-claire, sable-clair (sur fond sombre) et vert-lien (sur fond clair). */
+  --color-hm-braise-vive: #e2491a;
+  --color-hm-brique-pale: #f9c4a8;
+  --color-hm-carte-bas: #241f1b;
+  --color-hm-carte-haut: #3b312a;
+  --color-hm-carte-region: #352e28;
+  --color-hm-corail-clair: #ffb08f;
+  --color-hm-peche-chaude: #f5b08f;
+  --color-hm-france-bas: #f7cfb4;
+  --color-hm-france-haut: #fffdf8;
+  --color-hm-france-milieu: #fdeadb;
+  --color-hm-ivoire-doux: #e6dfd2;
+  --color-hm-jaune-pale: #fff0bd;
+  --color-hm-mocha-clair: #4a4038;
+  --color-hm-mocha-tuile: #3a322b;
+  --color-hm-ocre-brun: #744300;
+  --color-hm-ocre-fonce: #8a5000;
+  --color-hm-ocre-nuit: #4f2e00;
+  --color-hm-ocre-sombre: #33220a;
+  --color-hm-orange-pale: #ffe2c2;
+  --color-hm-orange-vif: #ff7a1a;
+  --color-hm-peche-claire: #ffe3c9;
+  --color-hm-rose-pale: #ffd3de;
+  --color-hm-sable-clair: #d8cfc0;
+  --color-hm-vert-lien: #0d5538;
+  --color-hm-vert-nuit: #0a3f2c;
+  --color-hm-vert-profond: #0f5c40;
+  --color-hm-vert-sombre: #0f2a20;
+  --color-hm-violet-nuit: #4e1a62;
+  --color-hm-violet-sombre: #2b1433;
+  --color-hm-violet-vif: #9a3bbd;
   /* Graphiques : 6 couleurs dans l'ordre, sans bleu ; sur mocha, prendre les *-light */
   --color-chart-1: #b23f16;
   --color-chart-2: #8c1d5e;

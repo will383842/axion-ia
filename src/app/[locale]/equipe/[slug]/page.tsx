@@ -9,6 +9,10 @@
  *    `<ProfilCollaborateur>` (via `ficheDepuisWilliams()`). Elle ne
  *    dépend d'aucun seed : la page et l'entité `Person` fonctionnent dès le
  *    déploiement, y compris quand le build tourne sur la base stub.
+ *  - F2 (interrupteur `equipe.hubs_par_type`, éteint par défaut) : adresse d'un HUB PAR TYPE
+ *    (`team_member_types.hub_slug`, ≥ 1 fiche indexable) → `<PageHubType>` ; ancienne adresse d'un
+ *    hub → 301 vers l'actuelle. Le hub passe AVANT les fiches : un `hub_slug` est réservé à la création
+ *    d'une fiche et réciproquement (`console/types`). Éteint : rien ne change.
  *  - sinon, ordre de résolution (`resoudreFicheEquipe`) : `TeamMember` publié (gabarit
  *    `<ProfilCollaborateur>`, prénom seul, consentements respectés), puis `AuthorProfile`
  *    actif (ex. Manon, persona éditoriale IA, gabarit minimal historique). Sinon 404.
@@ -57,6 +61,10 @@ import {
 import { ficheDepuisMembre, type MembrePublic } from "@/lib/equipe/depuis-membre";
 import { lireTextesEnVigueur } from "@/server/equipe/textes/lecture";
 import { evaluerIndexabilite } from "@/lib/equipe/donnees/indexabilite";
+import { resoudreHubType as resoudreHubSansCache } from "@/lib/equipe/hubs-type-lecture";
+import { PageHubType } from "@/components/equipe/hub-type/PageHubType";
+import { buildHubTypeJsonLd } from "@/lib/seo/hub-type-jsonld";
+import { CLES_EQUIPE, interrupteurEquipeActif } from "@/server/equipe/interrupteurs";
 import { PageFondateur } from "@/components/equipe/fondateur/PageFondateur";
 import { chargerPageFondateurV2 as chargerFondateurSansCache } from "@/lib/equipe/fondateur/page-v2";
 import { buildGrapheFondateur } from "@/lib/seo/fondateur-jsonld";
@@ -71,6 +79,7 @@ import {
 
 // Une seule lecture par rendu (métadonnées + page).
 const resoudreFicheEquipe = cache(resoudreSansCache);
+const resoudreHubType = cache(resoudreHubSansCache);
 
 /** F1 : page fondateur, lue une fois par rendu ; `null` = interrupteur éteint = page actuelle. */
 const chargerPageFondateurV2 = cache(() =>
@@ -153,6 +162,30 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: { absolute: titre },
       openGraph: { ...meta.openGraph, images: [imageWilliams] },
       twitter: { ...meta.twitter, images: [imageWilliams] } as Metadata["twitter"],
+    };
+  }
+
+  // F2 : hub par type (interrupteur éteint → `null`, rien ne change).
+  const hubResolu = await resoudreHubType(slug);
+  if (hubResolu?.type === "ancien") return { robots: "noindex, nofollow" };
+  if (hubResolu?.type === "hub") {
+    const { hub } = hubResolu;
+    // La marque n'est jamais doublée : le titre du hub la porte déjà en général.
+    const titre = hub.type.titreHub.includes("Axion-IA.com")
+      ? hub.type.titreHub
+      : `${hub.type.titreHub} · Axion-IA.com`;
+    const meta = await buildProductMetadata({
+      locale,
+      path: `/equipe/${hub.hubSlug}`,
+      title: titre,
+      description: hub.type.phraseHub || hub.type.titreHub,
+      alternates: { fr: `/equipe/${hub.hubSlug}` },
+    });
+    // N = 1 : aperçu servi `noindex, follow` (hors plan du site, hors llms, aucun lien). N ≥ 2 : indexable.
+    return {
+      ...meta,
+      title: { absolute: titre },
+      robots: hub.etat === "indexable" ? meta.robots : { index: false, follow: true },
     };
   }
 
@@ -313,6 +346,19 @@ export default async function PublicAuthorPage({ params }: Props) {
         {/* AI Act art. 50 : la charte éditoriale promet cette divulgation sur la page de l'auteur. */}
         <TransparenceIaAuteur />
         {infographies}
+      </>
+    );
+  }
+
+  // ── F2 : hub par type (avant les fiches) ─────────────────────────────
+  const hubResolu = await resoudreHubType(slug);
+  if (hubResolu?.type === "ancien") permanentRedirect(`/fr/equipe/${hubResolu.vers}`);
+  if (hubResolu?.type === "hub") {
+    const miniFiches = await interrupteurEquipeActif(CLES_EQUIPE.miniFicheCarte);
+    return (
+      <>
+        <JsonLdGraph schemas={buildHubTypeJsonLd(hubResolu.hub)} />
+        <PageHubType hub={hubResolu.hub} miniFiches={miniFiches} />
       </>
     );
   }

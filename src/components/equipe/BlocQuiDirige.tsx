@@ -31,7 +31,7 @@ export function BlocQuiDirige({ surPageFondateur = false }: { surPageFondateur?:
           width={2048}
           height={2048}
           sizes="(min-width: 768px) 160px, 112px"
-          alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA`}
+          alt={`Portrait de ${FOUNDER.fullName}, fondateur et dirigeant d'Axion-IA.com`}
           loading="lazy"
           className="h-full w-full object-cover"
         />

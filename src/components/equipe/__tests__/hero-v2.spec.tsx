@@ -74,12 +74,11 @@ function rendre(m: MembrePublic) {
 const mots = (t: string) => t.trim().split(/\s+/).length;
 
 describe("GAB-2 : haut de page v2", () => {
-  it("W41 (essais Z2) : le halo décoratif de la photo ne fait jamais défiler la page à 320 px", () => {
-    // Les décors de la photo peuvent dépasser à 320 px : l'en-tête les rogne sans devenir un
-    // conteneur de défilement (`overflow-x-clip`). Le cercle `-inset-5` n'existe plus dans les fiches v4.
+  it("le cadre décoratif de la photo ne fait pas défiler la page à 320 px (essai S-P10)", () => {
+    // Le cadre déborde de 20 px de chaque côté de la photo ; sans `overflow-x-clip` sur l'en-tête, la page
+    // dépassait de 4 px à 320 px de large (mesuré au navigateur, jsdom ne mesure pas).
     const { container } = rendre(membre(CAMILLE_V2));
-    const entete = container.querySelector("header");
-    expect(entete?.className).toContain("overflow-x-clip");
+    expect(container.querySelector("header")?.className).toContain("overflow-x-clip");
   });
 
   it("un seul h1 au texte exact ; alt === h1 === figcaption ; photoAlt ignoré", () => {

@@ -24,7 +24,7 @@ import { FormulaireAide } from "./FormulaireAide";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: { absolute: "Besoin d'aide ? — Axion-IA" },
+  title: { absolute: "Besoin d'aide ? — Axion-IA.com" },
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };

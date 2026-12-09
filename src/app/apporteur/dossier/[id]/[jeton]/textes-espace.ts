@@ -17,8 +17,49 @@ export const ONGLETS = {
 
 export type Onglet = keyof typeof ONGLETS;
 
+/**
+ * Le MENU À CINQ ENTRÉES (réorganisation de l'espace, interrupteur `APPORTEUR_SUPPORTS_FICHES_ENABLED`) :
+ * Accueil, Mes entreprises, Mes supports, Mes commissions, Mon compte. Les autres pages gardent leur adresse
+ * et se rejoignent par une rangée de liens sous le titre (`SOUS_ONGLETS`).
+ */
+export const MENU_LONG = {
+  accueil: "Accueil",
+  entreprises: "Mes entreprises",
+  supports: "Mes supports",
+  commissions: "Mes commissions",
+  documents: "Mon compte",
+} as const;
+
+/** Les libellés de la barre du bas (téléphone) et du lien « Compte » de l'en-tête. */
+export const MENU_COURT = {
+  accueil: "Accueil",
+  entreprises: "Entreprises",
+  supports: "Supports",
+  commissions: "Commissions",
+  documents: "Compte",
+} as const;
+
+export type OngletMenu = keyof typeof MENU_LONG;
+
+/** Les liens sous le titre d'une rubrique : les pages qui n'ont plus d'entrée de menu. */
+export const SOUS_ONGLETS = {
+  titre: "Dans cette rubrique",
+  commissions: {
+    commissions: "À venir et versé",
+    factures: "Mes factures",
+    stats: "Mon année en chiffres",
+  },
+  documents: {
+    documents: "Mes documents",
+    mapage: "Ma page sur le site",
+    challenge: "Challenge du mois",
+    aide: "Aide",
+  },
+} as const;
+
 export const TEXTES_ESPACE = {
   marque: "AXION·IA",
+  marqueCom: "Axion-IA.com",
   quitter: "Se déconnecter",
   quitterCourt: "Quitter",
   menu: "Navigation de l'espace",

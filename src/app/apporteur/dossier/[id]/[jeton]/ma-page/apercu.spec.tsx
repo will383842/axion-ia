@@ -1,4 +1,5 @@
 // Écran d'attente, aperçu prêt ou de repli, page d'aperçu réelle (B2c1). Prisma et lectures simulés.
+import { useLocale } from "next-intl";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +12,8 @@ const h = vi.hoisted(() => ({
   vue: {} as Record<string, unknown>,
   vueV2: {} as Record<string, unknown>,
   membre: null as Record<string, unknown> | null,
+  redaction: true,
+  nbRedemandes: 0,
   textes: {} as Record<string, unknown>,
   redirect: vi.fn((u: string) => {
     throw new Error(`REDIRECT:${u}`);
@@ -19,7 +22,9 @@ const h = vi.hoisted(() => ({
 
 vi.mock("server-only", () => ({}));
 // Hors `[locale]/` la page fournit elle-même le contexte next-intl (messages lus côté serveur).
-vi.mock("next-intl/server", () => ({ getMessages: async () => ({}) }));
+vi.mock("next-intl/server", () => ({
+  getMessages: async () => ({ common: { a: "b" }, home: { gros: "x" } }),
+}));
 vi.mock("next/navigation", () => ({
   useParams: () => ({}),
   useRouter: () => ({ refresh: () => undefined }),
@@ -47,7 +52,7 @@ vi.mock("@/components/equipe/ProfilCollaborateur", async () => {
       fiche: Parameters<typeof PortraitCollaborateur>[0]["fiche"];
       contenu: { v2?: unknown };
     }) => (
-      <div>
+      <div data-locale={useLocale()}>
         <PortraitCollaborateur fiche={fiche} />
         <p data-contenu>{JSON.stringify(contenu.v2)}</p>
       </div>
@@ -78,8 +83,19 @@ vi.mock("@/server/equipe/page-exemple-serveur", () => ({
   lecteurPagesExemple: () => ({ slugs: async () => ["camille-lyon"], estPublie: async () => true }),
 }));
 vi.mock("@/lib/prisma", () => ({
-  prisma: { teamMember: { findFirst: vi.fn(async () => h.membre) } },
+  prisma: {
+    teamMember: {
+      findFirst: vi.fn(async () => h.membre),
+      findUnique: vi.fn(async () => ({ id: "m1" })),
+    },
+    teamPageAmelioration: { count: vi.fn(async () => h.nbRedemandes) },
+  },
 }));
+vi.mock("@/server/equipe/interrupteurs", () => ({
+  CLES_EQUIPE: { redactionAuto: "equipe.redaction_auto" },
+  interrupteurEquipeActif: vi.fn(async () => h.redaction),
+}));
+vi.mock("./actions-amelioration", () => ({ redemanderAmeliorationAction: vi.fn() }));
 vi.mock("@/server/equipe/textes/lecture", () => ({
   lireTextesEnVigueur: vi.fn(async () => h.textes),
 }));
@@ -175,6 +191,8 @@ beforeEach(() => {
   h.vueV2 = { ...base, etat: "apercu_pret", brouillon: null };
   h.membre = membre();
   h.textes = {};
+  h.redaction = true;
+  h.nbRedemandes = 0;
 });
 
 describe("écrans de « Ma page » après « Préparer ma page »", () => {
@@ -214,6 +232,48 @@ describe("écrans de « Ma page » après « Préparer ma page »", () => {
     expect(html).toContain("Merci. Votre page est chez Axion-IA.com.");
     expect(html).toContain("Revoir l&#x27;aperçu");
     expect(html).not.toContain(esc(T.envoyer));
+  });
+});
+
+describe("« Redemander une mise en forme » (RED-3, S-C07)", () => {
+  it("le bouton est posé sur l'écran d'aperçu prêt", async () => {
+    const html = await rendreMaPage();
+    expect(html).toContain("Redemander une mise en forme");
+  });
+
+  it("posé aussi à l'aperçu de repli", async () => {
+    h.vueV2 = { ...base, etat: "apercu_repli", brouillon: null };
+    expect(await rendreMaPage()).toContain("Redemander une mise en forme");
+  });
+
+  it("mise en forme éteinte : aucun bouton", async () => {
+    h.redaction = false;
+    expect(await rendreMaPage()).not.toContain("Redemander une mise en forme");
+  });
+
+  it("limite du mois atteinte : message sans compteur « N sur M », plus de bouton", async () => {
+    h.nbRedemandes = 3;
+    const html = await rendreMaPage();
+    expect(html).not.toContain('<button type="submit" class="text-terracotta-deep');
+    expect(html).toContain("déjà demandé trois mises en forme ce mois-ci");
+    expect(html).not.toMatch(/\d sur \d/);
+  });
+
+  it("jamais posé en attente ni en relecture", async () => {
+    h.vueV2 = { ...base, etat: "en_relecture", brouillon: null };
+    expect(await rendreMaPage()).not.toContain("Redemander une mise en forme");
+  });
+});
+
+describe("aperçu réel : contexte next-intl", () => {
+  it("le gabarit se rend sans « No intl context found » (le fournisseur est posé par la page)", async () => {
+    // Le gabarit simulé lit le contexte comme les vrais composants (liens `@/i18n/navigation`).
+    await expect(rendreApercu()).resolves.toContain('data-locale="fr"');
+  });
+
+  it("ne passe au fournisseur que les espaces de noms utiles", async () => {
+    const html = await rendreApercu();
+    expect(html).not.toContain("gros");
   });
 });
 

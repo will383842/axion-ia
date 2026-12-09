@@ -25,7 +25,7 @@ import { VueChallenge } from "../_vues/VueChallenge";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Challenge — Axion-IA",
+  title: "Challenge — Axion-IA.com",
   robots: { index: false, follow: false, nocache: true },
   referrer: "same-origin",
 };
