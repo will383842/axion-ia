@@ -1,6 +1,11 @@
 // Les TEXTES de la déclaration d'entreprise (contrat v2 art. 3.2). Vouvoiement, très peu
 // de texte, aucun engagement de délai. « e‑mail » porte un trait d'union INSÉCABLE (U+2011).
 
+import {
+  LIBELLE_ETAT_DECLARATION,
+  type EtatDeclaration,
+} from "@/features/apporteurs-reseau/declaration-regles";
+
 export const TEXTES_DECLARATION = {
   titre: "Déclarer une entreprise",
   ligne: "Tous les champs sont nécessaires.",
@@ -42,3 +47,24 @@ export const TEXTES_DECLARATION = {
   horsGrille:
     "Prestation hors grille de commissions : sa commission vous est indiquée par écrit dans les soixante jours de l'encaissement.",
 } as const;
+
+/**
+ * UNE seule phrase d'état pour « Vos déclarations » ET « Mes commissions » : « Réservée jusqu'au … »,
+ * « Terminée le … », « Validée, à vous jusqu'au … » (jamais « Expirée jusqu'au »). `formatDate` est
+ * le format de date de l'écran ; `valideeLe` (facultatif) s'ajoute à « Validée » sans répéter le mot.
+ */
+export function texteEtat(
+  etat: EtatDeclaration,
+  jusquAu: Date | null,
+  formatDate: (d: Date) => string,
+  valideeLe?: Date | null,
+): string {
+  const T = TEXTES_DECLARATION;
+  const base = LIBELLE_ETAT_DECLARATION[etat];
+  if (!jusquAu) return base;
+  const d = formatDate(jusquAu);
+  if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
+  if (etat === "validee")
+    return `${valideeLe ? `${base} ${T.leDate(formatDate(valideeLe))}` : base}, ${T.aVousJusquAu(d)}`;
+  return `${base} ${T.jusquAu(d)}`;
+}

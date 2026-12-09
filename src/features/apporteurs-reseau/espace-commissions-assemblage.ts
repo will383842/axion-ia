@@ -77,6 +77,8 @@ export interface EntrepriseVue {
   etat: EtatDeclaration;
   /** Fin de réservation : seulement si `PresentationReservation` la porte. */
   reserveeJusquAu: Date | null;
+  /** Date de l'état (réservée, terminée, validée…) : la même que « Vos déclarations ». */
+  jusquAu: Date | null;
   valideeLe: Date | null;
   commissions: CommissionVue[];
 }
@@ -347,6 +349,8 @@ export function assemblerEspaceCommissions(e: {
       etat: etat.etat,
       // Une date seulement si elle vient de `PresentationReservation` (jamais des 6 mois de `protegeeJusquAt`).
       reserveeJusquAu: r && etat.etat === "reservee" ? etat.jusquAu : null,
+      // La date de l'état, la même que « Vos déclarations » (seulement avec une ligne de réservation).
+      jusquAu: r ? etat.jusquAu : null,
       valideeLe: r?.valideeAt ?? null,
       commissions: parPresentation.get(p.id) ?? [],
     });

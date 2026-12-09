@@ -87,7 +87,12 @@ export function etatPourApporteur(
         return { etat: "validee", jusquAu: fin };
       return { etat: fin.getTime() < maintenant.getTime() ? "expiree" : "confirmee", jusquAu: fin };
     case "terminee":
-      if (reservation) return { etat: "terminee", jusquAu: reservation.reserveeJusquAt };
+      // Ligne validée : la protection a couru jusqu'à `fin` (plusieurs mois après le 60e jour).
+      if (reservation)
+        return {
+          etat: "terminee",
+          jusquAu: reservation.validee ? fin : reservation.reserveeJusquAt,
+        };
       return { etat: "expiree", jusquAu: fin };
     case "deja_connue":
     case "hors_champ":

@@ -1,12 +1,9 @@
 // Les déclarations de l'apporteur (siennes seulement), avec leur état. Composant SERVEUR.
 
 import type { EtatPrestation } from "@/features/apporteurs-reseau/prestation-presentation";
-import {
-  LIBELLE_ETAT_DECLARATION,
-  type EtatDeclaration,
-} from "@/features/apporteurs-reseau/declaration-regles";
+import type { EtatDeclaration } from "@/features/apporteurs-reseau/declaration-regles";
 
-import { TEXTES_DECLARATION as T } from "./textes-declaration";
+import { TEXTES_DECLARATION as T, texteEtat } from "./textes-declaration";
 
 const STYLE: Record<EtatDeclaration, string> = {
   a_l_etude: "bg-sand text-fg",
@@ -19,16 +16,6 @@ const STYLE: Record<EtatDeclaration, string> = {
   terminee: "bg-sand text-fg-soft",
   validee: "bg-sage-soft text-sage",
 };
-
-/** « Réservée jusqu'au … », « Terminée le … », « Validée, à vous jusqu'au … » (jamais « Expirée jusqu'au »). */
-function texteEtat(etat: EtatDeclaration, jusquAu: Date | null): string {
-  const base = LIBELLE_ETAT_DECLARATION[etat];
-  if (!jusquAu) return base;
-  const d = dateCourte(jusquAu);
-  if (etat === "terminee" || etat === "expiree") return `${base} ${T.leDate(d)}`;
-  if (etat === "validee") return `${base}, ${T.aVousJusquAu(d)}`;
-  return `${base} ${T.jusquAu(d)}`;
-}
 
 /** « 05/04/2027 », heure de Paris. */
 const dateCourte = (d: Date) =>
@@ -97,7 +84,7 @@ export function ListeDeclarations({
                 {d.horsGrille ? <p className="text-fg-soft text-[15px]">{T.horsGrille}</p> : null}
               </div>
               <span className={`${STYLE[d.etat]} rounded-full px-3 py-1 text-[18px] font-bold`}>
-                {texteEtat(d.etat, d.jusquAu)}
+                {texteEtat(d.etat, d.jusquAu, dateCourte)}
               </span>
             </li>
           ))}

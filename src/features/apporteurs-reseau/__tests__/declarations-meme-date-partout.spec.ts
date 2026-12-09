@@ -38,6 +38,7 @@ import { etatPourApporteur } from "../declaration-regles";
 import { lireDeclarationsDe } from "../declaration-entreprise";
 import { assemblerEspaceCommissions } from "../espace-commissions-assemblage";
 import { finReservation } from "../regle-attribution";
+import { texteEtat } from "../../../app/apporteur/dossier/[id]/[jeton]/textes-declaration";
 
 const ID = "p1";
 const RECUE = new Date("2026-10-03T08:00:00Z");
@@ -138,9 +139,44 @@ describe("une même présentation 2.8 : la même date dans les deux écrans", ()
 
   it("confirmée avec une ligne validée : « validee », à vous jusqu'à la protection", async () => {
     poser("confirmee", { valideeAt: jour(20) });
-    const { decl } = await lesDeuxEcrans(jour(90));
+    const { decl, espace } = await lesDeuxEcrans(jour(90));
     expect(decl.etat).toBe("validee");
     expect(decl.jusquAu).toEqual(SIX_MOIS);
+    expect(espace.etat).toBe("validee");
+    expect(espace.jusquAu).toEqual(SIX_MOIS);
+    expect(espace.jusquAu).toEqual(decl.jusquAu);
+  });
+
+  it("confirmée, ligne validée, passée à `terminee` : « Terminée le » la FIN DE PROTECTION, pas le 60e jour", async () => {
+    poser("terminee", { valideeAt: jour(20) });
+    const { decl, espace } = await lesDeuxEcrans(jour(200));
+    expect(decl.etat).toBe("terminee");
+    expect(decl.jusquAu).toEqual(SIX_MOIS);
+    expect(decl.jusquAu).not.toEqual(TERME);
+    expect(espace.etat).toBe("terminee");
+    expect(espace.jusquAu).toEqual(SIX_MOIS);
+  });
+
+  it("`terminee` sans validation : « Terminée le » le terme, dans les deux écrans", async () => {
+    poser("terminee", {});
+    const { decl, espace } = await lesDeuxEcrans(jour(61));
+    expect(espace.etat).toBe("terminee");
+    expect(espace.jusquAu).toEqual(TERME);
+    expect(espace.jusquAu).toEqual(decl.jusquAu);
+  });
+
+  it("le texte de l'état est le même mot pour mot dans les deux écrans (texteEtat)", async () => {
+    const fmt = (d: Date) => d.toISOString().slice(0, 10);
+    poser("terminee", { valideeAt: jour(20) });
+    const { decl, espace } = await lesDeuxEcrans(jour(200));
+    expect(texteEtat(decl.etat, decl.jusquAu, fmt)).toBe(
+      texteEtat(espace.etat, espace.jusquAu, fmt),
+    );
+    expect(texteEtat(decl.etat, decl.jusquAu, fmt)).toBe("Terminée le 2027-04-03");
+    expect(texteEtat("validee", SIX_MOIS, fmt)).toBe("Validée, à vous jusqu'au 2027-04-03");
+    expect(texteEtat("validee", SIX_MOIS, fmt, jour(20))).toBe(
+      "Validée le 2026-10-23, à vous jusqu'au 2027-04-03",
+    );
   });
 });
 
@@ -159,5 +195,44 @@ describe("apporteur 2.6 (sans ligne de réservation) : rien ne change", () => {
         sorties.push([s, t.toISOString(), d?.etat ?? null, d?.jusquAu?.toISOString() ?? null]);
       }
     expect(sorties).toMatchSnapshot();
+  });
+
+  it("sortie ATTENDUE écrite en dur (pas calculée par le code testé) : « comme avant »", async () => {
+    // recueAt 2026-10-03, contact envoyé, protection jusqu'au 2027-04-03 : seul le statut décide.
+    const attendu: Record<string, Array<[string, string | null]>> = {
+      // jour 1, 30, 61, 120 : dans la protection ; 2027-05-01 : au-delà.
+      reservee: [
+        ["reservee", "2027-04-03"],
+        ["reservee", "2027-04-03"],
+        ["reservee", "2027-04-03"],
+        ["reservee", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+      ],
+      confirmee: [
+        ["confirmee", "2027-04-03"],
+        ["confirmee", "2027-04-03"],
+        ["confirmee", "2027-04-03"],
+        ["confirmee", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+      ],
+      terminee: [
+        ["expiree", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+        ["expiree", "2027-04-03"],
+      ],
+      deja_connue: Array(5).fill(["non_disponible", null]),
+      hors_champ: Array(5).fill(["non_disponible", null]),
+    };
+    for (const s of cas)
+      for (const [i, t] of instants.entries()) {
+        poser(s, null);
+        vi.setSystemTime(t);
+        const d = (await lireDeclarationsDe("a"))[0]!;
+        expect([d.etat, d.jusquAu ? d.jusquAu.toISOString().slice(0, 10) : null]).toEqual(
+          attendu[s]![i],
+        );
+      }
   });
 });
