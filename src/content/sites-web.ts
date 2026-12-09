@@ -1036,8 +1036,7 @@ const SITES_WEB: ReadonlyArray<SitesWebContent> = [
         },
         {
           title: "You own it",
-          description:
-            "Code delivered, no lock-in. You can evolve it with whoever you want.",
+          description: "Code delivered, no lock-in. You can evolve it with whoever you want.",
         },
         {
           title: "Sovereign and compliant",
