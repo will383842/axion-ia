@@ -98,7 +98,7 @@ describe("Facebook : rendu", () => {
       const meta = await sharp(f!.octets).metadata();
       expect([meta.width, meta.height, meta.format]).toEqual([s.largeur, s.hauteur, "png"]);
       expect(f!.octets.length).toBeLessThanOrEqual(s.octetsMax);
-      expect(f!.nomFichier).toBe(`axion-ia-com-facebook-${id}-${p.slug}.png`);
+      expect(f!.nomFichier).toBe(`axion-ia-com-facebook-${id}-${p.nom.toLowerCase()}.png`);
     },
   );
 
