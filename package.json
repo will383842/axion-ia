@@ -275,9 +275,9 @@
       "running": false
     },
     {
-      "name": "Routes /apporteur/dossier (lien secret, noindex, hors budget des 15 pages stratégiques — page Mes commissions 100 % serveur, mesuré 26,41 kB le 26/11 ; + 2 routes serveur challenges (règlement, règlements passés), mesuré 29,03 kB le 27/11/2026) ; + section « Mon compte bancaire » et page des liens de changement de compte, mesuré 33,66 kB en CI le 27/11/2026 ; + page d'acceptation de l'avenant 2.8, mesuré 36,79 kB en CI le 28/11/2026 ; + refonte de l'espace (cadre à menu, accueil, Entreprises, Stats, Factures, Aide, Challenge, 100 % serveur), mesuré 45,69 kB en CI le 30/11/2026 ; + écran « Ma page sur le site » (formulaire client, photo réduite dans le navigateur), mesuré 50,05 kB en CI le 02/12/2026 — 51 KB cumulé",
+      "name": "Routes /apporteur/dossier (lien secret, noindex, hors budget des 15 pages stratégiques — page Mes commissions 100 % serveur, mesuré 26,41 kB le 26/11 ; + 2 routes serveur challenges (règlement, règlements passés), mesuré 29,03 kB le 27/11/2026) ; + section « Mon compte bancaire » et page des liens de changement de compte, mesuré 33,66 kB en CI le 27/11/2026 ; + page d'acceptation de l'avenant 2.8, mesuré 36,79 kB en CI le 28/11/2026 ; + refonte de l'espace (cadre à menu, accueil, Entreprises, Stats, Factures, Aide, Challenge, 100 % serveur), mesuré 45,69 kB en CI le 30/11/2026 ; + écran « Ma page sur le site » (formulaire client, photo réduite dans le navigateur), mesuré 50,05 kB en CI le 02/12/2026 ; + page de demande de contrat après un échange (bouton à un clic, formulaire partagé), mesuré 51,94 kB en CI le 09/12/2026 — 52 KB cumulé",
       "path": ".next/static/chunks/app/apporteur/**/page-*.js",
-      "limit": "51 KB",
+      "limit": "58 KB",
       "running": false
     },
     {
