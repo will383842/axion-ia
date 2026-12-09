@@ -32,11 +32,58 @@ function attribut(balise: string, nom: string): string | null {
   return m ? (m[1] ?? m[2] ?? null) : null;
 }
 
+/** Un BreadcrumbList lu dans le JSON-LD : positions et dernier `item` (adresse), sans interprétation. */
+export interface FilLu {
+  readonly positions: readonly number[];
+  readonly dernierItem: string | null;
+}
+
 export interface AnalysePublication {
   readonly noindex: boolean;
   readonly canonique: string | null;
   readonly jsonLdBlocs: number;
   readonly jsonLdIllisibles: number;
+  /** Tous les BreadcrumbList du JSON-LD lisible (@graph et tableaux compris). */
+  readonly fils: readonly FilLu[];
+  /** Nombre de nœuds JobPosting du JSON-LD lisible. */
+  readonly annonces: number;
+}
+
+const aType = (n: Record<string, unknown>, t: string): boolean => {
+  const v = n["@type"];
+  return v === t || (Array.isArray(v) && v.includes(t));
+};
+
+function adresseItem(item: unknown): string | null {
+  if (typeof item === "string") return item;
+  if (typeof item === "object" && item !== null) {
+    const o = item as Record<string, unknown>;
+    for (const k of ["@id", "url"]) if (typeof o[k] === "string") return o[k] as string;
+  }
+  return null;
+}
+
+function lireFil(n: Record<string, unknown>): FilLu {
+  const el = Array.isArray(n["itemListElement"]) ? (n["itemListElement"] as unknown[]) : [];
+  const lignes = el.filter(
+    (e): e is Record<string, unknown> => typeof e === "object" && e !== null,
+  );
+  const positions = lignes.map((e) => Number(e["position"]));
+  const dernier = lignes[lignes.length - 1];
+  return { positions, dernierItem: dernier ? adresseItem(dernier["item"]) : null };
+}
+
+/** Parcourt un nœud JSON-LD (objet, tableau, @graph) et collecte fils et annonces. */
+function parcourir(noeud: unknown, fils: FilLu[], compte: { annonces: number }, prof = 0): void {
+  if (prof > 6 || typeof noeud !== "object" || noeud === null) return;
+  if (Array.isArray(noeud)) {
+    for (const x of noeud) parcourir(x, fils, compte, prof + 1);
+    return;
+  }
+  const o = noeud as Record<string, unknown>;
+  if (aType(o, "BreadcrumbList")) fils.push(lireFil(o));
+  if (aType(o, "JobPosting")) compte.annonces += 1;
+  if (Array.isArray(o["@graph"])) parcourir(o["@graph"], fils, compte, prof + 1);
 }
 
 export function analyserHtml(html: string, enTeteRobots: string | null): AnalysePublication {
@@ -55,12 +102,14 @@ export function analyserHtml(html: string, enTeteRobots: string | null): Analyse
     .map((t) => t.trim());
   let blocs = 0;
   let illisibles = 0;
+  const fils: FilLu[] = [];
+  const compte = { annonces: 0 };
   for (const m of html.matchAll(
     /<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi,
   )) {
     blocs += 1;
     try {
-      JSON.parse(m[1] ?? "");
+      parcourir(JSON.parse(m[1] ?? ""), fils, compte);
     } catch {
       illisibles += 1;
     }
@@ -70,6 +119,8 @@ export function analyserHtml(html: string, enTeteRobots: string | null): Analyse
     canonique: canonique === null ? null : decoderEntitesHtml(canonique),
     jsonLdBlocs: blocs,
     jsonLdIllisibles: illisibles,
+    fils,
+    annonces: compte.annonces,
   };
 }
 
@@ -80,6 +131,13 @@ export interface EntreeVerdict {
   readonly robotsAttendu?: "index" | "noindex" | undefined;
   /** `true`/`false` : présence dans le plan ; `null` : plan illisible (aucun défaut inventé). */
   readonly dansPlan: boolean | null;
+  /**
+   * N11. `true` : la page doit porter exactement un fil ; `false` : zéro toléré, plus d'un jamais ;
+   * absent : le fil n'est pas contrôlé (comportement V5-1 d'origine).
+   */
+  readonly filAttendu?: boolean | undefined;
+  /** N11. `true` / `false` : annonce attendue / interdite ; absent ou `null` : page hors offres. */
+  readonly annonceAttendue?: boolean | null | undefined;
 }
 
 /** Pur : liste des défauts. Rien n'est inventé quand une source manque. */
@@ -99,5 +157,25 @@ export function verdictPublication(e: EntreeVerdict): DefautPublication[] {
   else if (normaliserUrl(a.canonique) !== normaliserUrl(e.url)) d.push("canonique_differente");
   if (a.jsonLdIllisibles > 0) d.push("jsonld_illisible");
   else if (a.jsonLdBlocs === 0 && !a.noindex) d.push("jsonld_absent");
+  // N11 : seulement sur une page indexable dont le JSON-LD est lisible (sinon `jsonld_*` parle déjà).
+  if (!a.noindex && a.jsonLdIllisibles === 0) {
+    if (e.filAttendu !== undefined) {
+      if (a.fils.length > 1) d.push("fil_double");
+      else if (a.fils.length === 0) {
+        if (e.filAttendu) d.push("fil_absent");
+      } else {
+        const f = a.fils[0] as FilLu;
+        if (f.positions.length === 0 || f.positions.some((p, i) => p !== i + 1)) {
+          d.push("fil_positions");
+        } else {
+          const cible = normaliserUrl(a.canonique ?? e.url);
+          const dernier = f.dernierItem === null ? null : normaliserUrl(f.dernierItem);
+          if (dernier === null || dernier !== cible) d.push("fil_dernier_faux");
+        }
+      }
+    }
+    if (e.annonceAttendue === true && a.annonces === 0) d.push("annonce_absente");
+    if (e.annonceAttendue === false && a.annonces > 0) d.push("annonce_balisee_a_tort");
+  }
   return d;
 }
