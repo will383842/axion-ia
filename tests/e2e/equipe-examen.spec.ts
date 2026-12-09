@@ -227,6 +227,10 @@ async function ecrireVerdict(
     ["exec", "tsx", "tests/e2e/pages-collaborateurs/empreinte-dossier.ts", memberId],
     { encoding: "utf8", cwd: process.cwd() },
   ).trim();
+  // Un échec silencieux du processus enfant donnerait une empreinte vide, donc un état « périmé » trompeur.
+  expect(empreinte, "empreinte du dossier non calculée (échec du tsx enfant)").toMatch(
+    /^[0-9a-f]{64}$/,
+  );
   await prisma.teamPageExamen.updateMany({
     where: { memberId },
     data: {
@@ -236,7 +240,7 @@ async function ecrireVerdict(
       reprises: 0,
       raisons: v.raisons ?? [],
       codesGardes: v.codesGardes ?? [],
-      empreinteDossier: empreinte || null,
+      empreinteDossier: empreinte,
       coutUsd: "0.1700",
       termineLe: new Date(),
     },
@@ -348,6 +352,11 @@ test.describe("examen des pages avant mise en ligne", () => {
       select: { id: true },
     });
     await ecrireAutorises(admin ? [admin.id] : []);
+    // Le retrait est réellement posé sur la fiche : la garde se calcule depuis le dossier, pas depuis le test.
+    await prisma.teamMember.update({
+      where: { id: memberId },
+      data: { erasureRequestedAt: new Date() },
+    });
     await prisma.teamPageExamen.create({
       data: { memberId, declencheur: "console", demandePar: "systeme", etat: "en_cours" },
     });
