@@ -48,10 +48,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Audit IA pour TPE — Identifiez vos 3 premiers gains concrets en une demi-journée",
-      metaTitle: "Audit IA pour TPE | Axion-IA — Diagnostic en 1 demi-journée",
-      metaDescription:
-        "Cabinet IA spécialisé TPE. Audit flash pour identifier vos 3 premières automatisations. Plan d'action livré sous 48 h. Devis gratuit.",
       h2Variants: [
         "Pourquoi un audit IA est essentiel même pour une TPE ?",
         "Comment se déroule l'audit IA Axion-IA pour les TPE ?",
@@ -63,7 +59,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 automatisations identifiées",
       chiffre: "3",
       unite: "automatisations",
-      delai: "en une demi-journée",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -82,8 +77,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     injection: {
       h1: "Un cabinet IA dédié aux petites entreprises — audit clair, sans jargon",
       metaTitle: "Cabinet IA petite entreprise | Audit Axion-IA",
-      metaDescription:
-        "Axion-IA : cabinet IA à taille humaine pour TPE, artisans et indépendants. Audit flash, plan d'action opérationnel dès J+2. Devis gratuit.",
       h2Variants: [
         "Ce qu'un cabinet IA apporte de concret à une TPE",
         "Comment choisir le bon cabinet IA quand on est une petite structure ?",
@@ -91,10 +84,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "audit flash",
-      resultat: "plan d'action en 48 h",
       chiffre: "48",
       unite: "heures",
-      delai: "dès J+2",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -112,9 +103,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Diagnostic IA pour artisans et TPE — comprenez vos gains réels avant d'investir",
-      metaTitle: "Agence IA diagnostic TPE artisan | Axion-IA",
-      metaDescription:
-        "Agence IA opérationnelle. Diagnostic adapté aux artisans et TPE : 0 jargon, 100 % concret. Résultats livrés sous 48 h. Devis gratuit.",
+      metaTitle: "Agence IA diagnostic TPE artisan · Axion-IA.com",
       h2Variants: [
         "Ce qu'une agence IA peut faire pour un artisan",
         "Diagnostic IA : à quoi ça ressemble pour une TPE ?",
@@ -125,7 +114,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "gains identifiés avant investissement",
       chiffre: "2-3",
       unite: "tâches automatisables",
-      delai: "sous 48 h",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -143,9 +131,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Devis audit IA pour indépendants — transparent, sans engagement",
-      metaTitle: "Devis audit IA indépendant | Axion-IA",
-      metaDescription:
-        "Obtenez votre devis audit IA en 24 h. Forfait adapté aux indépendants et micro-entrepreneurs. Aucun engagement, 100 % personnalisé.",
+      metaTitle: "Devis audit IA indépendant · Axion-IA.com",
       h2Variants: [
         "Combien coûte un audit IA pour un indépendant ?",
         "Comment obtenir un devis audit IA rapide ?",
@@ -153,10 +139,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "audit flash",
-      resultat: "devis reçu en 24 h",
       chiffre: "24",
       unite: "heures",
-      delai: "sous 48 h",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -174,7 +158,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Prestataire IA pour micro-entreprises — un audit qui colle à votre réalité terrain",
-      metaTitle: "Prestataire audit IA micro-entreprise | Axion-IA",
+      metaTitle: "Prestataire audit IA micro-entreprise · Axion-IA.com",
       metaDescription:
         "Axion-IA accompagne les micro-entreprises. Audit IA clé en main : analyse de vos process, priorisation, plan d'action. Sans surcharge.",
       h2Variants: [
@@ -185,9 +169,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "analyse process TPE",
       resultat: "plan d'action priorisé",
-      chiffre: "1",
-      unite: "demi-journée",
-      delai: "sous une semaine",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -204,7 +185,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit Intelligence Artificielle TPE — le diagnostic qui transforme votre quotidien",
-      metaTitle: "Audit intelligence artificielle TPE | Axion-IA France",
+      metaTitle: "Audit intelligence artificielle TPE · Axion-IA.com",
       metaDescription:
         "Audit IA sur mesure pour TPE françaises. Identifiez vos gains, priorisez vos actions. Cabinet basé en France, résultats concrets garantis.",
       h2Variants: [
@@ -217,7 +198,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "priorités d'automatisation identifiées",
       chiffre: "3",
       unite: "axes d'amélioration",
-      delai: "en une journée",
     },
     urlCible: "/fr/audit/tpe-1-jour",
     canonicalParent: "/fr/audit/",
@@ -237,7 +217,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Artisans : récupérez 5 heures par semaine grâce à l'IA — sans changer de métier",
-      metaTitle: "Gagner du temps avec l'IA pour artisans | Axion-IA",
+      metaTitle: "Gagner du temps avec l'IA pour artisans · Axion-IA.com",
       metaDescription:
         "Un artisan peut récupérer 5 h/semaine en automatisant devis, relances et planning. Découvrez comment avec l'audit IA Axion-IA.",
       h2Variants: [
@@ -249,9 +229,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "devis, relances, planning",
       resultat: "+5 h récupérées par semaine",
-      chiffre: "5",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/blog/gagner-temps-ia-artisan",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -269,7 +246,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "TPE : réduisez de 30 % vos tâches admin avec l'IA — sans recruter",
-      metaTitle: "Réduire tâches admin TPE avec l'IA | Axion-IA",
+      metaTitle: "Réduire tâches admin TPE avec l'IA · Axion-IA.com",
       metaDescription:
         "Facturation, relances, devis : l'IA peut prendre en charge 30 % de vos tâches admin. Audit gratuit pour identifier quoi automatiser en premier.",
       h2Variants: [
@@ -283,7 +260,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-30 % de temps admin",
       chiffre: "30",
       unite: "%",
-      delai: "dès le 2e mois",
     },
     urlCible: "/fr/guides/automatiser-admin-tpe-ia",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -300,9 +276,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "ROI d'un audit IA pour une petite entreprise — chiffres réels, pas de promesses vagues",
-      metaTitle: "ROI audit IA petite entreprise | Axion-IA",
-      metaDescription:
-        "Un audit IA coûte 1 190 € (Flash, 1 jour). Les gains identifiés représentent en moyenne 3 à 8 h/semaine récupérées. Calculez votre ROI en 2 minutes.",
+      metaTitle: "ROI audit IA petite entreprise · Axion-IA.com",
       h2Variants: [
         "Comment calculer le ROI d'un audit IA pour une petite entreprise ?",
         "Quels gains concrets attendre d'un audit IA TPE ?",
@@ -312,9 +286,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "calcul ROI audit",
       resultat: "3-8 h/semaine récupérées",
-      chiffre: "3-8",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/ressources/roi-ia-tpe",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -332,20 +303,14 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduisez vos coûts d'administration de 40 % — l'IA fait le travail répétitif à votre place",
-      metaTitle: "Économiser coûts admin TPE IA | Axion-IA",
-      metaDescription:
-        "Axion-IA identifie les 3 postes de coûts admin les plus automatisables dans votre TPE. Première automatisation déployée en 4 semaines.",
-      h2Variants: [
-        "Où les TPE perdent-elles le plus d'argent en tâches inutiles ?",
-        "3 automatisations IA qui font baisser les coûts admin dès le 1er mois",
-      ],
+      metaTitle: "Économiser coûts admin TPE IA · Axion-IA.com",
+      h2Variants: ["Où les TPE perdent-elles le plus d'argent en tâches inutiles ?"],
     },
     variables: {
       process: "admin, devis, relances",
       resultat: "-40 % coûts admin",
       chiffre: "40",
       unite: "%",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/blog/reduire-couts-admin-tpe-ia",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -362,9 +327,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatisez votre facturation — libérez 3 heures par semaine dès ce mois-ci",
-      metaTitle: "Automatiser facturation TPE IA | Axion-IA",
-      metaDescription:
-        "Facturation automatique, relances intelligentes : gagnez 3 h/semaine. Audit flash Axion-IA pour configurer votre automatisation en 1 journée.",
+      metaTitle: "Automatiser facturation TPE IA · Axion-IA.com",
       h2Variants: [
         "Comment automatiser sa facturation quand on est une TPE ?",
         "Quels outils IA pour automatiser la facturation d'une petite entreprise ?",
@@ -373,9 +336,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "facturation",
       resultat: "+3 h récupérées/semaine",
-      chiffre: "3",
-      unite: "heures/semaine",
-      delai: "dès ce mois",
     },
     urlCible: "/fr/guides/automatiser-facturation-tpe-ia",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -392,7 +352,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Premier pas avec l'IA pour les indépendants — concret, rapide, sans risque",
-      metaTitle: "IA pour indépendant premier pas concret | Axion-IA",
+      metaTitle: "IA pour indépendant premier pas concret · Axion-IA.com",
       metaDescription:
         "Guide pas à pas pour les indépendants qui veulent démarrer avec l'IA sans se perdre. 3 actions à faire cette semaine pour gagner du temps.",
       h2Variants: [
@@ -406,7 +366,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 actions concrètes cette semaine",
       chiffre: "3",
       unite: "actions",
-      delai: "cette semaine",
     },
     urlCible: "/fr/guides/ia-independant-premiers-pas",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -423,9 +382,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Zéro impayé oublié — automatisez vos relances clients en TPE avec l'IA",
-      metaTitle: "Automatiser relances clients impayés TPE IA | Axion-IA",
-      metaDescription:
-        "Relances automatiques, zéro oubli, +20 % d'encaissements. L'audit Axion-IA identifie votre process de relance idéal en une demi-journée.",
+      metaTitle: "Automatiser relances clients impayés TPE IA · Axion-IA.com",
       h2Variants: [
         "Comment automatiser les relances d'impayés sans paraître agressif ?",
         "Quels outils IA pour gérer les relances clients d'une TPE ?",
@@ -436,7 +393,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "+20 % d'encaissements",
       chiffre: "20",
       unite: "%",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/guides/automatiser-relances-clients-tpe-ia",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -466,10 +422,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "évaluation pertinence IA",
-      resultat: "diagnostic en 5 minutes",
       chiffre: "5",
       unite: "questions",
-      delai: "immédiat",
     },
     urlCible: "/fr/guides/ia-utile-tpe-comment-savoir",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -487,9 +441,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Guide IA pour petite entreprise 2026 — De zéro à votre première automatisation",
-      metaTitle: "Guide IA petite entreprise débutant 2026 | Axion-IA",
-      metaDescription:
-        "Le guide complet IA pour TPE : comprendre, choisir, démarrer. Pas de jargon, des cas concrets français, un plan d'action en 3 étapes.",
+      metaTitle: "Guide IA petite entreprise débutant 2026 · Axion-IA.com",
       h2Variants: [
         "Qu'est-ce que l'IA peut concrètement faire pour une petite entreprise ?",
         "Par où commencer quand on n'y connaît rien à l'IA ?",
@@ -501,7 +453,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "première automatisation opérationnelle",
       chiffre: "3",
       unite: "étapes",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/guides/ia-petite-entreprise-debutant-2026",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -518,7 +469,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA pour les artisans — ce qui fonctionne vraiment pour un boulanger, un coiffeur, un plombier",
-      metaTitle: "IA pour artisans — cas concrets | Axion-IA 2026",
+      metaTitle: "IA pour artisans — cas concrets · Axion-IA.com",
       metaDescription:
         "Cas d'usage IA concrets pour artisans : prise de RDV, gestion stock, devis automatiques. Quels outils, quel budget, quels résultats réels.",
       h2Variants: [
@@ -530,9 +481,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "prise de RDV, devis, stock",
       resultat: "2-4 h récupérées/semaine",
-      chiffre: "2-4",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/blog/ia-pour-artisans-cas-concrets",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -549,9 +497,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Utilisez l'IA sans être développeur — guide pour auto-entrepreneurs",
-      metaTitle: "IA auto-entrepreneur sans compétences tech | Axion-IA",
-      metaDescription:
-        "Pas besoin d'être développeur pour profiter de l'IA. Guide pratique pour auto-entrepreneurs : 3 outils simples, 0 code, résultats dès la 1re semaine.",
+      metaTitle: "IA auto-entrepreneur sans compétences tech · Axion-IA.com",
       h2Variants: [
         "Quels outils IA fonctionnent sans compétences techniques pour un auto-entrepreneur ?",
         "Comment intégrer l'IA dans son activité quand on n'est pas technique ?",
@@ -563,7 +509,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "automatisations sans code",
       chiffre: "3",
       unite: "outils",
-      delai: "dès la 1re semaine",
     },
     urlCible: "/fr/guides/ia-auto-entrepreneur-sans-technique",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -580,7 +525,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Qu'est-ce qu'un audit IA pour une petite entreprise ? — Explication complète",
-      metaTitle: "Audit IA petite entreprise : définition | Axion-IA",
+      metaTitle: "Audit IA petite entreprise : définition · Axion-IA.com",
       metaDescription:
         "Un audit IA pour TPE, c'est quoi ? Durée, livrable, prix, résultats attendus. Tout ce qu'il faut savoir avant de commander un audit.",
       h2Variants: [
@@ -592,9 +537,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "audit IA",
       resultat: "livrable plan d'action",
-      chiffre: "1",
-      unite: "demi-journée",
-      delai: "livrable sous 48 h",
     },
     urlCible: "/fr/faq/qu-est-ce-qu-un-audit-ia-petite-entreprise",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -611,8 +553,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Démarrer l'IA dans votre TPE — le guide complet 2026 en 5 étapes",
-      metaTitle: "Démarrer l'IA en TPE — Guide complet 2026 | Axion-IA",
+      metaTitle: "Démarrer l'IA en TPE — Guide complet 2026 · Axion-IA.com",
       metaDescription:
         "5 étapes pour démarrer l'IA dans votre TPE : audit, choix d'outils, première automatisation, formation, suivi. Guide opérationnel gratuit.",
       h2Variants: [
@@ -626,7 +567,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "première automatisation en prod",
       chiffre: "5",
       unite: "étapes",
-      delai: "en 4-6 semaines",
     },
     urlCible: "/fr/guides/demarrer-ia-tpe-guide-complet",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -645,9 +585,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Faut-il un audit IA avant d'acheter un outil ? — La réponse honnête",
-      metaTitle: "Audit IA avant achat outil TPE ? | Axion-IA FAQ",
-      metaDescription:
-        "La plupart des TPE achètent le mauvais outil IA faute de diagnostic. L'audit IA Axion-IA identifie les bons outils en amont. Évitez 1 000 € gaspillés.",
+      metaTitle: "Audit IA avant achat outil TPE ? · Axion-IA.com",
       h2Variants: [
         "Pourquoi acheter un outil IA sans audit est risqué pour une TPE ?",
         "Que révèle un audit IA sur les vrais besoins d'une petite entreprise ?",
@@ -655,10 +593,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "sélection d'outil IA",
-      resultat: "éviter 1 000 € d'abonnements inadaptés",
-      chiffre: "1000",
-      unite: "€",
-      delai: "avant tout achat",
     },
     urlCible: "/fr/faq/faut-il-audit-ia-avant-acheter-outil-tpe",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -676,9 +610,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Combien coûte un audit IA pour une petite entreprise ? — Devis sans surprise",
-      metaTitle: "Prix audit IA petite entreprise | Axion-IA FAQ",
-      metaDescription:
-        "Tarif de l'audit IA Axion-IA pour TPE. Forfait flash demi-journée. Livrable plan d'action priorisé. Devis gratuit en 24 h.",
+      metaTitle: "Prix audit IA petite entreprise · Axion-IA.com",
       h2Variants: [
         "Quel est le tarif d'un audit IA pour une TPE ?",
         "L'audit IA est-il rentable pour une petite structure ?",
@@ -687,9 +619,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "tarification audit",
       resultat: "tarif transparent 1 journée",
-      chiffre: "1190",
-      unite: "€",
-      delai: "devis en 24 h",
     },
     urlCible: "/fr/faq/combien-coute-audit-ia-petite-entreprise",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -706,20 +635,14 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "L'IA peut-elle vraiment aider une TPE ? — Oui, et voici la preuve",
-      metaTitle: "L'IA vraiment utile pour TPE ? | Axion-IA FAQ 2026",
+      metaTitle: "L'IA vraiment utile pour TPE ? · Axion-IA.com",
       metaDescription:
         "Oui, l'IA aide les TPE. 3 cas concrets : artisan récupère 5 h/semaine, commerçant réduit impayés de 20 %, micro-entreprise automatise sa facturation.",
-      h2Variants: [
-        "Exemples concrets d'IA qui aide des TPE aujourd'hui",
-        "Ce que l'IA peut et ne peut pas faire pour une TPE en 2026",
-      ],
+      h2Variants: ["Exemples concrets d'IA qui aide des TPE aujourd'hui"],
     },
     variables: {
       process: "évaluation impact IA TPE",
       resultat: "5 h récupérées, -20 % impayés",
-      chiffre: "5",
-      unite: "heures/semaine",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/faq/ia-vraiment-utile-tpe",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -736,7 +659,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA ou formation IA pour votre TPE ? — Lequel choisir en premier",
-      metaTitle: "Audit IA vs formation IA TPE | Axion-IA FAQ",
+      metaTitle: "Audit IA vs formation IA TPE · Axion-IA.com",
       metaDescription:
         "Audit IA = diagnostic de vos besoins. Formation IA = monter en compétences. Pour une TPE, l'audit passe d'abord : il définit quoi apprendre.",
       h2Variants: [
@@ -749,7 +672,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "séquence optimale identifiée",
       chiffre: "2",
       unite: "étapes",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/faq/audit-ia-vs-formation-ia-tpe",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -767,9 +689,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "En combien de temps est livré un audit IA pour une TPE ?",
-      metaTitle: "Délai audit IA TPE | Axion-IA FAQ",
-      metaDescription:
-        "L'audit IA Axion-IA pour TPE dure une demi-journée. Le livrable plan d'action est envoyé sous 48 h. Première mise en œuvre possible dès J+7.",
+      metaTitle: "Délai audit IA TPE · Axion-IA.com",
       h2Variants: [
         "Déroulement d'une journée d'audit IA pour une TPE",
         "Que reçoit-on à la fin d'un audit IA chez Axion-IA ?",
@@ -777,10 +697,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "déroulement audit",
-      resultat: "livrable sous 48 h",
       chiffre: "48",
       unite: "heures",
-      delai: "livrable J+2",
     },
     urlCible: "/fr/faq/delai-livraison-audit-ia-tpe",
     canonicalParent: "/fr/audit/tpe-1-jour",
@@ -815,9 +733,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit IA PME — cartographiez vos 10 process automatisables, priorisez les 3 plus rentables",
-      metaTitle: "Audit IA PME | Axion-IA — Diagnostic stratégique",
-      metaDescription:
-        "Axion-IA audite votre PME et identifie les process à automatiser en priorité. Livrable CODIR, plan d'action 90 jours. Devis gratuit.",
+      metaTitle: "Audit IA PME · Axion-IA.com",
       h2Variants: [
         "Qu'est-ce qu'un audit IA Ciblé pour une PME ?",
         "Comment se déroule l'audit IA Axion-IA pour une PME ?",
@@ -830,7 +746,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "10 process analysés, 3 priorisés",
       chiffre: "10",
       unite: "process",
-      delai: "plan d'action 90 j",
     },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit/",
@@ -859,9 +774,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "audit + transformation PME",
       resultat: "premier POC en production",
-      chiffre: "6",
-      unite: "semaines",
-      delai: "premier POC en 6 semaines",
     },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit/",
@@ -878,9 +790,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Agence IA PME — diagnostic et priorisation pour une transformation qui tient la route",
-      metaTitle: "Agence IA PME diagnostic priorisation | Axion-IA",
-      metaDescription:
-        "Axion-IA, agence IA opérationnelle pour PME. Diagnostic process, priorisation ROI, feuille de route 6 mois. Devis sous 48 h.",
+      metaTitle: "Agence IA PME diagnostic priorisation · Axion-IA.com",
       h2Variants: [
         "Qu'est-ce qu'une agence IA fait concrètement pour une PME ?",
         "Comment une agence IA priorise les chantiers d'une PME ?",
@@ -888,10 +798,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "diagnostic + priorisation PME",
-      resultat: "feuille de route 6 mois",
-      chiffre: "6",
-      unite: "mois",
-      delai: "livrable en 2 semaines",
     },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit/",
@@ -908,9 +814,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Demandez votre devis audit IA PME — personnalisé selon votre taille et secteur",
-      metaTitle: "Devis audit IA PME | Axion-IA",
-      metaDescription:
-        "Audit IA PME sur mesure selon votre effectif et secteur. Devis gratuit envoyé sous 48 h. Aucun engagement. Cabinet IA certifié.",
+      metaTitle: "Devis audit IA PME · Axion-IA.com",
       h2Variants: [
         "Comment est calculé le tarif d'un audit IA pour une PME ?",
         "Quel budget prévoir pour un audit IA selon la taille de la PME ?",
@@ -921,7 +825,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "tarif sur mesure",
       chiffre: "24",
       unite: "heures",
-      delai: "sous 48 h",
     },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit/",
@@ -939,9 +842,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA pour PME en industrie et BTP — les cas d'usage qui font vraiment la différence",
-      metaTitle: "Audit IA PME industrie BTP | Axion-IA",
-      metaDescription:
-        "Axion-IA audite les PME industrielles et BTP : planification chantier, gestion stocks, conformité. Plan d'action sectoriel livré en 1 semaine.",
+      metaTitle: "Audit IA PME industrie BTP · Axion-IA.com",
       h2Variants: [
         "Cas d'usage IA concrets pour une PME dans le BTP",
         "Comment l'audit IA s'adapte aux contraintes d'une PME industrielle ?",
@@ -952,7 +853,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 chantiers IA identifiés",
       chiffre: "3",
       unite: "chantiers",
-      delai: "en 1 semaine",
     },
     urlCible: "/fr/audit/construction-btp",
     canonicalParent: "/fr/audit/",
@@ -970,9 +870,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Cabinet IA à Paris — audit stratégique pour PME sur toute la France",
-      metaTitle: "Cabinet IA Paris PME audit | Axion-IA",
-      metaDescription:
-        "Cabinet IA intervenant à Paris et en Île-de-France. Audit stratégique pour PME, interventions sur site ou à distance. Devis gratuit. Premier POC en 6 semaines.",
+      metaTitle: "Cabinet IA Paris PME audit · Axion-IA.com",
       h2Variants: [
         "Pourquoi choisir un cabinet IA parisien pour auditer une PME en région ?",
         "Audit IA à distance ou sur site pour une PME : quelle formule choisir ?",
@@ -980,10 +878,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "audit sur site ou distanciel",
-      resultat: "premier POC en 6 semaines",
-      chiffre: "6",
-      unite: "semaines",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/audit/pme",
     canonicalParent: "/fr/audit/",
@@ -1003,9 +897,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduisez vos coûts opérationnels de 20 % avec l'IA — sans licencier, sans tout refaire",
-      metaTitle: "Réduire coûts opérationnels PME IA | Axion-IA",
-      metaDescription:
-        "PME : réduisez vos coûts opérationnels de 20-25 % en automatisant les process à faible valeur ajoutée. L'audit IA identifie les leviers en 2 jours.",
+      metaTitle: "Réduire coûts opérationnels PME IA · Axion-IA.com",
       h2Variants: [
         "Quels coûts opérationnels une PME peut-elle réduire avec l'IA ?",
         "Calcul du potentiel d'économies IA pour une PME moyenne",
@@ -1017,7 +909,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-20 % coûts opérationnels",
       chiffre: "20",
       unite: "%",
-      delai: "sur 6 mois",
     },
     urlCible: "/fr/ressources/roi-ia-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1034,9 +925,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatisez vos process RH — économisez 8 h par semaine sans changer votre SIRH",
-      metaTitle: "Automatiser process RH PME IA | Axion-IA",
-      metaDescription:
-        "Tri de CV, onboarding, plannings : l'IA peut automatiser 40 % des tâches RH d'une PME. L'audit Axion-IA identifie les gains en 2 jours.",
+      metaTitle: "Automatiser process RH PME IA · Axion-IA.com",
       h2Variants: [
         "Quelles tâches RH une PME peut-elle automatiser avec l'IA ?",
         "IA RH pour PME : tri CV, onboarding et plannings automatisés",
@@ -1045,9 +934,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "tri CV, onboarding, plannings",
       resultat: "+8 h récupérées/semaine en RH",
-      chiffre: "8",
-      unite: "heures/semaine",
-      delai: "dès le 2e mois",
     },
     urlCible: "/fr/guides/automatiser-rh-pme-ia",
     canonicalParent: "/fr/audit/pme",
@@ -1064,9 +950,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Augmentez votre CA sans recruter — comment l'IA libère la capacité de vente de votre PME",
-      metaTitle: "PME : augmenter CA avec l'IA sans recruter | Axion-IA",
-      metaDescription:
-        "L'IA libère du temps commercial dans les PME. Prospection automatisée, relances, qualification leads : +15 % de CA possible en 6 mois sans embauche.",
+      metaTitle: "PME : augmenter CA avec l'IA sans recruter · Axion-IA.com",
       h2Variants: [
         "Comment l'IA permet à une PME de vendre plus sans recruter ?",
         "Prospection et relances automatisées : le levier IA le plus rentable pour une PME",
@@ -1074,10 +958,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "prospection, relances, qualification",
-      resultat: "+15 % CA en 6 mois",
       chiffre: "15",
       unite: "%",
-      delai: "en 6 mois",
     },
     urlCible: "/fr/blog/augmenter-ca-pme-ia-sans-recruter",
     canonicalParent: "/fr/audit/pme",
@@ -1094,7 +976,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduisez vos honoraires comptables de 30 % — l'IA prend en charge les tâches répétitives",
-      metaTitle: "Économiser comptabilité PME avec l'IA | Axion-IA",
+      metaTitle: "Économiser comptabilité PME avec l'IA · Axion-IA.com",
       metaDescription:
         "Rapprochements bancaires, notes de frais, relances fournisseurs : l'IA automatise 30 % des tâches comptables d'une PME. Audit Axion-IA.",
       h2Variants: [
@@ -1107,7 +989,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-30 % coûts comptables",
       chiffre: "30",
       unite: "%",
-      delai: "dès le 3e mois",
     },
     urlCible: "/fr/blog/economiser-comptabilite-pme-ia",
     canonicalParent: "/fr/audit/pme",
@@ -1124,9 +1005,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Calculez le ROI de l'IA dans votre PME — méthodologie et chiffres réels",
-      metaTitle: "ROI IA PME calcul gains | Axion-IA",
-      metaDescription:
-        "Comment calculer le ROI de l'IA pour une PME ? Méthode + calculateur + exemples concrets. PME moyenne : 40-80 k€ de gains/an sur 3 process.",
+      metaTitle: "ROI IA PME calcul gains · Axion-IA.com",
       h2Variants: [
         "Comment calculer le ROI d'un projet IA pour une PME ?",
         "Quels gains financiers réels une PME peut-elle espérer de l'IA ?",
@@ -1135,10 +1014,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "calcul ROI IA PME",
-      resultat: "40-80 k€/an sur 3 process",
-      chiffre: "40-80",
-      unite: "k€/an",
-      delai: "sur 12 mois",
     },
     urlCible: "/fr/ressources/roi-ia-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1155,9 +1030,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "10 heures par semaine rendues à votre équipe — le potentiel IA d'une PME moyenne",
-      metaTitle: "PME gagner 10 h/semaine avec l'IA | Axion-IA",
-      metaDescription:
-        "Une PME de 20 personnes peut récupérer 10 h/semaine d'équipe en automatisant 3 process. L'audit Axion-IA identifie lesquels en 2 jours.",
+      metaTitle: "PME gagner 10 h/semaine avec l'IA · Axion-IA.com",
       h2Variants: [
         "Comment libérer 10 heures hebdomadaires dans une PME grâce à l'IA ?",
         "Les 3 process les plus chronophages dans une PME et comment les automatiser",
@@ -1166,9 +1039,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "process chronophages PME",
       resultat: "+10 h/semaine rendues",
-      chiffre: "10",
-      unite: "heures/semaine",
-      delai: "en 6 semaines",
     },
     urlCible: "/fr/blog/pme-gagner-10h-semaine-ia",
     canonicalParent: "/fr/audit/pme",
@@ -1185,7 +1055,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Transformation numérique PME par l'IA — résultats concrets, pas des promesses",
-      metaTitle: "Transformation numérique PME IA résultats | Axion-IA",
+      metaTitle: "Transformation numérique PME IA résultats · Axion-IA.com",
       metaDescription:
         "Études de cas : PME françaises qui ont transformé leurs opérations par l'IA. Gains chiffrés, délais réels, processus replicables. Axion-IA.",
       h2Variants: [
@@ -1198,7 +1068,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 études de cas avec chiffres",
       chiffre: "3",
       unite: "cas concrets",
-      delai: "3-6 mois",
     },
     urlCible: "/fr/cas-clients/transformation-ia-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1216,8 +1085,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Comment faire un diagnostic IA dans sa PME — méthode en 5 étapes",
-      metaTitle: "Diagnostic IA PME : comment faire ? | Axion-IA 2026",
+      metaTitle: "Diagnostic IA PME : comment faire ? · Axion-IA.com",
       metaDescription:
         "Méthode complète pour diagnostiquer le potentiel IA de votre PME : cartographie process, priorisation, estimation ROI. Guide opérationnel gratuit.",
       h2Variants: [
@@ -1228,10 +1096,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "diagnostic IA PME",
-      resultat: "cartographie complète en 5 étapes",
       chiffre: "5",
       unite: "étapes",
-      delai: "en 2 jours",
     },
     urlCible: "/fr/guides/diagnostic-ia-pme-methode",
     canonicalParent: "/fr/audit/pme",
@@ -1248,21 +1114,16 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Guide IA PME 2026 — Tout ce qu'il faut savoir pour bien démarrer",
-      metaTitle: "Guide IA PME 2026 complet | Axion-IA",
+      metaTitle: "Guide IA PME 2026 complet · Axion-IA.com",
       metaDescription:
         "Le guide IA PME 2026 : audit, outils, implémentation, coûts, résultats. Par Axion-IA, cabinet IA opérationnel en France.",
-      h2Variants: [
-        "Pourquoi les PME françaises se lancent dans l'IA en 2026 ?",
-        "Les 6 étapes d'une transformation IA réussie en PME",
-        "Budget et financement : combien coûte l'IA pour une PME en 2026 ?",
-      ],
+      h2Variants: ["Les 6 étapes d'une transformation IA réussie en PME"],
     },
     variables: {
       process: "transformation IA PME",
       resultat: "feuille de route complète",
       chiffre: "6",
       unite: "étapes",
-      delai: "en 6 mois",
     },
     urlCible: "/fr/guides/ia-pme-guide-complet-2026",
     canonicalParent: "/fr/audit/pme",
@@ -1280,7 +1141,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA pour les PME du secteur juridique — cas d'usage concrets et limites légales",
-      metaTitle: "IA PME secteur juridique | Axion-IA 2026",
+      metaTitle: "IA PME secteur juridique · Axion-IA.com",
       metaDescription:
         "Cabinet IA spécialisé secteur juridique : audit des process, automatisation contrats, conformité RGPD. Axion-IA accompagne les PME du droit.",
       h2Variants: [
@@ -1293,7 +1154,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 process automatisables identifiés",
       chiffre: "3",
       unite: "process",
-      delai: "en 1 semaine",
     },
     urlCible: "/fr/audit/conseil-affaires",
     canonicalParent: "/fr/audit/",
@@ -1310,7 +1170,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Pourquoi les PME françaises tardent à adopter l'IA — et comment lever les freins",
-      metaTitle: "Freins adoption IA dans les PME françaises | Axion-IA",
+      metaTitle: "Freins adoption IA dans les PME françaises · Axion-IA.com",
       metaDescription:
         "Manque de méthode, ROI flou, résistance interne : les 5 freins IA des PME françaises et comment Axion-IA les lève en accompagnement.",
       h2Variants: [
@@ -1324,7 +1184,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "freins identifiés et levés",
       chiffre: "5",
       unite: "freins",
-      delai: "en 1 atelier",
     },
     urlCible: "/fr/blog/freins-adoption-ia-pme-france",
     canonicalParent: "/fr/audit/pme",
@@ -1341,8 +1200,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "10 cas d'usage IA concrets pour les PME industrielles en 2026",
-      metaTitle: "Cas d'usage IA PME industrie 2026 | Axion-IA",
+      metaTitle: "Cas d'usage IA PME industrie 2026 · Axion-IA.com",
       metaDescription:
         "Maintenance prédictive, contrôle qualité, planning machine : 10 cas d'usage IA concrets testés dans des PME industrielles françaises.",
       h2Variants: [
@@ -1356,7 +1214,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "10 cas d'usage opérationnels",
       chiffre: "10",
       unite: "cas d'usage",
-      delai: "déployables en 3 mois",
     },
     urlCible: "/fr/blog/cas-usage-ia-pme-industrie-2026",
     canonicalParent: "/fr/audit/pme",
@@ -1374,7 +1231,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA pour les PME de l'IT — comment transformer votre activité de services numériques",
-      metaTitle: "IA pour PME IT informatique | Axion-IA 2026",
+      metaTitle: "IA pour PME IT informatique · Axion-IA.com",
       metaDescription:
         "PME IT : automatisation support, génération de code, monitoring IA. L'audit Axion-IA identifie vos 3 premiers chantiers IA. Devis gratuit.",
       h2Variants: [
@@ -1387,7 +1244,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 services IT automatisés",
       chiffre: "3",
       unite: "services",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/audit/it-numerique",
     canonicalParent: "/fr/audit/",
@@ -1406,9 +1262,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Quel est le ROI d'un audit IA pour une PME ? — Chiffres réels",
-      metaTitle: "ROI audit IA PME : combien ça rapporte ? | Axion-IA",
-      metaDescription:
-        "Un audit IA PME coûte à partir de 1 900 €. Les gains identifiés représentent en moyenne 40-80 k€/an. ROI > 10× sur 12 mois pour une PME de 20 salariés.",
+      metaTitle: "ROI audit IA PME : combien ça rapporte ? · Axion-IA.com",
       h2Variants: [
         "Comment calculer le ROI d'un audit IA pour une PME ?",
         "Exemples de ROI d'audit IA dans des PME françaises",
@@ -1416,10 +1270,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "calcul ROI audit PME",
-      resultat: "40-80 k€/an identifiés",
-      chiffre: "40-80",
-      unite: "k€/an",
-      delai: "sur 12 mois",
     },
     urlCible: "/fr/faq/roi-audit-ia-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1437,9 +1287,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Combien de salariés faut-il pour qu'un audit IA soit rentable en PME ?",
-      metaTitle: "Taille PME pour audit IA : à partir de combien ? | Axion-IA",
-      metaDescription:
-        "L'audit IA devient rentable à partir de 5-10 salariés. En dessous : l'audit flash TPE est plus adapté. Axion-IA vous oriente gratuitement.",
+      metaTitle: "Taille PME pour audit IA : à partir de combien ?",
       h2Variants: [
         "À partir de combien de salariés un audit IA est rentable ?",
         "TPE ou PME : quel audit IA choisir selon la taille ?",
@@ -1450,7 +1298,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "orientation gratuite",
       chiffre: "5-10",
       unite: "salariés",
-      delai: "réponse immédiate",
     },
     urlCible: "/fr/faq/taille-pme-audit-ia-rentable",
     canonicalParent: "/fr/audit/pme",
@@ -1467,7 +1314,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Faut-il un DSI pour lancer l'IA dans une PME ? — Non, voici pourquoi",
-      metaTitle: "DSI obligatoire pour IA PME ? | Axion-IA FAQ",
+      metaTitle: "DSI obligatoire pour IA PME ? · Axion-IA.com",
       metaDescription:
         "Non, une PME sans DSI peut déployer l'IA. L'audit Axion-IA identifie les outils no-code adaptés et forme l'équipe existante. Sans recrutement.",
       h2Variants: [
@@ -1480,7 +1327,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "outils no-code identifiés",
       chiffre: "0",
       unite: "recrutement nécessaire",
-      delai: "dès le 1er mois",
     },
     urlCible: "/fr/faq/dsi-obligatoire-pour-ia-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1497,7 +1343,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Cabinet IA vs agence digitale pour une PME — quelle différence, lequel choisir ?",
-      metaTitle: "Cabinet IA vs agence digitale PME | Axion-IA FAQ",
+      metaTitle: "Cabinet IA vs agence digitale PME · Axion-IA.com",
       metaDescription:
         "Un cabinet IA se concentre sur l'automatisation des process et la transformation opérationnelle. Une agence digitale sur le marketing. Guide comparatif.",
       h2Variants: [
@@ -1510,7 +1356,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "orientation adaptée à la PME",
       chiffre: "4",
       unite: "types de prestataires",
-      delai: "réponse immédiate",
     },
     urlCible: "/fr/faq/cabinet-ia-vs-agence-digitale-pme",
     canonicalParent: "/fr/audit/pme",
@@ -1527,21 +1372,10 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Un audit IA PME complet en une journée — possible ou mythe ?",
-      metaTitle: "Audit IA PME en une journée : possible ? | Axion-IA",
-      metaDescription:
-        "L'audit IA Ciblé Axion-IA se déroule en 1 à 2 jours pour une PME. Ce qui est inclus, ce qui reste pour la phase 2. Transparence totale.",
-      h2Variants: [
-        "Qu'est-ce qu'un audit IA PME peut couvrir en une journée ?",
-        "Audit IA Flash vs audit IA Complet : quelle formule pour une PME ?",
-      ],
+      h2Variants: ["Audit IA Flash vs audit IA Complet : quelle formule pour une PME ?"],
     },
     variables: {
       process: "format audit PME",
-      resultat: "livrable en 1-2 jours",
-      chiffre: "1-2",
-      unite: "jours",
-      delai: "sous 48 h",
     },
     urlCible: "/fr/faq/audit-ia-pme-une-journee",
     canonicalParent: "/fr/audit/pme",
@@ -1572,7 +1406,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "choix éclairé du prestataire",
       chiffre: "7",
       unite: "critères",
-      delai: "réponse humaine",
     },
     urlCible: "/fr/guides/choisir-cabinet-ia-pme-france",
     canonicalParent: "/fr/audit/pme",
@@ -1608,7 +1441,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit IA stratégique pour ETI — gouvernance, feuille de route et ROI mesurable",
-      metaTitle: "Audit IA stratégique ETI | Axion-IA",
+      metaTitle: "Audit IA stratégique ETI · Axion-IA.com",
       metaDescription:
         "Axion-IA réalise l'audit IA stratégique des ETI : cartographie 20-40 process, 5 quick wins priorisés, livrable CODIR, conformité AI Act. Devis.",
       h2Variants: [
@@ -1623,7 +1456,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "20-40 process analysés, 5 quick wins",
       chiffre: "40",
       unite: "process analysés",
-      delai: "livrable en 3 semaines",
     },
     urlCible: "/fr/audit/eti",
     canonicalParent: "/fr/audit/",
@@ -1654,7 +1486,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3-5 BUs alignées",
       chiffre: "3-5",
       unite: "BUs",
-      delai: "feuille de route 12 mois",
     },
     urlCible: "/fr/audit/eti",
     canonicalParent: "/fr/audit/",
@@ -1671,20 +1502,16 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA et gouvernance AI Act pour ETI — anticipez le calendrier 2025-2028",
-      metaTitle: "Agence IA ETI audit gouvernance AI Act | Axion-IA",
+      metaTitle: "Agence IA ETI audit gouvernance AI Act · Axion-IA.com",
       metaDescription:
         "Axion-IA audite votre exposition à l'AI Act pour les ETI. Gouvernance IA, RACI, politique d'usage, formation équipes. Calendrier 2025-2028.",
-      h2Variants: [
-        "AI Act et ETI : obligations de conformité à connaître en 2026",
-        "Comment l'audit IA intègre la conformité AI Act dans une ETI ?",
-      ],
+      h2Variants: ["Comment l'audit IA intègre la conformité AI Act dans une ETI ?"],
     },
     variables: {
       process: "conformité AI Act",
       resultat: "ETI prête pour l'AI Act",
       chiffre: "2027",
       unite: "échéance haut risque (décembre 2027, annexe III, après report)",
-      delai: "avant le 2 décembre 2027 (annexe III, après report)",
     },
     urlCible: "/fr/audit/eti",
     canonicalParent: "/fr/audit/",
@@ -1703,8 +1530,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     injection: {
       h1: "Demandez votre devis audit IA ETI — livrable CODIR et feuille de route inclus",
       metaTitle: "Devis audit IA ETI | Livrable CODIR Axion-IA",
-      metaDescription:
-        "Devis audit IA sur mesure pour ETI. Livrable CODIR, feuille de route 12 mois, préparation à l'AI Act.",
       h2Variants: [
         "Que contient le livrable audit IA CODIR pour une ETI ?",
         "Quel budget prévoir pour un audit IA stratégique ETI ?",
@@ -1715,7 +1540,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "livrable CODIR + roadmap",
       chiffre: "48",
       unite: "heures",
-      delai: "devis sous 48 h",
     },
     urlCible: "/fr/audit/eti",
     canonicalParent: "/fr/audit/",
@@ -1733,7 +1557,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA pour ETI en aéronautique et défense — souveraineté et conformité garanties",
-      metaTitle: "Prestataire IA ETI aéronautique défense | Axion-IA",
+      metaTitle: "Prestataire IA ETI aéronautique défense · Axion-IA.com",
       metaDescription:
         "Axion-IA accompagne les ETI aéronautique et défense : audit IA souverain, conformité RGPD/AI Act, données sensibles. Devis confidentiel.",
       h2Variants: [
@@ -1746,7 +1570,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "conformité RGPD + AI Act",
       chiffre: "100",
       unite: "% données France",
-      delai: "livrable en 3 semaines",
     },
     urlCible: "/fr/audit/aerospatial-defense",
     canonicalParent: "/fr/audit/",
@@ -1763,7 +1586,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Cabinet IA pour ETI — interventions sur site à Paris, Lyon, Bordeaux et partout en France",
-      metaTitle: "Cabinet IA ETI Paris Lyon Bordeaux | Axion-IA",
+      metaTitle: "Cabinet IA ETI Paris Lyon Bordeaux · Axion-IA.com",
       metaDescription:
         "Axion-IA intervient sur site dans toutes les grandes villes françaises pour les ETI. Audit IA stratégique, gouvernance, implémentation. Devis gratuit.",
       h2Variants: [
@@ -1776,7 +1599,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "audit ETI toute France",
       chiffre: "3",
       unite: "villes principales",
-      delai: "disponibilité sous 2 semaines",
     },
     urlCible: "/fr/audit/eti",
     canonicalParent: "/fr/audit/",
@@ -1795,22 +1617,13 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "200 000 à 500 000 € d'économies annuelles — le potentiel IA d'une ETI bien auditée",
-      metaTitle: "Économies 500 k€/an ETI avec l'IA | Axion-IA",
-      metaDescription:
-        "Une ETI de 500 personnes peut économiser 200-500 k€/an en automatisant ses process à faible valeur ajoutée. L'audit Axion-IA identifie les leviers.",
       h2Variants: [
         "Comment calculer le potentiel d'économies IA d'une ETI ?",
         "Les 5 postes de coûts les plus automatisables dans une ETI",
-        "Étude de cas : ETI industrielle, 300 k€ économisés en 18 mois",
       ],
     },
     variables: {
       process: "process à faible valeur ajoutée",
-      resultat: "200-500 k€/an économisés",
-      chiffre: "500",
-      unite: "k€/an",
-      delai: "sur 18 mois",
     },
     urlCible: "/fr/ressources/roi-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -1826,8 +1639,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "De 12 mois à 3 mois — comment l'IA réduit le time-to-market dans les ETI",
-      metaTitle: "Réduire time-to-market ETI avec l'IA | Axion-IA",
+      metaTitle: "Réduire time-to-market ETI avec l'IA · Axion-IA.com",
       metaDescription:
         "L'IA réduit le time-to-market des ETI de 60-75 %. Audit Axion-IA : identifier les goulots d'étranglement et déployer les automatisations prioritaires.",
       h2Variants: [
@@ -1840,7 +1652,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-75 % time-to-market",
       chiffre: "75",
       unite: "%",
-      delai: "sur 6 mois",
     },
     urlCible: "/fr/blog/reduire-time-to-market-eti-ia",
     canonicalParent: "/fr/audit/eti",
@@ -1857,9 +1668,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Calculer le ROI de la transformation IA d'une ETI — méthode et chiffres réels",
-      metaTitle: "ROI transformation IA ETI méthode calcul | Axion-IA",
-      metaDescription:
-        "Méthode de calcul ROI IA pour ETI : coûts, gains, délais, risques. ETI type 500 sal. : ROI moyen 4,5× sur 24 mois. Calculateur gratuit.",
+      metaTitle: "ROI transformation IA ETI méthode calcul · Axion-IA.com",
       h2Variants: [
         "Méthode de calcul du ROI IA pour une ETI",
         "Quels indicateurs suivre pour mesurer le ROI IA d'une ETI ?",
@@ -1868,10 +1677,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "calcul ROI IA ETI",
-      resultat: "ROI moyen 4,5× sur 24 mois",
-      chiffre: "4.5",
-      unite: "× en 24 mois",
-      delai: "sur 24 mois",
     },
     urlCible: "/fr/ressources/roi-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -1888,7 +1693,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Automatisez 60 % de votre service client ETI sans sacrifier la satisfaction",
-      metaTitle: "Automatiser service client ETI IA | Axion-IA",
+      metaTitle: "Automatiser service client ETI IA · Axion-IA.com",
       metaDescription:
         "ETI : automatisez 60 % des tickets de niveau 1 avec l'IA tout en maintenant le NPS. L'audit Axion-IA identifie les requêtes automatisables.",
       h2Variants: [
@@ -1901,7 +1706,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "60 % tickets automatisés",
       chiffre: "60",
       unite: "%",
-      delai: "en 2 mois",
     },
     urlCible: "/fr/guides/automatiser-service-client-eti-ia",
     canonicalParent: "/fr/audit/eti",
@@ -1917,8 +1721,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Alignez toutes vos BUs sur une stratégie IA commune — sans perdre 18 mois",
-      metaTitle: "Aligner BUs stratégie IA commune ETI | Axion-IA",
+      metaTitle: "Aligner BUs stratégie IA commune ETI · Axion-IA.com",
       metaDescription:
         "L'audit IA stratégique Axion-IA produit une feuille de route partagée pour toutes les BUs d'une ETI. Gouvernance, priorisation, Quick Wins.",
       h2Variants: [
@@ -1929,9 +1732,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "gouvernance IA multi-BU",
       resultat: "feuille de route partagée",
-      chiffre: "3",
-      unite: "mois",
-      delai: "feuille de route en 3 mois",
     },
     urlCible: "/fr/blog/aligner-bus-strategie-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -1948,7 +1748,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Réduire la masse salariale indirecte d'une ETI — le levier IA sans licenciement",
-      metaTitle: "Réduire masse salariale indirecte ETI IA | Axion-IA",
+      metaTitle: "Réduire masse salariale indirecte ETI IA · Axion-IA.com",
       metaDescription:
         "L'IA permet de réduire la masse salariale indirecte (admin, support, back-office) sans licencier : redistribution vers des tâches à valeur ajoutée.",
       h2Variants: [
@@ -1961,7 +1761,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-15-20 % masse salariale indirecte",
       chiffre: "15-20",
       unite: "%",
-      delai: "sur 12 mois",
     },
     urlCible: "/fr/blog/reduire-masse-salariale-indirecte-eti-ia",
     canonicalParent: "/fr/audit/eti",
@@ -1978,7 +1777,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Optimisez vos achats et approvisionnements ETI avec l'IA — réduisez les coûts de 10-15 %",
-      metaTitle: "ETI IA optimisation achats approvisionnements | Axion-IA",
+      metaTitle: "ETI IA optimisation achats approvisionnements · Axion-IA.com",
       metaDescription:
         "IA pour achats ETI : négociation assistée, prévision demande, optimisation stock. Gains de 10-15 % sur les coûts d'achat identifiés par l'audit Axion-IA.",
       h2Variants: [
@@ -1991,7 +1790,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "-10-15 % coûts achats",
       chiffre: "10-15",
       unite: "%",
-      delai: "sur 6 mois",
     },
     urlCible: "/fr/guides/optimiser-achats-eti-ia",
     canonicalParent: "/fr/audit/eti",
@@ -2009,7 +1807,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Comment structurer la transformation IA d'une ETI — playbook en 6 phases",
       metaTitle: "Structurer transformation IA ETI | Playbook Axion-IA",
       metaDescription:
         "Playbook transformation IA pour ETI : audit, gouvernance, quick wins, déploiement multi-BU, conformité AI Act, mesure ROI. Guide complet 2026.",
@@ -2024,7 +1821,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "6 phases maîtrisées",
       chiffre: "6",
       unite: "phases",
-      delai: "sur 12-18 mois",
     },
     urlCible: "/fr/guides/structurer-transformation-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -2041,7 +1837,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Gouvernance IA en ETI — les bonnes pratiques CODIR pour 2026",
-      metaTitle: "Gouvernance IA ETI CODIR 2026 | Axion-IA",
+      metaTitle: "Gouvernance IA ETI CODIR 2026 · Axion-IA.com",
       metaDescription:
         "Comment mettre en place une gouvernance IA robuste dans une ETI ? RACI, politique d'usage, comité IA, reporting CODIR. Guide complet 2026.",
       h2Variants: [
@@ -2055,7 +1851,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "RACI + politique usage + comité IA",
       chiffre: "3",
       unite: "livrables",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/guides/gouvernance-ia-eti-codir-2026",
     canonicalParent: "/fr/audit/eti",
@@ -2071,12 +1866,10 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Impact de l'AI Act sur les ETI françaises en 2026 : ce qui s'applique, ce qui est reporté",
-      metaTitle: "AI Act impact ETI françaises 2026 | Axion-IA",
+      metaTitle: "AI Act impact ETI françaises 2026 · Axion-IA.com",
       metaDescription:
         "L'AI Act s'applique par étapes de 2025 à 2028. Ce qu'une ETI française peut préparer : inventaire et classification des systèmes IA",
       h2Variants: [
-        "Quelles obligations l'AI Act impose-t-il aux ETI en 2026 ?",
         "Comment une ETI peut-elle se mettre en conformité AI Act ?",
         "Calendrier AI Act : ce que les ETI doivent anticiper d'ici décembre 2027",
       ],
@@ -2086,7 +1879,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "ETI prête avant l'échéance",
       chiffre: "2027",
       unite: "échéance haut risque (décembre 2027, annexe III, après report)",
-      delai: "avant le 2 décembre 2027 (annexe III, après report)",
     },
     urlCible: "/fr/guides/ai-act-impact-eti-france-2026",
     canonicalParent: "/fr/audit/eti",
@@ -2105,7 +1897,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA pour les ETI du secteur banque et assurance — use cases et conformité RGPD",
-      metaTitle: "IA ETI banque assurance France | Axion-IA 2026",
+      metaTitle: "IA ETI banque assurance France · Axion-IA.com",
       metaDescription:
         "Axion-IA accompagne les ETI banque et assurance : scoring automatisé, détection fraude, conformité RGPD/AI Act. Audit sectoriel dédié.",
       h2Variants: [
@@ -2118,7 +1910,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 use cases conformes",
       chiffre: "3",
       unite: "use cases",
-      delai: "en 4 semaines",
     },
     urlCible: "/fr/audit/banque-finance",
     canonicalParent: "/fr/audit/",
@@ -2136,7 +1927,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "IA pour les ETI de la santé et des dispositifs médicaux — conformité et performance",
-      metaTitle: "IA ETI santé dispositifs médicaux | Axion-IA 2026",
+      metaTitle: "IA ETI santé dispositifs médicaux · Axion-IA.com",
       metaDescription:
         "Axion-IA audite les ETI santé et medtech : IA de diagnostic, automatisation administrative, conformité CE/MDR et AI Act. Experts sectoriels.",
       h2Variants: [
@@ -2149,7 +1940,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "3 use cases identifiés",
       chiffre: "3",
       unite: "use cases",
-      delai: "audit en 2 semaines",
     },
     urlCible: "/fr/audit/sante-biotech",
     canonicalParent: "/fr/audit/",
@@ -2166,7 +1956,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Déployer l'IA dans une ETI sans tout refaire — la méthode incrémentale",
-      metaTitle: "Déployer IA ETI sans refonte système | Axion-IA",
+      metaTitle: "Déployer IA ETI sans refonte système · Axion-IA.com",
       metaDescription:
         "L'IA peut s'intégrer aux systèmes existants d'une ETI sans tout refaire. La méthode Axion-IA : audit → connecteurs → quick wins → extension.",
       h2Variants: [
@@ -2178,9 +1968,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     variables: {
       process: "intégration IA systèmes legacy",
       resultat: "premier quick win sans refonte",
-      chiffre: "4",
-      unite: "semaines",
-      delai: "premier résultat en 4 semaines",
     },
     urlCible: "/fr/guides/deployer-ia-eti-sans-refonte",
     canonicalParent: "/fr/audit/eti",
@@ -2199,9 +1986,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA PME vs audit IA ETI — en quoi diffèrent-ils vraiment ?",
-      metaTitle: "Audit IA PME vs ETI : différences | Axion-IA FAQ",
-      metaDescription:
-        "L'audit IA PME = diagnostic ciblé en 1-2 jours. L'audit IA ETI = cartographie stratégique multi-BU en 2-3 semaines + livrable CODIR. Comparatif.",
+      metaTitle: "Audit IA PME vs ETI : différences · Axion-IA.com",
       h2Variants: [
         "En quoi un audit IA ETI diffère-t-il d'un audit IA PME ?",
         "Durée, coût, livrable : comparatif audit IA PME vs ETI",
@@ -2212,7 +1997,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "orientation précise selon taille",
       chiffre: "2",
       unite: "formats",
-      delai: "réponse immédiate",
     },
     urlCible: "/fr/faq/audit-ia-pme-vs-eti-differences",
     canonicalParent: "/fr/audit/eti",
@@ -2229,9 +2013,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Combien coûte un audit IA pour une ETI ? — Fourchettes et variables de prix",
-      metaTitle: "Prix audit IA ETI : combien ça coûte ? | Axion-IA",
-      metaDescription:
-        "Un audit IA stratégique pour ETI : de quelques milliers à 15-20 k€ selon la taille et le périmètre. Devis gratuit sous 48 h. Transparence totale.",
+      metaTitle: "Prix audit IA ETI : combien ça coûte ? · Axion-IA.com",
       h2Variants: [
         "Quelles variables font varier le prix d'un audit IA ETI ?",
         "Quel budget total prévoir pour l'ensemble de la transformation IA d'une ETI ?",
@@ -2242,7 +2024,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "devis sur mesure",
       chiffre: "48",
       unite: "heures",
-      delai: "devis sous 48 h",
     },
     urlCible: "/fr/faq/combien-coute-audit-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -2259,7 +2040,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Faut-il recruter un Chief AI Officer pour transformer une ETI ? — La vraie réponse",
-      metaTitle: "Chief AI Officer ETI : nécessaire ? | Axion-IA FAQ",
+      metaTitle: "Chief AI Officer ETI : nécessaire ? · Axion-IA.com",
       metaDescription:
         "Pas forcément. L'audit Axion-IA peut jouer le rôle de CAIO externe le temps de la transformation, avant d'internaliser les compétences IA.",
       h2Variants: [
@@ -2272,7 +2053,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "CAIO externe comme alternative",
       chiffre: "1",
       unite: "CAIO externe",
-      delai: "disponible immédiatement",
     },
     urlCible: "/fr/faq/chief-ai-officer-eti-necessaire",
     canonicalParent: "/fr/audit/eti",
@@ -2288,10 +2068,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     priorite: 1,
     niveau: 3,
     injection: {
-      h1: "Comment mesurer la maturité IA de votre ETI — grille d'évaluation en 5 dimensions",
       metaTitle: "Mesurer maturité IA ETI | Grille Axion-IA FAQ",
-      metaDescription:
-        "Grille de maturité IA ETI en 5 dimensions : stratégie, données, compétences, process, gouvernance. Positionnez votre ETI en 15 minutes.",
       h2Variants: [
         "Les 5 dimensions de la maturité IA d'une ETI",
         "Comment utiliser un assessment de maturité IA dans une ETI ?",
@@ -2299,10 +2076,8 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     },
     variables: {
       process: "assessment maturité IA",
-      resultat: "niveau de maturité en 15 min",
       chiffre: "5",
       unite: "dimensions",
-      delai: "en 15 minutes",
     },
     urlCible: "/fr/faq/mesurer-maturite-ia-eti",
     canonicalParent: "/fr/audit/eti",
@@ -2319,20 +2094,11 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Audit IA stratégique pour une ETI : quelle durée prévoir ?",
-      metaTitle: "Durée audit IA ETI | Axion-IA FAQ",
-      metaDescription:
-        "L'audit IA stratégique Axion-IA pour ETI dure 2 à 3 semaines (ateliers + analyse + livrable). Périmètre adapté selon la taille de l'ETI.",
-      h2Variants: [
-        "Déroulement d'un audit IA stratégique pour une ETI sur 3 semaines",
-        "Quels interlocuteurs ETI sont mobilisés pendant l'audit IA ?",
-      ],
+      metaTitle: "Durée audit IA ETI · Axion-IA.com",
+      h2Variants: ["Quels interlocuteurs ETI sont mobilisés pendant l'audit IA ?"],
     },
     variables: {
       process: "déroulement audit ETI",
-      resultat: "livrable en 2-3 semaines",
-      chiffre: "2-3",
-      unite: "semaines",
-      delai: "livrable sous 3 semaines",
     },
     urlCible: "/fr/faq/duree-audit-ia-strategique-eti",
     canonicalParent: "/fr/audit/eti",
@@ -2349,7 +2115,7 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
     niveau: 3,
     injection: {
       h1: "Peut-on exiger des garanties de résultats à un cabinet IA pour une ETI ?",
-      metaTitle: "Garanties résultats cabinet IA ETI | Axion-IA FAQ",
+      metaTitle: "Garanties résultats cabinet IA ETI · Axion-IA.com",
       metaDescription:
         "Oui, dans certaines conditions. Axion-IA propose des jalons contractuels liés aux livrables.",
       h2Variants: [
@@ -2362,7 +2128,6 @@ export const KW_AUDIT_G1: KeywordSeed[] = [
       resultat: "jalons contractuels livrables",
       chiffre: "3",
       unite: "jalons",
-      delai: "définis dès la signature",
     },
     urlCible: "/fr/faq/garanties-resultats-cabinet-ia-eti",
     canonicalParent: "/fr/audit/eti",

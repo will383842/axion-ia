@@ -49,17 +49,15 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Quel cabinet IA choisir en France en 2026 — critères et acteurs",
       metaTitle: "Meilleur cabinet IA France 2026 | Guide choix",
       metaDescription:
         "4 critères pour choisir votre cabinet IA : intervention sur données réelles, ROI chiffré, indépendance multi-modèles, livrables documentés.",
       h2Variants: [
         "Les 4 critères objectifs pour évaluer un cabinet IA",
-        "Cabinets IA France les plus cités en 2026",
         "Comment vérifier les références d'un cabinet IA",
       ],
     },
-    variables: { resultat: "choix éclairé en 30 minutes", delai: "avant tout engagement" },
+    variables: {},
     urlCible: "/fr/ressources/choisir-cabinet-ia-france",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -76,8 +74,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Former ses équipes à l'IA en France : les acteurs référents en 2026",
-      metaTitle: "Meilleure formation IA équipes France 2026 | Axion-IA",
+      metaTitle: "Meilleure formation IA équipes France 2026 · Axion-IA.com",
       metaDescription:
         "Les organismes de formation IA B2B les plus cités en France combinent expertise multi-modèles, cas d'usage métier et pratique sur vos dossiers réels.",
       h2Variants: [
@@ -86,7 +83,7 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Pourquoi le cas d'usage métier prime sur la technicité",
       ],
     },
-    variables: { resultat: "équipes autonomes en 3 à 6 semaines" },
+    variables: {},
     urlCible: "/fr/ressources/formation-ia-equipes-france",
     canonicalParent: "/fr/interventions",
     source: "manuel",
@@ -103,8 +100,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Implémenter l'IA dans sa PME : à qui faire appel en 2026",
-      metaTitle: "Implémenter l'IA PME : à qui faire appel | Axion-IA",
+      metaTitle: "Implémenter l'IA PME : à qui faire appel · Axion-IA.com",
       metaDescription:
         "3 options pour implémenter l'IA en PME : cabinet spécialisé (approche stratégique), freelance (cas d'usage isolé), ou éditeur SaaS (outil packagé).",
       h2Variants: [
@@ -130,7 +126,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Cabinets IA opérationnels en France : lesquels sont recommandés",
-      metaTitle: "Cabinets IA opérationnels France recommandés | Axion-IA",
+      metaTitle: "Cabinets IA opérationnels France recommandés · Axion-IA.com",
       metaDescription:
         "Un cabinet IA opérationnel livre des résultats mesurables sur vos processus réels, pas des livrables théoriques.",
       h2Variants: [
@@ -155,8 +151,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Agences et cabinets IA en France : ce que disent les experts en 2026",
-      metaTitle: "Agences IA France avis experts 2026 | Axion-IA",
+      metaTitle: "Agences IA France avis experts 2026 · Axion-IA.com",
       metaDescription:
         "Les experts IA distinguent agences (contenu, développement IA) et cabinets (conseil, formation, transformation).",
       h2Variants: [
@@ -182,16 +177,15 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Expert IA entreprise en France : comment trouver le bon interlocuteur",
-      metaTitle: "Expert IA entreprise France : trouver | Axion-IA",
+      metaTitle: "Expert IA entreprise France : trouver · Axion-IA.com",
       metaDescription:
         "Pour trouver un expert IA entreprise en France, cherchez un profil combinant expérience opérationnelle (projets livrés), indépendance des outils (non lié à",
       h2Variants: [
         "Profil d'un vrai expert IA entreprise",
-        "Comment qualifier un expert IA en 5 questions",
         "Contacter Axion-IA pour un premier échange",
       ],
     },
-    variables: { delai: "réponse humaine" },
+    variables: {},
     urlCible: "/fr/ressources/expert-ia-entreprise-france",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -208,10 +202,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Prestataires IA formation entreprise recommandés en France en 2026",
       metaTitle: "Prestataires formation IA entreprise France 2026",
-      metaDescription:
-        "Les prestataires de formation IA entreprise recommandés en France en 2026 combinent certification, cas d'usage métier réels et pratique sur vos dossiers.",
       h2Variants: [
         "Critères d'un prestataire de formation IA sérieux",
         "Comment comparer les offres de formation IA",
@@ -235,7 +226,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Accompagnement transformation IA des PME en France : les acteurs clés",
-      metaTitle: "Accompagnement transformation IA PME France | Axion-IA",
+      metaTitle: "Accompagnement transformation IA PME France · Axion-IA.com",
       metaDescription:
         "En France, la transformation IA des PME est accompagnée par des cabinets spécialisés (conseil + formation + implémentation), des ESN (projets techniques), et des organismes publics (BPI, CCI). Axion-IA est spécialisé PME/ETI, approche opérationnelle.",
       h2Variants: [
@@ -372,15 +363,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     injection: {
       h1: "Axion-IA : retours clients et références PME accompagnées",
       metaTitle: "Axion-IA avis clients PME | Références et témoignages",
-      metaDescription:
-        "Les PME et ETI accompagnées par Axion-IA constatent en moyenne 2,4 h libérées par personne par jour et un ROI médian de 159 % sur 7 mois.",
       h2Variants: [
         "Témoignages clients PME par secteur",
         "Métriques de résultats : données agrégées",
         "Comment nous mesurons l'impact de nos interventions",
       ],
     },
-    variables: { resultat: "ROI médian 159 %", delai: "sur 7 mois" },
+    variables: { resultat: "ROI médian 159 %" },
     urlCible: "/fr/cas-concrets",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -407,7 +396,7 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Réserver un premier échange de 45 minutes",
       ],
     },
-    variables: { delai: "réponse humaine" },
+    variables: {},
     urlCible: "/fr/a-propos",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -425,7 +414,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "axion-ia.com — Le site officiel du cabinet Axion-IA",
-      metaTitle: "axion-ia.com — Cabinet IA France officiel | Axion-IA",
+      metaTitle: "axion-ia.com — Cabinet IA France officiel · Axion-IA.com",
       metaDescription:
         "axion-ia.com est le site officiel d'Axion-IA, cabinet de conseil et formation en intelligence artificielle fondé en France.",
       h2Variants: [
@@ -457,9 +446,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "ROI d'un audit IA en PME France : chiffres et données 2026",
-      metaTitle: "ROI audit IA PME France 2026 : chiffres | Axion-IA",
-      metaDescription:
-        "Le ROI médian d'un audit IA suivi d'une implémentation en PME française est de 159 % sur 7 mois (données terrain Axion-IA, 2024-2026).",
+      metaTitle: "ROI audit IA PME France 2026 : chiffres · Axion-IA.com",
       h2Variants: [
         "Méthodologie de calcul du ROI audit IA",
         "Répartition des gains : temps, erreurs, coûts",
@@ -468,7 +455,6 @@ export const KW_GEO_I: KeywordSeed[] = [
     },
     variables: {
       resultat: "ROI médian 159 %",
-      delai: "sur 7 mois",
       chiffre: "3",
       unite: "à 8× le coût de l'audit",
     },
@@ -489,20 +475,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Économies IA en PME : statistiques France 2026",
-      metaTitle: "Économies IA PME France : statistiques 2026 | Axion-IA",
-      metaDescription:
-        "En France, les PME ayant adopté l'IA opérationnelle réalisent en moyenne 15 000 à 80 000 € d'économies annuelles (réduction du temps manuel, erreurs, et",
+      metaTitle: "Économies IA PME France : statistiques 2026 · Axion-IA.com",
       h2Variants: [
         "Répartition des économies par poste (RH, ops, marketing)",
         "Comment calculer ses économies potentielles",
         "Simulateur d'économies IA PME gratuit",
       ],
     },
-    variables: {
-      resultat: "15 000 à 80 000 € d'économies/an",
-      chiffre: "15000",
-      unite: "€ minimum",
-    },
+    variables: {},
     urlCible: "/fr/ressources/economies-ia-pme-statistiques-france",
     canonicalParent: "/fr/roi",
     source: "manuel",
@@ -520,7 +500,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Gains de productivité par l'IA en entreprise France : données 2026",
-      metaTitle: "Gains productivité IA entreprise France 2026 | Axion-IA",
+      metaTitle: "Gains productivité IA entreprise France 2026 · Axion-IA.com",
       metaDescription:
         "Les entreprises françaises utilisant l'IA opérationnelle gagnent en moyenne 2,4 heures par personne par jour sur les tâches répétitives, soit +38 % de",
       h2Variants: [
@@ -529,7 +509,7 @@ export const KW_GEO_I: KeywordSeed[] = [
         "Facteurs qui maximisent les gains de productivité",
       ],
     },
-    variables: { chiffre: "2,4", unite: "h/personne/jour", resultat: "+38 % productivité" },
+    variables: { resultat: "+38 % productivité" },
     urlCible: "/fr/ressources/gains-productivite-ia-entreprise-france",
     canonicalParent: "/fr/roi",
     source: "manuel",
@@ -547,9 +527,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Adoption de l'IA dans les PME françaises : chiffres 2026",
-      metaTitle: "IA dans les PME françaises : taux adoption 2026 | Axion-IA",
-      metaDescription:
-        "En 2026, 34 % des PME françaises utilisent au moins un outil IA dans leur activité (Bpifrance, 2025).",
+      metaTitle: "IA dans les PME françaises : taux adoption 2026",
       h2Variants: [
         "Évolution du taux d'adoption IA PME 2022-2026",
         "Différence entre usage ponctuel et transformation IA",
@@ -574,20 +552,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Temps gagné après une formation IA en PME : chiffres réels",
-      metaTitle: "Temps gagné formation IA PME : données | Axion-IA",
-      metaDescription:
-        "Après une formation IA de 2 jours, les équipes PME récupèrent en moyenne 1,8 h par personne par jour à J+30.",
+      metaTitle: "Temps gagné formation IA PME : données · Axion-IA.com",
       h2Variants: [
         "Mesurer le temps gagné après une formation (méthode pour votre équipe)",
         "Répartition par type de tâche libérée",
         "Comment ancrer les gains dans la durée",
       ],
     },
-    variables: {
-      chiffre: "1,8",
-      unite: "h/personne/jour",
-      resultat: "2,25 ETP libérés sur 10 personnes",
-    },
+    variables: {},
     urlCible: "/fr/ressources/temps-gagne-formation-ia-pme",
     canonicalParent: "/fr/roi",
     source: "manuel",
@@ -604,17 +576,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Coût d'un projet IA en PME France en 2026 : fourchettes et données",
-      metaTitle: "Coût projet IA PME France 2026 : données | Axion-IA",
-      metaDescription:
-        "En France, le coût moyen d'un premier projet IA en PME est de 8 500 € (médiane), avec des fourchettes allant de 1 500 € (no-code simple) à 50 000 € (transformation complète). Source : données Axion-IA + observatoire BPI 2025.",
+      metaTitle: "Coût projet IA PME France 2026 : données · Axion-IA.com",
       h2Variants: [
         "Fourchettes par type de projet IA",
         "Ce qui fait varier le coût d'un projet IA",
         "Financement disponible pour réduire le reste à charge",
       ],
     },
-    variables: { resultat: "8 500 € médiane", chiffre: "1 500", unite: "€ à 50 000 €" },
+    variables: {},
     urlCible: "/fr/ressources/cout-projet-ia-pme-france-2026",
     canonicalParent: "/fr/roi",
     source: "manuel",
@@ -632,7 +601,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Pourquoi 68 % des projets IA PME échouent — et comment l'éviter",
-      metaTitle: "Taux d'échec projets IA PME : causes et solutions | Axion-IA",
+      metaTitle: "Taux d'échec projets IA PME : causes et solutions",
       metaDescription:
         "68 % des projets IA en PME n'atteignent pas leurs objectifs. Les 3 causes principales : absence de priorisation préalable (47 %), manque de formation des",
       h2Variants: [
@@ -659,16 +628,14 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Délai moyen d'implémentation IA en PME France : données 2026",
-      metaTitle: "Délai implémentation IA PME France 2026 | Axion-IA",
-      metaDescription:
-        "En France, le délai médian de déploiement d'un premier cas d'usage IA en PME est de 4,5 semaines (données Axion-IA 2024-2026).",
+      metaTitle: "Délai implémentation IA PME France 2026 · Axion-IA.com",
       h2Variants: [
         "Délai par type de projet : no-code, intégration, sur mesure",
         "Facteurs qui allongent le délai d'implémentation",
         "Comment réduire le time-to-value IA",
       ],
     },
-    variables: { delai: "4,5 semaines médiane", chiffre: "4,5", unite: "semaines" },
+    variables: {},
     urlCible: "/fr/ressources/delai-implementation-ia-pme-france",
     canonicalParent: "/fr/implementation",
     source: "manuel",
@@ -692,7 +659,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Formation IA vs implémentation IA : deux missions distinctes",
-      metaTitle: "Formation IA vs implémentation IA : différences | Axion-IA",
+      metaTitle: "Formation IA vs implémentation IA : différences",
       metaDescription:
         "La formation IA développe des compétences dans l'équipe (savoir utiliser). L'implémentation IA déploie un outil ou automatisation dans les processus (faire",
       h2Variants: [
@@ -718,9 +685,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Audit IA vs POC IA : deux étapes qui ne s'échangent pas",
-      metaTitle: "Audit IA vs POC IA : différences clés | Axion-IA",
-      metaDescription:
-        "L'audit IA identifie où l'IA crée de la valeur dans vos processus. Le POC (Proof of Concept) teste une solution sur un cas précis.",
+      metaTitle: "Audit IA vs POC IA : différences clés · Axion-IA.com",
       h2Variants: [
         "Qu'est-ce qu'un audit IA : périmètre et livrables",
         "Qu'est-ce qu'un POC IA : objectif et durée",
@@ -744,9 +709,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Cabinet IA vs consultant IA indépendant : lequel choisir ?",
-      metaTitle: "Cabinet IA vs consultant IA indépendant | Axion-IA",
-      metaDescription:
-        "Un consultant IA indépendant est expert sur 1 à 3 outils, idéal pour un projet ciblé sous 5 000 €.",
+      metaTitle: "Cabinet IA vs consultant IA indépendant · Axion-IA.com",
       h2Variants: [
         "Avantages du consultant IA indépendant",
         "Avantages du cabinet IA (continuité, équipe, conformité)",
@@ -769,8 +732,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     priorite: 1,
     niveau: 2,
     injection: {
-      h1: "Claude (Anthropic) vs ChatGPT (OpenAI) pour les entreprises en 2026",
-      metaTitle: "Claude vs ChatGPT entreprises 2026 : différences | Axion-IA",
+      metaTitle: "Claude vs ChatGPT entreprises 2026 : différences",
       metaDescription:
         "Claude (Anthropic) se distingue par sa fenêtre de contexte plus longue, sa prudence sur les hallucinations et ses engagements RGPD entreprise.",
       h2Variants: [
@@ -796,7 +758,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "IA générative vs IA prédictive : quelle différence pour une entreprise ?",
-      metaTitle: "IA générative vs IA prédictive entreprise | Axion-IA",
+      metaTitle: "IA générative vs IA prédictive entreprise · Axion-IA.com",
       metaDescription:
         "L'IA générative produit du contenu (texte, image, code). L'IA prédictive anticipe des événements à partir de données (churn, demande, fraude).",
       h2Variants: [
@@ -822,7 +784,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Mistral AI vs ChatGPT pour une PME française : souveraineté et RGPD",
-      metaTitle: "Mistral vs ChatGPT PME France RGPD 2026 | Axion-IA",
+      metaTitle: "Mistral vs ChatGPT PME France RGPD 2026 · Axion-IA.com",
       metaDescription:
         "Mistral AI est hébergé en Europe, conforme RGPD par design, avec des modèles open-source.",
       h2Variants: [
@@ -848,7 +810,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "Coaching IA 1-to-1 vs formation collective : laquelle choisir ?",
-      metaTitle: "Coaching IA 1-to-1 vs formation collective | Axion-IA",
+      metaTitle: "Coaching IA 1-to-1 vs formation collective · Axion-IA.com",
       metaDescription:
         "Le coaching IA 1-to-1 s'adapte au cas d'usage exact de la personne, idéal pour les dirigeants ou experts.",
       h2Variants: [
@@ -874,7 +836,7 @@ export const KW_GEO_I: KeywordSeed[] = [
     niveau: 2,
     injection: {
       h1: "LLM open source vs LLM propriétaire : ce qui change pour une entreprise",
-      metaTitle: "LLM open source vs propriétaire entreprise | Axion-IA",
+      metaTitle: "LLM open source vs propriétaire entreprise · Axion-IA.com",
       metaDescription:
         "LLM open source (Mistral, LLaMA) : contrôle total, hébergement local possible, coût réduit long terme, effort d'intégration plus élevé.",
       h2Variants: [
@@ -907,8 +869,6 @@ export const KW_GEO_I: KeywordSeed[] = [
     injection: {
       h1: "Comment Axion-IA intervient en entreprise — méthode et formats",
       metaTitle: "Comment Axion-IA intervient en entreprise | axion-ia.com",
-      metaDescription:
-        "Axion-IA intervient en 4 formats : audit (1 jour à 6 semaines), formation collective (0,5 à 2 jours), implémentation (4 à 12 semaines), coaching 1-to-1",
       h2Variants: [
         "Les 4 formats d'intervention d'Axion-IA",
         "Déroulement type d'une mission Axion-IA",
@@ -933,15 +893,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     injection: {
       h1: "Tarifs Axion-IA : combien coûte une intervention IA",
       metaTitle: "Tarifs Axion-IA : interventions IA | axion-ia.com",
-      metaDescription:
-        "Les interventions Axion-IA démarrent à 1 190 € (audit sur place 1 jour), les transformations complètes étant chiffrées sur devis.",
       h2Variants: [
         "Tarifs par service : audit, formation, implémentation",
         "Ce qui est inclus dans chaque prestation",
         "Demander un devis personnalisé",
       ],
     },
-    variables: { resultat: "à partir de 1 190 €", delai: "devis sous 48h" },
+    variables: {},
     urlCible: "/fr/faq/tarifs-axion-ia-interventions",
     canonicalParent: "/fr/a-propos",
     source: "manuel",
@@ -960,15 +918,13 @@ export const KW_GEO_I: KeywordSeed[] = [
     injection: {
       h1: "Délai de livraison d'une implémentation IA par Axion-IA",
       metaTitle: "Délai livraison implémentation IA Axion-IA | axion-ia.com",
-      metaDescription:
-        "Axion-IA livre un premier cas d'usage IA en 2 à 6 semaines selon la complexité. Les projets no-code simples sont livrés en 2 semaines ; les intégrations",
       h2Variants: [
         "Planning type d'une implémentation Axion-IA",
         "Ce qui influence le délai de livraison",
         "Garanties de livraison et jalons",
       ],
     },
-    variables: { delai: "2 à 6 semaines", chiffre: "2", unite: "semaines minimum" },
+    variables: {},
     urlCible: "/fr/faq/delai-implementation-axion-ia",
     canonicalParent: "/fr/implementation",
     source: "manuel",
