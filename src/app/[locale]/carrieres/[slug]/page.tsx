@@ -119,7 +119,7 @@ export async function generateMetadata({
       ...(await buildProductMetadata({
         locale: locale as Locale,
         path: `/carrieres/${slug}`,
-        title: offer.metaTitle ?? `${offer.titleEn} · Axion-IA`,
+        title: offer.metaTitle ?? `${offer.titleEn} · Axion-IA.com`,
         description: (offer.metaDescription ?? offer.summaryEn).slice(0, 160),
       })),
       robots: { index: false, follow: true },
@@ -128,7 +128,7 @@ export async function generateMetadata({
   const base = await buildProductMetadata({
     locale: locale as Locale,
     path: `/carrieres/${slug}`,
-    title: offer.metaTitle ?? `${isFr ? offer.titleFr : offer.titleEn} · Axion-IA`,
+    title: offer.metaTitle ?? `${isFr ? offer.titleFr : offer.titleEn} · Axion-IA.com`,
     description: (offer.metaDescription ?? (isFr ? offer.summaryFr : offer.summaryEn)).slice(
       0,
       160,
@@ -184,7 +184,7 @@ export default async function JobOfferDetailPage({
   const sal = salaryLabel(offer, isFr);
   const applyHref = `/carrieres/${offer.slug}/postuler`;
   const isClosed = isOfferClosed(offer);
-  // Vivier (défaut) : pas de JobPosting, mention « prochains recrutements ».
+  // Vivier (défaut) : JobPosting émis comme pour toute offre ; texte « recrutement permanent ».
   const vivier = estOffreVivier(offer.slug);
 
   const perks: PerkItem[] = Array.isArray(offer.perks) ? (offer.perks as PerkItem[]) : [];
@@ -223,7 +223,7 @@ export default async function JobOfferDetailPage({
         ? isFr
           ? "100 % à distance"
           : "Fully remote"
-        : `${WORKMODE_LABELS[offer.workMode]?.[isFr ? "fr" : "en"] ?? ""}${offer.city ? ` · ${offer.city}` : ""}`;
+        : `${WORKMODE_LABELS[offer.workMode]?.[isFr ? "fr" : "en"] ?? ""}${offer.city ? ` · ${offer.city}` : ""}${offer.city ? (isFr ? " · France entière" : " · France-wide") : ""}`;
   // Contrat : libellé libre admin si présent, sinon dérivé de l'enum (SSOT
   // contractTypeLabel) — sans repli, la carte manquait sur la moitié des offres.
   const contractBrut = offer.contractLabel ?? contractTypeLabel(offer, isFr);
@@ -283,7 +283,7 @@ export default async function JobOfferDetailPage({
         "@type": "ImageObject",
         url: img.url,
         contentUrl: img.url,
-        caption: `${title} — Axion-IA`,
+        caption: `${title} — Axion-IA.com`,
       },
     },
   });
@@ -330,8 +330,8 @@ export default async function JobOfferDetailPage({
                 />
                 {vivier
                   ? isFr
-                    ? "Vivier de talents"
-                    : "Talent pool"
+                    ? "Recrutement permanent"
+                    : "Ongoing recruitment"
                   : isFr
                     ? "Poste ouvert"
                     : "Open position"}
@@ -405,7 +405,7 @@ export default async function JobOfferDetailPage({
               <div className="border-border shadow-card relative aspect-[4/3] overflow-hidden rounded-3xl border">
                 <Image
                   src={img.url}
-                  alt={`${title} — offre d'emploi chez Axion-IA`}
+                  alt={`${title} — offre d'emploi chez Axion-IA.com`}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -518,7 +518,7 @@ export default async function JobOfferDetailPage({
 
               <div className="border-border rounded-2xl border p-5">
                 <h2 className="font-serif text-lg font-semibold">
-                  {isFr ? "Qui est Axion-IA ?" : "Who is Axion-IA?"}
+                  {isFr ? "Qui est Axion-IA.com ?" : "Who is Axion-IA.com?"}
                 </h2>
                 <p className="text-fg-muted mt-2 text-sm">
                   {isFr ? EMPLOYER_BRAND.shortAboutFr : EMPLOYER_BRAND.shortAboutEn}
@@ -545,7 +545,8 @@ export default async function JobOfferDetailPage({
             {[
               {
                 ...CAREERS_HERO,
-                altFr: "Travail d'équipe chez Axion-IA — collaboration sur ordinateurs portables",
+                altFr:
+                  "Travail d'équipe chez Axion-IA.com — collaboration sur ordinateurs portables",
               },
               {
                 ...careerImage("consultant-ia-generative"),
@@ -698,7 +699,7 @@ export default async function JobOfferDetailPage({
                       <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg">
                         <Image
                           src={sImg.url}
-                          alt={`${isFr ? s.titleFr : s.titleEn} — Axion-IA`}
+                          alt={`${isFr ? s.titleFr : s.titleEn} — Axion-IA.com`}
                           fill
                           sizes="80px"
                           className="object-cover"

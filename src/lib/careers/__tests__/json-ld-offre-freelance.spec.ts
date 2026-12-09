@@ -148,10 +148,13 @@ describe("JSON-LD — non-régression (interrupteur coupé, offre salariée, app
     expect(JSON.stringify(j.jobLocation)).toContain("Grenoble");
   });
 
-  it("apporteur (commission) non freelance : aucun JobPosting", () => {
-    expect(
-      buildJobPostingJsonLd(offre({ employmentType: "FULL_TIME", isCommission: true }), "fr"),
-    ).toBeNull();
+  it("apporteur (commission) non freelance : JobPosting avec la commission (décision 09/12/2026)", () => {
+    const j = buildJobPostingJsonLd(
+      offre({ employmentType: "FULL_TIME", isCommission: true }),
+      "fr",
+    );
+    expect(j?.["@type"]).toBe("JobPosting");
+    expect(j?.incentiveCompensation).toBe("Commission déplafonnée");
   });
 
   it("un freelance 'CONTRACTOR' sans l'interrupteur garde sa sortie d'aujourd'hui", () => {
