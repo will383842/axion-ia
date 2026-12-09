@@ -37,6 +37,8 @@ export const CLES_EQUIPE = {
   hubsParType: "equipe.hubs_par_type",
   /** F3 : page « Rejoindre l'équipe » (`/fr/devenir-commercial-ia`). */
   pageRejoindre: "equipe.page_rejoindre",
+  /** Kit réseaux : la carte « Google (fiche d'Axion-IA.com) » et ses visuels. Éteint par défaut (décision de Will, 09/12). */
+  kitGoogleFicheOfficielle: "equipe.kit_google_fiche_officielle",
 } as const;
 
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
@@ -289,6 +291,12 @@ export const LIBELLES_INTERRUPTEURS: Record<
   CleEquipe,
   { nom: string; allume: string; eteint: string }
 > = {
+  [CLES_EQUIPE.kitGoogleFicheOfficielle]: {
+    nom: "Kit réseaux : fiche Google officielle",
+    allume:
+      "la carte « Google (fiche d'Axion-IA.com) » et la photo d'équipe Google apparaissent dans le kit (si le lien de la fiche est renseigné)",
+    eteint: "l'apporteur ne voit rien de Google dans son kit ; les visuels Google répondent 404",
+  },
   [CLES_EQUIPE.maPageV2]: {
     nom: "« Ma page » v2",
     allume:

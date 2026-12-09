@@ -46,7 +46,7 @@ export function exigePhoto(spec: SpecVisuel): boolean {
 }
 
 let mesureurs: Promise<Record<700 | 800, Mesureur>> | null = null;
-function mesureursManrope(): Promise<Record<700 | 800, Mesureur>> {
+export function mesureursManrope(): Promise<Record<700 | 800, Mesureur>> {
   mesureurs ??= chargerPolices().then((polices) => {
     const de = (poids: 700 | 800) =>
       mesureurTtf(polices.find((f) => f.name === "Manrope" && f.weight === poids)!.data);

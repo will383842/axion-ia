@@ -1,7 +1,7 @@
 # Kit réseaux v4.1 : aperçus rendus par le moteur
 
 Six visuels rendus par le moteur satori (`src/features/apporteurs-reseau/supports/reseaux`), réduits pour le dépôt
-(les vrais fichiers font 1584 à 1920 px de large). Photo : la photo fictive des tests, jamais un vrai visage.
+(les vrais fichiers font 1584 à 1920 px de large). Photo : une image fictive de test (dégradés, aucun visage réel) ; les aperçus montrent donc un fond bleu-vert et violet qui n'est pas une couleur de la charte, seulement un remplissage de photo.
 Personnes : Camille (ELLE, Lyon, 12 ans de métier) et Thomas (LUI, Nantes, 9 ans), celles des maquettes
 `kit-reseaux/maquettes-v4` du dépôt privé.
 

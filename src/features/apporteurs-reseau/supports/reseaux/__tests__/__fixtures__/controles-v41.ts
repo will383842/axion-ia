@@ -73,6 +73,8 @@ export const MOTS_INTERDITS: readonly RegExp[] = [
   /freelance/i,
   /mise en relation/i,
   /depuis 2023/i,
+  /garanti/i,
+  /l.IA utile/i,
 ];
 
 const donnees = async (png: Buffer) =>

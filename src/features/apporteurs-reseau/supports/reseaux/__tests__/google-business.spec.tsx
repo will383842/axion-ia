@@ -46,7 +46,7 @@ describe("Google : la fiche d'Axion-IA.com, jamais une fiche de collaborateur", 
     }
   });
 
-  it("seul gbp-photo est montré à la personne ; les trois ids restent servis", () => {
+  it("seul gbp-photo est montré à la personne ; les trois gabarits existent pour la console", () => {
     expect(GOOGLE_BUSINESS.visuels.map((v) => v.id)).toEqual(["gbp-photo"]);
     for (const id of IDS) expect(specVisuel("google-business", id)).not.toBeNull();
     expect(specVisuel("google-business", "gbp-couverture")).toMatchObject({
@@ -55,9 +55,16 @@ describe("Google : la fiche d'Axion-IA.com, jamais une fiche de collaborateur", 
     });
   });
 
-  it("carte masquée tant que le lien de la fiche officielle n'est pas renseigné", () => {
-    for (const p of PERSONNES)
+  it("carte masquée par défaut (sans interrupteur ni lien) ; montrée seulement si l'appelant passe la fiche", () => {
+    for (const p of PERSONNES) {
       expect(kitDe(p).reseaux.map((r) => r.cle)).not.toContain("google-business");
+      expect(kitDe(p, { fiche: "", avis: "x" }).reseaux.map((r) => r.cle)).not.toContain(
+        "google-business",
+      );
+      expect(kitDe(p, { fiche: "https://x", avis: "" }).reseaux.map((r) => r.cle)).toContain(
+        "google-business",
+      );
+    }
   });
 
   it("plus de descriptif Google : ni longSansLien, ni « nos services »", () => {
