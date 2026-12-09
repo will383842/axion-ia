@@ -1,0 +1,89 @@
+// MES SUPPORTS — la carte de visite de l'apporteur (aperçu recto/verso et deux PDF).
+//
+// `/apporteur/dossier/<apporteurId>/<jeton>/supports`. Réservé à un apporteur SOUS CONTRAT SIGNÉ, hors mode
+// restreint, par son lien personnel, interrupteur `APPORTEUR_CARTE_VISITE_ENABLED` allumé. Sinon (éteint, lien
+// invalide, non signé, restreint, lien d'exemple) : un écran « Réservé » sobre, jamais un 404 brutal.
+// Le code du QR est créé ICI, paresseusement, à la première ouverture ; table absente : « Bientôt disponible ».
+// Composant SERVEUR : aucun JavaScript envoyé au navigateur. Aucun lien vers le lien court du QR : l'onglet montre le QR.
+
+import type { Metadata } from "next";
+
+import { assurerCodeCarte } from "@/features/apporteurs-reseau/carte-code";
+import { identiteCarteDe } from "@/features/apporteurs-reseau/carte-visite";
+import { lireContexteCarte } from "@/features/apporteurs-reseau/carte-visite-donnees";
+import { carteVisiteActive } from "@/features/apporteurs-reseau/interrupteur-carte-visite";
+import { ID_DOSSIER_EXEMPLE } from "@/features/apporteurs-reseau/jeton";
+import { etatDeLaPage } from "@/features/apporteurs-reseau/signature-regles";
+
+import { lireDossierOuAccueil } from "@/app/apporteur/dossier/[id]/[jeton]/lire-dossier-ou-accueil";
+
+import { Coquille, EcranEtat } from "../Coquille";
+import { EspaceCadre } from "../EspaceCadre";
+import { VueSupports } from "../_vues/VueSupports";
+import { SUPPORTS_BIENTOT, SUPPORTS_RESERVE } from "../_vues/textes-supports";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: { absolute: "Mes supports — Axion-IA" },
+  robots: { index: false, follow: false, nocache: true },
+  referrer: "same-origin",
+};
+
+interface PageProps {
+  params: Promise<{ id: string; jeton: string }>;
+  searchParams: Promise<{ [cle: string]: string | string[] | undefined }>;
+}
+
+export default async function MesSupportsPage({ params, searchParams }: PageProps) {
+  const { id, jeton } = await params;
+  const dossier =
+    !carteVisiteActive() || id.toLowerCase() === ID_DOSSIER_EXEMPLE
+      ? null
+      : await lireDossierOuAccueil(id, jeton);
+  if (!dossier || dossier.restreint || etatDeLaPage(dossier.statut) !== "signe") {
+    return (
+      <Coquille>
+        <EcranEtat
+          pastilleTexte="Réservé"
+          titre={SUPPORTS_RESERVE.titre}
+          ligne={SUPPORTS_RESERVE.texte}
+        />
+      </Coquille>
+    );
+  }
+  const base = `/apporteur/dossier/${dossier.id}/${jeton}`;
+  const code = await assurerCodeCarte(dossier.id).catch(() => null);
+  const cadre = (titre: string, enfants: React.ReactNode) => (
+    <EspaceCadre
+      actif="supports"
+      base={base}
+      id={dossier.id}
+      jeton={jeton}
+      prenom={dossier.prenom}
+      titre={titre}
+    >
+      {enfants}
+    </EspaceCadre>
+  );
+  if (!code) {
+    return cadre(
+      SUPPORTS_BIENTOT.titre,
+      <p className="mt-4 text-[17px]">{SUPPORTS_BIENTOT.texte}</p>,
+    );
+  }
+  const contexteCarte = await lireContexteCarte(dossier.id);
+  const demande = (await searchParams).accord;
+  const choisi = (Array.isArray(demande) ? demande[0] : demande) === "f" ? "f" : "m";
+  const accord = contexteCarte.accordPage === "n" ? choisi : contexteCarte.accordPage;
+  return cadre(
+    "Ma carte de visite",
+    await VueSupports({
+      ctx: { mode: "apporteur", id: dossier.id, jeton, base },
+      identite: identiteCarteDe(dossier),
+      code,
+      contexteCarte,
+      accord,
+    }),
+  );
+}

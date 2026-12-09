@@ -253,6 +253,10 @@ const OBJETS_HORS_BORNE: Record<string, string> = {
     "Objet repris mot pour mot de l'envoi direct existant (« Votre page sur " +
     "Axion-IA.com : quelques questions », 48 caractères), avec « Axion-IA.com » exigé " +
     "partout dans ce chantier : le début (« Votre page sur Axion-IA.com ») reste lisible tronqué.",
+  "apporteur-apres-echange":
+    "Objets validés mot pour mot par le dirigeant (plan e-mail « après notre échange », 08/12/2026, " +
+    "premier envoi et rappels J+3 / J+5) : chacun dit tout de suite de quoi il s'agit, et le début " +
+    "(« Merci pour notre échange », « Rappel : votre contrat », « Dernier rappel ») reste lisible tronqué.",
   "candidature-commercial-recap":
     "E-mail INTERNE à l'équipe. Le préfixe « [CANDIDATURE COMMERCIAL] » est une " +
     "étiquette de filtrage de boîte, pas une accroche : il doit rester entier.",
@@ -518,6 +522,8 @@ const GABARITS_RESEAU_SANS_RANGEE_SOCIALE = [
   "candidature-commercial-confirmee",
   "apporteur-invitation-appel",
   "apporteur-invitation-relance",
+  // 2026-12-08 — « après notre échange » et ses rappels J+3 / J+5.
+  "apporteur-apres-echange",
   // 2026-09-28 — l'issue de l'échange (absent, retenu, non retenu).
   "apporteur-issue-absent",
   "apporteur-issue-retenu",

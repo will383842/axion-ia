@@ -70,6 +70,10 @@ export interface DonneesLigne {
   readonly peutEnvoyerContrat: boolean;
   readonly peutEffacer: boolean;
   readonly corbeille: boolean;
+  /** Droit d'interdire une adresse de réservation (super_admin, admin). */
+  readonly peutInterdire?: boolean;
+  /** Identifiant de l'interdiction active de l'adresse de la ligne, s'il y en a une. */
+  readonly interditId?: string | null;
 }
 
 /** Le nom pour les libellés : « Prénom Nom », sinon la partie avant @, sinon « ce candidat ». */
@@ -164,6 +168,9 @@ export function ligneCandidat(d: DonneesLigne): {
             <AdminBadge tone="neutral">{s.lignesDeLaPersonne} fiches</AdminBadge>
           ) : null}
           {test ? <AdminBadge tone="outline">Test ?</AdminBadge> : null}
+          {d.interditId ? (
+            <AdminBadge tone="destructive">Interdit de réservation</AdminBadge>
+          ) : null}
         </span>
         <span className={`${PETIT} truncate`}>{contacts || "—"}</span>
       </div>,
@@ -204,6 +211,9 @@ export function ligneCandidat(d: DonneesLigne): {
           corbeille={d.corbeille}
           dossierOuvert={dossierOuvert(d.etape, d.dossier)}
           peutEffacer={d.peutEffacer}
+          {...(d.peutInterdire
+            ? { interdiction: { adresse: s.contactEmail, interditId: d.interditId ?? null } }
+            : {})}
         />
       </div>,
     ],

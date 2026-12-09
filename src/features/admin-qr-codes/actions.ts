@@ -102,3 +102,22 @@ export async function deleteQrLinkAction(formData: FormData): Promise<void> {
   revalidatePath(LIST_PATH);
   redirect(LIST_PATH);
 }
+
+/** Désactive (ou réactive) le QR d'une carte de visite d'apporteur : le QR imprimé mène alors à l'accueil. */
+export async function basculerCarteApporteurAction(formData: FormData): Promise<void> {
+  await requireAdminWrite();
+  const code = z
+    .string()
+    .regex(/^[0-9a-hjkmnp-tv-z]{10}$/)
+    .parse(formData.get("code"));
+  const actuel = await prisma.apporteurCarteCode.findUnique({
+    where: { code },
+    select: { desactiveLe: true },
+  });
+  if (!actuel) throw new Error("Code introuvable.");
+  await prisma.apporteurCarteCode.update({
+    where: { code },
+    data: { desactiveLe: actuel.desactiveLe ? null : new Date() },
+  });
+  revalidatePath(adminPath("fr", "qr-codes/cartes-apporteurs"));
+}

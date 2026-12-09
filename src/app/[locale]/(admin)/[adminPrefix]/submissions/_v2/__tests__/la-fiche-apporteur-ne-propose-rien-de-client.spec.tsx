@@ -76,6 +76,9 @@ vi.mock("@/components/admin/contacts/BandeauProchaineEtape", () => ({
 // Les gestes de la fiche, eux, sont un composant CLIENT : ils appellent
 // `useRouter`, que ce fichier ne fournit pas (son mock de `next/navigation` ne
 // porte que `notFound` et `redirect`). Leurs tests vivent a cote d'eux.
+vi.mock("@/components/admin/contacts/ApresEchangeApporteur", () => ({
+  ApresEchangeApporteur: () => null,
+}));
 vi.mock("@/components/admin/contacts/GestesApporteur", () => ({
   GestesApporteur: () => null,
 }));
