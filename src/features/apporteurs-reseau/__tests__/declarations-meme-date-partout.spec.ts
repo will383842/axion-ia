@@ -80,7 +80,12 @@ async function lesDeuxEcrans(maintenant: Date) {
     regimeTva: "assujetti",
     maintenant,
     presentations: [p],
-    reservations: resas.map((r) => ({ valideeAt: null, rendezVousPrisAt: null, ...r })),
+    reservations: resas.map((r) => ({
+      presentationId: r.presentationId,
+      reserveeJusquAt: r.reserveeJusquAt,
+      valideeAt: r.valideeAt ?? null,
+      rendezVousPrisAt: r.rendezVousPrisAt ?? null,
+    })),
     commissions: [],
     tronque: false,
   }).entreprises[0]!;
