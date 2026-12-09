@@ -10,6 +10,7 @@
 
 import { DATE_MISE_A_JOUR_PRIX_AUDIT_IA } from "@/content/prix-audit-ia-date";
 import { DELAI_RAPPORT_JOURS_OUVRES, RAPPORT_COMPLET } from "@/content/journee-ia-commun";
+import { EFFECTIF_CIBLE } from "@/content/offre";
 import { PHRASE_AUDIT_APPROFONDI, reponseReference } from "@/content/questions-reference";
 
 export const PATH = "/prix-audit-ia";
@@ -19,10 +20,9 @@ export { DATE_MISE_A_JOUR_PRIX_AUDIT_IA };
 export const TITRE = "Combien coûte un audit IA pour une TPE ou une PME ? · Axion-IA";
 
 /** Réponse directe en trois phrases : première ligne de la page, de la meta description et de l'extrait. */
-export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises de 2 à 250 salariés ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin (2 à 4 h selon la structuration de l’entreprise), la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
+export const REPONSE_DIRECTE = `L’audit IA d’Axion-IA est compris dans la Journée IA, au prix unique de {{PRIX}}. L’audit du matin convient aux entreprises ${EFFECTIF_CIBLE} ; seule la formation de l’après-midi est limitée à 15 personnes. La journée comprend l’audit le matin, la formation l’après-midi, puis le rapport complet sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés.`;
 
-export const DESCRIPTION_META =
-  "Un audit IA pour une TPE ou une PME : {{PRIX}}, prix unique, compris dans la Journée IA (audit pour 2 à 250 salariés, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.";
+export const DESCRIPTION_META = `Un audit IA pour une TPE ou une PME : {{PRIX}}, prix unique, compris dans la Journée IA (audit pour les entreprises ${EFFECTIF_CIBLE}, formation de l’après-midi jusqu’à 15 personnes). Formation et automatisation : sur devis écrit.`;
 
 export const OG_IMAGE_ALT =
   "Combien coûte un audit IA pour une TPE ou une PME : la Journée IA, prix unique";
@@ -40,7 +40,7 @@ export const TEXTES = {
     titre: "Ce que comprend la Journée IA",
     intro: `L’audit de la Journée IA n’a pas de prix à part : il est compris dans la Journée IA. Une seule somme, pour toute l’équipe. ${PHRASE_AUDIT_APPROFONDI}`,
     elements: [
-      "L’audit le matin, 2 à 4 h selon la structuration de l’entreprise : l’entreprise est passée en revue service par service, avec vous.",
+      "L’audit le matin : l’entreprise est passée en revue service par service, avec vous.",
       "La formation l’après-midi, pour votre équipe (jusqu’à 15 personnes), sur vos propres dossiers.",
       "Vos 3 à 5 priorités, écrites dans le rapport détaillé.",
       RAPPORT_COMPLET,
@@ -114,8 +114,7 @@ export const FAQ: ReadonlyArray<QuestionPrix> = [
   {
     id: "prix-audit-ia-par-personne",
     question: "Le prix de la Journée IA est-il calculé par personne ?",
-    reponse:
-      "Non. Le prix de {{PRIX}} est unique : il ne change pas avec le nombre de participants à la formation, limitée à 15 personnes. L’audit du matin convient aux entreprises de 2 à 250 salariés.",
+    reponse: `Non. Le prix de {{PRIX}} est unique : il ne change pas avec le nombre de participants à la formation, limitée à 15 personnes. L’audit du matin convient aux entreprises ${EFFECTIF_CIBLE}.`,
   },
   {
     id: "prix-audit-ia-tva",

@@ -10,6 +10,7 @@
 // réémettre.
 
 import { DESCRIPTION_SERVICE_JOURNEE_IA, remplacerJetons } from "@/content/journee-ia-commun";
+import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { JOURNEE_IA_TIER, prixAffichable } from "@/content/pricing";
 import { JOURNEE_IA_SERVICE_ID, SITE_URL, buildServiceJsonLd } from "@/lib/seo";
 
@@ -37,12 +38,16 @@ export function buildJourneeIaServiceJsonLd() {
     // R7 : la Journée IA est le seul palier dont le montant reste public (interrupteur coupé).
     prixPublic: prixAffichable(JOURNEE_IA_TIER),
     serviceType: "Audit et formation à l’IA en entreprise",
-    alternateName: ["Journée d’audit et de formation IA", "Audit IA et formation IA pour PME"],
+    alternateName: ["Journée d’audit et de formation IA", "Audit IA et formation IA en entreprise"],
     category: "Formation et conseil en intelligence artificielle",
     areasServed: [{ type: "Country", name: "France" }],
     availableChannels: [{ name: "Dans les locaux du client, partout en France" }],
     providerId: ORGANIZATION_ID,
-    audience: { audienceType: "PME et TPE", minEmployees: 2, maxEmployees: 250 },
+    audience: {
+      audienceType: OFFRE_JOURNEE_IA.cible.libelle,
+      minEmployees: OFFRE_JOURNEE_IA.cible.effectifMin,
+      maxEmployees: OFFRE_JOURNEE_IA.cible.effectifMax,
+    },
     offer: {
       unitText: "journée",
       unitCode: "DAY",
