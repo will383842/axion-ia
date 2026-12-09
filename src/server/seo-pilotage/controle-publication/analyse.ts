@@ -3,6 +3,8 @@
  * Les entités HTML sont décodées AVANT toute comparaison d'URL (`&amp;` du HTML = `&` de l'adresse) :
  * la fausse alerte « 20 URL galerie à canonique ≠ URL » du 07/12 venait d'un `&amp;` non décodé.
  */
+import { estNoeudAnnonce } from "@/lib/seo/job-posting-lecture";
+
 import type { DefautPublication } from "./types";
 
 export function decoderEntitesHtml(s: string): string {
@@ -82,7 +84,7 @@ function parcourir(noeud: unknown, fils: FilLu[], compte: { annonces: number }, 
   }
   const o = noeud as Record<string, unknown>;
   if (aType(o, "BreadcrumbList")) fils.push(lireFil(o));
-  if (aType(o, "JobPosting")) compte.annonces += 1;
+  if (estNoeudAnnonce(o)) compte.annonces += 1;
   if (Array.isArray(o["@graph"])) parcourir(o["@graph"], fils, compte, prof + 1);
 }
 
