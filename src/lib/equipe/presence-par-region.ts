@@ -16,6 +16,7 @@ import type { MembrePublic } from "./depuis-membre";
 export type MembreRegion = Pick<
   MembrePublic,
   | "slug"
+  | "category"
   | "showOnMap"
   | "firstName"
   | "departmentCode"

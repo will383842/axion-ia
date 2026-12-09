@@ -370,7 +370,10 @@ export function ProfilCollaborateur({
               // Le point de la fiche : seulement si la personne est sur la carte (`afficherSurCarte`) ;
               // le département suffit (chef-lieu), la ville n'affine que si elle est publique.
               fiche.afficherSurCarte && (fiche.ville || fiche.departement)
-                ? positionSurCarte({ ville: fiche.ville, departement: fiche.departement ?? null })
+                ? positionSurCarte({
+                    ...(fiche.ville ? { ville: fiche.ville } : {}),
+                    departement: fiche.departement ?? null,
+                  })
                 : null
             }
           />

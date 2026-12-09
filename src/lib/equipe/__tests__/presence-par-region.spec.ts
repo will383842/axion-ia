@@ -7,6 +7,7 @@ import {
 
 const m = (slug: string, dep: string | null, extra: Partial<MembreRegion> = {}): MembreRegion => ({
   slug,
+  category: "apporteur",
   showOnMap: true,
   firstName: slug,
   departmentCode: dep,

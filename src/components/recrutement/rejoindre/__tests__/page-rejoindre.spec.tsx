@@ -19,6 +19,7 @@ const vide = composerPresenceRegions([]);
 const deux = composerPresenceRegions([
   {
     slug: "ana",
+    category: "apporteur",
     showOnMap: true,
     firstName: "Ana",
     departmentCode: "38",
@@ -28,6 +29,7 @@ const deux = composerPresenceRegions([
   },
   {
     slug: "luc",
+    category: "apporteur",
     showOnMap: true,
     firstName: "Luc",
     departmentCode: "69",
