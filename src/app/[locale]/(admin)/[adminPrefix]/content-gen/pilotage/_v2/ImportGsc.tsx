@@ -9,7 +9,7 @@ import { LIBELLES_ENRICHIS } from "@/server/seo-pilotage/import-gsc/amelioration
 import {
   lireResumeEnrichis,
   type ResumeEnrichi,
-} from "@/server/seo-pilotage/import-gsc/enrichis-lecture";
+} from "@/server/seo-pilotage/lecture-unique/enrichis-google";
 import { lireDernierImport, type DernierImport } from "@/server/seo-pilotage/import-gsc/dernier";
 
 const LIBELLES_TYPE: Readonly<Record<string, string>> = {
