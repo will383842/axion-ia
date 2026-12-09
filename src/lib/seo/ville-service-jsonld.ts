@@ -43,10 +43,9 @@ export type VilleServiceKey =
   "audit" | "interventions" | "implementation" | "un-a-un" | "sites-web-augmentes";
 
 /** ISO 8601 duration par service (utilisé dans HowTo totalTime). */
-const SERVICE_DURATION: Record<VilleServiceKey, string> = {
-  audit: "P5D",
+// R8/R9 : aucune durée pour l'audit ni la mise en place (délai précisé au devis) : pas de `totalTime`.
+const SERVICE_DURATION: Partial<Record<VilleServiceKey, string>> = {
   interventions: "PT4H",
-  implementation: "P4W",
   "un-a-un": "PT2H",
   "sites-web-augmentes": "P3W",
 };
@@ -220,7 +219,7 @@ export function buildVilleServiceJsonLdGraph(
           ? `Comment se déroule ${serviceNameFr.toLowerCase()} à ${ville.nameFr} avec Axion-IA`
           : `How ${serviceNameEn.toLowerCase()} in ${ville.nameFr} works with Axion-IA`,
         description: (directAnswer ?? hero).slice(0, 200),
-        totalTime: SERVICE_DURATION[service],
+        ...(SERVICE_DURATION[service] ? { totalTime: SERVICE_DURATION[service] } : {}),
         ...(typeof priceEur === "number"
           ? { estimatedCost: { currency: "EUR", value: String(priceEur) } }
           : {}),

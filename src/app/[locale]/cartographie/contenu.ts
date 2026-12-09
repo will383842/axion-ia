@@ -40,6 +40,8 @@ const MATIN = ACCUEIL.deuxFacons.blocJournee.tuiles[0].texte;
 /** Jalons de la landing Journée IA (source unique) : jamais recopiés ici. */
 const AVANT = JOURNEE.deroule.etapes[0].jalons[0].texte;
 const PRIORITES = JOURNEE.deroule.etapes[3].jalons[0].texte;
+// Source unique : le moment vient de la landing Journée IA (fiche corr-journee-ia) ; la FAQ le reprend
+// mot pour mot (cartographie.spec.ts). Constante gardée tant que ce test fige cette phrase.
 const HEURES_MATIN = JOURNEE.deroule.etapes[1].jalons[0].moment;
 
 export const TEXTES = {
@@ -57,10 +59,10 @@ export const TEXTES = {
     etapes: [
       { moment: JOURNEE.deroule.etapes[0].jalons[0].moment, texte: `${AVANT}.` },
       {
-        moment: "9 h – 12 h",
+        moment: "Le matin",
         texte: "La cartographie, service par service. " + MATIN,
       },
-      { moment: "17 h 30", texte: `${PRIORITES}.` },
+      { moment: "En fin de journée", texte: `${PRIORITES}.` },
       { moment: `Sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`, texte: "Le rapport complet." },
     ],
   },

@@ -369,7 +369,7 @@ export default async function VillePage({ params }: Props) {
             {
               titre: "Le matin : l’audit",
               texte:
-                "Audit dans vos locaux (de 2 à 4 h selon la structuration de l’entreprise) : nous cartographions l’entreprise service par service, faisons le point avec vous sur vos priorités et repérons vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros.",
+                "Audit dans vos locaux : nous cartographions l’entreprise service par service, faisons le point avec vous sur vos priorités et repérons vos plus gros gains, classés par priorité ; le rapport les chiffre en heures et en euros.",
             },
             {
               titre: "L’après-midi : la formation",

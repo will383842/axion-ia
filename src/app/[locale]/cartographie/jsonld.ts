@@ -4,6 +4,7 @@
 // `Organization` et `WebSite` restent au layout.
 
 import { remplacerJetons } from "@/content/journee-ia-commun";
+import { OFFRE_JOURNEE_IA } from "@/content/offre";
 import { FOUNDER_PERSON_ID } from "@/lib/brand";
 import {
   SITE_EDITORIAL_DATE,
@@ -39,7 +40,11 @@ export function jsonLdCartographie() {
     areasServed: [{ type: "Country", name: "France" }],
     availableChannels: [{ name: "Dans les locaux du client, partout en France" }],
     providerId: ORGANIZATION_ID,
-    audience: { audienceType: "PME et TPE", minEmployees: 2, maxEmployees: 250 },
+    audience: {
+      audienceType: OFFRE_JOURNEE_IA.cible.libelle,
+      minEmployees: OFFRE_JOURNEE_IA.cible.effectifMin,
+      maxEmployees: OFFRE_JOURNEE_IA.cible.effectifMax,
+    },
     mainEntityOfPageId: CARTOGRAPHIE_WEBPAGE_ID,
   });
 
