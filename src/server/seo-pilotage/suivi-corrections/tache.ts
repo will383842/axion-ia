@@ -10,6 +10,9 @@
  * - la clé `seo:suivi-corrections` de `ContentGenConfig` : horodatage « mis à jour le » et état des
  *   chantiers déclarés par l'équipe dans ses rapports (qui n'ont pas de ligne `SeoOpportunite`).
  * Journal : des nombres, jamais une adresse.
+ *
+ * ÉCARTÉ DANS CETTE PR (plan L §4.4) : « À faire maintenant » (`lecture-unique/a-faire-maintenant.ts`) ne cite
+ * pas encore la plus ancienne correction sans effet. À faire dans une PR suivante, une fois cette tâche allumée.
  */
 import type { PrismaClient } from "../../../../prisma/generated/client";
 import { buildStub, estTableAbsente } from "../interrupteur";
@@ -187,9 +190,17 @@ export async function tacheSuiviCorrections(deps: {
       stocke,
       chemins,
       ecrire: async (etat, nouveau) => {
+        // `details` est RELU juste avant l'écriture : une autre tâche (ex. K10) a pu l'enrichir depuis la
+        // lecture du début de passage, et le réécrire tel quel l'effacerait. Ligne plus « traitee » ⇒ rien.
+        const frais = await prisma.seoOpportunite.findUnique({
+          where: { id: l.id },
+          select: { etat: true, details: true },
+        });
+        if (!frais || frais.etat !== "traitee") return;
+        const detailsFrais = estObjet(frais.details) ? frais.details : details;
         await prisma.seoOpportunite.updateMany({
           where: { id: l.id, etat: "traitee" },
-          data: { etat, details: { ...details, suivi: nouveau } as never },
+          data: { etat, details: { ...detailsFrais, suivi: nouveau } as never },
         });
       },
     });
@@ -232,6 +243,14 @@ export async function tacheSuiviCorrections(deps: {
         },
       });
     });
+  }
+
+  // Un chantier dont le verdict est rendu (« corrigee », « a_revoir ») ou dont l'état est une décision humaine
+  // (« validee_gsc ») reste dans la clé même si son rapport sort des `RAPPORTS_MAX` derniers : sinon il
+  // quitterait la liste « À valider » et le compteur « validées ». Un chantier encore « traitee » dont le
+  // rapport n'est plus lu n'a plus rien à comparer : il n'est pas repris.
+  for (const [id, deja] of Object.entries(anciens)) {
+    if (!(id in chantiers) && deja && deja.etat !== "traitee") chantiers[id] = deja;
   }
 
   let compte;

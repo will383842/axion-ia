@@ -9,11 +9,18 @@ function prismaDe(opts: {
   inspections?: unknown[];
   rapports?: unknown[];
   stamp?: unknown;
+  /** `details` tel que relu juste avant l'écriture (une autre tâche a pu écrire entre-temps). */
+  detailsFrais?: Record<string, unknown>;
 }) {
   const updateMany = vi.fn().mockResolvedValue({ count: 1 });
   const upsert = vi.fn().mockResolvedValue({});
   const seoOpportunite = {
     findMany: vi.fn().mockResolvedValue(opts.opportunites ?? []),
+    findUnique: vi.fn().mockImplementation(async (a: { where: { id: string } }) => {
+      const l = (opts.opportunites ?? []).find((x) => (x as { id: string }).id === a.where.id) as
+        { details: Record<string, unknown> } | undefined;
+      return l ? { etat: "traitee", details: opts.detailsFrais ?? l.details } : null;
+    }),
     updateMany,
   };
   const seoUrlConnue = {
@@ -209,5 +216,57 @@ describe("V4-2 tâche suivi-corrections", () => {
       update: { value: { chantiers: Record<string, { etat: string }> } };
     };
     expect(Object.values(a.update.value.chantiers)[0]?.etat).toBe("corrigee");
+  });
+
+  it("relit `details` juste avant d'écrire : une écriture intermédiaire d'une autre tâche n'est pas perdue", async () => {
+    const l = ligne();
+    const p = prismaDe({
+      opportunites: [l],
+      connues: [connue("/fr/a", "indexe"), connue("/fr/b", "indexe")],
+      detailsFrais: { ...(l.details as object), ecritParK10: "garde" },
+    });
+    await tacheSuiviCorrections({ prisma: p.prisma, maintenant: NOW, env });
+    const a = p.updateMany.mock.calls[0]![0] as {
+      data: { details: { ecritParK10?: string; suivi: { verdict: string } } };
+    };
+    expect(a.data.details.ecritParK10).toBe("garde");
+    expect(a.data.details.suivi.verdict).toBe("corrigee");
+  });
+
+  it("ligne devenue « validee_gsc » entre la lecture et l'écriture ⇒ rien n'est écrit", async () => {
+    const p = prismaDe({
+      opportunites: [ligne()],
+      connues: [connue("/fr/a", "indexe"), connue("/fr/b", "indexe")],
+    });
+    (p.seoOpportunite.findUnique as ReturnType<typeof vi.fn>).mockResolvedValue({
+      etat: "validee_gsc",
+      details: {},
+    });
+    await tacheSuiviCorrections({ prisma: p.prisma, maintenant: NOW, env });
+    expect(p.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("chantier déjà « corrigee » ou « validee_gsc » dont le rapport sort des 8 derniers : conservé dans la clé", async () => {
+    const suivi = { depuis: "2026-10-01", motif: "redirection" };
+    const p = prismaDe({
+      rapports: [],
+      stamp: {
+        majLe: "2026-12-22T00:00:00.000Z",
+        chantiers: {
+          "seo_equipe_rapport:2026-S40:routine#0": { etat: "corrigee", suivi, adresses: 2 },
+          "seo_equipe_rapport:2026-S39:routine#1": { etat: "validee_gsc", suivi, adresses: 1 },
+          "seo_equipe_rapport:2026-S38:routine#0": { etat: "traitee", suivi, adresses: 1 },
+        },
+      },
+    });
+    await tacheSuiviCorrections({ prisma: p.prisma, maintenant: NOW, env });
+    const a = p.upsert.mock.calls[0]![0] as {
+      update: { value: { chantiers: Record<string, { etat: string }> } };
+    };
+    const c = a.update.value.chantiers;
+    expect(c["seo_equipe_rapport:2026-S40:routine#0"]?.etat).toBe("corrigee");
+    expect(c["seo_equipe_rapport:2026-S39:routine#1"]?.etat).toBe("validee_gsc");
+    // un chantier encore « traitee » dont le rapport n'est plus lu n'est plus suivi (rien à comparer)
+    expect(c["seo_equipe_rapport:2026-S38:routine#0"]).toBeUndefined();
   });
 });
