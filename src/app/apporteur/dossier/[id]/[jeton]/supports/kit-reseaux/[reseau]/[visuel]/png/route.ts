@@ -1,7 +1,7 @@
 // Les IMAGES du kit réseaux, RÉSERVÉES aux apporteurs sous contrat signé :
 // `/apporteur/dossier/<id>/<jeton>/supports/kit-reseaux/<réseau>/<visuel>/png[?dl=1]`.
 // Même garde que les fiches PDF : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple
-// exclu, interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`. Le rendu est celui de `rendreVisuelKit` (#3393) ; le
+// exclu, interrupteur `APPORTEUR_KIT_RESEAUX_ENABLED`. Le rendu est celui de `rendreVisuelKit` (PR 3393) ; le
 // réseau et le visuel doivent figurer dans `kitDe` (liste blanche : Google Business absent tant que son
 // interrupteur d'équipe est éteint). Tout autre cas : 404 neutre. Jamais en cache partagé, jamais indexée.
 // Le nom du fichier est `FichierKit.nomFichier`, tel que fourni (prénom seul), jamais reconstruit.
