@@ -34,6 +34,8 @@ vi.mock("@/lib/prisma", () => ({
       findMany: (...a: unknown[]) => h.messagesFindMany(...a),
       deleteMany: async () => ({ count: 0 }),
     },
+    // Appels de relance « À appeler » : aucun dans ces scénarios.
+    apporteurAppel: { findMany: async () => [], deleteMany: async () => ({ count: 0 }) },
     // Historique des connexions (lot 7) : aucun dans ces scénarios.
     apporteurConnexion: { findMany: async () => [], updateMany: async () => ({ count: 0 }) },
     teamPageBrouillon: { findUnique: (...a: unknown[]) => h.brouillonFind(...a) },
