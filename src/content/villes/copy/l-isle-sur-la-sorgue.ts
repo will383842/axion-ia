@@ -132,7 +132,7 @@ export const L_ISLE_SUR_LA_SORGUE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à L'Isle-sur-la-Sorgue — dans votre galerie du Village des Antiquaires de la Gare, votre hôtel ou votre commerce du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site à L'Isle-sur-la-Sorgue — dans votre galerie du Village des Antiquaires de la Gare, votre hôtel ou votre commerce du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const L_ISLE_SUR_LA_SORGUE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à L'Isle-sur-la-Sorgue — dans votre galerie du Village des Antiquaires de la Gare, votre hôtel ou votre commerce du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site à L'Isle-sur-la-Sorgue — dans votre galerie du Village des Antiquaires de la Gare, votre hôtel ou votre commerce du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

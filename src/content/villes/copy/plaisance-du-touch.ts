@@ -130,7 +130,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Plaisance-du-Touch — centre-ville, secteur Corail ou siège de l'agglomération — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
+            a: "Oui. Après le cadrage sur place à Plaisance-du-Touch — centre-ville, secteur Corail ou siège de l'agglomération — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const PLAISANCE_DU_TOUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Plaisance-du-Touch — centre-ville, secteur Corail ou siège de l'agglomération — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
+            a: "Oui. Après le cadrage sur place à Plaisance-du-Touch — centre-ville, secteur Corail ou siège de l'agglomération — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise à la facturation.",
           },
         ],
         guarantees:

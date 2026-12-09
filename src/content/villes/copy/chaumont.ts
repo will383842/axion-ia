@@ -132,7 +132,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chaumont — centre-ville, Plein'Est, La Vendue ou Dame Huguenotte — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chaumont — centre-ville, Plein'Est, La Vendue ou Dame Huguenotte — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const CHAUMONT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chaumont — centre-ville, Plein'Est, La Vendue ou Dame Huguenotte — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chaumont — centre-ville, Plein'Est, La Vendue ou Dame Huguenotte — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:

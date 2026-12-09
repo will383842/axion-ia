@@ -132,7 +132,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const GUJAN_MESTRAS_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données de commande, de vos clients et de vos modèles. Après le cadrage sur site à Gujan-Mestras, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

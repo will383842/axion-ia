@@ -120,7 +120,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Gérez-vous la billetterie et le multilingue pour le tourisme ?",
@@ -206,7 +206,7 @@ export const ROCHEFORT_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Rochefort — dans l'arsenal reconverti, sur les ZAC Béligon ou Les Pertuis — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez ce que vous payez avant de démarrer.",
           },
           {
             q: "Gérez-vous la billetterie et le multilingue pour le tourisme ?",

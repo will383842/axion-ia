@@ -132,7 +132,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const CHILLY_MAZARIN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
+            a: "Oui. Après le cadrage sur site à Chilly-Mazarin — dans vos locaux du parc de la Vigne aux Loups, d'une zone logistique ou du centre-ville — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de chantier.",
           },
         ],
         guarantees:

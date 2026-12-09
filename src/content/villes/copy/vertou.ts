@@ -132,7 +132,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, recettes, registres de cave et fichiers fournisseurs. Après le cadrage à Vertou, on remet un devis ferme en forfait fixe,, sans régie ni dérive horaire cachée.",
+            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, recettes, registres de cave et fichiers fournisseurs. Après le cadrage à Vertou, on remet un devis ferme en forfait fixe, sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const VERTOU_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, recettes, registres de cave et fichiers fournisseurs. Après le cadrage à Vertou, on remet un devis ferme en forfait fixe,, sans régie ni dérive horaire cachée.",
+            a: "Oui sur les deux points. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété de vos données clients, recettes, registres de cave et fichiers fournisseurs. Après le cadrage à Vertou, on remet un devis ferme en forfait fixe, sans régie ni dérive horaire cachée.",
           },
         ],
         guarantees:

@@ -132,7 +132,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Cugnaux — centre-bourg, ZAC de Francazal Sud, zone du Casque, atelier ou bureau — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission.",
+            a: "Oui. Après le cadrage sur site à Cugnaux — centre-bourg, ZAC de Francazal Sud, zone du Casque, atelier ou bureau — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const CUGNAUX_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Cugnaux — centre-bourg, ZAC de Francazal Sud, zone du Casque, atelier ou bureau — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission.",
+            a: "Oui. Après le cadrage sur site à Cugnaux — centre-bourg, ZAC de Francazal Sud, zone du Casque, atelier ou bureau — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise en fin de mission.",
           },
         ],
         guarantees:

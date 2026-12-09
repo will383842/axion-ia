@@ -130,7 +130,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
+            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const CONCARNEAU_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
+            a: "Oui. Après le cadrage sur site à Concarneau — au port, à la Ville Close ou aux chantiers du Moros — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit que l'on tient jusqu'à la livraison.",
           },
         ],
         guarantees:

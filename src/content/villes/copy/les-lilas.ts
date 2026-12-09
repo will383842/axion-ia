@@ -122,7 +122,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site aux Lilas — mairie, ZAC Cœur de Ville ou vos locaux — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site aux Lilas — mairie, ZAC Cœur de Ville ou vos locaux — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Gérez-vous la prise de rendez-vous et le click-and-collect pour cabinets et commerces ?",
@@ -208,7 +208,7 @@ export const LES_LILAS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site aux Lilas — mairie, ZAC Cœur de Ville ou vos locaux — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur site aux Lilas — mairie, ZAC Cœur de Ville ou vos locaux — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
           {
             q: "Gérez-vous la prise de rendez-vous et le click-and-collect pour cabinets et commerces ?",

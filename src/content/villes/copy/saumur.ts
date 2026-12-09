@@ -128,7 +128,7 @@ export const SAUMUR_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Saumur — au chai, dans la cave troglodyte ou près de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : un budget maîtrisé, accessible aux exploitations familiales viticoles, aux artisans et aux TPE saumuroises.",
+            a: "Oui. Après le cadrage à Saumur — au chai, dans la cave troglodyte ou près de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : un budget maîtrisé, accessible aux exploitations familiales viticoles, aux artisans et aux TPE saumuroises.",
           },
         ],
         guarantees:
@@ -214,7 +214,7 @@ export const SAUMUR_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Saumur — au chai, dans la cave troglodyte ou près de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : un budget maîtrisé, accessible aux exploitations familiales viticoles, aux artisans et aux TPE saumuroises.",
+            a: "Oui. Après le cadrage à Saumur — au chai, dans la cave troglodyte ou près de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : un budget maîtrisé, accessible aux exploitations familiales viticoles, aux artisans et aux TPE saumuroises.",
           },
         ],
         guarantees:

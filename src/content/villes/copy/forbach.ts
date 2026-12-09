@@ -130,7 +130,7 @@ export const FORBACH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const FORBACH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Forbach — au centre-ville, à Marienau ou au Technopôle Forbach Sud — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et le périmètre est verrouillé avant le premier sprint.",
           },
         ],
         guarantees:

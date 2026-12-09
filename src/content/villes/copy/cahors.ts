@@ -129,7 +129,7 @@ export const CAHORS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Cahors — sur site dans le Vieux-Cahors, aux allées Fénelon ou en zone de Regourd —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à Cahors — sur site dans le Vieux-Cahors, aux allées Fénelon ou en zone de Regourd —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -215,7 +215,7 @@ export const CAHORS_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage à Cahors — sur site dans le Vieux-Cahors, aux allées Fénelon ou en zone de Regourd —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage à Cahors — sur site dans le Vieux-Cahors, aux allées Fénelon ou en zone de Regourd —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

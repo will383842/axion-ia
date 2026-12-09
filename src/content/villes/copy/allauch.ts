@@ -131,7 +131,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
@@ -217,7 +217,7 @@ export const ALLAUCH_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Allauch — au village, à Fontvieille ou dans vos points de vente — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de surprise à la livraison : vous savez exactement ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:

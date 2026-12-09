@@ -132,7 +132,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:
@@ -218,7 +218,7 @@ export const NOGENT_SUR_OISE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
+            a: "Oui. Après le cadrage sur site à Nogent-sur-Oise — dans vos ateliers ou sur le Parc d'Activité Sud —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à l'avance ce que vous payez et ce que vous recevez.",
           },
         ],
         guarantees:

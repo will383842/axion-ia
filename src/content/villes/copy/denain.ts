@@ -130,7 +130,7 @@ export const DENAIN_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe, et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles, sans verrou. Après le cadrage sur site à Denain, on remet un devis ferme en forfait fixe : pas de régie, pas de dérive horaire cachée,.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles, sans verrou. Après le cadrage sur site à Denain, on remet un devis ferme en forfait fixe : pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const DENAIN_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe, et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles, sans verrou. Après le cadrage sur site à Denain, on remet un devis ferme en forfait fixe : pas de régie, pas de dérive horaire cachée,.",
+            a: "Oui aux deux. Toute la chaîne IA est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA, et vous gardez la propriété complète de vos données et modèles, sans verrou. Après le cadrage sur site à Denain, on remet un devis ferme en forfait fixe : pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

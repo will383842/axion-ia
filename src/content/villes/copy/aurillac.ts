@@ -130,7 +130,7 @@ export const AURILLAC_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const AURILLAC_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Aurillac — au centre-ville ou en zone d'activité de la Tronquière —, on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, vous savez exactement ce que vous payez avant de démarrer.",
           },
         ],
         guarantees:

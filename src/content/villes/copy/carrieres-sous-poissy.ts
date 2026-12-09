@@ -130,7 +130,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Carrières-sous-Poissy — quartier des Trois Cèdres ou zones d'activité du bord de Seine — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, le périmètre et le prix sont actés avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Carrières-sous-Poissy — quartier des Trois Cèdres ou zones d'activité du bord de Seine — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, le périmètre et le prix sont actés avant le premier sprint.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const CARRIERES_SOUS_POISSY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Carrières-sous-Poissy — quartier des Trois Cèdres ou zones d'activité du bord de Seine — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, le périmètre et le prix sont actés avant le premier sprint.",
+            a: "Oui. Après le cadrage sur site à Carrières-sous-Poissy — quartier des Trois Cèdres ou zones d'activité du bord de Seine — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, le périmètre et le prix sont actés avant le premier sprint.",
           },
         ],
         guarantees:

@@ -130,7 +130,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const CAVAILLON_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui. Après le cadrage sur place à Cavaillon — au pied de la colline Saint-Jacques, dans la halle du MIN ou sur la zone d'activité proche de l'A7 — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

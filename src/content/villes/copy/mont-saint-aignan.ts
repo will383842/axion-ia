@@ -131,7 +131,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:
@@ -217,7 +217,7 @@ export const MONT_SAINT_AIGNAN_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
+            a: "Oui. Après le cadrage sur le plateau — sur le campus, au parc de la Vatine ou dans vos locaux du centre — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, pas de frais de licence surprise : vous savez ce que vous payez avant de signer.",
           },
         ],
         guarantees:

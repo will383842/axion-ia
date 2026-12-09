@@ -124,7 +124,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
           },
           {
             q: "Quel site IA pour un cabinet de santé ou une profession libérale ici ?",
@@ -210,7 +210,7 @@ export const LINGOLSHEIM_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
+            a: "Oui. Après le cadrage sur site à Lingolsheim — centre-ville ou Parc des Tanneries — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée : vous savez à quoi vous engager avant de démarrer.",
           },
           {
             q: "Quel site IA pour un cabinet de santé ou une profession libérale ici ?",

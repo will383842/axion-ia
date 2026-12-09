@@ -130,7 +130,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Valette-du-Var — ZAC Valgora, centre-ville ou abords du Grand Var — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, périmètre et livrables écrits noir sur blanc.",
+            a: "Oui. Après le cadrage sur site à La Valette-du-Var — ZAC Valgora, centre-ville ou abords du Grand Var — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, périmètre et livrables écrits noir sur blanc.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const LA_VALETTE_DU_VAR_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à La Valette-du-Var — ZAC Valgora, centre-ville ou abords du Grand Var — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, périmètre et livrables écrits noir sur blanc.",
+            a: "Oui. Après le cadrage sur site à La Valette-du-Var — ZAC Valgora, centre-ville ou abords du Grand Var — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, périmètre et livrables écrits noir sur blanc.",
           },
         ],
         guarantees:

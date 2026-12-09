@@ -122,7 +122,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
+            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
           },
           {
             q: "Gérez-vous des projets pour la filière aéronautique locale ?",
@@ -208,7 +208,7 @@ export const SAINT_CYR_L_ECOLE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
+            a: "Oui. Après le cadrage sur site à Saint-Cyr-l'École — en centre-ville, aux abords de l'aérodrome ou dans le quartier de la gare — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité, plus long pour une plateforme métier connectée à votre SI. Pas de régie, pas de dérive horaire cachée, pas de coût par exécution comme avec le no-code, et le périmètre est figé par écrit.",
           },
           {
             q: "Gérez-vous des projets pour la filière aéronautique locale ?",

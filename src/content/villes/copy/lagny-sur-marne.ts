@@ -129,7 +129,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
+            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
           },
         ],
         guarantees:
@@ -215,7 +215,7 @@ export const LAGNY_SUR_MARNE_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
+            a: "Oui. Après le cadrage sur site à Lagny, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée : le délai et le prix dépendent uniquement de la complexité réelle du projet, validée ensemble au cadrage.",
           },
         ],
         guarantees:

@@ -128,7 +128,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:
@@ -214,7 +214,7 @@ export const MONTEREAU_FAULT_YONNE_COPY: VilleCopy = {
           },
           {
             q: "Mes données restent-elles en Europe et le devis est-il ferme ?",
-            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe,. Pas de régie, pas de dérive horaire cachée.",
+            a: "Oui aux deux. Toute la chaîne — site, e-commerce et IA — est hébergeable en UE, conforme RGPD et AI Act, sans transit hors UE sans DPA : vous gardez la propriété complète de vos données clients, industrielles et logistiques et de vos modèles, sans verrou. Côté budget, après le cadrage sur site à Montereau, on remet un devis ferme en forfait fixe. Pas de régie, pas de dérive horaire cachée.",
           },
         ],
         guarantees:

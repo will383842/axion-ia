@@ -130,7 +130,7 @@ export const BRUNOY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Brunoy — au centre-ville, au Talma ou à la Maison de l'éco — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit noir sur blanc.",
+            a: "Oui. Après le cadrage sur site à Brunoy — au centre-ville, au Talma ou à la Maison de l'éco — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit noir sur blanc.",
           },
         ],
         guarantees:
@@ -216,7 +216,7 @@ export const BRUNOY_COPY: VilleCopy = {
           },
           {
             q: "Le devis est-il ferme et le tarif fixe ?",
-            a: "Oui. Après le cadrage sur site à Brunoy — au centre-ville, au Talma ou à la Maison de l'éco — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité,. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit noir sur blanc.",
+            a: "Oui. Après le cadrage sur site à Brunoy — au centre-ville, au Talma ou à la Maison de l'éco — on remet un devis ferme en forfait fixe. Le délai dépend de la complexité. Pas de régie, pas de dérive horaire cachée, et un périmètre écrit noir sur blanc.",
           },
         ],
         guarantees:
