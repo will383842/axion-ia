@@ -145,7 +145,7 @@ export const WILLIAMS_PASTILLES_DETAILLEES: ReadonlyArray<{ libelle: string; ico
 /** Chiffres clés du héros : uniquement des faits vérifiés de cette fiche. */
 export const WILLIAMS_CHIFFRES_CLES: ReadonlyArray<ChiffreCle> = [
   { valeur: "30+", libelle: "ans de direction d'entreprises", icone: "experience" },
-  { valeur: "2023", libelle: "l'IA appliquée à l'entreprise, à plein temps", icone: "competences" },
+  { valeur: "IA", libelle: "appliquée à l'entreprise, à plein temps", icone: "competences" },
   { valeur: "France", libelle: "partout, outre-mer compris", icone: "zone" },
   { valeur: "45 min", libelle: "de Diagnostic IA pour commencer", icone: "contact" },
 ];
@@ -378,9 +378,9 @@ export const WILLIAMS_PARCOURS = {
       texte: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il a dirigé plusieurs entités et de grandes équipes, en France et à l'international. C'est ce qu'il apporte à chaque mission d'Axion-IA : il connaît de l'intérieur les contraintes d'un dirigeant, la rentabilité à protéger, le temps qui manque, les équipes à embarquer sans les brusquer. Les solutions que nous installons doivent rapporter, pas impressionner.`,
     },
     {
-      titre: "L'intelligence artificielle depuis 2023.",
+      titre: "L'intelligence artificielle, à plein temps.",
       texte:
-        "Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
+        "Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise : assistants, agents, automatisation, intégration de l'IA dans les outils existants.",
     },
     {
       titre: "Fondateur et dirigeant d'Axion-IA.com.",
@@ -419,7 +419,7 @@ export const WILLIAMS_ENTETES = {
   "en-bref": {
     surTitre: "En bref",
     question: `Qui est ${FOUNDER.fullName}, en bref ?`,
-    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA depuis 2023, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
+    reponse: `${FOUNDER.fullName} est le fondateur et dirigeant d'Axion-IA, une ${NATURE_AXION_IA} française spécialisée dans l'IA pour les TPE et les PME. Dirigeant d'entreprises depuis plus de trente ans et consacré à l'IA, il pilote une équipe qui chiffre, teste puis installe l'IA dans les outils existants, partout en France.`,
   },
   "pour-qui": {
     surTitre: "Pour qui",
@@ -459,7 +459,7 @@ export const WILLIAMS_ENTETES = {
   parcours: {
     surTitre: "Parcours",
     question: `Quel est le parcours de ${FOUNDER.fullName} ?`,
-    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Depuis 2023, il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
+    reponse: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans, en France et à l'international, à la tête de plusieurs entités et de grandes équipes. Il se consacre entièrement à l'intelligence artificielle appliquée à l'entreprise. Il a fondé Axion-IA pour offrir aux TPE et PME une équipe qui chiffre, teste et installe l'IA.`,
   },
   constats: {
     surTitre: "Sur le terrain",
@@ -632,7 +632,7 @@ export function buildWilliamsFaq({
     {
       id: "qui-est-williams-jullin",
       question: `Qui est ${FOUNDER.fullName} ?`,
-      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA en 2023 et a fondé Axion-IA, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
+      answer: `${FOUNDER.fullName} dirige des entreprises depuis plus de trente ans. Il s'est tourné vers l'IA et a fondé Axion-IA, une ${NATURE_AXION_IA} française, pour la mettre au service des TPE et des PME. Sa façon de travailler : partir du métier du dirigeant, mesurer avant d'agir, tester sur de vrais dossiers, puis laisser le dirigeant trancher.`,
     },
     {
       id: "qui-a-fonde-axion-ia",
