@@ -23,6 +23,7 @@ import {
   MULTIPLE_GARANTIE,
   RAPPORT_COMPLET,
 } from "@/content/journee-ia-commun";
+import { AU_DELA_EFFECTIF_FR, ZONE_INTERVENTION_FR } from "@/content/faits-reference";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 /** Le rendez-vous gratuit, UNIQUE, qui ouvre toute relation (décision de Williams, 08/11/2026). */
@@ -34,19 +35,24 @@ export interface RendezVousGratuit {
   readonly formats: readonly ["visio", "téléphone"];
 }
 
-/** La cible : les PME et TPE, bornes d'effectif incluses. */
+/** La cible : les entreprises et les organisations, bornes d'effectif incluses. */
 export interface CibleOffre {
-  readonly libelle: "PME et TPE";
+  readonly libelle: "Entreprises et organisations";
   readonly effectifMin: 2;
   readonly effectifMax: 250;
+  /** Au-delà de l'effectif maximal (W 09/12 soir, « Publics »). */
+  readonly pourPlusGrand: typeof AU_DELA_EFFECTIF_FR;
 }
 
 /** Le déroulé de la journée, dans les locaux de l'entreprise. */
 export interface DerouleJournee {
-  readonly lieu: "dans les locaux de l’entreprise, partout en France";
+  readonly lieu: typeof ZONE_INTERVENTION_FR;
   readonly matin: "audit";
   readonly apresMidi: "formation";
   readonly heuresFormationApresMidi: 4;
+  /** Heures d'audit : CGV et devis seulement, jamais affichées au public (W Q7 bis). */
+  readonly heuresAuditMin: 2;
+  readonly heuresAuditMax: 4;
   readonly rapportJoursOuvres: typeof DELAI_RAPPORT_JOURS_OUVRES;
   readonly planActionJours: 90;
 }
@@ -89,14 +95,21 @@ export const OFFRE_JOURNEE_IA: OffreJourneeIa = {
   nom: "La Journée IA",
   prixHtEur: JOURNEE_IA_TIER.priceFlat ?? Number.NaN,
   deroule: {
-    lieu: "dans les locaux de l’entreprise, partout en France",
+    lieu: ZONE_INTERVENTION_FR,
     matin: "audit",
     apresMidi: "formation",
     heuresFormationApresMidi: 4,
+    heuresAuditMin: 2,
+    heuresAuditMax: 4,
     rapportJoursOuvres: DELAI_RAPPORT_JOURS_OUVRES,
     planActionJours: 90,
   },
-  cible: { libelle: "PME et TPE", effectifMin: 2, effectifMax: 250 },
+  cible: {
+    libelle: "Entreprises et organisations",
+    effectifMin: 2,
+    effectifMax: 250,
+    pourPlusGrand: AU_DELA_EFFECTIF_FR,
+  },
   rendezVous: {
     nom: "Diagnostic IA",
     dureeMinutes: 45,

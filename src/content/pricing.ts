@@ -822,7 +822,7 @@ export const IMPLEMENTATION_TIERS: ReadonlyArray<PricingTier> = [
     labelFr: "IA custom d'entreprise",
     labelEn: "Custom enterprise AI",
     onQuote: true,
-    durationFr: "4 à 12 semaines",
+    durationFr: "Délai précisé au devis",
     durationEn: "4 to 12 weeks",
     descriptionFr:
       "Implémentation IA sur mesure pour grands comptes : modèles fine-tuned, intégration profonde, équipe dédiée.",
