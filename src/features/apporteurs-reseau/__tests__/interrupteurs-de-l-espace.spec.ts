@@ -9,6 +9,7 @@ import { challengesPrimesActifs } from "../interrupteur-challenges-primes";
 import { challengesAnnonceActifs } from "../interrupteur-challenges-annonce";
 import { challengesEspaceActifs } from "../interrupteur-challenges-espace";
 import { mesCommissionsActive } from "../interrupteur-mes-commissions";
+import { supportsFichesActifs } from "../supports/interrupteur";
 
 const CAS = [
   ["APPORTEUR_MES_COMMISSIONS_ENABLED", mesCommissionsActive],
@@ -16,6 +17,7 @@ const CAS = [
   ["APPORTEUR_CHALLENGES_ANNONCE_ENABLED", challengesAnnonceActifs],
   ["APPORTEUR_CHALLENGES_PRIMES_ENABLED", challengesPrimesActifs],
   ["APPORTEUR_CARTE_VISITE_ENABLED", carteVisiteActive],
+  ["APPORTEUR_SUPPORTS_FICHES_ENABLED", supportsFichesActifs],
 ] as const;
 
 afterEach(() => {

@@ -1,0 +1,69 @@
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+
+import type { FicheTextes } from "../types";
+
+const SUR_DEVIS = "Sur devis";
+
+/** S02 : les textes de la maquette validée par Will. Seule la Journée IA porte un montant. */
+export function ficheServices(): FicheTextes {
+  return {
+    cle: "services",
+    titreDocument: "Tous nos services en une page · Axion-IA.com",
+    carteStyle: "tuiles",
+    hero: {
+      avant: "Tous nos services, ",
+      accent: "en une page",
+      apres: "",
+      chapo:
+        "Axion-IA.com audite, forme et met l’IA en place dans votre entreprise, partout en France.",
+      pastilles: ["Un seul interlocuteur", "Toute la France", "Sans engagement"],
+      arche: "IA",
+    },
+    avant: [
+      {
+        type: "vedette",
+        titre: "La Journée IA ",
+        accent: "chez vous",
+        texte: "Audit le matin, formation de vos équipes l’après-midi, dans vos locaux.",
+        prix: formatTierPrice(JOURNEE_IA_TIER),
+        prixSous: "par journée",
+      },
+    ],
+    cartes: [
+      {
+        numero: "1",
+        titre: "Audit",
+        texte: "Où l’IA vous fait gagner du temps.",
+        pastille: SUR_DEVIS,
+      },
+      {
+        numero: "2",
+        titre: "Formation",
+        texte: "Vos équipes à l’aise avec l’IA.",
+        pastille: SUR_DEVIS,
+      },
+      {
+        numero: "3",
+        titre: "Mise en place",
+        texte: "Des outils qui travaillent pour vous.",
+        pastille: SUR_DEVIS,
+      },
+      {
+        numero: "4",
+        titre: "Dirigeants",
+        texte: "Accompagnement et conférences.",
+        pastille: SUR_DEVIS,
+      },
+    ],
+    apres: [
+      {
+        type: "mise-en-avant",
+        grand: "45 min",
+        sous: "visio ou téléphone",
+        titre: "Le ",
+        accent: "Diagnostic IA gratuit",
+        texte: "Un premier échange pour regarder votre situation, sans engagement.",
+      },
+    ],
+  };
+}
