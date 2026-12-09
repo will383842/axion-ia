@@ -40,3 +40,20 @@ fictif (dans le faux R2) et des pièces fictives. Le limiteur de connexion admin
 de quelques connexions par quart d'heure : les specs ne se connectent qu'une fois par rôle ; si besoin, vider les clés
 Redis hors `bull:*`. Les défauts du produit connus sont portés par `test.fail(...)` : voir
 `docs/audits/E2E-PARCOURS-MANQUANTS-2026-12-04.md`.
+
+## Mailpit et garde « aucun message réel » (lot B1)
+
+Les e-mails du bac à sable finissent dans **Mailpit** (`axllent/mailpit`, version exacte dans `docker/docker-compose.yml`) :
+SMTP sur `localhost:2525` (1025 dans le conteneur), interface et API sur `http://localhost:8025`. Mailpit garde les
+messages et ne les relaie jamais. Démarrage : `docker compose -f docker/docker-compose.yml up -d mailpit`.
+
+Dès que `APPORTEUR_BAC_A_SABLE=1` est armé, `verifierAucunMessageReel(env)` (dans `bac-a-sable.ts`) REFUSE de continuer si :
+
+- `SMTP_HOST` n'est pas local (`localhost`, `127.0.0.1`, `mailpit`) ;
+- un identifiant ou jeton réel est posé : `SMTP_USER`, `SMTP_PASS`, `ZEPTOMAIL_*`, `ZOHO_MAIL_*`, `CALENDLY_API_TOKEN`,
+  `DOCUSEAL_API_KEY`, `DOCUSEAL_WEBHOOK_SECRET`, `SITE_SYNC_HMAC_SECRET`, ou `CRM_SYNC_URL` non local ;
+- `DATABASE_URL` n'est pas locale, ou son nom de base ne contient pas `e2e`, `test` ou `bac` ;
+- un destinataire annoncé n'est pas en `@exemple.invalid` (second argument).
+
+Garde : `tests/unit/ci/bac-a-sable-n-envoie-rien.spec.ts`. Spec : `00-mailpit.spec.ts` (un e-mail de dossier lisible dans
+Mailpit ; elle se saute avec son motif si Mailpit est injoignable ou si le worker d'e-mails — lot B2 — n'est pas lancé).

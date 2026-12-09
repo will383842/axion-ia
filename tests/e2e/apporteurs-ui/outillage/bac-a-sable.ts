@@ -22,6 +22,69 @@ export function baseLocaleE2e(url: string | undefined = process.env["DATABASE_UR
   }
 }
 
+const HOTES_LOCAUX = ["localhost", "127.0.0.1", "::1", "[::1]", "mailpit", "axion-ia-mailpit"];
+const DOMAINE_FICTIF = "@exemple.invalid";
+/** Jetons et secrets de services réels : leur seule présence (valeur non vide) fait refuser le bac à sable. */
+const SECRETS_REELS = [
+  "SMTP_USER",
+  "SMTP_PASS",
+  "ZEPTOMAIL_WEBHOOK_KEY",
+  "ZOHO_MAIL_CLIENT_ID",
+  "ZOHO_MAIL_CLIENT_SECRET",
+  "ZOHO_MAIL_REFRESH_TOKEN",
+  "CALENDLY_API_TOKEN",
+  "DOCUSEAL_API_KEY",
+  "DOCUSEAL_WEBHOOK_SECRET",
+  "SITE_SYNC_HMAC_SECRET",
+] as const;
+
+function hoteLocal(hote: string): boolean {
+  return HOTES_LOCAUX.includes(hote.trim().toLowerCase());
+}
+
+/**
+ * Refuse (exception) tout ce qui pourrait faire partir un message réel ou toucher une vraie base.
+ * Appelée à l'armement quand APPORTEUR_BAC_A_SABLE=1. `destinataires` : adresses que le scénario compte écrire.
+ */
+export function verifierAucunMessageReel(
+  env: NodeJS.ProcessEnv = process.env,
+  destinataires: readonly string[] = [],
+): void {
+  const smtp = env["SMTP_HOST"];
+  if (smtp && !hoteLocal(smtp)) {
+    throw new Error(`Bac à sable refusé : SMTP_HOST doit être local (reçu « ${smtp} »).`);
+  }
+  for (const nom of SECRETS_REELS) {
+    if (env[nom]) {
+      throw new Error(`Bac à sable refusé : ${nom} est posé (service réel). Aucun message réel.`);
+    }
+  }
+  const crm = env["CRM_SYNC_URL"];
+  if (crm) {
+    let hote = "";
+    try {
+      hote = new URL(crm).hostname;
+    } catch {
+      /* illisible : refusée */
+    }
+    if (!hoteLocal(hote)) {
+      throw new Error("Bac à sable refusé : CRM_SYNC_URL doit viser un hôte local.");
+    }
+  }
+  if (!baseLocaleE2e(env["DATABASE_URL"])) {
+    throw new Error(
+      "Bac à sable refusé : DATABASE_URL doit être locale et son nom de base contenir e2e, test ou bac.",
+    );
+  }
+  for (const adresse of destinataires) {
+    if (!adresse.toLowerCase().endsWith(DOMAINE_FICTIF)) {
+      throw new Error(
+        `Bac à sable refusé : le destinataire « ${adresse} » n'est pas en ${DOMAINE_FICTIF}.`,
+      );
+    }
+  }
+}
+
 export function armerBacASable(): boolean {
   if (
     !!process.env["CI"] &&
@@ -30,7 +93,9 @@ export function armerBacASable(): boolean {
   ) {
     process.env["APPORTEUR_BAC_A_SABLE"] = "1";
   }
-  return process.env["APPORTEUR_BAC_A_SABLE"] === "1";
+  const arme = process.env["APPORTEUR_BAC_A_SABLE"] === "1";
+  if (arme) verifierAucunMessageReel(process.env);
+  return arme;
 }
 
 /** À appeler en tête de chaque spéc apporteur (portée du fichier). */
