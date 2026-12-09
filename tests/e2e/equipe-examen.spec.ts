@@ -20,6 +20,11 @@ import sharp from "sharp";
 
 import { PrismaClient } from "../../prisma/generated/client/index.js";
 import { ADMIN_EMAIL, ADMIN_PREFIX, baseSemeeAttendue, loginAsAdmin } from "./fixtures/admin-auth";
+import { verifierBacASable } from "./pages-collaborateurs/outils";
+
+// Le spec écrit puis supprime des lignes (fiches, ville, réglages) : toute base non locale est refusée AVANT
+// d'ouvrir le moindre accès (même garde-fou que `mesurer-cout-examen.ts`).
+verifierBacASable();
 
 const prisma = new PrismaClient();
 
@@ -46,6 +51,42 @@ const texte = (n: number): string =>
 const ids: Record<string, string> = {};
 const dossiers: string[] = [];
 let valeurAvant: { examen: unknown; autorises: unknown } | null = null;
+
+// État initial des deux réglages, gardé HORS mémoire : si l'exécution est interrompue (Ctrl-C, kill, crash), le
+// démarrage suivant le restitue AVANT de relire quoi que ce soit comme « état initial ».
+const FICHIER_ETAT_INITIAL = join(
+  process.cwd(),
+  ".reviews-media",
+  "equipe-examen-etat-initial.json",
+);
+
+async function restaurerEtatInterrompu(): Promise<void> {
+  let brut: string;
+  try {
+    brut = await readFile(FICHIER_ETAT_INITIAL, "utf8");
+  } catch {
+    return;
+  }
+  const etat = JSON.parse(brut) as { examen: unknown; autorises: unknown };
+  await rendreSetting(CLE_EXAMEN, etat.examen);
+  await rendreSetting(CLE_AUTORISES, etat.autorises);
+  await rm(FICHIER_ETAT_INITIAL, { force: true });
+}
+
+async function rendreEtatInitial(): Promise<void> {
+  if (valeurAvant) {
+    await rendreSetting(CLE_EXAMEN, valeurAvant.examen);
+    await rendreSetting(CLE_AUTORISES, valeurAvant.autorises);
+    valeurAvant = null;
+  }
+  await rm(FICHIER_ETAT_INITIAL, { force: true });
+}
+
+function surSignal(signal: NodeJS.Signals): void {
+  void rendreEtatInitial()
+    .catch(() => undefined)
+    .finally(() => process.exit(signal === "SIGINT" ? 130 : 143));
+}
 
 function nomsPhoto(): string[] {
   const noms = [`${JETON}-256.webp`, `${JETON}-1024.webp`];
@@ -159,6 +200,8 @@ async function semer(): Promise<void> {
     autorises:
       (await prisma.siteSetting.findUnique({ where: { key: CLE_AUTORISES } }))?.value ?? null,
   };
+  await mkdir(join(process.cwd(), ".reviews-media"), { recursive: true });
+  await writeFile(FICHIER_ETAT_INITIAL, JSON.stringify(valeurAvant), "utf8");
   const commun = { category: "general" as const, description: "Essai RED-4z (fictif)" };
   await prisma.siteSetting.upsert({
     where: { key: CLE_EXAMEN },
@@ -199,10 +242,7 @@ async function nettoyer(): Promise<void> {
     await prisma.apporteurReseau.deleteMany({ where: { id: { in: dossiers } } });
   if (villeCreee) await prisma.city.deleteMany({ where: { slug: "lyon" } });
   for (const nom of nomsPhoto()) await rm(join(RACINE_PHOTOS, nom), { force: true });
-  if (valeurAvant) {
-    await rendreSetting(CLE_EXAMEN, valeurAvant.examen);
-    await rendreSetting(CLE_AUTORISES, valeurAvant.autorises);
-  }
+  await rendreEtatInitial();
 }
 
 async function connecter(page: Page): Promise<void> {
@@ -251,10 +291,15 @@ test.describe("examen des pages avant mise en ligne", () => {
   test.describe.configure({ mode: "serial", timeout: 300_000 });
   test.use({ viewport: { width: 1440, height: 900 } });
   test.beforeAll(async () => {
+    process.on("SIGINT", surSignal);
+    process.on("SIGTERM", surSignal);
+    await restaurerEtatInterrompu();
     await nettoyer();
     await semer();
   });
   test.afterAll(async () => {
+    process.off("SIGINT", surSignal);
+    process.off("SIGTERM", surSignal);
     await nettoyer();
     await prisma.$disconnect();
   });

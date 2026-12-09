@@ -149,3 +149,6 @@ docs/audit-outil-apporteurs-*.md
 docs/*-apporteurs-bout-en-bout-*.md
 private/apporteurs/*.pdf
 exploration.jsonl
+
+# Essais E2E / revues : état temporaire et médias
+.reviews-media/
