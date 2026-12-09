@@ -3939,3 +3939,34 @@
 .hubm .tip {
   font-size: 0.9375rem;
 }
+
+/* Compléments de spécificité : ces règles de la maquette (même poids ou plus fort, y compris en petit écran)
+   l'emportaient sur le bloc ci-dessus. Les chiffres-vedettes (.tv h3) restent à leur taille d'origine, voulus gros. */
+.hubm .hero .reponse {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+}
+.hubm .transp p + p {
+  font-size: 0.9375rem;
+}
+.hubm .rc h4 {
+  font-size: 0.9375rem;
+}
+.hubm .liste h3,
+.hubm .tl h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.25;
+}
+.hubm .dir .l2 {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+}
+@media (max-width: 599px) {
+  .hubm .hero .reponse {
+    font-size: 1.125rem;
+  }
+  .hubm .rc h4 {
+    font-size: 0.9375rem;
+  }
+  .hubm .liste h3 {
+    font-size: 1.25rem;
+  }
+}
