@@ -11,6 +11,7 @@
  */
 import { parseCsvRows } from "../../qualiopi/presence/_csv-utils";
 import { codeMotif } from "../motifs/codes";
+import { lireAmeliorations } from "./ameliorations";
 
 export const OCTETS_MAX = 2_000_000;
 export const ADRESSES_MAX = 1_000;
@@ -18,7 +19,7 @@ export const POINTS_MAX = 120;
 export const RAISONS_MAX = 100;
 const CELLULE_MAX = 500;
 
-export type TypeImportGsc = "gsc_pages_apercu" | "gsc_pages_motif";
+export type TypeImportGsc = "gsc_pages_apercu" | "gsc_pages_motif" | "gsc_enrichi";
 
 export interface FichierCsv {
   readonly nom: string;
@@ -29,7 +30,7 @@ export interface PointSerie {
   readonly date: string;
   readonly nombre: number;
   /** Aperçu : `indexe` ou `non_indexe`. Motif : absent (le code du motif est dans la lecture). */
-  readonly cle?: "indexe" | "non_indexe";
+  readonly cle?: "indexe" | "non_indexe" | "valide" | "invalide" | "avertissement";
 }
 export interface LectureExport {
   readonly type: TypeImportGsc;
@@ -39,6 +40,10 @@ export interface LectureExport {
   readonly adresses: ReadonlyArray<{ adresse: string; derniereExploration?: string }>;
   /** Aperçu : le tableau des raisons (motif en code canonique). */
   readonly raisons?: ReadonlyArray<{ motif: string; pages: number }>;
+  /** N12 : code de l'amélioration (`fil_ariane`, `offre_emploi`…). */
+  readonly enrichi?: string;
+  /** N12 : tableau des problèmes (texte de Google + nombre d'éléments). */
+  readonly problemes?: ReadonlyArray<{ probleme: string; elements: number }>;
 }
 export interface Refus {
   readonly refus: string;
@@ -126,6 +131,9 @@ export function lireExport(fichiers: ReadonlyArray<FichierCsv>): ResultatLecture
   if (fichiers.reduce((s, f) => s + f.texte.length, 0) > OCTETS_MAX) {
     return { refus: "Fichiers trop gros (2 Mo au plus)." };
   }
+  // N12 : un export « Améliorations » se reconnaît à sa métadonnée « Amélioration ».
+  const enrichi = lireAmeliorations(fichiers);
+  if (enrichi) return enrichi;
   const tableaux = fichiers.map(lireTableau).filter((t): t is Tableau => t !== null);
 
   const graphique = tableaux.find(
