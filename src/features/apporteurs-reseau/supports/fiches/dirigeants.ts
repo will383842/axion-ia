@@ -1,3 +1,5 @@
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
+
 import type { FicheTextes } from "../types";
 import { APPEL_DIAGNOSTIC } from "./commun";
 
@@ -16,11 +18,10 @@ export function ficheDirigeants(): FicheTextes {
       avant: "Une journée en tête-à-tête pour savoir ",
       accent: "quoi faire de l’IA",
       apres: "",
-      chapo:
-        "Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite sous 7 jours.",
+      chapo: `Un expert d’Axion-IA.com passe la journée avec vous, sur vos vrais sujets. Vous repartez avec vos priorités, puis une note écrite (${DELAI_AU_DEVIS_FR}).`,
       pastilles: [
         "1 journée de 7 à 8 h",
-        "note écrite sous 7 jours",
+        `note écrite : ${DELAI_AU_DEVIS_FR}`,
         "sur site, à distance ou les deux",
       ],
       arche: "1 j",
@@ -37,8 +38,7 @@ export function ficheDirigeants(): FicheTextes {
         numero: "2",
         etiquette: "Pour un membre clé de votre équipe",
         titre: "Secrétariat, comptabilité, vente",
-        texte:
-          "Une journée sur ses vrais dossiers. Sous 7 jours, il reçoit ses consignes à l’IA prêtes à l’emploi et un plan d’action.",
+        texte: `Une journée sur ses vrais dossiers. Ensuite (${DELAI_AU_DEVIS_FR}), il reçoit ses consignes à l’IA prêtes à l’emploi et un plan d’action.`,
       },
       {
         numero: "3",
@@ -51,8 +51,7 @@ export function ficheDirigeants(): FicheTextes {
     avant: [],
     apres: [],
     appel: APPEL_DIAGNOSTIC,
-    bonus:
-      "Vous obtenez des priorités claires et écrites, que vous pouvez relire et transmettre.\nComment ça se passe : 1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite sous 7 jours.",
+    bonus: `Vous obtenez des priorités claires et écrites, que vous pouvez relire et transmettre.\nComment ça se passe : 1. Diagnostic IA gratuit de 45 minutes. 2. Nous préparons la journée sur votre secteur et votre poste. 3. La journée, 7 à 8 h. 4. Votre note écrite (${DELAI_AU_DEVIS_FR}).`,
     mise: {
       gauche: "Sur devis · confidentialité totale",
       droite: "Un seul interlocuteur chez Axion-IA.com",

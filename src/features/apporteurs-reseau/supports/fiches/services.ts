@@ -1,3 +1,4 @@
+import { DELAI_AU_DEVIS_FR } from "@/content/faits-reference";
 import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
@@ -67,8 +68,7 @@ export function ficheServices(): FicheTextes {
         numero: "4",
         etiquette: "Dirigeants",
         titre: "Une journée rien que pour vous",
-        texte:
-          "En tête-à-tête avec un expert, puis une note écrite sous 7 jours. Conférences pour vos équipes.",
+        texte: `En tête-à-tête avec un expert, puis une note écrite (${DELAI_AU_DEVIS_FR}). Conférences pour vos équipes.`,
         pastille: SUR_DEVIS,
       },
     ],

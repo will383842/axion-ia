@@ -14,6 +14,20 @@
 
 import type { ReactElement } from "react";
 
+import {
+  CONDITION_GARANTIE,
+  DELAI_DEMANDE_REMBOURSEMENT_JOURS,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  DELAI_REPONSE_REMBOURSEMENT_JOURS,
+  DELAI_VIREMENT_REMBOURSEMENT_JOURS,
+  GARANTIE_PHRASE,
+} from "@/content/journee-ia-commun";
+import { AU_DELA_EFFECTIF_FR, DEROULE_PUBLIC_JOURNEE_IA_FR } from "@/content/faits-reference";
+import { EFFECTIF_CIBLE } from "@/content/offre";
+import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
+
+const PRIX = formatTierPrice(JOURNEE_IA_TIER);
+
 const CSS = `
 .trame-apporteur{--o:#c2410c;--f:#1c1917;--g:#57534e;--l:#e7e5e4;--c:#fff7ed;--v:#166534;--r:#991b1b;color:var(--f);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;max-width:980px;margin:0 auto;padding:28px 22px 60px}
 .trame-apporteur *{box-sizing:border-box}
@@ -92,17 +106,19 @@ export function TrameEchangeApporteur({
           </li>
           <li>
             <b>Commission Journée IA : 500 € HT par Journée vendue et payée.</b> Réduite dans la
-            même proportion si le client paie moins que 1 490 €. Gardée en entier si la Journée est
+            même proportion si le client paie moins que {PRIX}. Gardée en entier si la Journée est
             ensuite déduite d&apos;une commande de mise en place.
           </li>
           <li>
-            <b>Garantie : la règle est celle de l&apos;article 47.10 des conditions de vente.</b> Si
-            les gains identifiés n&apos;atteignent pas 3 fois le prix HT de la journée, nous
-            remboursons le client sous 30 jours. Seule condition : la présence du décideur et des
-            personnes prévues pendant l&apos;audit. Le total écrit des gains lui est remis à la fin
-            de la journée, le rapport complet sous 10 jours ouvrés. Ce texte est pour vous : en
-            appel, ne présentez pas et ne commentez pas la garantie (votre contrat le prévoit).
-            Dites seulement : « la garantie est écrite sur la page de la Journée IA, et Williams la
+            <b>Garantie : la règle est celle de l&apos;article 47.10 des conditions de vente.</b>{" "}
+            {GARANTIE_PHRASE} {CONDITION_GARANTIE} Le client demande le remboursement par écrit dans
+            les {DELAI_DEMANDE_REMBOURSEMENT_JOURS} jours après le rapport ; Axion-IA.com répond
+            sous {DELAI_REPONSE_REMBOURSEMENT_JOURS} jours et rembourse sous{" "}
+            {DELAI_VIREMENT_REMBOURSEMENT_JOURS} jours après son acceptation. Le total écrit des
+            gains lui est remis à la fin de la journée, le rapport complet sous{" "}
+            {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés. Ce texte est pour vous : en appel, ne
+            présentez pas et ne commentez pas la garantie (votre contrat le prévoit). Dites
+            seulement : « la garantie est écrite sur la page de la Journée IA, et Williams la
             détaille au rendez-vous ».
           </li>
         </ul>
@@ -181,9 +197,9 @@ export function TrameEchangeApporteur({
           </p>
           <p className="dire">
             « La porte d&apos;entrée, c&apos;est la Journée IA : une journée dans l&apos;entreprise.
-            Le matin, on regarde où l&apos;entreprise perd du temps et de l&apos;argent.
-            L&apos;après-midi, on forme l&apos;équipe. Sous 10 jours ouvrés, le dirigeant reçoit un
-            rapport qui dit quoi lancer, quoi tester, quoi écarter, avec les gains chiffrés. »
+            {DEROULE_PUBLIC_JOURNEE_IA_FR} Sous {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés, le
+            dirigeant reçoit un rapport qui dit quoi lancer, quoi tester, quoi écarter, avec les
+            gains chiffrés. »
           </p>
           <table>
             <tbody>
@@ -195,24 +211,23 @@ export function TrameEchangeApporteur({
                 <td>
                   <b>Prix</b>
                 </td>
-                <td>1 490 € HT, prix public, le même pour tous.</td>
+                <td>{PRIX}, prix public, le même pour tous.</td>
               </tr>
               <tr>
                 <td>
                   <b>Pour qui</b>
                 </td>
                 <td>
-                  Toute entreprise de 2 à 250 salariés, tout secteur, partout en France (outre-mer
-                  compris). La formation de l&apos;après-midi : 15 personnes au plus.
+                  Toute entreprise {EFFECTIF_CIBLE}, tout secteur, partout en France (outre-mer
+                  compris). La formation de l&apos;après-midi : 15 personnes au plus ; plus grand :{" "}
+                  {AU_DELA_EFFECTIF_FR}.
                 </td>
               </tr>
               <tr>
                 <td>
                   <b>Le matin</b>
                 </td>
-                <td>
-                  Audit de 2 à 4 heures selon l&apos;entreprise. Un questionnaire est envoyé avant.
-                </td>
+                <td>Audit le matin, selon l&apos;entreprise. Un questionnaire est envoyé avant.</td>
               </tr>
               <tr>
                 <td>
@@ -228,8 +243,8 @@ export function TrameEchangeApporteur({
                   <b>Après</b>
                 </td>
                 <td>
-                  Total écrit des gains remis à la fin de la journée ; rapport complet sous 10 jours
-                  ouvrés : priorités et gains chiffrés sur un an.
+                  Total écrit des gains remis à la fin de la journée ; rapport complet sous{" "}
+                  {DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés : priorités et gains chiffrés sur un an.
                 </td>
               </tr>
               <tr>
@@ -237,9 +252,7 @@ export function TrameEchangeApporteur({
                   <b>Garantie</b>
                 </td>
                 <td>
-                  Si les gains identifiés n&apos;atteignent pas 3 fois le prix HT de la journée,
-                  remboursement sous 30 jours. Seule condition : la présence du décideur et des
-                  personnes prévues pendant l&apos;audit. (Pour vous seulement : au client, renvoyez
+                  {GARANTIE_PHRASE} {CONDITION_GARANTIE} (Pour vous seulement : au client, renvoyez
                   vers la page et le rendez-vous.)
                 </td>
               </tr>
@@ -248,8 +261,8 @@ export function TrameEchangeApporteur({
                   <b>Si le client continue</b>
                 </td>
                 <td>
-                  Les 1 490 € sont déduits s&apos;il commande, dans les 60 jours, au moins 5 000 €
-                  HT de mise en place payée en une fois (hors abonnements).
+                  Les {PRIX} sont déduits s&apos;il commande, dans les 60 jours, au moins 5 000 € HT
+                  de mise en place payée en une fois (hors abonnements).
                 </td>
               </tr>
               <tr>
@@ -421,7 +434,7 @@ export function TrameEchangeApporteur({
             <tr>
               <td>« Je peux donner le prix ? »</td>
               <td>
-                Le prix public de la Journée IA, oui (1 490 € HT). Jamais de remise, de devis ni de
+                Le prix public de la Journée IA, oui ({PRIX}). Jamais de remise, de devis ni de
                 délai.
               </td>
             </tr>
