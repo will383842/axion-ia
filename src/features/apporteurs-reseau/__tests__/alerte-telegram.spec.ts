@@ -19,6 +19,7 @@ vi.mock("@/server/notifications/dedup", () => ({
 
 import {
   alerterContresignature,
+  alerterDemandeAide,
   alerterEntreprisePresentee,
   alerterSignatureApporteur,
 } from "../alerte-telegram";
@@ -176,5 +177,51 @@ describe("alerte Telegram — contresignature", () => {
     expect(arg.text).not.toContain("envoyés");
     expect(arg.text).toContain("PAS parti");
     expect(arg.text).toContain("echec");
+  });
+});
+
+describe("alerte Telegram — demande d'aide (salon Message apporteur)", () => {
+  const AIDE = {
+    apporteurId: "abc",
+    prenom: "Éloïse",
+    nom: "Lefèvre",
+    sujet: "Mon contrat",
+    lienConsole: "https://exemple.test/admin/apporteurs/abc",
+  };
+
+  it("part dans le salon dédié, qui sonne, sans nom complet", async () => {
+    process.env["TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS"] = "-100000000009";
+    expect(await alerterDemandeAide(AIDE)).toBe("envoye");
+    const arg = sendTelegramRaw.mock.calls[0]![0] as {
+      text: string;
+      chatId: string;
+      silent: boolean;
+    };
+    expect(arg.chatId).toBe("-100000000009");
+    expect(arg.silent).toBe(false);
+    expect(arg.text).toBe(
+      "💬 Message apporteur : Éloïse L. · Mon contrat · https://exemple.test/admin/apporteurs/abc",
+    );
+    expect(arg.text).not.toContain("Lefèvre");
+    expect(arg.text).not.toMatch(/@|\+33/);
+  });
+
+  it("variable absente : repli sur le salon de messages", async () => {
+    expect(await alerterDemandeAide(AIDE)).toBe("envoye");
+    expect((sendTelegramRaw.mock.calls[0]![0] as { chatId: string }).chatId).toBe("-100000000002");
+  });
+
+  it("non configuré : rien n'est envoyé, sans erreur", async () => {
+    delete process.env["TELEGRAM_BOT_TOKEN"];
+    expect(await alerterDemandeAide(AIDE)).toBe("non_configure");
+    expect(sendTelegramRaw).not.toHaveBeenCalled();
+  });
+
+  it("échec d'envoi ou exception : ne lève jamais, libère la clé", async () => {
+    sendTelegramRaw.mockResolvedValueOnce(false);
+    expect(await alerterDemandeAide(AIDE)).toBe("echec");
+    expect(libererDedup).toHaveBeenCalledTimes(1);
+    sendTelegramRaw.mockRejectedValueOnce(new Error("réseau"));
+    expect(await alerterDemandeAide(AIDE)).toBe("echec");
   });
 });
