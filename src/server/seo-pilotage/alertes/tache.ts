@@ -27,6 +27,8 @@ import {
   alertesSondeurRobots,
   type SondeurRobotsLu,
   alertesPagesEnPanne,
+  alertesMotifsJour,
+  type JournalMotifsLu,
   type StatsExplorationLues,
   type Alerte,
   type Depense,
@@ -34,6 +36,8 @@ import {
   type PageEnPanne,
   type RunCollecte,
 } from "./detecteurs";
+import { motifsJourActif } from "../motifs/compte-jour";
+import { lireJournalMotifs } from "../lecture-unique/motifs";
 
 export const TTL_ANTI_REPETITION_S = 24 * 3600;
 export const PREFIXE_CLE_REDIS = "seo-pilotage:alerte:";
@@ -252,6 +256,20 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     };
   });
 
+  // K5 : le même journal que la console et l'alerte Telegram ; éteint avec `SEO_MOTIFS_JOUR_ENABLED`.
+  const motifs = await sans<JournalMotifsLu | null>(async () => {
+    if (!motifsJourActif(env)) return null;
+    const j = await lireJournalMotifs(d.prisma);
+    return j
+      ? {
+          jour: j.jour,
+          etatInitial: j.etatInitial,
+          nouveaux: j.nouveaux,
+          entrees: j.entrees.nombre,
+        }
+      : null;
+  });
+
   const [pages, depense] = await Promise.all([
     sans(() => sonderPages(fetcher, pause)),
     sans(() => (d.lireDepense ?? (() => lireDepenseReelle(d.prisma, maintenant)))()),
@@ -264,6 +282,7 @@ async function collecterAlertes(d: DepsAlertes, maintenant: Date): Promise<Alert
     ...alertesExploration(statsExploration, maintenant),
     ...alertesSondeurRobots(sondeurRobots, maintenant),
     ...alertesCollecte(runs, maintenant),
+    ...alertesMotifsJour(motifs, maintenant),
     ...alertesDepense(depense),
   ];
 }

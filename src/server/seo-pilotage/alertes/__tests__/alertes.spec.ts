@@ -336,3 +336,35 @@ describe("tâche : interrupteur, anti-répétition, sources indisponibles", () =
     expect(f.envoyer).not.toHaveBeenCalled();
   });
 });
+
+describe("alertesMotifsJour (K5)", () => {
+  const NOW = new Date("2026-12-10T10:00:00Z");
+  it("alerte sur un nouveau motif ou une page sortie, une seule alerte", async () => {
+    const { alertesMotifsJour } = await import("../detecteurs");
+    const a = alertesMotifsJour(
+      { jour: "2026-12-10", etatInitial: false, nouveaux: ["soft_404"], entrees: 2 },
+      NOW,
+    );
+    expect(a).toHaveLength(1);
+    expect(a[0]!.cle).toBe("motifs-2026-12-10");
+  });
+  it("silence : état initial, relevé trop vieux, rien de neuf, source illisible", async () => {
+    const { alertesMotifsJour } = await import("../detecteurs");
+    expect(
+      alertesMotifsJour(
+        { jour: "2026-12-10", etatInitial: true, nouveaux: ["x"], entrees: 1 },
+        NOW,
+      ),
+    ).toEqual([]);
+    expect(
+      alertesMotifsJour(
+        { jour: "2026-12-01", etatInitial: false, nouveaux: ["x"], entrees: 1 },
+        NOW,
+      ),
+    ).toEqual([]);
+    expect(
+      alertesMotifsJour({ jour: "2026-12-10", etatInitial: false, nouveaux: [], entrees: 0 }, NOW),
+    ).toEqual([]);
+    expect(alertesMotifsJour(null, NOW)).toEqual([]);
+  });
+});

@@ -158,10 +158,6 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
     return <Indisponible quoi="Les plans du site envoyés à Google" />;
   const soumises = (s: GscSitemap) =>
     s.contenus.length ? s.contenus.reduce((a, c) => a + (c.soumises ?? 0), 0) : null;
-  const indexees = (s: GscSitemap) =>
-    s.contenus.length && s.contenus.every((c) => c.indexees !== null)
-      ? s.contenus.reduce((a, c) => a + (c.indexees ?? 0), 0)
-      : null;
   const colonnes: AdminTableColumn<GscSitemap>[] = [
     { key: "p", header: "Plan du site", cell: (s) => s.chemin },
     {
@@ -183,18 +179,16 @@ export function SitemapsSante({ donnees }: { readonly donnees: SitemapsEcran | n
         ),
     },
     { key: "s", header: "Adresses envoyées", align: "right", cell: (s) => nombre(soumises(s)) },
-    {
-      key: "i",
-      header: "Adresses présentes dans Google",
-      align: "right",
-      cell: (s) => nombre(indexees(s)),
-    },
   ];
   return (
     <section aria-labelledby="sante-sitemaps" className="space-y-2">
       <h2 id="sante-sitemaps" className="text-base font-semibold">
         Plans du site envoyés à Google
       </h2>
+      <p className="admin-meta-block">
+        Le nombre d&apos;adresses réellement présentes dans Google se lit dans « Pages présentes
+        dans Google » (onglet Google), raison par raison.
+      </p>
       <AdminTable
         columns={colonnes}
         rows={donnees.sitemaps}

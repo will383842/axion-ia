@@ -426,8 +426,8 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(zone).toContainText("Problème : Aucun chiffre de Google reçu");
     await expect(zone).toContainText("Mis à jour le");
     await expect(zone.getByRole("link", { name: "Voir les imports" }).first()).toBeVisible();
-    await expect(zone.getByRole("heading", { name: "Les 6 domaines" })).toBeVisible();
-    await expect(zone.locator("[data-domaine]")).toHaveCount(6);
+    await expect(zone.getByRole("heading", { name: "Les 7 domaines" })).toBeVisible();
+    await expect(zone.locator("[data-domaine]")).toHaveCount(7);
     // L'historique est vide : un message, pas un tableau de zéros.
     await expect(zone).toContainText("Aucun chargement");
     veille.verifier("Visibilité allumée sans donnée");
@@ -510,7 +510,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
     await expect(section).not.toContainText("sont en retard");
     // Chaque domaine propose son détail, et le lien mène à un onglet qui existe.
     const liens = zone.locator("[data-domaine]").getByRole("link", { name: "Voir le détail" });
-    expect(await liens.count()).toBe(6);
+    expect(await liens.count()).toBe(7);
     const href = await liens.first().getAttribute("href");
     expect(href).toMatch(/\?onglet=(sante|prospects|google|exploration|ia-bing|equipe|depenses)$/);
   });
@@ -597,7 +597,7 @@ test.describe.serial("Visibilité — interrupteur allumé @visibilite", () => {
   test("les sept onglets, serveur allumé : sans erreur console ni 5xx", async () => {
     poserChiffresGoogle();
     const allume: Record<string, RegExp> = {
-      sante: /À faire maintenant[\s\S]*Les 6 domaines[\s\S]*Fiabilité des chiffres/,
+      sante: /À faire maintenant[\s\S]*Les 7 domaines[\s\S]*Fiabilité des chiffres/,
       prospects:
         /Audience du site[\s\S]*Pages d'arrivée[\s\S]*Rendez-vous reliés[\s\S]*Demandes de contact/,
       google: /Résultats par type de page[\s\S]*Pages du site[\s\S]*Recherches des internautes/,

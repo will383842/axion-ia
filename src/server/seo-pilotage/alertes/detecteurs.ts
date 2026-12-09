@@ -74,6 +74,39 @@ export function alertesChute(courante: Totaux | null, precedente: Totaux | null)
   return sortie;
 }
 
+/** Journal des motifs du jour (K5) : le MÊME relevé que l'alerte Telegram et la console, jamais un second calcul. */
+export interface JournalMotifsLu {
+  readonly jour: string;
+  readonly etatInitial: boolean;
+  readonly nouveaux: ReadonlyArray<string>;
+  readonly entrees: number;
+}
+/** Au-delà de ce nombre de jours, le relevé est trop vieux pour alerter. */
+export const FRAICHEUR_MOTIFS_JOURS = 2;
+
+export function alertesMotifsJour(j: JournalMotifsLu | null, maintenant: Date): Alerte[] {
+  if (!j || j.etatInitial) return [];
+  const age = (maintenant.getTime() - Date.parse(`${j.jour}T00:00:00Z`)) / 86_400_000;
+  if (!Number.isFinite(age) || age > FRAICHEUR_MOTIFS_JOURS) return [];
+  const morceaux: string[] = [];
+  if (j.nouveaux.length > 0) {
+    morceaux.push(
+      `${j.nouveaux.length} nouvelle(s) raison(s) de non-présence dans Google (${j.nouveaux.join(", ")})`,
+    );
+  }
+  if (j.entrees > 0) morceaux.push(`${j.entrees} page(s) sortie(s) de Google`);
+  if (morceaux.length === 0) return [];
+  return [
+    {
+      cle: `motifs-${j.jour}`,
+      titre: "Changement dans les raisons de non-présence dans Google",
+      quoi: `${morceaux.join(" ; ")} depuis le relevé de la veille.`,
+      action:
+        "Ouvrir la console du pilotage, onglet Google, « Pages présentes dans Google » : le tableau des raisons montre ce qui a changé.",
+    },
+  ];
+}
+
 export interface RunCollecte {
   readonly jour: string;
   readonly statut: string;

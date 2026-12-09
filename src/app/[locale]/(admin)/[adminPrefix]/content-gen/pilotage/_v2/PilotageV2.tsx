@@ -32,6 +32,7 @@ import type { PropositionMaj } from "@/server/content-gen/quality/source-opportu
 import { Indexation, SitemapsSante } from "./Indexation";
 import { EquipeSeo } from "./EquipeSeo";
 import { ImportGsc } from "./ImportGsc";
+import { MotifsGoogle } from "./MotifsGoogle";
 import { Aujourdhui } from "./Aujourdhui";
 import { SanteFeux } from "./SanteFeux";
 import { ObjectifsTendance } from "./ObjectifsTendance";
@@ -50,6 +51,7 @@ import { Depenses, type DonneesDepenses } from "./Depenses";
 import type { OpportunitePageValeur } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
 import { ONGLETS, resoudreOnglet } from "./onglets";
 import type { VueAujourdhui } from "@/server/seo-pilotage/ecran/aujourdhui";
+import type { VueMotifs } from "@/server/seo-pilotage/lecture-unique/motifs";
 import type { IndexationEcran, SitemapsEcran } from "@/server/seo-pilotage/ecran/indexation";
 
 export { ONGLETS, ANCIENS_ONGLETS, resoudreOnglet } from "./onglets";
@@ -481,6 +483,8 @@ interface Props {
   /** Chargé seulement pour l'onglet « Équipe » (`null` = indisponible). */
   readonly decisions?: DecisionsEcran | null | undefined;
   readonly indexation?: IndexationEcran | null | undefined;
+  /** K5 : motifs d'exclusion par jour (onglet Google) ; `null` = indisponible. */
+  readonly motifs?: VueMotifs | null | undefined;
   /** Lot 22 : mises à jour d'articles à valider (onglet Équipe). */
   readonly majArticles?:
     { readonly actif: boolean; readonly lignes: ReadonlyArray<PropositionMaj> } | null | undefined;
@@ -558,6 +562,7 @@ export function PilotageV2({
   decisions = null,
   majArticles = null,
   indexation = null,
+  motifs = null,
   sitemaps = null,
   aujourdhui = null,
   verifications = [],
@@ -691,6 +696,7 @@ export function PilotageV2({
           </Section>
           <Section id="sec-trouvees" titre="Pages présentes dans Google">
             <Indexation donnees={indexation} />
+            <MotifsGoogle donnees={motifs} />
             {/* V2-5 : dépôt d'un export « Pages » ; le résultat s'affiche par `RESULTATS`. */}
             <ImportGsc autorise={prospectsAutorise} />
           </Section>

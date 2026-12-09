@@ -112,7 +112,7 @@ export function SanteFeux({
 
       <section aria-labelledby="sante-feux" className="space-y-2">
         <h2 id="sante-feux" className="text-base font-semibold">
-          Les 6 domaines
+          Les 7 domaines
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {feux.map((f) => (

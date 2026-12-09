@@ -36,6 +36,11 @@ import {
   lireOpportunitesParValeur,
   type OpportunitePageValeur,
 } from "@/server/seo-pilotage/lecture-unique/opportunites-valeur";
+import {
+  lireMotifs,
+  lireJournalMotifs,
+  type VueMotifs,
+} from "@/server/seo-pilotage/lecture-unique/motifs";
 import { lireObjectifs, type VueObjectifs } from "@/server/seo-pilotage/lecture-unique/objectifs";
 import { lireDecisions, type DecisionsEcran } from "@/server/seo-pilotage/ecran/decisions";
 import {
@@ -91,6 +96,12 @@ export async function chargerIndexationSeo(): Promise<IndexationEcran | null> {
   return lireIndexation({ prisma, redis });
 }
 
+/** Onglet « Google » : motifs d'exclusion par jour (K5). `null` = indisponible ou pas encore de relevé. */
+export async function chargerMotifsSeo(): Promise<VueMotifs | null> {
+  await requireAdmin();
+  return lireMotifs({ prisma });
+}
+
 /** Sitemaps lus chez Google (lot 10), éteint par défaut. */
 export async function chargerSitemapsSeo(): Promise<SitemapsEcran> {
   await requireAdmin();
@@ -107,30 +118,36 @@ export async function chargerAujourdhui(
 ): Promise<VueAujourdhui> {
   await requireAdmin();
   const maintenant = new Date();
-  const [decisions, indexation, maj, changements, depenses, taches] = await Promise.all([
-    lireDecisions(prisma),
-    chargerIndexationSeo().catch(() => null),
-    chargerMajArticlesAValider().catch(() => null),
-    lireChangementsRecents(prisma, maintenant),
-    lireDepenses(prisma),
-    lireTaches(async () => {
-      const { Queue } = await import("bullmq");
-      const { getBullConnection } = await import("@/server/queue/connection");
-      const connexion = getBullConnection();
-      if (!connexion) throw new Error("file indisponible");
-      const file = new Queue("seo-pilotage", { connection: connexion });
-      try {
-        const [reussis, echoues] = await Promise.all([
-          file.getJobs(["completed"], 0, 199, false),
-          file.getJobs(["failed"], 0, 199, false),
-        ]);
-        return { reussis, echoues };
-      } finally {
-        await file.close().catch(() => undefined);
-      }
-    }),
-  ]);
+  const [decisions, indexation, maj, changements, depenses, taches, journalMotifs] =
+    await Promise.all([
+      lireDecisions(prisma),
+      chargerIndexationSeo().catch(() => null),
+      chargerMajArticlesAValider().catch(() => null),
+      lireChangementsRecents(prisma, maintenant),
+      lireDepenses(prisma),
+      lireTaches(async () => {
+        const { Queue } = await import("bullmq");
+        const { getBullConnection } = await import("@/server/queue/connection");
+        const connexion = getBullConnection();
+        if (!connexion) throw new Error("file indisponible");
+        const file = new Queue("seo-pilotage", { connection: connexion });
+        try {
+          const [reussis, echoues] = await Promise.all([
+            file.getJobs(["completed"], 0, 199, false),
+            file.getJobs(["failed"], 0, 199, false),
+          ]);
+          return { reussis, echoues };
+        } finally {
+          await file.close().catch(() => undefined);
+        }
+      }),
+      lireJournalMotifs(prisma),
+    ]);
   return construireAujourdhui({
+    motifs:
+      journalMotifs === null
+        ? null
+        : { nouveaux: journalMotifs.nouveaux.length, entrees: journalMotifs.entrees.nombre },
     maintenant: maintenant.toISOString(),
     source,
     changements,

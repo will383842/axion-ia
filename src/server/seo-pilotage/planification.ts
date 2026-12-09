@@ -74,3 +74,5 @@ export const PATTERN_SEO_BATTEMENT = "23 * * * *";
 export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 /** Inspection hors liste (V2-4 b) : tous les jours à 07 h 52 à Paris, derrière l'`inspection` de 07 h 00 dans la même voie ; jamais sur la minute 0. Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`. */
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
+/** Motifs d'exclusion par jour (V2-3, K5) : tous les jours à 08 h 32 à Paris, après l'inspection hors liste de 07 h 52 ; jamais sur la minute 0. Éteints par `SEO_MOTIFS_JOUR_ENABLED`. */
+export const PATTERN_SEO_MOTIFS_JOUR = "32 8 * * *";

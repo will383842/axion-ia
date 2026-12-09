@@ -101,6 +101,9 @@ export const TACHES_SEO_PILOTAGE = [
   // V2-4 b : inspection hors liste (400 par jour, quota partagé), À LA FIN (un ancien worker l'ignore :
   // tâche inconnue). Éteinte par `SEO_INSPECTION_HORS_LISTE_ENABLED`.
   "inspection-hors-liste",
+  // V2-3 (K5) : motifs d'exclusion par jour et alertes, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteints par `SEO_MOTIFS_JOUR_ENABLED` ; l'alerte Telegram par `SEO_MOTIFS_ALERTE_ENABLED`.
+  "motifs-jour",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -562,6 +565,33 @@ export async function runSeoPilotageJob(
       console.log(
         `[seo-pilotage-worker] inspection-hors-liste (${mode}) : ${b.inspectees} adresse(s) inspectée(s), ` +
           `${b.ecrites} ligne(s) écrite(s), ${b.inchangees} inchangée(s), ${b.echecs} échec(s), arrêt ${b.arret}`,
+      );
+      return { issue: "fait", tache };
+    }
+    if (tache === "motifs-jour") {
+      // Interrupteur propre `SEO_MOTIFS_JOUR_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { motifsJourActif, tacheMotifsJour } =
+        await import("@/server/seo-pilotage/motifs/compte-jour");
+      if (!motifsJourActif()) return { issue: "saute", motif: "eteint" };
+      const { notify } = await import("@/server/notifications");
+      const b = await tacheMotifsJour({
+        prisma,
+        alerter: async (a) => {
+          const r = await notify({
+            category: "MONITORING_ALERT",
+            payload: { kind: "seo_motifs", details: { titre: a.titre, detail: a.detail } },
+            dedupKey: a.cle,
+          });
+          return Object.values(r.channels).includes("sent");
+        },
+      });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] motifs-jour sauté : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] motifs-jour (${mode}) : ${b.codes} motif(s), ${b.adresses} adresse(s), alerte ${b.alerte}`,
       );
       return { issue: "fait", tache };
     }

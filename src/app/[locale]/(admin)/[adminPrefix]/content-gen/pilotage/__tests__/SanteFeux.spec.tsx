@@ -41,8 +41,8 @@ describe("SanteFeux (rendu)", () => {
     ]) {
       expect(h).toContain(t);
     }
-    expect(h.match(/data-domaine=/g)).toHaveLength(6);
-    expect(h.match(/data-forme=/g)).toHaveLength(6);
+    expect(h.match(/data-domaine=/g)).toHaveLength(7);
+    expect(h.match(/data-forme=/g)).toHaveLength(7);
     expect(h.match(/À faire maintenant/g)).toHaveLength(1);
     expect(h).toContain("En règle");
     expect(h).toContain("2 textes proposés attendent");

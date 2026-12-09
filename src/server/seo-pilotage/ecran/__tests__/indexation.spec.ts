@@ -33,6 +33,20 @@ describe("lireIndexation", () => {
     expect(r?.parCouverture.find((g) => g.cle === "indexe")?.nombre).toBe(1);
     expect(r?.parType.find((g) => g.type === "article")?.nonIndexees).toBe(2);
   });
+  it("6 000 adresses ⇒ 6 000 comptées (plus aucune lecture tronquée à 5 000)", async () => {
+    const lignes = Array.from({ length: 6000 }, (_, i) =>
+      l(`/fr/blog/a${i}`, "NEUTRAL", "Crawled - currently not indexed"),
+    );
+    const findMany = vi.fn(async (_a: { take?: number }) => lignes);
+    const r = await lireIndexation({
+      prisma: { gscInspection: { findMany } } as never,
+      redis: { hgetall: async () => ({}) },
+    });
+    expect(r?.total).toBe(6000);
+    expect(r?.parCouverture.find((g) => g.cle === "explore_non_indexe")?.nombre).toBe(6000);
+    const take = findMany.mock.calls[0]![0].take;
+    expect(take === undefined || take > 50_000).toBe(true);
+  });
   it("liste les canoniques divergentes et joint les résultats enrichis", async () => {
     const r = await lireIndexation({
       prisma: lecteur([
