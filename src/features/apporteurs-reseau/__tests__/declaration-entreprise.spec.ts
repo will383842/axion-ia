@@ -60,6 +60,7 @@ vi.mock("@/server/queue/queues", () => ({
 vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 
 import { MESSAGE_DEJA, MESSAGE_NEUTRE, declarerEntreprise } from "../declaration-entreprise";
+import { consommerSiRedeclaration } from "../file-attente";
 
 const ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const MAINTENANT = new Date("2026-10-05T10:00:00Z");
@@ -205,13 +206,40 @@ describe("declarerEntreprise", () => {
   });
 
   it("🔑 point 1 : la fenêtre de 30 jours d'une réservation échue ne bloque pas l'apporteur lui-même (art. 3.2, 3.4 bis)", async () => {
-    // La requête « siennes » ne lit que reservee/confirmee : une `terminee` en grâce n'y figure pas.
+    // La requête « siennes » lit aussi les `terminee` (art. 3.4 bis : elles fixent le terme), mais
+    // seules reservee/confirmee comptent dans le doublon : une `terminee` en grâce ne bloque pas.
+    findMany.mockResolvedValue([{ statut: "terminee", protegeeJusquAt: null }]);
     await declarerEntreprise(ID, BONNE, MAINTENANT);
     const where = findMany.mock.calls[0]![0].where;
     expect(where.apporteurId).toBe(ID);
-    expect(where.statut).toEqual({ in: ["reservee", "confirmee"] });
+    expect(where.statut).toEqual({ in: ["reservee", "confirmee", "terminee"] });
     expect(where.OR).toBeUndefined();
     expect(creerPresentation).toHaveBeenCalled();
+  });
+
+  it("art. 3.4 bis : le refus de `creerPresentation` est rendu tel quel et ne consomme AUCUNE place en file", async () => {
+    const message =
+      "Vous avez déjà présenté cette entreprise jusqu'au 30 octobre 2026. Pour la présenter à nouveau, indiquez un nouveau contact avec elle, daté après le 30 octobre 2026.";
+    creerPresentation.mockResolvedValue({ ok: false, message, refus: "apres_terme" });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: false, message });
+    expect(consommerSiRedeclaration).not.toHaveBeenCalled();
+    expect(enqueueEmail).not.toHaveBeenCalled();
+    expect(alerterEntreprisePresentee).not.toHaveBeenCalled();
+  });
+
+  it("doublon constaté sous verrou : message habituel du formulaire", async () => {
+    creerPresentation.mockResolvedValue({ ok: false, message: "x", refus: "doublon" });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({
+      ok: false,
+      message: MESSAGE_DEJA,
+    });
+    expect(consommerSiRedeclaration).not.toHaveBeenCalled();
+  });
+
+  it("coordonnées de l'apporteur : le message est rendu à l'apporteur", async () => {
+    const message = "Indiquez les coordonnées de la personne de l'entreprise.";
+    creerPresentation.mockResolvedValue({ ok: false, message, refus: "coordonnees_apporteur" });
+    expect(await declarerEntreprise(ID, BONNE, MAINTENANT)).toEqual({ ok: false, message });
   });
 
   it("une entreprise attribuée à un autre apporteur est reçue sans rien révéler", async () => {

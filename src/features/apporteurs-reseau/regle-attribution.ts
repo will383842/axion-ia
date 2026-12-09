@@ -179,6 +179,57 @@ export function finReservation(recueAt: Date): Date {
   return finDuNiemeJourParis(recueAt, RESERVATION_PROVISOIRE_JOURS);
 }
 
+/** « AAAA-MM-JJ » du jour de Paris qui contient cet instant (heure d'été ou d'hiver comprise). */
+export function jourParis(instant: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Paris" }).format(instant);
+}
+
+/**
+ * Art. 3.4 bis (contrat 2.8) : une nouvelle présentation de la MÊME entreprise par le MÊME apporteur,
+ * après le terme de la précédente, suppose un nouveau contact avec elle, daté APRÈS ce terme. Le terme
+ * d'une réservation est la fin du 60e jour (Paris) : strictement après le jour du terme, donc le premier
+ * jour accepté est le 61e. Comparaison de chaînes « AAAA-MM-JJ » : aucun fuseau en jeu.
+ */
+export function contactPosterieurAuTerme(dateContact: string, terme: Date): boolean {
+  return dateContact > jourParis(terme);
+}
+
+/**
+ * Le terme à dépasser pour redéclarer, d'après UNE présentation précédente du même apporteur, ou `null`
+ * (aucun terme : la règle ne s'applique pas à elle). Elle ne s'applique qu'à une présentation qui porte
+ * une ligne de réservation du contrat 2.8 (`ligne` présente) ; sans ligne (2.6) : `null`.
+ *   · `terminee`, ligne non validée → `reserveeJusquAt` ;
+ *   · `confirmee` échue (protection dépassée) → `protegeeJusquAt` ;
+ *   · `reservee` dont la réservation est échue sans que le balayage soit passé → `reserveeJusquAt`
+ *     (même chose que `terminee`, pour qu'un retard de balayage n'ouvre pas de seconde réservation).
+ * Une présentation encore en cours (réservation ou protection qui court) ne donne pas de terme : c'est
+ * le contrôle de doublon qui la refuse.
+ */
+export function termePourNouveauContact(
+  p: { statut: string; protegeeJusquAt: Date | null },
+  ligne: { reserveeJusquAt: Date; valideeAt?: Date | null } | null | undefined,
+  maintenant: Date,
+): Date | null {
+  if (!ligne) return null;
+  if (p.statut === "terminee") return ligne.valideeAt ? null : ligne.reserveeJusquAt;
+  if (p.statut === "reservee")
+    return !ligne.valideeAt && ligne.reserveeJusquAt.getTime() < maintenant.getTime()
+      ? ligne.reserveeJusquAt
+      : null;
+  if (p.statut === "confirmee")
+    return p.protegeeJusquAt && p.protegeeJusquAt.getTime() < maintenant.getTime()
+      ? p.protegeeJusquAt
+      : null;
+  return null;
+}
+
+/** Le plus TARDIF des termes (ignore les `null`), ou `null`. */
+export function termeLePlusTardif(termes: ReadonlyArray<Date | null>): Date | null {
+  let max: Date | null = null;
+  for (const t of termes) if (t && (!max || t.getTime() > max.getTime())) max = t;
+  return max;
+}
+
 /** Fin de la protection : six mois à compter du rendez-vous TENU. */
 export function finDeProtectionRendezVous(rendezVousAt: Date): Date {
   return ajouterMois(rendezVousAt, PROTECTION_MOIS);

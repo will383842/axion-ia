@@ -115,6 +115,7 @@ vi.mock("@/lib/prisma", () => ({
           $executeRaw: async () => 0,
           presentationEntreprise: presentationApi,
           presentationReservation: reservationApi,
+          presentationEtablissement: { findMany: async () => [] },
         });
       } catch (e) {
         db.presentations.length = avant[0];
@@ -128,7 +129,7 @@ vi.mock("@/lib/prisma", () => ({
 }));
 
 import { creerPresentation, existeDeclarationPlusAncienne } from "../presentations";
-import { finReservation } from "../regle-attribution";
+import { finReservation, jourParis } from "../regle-attribution";
 
 const A28 = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
 const A26 = "7a1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b";
@@ -148,6 +149,11 @@ const saisie = (apporteurId: string, siret = SIRET) => ({
   dateEchange: null,
 });
 const jours = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
+// Art. 3.4 bis : redéclarer après le terme suppose un nouveau contact daté après lui ; ici, le jour même.
+const avecContact = (apporteurId: string, maintenant: Date) => ({
+  ...saisie(apporteurId),
+  dateEchange: jourParis(maintenant),
+});
 
 beforeEach(() => {
   db.presentations.length = 0;
@@ -257,7 +263,9 @@ describe("doublon, échéance, périmètre", () => {
   it("redéclaration possible après l'échéance (le 60e jour encore refusé, le lendemain accepté)", async () => {
     await creerPresentation(saisie(A28), T0);
     expect((await creerPresentation(saisie(A28), jours(T0, 59))).ok).toBe(false);
-    expect((await creerPresentation(saisie(A28), jours(T0, 60))).ok).toBe(true);
+    // Art. 3.4 bis : sans nouveau contact daté après le terme, le lendemain est refusé aussi.
+    expect((await creerPresentation(saisie(A28), jours(T0, 60))).ok).toBe(false);
+    expect((await creerPresentation(avecContact(A28, jours(T0, 60)), jours(T0, 60))).ok).toBe(true);
     expect(db.presentations).toHaveLength(2);
     expect(db.reservations).toHaveLength(2);
   });
@@ -265,7 +273,9 @@ describe("doublon, échéance, périmètre", () => {
   it("aucun plafond ni compteur : on redéclare à l'infini, 60 jours après chaque saisie", async () => {
     let t = T0;
     for (let i = 0; i < 8; i++) {
-      expect((await creerPresentation(saisie(A28), t)).ok).toBe(true);
+      expect((await creerPresentation(i === 0 ? saisie(A28) : avecContact(A28, t), t)).ok).toBe(
+        true,
+      );
       t = jours(t, 61);
     }
     expect(db.presentations).toHaveLength(8);

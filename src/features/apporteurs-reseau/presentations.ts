@@ -29,6 +29,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { decryptPii, encryptPii } from "@/lib/pii-crypto";
 import { hashEmailForLookup } from "@/lib/security/email-hash";
+import { normaliserTelephone } from "@/lib/telephone";
 import type { StatutPresentation } from "../../../prisma/generated/client";
 
 import { lireEtablissementParSiret } from "./annuaire";
@@ -51,7 +52,13 @@ import {
   type ResultatEnvoi,
 } from "./envois";
 import { idsPriseDeContactRebondie } from "./rebonds";
-import { presentationOccupe, versReservationProvisoire } from "./regle-attribution";
+import {
+  contactPosterieurAuTerme,
+  presentationOccupe,
+  termeLePlusTardif,
+  termePourNouveauContact,
+  versReservationProvisoire,
+} from "./regle-attribution";
 import { ajouterMois, finDeProtection } from "./regles";
 import { validationParRendezVousActive } from "./interrupteur-rendez-vous";
 import {
@@ -349,6 +356,108 @@ async function avenantEnregistreDe(apporteurId: string): Promise<unknown> {
   }
 }
 
+/** Pourquoi une déclaration est refusée avant d'être écrite (les messages s'adressent à l'apporteur). */
+export type MotifRefusApporteur =
+  "doublon" | "date_nouveau_contact" | "apres_terme" | "coordonnees_apporteur";
+
+export const MESSAGE_DOUBLON_CONSOLE =
+  "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.";
+export const MESSAGE_DATE_NOUVEAU_CONTACT = "Indiquez la date du nouveau contact.";
+export const MESSAGE_COORDONNEES_APPORTEUR =
+  "Indiquez les coordonnées de la personne de l'entreprise.";
+
+const FORMAT_JOUR = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+/**
+ * Art. 3.4 bis : le message à l'apporteur. Il ne dit rien d'un autre apporteur (art. 3.5) : seule sa
+ * propre présentation précédente y figure.
+ */
+export function messageApresTerme(terme: Date): string {
+  const d = FORMAT_JOUR.format(terme);
+  return `Vous avez déjà présenté cette entreprise jusqu'au ${d}. Pour la présenter à nouveau, indiquez un nouveau contact avec elle, daté après le ${d}.`;
+}
+
+/** L'e-mail ou le téléphone de la personne présentée est celui de l'apporteur lui-même. */
+export function estCoordonneeDeLApporteur(
+  s: { personneEmail: string; personneTelephone: string | null },
+  apporteur: { email: string | null; telephone: string | null },
+): boolean {
+  const mail = (v: string | null | undefined) => (v ?? "").trim().toLowerCase();
+  const sien = mail(decryptPii(apporteur.email));
+  if (sien && sien === mail(s.personneEmail)) return true;
+  const tel = (v: string | null | undefined) => {
+    const t = (v ?? "").trim();
+    return t ? normaliserTelephone(t) : "";
+  };
+  const sienT = tel(decryptPii(apporteur.telephone));
+  return !!sienT && sienT === tel(s.personneTelephone);
+}
+
+/**
+ * Contrôles qui doivent voir l'état de l'apporteur APRÈS le verrou par SIREN : doublon (réservation ou
+ * protection de CET apporteur encore en cours, même périmètre) puis art. 3.4 bis (nouveau contact daté
+ * après le terme de sa précédente présentation, règle du rendez-vous seulement). `null` : rien à refuser.
+ * Les `terminee` ne comptent pas dans le doublon (les 30 jours de repos ne bloquent que les AUTRES) ;
+ * elles ne servent qu'à fixer le terme.
+ */
+async function refusSousVerrou(e: {
+  tx: Pick<
+    typeof prisma,
+    "presentationEntreprise" | "presentationEtablissement" | "presentationReservation"
+  >;
+  apporteurId: string;
+  siren: string;
+  moi: Etablissement;
+  dateEchange: string | null;
+  suitRegleRendezVous: boolean;
+  maintenant: Date;
+}): Promise<{ refus: string; motif: MotifRefusApporteur } | null> {
+  const siennes = await e.tx.presentationEntreprise.findMany({
+    where: {
+      apporteurId: e.apporteurId,
+      siren: e.siren,
+      statut: { in: ["reservee", "confirmee", "terminee"] },
+    },
+    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
+  });
+  if (siennes.length === 0) return null;
+  const ids = siennes.map((p) => p.id);
+  const etabs = await lireEtablissements(ids, e.tx);
+  const reservations = await lireReservations(ids, e.tx);
+  const dansLePerimetre = siennes.filter((p) => memePerimetre(e.moi, etabs.get(p.id)!));
+  if (
+    dansLePerimetre.some(
+      (p) =>
+        p.statut !== "terminee" &&
+        presentationOccupe(
+          p,
+          e.maintenant,
+          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
+        ),
+    )
+  )
+    return { refus: MESSAGE_DOUBLON_CONSOLE, motif: "doublon" };
+  // Apporteur 2.6 sans avenant : sa règle n'a pas ce texte, comportement inchangé.
+  if (!e.suitRegleRendezVous) return null;
+  const terme = termeLePlusTardif(
+    dansLePerimetre.map((p) => {
+      const ligne = reservations.get(p.id);
+      return termePourNouveauContact(p, suitLaRegleRendezVous(ligne) ? ligne : null, e.maintenant);
+    }),
+  );
+  if (!terme) return null;
+  const jour = e.dateEchange && /^\d{4}-\d{2}-\d{2}$/.test(e.dateEchange) ? e.dateEchange : null;
+  if (!jour) return { refus: MESSAGE_DATE_NOUVEAU_CONTACT, motif: "date_nouveau_contact" };
+  if (!contactPosterieurAuTerme(jour, terme))
+    return { refus: messageApresTerme(terme), motif: "apres_terme" };
+  return null;
+}
+
 export async function creerPresentation(
   s: SaisiePresentation,
   maintenant: Date = new Date(),
@@ -362,7 +471,7 @@ export async function creerPresentation(
       /** Entreprise déjà prise en charge par la Société : la déclaration est en file, ou la file est pleine. */
       attente?: "en_attente" | "file_complete";
     }
-  | { ok: false; message: string; etatRegistre?: EtatRegistre }
+  | { ok: false; message: string; etatRegistre?: EtatRegistre; refus?: MotifRefusApporteur }
 > {
   const siret = s.siret.replace(/\s+/g, "");
   if (!siretValide(siret))
@@ -385,44 +494,19 @@ export async function creerPresentation(
   }
   // Avenant 2.8 enregistré : une déclaration reçue à partir de sa date d'effet suit la 2.8.
   const avenant = await avenantEnregistreDe(s.apporteurId);
-  // Doublon (relecture de a1, 2026-10-08) : même contrôle que le formulaire de l'apporteur
-  // (`declarerEntreprise`). Une entreprise que CET apporteur a déjà présentée et qui occupe encore
-  // son SIREN (réservée, ou protégée et non échue) n'est pas enregistrée une seconde fois — la
-  // saisie console ne doit pas ouvrir une seconde réservation de 30 jours.
-  const siennes = await prisma.presentationEntreprise.findMany({
-    where: {
-      apporteurId: s.apporteurId,
-      siren,
-      // Contrat 2.8, art. 3.2 et 3.4 bis : les 30 jours après la fin d'une réservation ne bloquent
-      // que les AUTRES ; l'apporteur peut redéclarer, sans délai d'attente.
-      statut: { in: ["reservee", "confirmee"] },
-    },
-    select: { id: true, statut: true, protegeeJusquAt: true, recueAt: true },
-  });
   // Contrat 2.6 : par établissement — un AUTRE établissement de la même entreprise se déclare.
-  const etabs = await lireEtablissements(siennes.map((p) => p.id));
   // Relecture de a1 (art. 13) : un apporteur au contrat signé AVANT la 2.6 garde l'entreprise
   // entière — la règle d'établissement ne lui est pas opposable sans avenant.
   const entiere = signeAvant26(apporteur.signatureApporteur);
   const moi: Etablissement = { siret, entreprise: entiere, exclus: [] };
-  // Règle par rendez-vous (contrat ≥ 2.8, interrupteur allumé) : une présentation dont la
-  // réservation est échue n'occupe plus rien, l'apporteur peut redéclarer. Aucune ligne
-  // (présentation d'avant, contrat 2.6) : la règle d'avant, inchangée.
-  const reservations = await lireReservations(siennes.map((p) => p.id));
-  if (
-    siennes.some(
-      (p) =>
-        presentationOccupe(
-          p,
-          maintenant,
-          versReservationProvisoire(p.recueAt, reservations.get(p.id)),
-        ) && memePerimetre(moi, etabs.get(p.id)!),
-    )
-  ) {
-    return {
-      ok: false,
-      message: "Cet apporteur a déjà présenté cette entreprise : elle est encore en cours.",
-    };
+  // Anti-abus (2026-12) : on ne présente pas l'apporteur lui-même. E-mail (minuscules) ou téléphone
+  // (forme normalisée) de la personne identiques à ceux de l'apporteur : refus, avant toute écriture.
+  const sesCoordonnees = await prisma.apporteurReseau.findUnique({
+    where: { id: s.apporteurId },
+    select: { email: true, telephone: true },
+  });
+  if (sesCoordonnees && estCoordonneeDeLApporteur(s, sesCoordonnees)) {
+    return { ok: false, message: MESSAGE_COORDONNEES_APPORTEUR, refus: "coordonnees_apporteur" };
   }
   // Une seule lecture du registre public par création (plan T2) : nom si champ vide, ville, état.
   let nomRegistre = "";
@@ -460,6 +544,18 @@ export async function creerPresentation(
       // pris à la première requête, avant l'attente du verrou) ; P2034 est rejoué. Art. 3.5 : une prise
       // en charge de la Société ne refuse plus la saisie, la file d'attente la prend.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`apporteurs-siren:${siren}`}))`;
+      // Contrôles de l'apporteur lui-même, SOUS le verrou : deux envois simultanés de la même
+      // déclaration passent l'un après l'autre, le second voit le premier (course du double envoi).
+      const refus = await refusSousVerrou({
+        tx,
+        apporteurId: s.apporteurId,
+        siren,
+        moi,
+        dateEchange: s.dateEchange,
+        suitRegleRendezVous: regle === "rendez_vous",
+        maintenant,
+      });
+      if (refus) return { refus: refus.refus, motif: refus.motif };
       // Art. 3.5 : une entreprise prise en charge par la Société, À LA DATE DE RÉCEPTION, met
       // l'apporteur en file d'attente. La déclaration naît écartée (`deja_connue`) et en file : elle
       // ne réserve rien, ne peut être payée par aucun chemin (commissions, confirmation tacite,
@@ -507,6 +603,10 @@ export async function creerPresentation(
     throw e;
   });
   if (cree === "conflit") return { ok: false, message: MESSAGE_CONFLIT_SERIALISATION };
+  if ("motif" in cree) {
+    const r = cree as unknown as { refus: string; motif: MotifRefusApporteur };
+    return { ok: false, message: r.refus, refus: r.motif };
+  }
   // Ne lève jamais : la présentation est déjà écrite.
   await enregistrerConstat(cree.id, constat, maintenant);
   // Art. 3.5 : déclaration née écartée sur une entreprise prise en charge par la Société : l'apporteur

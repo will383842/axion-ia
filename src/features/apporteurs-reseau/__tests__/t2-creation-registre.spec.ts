@@ -47,7 +47,10 @@ vi.mock("@/lib/prisma", () => ({
     apporteurAvenant: { findFirst: async () => null },
     $transaction: async (f: (t: unknown) => unknown) =>
       f({
-        presentationEntreprise: { create: (...a: unknown[]) => h.create(...a) },
+        presentationEntreprise: {
+          create: (...a: unknown[]) => h.create(...a),
+          findMany: async () => [],
+        },
         $executeRaw: async () => 0,
       }),
   },
