@@ -27,7 +27,7 @@ export const GOOGLE_BUSINESS: ReseauKit = {
       numero: 2,
       titre: "Indiquez votre zone",
       texte:
-        "Choisissez « Je me déplace chez mes clients » : votre adresse reste privée. Indiquez votre ville ou votre département.",
+        "Choisissez « Je me déplace chez mes clients » seulement si c'est vrai : vous rencontrez réellement vos clients chez eux. Votre adresse reste alors privée. Indiquez votre ville ou votre département.",
     },
     {
       numero: 3,
@@ -63,6 +63,7 @@ export const GOOGLE_BUSINESS: ReseauKit = {
   ],
   avertissements: [
     ENTETE_FACULTATIF,
+    "Ne créez cette fiche que si vous exercez cette activité vous-même et recevez ou rencontrez vos clients. Google refuse les fiches d'intermédiaires qui ne rendent pas eux-mêmes le service.",
     "Cette fiche est celle de votre activité, sous votre propre statut professionnel. Le nom de la fiche est votre nom ou celui de votre entreprise : n'y ajoutez pas « Axion-IA.com » (Google refuse les noms modifiés).",
     "Google vérifie chaque fiche, souvent par une courte vidéo : comptez quelques jours.",
   ],

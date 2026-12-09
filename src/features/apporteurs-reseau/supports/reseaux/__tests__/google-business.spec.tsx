@@ -95,6 +95,15 @@ describe("Google Business : parcours et descriptif", () => {
     }
   });
 
+  it("n'autorise la fiche que si la personne exerce vraiment, et la variante Google n'est pas promotionnelle", () => {
+    expect(GOOGLE_BUSINESS.avertissements.join(" ")).toMatch(/exercez cette activité vous-même/);
+    expect(GOOGLE_BUSINESS.etapes[1]!.texte).toMatch(/seulement si c'est vrai/);
+    for (const p of PERSONNES) {
+      const d = descriptifDe(p).longSansLien;
+      expect(d).not.toMatch(/gratuit|sans engagement|devis/i);
+    }
+  });
+
   it("dit de ne pas ajouter « Axion-IA.com » au nom de la fiche", () => {
     expect(GOOGLE_BUSINESS.avertissements.join(" ")).toMatch(/n'y ajoutez pas « Axion-IA\.com »/);
   });

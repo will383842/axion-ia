@@ -3,7 +3,9 @@
  * Pur, déterministe, sans IA. Vouvoiement du lecteur, « je » pour la personne, aucun « ! ».
  *
  * Emboîtement : `moyen` commence par la 1re phrase de `court` ; `long` commence par `moyen` ; `longSansLien` est
- * `long` sans sa dernière phrase (le lien).
+ * `long` sans sa dernière phrase (le lien), SAUF que la variante Google n'a ni « gratuit », ni « sans engagement », ni
+ * la phrase « établit le devis » (politique Google : ni promotion ni prix, la fiche ne doit pas faire passer la
+ * personne pour un intermédiaire).
  */
 import { APPEL_DIAGNOSTIC } from "../../fiches/commun";
 import { PHRASE_MISSION, mentionApporteur } from "../../mention";
@@ -15,6 +17,11 @@ export const PHRASE_SERVICES =
   "Je vous présente nos services : audit, formation et mise en place de l'IA.";
 export const PHRASE_STATUT_JE = `J'exerce sous mon propre statut professionnel ; ${PHRASE_MISSION}`;
 export const PHRASE_DIAGNOSTIC = `${APPEL_DIAGNOSTIC.titre}${APPEL_DIAGNOSTIC.accent}, ${APPEL_DIAGNOSTIC.texte}`;
+
+/** Variante Google Business : sans « gratuit », sans « sans engagement », sans « établit le devis ». */
+export const PHRASE_DIAGNOSTIC_GOOGLE =
+  "Première étape : le Diagnostic IA, 45 minutes en visio ou par téléphone.";
+export const PHRASE_STATUT_GOOGLE = "J'exerce sous mon propre statut professionnel.";
 
 export const PLAFONDS = {
   titre: 220,
@@ -79,13 +86,22 @@ export function descriptifDe(p: PersonneKit): DescriptifPersonne {
     return `${corps(false, false)} ${lien}`;
   })();
 
-  // Sans lien : `long` privé de sa dernière phrase ; ni URL ni téléphone. Dernier recours : retirer le statut.
+  // Sans lien (Google Business) : variante non promotionnelle ; ni URL ni téléphone. Dernier recours : retirer le statut.
+  const corpsGoogle = (avecSecteurs: boolean, avecStatut: boolean): string =>
+    propre(
+      [
+        moyen,
+        avecSecteurs ? secteurs : "",
+        PHRASE_DIAGNOSTIC_GOOGLE,
+        avecStatut ? PHRASE_STATUT_GOOGLE : "",
+      ].join(" "),
+    );
   const longSansLien = (() => {
     for (const [s, st] of essais) {
-      const t = corps(s, st);
+      const t = corpsGoogle(s, st);
       if (t.length <= PLAFONDS.longSansLien) return t;
     }
-    return corps(false, false);
+    return corpsGoogle(false, false);
   })();
 
   return { titre, court, moyen, long, longSansLien };
