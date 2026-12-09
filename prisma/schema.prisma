@@ -21040,3 +21040,24 @@ model SeoPageEmpreinte {
   @@index([modifieeLe], map: "seo_pages_empreintes_modifiee_le_idx")
   @@map("seo_pages_empreintes")
 }
+
+/// Appels de relance d'un candidat apporteur au dossier non signé (2026-12-09). Sans clé étrangère (fenêtre app/worker),
+/// lecture tolérante (P2021). `notes` chiffrées (`encryptPii`). « Clore » = `apporteur_reseau_retrait` (motif là-bas).
+/// rgpd: dossier-client
+model ApporteurAppel {
+  id          String    @id @default(uuid()) @db.Uuid
+  apporteurId String    @map("apporteur_id") @db.Uuid
+  appeleAt    DateTime  @default(now()) @map("appele_at") @db.Timestamptz(3)
+  joint       Boolean
+  /// Notes de l'appel, chiffrées par `encryptPii`.
+  notes       String?   @db.Text
+  /// `va_signer`, `rappeler` ou `clore` (CHECK en base, pas d'enum PG).
+  decision    String    @db.VarChar(16)
+  revoirLe    DateTime? @map("revoir_le") @db.Date
+  lienRenvoye Boolean   @default(false) @map("lien_renvoye")
+  parAdminId  String?   @map("par_admin_id") @db.VarChar(64)
+  parNom      String?   @map("par_nom") @db.VarChar(255)
+
+  @@index([apporteurId, appeleAt(sort: Desc)])
+  @@map("apporteur_appels")
+}

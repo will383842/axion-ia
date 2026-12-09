@@ -106,17 +106,35 @@ export async function retirerDuReseau(
   motifBrut?: string,
 ): Promise<Issue> {
   const motif = typeof motifBrut === "string" ? motifBrut.trim() : "";
-  const issue = await classerDossier(apporteurId, adminId, motif);
-  if (issue.ok) {
-    // Lot 39, PR 5 : un apporteur retiré du réseau perd sa page « Équipe » TOUT DE SUITE. Bloc séparé : le
-    // classement est fait ; une erreur ici est reprise par le rattrapage du passage quotidien.
-    await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
-  }
+  const issue = await prisma.$transaction((tx) =>
+    classerDansTransaction(tx, apporteurId, adminId, motif),
+  );
+  if (issue.ok) await apresClassement(apporteurId);
   return issue;
 }
 
-async function classerDossier(apporteurId: string, adminId: string, motif: string): Promise<Issue> {
-  return prisma.$transaction(async (tx) => {
+/**
+ * Lot 39, PR 5 : un apporteur retiré du réseau perd sa page « Équipe » TOUT DE SUITE. Bloc séparé :
+ * le classement est fait ; une erreur ici est reprise par le rattrapage du passage quotidien.
+ * À appeler APRÈS la validation de la transaction qui a classé.
+ */
+export async function apresClassement(apporteurId: string): Promise<void> {
+  await retirerPageEquipeDeLApporteur(apporteurId, "retrait_reseau").catch(() => undefined);
+}
+
+type Tx = Prisma.TransactionClient;
+
+/**
+ * Le classement, dans la transaction de l'appelant : « À appeler » classe et note l'appel dans la
+ * même transaction (jamais d'appel « Clore » écrit sans classement). Appeler ensuite `apresClassement`.
+ */
+export async function classerDansTransaction(
+  tx: Tx,
+  apporteurId: string,
+  adminId: string,
+  motif: string,
+): Promise<Issue> {
+  {
     const a = await tx.apporteurReseau.findUnique({
       where: { id: apporteurId },
       select: { id: true, statut: true },
@@ -168,7 +186,7 @@ async function classerDossier(apporteurId: string, adminId: string, motif: strin
       ok: true,
       message: "Dossier classé et lien du dossier désactivé. Rien n'a été effacé.",
     };
-  });
+  }
 }
 
 export async function remettreDansLeReseau(apporteurId: string, adminId: string): Promise<Issue> {

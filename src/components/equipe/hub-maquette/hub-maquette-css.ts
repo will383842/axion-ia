@@ -3895,4 +3895,84 @@ export const CSS_HUB = `.hubm {
     width: auto;
   }
 }
+
+/* Échelle typographique décidée par Will le 08/12/2026 (F-HUB-FIDELE) : corps 18-20 px, interligne 1,6,
+   H1 36-56, H2 26-36, H3 20-24, appui >= 15 px. Bloc placé en dernier : il l'emporte sur les tailles de la maquette d'origine. */
+.hubm {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+}
+.hubm .hero h1,
+.hubm .hero h1 .accent {
+  font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  line-height: 1.05;
+}
+.hubm .hero h1 .accent {
+  font-size: 1em;
+}
+.hubm h2,
+.hubm .pers > .w > h2,
+.hubm .carte-sec h2,
+.hubm .dir h2,
+.hubm .fait > .w > h2,
+.hubm .rej h2,
+.hubm .faq-h h2 {
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  line-height: 1.15;
+}
+.hubm h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.25;
+}
+.hubm .sous {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  line-height: 1.25;
+  max-width: 28ch;
+}
+.hubm .reponse,
+.hubm .ch p,
+.hubm .pers > .w > p,
+.hubm .tl p,
+.hubm .faq details p,
+.hubm .rej p,
+.hubm .tv p {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+  line-height: 1.6;
+  max-width: 68ch;
+}
+.hubm .transp p,
+.hubm .tip {
+  font-size: 0.9375rem;
+}
+
+/* Compléments de spécificité : ces règles de la maquette (même poids ou plus fort, y compris en petit écran)
+   l'emportaient sur le bloc ci-dessus. Les chiffres-vedettes (.tv h3) restent à leur taille d'origine, voulus gros. */
+.hubm .hero .reponse {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+}
+.hubm .transp p + p {
+  font-size: 0.9375rem;
+}
+.hubm .rc h4 {
+  font-size: 0.9375rem;
+}
+.hubm .liste h3,
+.hubm .tl h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  line-height: 1.25;
+}
+.hubm .dir .l2 {
+  font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+}
+@media (max-width: 599px) {
+  .hubm .hero .reponse {
+    font-size: 1.125rem;
+  }
+  .hubm .rc h4 {
+    font-size: 0.9375rem;
+  }
+  .hubm .liste h3 {
+    font-size: 1.25rem;
+  }
+}
 `;
