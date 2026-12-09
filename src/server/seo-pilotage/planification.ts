@@ -81,3 +81,5 @@ export const PATTERN_SEO_INVENTAIRE = "52 6 * * *";
 export const PATTERN_SEO_INSPECTION_HORS_LISTE = "52 7 * * *";
 /** Étalonnage marque officielle (P-gsc-5) : le mercredi, 07 h 37 à Paris ; jamais sur la minute 0. Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`. */
 export const PATTERN_SEO_ETALONNAGE_MARQUE = "37 7 * * 3";
+/** Série quotidienne des résultats enrichis (N13) : tous les jours à 08 h 52 à Paris, après les deux inspections de 07 h ; jamais sur la minute 0. Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`. */
+export const PATTERN_SEO_ENRICHIS_SERIE = "52 8 * * *";

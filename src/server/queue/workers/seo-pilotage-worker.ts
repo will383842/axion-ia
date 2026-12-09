@@ -104,6 +104,9 @@ export const TACHES_SEO_PILOTAGE = [
   // P-gsc-5 : étalonnage de la part marque (classement officiel), À LA FIN (un ancien worker l'ignore).
   // Éteint par `GSC_MARQUE_OFFICIELLE_ENABLED`.
   "etalonnage-marque",
+  // N13 : série quotidienne des résultats enrichis par type, À LA FIN (un ancien worker l'ignore : tâche
+  // inconnue). Éteinte par `SEO_ENRICHIS_SERIE_ENABLED`.
+  "enrichis-serie",
 ] as const;
 export type TacheSeoPilotage = (typeof TACHES_SEO_PILOTAGE)[number];
 
@@ -613,6 +616,20 @@ export async function runSeoPilotageJob(
         return { issue: "saute", motif: b.motif };
       }
       console.log(`[seo-pilotage-worker] etalonnage-marque (${mode}) : ${b.etat}`);
+      return { issue: "fait", tache };
+    }
+    if (tache === "enrichis-serie") {
+      // Interrupteur propre `SEO_ENRICHIS_SERIE_ENABLED`, lu dans la tâche AVANT toute lecture.
+      const { tacheSerieEnrichis } = await import("@/server/seo-pilotage/enrichis/serie");
+      const b = await tacheSerieEnrichis({ prisma });
+      if (b.issue === "saute") {
+        console.log(`[seo-pilotage-worker] enrichis-serie sautée : ${b.motif}`);
+        return { issue: "saute", motif: b.motif };
+      }
+      // Des nombres seulement : jamais une adresse.
+      console.log(
+        `[seo-pilotage-worker] enrichis-serie (${mode}) : ${b.inspectees} adresse(s) lue(s), ${b.inconnues} inconnue(s)`,
+      );
       return { issue: "fait", tache };
     }
     if (tache === "controle-images") {
