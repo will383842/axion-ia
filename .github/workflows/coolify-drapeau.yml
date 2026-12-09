@@ -65,6 +65,9 @@ on:
           # Salon Telegram « Questionnaire audit » (identifiant, ex. -1001234567890). Sans lui :
           # Clients, puis Système. Cible : worker.
           - "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT"
+          # Salon Telegram « 💬 Message apporteur » (identifiant, ex. -5458205056). Sans lui : repli sur
+          # commercial-memo. Cible : les deux (le site reçoit les demandes d'aide, le worker relève les e-mails).
+          - "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS"
           # Boîte d'Axion IA qui reçoit les essais (« M'envoyer un essai »). Cible : les deux.
           - "QUESTIONNAIRE_PREAUDIT_ADRESSE_ESSAI"
           # Synchro du dossier client avec le CRM Pro (2026-10-26). Valeurs : true | false.
@@ -389,7 +392,7 @@ jobs:
             if [ "$depuis" -gt "$(( $(date -u +%s) + 366 * 86400 ))" ]; then
               echo "::error::Refus : $VALEUR dépasse l'heure du run de plus de 366 jours (faute de frappe probable)."; exit 1
             fi
-          elif [ "$CLE" = "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT" ]; then
+          elif [ "$CLE" = "TELEGRAM_CHAT_ID_QUESTIONNAIRE_AUDIT" ] || [ "$CLE" = "TELEGRAM_CHAT_ID_MESSAGES_APPORTEURS" ]; then
             [[ "$VALEUR" =~ ^-?[0-9]+$ ]] || { echo "::error::Identifiant de salon Telegram attendu"; exit 1; }
           elif [ "$CLE" = "GUIDES_RESEAU_ESSAI_ADRESSES" ]; then
             # Jamais l'adresse d'une personne réelle : seul le domaine d'Axion IA passe. Vide = retirer.
