@@ -154,6 +154,9 @@ export type FormationCronJobType =
   // Fraîcheur des offres d'emploi (Google for Jobs) — rappel Telegram hebdo
   // des offres à republier. AUCUN bump de date automatique (règle Google).
   | "formation-crons.offres-fraicheur"
+  // N2 — fin d'annonce à `validThrough` : URL_UPDATED à Google, une fois par offre.
+  // Éteint par défaut (`OFFRES_FIN_NOTIFIER_ENABLED`). Charge du job : `{ tick }` seul.
+  | "formation-crons.offres-fin-annonce"
   | "formation-crons.rappels-entretien"
   // Lot 4 — les candidatures que plus personne ne fait avancer. Alerte SEULE :
   // aucun statut n'est changé, aucun e-mail ne part au candidat. Décider de
@@ -1956,6 +1959,48 @@ async function handleOffresFraicheur(): Promise<void> {
   );
 }
 
+/**
+ * N2 — fin d'annonce (quotidien 08:30 UTC). Les offres ouvertes dont `validThrough`
+ * est passée depuis moins de 48 h reçoivent un `URL_UPDATED` (la page reste en 200,
+ * en noindex) : Google la relit et retire l'annonce. Un envoi par offre, marqueur
+ * Redis `envoye:offre-fin:<slug>`. Éteint par défaut : `OFFRES_FIN_NOTIFIER_ENABLED=true`.
+ */
+async function handleOffresFinAnnonce(): Promise<void> {
+  const { notifierFinsDAnnonce } = await import("@/server/careers/fin-annonce");
+  const { enqueueGoogleIndexingForUrls } = await import("@/server/content-gen/indexing/enqueue");
+  const { redis } = await import("@/lib/redis");
+  const now = new Date();
+  const r = await notifierFinsDAnnonce({
+    now,
+    interrupteurAllume: process.env.OFFRES_FIN_NOTIFIER_ENABLED === "true",
+    lister: async () => {
+      const rows = await prisma.jobOffer.findMany({
+        where: {
+          status: "published",
+          filledAt: null,
+          validThrough: { gte: new Date(now.getTime() - 48 * 3_600_000), lt: now },
+        },
+        select: { slug: true, validThrough: true },
+      });
+      // Décision du 09/12 : toute offre publiée non pourvue porte un JobPosting (vivier compris),
+      // donc toute fin d'annonce est à notifier : aucun filtre par slug.
+      return rows;
+    },
+    // SET NX : vrai si le marqueur existait déjà. Posé AVANT l'envoi : au pire un envoi
+    // manqué, jamais un doublon.
+    dejaEnvoye: async (cle) => (await redis.set(cle, "1", "EX", 30 * 24 * 3600, "NX")) === null,
+    envoyer: async (url) => {
+      await enqueueGoogleIndexingForUrls({
+        entityId: `joboffer-fin-${url.split("/").pop()}`,
+        urls: [url],
+        origin: "cron",
+        lifecycleEvent: "update",
+      });
+    },
+  });
+  console.log(`[formation-crons] offres-fin-annonce: ${r.envoyees.length} offre(s) notifiée(s)`);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // J-0 — les liens de signature partent le matin même
 // ─────────────────────────────────────────────────────────────────────────────
@@ -2808,6 +2853,7 @@ const HANDLERS: Record<FormationCronJobType, () => Promise<void>> = {
   "formation-crons.plans-recurrents": handlePlansRecurrents,
   "formation-crons.devis-expiration": handleDevisExpiration,
   "formation-crons.offres-fraicheur": handleOffresFraicheur,
+  "formation-crons.offres-fin-annonce": handleOffresFinAnnonce,
   "formation-crons.rappels-entretien": handleRappelsEntretien,
   "formation-crons.candidatures-en-sommeil": handleCandidaturesEnSommeil,
   "formation-crons.liens-surveilles": handleLiensSurveilles,

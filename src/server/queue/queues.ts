@@ -2883,6 +2883,13 @@ export async function bootRepeatableJobs(): Promise<void> {
         pattern: "15 8 * * 1",
         jobId: "formation-crons-offres-fraicheur-cron",
       },
+      // N2 — fin d'annonce à `validThrough` : URL_UPDATED à Google, quotidien 08:30 UTC.
+      // Inerte tant que `OFFRES_FIN_NOTIFIER_ENABLED` n'est pas à true.
+      {
+        type: "formation-crons.offres-fin-annonce",
+        pattern: "30 8 * * *",
+        jobId: "formation-crons-offres-fin-annonce-cron",
+      },
       // Rappels d'entretien — J-1 et H-1, TOUTES LES 5 MINUTES.
       //
       // 🔑 Même cadence que les rappels de rendez-vous commerciaux, et pour la
