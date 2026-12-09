@@ -3,6 +3,7 @@ import { jetonsFiche } from "@/lib/equipe/palette";
 
 import { type IdentiteCarte, formaterTelephone, lignesCoupees } from "../carte-visite";
 import { type ClePalette, PALETTES_CARTE } from "../carte-visite-palettes";
+import { PHRASE_QR_EN_LIGNE, PHRASE_QR_HORS_LIGNE } from "./fiches/commun";
 import { mentionApporteur } from "./mention";
 import type { FicheTextes } from "./types";
 
@@ -34,6 +35,21 @@ export const IDENTITE_FICHE = {
   mandarine: "#ff8a4c",
   encre: "#14100e",
 } as const;
+
+/**
+ * Palette « impression » (SPEC-IMPRESSION-VISTAPRINT § 5) : les trois oranges vifs de l'écran, plus mats sur
+ * papier. Appliquée au SEUL PDF (à valider sur épreuve) : `IDENTITE_FICHE` et le site restent inchangés.
+ */
+export const PALETTE_IMPRESSION: Readonly<Record<string, string>> = {
+  "#ff5a1f": "#f05a28",
+  "#ff8a4c": "#f58b4f",
+  "#ffb000": "#fdb515",
+};
+
+/** Le code d'impression d'une couleur d'écran (inchangé s'il n'y a pas de correspondance). */
+export function versImpression(hex: string): string {
+  return PALETTE_IMPRESSION[hex.toLowerCase()] ?? hex;
+}
 
 export interface CouleursFiche {
   /** Mots d'accent en italique des titres de bloc, liseré, étiquette de la garantie. */
@@ -82,6 +98,8 @@ export interface ModeleFiche {
   email: { lignes: string[]; taille: number };
   mention: string;
   libelleQr: string;
+  /** « Scannez le code : vous arrivez sur ma page, d'où vous réservez » (page en ligne) ou le repli. */
+  phraseQr: string;
   urlQr: string;
   cle: ClePalette;
   couleurs: CouleursFiche;
@@ -91,6 +109,8 @@ export interface ContexteFiche {
   palette: ClePalette;
   accord: "f" | "m";
   urlQr: string;
+  /** La page publique de la personne est en ligne (défaut : oui) : le QR y mène ; sinon, à l'accueil. */
+  pageEnLigne?: boolean;
 }
 
 /** « Prénom NOM », une ou deux lignes ; le corps (pt) baisse avec la longueur. Jamais tronqué. */
@@ -128,6 +148,7 @@ export function modeleFiche(
     email: emailAffiche(identite.email),
     mention: mentionApporteur(ctx.accord),
     libelleQr: "Scannez pour me joindre",
+    phraseQr: ctx.pageEnLigne === false ? PHRASE_QR_HORS_LIGNE : PHRASE_QR_EN_LIGNE,
     urlQr: ctx.urlQr,
     cle: ctx.palette,
     couleurs: couleursFiche(ctx.palette),

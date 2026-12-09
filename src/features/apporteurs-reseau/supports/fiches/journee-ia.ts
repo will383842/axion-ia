@@ -1,32 +1,67 @@
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
+  DELAI_RAPPORT_JOURS_OUVRES,
+  GARANTIE_PHRASE,
+  RAPPORT_COMPLET,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import type { FicheTextes } from "../types";
+import { APPEL_DIAGNOSTIC } from "./commun";
 
-/** S03 : les textes de la maquette validée par Will. Le seul montant vient de `formatTierPrice`. */
+/** « Vos gains chiffrés, les tâches à automatiser classées par rentabilité, et votre plan d’action sur 90 jours. » */
+function contenuDuRapport(): string {
+  const suite = RAPPORT_COMPLET.split(/complet\s*:\s*/)[1] ?? RAPPORT_COMPLET;
+  return suite.charAt(0).toLocaleUpperCase("fr-FR") + suite.slice(1);
+}
+
+/**
+ * S03 : les textes de `TEXTES-CLIENTS-CLARTE.md` (titre bénéfice d'abord). Le seul prix est celui de la
+ * Journée IA (`formatTierPrice`) ; garantie, rapport et déduction sont IMPORTÉS de `journee-ia-commun.ts`.
+ */
 export function ficheJourneeIa(dateFiche: string): FicheTextes {
   const prix = formatTierPrice(JOURNEE_IA_TIER);
-  const prixCourt = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
   return {
     cle: "journee-ia",
     titreDocument: "La Journée IA · Axion-IA.com",
     carteStyle: "etapes",
     hero: {
-      avant: "La ",
-      accent: "Journée IA",
-      apres: ", dans vos locaux",
-      chapo: "Un audit le matin, la formation de vos équipes l’après-midi. Partout en France.",
-      pastilles: [prix, "Par journée", "Rapport complet"],
+      surtitre: "La Journée IA, dans vos locaux, partout en France",
+      avant: "En une journée, vous savez où l’IA vous fait ",
+      accent: "gagner du temps",
+      apres: "",
+      chapo:
+        "Le matin, nous repérons vos plus gros gains. L’après-midi, nous formons vos équipes à s’en servir. Pour les entreprises de 2 à 250 salariés.",
+      pastilles: [
+        `${prix} par journée`,
+        "4 h de formation",
+        `rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+      ],
       arche: "1 j",
     },
     cartes: [
-      { numero: "1", titre: "Le matin", texte: "Audit de vos tâches, avec vos équipes." },
+      {
+        numero: "1",
+        etiquette: "Le matin",
+        titre: "Audit, 2 à 4 h",
+        texte:
+          "Nous passons vos services en revue avec vous et vos équipes. Nous retenons les 3 à 5 tâches qui rapportent le plus.",
+      },
       {
         numero: "2",
-        titre: "L’après-midi",
-        texte: "Formation de vos équipes, 4 h, sur vos vrais cas.",
+        etiquette: "L’après-midi",
+        titre: "Formation, 4 h",
+        texte:
+          "Vos équipes travaillent sur leurs propres dossiers. Chaque participant reçoit une attestation.",
       },
-      { numero: "3", titre: "Ensuite", texte: "Votre rapport complet sous 10 jours ouvrés." },
+      {
+        numero: "3",
+        etiquette: "Ensuite",
+        titre: `Votre rapport sous ${DELAI_RAPPORT_JOURS_OUVRES} jours ouvrés`,
+        texte: contenuDuRapport(),
+      },
     ],
     avant: [],
     apres: [
@@ -36,17 +71,11 @@ export function ficheJourneeIa(dateFiche: string): FicheTextes {
         phrase: `« ${GARANTIE_PHRASE} »`,
         condition: CONDITION_GARANTIE,
       },
-      {
-        type: "mise-en-avant",
-        grand: prixCourt,
-        sous: "HT par journée",
-        titre: "Un prix, ",
-        accent: "une journée",
-        texte: "Le seul tarif public d’Axion-IA.com. Tout le reste se fait sur devis.",
-      },
     ],
+    appel: APPEL_DIAGNOSTIC,
+    bonus: remplacerJetons(DEDUCTION_JOURNEE_IA),
     mise: {
-      gauche: "Tarif à jour : axion-ia.com/fr/journee-ia",
+      gauche: `${prix} par journée · tarif à jour : axion-ia.com/fr/journee-ia`,
       droite: `Fiche du ${dateFiche}`,
     },
   };

@@ -13,6 +13,7 @@ const h = vi.hoisted(() => ({
     accordPage: "n" as "f" | "m" | "n",
   },
   modeles: [] as unknown[],
+  sorties: [] as unknown[],
   permis: true,
   debits: [] as string[],
 }));
@@ -44,9 +45,10 @@ vi.mock("@/features/apporteurs-reseau/supports/fiche-prospect-pdf", async () => 
   >("@/features/apporteurs-reseau/supports/fiche-prospect-pdf");
   return {
     ...reel,
-    rendreFichePdf: vi.fn(async (modele: unknown) => {
+    rendreFichePdf: vi.fn(async (modele: unknown, sortie: unknown) => {
       h.modeles.push(modele);
-      return reel.rendreFichePdf(modele as never);
+      h.sorties.push(sortie);
+      return reel.rendreFichePdf(modele as never, sortie as never);
     }),
   };
 });
@@ -76,6 +78,7 @@ beforeEach(() => {
   h.code = "abcdefghjk";
   h.contexte = { pageEnLigne: true, palette: null, accordPage: "n" };
   h.modeles.length = 0;
+  h.sorties.length = 0;
   h.debits.length = 0;
   h.permis = true;
 });
@@ -88,7 +91,7 @@ describe("les fiches de support en PDF", () => {
       expect(r.status).toBe(200);
       expect(r.headers.get("content-type")).toBe("application/pdf");
       expect(r.headers.get("content-disposition")).toBe(
-        `inline; filename="fiche-axion-ia-com-${cle}.pdf"`,
+        `inline; filename="fiche-${cle}-axion-ia-com-A4-bureau.pdf"`,
       );
       expect(r.headers.get("cache-control")).toBe("private, no-store");
       expect(r.headers.get("x-robots-tag")).toContain("noindex");
@@ -103,6 +106,27 @@ describe("les fiches de support en PDF", () => {
   it("le nom du fichier ne contient jamais le nom de la personne", async () => {
     const r = await appel();
     expect(r.headers.get("content-disposition")).not.toMatch(/marchand|lea/i);
+  });
+  it("?sortie=imprimeur : A4 + fond perdu (216 × 303 mm), nom avec le format ; sinon A4 exact", async () => {
+    const mediabox = async (r: Response) => {
+      const m = /\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(
+        Buffer.from(await r.arrayBuffer()).toString("latin1"),
+      );
+      return [Number(m?.[1]), Number(m?.[2])];
+    };
+    const imp = await appel("journee-ia", "sortie=imprimeur&dl=1");
+    expect(imp.headers.get("content-disposition")).toBe(
+      'attachment; filename="fiche-journee-ia-axion-ia-com-A4-imprimeur.pdf"',
+    );
+    const [wi, hi] = await mediabox(imp);
+    expect(wi).toBeCloseTo((216 * 72) / 25.4, 1);
+    expect(hi).toBeCloseTo((303 * 72) / 25.4, 1);
+    for (const q of ["sortie=bureau", "sortie=zz", ""]) {
+      const [w, hh] = await mediabox(await appel("journee-ia", q));
+      expect(w).toBeCloseTo(595.28, 1);
+      expect(hh).toBeCloseTo(841.89, 1);
+    }
+    expect(h.sorties).toEqual(["imprimeur", "bureau", "bureau", "bureau"]);
   });
   it("dl=1 : téléchargement", async () => {
     expect((await appel("journee-ia", "dl=1")).headers.get("content-disposition")).toMatch(
@@ -143,18 +167,12 @@ describe("les fiches de support en PDF", () => {
   });
   it("accord : choisi dans l'onglet si la page ne dit rien ; « m » de la page verrouille", async () => {
     await appel("journee-ia", "accord=f");
-    expect((h.modeles[0] as { mention: string }).mention).toBe(
-      "Apporteuse d’affaires indépendante Axion-IA.com",
-    );
+    expect((h.modeles[0] as { mention: string }).mention).toBe("Collaboratrice Axion-IA.com");
     await appel("journee-ia", "accord=zz");
-    expect((h.modeles[1] as { mention: string }).mention).toBe(
-      "Apporteur d’affaires indépendant Axion-IA.com",
-    );
+    expect((h.modeles[1] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
     h.contexte.accordPage = "m";
     await appel("journee-ia", "accord=f");
-    expect((h.modeles[2] as { mention: string }).mention).toBe(
-      "Apporteur d’affaires indépendant Axion-IA.com",
-    );
+    expect((h.modeles[2] as { mention: string }).mention).toBe("Collaborateur Axion-IA.com");
   });
   it("QR : l'adresse stable /c/<code> ; palette neutre si la page est hors ligne", async () => {
     h.contexte = { pageEnLigne: false, palette: "collaboratrice", accordPage: "n" };

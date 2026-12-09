@@ -1,11 +1,19 @@
-import { LIBELLES_CARTE } from "../carte-visite-libelles";
+/**
+ * La mention de bas de bloc contact, IDENTIQUE sur toutes les fiches remises aux clients : « Collaborateur
+ * Axion-IA.com » / « Collaboratrice Axion-IA.com » (décision de Will, 09/12/2026). JAMAIS « apporteur
+ * d'affaires » ni « indépendant » sur une fiche client (charte § 2). L'accord vient de `accordDe` (fiche de
+ * la personne) ou du choix de l'onglet, jamais du prénom.
+ */
+const MARQUE = "Axion-IA.com";
+
+export function mentionApporteur(accord: "f" | "m"): string {
+  return `${accord === "f" ? "Collaboratrice" : "Collaborateur"} ${MARQUE}`;
+}
 
 /**
- * La mention contractuelle du pied du bloc contact (8 pt), IDENTIQUE sur toutes les fiches remises aux clients
- * et sur la carte : « Apporteur d'affaires indépendant » / « Apporteuse d'affaires indépendante », suivi de la
- * marque. L'accord vient de `accordDe` (fiche de la personne) ou du choix de l'onglet, jamais du prénom.
+ * Le statut, dit une fois par fiche, discrètement en pied (charte B20), puis qui fait quoi. Écrit avec
+ * l'apostrophe typographique, comme la charte.
  */
-export function mentionApporteur(accord: "f" | "m"): string {
-  const statut = accord === "f" ? LIBELLES_CARTE.mentionF : LIBELLES_CARTE.mentionM;
-  return `${statut} ${LIBELLES_CARTE.marque}`.replace(/'/g, "’");
-}
+export const PHRASE_STATUT =
+  "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.";
+export const PHRASE_MISSION = "Axion-IA.com établit le devis et réalise la mission.";

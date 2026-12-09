@@ -1,69 +1,78 @@
+import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import type { FicheTextes } from "../types";
+import { APPEL_DIAGNOSTIC } from "./commun";
 
 const SUR_DEVIS = "Sur devis";
 
-/** S02 : les textes de la maquette validée par Will. Seule la Journée IA porte un montant. */
+/**
+ * S02 : les textes de `TEXTES-CLIENTS-CLARTE.md` (titre bénéfice d'abord, une définition simple par offre).
+ * Seule la Journée IA porte un montant : `formatTierPrice(JOURNEE_IA_TIER)`.
+ */
 export function ficheServices(): FicheTextes {
   return {
     cle: "services",
     titreDocument: "Tous nos services en une page · Axion-IA.com",
     carteStyle: "tuiles",
     hero: {
-      avant: "Tous nos services, ",
-      accent: "en une page",
-      apres: "",
+      avant: "L’IA qui fait ",
+      accent: "gagner du temps",
+      apres: " à vos équipes",
       chapo:
-        "Axion-IA.com audite, forme et met l’IA en place dans votre entreprise, partout en France.",
-      pastilles: ["Un seul interlocuteur", "Toute la France", "Sans engagement"],
+        "Axion-IA.com repère où l’IA vous rapporte, forme vos équipes et installe les outils. Partout en France, quelle que soit la taille de votre entreprise.",
+      pastilles: ["Un seul interlocuteur", "Toute la France", "Sur vos vrais dossiers"],
       arche: "IA",
     },
     avant: [
       {
         type: "vedette",
-        titre: "La Journée IA ",
-        accent: "chez vous",
-        texte: "Audit le matin, formation de vos équipes l’après-midi, dans vos locaux.",
+        titre: "La Journée IA, ",
+        accent: "pour commencer",
+        texte:
+          "Le matin, nous repérons où l’IA vous fait gagner du temps. L’après-midi, nous formons vos équipes.",
         prix: formatTierPrice(JOURNEE_IA_TIER),
         prixSous: "par journée",
+        garantie: {
+          etiquette: "La garantie",
+          phrase: `« ${GARANTIE_PHRASE} »`,
+          condition: CONDITION_GARANTIE,
+        },
       },
     ],
     cartes: [
       {
         numero: "1",
-        titre: "Audit",
-        texte: "Où l’IA vous fait gagner du temps.",
+        etiquette: "Audit",
+        titre: "Savoir où l’IA vous rapporte",
+        texte:
+          "Nous repérons les tâches que l’IA peut faire à votre place, avec le gain en heures et en euros.",
         pastille: SUR_DEVIS,
       },
       {
         numero: "2",
-        titre: "Formation",
-        texte: "Vos équipes à l’aise avec l’IA.",
+        etiquette: "Formation",
+        titre: "Des équipes qui s’en servent vraiment",
+        texte: "Sur vos propres dossiers, de 4 h à 2 jours, par groupe de 2 à 15 personnes.",
         pastille: SUR_DEVIS,
       },
       {
         numero: "3",
-        titre: "Mise en place",
-        texte: "Des outils qui travaillent pour vous.",
+        etiquette: "Mise en place",
+        titre: "Les tâches répétitives, faites par l’IA",
+        texte: "Nous installons l’outil, relié à vos logiciels, et l’essayons d’abord sur un cas.",
         pastille: SUR_DEVIS,
       },
       {
         numero: "4",
-        titre: "Dirigeants",
-        texte: "Accompagnement et conférences.",
+        etiquette: "Dirigeants",
+        titre: "Une journée rien que pour vous",
+        texte:
+          "En tête-à-tête avec un expert, puis une note écrite sous 7 jours. Conférences pour vos équipes.",
         pastille: SUR_DEVIS,
       },
     ],
-    apres: [
-      {
-        type: "mise-en-avant",
-        grand: "45 min",
-        sous: "visio ou téléphone",
-        titre: "Le ",
-        accent: "Diagnostic IA gratuit",
-        texte: "Un premier échange pour regarder votre situation, sans engagement.",
-      },
-    ],
+    apres: [],
+    appel: APPEL_DIAGNOSTIC,
   };
 }

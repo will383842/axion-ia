@@ -1,6 +1,6 @@
 // Les FICHES de support en PDF (Journée IA, services…), RÉSERVÉES aux apporteurs sous contrat signé.
 //
-// `/apporteur/dossier/<id>/<jeton>/supports/fiche/<clé>/pdf[?accord=f|m][&dl=1]`.
+// `/apporteur/dossier/<id>/<jeton>/supports/fiche/<clé>/pdf[?accord=f|m][&sortie=imprimeur|bureau][&dl=1]`.
 // Même garde que la carte de visite : lien personnel valide, dossier signé, hors mode restreint, lien d'exemple
 // exclu ; plus l'interrupteur des fiches, la LISTE BLANCHE du catalogue et `valideeParWill`. Tout autre cas (clé
 // inconnue, fiche non validée, table absente…) : 404 neutre, sans rien dire du cas. Jamais en cache partagé,
@@ -20,6 +20,7 @@ import { ficheServie } from "@/features/apporteurs-reseau/supports/catalogue";
 import {
   rendreFichePdf,
   reponseFichePdf,
+  sortieDe,
 } from "@/features/apporteurs-reseau/supports/fiche-prospect-pdf";
 import { textesDeLaFiche } from "@/features/apporteurs-reseau/supports/fiches";
 import { supportsFichesActifs } from "@/features/apporteurs-reseau/supports/interrupteur";
@@ -84,9 +85,12 @@ export async function GET(
       palette: clePalette(ctx.pageEnLigne, ctx.palette),
       accord,
       urlQr: urlCarte(code),
+      pageEnLigne: ctx.pageEnLigne,
     });
-    const octets = await rendreFichePdf(modele);
-    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1");
+    // `?sortie=imprimeur` (A4 + 3 mm de fond perdu) ou `?sortie=bureau` (A4 exact, défaut).
+    const sortie = sortieDe(q.get("sortie"));
+    const octets = await rendreFichePdf(modele, sortie);
+    return reponseFichePdf(octets, fiche.cle, q.get("dl") === "1", sortie);
   } catch {
     return introuvable();
   }

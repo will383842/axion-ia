@@ -1,31 +1,39 @@
 import { describe, expect, it } from "vitest";
 
-import { CONDITION_GARANTIE, GARANTIE_PHRASE } from "@/content/journee-ia-commun";
+import {
+  CONDITION_GARANTIE,
+  DEDUCTION_JOURNEE_IA,
+  GARANTIE_PHRASE,
+  remplacerJetons,
+} from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER, formatTierPrice } from "@/content/pricing";
 
 import { CATALOGUE_FICHES, ficheServie } from "../catalogue";
 import { ficheJourneeIa } from "../fiches/journee-ia";
 import { dateDeLaFiche, textesDeLaFiche } from "../fiches";
 import { ficheServices } from "../fiches/services";
-import { mentionApporteur } from "../mention";
+import { PHRASE_MISSION, PHRASE_STATUT, mentionApporteur } from "../mention";
 import type { FicheTextes } from "../types";
 
-/** Tout le texte imprimé d'une fiche, à plat. */
+const chaines = (o: object): string[] =>
+  Object.values(o).flatMap((v) =>
+    typeof v === "string" ? [v] : v && typeof v === "object" ? chaines(v) : [],
+  );
+
+/** Tout le texte imprimé d'une fiche, à plat (une chaîne par ligne). */
 function tout(f: FicheTextes): string {
-  const b = f.avant.concat(f.apres).flatMap((x) => Object.values(x).filter((v) => v !== x.type));
   return [
     f.titreDocument,
-    f.hero.avant,
-    f.hero.accent,
-    f.hero.apres,
-    f.hero.chapo,
-    ...f.hero.pastilles,
-    f.hero.arche,
-    ...f.cartes.flatMap((c) => [c.titre, c.texte, c.pastille ?? ""]),
-    ...b,
-    f.mise?.gauche ?? "",
-    f.mise?.droite ?? "",
-  ].join("\n");
+    ...chaines(f.hero),
+    ...f.cartes.flatMap((c) => chaines(c)),
+    ...f.avant.flatMap((b) => chaines(b)),
+    ...f.apres.flatMap((b) => chaines(b)),
+    ...chaines(f.appel),
+    f.bonus ?? "",
+    ...(f.mise ? chaines(f.mise) : []),
+  ]
+    .filter((x) => x !== "mise-en-avant" && x !== "vedette" && x !== "garantie")
+    .join("\n");
 }
 
 const FICHES = [
@@ -35,10 +43,13 @@ const FICHES = [
 
 describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
   const texte = tout(f);
+  it("jamais « apporteur d'affaires » ni « indépendant » sur une fiche client (charte § 2)", () => {
+    expect(texte).not.toMatch(/apporteu|indépendan|independan|freelance/i);
+  });
   it("aucun « ! », aucun mot interdit, jamais « prix ferme » ni « devis ferme »", () => {
     expect(texte).not.toContain("!");
     expect(texte).not.toMatch(/prix ferme|devis ferme/i);
-    expect(texte).not.toMatch(/commission|marge|agent commercial|représentant|salarié|freelance/i);
+    expect(texte).not.toMatch(/commission|marge|agent commercial|représentant|freelance/i);
     expect(texte).not.toMatch(/mise en relation|générée par IA|aucun gain garanti/i);
     expect(texte).not.toMatch(/CPF|OPCO|Qualiopi|certifi|financement/i);
     expect(texte).not.toMatch(/Grenoble/i);
@@ -47,32 +58,57 @@ describe.each(FICHES)("textes de la fiche %s", (_cle, f) => {
     const sansSociale = texte.replace(/AXION IA SAS/g, "").replace(/axion-ia\.com/gi, "");
     expect(sansSociale).not.toMatch(/Axion-IA\b/i);
   });
-  it("le seul montant en euros est celui de la Journée IA (jamais en dur)", () => {
-    const prix = formatTierPrice(JOURNEE_IA_TIER);
-    const montants = texte.match(/\d[\d\s  ]*\s?€/g) ?? [];
+  it("le seul prix est celui de la Journée IA (jamais en dur) ; le seuil de la déduction vient du code", () => {
+    const sansDeduction = texte.replace(remplacerJetons(DEDUCTION_JOURNEE_IA), "");
+    const montants = sansDeduction.match(/\d[\d\s  ]*\s?€/g) ?? [];
     const attendu = formatTierPrice(JOURNEE_IA_TIER, "fr", { compact: true });
     for (const mt of montants) expect(attendu.replace(/\s/g, "")).toContain(mt.replace(/\s/g, ""));
-    expect(prix).toMatch(/€/);
+    expect(formatTierPrice(JOURNEE_IA_TIER)).toMatch(/€/);
   });
-  it("chaque paragraphe tient en 40 mots au plus", () => {
-    for (const ligne of texte.split("\n"))
+  it("l'appel à l'action est le Diagnostic IA gratuit de 45 minutes, sans engagement", () => {
+    expect(texte).toContain("Diagnostic IA");
+    expect(texte).toContain("gratuit");
+    expect(texte).toContain("45 minutes");
+    expect(texte).toContain("sans engagement");
+  });
+  it("la garantie est citée mot pour mot (apostrophes ’ comprises)", () => {
+    expect(texte).toContain(GARANTIE_PHRASE);
+    expect(texte).toContain(CONDITION_GARANTIE);
+  });
+  it("chaque paragraphe tient en 40 mots au plus, hors la déduction (phrase juridique du code)", () => {
+    for (const ligne of texte.split("\n")) {
+      if (ligne === f.bonus) continue;
       expect(ligne.split(/\s+/).length).toBeLessThanOrEqual(40);
+    }
   });
 });
 
 describe("la Journée IA", () => {
   const f = ficheJourneeIa("09/12/2026");
-  it("affiche formatTierPrice(JOURNEE_IA_TIER) et « HT par journée »", () => {
-    expect(f.hero.pastilles[0]).toBe(formatTierPrice(JOURNEE_IA_TIER));
-    expect(tout(f)).toContain("HT par journée");
+  it("titre bénéfice d'abord, offre en sous-titre ; prix via formatTierPrice", () => {
+    expect(f.hero.avant + f.hero.accent).toBe(
+      "En une journée, vous savez où l’IA vous fait gagner du temps",
+    );
+    expect(f.hero.surtitre).toBe("La Journée IA, dans vos locaux, partout en France");
+    expect(f.hero.pastilles[0]).toBe(`${formatTierPrice(JOURNEE_IA_TIER)} par journée`);
+    expect(f.hero.pastilles).toContain("4 h de formation");
+    expect(f.hero.pastilles[2]).toBe("rapport sous 10 jours ouvrés");
+  });
+  it("trois blocs : le matin, l'après-midi, ensuite", () => {
+    expect(f.cartes.map((c) => c.etiquette)).toEqual(["Le matin", "L’après-midi", "Ensuite"]);
+    expect(f.cartes[2]?.texte).toMatch(/^Vos gains chiffrés, .* plan d’action sur 90 jours\.$/);
   });
   it("cite la garantie et sa condition mot pour mot", () => {
     const g = f.apres.find((b) => b.type === "garantie");
     expect(g).toMatchObject({ phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE });
   });
+  it("la déduction est la phrase intégrale du code, sans jeton résiduel", () => {
+    expect(f.bonus).toBe(remplacerJetons(DEDUCTION_JOURNEE_IA));
+    expect(f.bonus).not.toContain("{{");
+  });
   it("date de la fiche et renvoi vers le tarif à jour", () => {
     expect(f.mise).toEqual({
-      gauche: "Tarif à jour : axion-ia.com/fr/journee-ia",
+      gauche: `${formatTierPrice(JOURNEE_IA_TIER)} par journée · tarif à jour : axion-ia.com/fr/journee-ia`,
       droite: "Fiche du 09/12/2026",
     });
     expect(dateDeLaFiche(new Date("2026-12-09T10:00:00Z"))).toBe("09/12/2026");
@@ -81,28 +117,38 @@ describe("la Journée IA", () => {
 
 describe("les services", () => {
   const f = ficheServices();
-  it("quatre tuiles « Sur devis » ; seule la vedette porte un prix", () => {
-    expect(f.cartes.map((c) => c.titre)).toEqual([
+  it("titres bénéfice d'abord ; quatre tuiles « Sur devis » ; seule la vedette porte un prix", () => {
+    expect(f.hero.avant + f.hero.accent + f.hero.apres).toBe(
+      "L’IA qui fait gagner du temps à vos équipes",
+    );
+    expect(f.cartes.map((c) => c.etiquette)).toEqual([
       "Audit",
       "Formation",
       "Mise en place",
       "Dirigeants",
     ]);
     expect(f.cartes.every((c) => c.pastille === "Sur devis")).toBe(true);
-    const vedette = f.avant[0];
-    expect(vedette).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
+    expect(f.avant[0]).toMatchObject({ type: "vedette", prix: formatTierPrice(JOURNEE_IA_TIER) });
   });
-  it("le Diagnostic IA gratuit de 45 min, sans engagement", () => {
-    expect(tout(f)).toContain("Diagnostic IA gratuit");
-    expect(tout(f)).toContain("45 min");
-    expect(tout(f)).toContain("sans engagement");
+  it("la garantie de la Journée IA est dans la vedette, mot pour mot", () => {
+    expect(f.avant[0]).toMatchObject({
+      garantie: { phrase: `« ${GARANTIE_PHRASE} »`, condition: CONDITION_GARANTIE },
+    });
   });
 });
 
 describe("la mention contractuelle", () => {
-  it("identique pour toutes les fiches, accordée par accordDe", () => {
-    expect(mentionApporteur("m")).toBe("Apporteur d’affaires indépendant Axion-IA.com");
-    expect(mentionApporteur("f")).toBe("Apporteuse d’affaires indépendante Axion-IA.com");
+  it("« Collaborateur / Collaboratrice Axion-IA.com », accordée par accordDe", () => {
+    expect(mentionApporteur("m")).toBe("Collaborateur Axion-IA.com");
+    expect(mentionApporteur("f")).toBe("Collaboratrice Axion-IA.com");
+  });
+  it("jamais « apporteur d'affaires » ni « indépendant » ; le statut est la phrase de la charte", () => {
+    const tous = [mentionApporteur("m"), mentionApporteur("f"), PHRASE_STATUT, PHRASE_MISSION];
+    expect(tous.join(" ")).not.toMatch(/apporteu|indépendan/i);
+    expect(PHRASE_STATUT).toBe(
+      "Les collaborateurs d’Axion-IA.com exercent sous leur propre statut professionnel.",
+    );
+    expect(PHRASE_MISSION).toBe("Axion-IA.com établit le devis et réalise la mission.");
   });
 });
 
