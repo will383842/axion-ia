@@ -1,19 +1,59 @@
+import { PHOTOS_PROFIL, VISUELS_PAR_RESEAU } from "./zones";
 import type { ReseauKit } from "./types";
 
 /**
- * EMPLACEMENT À REMPLIR (DEV 1) : le `ReseauKit` Facebook. À compléter : `pourquoi`, `dureeEstimee`, `visuels` (les
- * `SpecVisuel` de `zones.ts`, plus la photo de profil commune sauf Google Business), `champs`, `champLien`,
- * `etapes` (textes exacts du plan § 7) et `avertissements`.
+ * Facebook (profil personnel) : plan § 4.2 (dimensions), § 5 (champs), § 7.1 (parcours, textes exacts).
+ * Les visuels viennent de `zones.ts` (un seul endroit où corriger une dimension) ; la photo de profil est la
+ * photo commune, référencée, jamais redessinée ici.
  */
 export const FACEBOOK: ReseauKit = {
   cle: "facebook",
   nom: "Facebook",
   ordre: 1,
-  pourquoi: "",
-  dureeEstimee: "",
-  visuels: [],
-  champs: [],
-  champLien: "",
-  etapes: [],
-  avertissements: [],
+  pourquoi: "Vos proches et vos contacts voient tout de suite ce que vous faites.",
+  dureeEstimee: "10 minutes",
+  visuels: [...PHOTOS_PROFIL, ...VISUELS_PAR_RESEAU.facebook],
+  champs: [{ champ: "Intro, bio", longueur: "court", max: 101, lienPermis: false }],
+  champLien: "Liens",
+  etapes: [
+    {
+      numero: 1,
+      titre: "Téléchargez vos images",
+      texte:
+        "Votre bannière (téléphone ou ordinateur) et votre photo de profil sont prêtes, à vos couleurs.",
+      action: {
+        type: "telecharger",
+        visuels: ["banniere-telephone", "banniere-ordinateur", "photo-profil-logo"],
+      },
+    },
+    {
+      numero: 2,
+      titre: "Changez votre photo de profil",
+      texte:
+        "Sur votre profil, touchez votre photo, puis « Choisir une photo de profil ». Prenez celle que vous venez de télécharger.",
+      repereEcran: "l'icône appareil photo sur votre photo",
+    },
+    {
+      numero: 3,
+      titre: "Posez votre bannière",
+      texte:
+        "Touchez « Modifier » sur la photo de couverture, puis « Importer une photo ». Prenez la bannière pour téléphone si vous hésitez.",
+    },
+    {
+      numero: 4,
+      titre: "Ajoutez votre texte",
+      texte: "Touchez « Modifier les infos » (ou « Ajouter une bio ») et collez ce texte.",
+      action: { type: "copier", longueur: "court" },
+    },
+    {
+      numero: 5,
+      titre: "Ajoutez le lien de votre page",
+      texte: "Dans « Liens », ajoutez l'adresse de votre page : {url}.",
+      action: { type: "copier", longueur: "lien" },
+    },
+  ],
+  avertissements: [
+    "Facebook n'accepte qu'une seule couverture : posez-en une, celle du téléphone si vous hésitez.",
+    "Le lien se place dans « Liens », jamais dans la bio.",
+  ],
 };
