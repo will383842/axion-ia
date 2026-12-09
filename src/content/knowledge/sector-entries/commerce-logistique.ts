@@ -217,7 +217,7 @@ Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maiso
       "Cinq questions fréquentes sur le retour sur investissement d'un projet IA en TPE, PME et ETI : délai avant ROI positif, méthode de mesure, coût total, risques d'échec et indicateurs clés à suivre.",
     bodyMarkdownFr: `## Q : Quel est le délai typique avant d'atteindre un ROI positif sur un projet IA ?
 
-**R :** Pour une PME ou ETI industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA préconise de commencer par un POC délimité (4 à 8 semaines) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
+**R :** Pour une PME ou ETI industrielle, le délai médian avant ROI positif se situe entre **6 et 18 mois** selon la complexité du projet et la qualité des données disponibles. Un projet de prévision de la demande sur une gamme de produits bien définie peut générer un ROI positif dès 6 à 9 mois (réduction des surstocks et des ruptures mesurable dès les premières semaines d'exploitation). À l'inverse, un projet de maintenance prédictive sur un parc machine hétérogène nécessite souvent 12 à 18 mois pour collecter suffisamment de données de défaillance et valider le modèle en production. Les projets qui dépassent 24 mois avant ROI positif présentent en général un périmètre mal cadré ou des problèmes de qualité de données non résolus en amont. La méthodologie Axion-IA préconise de commencer par un POC délimité (délai précisé au devis) pour valider l'hypothèse de valeur avant tout déploiement à l'échelle.
 
 ---
 
@@ -232,7 +232,7 @@ Axion-IA intervient typiquement sur : (1) audit de la maturité data de la maiso
 **R :** Pour une PME ou ETI française, le coût total se décompose en trois phases :
 
 - **Audit de faisabilité / cadrage** (1 à 3 jours de diagnostic) : évalue la qualité des données, l'infrastructure existante et identifie les cas d'usage à ROI rapide.
-- **POC et implémentation** : un POC de prévision de la demande sur des données structurées propres se réalise en 4 à 6 semaines ; un déploiement de computer vision qualité sur une ligne de production inclut l'intégration SCADA/MES.
+- **POC et implémentation** : un POC de prévision de la demande sur des données structurées propres se réalise dans un délai précisé au devis ; un déploiement de computer vision qualité sur une ligne de production inclut l'intégration SCADA/MES.
 - **Run et maintenance** : selon le niveau de supervision requis (monitoring des modèles, réentraînement périodique, support tier 2).
 
 Chez Axion-IA, chaque phase est **sur devis** : parlons-en lors du rendez-vous gratuit de 45 minutes, qui sert à cadrer le périmètre et la mesure du ROI attendu. Des dispositifs de financement public (France 2030 via Bpifrance, crédit d'impôt innovation CII, aides régionales) peuvent couvrir 30 à 50 % de l'investissement initial.
@@ -305,7 +305,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 ## Phases d'intervention Axion-IA
 
-### Phase 0 — Cadrage (1 journée sur site)
+### Phase 0 — Cadrage
 
 **Objectif** : qualifier la faisabilité du projet et définir le périmètre du POC.
 
@@ -321,7 +321,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 ---
 
-### Phase 1 — POC (4 à 8 semaines)
+### Phase 1 — POC
 
 **Objectif** : démontrer la valeur du cas d'usage prioritaire sur un périmètre délimité, avec des données réelles.
 
@@ -340,7 +340,7 @@ Contrairement aux grandes entreprises dotées de centres de compétences data, l
 
 ---
 
-### Phase 2 — Déploiement progressif (2 à 6 mois)
+### Phase 2 — Déploiement progressif
 
 **Objectif** : industrialiser le modèle POC et l'intégrer dans les processus opérationnels réels.
 

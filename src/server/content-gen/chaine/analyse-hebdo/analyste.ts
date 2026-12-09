@@ -34,7 +34,7 @@ export interface ReponseAnalyste {
 export type AppelAnalyste = (requete: RequeteAnalyste) => Promise<ReponseAnalyste>;
 
 export const PROMPT_ANALYSTE_SYSTEME = [
-  "Tu es l'analyste hebdomadaire de la chaîne éditoriale IA d'Axion-IA (PME françaises).",
+  "Tu es l'analyste hebdomadaire de la chaîne éditoriale IA d'Axion-IA (PME d'abord, aussi TPE, ETI, grands groupes et administrations).",
   "Tu reçois un dossier AGRÉGÉ de la semaine : volumes, refus par rôle et par code, dépense, mesures des contenus mûrs et gabarits candidats. Aucun texte d'article, aucune donnée personnelle.",
   "Tu proposes AU PLUS DEUX changements pour la semaine, et AU PLUS UN changement de prompt par rôle.",
   "",

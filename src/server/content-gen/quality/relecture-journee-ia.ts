@@ -10,6 +10,7 @@
  * Module PUR : aucune base, aucun Next, aucun Redis.
  */
 
+import { MULTIPLE_GARANTIE } from "@/content/journee-ia-commun";
 import { JOURNEE_IA_TIER } from "@/content/pricing";
 import type { BarriereRelecture } from "./barrieres-publication";
 
@@ -39,8 +40,19 @@ const RE_GARANTIE =
   /satisfait\s+ou\s+rembours|n atteignent\s+pas\s+3\s+fois\s+le\s+prix\s+ht|3\s+fois\s+le\s+prix\s+ht\s+de\s+la\s+journee/;
 
 /** Montants de l'offre : HT (SSOT pricing.ts), TTC à 20 %, seuil de garantie 3 × HT. */
-const PRIX_HT = JOURNEE_IA_TIER.priceFlat ?? 1490;
-const MONTANTS_OFFRE: ReadonlyArray<number> = [PRIX_HT, Math.round(PRIX_HT * 1.2), PRIX_HT * 3];
+const PRIX_HT = ((): number => {
+  if (JOURNEE_IA_TIER.priceFlat == null) {
+    throw new Error(
+      "JOURNEE_IA_TIER.priceFlat est absent : le contrôle des montants est impossible.",
+    );
+  }
+  return JOURNEE_IA_TIER.priceFlat;
+})();
+const MONTANTS_OFFRE: ReadonlyArray<number> = [
+  PRIX_HT,
+  Math.round(PRIX_HT * 1.2),
+  PRIX_HT * MULTIPLE_GARANTIE,
+];
 
 const ENTITES: ReadonlyArray<readonly [RegExp, string]> = [
   [/&nbsp;|&#160;|&#xa0;|&thinsp;|&#8239;/gi, " "],

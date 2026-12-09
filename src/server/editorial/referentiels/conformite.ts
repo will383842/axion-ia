@@ -152,7 +152,7 @@ export const ED_REGLES_CONFORMITE: readonly AmorcageRegleConformite[] = [
     code: "geo",
     libelle: "Aucune mention géographique",
     motif:
-      "Axion-IA s'adresse aux dirigeants de PME sans se laisser enfermer dans un territoire. " +
+      "Axion-IA s'adresse aux dirigeants des PME, des TPE, des ETI, des grands groupes et des administrations sans se laisser enfermer dans un territoire. " +
       "Une mention de ville ou de région rétrécit l'audience et date le propos.",
     motifRegex: motsEntiers(TOPONYMES_REFUSES),
     interdit: true,

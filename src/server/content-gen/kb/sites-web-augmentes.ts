@@ -20,7 +20,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   // ── Offre Axion-IA web IA ────────────────────────────────────────────────
   {
     id: "web-001",
-    text: "Axion-IA conçoit des sites web augmentés par l'IA : chatbot conversationnel intégré, génération automatique de contenu SEO, recommandations personnalisées et analyse comportementale — livrés clé en main en 4 à 8 semaines.",
+    text: "Axion-IA conçoit des sites web augmentés par l'IA : chatbot conversationnel intégré, génération automatique de contenu SEO, recommandations personnalisées et analyse comportementale — livrés clé en main, délai précisé au devis.",
     source: "Axion-IA — Service Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
@@ -38,7 +38,7 @@ export const KB_SITES_WEB_AUGMENTES: readonly KbFact[] = [
   },
   {
     id: "web-003",
-    text: "Les projets web IA Axion-IA sont structurés en 3 phases : audit de l'existant (1 semaine), développement des fonctionnalités IA (2 à 6 semaines), intégration + formation équipe (1 semaine).",
+    text: "Les projets web IA Axion-IA sont structurés en 3 phases : audit de l'existant, développement des fonctionnalités IA, intégration + formation équipe ; délai précisé au devis.",
     source: "Axion-IA — Méthodologie Web & Digital IA 2026",
     sourceUrl: "https://axion-ia.com/sites-web-augmentes",
     verifiedAt: "2026-05-01",
