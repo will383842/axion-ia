@@ -42,6 +42,23 @@ export const CLES_EQUIPE = {
 export type CleEquipe = (typeof CLES_EQUIPE)[keyof typeof CLES_EQUIPE];
 
 /**
+ * Registre de l'ALLUMAGE DES PAGES des collaborateurs : les interrupteurs que la commande
+ * `cli/interrupteur.ts pages allumer` pose ensemble, dans cet ordre. Rien ne s'allume tout seul :
+ * éteints par défaut, seule la commande du pilote (avec `--appliquer`) les écrit.
+ * Les trois derniers (signalement aux moteurs, logo sur les photos, section « Collaborateurs »
+ * du `llms.txt`) font partie de l'allumage : sans eux, des pages en ligne ne seraient ni
+ * signalées à IndexNow/Bing, ni marquées, ni citées dans `llms.txt`.
+ */
+export const ALLUMAGE_PAGES_COLLABORATEURS: readonly CleEquipe[] = [
+  "equipe.contact_page",
+  "equipe.mini_fiche_carte",
+  "equipe.bloc_regions",
+  "equipe.signalement_moteurs",
+  "equipe.logo_photo",
+  "equipe.llms_collaborateurs",
+];
+
+/**
  * Réglages hors de la liste fermée : même valeur JSON qu'un interrupteur, éteints par défaut,
  * posés par la même commande (option `--reglage`). Ils ne figurent pas dans `CLES_EQUIPE`.
  */
