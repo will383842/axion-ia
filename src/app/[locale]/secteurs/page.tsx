@@ -17,7 +17,6 @@ import { getRepresentativePageImage } from "@/lib/seo/page-images";
 import {
   buildProductMetadata,
   buildItemListJsonLd,
-  buildBreadcrumbJsonLd,
   buildCollectionPageJsonLd,
   buildPageImageGraphJsonLd,
   buildPrimaryImageOfPage,
@@ -66,14 +65,6 @@ export default async function SecteursHub({ params }: Props) {
   const isFr = loc === "fr";
 
   const breadcrumbItems = [{ href: "/secteurs", label: isFr ? "Secteurs" : "Sectors" }];
-
-  const breadcrumbJsonLd = buildBreadcrumbJsonLd({
-    locale: loc,
-    items: [
-      { name: isFr ? "Accueil" : "Home", href: "/" },
-      { name: isFr ? "Secteurs" : "Sectors", href: "/secteurs" },
-    ],
-  });
 
   // Image représentative (héro) : rendue à droite du h1 ET propagée au JSON-LD
   // ImageObject + sitemap images via le SSOT `page-images.ts` (même URL crawlable).
@@ -216,7 +207,6 @@ export default async function SecteursHub({ params }: Props) {
       <InfographiesDeLaPage chemin="/fr/secteurs" locale={loc} />
 
       <JsonLd data={collectionPageJsonLd} />
-      <JsonLd data={breadcrumbJsonLd} />
       {secteursImagesJsonLd ? <JsonLd data={secteursImagesJsonLd} /> : null}
       <JsonLd data={itemListJsonLd} scriptId="jsonld-secteurs-itemlist" />
     </>
